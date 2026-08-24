@@ -1,0 +1,44 @@
+"use client";
+import {useState} from "react";
+const shows=[
+ ["ORIGINAL · FIELD TEST","The Dust Standard","Four carbines. 2,000 rounds each. No sponsor edits.","47:16","ember"],
+ ["RANGE STORY","The Last Public Lane","How a family range became a regional training ground.","22:08","steel"],
+ ["MAKER PROFILE","Built Small. Tested Hard.","A six-person Arizona shop takes on the duty-optic category.","18:42","sand"]
+];
+const charter=[
+ ["No pay-to-rank","Sponsors may fund programming. They cannot buy a verdict, score, placement or silence."],
+ ["One published standard","Every product—major brand or garage startup—is measured against the same disclosed protocol."],
+ ["Visible interests","Ownership, samples, travel, affiliate revenue and commercial relationships appear beside the work."],
+ ["Creator ownership","Creators retain their IP and license it non-exclusively. TNGO owns only commissioned originals."],
+ ["A real corrections record","Material changes are timestamped, explained and permanently attached to the story."],
+ ["Hard data separation","Audience data is never silently combined with AmmoSync or PaymentCo data."]
+];
+const money=[
+ ["Membership pool","55%","of net member revenue, allocated by qualified watch-time and member support"],
+ ["Direct channel members","80%","to the creator after payment fees, with portable member export"],
+ ["Creator-sold sponsor","85%","to the creator; disclosure and suitability review required"],
+ ["Platform-sold sponsor","60%","to the creator on their inventory; no editorial consideration"],
+ ["Tips & premieres","90%","to the creator after payment fees and chargebacks"]
+];
+const phases=[
+ ["01—30","Foundation",["Charter + standards board","Identity, age gate, creator KYB","Video ingest, playback, transcripts","Editorial CMS + disclosures"]],
+ ["31—60","Community",["Profiles, follows and watchlists","Comments + moderation queue","Creator Studio analytics","Range and maker directories"]],
+ ["61—90","Revenue + launch",["Memberships and creator payouts","Sponsor inventory + disclosures","PWA install + offline watchlist","12 originals · 25 creators · 40 ranges"]]
+];
+export default function Home(){
+ const[accepted,setAccepted]=useState(false);const[tab,setTab]=useState("Watch");const[following,setFollowing]=useState(false);
+ return <main>
+ {!accepted&&<div className="age"><div className="ageCard"><div className="mark">T<span>▸</span></div><p className="eyebrow">INDEPENDENT 2A MEDIA</p><h1>Built for adults.<br/>Built without influence.</h1><p>TNGO TV contains firearms-related media intended for responsible adults. It does not facilitate firearm or ammunition sales.</p><button onClick={()=>setAccepted(true)}>I am 18 or older <b>→</b></button><small>By entering, you agree to responsible-use and community standards.</small></div></div>}
+ <header><a className="brand" href="#top"><span className="brandmark">T<span>▸</span></span><b>TNGO</b><i>TV</i></a><nav>{["Watch","Discover","Creators","Ranges","Standards"].map(x=><button className={tab===x?"active":""} onClick={()=>setTab(x)} key={x}>{x}</button>)}</nav><div className="headActions"><button aria-label="Search">⌕</button><button className="join">Join TNGO</button></div></header>
+ <section className="hero" id="top"><div className="signal"><span/> NOW PREMIERING</div><div className="heroCopy"><p className="series">TNGO ORIGINAL · THE INDEPENDENT TEST</p><h1>Truth travels<br/><em>further.</em></h1><p className="lead">Independent testing. Unfiltered creators. The people and places moving the culture forward—judged by the work, never the ad spend.</p><div className="heroActions"><button className="primary">▶ &nbsp; Watch premiere</button><button className="ghost" onClick={()=>document.getElementById("charter")?.scrollIntoView({behavior:"smooth"})}>Our standard ↘</button></div></div><div className="heroArt" aria-hidden="true"><div className="scope"><span/></div><p>ISSUE 001</p></div><div className="heroFoot"><span>THE DUST STANDARD</span><span>Four carbines · 8,000 rounds · One published protocol</span><span>47:16</span></div></section>
+ <section className="content"><Heading kicker="START HERE" title="Work worth watching." side="View all releases →"/><div className="showGrid">{shows.map((s,i)=><article className={"show "+s[4]} key={s[1]}><div className="showVisual"><span className="showIcon">{i===0?"◎":i===1?"⌖":"◇"}</span><span className="duration">{s[3]}</span>{i===0&&<span className="premiere">PREMIERE</span>}</div><div className="showBody"><p className="tag">{s[0]}</p><h3>{s[1]}</h3><p>{s[2]}</p><small>{i===0?"TNGO Original":i===1?"Rangefinder":"Shop Floor"}</small></div></article>)}</div></section>
+ <section className="review"><div><p className="eyebrow red">THE OPEN SCORECARD</p><h2>A verdict you can audit.</h2><p>Every conclusion links to the protocol, conditions, raw observations and conflicts disclosure. Products are not rewarded for marketing scale.</p><button onClick={()=>setFollowing(!following)}>{following?"✓ Following test":"Follow this test +"}</button></div><div className="score"><div className="scoreTop"><span>FIELD TEST 24–017</span><b>INDEPENDENT</b></div><div className="scoreProduct"><div className="productGlyph">⌾</div><div><small>DUTY OPTIC · CLOSED EMITTER</small><h3>Northline M2</h3><p>Sample purchased anonymously at retail</p></div><strong>8.4<small>/10</small></strong></div>{[["Durability",9.1],["Optical clarity",8.3],["Controls",7.8],["Value",8.5]].map(x=><div className="metric" key={x[0]}><span>{x[0]}</span><i><b style={{width:Number(x[1])*10+"%"}}/></i><strong>{x[1]}</strong></div>)}<div className="disclose"><b>DISCLOSURE</b><span>No sample, travel or consideration supplied by manufacturer.</span></div></div></section>
+ <section className="charter" id="charter"><div className="charterTitle"><p className="eyebrow">THE FOUNDING DOCUMENT</p><h2>Editorial independence<br/>is infrastructure.</h2><p>The charter binds the newsroom, commercial team, creators and owners. It cannot be changed quietly.</p><span>CHARTER v1.0 · PUBLIC RECORD</span></div><div className="principles">{charter.map((x,i)=><article key={x[0]}><b>0{i+1}</b><div><h3>{x[0]}</h3><p>{x[1]}</p></div></article>)}</div></section>
+ <section className="economics"><Heading kicker="CREATOR ECONOMICS" title={<>Build an audience.<br/>Keep the upside.</>} side="Clear splits. Monthly statements. No exclusivity trap. Creators can export their content, audience list and performance data."/><div className="moneyGrid">{money.map(m=><article key={m[0]}><span>{m[0]}</span><strong>{m[1]}</strong><p>{m[2]}</p></article>)}</div><p className="fine">Founding Creator guarantee: six-month minimum per commissioned series, production support, migration assistance and no platform exclusivity. Final rates subject to creator agreement and payment-cost model.</p></section>
+ <section className="architecture"><p className="eyebrow red">OWN THE CORE</p><h2>The platform is an asset,<br/>not a rented audience.</h2><div className="archGrid">{[["EXPERIENCE","Web + installable PWA","Watch, search, follow, join, comment"],["PRODUCT CORE","TNGO-owned application + APIs","Identity, entitlements, community, moderation"],["MEDIA PLANE","Portable masters + managed delivery","Object archive, encoding vendor, CDN, captions"],["INTELLIGENCE","First-party data + search","Events, transcripts, recommendations, analytics"]].map((a,i)=><article key={a[0]}><b>0{i+1}</b><small>{a[0]}</small><h3>{a[1]}</h3><p>{a[2]}</p></article>)}</div><div className="separation"><b>STRUCTURAL SEPARATION</b><span>TNGO TV</span><i>↔ disclosed arm’s-length advertising only ↔</i><span>AmmoSync / PaymentCo</span><p>No shared login graph · no silent data joins · no preferred review access · separate leadership and books</p></div></section>
+ <section className="roadmap"><Heading kicker="90-DAY MVP" title="From charter to channel." side="Launch proof: 1,000 founding members · 60 published pieces · 99.9% playback"/><div className="phaseGrid">{phases.map((p,i)=><article key={p[0]}><div className="phaseNo">0{i+1}</div><p>{p[0]} DAYS</p><h3>{p[1]}</h3><ul>{(p[2] as string[]).map(x=><li key={x}>✓ {x}</li>)}</ul></article>)}</div></section>
+ <section className="cta"><p className="eyebrow">FOUNDING ACCESS</p><h2>Help build the independent channel<br/>the culture deserves.</h2><div><button className="primary">Become a founding member →</button><button className="ghost">Apply as a creator</button></div></section>
+ <footer><a className="brand"><span className="brandmark">T<span>▸</span></span><b>TNGO</b><i>TV</i></a><p>Independent 2A media for responsible adults.</p><span>© 2026 TNGO TV · 18+ · No commerce</span></footer>
+ </main>
+}
+function Heading({kicker,title,side}:{kicker:string,title:React.ReactNode,side:string}){return <div className="sectionHead"><div><p className="eyebrow red">{kicker}</p><h2>{title}</h2></div><p>{side}</p></div>}
