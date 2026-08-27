@@ -8,6 +8,7 @@ import {
 import {
   apiError,
   requireActor,
+  requireSameOrigin,
   requestId,
 } from "../../../../lib/server/request";
 
@@ -20,6 +21,8 @@ type CreateProgramme = {
 };
 
 export async function POST(request: Request) {
+  const originError = requireSameOrigin(request);
+  if (originError) return originError;
   const auth = requireActor(request);
   if (auth.response) return auth.response;
 

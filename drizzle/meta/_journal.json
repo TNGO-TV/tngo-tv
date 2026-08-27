@@ -8,6 +8,13 @@
       "when": 1787866651290,
       "tag": "0000_material_millenium_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1787869423765,
+      "tag": "0001_chubby_lionheart",
+      "breakpoints": true
     }
   ]
 }

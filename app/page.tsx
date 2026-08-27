@@ -20,7 +20,7 @@ const money=[
  ["Platform-sold sponsor","60%","to the creator on their inventory; no editorial consideration"],
  ["Tips & premieres","90%","to the creator after payment fees and chargebacks"]
 ];
-const phases=[
+const phases:Array<[string,string,string[]]>=[
  ["01—30","Owned foundation",["Platform API + tenant controls","Editorial CMS + audit journal","Apple + Android client contracts","S3-first archive boundary"]],
  ["31—60","Native playback",["iOS + Android applications","Apple TV + Android / Google TV","Fire TV certification track","Signed playback + cross-device resume"]],
  ["61—90","Store beta",["TestFlight + Play internal testing","Creator and manufacturer Studio","Live control + social distribution","Device QA + store submissions"]]

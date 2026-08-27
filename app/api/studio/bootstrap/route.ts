@@ -1,5 +1,5 @@
 import { getD1 } from "../../../../db";
-import { requireActor, requestId } from "../../../../lib/server/request";
+import { requireActor, requireSameOrigin, requestId } from "../../../../lib/server/request";
 
 const destinations = [
   ["destination_tngo", "TNGO first-party", "tngo", "owned", "ready", "first_party"],
@@ -10,6 +10,8 @@ const destinations = [
 ] as const;
 
 export async function POST(request: Request) {
+  const originError = requireSameOrigin(request);
+  if (originError) return originError;
   const auth = requireActor(request);
   if (auth.response) return auth.response;
 

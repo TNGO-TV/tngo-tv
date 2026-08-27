@@ -41,6 +41,7 @@ type Overview = {
     drafts: number;
     inReview: number;
     liveEvents: number;
+    systemTestReady: number;
   };
   channels: Channel[];
   programmes: Programme[];
@@ -72,6 +73,7 @@ const emptyOverview: Overview = {
     drafts: 0,
     inReview: 0,
     liveEvents: 0,
+    systemTestReady: 0,
   },
   channels: [],
   programmes: [],
@@ -167,15 +169,37 @@ export default function StudioPage() {
     }
   };
 
+  const installPlaybackTest = async () => {
+    setWorking(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/studio/playback-test", { method: "POST" });
+      const payload = (await response.json()) as {
+        message?: string;
+        archive?: { byteSize: number; sha256: string };
+      };
+      if (!response.ok) throw new Error(payload.message ?? "The playback test could not be installed.");
+      await loadOverview();
+      setNotice(
+        `Owned playback test archived and published. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
+      );
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The playback test could not be installed.");
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const setupComplete = useMemo(
     () => [
       ["Tenant boundary", overview.initialized ? "Active" : "Waiting"],
       ["Editorial audit", overview.initialized ? "Append-only" : "Waiting"],
-      ["Media archive", "S3 connection pending"],
-      ["Video engine", "Provider contract pending"],
-      ["Native clients", "Contract foundation"],
+      ["Owned media test", overview.stats.systemTestReady ? "Ready in R2" : "Not installed"],
+      ["Production video engine", "Provider contract pending"],
+      ["Native clients", "Shared API active"],
     ],
-    [overview.initialized],
+    [overview.initialized, overview.stats.systemTestReady],
   );
 
   return (
@@ -206,6 +230,7 @@ export default function StudioPage() {
           </div>
           <div className="studioHeaderActions">
             <Link href="/">Viewer experience</Link>
+            <Link className="livingRoomLink" href="/tv">Living-room test</Link>
             <button form="programme-form" type="submit" disabled={!overview.initialized || working}>
               Create programme
             </button>
@@ -237,6 +262,7 @@ export default function StudioPage() {
                 ["Drafts", overview.stats.drafts],
                 ["In review", overview.stats.inReview],
                 ["Live events", overview.stats.liveEvents],
+                ["Playable titles", overview.stats.systemTestReady],
               ].map(([label, value]) => (
                 <article key={String(label)}>
                   <span>{label}</span>
@@ -372,6 +398,21 @@ export default function StudioPage() {
                 {setupComplete.map(([label, state]) => (
                   <div className="readinessRow" key={label}><span>{label}</span><b>{state}</b></div>
                 ))}
+                <button
+                  className="playbackTestButton"
+                  type="button"
+                  onClick={installPlaybackTest}
+                  disabled={working}
+                >
+                  {working
+                    ? "Installing…"
+                    : overview.stats.systemTestReady
+                      ? "Re-verify owned playback test"
+                      : "Install owned playback test"}
+                </button>
+                <p className="panelFoot">
+                  Copies the TNGO-owned H.264/AAC test master into the private R2 archive, records its SHA-256 digest and publishes one auditable catalogue item.
+                </p>
               </div>
 
               <div className="studioPanel" id="audit">

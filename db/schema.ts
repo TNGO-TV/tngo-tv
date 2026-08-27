@@ -152,6 +152,156 @@ export const mediaAssets = sqliteTable(
   (table) => [index("media_assets_org_status_idx").on(table.organizationId, table.status)],
 );
 
+export const mediaBindings = sqliteTable(
+  "media_bindings",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    assetId: text("asset_id")
+      .notNull()
+      .references(() => mediaAssets.id, { onDelete: "restrict" }),
+    episodeId: text("episode_id")
+      .notNull()
+      .references(() => episodes.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    language: text("language").notNull().default("en"),
+    ordinal: integer("ordinal").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("media_bindings_episode_role_language_unique").on(
+      table.episodeId,
+      table.role,
+      table.language,
+      table.ordinal,
+    ),
+    index("media_bindings_asset_idx").on(table.assetId),
+  ],
+);
+
+export const deviceAuthorizations = sqliteTable(
+  "device_authorizations",
+  {
+    id: text("id").primaryKey(),
+    deviceCodeHash: text("device_code_hash").notNull(),
+    userCodeHash: text("user_code_hash").notNull(),
+    deviceTokenHash: text("device_token_hash").notNull(),
+    deviceIdentifier: text("device_identifier").notNull(),
+    platform: text("platform").notNull(),
+    deviceName: text("device_name").notNull().default("TNGO TV device"),
+    status: text("status").notNull().default("pending"),
+    approvedBy: text("approved_by"),
+    approvedAt: text("approved_at"),
+    approvalMarker: text("approval_marker"),
+    expiresAt: text("expires_at").notNull(),
+    pollIntervalSeconds: integer("poll_interval_seconds").notNull().default(5),
+    lastPolledAt: text("last_polled_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("device_authorizations_device_code_unique").on(table.deviceCodeHash),
+    uniqueIndex("device_authorizations_user_code_unique").on(table.userCodeHash),
+    index("device_authorizations_status_expiry_idx").on(table.status, table.expiresAt),
+  ],
+);
+
+export const devices = sqliteTable(
+  "devices",
+  {
+    id: text("id").primaryKey(),
+    userEmail: text("user_email").notNull(),
+    deviceIdentifier: text("device_identifier").notNull(),
+    platform: text("platform").notNull(),
+    deviceName: text("device_name").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    status: text("status").notNull().default("active"),
+    tokenExpiresAt: text("token_expires_at").notNull(),
+    lastSeenAt: text("last_seen_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("devices_token_hash_unique").on(table.tokenHash),
+    uniqueIndex("devices_user_identifier_unique").on(
+      table.userEmail,
+      table.deviceIdentifier,
+    ),
+    index("devices_user_status_idx").on(table.userEmail, table.status),
+  ],
+);
+
+export const playbackSessions = sqliteTable(
+  "playback_sessions",
+  {
+    id: text("id").primaryKey(),
+    userEmail: text("user_email").notNull(),
+    deviceId: text("device_id").references(() => devices.id, { onDelete: "set null" }),
+    episodeId: text("episode_id")
+      .notNull()
+      .references(() => episodes.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: text("expires_at").notNull(),
+    revokedAt: text("revoked_at"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("playback_sessions_token_hash_unique").on(table.tokenHash),
+    index("playback_sessions_episode_expiry_idx").on(table.episodeId, table.expiresAt),
+    index("playback_sessions_user_device_expiry_idx").on(
+      table.userEmail,
+      table.deviceId,
+      table.expiresAt,
+    ),
+  ],
+);
+
+export const playbackProgress = sqliteTable(
+  "playback_progress",
+  {
+    id: text("id").primaryKey(),
+    userEmail: text("user_email").notNull(),
+    episodeId: text("episode_id")
+      .notNull()
+      .references(() => episodes.id, { onDelete: "cascade" }),
+    positionMs: integer("position_ms").notNull().default(0),
+    durationMs: integer("duration_ms").notNull().default(0),
+    completed: integer("completed", { mode: "boolean" }).notNull().default(false),
+    lastEventId: text("last_event_id").notNull(),
+    occurredAt: text("occurred_at").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("playback_progress_user_episode_unique").on(
+      table.userEmail,
+      table.episodeId,
+    ),
+    uniqueIndex("playback_progress_event_unique").on(table.lastEventId),
+  ],
+);
+
+export const playbackProgressEvents = sqliteTable(
+  "playback_progress_events",
+  {
+    id: text("id").primaryKey(),
+    userEmail: text("user_email").notNull(),
+    episodeId: text("episode_id")
+      .notNull()
+      .references(() => episodes.id, { onDelete: "cascade" }),
+    payloadSha256: text("payload_sha256").notNull(),
+    occurredAt: text("occurred_at").notNull(),
+    receivedAt: createdAt(),
+  },
+  (table) => [
+    index("playback_progress_events_user_episode_idx").on(
+      table.userEmail,
+      table.episodeId,
+    ),
+  ],
+);
+
 export const contentRevisions = sqliteTable(
   "content_revisions",
   {

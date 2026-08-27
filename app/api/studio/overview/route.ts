@@ -16,7 +16,8 @@ export async function GET(request: Request) {
             (SELECT COUNT(*) FROM programmes) AS programmes,
             (SELECT COUNT(*) FROM programmes WHERE status = 'draft') AS drafts,
             (SELECT COUNT(*) FROM programmes WHERE status IN ('metadata_check', 'rights_review', 'safety_review', 'editorial_review')) AS "inReview",
-            (SELECT COUNT(*) FROM live_events WHERE status IN ('scheduled', 'provisioning', 'ready', 'live')) AS "liveEvents"
+            (SELECT COUNT(*) FROM live_events WHERE status IN ('scheduled', 'provisioning', 'ready', 'live')) AS "liveEvents",
+            (SELECT COUNT(*) FROM media_assets WHERE id = 'asset_system_test' AND status = 'ready') AS "systemTestReady"
         `)
         .first<Record<string, number>>(),
       db
@@ -71,6 +72,7 @@ export async function GET(request: Request) {
     drafts: 0,
     inReview: 0,
     liveEvents: 0,
+    systemTestReady: 0,
   };
 
   return Response.json({

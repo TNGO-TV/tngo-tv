@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: TNGO Platform API
-  version: 0.1.0
+  version: 0.2.0
   description: Contract shared by TNGO web, iOS, tvOS, Android and television clients.
 servers:
   - url: https://api.tngo.tv
@@ -24,9 +24,7 @@ paths:
   /v1/playback-sessions:
     post:
       operationId: createPlaybackSession
-      summary: Authorise short-lived playback for one approved title or live event.
-      parameters:
-        - $ref: "#/components/parameters/IdempotencyKey"
+      summary: Authorise a two-hour playback credential for one approved episode.
       requestBody:
         required: true
         content:
@@ -34,17 +32,11 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [subjectType, subjectId, deviceId]
+              required: [episodeId]
               properties:
-                subjectType:
+                episodeId:
                   type: string
-                  enum: [episode, live_event]
-                subjectId:
-                  type: string
-                deviceId:
-                  type: string
-                profileId:
-                  type: [string, "null"]
+                  description: The device identity is derived from the bearer credential, never this body.
       responses:
         "201":
           description: Signed playback details.
@@ -65,8 +57,6 @@ paths:
       security: []
       operationId: beginDeviceAuthorization
       summary: Begin QR sign-in for a television.
-      parameters:
-        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
@@ -74,13 +64,20 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [deviceId, platform]
+              required: [deviceId, platform, deviceTokenHash]
               properties:
                 deviceId:
                   type: string
                 platform:
                   type: string
-                  enum: [apple_tv, android_tv, google_tv, fire_tv]
+                  enum: [apple_tv, android_tv, google_tv, fire_tv, web_tv]
+                deviceName:
+                  type: string
+                  maxLength: 100
+                deviceTokenHash:
+                  type: string
+                  pattern: "^[a-f0-9]{64}$"
+                  description: SHA-256 of the 256-bit opaque bearer generated and retained by the device.
       responses:
         "201":
           description: One-time device authorisation instructions.
@@ -105,9 +102,7 @@ paths:
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/DeviceAuthorizationPending"
-                  - $ref: "#/components/schemas/DeviceTokens"
+                $ref: "#/components/schemas/DeviceAuthorizationState"
         "429":
           description: Client polled faster than the authorised interval.
           content:
@@ -134,16 +129,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
-  parameters:
-    IdempotencyKey:
-      name: Idempotency-Key
-      in: header
-      required: true
-      schema:
-        type: string
-        minLength: 16
-        maxLength: 128
+      bearerFormat: opaque-device-token
   responses:
     Unauthorized:
       description: A valid access token is required.
@@ -180,11 +166,17 @@ components:
     CatalogItem:
       type: object
       additionalProperties: false
-      required: [id, title, kind, classification, artwork]
+      required: [id, title, programmeTitle, synopsis, channelName, kind, classification, disclosure, durationSeconds, resumePositionSeconds, completed, artwork]
       properties:
         id:
           type: string
         title:
+          type: string
+        programmeTitle:
+          type: string
+        synopsis:
+          type: string
+        channelName:
           type: string
         kind:
           type: string
@@ -200,9 +192,16 @@ components:
             - firearms_101
         artwork:
           $ref: "#/components/schemas/Artwork"
-        progressSeconds:
-          type: [integer, "null"]
+        disclosure:
+          type: string
+        durationSeconds:
+          type: integer
           minimum: 0
+        resumePositionSeconds:
+          type: integer
+          minimum: 0
+        completed:
+          type: boolean
     Artwork:
       type: object
       additionalProperties: false
@@ -232,7 +231,7 @@ components:
           format: uri
         protocol:
           type: string
-          enum: [hls, dash]
+          enum: [mp4, hls, dash]
         drm:
           oneOf:
             - type: "null"
@@ -243,7 +242,7 @@ components:
             $ref: "#/components/schemas/CaptionTrack"
         heartbeatIntervalSeconds:
           type: integer
-          minimum: 10
+          minimum: 5
         expiresAt:
           type: string
           format: date-time
@@ -292,42 +291,32 @@ components:
           type: integer
         interval:
           type: integer
-    DeviceAuthorizationPending:
+    DeviceAuthorizationState:
       type: object
       additionalProperties: false
-      required: [status]
+      required: [status, interval]
       properties:
         status:
           type: string
-          enum: [authorization_pending]
-    DeviceTokens:
-      type: object
-      additionalProperties: false
-      required: [status, accessToken, refreshToken, expiresIn]
-      properties:
-        status:
-          type: string
-          enum: [approved]
-        accessToken:
-          type: string
-        refreshToken:
-          type: string
-        expiresIn:
+          enum: [pending, approved]
+          description: Approval activates the hash supplied at initiation; no token is returned by polling.
+        interval:
           type: integer
     ProgressUpdate:
       type: object
       additionalProperties: false
-      required: [eventId, profileId, episodeId, positionSeconds, occurredAt]
+      required: [eventId, episodeId, positionSeconds, durationSeconds, completed, occurredAt]
       properties:
         eventId:
           type: string
           description: Immutable idempotency identifier generated by the client.
-        profileId:
-          type: string
         episodeId:
           type: string
         positionSeconds:
-          type: integer
+          type: number
+          minimum: 0
+        durationSeconds:
+          type: number
           minimum: 0
         completed:
           type: boolean
