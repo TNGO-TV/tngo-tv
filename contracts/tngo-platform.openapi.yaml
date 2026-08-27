@@ -1,0 +1,348 @@
+openapi: 3.1.0
+info:
+  title: TNGO Platform API
+  version: 0.1.0
+  description: Contract shared by TNGO web, iOS, tvOS, Android and television clients.
+servers:
+  - url: https://api.tngo.tv
+security:
+  - bearerAuth: []
+paths:
+  /v1/catalog/home:
+    get:
+      operationId: getHomeCatalog
+      summary: Return the viewer's approved home catalogue.
+      responses:
+        "200":
+          description: Approved, rights-filtered home rails.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomeCatalog"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/playback-sessions:
+    post:
+      operationId: createPlaybackSession
+      summary: Authorise short-lived playback for one approved title or live event.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [subjectType, subjectId, deviceId]
+              properties:
+                subjectType:
+                  type: string
+                  enum: [episode, live_event]
+                subjectId:
+                  type: string
+                deviceId:
+                  type: string
+                profileId:
+                  type: [string, "null"]
+      responses:
+        "201":
+          description: Signed playback details.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaybackSession"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Entitlement, territory, age or rights rule denied playback.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /v1/device-authorizations:
+    post:
+      security: []
+      operationId: beginDeviceAuthorization
+      summary: Begin QR sign-in for a television.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [deviceId, platform]
+              properties:
+                deviceId:
+                  type: string
+                platform:
+                  type: string
+                  enum: [apple_tv, android_tv, google_tv, fire_tv]
+      responses:
+        "201":
+          description: One-time device authorisation instructions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceAuthorization"
+  /v1/device-authorizations/{deviceCode}:
+    get:
+      security: []
+      operationId: pollDeviceAuthorization
+      summary: Poll at the server-provided interval until the device is approved.
+      parameters:
+        - name: deviceCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Current device authorisation state.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/DeviceAuthorizationPending"
+                  - $ref: "#/components/schemas/DeviceTokens"
+        "429":
+          description: Client polled faster than the authorised interval.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /v1/progress:
+    put:
+      operationId: putPlaybackProgress
+      summary: Idempotently update cross-device playback progress.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressUpdate"
+      responses:
+        "204":
+          description: Progress accepted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+  responses:
+    Unauthorized:
+      description: A valid access token is required.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+  schemas:
+    HomeCatalog:
+      type: object
+      additionalProperties: false
+      required: [generatedAt, rails]
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        rails:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogRail"
+    CatalogRail:
+      type: object
+      additionalProperties: false
+      required: [id, title, items]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogItem"
+    CatalogItem:
+      type: object
+      additionalProperties: false
+      required: [id, title, kind, classification, artwork]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        kind:
+          type: string
+          enum: [episode, programme, live_event, channel]
+        classification:
+          type: string
+          enum:
+            - tngo_original
+            - independent_editorial
+            - creator_published
+            - manufacturer_published
+            - sponsored
+            - firearms_101
+        artwork:
+          $ref: "#/components/schemas/Artwork"
+        progressSeconds:
+          type: [integer, "null"]
+          minimum: 0
+    Artwork:
+      type: object
+      additionalProperties: false
+      required: [landscapeUrl]
+      properties:
+        landscapeUrl:
+          type: string
+          format: uri
+        portraitUrl:
+          type: [string, "null"]
+          format: uri
+    PlaybackSession:
+      type: object
+      additionalProperties: false
+      required:
+        - sessionId
+        - manifestUrl
+        - protocol
+        - captions
+        - heartbeatIntervalSeconds
+        - expiresAt
+      properties:
+        sessionId:
+          type: string
+        manifestUrl:
+          type: string
+          format: uri
+        protocol:
+          type: string
+          enum: [hls, dash]
+        drm:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DrmConfiguration"
+        captions:
+          type: array
+          items:
+            $ref: "#/components/schemas/CaptionTrack"
+        heartbeatIntervalSeconds:
+          type: integer
+          minimum: 10
+        expiresAt:
+          type: string
+          format: date-time
+    DrmConfiguration:
+      type: object
+      additionalProperties: false
+      required: [scheme, licenseUrl]
+      properties:
+        scheme:
+          type: string
+          enum: [fairplay, widevine, playready]
+        licenseUrl:
+          type: string
+          format: uri
+        certificateUrl:
+          type: [string, "null"]
+          format: uri
+    CaptionTrack:
+      type: object
+      additionalProperties: false
+      required: [language, label, url]
+      properties:
+        language:
+          type: string
+        label:
+          type: string
+        url:
+          type: string
+          format: uri
+    DeviceAuthorization:
+      type: object
+      additionalProperties: false
+      required: [deviceCode, userCode, verificationUri, verificationUriComplete, expiresIn, interval]
+      properties:
+        deviceCode:
+          type: string
+        userCode:
+          type: string
+        verificationUri:
+          type: string
+          format: uri
+        verificationUriComplete:
+          type: string
+          format: uri
+        expiresIn:
+          type: integer
+        interval:
+          type: integer
+    DeviceAuthorizationPending:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [authorization_pending]
+    DeviceTokens:
+      type: object
+      additionalProperties: false
+      required: [status, accessToken, refreshToken, expiresIn]
+      properties:
+        status:
+          type: string
+          enum: [approved]
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+    ProgressUpdate:
+      type: object
+      additionalProperties: false
+      required: [eventId, profileId, episodeId, positionSeconds, occurredAt]
+      properties:
+        eventId:
+          type: string
+          description: Immutable idempotency identifier generated by the client.
+        profileId:
+          type: string
+        episodeId:
+          type: string
+        positionSeconds:
+          type: integer
+          minimum: 0
+        completed:
+          type: boolean
+          default: false
+        occurredAt:
+          type: string
+          format: date-time
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: [string, "null"]
