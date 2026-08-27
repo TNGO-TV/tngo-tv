@@ -10,6 +10,8 @@ type Channel = {
   channelType: string;
   verificationStatus: string;
   publishingStatus: string;
+  relationshipDisclosure?: string | null;
+  relationshipDisclosureStatus?: string | null;
 };
 
 type Programme = {
@@ -42,6 +44,8 @@ type Overview = {
     inReview: number;
     liveEvents: number;
     systemTestReady: number;
+    mediaUploads: number;
+    processingQueue: number;
   };
   channels: Channel[];
   programmes: Programme[];
@@ -74,6 +78,8 @@ const emptyOverview: Overview = {
     inReview: 0,
     liveEvents: 0,
     systemTestReady: 0,
+    mediaUploads: 0,
+    processingQueue: 0,
   },
   channels: [],
   programmes: [],
@@ -196,6 +202,7 @@ export default function StudioPage() {
       ["Tenant boundary", overview.initialized ? "Active" : "Waiting"],
       ["Editorial audit", overview.initialized ? "Append-only" : "Waiting"],
       ["Owned media test", overview.stats.systemTestReady ? "Ready in R2" : "Not installed"],
+      ["Manufacturer intake", "Resumable R2 active"],
       ["Production video engine", "Provider contract pending"],
       ["Native clients", "Shared API active"],
     ],
@@ -212,6 +219,7 @@ export default function StudioPage() {
         <nav className="studioNav" aria-label="Studio navigation">
           <a className="current" href="#overview">Overview</a>
           <a href="#pipeline">Content pipeline</a>
+          <Link href="/studio/intake">Media intake</Link>
           <a href="#channels">Channels</a>
           <a href="#distribution">Distribution</a>
           <a href="#audit">Audit journal</a>
@@ -231,6 +239,7 @@ export default function StudioPage() {
           <div className="studioHeaderActions">
             <Link href="/">Viewer experience</Link>
             <Link className="livingRoomLink" href="/tv">Living-room test</Link>
+            <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
             <button form="programme-form" type="submit" disabled={!overview.initialized || working}>
               Create programme
             </button>
@@ -263,6 +272,8 @@ export default function StudioPage() {
                 ["In review", overview.stats.inReview],
                 ["Live events", overview.stats.liveEvents],
                 ["Playable titles", overview.stats.systemTestReady],
+                ["Media masters", overview.stats.mediaUploads],
+                ["Processing queue", overview.stats.processingQueue],
               ].map(([label, value]) => (
                 <article key={String(label)}>
                   <span>{label}</span>
@@ -378,6 +389,7 @@ export default function StudioPage() {
                     <article key={channel.id}>
                       <div><b>{channel.name}</b><span>{display(channel.channelType)}</span></div>
                       <i>{display(channel.verificationStatus)}</i>
+                      {channel.relationshipDisclosure && <small>Relationship disclosure {channel.relationshipDisclosureStatus ?? "draft"}</small>}
                     </article>
                   ))}
                 </div>

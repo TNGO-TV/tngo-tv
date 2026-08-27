@@ -15,6 +15,13 @@
       "when": 1787869423765,
       "tag": "0001_chubby_lionheart",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1787874867206,
+      "tag": "0002_yielding_shockwave",
+      "breakpoints": true
     }
   ]
 }

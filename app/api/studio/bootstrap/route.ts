@@ -1,4 +1,5 @@
 import { getD1 } from "../../../../db";
+import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import { requireActor, requireSameOrigin, requestId } from "../../../../lib/server/request";
 
 const destinations = [
@@ -80,6 +81,44 @@ export async function POST(request: Request) {
         now,
         now,
       ),
+    ...launchManufacturerChannels.map((channel) =>
+      db
+        .prepare(`
+          INSERT OR IGNORE INTO channels
+            (id, organization_id, slug, name, description, channel_type,
+             verification_status, publishing_status, version, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, 'manufacturer', 'pending', 'draft', 1, ?, ?)
+        `)
+        .bind(
+          channel.id,
+          "org_tngo",
+          channel.slug,
+          channel.name,
+          channel.description,
+          now,
+          now,
+        ),
+    ),
+    ...launchManufacturerChannels
+      .filter((channel) => channel.relationshipDisclosure)
+      .map((channel) =>
+        db
+          .prepare(`
+            INSERT OR IGNORE INTO channel_relationship_disclosures
+              (id, organization_id, channel_id, disclosure_kind, disclosure_text,
+               legal_entity_name, version, status, recorded_by, effective_from, created_at)
+            VALUES (?, 'org_tngo', ?, 'related_party_distribution', ?, NULL,
+                    1, 'draft', ?, ?, ?)
+          `)
+          .bind(
+            `relationship_${channel.slug}_us_distribution_v1`,
+            channel.id,
+            channel.relationshipDisclosure,
+            auth.actor,
+            now,
+            now,
+          ),
+      ),
     ...destinations.map(([id, name, provider, authMode, status, policyMode]) =>
       db
         .prepare(`
@@ -105,7 +144,10 @@ export async function POST(request: Request) {
         "organization",
         "org_tngo",
         rid,
-        JSON.stringify({ destinations: destinations.length, channels: 2 }),
+        JSON.stringify({
+          destinations: destinations.length,
+          channels: 2 + launchManufacturerChannels.length,
+        }),
         now,
       ),
   ];

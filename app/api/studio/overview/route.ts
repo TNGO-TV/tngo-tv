@@ -17,14 +17,24 @@ export async function GET(request: Request) {
             (SELECT COUNT(*) FROM programmes WHERE status = 'draft') AS drafts,
             (SELECT COUNT(*) FROM programmes WHERE status IN ('metadata_check', 'rights_review', 'safety_review', 'editorial_review')) AS "inReview",
             (SELECT COUNT(*) FROM live_events WHERE status IN ('scheduled', 'provisioning', 'ready', 'live')) AS "liveEvents",
-            (SELECT COUNT(*) FROM media_assets WHERE id = 'asset_system_test' AND status = 'ready') AS "systemTestReady"
+            (SELECT COUNT(*) FROM media_assets WHERE id = 'asset_system_test' AND status = 'ready') AS "systemTestReady",
+            (SELECT COUNT(*) FROM media_uploads) AS "mediaUploads",
+            (SELECT COUNT(*) FROM media_processing_jobs WHERE status IN ('awaiting_provider', 'blocked_rights', 'queued', 'processing')) AS "processingQueue"
         `)
         .first<Record<string, number>>(),
       db
         .prepare(`
           SELECT id, name, slug, channel_type AS channelType,
                  verification_status AS verificationStatus,
-                 publishing_status AS publishingStatus
+                 publishing_status AS publishingStatus,
+                 (SELECT disclosure_text
+                    FROM channel_relationship_disclosures crd
+                   WHERE crd.channel_id = channels.id
+                   ORDER BY crd.version DESC LIMIT 1) AS relationshipDisclosure,
+                 (SELECT status
+                    FROM channel_relationship_disclosures crd
+                   WHERE crd.channel_id = channels.id
+                   ORDER BY crd.version DESC LIMIT 1) AS relationshipDisclosureStatus
           FROM channels
           ORDER BY name ASC
         `)
@@ -73,6 +83,8 @@ export async function GET(request: Request) {
     inReview: 0,
     liveEvents: 0,
     systemTestReady: 0,
+    mediaUploads: 0,
+    processingQueue: 0,
   };
 
   return Response.json({

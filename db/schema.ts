@@ -70,6 +70,36 @@ export const channels = sqliteTable(
   ],
 );
 
+export const channelRelationshipDisclosures = sqliteTable(
+  "channel_relationship_disclosures",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    disclosureKind: text("disclosure_kind").notNull(),
+    disclosureText: text("disclosure_text").notNull(),
+    legalEntityName: text("legal_entity_name"),
+    version: integer("version").notNull().default(1),
+    status: text("status").notNull().default("active"),
+    recordedBy: text("recorded_by").notNull(),
+    effectiveFrom: text("effective_from").notNull(),
+    effectiveTo: text("effective_to"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_relationship_version_unique").on(
+      table.channelId,
+      table.disclosureKind,
+      table.version,
+    ),
+    index("channel_relationship_active_idx").on(table.channelId, table.status),
+  ],
+);
+
 export const programmes = sqliteTable(
   "programmes",
   {
@@ -150,6 +180,187 @@ export const mediaAssets = sqliteTable(
     updatedAt: updatedAt(),
   },
   (table) => [index("media_assets_org_status_idx").on(table.organizationId, table.status)],
+);
+
+export const mediaUploads = sqliteTable(
+  "media_uploads",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    assetId: text("asset_id")
+      .notNull()
+      .references(() => mediaAssets.id, { onDelete: "restrict" }),
+    programmeId: text("programme_id").references(() => programmes.id, {
+      onDelete: "set null",
+    }),
+    episodeId: text("episode_id").references(() => episodes.id, {
+      onDelete: "set null",
+    }),
+    initiatedBy: text("initiated_by").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    initiationRequestSha256: text("initiation_request_sha256").notNull(),
+    manufacturerName: text("manufacturer_name").notNull(),
+    title: text("title").notNull(),
+    synopsis: text("synopsis").notNull().default(""),
+    originLabel: text("origin_label").notNull().default("manufacturer_published"),
+    contentCategory: text("content_category").notNull(),
+    modelNamesJson: text("model_names_json").notNull().default("[]"),
+    language: text("language").notNull().default("en"),
+    rightsOwner: text("rights_owner").notNull(),
+    rightsConfirmed: integer("rights_confirmed", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    musicRightsStatus: text("music_rights_status").notNull().default("unconfirmed"),
+    territory: text("territory").notNull().default("worldwide"),
+    commercialDisclosure: text("commercial_disclosure").notNull().default(""),
+    publicReleaseConfirmed: integer("public_release_confirmed", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    filename: text("filename").notNull(),
+    mimeType: text("mime_type").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    clientFingerprintSha256: text("client_fingerprint_sha256").notNull(),
+    partSize: integer("part_size").notNull(),
+    totalParts: integer("total_parts").notNull(),
+    uploadedBytes: integer("uploaded_bytes").notNull().default(0),
+    storageKey: text("storage_key").notNull(),
+    providerUploadId: text("provider_upload_id").notNull(),
+    activePartNumber: integer("active_part_number"),
+    activePartClaim: text("active_part_claim"),
+    activePartClaimedAt: text("active_part_claimed_at"),
+    status: text("status").notNull().default("initiated"),
+    clientSha256: text("client_sha256"),
+    integrityManifestSha256: text("integrity_manifest_sha256"),
+    archiveEtag: text("archive_etag"),
+    failureCode: text("failure_code"),
+    expiresAt: text("expires_at").notNull(),
+    completedAt: text("completed_at"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("media_uploads_asset_unique").on(table.assetId),
+    uniqueIndex("media_uploads_provider_upload_unique").on(table.providerUploadId),
+    uniqueIndex("media_uploads_storage_key_unique").on(table.storageKey),
+    uniqueIndex("media_uploads_idempotency_unique").on(
+      table.organizationId,
+      table.initiatedBy,
+      table.idempotencyKey,
+    ),
+    index("media_uploads_org_status_idx").on(table.organizationId, table.status),
+    index("media_uploads_status_expiry_idx").on(table.status, table.expiresAt),
+    index("media_uploads_channel_created_idx").on(table.channelId, table.createdAt),
+  ],
+);
+
+export const mediaAssetEvents = sqliteTable(
+  "media_asset_events",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    assetId: text("asset_id")
+      .notNull()
+      .references(() => mediaAssets.id, { onDelete: "restrict" }),
+    uploadId: text("upload_id").references(() => mediaUploads.id, {
+      onDelete: "restrict",
+    }),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    actorEmail: text("actor_email").notNull(),
+    reasonCode: text("reason_code").notNull(),
+    payloadJson: text("payload_json").notNull().default("{}"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("media_asset_events_asset_created_idx").on(table.assetId, table.createdAt),
+  ],
+);
+
+export const mediaRightsDeclarations = sqliteTable(
+  "media_rights_declarations",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    uploadId: text("upload_id")
+      .notNull()
+      .references(() => mediaUploads.id, { onDelete: "restrict" }),
+    declarationVersion: integer("declaration_version").notNull().default(1),
+    termsVersion: text("terms_version").notNull(),
+    declarantEmail: text("declarant_email").notNull(),
+    declarationJson: text("declaration_json").notNull(),
+    declarationSha256: text("declaration_sha256").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("media_rights_upload_version_unique").on(
+      table.uploadId,
+      table.declarationVersion,
+    ),
+  ],
+);
+
+export const mediaUploadParts = sqliteTable(
+  "media_upload_parts",
+  {
+    id: text("id").primaryKey(),
+    uploadId: text("upload_id")
+      .notNull()
+      .references(() => mediaUploads.id, { onDelete: "restrict" }),
+    partNumber: integer("part_number").notNull(),
+    etag: text("etag").notNull(),
+    sha256: text("sha256").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    uploadedBy: text("uploaded_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("media_upload_parts_upload_number_unique").on(
+      table.uploadId,
+      table.partNumber,
+    ),
+  ],
+);
+
+export const mediaProcessingJobs = sqliteTable(
+  "media_processing_jobs",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    assetId: text("asset_id")
+      .notNull()
+      .references(() => mediaAssets.id, { onDelete: "restrict" }),
+    jobType: text("job_type").notNull(),
+    provider: text("provider").notNull().default("unconfigured"),
+    status: text("status").notNull().default("queued"),
+    inputStorageKey: text("input_storage_key").notNull(),
+    outputPrefix: text("output_prefix").notNull(),
+    profileJson: text("profile_json").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    lastErrorCode: text("last_error_code"),
+    requestedBy: text("requested_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("media_processing_jobs_asset_type_unique").on(
+      table.assetId,
+      table.jobType,
+    ),
+    index("media_processing_jobs_status_created_idx").on(table.status, table.createdAt),
+  ],
 );
 
 export const mediaBindings = sqliteTable(
