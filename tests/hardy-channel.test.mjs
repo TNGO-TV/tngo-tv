@@ -46,3 +46,33 @@ test("Drive intake migration contains resumable and fail-closed controls", async
   assert.match(sql, /`cursor` integer DEFAULT 0 NOT NULL/);
   assert.match(sql, /drive_intake_items_source_dedup_unique/);
 });
+
+test("Drive intake planner skips duplicates and never mutates the source", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/hardy-drive-manifest.json", import.meta.url), "utf8"));
+  const domain = await import(new URL("../lib/domain/drive-intake.ts", import.meta.url));
+  const first = manifest.items[0];
+  const plan = domain.buildResumableCopyPlan(manifest.items, 0, new Set([first.dedupKey]), 5);
+  assert.equal(plan.batch.length, 5);
+  assert.equal(plan.nextCursor, 6);
+  assert.equal(plan.deduplicated, 1);
+  assert.equal(plan.outputStatus, "draft_only");
+  assert.equal(plan.sourceMutation, false);
+  assert.equal(plan.automaticPublish, false);
+  assert.equal(domain.isAllowlistedHardyPath("Hardy Rifles/01. Strategy/plan.pdf"), false);
+});
+
+test("Hardy Studio uses owner-only persistent intake controls", async () => {
+  const [route, service, page] = await Promise.all([
+    readFile(new URL("../app/api/studio/hardy-intake/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/server/hardy-drive-intake.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/studio/hardy/page.tsx", import.meta.url), "utf8"),
+  ]);
+  assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(service, /automatic_publish = 0/);
+  assert.match(service, /automatic_syndication = 0/);
+  assert.match(service, /'classified_draft'/);
+  assert.match(service, /status = 'paused'/);
+  assert.match(service, /dedup_key/);
+  assert.match(page, /Persistent manifest classification/);
+  assert.match(page, /Process next 25/);
+});

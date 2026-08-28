@@ -1,11 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import manifest from "../../../data/hardy-drive-manifest.json";
 import "./hardy-studio.css";
 
-type IntakeState = "scan_complete" | "copy_rehearsal" | "paused" | "retrying";
+type IntakeState = "loading" | "unconfigured" | "queued" | "running" | "paused" | "failed" | "completed";
+type IntakeOverview = {
+  configured: boolean;
+  run: null | {
+    id: string;
+    status: Exclude<IntakeState, "loading" | "unconfigured">;
+    cursor: number;
+    failedItems: number;
+  };
+  itemStats: { total: number; copied: number; failed: number };
+};
 
 const allowedItems = manifest.items;
 const sampleAnalytics = [
@@ -16,23 +26,68 @@ const sampleAnalytics = [
 ] as const;
 
 export default function HardyStudioPreview() {
-  const [state, setState] = useState<IntakeState>("scan_complete");
+  const [state, setState] = useState<IntakeState>("loading");
+  const [runId, setRunId] = useState("");
   const [cursor, setCursor] = useState(0);
+  const [working, setWorking] = useState(false);
   const [filter, setFilter] = useState("all");
-  const [message, setMessage] = useState("Recursive dry-run complete. No Drive files were changed and nothing was published.");
+  const [message, setMessage] = useState("Loading the durable Drive-intake state…");
 
   const visible = useMemo(() => allowedItems.filter((item) => filter === "all" || item.classification === filter).slice(0, 12), [filter]);
   const classifications = Array.from(new Set(allowedItems.map((item) => item.classification)));
   const progress = Math.round(cursor / allowedItems.length * 100);
 
-  const startRehearsal = () => {
-    setState("copy_rehearsal");
-    setCursor(Math.min(21, allowedItems.length));
-    setMessage("Copy rehearsal prepared a resumable cursor only. Archive transfer remains disabled in this private demo.");
+  const applyOverview = useCallback((overview: IntakeOverview) => {
+    if (!overview.configured || !overview.run) {
+      setState("unconfigured");
+      setRunId("");
+      setCursor(0);
+      setMessage("The verified manifest is ready to install as a private, persistent dry-run. No Drive mutation or publication is possible.");
+      return;
+    }
+    setState(overview.run.status);
+    setRunId(overview.run.id);
+    setCursor(overview.run.cursor);
+    const messages: Record<Exclude<IntakeState, "loading" | "unconfigured">, string> = {
+      queued: "The durable run is prepared and waiting to start.",
+      running: `Manifest classification is active at item ${overview.run.cursor}. The cursor survives page reloads.`,
+      paused: `Paused safely at item ${overview.run.cursor}; the persistent cursor and deduplication keys are retained.`,
+      failed: `The run stopped safely with ${overview.run.failedItems} failed item(s). Only failed work is eligible for retry.`,
+      completed: `Persistent dry-run complete: ${overview.itemStats.total} items classified, zero Drive mutations and zero publications.`,
+    };
+    setMessage(messages[overview.run.status]);
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/studio/hardy-intake", { headers: { accept: "application/json" } })
+      .then(async (response) => {
+        const body = await response.json() as IntakeOverview & { message?: string };
+        if (!response.ok) throw new Error(body.message ?? "The intake state is unavailable.");
+        applyOverview(body);
+      })
+      .catch((error) => {
+        setState("unconfigured");
+        setMessage(error instanceof Error ? error.message : "The intake state is unavailable.");
+      });
+  }, [applyOverview]);
+
+  const runAction = async (action: "prepare" | "start" | "advance" | "pause" | "resume" | "retry") => {
+    setWorking(true);
+    try {
+      const response = await fetch("/api/studio/hardy-intake", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action, runId }),
+      });
+      const body = await response.json() as { overview?: IntakeOverview; message?: string };
+      if (!response.ok || !body.overview) throw new Error(body.message ?? "The intake action failed safely.");
+      applyOverview(body.overview);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "The intake action failed safely.");
+    } finally {
+      setWorking(false);
+    }
   };
-  const pause = () => { setState("paused"); setMessage(`Paused safely at item ${cursor}. The cursor and deduplication keys are retained.`); };
-  const resume = () => { setState("copy_rehearsal"); setCursor((value) => Math.min(value + 21, allowedItems.length)); setMessage("Resumed from the saved cursor. No source-side Drive operation is permitted."); };
-  const retry = () => { setState("retrying"); setMessage("Retry queue rebuilt from failed items only. No successful item would be copied twice."); setTimeout(() => { setState("paused"); setMessage("Retry rehearsal complete: zero failed items in the verified manifest."); }, 700); };
 
   return <main className="hardyStudioShell">
     <aside className="hardyStudioRail">
@@ -52,12 +107,15 @@ export default function HardyStudioPreview() {
         <article className="hardyStudioPanel intakePanel"><header><div><p>GOOGLE DRIVE INTAKE</p><h2>Read-only archive manifest</h2></div><span className={`intakeState ${state}`}>{state.replaceAll("_", " ")}</span></header>
           <div className="sourceBoundary"><div><span>ALLOWLISTED ROOT</span><b>Hardy Rifles</b><small>Recursive · read-only · exact folder ID retained</small></div><div className="excludedBoundary"><span>PERMANENT EXCLUSION</span><b>01. Strategy</b><small>Pruned before recursive listing</small></div></div>
           <div className="manifestNumbers"><div><strong>{manifest.summary.filesDiscovered}</strong><span>Files</span></div><div><strong>{manifest.summary.videos}</strong><span>Videos</span></div><div><strong>{manifest.summary.images}</strong><span>Images</span></div><div><strong>4.09 GB</strong><span>Discovered</span></div><div><strong>{manifest.summary.failures}</strong><span>Failures</span></div></div>
-          <div className="rehearsalProgress"><div><span>Archive-copy rehearsal</span><b>{cursor} / {allowedItems.length}</b></div><i><b style={{ width: `${progress}%` }}/></i><small>One-way private archive design · deduplication keys · resumable cursor · draft-only output</small></div>
+          <div className="rehearsalProgress"><div><span>Persistent manifest classification</span><b>{cursor} / {allowedItems.length}</b></div><i><b style={{ width: `${progress}%` }}/></i><small>D1-backed run · deduplication keys · resumable cursor · draft-only output</small></div>
           <div className="intakeControls">
-            {state === "scan_complete" && <button onClick={startRehearsal}>Prepare copy rehearsal</button>}
-            {state === "copy_rehearsal" && <button onClick={pause}>Pause</button>}
-            {state === "paused" && <button onClick={resume}>Resume</button>}
-            <button className="secondary" onClick={retry} disabled={state === "retrying"}>Retry failures</button>
+            {state === "unconfigured" && <button onClick={() => runAction("prepare")} disabled={working}>Prepare durable run</button>}
+            {state === "queued" && <button onClick={() => runAction("start")} disabled={working}>Start dry-run scan</button>}
+            {state === "running" && <button onClick={() => runAction("advance")} disabled={working}>Process next 25</button>}
+            {state === "running" && <button className="secondary" onClick={() => runAction("pause")} disabled={working}>Pause</button>}
+            {state === "paused" && <button onClick={() => runAction("resume")} disabled={working}>Resume</button>}
+            {state === "failed" && <button className="secondary" onClick={() => runAction("retry")} disabled={working}>Retry failures</button>}
+            {state === "completed" && <button className="secondary" disabled>Manifest complete</button>}
           </div><p className="intakeMessage">{message}</p>
         </article>
 
