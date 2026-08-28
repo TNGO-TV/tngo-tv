@@ -92,7 +92,7 @@ export default function HardyStudioPreview() {
   return <main className="hardyStudioShell">
     <aside className="hardyStudioRail">
       <Link className="studioBrand" href="/"><img src="/tngo-logo.png" alt="TNGO"/><span>TV</span></Link>
-      <div className="hardyStudioChannel"><div className="hardyStudioMark">H</div><div><b>HARDY RIFLES</b><small>Verified Brand</small></div></div>
+      <div className="hardyStudioChannel"><div className="hardyStudioMark"><img src="/hardy/hardy-logo-white.png" alt="Hardy — No Compromise"/></div><div><b>HARDY RIFLES</b><small>Verified Brand</small></div></div>
       <nav><a href="/studio">Platform overview</a><a className="current" href="#overview">Channel overview</a><a href="#intake">Drive intake</a><a href="#drafts">Draft library</a><a href="#analytics">Analytics preview</a><a href="#separation">Editorial separation</a></nav>
       <div className="hardyStudioRailFoot"><span>PRIVATE DEMO</span><small>Official channel workspace</small></div>
     </aside>
@@ -121,7 +121,7 @@ export default function HardyStudioPreview() {
 
         <article className="hardyStudioPanel policyPanel"><header><div><p>IMPORT POLICY</p><h2>Fail closed by default</h2></div></header>{[
           ["Drive mutation", "Blocked"], ["Automatic publishing", "Blocked"], ["External syndication", "Blocked"], ["Imported episodes", "Draft only"], ["Imported artwork", "Draft only"], ["Archive visibility", "Private"],
-        ].map(([label, value]) => <div className="policyRow" key={label}><span>{label}</span><b>{value}</b></div>)}<p>Public channel labels stay simple. Source provenance, folder IDs, manifest revisions and relationship disclosures remain available internally.</p></article>
+        ].map(([label, value]) => <div className="policyRow" key={label}><span>{label}</span><b>{value}</b></div>)}<p>Public channel labels stay simple. Source provenance, folder IDs, manifest revisions and relationship disclosures remain available internally. Completed resumable media uploads can be attached to exact Drive manifest items as private, unverified drafts.</p></article>
       </section>
 
       <section className="hardyStudioPanel draftPanel" id="drafts"><header><div><p>DRAFT LIBRARY</p><h2>Classified intake preview</h2></div><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All classifications</option>{classifications.map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></header>

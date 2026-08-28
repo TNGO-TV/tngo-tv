@@ -9,6 +9,9 @@ test("Hardy official channel contains required provenance and journeys", async (
   assert.match(source, /From Hardy Rifles’ official channel/);
   assert.match(source, /Project X Carbon Hunter/);
   assert.match(source, /Owner’s Guide/);
+  assert.match(source, /hardy-logo-white\.png/);
+  assert.match(source, /ARCHIVE SHORT · 9:16/);
+  assert.doesNotMatch(source, /hardyMark"><strong>HARDY/);
   assert.doesNotMatch(source, />Manufacturer Published</);
   assert.match(worker, /hardy-rifles/);
 });
@@ -31,11 +34,27 @@ test("Hardy manifest is allowlisted, draft-only and permanently excludes strateg
 test("Hardy playback assets are real, bounded and captioned", async () => {
   const video = await stat(new URL("../public/hardy/carbon-hunter.mp4", import.meta.url));
   const hero = await stat(new URL("../public/hardy/carbon-hunter-hero.webp", import.meta.url));
+  const logoBlack = await stat(new URL("../public/hardy/hardy-logo-black.png", import.meta.url));
+  const logoWhite = await stat(new URL("../public/hardy/hardy-logo-white.png", import.meta.url));
   const captions = await readFile(new URL("../public/hardy/carbon-hunter.vtt", import.meta.url), "utf8");
   assert.ok(video.size > 1_000_000 && video.size < 10_000_000);
   assert.ok(hero.size > 10_000);
+  assert.ok(logoBlack.size > 1_000);
+  assert.ok(logoWhite.size > 1_000);
   assert.match(captions, /^WEBVTT/);
   assert.match(captions, /Project X Carbon Hunter/);
+});
+
+test("Hardy logo and short-form format retain internal Drive provenance", async () => {
+  const provenance = JSON.parse(await readFile(new URL("../data/hardy-asset-provenance.json", import.meta.url), "utf8"));
+  const logo = provenance.assets.find((asset) => asset.role === "hardy_official_logo");
+  const short = provenance.assets.find((asset) => asset.role === "hardy_archive_short");
+  assert.equal(logo.sourceFileId, "1ofy1EGOmMpP3t622iOTgfBSMr00vrfbP");
+  assert.match(logo.extraction, /no redrawing or text substitution/i);
+  assert.equal(short.sourceDimensions, "676x1280");
+  assert.equal(short.displayPolicy, "vertical_short_only_no_16_9_crop");
+  assert.equal(provenance.policy.driveMutation, false);
+  assert.equal(provenance.policy.automaticPublish, false);
 });
 
 test("Drive intake migration contains resumable and fail-closed controls", async () => {
@@ -75,4 +94,19 @@ test("Hardy Studio uses owner-only persistent intake controls", async () => {
   assert.match(service, /dedup_key/);
   assert.match(page, /Persistent manifest classification/);
   assert.match(page, /Process next 25/);
+});
+
+test("Private archive attachment is exact, idempotent and draft-only", async () => {
+  const route = await readFile(
+    new URL("../app/api/studio/hardy-intake/items/[sourceFileId]/attach-upload/route.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(route, /uploaded_unverified/);
+  assert.match(route, /upload\.mimeType !== item\.mimeType/);
+  assert.match(route, /upload\.byteSize !== item\.byteSize/);
+  assert.match(route, /copied_draft_unverified/);
+  assert.match(route, /publicationStatus: "draft_only"/);
+  assert.match(route, /DRIVE_ITEM_ALREADY_ATTACHED/);
+  assert.match(route, /ds\.automatic_publish = 0 AND ds\.automatic_syndication = 0/);
 });

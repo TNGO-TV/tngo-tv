@@ -17,7 +17,7 @@ const collections = [
 ] as const;
 
 const titles = [
-  { title: "Project X Carbon Hunter", eyebrow: "FEATURED FILM", duration: "00:25", collection: "Hardy in the Wild", tabs: ["Featured", "Rifles", "Field Stories"], model: "Carbon Hunter", playable: true },
+  { title: "Project X Carbon Hunter", eyebrow: "ARCHIVE SHORT · 9:16", duration: "00:25", collection: "Hardy in the Wild", tabs: ["Featured", "Rifles", "Field Stories"], model: "Carbon Hunter", playable: true },
   { title: "Journey of a Receiver — Part One", eyebrow: "INSIDE HARDY", duration: "01:04", collection: "Inside Hardy", tabs: ["Featured", "Series"], model: "Project X", playable: false },
   { title: "Journey of a Receiver — Part Two", eyebrow: "INSIDE HARDY", duration: "02:13", collection: "Inside Hardy", tabs: ["Series"], model: "Project X", playable: false },
   { title: "Project X Hunter Walk-Through", eyebrow: "CLASS HARDY", duration: "02:23", collection: "Class Hardy", tabs: ["Featured", "Rifles", "Owner’s Guide"], model: "Project X Hunter", playable: false },
@@ -100,18 +100,18 @@ export default function HardyChannel() {
       <div className="hardyHeroShade"/>
       <div className="hardyHeroContent">
         <div className="hardyIdentity">
-          <div className="hardyMark"><strong>HARDY</strong><span>RIFLES</span></div>
+          <div className="hardyMark"><img src="/hardy/hardy-logo-white.png" alt="Hardy — No Compromise"/></div>
           <div><div className="verifiedBrand"><b>✓</b> Verified Brand</div><p>From Hardy Rifles’ official channel</p></div>
         </div>
         <p className="hardyKicker">THE HARDY STANDARD · NEW ZEALAND</p>
         <h1>Built light.<br/><em>Built Hardy.</em></h1>
         <p className="hardyLead">Precision hunting rifles shaped by demanding country, uncompromising engineering and the people who carry them.</p>
         <div className="hardyHeroActions">
-          <button className="hardyPrimary" onClick={openPlayer}>▶ Play featured film</button>
+          <button className="hardyPrimary" onClick={openPlayer}>▶ Play archive short</button>
           <button className="hardySecondary" onClick={toggleFollow}>{following ? "✓ Following" : "+ Follow"}</button>
           <button className="hardyIconButton" onClick={() => toggleSaved("Project X Carbon Hunter")} aria-label="Add featured film to My List">{saved.includes("Project X Carbon Hunter") ? "✓" : "+"}</button>
         </div>
-        <div className="hardyMeta"><span>PROJECT X CARBON HUNTER</span><span>24 SEC</span><span>CAPTIONS</span><span>5 CHAPTERS</span></div>
+        <div className="hardyMeta"><span>PROJECT X CARBON HUNTER</span><span>VERTICAL SHORT</span><span>24 SEC</span><span>CAPTIONS</span></div>
       </div>
       <aside className="heroRail"><span>01</span><b>CARBON HUNTER</b><small>Go lighter. Go further.</small></aside>
     </section>
@@ -129,8 +129,8 @@ export default function HardyChannel() {
       </div>
       <div className="playerInfo">
         <button className="closePlayer" onClick={() => setPlaying(false)}>Close ×</button>
-        <p className="hardyKicker">FEATURED FILM</p><h2>Project X Carbon Hunter</h2>
-        <p>Our first real Hardy archive playback: a fast field introduction to the lightweight Project X Carbon Hunter.</p>
+        <p className="hardyKicker">HARDY ARCHIVE SHORT · ORIGINAL 9:16 FORMAT</p><h2>Project X Carbon Hunter</h2>
+        <p>A real Hardy short-form field introduction to the lightweight Project X Carbon Hunter. It is displayed in its original portrait frame and is never cropped into a television-shaped master.</p>
         <h3>Chapters</h3><div className="chapterList">{chapters.map(([time, label]) => <button onClick={() => jumpTo(time)} key={time}><b>00:{String(time).padStart(2, "0")}</b><span>{label}</span></button>)}</div>
         <details><summary>Captions & on-screen transcript</summary><p>Our hunters demand the best. Compromising nothing. From .223 Rem to .300 PRC. Precision match-grade barrels. Project X Carbon Hunter.</p></details>
       </div>
