@@ -22,6 +22,13 @@
       "when": 1787874867206,
       "tag": "0002_yielding_shockwave",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1787884636101,
+      "tag": "0003_secret_absorbing_man",
+      "breakpoints": true
     }
   ]
 }

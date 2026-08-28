@@ -15,12 +15,12 @@ export const launchManufacturerChannels = [
     slug: "hardy-rifles",
     name: "Hardy Rifles",
     description:
-      "Manufacturer-published programming and the launch archive pilot for video, explainers and brand media from Hardy Rifles.",
+      "Hardy Rifles’ official channel for product films, owner education, engineering explainers and stories from the field.",
     relationshipDisclosure:
       "A company related to TNGO is Hardy Rifles' U.S. distributor. This commercial relationship does not control TNGO editorial coverage.",
     defaultDisclosure:
-      "Produced and supplied by Hardy Rifles; manufacturer-published content.",
-    pilotLabel: "Archive pilot next",
+      "From Hardy Rifles’ official channel. Source provenance retained internally.",
+    pilotLabel: "Verified Brand",
   },
   {
     id: "channel_manufacturer_c0628219d1c60484",

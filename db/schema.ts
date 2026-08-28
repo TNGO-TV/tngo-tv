@@ -689,3 +689,145 @@ export const outboxEvents = sqliteTable(
   },
   (table) => [index("outbox_events_pending_idx").on(table.processedAt, table.availableAt)],
 );
+
+export const driveIntakeSources = sqliteTable(
+  "drive_intake_sources",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull().default("google_drive"),
+    rootFolderId: text("root_folder_id").notNull(),
+    rootPath: text("root_path").notNull(),
+    allowlistJson: text("allowlist_json").notNull(),
+    exclusionsJson: text("exclusions_json").notNull(),
+    accessMode: text("access_mode").notNull().default("read_only"),
+    archiveVisibility: text("archive_visibility").notNull().default("private"),
+    importedContentStatus: text("imported_content_status").notNull().default("draft_only"),
+    automaticPublish: integer("automatic_publish", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    automaticSyndication: integer("automatic_syndication", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    status: text("status").notNull().default("configured"),
+    manifestSha256: text("manifest_sha256"),
+    manifestItemCount: integer("manifest_item_count").notNull().default(0),
+    manifestBytes: integer("manifest_bytes").notNull().default(0),
+    lastScannedAt: text("last_scanned_at"),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("drive_intake_sources_channel_root_unique").on(
+      table.channelId,
+      table.rootFolderId,
+    ),
+    index("drive_intake_sources_org_status_idx").on(table.organizationId, table.status),
+  ],
+);
+
+export const driveIntakeRuns = sqliteTable(
+  "drive_intake_runs",
+  {
+    id: text("id").primaryKey(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => driveIntakeSources.id, { onDelete: "restrict" }),
+    mode: text("mode").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    status: text("status").notNull().default("queued"),
+    cursor: integer("cursor").notNull().default(0),
+    discoveredItems: integer("discovered_items").notNull().default(0),
+    classifiedItems: integer("classified_items").notNull().default(0),
+    queuedItems: integer("queued_items").notNull().default(0),
+    copiedItems: integer("copied_items").notNull().default(0),
+    deduplicatedItems: integer("deduplicated_items").notNull().default(0),
+    failedItems: integer("failed_items").notNull().default(0),
+    lastErrorCode: text("last_error_code"),
+    startedBy: text("started_by").notNull(),
+    startedAt: text("started_at").notNull(),
+    pausedAt: text("paused_at"),
+    completedAt: text("completed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("drive_intake_runs_source_key_unique").on(
+      table.sourceId,
+      table.idempotencyKey,
+    ),
+    index("drive_intake_runs_source_status_idx").on(table.sourceId, table.status),
+  ],
+);
+
+export const driveIntakeItems = sqliteTable(
+  "drive_intake_items",
+  {
+    id: text("id").primaryKey(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => driveIntakeSources.id, { onDelete: "restrict" }),
+    sourceFileId: text("source_file_id").notNull(),
+    sourcePath: text("source_path").notNull(),
+    title: text("title").notNull(),
+    mimeType: text("mime_type").notNull(),
+    byteSize: integer("byte_size"),
+    sourceModifiedAt: text("source_modified_at"),
+    classification: text("classification").notNull(),
+    collection: text("collection").notNull(),
+    modelTagsJson: text("model_tags_json").notNull().default("[]"),
+    dedupKey: text("dedup_key").notNull(),
+    status: text("status").notNull().default("discovered"),
+    archiveAssetId: text("archive_asset_id").references(() => mediaAssets.id, {
+      onDelete: "restrict",
+    }),
+    draftEntityType: text("draft_entity_type"),
+    draftEntityId: text("draft_entity_id"),
+    attemptCount: integer("attempt_count").notNull().default(0),
+    lastErrorCode: text("last_error_code"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("drive_intake_items_source_file_unique").on(
+      table.sourceId,
+      table.sourceFileId,
+    ),
+    uniqueIndex("drive_intake_items_source_dedup_unique").on(
+      table.sourceId,
+      table.dedupKey,
+    ),
+    index("drive_intake_items_source_status_idx").on(table.sourceId, table.status),
+    index("drive_intake_items_collection_idx").on(table.sourceId, table.collection),
+  ],
+);
+
+export const driveIntakeEvents = sqliteTable(
+  "drive_intake_events",
+  {
+    id: text("id").primaryKey(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => driveIntakeSources.id, { onDelete: "restrict" }),
+    runId: text("run_id")
+      .notNull()
+      .references(() => driveIntakeRuns.id, { onDelete: "restrict" }),
+    itemId: text("item_id").references(() => driveIntakeItems.id, {
+      onDelete: "restrict",
+    }),
+    eventType: text("event_type").notNull(),
+    payloadJson: text("payload_json").notNull().default("{}"),
+    actorEmail: text("actor_email").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("drive_intake_events_run_created_idx").on(table.runId, table.createdAt),
+    index("drive_intake_events_item_created_idx").on(table.itemId, table.createdAt),
+  ],
+);

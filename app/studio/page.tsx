@@ -218,6 +218,7 @@ export default function StudioPage() {
         </Link>
         <nav className="studioNav" aria-label="Studio navigation">
           <a className="current" href="#overview">Overview</a>
+          <Link href="/studio/hardy">Hardy Studio</Link>
           <a href="#pipeline">Content pipeline</a>
           <Link href="/studio/intake">Media intake</Link>
           <a href="#channels">Channels</a>
