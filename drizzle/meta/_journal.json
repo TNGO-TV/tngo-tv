@@ -57,6 +57,13 @@
       "when": 1788003673115,
       "tag": "0007_petite_big_bertha",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1788020057153,
+      "tag": "0008_loud_pride",
+      "breakpoints": true
     }
   ]
 }

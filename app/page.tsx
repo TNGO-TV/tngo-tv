@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { HomeMediaPlayer } from "./home-media-player";
+import { HomepagePartnerSlot } from "./homepage-partner-slot";
 
 type FoundingBrandChannel = {
   id: string;
@@ -139,20 +141,34 @@ export default function Home() {
           <p>TNGO’s embedded player keeps the programme, source label, captions, disclosures and next episode together—without sending the audience to a general video platform.</p>
           <div className="playerFacts"><span>Embedded first-party experience</span><span>Captions and chapter-ready</span><span>Official and editorial labels retained</span></div>
         </div>
-        <div className="playerFrame">
-          <div className="playerChrome"><span><i /> TNGO PLAYER</span><b>SYSTEM PREVIEW</b></div>
-          <video controls preload="metadata" playsInline>
-            <source src="/tngo-system-test.mp4" type="video/mp4" />
-            <track default kind="captions" src="/tngo-system-test.vtt" srcLang="en" label="English" />
-          </video>
-          <div className="playerMeta"><div><small>TNGO SYSTEM PREVIEW</small><strong>Independent playback, built in.</strong></div><span>Captioned · First party</span></div>
-        </div>
+        <HomeMediaPlayer
+          eyebrow="TNGO SYSTEM PREVIEW"
+          title="Independent playback, built in."
+          source="/tngo-system-test.mp4"
+          captions="/tngo-system-test.vtt"
+        />
       </section>
 
       <section className="embedProposition">
         <div><p className="eyebrow">THE BLACK SCREEN ENDS HERE</p><h2>Your channel.<br />On your website.</h2></div>
         <div><p>Embed the TNGO player into your own website and carry a live feed directly from your official TNGO channel—without handing the audience journey back to a platform that suppresses firearms content.</p><p>Independent servers. Independent video feeds. A network founded on the principles of freedom.</p><span>EMBEDDED TNGO PLAYER · OFFICIAL SOURCE LABELS RETAINED · OWNER-CONTROLLED RELEASE</span></div>
       </section>
+
+      <section className="originSection" id="tngo-origin">
+        <div className="originIntro">
+          <p className="eyebrow red">TNGO ORIGIN</p>
+          <h2>Original programming.<br />Owned signal.</h2>
+          <p>Our exclusive TNGO produced original programming. More information coming soon.</p>
+          <span>TRAILER BAY · OWNER-CONTROLLED RELEASE · NO PLACEHOLDER FILM</span>
+        </div>
+        <HomeMediaPlayer
+          eyebrow="TNGO ORIGIN"
+          title="Exclusive programming starts here."
+          pendingLabel="Trailers coming soon"
+        />
+      </section>
+
+      <HomepagePartnerSlot slot="home_after_origin" enabled={accepted} />
 
       <section className="content">
         <Heading kicker="START HERE" title="Work worth watching." side="Illustrative formats are clearly marked until reviewed programming is released." />
@@ -234,10 +250,26 @@ export default function Home() {
       </section>
 
       <section className="sports" id="shooting-sports">
-        <p className="eyebrow red">SHOOTING SPORTS</p><h2>Competition deserves a permanent home.</h2>
-        <p className="sportsLead">TNGO puts real effort behind outdoor life—from shooting sports, hunting and fishing to cooking, health and the culture around them.</p>
-        <div className="sportsGrid"><article><b>01</b><h3>Matches</h3><p>Event coverage and recaps designed around the stage, squad and athlete—not an algorithmic clip feed.</p></article><article><b>02</b><h3>Athletes</h3><p>Creator-owned profiles, training stories and season-long context across disciplines.</p></article><article><b>03</b><h3>Outdoor life</h3><p>Hunting, fishing, cooking, health and responsible ownership belong in the same active community.</p></article></div>
+        <p className="eyebrow red">SHOOTING SPORTS</p><h2>Your freedom. Your sport. A permanent home.</h2>
+        <p className="sportsLead">While traditional media frown on your freedom, we embrace your right to protect and compete. From live events to magazine shows, reality series to discussions with leading experts and professional shooters, TNGO is not just a media platform, it is a dedicated community hell bent on keeping citizens across the world responsibly armed and ready.</p>
+        <div className="sportsGrid"><article><b>01</b><h3>Live competition</h3><p>Event coverage and recaps designed around the stage, squad and athlete—not an algorithmic clip feed.</p></article><article><b>02</b><h3>Original shows</h3><p>Magazine programmes and reality series that give disciplines, clubs and competitors room to breathe.</p></article><article><b>03</b><h3>Expert voices</h3><p>Discussions with leading experts and professional shooters, grounded in responsible readiness.</p></article></div>
       </section>
+
+      <section className="huntingSection" id="hunting-the-world">
+        <div>
+          <p className="eyebrow">HUNTING THE WORLD</p>
+          <h2>The world beyond<br />the firing line.</h2>
+        </div>
+        <div>
+          <p>A dedicated channel exploring the world of hunting, including magazine shows, real live hunts, original programming, advice and everything in between.</p>
+          <div className="huntingSignal"><span>FIELD STORIES</span><span>REAL HUNTS</span><span>ORIGINAL PROGRAMMING</span><span>PRACTICAL ADVICE</span></div>
+        </div>
+      </section>
+
+      <div className="partnerPlacementPair">
+        <HomepagePartnerSlot slot="home_after_hunting" enabled={accepted} />
+        <HomepagePartnerSlot slot="home_before_events" enabled={accepted} />
+      </div>
 
       <section className="cta" id="events">
         <p className="eyebrow">EVENTS · FOUNDING ACCESS</p><h2>Live gatherings.<br />Independent signal.</h2>

@@ -1,7 +1,10 @@
 import { getD1 } from "../../../../db";
 import officialChannelMedia from "../../../../data/official-channel-media.json";
 import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
+import { housePartnerMessages } from "../../../../lib/domain/partner-messages";
+import { sha256Hex } from "../../../../lib/server/crypto";
 import { requireActor, requireSameOrigin, requestId } from "../../../../lib/server/request";
+import { requireStudioOwner } from "../../../../lib/server/studio";
 
 const destinations = [
   ["destination_tngo", "TNGO first-party", "tngo", "owned", "ready", "first_party"],
@@ -18,8 +21,26 @@ export async function POST(request: Request) {
   if (auth.response) return auth.response;
 
   const db = getD1();
+  const ownerCount = await db
+    .prepare(`
+      SELECT COUNT(*) AS count
+      FROM organization_memberships
+      WHERE organization_id = 'org_tngo'
+        AND status = 'active' AND role IN ('owner', 'platform_owner')
+    `)
+    .first<{ count: number }>();
+  if (Number(ownerCount?.count ?? 0) > 0) {
+    const owner = await requireStudioOwner(request);
+    if (owner.response) return owner.response;
+  }
   const now = new Date().toISOString();
   const rid = requestId(request);
+  const partnerSeeds = await Promise.all(
+    housePartnerMessages.map(async (message) => ({
+      ...message,
+      requestSha256: await sha256Hex(JSON.stringify(message)),
+    })),
+  );
   const statements = [
     db
       .prepare(`
@@ -198,6 +219,43 @@ export async function POST(request: Request) {
         `)
         .bind(id, "org_tngo", name, provider, authMode, status, policyMode, now, now),
     ),
+    ...partnerSeeds.map((message) =>
+      db
+        .prepare(`
+          INSERT OR IGNORE INTO partner_messages
+            (id, organization_id, internal_name, partner_name, disclosure_label,
+             headline, body, cta_label, desktop_asset_id, alt_text,
+             destination_url, destination_host, slot_key, position,
+             presentation_theme, status, starts_at, ends_at,
+             create_idempotency_key, create_request_sha256, version,
+             created_by, updated_by, created_at, updated_at, archived_at, deleted_at)
+          VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                  1, 'system@tngotv.com', 'system@tngotv.com', ?, ?, NULL, NULL)
+        `)
+        .bind(
+          message.id,
+          message.internalName,
+          message.partnerName,
+          message.disclosureLabel,
+          message.headline,
+          message.body,
+          message.ctaLabel,
+          message.desktopAssetId,
+          message.altText,
+          message.destinationUrl,
+          message.destinationHost,
+          message.slotKey,
+          message.position,
+          message.presentationTheme,
+          message.status,
+          message.startsAt,
+          message.endsAt,
+          message.createIdempotencyKey,
+          message.requestSha256,
+          now,
+          now,
+        ),
+    ),
     db
       .prepare(`
         INSERT INTO audit_events
@@ -218,6 +276,7 @@ export async function POST(request: Request) {
           channels: 3 + launchManufacturerChannels.length,
           hierarchy: "Academy > Firearms 101",
           officialChannelMedia: officialChannelMedia.summary,
+          partnerMessages: partnerSeeds.length,
         }),
         now,
       ),

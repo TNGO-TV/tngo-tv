@@ -222,6 +222,7 @@ export default function StudioPage() {
           <Link href="/studio/hardy">Hardy Studio</Link>
           <a href="#pipeline">Content pipeline</a>
           <Link href="/studio/intake">Media intake</Link>
+          <Link href="/studio/partners">Partner messages</Link>
           <a href="#channels">Channels</a>
           <a href="#distribution">Distribution</a>
           <a href="#audit">Audit journal</a>
@@ -242,6 +243,7 @@ export default function StudioPage() {
             <Link href="/">Viewer experience</Link>
             <Link className="livingRoomLink" href="/tv">Living-room test</Link>
             <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
+            <Link className="livingRoomLink" href="/studio/partners">Manage placements</Link>
             {overview.initialized && (
               <button type="button" onClick={setup} disabled={working}>
                 {working ? "Syncing…" : "Sync official media"}

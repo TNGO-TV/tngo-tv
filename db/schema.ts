@@ -219,6 +219,106 @@ export const mediaAssets = sqliteTable(
   (table) => [index("media_assets_org_status_idx").on(table.organizationId, table.status)],
 );
 
+export const partnerMessages = sqliteTable(
+  "partner_messages",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    internalName: text("internal_name").notNull(),
+    partnerName: text("partner_name").notNull(),
+    disclosureLabel: text("disclosure_label").notNull().default("partner_message"),
+    headline: text("headline").notNull(),
+    body: text("body").notNull().default(""),
+    ctaLabel: text("cta_label").notNull().default(""),
+    desktopAssetId: text("desktop_asset_id").references(() => mediaAssets.id, {
+      onDelete: "restrict",
+    }),
+    altText: text("alt_text").notNull().default(""),
+    destinationUrl: text("destination_url"),
+    destinationHost: text("destination_host"),
+    slotKey: text("slot_key").notNull(),
+    position: integer("position").notNull().default(0),
+    presentationTheme: text("presentation_theme").notNull().default("signal"),
+    status: text("status").notNull().default("draft"),
+    startsAt: text("starts_at"),
+    endsAt: text("ends_at"),
+    createIdempotencyKey: text("create_idempotency_key").notNull(),
+    createRequestSha256: text("create_request_sha256").notNull(),
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    archivedAt: text("archived_at"),
+    deletedAt: text("deleted_at"),
+  },
+  (table) => [
+    check(
+      "partner_messages_disclosure_check",
+      sql`${table.disclosureLabel} IN ('partner_message', 'presented_by', 'tngo_house_message')`,
+    ),
+    check(
+      "partner_messages_slot_check",
+      sql`${table.slotKey} IN ('home_after_origin', 'home_after_hunting', 'home_before_events')`,
+    ),
+    check(
+      "partner_messages_theme_check",
+      sql`${table.presentationTheme} IN ('signal', 'field', 'studio')`,
+    ),
+    check(
+      "partner_messages_status_check",
+      sql`${table.status} IN ('draft', 'scheduled', 'active', 'paused', 'archived', 'deleted')`,
+    ),
+    check("partner_messages_position_check", sql`${table.position} >= 0`),
+    check("partner_messages_version_check", sql`${table.version} >= 1`),
+    uniqueIndex("partner_messages_creator_idempotency_unique").on(
+      table.organizationId,
+      table.createdBy,
+      table.createIdempotencyKey,
+    ),
+    index("partner_messages_live_slot_idx").on(
+      table.organizationId,
+      table.slotKey,
+      table.status,
+      table.position,
+    ),
+  ],
+);
+
+export const partnerEvents = sqliteTable(
+  "partner_events",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    messageId: text("message_id")
+      .notNull()
+      .references(() => partnerMessages.id, { onDelete: "restrict" }),
+    messageVersion: integer("message_version").notNull(),
+    slotKey: text("slot_key").notNull(),
+    eventType: text("event_type").notNull(),
+    pagePath: text("page_path").notNull().default("/"),
+    requestId: text("request_id").notNull(),
+    dedupeKey: text("dedupe_key").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "partner_events_type_check",
+      sql`${table.eventType} IN ('impression', 'click')`,
+    ),
+    uniqueIndex("partner_events_dedupe_unique").on(table.dedupeKey),
+    index("partner_events_message_created_idx").on(
+      table.messageId,
+      table.eventType,
+      table.createdAt,
+    ),
+  ],
+);
+
 export const officialChannelMedia = sqliteTable(
   "official_channel_media",
   {

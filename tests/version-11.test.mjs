@@ -49,16 +49,19 @@ test("Version 11 migrations are additive and idempotent", async () => {
   const v11Media = (await read("../drizzle/0005_needy_black_tom.sql")).replaceAll("--> statement-breakpoint", "");
   const v11Presentation = (await read("../drizzle/0006_sleepy_wraith.sql")).replaceAll("--> statement-breakpoint", "");
   const v11Playback = (await read("../drizzle/0007_petite_big_bertha.sql")).replaceAll("--> statement-breakpoint", "");
+  const v11Partners = (await read("../drizzle/0008_loud_pride.sql")).replaceAll("--> statement-breakpoint", "");
 
   db.exec(v11Channels);
   db.exec(v11Media);
   db.exec(v11Presentation);
   db.exec(v11Playback);
+  db.exec(v11Partners);
   const firstState = databaseState(db);
   db.exec(v11Channels);
   db.exec(v11Media);
   db.exec(v11Presentation);
   db.exec(v11Playback);
+  db.exec(v11Partners);
   const secondState = databaseState(db);
 
   assert.deepEqual(secondState, firstState, "a second Version 11 migration pass must not change rows or versions");
@@ -109,13 +112,26 @@ test("Version 11 migrations are additive and idempotent", async () => {
     version: 7,
   });
 
+  const placements = db.prepare(`
+    SELECT id, slot_key, disclosure_label, status, desktop_asset_id
+    FROM partner_messages
+    ORDER BY slot_key
+  `).all();
+  assert.deepEqual(placements.map((row) => ({ ...row })), [
+    { id: "partner_house_field_v11", slot_key: "home_after_hunting", disclosure_label: "tngo_house_message", status: "active", desktop_asset_id: null },
+    { id: "partner_house_origin_v11", slot_key: "home_after_origin", disclosure_label: "tngo_house_message", status: "active", desktop_asset_id: null },
+    { id: "partner_house_brands_v11", slot_key: "home_before_events", disclosure_label: "tngo_house_message", status: "active", desktop_asset_id: null },
+  ]);
+
   db.close();
 });
 
 test("Version 11 homepage implements the supplied brief and recorded adjustments", async () => {
-  const [homepage, styles, manufacturerConfig, apiContract] = await Promise.all([
+  const [homepage, styles, player, placements, manufacturerConfig, apiContract] = await Promise.all([
     read("../app/page.tsx"),
     read("../app/v11.css"),
+    read("../app/home-media-player.tsx"),
+    read("../app/homepage-partner-slot.tsx"),
     read("../lib/domain/manufacturer-channels.ts"),
     read("../contracts/tngo-platform.openapi.yaml"),
   ]);
@@ -137,11 +153,88 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(homepage, /ILLUSTRATIVE OPEN SCORECARD/);
   assert.match(styles, /\.playerSection/);
   assert.match(styles, /\.brandBenefits/);
+  assert.match(homepage, /TNGO ORIGIN/);
+  assert.match(homepage, /Our exclusive TNGO produced original programming\. More information coming soon\./);
+  assert.match(homepage, /Trailers coming soon/);
+  assert.match(player, /poster="\/tngo-logo\.png"/);
+  assert.match(player, /homePlayerPlayCue/);
+  assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
+  assert.doesNotMatch(player, /autoPlay|autoplay/);
+  assert.match(homepage, /While traditional media frown on your freedom/);
+  assert.match(homepage, /hell bent on keeping citizens across the world responsibly armed and ready/);
+  const sportsPosition = homepage.indexOf('id="shooting-sports"');
+  const huntingPosition = homepage.indexOf('id="hunting-the-world"');
+  assert.ok(sportsPosition > -1 && huntingPosition > sportsPosition, "Hunting the World must immediately follow Shooting Sports");
+  assert.match(homepage.slice(sportsPosition, huntingPosition), /Expert voices/);
+  assert.doesNotMatch(homepage.slice(sportsPosition, huntingPosition), /Outdoor life/);
+  assert.match(homepage, /A dedicated channel exploring the world of hunting, including magazine shows, real live hunts, original programming, advice and everything in between\./);
+  for (const slot of ["home_after_origin", "home_after_hunting", "home_before_events"]) {
+    assert.match(homepage, new RegExp(`slot="${slot}"`));
+  }
+  assert.match(placements, /IntersectionObserver/);
+  assert.match(placements, /intersectionRatio >= 0\.5/);
+  assert.match(placements, /1_000/);
+  assert.match(styles, /header nav > a,[\s\S]*?font-size:\s*14px/);
+  assert.match(styles, /@media \(max-width: 1100px\)[\s\S]*?font-size:\s*13px/);
+  assert.doesNotMatch(styles, /header nav > a,[\s\S]{0,180}?font-size:\s*10px/);
+  assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?header nav \{[\s\S]*?display:\s*flex/);
+  assert.match(styles, /\.academyNav\[open\][\s\S]*?display:\s*flex/);
+  assert.match(styles, /\.partnerPlacementPair \.homepagePartnerPlacement:only-child/);
   assert.doesNotMatch(homepage, /slice\(0,\s*1\)/);
   assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 4);
   assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 4);
   assert.match(apiContract, /https:\/\/tngotv\.com\/api/);
   assert.doesNotMatch(apiContract, /tngo\.tv/);
+});
+
+test("first-party homepage placements are owner-controlled and fail closed", async () => {
+  const [schema, migration, listRoute, detailRoute, uploadRoute, publicRoute, publicAsset, impression, click, studioPage] = await Promise.all([
+    read("../db/schema.ts"),
+    read("../drizzle/0008_loud_pride.sql"),
+    read("../app/api/studio/partner-messages/route.ts"),
+    read("../app/api/studio/partner-messages/[messageId]/route.ts"),
+    read("../app/api/studio/partner-assets/route.ts"),
+    read("../app/api/v1/partners/home/route.ts"),
+    read("../app/api/v1/partners/assets/[assetId]/route.ts"),
+    read("../app/api/v1/partners/[messageId]/impression/route.ts"),
+    read("../app/api/v1/partners/[messageId]/click/route.ts"),
+    read("../app/studio/partners/page.tsx"),
+  ]);
+
+  assert.match(schema, /export const partnerMessages = sqliteTable/);
+  assert.match(schema, /export const partnerEvents = sqliteTable/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS `partner_messages`/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS `partner_events`/);
+  assert.match(migration, /INSERT OR IGNORE INTO `partner_messages`/);
+  assert.equal((migration.match(/'tngo_house_message'/g) ?? []).length >= 3, true);
+  assert.match(listRoute, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(listRoute, /INSERT OR IGNORE INTO partner_messages/);
+  assert.match(listRoute, /createdNow/);
+  assert.match(detailRoute, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(uploadRoute, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(uploadRoute, /partner_banner_image/);
+  assert.match(uploadRoute, /PNG, JPEG or WebP/);
+  assert.match(uploadRoute, /SVG, GIF and HTML are not accepted/);
+  assert.match(uploadRoute, /pngDimensions/);
+  assert.match(uploadRoute, /jpegDimensions/);
+  assert.match(uploadRoute, /webpDimensions/);
+  assert.match(uploadRoute, /validDimensions/);
+  assert.match(publicRoute, /pm\.status IN \('active', 'scheduled'\)/);
+  assert.match(publicRoute, /pm\.starts_at IS NULL OR pm\.starts_at <= \?/);
+  assert.match(publicRoute, /pm\.ends_at IS NULL OR pm\.ends_at > \?/);
+  assert.match(publicAsset, /pm\.status IN \('active', 'scheduled'\)/);
+  assert.match(impression, /requireSameOrigin/);
+  assert.match(impression, /INSERT OR IGNORE INTO partner_events/);
+  assert.match(click, /SELECT destination_url AS destinationUrl/);
+  assert.doesNotMatch(publicRoute, /dangerouslySetInnerHTML|script|remote.*creative/i);
+  assert.match(studioPage, /New message/);
+  assert.match(studioPage, /Pause/);
+  assert.match(studioPage, /Archive/);
+  assert.match(studioPage, /Delete/);
+  assert.match(studioPage, /type="datetime-local"/);
+  assert.match(studioPage, /URL\.createObjectURL/);
+  assert.match(studioPage, /setForm\(emptyForm\(\)\)/);
+  assert.doesNotMatch(`${studioPage}\n${publicRoute}`, /dangerouslySetInnerHTML/);
 });
 
 test("official brand libraries are database-controlled, private and source-labelled", async () => {
@@ -259,5 +352,7 @@ function databaseState(db) {
     hierarchy: db.prepare("SELECT * FROM channel_hierarchy ORDER BY id").all(),
     disclosures: db.prepare("SELECT id, channel_id, disclosure_kind, disclosure_text, version, status FROM channel_relationship_disclosures ORDER BY id").all(),
     audits: db.prepare("SELECT id, action, payload_json FROM audit_events ORDER BY id").all(),
+    partnerMessages: db.prepare("SELECT id, slot_key, status, version FROM partner_messages ORDER BY id").all(),
+    partnerEvents: db.prepare("SELECT id, message_id, event_type FROM partner_events ORDER BY id").all(),
   };
 }
