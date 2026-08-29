@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { HomeMediaPlayer } from "./home-media-player";
 import { HomepagePartnerSlot } from "./homepage-partner-slot";
+import { SiteHeader } from "./site-header";
 
 type FoundingBrandChannel = {
   id: string;
@@ -64,6 +65,15 @@ export default function Home() {
   const [channelState, setChannelState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   useEffect(() => {
+    let ageFrame: number | null = null;
+    try {
+      if (window.sessionStorage.getItem("tngo-age-confirmed") === "yes") {
+        ageFrame = window.requestAnimationFrame(() => setAccepted(true));
+      }
+    } catch {
+      // A private browsing policy may disable session storage; the gate still works in memory.
+    }
+
     let active = true;
     fetch("/api/v1/channels/founding-brands", { cache: "no-store" })
       .then(async (response) => {
@@ -78,8 +88,18 @@ export default function Home() {
       .catch(() => active && setChannelState("unavailable"));
     return () => {
       active = false;
+      if (ageFrame !== null) window.cancelAnimationFrame(ageFrame);
     };
   }, []);
+
+  function acceptAgeGate() {
+    try {
+      window.sessionStorage.setItem("tngo-age-confirmed", "yes");
+    } catch {
+      // Keep the current in-memory acceptance when session storage is unavailable.
+    }
+    setAccepted(true);
+  }
 
   return (
     <main>
@@ -90,33 +110,13 @@ export default function Home() {
             <p className="eyebrow">INDEPENDENT 2A MEDIA</p>
             <h1>Built for Freedom.<br />Built for Independence.<br />Built for Shooters.</h1>
             <p>TNGO TV contains firearms-related media and is intended for viewers aged 18 and older. It does not facilitate firearm or ammunition sales.</p>
-            <button onClick={() => setAccepted(true)}>I am 18 or older <b>→</b></button>
+            <button onClick={acceptAgeGate}>I am 18 or older <b>→</b></button>
             <small>By entering, you agree to responsible-use and community standards.</small>
           </div>
         </div>
       )}
 
-      <header>
-        <a className="brand" href="#top" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
-          <span>TV</span>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a href="#watch">Watch</a>
-          <details className="academyNav">
-            <summary>Academy</summary>
-            <div><a href="#firearms-101">Firearms 101</a></div>
-          </details>
-          <a href="#creators">Creators</a>
-          <a href="#brands">Brands</a>
-          <a href="#shooting-sports">Shooting Sports</a>
-          <a href="#events">Events</a>
-        </nav>
-        <div className="headActions">
-          <a className="studioNavLink" href="/studio">Studio</a>
-          <a className="join" href="#events">Join TNGO</a>
-        </div>
-      </header>
+      <SiteHeader home />
 
       <section className="hero" id="top">
         <div className="signal"><span /> TNGO TV · OWNER PREVIEW</div>

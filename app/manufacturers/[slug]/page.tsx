@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getVerifiedFoundingBrandChannels } from "../../../lib/server/founding-brand-channels";
 import { BrandContactForm } from "../brand-contact-form";
@@ -18,18 +17,6 @@ export default async function OfficialBrandChannelPage({
 
   return (
     <main className="officialChannelPage">
-      <header className="officialTopbar">
-        <Link className="officialTngoBrand" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
-          <span>TV</span>
-        </Link>
-        <nav aria-label="Official channel navigation">
-          <Link href="/#brands">Brands</Link>
-          <Link href="/#academy">Academy</Link>
-          <Link href="/#creators">Creators</Link>
-        </nav>
-      </header>
-
       <section className="officialHero">
         <img className="officialHeroImage" src={channel.hero.image} alt={channel.hero.alt} style={{ objectPosition: channel.hero.position }} />
         <div className="officialHeroShade" />

@@ -85,6 +85,10 @@
   gap: 32px;
   justify-content: space-between;
   margin-bottom: 26px;
+  min-height: 0;
+  position: static;
+  top: auto;
+  z-index: auto;
 }
 
 .officialFilmSectionHead > div {
@@ -165,8 +169,16 @@
   width: 100%;
 }
 
-.officialMediaVisual:hover > img {
+.officialFilmReady .officialMediaVisual:hover > img {
   transform: scale(1.035);
+}
+
+.officialMediaVisualPending {
+  cursor: default;
+}
+
+.officialFilmPending .officialMediaVisual > img {
+  filter: saturate(0.84) brightness(0.82);
 }
 
 .officialMediaType {
@@ -266,6 +278,40 @@
   background: #111;
 }
 
+.officialPendingCue {
+  align-items: center;
+  background: rgba(9, 11, 10, 0.9);
+  bottom: 10px;
+  display: flex;
+  gap: 7px;
+  padding: 6px 9px 6px 6px;
+  position: absolute;
+  right: 10px;
+  z-index: 3;
+}
+
+.officialPendingCue i {
+  align-items: center;
+  border: 1px solid #aab1aa;
+  border-radius: 50%;
+  color: #d8ded8;
+  display: flex;
+  font-size: 12px;
+  font-style: normal;
+  height: 25px;
+  justify-content: center;
+  width: 25px;
+}
+
+.officialPendingCue em {
+  color: #d8ded8;
+  font-size: 7px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .officialMediaVisual:hover .officialPlayCue em,
 .officialMediaVisual:focus-visible .officialPlayCue em {
   color: #d8ff55;
@@ -311,6 +357,23 @@
   font-size: 10px;
   font-weight: 700;
   margin: 0;
+}
+
+.officialPlaybackState {
+  border-left: 2px solid #7b837c;
+  color: #a8afa8;
+  display: block;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  margin-top: 12px;
+  padding-left: 9px;
+  text-transform: uppercase;
+}
+
+.officialPlaybackState.ready {
+  border-left-color: #d8ff55;
+  color: #d8ff55;
 }
 
 .officialLibraryStatus {
@@ -461,7 +524,11 @@
   border-bottom: 1px solid #303631;
   display: flex;
   justify-content: space-between;
+  min-height: 0;
   padding: 15px 18px;
+  position: static;
+  top: auto;
+  z-index: auto;
 }
 
 .officialPlayerHead > div {
@@ -591,13 +658,13 @@
   width: 100%;
 }
 
-.officialPlayerStage.pending > img {
+.officialPlayerStage.error > img {
   filter: brightness(0.42);
   object-fit: cover;
   transform: scale(1.015);
 }
 
-.officialPlayerPending {
+.officialPlayerError {
   left: 50%;
   max-width: 460px;
   position: absolute;
@@ -607,7 +674,7 @@
   width: calc(100% - 48px);
 }
 
-.officialPlayerPending span {
+.officialPlayerError span {
   color: #d8ff55;
   font-size: 8px;
   font-weight: 900;
@@ -615,7 +682,7 @@
   text-transform: uppercase;
 }
 
-.officialPlayerPending strong {
+.officialPlayerError strong {
   display: block;
   font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(25px, 4vw, 48px);
@@ -625,7 +692,7 @@
   text-transform: uppercase;
 }
 
-.officialPlayerPending p {
+.officialPlayerError p {
   color: #d1d5d1;
   font-size: 11px;
   line-height: 1.6;

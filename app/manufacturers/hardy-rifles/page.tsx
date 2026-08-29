@@ -35,11 +35,6 @@ export default function HardyChannel() {
 
   return (
     <main className="hardyPage">
-      <header className="hardyTopbar">
-        <Link className="tngoBrand" href="/" aria-label="TNGO TV home"><img src="/tngo-logo.png" alt="TNGO" /><span>TV</span></Link>
-        <nav aria-label="Hardy official channel navigation"><a href="#meet-the-line-up">Meet the line up</a><a href="#how-it-s-made">How it’s made</a><a href="#class-hardy">Class Hardy</a><a href="#hardy-contact">Contact</a></nav>
-      </header>
-
       <section className="hardyHero">
         <img className="hardyHeroImage" src="/hardy/carbon-hunter-hero.webp" alt="Hardy Carbon Hunter rifle in a dark studio setting" />
         <div className="hardyHeroShade" />
@@ -59,6 +54,7 @@ export default function HardyChannel() {
         <a href="#meet-the-line-up"><span>01</span><b>Meet the line up</b><small>Rifles, walk-throughs and introductions</small></a>
         <a href="#how-it-s-made"><span>02</span><b>How it’s made</b><small>Receivers, barrels and precision engineering</small></a>
         <a href="#class-hardy"><span>03</span><b>Class Hardy</b><small>Knowledge, field stories and owner education</small></a>
+        <a href="#hardy-contact"><span>04</span><b>Contact Hardy</b><small>Send an enquiry to the official channel team</small></a>
       </nav>
 
       {playing && (

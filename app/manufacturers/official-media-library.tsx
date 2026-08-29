@@ -28,7 +28,16 @@ type MediaItem = {
 
 type LibraryResponse = {
   channel: { name: string; disclosure: string };
-  counts: { videos: number; images: number; sourceRecords: number; videoSourceRecords: number; aliases: number };
+  counts: {
+    videos: number;
+    playableVideos: number;
+    pendingVideos: number;
+    images: number;
+    rejectedTypeMismatches: number;
+    sourceRecords: number;
+    videoSourceRecords: number;
+    aliases: number;
+  };
   items: MediaItem[];
 };
 
@@ -48,6 +57,7 @@ export function OfficialMediaLibrary({
   const [playerCurrentTime, setPlayerCurrentTime] = useState(0);
   const [playerDuration, setPlayerDuration] = useState(0);
   const [playerMuted, setPlayerMuted] = useState(false);
+  const [playerError, setPlayerError] = useState(false);
   const playerRef = useRef<HTMLVideoElement | null>(null);
   const playerStageRef = useRef<HTMLDivElement | null>(null);
 
@@ -66,6 +76,15 @@ export function OfficialMediaLibrary({
   }, [slug]);
 
   useEffect(() => {
+    if (!library || !window.location.hash) return;
+    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    const frame = window.requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [library]);
+
+  useEffect(() => {
     if (!activeVideo) return;
 
     const previousOverflow = document.body.style.overflow;
@@ -81,10 +100,12 @@ export function OfficialMediaLibrary({
   }, [activeVideo]);
 
   function openVideo(item: MediaItem, artwork: string | null) {
+    if (!isPlaybackReady(item)) return;
     setPlayerPlaying(false);
     setPlayerCurrentTime(0);
     setPlayerDuration(0);
     setPlayerMuted(false);
+    setPlayerError(false);
     setActiveVideo({ item, artwork });
   }
 
@@ -149,7 +170,8 @@ export function OfficialMediaLibrary({
           <h2 id={`${slug}-library-heading`}>Films worth watching. Stories worth keeping.</h2>
         </div>
         <div className="officialLibraryCount" aria-label="Official channel media totals">
-          <strong>{library?.counts.videos ?? "—"}</strong><span>Films</span>
+          <strong>{library?.counts.playableVideos ?? "—"}</strong><span>Playable now</span>
+          <strong>{library?.counts.pendingVideos ?? "—"}</strong><span>Preparing</span>
           <strong>{library?.counts.images ?? "—"}</strong><span>Photographs</span>
         </div>
       </div>
@@ -161,30 +183,45 @@ export function OfficialMediaLibrary({
         <section className="officialFilmSection" id={sectionId(section)} key={section}>
           <header className="officialFilmSectionHead">
             <div><span>{String(sectionIndex + 1).padStart(2, "0")}</span><h2>{section}</h2></div>
-            <p>{items.length} {items.length === 1 ? "film" : "films"} · {disclosure}</p>
+            <p>{items.filter(isPlaybackReady).length} ready · {items.length} {items.length === 1 ? "film" : "films"} catalogued · {disclosure}</p>
           </header>
           <div className="officialVideoGrid">
             {items.map((item, index) => {
               const fallbackArtwork = images[(index + sectionIndex) % Math.max(images.length, 1)]?.localPreviewPath;
               const artwork = item.cardArtworkPath ?? fallbackArtwork;
+              const playbackReady = isPlaybackReady(item);
+              const visual = (
+                <>
+                  {artwork ? <img src={artwork} alt="" /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
+                  <span className="officialMediaType film">Film</span>
+                  <span className="officialArtworkLabel">{item.artworkDisclosure ?? "Brand-supplied channel artwork"}</span>
+                  {item.orientation !== "unknown" && <small>{item.orientation.toUpperCase()} VIDEO</small>}
+                  {playbackReady
+                    ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
+                    : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Preview being prepared</em></span>}
+                </>
+              );
               return (
-                <article className={index === 0 && items.length >= 3 && items.length % 2 === 1 ? "officialFilmFeatured" : ""} key={item.id}>
-                  <button
-                    className="officialMediaVisual"
-                    type="button"
-                    onClick={() => openVideo(item, artwork ?? null)}
-                    aria-label={`Open ${cleanTitle(item.title)} in the TNGO player`}
-                  >
-                    {artwork ? <img src={artwork} alt="" /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
-                    <span className="officialMediaType film">Film</span>
-                    <span className="officialArtworkLabel">{item.artworkDisclosure ?? "Brand-supplied channel artwork"}</span>
-                    {item.orientation !== "unknown" && <small>{item.orientation.toUpperCase()} VIDEO</small>}
-                    <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
-                  </button>
+                <article className={`${index === 0 && items.length >= 3 && items.length % 2 === 1 ? "officialFilmFeatured " : ""}${playbackReady ? "officialFilmReady" : "officialFilmPending"}`} key={item.id}>
+                  {playbackReady ? (
+                    <button
+                      className="officialMediaVisual"
+                      type="button"
+                      onClick={() => openVideo(item, artwork ?? null)}
+                      aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}
+                    >
+                      {visual}
+                    </button>
+                  ) : (
+                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={`${cleanTitle(item.title)} is a video; its private preview is being prepared`}>
+                      {visual}
+                    </div>
+                  )}
                   <div className="officialMediaBody">
                     <span>FILM {String(index + 1).padStart(2, "0")} · {item.collection}</span>
                     <h3>{cleanTitle(item.title)}</h3>
                     <p>{disclosure}</p>
+                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Playable in TNGO now" : "Private preview being prepared"}</small>
                   </div>
                 </article>
               );
@@ -195,7 +232,7 @@ export function OfficialMediaLibrary({
 
       {library && (
         <div className="officialLibraryStatus">
-          <p><b>Private channel status.</b> Every film remains a draft. Nothing is automatically published or syndicated.</p>
+          <p><b>Private channel status.</b> {library.counts.playableVideos} {library.counts.playableVideos === 1 ? "preview is" : "previews are"} ready in the TNGO player; {library.counts.pendingVideos} {library.counts.pendingVideos === 1 ? "master is" : "masters are"} visibly marked as being prepared. Every film remains a draft. Nothing is automatically published or syndicated.</p>
           <details>
             <summary>Owner provenance note</summary>
             <p>{library.counts.videoSourceRecords} supplied video source records are retained. {library.counts.aliases} possible aliases remain preserved until private R2 hashing can confirm whether their bytes are duplicates.</p>
@@ -243,12 +280,12 @@ export function OfficialMediaLibrary({
               <div><b>TNGO PLAYER</b><span>Private official channel</span></div>
               <button type="button" onClick={() => setActiveVideo(null)} aria-label="Close TNGO player" autoFocus>Close <i>×</i></button>
             </header>
-            <div ref={playerStageRef} className={`officialPlayerStage ${activeVideo.item.previewPlaybackPath ? "ready" : "pending"}`}>
-              {activeVideo.item.previewPlaybackPath ? (
+            <div ref={playerStageRef} className={`officialPlayerStage ${playerError ? "error" : "ready"}`}>
+              {!playerError ? (
                 <>
                   <video
                     ref={playerRef}
-                    src={activeVideo.item.previewPlaybackPath}
+                    src={activeVideo.item.previewPlaybackPath ?? undefined}
                     poster={activeVideo.artwork ?? undefined}
                     muted={playerMuted}
                     onLoadedMetadata={(event) => setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
@@ -256,6 +293,10 @@ export function OfficialMediaLibrary({
                     onPlay={() => setPlayerPlaying(true)}
                     onPause={() => setPlayerPlaying(false)}
                     onEnded={() => setPlayerPlaying(false)}
+                    onError={() => {
+                      setPlayerPlaying(false);
+                      setPlayerError(true);
+                    }}
                     playsInline
                     preload="metadata"
                   >
@@ -282,10 +323,10 @@ export function OfficialMediaLibrary({
               ) : (
                 <>
                   {activeVideo.artwork && <img src={activeVideo.artwork} alt="" />}
-                  <div className="officialPlayerPending">
-                    <span>Private master</span>
-                    <strong>TNGO archive intake</strong>
-                    <p>This film is catalogued for the verified channel and remains private while its playable master is prepared.</p>
+                  <div className="officialPlayerError" role="status">
+                    <span>Playback unavailable</span>
+                    <strong>This preview did not load</strong>
+                    <p>The film remains private and has not been replaced with an external link. Close the player and try again later.</p>
                   </div>
                 </>
               )}
@@ -296,7 +337,7 @@ export function OfficialMediaLibrary({
                 <h2 id={`${activeVideo.item.id}-player-title`}>{cleanTitle(activeVideo.item.title)}</h2>
               </div>
               <p id={`${activeVideo.item.id}-player-status`}>
-                {activeVideo.item.previewPlaybackPath ? "Private TNGO preview ready." : "Private archive intake pending."} {disclosure}
+                {playerError ? "The private TNGO preview could not be loaded." : "Private TNGO preview ready."} {disclosure}
               </p>
             </footer>
           </section>
@@ -322,6 +363,10 @@ function sectionId(section: string) {
 function sectionRank(section: string, preferredOrder: string[]) {
   const rank = preferredOrder.indexOf(section);
   return rank === -1 ? preferredOrder.length : rank;
+}
+
+function isPlaybackReady(item: MediaItem) {
+  return item.playbackStatus === "private_preview_ready" && Boolean(item.previewPlaybackPath);
 }
 
 function formatTime(value: number) {

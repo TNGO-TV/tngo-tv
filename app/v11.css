@@ -1,9 +1,9 @@
-header nav {
+.sitePrimaryNav {
   align-items: center;
   gap: clamp(13px, 1.7vw, 27px);
 }
 
-header nav > a,
+.sitePrimaryNav > a,
 .academyNav > summary {
   color: #a8aea8;
   font-size: 14px;
@@ -12,7 +12,7 @@ header nav > a,
   white-space: nowrap;
 }
 
-header nav > a:hover,
+.sitePrimaryNav > a:hover,
 .academyNav > summary:hover,
 .academyNav[open] > summary {
   color: white;
@@ -879,11 +879,11 @@ header nav > a:hover,
 }
 
 @media (max-width: 1100px) {
-  header nav {
+  .sitePrimaryNav {
     gap: 13px;
   }
 
-  header nav > a,
+  .sitePrimaryNav > a,
   .academyNav > summary {
     font-size: 13px;
   }
@@ -894,7 +894,7 @@ header nav > a:hover,
 }
 
 @media (max-width: 900px) {
-  header {
+  .siteHeader {
     align-items: center;
     flex-wrap: wrap;
     height: auto;
@@ -902,7 +902,7 @@ header nav > a:hover,
     padding: 10px 18px 0;
   }
 
-  header nav {
+  .sitePrimaryNav {
     display: flex;
     flex: 0 0 100%;
     gap: 19px;
@@ -914,11 +914,11 @@ header nav > a:hover,
     scrollbar-width: none;
   }
 
-  header nav::-webkit-scrollbar {
+  .sitePrimaryNav::-webkit-scrollbar {
     display: none;
   }
 
-  header nav > a,
+  .sitePrimaryNav > a,
   .academyNav > summary {
     align-items: center;
     display: flex;

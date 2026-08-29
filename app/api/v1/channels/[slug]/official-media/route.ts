@@ -59,11 +59,14 @@ export async function GET(_request: Request, context: RouteContext) {
     .bind(slug)
     .first<{ sourceRecords: number | null; videoSourceRecords: number | null; aliases: number | null }>();
 
-  const items = result.results.map((item) => {
+  const items = result.results.filter(hasConsistentDeclaredMediaType).map((item) => {
     const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
-    const playbackReady = item.playbackStatus === "private_preview_ready" && Boolean(previewPlaybackPath);
+    const playbackReady = item.mediaKind === "video" && item.playbackStatus === "private_preview_ready" && Boolean(previewPlaybackPath);
     return {
       ...item,
+      mediaKind: item.mediaKind,
+      localPreviewPath: item.mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
+      cardArtworkPath: safeImageAssetPath(item.cardArtworkPath),
       automaticPublish: Boolean(item.automaticPublish),
       automaticSyndication: Boolean(item.automaticSyndication),
       playbackStatus: playbackReady ? "private_preview_ready" : "awaiting_private_archive",
@@ -78,8 +81,11 @@ export async function GET(_request: Request, context: RouteContext) {
         disclosure: configured.officialChannelDisclosure,
       },
       counts: {
-        videos: result.results.filter((item) => item.mediaKind === "video").length,
-        images: result.results.filter((item) => item.mediaKind === "image").length,
+        videos: items.filter((item) => item.mediaKind === "video").length,
+        playableVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus === "private_preview_ready").length,
+        pendingVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus !== "private_preview_ready").length,
+        images: items.filter((item) => item.mediaKind === "image").length,
+        rejectedTypeMismatches: result.results.length - items.length,
         sourceRecords: Number(provenance?.sourceRecords ?? items.length),
         videoSourceRecords: Number(provenance?.videoSourceRecords ?? 0),
         aliases: Number(provenance?.aliases ?? 0),
@@ -94,4 +100,21 @@ function safePrivatePreviewPath(value: unknown) {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return null;
   if (!/^\/[a-zA-Z0-9/_-]+\.(?:mp4|webm)$/.test(value)) return null;
   return value;
+}
+
+function safeImageAssetPath(value: unknown) {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return null;
+  if (!/^\/[a-zA-Z0-9/_.-]+\.(?:avif|jpe?g|png|webp)$/i.test(value)) return null;
+  return value;
+}
+
+function hasConsistentDeclaredMediaType(item: Record<string, unknown>) {
+  if (typeof item.title !== "string" || typeof item.mimeType !== "string") return false;
+  if (item.mediaKind === "video") {
+    return item.mimeType.startsWith("video/") && /\.(?:m4v|mkv|mov|mp4|webm)$/i.test(item.title);
+  }
+  if (item.mediaKind === "image") {
+    return item.mimeType.startsWith("image/") && /\.(?:avif|jpe?g|png|webp)$/i.test(item.title);
+  }
+  return false;
 }
