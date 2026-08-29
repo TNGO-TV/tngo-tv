@@ -8,9 +8,11 @@ test("Hardy official channel contains required provenance and journeys", async (
   assert.match(source, /Verified Brand/);
   assert.match(source, /From Hardy Rifles’ official channel/);
   assert.match(source, /Project X Carbon Hunter/);
-  assert.match(source, /Owner’s Guide/);
+  assert.match(source, /Meet the line up/);
+  assert.match(source, /How it’s made/);
+  assert.match(source, /Class Hardy/);
   assert.match(source, /hardy-logo-white\.png/);
-  assert.match(source, /ARCHIVE SHORT · 9:16/);
+  assert.match(source, /ARCHIVE SHORT · ORIGINAL 9:16 FORMAT/);
   assert.doesNotMatch(source, /hardyMark"><strong>HARDY/);
   assert.doesNotMatch(source, />Manufacturer Published</);
   assert.match(worker, /hardy-rifles/);

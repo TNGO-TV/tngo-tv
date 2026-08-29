@@ -265,6 +265,35 @@ export async function POST(request: Request) {
     await db.batch(mediaStatements.slice(index, index + 40));
   }
 
+  const presentationStatements = officialChannelMedia.items
+    .filter((item) => item.mediaKind === "video" && item.cardArtworkPath && item.channelSection)
+    .map((item) =>
+      db
+        .prepare(`
+          INSERT INTO official_channel_media_presentation
+            (media_id, card_artwork_path, channel_section, artwork_disclosure,
+             version, created_at, updated_at)
+          VALUES (?, ?, ?, ?, 1, ?, ?)
+          ON CONFLICT(media_id) DO UPDATE SET
+            card_artwork_path = excluded.card_artwork_path,
+            channel_section = excluded.channel_section,
+            artwork_disclosure = excluded.artwork_disclosure,
+            updated_at = excluded.updated_at
+        `)
+        .bind(
+          item.id,
+          item.cardArtworkPath,
+          item.channelSection,
+          item.artworkDisclosure,
+          now,
+          now,
+        ),
+    );
+
+  for (let index = 0; index < presentationStatements.length; index += 40) {
+    await db.batch(presentationStatements.slice(index, index + 40));
+  }
+
   return Response.json(
     { initialized: true, officialChannelMedia: officialChannelMedia.summary },
     { status: 201 },

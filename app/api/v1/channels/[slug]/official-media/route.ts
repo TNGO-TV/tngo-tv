@@ -16,18 +16,24 @@ export async function GET(_request: Request, context: RouteContext) {
              ocm.rotation_degrees AS rotationDegrees,
              ocm.orientation, ocm.duration_ms AS durationMs,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
+             presentation.card_artwork_path AS cardArtworkPath,
+             COALESCE(presentation.channel_section, ocm.collection) AS channelSection,
+             presentation.artwork_disclosure AS artworkDisclosure,
              ocm.release_status AS releaseStatus,
              ocm.automatic_publish AS automaticPublish,
              ocm.automatic_syndication AS automaticSyndication,
              ocm.sort_order AS sortOrder
       FROM official_channel_media ocm
       JOIN channels c ON c.id = ocm.channel_id
+      LEFT JOIN official_channel_media_presentation presentation
+        ON presentation.media_id = ocm.id
       WHERE c.organization_id = 'org_tngo'
         AND c.slug = ?
         AND c.channel_type = 'manufacturer'
         AND c.verification_status = 'verified'
         AND c.publishing_status = 'active'
         AND ocm.inclusion_status = 'included_private'
+        AND ocm.release_status = 'draft_only'
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
       ORDER BY ocm.media_kind DESC, ocm.sort_order ASC, ocm.title ASC

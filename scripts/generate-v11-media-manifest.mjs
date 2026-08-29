@@ -13,6 +13,56 @@ const channels = {
   grayboe: { id: "channel_manufacturer_8ccca35bf9c8b067", slug: "grayboe-rifle-stocks", name: "Grayboe Rifle Stocks" },
 };
 
+const cardArtworkById = {
+  // Hardy Rifles — curated brand-supplied artwork for each canonical film.
+  official_media_93be5815878deaf09e3eb97a: "/brands/hardy/media/hardy-founders-dan-kaytie.webp",
+  official_media_f98f69e15fb3bfb7b057dffa: "/brands/hardy/media/hardy-hybrid-receiver-detail.webp",
+  official_media_5e56f0c624601c8fe66c7903: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
+  official_media_a986adfae8063612b406d420: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
+  official_media_74b2cf0f0a12722b146f3517: "/brands/hardy/media/hardy-hybrid-receiver-detail.webp",
+  official_media_02d4462773fbd3e3771d436a: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
+  official_media_67866457defe0e303ef80566: "/brands/hardy/media/hardy-hunter-forest.webp",
+  official_media_23e85433d986d88dac9ee186: "/brands/hardy/media/hardy-hunter-forest.webp",
+  official_media_eba37d6c2618d7a8a7c6d402: "/brands/hardy/media/hardy-hybrid-receiver-detail.webp",
+  official_media_15cfb8ec09dbae38cdca52b9: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
+  official_media_f1d146a0fb9e59884d1992eb: "/brands/hardy/media/hardy-hybrid-receiver-detail.webp",
+  official_media_afc85b18f7707e66ddbc6552: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
+  official_media_35a35deadfe39aa7e08e33d8: "/brands/hardy/media/hardy-hybrid-receiver-detail.webp",
+  official_media_d80b250e35167aa130561de2: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
+  official_media_c5b23e171b1e035b473bf173: "/brands/hardy/media/hardy-project-x-key-art.webp",
+  official_media_9ba4f05edb1f32cd9e12a624: "/brands/hardy/media/hardy-hunter-forest.webp",
+  official_media_9f988e025f8b1d4da10a3b8c: "/brands/hardy/media/hardy-hunter-forest.webp",
+  official_media_13b142a9237210201fa15479: "/brands/hardy/media/hardy-project-x-key-art.webp",
+  official_media_45f69c73268bc65abb064ecf: "/brands/hardy/media/hardy-project-x-key-art.webp",
+  official_media_3e29e24d567c577a0214406e: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
+  official_media_fc246fcccacea51db043543a: "/brands/hardy/media/hardy-hybrid-receiver-detail.webp",
+
+  // POF USA.
+  official_media_6024ac34408be47c4bf9206f: "/brands/pof/media/pof-rifle-lakeside.webp",
+  official_media_2c2bdd092e7c4f331a94d80d: "/brands/pof/media/pof-rifle-mountain-rock.webp",
+  official_media_ec3af987a91644f536e934b6: "/brands/pof/media/pof-rifle-industrial.webp",
+
+  // Archon Firearms.
+  official_media_8e2ecabc535cd6f581506faf: "/brands/archon/media/archon-pistol-lineup-red.webp",
+  official_media_091803bdc965588b82f4c84e: "/brands/archon/media/archon-type-b-black-profile.webp",
+  official_media_0d49f67a1b4ce5622c7cde27: "/brands/archon/media/archon-three-pistol-configurations.webp",
+  official_media_a58813379adedaaf544b1bf2: "/brands/archon/media/archon-type-b-handling-portrait.webp",
+  official_media_5ff92ea60558e1e96acd4a5d: "/brands/archon/media/archon-type-b-slide-detail.webp",
+  official_media_7a7aa7fd2943c0e7a085cbd5: "/brands/archon/media/archon-modular-grip-detail.webp",
+  official_media_676bc2ec5992524f3fafcd9c: "/brands/archon/media/archon-type-b-black-profile.webp",
+  official_media_2f01e6d8cb6171bb326f1ca2: "/brands/archon/media/archon-pistol-lineup-red.webp",
+  official_media_b059e08501862ad6fa2d8d41: "/brands/archon/media/archon-three-pistol-configurations.webp",
+  official_media_b7051ff07af1b6cf4afeb860: "/brands/archon/media/archon-pistol-lineup-red.webp",
+
+  // Grayboe Rifle Stocks.
+  official_media_784bf4a9a03c8f771812e84d: "/brands/grayboe/media/grayboe-flagstaff-mountain-binos.webp",
+  official_media_3b077ccb673b6de06f4c89b7: "/brands/grayboe/media/grayboe-eagle-product-profile.webp",
+  official_media_70ec81b8a87339ec21e8bb43: "/brands/grayboe/media/grayboe-flagstaff-mountain-rifle.webp",
+  official_media_2bff7fc3e08206e21c672134: "/brands/grayboe/media/grayboe-phoenix-2-mountains.webp",
+  official_media_a975388b8c99f66125cc784c: "/brands/grayboe/media/grayboe-phoenix-2-forest.webp",
+  official_media_c60e0b58b5e2b3a7605789c5: "/brands/grayboe/media/grayboe-halo-stock-stump.webp",
+};
+
 const hardyManifest = await readJson("data/hardy-drive-manifest.json");
 const pofManifest = await readJson("data/pof-video-intake-manifest.json");
 
@@ -181,8 +231,10 @@ function makeItem({
 }) {
   if (!channel) throw new Error(`Unknown channel for ${sourceFileId}`);
   const digest = createHash("sha256").update(`${channel.id}:${sourceFileId}`).digest("hex").slice(0, 24);
+  const id = `official_media_${digest}`;
+  const presentation = mediaKind === "video" ? presentationForVideo({ id, channel, title, collection }) : null;
   return {
-    id: `official_media_${digest}`,
+    id,
     channelId: channel.id,
     channelSlug: channel.slug,
     brandName: channel.name,
@@ -200,9 +252,59 @@ function makeItem({
     durationMs: null,
     collection,
     localPreviewPath,
+    cardArtworkPath: presentation?.cardArtworkPath ?? null,
+    channelSection: presentation?.channelSection ?? null,
+    artworkDisclosure: presentation ? "Brand-supplied channel artwork" : null,
     inclusionStatus,
     releaseStatus: "draft_only",
     automaticPublish: false,
     automaticSyndication: false,
+  };
+}
+
+function presentationForVideo({ id, channel, title, collection }) {
+  const normalized = `${title} ${collection}`.toLowerCase();
+  const explicitArtwork = cardArtworkById[id];
+
+  if (channel.slug === "hardy-rifles") {
+    const meetTheLineUp = /(walk through|walk-through|unboxing|project x carbon hunter|project x\s+hunter)/.test(normalized);
+    const howItsMade = /(hardy action|attaching barrel|machining|hawk eye|firing pins|journey of a receiver)/.test(normalized);
+    return {
+      cardArtworkPath: explicitArtwork ?? "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
+      channelSection: meetTheLineUp ? "Meet the line up" : howItsMade ? "How it’s made" : "Class Hardy",
+    };
+  }
+
+  if (channel.slug === "pof-usa") {
+    return {
+      cardArtworkPath: explicitArtwork ?? "/brands/pof/media/pof-rifle-lakeside.webp",
+      channelSection: "Meet the line up",
+    };
+  }
+
+  if (channel.slug === "archon-firearms") {
+    const fallback = normalized.includes("control")
+      ? "/brands/archon/media/archon-type-b-slide-detail.webp"
+      : normalized.includes("versatility")
+        ? "/brands/archon/media/archon-three-pistol-configurations.webp"
+        : "/brands/archon/media/archon-pistol-lineup-red.webp";
+    return {
+      cardArtworkPath: explicitArtwork ?? fallback,
+      channelSection: normalized.includes("control") ? "Control" : normalized.includes("versatility") ? "Versatility" : "Archon in motion",
+    };
+  }
+
+  const grayboeFallback = normalized.includes("eagle")
+    ? "/brands/grayboe/media/grayboe-eagle-product-profile.webp"
+    : normalized.includes("flagstaff")
+      ? "/brands/grayboe/media/grayboe-flagstaff-mountain-rifle.webp"
+      : normalized.includes("phoenix")
+        ? "/brands/grayboe/media/grayboe-phoenix-2-mountains.webp"
+        : normalized.includes("chassis")
+          ? "/brands/grayboe/media/grayboe-halo-stock-stump.webp"
+          : "/brands/grayboe/media/grayboe-flagstaff-mountain-binos.webp";
+  return {
+    cardArtworkPath: explicitArtwork ?? grayboeFallback,
+    channelSection: "Meet the line up",
   };
 }

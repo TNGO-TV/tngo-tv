@@ -16,6 +16,9 @@ type MediaItem = {
   durationMs: number | null;
   collection: string;
   localPreviewPath: string | null;
+  cardArtworkPath: string | null;
+  channelSection: string | null;
+  artworkDisclosure: string | null;
   releaseStatus: "draft_only";
   automaticPublish: false;
   automaticSyndication: false;
@@ -32,16 +35,10 @@ export function OfficialMediaLibrary({
   slug,
   brandName,
   disclosure,
-  logo,
-  logoAlt,
-  logoSurface,
 }: {
   slug: string;
   brandName: string;
   disclosure: string;
-  logo: string;
-  logoAlt: string;
-  logoSurface: "light" | "dark";
 }) {
   const [library, setLibrary] = useState<LibraryResponse | null>(null);
   const [failed, setFailed] = useState(false);
@@ -62,40 +59,115 @@ export function OfficialMediaLibrary({
 
   const videos = useMemo(() => library?.items.filter((item) => item.mediaKind === "video") ?? [], [library]);
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
+  const videoSections = useMemo(() => {
+    const sections = new Map<string, MediaItem[]>();
+    for (const item of videos) {
+      const section = item.channelSection || item.collection || "Official films";
+      sections.set(section, [...(sections.get(section) ?? []), item]);
+    }
+    const entries = [...sections.entries()];
+    const preferredOrder = slug === "hardy-rifles"
+      ? ["Meet the line up", "How it’s made", "Class Hardy"]
+      : slug === "archon-firearms"
+        ? ["Archon in motion", "Control", "Versatility"]
+        : [];
+    return entries.sort(([left], [right]) => sectionRank(left, preferredOrder) - sectionRank(right, preferredOrder));
+  }, [slug, videos]);
 
   return (
     <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
       <div className="officialLibraryHead">
-        <div><p>PRIVATE OFFICIAL CHANNEL LIBRARY</p><h2 id={`${slug}-library-heading`}>Every supplied film. One verified source.</h2></div>
-        <div className="officialLibraryCount"><strong>{library?.counts.videos ?? "—"}</strong><span>channel films</span><strong>{library?.counts.videoSourceRecords ?? "—"}</strong><span>video source records</span><strong>{library?.counts.images ?? "—"}</strong><span>selected stills</span></div>
+        <div>
+          <p>THE OFFICIAL CHANNEL</p>
+          <h2 id={`${slug}-library-heading`}>Films worth watching. Stories worth keeping.</h2>
+        </div>
+        <div className="officialLibraryCount" aria-label="Official channel media totals">
+          <strong>{library?.counts.videos ?? "—"}</strong><span>Films</span>
+          <strong>{library?.counts.images ?? "—"}</strong><span>Photographs</span>
+        </div>
       </div>
 
-      {!library && !failed && <p className="officialLibraryState">Loading the database-controlled private library…</p>}
+      {!library && !failed && <p className="officialLibraryState">Loading the private official channel…</p>}
       {failed && <p className="officialLibraryState error">The private media library is unavailable. No unverified fallback has been shown.</p>}
 
-      {videos.length > 0 && (
-        <div className="officialVideoGrid">
-          {videos.map((item, index) => (
-            <article key={item.id}>
-              <a className={`officialMediaVisual ${item.orientation}`} href={item.sourceUrl} target="_blank" rel="noreferrer">
-                {item.localPreviewPath ? <img src={item.localPreviewPath} alt="" /> : <span className={`officialMediaLogo ${logoSurface}`}><img src={logo} alt={logoAlt} /></span>}
-                <b>▶</b>{item.orientation !== "unknown" && <small>{item.orientation.toUpperCase()}</small>}
-              </a>
-              <div className="officialMediaBody"><span>FILM {String(index + 1).padStart(2, "0")} · {item.collection}</span><h3>{cleanTitle(item.title)}</h3><p>{disclosure}</p><small>Private draft · no automatic publication or syndication</small><a href={item.sourceUrl} target="_blank" rel="noreferrer">Open private source ↗</a></div>
-            </article>
-          ))}
+      {videoSections.map(([section, items], sectionIndex) => (
+        <section className="officialFilmSection" id={sectionId(section)} key={section}>
+          <header className="officialFilmSectionHead">
+            <div><span>{String(sectionIndex + 1).padStart(2, "0")}</span><h2>{section}</h2></div>
+            <p>{items.length} {items.length === 1 ? "film" : "films"} · {disclosure}</p>
+          </header>
+          <div className="officialVideoGrid">
+            {items.map((item, index) => {
+              const fallbackArtwork = images[(index + sectionIndex) % Math.max(images.length, 1)]?.localPreviewPath;
+              const artwork = item.cardArtworkPath ?? fallbackArtwork;
+              return (
+                <article className={index === 0 && items.length >= 3 && items.length % 2 === 1 ? "officialFilmFeatured" : ""} key={item.id}>
+                  <a className="officialMediaVisual" href={item.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Open ${cleanTitle(item.title)} from the private official source`}>
+                    {artwork ? <img src={artwork} alt="" /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
+                    <span className="officialArtworkLabel">{item.artworkDisclosure ?? "Brand-supplied channel artwork"}</span>
+                    {item.orientation !== "unknown" && <small>{item.orientation.toUpperCase()} VIDEO</small>}
+                    <b>Open official source <i>↗</i></b>
+                  </a>
+                  <div className="officialMediaBody">
+                    <span>FILM {String(index + 1).padStart(2, "0")} · {item.collection}</span>
+                    <h3>{cleanTitle(item.title)}</h3>
+                    <p>{disclosure}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+
+      {library && (
+        <div className="officialLibraryStatus">
+          <p><b>Private channel status.</b> Every film remains a draft. Nothing is automatically published or syndicated.</p>
+          <details>
+            <summary>Owner provenance note</summary>
+            <p>{library.counts.videoSourceRecords} supplied video source records are retained. {library.counts.aliases} possible aliases remain preserved until private R2 hashing can confirm whether their bytes are duplicates.</p>
+          </details>
         </div>
       )}
 
-      {library && library.counts.aliases > 0 && <p className="officialAliasNote">{library.counts.aliases} additional source aliases are retained in the database until private R2 hashing confirms whether their bytes are duplicates. Nothing has been discarded.</p>}
-
       {images.length > 0 && (
-        <div className="officialStillSection"><div><p>SELECTED OFFICIAL MEDIA</p><h2>Photography chosen for the channel.</h2></div><div className="officialStillGrid">{images.map((item) => <article key={item.id}><a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.localPreviewPath ? <img src={item.localPreviewPath} alt={`${brandName}: ${cleanTitle(item.title)}`} /> : <span className={`officialMediaLogo ${logoSurface}`}><img src={logo} alt={logoAlt} /></span>}</a><h3>{cleanTitle(item.title)}</h3><p>{disclosure}</p><small>{item.orientation} · private selected media</small></article>)}</div></div>
+        <section className="officialStillSection">
+          <div className="officialStillIntro">
+            <p>SELECTED OFFICIAL MEDIA</p>
+            <h2>Made to stop the scroll.</h2>
+            <span>Authentic photography supplied by {brandName}, selected for this channel.</span>
+          </div>
+          <div className="officialStillGrid">
+            {images.map((item, index) => (
+              <article className={index === 0 ? "officialStillLead" : ""} key={item.id}>
+                <a href={item.sourceUrl} target="_blank" rel="noreferrer">
+                  {item.localPreviewPath && <img src={item.localPreviewPath} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} />}
+                  <span>{item.description || cleanTitle(item.title)}</span>
+                </a>
+                <p>{disclosure}</p>
+              </article>
+            ))}
+          </div>
+        </section>
       )}
     </section>
   );
 }
 
 function cleanTitle(title: string) {
-  return title.replace(/\.(mp4|mov|m4v|webm|mkv|jpe?g|png|webp)$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return title
+    .replace(/\.(mp4|mov|m4v|webm|mkv|jpe?g|png|webp)$/i, "")
+    .replace(/(?:^|\s)(?:reel spec|final|draft \d+|v\d+)(?:\s|$)/gi, " ")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function sectionId(section: string) {
+  return section.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function sectionRank(section: string, preferredOrder: string[]) {
+  const rank = preferredOrder.indexOf(section);
+  return rank === -1 ? preferredOrder.length : rank;
 }

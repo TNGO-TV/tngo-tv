@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getVerifiedFoundingBrandChannels } from "../../../lib/server/founding-brand-channels";
+import { BrandContactForm } from "../brand-contact-form";
 import { OfficialMediaLibrary } from "../official-media-library";
 
 export const dynamic = "force-dynamic";
@@ -33,54 +34,48 @@ export default async function OfficialBrandChannelPage({
       </header>
 
       <section className="officialHero">
-        <div className={`officialLogoSurface ${channel.logo.surface}`}>
-          <picture>
-            {lightLogo && <source media="(prefers-color-scheme: light)" srcSet={lightLogo} />}
-            <img src={darkLogo ?? channel.logo.card} alt={channel.logo.alt} />
-          </picture>
-        </div>
+        <img className="officialHeroImage" src={channel.hero.image} alt={channel.hero.alt} style={{ objectPosition: channel.hero.position }} />
+        <div className="officialHeroShade" />
         <div className="officialHeroCopy">
-          <span className="officialVerified"><b>✓</b> TNGO Verified Brand</span>
-          <p className="officialAuthorship">{channel.officialChannelDisclosure}</p>
+          <div className="officialIdentity">
+            <div className={`officialLogoSurface ${channel.logo.surface}`}>
+              <picture>
+                {lightLogo && <source media="(prefers-color-scheme: light)" srcSet={lightLogo} />}
+                <img src={darkLogo ?? channel.logo.card} alt={channel.logo.alt} />
+              </picture>
+            </div>
+            <div><span className="officialVerified"><b>✓</b> TNGO Verified Brand</span><p className="officialAuthorship">{channel.officialChannelDisclosure}</p></div>
+          </div>
           <h1>{channel.name}</h1>
           <p className="officialDescription">{channel.description}</p>
           <div className="officialActions">
-            <Link href="/#brands">Browse founding brands</Link>
-            <Link href="/#watch">Open TNGO player</Link>
+            <a href="#official-films">Explore the official films</a>
+            <a href="#contact-the-brand">Contact the brand</a>
           </div>
         </div>
       </section>
 
       <section className="officialPolicy">
-        <article>
-          <span>01</span>
-          <h2>Official source</h2>
-          <p>The brand name and official-channel authorship stay attached to every item.</p>
-        </article>
-        <article>
-          <span>02</span>
-          <h2>Private intake first</h2>
-          <p>Supplied material remains private and draft-only until rights and release checks pass.</p>
-        </article>
-        <article>
-          <span>03</span>
-          <h2>Editorial remains separate</h2>
-          <p>TNGO reviews and reporting appear outside this channel under independent editorial labels.</p>
-        </article>
+        <p><b>Official source</b><span>The brand’s authorship stays attached.</span></p>
+        <p><b>Private intake first</b><span>Every supplied item remains draft-only.</span></p>
+        <p><b>Editorial stays separate</b><span>TNGO reporting lives outside this channel.</span></p>
       </section>
 
-      <OfficialMediaLibrary
-        slug={channel.slug}
-        brandName={channel.name}
-        disclosure={channel.officialChannelDisclosure}
-        logo={channel.logo.card}
-        logoAlt={channel.logo.alt}
-        logoSurface={channel.logo.surface}
-      />
+      <div id="official-films"><OfficialMediaLibrary slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></div>
+
+      <div id="contact-the-brand">
+        <BrandContactForm brandName={channel.name} recipients={channel.contact.recipients} officialContactUrl={channel.contact.officialUrl} />
+      </div>
+
+      <section className="officialEditorialSeparation">
+        <span>TNGO EDITORIAL</span>
+        <h2>Independent coverage stays independent.</h2>
+        <p>This official channel contains material supplied by {channel.name}. Any TNGO review, investigation or field test appears outside this channel with its own editorial label and methods.</p>
+      </section>
 
       <footer className="officialFooter">
         <p>Built for Freedom. Built for Independence. Built for Shooters.</p>
-        <small>18+ · Official brand channel · No commerce</small>
+        <small>18+ · Official brand channel · No transactions on TNGO</small>
       </footer>
     </main>
   );

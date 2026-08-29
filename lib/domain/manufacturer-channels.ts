@@ -10,6 +10,18 @@ export const launchManufacturerChannels = [
     defaultDisclosure: "From POF USA’s official channel.",
     pilotLabel: "Verified Brand",
     channelPath: "/manufacturers/pof-usa",
+    hero: {
+      image: "/brands/pof/media/pof-rifle-mountain-rock.webp",
+      alt: "POF USA rifle displayed on mountain rock",
+      position: "center 58%",
+    },
+    contact: {
+      officialUrl: "https://www.pof-usa.com/contact/",
+      recipients: [
+        { label: "Product and sales enquiry", email: "sales@pof-usa.com" },
+        { label: "Technical support", email: "technical@pof-usa.com" },
+      ],
+    },
     logo: {
       card: "/brands/pof/pof-horizontal-black.png",
       compact: "/brands/pof/pof-compact.png",
@@ -29,6 +41,19 @@ export const launchManufacturerChannels = [
     defaultDisclosure: "From Hardy Rifles’ official channel.",
     pilotLabel: "Verified Brand",
     channelPath: "/manufacturers/hardy-rifles",
+    hero: {
+      image: "/hardy/carbon-hunter-hero.webp",
+      alt: "Hardy Carbon Hunter rifle in a dark studio setting",
+      position: "center 52%",
+    },
+    contact: {
+      officialUrl: "https://www.hardyrifle.com/contact-us",
+      recipients: [
+        { label: "Sales — New Zealand", email: "sales@hardyrifle.co.nz" },
+        { label: "Sales — outside New Zealand", email: "int@hardyrifle.co.nz" },
+        { label: "Technical enquiry", email: "info@hardyrifle.co.nz" },
+      ],
+    },
     logo: {
       card: "/hardy/hardy-logo-black.png",
       compact: "/hardy/hardy-logo-black.png",
@@ -47,6 +72,17 @@ export const launchManufacturerChannels = [
     defaultDisclosure: "From Archon Firearms’ official channel.",
     pilotLabel: "Verified Brand",
     channelPath: "/manufacturers/archon-firearms",
+    hero: {
+      image: "/brands/archon/media/archon-pistol-lineup-red.webp",
+      alt: "Archon Firearms pistol lineup on a deep red background",
+      position: "center",
+    },
+    contact: {
+      officialUrl: "https://archonfirearms.com/#contact",
+      recipients: [
+        { label: "General enquiry", email: "info@archonfirearms.com" },
+      ],
+    },
     logo: {
       card: "/brands/archon/archon-black-back-v4.png",
       compact: "/brands/archon/archon-black-back-v3.png",
@@ -67,6 +103,18 @@ export const launchManufacturerChannels = [
     defaultDisclosure: "From Grayboe Rifle Stocks’ official channel.",
     pilotLabel: "Verified Brand",
     channelPath: "/manufacturers/grayboe-rifle-stocks",
+    hero: {
+      image: "/brands/grayboe/media/grayboe-phoenix-2-mountains.webp",
+      alt: "Grayboe rifle stock and rifle overlooking mountain country",
+      position: "center 54%",
+    },
+    contact: {
+      officialUrl: "https://www.grayboe.com/pages/contacting-grayboe",
+      recipients: [
+        { label: "Product and support enquiry", email: "support@grayboe.com" },
+        { label: "Sales and order enquiry", email: "sales@grayboe.com" },
+      ],
+    },
     logo: {
       card: "/brands/grayboe/grayboe-wordmark-black.png",
       compact: "/brands/grayboe/grayboe-wordmark-black.png",

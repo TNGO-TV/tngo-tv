@@ -47,12 +47,15 @@ test("Version 11 migrations are additive and idempotent", async () => {
   const beforeContent = contentCounts(db);
   const v11Channels = (await read("../drizzle/0004_careful_marvel_apes.sql")).replaceAll("--> statement-breakpoint", "");
   const v11Media = (await read("../drizzle/0005_needy_black_tom.sql")).replaceAll("--> statement-breakpoint", "");
+  const v11Presentation = (await read("../drizzle/0006_sleepy_wraith.sql")).replaceAll("--> statement-breakpoint", "");
 
   db.exec(v11Channels);
   db.exec(v11Media);
+  db.exec(v11Presentation);
   const firstState = databaseState(db);
   db.exec(v11Channels);
   db.exec(v11Media);
+  db.exec(v11Presentation);
   const secondState = databaseState(db);
 
   assert.deepEqual(secondState, firstState, "a second Version 11 migration pass must not change rows or versions");
@@ -139,11 +142,14 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
 });
 
 test("official brand libraries are database-controlled, private and source-labelled", async () => {
-  const [manifestText, api, sourceRoute, library, homepage] = await Promise.all([
+  const [manifestText, api, sourceRoute, bootstrap, library, contactForm, manufacturerConfig, homepage] = await Promise.all([
     read("../data/official-channel-media.json"),
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
     read("../app/api/v1/official-channel-media/[itemId]/source/route.ts"),
+    read("../app/api/studio/bootstrap/route.ts"),
     read("../app/manufacturers/official-media-library.tsx"),
+    read("../app/manufacturers/brand-contact-form.tsx"),
+    read("../lib/domain/manufacturer-channels.ts"),
     read("../app/page.tsx"),
   ]);
   const manifest = JSON.parse(manifestText);
@@ -165,17 +171,40 @@ test("official brand libraries are database-controlled, private and source-label
   assert.equal(manifest.items.filter((item) => item.channelSlug === "archon-firearms" && item.inclusionStatus === "source_alias_private").length, 7);
   assert.equal(manifest.items.filter((item) => item.channelSlug === "grayboe-rifle-stocks" && item.inclusionStatus === "source_alias_private").length, 6);
   assert.ok(manifest.items.filter((item) => item.mediaKind === "image").every((item) => item.localPreviewPath?.startsWith("/brands/") && !item.localPreviewPath.includes("/public/")));
+  assert.ok(manifest.items.filter((item) => item.mediaKind === "video").every((item) => item.cardArtworkPath?.startsWith("/brands/") && item.artworkDisclosure === "Brand-supplied channel artwork"));
+  assert.ok(manifest.items.filter((item) => item.mediaKind === "video").every((item) => item.channelSection));
+  assert.deepEqual(
+    Object.fromEntries(["Meet the line up", "How it’s made", "Class Hardy"].map((section) => [section, manifest.items.filter((item) => item.channelSlug === "hardy-rifles" && item.mediaKind === "video" && item.channelSection === section).length])),
+    { "Meet the line up": 7, "How it’s made": 7, "Class Hardy": 7 },
+  );
 
   assert.match(api, /FROM official_channel_media/);
+  assert.match(api, /LEFT JOIN official_channel_media_presentation/);
+  assert.match(api, /ocm\.release_status = 'draft_only'/);
   assert.match(api, /automatic_publish = 0/);
   assert.match(api, /automatic_syndication = 0/);
   assert.match(sourceRoute, /requireStudioOwner/);
   assert.match(sourceRoute, /isPermanentlyExcludedDriveItem/);
   assert.match(sourceRoute, /drive\.google\.com\/file\/d/);
   assert.doesNotMatch(sourceRoute, /export=download/);
-  assert.match(library, /TNGO Verified Brand|Every supplied film/);
-  assert.match(library, /Private draft · no automatic publication or syndication/);
-  assert.doesNotMatch(`${homepage}\n${library}`, />Manufacturer Published</i);
+  assert.match(library, /Films worth watching\. Stories worth keeping\./);
+  assert.match(library, /Brand-supplied channel artwork/);
+  assert.match(library, /Every film remains a draft\. Nothing is automatically published or syndicated\./);
+  assert.doesNotMatch(library, /officialMediaLogo/);
+  let priorHardySection = -1;
+  for (const section of ["Meet the line up", "How it’s made", "Class Hardy"]) {
+    const position = library.indexOf(`"${section}"`);
+    assert.ok(position > priorHardySection, `${section} must appear in Hardy's requested display order`);
+    priorHardySection = position;
+  }
+  assert.match(bootstrap, /INSERT INTO official_channel_media_presentation/);
+  assert.match(bootstrap, /ON CONFLICT\(media_id\) DO UPDATE/);
+  for (const email of ["sales@hardyrifle.co.nz", "int@hardyrifle.co.nz", "sales@pof-usa.com", "technical@pof-usa.com", "info@archonfirearms.com", "support@grayboe.com", "sales@grayboe.com"]) {
+    assert.match(manufacturerConfig, new RegExp(email.replace(".", "\\.")));
+  }
+  assert.match(contactForm, /mailto:/);
+  assert.match(contactForm, /TNGO does not receive, store or forward your message/);
+  assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
 });
 
 test("selected official stills are present and match their recorded hashes", async () => {

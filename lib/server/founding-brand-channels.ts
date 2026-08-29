@@ -10,6 +10,18 @@ export type VerifiedFoundingBrandChannel = {
   publishingStatus: "active";
   officialChannelDisclosure: string;
   channelPath: string;
+  hero: {
+    image: string;
+    alt: string;
+    position: string;
+  };
+  contact: {
+    officialUrl: string;
+    recipients: ReadonlyArray<{
+      label: string;
+      email: string;
+    }>;
+  };
   logo: {
     card: string;
     compact: string;
@@ -73,6 +85,8 @@ export async function getVerifiedFoundingBrandChannels() {
       publishingStatus: "active" as const,
       officialChannelDisclosure: row.officialChannelDisclosure,
       channelPath: configured.channelPath,
+      hero: configured.hero,
+      contact: configured.contact,
       logo: configured.logo,
     } satisfies VerifiedFoundingBrandChannel];
   });

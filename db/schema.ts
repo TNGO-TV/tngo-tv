@@ -274,6 +274,24 @@ export const officialChannelMedia = sqliteTable(
   ],
 );
 
+export const officialChannelMediaPresentation = sqliteTable(
+  "official_channel_media_presentation",
+  {
+    mediaId: text("media_id")
+      .primaryKey()
+      .references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+    cardArtworkPath: text("card_artwork_path").notNull(),
+    channelSection: text("channel_section").notNull(),
+    artworkDisclosure: text("artwork_disclosure")
+      .notNull()
+      .default("Brand-supplied channel artwork"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index("official_media_presentation_section_idx").on(table.channelSection)],
+);
+
 export const mediaUploads = sqliteTable(
   "media_uploads",
   {
