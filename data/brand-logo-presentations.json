@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Transparent presentation lockups derived from authentic supplied PNG marks",
+  "method": "Deterministic pixel transformation only; no generative editing, redrawing, tracing, or text substitution",
+  "script": "scripts/derive-brand-lockups.ps1",
+  "sourcePolicy": {
+    "provider": "google_drive",
+    "accessMode": "read_only",
+    "sourceMutation": false,
+    "automaticPublish": false,
+    "automaticSyndication": false
+  },
+  "outputs": [
+    {
+      "brand": "POF USA",
+      "sourcePath": "/brands/pof/pof-horizontal-black.png",
+      "sourceSha256": "518fbeb47dc9b591085980219dae1c7228f6caf25b2bcc2189b086513c73f382",
+      "transformation": "Invert opaque mark pixels to white, retain original alpha, add transparent 24px inset",
+      "outputPath": "/brands/pof/pof-horizontal-white.png",
+      "dimensions": "1848x588",
+      "byteSize": 32007,
+      "sha256": "14314d0f1c7d6303f3de2c4e71553c97ad8219c54039f0e2195ae40a15685c85"
+    },
+    {
+      "brand": "Archon Firearms",
+      "sourcePath": "/brands/archon/archon-black-back-v4.png",
+      "sourceSha256": "8a9c44680a789a1ddde5c868930a046389c2d55a80d8a73aaff2350d4d63b365",
+      "transformation": "Crop supplied white wordmark pixels from its black plate and preserve them on transparency",
+      "outputPath": "/brands/archon/archon-wordmark-white-transparent.png",
+      "dimensions": "1332x162",
+      "byteSize": 8885,
+      "sha256": "d8232eb03dc55eccb0fe5feaedad507f354bbc1ea9f55075ba9bbc922b68627c"
+    },
+    {
+      "brand": "Grayboe Rifle Stocks",
+      "sourcePath": "/brands/grayboe/grayboe-wordmark-black.png",
+      "sourceSha256": "192f109ab94709fa9a112a9eb0f8a6fc653ea548ed51d1eef034fa0aa3c156b7",
+      "transformation": "Invert opaque mark pixels to white, retain original alpha, add transparent 24px inset",
+      "outputPath": "/brands/grayboe/grayboe-wordmark-white.png",
+      "dimensions": "2352x408",
+      "byteSize": 21301,
+      "sha256": "fbe79bef3c91c076043c71dca404ebf05d51dce4598c63fa4564869161a604bb"
+    }
+  ]
+}

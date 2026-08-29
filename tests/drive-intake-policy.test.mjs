@@ -98,19 +98,28 @@ test("media orientation is derived only from valid source dimensions", () => {
   assert.equal(drive.mediaOrientation(Number.NaN, 1080), "unknown");
 });
 
-test("new POF videos remain metadata-only private draft candidates", async () => {
+test("new POF videos are authentic owner-only previews and remain private drafts", async () => {
   const manifest = JSON.parse(
     await readFile(new URL("../data/pof-video-intake-manifest.json", import.meta.url), "utf8"),
   );
+  const previews = JSON.parse(
+    await readFile(new URL("../data/pof-private-previews.json", import.meta.url), "utf8"),
+  );
   assert.equal(manifest.source.accessMode, "read_only");
-  assert.equal(manifest.source.scanMode, "metadata_only");
+  assert.equal(manifest.source.scanMode, "read_only_copy_for_owner_preview");
   assert.equal(manifest.policy.archiveVisibility, "private");
   assert.equal(manifest.policy.automaticPublish, false);
   assert.equal(manifest.policy.automaticSyndication, false);
-  assert.equal(manifest.policy.databaseMediaRowsCreated, false);
-  assert.equal(manifest.policy.liveChannelContentCreated, false);
-  assert.equal(manifest.policy.localMediaIngestion, false);
+  assert.equal(manifest.policy.databaseMediaRowsCreated, true);
+  assert.equal(manifest.policy.liveChannelContentCreated, true);
+  assert.equal(manifest.policy.localMediaIngestion, true);
+  assert.equal(manifest.policy.ownerOnlyPreview, true);
+  assert.equal(manifest.policy.sourceMutation, false);
   assert.equal(manifest.items.length, 3);
+  assert.equal(previews.source.accessMode, "read_only");
+  assert.equal(previews.policy.siteVisibility, "owner_only");
+  assert.equal(previews.policy.externalSourceNavigation, false);
+  assert.equal(previews.items.length, 3);
   assert.deepEqual(
     manifest.items.map(({ sourceFileId }) => sourceFileId),
     [
@@ -124,11 +133,18 @@ test("new POF videos remain metadata-only private draft candidates", async () =>
       (item) =>
         item.reviewStatus === "unreviewed" &&
         item.publicationStatus === "draft_only" &&
-        item.storageStatus === "metadata_only_not_ingested" &&
+        item.storageStatus === "owner_only_site_preview_ingested" &&
         item.canDownload === true &&
         item.video.orientation === drive.mediaOrientation(item.video.width, item.video.height),
     ),
   );
+
+  for (const item of previews.items) {
+    const bytes = await readFile(new URL(`../public${item.path}`, import.meta.url));
+    assert.equal(bytes.byteLength, item.byteSize, item.path);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), item.sha256, item.path);
+    assert.ok(manifest.items.some((candidate) => candidate.sourceFileId === item.sourceFileId && candidate.previewPath === item.path && candidate.sha256 === item.sha256));
+  }
 });
 
 test("founding-brand provenance records only authentic supplied logo bytes", async () => {
@@ -162,5 +178,25 @@ test("founding-brand provenance records only authentic supplied logo bytes", asy
   for (const output of outputs) {
     const bytes = await readFile(new URL(`../public${output.path}`, import.meta.url));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), output.sha256, output.path);
+  }
+});
+
+test("transparent brand lockups remain authentic PNG derivatives with recorded provenance", async () => {
+  const provenance = JSON.parse(
+    await readFile(new URL("../data/brand-logo-presentations.json", import.meta.url), "utf8"),
+  );
+
+  assert.match(provenance.method, /no generative editing, redrawing, tracing, or text substitution/i);
+  assert.equal(provenance.sourcePolicy.accessMode, "read_only");
+  assert.equal(provenance.sourcePolicy.sourceMutation, false);
+  assert.equal(provenance.outputs.length, 3);
+
+  for (const output of provenance.outputs) {
+    assert.match(output.sourcePath, /\.png$/);
+    assert.match(output.outputPath, /\.png$/);
+    const bytes = await readFile(new URL(`../public${output.outputPath}`, import.meta.url));
+    assert.equal(bytes.byteLength, output.byteSize, output.outputPath);
+    assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", output.outputPath);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), output.sha256, output.outputPath);
   }
 });

@@ -19,6 +19,8 @@ export async function GET(_request: Request, context: RouteContext) {
              presentation.card_artwork_path AS cardArtworkPath,
              COALESCE(presentation.channel_section, ocm.collection) AS channelSection,
              presentation.artwork_disclosure AS artworkDisclosure,
+             playback.playback_status AS playbackStatus,
+             playback.preview_path AS previewPlaybackPath,
              ocm.release_status AS releaseStatus,
              ocm.automatic_publish AS automaticPublish,
              ocm.automatic_syndication AS automaticSyndication,
@@ -27,6 +29,8 @@ export async function GET(_request: Request, context: RouteContext) {
       JOIN channels c ON c.id = ocm.channel_id
       LEFT JOIN official_channel_media_presentation presentation
         ON presentation.media_id = ocm.id
+      LEFT JOIN official_channel_media_playback playback
+        ON playback.media_id = ocm.id
       WHERE c.organization_id = 'org_tngo'
         AND c.slug = ?
         AND c.channel_type = 'manufacturer'
@@ -55,12 +59,17 @@ export async function GET(_request: Request, context: RouteContext) {
     .bind(slug)
     .first<{ sourceRecords: number | null; videoSourceRecords: number | null; aliases: number | null }>();
 
-  const items = result.results.map((item) => ({
-    ...item,
-    automaticPublish: Boolean(item.automaticPublish),
-    automaticSyndication: Boolean(item.automaticSyndication),
-    sourceUrl: `/api/v1/official-channel-media/${encodeURIComponent(String(item.id))}/source`,
-  }));
+  const items = result.results.map((item) => {
+    const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
+    const playbackReady = item.playbackStatus === "private_preview_ready" && Boolean(previewPlaybackPath);
+    return {
+      ...item,
+      automaticPublish: Boolean(item.automaticPublish),
+      automaticSyndication: Boolean(item.automaticSyndication),
+      playbackStatus: playbackReady ? "private_preview_ready" : "awaiting_private_archive",
+      previewPlaybackPath: playbackReady ? previewPlaybackPath : null,
+    };
+  });
 
   return Response.json(
     {
@@ -79,4 +88,10 @@ export async function GET(_request: Request, context: RouteContext) {
     },
     { headers: { "cache-control": "private, no-store" } },
   );
+}
+
+function safePrivatePreviewPath(value: unknown) {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return null;
+  if (!/^\/[a-zA-Z0-9/_-]+\.(?:mp4|webm)$/.test(value)) return null;
+  return value;
 }

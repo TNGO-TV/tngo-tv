@@ -63,6 +63,13 @@ const cardArtworkById = {
   official_media_c60e0b58b5e2b3a7605789c5: "/brands/grayboe/media/grayboe-halo-stock-stump.webp",
 };
 
+const privatePreviewById = {
+  official_media_c5b23e171b1e035b473bf173: "/hardy/carbon-hunter.mp4",
+  official_media_6024ac34408be47c4bf9206f: "/brands/pof/videos/pof-usa-renegade.mp4",
+  official_media_2c2bdd092e7c4f331a94d80d: "/brands/pof/videos/pof-usa-revolution-di.mp4",
+  official_media_ec3af987a91644f536e934b6: "/brands/pof/videos/pof-usa-revolution.mp4",
+};
+
 const hardyManifest = await readJson("data/hardy-drive-manifest.json");
 const pofManifest = await readJson("data/pof-video-intake-manifest.json");
 
@@ -206,6 +213,7 @@ const manifest = {
     canonicalVideos: videoItems.filter((item) => item.inclusionStatus === "included_private").length,
     aliasVideoSources: videoItems.filter((item) => item.inclusionStatus === "source_alias_private").length,
     selectedImages: selectedImages.length,
+    privatePreviewVideos: videoItems.filter((item) => item.playbackStatus === "private_preview_ready").length,
   },
   items,
 };
@@ -233,6 +241,7 @@ function makeItem({
   const digest = createHash("sha256").update(`${channel.id}:${sourceFileId}`).digest("hex").slice(0, 24);
   const id = `official_media_${digest}`;
   const presentation = mediaKind === "video" ? presentationForVideo({ id, channel, title, collection }) : null;
+  const previewPlaybackPath = mediaKind === "video" ? privatePreviewById[id] ?? null : null;
   return {
     id,
     channelId: channel.id,
@@ -255,6 +264,8 @@ function makeItem({
     cardArtworkPath: presentation?.cardArtworkPath ?? null,
     channelSection: presentation?.channelSection ?? null,
     artworkDisclosure: presentation ? "Brand-supplied channel artwork" : null,
+    playbackStatus: mediaKind === "video" && previewPlaybackPath ? "private_preview_ready" : mediaKind === "video" ? "awaiting_private_archive" : null,
+    previewPlaybackPath,
     inclusionStatus,
     releaseStatus: "draft_only",
     automaticPublish: false,

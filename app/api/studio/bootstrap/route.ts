@@ -294,6 +294,35 @@ export async function POST(request: Request) {
     await db.batch(presentationStatements.slice(index, index + 40));
   }
 
+  const playbackStatements = officialChannelMedia.items
+    .filter((item) => item.mediaKind === "video")
+    .map((item) =>
+      db
+        .prepare(`
+          INSERT INTO official_channel_media_playback
+            (media_id, playback_status, preview_path, source_kind,
+             version, created_at, updated_at)
+          VALUES (?, ?, ?, ?, 1, ?, ?)
+          ON CONFLICT(media_id) DO UPDATE SET
+            playback_status = excluded.playback_status,
+            preview_path = excluded.preview_path,
+            source_kind = excluded.source_kind,
+            updated_at = excluded.updated_at
+        `)
+        .bind(
+          item.id,
+          item.playbackStatus,
+          item.previewPlaybackPath,
+          item.previewPlaybackPath ? "owner_only_site_asset" : "none",
+          now,
+          now,
+        ),
+    );
+
+  for (let index = 0; index < playbackStatements.length; index += 40) {
+    await db.batch(playbackStatements.slice(index, index + 40));
+  }
+
   return Response.json(
     { initialized: true, officialChannelMedia: officialChannelMedia.summary },
     { status: 201 },

@@ -292,6 +292,21 @@ export const officialChannelMediaPresentation = sqliteTable(
   (table) => [index("official_media_presentation_section_idx").on(table.channelSection)],
 );
 
+export const officialChannelMediaPlayback = sqliteTable(
+  "official_channel_media_playback",
+  {
+    mediaId: text("media_id")
+      .primaryKey()
+      .references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+    playbackStatus: text("playback_status").notNull().default("awaiting_private_archive"),
+    previewPath: text("preview_path"),
+    sourceKind: text("source_kind").notNull().default("none"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+);
+
 export const mediaUploads = sqliteTable(
   "media_uploads",
   {

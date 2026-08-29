@@ -25,6 +25,7 @@ export const launchManufacturerChannels = [
     logo: {
       card: "/brands/pof/pof-horizontal-black.png",
       compact: "/brands/pof/pof-compact.png",
+      hero: "/brands/pof/pof-horizontal-white.png",
       alt: "POF USA official logo",
       surface: "light",
     },
@@ -57,6 +58,7 @@ export const launchManufacturerChannels = [
     logo: {
       card: "/hardy/hardy-logo-black.png",
       compact: "/hardy/hardy-logo-black.png",
+      hero: "/hardy/hardy-logo-white.png",
       alt: "Hardy No Compromise emblem",
       surface: "light",
     },
@@ -86,8 +88,7 @@ export const launchManufacturerChannels = [
     logo: {
       card: "/brands/archon/archon-black-back-v4.png",
       compact: "/brands/archon/archon-black-back-v3.png",
-      dark: "/brands/archon/archon-black-back-v4.png",
-      light: "/brands/archon/archon-bright-back-v4.png",
+      hero: "/brands/archon/archon-wordmark-white-transparent.png",
       alt: "Archon Firearms official logo",
       surface: "dark",
     },
@@ -118,6 +119,7 @@ export const launchManufacturerChannels = [
     logo: {
       card: "/brands/grayboe/grayboe-wordmark-black.png",
       compact: "/brands/grayboe/grayboe-wordmark-black.png",
+      hero: "/brands/grayboe/grayboe-wordmark-white.png",
       alt: "Grayboe official wordmark",
       surface: "light",
     },

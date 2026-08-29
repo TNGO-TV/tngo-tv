@@ -246,34 +246,54 @@ header nav > a:hover,
 }
 
 .channelGrid article {
-  grid-template-columns: minmax(150px, 0.7fr) minmax(0, 1.3fr);
-  min-height: 230px;
+  grid-template-columns: minmax(190px, 0.85fr) minmax(0, 1.15fr);
+  min-height: 250px;
 }
 
-.channelLogo {
+.channelVisual {
   align-self: stretch;
-  border: 1px solid #4d574f;
-  display: grid;
-  min-height: 140px;
+  min-height: 170px;
   overflow: hidden;
-  place-items: center;
-  width: auto;
-  height: auto;
+  position: relative;
 }
 
-.channelLogo.light {
-  background: #f3f3ee;
+.channelVisualPhoto,
+.channelVisualShade {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
 }
 
-.channelLogo.dark {
-  background: #000;
+.channelVisualPhoto {
+  object-fit: cover;
 }
 
-.channelLogo img {
+.channelVisualShade {
+  background: linear-gradient(180deg, rgba(5, 7, 6, 0.08), rgba(5, 7, 6, 0.88));
+}
+
+.channelVisualLogo {
+  bottom: 20px;
   display: block;
-  height: 72%;
+  height: auto;
+  left: 18px;
+  max-height: 62px;
   object-fit: contain;
-  width: 88%;
+  object-position: left center;
+  position: absolute;
+  width: min(78%, 280px);
+  z-index: 2;
+}
+
+.channelVisualLogo-hardy-rifles {
+  max-height: 92px;
+  width: 92px;
+}
+
+.channelVisualLogo-archon-firearms,
+.channelVisualLogo-grayboe-rifle-stocks {
+  width: min(84%, 310px);
 }
 
 .channelIdentity {

@@ -12,9 +12,15 @@ type FoundingBrandChannel = {
   publishingStatus: "active";
   officialChannelDisclosure: string;
   channelPath: string;
+  hero: {
+    image: string;
+    alt: string;
+    position: string;
+  };
   logo: {
     card: string;
     compact: string;
+    hero: string;
     alt: string;
     surface: "light" | "dark";
   };
@@ -185,7 +191,11 @@ export default function Home() {
           <div className="channelGrid">
             {channels.map((channel) => (
               <article key={channel.id}>
-                <div className={`channelLogo ${channel.logo.surface}`}><img src={channel.logo.card} alt={channel.logo.alt} /></div>
+                <div className="channelVisual">
+                  <img className="channelVisualPhoto" src={channel.hero.image} alt="" style={{ objectPosition: channel.hero.position }} />
+                  <span className="channelVisualShade" aria-hidden="true" />
+                  <img className={`channelVisualLogo channelVisualLogo-${channel.slug}`} src={channel.logo.hero} alt={channel.logo.alt} />
+                </div>
                 <div className="channelIdentity"><span className="verified"><b>✓</b> TNGO Verified Brand</span><h3>{channel.name}</h3><p>{channel.officialChannelDisclosure}</p><small>{channel.description}</small></div>
                 <a className="channelOpen" href={channel.channelPath}>Open official channel →</a>
               </article>

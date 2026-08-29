@@ -16,9 +16,6 @@ export default async function OfficialBrandChannelPage({
   const channel = channels.find((candidate) => candidate.slug === slug);
   if (!channel) notFound();
 
-  const darkLogo = "dark" in channel.logo ? channel.logo.dark : undefined;
-  const lightLogo = "light" in channel.logo ? channel.logo.light : undefined;
-
   return (
     <main className="officialChannelPage">
       <header className="officialTopbar">
@@ -38,11 +35,8 @@ export default async function OfficialBrandChannelPage({
         <div className="officialHeroShade" />
         <div className="officialHeroCopy">
           <div className="officialIdentity">
-            <div className={`officialLogoSurface ${channel.logo.surface}`}>
-              <picture>
-                {lightLogo && <source media="(prefers-color-scheme: light)" srcSet={lightLogo} />}
-                <img src={darkLogo ?? channel.logo.card} alt={channel.logo.alt} />
-              </picture>
+            <div className={`officialLogoSurface officialLogoSurface-${channel.slug}`}>
+              <img src={channel.logo.hero} alt={channel.logo.alt} />
             </div>
             <div><span className="officialVerified"><b>✓</b> TNGO Verified Brand</span><p className="officialAuthorship">{channel.officialChannelDisclosure}</p></div>
           </div>

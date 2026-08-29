@@ -56,7 +56,7 @@ export function BrandContactForm({
         <p>CONTACT THE OFFICIAL CHANNEL</p>
         <h2 id={`${id}-heading`}>Interested in {brandName}?</h2>
         <p className="brandContactLead">Write your enquiry here, then send it directly to the brand from your own email app.</p>
-        <div className="brandContactRoute">
+        <div className="brandContactRoute" aria-live="polite">
           <span>DIRECT ROUTE</span>
           <strong>{selectedRecipient?.email}</strong>
           <small>TNGO does not receive, store or forward your message.</small>
@@ -78,7 +78,7 @@ export function BrandContactForm({
         <div className="brandContactSplit">
           <label>
             <span>Enquiry type</span>
-            <select value={selectedEmail} onChange={(event) => setSelectedEmail(event.target.value)}>
+            <select name="enquiryRoute" value={selectedEmail} onChange={(event) => setSelectedEmail(event.target.value)}>
               {recipients.map((recipient) => <option value={recipient.email} key={recipient.email}>{recipient.label}</option>)}
             </select>
           </label>
