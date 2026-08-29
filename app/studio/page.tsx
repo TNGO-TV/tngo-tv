@@ -141,7 +141,7 @@ export default function StudioPage() {
       const payload = (await response.json()) as { message?: string };
       if (!response.ok) throw new Error(payload.message ?? "Studio setup failed.");
       await loadOverview();
-      setNotice("TNGO Studio is initialised. The first-party channels and distribution controls are active.");
+      setNotice("TNGO Studio foundations and official channel media are in sync.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Studio setup failed.");
     } finally {
@@ -242,6 +242,11 @@ export default function StudioPage() {
             <Link href="/">Viewer experience</Link>
             <Link className="livingRoomLink" href="/tv">Living-room test</Link>
             <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
+            {overview.initialized && (
+              <button type="button" onClick={setup} disabled={working}>
+                {working ? "Syncing…" : "Sync official media"}
+              </button>
+            )}
             <button form="programme-form" type="submit" disabled={!overview.initialized || working}>
               Create programme
             </button>
