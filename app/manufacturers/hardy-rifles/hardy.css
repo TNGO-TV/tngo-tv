@@ -15,3 +15,5 @@
 .playerStage{background:linear-gradient(rgba(7,8,7,.63),rgba(7,8,7,.88)),url('/hardy/carbon-hunter-hero.webp') center/cover}
 .playerStage video{aspect-ratio:9/16;box-shadow:0 24px 70px rgba(0,0,0,.72);border:1px solid #3c4039}
 @media(max-width:650px){.hardyMark{width:82px;height:78px}.hardyMark img{width:66px;height:66px}}
+.hardyFooter{margin-inline:0}
+@media(max-width:650px){.hardyFooter{margin-inline:0;padding-inline:22px}}

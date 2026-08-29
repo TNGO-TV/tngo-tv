@@ -1,0 +1,76 @@
+import { getD1 } from "../../../../../../db";
+import { launchManufacturerChannels } from "../../../../../../lib/domain/manufacturer-channels";
+
+type RouteContext = { params: Promise<{ slug: string }> };
+
+export async function GET(_request: Request, context: RouteContext) {
+  const { slug } = await context.params;
+  const configured = launchManufacturerChannels.find((channel) => channel.slug === slug);
+  if (!configured) return Response.json({ error: "CHANNEL_NOT_FOUND" }, { status: 404 });
+
+  const result = await getD1()
+    .prepare(`
+      SELECT ocm.id, ocm.title, ocm.description,
+             ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
+             ocm.byte_size AS byteSize, ocm.width, ocm.height,
+             ocm.rotation_degrees AS rotationDegrees,
+             ocm.orientation, ocm.duration_ms AS durationMs,
+             ocm.collection, ocm.local_preview_path AS localPreviewPath,
+             ocm.release_status AS releaseStatus,
+             ocm.automatic_publish AS automaticPublish,
+             ocm.automatic_syndication AS automaticSyndication,
+             ocm.sort_order AS sortOrder
+      FROM official_channel_media ocm
+      JOIN channels c ON c.id = ocm.channel_id
+      WHERE c.organization_id = 'org_tngo'
+        AND c.slug = ?
+        AND c.channel_type = 'manufacturer'
+        AND c.verification_status = 'verified'
+        AND c.publishing_status = 'active'
+        AND ocm.inclusion_status = 'included_private'
+        AND ocm.automatic_publish = 0
+        AND ocm.automatic_syndication = 0
+      ORDER BY ocm.media_kind DESC, ocm.sort_order ASC, ocm.title ASC
+    `)
+    .bind(slug)
+    .all<Record<string, unknown>>();
+
+  const provenance = await getD1()
+    .prepare(`
+      SELECT COUNT(*) AS sourceRecords,
+             SUM(CASE WHEN ocm.media_kind = 'video' THEN 1 ELSE 0 END) AS videoSourceRecords,
+             SUM(CASE WHEN ocm.inclusion_status = 'source_alias_private' THEN 1 ELSE 0 END) AS aliases
+      FROM official_channel_media ocm
+      JOIN channels c ON c.id = ocm.channel_id
+      WHERE c.organization_id = 'org_tngo' AND c.slug = ?
+        AND ocm.inclusion_status IN ('included_private', 'source_alias_private')
+        AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
+    `)
+    .bind(slug)
+    .first<{ sourceRecords: number | null; videoSourceRecords: number | null; aliases: number | null }>();
+
+  const items = result.results.map((item) => ({
+    ...item,
+    automaticPublish: Boolean(item.automaticPublish),
+    automaticSyndication: Boolean(item.automaticSyndication),
+    sourceUrl: `/api/v1/official-channel-media/${encodeURIComponent(String(item.id))}/source`,
+  }));
+
+  return Response.json(
+    {
+      channel: {
+        name: configured.name,
+        disclosure: configured.officialChannelDisclosure,
+      },
+      counts: {
+        videos: result.results.filter((item) => item.mediaKind === "video").length,
+        images: result.results.filter((item) => item.mediaKind === "image").length,
+        sourceRecords: Number(provenance?.sourceRecords ?? items.length),
+        videoSourceRecords: Number(provenance?.videoSourceRecords ?? 0),
+        aliases: Number(provenance?.aliases ?? 0),
+      },
+      items,
+    },
+    { headers: { "cache-control": "private, no-store" } },
+  );
+}

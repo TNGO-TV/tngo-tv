@@ -1,0 +1,499 @@
+header nav {
+  align-items: center;
+  gap: clamp(13px, 1.7vw, 27px);
+}
+
+header nav > a,
+.academyNav > summary {
+  color: #a8aea8;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+header nav > a:hover,
+.academyNav > summary:hover,
+.academyNav[open] > summary {
+  color: white;
+}
+
+.academyNav {
+  position: relative;
+}
+
+.academyNav > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.academyNav > summary::-webkit-details-marker {
+  display: none;
+}
+
+.academyNav > summary::after {
+  color: var(--red);
+  content: " ▾";
+}
+
+.academyNav > div {
+  background: #0d110e;
+  border: 1px solid #3b453c;
+  left: -15px;
+  min-width: 170px;
+  padding: 8px;
+  position: absolute;
+  top: 30px;
+}
+
+.academyNav a {
+  color: white;
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 10px;
+  text-decoration: none;
+}
+
+.academyNav a:hover {
+  background: #1b221c;
+  color: var(--lime);
+}
+
+.headActions .join,
+.primary,
+.ghost,
+.darkButton {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.heroPromise {
+  border-left: 3px solid var(--red);
+  color: #fff;
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin: 0 0 18px;
+  max-width: 650px;
+  padding-left: 18px;
+}
+
+.playerSection {
+  align-items: center;
+  background: #e5e2da;
+  color: #111;
+  display: grid;
+  gap: 6vw;
+  grid-template-columns: 0.78fr 1.22fr;
+  padding: 100px 7vw;
+}
+
+.playerIntro h2,
+.brandBenefits h2,
+.sports h2 {
+  font-family: var(--display);
+  font-size: clamp(38px, 5vw, 67px);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.94;
+  margin: 14px 0 25px;
+  text-transform: uppercase;
+}
+
+.playerIntro > p:not(.eyebrow) {
+  color: #555b56;
+  line-height: 1.75;
+}
+
+.playerFacts {
+  border-top: 1px solid #aeb2ac;
+  display: grid;
+  margin-top: 28px;
+}
+
+.playerFacts span {
+  border-bottom: 1px solid #b9bcb7;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 13px 0;
+}
+
+.playerFacts span::before {
+  color: var(--red);
+  content: "✓";
+  margin-right: 10px;
+}
+
+.playerFrame {
+  background: #080a09;
+  border: 1px solid #3e4740;
+  box-shadow: 0 35px 80px rgba(12, 15, 13, 0.25);
+  color: white;
+  padding: 12px;
+}
+
+.playerChrome,
+.playerMeta {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.playerChrome {
+  color: #b2b8b2;
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  padding: 2px 3px 12px;
+}
+
+.playerChrome i {
+  background: var(--red);
+  border-radius: 50%;
+  display: inline-block;
+  height: 7px;
+  margin-right: 7px;
+  width: 7px;
+}
+
+.playerChrome b {
+  color: var(--lime);
+}
+
+.playerFrame video {
+  aspect-ratio: 16 / 9;
+  background: #000;
+  display: block;
+  width: 100%;
+}
+
+.playerMeta {
+  gap: 20px;
+  padding: 16px 5px 5px;
+}
+
+.playerMeta small,
+.playerMeta strong {
+  display: block;
+}
+
+.playerMeta small {
+  color: var(--red);
+  font-size: 8px;
+  letter-spacing: 0.13em;
+}
+
+.playerMeta strong {
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.playerMeta > span {
+  color: #949b94;
+  font-size: 9px;
+}
+
+.embedProposition {
+  background: var(--red);
+  color: #100b0a;
+  display: grid;
+  gap: 7vw;
+  grid-template-columns: 0.9fr 1.1fr;
+  padding: 78px 7vw;
+}
+
+.embedProposition h2 {
+  font-family: var(--display);
+  font-size: clamp(42px, 6vw, 78px);
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  margin: 15px 0 0;
+  text-transform: uppercase;
+}
+
+.embedProposition > div:last-child {
+  align-self: end;
+}
+
+.embedProposition > div:last-child p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.embedProposition span {
+  border-top: 1px solid rgba(0, 0, 0, 0.35);
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  margin-top: 28px;
+  padding-top: 18px;
+}
+
+.channelStatus {
+  border: 1px solid #455047;
+  color: #bdc4bd;
+  padding: 22px;
+}
+
+.channelStatus.error {
+  border-color: #784238;
+  color: #ffb6aa;
+}
+
+.channelGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.channelGrid article {
+  grid-template-columns: minmax(150px, 0.7fr) minmax(0, 1.3fr);
+  min-height: 230px;
+}
+
+.channelLogo {
+  align-self: stretch;
+  border: 1px solid #4d574f;
+  display: grid;
+  min-height: 140px;
+  overflow: hidden;
+  place-items: center;
+  width: auto;
+  height: auto;
+}
+
+.channelLogo.light {
+  background: #f3f3ee;
+}
+
+.channelLogo.dark {
+  background: #000;
+}
+
+.channelLogo img {
+  display: block;
+  height: 72%;
+  object-fit: contain;
+  width: 88%;
+}
+
+.channelIdentity {
+  min-width: 0;
+}
+
+.channelIdentity .verified {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  text-transform: uppercase;
+}
+
+.channelIdentity .verified b {
+  background: var(--lime);
+  border-radius: 50%;
+  color: #101410;
+  display: inline-grid;
+  height: 17px;
+  place-items: center;
+  width: 17px;
+}
+
+.channelIdentity h3 {
+  font-family: var(--display);
+  font-size: 25px;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  margin: 15px 0 8px;
+  text-transform: uppercase;
+}
+
+.channelIdentity p {
+  color: #f0f0e9;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.channelIdentity small {
+  display: block;
+  line-height: 1.55;
+}
+
+.brandBenefits {
+  border-top: 1px solid #3b453c;
+  display: grid;
+  gap: 5vw;
+  grid-template-columns: 0.8fr 1.2fr;
+  margin-top: 80px;
+  padding-top: 75px;
+}
+
+.brandBenefitsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.brandBenefitsGrid article {
+  border-left: 1px solid #3c463d;
+  border-top: 1px solid #3c463d;
+  padding: 25px;
+}
+
+.brandBenefitsGrid b,
+.sportsGrid b {
+  color: var(--red);
+  font-size: 10px;
+}
+
+.brandBenefitsGrid h3 {
+  font-size: 18px;
+  margin: 18px 0 8px;
+}
+
+.brandBenefitsGrid p {
+  color: #929a93;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.brandBenefitsLead > p:not(.eyebrow) {
+  color: #9da49e;
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 520px;
+}
+
+.equalityPromise {
+  align-items: center;
+  background: var(--lime);
+  color: #101310;
+  display: grid;
+  gap: 30px;
+  grid-template-columns: auto 1fr;
+  margin-bottom: 22px;
+  padding: 20px 24px;
+}
+
+.equalityPromise b {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.equalityPromise p {
+  line-height: 1.55;
+  margin: 0;
+}
+
+.sports {
+  background: #e6e3dc;
+  color: #151617;
+  padding: 100px 7vw;
+}
+
+.sports > h2 {
+  max-width: 940px;
+}
+
+.sportsLead {
+  color: #5b605b;
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 760px;
+}
+
+.sportsGrid {
+  border-block: 1px solid #aeb1ac;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 45px;
+}
+
+.sportsGrid article {
+  border-right: 1px solid #aeb1ac;
+  min-height: 230px;
+  padding: 30px;
+}
+
+.sportsGrid h3 {
+  font-family: var(--display);
+  font-size: 28px;
+  text-transform: uppercase;
+}
+
+.sportsGrid p {
+  color: #606560;
+  line-height: 1.7;
+}
+
+.cta > p:not(.eyebrow) {
+  color: #aeb5ae;
+  line-height: 1.7;
+  margin: 0 auto;
+  max-width: 700px;
+}
+
+.cta a {
+  text-decoration: none;
+}
+
+.officialAliasNote {
+  border: 1px solid #c3c1bb;
+  color: #646964;
+  font-size: 10px;
+  line-height: 1.6;
+  margin: 20px 0 0;
+  padding: 14px;
+}
+
+@media (max-width: 1100px) {
+  header nav {
+    gap: 13px;
+  }
+
+  header nav > a,
+  .academyNav > summary {
+    font-size: 10px;
+  }
+
+  .headActions .join {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .playerSection,
+  .brandBenefits,
+  .embedProposition {
+    grid-template-columns: 1fr;
+  }
+
+  .channelGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .playerSection,
+  .sports,
+  .embedProposition {
+    padding: 75px 22px;
+  }
+
+  .channelGrid article,
+  .brandBenefitsGrid,
+  .sportsGrid,
+  .equalityPromise {
+    grid-template-columns: 1fr;
+  }
+
+  .sportsGrid article {
+    border-bottom: 1px solid #aeb1ac;
+    border-right: 0;
+  }
+
+  .channelRule {
+    grid-template-columns: 1fr;
+  }
+
+  .channelRule p {
+    grid-column: auto;
+  }
+}

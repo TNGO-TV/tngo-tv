@@ -93,10 +93,29 @@ export async function POST(request: Request) {
   if (!launchChannel) {
     return apiError(
       "LAUNCH_CHANNEL_REQUIRED",
-      "Select POF USA, Hardy Rifles or Archon Firearms for this launch intake.",
+      "Select one of the four verified founding brand channels for this intake.",
     );
   }
-  const manufacturerName = launchChannel.name;
+  const databaseChannel = await db
+    .prepare(`
+      SELECT id, name
+      FROM channels
+      WHERE organization_id = ? AND id = ? AND slug = ?
+        AND channel_type = 'manufacturer'
+        AND verification_status = 'verified'
+        AND publishing_status = 'active'
+      LIMIT 1
+    `)
+    .bind(auth.organizationId, launchChannel.id, launchChannel.slug)
+    .first<{ id: string; name: string }>();
+  if (!databaseChannel) {
+    return apiError(
+      "VERIFIED_CHANNEL_REQUIRED",
+      "This official channel is not verified and active in the TNGO database.",
+      409,
+    );
+  }
+  const manufacturerName = databaseChannel.name;
   const title = payload.title?.trim() ?? "";
   const synopsis = payload.synopsis?.trim() ?? "";
   const contentCategory = payload.contentCategory?.trim() ?? "";
@@ -160,7 +179,7 @@ export async function POST(request: Request) {
     return apiError("TOO_MANY_UPLOAD_PARTS", "The video exceeds the resumable-upload limit.");
   }
 
-  const channelId = launchChannel.id;
+  const channelId = databaseChannel.id;
   const initiationRequestSha256 = await sha256Hex(
     JSON.stringify({
       channelId,
@@ -267,43 +286,6 @@ export async function POST(request: Request) {
   const rightsDeclarationSha256 = await sha256Hex(rightsDeclaration);
   try {
     await db.batch([
-      db
-        .prepare(`
-          INSERT OR IGNORE INTO channels
-            (id, organization_id, slug, name, description, channel_type,
-             verification_status, publishing_status, version, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, 'manufacturer', 'pending', 'draft', 1, ?, ?)
-        `)
-        .bind(
-          channelId,
-          auth.organizationId,
-          launchChannel.slug,
-          manufacturerName,
-          launchChannel.description,
-          now.toISOString(),
-          now.toISOString(),
-        ),
-      ...(launchChannel.relationshipDisclosure
-        ? [
-            db
-              .prepare(`
-                INSERT OR IGNORE INTO channel_relationship_disclosures
-                  (id, organization_id, channel_id, disclosure_kind, disclosure_text,
-                   legal_entity_name, version, status, recorded_by, effective_from, created_at)
-                VALUES (?, ?, ?, 'related_party_distribution', ?, NULL,
-                        1, 'draft', ?, ?, ?)
-              `)
-              .bind(
-                `relationship_${launchChannel.slug}_us_distribution_v1`,
-                auth.organizationId,
-                channelId,
-                launchChannel.relationshipDisclosure,
-                auth.actor,
-                now.toISOString(),
-                now.toISOString(),
-              ),
-          ]
-        : []),
       db
         .prepare(`
           INSERT INTO media_assets

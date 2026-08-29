@@ -30,10 +30,19 @@ export async function GET(request: Request) {
                  (SELECT disclosure_text
                     FROM channel_relationship_disclosures crd
                    WHERE crd.channel_id = channels.id
+                     AND crd.disclosure_kind = 'official_channel_authorship'
+                     AND crd.status = 'active'
+                   ORDER BY crd.version DESC LIMIT 1) AS officialChannelDisclosure,
+                 (SELECT disclosure_text
+                    FROM channel_relationship_disclosures crd
+                   WHERE crd.channel_id = channels.id
+                     AND crd.disclosure_kind = 'related_party_distribution'
+                     AND crd.status = 'active'
                    ORDER BY crd.version DESC LIMIT 1) AS relationshipDisclosure,
                  (SELECT status
                     FROM channel_relationship_disclosures crd
                    WHERE crd.channel_id = channels.id
+                     AND crd.disclosure_kind = 'related_party_distribution'
                    ORDER BY crd.version DESC LIMIT 1) AS relationshipDisclosureStatus
           FROM channels
           ORDER BY name ASC

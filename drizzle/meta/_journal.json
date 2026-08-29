@@ -29,6 +29,20 @@
       "when": 1787884636101,
       "tag": "0003_secret_absorbing_man",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1787963200234,
+      "tag": "0004_careful_marvel_apes",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1787963968538,
+      "tag": "0005_needy_black_tom",
+      "breakpoints": true
     }
   ]
 }

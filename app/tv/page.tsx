@@ -60,6 +60,7 @@ function wait(milliseconds: number, signal: AbortSignal) {
 }
 
 function label(value: string) {
+  if (value === "manufacturer_published") return "official brand channel";
   return value.replaceAll("_", " ");
 }
 

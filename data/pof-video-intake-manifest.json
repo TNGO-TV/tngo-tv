@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "brand": "POF USA",
+  "source": {
+    "provider": "google_drive",
+    "sharedRootFolderId": "1lG0tzoeyAXsrDmp1sZrSwLZ-Hd6uv3Fk",
+    "folderId": "1L45WL1JphyO0OEikRcQgs8Z50wWCVaeR",
+    "path": "TNGO Demo Folder/POF USA/POF-USA MARKETING/POF VIDEOS",
+    "accessMode": "read_only",
+    "scanMode": "metadata_only"
+  },
+  "policy": {
+    "reviewStatus": "unreviewed",
+    "archiveVisibility": "private",
+    "publicationStatus": "draft_only",
+    "automaticPublish": false,
+    "automaticSyndication": false,
+    "databaseMediaRowsCreated": false,
+    "liveChannelContentCreated": false,
+    "localMediaIngestion": false
+  },
+  "items": [
+    {
+      "sourceFileId": "1v_OfKDYfVCf6Q9eVqr6m84qlF9-l2pMR",
+      "title": "POF-USA Renegade.mp4",
+      "mimeType": "video/mp4",
+      "byteSize": 14447744,
+      "video": {
+        "codec": "AVC1",
+        "width": 1280,
+        "height": 542,
+        "rotation": 0,
+        "orientation": "landscape"
+      },
+      "canDownload": true,
+      "reviewStatus": "unreviewed",
+      "publicationStatus": "draft_only",
+      "storageStatus": "metadata_only_not_ingested"
+    },
+    {
+      "sourceFileId": "1nMx79o1kKXz_EK8PdMX6izila9ynlj-p",
+      "title": "POF-USA Revolution Di.mp4",
+      "mimeType": "video/mp4",
+      "byteSize": 12281130,
+      "video": {
+        "codec": "AVC1",
+        "width": 1280,
+        "height": 542,
+        "rotation": 0,
+        "orientation": "landscape"
+      },
+      "canDownload": true,
+      "reviewStatus": "unreviewed",
+      "publicationStatus": "draft_only",
+      "storageStatus": "metadata_only_not_ingested"
+    },
+    {
+      "sourceFileId": "1FbBd0awCp6tPGT8AIKMgZdxuq6_UhZ0_",
+      "title": "POF-USA Revolution.mp4",
+      "mimeType": "video/mp4",
+      "byteSize": 10754363,
+      "video": {
+        "codec": "AVC1",
+        "width": 1280,
+        "height": 542,
+        "rotation": 0,
+        "orientation": "landscape"
+      },
+      "canDownload": true,
+      "reviewStatus": "unreviewed",
+      "publicationStatus": "draft_only",
+      "storageStatus": "metadata_only_not_ingested"
+    }
+  ]
+}

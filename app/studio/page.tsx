@@ -10,6 +10,7 @@ type Channel = {
   channelType: string;
   verificationStatus: string;
   publishingStatus: string;
+  officialChannelDisclosure?: string | null;
   relationshipDisclosure?: string | null;
   relationshipDisclosureStatus?: string | null;
 };
@@ -63,7 +64,7 @@ const classifications = [
   ["tngo_original", "TNGO Original"],
   ["independent_editorial", "Independent Editorial"],
   ["creator_published", "Creator Published"],
-  ["manufacturer_published", "Manufacturer Published"],
+  ["manufacturer_published", "Official Brand Channel"],
   ["sponsored", "Sponsored"],
   ["firearms_101", "Firearms 101 / Safety"],
 ];

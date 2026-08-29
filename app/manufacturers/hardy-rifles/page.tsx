@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import "./hardy.css";
+import { OfficialMediaLibrary } from "../official-media-library";
 
 type Tab = "Featured" | "Series" | "Rifles" | "Owner’s Guide" | "Field Stories" | "About";
 
@@ -90,7 +91,7 @@ export default function HardyChannel() {
   return <main className="hardyPage">
     <header className="hardyTopbar">
       <Link className="tngoBrand" href="/"><img src="/tngo-logo.png" alt="TNGO"/><span>TV</span></Link>
-      <nav aria-label="TNGO navigation"><Link href="/">Watch</Link><Link href="/#channels">Manufacturers</Link><Link href="/studio/hardy">Studio preview</Link></nav>
+      <nav aria-label="TNGO navigation"><Link href="/#watch">Watch</Link><Link href="/#brands">Brands</Link><Link href="/studio/hardy">Studio preview</Link></nav>
       <label className="hardySearch"><span>Search Hardy</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search films, rifles, guides…"/></label>
       <button className="listCount" onClick={() => setQuery(saved[0] ?? "")}>My List <b>{saved.length}</b></button>
     </header>
@@ -101,7 +102,7 @@ export default function HardyChannel() {
       <div className="hardyHeroContent">
         <div className="hardyIdentity">
           <div className="hardyMark"><img src="/hardy/hardy-logo-white.png" alt="Hardy — No Compromise"/></div>
-          <div><div className="verifiedBrand"><b>✓</b> Verified Brand</div><p>From Hardy Rifles’ official channel</p></div>
+          <div><div className="verifiedBrand"><b>✓</b> TNGO Verified Brand</div><p>From Hardy Rifles’ official channel.</p></div>
         </div>
         <p className="hardyKicker">THE HARDY STANDARD · NEW ZEALAND</p>
         <h1>Built light.<br/><em>Built Hardy.</em></h1>
@@ -136,6 +137,15 @@ export default function HardyChannel() {
       </div>
     </section>}
 
+    <OfficialMediaLibrary
+      slug="hardy-rifles"
+      brandName="Hardy Rifles"
+      disclosure="From Hardy Rifles’ official channel."
+      logo="/hardy/hardy-logo-black.png"
+      logoAlt="Hardy No Compromise emblem"
+      logoSurface="light"
+    />
+
     <section className="hardyContent">
       {progress > 1 && <section className="continueCard"><div><p className="hardyKicker">CONTINUE WATCHING</p><h2>Project X Carbon Hunter</h2><span><i style={{ width: `${Math.min(100, progress / 24.53 * 100)}%` }}/></span></div><button onClick={openPlayer}>Resume at 00:{String(progress).padStart(2, "0")} ▶</button></section>}
 
@@ -156,6 +166,7 @@ export default function HardyChannel() {
       <section className="ownerEducation"><div><p className="hardyKicker">FIREARMS 101 · HARDY OWNER EDUCATION</p><h2>Know the rifle.<br/>Respect the system.</h2><p>Safe familiarisation, condition checks, bolt removal, barrel changes, cleaning, storage and field preparation—presented as owner education, never as independent editorial.</p><Link href="/">Explore Firearms 101 →</Link></div><ol><li><b>01</b><span><small>START HERE</small>Safe handling and condition checks</span><em>Owner guide</em></li><li><b>02</b><span><small>HYBRID</small>Changing a bolt head safely</span><em>01:49</em></li><li><b>03</b><span><small>CARE</small>Cleaning, inspection and storage</span><em>Series</em></li><li><b>04</b><span><small>FIELD READY</small>Pre-hunt rifle checks</span><em>Checklist</em></li></ol></section>
 
       <section className="editorialSeparation"><div><span>TNGO EDITORIAL</span><h2>Independent coverage stays independent.</h2></div><p>This official channel contains material supplied by Hardy Rifles. Any TNGO review, investigation or field test appears outside this channel with its own editorial label, methods and commercial-relationship disclosure.</p><button onClick={() => setQuery("TNGO editorial")}>How labelling works →</button></section>
+
     </section>
 
     <footer className="hardyFooter"><Link className="tngoBrand" href="/"><img src="/tngo-logo.png" alt="TNGO"/><span>TV</span></Link><p>Built for Freedom. Built for Independence. Built for Shooters.</p><small>18+ · Official brand channel · No commerce</small></footer>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../official-media-library.css";
 
 export const metadata: Metadata = {
   title: "Hardy Rifles Official Channel | TNGO TV",

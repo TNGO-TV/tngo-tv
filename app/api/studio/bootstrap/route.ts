@@ -1,4 +1,5 @@
 import { getD1 } from "../../../../db";
+import officialChannelMedia from "../../../../data/official-channel-media.json";
 import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import { requireActor, requireSameOrigin, requestId } from "../../../../lib/server/request";
 
@@ -69,6 +70,26 @@ export async function POST(request: Request) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .bind(
+        "channel_academy",
+        "org_tngo",
+        "academy",
+        "Academy",
+        "TNGO’s parent learning channel for responsible firearms knowledge and owner education.",
+        "platform",
+        "verified",
+        "active",
+        1,
+        now,
+        now,
+      ),
+    db
+      .prepare(`
+        INSERT OR IGNORE INTO channels
+          (id, organization_id, slug, name, description, channel_type,
+           verification_status, publishing_status, version, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+      .bind(
         "channel_firearms_101",
         "org_tngo",
         "firearms-101",
@@ -87,7 +108,7 @@ export async function POST(request: Request) {
           INSERT OR IGNORE INTO channels
             (id, organization_id, slug, name, description, channel_type,
              verification_status, publishing_status, version, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, 'manufacturer', 'pending', 'draft', 1, ?, ?)
+          VALUES (?, ?, ?, ?, ?, 'manufacturer', 'verified', 'active', 1, ?, ?)
         `)
         .bind(
           channel.id,
@@ -99,6 +120,54 @@ export async function POST(request: Request) {
           now,
         ),
     ),
+    ...launchManufacturerChannels.map((channel) =>
+      db
+        .prepare(`
+          UPDATE channels
+          SET channel_type = 'manufacturer',
+              verification_status = 'verified',
+              publishing_status = 'active',
+              version = version + 1,
+              updated_at = ?
+          WHERE organization_id = 'org_tngo' AND slug = ?
+            AND (channel_type <> 'manufacturer'
+              OR verification_status <> 'verified'
+              OR publishing_status <> 'active')
+        `)
+        .bind(now, channel.slug),
+    ),
+    db
+      .prepare(`
+        INSERT OR IGNORE INTO channel_hierarchy
+          (id, organization_id, parent_channel_id, child_channel_id,
+           position, status, version, created_at, updated_at)
+        SELECT 'hierarchy_academy_firearms_101', 'org_tngo', parent.id, child.id,
+               0, 'active', 1, ?, ?
+        FROM channels parent, channels child
+        WHERE parent.organization_id = 'org_tngo' AND parent.slug = 'academy'
+          AND child.organization_id = 'org_tngo' AND child.slug = 'firearms-101'
+      `)
+      .bind(now, now),
+    ...launchManufacturerChannels.map((channel) =>
+      db
+        .prepare(`
+          INSERT OR IGNORE INTO channel_relationship_disclosures
+            (id, organization_id, channel_id, disclosure_kind, disclosure_text,
+             legal_entity_name, version, status, recorded_by, effective_from, created_at)
+          SELECT ?, 'org_tngo', c.id, 'official_channel_authorship', ?, NULL,
+                 1, 'active', ?, ?, ?
+          FROM channels c
+          WHERE c.organization_id = 'org_tngo' AND c.slug = ?
+        `)
+        .bind(
+          `authorship_${channel.slug}_v1`,
+          channel.officialChannelDisclosure,
+          auth.actor,
+          now,
+          now,
+          channel.slug,
+        ),
+    ),
     ...launchManufacturerChannels
       .filter((channel) => channel.relationshipDisclosure)
       .map((channel) =>
@@ -108,7 +177,7 @@ export async function POST(request: Request) {
               (id, organization_id, channel_id, disclosure_kind, disclosure_text,
                legal_entity_name, version, status, recorded_by, effective_from, created_at)
             VALUES (?, 'org_tngo', ?, 'related_party_distribution', ?, NULL,
-                    1, 'draft', ?, ?, ?)
+                    1, 'active', ?, ?, ?)
           `)
           .bind(
             `relationship_${channel.slug}_us_distribution_v1`,
@@ -146,7 +215,9 @@ export async function POST(request: Request) {
         rid,
         JSON.stringify({
           destinations: destinations.length,
-          channels: 2 + launchManufacturerChannels.length,
+          channels: 3 + launchManufacturerChannels.length,
+          hierarchy: "Academy > Firearms 101",
+          officialChannelMedia: officialChannelMedia.summary,
         }),
         now,
       ),
@@ -154,5 +225,48 @@ export async function POST(request: Request) {
 
   await db.batch(statements);
 
-  return Response.json({ initialized: true }, { status: 201 });
+  const mediaStatements = officialChannelMedia.items.map((item) =>
+    db
+      .prepare(`
+        INSERT OR IGNORE INTO official_channel_media
+          (id, organization_id, channel_id, source_provider, source_file_id,
+           source_path, title, description, media_kind, mime_type, byte_size,
+           width, height, rotation_degrees, orientation, duration_ms, collection,
+           local_preview_path, archive_asset_id, inclusion_status, release_status,
+           automatic_publish, automatic_syndication, sort_order, created_at, updated_at)
+        VALUES (?, 'org_tngo', ?, 'google_drive', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                NULL, ?, 'draft_only', 0, 0, ?, ?, ?)
+      `)
+      .bind(
+        item.id,
+        item.channelId,
+        item.sourceFileId,
+        item.sourcePath,
+        item.title,
+        item.description,
+        item.mediaKind,
+        item.mimeType,
+        item.byteSize,
+        item.width,
+        item.height,
+        item.rotationDegrees,
+        item.orientation,
+        item.durationMs,
+        item.collection,
+        item.localPreviewPath,
+        item.inclusionStatus,
+        item.sortOrder,
+        now,
+        now,
+      ),
+  );
+
+  for (let index = 0; index < mediaStatements.length; index += 40) {
+    await db.batch(mediaStatements.slice(index, index + 40));
+  }
+
+  return Response.json(
+    { initialized: true, officialChannelMedia: officialChannelMedia.summary },
+    { status: 201 },
+  );
 }

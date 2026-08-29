@@ -401,7 +401,7 @@ export default function MediaIntakePage() {
 
         <section className="intakeLead">
           <div>
-            <p className="intakeKicker">POF USA · HARDY RIFLES · ARCHON FIREARMS</p>
+            <p className="intakeKicker">POF USA · HARDY RIFLES · ARCHON FIREARMS · GRAYBOE RIFLE STOCKS</p>
             <h2>Original files in.<br />Owned archive first.</h2>
           </div>
           <div className="intakePrinciples">
@@ -427,7 +427,7 @@ export default function MediaIntakePage() {
                   onClick={() => selectChannel(channel.id)}
                   disabled={working}
                 >
-                  <i>{channel.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</i>
+                  <span className={`launchLogo ${channel.logo.surface}`}><img src={channel.logo.compact} alt={channel.logo.alt} /></span>
                   <span><b>{channel.name}</b><small>{channel.pilotLabel}</small></span>
                 </button>
               ))}
@@ -457,15 +457,15 @@ export default function MediaIntakePage() {
 
             <div className="lockedOrigin">
               <span>VIEWER IDENTITY PREVIEW</span>
-              <div className="brandIdentity"><i>{selectedChannel.name.slice(0, 1)}</i><b>{selectedChannel.name}</b><em>✓ VERIFIED BRAND</em></div>
-              <p>Badge preview only. It unlocks after brand-authority and logo approval; the brand name and official-channel authorship remain visible on every item.</p>
+              <div className="brandIdentity"><span className={`brandIdentityLogo ${selectedChannel.logo.surface}`}><img src={selectedChannel.logo.compact} alt={selectedChannel.logo.alt} /></span><b>{selectedChannel.name}</b><em>✓ TNGO VERIFIED BRAND</em></div>
+              <p>The authentic brand mark stays separate from the TNGO Verified Brand badge. The brand name and official-channel authorship remain visible on every item.</p>
             </div>
 
             {selectedChannel.relationshipDisclosure && (
               <div className="relationshipDisclosure">
-                <span>DRAFT COMMERCIAL RELATIONSHIP</span>
+                <span>RELATED-PARTY DISCLOSURE</span>
                 <p>{selectedChannel.relationshipDisclosure}</p>
-                <small>The exact U.S. distributor legal entity will replace this provisional wording before public launch.</small>
+                <small>Recorded separately from official-channel authorship and TNGO editorial coverage.</small>
               </div>
             )}
 
@@ -480,7 +480,7 @@ export default function MediaIntakePage() {
               <button type="submit" disabled={!file || !title.trim() || working}>{working ? "Uploading verified parts…" : "Start secure upload"}</button>
               {working && <button className="pauseButton" type="button" onClick={() => { pauseRequested.current = true; setMessage("Pausing after the current verified part…"); }}>Pause safely</button>}
             </div>
-            <p className="intakeFoot">Rights selections are written to an immutable declaration. “Manufacturer published” is the internal provenance value; viewers see the brand name, official-channel authorship and Verified Brand badge after approval.</p>
+            <p className="intakeFoot">Rights selections are written to an immutable declaration. Internal provenance never replaces the viewer-facing brand name, official-channel authorship or separate TNGO Verified Brand badge.</p>
           </form>
 
           <div className="intakePanel queuePanel">
@@ -515,7 +515,7 @@ export default function MediaIntakePage() {
                 })}
               </div>
             ) : (
-              <div className="queueEmpty"><b>No manufacturer masters yet.</b><span>The first POF, Hardy or Archon upload will appear here and survive an interrupted browser session.</span></div>
+              <div className="queueEmpty"><b>No official-channel masters yet.</b><span>The first verified POF, Hardy, Archon or Grayboe upload will appear here and survive an interrupted browser session.</span></div>
             )}
           </div>
         </section>

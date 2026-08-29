@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  check,
   index,
   integer,
   sqliteTable,
@@ -67,6 +68,42 @@ export const channels = sqliteTable(
   (table) => [
     uniqueIndex("channels_org_slug_unique").on(table.organizationId, table.slug),
     index("channels_org_idx").on(table.organizationId),
+  ],
+);
+
+export const channelHierarchy = sqliteTable(
+  "channel_hierarchy",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    parentChannelId: text("parent_channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    childChannelId: text("child_channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    position: integer("position").notNull().default(0),
+    status: text("status").notNull().default("active"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_hierarchy_child_unique").on(table.childChannelId),
+    uniqueIndex("channel_hierarchy_parent_position_unique").on(
+      table.parentChannelId,
+      table.position,
+    ),
+    index("channel_hierarchy_parent_status_idx").on(
+      table.parentChannelId,
+      table.status,
+    ),
+    check(
+      "channel_hierarchy_no_self_parent",
+      sql`${table.parentChannelId} <> ${table.childChannelId}`,
+    ),
   ],
 );
 
@@ -180,6 +217,61 @@ export const mediaAssets = sqliteTable(
     updatedAt: updatedAt(),
   },
   (table) => [index("media_assets_org_status_idx").on(table.organizationId, table.status)],
+);
+
+export const officialChannelMedia = sqliteTable(
+  "official_channel_media",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    sourceProvider: text("source_provider").notNull().default("google_drive"),
+    sourceFileId: text("source_file_id").notNull(),
+    sourcePath: text("source_path").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    mediaKind: text("media_kind").notNull(),
+    mimeType: text("mime_type").notNull(),
+    byteSize: integer("byte_size"),
+    width: integer("width"),
+    height: integer("height"),
+    rotationDegrees: integer("rotation_degrees").notNull().default(0),
+    orientation: text("orientation").notNull().default("unknown"),
+    durationMs: integer("duration_ms"),
+    collection: text("collection").notNull().default("Official channel"),
+    localPreviewPath: text("local_preview_path"),
+    archiveAssetId: text("archive_asset_id").references(() => mediaAssets.id, {
+      onDelete: "set null",
+    }),
+    inclusionStatus: text("inclusion_status").notNull().default("included_private"),
+    releaseStatus: text("release_status").notNull().default("draft_only"),
+    automaticPublish: integer("automatic_publish", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    automaticSyndication: integer("automatic_syndication", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("official_channel_media_source_unique").on(
+      table.channelId,
+      table.sourceProvider,
+      table.sourceFileId,
+    ),
+    index("official_channel_media_channel_status_idx").on(
+      table.channelId,
+      table.inclusionStatus,
+      table.sortOrder,
+    ),
+    index("official_channel_media_archive_asset_idx").on(table.archiveAssetId),
+  ],
 );
 
 export const mediaUploads = sqliteTable(
