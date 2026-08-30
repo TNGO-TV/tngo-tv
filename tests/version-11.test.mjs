@@ -204,8 +204,9 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);
   assert.match(placements, /1_000/);
-  assert.match(styles, /\.sitePrimaryNav > a,[\s\S]*?font-size:\s*14px/);
-  assert.match(styles, /@media \(max-width: 1100px\)[\s\S]*?font-size:\s*13px/);
+  assert.match(styles, /\.sitePrimaryNav > a,[\s\S]*?font-size:\s*15px/);
+  assert.match(styles, /@media \(max-width: 1100px\)[\s\S]*?font-size:\s*14px/);
+  assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.sitePrimaryNav > a,[\s\S]*?font-size:\s*14px/);
   assert.doesNotMatch(styles, /\.sitePrimaryNav > a,[\s\S]{0,180}?font-size:\s*10px/);
   assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.sitePrimaryNav \{[\s\S]*?display:\s*flex/);
   assert.match(styles, /\.academyNav\[open\][\s\S]*?display:\s*flex/);
