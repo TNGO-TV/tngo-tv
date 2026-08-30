@@ -12,6 +12,14 @@ const routeSource = await readFile(
   new URL("../app/api/studio/media-uploads/[uploadId]/complete/route.ts", import.meta.url),
   "utf8",
 );
+const queueRouteSource = await readFile(
+  new URL("../app/api/studio/media-uploads/route.ts", import.meta.url),
+  "utf8",
+);
+const intakePageSource = await readFile(
+  new URL("../app/studio/intake/page.tsx", import.meta.url),
+  "utf8",
+);
 const compiled = ts.transpileModule(source, {
   compilerOptions: {
     module: ts.ModuleKind.ESNext,
@@ -140,4 +148,10 @@ test("only the known metadata false-positive quarantine is eligible for re-verif
     /status = 'integrity_quarantined' AND failure_code = 'archive_size_mismatch'/,
   );
   assert.match(routeSource, /const completionFromStatus = canReverifyArchive/);
+  assert.match(queueRouteSource, /mu\.failure_code AS failureCode/);
+  assert.match(
+    intakePageSource,
+    /upload\.status === "integrity_quarantined"[\s\S]*?upload\.failureCode === "archive_metadata_mismatch"/,
+  );
+  assert.match(intakePageSource, />Re-verify archive<\/button>/);
 });

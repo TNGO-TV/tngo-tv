@@ -46,6 +46,7 @@ export async function GET(request: Request) {
              mu.mime_type AS mimeType, mu.byte_size AS byteSize,
              mu.uploaded_bytes AS uploadedBytes, mu.part_size AS partSize,
              mu.total_parts AS totalParts, mu.status,
+             mu.failure_code AS failureCode,
              mu.client_fingerprint_sha256 AS clientFingerprintSha256,
               mu.rights_confirmed AS rightsConfirmed,
               mu.rights_owner AS rightsOwner,

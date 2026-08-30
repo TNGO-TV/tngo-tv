@@ -25,6 +25,7 @@ type UploadSummary = {
   totalParts: number;
   uploadedParts: number | Array<{ partNumber: number }>;
   status: string;
+  failureCode?: string | null;
   rightsConfirmed?: number;
   rightsOwner?: string;
   musicRightsStatus?: string;
@@ -432,6 +433,35 @@ export default function MediaIntakePage() {
     await loadUploads();
   };
 
+  const reverifyArchive = async (upload: UploadSummary) => {
+    if (
+      upload.status !== "integrity_quarantined" ||
+      upload.failureCode !== "archive_metadata_mismatch"
+    ) return;
+    setWorking(true);
+    setActiveUploadId(upload.id);
+    setError("");
+    setMessage(`Re-verifying the archived identity for ${upload.title}…`);
+    try {
+      const response = await fetch(
+        `/api/studio/media-uploads/${encodeURIComponent(upload.id)}/complete`,
+        { method: "POST" },
+      );
+      if (!response.ok) {
+        throw new Error(
+          (await errorMessage(response, "The archived master could not be re-verified.")).message,
+        );
+      }
+      setMessage(`${upload.title} passed archive re-verification and is ready for its next private intake step.`);
+      await loadUploads();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The archived master could not be re-verified.");
+    } finally {
+      setWorking(false);
+      setActiveUploadId("");
+    }
+  };
+
   const attachUpload = async (upload: UploadSummary, mediaId: string) => {
     if (!mediaId) return;
     setWorking(true);
@@ -696,6 +726,9 @@ export default function MediaIntakePage() {
                     : Number(upload.uploadedParts ?? 0);
                   const percent = Math.min(100, Number(upload.uploadedBytes) / Math.max(1, Number(upload.byteSize)) * 100);
                   const resumable = new Set(["initiated", "uploading", "completing"]).has(upload.status);
+                  const canReverifyArchive =
+                    upload.status === "integrity_quarantined" &&
+                    upload.failureCode === "archive_metadata_mismatch";
                   const matchingCandidates = candidates.filter(
                     (candidate) =>
                       candidate.channelId === upload.channelId &&
@@ -766,6 +799,12 @@ export default function MediaIntakePage() {
                         <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes every 15 seconds.</small><button type="button" disabled={working} onClick={() => void reconcileStream(upload)}>Refresh Stream status</button></div>
                       )}
                       {upload.processingStatus === "ready" && <small className="streamReady">TNGO PLAYER READY</small>}
+                      {canReverifyArchive && (
+                        <div className="queueActions">
+                          <small>The stored master can be checked again against its canonical R2 metadata.</small>
+                          <button type="button" disabled={working} onClick={() => void reverifyArchive(upload)}>Re-verify archive</button>
+                        </div>
+                      )}
                       {resumable && (
                         <div className="queueActions">
                           <label>Resume with original<input type="file" accept="video/*,.mkv" disabled={working} onChange={(event) => { const selected = event.target.files?.[0]; if (selected) void resumeFromRow(upload, selected); }} /></label>
