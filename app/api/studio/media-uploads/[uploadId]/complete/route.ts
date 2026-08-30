@@ -2,6 +2,11 @@ import { getD1 } from "../../../../../../db";
 import { uploadPartLength } from "../../../../../../lib/domain/media-intake";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
+import {
+  archiveIdentityFailure,
+  canReverifyArchiveIdentity,
+  resolveMultipartArchive,
+} from "../../../../../../lib/server/r2-multipart";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
@@ -23,6 +28,7 @@ type UploadRecord = {
   contentCategory: string;
   originLabel: string;
   expiresAt: string;
+  failureCode: string | null;
 };
 
 type PartRecord = {
@@ -31,13 +37,6 @@ type PartRecord = {
   sha256: string;
   byteSize: number;
 };
-
-function isMissingMultipartUpload(reason: unknown) {
-  const record = reason as { name?: string; message?: string };
-  return /NoSuchUpload|multipart upload.*(?:missing|not found|does not exist)/i.test(
-    `${record?.name ?? ""} ${record?.message ?? ""}`,
-  );
-}
 
 export async function POST(request: Request, context: RouteContext) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
@@ -54,7 +53,8 @@ export async function POST(request: Request, context: RouteContext) {
              music_rights_status AS musicRightsStatus,
              public_release_confirmed AS publicReleaseConfirmed,
              title, content_category AS contentCategory,
-             origin_label AS originLabel, expires_at AS expiresAt
+             origin_label AS originLabel, expires_at AS expiresAt,
+             failure_code AS failureCode
       FROM media_uploads
       WHERE id = ? AND organization_id = ?
       LIMIT 1
@@ -85,10 +85,18 @@ export async function POST(request: Request, context: RouteContext) {
       { headers: { "cache-control": "no-store" } },
     );
   }
-  if (!new Set(["initiated", "uploading", "completing"]).has(upload.status)) {
+  const canReverifyArchive = canReverifyArchiveIdentity(upload.status, upload.failureCode);
+  if (
+    !new Set(["initiated", "uploading", "completing"]).has(upload.status) &&
+    !canReverifyArchive
+  ) {
     return apiError("UPLOAD_NOT_COMPLETABLE", "This upload cannot be completed.", 409);
   }
-  if (new Date(upload.expiresAt).getTime() <= Date.now() && upload.status !== "completing") {
+  if (
+    new Date(upload.expiresAt).getTime() <= Date.now() &&
+    upload.status !== "completing" &&
+    !canReverifyArchive
+  ) {
     return apiError("UPLOAD_EXPIRED", "This upload session has expired.", 410);
   }
 
@@ -145,7 +153,10 @@ export async function POST(request: Request, context: RouteContext) {
       SET status = 'completing', active_part_number = 0, active_part_claim = ?,
           active_part_claimed_at = ?, updated_at = ?
       WHERE id = ? AND organization_id = ?
-        AND status IN ('initiated', 'uploading', 'completing')
+        AND (
+          status IN ('initiated', 'uploading', 'completing') OR
+          (status = 'integrity_quarantined' AND failure_code = 'archive_metadata_mismatch')
+        )
         AND (
           active_part_number IS NULL OR
           active_part_claimed_at < ?
@@ -179,81 +190,71 @@ export async function POST(request: Request, context: RouteContext) {
 
   const bucket = getMediaBucket();
   try {
-    let archived = await bucket.head(upload.storageKey);
+    const archived = await resolveMultipartArchive(bucket, {
+      storageKey: upload.storageKey,
+      providerUploadId: upload.providerUploadId,
+      parts: parts.map(({ partNumber, etag }) => ({ partNumber, etag })),
+    });
     if (!archived) {
-      const multipart = bucket.resumeMultipartUpload(upload.storageKey, upload.providerUploadId);
-      try {
-        archived = await multipart.complete(
-          parts.map(({ partNumber, etag }) => ({ partNumber, etag })),
+      if (!(await renewCompletionLease())) {
+        return apiError(
+          "UPLOAD_COMPLETION_BUSY",
+          "The completion lease changed. Retry verification shortly.",
+          409,
         );
-      } catch (reason) {
-        if (!isMissingMultipartUpload(reason)) throw reason;
-        archived = await bucket.head(upload.storageKey);
-        if (!archived) {
-          if (!(await renewCompletionLease())) {
-            return apiError(
-              "UPLOAD_COMPLETION_BUSY",
-              "The completion lease changed. Retry verification shortly.",
-              409,
-            );
-          }
-          const failedAt = new Date().toISOString();
-          const failedResults = await db.batch([
-            db
-              .prepare(`
-                UPDATE media_uploads
-                SET status = 'provider_upload_missing', failure_code = 'provider_upload_missing',
-                    active_part_number = NULL, active_part_claim = NULL,
-                    active_part_claimed_at = NULL, updated_at = ?, version = version + 1
-                WHERE id = ? AND organization_id = ? AND active_part_claim = ?
-              `)
-              .bind(failedAt, uploadId, auth.organizationId, completionClaim),
-            db
-              .prepare(`
-                UPDATE media_assets SET status = 'upload_failed', updated_at = ?
-                WHERE id = ? AND organization_id = ?
-              `)
-              .bind(failedAt, upload.assetId, auth.organizationId),
-            db
-              .prepare(`
-                INSERT OR IGNORE INTO media_asset_events
-                  (id, organization_id, asset_id, upload_id, from_status, to_status,
-                   actor_email, reason_code, payload_json, created_at)
-                VALUES (?, ?, ?, ?, 'completing', 'upload_failed', ?,
-                        'provider_upload_missing', '{}', ?)
-              `)
-              .bind(
-                `asset_event_${upload.assetId}_provider_upload_missing`,
-                auth.organizationId,
-                upload.assetId,
-                uploadId,
-                auth.actor,
-                failedAt,
-              ),
-          ]);
-          if (Number(failedResults[0]?.meta.changes ?? 0) !== 1) {
-            return apiError(
-              "UPLOAD_COMPLETION_BUSY",
-              "The completion lease changed. Retry verification shortly.",
-              409,
-            );
-          }
-          return apiError(
-            "PROVIDER_UPLOAD_MISSING",
-            "The multipart upload is no longer available and must be restarted.",
-            410,
-          );
-        }
       }
+      const failedAt = new Date().toISOString();
+      const failedResults = await db.batch([
+        db
+          .prepare(`
+            UPDATE media_uploads
+            SET status = 'provider_upload_missing', failure_code = 'provider_upload_missing',
+                active_part_number = NULL, active_part_claim = NULL,
+                active_part_claimed_at = NULL, updated_at = ?, version = version + 1
+            WHERE id = ? AND organization_id = ? AND active_part_claim = ?
+          `)
+          .bind(failedAt, uploadId, auth.organizationId, completionClaim),
+        db
+          .prepare(`
+            UPDATE media_assets SET status = 'upload_failed', updated_at = ?
+            WHERE id = ? AND organization_id = ?
+          `)
+          .bind(failedAt, upload.assetId, auth.organizationId),
+        db
+          .prepare(`
+            INSERT OR IGNORE INTO media_asset_events
+              (id, organization_id, asset_id, upload_id, from_status, to_status,
+               actor_email, reason_code, payload_json, created_at)
+            VALUES (?, ?, ?, ?, 'completing', 'upload_failed', ?,
+                    'provider_upload_missing', '{}', ?)
+          `)
+          .bind(
+            `asset_event_${upload.assetId}_provider_upload_missing`,
+            auth.organizationId,
+            upload.assetId,
+            uploadId,
+            auth.actor,
+            failedAt,
+          ),
+      ]);
+      if (Number(failedResults[0]?.meta.changes ?? 0) !== 1) {
+        return apiError(
+          "UPLOAD_COMPLETION_BUSY",
+          "The completion lease changed. Retry verification shortly.",
+          409,
+        );
+      }
+      return apiError(
+        "PROVIDER_UPLOAD_MISSING",
+        "The multipart upload is no longer available and must be restarted.",
+        410,
+      );
     }
-    const archiveMetadata = archived.customMetadata ?? {};
-    const archiveFailure =
-      archived.size !== upload.byteSize
-        ? "archive_size_mismatch"
-        : archiveMetadata.organization !== auth.organizationId ||
-            archiveMetadata.asset !== upload.assetId
-          ? "archive_metadata_mismatch"
-          : "";
+    const archiveFailure = archiveIdentityFailure(archived, {
+      byteSize: upload.byteSize,
+      organizationId: auth.organizationId,
+      assetId: upload.assetId,
+    });
     if (archiveFailure) {
       if (!(await renewCompletionLease())) {
         return apiError(
@@ -325,6 +326,7 @@ export async function POST(request: Request, context: RouteContext) {
     const completionEventId = `asset_event_${upload.assetId}_uploaded_unverified`;
     const completionOutboxId = `outbox_${upload.assetId}_uploaded_unverified`;
     const completionAuditId = `audit_${uploadId}_completed`;
+    const completionFromStatus = canReverifyArchive ? "integrity_quarantined" : "uploading";
     const now = new Date().toISOString();
     const profile = {
       packaging: "hls_cmaf",
@@ -396,15 +398,16 @@ export async function POST(request: Request, context: RouteContext) {
           INSERT OR IGNORE INTO media_asset_events
             (id, organization_id, asset_id, upload_id, from_status, to_status,
              actor_email, reason_code, payload_json, created_at)
-          VALUES (?, ?, ?, ?, 'uploading', 'uploaded_unverified', ?,
+          VALUES (?, ?, ?, ?, ?, 'uploaded_unverified', ?,
                   'multipart_completed', ?, ?)
         `)
         .bind(
           completionEventId,
           auth.organizationId,
-          upload.assetId,
-          uploadId,
-          auth.actor,
+            upload.assetId,
+            uploadId,
+            completionFromStatus,
+            auth.actor,
           JSON.stringify({
             byteSize: archived.size,
             archiveEtag: archived.etag,
