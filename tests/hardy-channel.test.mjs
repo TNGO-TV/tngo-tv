@@ -6,7 +6,7 @@ test("Hardy official channel contains required provenance and journeys", async (
   const source = await readFile(new URL("../app/manufacturers/hardy-rifles/page.tsx", import.meta.url), "utf8");
   const worker = await readFile(new URL("../dist/server/index.js", import.meta.url), "utf8");
   assert.match(source, /Verified Brand/);
-  assert.match(source, /From Hardy Rifles’ official channel/);
+  assert.match(source, /From Hardy Rifles’s official channel/);
   assert.match(source, /Project X Carbon Hunter/);
   assert.match(source, /Meet the line up/);
   assert.match(source, /How it’s made/);

@@ -71,6 +71,13 @@
       "when": 1788123586348,
       "tag": "0009_classy_stream_bridge",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1788126479056,
+      "tag": "0010_precise_brand_authorship",
+      "breakpoints": true
     }
   ]
 }

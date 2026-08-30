@@ -140,6 +140,7 @@ test("Version 12 Stream bridge migration applies on a fresh chain and safely rep
     "../drizzle/0007_petite_big_bertha.sql",
     "../drizzle/0008_loud_pride.sql",
     "../drizzle/0009_classy_stream_bridge.sql",
+    "../drizzle/0010_precise_brand_authorship.sql",
   ]) {
     db.exec((await read(migration)).replaceAll("--> statement-breakpoint", ""));
   }

@@ -50,18 +50,21 @@ test("Version 11 migrations are additive and idempotent", async () => {
   const v11Presentation = (await read("../drizzle/0006_sleepy_wraith.sql")).replaceAll("--> statement-breakpoint", "");
   const v11Playback = (await read("../drizzle/0007_petite_big_bertha.sql")).replaceAll("--> statement-breakpoint", "");
   const v11Partners = (await read("../drizzle/0008_loud_pride.sql")).replaceAll("--> statement-breakpoint", "");
+  const preciseAuthorship = (await read("../drizzle/0010_precise_brand_authorship.sql")).replaceAll("--> statement-breakpoint", "");
 
   db.exec(v11Channels);
   db.exec(v11Media);
   db.exec(v11Presentation);
   db.exec(v11Playback);
   db.exec(v11Partners);
+  db.exec(preciseAuthorship);
   const firstState = databaseState(db);
   db.exec(v11Channels);
   db.exec(v11Media);
   db.exec(v11Presentation);
   db.exec(v11Playback);
   db.exec(v11Partners);
+  db.exec(preciseAuthorship);
   const secondState = databaseState(db);
 
   assert.deepEqual(secondState, firstState, "a second Version 11 migration pass must not change rows or versions");
@@ -89,13 +92,37 @@ test("Version 11 migrations are additive and idempotent", async () => {
     FROM channel_relationship_disclosures d
     JOIN channels c ON c.id = d.channel_id
     WHERE d.disclosure_kind = 'official_channel_authorship' AND d.status = 'active'
+      AND d.version = (
+        SELECT MAX(latest.version)
+        FROM channel_relationship_disclosures latest
+        WHERE latest.channel_id = d.channel_id
+          AND latest.disclosure_kind = d.disclosure_kind
+          AND latest.status = 'active'
+      )
     ORDER BY c.slug
   `).all();
   assert.deepEqual(authorship.map((row) => ({ ...row })), [
-    { slug: "archon-firearms", disclosure_text: "From Archon Firearms’ official channel." },
-    { slug: "grayboe-rifle-stocks", disclosure_text: "From Grayboe Rifle Stocks’ official channel." },
-    { slug: "hardy-rifles", disclosure_text: "From Hardy Rifles’ official channel." },
+    { slug: "archon-firearms", disclosure_text: "From Archon Firearms’s official channel." },
+    { slug: "grayboe-rifle-stocks", disclosure_text: "From Grayboe Rifle Stocks’s official channel." },
+    { slug: "hardy-rifles", disclosure_text: "From Hardy Rifles’s official channel." },
     { slug: "pof-usa", disclosure_text: "From POF USA’s official channel." },
+  ]);
+
+  const authorshipVersions = db.prepare(`
+    SELECT c.slug, d.version, d.status
+    FROM channel_relationship_disclosures d
+    JOIN channels c ON c.id = d.channel_id
+    WHERE d.disclosure_kind = 'official_channel_authorship'
+    ORDER BY c.slug, d.version
+  `).all();
+  assert.deepEqual(authorshipVersions.map((row) => ({ ...row })), [
+    { slug: "archon-firearms", version: 1, status: "active" },
+    { slug: "archon-firearms", version: 2, status: "active" },
+    { slug: "grayboe-rifle-stocks", version: 1, status: "active" },
+    { slug: "grayboe-rifle-stocks", version: 2, status: "active" },
+    { slug: "hardy-rifles", version: 1, status: "active" },
+    { slug: "hardy-rifles", version: 2, status: "active" },
+    { slug: "pof-usa", version: 1, status: "active" },
   ]);
 
   const hardyRelationship = db.prepare(`
