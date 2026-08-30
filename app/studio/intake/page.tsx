@@ -550,9 +550,6 @@ export default function MediaIntakePage() {
 
   const submitToStream = async (upload: UploadSummary) => {
     if (!upload.processingJobId) return;
-    if (!window.confirm(
-      `Process “${upload.title}” for the public Founding Brand Preview? Once verified processing completes, the film will be viewable on tngotv.com. This does not release it beyond the preview or syndicate it.`,
-    )) return;
     setWorking(true);
     setError("");
     setMessage("");

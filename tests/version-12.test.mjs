@@ -264,3 +264,14 @@ test("brand contact forms stay direct and bounded", async () => {
   assert.match(contact, /If it does not, email/);
   assert.match(contact, /Nothing is submitted automatically/);
 });
+
+test("owner Stream submission is one explicit Studio action without a second browser dialog", async () => {
+  const intake = await read("../app/studio/intake/page.tsx");
+  const submitStart = intake.indexOf("const submitToStream");
+  const submitEnd = intake.indexOf("const rightsDraftFor", submitStart);
+  const submitSource = intake.slice(submitStart, submitEnd);
+
+  assert.ok(submitStart >= 0 && submitEnd > submitStart);
+  assert.match(submitSource, /method: "POST"/);
+  assert.doesNotMatch(submitSource, /window\.confirm/);
+});
