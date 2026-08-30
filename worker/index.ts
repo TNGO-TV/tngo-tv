@@ -6,6 +6,12 @@ interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   BUCKET: R2Bucket;
+  TNGO_BOOTSTRAP_OWNER_EMAIL?: string;
+  TNGO_MEDIA_SOURCE_SIGNING_SECRET?: string;
+  CLOUDFLARE_ACCOUNT_ID?: string;
+  CLOUDFLARE_STREAM_API_TOKEN?: string;
+  CLOUDFLARE_STREAM_WEBHOOK_SECRET?: string;
+  CLOUDFLARE_STREAM_CUSTOMER_CODE?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -41,7 +47,14 @@ const worker = {
       }, allowedWidths);
     }
 
-    return handler.fetch(request, env, ctx);
+    const response = await handler.fetch(request, env, ctx);
+    const headers = new Headers(response.headers);
+    headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   },
 };
 

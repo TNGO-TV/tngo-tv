@@ -7,10 +7,9 @@ import {
 } from "../../../../lib/domain/content-policy";
 import {
   apiError,
-  requireActor,
-  requireSameOrigin,
   requestId,
 } from "../../../../lib/server/request";
+import { requireStudioOwner } from "../../../../lib/server/studio";
 
 type CreateProgramme = {
   channelId?: string;
@@ -21,9 +20,7 @@ type CreateProgramme = {
 };
 
 export async function POST(request: Request) {
-  const originError = requireSameOrigin(request);
-  if (originError) return originError;
-  const auth = requireActor(request);
+  const auth = await requireStudioOwner(request, { sameOrigin: true });
   if (auth.response) return auth.response;
 
   let payload: CreateProgramme;
@@ -57,11 +54,10 @@ export async function POST(request: Request) {
     .prepare(`
       SELECT c.id, c.organization_id AS organizationId, c.channel_type AS channelType
       FROM channels c
-      JOIN organization_memberships m ON m.organization_id = c.organization_id
-      WHERE c.id = ? AND m.user_email = ? AND m.status = 'active'
+      WHERE c.id = ? AND c.organization_id = ?
       LIMIT 1
     `)
-    .bind(channelId, auth.actor)
+    .bind(channelId, auth.organizationId)
     .first<{ id: string; organizationId: string; channelType: string }>();
 
   if (!channel) {

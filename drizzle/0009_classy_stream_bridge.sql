@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX IF NOT EXISTS `media_assets_video_provider_asset_unique` ON `media_assets` (`video_provider`,`provider_asset_id`) WHERE "media_assets"."provider_asset_id" IS NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS `official_channel_media_archive_asset_unique` ON `official_channel_media` (`archive_asset_id`) WHERE "official_channel_media"."archive_asset_id" IS NOT NULL;

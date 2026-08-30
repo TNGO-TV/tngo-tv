@@ -562,6 +562,8 @@
   font-weight: 900;
   gap: 8px;
   letter-spacing: 0.1em;
+  min-height: 44px;
+  min-width: 44px;
   padding: 7px 9px;
   text-transform: uppercase;
 }
@@ -592,6 +594,47 @@
   width: 100%;
 }
 
+.officialPlayerPhase {
+  align-items: center;
+  background: rgba(7, 10, 8, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f4f5f2;
+  display: flex;
+  font-size: 8px;
+  font-weight: 900;
+  gap: 8px;
+  left: 12px;
+  letter-spacing: 0.1em;
+  padding: 8px 10px;
+  pointer-events: none;
+  position: absolute;
+  text-transform: uppercase;
+  top: 12px;
+  z-index: 5;
+}
+
+.officialPlayerPhase i {
+  background: #d8ff55;
+  border-radius: 50%;
+  display: block;
+  height: 7px;
+  width: 7px;
+}
+
+.officialPlayerPhase.loading i,
+.officialPlayerPhase.buffering i {
+  animation: officialPlayerPulse 1.15s ease-in-out infinite;
+}
+
+.officialPlayerPhase.buffering {
+  border-color: rgba(216, 255, 85, 0.52);
+}
+
+@keyframes officialPlayerPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
 .officialPlayerControls {
   align-items: center;
   background: linear-gradient(0deg, rgba(3, 5, 4, 0.96), rgba(3, 5, 4, 0.62) 72%, transparent);
@@ -616,12 +659,15 @@
   font-size: 7px;
   font-weight: 900;
   letter-spacing: 0.08em;
-  padding: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px;
   text-transform: uppercase;
 }
 
 .officialPlayerControls button:first-child {
-  padding: 0;
+  justify-content: center;
+  padding: 8px;
 }
 
 .officialPlayerControls button i {
@@ -643,6 +689,12 @@
   outline-offset: 2px;
 }
 
+.officialPlayerControls button:disabled,
+.officialPlayerControls input:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
 .officialPlayerControls time {
   color: #e6e8e5;
   font-size: 8px;
@@ -654,6 +706,7 @@
   accent-color: #d8ff55;
   cursor: pointer;
   margin: 0;
+  min-height: 44px;
   min-width: 0;
   width: 100%;
 }
@@ -1001,6 +1054,11 @@
     min-width: 55px;
   }
 
+  .officialPlayerPhase {
+    left: 9px;
+    top: 9px;
+  }
+
   .officialPlayerMeta {
     align-items: start;
     flex-direction: column;
@@ -1031,5 +1089,12 @@
   .brandContactForm select,
   .brandContactForm textarea {
     font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .officialPlayerPhase.loading i,
+  .officialPlayerPhase.buffering i {
+    animation: none;
   }
 }

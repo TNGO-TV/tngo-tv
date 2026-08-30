@@ -1,5 +1,36 @@
 import "./studio.css";
+import { env } from "cloudflare:workers";
+import { notFound } from "next/navigation";
+import { getD1 } from "../../db";
+import { requireChatGPTUser } from "../chatgpt-auth";
 
-export default function StudioLayout({ children }: { children: React.ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function StudioLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireChatGPTUser("/studio");
+  const membership = await getD1()
+    .prepare(`
+      SELECT 1 AS allowed
+      FROM organization_memberships
+      WHERE organization_id = 'org_tngo' AND user_email = ?
+        AND status = 'active' AND role IN ('owner', 'platform_owner')
+      LIMIT 1
+    `)
+    .bind(user.email.trim().toLowerCase())
+    .first<{ allowed: number }>();
+
+  if (!membership) {
+    const ownerCount = await getD1()
+      .prepare(`
+        SELECT COUNT(*) AS count
+        FROM organization_memberships
+        WHERE organization_id = 'org_tngo'
+          AND status = 'active' AND role IN ('owner', 'platform_owner')
+      `)
+      .first<{ count: number }>();
+    const bootstrapOwner = env.TNGO_BOOTSTRAP_OWNER_EMAIL?.trim().toLowerCase() ?? "";
+    const canBootstrap = Number(ownerCount?.count ?? 0) === 0 && Boolean(bootstrapOwner) && user.email.trim().toLowerCase() === bootstrapOwner;
+    if (!canBootstrap) notFound();
+  }
   return children;
 }

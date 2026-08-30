@@ -1,0 +1,113 @@
+import { getD1 } from "../../../../../../db";
+import {
+  assertStreamProviderConfigured,
+  getStreamVideo,
+  streamVideoPlaybackPolicyValid,
+} from "../../../../../../lib/server/cloudflare-stream";
+import { apiError, requestId } from "../../../../../../lib/server/request";
+import { persistStreamVideoState } from "../../../../../../lib/server/stream-state";
+import { requireStudioOwner } from "../../../../../../lib/server/studio";
+
+type RouteContext = { params: Promise<{ jobId: string }> };
+
+type ReconciliationRecord = {
+  jobId: string;
+  jobStatus: string;
+  assetId: string;
+  mediaId: string;
+  providerAssetId: string;
+};
+
+export async function POST(request: Request, context: RouteContext) {
+  const auth = await requireStudioOwner(request, { sameOrigin: true });
+  if (auth.response) return auth.response;
+  const { jobId } = await context.params;
+
+  try {
+    assertStreamProviderConfigured();
+  } catch {
+    return apiError(
+      "STREAM_PROVIDER_NOT_CONFIGURED",
+      "Connect the complete Cloudflare Stream account, webhook and playback configuration first.",
+      503,
+    );
+  }
+
+  const db = getD1();
+  const record = await db
+    .prepare(`
+      SELECT mpj.id AS jobId, mpj.status AS jobStatus,
+             ma.id AS assetId, ma.provider_asset_id AS providerAssetId,
+             ocm.id AS mediaId
+      FROM media_processing_jobs mpj
+      JOIN media_assets ma
+        ON ma.id = mpj.asset_id AND ma.organization_id = mpj.organization_id
+      JOIN official_channel_media ocm
+        ON ocm.archive_asset_id = ma.id AND ocm.organization_id = ma.organization_id
+      WHERE mpj.id = ? AND mpj.organization_id = ?
+        AND mpj.job_type = 'adaptive_package'
+        AND mpj.provider = 'cloudflare_stream'
+        AND mpj.status IN ('processing', 'provider_error', 'failed', 'ready')
+        AND ma.video_provider = 'cloudflare_stream'
+        AND ma.provider_asset_id IS NOT NULL
+        AND ocm.media_kind = 'video'
+        AND ocm.inclusion_status = 'included_private'
+        AND ocm.release_status = 'draft_only'
+        AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
+      LIMIT 1
+    `)
+    .bind(jobId, auth.organizationId)
+    .first<ReconciliationRecord>();
+  if (!record) {
+    return apiError(
+      "STREAM_JOB_NOT_RECONCILABLE",
+      "This job has not yet been attached and submitted to Cloudflare Stream.",
+      404,
+    );
+  }
+  if (record.jobStatus === "ready") {
+    return Response.json(
+      { job: { id: record.jobId, assetId: record.assetId, status: "ready" }, replayed: true },
+      { headers: { "cache-control": "no-store" } },
+    );
+  }
+
+  try {
+    const video = await getStreamVideo(record.providerAssetId);
+    if (
+      video.creator !== "tngo-org_tngo" ||
+      video.meta?.tngoAssetId !== record.assetId ||
+      !streamVideoPlaybackPolicyValid(video)
+    ) {
+      return apiError(
+        "STREAM_PROVIDER_IDENTITY_MISMATCH",
+        "The Stream asset does not match this archived TNGO master.",
+        409,
+      );
+    }
+    const state = await persistStreamVideoState(
+      db,
+      {
+        jobId: record.jobId,
+        assetId: record.assetId,
+        mediaId: record.mediaId,
+        organizationId: auth.organizationId,
+        previousProviderAssetId: record.providerAssetId,
+      },
+      video,
+      auth.actor,
+      requestId(request),
+      "media.stream.reconciled",
+    );
+    return Response.json(
+      { job: { id: record.jobId, assetId: record.assetId, status: state.jobStatus } },
+      { headers: { "cache-control": "no-store" } },
+    );
+  } catch {
+    return apiError(
+      "STREAM_PROVIDER_RECONCILE_FAILED",
+      "Cloudflare Stream status could not be refreshed. The master remains safe in R2 and can be checked again.",
+      503,
+    );
+  }
+}

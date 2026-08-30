@@ -1,0 +1,265 @@
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
+
+test("Version 12 public preview is reviewable but protected from indexing", async () => {
+  const [layout, robots, worker, header, homepage] = await Promise.all([
+    read("../app/layout.tsx"),
+    read("../app/robots.ts"),
+    read("../worker/index.ts"),
+    read("../app/site-header.tsx"),
+    read("../app/page.tsx"),
+  ]);
+
+  assert.match(layout, /robots:\s*\{[\s\S]*?index:\s*false[\s\S]*?follow:\s*false[\s\S]*?nocache:\s*true/);
+  assert.match(layout, /noimageindex:\s*true/);
+  assert.match(robots, /allow:\s*"\/"/);
+  assert.match(worker, /x-robots-tag/);
+  assert.match(worker, /noindex, nofollow, noarchive, noimageindex/);
+  assert.match(header, /FOUNDING BRAND PREVIEW/);
+  assert.match(header, /CONTENT AND PLAYBACK UNDER REVIEW/);
+  assert.doesNotMatch(header, /href="\/studio"/);
+  assert.match(homepage, /TNGO TV · FOUNDING BRAND PREVIEW/);
+  assert.doesNotMatch(homepage, /OWNER PREVIEW/);
+});
+
+test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
+  const [studioLayout, bootstrap, overview, programmes, playbackTest] = await Promise.all([
+    read("../app/studio/layout.tsx"),
+    read("../app/api/studio/bootstrap/route.ts"),
+    read("../app/api/studio/overview/route.ts"),
+    read("../app/api/studio/programmes/route.ts"),
+    read("../app/api/studio/playback-test/route.ts"),
+  ]);
+
+  assert.match(studioLayout, /requireChatGPTUser\("\/studio"\)/);
+  assert.match(studioLayout, /role IN \('owner', 'platform_owner'\)/);
+  assert.match(studioLayout, /if \(!membership\) \{/);
+  assert.match(studioLayout, /ownerCount/);
+  assert.match(studioLayout, /TNGO_BOOTSTRAP_OWNER_EMAIL/);
+  assert.match(studioLayout, /Number\(ownerCount\?\.count \?\? 0\) === 0/);
+  assert.match(studioLayout, /Boolean\(bootstrapOwner\)/);
+  assert.match(studioLayout, /user\.email\.trim\(\)\.toLowerCase\(\) === bootstrapOwner/);
+  assert.match(studioLayout, /if \(!canBootstrap\) notFound\(\)/);
+  assert.doesNotMatch(studioLayout, /if \(!membership\) notFound\(\)/);
+  assert.match(bootstrap, /TNGO_BOOTSTRAP_OWNER_EMAIL/);
+  assert.match(bootstrap, /BOOTSTRAP_OWNER_FORBIDDEN/);
+  assert.match(bootstrap, /auth\.actor !== bootstrapOwner/);
+  assert.match(bootstrap, /source_kind IN \('none', 'owner_only_site_asset'\)/);
+  assert.match(overview, /await requireStudioOwner\(request\)/);
+  assert.match(programmes, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(playbackTest, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+});
+
+test("the Hardy Drive manifest is not imported into a public client component", async () => {
+  const [hardyClient, hardyServer] = await Promise.all([
+    read("../app/studio/hardy/page.tsx"),
+    read("../lib/server/hardy-drive-intake.ts"),
+  ]);
+  assert.doesNotMatch(hardyClient, /hardy-drive-manifest\.json/);
+  assert.match(hardyClient, /overview\.items/);
+  assert.match(hardyClient, /overview\.manifest\.summary/);
+  assert.match(hardyServer, /hardy-drive-manifest\.json/);
+});
+
+test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndicate", async () => {
+  const [stream, streamState, source, attach, submit, webhook, playback, channelApi] = await Promise.all([
+    read("../lib/server/cloudflare-stream.ts"),
+    read("../lib/server/stream-state.ts"),
+    read("../app/api/internal/stream-source/[assetId]/route.ts"),
+    read("../app/api/studio/official-channel-media/[mediaId]/attach-upload/route.ts"),
+    read("../app/api/studio/media-processing/[jobId]/submit/route.ts"),
+    read("../app/api/webhooks/cloudflare-stream/route.ts"),
+    read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
+    read("../app/api/v1/channels/[slug]/official-media/route.ts"),
+  ]);
+
+  assert.match(stream, /input:\s*sourceUrl/);
+  assert.match(stream, /allowedOrigins:\s*\["tngotv\.com"\]/);
+  assert.match(stream, /creator:\s*"tngo-org_tngo"/);
+  assert.match(stream, /meta:\s*\{\s*name,\s*tngoAssetId:\s*assetId/);
+  assert.match(stream, /HMAC/);
+  assert.match(stream, /constantTimeEqual/);
+  assert.match(stream, /assertStreamProviderConfigured/);
+  assert.match(stream, /sourceSigningSecret\(\)/);
+  assert.match(stream, /CLOUDFLARE_STREAM_WEBHOOK_SECRET/);
+  assert.match(stream, /CLOUDFLARE_STREAM_CUSTOMER_CODE/);
+  assert.match(stream, /Math\.abs\([\s\S]*?> 300/);
+  assert.match(source, /verifyStreamSourceSignature/);
+  assert.match(source, /rights_confirmed = 1/);
+  assert.match(source, /public_release_confirmed = 1/);
+  assert.match(source, /serveR2Range/);
+  assert.doesNotMatch(source, /drive\.google\.com|source_file_id|source_path/);
+  assert.match(attach, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(attach, /ARCHIVE_IDENTITY_MISMATCH/);
+  assert.match(attach, /release_status = 'draft_only'/);
+  assert.match(attach, /automatic_publish = 0/);
+  assert.match(attach, /automatic_syndication = 0/);
+  assert.match(attach, /official_channel_media_playback\.playback_status = 'private_preview_ready'/);
+  assert.match(attach, /INSERT OR IGNORE INTO audit_events/);
+  assert.match(submit, /status = 'submitting'/);
+  assert.match(submit, /STREAM_SUBMISSION_STALE/);
+  assert.match(submit, /assertStreamProviderConfigured\(\)[\s\S]*?if \(job\.providerAssetId/);
+  assert.match(submit, /findExistingStreamVideo/);
+  assert.match(submit, /createStreamSourceSignature/);
+  assert.match(submit, /"https:\/\/tngotv\.com"/);
+  assert.doesNotMatch(submit, /UPDATE official_channel_media[\s\S]{0,300}(?:release_status|automatic_publish|automatic_syndication)\s*=/);
+  assert.match(webhook, /verifyStreamWebhook\(rawBody/);
+  assert.match(webhook, /INSERT OR IGNORE INTO provider_webhook_receipts/);
+  assert.match(webhook, /STREAM_WEBHOOK_TOO_LARGE/);
+  assert.match(webhook, /priorReceipt\?\.status === "processed"/);
+  assert.match(webhook, /status = 'processing'/);
+  assert.match(webhook, /target\.assetId !== metadataAssetId/);
+  assert.match(webhook, /persistStreamVideoState/);
+  assert.match(streamState, /streamVideoReady\(video\)/);
+  assert.match(streamState, /excluded\.playback_status <> 'private_preview_ready'/);
+  assert.match(streamState, /STREAM_STATE_CONFLICT/);
+  assert.doesNotMatch(webhook, /UPDATE official_channel_media\s+SET/);
+  assert.match(playback, /streamHlsUrl/);
+  assert.match(playback, /try \{[\s\S]*?streamHlsUrl\(media\.providerAssetId\)[\s\S]*?catch \{[\s\S]*?STREAM_PLAYBACK_NOT_CONFIGURED[\s\S]*?503/);
+  assert.match(playback, /cache-control": "private, no-store/);
+  assert.match(channelApi, /playbackKind/);
+  assert.match(channelApi, /stream_hls/);
+});
+
+test("Version 12 Stream bridge migration applies on a fresh chain and safely replays", async () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("PRAGMA foreign_keys = ON");
+
+  for (const migration of [
+    "../drizzle/0000_material_millenium_guard.sql",
+    "../drizzle/0001_chubby_lionheart.sql",
+    "../drizzle/0002_yielding_shockwave.sql",
+    "../drizzle/0003_secret_absorbing_man.sql",
+    "../drizzle/0004_careful_marvel_apes.sql",
+    "../drizzle/0005_needy_black_tom.sql",
+    "../drizzle/0006_sleepy_wraith.sql",
+    "../drizzle/0007_petite_big_bertha.sql",
+    "../drizzle/0008_loud_pride.sql",
+    "../drizzle/0009_classy_stream_bridge.sql",
+  ]) {
+    db.exec((await read(migration)).replaceAll("--> statement-breakpoint", ""));
+  }
+
+  const migration = (await read("../drizzle/0009_classy_stream_bridge.sql")).replaceAll(
+    "--> statement-breakpoint",
+    "",
+  );
+  const indexesBeforeReplay = db
+    .prepare(`
+      SELECT name, tbl_name AS tableName, sql
+      FROM sqlite_master
+      WHERE type = 'index' AND name IN (
+        'media_assets_video_provider_asset_unique',
+        'official_channel_media_archive_asset_unique'
+      )
+      ORDER BY name
+    `)
+    .all()
+    .map((row) => ({ ...row }));
+
+  db.exec(migration);
+  const indexesAfterReplay = db
+    .prepare(`
+      SELECT name, tbl_name AS tableName, sql
+      FROM sqlite_master
+      WHERE type = 'index' AND name IN (
+        'media_assets_video_provider_asset_unique',
+        'official_channel_media_archive_asset_unique'
+      )
+      ORDER BY name
+    `)
+    .all()
+    .map((row) => ({ ...row }));
+
+  assert.equal(indexesBeforeReplay.length, 2);
+  assert.deepEqual(indexesAfterReplay, indexesBeforeReplay);
+  assert.ok(indexesBeforeReplay.every((index) => /CREATE UNIQUE INDEX/.test(index.sql)));
+  assert.match(indexesBeforeReplay[0].sql, /WHERE .*provider_asset_id.* IS NOT NULL/);
+
+  db.exec(`
+    INSERT INTO organizations (id, slug, name, kind)
+    VALUES ('org_migration_test', 'migration-test', 'Migration test', 'platform');
+    INSERT INTO channels
+      (id, organization_id, slug, name, channel_type, verification_status, publishing_status)
+    VALUES
+      ('channel_migration_test', 'org_migration_test', 'migration-test', 'Migration test',
+       'manufacturer', 'verified', 'active');
+    INSERT INTO media_assets
+      (id, organization_id, kind, video_provider, provider_asset_id, filename, mime_type, created_by)
+    VALUES
+      ('asset_stream_a', 'org_migration_test', 'video', 'cloudflare_stream', 'provider_uid_a',
+       'a.mp4', 'video/mp4', 'owner@example.com'),
+      ('asset_unassigned_a', 'org_migration_test', 'video', 'cloudflare_stream', NULL,
+       'unassigned-a.mp4', 'video/mp4', 'owner@example.com'),
+      ('asset_unassigned_b', 'org_migration_test', 'video', 'cloudflare_stream', NULL,
+       'unassigned-b.mp4', 'video/mp4', 'owner@example.com');
+    INSERT INTO official_channel_media
+      (id, organization_id, channel_id, source_file_id, source_path, title,
+       media_kind, mime_type, archive_asset_id)
+    VALUES
+      ('official_media_a', 'org_migration_test', 'channel_migration_test', 'source-a',
+       'Brands/Test/a.mp4', 'A', 'video', 'video/mp4', 'asset_stream_a');
+  `);
+
+  assert.throws(
+    () =>
+      db.exec(`
+        INSERT INTO media_assets
+          (id, organization_id, kind, video_provider, provider_asset_id, filename, mime_type, created_by)
+        VALUES
+          ('asset_stream_duplicate', 'org_migration_test', 'video', 'cloudflare_stream',
+           'provider_uid_a', 'duplicate.mp4', 'video/mp4', 'owner@example.com');
+      `),
+    /UNIQUE constraint failed: media_assets\.video_provider, media_assets\.provider_asset_id/,
+  );
+  assert.throws(
+    () =>
+      db.exec(`
+        INSERT INTO official_channel_media
+          (id, organization_id, channel_id, source_file_id, source_path, title,
+           media_kind, mime_type, archive_asset_id)
+        VALUES
+          ('official_media_duplicate', 'org_migration_test', 'channel_migration_test', 'source-b',
+           'Brands/Test/b.mp4', 'B', 'video', 'video/mp4', 'asset_stream_a');
+      `),
+    /UNIQUE constraint failed: official_channel_media\.archive_asset_id/,
+  );
+});
+
+test("the TNGO player uses hls.js without losing static MP4 support", async () => {
+  const [library, packageJson, packageLock] = await Promise.all([
+    read("../app/manufacturers/official-media-library.tsx"),
+    read("../package.json"),
+    read("../package-lock.json"),
+  ]);
+  assert.match(library, /import Hls from "hls\.js"/);
+  assert.match(library, /video\.canPlayType\("application\/vnd\.apple\.mpegurl"\)/);
+  assert.match(library, /Hls\.isSupported\(\)/);
+  assert.match(library, /hls\.attachMedia\(video\)/);
+  assert.match(library, /hls\.loadSource/);
+  assert.match(library, /const hls = hlsRef\.current;[\s\S]*?hlsRef\.current = null;[\s\S]*?hls\?\.destroy\(\)/);
+  assert.match(library, /type PlayerPhase = "loading" \| "ready" \| "buffering" \| "error"/);
+  assert.match(library, /onCanPlay=\{\(\) => \{[\s\S]*?setPlayerCanPlay\(true\)[\s\S]*?setPlayerPhase\("ready"\)/);
+  assert.match(library, /onWaiting=\{\(\) => \{[\s\S]*?setPlayerPhase\("buffering"\)[\s\S]*?\}\}/);
+  assert.match(library, /data\.fatal && !disposed[\s\S]*?failPlayer\(\)/);
+  assert.match(library, /activeVideo\.item\.previewPlaybackPath/);
+  assert.match(library, /item\.playbackKind === "stream_hls"[\s\S]*?item\.playbackEndpoint/);
+  assert.match(library, /item\.playbackKind === "static_mp4"[\s\S]*?item\.previewPlaybackPath/);
+  assert.match(packageJson, /"hls\.js": "1\.7\.0"/);
+  assert.match(packageLock, /"node_modules\/hls\.js"/);
+  assert.match(packageLock, /"version": "1\.7\.0"/);
+});
+
+test("brand contact forms stay direct and bounded", async () => {
+  const contact = await read("../app/manufacturers/brand-contact-form.tsx");
+  assert.match(contact, /mailto:/);
+  for (const limit of [120, 254, 100, 160, 2000]) {
+    assert.match(contact, new RegExp(`maxLength=\\{${limit}\\}`));
+  }
+  assert.match(contact, /If it does not, email/);
+  assert.match(contact, /Nothing is submitted automatically/);
+});

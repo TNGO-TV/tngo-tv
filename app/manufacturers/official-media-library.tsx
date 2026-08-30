@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import Hls from "hls.js";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+type PlayerPhase = "loading" | "ready" | "buffering" | "error";
 
 type MediaItem = {
   id: string;
@@ -20,6 +23,8 @@ type MediaItem = {
   channelSection: string | null;
   artworkDisclosure: string | null;
   playbackStatus: "private_preview_ready" | "awaiting_private_archive";
+  playbackKind: "static_mp4" | "stream_hls" | null;
+  playbackEndpoint: string | null;
   previewPlaybackPath: string | null;
   releaseStatus: "draft_only";
   automaticPublish: false;
@@ -57,9 +62,42 @@ export function OfficialMediaLibrary({
   const [playerCurrentTime, setPlayerCurrentTime] = useState(0);
   const [playerDuration, setPlayerDuration] = useState(0);
   const [playerMuted, setPlayerMuted] = useState(false);
-  const [playerError, setPlayerError] = useState(false);
+  const [playerPhase, setPlayerPhase] = useState<PlayerPhase>("loading");
+  const [playerCanPlay, setPlayerCanPlay] = useState(false);
   const playerRef = useRef<HTMLVideoElement | null>(null);
   const playerStageRef = useRef<HTMLDivElement | null>(null);
+  const hlsRef = useRef<Hls | null>(null);
+  const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const playerStoppingRef = useRef(false);
+
+  const teardownPlayer = useCallback((target?: HTMLVideoElement | null) => {
+    playerStoppingRef.current = true;
+    const hls = hlsRef.current;
+    hlsRef.current = null;
+    hls?.destroy();
+
+    const video = target ?? playerRef.current;
+    if (!video) return;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }, []);
+
+  const failPlayer = useCallback(() => {
+    if (playerStoppingRef.current) return;
+    teardownPlayer();
+    setPlayerPlaying(false);
+    setPlayerCanPlay(false);
+    setPlayerPhase("error");
+  }, [teardownPlayer]);
+
+  const closePlayer = useCallback(() => {
+    teardownPlayer();
+    setActiveVideo(null);
+    window.requestAnimationFrame(() => {
+      if (playerTriggerRef.current?.isConnected) playerTriggerRef.current.focus();
+    });
+  }, [teardownPlayer]);
 
   useEffect(() => {
     let active = true;
@@ -90,34 +128,91 @@ export function OfficialMediaLibrary({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveVideo(null);
+      if (event.key === "Escape") closePlayer();
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [activeVideo]);
+  }, [activeVideo, closePlayer]);
 
-  function openVideo(item: MediaItem, artwork: string | null) {
+  useEffect(() => {
+    const video = playerRef.current;
+    if (!activeVideo || !video) return;
+    const controller = new AbortController();
+    let disposed = false;
+    playerStoppingRef.current = false;
+
+    const attachSource = async () => {
+      let source = activeVideo.item.previewPlaybackPath;
+      if (activeVideo.item.playbackKind === "stream_hls") {
+        if (!activeVideo.item.playbackEndpoint) throw new Error("missing playback endpoint");
+        const response = await fetch(activeVideo.item.playbackEndpoint, {
+          cache: "no-store",
+          signal: controller.signal,
+          headers: { accept: "application/json" },
+        });
+        if (!response.ok) throw new Error("playback unavailable");
+        const descriptor = (await response.json()) as { kind?: string; manifestUrl?: string };
+        if (descriptor.kind !== "stream_hls" || !descriptor.manifestUrl?.startsWith("https://customer-")) {
+          throw new Error("invalid playback descriptor");
+        }
+        source = descriptor.manifestUrl;
+      }
+      if (disposed) return;
+      if (!source) throw new Error("missing playback source");
+
+      if (activeVideo.item.playbackKind === "stream_hls" && !video.canPlayType("application/vnd.apple.mpegurl")) {
+        if (!Hls.isSupported()) throw new Error("hls unsupported");
+        const hls = new Hls({ enableWorker: true });
+        hlsRef.current = hls;
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal && !disposed) failPlayer();
+        });
+        hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source as string));
+        hls.attachMedia(video);
+        return;
+      }
+
+      video.src = source;
+      video.load();
+    };
+
+    void attachSource().catch((reason: unknown) => {
+      if (reason instanceof DOMException && reason.name === "AbortError") return;
+      if (!disposed) failPlayer();
+    });
+
+    return () => {
+      disposed = true;
+      controller.abort();
+      teardownPlayer(video);
+    };
+  }, [activeVideo, failPlayer, teardownPlayer]);
+
+  function openVideo(item: MediaItem, artwork: string | null, trigger: HTMLButtonElement) {
     if (!isPlaybackReady(item)) return;
+    playerTriggerRef.current = trigger;
     setPlayerPlaying(false);
     setPlayerCurrentTime(0);
     setPlayerDuration(0);
     setPlayerMuted(false);
-    setPlayerError(false);
+    setPlayerCanPlay(false);
+    setPlayerPhase("loading");
     setActiveVideo({ item, artwork });
   }
 
   async function togglePlayback() {
     const video = playerRef.current;
-    if (!video) return;
+    if (!video || !playerCanPlay || playerPhase === "error") return;
     if (video.paused) {
       try {
         await video.play();
         setPlayerPlaying(true);
       } catch {
         setPlayerPlaying(false);
+        if (video.error) failPlayer();
       }
     } else {
       video.pause();
@@ -144,6 +239,8 @@ export function OfficialMediaLibrary({
     if (!playerStageRef.current?.requestFullscreen) return;
     await playerStageRef.current.requestFullscreen();
   }
+
+  const playerStatus = playerPhaseLabel(playerPhase);
 
   const videos = useMemo(() => library?.items.filter((item) => item.mediaKind === "video") ?? [], [library]);
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
@@ -176,8 +273,8 @@ export function OfficialMediaLibrary({
         </div>
       </div>
 
-      {!library && !failed && <p className="officialLibraryState">Loading the private official channel…</p>}
-      {failed && <p className="officialLibraryState error">The private media library is unavailable. No unverified fallback has been shown.</p>}
+      {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
+      {failed && <p className="officialLibraryState error">The verified media library is unavailable. No unverified fallback has been shown.</p>}
 
       {videoSections.map(([section, items], sectionIndex) => (
         <section className="officialFilmSection" id={sectionId(section)} key={section}>
@@ -207,13 +304,13 @@ export function OfficialMediaLibrary({
                     <button
                       className="officialMediaVisual"
                       type="button"
-                      onClick={() => openVideo(item, artwork ?? null)}
+                      onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)}
                       aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}
                     >
                       {visual}
                     </button>
                   ) : (
-                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={`${cleanTitle(item.title)} is a video; its private preview is being prepared`}>
+                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={`${cleanTitle(item.title)} is a video; its founding preview is being prepared`}>
                       {visual}
                     </div>
                   )}
@@ -221,7 +318,7 @@ export function OfficialMediaLibrary({
                     <span>FILM {String(index + 1).padStart(2, "0")} · {item.collection}</span>
                     <h3>{cleanTitle(item.title)}</h3>
                     <p>{disclosure}</p>
-                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Playable in TNGO now" : "Private preview being prepared"}</small>
+                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Playable in TNGO now" : "Founding preview being prepared"}</small>
                   </div>
                 </article>
               );
@@ -232,7 +329,7 @@ export function OfficialMediaLibrary({
 
       {library && (
         <div className="officialLibraryStatus">
-          <p><b>Private channel status.</b> {library.counts.playableVideos} {library.counts.playableVideos === 1 ? "preview is" : "previews are"} ready in the TNGO player; {library.counts.pendingVideos} {library.counts.pendingVideos === 1 ? "master is" : "masters are"} visibly marked as being prepared. Every film remains a draft. Nothing is automatically published or syndicated.</p>
+          <p><b>Founding preview status.</b> {library.counts.playableVideos} {library.counts.playableVideos === 1 ? "preview is" : "previews are"} ready in the TNGO player; {library.counts.pendingVideos} {library.counts.pendingVideos === 1 ? "master is" : "masters are"} visibly marked as being prepared. Ready films are intentionally visible on this public founding preview. Nothing is released beyond this preview or syndicated automatically.</p>
           <details>
             <summary>Owner provenance note</summary>
             <p>{library.counts.videoSourceRecords} supplied video source records are retained. {library.counts.aliases} possible aliases remain preserved until private R2 hashing can confirm whether their bytes are duplicates.</p>
@@ -266,7 +363,7 @@ export function OfficialMediaLibrary({
         <div
           className="officialPlayerScrim"
           onMouseDown={(event) => {
-            if (event.currentTarget === event.target) setActiveVideo(null);
+            if (event.currentTarget === event.target) closePlayer();
           }}
         >
           <section
@@ -277,33 +374,67 @@ export function OfficialMediaLibrary({
             aria-describedby={`${activeVideo.item.id}-player-status`}
           >
             <header className="officialPlayerHead">
-              <div><b>TNGO PLAYER</b><span>Private official channel</span></div>
-              <button type="button" onClick={() => setActiveVideo(null)} aria-label="Close TNGO player" autoFocus>Close <i>×</i></button>
+              <div><b>TNGO PLAYER</b><span>Founding brand preview</span></div>
+              <button type="button" onClick={closePlayer} aria-label="Close TNGO player" autoFocus>Close <i>×</i></button>
             </header>
-            <div ref={playerStageRef} className={`officialPlayerStage ${playerError ? "error" : "ready"}`}>
-              {!playerError ? (
+            <div
+              ref={playerStageRef}
+              className={`officialPlayerStage ${playerPhase}`}
+              aria-busy={playerPhase === "loading" || playerPhase === "buffering"}
+            >
+              {playerPhase !== "error" ? (
                 <>
                   <video
                     ref={playerRef}
-                    src={activeVideo.item.previewPlaybackPath ?? undefined}
                     poster={activeVideo.artwork ?? undefined}
                     muted={playerMuted}
-                    onLoadedMetadata={(event) => setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
-                    onTimeUpdate={(event) => setPlayerCurrentTime(event.currentTarget.currentTime)}
-                    onPlay={() => setPlayerPlaying(true)}
-                    onPause={() => setPlayerPlaying(false)}
-                    onEnded={() => setPlayerPlaying(false)}
-                    onError={() => {
-                      setPlayerPlaying(false);
-                      setPlayerError(true);
+                    crossOrigin="anonymous"
+                    onLoadStart={() => {
+                      if (!playerStoppingRef.current && !playerCanPlay) setPlayerPhase("loading");
                     }}
+                    onLoadedMetadata={(event) => setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
+                    onCanPlay={() => {
+                      if (playerStoppingRef.current) return;
+                      setPlayerCanPlay(true);
+                      setPlayerPhase("ready");
+                    }}
+                    onTimeUpdate={(event) => setPlayerCurrentTime(event.currentTarget.currentTime)}
+                    onPlaying={() => {
+                      setPlayerPlaying(true);
+                      setPlayerPhase("ready");
+                    }}
+                    onPause={() => setPlayerPlaying(false)}
+                    onWaiting={() => {
+                      if (playerStoppingRef.current) return;
+                      if (playerCanPlay) setPlayerPhase("buffering");
+                      else setPlayerPhase("loading");
+                    }}
+                    onStalled={() => {
+                      if (playerStoppingRef.current) return;
+                      if (playerCanPlay) setPlayerPhase("buffering");
+                      else setPlayerPhase("loading");
+                    }}
+                    onEnded={() => {
+                      setPlayerPlaying(false);
+                      setPlayerPhase("ready");
+                    }}
+                    onError={failPlayer}
                     playsInline
                     preload="metadata"
                   >
-                    Your browser does not support private TNGO video playback.
+                    Your browser does not support TNGO video playback.
                   </video>
+                  <div className={`officialPlayerPhase ${playerPhase}`} role="status" aria-live="polite">
+                    <i aria-hidden="true" />
+                    <span>{playerStatus}</span>
+                  </div>
                   <div className="officialPlayerControls" aria-label="TNGO player controls">
-                    <button type="button" onClick={togglePlayback} aria-label={playerPlaying ? "Pause film" : "Play film"}>
+                    <button
+                      type="button"
+                      onClick={togglePlayback}
+                      aria-label={playerPlaying ? "Pause film" : "Play film"}
+                      disabled={!playerCanPlay}
+                    >
                       <i>{playerPlaying ? "Ⅱ" : "▶"}</i>
                     </button>
                     <time>{formatTime(playerCurrentTime)} / {formatTime(playerDuration)}</time>
@@ -315,8 +446,9 @@ export function OfficialMediaLibrary({
                       value={Math.min(playerCurrentTime, playerDuration || 0)}
                       onChange={(event) => seekPlayback(Number(event.target.value))}
                       aria-label="Seek through film"
+                      disabled={!playerCanPlay || playerDuration <= 0}
                     />
-                    <button type="button" onClick={toggleMute} aria-label={playerMuted ? "Unmute film" : "Mute film"}>{playerMuted ? "Muted" : "Sound"}</button>
+                    <button type="button" onClick={toggleMute} aria-label={playerMuted ? "Unmute film" : "Mute film"} disabled={!playerCanPlay}>{playerMuted ? "Muted" : "Sound"}</button>
                     <button type="button" onClick={enterFullscreen} aria-label="Enter fullscreen">Full</button>
                   </div>
                 </>
@@ -326,7 +458,7 @@ export function OfficialMediaLibrary({
                   <div className="officialPlayerError" role="status">
                     <span>Playback unavailable</span>
                     <strong>This preview did not load</strong>
-                    <p>The film remains private and has not been replaced with an external link. Close the player and try again later.</p>
+                    <p>The master remains safely archived by TNGO and has not been replaced with an external link. Close the player and try again later.</p>
                   </div>
                 </>
               )}
@@ -337,7 +469,7 @@ export function OfficialMediaLibrary({
                 <h2 id={`${activeVideo.item.id}-player-title`}>{cleanTitle(activeVideo.item.title)}</h2>
               </div>
               <p id={`${activeVideo.item.id}-player-status`}>
-                {playerError ? "The private TNGO preview could not be loaded." : "Private TNGO preview ready."} {disclosure}
+                {playerStatus}. {disclosure}
               </p>
             </footer>
           </section>
@@ -366,7 +498,17 @@ function sectionRank(section: string, preferredOrder: string[]) {
 }
 
 function isPlaybackReady(item: MediaItem) {
-  return item.playbackStatus === "private_preview_ready" && Boolean(item.previewPlaybackPath);
+  if (item.playbackStatus !== "private_preview_ready") return false;
+  if (item.playbackKind === "stream_hls") return Boolean(item.playbackEndpoint);
+  if (item.playbackKind === "static_mp4") return Boolean(item.previewPlaybackPath);
+  return false;
+}
+
+function playerPhaseLabel(phase: PlayerPhase) {
+  if (phase === "loading") return "Loading TNGO preview";
+  if (phase === "buffering") return "Buffering TNGO preview";
+  if (phase === "error") return "The TNGO preview could not be loaded";
+  return "TNGO preview ready";
 }
 
 function formatTime(value: number) {

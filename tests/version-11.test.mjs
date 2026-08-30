@@ -333,7 +333,8 @@ test("official brand libraries are database-controlled, private and source-label
   assert.doesNotMatch(sourceRoute, /drive\.google\.com|Location|redirect/);
   assert.match(library, /Films worth watching\. Stories worth keeping\./);
   assert.match(library, /Brand-supplied channel artwork/);
-  assert.match(library, /Every film remains a draft\. Nothing is automatically published or syndicated\./);
+  assert.match(library, /Ready films are intentionally visible on this public founding preview\./);
+  assert.match(library, /Nothing is released beyond this preview or syndicated automatically\./);
   assert.match(library, /TNGO PLAYER/);
   assert.match(library, /officialPlayCue/);
   assert.match(library, /officialPlayerControls/);

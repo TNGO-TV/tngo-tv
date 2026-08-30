@@ -2,39 +2,18 @@ import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import {
   apiError,
-  requireActor,
-  requireSameOrigin,
   requestId,
 } from "../../../../lib/server/request";
+import { requireStudioOwner } from "../../../../lib/server/studio";
 import { getMediaBucket, getStaticAssets } from "../../../../lib/server/storage";
 
 const TEST_STORAGE_KEY = "tngo/system-tests/v1/tngo-system-test.mp4";
 
 export async function POST(request: Request) {
-  const originError = requireSameOrigin(request);
-  if (originError) return originError;
-  const auth = requireActor(request);
+  const auth = await requireStudioOwner(request, { sameOrigin: true });
   if (auth.response) return auth.response;
 
   const db = getD1();
-  const membership = await db
-    .prepare(`
-      SELECT role
-      FROM organization_memberships
-      WHERE organization_id = 'org_tngo' AND user_email = ?
-        AND status = 'active' AND role IN ('owner', 'platform_owner')
-      LIMIT 1
-    `)
-    .bind(auth.actor)
-    .first<{ role: string }>();
-
-  if (!membership) {
-    return apiError(
-      "STUDIO_INITIALISATION_REQUIRED",
-      "Initialise TNGO Studio before installing the owned playback test.",
-      409,
-    );
-  }
 
   const sourceUrl = new URL("/tngo-system-test.mp4", request.url);
   const sourceResponse = await getStaticAssets().fetch(new Request(sourceUrl));

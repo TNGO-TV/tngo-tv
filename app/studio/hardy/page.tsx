@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import manifest from "../../../data/hardy-drive-manifest.json";
 import "./hardy-studio.css";
 
 type IntakeState = "loading" | "unconfigured" | "queued" | "running" | "paused" | "failed" | "completed";
@@ -15,9 +14,28 @@ type IntakeOverview = {
     failedItems: number;
   };
   itemStats: { total: number; copied: number; failed: number };
+  items: Array<{
+    sourceFileId: string;
+    path: string;
+    title: string;
+    mimeType: string;
+    byteSize: number;
+    classification: string;
+    collection: string;
+    modelTags: string[];
+    status: string;
+  }>;
+  manifest: {
+    summary: {
+      filesDiscovered: number;
+      videos: number;
+      images: number;
+      failures: number;
+      bytesDiscovered: number;
+    };
+  };
 };
 
-const allowedItems = manifest.items;
 const sampleAnalytics = [
   ["Channel followers", "12.4K", "+8.2%"],
   ["Qualified views", "186K", "+14.6%"],
@@ -32,12 +50,22 @@ export default function HardyStudioPreview() {
   const [working, setWorking] = useState(false);
   const [filter, setFilter] = useState("all");
   const [message, setMessage] = useState("Loading the durable Drive-intake state…");
+  const [items, setItems] = useState<IntakeOverview["items"]>([]);
+  const [manifestSummary, setManifestSummary] = useState<IntakeOverview["manifest"]["summary"]>({
+    filesDiscovered: 0,
+    videos: 0,
+    images: 0,
+    failures: 0,
+    bytesDiscovered: 0,
+  });
 
-  const visible = useMemo(() => allowedItems.filter((item) => filter === "all" || item.classification === filter).slice(0, 12), [filter]);
-  const classifications = Array.from(new Set(allowedItems.map((item) => item.classification)));
-  const progress = Math.round(cursor / allowedItems.length * 100);
+  const visible = useMemo(() => items.filter((item) => filter === "all" || item.classification === filter).slice(0, 12), [filter, items]);
+  const classifications = useMemo(() => Array.from(new Set(items.map((item) => item.classification))), [items]);
+  const progress = Math.round(cursor / Math.max(1, manifestSummary.filesDiscovered) * 100);
 
   const applyOverview = useCallback((overview: IntakeOverview) => {
+    setItems(overview.items);
+    setManifestSummary(overview.manifest.summary);
     if (!overview.configured || !overview.run) {
       setState("unconfigured");
       setRunId("");
@@ -105,9 +133,9 @@ export default function HardyStudioPreview() {
 
       <section className="hardyStudioGrid" id="intake">
         <article className="hardyStudioPanel intakePanel"><header><div><p>GOOGLE DRIVE INTAKE</p><h2>Read-only archive manifest</h2></div><span className={`intakeState ${state}`}>{state.replaceAll("_", " ")}</span></header>
-          <div className="sourceBoundary"><div><span>ALLOWLISTED ROOT</span><b>Hardy Rifles</b><small>Recursive · read-only · exact folder ID retained</small></div><div className="excludedBoundary"><span>PERMANENT EXCLUSION</span><b>01. Strategy</b><small>Pruned before recursive listing</small></div></div>
-          <div className="manifestNumbers"><div><strong>{manifest.summary.filesDiscovered}</strong><span>Files</span></div><div><strong>{manifest.summary.videos}</strong><span>Videos</span></div><div><strong>{manifest.summary.images}</strong><span>Images</span></div><div><strong>4.09 GB</strong><span>Discovered</span></div><div><strong>{manifest.summary.failures}</strong><span>Failures</span></div></div>
-          <div className="rehearsalProgress"><div><span>Persistent manifest classification</span><b>{cursor} / {allowedItems.length}</b></div><i><b style={{ width: `${progress}%` }}/></i><small>D1-backed run · deduplication keys · resumable cursor · draft-only output</small></div>
+          <div className="sourceBoundary"><div><span>ALLOWLISTED ROOT</span><b>Hardy Rifles</b><small>Recursive · read-only · exact folder ID retained</small></div><div className="excludedBoundary"><span>PERMANENT EXCLUSIONS</span><b>Protected records</b><small>Private strategy and legal material is pruned before recursive listing.</small></div></div>
+          <div className="manifestNumbers"><div><strong>{manifestSummary.filesDiscovered}</strong><span>Files</span></div><div><strong>{manifestSummary.videos}</strong><span>Videos</span></div><div><strong>{manifestSummary.images}</strong><span>Images</span></div><div><strong>{(manifestSummary.bytesDiscovered / 1_000_000_000).toFixed(2)} GB</strong><span>Discovered</span></div><div><strong>{manifestSummary.failures}</strong><span>Failures</span></div></div>
+          <div className="rehearsalProgress"><div><span>Persistent manifest classification</span><b>{cursor} / {manifestSummary.filesDiscovered}</b></div><i><b style={{ width: `${progress}%` }}/></i><small>D1-backed run · deduplication keys · resumable cursor · draft-only output</small></div>
           <div className="intakeControls">
             {state === "unconfigured" && <button onClick={() => runAction("prepare")} disabled={working}>Prepare durable run</button>}
             {state === "queued" && <button onClick={() => runAction("start")} disabled={working}>Start dry-run scan</button>}
@@ -126,7 +154,7 @@ export default function HardyStudioPreview() {
 
       <section className="hardyStudioPanel draftPanel" id="drafts"><header><div><p>DRAFT LIBRARY</p><h2>Classified intake preview</h2></div><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All classifications</option>{classifications.map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></header>
         <div className="draftTable"><div className="draftRow draftHead"><span>Source item</span><span>Classification</span><span>Collection</span><span>Models</span><span>Status</span></div>{visible.map((item) => <div className="draftRow" key={item.sourceFileId}><span><b>{item.title}</b><small>{item.path}</small></span><span>{item.classification.replaceAll("_", " ")}</span><span>{item.collection}</span><span>{item.modelTags.join(", ") || "—"}</span><span><i>DRAFT</i></span></div>)}</div>
-        <footer><span>Showing {visible.length} of {allowedItems.length} allowlisted files</span><b>MIME + folder classification · exact source IDs retained</b></footer>
+        <footer><span>Showing {visible.length} of {items.length} classified files</span><b>MIME + folder classification · exact source IDs retained</b></footer>
       </section>
 
       <section className="hardyStudioPanel separationPanel" id="separation"><div><p>CHANNEL PROVENANCE</p><h2>Official is not editorial.</h2></div><div><b>Hardy official channel</b><span>Brand-supplied product films, owner education and field stories.</span></div><div><b>TNGO editorial</b><span>Independently commissioned reviews, reporting and field tests with separate controls.</span></div></section>

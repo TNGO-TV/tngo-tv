@@ -18,6 +18,7 @@ export function BrandContactForm({
 }) {
   const id = useId();
   const [selectedEmail, setSelectedEmail] = useState(recipients[0]?.email ?? "");
+  const [prepared, setPrepared] = useState(false);
   const selectedRecipient = useMemo(
     () => recipients.find((recipient) => recipient.email === selectedEmail) ?? recipients[0],
     [recipients, selectedEmail],
@@ -47,6 +48,7 @@ export function BrandContactForm({
     ].join("\r\n");
     const emailSubject = subject || `TNGO channel enquiry for ${brandName}`;
 
+    setPrepared(true);
     window.location.href = `mailto:${selectedRecipient.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(body)}`;
   }
 
@@ -68,11 +70,11 @@ export function BrandContactForm({
         <div className="brandContactSplit">
           <label>
             <span>Your name</span>
-            <input name="name" autoComplete="name" required />
+            <input name="name" autoComplete="name" maxLength={120} required />
           </label>
           <label>
             <span>Your email</span>
-            <input name="replyEmail" type="email" autoComplete="email" required />
+            <input name="replyEmail" type="email" autoComplete="email" maxLength={254} required />
           </label>
         </div>
         <div className="brandContactSplit">
@@ -84,19 +86,24 @@ export function BrandContactForm({
           </label>
           <label>
             <span>Country or region</span>
-            <input name="country" autoComplete="country-name" />
+            <input name="country" autoComplete="country-name" maxLength={100} />
           </label>
         </div>
         <label>
           <span>Subject</span>
-          <input name="subject" required />
+          <input name="subject" maxLength={160} required />
         </label>
         <label>
           <span>Message</span>
-          <textarea name="message" rows={7} required />
+          <textarea name="message" rows={7} maxLength={2000} required />
         </label>
         <button type="submit">Prepare email to {brandName} <b>↗</b></button>
         <small>Your email app opens with this message ready for your review. Nothing is submitted automatically.</small>
+        {prepared && selectedRecipient && (
+          <small role="status">
+            Your email app should open. If it does not, email {selectedRecipient.email} directly.
+          </small>
+        )}
       </form>
     </section>
   );

@@ -119,7 +119,7 @@ export default function Home() {
       <SiteHeader home />
 
       <section className="hero" id="top">
-        <div className="signal"><span /> TNGO TV · OWNER PREVIEW</div>
+        <div className="signal"><span /> TNGO TV · FOUNDING BRAND PREVIEW</div>
         <div className="heroCopy">
           <p className="series">INDEPENDENT FIREARMS MEDIA</p>
           <h1>Truth travels<br /><em>further.</em></h1>

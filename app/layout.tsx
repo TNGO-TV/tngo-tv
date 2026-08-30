@@ -1,4 +1,34 @@
-import type {Metadata,Viewport} from "next";import "./globals.css";import "./v11.css";
-export const metadata:Metadata={title:"TNGO TV — Independent Firearms Media",description:"Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",manifest:"/manifest.webmanifest",icons:{icon:"/favicon.svg"}};
-export const viewport:Viewport={themeColor:"#0b0c0d",colorScheme:"dark"};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import "./v11.css";
+
+export const metadata: Metadata = {
+  title: "TNGO TV — Independent Firearms Media",
+  description:
+    "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/favicon.svg" },
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0c0d",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}

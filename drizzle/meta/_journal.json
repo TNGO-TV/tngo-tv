@@ -64,6 +64,13 @@
       "when": 1788020057153,
       "tag": "0008_loud_pride",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1788123586348,
+      "tag": "0009_classy_stream_bridge",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,10 @@
+import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../db";
 import officialChannelMedia from "../../../../data/official-channel-media.json";
 import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import { housePartnerMessages } from "../../../../lib/domain/partner-messages";
 import { sha256Hex } from "../../../../lib/server/crypto";
-import { requireActor, requireSameOrigin, requestId } from "../../../../lib/server/request";
+import { apiError, requireActor, requireSameOrigin, requestId } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 
 const destinations = [
@@ -32,6 +33,15 @@ export async function POST(request: Request) {
   if (Number(ownerCount?.count ?? 0) > 0) {
     const owner = await requireStudioOwner(request);
     if (owner.response) return owner.response;
+  } else {
+    const bootstrapOwner = env.TNGO_BOOTSTRAP_OWNER_EMAIL?.trim().toLowerCase() ?? "";
+    if (!bootstrapOwner || auth.actor !== bootstrapOwner) {
+      return apiError(
+        "BOOTSTRAP_OWNER_FORBIDDEN",
+        "Studio can only be initialised by the configured TNGO owner.",
+        403,
+      );
+    }
   }
   const now = new Date().toISOString();
   const rid = requestId(request);
@@ -367,6 +377,7 @@ export async function POST(request: Request) {
             preview_path = excluded.preview_path,
             source_kind = excluded.source_kind,
             updated_at = excluded.updated_at
+          WHERE official_channel_media_playback.source_kind IN ('none', 'owner_only_site_asset')
         `)
         .bind(
           item.id,

@@ -1,0 +1,214 @@
+import { env } from "cloudflare:workers";
+
+const encoder = new TextEncoder();
+
+export type StreamVideo = {
+  uid: string;
+  creator?: string | null;
+  readyToStream?: boolean;
+  modified?: string;
+  status?: {
+    state?: string;
+    pctComplete?: string | number;
+    errorReasonCode?: string;
+    errorReasonText?: string;
+  };
+  meta?: Record<string, unknown>;
+  allowedOrigins?: string[];
+  requireSignedURLs?: boolean;
+};
+
+type StreamEnvelope<T> = {
+  success: boolean;
+  result: T;
+  errors?: Array<{ code?: number; message?: string }>;
+};
+
+function streamConfiguration() {
+  const accountId = env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "";
+  const apiToken = env.CLOUDFLARE_STREAM_API_TOKEN?.trim() ?? "";
+  if (!/^[a-zA-Z0-9_-]{8,64}$/.test(accountId) || apiToken.length < 20) {
+    throw new Error("STREAM_PROVIDER_NOT_CONFIGURED");
+  }
+  return { accountId, apiToken };
+}
+
+export function assertStreamProviderConfigured() {
+  streamConfiguration();
+  sourceSigningSecret();
+  const webhookSecret = env.CLOUDFLARE_STREAM_WEBHOOK_SECRET?.trim() ?? "";
+  const customerCode = env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "";
+  if (webhookSecret.length < 16 || !/^[a-z0-9]{6,64}$/.test(customerCode)) {
+    throw new Error("STREAM_PROVIDER_NOT_CONFIGURED");
+  }
+}
+
+export function streamPlaybackConfigured() {
+  const customerCode = env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "";
+  return /^[a-z0-9]{6,64}$/.test(customerCode);
+}
+
+async function streamRequest<T>(path: string, init?: RequestInit) {
+  const { accountId, apiToken } = streamConfiguration();
+  const response = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/stream${path}`,
+    {
+      ...init,
+      signal: init?.signal ?? AbortSignal.timeout(15_000),
+      headers: {
+        authorization: `Bearer ${apiToken}`,
+        accept: "application/json",
+        ...(init?.body ? { "content-type": "application/json" } : {}),
+        ...init?.headers,
+      },
+    },
+  );
+  let envelope: StreamEnvelope<T> | null = null;
+  try {
+    envelope = (await response.json()) as StreamEnvelope<T>;
+  } catch {
+    // Provider bodies are deliberately not reflected to callers.
+  }
+  if (!response.ok || !envelope?.success) {
+    const providerCode = envelope?.errors?.[0]?.code;
+    throw new Error(providerCode ? `STREAM_PROVIDER_${providerCode}` : "STREAM_PROVIDER_REQUEST_FAILED");
+  }
+  return envelope.result;
+}
+
+function validStreamUid(value: unknown): value is string {
+  return typeof value === "string" && /^[a-f0-9]{32}$/i.test(value);
+}
+
+export function streamVideoReady(video: StreamVideo) {
+  return (
+    video.readyToStream === true &&
+    video.status?.state === "ready" &&
+    Number(video.status?.pctComplete ?? 0) >= 100
+  );
+}
+
+export function streamVideoPlaybackPolicyValid(video: StreamVideo) {
+  return (
+    video.requireSignedURLs === false &&
+    Array.isArray(video.allowedOrigins) &&
+    video.allowedOrigins.includes("tngotv.com")
+  );
+}
+
+function streamAssetName(assetId: string, attempt: number) {
+  return attempt <= 1 ? `tngo:${assetId}` : `tngo:${assetId}:attempt:${attempt}`;
+}
+
+export async function findExistingStreamVideo(assetId: string, attempt = 1) {
+  const name = streamAssetName(assetId, attempt);
+  const query = new URLSearchParams({ search: name, creator: "tngo-org_tngo" });
+  const videos = await streamRequest<StreamVideo[]>(`?${query.toString()}`);
+  return (
+    videos.find(
+      (video) =>
+        validStreamUid(video.uid) &&
+        video.creator === "tngo-org_tngo" &&
+        video.meta?.name === name &&
+        video.meta?.tngoAssetId === assetId,
+    ) ?? null
+  );
+}
+
+export async function copyAssetToStream(assetId: string, sourceUrl: string, attempt = 1) {
+  const name = streamAssetName(assetId, attempt);
+  const video = await streamRequest<StreamVideo>("/copy", {
+    method: "POST",
+    body: JSON.stringify({
+      input: sourceUrl,
+      name,
+      creator: "tngo-org_tngo",
+      meta: { name, tngoAssetId: assetId, tngoAttempt: attempt, system: "tngo-tv" },
+      allowedOrigins: ["tngotv.com"],
+      requireSignedURLs: false,
+      thumbnailTimestampPct: 0.12,
+    }),
+  });
+  if (!validStreamUid(video.uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
+  return video;
+}
+
+export async function getStreamVideo(uid: string) {
+  if (!validStreamUid(uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
+  const video = await streamRequest<StreamVideo>(`/${encodeURIComponent(uid)}`);
+  if (!validStreamUid(video.uid) || video.uid.toLowerCase() !== uid.toLowerCase()) {
+    throw new Error("STREAM_PROVIDER_INVALID_ASSET");
+  }
+  return video;
+}
+
+function bytesToHex(bytes: ArrayBuffer) {
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function hmacHex(secret: string, value: string) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return bytesToHex(await crypto.subtle.sign("HMAC", key, encoder.encode(value)));
+}
+
+export function constantTimeEqual(left: string, right: string) {
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  }
+  return difference === 0;
+}
+
+function sourceSigningSecret() {
+  const secret = env.TNGO_MEDIA_SOURCE_SIGNING_SECRET?.trim() ?? "";
+  if (secret.length < 32) throw new Error("STREAM_SOURCE_SIGNING_NOT_CONFIGURED");
+  return secret;
+}
+
+export async function createStreamSourceSignature(assetId: string, expiresAt: number) {
+  return hmacHex(sourceSigningSecret(), `${assetId}.${expiresAt}`);
+}
+
+export async function verifyStreamSourceSignature(assetId: string, expiresAt: number, signature: string) {
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + 48 * 60 * 60) {
+    return false;
+  }
+  if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
+  const expected = await createStreamSourceSignature(assetId, expiresAt);
+  return constantTimeEqual(expected, signature.toLowerCase());
+}
+
+export async function verifyStreamWebhook(rawBody: string, signatureHeader: string | null) {
+  const secret = env.CLOUDFLARE_STREAM_WEBHOOK_SECRET?.trim() ?? "";
+  if (!secret || !signatureHeader) return false;
+  const values = new Map(
+    signatureHeader.split(",").map((part) => {
+      const [key, ...rest] = part.trim().split("=");
+      return [key, rest.join("=")];
+    }),
+  );
+  const timestamp = Number(values.get("time"));
+  const signature = values.get("sig1") ?? "";
+  if (!Number.isSafeInteger(timestamp) || Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) {
+    return false;
+  }
+  if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
+  const expected = await hmacHex(secret, `${timestamp}.${rawBody}`);
+  return constantTimeEqual(expected, signature.toLowerCase());
+}
+
+export function streamHlsUrl(uid: string) {
+  const customerCode = env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "";
+  if (!streamPlaybackConfigured() || !validStreamUid(uid)) {
+    throw new Error("STREAM_PLAYBACK_NOT_CONFIGURED");
+  }
+  return `https://customer-${customerCode}.cloudflarestream.com/${uid}/manifest/video.m3u8`;
+}

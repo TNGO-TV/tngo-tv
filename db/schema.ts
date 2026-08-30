@@ -216,7 +216,12 @@ export const mediaAssets = sqliteTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (table) => [index("media_assets_org_status_idx").on(table.organizationId, table.status)],
+  (table) => [
+    index("media_assets_org_status_idx").on(table.organizationId, table.status),
+    uniqueIndex("media_assets_video_provider_asset_unique")
+      .on(table.videoProvider, table.providerAssetId)
+      .where(sql`${table.providerAssetId} IS NOT NULL`),
+  ],
 );
 
 export const partnerMessages = sqliteTable(
@@ -371,6 +376,9 @@ export const officialChannelMedia = sqliteTable(
       table.sortOrder,
     ),
     index("official_channel_media_archive_asset_idx").on(table.archiveAssetId),
+    uniqueIndex("official_channel_media_archive_asset_unique")
+      .on(table.archiveAssetId)
+      .where(sql`${table.archiveAssetId} IS NOT NULL`),
   ],
 );
 

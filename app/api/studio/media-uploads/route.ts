@@ -37,25 +37,40 @@ export async function GET(request: Request) {
   const auth = await requireStudioOwner(request);
   if (auth.response) return auth.response;
 
-  const uploads = await getD1()
+  const db = getD1();
+  const uploads = await db
     .prepare(`
       SELECT mu.id, mu.manufacturer_name AS manufacturerName, mu.title,
+             mu.channel_id AS channelId, mu.asset_id AS assetId,
              mu.content_category AS contentCategory, mu.filename,
              mu.mime_type AS mimeType, mu.byte_size AS byteSize,
              mu.uploaded_bytes AS uploadedBytes, mu.part_size AS partSize,
              mu.total_parts AS totalParts, mu.status,
              mu.client_fingerprint_sha256 AS clientFingerprintSha256,
-             mu.rights_confirmed AS rightsConfirmed,
-             mu.music_rights_status AS musicRightsStatus,
+              mu.rights_confirmed AS rightsConfirmed,
+              mu.rights_owner AS rightsOwner,
+              mu.music_rights_status AS musicRightsStatus,
+              mu.public_release_confirmed AS publicReleaseConfirmed,
+              mu.commercial_disclosure AS commercialDisclosure,
              mu.programme_id AS programmeId, mu.episode_id AS episodeId,
              mu.created_at AS createdAt, mu.updated_at AS updatedAt,
              c.name AS channelName, c.verification_status AS channelVerification,
-             mpj.status AS processingStatus, mpj.provider AS processingProvider,
-             (SELECT COUNT(*) FROM media_upload_parts mup WHERE mup.upload_id = mu.id) AS uploadedParts
+             ma.status AS assetStatus, ma.provider_asset_id AS providerAssetId,
+             mpj.id AS processingJobId, mpj.status AS processingStatus,
+             mpj.provider AS processingProvider, mpj.last_error_code AS processingErrorCode,
+              attached.id AS attachedMediaId, attached.title AS attachedMediaTitle,
+              (SELECT MAX(mrd.declaration_version)
+                 FROM media_rights_declarations mrd
+                WHERE mrd.upload_id = mu.id) AS rightsDeclarationVersion,
+              (SELECT COUNT(*) FROM media_upload_parts mup WHERE mup.upload_id = mu.id) AS uploadedParts
       FROM media_uploads mu
-      JOIN channels c ON c.id = mu.channel_id
+      JOIN channels c ON c.id = mu.channel_id AND c.organization_id = mu.organization_id
+      JOIN media_assets ma ON ma.id = mu.asset_id AND ma.organization_id = mu.organization_id
       LEFT JOIN media_processing_jobs mpj
-        ON mpj.asset_id = mu.asset_id AND mpj.job_type = 'adaptive_package'
+        ON mpj.asset_id = mu.asset_id AND mpj.organization_id = mu.organization_id
+       AND mpj.job_type = 'adaptive_package'
+      LEFT JOIN official_channel_media attached
+        ON attached.archive_asset_id = mu.asset_id AND attached.organization_id = mu.organization_id
       WHERE mu.organization_id = ?
       ORDER BY mu.created_at DESC
       LIMIT 50
@@ -63,8 +78,28 @@ export async function GET(request: Request) {
     .bind(auth.organizationId)
     .all();
 
+  const candidates = await db
+    .prepare(`
+      SELECT ocm.id, ocm.channel_id AS channelId, ocm.title, ocm.collection,
+             ocm.mime_type AS mimeType, ocm.byte_size AS byteSize,
+             ocm.archive_asset_id AS archiveAssetId
+      FROM official_channel_media ocm
+      JOIN channels c
+        ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
+       AND c.channel_type = 'manufacturer'
+       AND c.verification_status = 'verified'
+       AND c.publishing_status = 'active'
+      WHERE ocm.organization_id = ? AND ocm.media_kind = 'video'
+        AND ocm.inclusion_status = 'included_private'
+        AND ocm.release_status = 'draft_only'
+        AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
+      ORDER BY c.name ASC, ocm.sort_order ASC, ocm.title ASC
+    `)
+    .bind(auth.organizationId)
+    .all();
+
   return Response.json(
-    { uploads: uploads.results },
+    { uploads: uploads.results, candidates: candidates.results },
     { headers: { "cache-control": "no-store" } },
   );
 }
