@@ -1332,7 +1332,7 @@
   .heroFeature {
     aspect-ratio: 3 / 2;
     display: block;
-    min-height: clamp(280px, 64vw, 410px);
+    min-height: 0;
   }
 
   .heroFeature > img {
@@ -1358,7 +1358,11 @@
     overflow-x: auto;
     padding-bottom: 8px;
     scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+  }
+
+  .heroChannelRail::-webkit-scrollbar {
+    display: none;
   }
 
   .heroChannelRail > a {
