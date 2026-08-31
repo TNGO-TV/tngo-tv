@@ -22,7 +22,7 @@ test("Version 34 keeps every founding brand visible with polished, versioned aut
     .filter((name) => /^\d{4}_.+\.sql$/.test(name))
     .sort();
 
-  assert.equal(migrations.at(-1), "0015_classy_channel_disclosures.sql");
+  assert.ok(migrations.includes("0015_classy_channel_disclosures.sql"));
   for (const migration of migrations.slice(0, 4)) await applyMigration(db, migration);
   db.exec(`
     INSERT INTO organizations

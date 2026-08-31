@@ -113,6 +113,13 @@
       "when": 1788231600000,
       "tag": "0015_classy_channel_disclosures",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1788260400000,
+      "tag": "0016_append_only_media_review",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 import { getD1 } from "../../../../../../db";
+import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
 import { launchManufacturerChannels } from "../../../../../../lib/domain/manufacturer-channels";
 import { streamPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
 
@@ -11,13 +12,29 @@ export async function GET(_request: Request, context: RouteContext) {
 
   const result = await getD1()
     .prepare(`
-      SELECT ocm.id, ocm.title, ocm.description,
+      WITH approved_editorial AS (
+        SELECT editorial.*
+        FROM official_channel_media_editorial_versions editorial
+        JOIN (
+          SELECT media_id, MAX(version) AS version
+          FROM official_channel_media_editorial_versions
+          WHERE status = 'approved'
+          GROUP BY media_id
+        ) approved
+          ON approved.media_id = editorial.media_id AND approved.version = editorial.version
+      )
+      SELECT ocm.id, ocm.title AS sourceFilename,
+             COALESCE(editorial.curated_title, ocm.title) AS publicTitle,
+             COALESCE(editorial.curated_synopsis, ocm.description) AS publicDescription,
+             editorial.version AS editorialVersion,
              ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
              ocm.orientation,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
-             presentation.card_artwork_path AS cardArtworkPath,
-             COALESCE(presentation.channel_section, ocm.collection) AS channelSection,
-             presentation.artwork_disclosure AS artworkDisclosure,
+             editorial.card_artwork_path AS editorialArtworkPath,
+             presentation.card_artwork_path AS presentationArtworkPath,
+             COALESCE(editorial.channel_section, presentation.channel_section, ocm.collection) AS channelSection,
+             COALESCE(editorial.artwork_disclosure, presentation.artwork_disclosure) AS artworkDisclosure,
+             COALESCE(editorial.display_order, ocm.sort_order) AS displayOrder,
              playback.playback_status AS playbackStatus,
              playback.preview_path AS previewPlaybackPath,
              playback.source_kind AS playbackSourceKind,
@@ -31,6 +48,8 @@ export async function GET(_request: Request, context: RouteContext) {
       JOIN channels c ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
       LEFT JOIN official_channel_media_presentation presentation
         ON presentation.media_id = ocm.id
+      LEFT JOIN approved_editorial editorial
+        ON editorial.media_id = ocm.id
       LEFT JOIN official_channel_media_playback playback
         ON playback.media_id = ocm.id
       LEFT JOIN media_assets ma
@@ -45,7 +64,7 @@ export async function GET(_request: Request, context: RouteContext) {
         AND ocm.release_status = 'public_preview'
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
-      ORDER BY ocm.media_kind DESC, ocm.sort_order ASC, ocm.title ASC
+      ORDER BY ocm.media_kind DESC, COALESCE(editorial.display_order, ocm.sort_order) ASC, ocm.title ASC
     `)
     .bind(slug)
     .all<Record<string, unknown>>();
@@ -66,15 +85,25 @@ export async function GET(_request: Request, context: RouteContext) {
       streamPlaybackAvailable;
     const playbackReady = staticReady || streamReady;
     const mediaKind = item.mediaKind === "video" ? "video" : "image";
+    const editorialArtwork = typeof item.editorialArtworkPath === "string" &&
+      isAllowedFoundingBrandArtwork(slug, item.editorialArtworkPath)
+      ? item.editorialArtworkPath
+      : null;
+    const presentationArtwork = typeof item.presentationArtworkPath === "string" &&
+      isAllowedFoundingBrandArtwork(slug, item.presentationArtworkPath)
+      ? item.presentationArtworkPath
+      : null;
     return {
       id: String(item.id),
-      title: publicMediaTitle(item.title),
-      description: publicText(item.description),
+      title: Number(item.editorialVersion) > 0
+        ? publicText(item.publicTitle, "Official film", 160)
+        : publicMediaTitle(item.publicTitle),
+      description: publicText(item.publicDescription, "", 4_000),
       mediaKind,
       orientation: publicOrientation(item.orientation),
       collection: publicText(item.collection, "Official media"),
       localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
-      cardArtworkPath: safeImageAssetPath(item.cardArtworkPath),
+      cardArtworkPath: editorialArtwork ?? presentationArtwork,
       channelSection: publicText(item.channelSection, "Official films"),
       artworkDisclosure: publicText(item.artworkDisclosure, "Brand-supplied channel artwork"),
       playbackStatus: playbackReady ? "ready" : "preparing",
@@ -112,10 +141,10 @@ function publicMediaTitle(value: unknown) {
   return title || "Official film";
 }
 
-function publicText(value: unknown, fallback = "") {
+function publicText(value: unknown, fallback = "", maximum = 500) {
   if (typeof value !== "string") return fallback;
   const normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
-  return normalized.slice(0, 500) || fallback;
+  return normalized.slice(0, maximum) || fallback;
 }
 
 function publicOrientation(value: unknown) {
@@ -137,8 +166,8 @@ function safeImageAssetPath(value: unknown) {
 }
 
 function hasConsistentDeclaredMediaType(item: Record<string, unknown>) {
-  if (typeof item.id !== "string" || typeof item.title !== "string" || typeof item.mimeType !== "string") return false;
-  const sourceName = typeof item.archiveFilename === "string" ? item.archiveFilename : item.title;
+  if (typeof item.id !== "string" || typeof item.sourceFilename !== "string" || typeof item.mimeType !== "string") return false;
+  const sourceName = typeof item.archiveFilename === "string" ? item.archiveFilename : item.sourceFilename;
   if (item.mediaKind === "video") {
     return item.mimeType.startsWith("video/") && /\.(?:m4v|mkv|mov|mp4|webm)$/i.test(sourceName);
   }

@@ -129,23 +129,31 @@ test("Version 30 migration keeps portal-created media private and rejects target
 function memoryStorage() {
   const values = new Map();
   return {
+    values,
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
     removeItem: (key) => values.delete(key),
   };
 }
 
-function uploadFetchHarness() {
+function uploadFetchHarness(options = {}) {
   const calls = [];
   const sessions = new Map();
   let sequence = 0;
-  const json = (value, status = 200) => new Response(JSON.stringify(value), {
+  let verificationPass = 0;
+  const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
   });
   const fetcher = async (input, init = {}) => {
     const url = String(input);
-    calls.push({ url, method: init.method ?? "GET", body: init.body });
+    calls.push({
+      url,
+      method: init.method ?? "GET",
+      body: init.body,
+      headers: init.headers,
+      signal: init.signal,
+    });
     if (url === "/api/studio/media-uploads" && init.method === "POST") {
       sequence += 1;
       const id = `upload_fake-${String(sequence).padStart(20, "0")}`;
@@ -167,11 +175,15 @@ function uploadFetchHarness() {
     if (detail && !init.method) return json({ upload: sessions.get(detail[1]) });
     if (/\/parts\/\d+$/.test(url)) return json({ accepted: true }, 201);
     if (url.endsWith("/complete")) return json({ upload: { status: "uploaded_unverified" } });
-    if (url.endsWith("/verify-archive")) return json({
-      upload: { status: "archive_validated" },
-      verification: { complete: true },
-      processingStatus: "awaiting_provider",
-    });
+    if (url.endsWith("/verify-archive")) {
+      verificationPass += 1;
+      if (options.verify) return options.verify({ pass: verificationPass, json });
+      return json({
+        upload: { status: "archive_validated" },
+        verification: { complete: true },
+        processingStatus: "awaiting_provider",
+      });
+    }
     if (url.includes("/attach-upload")) {
       const uploadId = JSON.parse(String(init.body)).uploadId;
       const upload = sessions.get(uploadId);
@@ -185,6 +197,21 @@ function uploadFetchHarness() {
     throw new Error(`Unexpected request: ${url}`);
   };
   return { calls, fetcher };
+}
+
+function privateMetadata(file, overrides = {}) {
+  return {
+    channelId: "channel_manufacturer_d0cdc8c13252ee71",
+    title: titleFromVideoFilename(file.name),
+    contentCategory: "product_overview",
+    rightsOwner: "POF USA",
+    rightsConfirmed: true,
+    musicRightsStatus: "none",
+    publicReleaseConfirmed: true,
+    commercialDisclosure: "From POF USA's official channel.",
+    processPrivately: false,
+    ...overrides,
+  };
 }
 
 test("one file and a multi-file queue share the same private pipeline without release or syndication", async () => {
@@ -255,4 +282,189 @@ test("Brand Studio exposes a true one-or-many file control while public release 
   assert.match(auth, /channel\?\.role !== "brand_editor" \|\| upload\?\.initiatedBy === auth\.principal\.actor/);
   assert.match(release, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(submit, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+});
+
+test("archive verification honors Retry-After and then completes without a request storm", async () => {
+  const waits = [];
+  const harness = uploadFetchHarness({
+    verify: ({ pass, json }) => pass === 1
+      ? json({
+          upload: { status: "verifying_archive" },
+          verification: { complete: false, verifiedParts: 1, totalParts: 2 },
+        }, 202, { "retry-after": "2" })
+      : json({
+          upload: { status: "archive_validated" },
+          verification: { complete: true, verifiedParts: 2, totalParts: 2 },
+          processingStatus: "awaiting_provider",
+        }),
+  });
+  const file = new File([new Uint8Array([1, 2, 3, 4, 5])], "Retry-after.mp4", { type: "video/mp4" });
+  const result = await uploadPrivateMediaQueue([{ file, metadata: privateMetadata(file) }], {
+    fetcher: harness.fetcher,
+    storage: memoryStorage(),
+    wait: async (milliseconds) => waits.push(milliseconds),
+    random: () => 0.5,
+  });
+  assert.equal(result[0].ok, true);
+  assert.deepEqual(waits, [2_000]);
+  assert.equal(harness.calls.filter((call) => call.url.endsWith("/verify-archive")).length, 2);
+});
+
+test("stalled archive verification uses bounded increasing waits", async () => {
+  const waits = [];
+  const harness = uploadFetchHarness({
+    verify: ({ pass, json }) => pass < 3
+      ? json({
+          upload: { status: "verifying_archive" },
+          verification: { complete: false, verifiedParts: 0, totalParts: 2 },
+        }, 202)
+      : json({
+          upload: { status: "archive_validated" },
+          verification: { complete: true, verifiedParts: 2, totalParts: 2 },
+        }),
+  });
+  const file = new File([new Uint8Array([1, 2, 3])], "Stalled.mp4", { type: "video/mp4" });
+  const result = await uploadPrivateMediaQueue([{ file, metadata: privateMetadata(file) }], {
+    fetcher: harness.fetcher,
+    storage: memoryStorage(),
+    wait: async (milliseconds) => waits.push(milliseconds),
+    random: () => 0.5,
+  });
+  assert.equal(result[0].ok, true);
+  assert.deepEqual(waits, [300, 600]);
+});
+
+test("Retry-After zero is floored and a busy archive verifier retries safely", async () => {
+  const waits = [];
+  const harness = uploadFetchHarness({
+    verify: ({ pass, json }) => pass === 1
+      ? json({ code: "ARCHIVE_VERIFICATION_BUSY", message: "Another verifier owns the lease." }, 409, { "retry-after": "0" })
+      : json({
+          upload: { status: "archive_validated" },
+          verification: { complete: true, verifiedParts: 1, totalParts: 1 },
+        }),
+  });
+  const file = new File([new Uint8Array([1])], "Busy.mp4", { type: "video/mp4" });
+  const result = await uploadPrivateMediaQueue([{ file, metadata: privateMetadata(file) }], {
+    fetcher: harness.fetcher,
+    storage: memoryStorage(),
+    wait: async (milliseconds) => waits.push(milliseconds),
+    random: () => 0.5,
+  });
+  assert.equal(result[0].ok, true);
+  assert.deepEqual(waits, [300]);
+  assert.equal(harness.calls.filter((call) => call.url.endsWith("/verify-archive")).length, 2);
+});
+
+test("a terminal archive integrity conflict does not retry or attach", async () => {
+  const waits = [];
+  const harness = uploadFetchHarness({
+    verify: ({ json }) => json({ code: "ARCHIVE_INTEGRITY_FAILED", message: "Archive integrity failed." }, 409),
+  });
+  const file = new File([new Uint8Array([1])], "Integrity.mp4", { type: "video/mp4" });
+  const result = await uploadPrivateMediaQueue([{ file, metadata: privateMetadata(file) }], {
+    fetcher: harness.fetcher,
+    storage: memoryStorage(),
+    wait: async (milliseconds) => waits.push(milliseconds),
+  });
+  assert.equal(result[0].ok, false);
+  assert.match(result[0].error, /integrity failed/i);
+  assert.equal(waits.length, 0);
+  assert.equal(harness.calls.filter((call) => call.url.endsWith("/verify-archive")).length, 1);
+  assert.equal(harness.calls.filter((call) => call.url.includes("/attach-upload")).length, 0);
+});
+
+test("archive verification stops safely after 500 attempts", async () => {
+  const waits = [];
+  const harness = uploadFetchHarness({
+    verify: ({ json }) => json({
+      upload: { status: "verifying_archive" },
+      verification: { complete: false, verifiedParts: 0, totalParts: 1 },
+    }, 202),
+  });
+  const file = new File([new Uint8Array([1])], "Bounded.mp4", { type: "video/mp4" });
+  const result = await uploadPrivateMediaQueue([{ file, metadata: privateMetadata(file) }], {
+    fetcher: harness.fetcher,
+    storage: memoryStorage(),
+    wait: async (milliseconds) => waits.push(milliseconds),
+    random: () => 0.5,
+  });
+  assert.equal(result[0].ok, false);
+  assert.match(result[0].error, /did not finish safely/i);
+  assert.equal(harness.calls.filter((call) => call.url.endsWith("/verify-archive")).length, 500);
+  assert.equal(waits.length, 499);
+  assert.ok(waits.every((milliseconds) => milliseconds <= 5_000));
+});
+
+test("a cancelled queue makes no request for the next file", async () => {
+  const controller = new AbortController();
+  const base = uploadFetchHarness();
+  const fetcher = async (input, init) => {
+    const response = await base.fetcher(input, init);
+    if (String(input).includes("/attach-upload")) controller.abort();
+    return response;
+  };
+  const files = ["First.mp4", "Second.mp4"].map(
+    (name) => new File([new Uint8Array([1, 2])], name, { type: "video/mp4" }),
+  );
+  await assert.rejects(
+    uploadPrivateMediaQueue(files.map((file) => ({ file, metadata: privateMetadata(file) })), {
+      fetcher,
+      storage: memoryStorage(),
+      signal: controller.signal,
+      wait: async () => {},
+    }),
+    (reason) => reason?.name === "AbortError",
+  );
+  assert.equal(base.calls.filter((call) => call.url === "/api/studio/media-uploads").length, 1);
+  assert.ok(base.calls.every((call) => call.signal === controller.signal));
+});
+
+test("pre-cancellation makes no request and a cancelled upload preserves its idempotency key", async () => {
+  const preCancelled = new AbortController();
+  preCancelled.abort();
+  const untouched = uploadFetchHarness();
+  const file = new File([new Uint8Array([1, 2, 3])], "Resume-me.mp4", { type: "video/mp4" });
+  await assert.rejects(
+    uploadPrivateMediaQueue([{ file, metadata: privateMetadata(file) }], {
+      fetcher: untouched.fetcher,
+      signal: preCancelled.signal,
+    }),
+    (reason) => reason?.name === "AbortError",
+  );
+  assert.equal(untouched.calls.length, 0);
+
+  const storage = memoryStorage();
+  const controller = new AbortController();
+  const interrupted = uploadFetchHarness({
+    verify: ({ json }) => {
+      controller.abort();
+      return json({
+        upload: { status: "verifying_archive" },
+        verification: { complete: false, verifiedParts: 0, totalParts: 1 },
+      }, 202);
+    },
+  });
+  await assert.rejects(
+    uploadPrivateMediaQueue([{ file, metadata: privateMetadata(file) }], {
+      fetcher: interrupted.fetcher,
+      storage,
+      signal: controller.signal,
+      wait: async () => {},
+    }),
+    (reason) => reason?.name === "AbortError",
+  );
+  const preservedKey = [...storage.values.values()][0];
+  assert.ok(preservedKey);
+
+  const resumed = uploadFetchHarness();
+  const retry = await uploadPrivateMediaQueue([{ file, metadata: privateMetadata(file) }], {
+    fetcher: resumed.fetcher,
+    storage,
+    wait: async () => {},
+  });
+  assert.equal(retry[0].ok, true);
+  const createCall = resumed.calls.find((call) => call.url === "/api/studio/media-uploads");
+  assert.equal(createCall.headers["idempotency-key"], preservedKey);
+  assert.equal(storage.values.size, 0);
 });

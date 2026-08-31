@@ -832,6 +832,77 @@ export const officialChannelMediaPresentation = sqliteTable(
   (table) => [index("official_media_presentation_section_idx").on(table.channelSection)],
 );
 
+export const officialChannelMediaEditorialVersions = sqliteTable(
+  "official_channel_media_editorial_versions",
+  {
+    id: text("id").primaryKey(),
+    mediaId: text("media_id")
+      .notNull()
+      .references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    curatedTitle: text("curated_title").notNull(),
+    curatedSynopsis: text("curated_synopsis").notNull().default(""),
+    channelSection: text("channel_section").notNull(),
+    displayOrder: integer("display_order").notNull(),
+    cardArtworkPath: text("card_artwork_path").notNull(),
+    artworkDisclosure: text("artwork_disclosure")
+      .notNull()
+      .default("Brand-supplied channel artwork"),
+    status: text("status").notNull().default("draft"),
+    createdBy: text("created_by").notNull(),
+    approvedBy: text("approved_by"),
+    approvedAt: text("approved_at"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("official_media_editorial_media_version_unique").on(
+      table.mediaId,
+      table.version,
+    ),
+    index("official_media_editorial_approved_idx").on(
+      table.mediaId,
+      table.status,
+      table.version,
+    ),
+    check("official_media_editorial_version_check", sql`${table.version} >= 1`),
+    check(
+      "official_media_editorial_title_check",
+      sql`length(trim(${table.curatedTitle})) BETWEEN 1 AND 160`,
+    ),
+    check(
+      "official_media_editorial_synopsis_check",
+      sql`length(${table.curatedSynopsis}) <= 4000`,
+    ),
+    check(
+      "official_media_editorial_section_check",
+      sql`length(trim(${table.channelSection})) BETWEEN 1 AND 80`,
+    ),
+    check(
+      "official_media_editorial_display_order_check",
+      sql`${table.displayOrder} BETWEEN 0 AND 9999`,
+    ),
+    check(
+      "official_media_editorial_status_check",
+      sql`${table.status} IN ('draft', 'approved')`,
+    ),
+    check(
+      "official_media_editorial_approval_check",
+      sql`(${table.status} = 'approved' AND ${table.approvedBy} IS NOT NULL AND ${table.approvedAt} IS NOT NULL)
+        OR (${table.status} = 'draft' AND ${table.approvedBy} IS NULL AND ${table.approvedAt} IS NULL)`,
+    ),
+    check(
+      "official_media_editorial_artwork_path_check",
+      sql`substr(${table.cardArtworkPath}, 1, 1) = '/'
+        AND substr(${table.cardArtworkPath}, 1, 2) <> '//'
+        AND instr(${table.cardArtworkPath}, '..') = 0
+        AND instr(${table.cardArtworkPath}, '\\') = 0
+        AND instr(${table.cardArtworkPath}, '?') = 0
+        AND instr(${table.cardArtworkPath}, '#') = 0
+        AND instr(${table.cardArtworkPath}, '%') = 0`,
+    ),
+  ],
+);
+
 export const officialChannelMediaPlayback = sqliteTable(
   "official_channel_media_playback",
   {

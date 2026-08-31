@@ -6,6 +6,10 @@ import {
   launchManufacturerById,
   launchManufacturerChannels,
 } from "../../../lib/domain/manufacturer-channels";
+import {
+  jitteredUploadBackoff,
+  retryAfterMilliseconds,
+} from "../../../lib/client/media-upload-pipeline";
 
 type UploadSummary = {
   id: string;
@@ -159,6 +163,7 @@ export default function MediaIntakePage() {
   const [rightsDrafts, setRightsDrafts] = useState<Record<string, RightsDraft>>({});
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
+  const [canPause, setCanPause] = useState(false);
   const [activeUploadId, setActiveUploadId] = useState("");
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
@@ -271,24 +276,36 @@ export default function MediaIntakePage() {
         response.status === 429 ||
         response.status >= 500 ||
         problem.code === "UPLOAD_PART_BUSY";
-      if (!retryable) break;
+      if (!retryable || attempt === 3) break;
       await new Promise((resolve) =>
-        window.setTimeout(resolve, 600 * 2 ** attempt + Math.floor(Math.random() * 250)),
+        window.setTimeout(
+          resolve,
+          retryAfterMilliseconds(response) ?? jitteredUploadBackoff(attempt),
+        ),
       );
     }
     throw new Error(lastError);
   };
 
   const validateArchive = async (upload: UploadSummary) => {
+    let stallCount = 0;
+    let lastVerifiedParts = -1;
     for (let pass = 0; pass < 500; pass += 1) {
       const response = await fetch(
         `/api/studio/media-uploads/${encodeURIComponent(upload.id)}/verify-archive`,
         { method: "POST" },
       );
       if (!response.ok) {
-        throw new Error(
-          (await errorMessage(response, "The private archive could not be validated.")).message,
-        );
+        const problem = await errorMessage(response, "The private archive could not be validated.");
+        const retryable = response.status === 429 || response.status >= 500 ||
+          (response.status === 409 && problem.code === "ARCHIVE_VERIFICATION_BUSY");
+        if (!retryable || pass === 499) throw new Error(problem.message);
+        stallCount += 1;
+        await new Promise((resolve) => window.setTimeout(
+          resolve,
+          retryAfterMilliseconds(response) ?? jitteredUploadBackoff(stallCount),
+        ));
+        continue;
       }
       const payload = (await response.json()) as {
         upload: { status: string };
@@ -301,6 +318,17 @@ export default function MediaIntakePage() {
       const verifiedParts = payload.verification?.verifiedParts ?? 0;
       const totalParts = payload.verification?.totalParts ?? upload.totalParts;
       setMessage(`Validating archived video parts ${verifiedParts} of ${totalParts}…`);
+      if (verifiedParts > lastVerifiedParts) {
+        lastVerifiedParts = verifiedParts;
+        stallCount = 0;
+      } else {
+        stallCount += 1;
+      }
+      if (pass === 499) break;
+      await new Promise((resolve) => window.setTimeout(
+        resolve,
+        retryAfterMilliseconds(response) ?? jitteredUploadBackoff(stallCount),
+      ));
     }
     throw new Error("Archive validation did not finish within the safe retry window.");
   };
@@ -340,6 +368,7 @@ export default function MediaIntakePage() {
       );
       setProgress(Math.min(100, acceptedBytes / upload.byteSize * 100));
 
+      setCanPause(true);
       for (let partNumber = 1; partNumber <= upload.totalParts; partNumber += 1) {
         if (accepted.has(partNumber)) continue;
         if (pauseRequested.current) {
@@ -354,6 +383,7 @@ export default function MediaIntakePage() {
         );
         setProgress(Math.min(100, acceptedBytes / upload.byteSize * 100));
       }
+      setCanPause(false);
 
       setMessage("Completing the private archive…");
       const completeResponse = await fetch(
@@ -578,6 +608,7 @@ export default function MediaIntakePage() {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The archived master could not be re-verified.");
     } finally {
+      setCanPause(false);
       setWorking(false);
       setActiveUploadId("");
     }
@@ -769,6 +800,7 @@ export default function MediaIntakePage() {
         </Link>
         <nav className="intakeNav" aria-label="Studio navigation">
           <Link href="/studio">Control room</Link>
+          <Link href="/studio/media-review">Media review</Link>
           <Link className="current" href="/studio/intake">Media intake</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
           <Link href="/tv">Living-room test</Link>
@@ -891,7 +923,7 @@ export default function MediaIntakePage() {
             {working && <div className="uploadProgress" role="progressbar" aria-label="Master upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><span style={{ width: `${progress}%` }} /><b>{progress.toFixed(0)}%</b></div>}
             <div className="formActions">
               <button type="submit" disabled={!file || !title.trim() || working}>{working ? "Uploading verified parts…" : "Start secure upload"}</button>
-              {working && <button className="pauseButton" type="button" onClick={() => { pauseRequested.current = true; setMessage("Pausing after the current verified part…"); }}>Pause safely</button>}
+              {working && canPause && <button className="pauseButton" type="button" onClick={() => { pauseRequested.current = true; setMessage("Pausing after the current verified part…"); }}>Pause safely</button>}
             </div>
             <p className="intakeFoot">Rights selections are written to an immutable declaration. Internal provenance never replaces the viewer-facing brand name, official-channel authorship or separate TNGO Verified Brand badge.</p>
           </form>

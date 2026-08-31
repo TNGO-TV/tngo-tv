@@ -51,12 +51,81 @@ export type QueueUploadResult =
   | { fileName: string; ok: true; result: PrivateUploadResult }
   | { fileName: string; ok: false; error: string };
 
-type PipelineOptions = {
+export type PipelineOptions = {
   fetcher?: typeof fetch;
-  wait?: (milliseconds: number) => Promise<void>;
+  wait?: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
+  random?: () => number;
+  signal?: AbortSignal;
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null;
   onProgress?: (progress: UploadProgress) => void;
 };
+
+const ARCHIVE_VERIFICATION_MAX_ATTEMPTS = 500;
+const RETRY_BASE_DELAY_MS = 300;
+const RETRY_MAX_DELAY_MS = 5_000;
+const RETRY_AFTER_MAX_DELAY_MS = 60_000;
+
+function abortError() {
+  return new DOMException("The upload was cancelled.", "AbortError");
+}
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) throw abortError();
+}
+
+export function isUploadAbortError(reason: unknown) {
+  return reason instanceof DOMException
+    ? reason.name === "AbortError"
+    : reason instanceof Error && reason.name === "AbortError";
+}
+
+function defaultWait(milliseconds: number, signal?: AbortSignal) {
+  throwIfAborted(signal);
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", cancel);
+      resolve();
+    }, milliseconds);
+    const cancel = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+      reject(abortError());
+    };
+    signal?.addEventListener("abort", cancel, { once: true });
+  });
+}
+
+async function waitSafely(
+  wait: NonNullable<PipelineOptions["wait"]>,
+  milliseconds: number,
+  signal?: AbortSignal,
+) {
+  throwIfAborted(signal);
+  await wait(milliseconds, signal);
+  throwIfAborted(signal);
+}
+
+export function retryAfterMilliseconds(response: Pick<Response, "headers">, now = Date.now()) {
+  const value = response.headers.get("retry-after")?.trim();
+  if (!value) return null;
+  const seconds = Number(value);
+  const delay = Number.isFinite(seconds)
+    ? Math.max(0, seconds * 1_000)
+    : Math.max(0, Date.parse(value) - now);
+  if (!Number.isFinite(delay)) return null;
+  return Math.min(
+    RETRY_AFTER_MAX_DELAY_MS,
+    Math.max(RETRY_BASE_DELAY_MS, Math.round(delay)),
+  );
+}
+
+export function jitteredUploadBackoff(stallCount: number, random = Math.random) {
+  const exponential = Math.min(
+    RETRY_MAX_DELAY_MS,
+    RETRY_BASE_DELAY_MS * 2 ** Math.min(Math.max(0, stallCount), 5),
+  );
+  return Math.max(0, Math.round(exponential * (0.85 + 0.3 * random())));
+}
 
 export function inferredVideoMimeType(file: Pick<UploadableVideo, "name" | "type">) {
   if (file.type) return file.type.toLowerCase();
@@ -82,7 +151,8 @@ async function sha256Hex(bytes: BufferSource) {
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function fileResumeFingerprint(file: UploadableVideo) {
+export async function fileResumeFingerprint(file: UploadableVideo, signal?: AbortSignal) {
+  throwIfAborted(signal);
   const sampleSize = Math.min(1024 * 1024, file.size);
   const offsets = Array.from(
     new Set([
@@ -92,9 +162,12 @@ export async function fileResumeFingerprint(file: UploadableVideo) {
     ]),
   );
   const chunks = await Promise.all(
-    offsets.map(async (offset) =>
-      new Uint8Array(await file.slice(offset, offset + sampleSize).arrayBuffer()),
-    ),
+    offsets.map(async (offset) => {
+      throwIfAborted(signal);
+      const chunk = new Uint8Array(await file.slice(offset, offset + sampleSize).arrayBuffer());
+      throwIfAborted(signal);
+      return chunk;
+    }),
   );
   const metadata = new TextEncoder().encode(`${file.size}:${offsets.join(",")}:`);
   const sample = new Uint8Array(
@@ -106,7 +179,9 @@ export async function fileResumeFingerprint(file: UploadableVideo) {
     sample.set(chunk, cursor);
     cursor += chunk.byteLength;
   }
-  return sha256Hex(sample);
+  const fingerprint = await sha256Hex(sample);
+  throwIfAborted(signal);
+  return fingerprint;
 }
 
 async function apiProblem(response: Response, fallback: string) {
@@ -140,10 +215,13 @@ export async function uploadOnePrivateMedia(
   options: PipelineOptions = {},
 ): Promise<PrivateUploadResult> {
   const fetcher = options.fetcher ?? fetch;
-  const wait = options.wait ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
+  const wait = options.wait ?? defaultWait;
+  const random = options.random ?? Math.random;
+  const signal = options.signal;
   const progress = (value: UploadProgress) => options.onProgress?.(value);
+  throwIfAborted(signal);
   progress({ stage: "fingerprint", percent: 0, message: "Checking the original file…" });
-  const clientFingerprintSha256 = await fileResumeFingerprint(file);
+  const clientFingerprintSha256 = await fileResumeFingerprint(file, signal);
   const requestBody = JSON.stringify({
     channelId: metadata.channelId,
     canonicalMode: "create",
@@ -164,6 +242,7 @@ export async function uploadOnePrivateMedia(
     clientFingerprintSha256,
   });
   const requestSha256 = await sha256Hex(new TextEncoder().encode(requestBody));
+  throwIfAborted(signal);
   const storageKey = `tngo:brand-upload:create:${requestSha256}`;
   let idempotencyKey = options.storage?.getItem(storageKey) ?? "";
   if (!idempotencyKey) {
@@ -177,12 +256,14 @@ export async function uploadOnePrivateMedia(
       method: "POST",
       headers: { "content-type": "application/json", "idempotency-key": idempotencyKey },
       body: requestBody,
+      signal,
     }),
     "The private upload could not start.",
   );
   const detail = await requireJson<{ upload: UploadDetail }>(
     await fetcher(`/api/studio/media-uploads/${encodeURIComponent(created.upload.id)}`, {
       cache: "no-store",
+      signal,
     }),
     "The private upload session could not be opened.",
   );
@@ -200,6 +281,7 @@ export async function uploadOnePrivateMedia(
     0,
   );
   for (let partNumber = 1; partNumber <= upload.totalParts; partNumber += 1) {
+    throwIfAborted(signal);
     if (accepted.has(partNumber)) continue;
     const start = (partNumber - 1) * upload.partSize;
     const end = Math.min(start + upload.partSize, file.size);
@@ -213,14 +295,19 @@ export async function uploadOnePrivateMedia(
           method: "PUT",
           headers: { "content-type": "application/octet-stream" },
           body: chunk,
+          signal,
         },
       );
       if (response.ok) break;
       const problem = await apiProblemDetails(response.clone(), partError);
       partError = problem.message;
       const retryable = response.status === 429 || response.status >= 500 || problem.code === "UPLOAD_PART_BUSY";
-      if (!retryable) break;
-      await wait(500 * 2 ** attempt);
+      if (!retryable || attempt === 3) break;
+      await waitSafely(
+        wait,
+        retryAfterMilliseconds(response) ?? jitteredUploadBackoff(attempt, random),
+        signal,
+      );
     }
     if (!response?.ok) {
       throw new Error(partError);
@@ -237,30 +324,64 @@ export async function uploadOnePrivateMedia(
   await requireJson(
     await fetcher(`/api/studio/media-uploads/${encodeURIComponent(upload.id)}/complete`, {
       method: "POST",
+      signal,
     }),
     "The private archive could not be completed.",
   );
 
   let processingStatus = "";
-  for (let pass = 0; pass < 500; pass += 1) {
-    const verified = await requireJson<{
+  let stallCount = 0;
+  let lastVerifiedParts = -1;
+  for (let pass = 0; pass < ARCHIVE_VERIFICATION_MAX_ATTEMPTS; pass += 1) {
+    throwIfAborted(signal);
+    const response = await fetcher(
+      `/api/studio/media-uploads/${encodeURIComponent(upload.id)}/verify-archive`,
+      { method: "POST", signal },
+    );
+    if (!response.ok) {
+      const problem = await apiProblemDetails(response.clone(), "The private archive could not be validated.");
+      const retryable =
+        response.status === 429 ||
+        response.status >= 500 ||
+        (response.status === 409 && problem.code === "ARCHIVE_VERIFICATION_BUSY");
+      if (!retryable || pass === ARCHIVE_VERIFICATION_MAX_ATTEMPTS - 1) {
+        throw new Error(problem.message);
+      }
+      stallCount += 1;
+      await waitSafely(
+        wait,
+        retryAfterMilliseconds(response) ?? jitteredUploadBackoff(stallCount, random),
+        signal,
+      );
+      continue;
+    }
+    const verified = (await response.json()) as {
       upload: { status: string };
       verification?: { complete?: boolean; verifiedParts?: number; totalParts?: number };
       processingStatus?: string;
-    }>(
-      await fetcher(`/api/studio/media-uploads/${encodeURIComponent(upload.id)}/verify-archive`, {
-        method: "POST",
-      }),
-      "The private archive could not be validated.",
-    );
+    };
     processingStatus = verified.processingStatus ?? processingStatus;
     if (verified.upload.status === "archive_validated" || verified.verification?.complete) break;
+    const verifiedParts = Number(verified.verification?.verifiedParts ?? 0);
+    if (verifiedParts > lastVerifiedParts) {
+      stallCount = 0;
+      lastVerifiedParts = verifiedParts;
+    } else {
+      stallCount += 1;
+    }
     progress({
       stage: "verifying",
       percent: 97,
-      message: `Validating archived part ${verified.verification?.verifiedParts ?? 0} of ${verified.verification?.totalParts ?? upload.totalParts}…`,
+      message: `Validating archived part ${verifiedParts} of ${verified.verification?.totalParts ?? upload.totalParts}…`,
     });
-    if (pass === 499) throw new Error("Archive validation did not finish safely.");
+    if (pass === ARCHIVE_VERIFICATION_MAX_ATTEMPTS - 1) {
+      throw new Error("Archive validation did not finish safely.");
+    }
+    await waitSafely(
+      wait,
+      retryAfterMilliseconds(response) ?? jitteredUploadBackoff(stallCount, random),
+      signal,
+    );
   }
 
   progress({ stage: "attaching", percent: 98, message: "Attaching the verified private master…" });
@@ -273,6 +394,7 @@ export async function uploadOnePrivateMedia(
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ uploadId: upload.id }),
+        signal,
       },
     ),
     "The verified master could not be attached.",
@@ -284,7 +406,7 @@ export async function uploadOnePrivateMedia(
     await requireJson(
       await fetcher(
         `/api/studio/media-processing/${encodeURIComponent(attached.media.processingJobId)}/submit`,
-        { method: "POST" },
+        { method: "POST", signal },
       ),
       "The master is safe in R2, but private Stream processing could not start.",
     );
@@ -318,6 +440,7 @@ export async function uploadPrivateMediaQueue(
 ) {
   const results: QueueUploadResult[] = [];
   for (const [index, entry] of entries.entries()) {
+    throwIfAborted(options.signal);
     try {
       const result = await uploadOnePrivateMedia(entry.file, entry.metadata, {
         ...options,
@@ -325,6 +448,7 @@ export async function uploadPrivateMediaQueue(
       });
       results.push({ fileName: entry.file.name, ok: true, result });
     } catch (reason) {
+      if (options.signal?.aborted || isUploadAbortError(reason)) throw reason;
       results.push({
         fileName: entry.file.name,
         ok: false,

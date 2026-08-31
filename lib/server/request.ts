@@ -112,7 +112,24 @@ export function apiError(code: string, message: string, status = 400) {
 
 export function requireSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  return origin && origin === new URL(request.url).origin
+  const requestOrigin = new URL(request.url).origin;
+  if (origin) {
+    return origin === requestOrigin
+      ? null
+      : apiError("ORIGIN_FORBIDDEN", "The request origin is not allowed.", 403);
+  }
+  const fetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
+  const referer = request.headers.get("referer");
+  const refererMatches = !referer || safeOrigin(referer) === requestOrigin;
+  return fetchSite === "same-origin" && refererMatches
     ? null
     : apiError("ORIGIN_FORBIDDEN", "The request origin is not allowed.", 403);
+}
+
+function safeOrigin(value: string) {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return "";
+  }
 }

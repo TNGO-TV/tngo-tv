@@ -377,7 +377,8 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(api, /safeImageAssetPath/);
   assert.match(api, /hasConsistentDeclaredMediaType/);
   assert.doesNotMatch(api, /\.\.\.item/);
-  assert.match(api, /title:\s*publicMediaTitle\(item\.title\)/);
+  assert.match(api, /title:\s*Number\(item\.editorialVersion\) > 0/);
+  assert.match(api, /:\s*publicMediaTitle\(item\.publicTitle\)/);
   assert.match(api, /playbackStatus:\s*playbackReady \? "ready" : "preparing"/);
   assert.match(api, /playableVideos/);
   assert.match(api, /pendingVideos/);
