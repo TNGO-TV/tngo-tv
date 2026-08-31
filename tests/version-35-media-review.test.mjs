@@ -203,6 +203,10 @@ test("the owner review routes and desk keep curation separate from release and s
   assert.match(css, /\.mediaReviewPlayCue/);
   assert.match(css, /position:sticky/);
   assert.match(css, /@media\(max-width:1050px\)/);
+  assert.match(css, /\.mediaReviewEditor\{order:-1\}/);
+  assert.match(css, /\.mediaReviewShell\{min-width:0;max-width:100%;overflow-x:clip\}/);
+  assert.match(css, /\.mediaReviewShell \.studioRail\{[^}]*min-width:0;[^}]*overflow:hidden/);
+  assert.match(css, /\.mediaReviewShell \.studioNav\{[^}]*min-width:0;[^}]*overflow-x:auto/);
   assert.doesNotMatch(page, /PHOTO|autoplay|google|drive/i);
   assert.match(options, /launchManufacturerChannels/);
 });
