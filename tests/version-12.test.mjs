@@ -85,6 +85,7 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(stream, /allowedOrigins:\s*\["tngotv\.com"\]/);
   assert.match(stream, /creator:\s*"tngo-org_tngo"/);
   assert.match(stream, /meta:\s*\{\s*name,\s*tngoAssetId:\s*assetId/);
+  assert.match(stream, /tngoAttempt:\s*String\(attempt\)/);
   assert.match(stream, /HMAC/);
   assert.match(stream, /constantTimeEqual/);
   assert.match(stream, /assertStreamProviderConfigured/);

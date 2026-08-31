@@ -135,7 +135,7 @@ export async function copyAssetToStream(assetId: string, sourceUrl: string, atte
     body: JSON.stringify({
       input: sourceUrl,
       creator: "tngo-org_tngo",
-      meta: { name, tngoAssetId: assetId, tngoAttempt: attempt, system: "tngo-tv" },
+      meta: { name, tngoAssetId: assetId, tngoAttempt: String(attempt), system: "tngo-tv" },
       allowedOrigins: ["tngotv.com"],
       requireSignedURLs: false,
     }),
