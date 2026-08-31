@@ -175,6 +175,16 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(siteHeader, /<summary>Academy<\/summary>/);
   assert.match(siteHeader, /destination\("firearms-101"\)/);
   assert.match(homepage, /Independent by design\. Fair in coverage\. Truthful in reporting\./);
+  assert.match(homepage, /The network[\s\S]*for shooters\./);
+  assert.match(homepage, /Official channel films now\. Originals, Academy and live events next\./);
+  assert.match(homepage, /Watch Carbon Hunter/);
+  assert.match(homepage, /Brand-supplied channel film/);
+  assert.match(homepage, /watchFeaturedFilm/);
+  assert.match(homepage, /playButton\.click\(\)/);
+  assert.match(homepage, /heroMediaWall/);
+  assert.match(homepage, /NOW ON TNGO/);
+  assert.match(homepage, /carbon-hunter-hero\.webp/);
+  assert.doesNotMatch(homepage.slice(homepage.indexOf('className="hero"'), homepage.indexOf('className="playerSection"')), /<video|autoPlay|autoplay/);
   assert.match(homepage, /Built for Freedom\.[\s\S]*Built for Independence\.[\s\S]*Built for Shooters\./);
   assert.match(homepage, /Embed the TNGO player into your own website/);
   assert.match(homepage, /No tiers\. No artificial milestones\. No pay-to-reach gates\./);
@@ -383,7 +393,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(library, /officialPlayCue/);
   assert.match(library, /officialPlayerControls/);
   assert.match(library, /officialMediaType film/);
-  assert.match(library, /officialMediaType photo/);
+  assert.doesNotMatch(library, /officialMediaType photo|>Photo<|>PHOTO</);
   assert.match(library, /Coming soon/);
   assert.match(library, /officialMediaVisualPending/);
   assert.match(library, /if \(!isPlaybackReady\(item\)\) return/);

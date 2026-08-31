@@ -200,12 +200,6 @@
   background: rgba(10, 12, 11, 0.86);
 }
 
-.officialMediaType.photo {
-  background: #f0eee7;
-  border-color: #f0eee7;
-  color: #111;
-}
-
 .officialArtworkLabel {
   background: rgba(9, 11, 10, 0.78);
   bottom: 12px;

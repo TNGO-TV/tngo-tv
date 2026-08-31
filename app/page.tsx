@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
+import Link from "next/link";
 import { HomeMediaPlayer } from "./home-media-player";
 import { HomepagePartnerSlot } from "./homepage-partner-slot";
 import { SiteHeader } from "./site-header";
@@ -80,6 +81,14 @@ export default function Home() {
     };
   }, []);
 
+  function watchFeaturedFilm(event: ReactMouseEvent<HTMLAnchorElement>) {
+    const playButton = document.querySelector<HTMLButtonElement>("#watch .homePlayerPlayCue");
+    if (!playButton) return;
+    event.preventDefault();
+    playButton.click();
+    document.getElementById("watch")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <main>
       <TngoAgeGate accepted={accepted} onAccept={accept} />
@@ -87,18 +96,46 @@ export default function Home() {
       <SiteHeader home />
 
       <section className="hero" id="top">
-        <div className="signal"><span /> TNGO TV · INDEPENDENT FIREARMS MEDIA</div>
+        <div className="signal"><span /> TNGO TV · INDEPENDENT FIREARMS MEDIA NETWORK</div>
         <div className="heroCopy">
-          <p className="series">INDEPENDENT FIREARMS MEDIA</p>
-          <h1>Truth travels<br /><em>further.</em></h1>
-          <p className="heroPromise">Independent by design. Fair in coverage. Truthful in reporting.</p>
-          <p className="lead">Original reporting, trusted education, creator-owned channels and clearly labelled official brand programming—built into one focused viewing experience.</p>
+          <p className="series">STREAMING · STORIES · LIVE EVENTS</p>
+          <h1>The network<br /><em>for shooters.</em></h1>
+          <p className="heroPromise">Official channel films now. Originals, Academy and live events next.</p>
+          <p className="lead">One focused media platform for the stories, people, products and disciplines the mainstream would rather ignore.</p>
+          <p className="heroEditorialStandard">Independent by design. Fair in coverage. Truthful in reporting.</p>
           <div className="heroActions">
-            <a className="primary" href="#watch">▶ &nbsp; Open TNGO player</a>
-            <a className="ghost" href="#charter">Our standard ↘</a>
+            <a className="primary" href="#watch" onClick={watchFeaturedFilm}>▶ &nbsp; Watch Carbon Hunter</a>
+            <a className="ghost" href="#brands">Browse channels ↘</a>
           </div>
         </div>
-        <div className="heroArt" aria-hidden="true"><div className="scope"><span /></div><p>TNGO · SIGNAL 001</p></div>
+        <section className="heroMediaWall" aria-label="Featured TNGO programming and official channels">
+          <a className="heroFeature" href="#watch" onClick={watchFeaturedFilm} aria-label="Play Carbon Hunter in the TNGO player">
+            {/* Authentic supplied media is served directly; keep the original crop and provenance. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hardy/carbon-hunter-hero.webp" alt="" />
+            <span className="heroMediaShade" aria-hidden="true" />
+            <span className="heroMediaSignal">NOW ON TNGO</span>
+            <span className="heroPlayIcon" aria-hidden="true">▶</span>
+            <span className="heroMediaCopy"><small>From Hardy Rifles’ official channel.</small><strong>Carbon Hunter</strong><em>Brand-supplied channel film · Play in the TNGO player</em></span>
+          </a>
+          <div className="heroChannelRail">
+            <Link href="/manufacturers/pof-usa" aria-label="Open the POF USA official channel">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brands/pof/media/pof-compact-rifle-sunset.webp" alt="" />
+              <span><small>From POF USA’s official channel.</small><strong>POF USA</strong></span>
+            </Link>
+            <Link href="/manufacturers/archon-firearms" aria-label="Open the Archon Firearms official channel">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brands/archon/media/archon-pistol-lineup-red.webp" alt="" />
+              <span><small>From Archon Firearms’ official channel.</small><strong>Archon Firearms</strong></span>
+            </Link>
+            <Link href="/manufacturers/grayboe-rifle-stocks" aria-label="Open the Grayboe Rifle Stocks official channel">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brands/grayboe/media/grayboe-phoenix-2-mountains.webp" alt="" />
+              <span><small>From Grayboe Rifle Stocks’ official channel.</small><strong>Grayboe</strong></span>
+            </Link>
+          </div>
+        </section>
         <div className="heroFoot"><span>Built for Freedom.</span><span>Built for Independence.</span><span>Built for Shooters.</span></div>
       </section>
 
