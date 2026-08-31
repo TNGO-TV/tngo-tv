@@ -2,7 +2,7 @@ import { getD1 } from "../../../../../../db";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
-import { requireStudioOwner } from "../../../../../../lib/server/studio";
+import { requireBrandMediaUpload } from "../../../../../../lib/server/brand-studio";
 
 type RouteContext = { params: Promise<{ uploadId: string }> };
 
@@ -22,6 +22,7 @@ type UploadRecord = {
   rightsConfirmed: number;
   musicRightsStatus: string;
   publicReleaseConfirmed: number;
+  processingStatus: string | null;
 };
 
 type PartRecord = {
@@ -33,9 +34,15 @@ type PartRecord = {
 const VERIFICATION_BATCH_SIZE = 6;
 
 export async function POST(request: Request, context: RouteContext) {
-  const auth = await requireStudioOwner(request, { sameOrigin: true });
-  if (auth.response) return auth.response;
   const { uploadId } = await context.params;
+  const access = await requireBrandMediaUpload(request, uploadId, "brand_editor", {
+    sameOrigin: true,
+  });
+  if (access.response) return access.response;
+  const auth = {
+    actor: access.principal.actor,
+    organizationId: access.principal.organizationId,
+  };
   const db = getD1();
   const upload = await db
     .prepare(`
@@ -55,7 +62,14 @@ export async function POST(request: Request, context: RouteContext) {
                   THEN 1 ELSE 0 END AS exactLegacyAttachment,
              rights_confirmed AS rightsConfirmed,
              music_rights_status AS musicRightsStatus,
-             public_release_confirmed AS publicReleaseConfirmed
+             public_release_confirmed AS publicReleaseConfirmed,
+             (
+               SELECT status FROM media_processing_jobs
+               WHERE asset_id = media_uploads.asset_id
+                 AND organization_id = media_uploads.organization_id
+                 AND job_type = 'adaptive_package'
+               LIMIT 1
+             ) AS processingStatus
       FROM media_uploads
       WHERE id = ? AND organization_id = ?
       LIMIT 1
@@ -66,7 +80,11 @@ export async function POST(request: Request, context: RouteContext) {
   if (!upload) return apiError("UPLOAD_NOT_FOUND", "The media upload was not found.", 404);
   if (upload.status === "archive_validated" && upload.archiveVerificationStatus === "verified") {
     return Response.json(
-      { upload: { id: upload.id, assetId: upload.assetId, status: "archive_validated" }, replayed: true },
+      {
+        upload: { id: upload.id, assetId: upload.assetId, status: "archive_validated" },
+        processingStatus: upload.processingStatus ?? "blocked_rights",
+        replayed: true,
+      },
       { headers: { "cache-control": "no-store" } },
     );
   }
@@ -283,7 +301,7 @@ export async function POST(request: Request, context: RouteContext) {
       Boolean(upload.rightsConfirmed) &&
       Boolean(upload.publicReleaseConfirmed) &&
       new Set(["none", "owned", "licensed"]).has(upload.musicRightsStatus);
-    const processingStatus = rightsReady ? "awaiting_public_approval" : "blocked_rights";
+    const processingStatus = rightsReady ? "awaiting_provider" : "blocked_rights";
     const finalized = await db.batch([
       db
         .prepare(`

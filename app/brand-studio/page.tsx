@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import BrandMediaUploader from "./brand-media-uploader";
 
 type BrandRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
@@ -647,6 +648,7 @@ export default function BrandStudioPage() {
 
         <nav className="bsNav" aria-label="Brand Studio sections">
           <a href="#overview">Overview</a>
+          <a href="#upload">Upload media</a>
           <a href="#library">Media library</a>
           <a href="#profiles">Public profiles</a>
           <a href="#connections">Connections</a>
@@ -690,6 +692,16 @@ export default function BrandStudioPage() {
 
         {readyUnsentPlans.length > 0 && (
           <div className="bsReadyUnsent" role="status"><span>✓</span><div><strong>Screened and ready — not sent</strong><small>{readyUnsentPlans.length} fully confirmed plan{readyUnsentPlans.length === 1 ? "" : "s"} remain under TNGO control.</small></div></div>
+        )}
+
+        {selectedAccess && data.channel.id && (
+          <BrandMediaUploader
+            key={selectedAccess.id}
+            channel={selectedAccess}
+            disclosure={data.channel.officialChannelDisclosure || `From ${selectedAccess.name}'s official channel.`}
+            isOwner={Boolean(session.isOwner)}
+            onComplete={() => loadChannel(selectedSlug)}
+          />
         )}
 
         <section className="bsPanel bsLibrary" id="library">

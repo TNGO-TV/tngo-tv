@@ -385,11 +385,32 @@ export default function MediaIntakePage() {
           (await errorMessage(attachResponse, "The validated master could not be attached.")).message,
         );
       }
+      const attached = (await attachResponse.json()) as {
+        media?: { processingJobId?: string; processingStatus?: string };
+      };
+      if (
+        validated.processingStatus !== "blocked_rights" &&
+        attached.media?.processingJobId
+      ) {
+        setMessage("Submitting the private master to Cloudflare Stream…");
+        const streamResponse = await fetch(
+          `/api/studio/media-processing/${encodeURIComponent(attached.media.processingJobId)}/submit`,
+          { method: "POST" },
+        );
+        if (!streamResponse.ok) {
+          throw new Error(
+            (await errorMessage(
+              streamResponse,
+              "The master is safe in R2, but private Stream processing could not start.",
+            )).message,
+          );
+        }
+      }
       setProgress(100);
       setMessage(
         validated.processingStatus === "blocked_rights"
-          ? "Master validated and attached. Rights remain incomplete, so public processing is blocked."
-          : "Master validated and attached. It now awaits your explicit public-preview approval.",
+          ? "Master validated and attached privately. Rights remain incomplete, so Stream processing is paused."
+          : "Master validated, attached and handed to private Stream processing. Nothing has been published or syndicated.",
       );
       await loadUploads();
       return "completed" as const;
@@ -409,7 +430,8 @@ export default function MediaIntakePage() {
       const clientFingerprintSha256 = await fileResumeFingerprint(file);
       const requestBody = JSON.stringify({
         channelId,
-        targetMediaId,
+        canonicalMode: targetMediaId ? "existing" : "create",
+        ...(targetMediaId ? { targetMediaId } : {}),
         title,
         synopsis,
         contentCategory,
@@ -519,6 +541,8 @@ export default function MediaIntakePage() {
     setTargetMediaId(selected?.id ?? "");
     if (selected && !title.trim()) {
       setTitle(selected.title.replace(/\.(?:mp4|mov|m4v|webm|mkv)$/i, "").replaceAll("_", " "));
+    } else if (!selected && !title.trim()) {
+      setTitle(nextFile.name.replace(/\.(?:mp4|mov|m4v|webm|mkv)$/i, "").replaceAll(/[_-]+/g, " "));
     }
   };
 
@@ -621,7 +645,7 @@ export default function MediaIntakePage() {
       if (!response.ok) {
         throw new Error((await errorMessage(response, "The film could not be approved.")).message);
       }
-      setMessage(`${upload.title} is explicitly approved for the public brand-channel preview. Stream processing remains a separate owner action.`);
+      setMessage(`${upload.title} is explicitly approved for the public brand-channel preview. Its signed TNGO player was verified before release.`);
       await loadUploads();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The film could not be approved.");
@@ -704,7 +728,7 @@ export default function MediaIntakePage() {
       if (!response.ok) {
         throw new Error((await errorMessage(response, "Cloudflare Stream did not accept the master.")).message);
       }
-      setMessage(`${upload.title} was handed to Cloudflare Stream for the public founding preview. The card will become playable only after verified processing completes; nothing is released beyond the preview or syndicated.`);
+      setMessage(`${upload.title} was handed to private Cloudflare Stream processing. It remains unpublished and unsyndicated until a later owner approval.`);
       await loadUploads();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Cloudflare Stream did not accept the master.");
@@ -716,18 +740,18 @@ export default function MediaIntakePage() {
   const rightsDraftFor = (upload: UploadSummary): RightsDraft =>
     rightsDrafts[upload.id] ?? {
       rightsOwner: upload.rightsOwner ?? upload.manufacturerName,
-      rightsConfirmed: false,
-      musicRightsStatus: "unconfirmed",
-      publicReleaseConfirmed: false,
+      rightsConfirmed: Boolean(upload.rightsConfirmed),
+      musicRightsStatus: upload.musicRightsStatus ?? "unconfirmed",
+      publicReleaseConfirmed: Boolean(upload.publicReleaseConfirmed),
       commercialDisclosure: upload.commercialDisclosure ?? "",
     };
 
   const updateRightsDraft = (upload: UploadSummary, change: Partial<RightsDraft>) => {
     const fallback: RightsDraft = {
       rightsOwner: upload.rightsOwner ?? upload.manufacturerName,
-      rightsConfirmed: false,
-      musicRightsStatus: "unconfirmed",
-      publicReleaseConfirmed: false,
+      rightsConfirmed: Boolean(upload.rightsConfirmed),
+      musicRightsStatus: upload.musicRightsStatus ?? "unconfirmed",
+      publicReleaseConfirmed: Boolean(upload.publicReleaseConfirmed),
       commercialDisclosure: upload.commercialDisclosure ?? "",
     };
     setRightsDrafts((current) => ({
@@ -814,19 +838,16 @@ export default function MediaIntakePage() {
             </label>
 
             <label>
-              Exact official-channel film
+              Canonical record
               <select
                 value={targetMediaId}
                 onChange={(event) => chooseTarget(event.target.value)}
                 disabled={working || !file}
-                required
               >
                 <option value="">
                   {!file
                     ? "Choose the original file first"
-                    : matchingTargetCandidates.length
-                      ? "Select the matching canonical film"
-                      : "No exact MIME and byte-size match"}
+                    : "Create a new private official-channel film"}
                 </option>
                 {matchingTargetCandidates.map((candidate) => (
                   <option value={candidate.id} key={candidate.id}>
@@ -869,7 +890,7 @@ export default function MediaIntakePage() {
 
             {working && <div className="uploadProgress" role="progressbar" aria-label="Master upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><span style={{ width: `${progress}%` }} /><b>{progress.toFixed(0)}%</b></div>}
             <div className="formActions">
-              <button type="submit" disabled={!file || !targetMediaId || !title.trim() || working}>{working ? "Uploading verified parts…" : "Start secure upload"}</button>
+              <button type="submit" disabled={!file || !title.trim() || working}>{working ? "Uploading verified parts…" : "Start secure upload"}</button>
               {working && <button className="pauseButton" type="button" onClick={() => { pauseRequested.current = true; setMessage("Pausing after the current verified part…"); }}>Pause safely</button>}
             </div>
             <p className="intakeFoot">Rights selections are written to an immutable declaration. Internal provenance never replaces the viewer-facing brand name, official-channel authorship or separate TNGO Verified Brand badge.</p>
@@ -896,22 +917,19 @@ export default function MediaIntakePage() {
                   const selectedCandidate = upload.targetMediaId ?? "";
                   const canSubmit =
                     Boolean(upload.attachedMediaId) &&
-                    upload.attachedInclusionStatus === "included_public" &&
-                    upload.attachedReleaseStatus === "public_preview" &&
                     Boolean(upload.processingJobId) &&
-                    new Set(["awaiting_provider", "provider_error", "failed"]).has(upload.processingStatus ?? "");
+                    new Set(["awaiting_provider", "awaiting_public_approval", "provider_error", "failed"]).has(upload.processingStatus ?? "");
                   const canApprovePublic =
                     Boolean(upload.attachedMediaId) &&
                     ((upload.attachedInclusionStatus === "included_private" &&
                       upload.attachedReleaseStatus === "draft_only") ||
                       (upload.attachedInclusionStatus === "included_public" &&
                         upload.attachedReleaseStatus === "public_preview")) &&
-                    upload.processingStatus === "awaiting_public_approval";
+                    upload.processingStatus === "ready" &&
+                    upload.streamAccessPolicy === "signed_required";
                   const rightsDraft = rightsDraftFor(upload);
-                  const rightsReadyToSave =
-                    rightsDraft.rightsConfirmed &&
-                    rightsDraft.publicReleaseConfirmed &&
-                    rightsDraft.musicRightsStatus !== "unconfirmed" &&
+                  const rightsDraftValid =
+                    new Set(["unconfirmed", "none", "owned", "licensed"]).has(rightsDraft.musicRightsStatus) &&
                     rightsDraft.rightsOwner.trim().length >= 2 &&
                     rightsDraft.commercialDisclosure.trim().length >= 2;
                   return (
@@ -923,16 +941,16 @@ export default function MediaIntakePage() {
                       <small>{uploadedPartCount} / {upload.totalParts} verified parts</small>
                       {upload.processingStatus && <div className="processingState"><b>PROCESSING</b><span>{display(upload.processingStatus)}</span></div>}
                       {upload.processingErrorCode && <small className="queueErrorCode">Safe retry code: {upload.processingErrorCode}</small>}
-                      {upload.processingStatus === "blocked_rights" && (
+                      {new Set(["blocked_rights", "awaiting_archive_verification", "awaiting_provider", "awaiting_public_approval"]).has(upload.processingStatus ?? "") && (
                         <details className="rightsRevision">
                           <summary>Review rights declaration</summary>
-                          <p>Nothing is pre-confirmed. Complete these declarations only when written authority and public-preview clearance are in place.</p>
+                          <p>Confirm, correct or revoke these declarations before Stream submission begins. Every save creates a new immutable revision.</p>
                           <label>Rights owner<input value={rightsDraft.rightsOwner} maxLength={160} onChange={(event) => updateRightsDraft(upload, { rightsOwner: event.target.value })} /></label>
                           <label>Viewer-facing disclosure<textarea value={rightsDraft.commercialDisclosure} maxLength={2000} rows={3} onChange={(event) => updateRightsDraft(upload, { commercialDisclosure: event.target.value })} /></label>
                           <label>Music and audio rights<select value={rightsDraft.musicRightsStatus} onChange={(event) => updateRightsDraft(upload, { musicRightsStatus: event.target.value })}><option value="unconfirmed">Not yet confirmed</option><option value="none">No third-party music</option><option value="owned">Owned by rights holder</option><option value="licensed">Licensed for TNGO distribution</option></select></label>
                           <label className="checkRow"><input type="checkbox" checked={rightsDraft.rightsConfirmed} onChange={(event) => updateRightsDraft(upload, { rightsConfirmed: event.target.checked })} /><span>Written authority covers TNGO hosting, transcoding and streaming.</span></label>
                           <label className="checkRow"><input type="checkbox" checked={rightsDraft.publicReleaseConfirmed} onChange={(event) => updateRightsDraft(upload, { publicReleaseConfirmed: event.target.checked })} /><span>The rights holder confirms this exact version for the public founding preview.</span></label>
-                          <button type="button" disabled={working || !rightsReadyToSave} onClick={() => void saveRightsRevision(upload, rightsDraft)}>Save immutable declaration</button>
+                          <button type="button" disabled={working || !rightsDraftValid} onClick={() => void saveRightsRevision(upload, rightsDraft)}>Save immutable declaration</button>
                         </details>
                       )}
                       {upload.attachedMediaId ? (
@@ -958,7 +976,7 @@ export default function MediaIntakePage() {
                       )}
                       {canSubmit && (
                         <button className="streamSubmit" type="button" disabled={working} onClick={() => void submitToStream(upload)}>
-                          {upload.processingStatus === "provider_error" ? "Retry for public preview" : "Process for public preview"}
+                          {upload.processingStatus === "provider_error" ? "Retry private Stream processing" : "Process privately in Stream"}
                         </button>
                       )}
                       {new Set(["submitting", "processing"]).has(upload.processingStatus ?? "") && (

@@ -17,6 +17,10 @@ type ReleaseRecord = {
   rightsConfirmed: number | null;
   musicRightsStatus: string | null;
   publicReleaseConfirmed: number | null;
+  assetStatus: string | null;
+  streamAccessPolicy: string | null;
+  processingStatus: string | null;
+  playbackStatus: string | null;
 };
 
 export async function POST(request: Request, context: RouteContext) {
@@ -50,7 +54,11 @@ export async function POST(request: Request, context: RouteContext) {
              mu.archive_verified_at AS archiveVerifiedAt,
              mu.rights_confirmed AS rightsConfirmed,
              mu.music_rights_status AS musicRightsStatus,
-             mu.public_release_confirmed AS publicReleaseConfirmed
+             mu.public_release_confirmed AS publicReleaseConfirmed,
+             ma.status AS assetStatus,
+             ma.stream_access_policy AS streamAccessPolicy,
+             mpj.status AS processingStatus,
+             playback.playback_status AS playbackStatus
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
@@ -60,6 +68,12 @@ export async function POST(request: Request, context: RouteContext) {
       LEFT JOIN media_uploads mu
         ON mu.target_media_id = ocm.id AND mu.organization_id = ocm.organization_id
        AND mu.asset_id = ocm.archive_asset_id
+      LEFT JOIN media_assets ma
+        ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
+      LEFT JOIN media_processing_jobs mpj
+        ON mpj.asset_id = ma.id AND mpj.organization_id = ma.organization_id
+       AND mpj.job_type = 'adaptive_package'
+      LEFT JOIN official_channel_media_playback playback ON playback.media_id = ocm.id
       WHERE ocm.id = ? AND ocm.organization_id = ? AND ocm.media_kind = 'video'
       LIMIT 1
     `)
@@ -85,6 +99,18 @@ export async function POST(request: Request, context: RouteContext) {
       return apiError(
         "PUBLIC_RELEASE_BLOCKED",
         "Validate the exact archive and complete the rights declaration before public approval.",
+        409,
+      );
+    }
+    if (
+      record.assetStatus !== "ready" ||
+      record.processingStatus !== "ready" ||
+      record.playbackStatus !== "stream_ready" ||
+      record.streamAccessPolicy !== "signed_required"
+    ) {
+      return apiError(
+        "PUBLIC_PLAYBACK_NOT_READY",
+        "Complete private Cloudflare Stream processing before approving this film publicly.",
         409,
       );
     }

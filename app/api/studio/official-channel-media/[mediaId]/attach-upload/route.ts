@@ -1,12 +1,17 @@
 import { getD1 } from "../../../../../../db";
+import {
+  brandStudioError,
+  readBoundedJson,
+  requireBrandMediaUpload,
+} from "../../../../../../lib/server/brand-studio";
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
-import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
 type RouteContext = { params: Promise<{ mediaId: string }> };
 
 type AttachmentRecord = {
   mediaId: string;
+  sourceProvider: string;
   mediaChannelId: string;
   mediaMimeType: string;
   mediaByteSize: number | null;
@@ -27,25 +32,32 @@ type AttachmentRecord = {
 };
 
 export async function POST(request: Request, context: RouteContext) {
-  const auth = await requireStudioOwner(request, { sameOrigin: true });
-  if (auth.response) return auth.response;
   const { mediaId } = await context.params;
 
   let payload: { uploadId?: string };
   try {
-    payload = (await request.json()) as { uploadId?: string };
-  } catch {
-    return apiError("INVALID_JSON", "The request body must be valid JSON.");
+    payload = await readBoundedJson<{ uploadId?: string }>(request);
+  } catch (reason) {
+    return brandStudioError(reason);
   }
   const uploadId = payload.uploadId?.trim() ?? "";
   if (!mediaId || !uploadId) {
     return apiError("MEDIA_ATTACHMENT_REQUIRED", "Select a canonical film and completed upload.");
   }
+  const access = await requireBrandMediaUpload(request, uploadId, "brand_editor", {
+    sameOrigin: true,
+  });
+  if (access.response) return access.response;
+  const auth = {
+    actor: access.principal.actor,
+    organizationId: access.principal.organizationId,
+  };
 
   const db = getD1();
   const record = await db
     .prepare(`
-      SELECT ocm.id AS mediaId, ocm.channel_id AS mediaChannelId,
+      SELECT ocm.id AS mediaId, ocm.source_provider AS sourceProvider,
+             ocm.channel_id AS mediaChannelId,
              ocm.mime_type AS mediaMimeType, ocm.byte_size AS mediaByteSize,
              ocm.archive_asset_id AS archiveAssetId,
              ocm.release_status AS releaseStatus,
@@ -81,6 +93,9 @@ export async function POST(request: Request, context: RouteContext) {
     .bind(uploadId, mediaId, auth.organizationId)
     .first<AttachmentRecord>();
   if (!record) return apiError("OFFICIAL_MEDIA_NOT_FOUND", "The canonical official film was not found.", 404);
+  if (!access.principal.isOwner && record.sourceProvider !== "tngo_portal") {
+    return apiError("OFFICIAL_MEDIA_NOT_FOUND", "The canonical official film was not found.", 404);
+  }
   if (record.targetMediaId !== mediaId) {
     return apiError("UPLOAD_TARGET_MISMATCH", "This upload is locked to a different canonical film.", 409);
   }
@@ -207,7 +222,7 @@ export async function POST(request: Request, context: RouteContext) {
         SET archive_asset_id = ?, status = 'archived_private', updated_at = ?
         WHERE source_file_id = (
           SELECT source_file_id FROM official_channel_media
-          WHERE id = ? AND organization_id = ?
+          WHERE id = ? AND organization_id = ? AND source_provider = 'google_drive'
         )
           AND (archive_asset_id IS NULL OR archive_asset_id = ?)
       `)
@@ -238,7 +253,15 @@ export async function POST(request: Request, context: RouteContext) {
   ]);
 
   return Response.json(
-      { media: { id: mediaId, assetId: record.assetId, processingStatus: "awaiting_stream_processing" }, replayed },
+    {
+      media: {
+        id: mediaId,
+        assetId: record.assetId,
+        processingJobId: `processing_${record.assetId}_adaptive_package`,
+        processingStatus: "awaiting_stream_processing",
+      },
+      replayed,
+    },
     { headers: { "cache-control": "no-store" } },
   );
 }

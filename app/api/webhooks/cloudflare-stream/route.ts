@@ -111,8 +111,12 @@ export async function POST(request: Request) {
        AND mpj.job_type = 'adaptive_package' AND mpj.provider = 'cloudflare_stream'
       JOIN official_channel_media ocm
         ON ocm.archive_asset_id = ma.id AND ocm.organization_id = ma.organization_id
-       AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
-       AND ocm.release_status = 'public_preview'
+       AND ocm.media_kind = 'video'
+       AND (
+         (ocm.inclusion_status = 'included_private' AND ocm.release_status = 'draft_only')
+         OR
+         (ocm.inclusion_status = 'included_public' AND ocm.release_status = 'public_preview')
+       )
        AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       JOIN media_uploads mu
         ON mu.asset_id = ma.id AND mu.organization_id = ma.organization_id

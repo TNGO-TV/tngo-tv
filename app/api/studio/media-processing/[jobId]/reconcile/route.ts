@@ -58,8 +58,11 @@ export async function POST(request: Request, context: RouteContext) {
         AND mu.status = 'archive_validated'
         AND mu.archive_verification_status = 'verified'
         AND mu.archive_verified_at IS NOT NULL
-        AND ocm.inclusion_status = 'included_public'
-        AND ocm.release_status = 'public_preview'
+        AND (
+          (ocm.inclusion_status = 'included_private' AND ocm.release_status = 'draft_only')
+          OR
+          (ocm.inclusion_status = 'included_public' AND ocm.release_status = 'public_preview')
+        )
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
     `)

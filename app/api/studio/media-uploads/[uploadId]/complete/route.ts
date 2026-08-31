@@ -8,7 +8,7 @@ import {
   resolveMultipartArchive,
 } from "../../../../../../lib/server/r2-multipart";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
-import { requireStudioOwner } from "../../../../../../lib/server/studio";
+import { requireBrandMediaUpload } from "../../../../../../lib/server/brand-studio";
 
 type RouteContext = { params: Promise<{ uploadId: string }> };
 
@@ -40,9 +40,15 @@ type PartRecord = {
 };
 
 export async function POST(request: Request, context: RouteContext) {
-  const auth = await requireStudioOwner(request, { sameOrigin: true });
-  if (auth.response) return auth.response;
   const { uploadId } = await context.params;
+  const access = await requireBrandMediaUpload(request, uploadId, "brand_editor", {
+    sameOrigin: true,
+  });
+  if (access.response) return access.response;
+  const auth = {
+    actor: access.principal.actor,
+    organizationId: access.principal.organizationId,
+  };
 
   const db = getD1();
   const upload = await db

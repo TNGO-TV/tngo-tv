@@ -23,7 +23,8 @@ type MediaRow = {
   id: string;
   title: string;
   archiveAssetId: string;
-  archiveSha256: string;
+  archiveSha256: string | null;
+  integrityManifestSha256: string | null;
   archiveByteSize: number;
   durationMs: number | null;
   orientation: string;
@@ -82,7 +83,9 @@ export async function POST(request: Request, context: RouteContext) {
     const media = await db
       .prepare(`
         SELECT ocm.id, ocm.title, ocm.archive_asset_id AS archiveAssetId,
-               ma.sha256 AS archiveSha256, ma.byte_size AS archiveByteSize,
+               ma.sha256 AS archiveSha256,
+               mu.integrity_manifest_sha256 AS integrityManifestSha256,
+               ma.byte_size AS archiveByteSize,
                COALESCE(ocm.duration_ms, ma.duration_ms) AS durationMs,
                ocm.orientation, mu.status AS uploadStatus,
                mu.archive_verification_status AS archiveVerificationStatus,
@@ -200,6 +203,12 @@ export async function POST(request: Request, context: RouteContext) {
         title: media.title,
         archiveAssetId: media.archiveAssetId,
         archiveSha256: media.archiveSha256,
+        archiveIntegrity: {
+          scheme: media.archiveSha256
+            ? "sha256_full_object"
+            : "sha256_ordered_part_manifest",
+          digest: media.archiveSha256 ?? media.integrityManifestSha256,
+        },
         archiveByteSize: media.archiveByteSize,
         durationMs: media.durationMs,
         orientation: media.orientation,
@@ -401,8 +410,9 @@ function isMediaReady(media: MediaRow) {
     new Set(["none", "owned", "licensed"]).has(media.musicRightsStatus) &&
     !media.automaticPublish &&
     !media.automaticSyndication &&
-    typeof media.archiveSha256 === "string" &&
-    /^[a-f0-9]{64}$/.test(media.archiveSha256) &&
+    ((typeof media.archiveSha256 === "string" && /^[a-f0-9]{64}$/.test(media.archiveSha256)) ||
+      (typeof media.integrityManifestSha256 === "string" &&
+        /^[a-f0-9]{64}$/.test(media.integrityManifestSha256))) &&
     Number(media.archiveByteSize) > 0
   );
 }

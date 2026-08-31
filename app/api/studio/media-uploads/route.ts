@@ -13,9 +13,17 @@ import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../lib/server/request";
 import { getMediaBucket } from "../../../../lib/server/storage";
 import { requireStudioOwner } from "../../../../lib/server/studio";
+import {
+  brandChannelAccessById,
+  brandStudioError,
+  channelAuditStatement,
+  readBoundedJson,
+  requireBrandStudio,
+} from "../../../../lib/server/brand-studio";
 
 type CreateUploadRequest = {
   channelId?: string;
+  canonicalMode?: "create" | "existing";
   targetMediaId?: string;
   title?: string;
   synopsis?: string;
@@ -120,8 +128,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireStudioOwner(request, { sameOrigin: true });
+  const auth = await requireBrandStudio(request, { sameOrigin: true });
   if (auth.response) return auth.response;
+  const { actor, organizationId } = auth.principal;
   const db = getD1();
 
   const idempotencyKey = request.headers.get("idempotency-key")?.trim() ?? "";
@@ -134,9 +143,9 @@ export async function POST(request: Request) {
 
   let payload: CreateUploadRequest;
   try {
-    payload = (await request.json()) as CreateUploadRequest;
-  } catch {
-    return apiError("INVALID_JSON", "The request body must be valid JSON.");
+    payload = await readBoundedJson<CreateUploadRequest>(request);
+  } catch (reason) {
+    return brandStudioError(reason);
   }
 
   const launchChannel = launchManufacturerById(payload.channelId?.trim() ?? "");
@@ -156,7 +165,7 @@ export async function POST(request: Request) {
         AND publishing_status = 'active'
       LIMIT 1
     `)
-    .bind(auth.organizationId, launchChannel.id, launchChannel.slug)
+    .bind(auth.principal.organizationId, launchChannel.id, launchChannel.slug)
     .first<{ id: string; name: string }>();
   if (!databaseChannel) {
     return apiError(
@@ -165,7 +174,21 @@ export async function POST(request: Request) {
       409,
     );
   }
+  const channelAccess = brandChannelAccessById(
+    auth.principal,
+    databaseChannel.id,
+    "brand_editor",
+  );
+  if (!channelAccess) {
+    return apiError(
+      "BRAND_CHANNEL_FORBIDDEN",
+      "This verified brand channel is outside your upload scope.",
+      403,
+    );
+  }
   const manufacturerName = databaseChannel.name;
+  const canonicalMode =
+    payload.canonicalMode ?? (payload.targetMediaId?.trim() ? "existing" : "create");
   const targetMediaId = payload.targetMediaId?.trim() ?? "";
   const title = payload.title?.trim() ?? "";
   const synopsis = payload.synopsis?.trim() ?? "";
@@ -185,49 +208,28 @@ export async function POST(request: Request) {
   const byteSize = Number(payload.byteSize);
   const clientFingerprintSha256 = payload.clientFingerprintSha256?.trim().toLowerCase() ?? "";
   const modelNames = parseModelNames(payload.modelNames);
+  const canDeclareRights = channelAccess.role === "owner" || channelAccess.role === "brand_admin";
+  const rightsConfirmed = canDeclareRights && Boolean(payload.rightsConfirmed);
+  const publicReleaseConfirmed =
+    canDeclareRights && Boolean(payload.publicReleaseConfirmed);
 
-  if (!/^official_media_[a-z0-9]{20,80}$/i.test(targetMediaId)) {
+  if (!new Set(["create", "existing"]).has(canonicalMode)) {
+    return apiError("CANONICAL_MODE_INVALID", "Choose a supported canonical record mode.");
+  }
+  if (canonicalMode === "existing" && !auth.principal.isOwner) {
     return apiError(
-      "CANONICAL_MEDIA_REQUIRED",
-      "Select the exact official-channel film this original master belongs to.",
+      "OWNER_RECOVERY_REQUIRED",
+      "Only TNGO Operations can bind a new master to a legacy canonical record.",
+      403,
     );
   }
-
-  const targetMedia = await db
-    .prepare(`
-      SELECT id, channel_id AS channelId, mime_type AS mimeType,
-             byte_size AS byteSize, archive_asset_id AS archiveAssetId
-      FROM official_channel_media
-      WHERE id = ? AND organization_id = ? AND channel_id = ?
-        AND media_kind = 'video'
-        AND (
-          (inclusion_status = 'included_private' AND release_status = 'draft_only')
-          OR
-          (inclusion_status = 'included_public' AND release_status = 'public_preview')
-        )
-        AND automatic_publish = 0 AND automatic_syndication = 0
-      LIMIT 1
-    `)
-    .bind(targetMediaId, auth.organizationId, databaseChannel.id)
-    .first<{
-      id: string;
-      channelId: string;
-      mimeType: string;
-      byteSize: number | null;
-      archiveAssetId: string | null;
-    }>();
-  if (!targetMedia) {
+  if (
+    (canonicalMode === "existing" && !/^official_media_[a-z0-9]{20,80}$/i.test(targetMediaId)) ||
+    (canonicalMode === "create" && Boolean(targetMediaId))
+  ) {
     return apiError(
-      "CANONICAL_MEDIA_NOT_FOUND",
-      "That canonical film is not available in the selected verified channel.",
-      404,
-    );
-  }
-  if (targetMedia.archiveAssetId) {
-    return apiError(
-      "CANONICAL_MEDIA_ALREADY_ARCHIVED",
-      "That canonical film already has an archived master.",
-      409,
+      "CANONICAL_MODE_INVALID",
+      "Choose either a new private film or one exact owner-managed recovery record.",
     );
   }
 
@@ -263,16 +265,6 @@ export async function POST(request: Request) {
   if (!isAcceptedVideo(filename, mimeType)) {
     return apiError("UNSUPPORTED_VIDEO", "Use an original MP4, MOV, M4V, WebM or MKV video master.");
   }
-  if (
-    targetMedia.mimeType !== mimeType ||
-    (targetMedia.byteSize !== null && Number(targetMedia.byteSize) !== byteSize)
-  ) {
-    return apiError(
-      "SOURCE_IDENTITY_MISMATCH",
-      "This original file does not match the canonical film's expected MIME type and byte size.",
-      409,
-    );
-  }
   if (!/^[a-f0-9]{64}$/.test(clientFingerprintSha256)) {
     return apiError(
       "INVALID_RESUME_FINGERPRINT",
@@ -289,7 +281,8 @@ export async function POST(request: Request) {
   const initiationRequestSha256 = await sha256Hex(
     JSON.stringify({
       channelId,
-      targetMediaId,
+      canonicalMode,
+      canonicalTarget: canonicalMode === "existing" ? targetMediaId : "new_private_canonical",
       intakeSource: "tngo_portal",
       title,
       synopsis,
@@ -297,9 +290,9 @@ export async function POST(request: Request) {
       modelNames,
       language,
       rightsOwner,
-      rightsConfirmed: Boolean(payload.rightsConfirmed),
+      rightsConfirmed,
       musicRightsStatus,
-      publicReleaseConfirmed: Boolean(payload.publicReleaseConfirmed),
+      publicReleaseConfirmed,
       territory,
       commercialDisclosure,
       filename,
@@ -324,7 +317,7 @@ export async function POST(request: Request) {
       WHERE organization_id = ? AND initiated_by = ? AND idempotency_key = ?
       LIMIT 1
     `)
-    .bind(auth.organizationId, auth.actor, idempotencyKey)
+    .bind(organizationId, actor, idempotencyKey)
     .first<Record<string, unknown>>();
   if (existing) {
     if (existing.initiationRequestSha256 !== initiationRequestSha256) {
@@ -341,22 +334,75 @@ export async function POST(request: Request) {
       { headers: { "cache-control": "no-store" } },
     );
   }
+  let canonicalMediaId = targetMediaId;
+  if (canonicalMode === "existing") {
+    const targetMedia = await db
+      .prepare(`
+        SELECT id, mime_type AS mimeType, byte_size AS byteSize,
+               archive_asset_id AS archiveAssetId
+        FROM official_channel_media
+        WHERE id = ? AND organization_id = ? AND channel_id = ?
+          AND media_kind = 'video'
+          AND (
+            (inclusion_status = 'included_private' AND release_status = 'draft_only')
+            OR
+            (inclusion_status = 'included_public' AND release_status = 'public_preview')
+          )
+          AND automatic_publish = 0 AND automatic_syndication = 0
+        LIMIT 1
+      `)
+      .bind(targetMediaId, organizationId, databaseChannel.id)
+      .first<{
+        id: string;
+        mimeType: string;
+        byteSize: number | null;
+        archiveAssetId: string | null;
+      }>();
+    if (!targetMedia) {
+      return apiError(
+        "CANONICAL_MEDIA_NOT_FOUND",
+        "That canonical film is not available in the selected verified channel.",
+        404,
+      );
+    }
+    if (targetMedia.archiveAssetId) {
+      return apiError(
+        "CANONICAL_MEDIA_ALREADY_ARCHIVED",
+        "That canonical film already has an archived master.",
+        409,
+      );
+    }
+    if (
+      targetMedia.mimeType !== mimeType ||
+      (targetMedia.byteSize !== null && Number(targetMedia.byteSize) !== byteSize)
+    ) {
+      return apiError(
+        "SOURCE_IDENTITY_MISMATCH",
+        "This original file does not match the canonical film's expected MIME type and byte size.",
+        409,
+      );
+    }
+  } else {
+    canonicalMediaId = `official_media_${crypto.randomUUID().replaceAll("-", "")}`;
+  }
   const uploadId = `upload_${crypto.randomUUID()}`;
   const assetId = `asset_${crypto.randomUUID()}`;
-  const storageKey = `private-ingest/${auth.organizationId}/${assetId}/source`;
+  const storageKey = `private-ingest/${organizationId}/${assetId}/source`;
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const quota = await db
     .prepare(`
       SELECT
-        SUM(CASE WHEN initiated_by = ? AND status IN ('initiated', 'uploading', 'completing') THEN 1 ELSE 0 END) AS activeUser,
-        SUM(CASE WHEN status IN ('initiated', 'uploading', 'completing') THEN 1 ELSE 0 END) AS activeOrganization,
+        SUM(CASE WHEN initiated_by = ? AND status IN ('initiated', 'uploading', 'completing')
+                       AND expires_at > ? THEN 1 ELSE 0 END) AS activeUser,
+        SUM(CASE WHEN status IN ('initiated', 'uploading', 'completing')
+                       AND expires_at > ? THEN 1 ELSE 0 END) AS activeOrganization,
         SUM(CASE WHEN created_at >= ? THEN byte_size ELSE 0 END) AS dailyBytes
       FROM media_uploads
       WHERE organization_id = ?
     `)
-    .bind(auth.actor, dayAgo, auth.organizationId)
+    .bind(actor, now.toISOString(), now.toISOString(), dayAgo, organizationId)
     .first<{ activeUser: number | null; activeOrganization: number | null; dailyBytes: number | null }>();
   if (Number(quota?.activeUser ?? 0) >= 3 || Number(quota?.activeOrganization ?? 0) >= 10) {
     return apiError(
@@ -372,10 +418,10 @@ export async function POST(request: Request) {
   const multipart = await bucket.createMultipartUpload(storageKey, {
     httpMetadata: { contentType: mimeType, cacheControl: "private, no-store" },
     customMetadata: {
-      organization: auth.organizationId,
+      organization: organizationId,
       channel: channelId,
       asset: assetId,
-      targetMedia: targetMediaId,
+      targetMedia: canonicalMediaId,
       intakeSource: "tngo_portal",
       origin: "official_channel_submission",
     },
@@ -386,15 +432,42 @@ export async function POST(request: Request) {
     originLabel: "official_channel_submission",
     manufacturerName,
     rightsOwner,
-    rightsConfirmed: Boolean(payload.rightsConfirmed),
+    channelId,
+    mediaId: canonicalMediaId,
+    uploadId,
+    filename,
+    byteSize,
+    clientFingerprintSha256,
+    actorRole: channelAccess.role,
+    rightsConfirmed,
     musicRightsStatus,
-    publicReleaseConfirmed: Boolean(payload.publicReleaseConfirmed),
+    publicReleaseConfirmed,
     territory,
     commercialDisclosure,
-    declaredBy: auth.actor,
+    declaredBy: actor,
     declaredAt: now.toISOString(),
   });
   const rightsDeclarationSha256 = await sha256Hex(rightsDeclaration);
+  const channelAudit = await channelAuditStatement(db, {
+    actor,
+    actorRole: channelAccess.role,
+    channelId,
+    action: "official_media.private_upload_started",
+    entityType: "media_upload",
+    entityId: uploadId,
+    request,
+    payload: {
+      mediaId: canonicalMediaId,
+      canonicalMode,
+      assetId,
+      filename,
+      byteSize,
+      rightsConfirmed,
+      publicReleaseConfirmed,
+      automaticPublish: false,
+      automaticSyndication: false,
+    },
+  });
   try {
     await db.batch([
       db
@@ -406,15 +479,54 @@ export async function POST(request: Request) {
         `)
         .bind(
           assetId,
-          auth.organizationId,
+          organizationId,
           storageKey,
           filename,
           mimeType,
           byteSize,
-          auth.actor,
+          actor,
           now.toISOString(),
           now.toISOString(),
         ),
+      db
+        .prepare(`
+          INSERT INTO official_channel_media
+            (id, organization_id, channel_id, source_provider, source_file_id,
+             source_path, title, description, media_kind, mime_type, byte_size,
+             collection, inclusion_status, release_status, automatic_publish,
+             automatic_syndication, sort_order, created_at, updated_at)
+          SELECT ?, ?, ?, 'tngo_portal', ?, ?, ?, ?, 'video', ?, ?,
+                 'Brand Studio uploads', 'included_private', 'draft_only', 0, 0,
+                 (SELECT COALESCE(MAX(sort_order), 0) + 10
+                    FROM official_channel_media
+                   WHERE organization_id = ? AND channel_id = ?),
+                 ?, ?
+          WHERE ? = 'create'
+        `)
+        .bind(
+          canonicalMediaId,
+          organizationId,
+          channelId,
+          assetId,
+          `tngo://private-ingest/${organizationId}/${channelId}/${assetId}/${filename}`,
+          title,
+          synopsis,
+          mimeType,
+          byteSize,
+          organizationId,
+          channelId,
+          now.toISOString(),
+          now.toISOString(),
+          canonicalMode,
+        ),
+      db
+        .prepare(`
+          INSERT INTO official_channel_media_playback
+            (media_id, playback_status, preview_path, source_kind, version, created_at, updated_at)
+          SELECT ?, 'awaiting_private_archive', NULL, 'none', 1, ?, ?
+          WHERE ? = 'create'
+        `)
+        .bind(canonicalMediaId, now.toISOString(), now.toISOString(), canonicalMode),
       db
         .prepare(`
           INSERT INTO media_uploads
@@ -433,11 +545,11 @@ export async function POST(request: Request) {
         `)
         .bind(
           uploadId,
-          auth.organizationId,
+          organizationId,
           channelId,
-          targetMediaId,
+          canonicalMediaId,
           assetId,
-          auth.actor,
+          actor,
           idempotencyKey,
           initiationRequestSha256,
           manufacturerName,
@@ -447,11 +559,11 @@ export async function POST(request: Request) {
           JSON.stringify(modelNames),
           language,
           rightsOwner,
-          payload.rightsConfirmed ? 1 : 0,
+          rightsConfirmed ? 1 : 0,
           musicRightsStatus,
           territory,
           commercialDisclosure,
-          payload.publicReleaseConfirmed ? 1 : 0,
+          publicReleaseConfirmed ? 1 : 0,
           filename,
           mimeType,
           byteSize,
@@ -473,9 +585,9 @@ export async function POST(request: Request) {
         `)
         .bind(
           `rights_${crypto.randomUUID()}`,
-          auth.organizationId,
+          organizationId,
           uploadId,
-          auth.actor,
+          actor,
           rightsDeclaration,
           rightsDeclarationSha256,
           now.toISOString(),
@@ -489,10 +601,10 @@ export async function POST(request: Request) {
         `)
         .bind(
           `asset_event_${crypto.randomUUID()}`,
-          auth.organizationId,
+          organizationId,
           assetId,
           uploadId,
-          auth.actor,
+          actor,
           JSON.stringify({ byteSize, partSize: MEDIA_UPLOAD_PART_SIZE, totalParts }),
           now.toISOString(),
         ),
@@ -505,8 +617,8 @@ export async function POST(request: Request) {
         `)
         .bind(
           `audit_${crypto.randomUUID()}`,
-          auth.organizationId,
-          auth.actor,
+          organizationId,
+          actor,
           uploadId,
           requestId(request),
           JSON.stringify({
@@ -514,16 +626,69 @@ export async function POST(request: Request) {
             filename,
             byteSize,
             totalParts,
-            targetMediaId,
+            targetMediaId: canonicalMediaId,
+            canonicalMode,
             intakeSource: "tngo_portal",
             originLabel: "official_channel_submission",
             contentCategory,
           }),
           now.toISOString(),
         ),
+      db
+        .prepare(`
+          INSERT INTO audit_events
+            (id, organization_id, actor_email, action, entity_type, entity_id,
+             request_id, payload_json, created_at)
+          SELECT ?, ?, ?, 'official_media.private_portal_created',
+                 'official_channel_media', ?, ?, ?, ?
+          WHERE ? = 'create'
+        `)
+        .bind(
+          `audit_${canonicalMediaId}_private_created`,
+          organizationId,
+          actor,
+          canonicalMediaId,
+          requestId(request),
+          JSON.stringify({
+            channelId,
+            sourceProvider: "tngo_portal",
+            automaticPublish: false,
+            automaticSyndication: false,
+          }),
+          now.toISOString(),
+          canonicalMode,
+        ),
+      channelAudit,
     ]);
   } catch (reason) {
     await multipart.abort().catch(() => undefined);
+    const winner = await db
+      .prepare(`
+        SELECT id, target_media_id AS targetMediaId, intake_source AS intakeSource,
+               manufacturer_name AS manufacturerName, title, filename,
+               mime_type AS mimeType, byte_size AS byteSize,
+               uploaded_bytes AS uploadedBytes, part_size AS partSize,
+               total_parts AS totalParts, status,
+               client_fingerprint_sha256 AS clientFingerprintSha256,
+               initiation_request_sha256 AS initiationRequestSha256,
+               expires_at AS expiresAt, origin_label AS originLabel,
+               content_category AS contentCategory,
+               (SELECT COUNT(*) FROM media_upload_parts mup WHERE mup.upload_id = media_uploads.id)
+                 AS uploadedParts
+        FROM media_uploads
+        WHERE organization_id = ? AND initiated_by = ? AND idempotency_key = ?
+        LIMIT 1
+      `)
+      .bind(organizationId, actor, idempotencyKey)
+      .first<Record<string, unknown>>();
+    if (winner?.initiationRequestSha256 === initiationRequestSha256) {
+      const { initiationRequestSha256: _, ...safeWinner } = winner;
+      void _;
+      return Response.json(
+        { upload: safeWinner, replayed: true },
+        { headers: { "cache-control": "no-store" } },
+      );
+    }
     throw reason;
   }
 
@@ -531,7 +696,8 @@ export async function POST(request: Request) {
     {
       upload: {
         id: uploadId,
-        targetMediaId,
+        targetMediaId: canonicalMediaId,
+        canonicalMode,
         intakeSource: "tngo_portal",
         manufacturerName,
         title,

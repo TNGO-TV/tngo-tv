@@ -3,15 +3,20 @@ import { uploadPartLength } from "../../../../../../../lib/domain/media-intake";
 import { sha256Hex } from "../../../../../../../lib/server/crypto";
 import { apiError } from "../../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../../lib/server/storage";
-import { requireStudioOwner } from "../../../../../../../lib/server/studio";
+import { requireBrandMediaUpload } from "../../../../../../../lib/server/brand-studio";
 
 type RouteContext = { params: Promise<{ uploadId: string; partNumber: string }> };
 
 export async function PUT(request: Request, context: RouteContext) {
-  const auth = await requireStudioOwner(request, { sameOrigin: true });
-  if (auth.response) return auth.response;
-
   const { uploadId, partNumber: partNumberText } = await context.params;
+  const access = await requireBrandMediaUpload(request, uploadId, "brand_editor", {
+    sameOrigin: true,
+  });
+  if (access.response) return access.response;
+  const auth = {
+    actor: access.principal.actor,
+    organizationId: access.principal.organizationId,
+  };
   const partNumber = Number(partNumberText);
   if (!uploadId || uploadId.length > 100 || !Number.isSafeInteger(partNumber) || partNumber < 1) {
     return apiError("INVALID_UPLOAD_PART", "The upload part identifier is invalid.");

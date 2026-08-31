@@ -57,8 +57,11 @@ export async function POST(request: Request, context: RouteContext) {
         AND mpj.job_type = 'adaptive_package'
         AND ma.archive_provider = 'r2_owned'
         AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_public'
-        AND ocm.release_status = 'public_preview'
+        AND (
+          (ocm.inclusion_status = 'included_private' AND ocm.release_status = 'draft_only')
+          OR
+          (ocm.inclusion_status = 'included_public' AND ocm.release_status = 'public_preview')
+        )
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
     `)
@@ -206,7 +209,7 @@ export async function POST(request: Request, context: RouteContext) {
           attempts = CASE WHEN ? = 1 THEN attempts ELSE attempts + 1 END,
           last_error_code = NULL, updated_at = ?
       WHERE id = ? AND organization_id = ?
-        AND status IN ('awaiting_provider', 'provider_error', 'failed')
+        AND status IN ('awaiting_provider', 'awaiting_public_approval', 'provider_error', 'failed')
     `)
     .bind(reuseStaleAttempt ? 1 : 0, claimedAt, jobId, auth.organizationId)
     .run();

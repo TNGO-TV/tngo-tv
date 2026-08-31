@@ -99,6 +99,13 @@
       "when": 1788183000000,
       "tag": "0013_brand_studio_distribution",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1788186600000,
+      "tag": "0014_portal_media_upload_scope",
+      "breakpoints": true
     }
   ]
 }

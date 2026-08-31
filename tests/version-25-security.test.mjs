@@ -267,8 +267,10 @@ test("exact upload binding, range rehash and explicit release are fail-closed", 
   ]);
 
   assert.match(createUpload, /targetMediaId/);
-  assert.match(createUpload, /CANONICAL_MEDIA_REQUIRED/);
-  assert.match(createUpload, /targetMedia:\s*targetMediaId/);
+  assert.match(createUpload, /canonicalMode/);
+  assert.match(createUpload, /OWNER_RECOVERY_REQUIRED/);
+  assert.match(createUpload, /targetMedia:\s*canonicalMediaId/);
+  assert.match(createUpload, /'included_private', 'draft_only', 0, 0/);
   assert.match(createUpload, /target_media_id/);
   assert.match(attachUpload, /record\.targetMediaId !== mediaId/);
   assert.match(attachUpload, /head\.customMetadata\?\.targetMedia !== mediaId/);
@@ -293,6 +295,8 @@ test("exact upload binding, range rehash and explicit release are fail-closed", 
   assert.match(release, /record\.archiveVerificationStatus !== "verified"/);
   assert.match(release, /!record\.rightsConfirmed/);
   assert.match(release, /!record\.publicReleaseConfirmed/);
+  assert.match(release, /record\.playbackStatus !== "stream_ready"/);
+  assert.match(release, /record\.streamAccessPolicy !== "signed_required"/);
   assert.match(release, /release_version = release_version \+ 1/);
   assert.match(release, /automatic_publish = 0/);
   assert.match(release, /automatic_syndication = 0/);

@@ -112,11 +112,13 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(source, /public_release_confirmed = 1/);
   assert.match(source, /mu\.status = 'archive_validated'/);
   assert.match(source, /mu\.archive_verification_status = 'verified'/);
+  assert.match(source, /ocm\.inclusion_status = 'included_private'/);
+  assert.match(source, /ocm\.release_status = 'draft_only'/);
   assert.match(source, /ocm\.inclusion_status = 'included_public'/);
   assert.match(source, /ocm\.release_status = 'public_preview'/);
   assert.match(source, /serveR2Range/);
   assert.doesNotMatch(source, /drive\.google\.com|source_file_id|source_path/);
-  assert.match(attach, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(attach, /requireBrandMediaUpload\(request, uploadId, "brand_editor"/);
   assert.match(attach, /ARCHIVE_IDENTITY_MISMATCH/);
   assert.match(attach, /record\.targetMediaId !== mediaId/);
   assert.match(attach, /record\.archiveVerificationStatus !== "verified"/);

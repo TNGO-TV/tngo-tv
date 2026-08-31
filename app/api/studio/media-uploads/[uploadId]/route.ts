@@ -1,7 +1,7 @@
 import { getD1 } from "../../../../../db";
+import { requireBrandMediaUpload } from "../../../../../lib/server/brand-studio";
 import { apiError, requestId } from "../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../lib/server/storage";
-import { requireStudioOwner } from "../../../../../lib/server/studio";
 
 type RouteContext = { params: Promise<{ uploadId: string }> };
 
@@ -13,9 +13,13 @@ function isMissingMultipartUpload(reason: unknown) {
 }
 
 export async function GET(request: Request, context: RouteContext) {
-  const auth = await requireStudioOwner(request);
-  if (auth.response) return auth.response;
   const { uploadId } = await context.params;
+  const access = await requireBrandMediaUpload(request, uploadId);
+  if (access.response) return access.response;
+  const auth = {
+    actor: access.principal.actor,
+    organizationId: access.principal.organizationId,
+  };
 
   const db = getD1();
   const upload = await db
@@ -68,9 +72,15 @@ export async function GET(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(request: Request, context: RouteContext) {
-  const auth = await requireStudioOwner(request, { sameOrigin: true });
-  if (auth.response) return auth.response;
   const { uploadId } = await context.params;
+  const access = await requireBrandMediaUpload(request, uploadId, "brand_editor", {
+    sameOrigin: true,
+  });
+  if (access.response) return access.response;
+  const auth = {
+    actor: access.principal.actor,
+    organizationId: access.principal.organizationId,
+  };
 
   const db = getD1();
   const upload = await db
@@ -160,7 +170,7 @@ export async function DELETE(request: Request, context: RouteContext) {
         UPDATE media_uploads
         SET status = 'aborted', active_part_number = NULL, active_part_claim = NULL,
             active_part_claimed_at = NULL,
-            failure_code = 'cancelled_by_owner', updated_at = ?, version = version + 1
+            failure_code = 'cancelled_by_actor', updated_at = ?, version = version + 1
         WHERE id = ? AND organization_id = ? AND status = 'aborting'
           AND active_part_claim = ?
       `)
@@ -176,7 +186,7 @@ export async function DELETE(request: Request, context: RouteContext) {
         INSERT OR IGNORE INTO media_asset_events
           (id, organization_id, asset_id, upload_id, from_status, to_status,
            actor_email, reason_code, payload_json, created_at)
-        VALUES (?, ?, ?, ?, ?, 'upload_aborted', ?, 'cancelled_by_owner', '{}', ?)
+        VALUES (?, ?, ?, ?, ?, 'upload_aborted', ?, 'cancelled_by_actor', '{}', ?)
       `)
       .bind(
         `asset_event_${upload.assetId}_upload_aborted`,

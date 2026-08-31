@@ -1,7 +1,11 @@
 import { getD1 } from "../../../../../../db";
+import {
+  brandStudioError,
+  readBoundedJson,
+  requireBrandMediaUpload,
+} from "../../../../../../lib/server/brand-studio";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
-import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
 type RouteContext = { params: Promise<{ uploadId: string }> };
 
@@ -26,15 +30,21 @@ type RightsRecord = {
 };
 
 export async function POST(request: Request, context: RouteContext) {
-  const auth = await requireStudioOwner(request, { sameOrigin: true });
-  if (auth.response) return auth.response;
   const { uploadId } = await context.params;
+  const access = await requireBrandMediaUpload(request, uploadId, "brand_admin", {
+    sameOrigin: true,
+  });
+  if (access.response) return access.response;
+  const auth = {
+    actor: access.principal.actor,
+    organizationId: access.principal.organizationId,
+  };
 
   let payload: RightsRevisionRequest;
   try {
-    payload = (await request.json()) as RightsRevisionRequest;
-  } catch {
-    return apiError("INVALID_JSON", "The request body must be valid JSON.");
+    payload = await readBoundedJson<RightsRevisionRequest>(request);
+  } catch (reason) {
+    return brandStudioError(reason);
   }
 
   const rightsOwner = payload.rightsOwner?.trim() ?? "";
@@ -77,7 +87,7 @@ export async function POST(request: Request, context: RouteContext) {
         ON mrd.upload_id = mu.id AND mrd.organization_id = mu.organization_id
       WHERE mu.id = ? AND mu.organization_id = ?
         AND mu.status IN ('uploaded_unverified', 'archive_validated')
-        AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_public_approval')
+        AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval')
       GROUP BY mu.id, mu.asset_id, mu.status, mu.manufacturer_name, mu.territory, mpj.id, mpj.status
       LIMIT 1
     `)
@@ -106,7 +116,7 @@ export async function POST(request: Request, context: RouteContext) {
     musicRightsStatus !== "unconfirmed";
   const nextProcessingStatus = rightsReady
     ? record.uploadStatus === "archive_validated"
-      ? "awaiting_public_approval"
+      ? "awaiting_provider"
       : "awaiting_archive_verification"
     : "blocked_rights";
   const declaration = JSON.stringify({
@@ -168,7 +178,7 @@ export async function POST(request: Request, context: RouteContext) {
           UPDATE media_processing_jobs
           SET status = ?, last_error_code = NULL, updated_at = ?
           WHERE id = ? AND organization_id = ?
-            AND status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_public_approval')
+            AND status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval')
         `)
         .bind(nextProcessingStatus, now, record.processingJobId, auth.organizationId),
       db

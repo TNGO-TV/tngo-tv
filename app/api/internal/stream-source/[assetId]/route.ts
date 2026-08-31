@@ -49,8 +49,11 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
         AND mpj.provider = 'cloudflare_stream'
         AND mpj.status IN ('submitting', 'processing')
         AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_public'
-        AND ocm.release_status = 'public_preview'
+        AND (
+          (ocm.inclusion_status = 'included_private' AND ocm.release_status = 'draft_only')
+          OR
+          (ocm.inclusion_status = 'included_public' AND ocm.release_status = 'public_preview')
+        )
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
       LIMIT 1

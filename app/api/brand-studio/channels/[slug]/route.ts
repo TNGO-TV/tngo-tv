@@ -75,12 +75,17 @@ export async function GET(request: Request, context: RouteContext) {
                  ocm.release_status AS releaseStatus,
                  omp.card_artwork_path AS artworkUrl,
                  ocmp.playback_status AS playbackStatus,
+                 mpj.status AS processingStatus,
                  CASE
                    WHEN ocm.media_kind = 'video'
                     AND mu.status = 'archive_validated'
                     AND mu.archive_verification_status = 'verified'
                     AND mu.rights_confirmed = 1
                     AND mu.public_release_confirmed = 1
+                    AND (
+                      LENGTH(ma.sha256) = 64
+                      OR LENGTH(mu.integrity_manifest_sha256) = 64
+                    )
                     AND ocm.automatic_publish = 0
                     AND ocm.automatic_syndication = 0
                    THEN 1 ELSE 0
@@ -98,6 +103,11 @@ export async function GET(request: Request, context: RouteContext) {
            AND mu.channel_id = ocm.channel_id
            AND mu.target_media_id = ocm.id
            AND mu.asset_id = ocm.archive_asset_id
+          LEFT JOIN media_assets ma
+            ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
+          LEFT JOIN media_processing_jobs mpj
+            ON mpj.asset_id = ma.id AND mpj.organization_id = ma.organization_id
+           AND mpj.job_type = 'adaptive_package'
           WHERE ocm.organization_id = 'org_tngo' AND ocm.channel_id = ?
             AND ocm.inclusion_status IN ('included_private', 'included_public')
             AND ocm.release_status IN ('draft_only', 'public_preview')

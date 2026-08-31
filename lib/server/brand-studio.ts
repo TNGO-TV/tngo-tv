@@ -11,7 +11,7 @@ export type BrandStudioChannel = {
   role: BrandStudioRole;
 };
 
-type BrandStudioPrincipal = {
+export type BrandStudioPrincipal = {
   actor: string;
   organizationId: "org_tngo";
   isOwner: boolean;
@@ -24,6 +24,59 @@ const roleWeight: Record<BrandStudioRole, number> = {
   brand_admin: 3,
   owner: 4,
 };
+
+export function brandChannelAccessById(
+  principal: BrandStudioPrincipal,
+  channelId: string,
+  minimumRole: BrandStudioRole = "brand_viewer",
+) {
+  const channel = principal.channels.find((candidate) => candidate.id === channelId);
+  if (!channel || roleWeight[channel.role] < roleWeight[minimumRole]) return null;
+  return channel;
+}
+
+export async function requireBrandMediaUpload(
+  request: Request,
+  uploadId: string,
+  minimumRole: BrandStudioRole = "brand_editor",
+  options: { sameOrigin?: boolean } = {},
+) {
+  const auth = await requireBrandStudio(request, options);
+  if (auth.response) {
+    return { principal: null, channel: null, response: auth.response } as const;
+  }
+  if (!/^upload_[a-f0-9-]{20,80}$/i.test(uploadId)) {
+    return {
+      principal: null,
+      channel: null,
+      response: apiError("UPLOAD_NOT_FOUND", "The media upload was not found.", 404),
+    } as const;
+  }
+
+  const upload = await getD1()
+    .prepare(`
+      SELECT channel_id AS channelId, initiated_by AS initiatedBy
+      FROM media_uploads
+      WHERE id = ? AND organization_id = 'org_tngo'
+      LIMIT 1
+    `)
+    .bind(uploadId)
+    .first<{ channelId: string; initiatedBy: string }>();
+  const channel = upload
+    ? brandChannelAccessById(auth.principal, upload.channelId, minimumRole)
+    : null;
+  const editorOwnsUpload =
+    channel?.role !== "brand_editor" || upload?.initiatedBy === auth.principal.actor;
+  if (!upload || !channel || !editorOwnsUpload) {
+    return {
+      principal: null,
+      channel: null,
+      response: apiError("UPLOAD_NOT_FOUND", "The media upload was not found.", 404),
+    } as const;
+  }
+
+  return { principal: auth.principal, channel, response: null } as const;
+}
 
 export async function brandStudioAccessForEmail(
   email: string,
@@ -142,7 +195,7 @@ export async function requireBrandChannel(
     } as const;
   }
 
-  if (roleWeight[channel.role] < roleWeight[minimumRole]) {
+  if (!brandChannelAccessById(auth.principal, channel.id, minimumRole)) {
     return {
       principal: null,
       channel: null,
