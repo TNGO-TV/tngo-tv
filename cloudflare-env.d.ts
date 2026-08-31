@@ -10,6 +10,10 @@ declare global {
       CLOUDFLARE_STREAM_API_TOKEN?: string;
       CLOUDFLARE_STREAM_WEBHOOK_SECRET?: string;
       CLOUDFLARE_STREAM_CUSTOMER_CODE?: string;
+      TNGO_SOCIAL_TOKEN_KEK_V1?: string;
+      YOUTUBE_OAUTH_CLIENT_ID?: string;
+      YOUTUBE_OAUTH_CLIENT_SECRET?: string;
+      SOCIAL_DISPATCH_ENABLED?: string;
     }
   }
 }

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: "/tngo-logo.png" },
   robots: {
     index: false,
     follow: false,

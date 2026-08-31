@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  foreignKey,
   index,
   integer,
   sqliteTable,
@@ -67,7 +68,434 @@ export const channels = sqliteTable(
   },
   (table) => [
     uniqueIndex("channels_org_slug_unique").on(table.organizationId, table.slug),
+    uniqueIndex("channels_org_id_unique").on(table.organizationId, table.id),
     index("channels_org_idx").on(table.organizationId),
+  ],
+);
+
+export const channelInvitations = sqliteTable(
+  "channel_invitations",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    invitedEmail: text("invited_email").notNull(),
+    role: text("role").notNull().default("brand_viewer"),
+    tokenSha256: text("token_sha256").notNull(),
+    status: text("status").notNull().default("pending"),
+    expiresAt: text("expires_at").notNull(),
+    invitedBy: text("invited_by").notNull(),
+    acceptedBy: text("accepted_by"),
+    acceptedAt: text("accepted_at"),
+    revokedBy: text("revoked_by"),
+    revokedAt: text("revoked_at"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_invitations_token_unique").on(table.tokenSha256),
+    uniqueIndex("channel_invitations_pending_email_unique")
+      .on(table.channelId, table.invitedEmail)
+      .where(sql`${table.status} = 'pending'`),
+    index("channel_invitations_channel_status_expiry_idx").on(
+      table.channelId,
+      table.status,
+      table.expiresAt,
+    ),
+    check(
+      "channel_invitations_role_check",
+      sql`${table.role} IN ('brand_admin', 'brand_editor', 'brand_viewer')`,
+    ),
+    check(
+      "channel_invitations_status_check",
+      sql`${table.status} IN ('pending', 'accepted', 'revoked', 'expired')`,
+    ),
+    check(
+      "channel_invitations_email_normalized_check",
+      sql`${table.invitedEmail} = lower(trim(${table.invitedEmail}))`,
+    ),
+    check(
+      "channel_invitations_token_sha256_check",
+      sql`length(${table.tokenSha256}) = 64 AND ${table.tokenSha256} = lower(${table.tokenSha256})`,
+    ),
+    check(
+      "channel_invitations_resolution_check",
+      sql`(
+        ${table.status} = 'accepted' AND ${table.acceptedBy} = ${table.invitedEmail} AND ${table.acceptedAt} IS NOT NULL
+        AND ${table.revokedBy} IS NULL AND ${table.revokedAt} IS NULL
+      ) OR (
+        ${table.status} = 'revoked' AND ${table.acceptedBy} IS NULL AND ${table.acceptedAt} IS NULL
+        AND ${table.revokedBy} IS NOT NULL AND ${table.revokedAt} IS NOT NULL
+      ) OR (
+        ${table.status} IN ('pending', 'expired') AND ${table.acceptedBy} IS NULL AND ${table.acceptedAt} IS NULL
+        AND ${table.revokedBy} IS NULL AND ${table.revokedAt} IS NULL
+      )`,
+    ),
+  ],
+);
+
+export const channelMemberships = sqliteTable(
+  "channel_memberships",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    userEmail: text("user_email").notNull(),
+    accountUserId: text("account_user_id").notNull(),
+    role: text("role").notNull().default("brand_viewer"),
+    status: text("status").notNull().default("invited"),
+    invitationId: text("invitation_id")
+      .notNull()
+      .references(() => channelInvitations.id, { onDelete: "restrict" }),
+    invitedBy: text("invited_by").notNull(),
+    invitedAt: text("invited_at").notNull(),
+    activatedBy: text("activated_by"),
+    activatedAt: text("activated_at"),
+    suspendedBy: text("suspended_by"),
+    suspendedAt: text("suspended_at"),
+    revokedBy: text("revoked_by"),
+    revokedAt: text("revoked_at"),
+    revocationReason: text("revocation_reason"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_memberships_open_user_unique")
+      .on(table.channelId, table.userEmail)
+      .where(sql`${table.status} IN ('invited', 'active', 'suspended')`),
+    uniqueIndex("channel_memberships_open_account_unique")
+      .on(table.channelId, table.accountUserId)
+      .where(sql`${table.status} IN ('invited', 'active', 'suspended')`),
+    uniqueIndex("channel_memberships_invitation_unique").on(table.invitationId),
+    index("channel_memberships_user_status_idx").on(table.userEmail, table.status),
+    index("channel_memberships_account_status_idx").on(table.accountUserId, table.status),
+    index("channel_memberships_channel_status_idx").on(table.channelId, table.status),
+    check(
+      "channel_memberships_role_check",
+      sql`${table.role} IN ('brand_admin', 'brand_editor', 'brand_viewer')`,
+    ),
+    check(
+      "channel_memberships_status_check",
+      sql`${table.status} IN ('invited', 'active', 'suspended', 'revoked')`,
+    ),
+    check(
+      "channel_memberships_email_normalized_check",
+      sql`${table.userEmail} = lower(trim(${table.userEmail}))`,
+    ),
+    check(
+      "channel_memberships_account_user_id_check",
+      sql`length(${table.accountUserId}) BETWEEN 1 AND 200 AND ${table.accountUserId} = trim(${table.accountUserId})`,
+    ),
+    check(
+      "channel_memberships_activation_check",
+      sql`${table.status} <> 'active' OR (${table.activatedBy} IS NOT NULL AND ${table.activatedAt} IS NOT NULL)`,
+    ),
+    check(
+      "channel_memberships_suspension_check",
+      sql`${table.status} <> 'suspended' OR (${table.suspendedBy} IS NOT NULL AND ${table.suspendedAt} IS NOT NULL)`,
+    ),
+    check(
+      "channel_memberships_revocation_check",
+      sql`${table.status} <> 'revoked' OR (${table.revokedBy} IS NOT NULL AND ${table.revokedAt} IS NOT NULL AND ${table.revocationReason} IS NOT NULL)`,
+    ),
+  ],
+);
+
+export const channelSocialLinks = sqliteTable(
+  "channel_social_links",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull(),
+    label: text("label").notNull(),
+    handle: text("handle").notNull().default(""),
+    profileUrl: text("profile_url").notNull(),
+    visibility: text("visibility").notNull().default("draft"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_social_links_channel_url_unique").on(
+      table.channelId,
+      table.profileUrl,
+    ),
+    index("channel_social_links_visibility_order_idx").on(
+      table.channelId,
+      table.visibility,
+      table.sortOrder,
+    ),
+    check(
+      "channel_social_links_provider_check",
+      sql`${table.provider} IN ('website', 'youtube', 'facebook', 'instagram', 'x', 'tiktok', 'rumble', 'twitch', 'linkedin')`,
+    ),
+    check(
+      "channel_social_links_visibility_check",
+      sql`${table.visibility} IN ('draft', 'pending_review', 'public', 'hidden')`,
+    ),
+  ],
+);
+
+export const channelSecretVersions = sqliteTable(
+  "channel_secret_versions",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    subjectType: text("subject_type").notNull(),
+    subjectId: text("subject_id").notNull(),
+    purpose: text("purpose").notNull(),
+    secretVersion: integer("secret_version").notNull(),
+    algorithm: text("algorithm").notNull().default("AES-256-GCM"),
+    kdf: text("kdf").notNull().default("HKDF-SHA-256"),
+    keyVersion: integer("key_version").notNull(),
+    kdfSalt: text("kdf_salt"),
+    iv: text("iv"),
+    aadSha256: text("aad_sha256").notNull(),
+    ciphertext: text("ciphertext"),
+    expiresAt: text("expires_at"),
+    createdBy: text("created_by").notNull(),
+    destroyedBy: text("destroyed_by"),
+    destroyedAt: text("destroyed_at"),
+    destructionReason: text("destruction_reason"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_secret_versions_subject_version_unique").on(
+      table.organizationId,
+      table.channelId,
+      table.subjectType,
+      table.subjectId,
+      table.purpose,
+      table.secretVersion,
+    ),
+    index("channel_secret_versions_subject_idx").on(
+      table.channelId,
+      table.subjectType,
+      table.subjectId,
+      table.purpose,
+    ),
+    check(
+      "channel_secret_versions_subject_type_check",
+      sql`${table.subjectType} IN ('distribution_connection', 'distribution_destination', 'oauth_state', 'live_event')`,
+    ),
+    check(
+      "channel_secret_versions_purpose_check",
+      sql`${table.purpose} IN ('oauth_token_bundle', 'pkce_verifier', 'rtmp_stream_key', 'live_ingest_key')`,
+    ),
+    check(
+      "channel_secret_versions_algorithm_check",
+      sql`${table.algorithm} = 'AES-256-GCM' AND ${table.kdf} = 'HKDF-SHA-256'`,
+    ),
+    check(
+      "channel_secret_versions_version_check",
+      sql`${table.secretVersion} >= 1 AND ${table.keyVersion} >= 1`,
+    ),
+    check(
+      "channel_secret_versions_aad_sha256_check",
+      sql`length(${table.aadSha256}) = 64 AND ${table.aadSha256} = lower(${table.aadSha256})`,
+    ),
+    check(
+      "channel_secret_versions_sealed_or_destroyed_check",
+      sql`(
+        ${table.ciphertext} IS NOT NULL AND ${table.kdfSalt} IS NOT NULL AND ${table.iv} IS NOT NULL
+        AND ${table.destroyedBy} IS NULL AND ${table.destroyedAt} IS NULL AND ${table.destructionReason} IS NULL
+      ) OR (
+        ${table.ciphertext} IS NULL AND ${table.kdfSalt} IS NULL AND ${table.iv} IS NULL
+        AND ${table.destroyedBy} IS NOT NULL AND ${table.destroyedAt} IS NOT NULL AND ${table.destructionReason} IS NOT NULL
+      )`,
+    ),
+  ],
+);
+
+export const channelDistributionConnections = sqliteTable(
+  "channel_distribution_connections",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull(),
+    displayName: text("display_name").notNull(),
+    authMode: text("auth_mode").notNull(),
+    status: text("status").notNull().default("not_connected"),
+    externalAccountRef: text("external_account_ref"),
+    externalAccountLabel: text("external_account_label"),
+    profileUrl: text("profile_url"),
+    scopesJson: text("scopes_json").notNull().default("[]"),
+    capabilitiesJson: text("capabilities_json").notNull().default("[]"),
+    currentSecretRef: text("current_secret_ref").references(() => channelSecretVersions.id, {
+      onDelete: "restrict",
+    }),
+    tokenExpiresAt: text("token_expires_at"),
+    lastVerifiedAt: text("last_verified_at"),
+    lastErrorCode: text("last_error_code"),
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    revokedBy: text("revoked_by"),
+    revokedAt: text("revoked_at"),
+    revocationReason: text("revocation_reason"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("channel_distribution_connections_channel_status_idx").on(
+      table.channelId,
+      table.status,
+      table.provider,
+    ),
+    uniqueIndex("channel_distribution_connections_external_unique")
+      .on(table.organizationId, table.provider, table.externalAccountRef)
+      .where(sql`${table.externalAccountRef} IS NOT NULL`),
+    check(
+      "channel_distribution_connections_provider_check",
+      sql`${table.provider} IN ('youtube', 'facebook', 'instagram', 'x', 'tiktok', 'rumble', 'twitch', 'custom_rtmp')`,
+    ),
+    check(
+      "channel_distribution_connections_auth_mode_check",
+      sql`${table.authMode} IN ('oauth', 'manual_live')`,
+    ),
+    check(
+      "channel_distribution_connections_provider_auth_check",
+      sql`(${table.provider} = 'custom_rtmp' AND ${table.authMode} = 'manual_live')
+        OR (${table.provider} <> 'custom_rtmp' AND ${table.authMode} IN ('oauth', 'manual_live'))`,
+    ),
+    check(
+      "channel_distribution_connections_status_check",
+      sql`${table.status} IN ('not_connected', 'authorization_pending', 'connected', 'reauthorization_required', 'revocation_pending', 'error', 'revoked')`,
+    ),
+    check(
+      "channel_distribution_connections_revocation_check",
+      sql`${table.status} <> 'revoked' OR (${table.revokedBy} IS NOT NULL AND ${table.revokedAt} IS NOT NULL AND ${table.revocationReason} IS NOT NULL)`,
+    ),
+  ],
+);
+
+export const channelDistributionDestinations = sqliteTable(
+  "channel_distribution_destinations",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    connectionId: text("connection_id")
+      .notNull()
+      .references(() => channelDistributionConnections.id, { onDelete: "restrict" }),
+    externalDestinationRef: text("external_destination_ref").notNull(),
+    destinationType: text("destination_type").notNull(),
+    displayName: text("display_name").notNull(),
+    profileUrl: text("profile_url"),
+    capabilitiesJson: text("capabilities_json").notNull().default("[]"),
+    secretRef: text("secret_ref").references(() => channelSecretVersions.id, {
+      onDelete: "restrict",
+    }),
+    status: text("status").notNull().default("draft"),
+    lastVerifiedAt: text("last_verified_at"),
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_distribution_destinations_external_unique").on(
+      table.connectionId,
+      table.externalDestinationRef,
+    ),
+    index("channel_distribution_destinations_status_idx").on(
+      table.channelId,
+      table.status,
+      table.destinationType,
+    ),
+    check(
+      "channel_distribution_destinations_type_check",
+      sql`${table.destinationType} IN ('channel', 'page', 'profile', 'live_endpoint', 'custom_rtmp')`,
+    ),
+    check(
+      "channel_distribution_destinations_status_check",
+      sql`${table.status} IN ('draft', 'pending_review', 'ready', 'disabled', 'revoked')`,
+    ),
+  ],
+);
+
+export const channelOauthStates = sqliteTable(
+  "channel_oauth_states",
+  {
+    id: text("id").primaryKey(),
+    stateSha256: text("state_sha256").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    connectionId: text("connection_id")
+      .notNull()
+      .references(() => channelDistributionConnections.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull(),
+    initiatedBy: text("initiated_by").notNull(),
+    returnTo: text("return_to").notNull().default("/brand-studio"),
+    pkceSecretRef: text("pkce_secret_ref").references(() => channelSecretVersions.id, {
+      onDelete: "restrict",
+    }),
+    status: text("status").notNull().default("pending"),
+    expiresAt: text("expires_at").notNull(),
+    consumedAt: text("consumed_at"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_oauth_states_hash_unique").on(table.stateSha256),
+    index("channel_oauth_states_actor_expiry_idx").on(
+      table.initiatedBy,
+      table.status,
+      table.expiresAt,
+    ),
+    check(
+      "channel_oauth_states_provider_check",
+      sql`${table.provider} IN ('youtube', 'facebook', 'instagram', 'x', 'tiktok', 'rumble', 'twitch')`,
+    ),
+    check(
+      "channel_oauth_states_status_check",
+      sql`${table.status} IN ('pending', 'consumed', 'expired', 'revoked')`,
+    ),
+    check(
+      "channel_oauth_states_hash_check",
+      sql`length(${table.stateSha256}) = 64 AND ${table.stateSha256} = lower(${table.stateSha256})`,
+    ),
+    check(
+      "channel_oauth_states_consumed_check",
+      sql`(${table.status} = 'consumed' AND ${table.consumedAt} IS NOT NULL)
+        OR (${table.status} <> 'consumed' AND ${table.consumedAt} IS NULL)`,
+    ),
   ],
 );
 
@@ -946,6 +1374,333 @@ export const liveEventDestinations = sqliteTable(
     uniqueIndex("live_event_destinations_event_target_unique").on(
       table.liveEventId,
       table.destinationId,
+    ),
+  ],
+);
+
+export const mediaDistributionPlans = sqliteTable(
+  "media_distribution_plans",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    mediaId: text("media_id").references(() => officialChannelMedia.id, {
+      onDelete: "restrict",
+    }),
+    liveEventId: text("live_event_id").references(() => liveEvents.id, {
+      onDelete: "restrict",
+    }),
+    distributionKind: text("distribution_kind").notNull(),
+    status: text("status").notNull().default("draft"),
+    currentVersionNumber: integer("current_version_number").notNull().default(0),
+    automaticDispatch: integer("automatic_dispatch", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    cancelledBy: text("cancelled_by"),
+    cancelledAt: text("cancelled_at"),
+    cancellationReason: text("cancellation_reason"),
+    revokedBy: text("revoked_by"),
+    revokedAt: text("revoked_at"),
+    revocationReason: text("revocation_reason"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("media_distribution_plans_channel_status_idx").on(
+      table.channelId,
+      table.status,
+      table.updatedAt,
+    ),
+    index("media_distribution_plans_media_idx").on(table.mediaId),
+    index("media_distribution_plans_live_event_idx").on(table.liveEventId),
+    check(
+      "media_distribution_plans_kind_check",
+      sql`${table.distributionKind} IN ('vod_publish', 'live_simulcast')`,
+    ),
+    check(
+      "media_distribution_plans_status_check",
+      sql`${table.status} IN ('draft', 'pending_review', 'approved', 'rejected', 'awaiting_final_confirmation', 'confirmed', 'scheduled', 'ready_for_dispatch', 'cancelled', 'revoked')`,
+    ),
+    check(
+      "media_distribution_plans_source_check",
+      sql`(
+        ${table.distributionKind} = 'vod_publish' AND ${table.mediaId} IS NOT NULL AND ${table.liveEventId} IS NULL
+      ) OR (
+        ${table.distributionKind} = 'live_simulcast' AND ${table.liveEventId} IS NOT NULL AND ${table.mediaId} IS NULL
+      )`,
+    ),
+    check(
+      "media_distribution_plans_manual_dispatch_check",
+      sql`${table.automaticDispatch} = 0`,
+    ),
+    check(
+      "media_distribution_plans_version_check",
+      sql`${table.currentVersionNumber} >= 0 AND ${table.version} >= 1`,
+    ),
+    check(
+      "media_distribution_plans_cancellation_check",
+      sql`${table.status} <> 'cancelled' OR (${table.cancelledBy} IS NOT NULL AND ${table.cancelledAt} IS NOT NULL AND ${table.cancellationReason} IS NOT NULL)`,
+    ),
+    check(
+      "media_distribution_plans_revocation_check",
+      sql`${table.status} <> 'revoked' OR (${table.revokedBy} IS NOT NULL AND ${table.revokedAt} IS NOT NULL AND ${table.revocationReason} IS NOT NULL)`,
+    ),
+  ],
+);
+
+export const mediaDistributionPlanVersions = sqliteTable(
+  "media_distribution_plan_versions",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    planId: text("plan_id")
+      .notNull()
+      .references(() => mediaDistributionPlans.id, { onDelete: "restrict" }),
+    revisionNumber: integer("revision_number").notNull(),
+    destinationTitle: text("destination_title").notNull(),
+    destinationDescription: text("destination_description").notNull().default(""),
+    privacyStatus: text("privacy_status").notNull().default("private"),
+    scheduledFor: text("scheduled_for"),
+    timezone: text("timezone").notNull().default("UTC"),
+    screeningStatus: text("screening_status").notNull().default("not_screened"),
+    screeningPolicyVersion: text("screening_policy_version").notNull().default(""),
+    screeningResultJson: text("screening_result_json").notNull().default("{}"),
+    snapshotJson: text("snapshot_json").notNull(),
+    snapshotSha256: text("snapshot_sha256").notNull(),
+    destinationSetSha256: text("destination_set_sha256").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("media_distribution_plan_versions_plan_revision_unique").on(
+      table.planId,
+      table.revisionNumber,
+    ),
+    index("media_distribution_plan_versions_channel_created_idx").on(
+      table.channelId,
+      table.createdAt,
+    ),
+    check(
+      "media_distribution_plan_versions_revision_check",
+      sql`${table.revisionNumber} >= 1`,
+    ),
+    check(
+      "media_distribution_plan_versions_privacy_check",
+      sql`${table.privacyStatus} IN ('private', 'unlisted', 'public')`,
+    ),
+    check(
+      "media_distribution_plan_versions_screening_check",
+      sql`${table.screeningStatus} IN ('not_screened', 'passed', 'warning', 'blocked')`,
+    ),
+    check(
+      "media_distribution_plan_versions_snapshot_hash_check",
+      sql`length(${table.snapshotSha256}) = 64 AND ${table.snapshotSha256} = lower(${table.snapshotSha256})`,
+    ),
+    check(
+      "media_distribution_plan_versions_destination_hash_check",
+      sql`length(${table.destinationSetSha256}) = 64 AND ${table.destinationSetSha256} = lower(${table.destinationSetSha256})`,
+    ),
+  ],
+);
+
+export const mediaDistributionPlanVersionDestinations = sqliteTable(
+  "media_distribution_plan_version_destinations",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    planVersionId: text("plan_version_id")
+      .notNull()
+      .references(() => mediaDistributionPlanVersions.id, { onDelete: "restrict" }),
+    destinationId: text("destination_id")
+      .notNull()
+      .references(() => channelDistributionDestinations.id, { onDelete: "restrict" }),
+    position: integer("position").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("media_distribution_plan_version_destinations_unique").on(
+      table.planVersionId,
+      table.destinationId,
+    ),
+    index("media_distribution_plan_version_destinations_destination_idx").on(
+      table.destinationId,
+    ),
+    check(
+      "media_distribution_plan_version_destinations_position_check",
+      sql`${table.position} >= 0`,
+    ),
+  ],
+);
+
+export const mediaDistributionApprovalEvents = sqliteTable(
+  "media_distribution_approval_events",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    planId: text("plan_id")
+      .notNull()
+      .references(() => mediaDistributionPlans.id, { onDelete: "restrict" }),
+    planVersionId: text("plan_version_id")
+      .notNull()
+      .references(() => mediaDistributionPlanVersions.id, { onDelete: "restrict" }),
+    eventType: text("event_type").notNull(),
+    supersedesApprovalId: text("supersedes_approval_id"),
+    actorEmail: text("actor_email").notNull(),
+    actorRole: text("actor_role").notNull(),
+    policyVersion: text("policy_version").notNull(),
+    evidenceSha256: text("evidence_sha256").notNull(),
+    reasonCodesJson: text("reason_codes_json").notNull().default("[]"),
+    notes: text("notes").notNull().default(""),
+    requestId: text("request_id").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    foreignKey({
+      name: "media_distribution_approval_events_supersedes_fk",
+      columns: [table.supersedesApprovalId],
+      foreignColumns: [table.id],
+    }).onDelete("restrict"),
+    uniqueIndex("media_distribution_approval_events_terminal_unique")
+      .on(table.planVersionId)
+      .where(sql`${table.eventType} IN ('approved', 'rejected')`),
+    uniqueIndex("media_distribution_approval_events_supersedes_unique")
+      .on(table.supersedesApprovalId)
+      .where(sql`${table.supersedesApprovalId} IS NOT NULL`),
+    uniqueIndex("media_distribution_approval_events_request_unique").on(
+      table.organizationId,
+      table.requestId,
+    ),
+    index("media_distribution_approval_events_plan_created_idx").on(
+      table.planId,
+      table.createdAt,
+    ),
+    check(
+      "media_distribution_approval_events_type_check",
+      sql`${table.eventType} IN ('approved', 'rejected', 'revoked')`,
+    ),
+    check(
+      "media_distribution_approval_events_role_check",
+      sql`${table.actorRole} = 'platform_owner'`,
+    ),
+    check(
+      "media_distribution_approval_events_supersedes_check",
+      sql`(${table.eventType} = 'revoked' AND ${table.supersedesApprovalId} IS NOT NULL) OR (${table.eventType} <> 'revoked' AND ${table.supersedesApprovalId} IS NULL)`,
+    ),
+    check(
+      "media_distribution_approval_events_evidence_hash_check",
+      sql`length(${table.evidenceSha256}) = 64 AND ${table.evidenceSha256} = lower(${table.evidenceSha256})`,
+    ),
+  ],
+);
+
+export const mediaDistributionFinalConfirmations = sqliteTable(
+  "media_distribution_final_confirmations",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    planId: text("plan_id")
+      .notNull()
+      .references(() => mediaDistributionPlans.id, { onDelete: "restrict" }),
+    planVersionId: text("plan_version_id")
+      .notNull()
+      .references(() => mediaDistributionPlanVersions.id, { onDelete: "restrict" }),
+    approvalEventId: text("approval_event_id")
+      .notNull()
+      .references(() => mediaDistributionApprovalEvents.id, { onDelete: "restrict" }),
+    actorEmail: text("actor_email").notNull(),
+    actorRole: text("actor_role").notNull(),
+    snapshotSha256: text("snapshot_sha256").notNull(),
+    destinationSetSha256: text("destination_set_sha256").notNull(),
+    scheduledFor: text("scheduled_for"),
+    confirmationSha256: text("confirmation_sha256").notNull(),
+    requestId: text("request_id").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("media_distribution_final_confirmations_version_unique").on(
+      table.planVersionId,
+    ),
+    uniqueIndex("media_distribution_final_confirmations_request_unique").on(
+      table.organizationId,
+      table.requestId,
+    ),
+    index("media_distribution_final_confirmations_plan_created_idx").on(
+      table.planId,
+      table.createdAt,
+    ),
+    check(
+      "media_distribution_final_confirmations_role_check",
+      sql`${table.actorRole} = 'brand_admin'`,
+    ),
+    check(
+      "media_distribution_final_confirmations_hashes_check",
+      sql`length(${table.snapshotSha256}) = 64 AND ${table.snapshotSha256} = lower(${table.snapshotSha256})
+        AND length(${table.destinationSetSha256}) = 64 AND ${table.destinationSetSha256} = lower(${table.destinationSetSha256})
+        AND length(${table.confirmationSha256}) = 64 AND ${table.confirmationSha256} = lower(${table.confirmationSha256})`,
+    ),
+  ],
+);
+
+export const channelAuditEvents = sqliteTable(
+  "channel_audit_events",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    actorEmail: text("actor_email").notNull(),
+    actorRole: text("actor_role").notNull(),
+    action: text("action").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    requestId: text("request_id").notNull(),
+    payloadJson: text("payload_json").notNull().default("{}"),
+    payloadSha256: text("payload_sha256").notNull(),
+    occurredAt: text("occurred_at").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("channel_audit_events_channel_occurred_idx").on(
+      table.channelId,
+      table.occurredAt,
+    ),
+    index("channel_audit_events_org_occurred_idx").on(
+      table.organizationId,
+      table.occurredAt,
+    ),
+    check(
+      "channel_audit_events_payload_hash_check",
+      sql`length(${table.payloadSha256}) = 64 AND ${table.payloadSha256} = lower(${table.payloadSha256})`,
     ),
   ],
 );

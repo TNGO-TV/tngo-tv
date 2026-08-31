@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { launchManufacturerChannels } from "../../../lib/domain/manufacturer-channels";
 import { BrandContactForm } from "../brand-contact-form";
+import { BrandSocialLinks } from "../brand-social-links";
 import { OfficialMediaLibrary } from "../official-media-library";
 import "./hardy.css";
 
@@ -32,6 +33,7 @@ export default function HardyChannel() {
       </nav>
 
       <OfficialMediaLibrary slug="hardy-rifles" brandName="Hardy Rifles" disclosure="From Hardy Rifles’s official channel." />
+      <BrandSocialLinks slug="hardy-rifles" brandName="Hardy Rifles" />
 
       <div id="hardy-contact">
         <BrandContactForm

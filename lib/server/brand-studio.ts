@@ -1,0 +1,260 @@
+import { getD1 } from "../../db";
+import { sha256Hex } from "./crypto";
+import { apiError, actorEmail, actorUserId, requireSameOrigin, requestId } from "./request";
+
+export type BrandStudioRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
+
+export type BrandStudioChannel = {
+  id: string;
+  slug: string;
+  name: string;
+  role: BrandStudioRole;
+};
+
+type BrandStudioPrincipal = {
+  actor: string;
+  organizationId: "org_tngo";
+  isOwner: boolean;
+  channels: BrandStudioChannel[];
+};
+
+const roleWeight: Record<BrandStudioRole, number> = {
+  brand_viewer: 1,
+  brand_editor: 2,
+  brand_admin: 3,
+  owner: 4,
+};
+
+export async function brandStudioAccessForEmail(
+  email: string,
+  accountUserId = "",
+): Promise<BrandStudioPrincipal | null> {
+  const actor = email.trim().toLowerCase();
+  if (!actor) return null;
+
+  const db = getD1();
+  const owner = await db
+    .prepare(`
+      SELECT 1 AS allowed
+      FROM organization_memberships
+      WHERE organization_id = 'org_tngo' AND user_email = ?
+        AND status = 'active' AND role IN ('owner', 'platform_owner')
+      LIMIT 1
+    `)
+    .bind(actor)
+    .first<{ allowed: number }>();
+
+  let channels: BrandStudioChannel[];
+  if (owner) {
+    const rows = await db
+      .prepare(`
+          SELECT id, slug, name
+          FROM channels
+          WHERE organization_id = 'org_tngo'
+            AND channel_type = 'manufacturer'
+            AND verification_status = 'verified'
+            AND publishing_status = 'active'
+          ORDER BY name ASC
+        `)
+      .all<{ id: string; slug: string; name: string }>();
+    channels = rows.results.map((row) => ({ ...row, role: "owner" }));
+  } else if (accountUserId) {
+    const rows = await db
+      .prepare(`
+          SELECT c.id, c.slug, c.name, cm.role
+          FROM channel_memberships cm
+          JOIN channels c
+            ON c.id = cm.channel_id
+           AND c.organization_id = cm.organization_id
+          WHERE cm.organization_id = 'org_tngo'
+             AND cm.user_email = ?
+             AND cm.account_user_id = ?
+            AND cm.status = 'active'
+            AND c.channel_type = 'manufacturer'
+            AND c.verification_status = 'verified'
+            AND c.publishing_status = 'active'
+          ORDER BY c.name ASC
+        `)
+      .bind(actor, accountUserId)
+      .all<{ id: string; slug: string; name: string; role: Exclude<BrandStudioRole, "owner"> }>();
+    channels = rows.results.map((row) => ({ ...row, role: row.role }));
+  } else {
+    channels = [];
+  }
+
+  if (!owner && channels.length === 0) return null;
+
+  return {
+    actor,
+    organizationId: "org_tngo",
+    isOwner: Boolean(owner),
+    channels,
+  };
+}
+
+export async function requireBrandStudio(
+  request: Request,
+  options: { sameOrigin?: boolean } = {},
+) {
+  if (options.sameOrigin) {
+    const originError = requireSameOrigin(request);
+    if (originError) return { principal: null, response: originError } as const;
+  }
+
+  const actor = actorEmail(request);
+  if (!actor) {
+    return {
+      principal: null,
+      response: apiError("BRAND_STUDIO_AUTHENTICATION_REQUIRED", "Sign in to open Brand Studio.", 401),
+    } as const;
+  }
+
+  const principal = await brandStudioAccessForEmail(actor, actorUserId(request));
+  if (!principal) {
+    return {
+      principal: null,
+      response: apiError(
+        "BRAND_STUDIO_ACCESS_REQUIRED",
+        "This account has not been activated for a verified brand channel.",
+        403,
+      ),
+    } as const;
+  }
+
+  return { principal, response: null } as const;
+}
+
+export async function requireBrandChannel(
+  request: Request,
+  channelSlug: string,
+  minimumRole: BrandStudioRole = "brand_viewer",
+  options: { sameOrigin?: boolean } = {},
+) {
+  const auth = await requireBrandStudio(request, options);
+  if (auth.response) return { principal: null, channel: null, response: auth.response } as const;
+
+  const channel = auth.principal.channels.find((candidate) => candidate.slug === channelSlug);
+  if (!channel) {
+    return {
+      principal: null,
+      channel: null,
+      response: apiError("BRAND_CHANNEL_FORBIDDEN", "This brand channel is outside your access scope.", 403),
+    } as const;
+  }
+
+  if (roleWeight[channel.role] < roleWeight[minimumRole]) {
+    return {
+      principal: null,
+      channel: null,
+      response: apiError("BRAND_CHANNEL_ROLE_REQUIRED", "Your brand role cannot perform this action.", 403),
+    } as const;
+  }
+
+  return { principal: auth.principal, channel, response: null } as const;
+}
+
+export async function readBoundedJson<T>(request: Request, maxBytes = 24 * 1024): Promise<T> {
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    throw new BrandStudioInputError("REQUEST_TOO_LARGE", "The request is too large.", 413);
+  }
+
+  if (!request.body) throw new BrandStudioInputError("JSON_REQUIRED", "A JSON body is required.");
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new BrandStudioInputError("REQUEST_TOO_LARGE", "The request is too large.", 413);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes)) as T;
+  } catch {
+    throw new BrandStudioInputError("INVALID_JSON", "The request body is not valid JSON.");
+  }
+}
+
+export class BrandStudioInputError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly status = 400,
+  ) {
+    super(message);
+  }
+}
+
+export function brandStudioError(reason: unknown) {
+  if (reason instanceof BrandStudioInputError) {
+    return apiError(reason.code, reason.message, reason.status);
+  }
+  return apiError("BRAND_STUDIO_REQUEST_FAILED", "Brand Studio could not complete the request.", 500);
+}
+
+type ChannelAuditInput = {
+  actor: string;
+  channelId: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  actorRole?: BrandStudioRole;
+  request: Request;
+  payload?: Record<string, unknown>;
+  guard?: {
+    clause: string;
+    binds: Array<string | number | null>;
+  };
+};
+
+export async function channelAuditStatement(db: D1Database, input: ChannelAuditInput) {
+  const now = new Date().toISOString();
+  const payloadJson = JSON.stringify(input.payload ?? {});
+  const payloadSha256 = await sha256Hex(payloadJson);
+  const guardClause = input.guard ? ` WHERE ${input.guard.clause}` : "";
+  const statement = db
+    .prepare(`
+      INSERT INTO channel_audit_events
+        (id, organization_id, channel_id, actor_email, actor_role, action,
+         entity_type, entity_id, request_id, payload_json, payload_sha256,
+         occurred_at, created_at)
+      SELECT ?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${guardClause}
+    `)
+    .bind(
+      `channel_audit_${crypto.randomUUID()}`,
+      input.channelId,
+      input.actor,
+      input.actorRole ?? "brand_viewer",
+      input.action,
+      input.entityType,
+      input.entityId,
+      requestId(input.request),
+      payloadJson,
+      payloadSha256,
+      now,
+      now,
+      ...(input.guard?.binds ?? []),
+    );
+  return statement;
+}
+
+export async function writeChannelAudit(input: ChannelAuditInput) {
+  await (await channelAuditStatement(getD1(), input)).run();
+}

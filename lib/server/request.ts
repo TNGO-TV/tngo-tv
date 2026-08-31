@@ -5,6 +5,11 @@ export function actorEmail(request: Request) {
   return request.headers.get("oai-authenticated-user-email")?.trim().toLowerCase() ?? "";
 }
 
+export function actorUserId(request: Request) {
+  const value = request.headers.get("oai-authenticated-user-id")?.trim() ?? "";
+  return value.length > 0 && value.length <= 200 ? value : "";
+}
+
 export type ViewerPrincipal = {
   userEmail: string;
   authType: "browser" | "device";

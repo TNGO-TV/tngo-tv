@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../../lib/server/founding-brand-channels";
 import { BrandContactForm } from "../brand-contact-form";
+import { BrandSocialLinks } from "../brand-social-links";
 import { OfficialMediaLibrary } from "../official-media-library";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +67,7 @@ export default async function OfficialBrandChannelPage({
       </section>
 
       <div id="official-films"><OfficialMediaLibrary slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></div>
+      <BrandSocialLinks slug={channel.slug} brandName={channel.name} />
 
       <div id="contact-the-brand">
         <BrandContactForm

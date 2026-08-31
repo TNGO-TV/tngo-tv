@@ -1,0 +1,854 @@
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+type BrandRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
+
+type SessionChannel = {
+  id: string;
+  slug: string;
+  name: string;
+  role: BrandRole;
+};
+
+type SessionPayload = {
+  actor: string | { email?: string; displayName?: string; name?: string };
+  isOwner: boolean;
+  channels: SessionChannel[];
+  config?: {
+    youtubeOauth?: boolean;
+    youtubeOAuthConfigured?: boolean;
+    youtubeConfigured?: boolean;
+    secureCredentialVault?: boolean;
+    socialDispatchEnabled?: boolean;
+    dispatchEnabled?: boolean;
+  };
+};
+
+type ChannelRecord = {
+  id: string;
+  slug: string;
+  name: string;
+  role?: BrandRole;
+  officialChannelDisclosure?: string | null;
+};
+
+type MediaRecord = {
+  id: string;
+  title: string;
+  kind?: string;
+  mediaKind?: string;
+  orientation?: string;
+  durationSeconds?: number | null;
+  archiveStatus?: string | null;
+  playbackStatus?: string | null;
+  processingStatus?: string | null;
+  releaseStatus?: string | null;
+  distributionStatus?: string | null;
+  readyForDistribution?: boolean | number;
+  distributionReady?: boolean | number;
+  thumbnailUrl?: string | null;
+  posterUrl?: string | null;
+  artworkUrl?: string | null;
+};
+
+type SocialLinkRecord = {
+  id: string;
+  provider: string;
+  label: string;
+  handle?: string | null;
+  profileUrl?: string | null;
+  url?: string | null;
+  visibility?: string;
+  status?: string;
+  version?: number;
+};
+
+type ConnectionRecord = {
+  id: string;
+  provider: string;
+  name?: string | null;
+  displayName?: string | null;
+  status: string;
+  authMode?: string | null;
+  version: number;
+};
+
+type DestinationRecord = {
+  id: string;
+  provider: string;
+  name?: string | null;
+  label?: string | null;
+  status: string;
+  connectionId?: string | null;
+  destinationType?: string | null;
+  capabilities?: string[];
+  profileUrl?: string | null;
+  version?: number;
+};
+
+type ReviewRecord = {
+  status?: string | null;
+  actor?: string | null;
+  createdAt?: string | null;
+};
+
+type PlanRecord = {
+  id: string;
+  title: string;
+  description?: string | null;
+  status: string;
+  distributionKind: "vod_publish" | "live_simulcast";
+  version?: number;
+  revisionNumber?: number;
+  mediaId?: string | null;
+  mediaTitle?: string | null;
+  media?: { id?: string; title?: string } | null;
+  destinationIds?: string[];
+  destinations?: Array<{ id?: string; name?: string; provider?: string; status?: string }>;
+  privacy?: string | null;
+  scheduledFor?: string | null;
+  screeningStatus?: string | null;
+  screeningFindings?: Array<{ code: string; destinationId?: string | null }>;
+  ownerApproval?: ReviewRecord | null;
+  finalConfirmation?: ReviewRecord | null;
+  destinationsReady?: boolean;
+  updatedAt?: string | null;
+};
+
+type ChannelPayload = {
+  channel: ChannelRecord;
+  media: MediaRecord[];
+  socialLinks: SocialLinkRecord[];
+  connections: ConnectionRecord[];
+  destinations: DestinationRecord[];
+  plans: PlanRecord[];
+};
+
+type ApiMessage = { message?: string; error?: { message?: string } };
+
+const emptyChannel: ChannelPayload = {
+  channel: { id: "", slug: "", name: "" },
+  media: [],
+  socialLinks: [],
+  connections: [],
+  destinations: [],
+  plans: [],
+};
+
+const profileProviders = [
+  ["website", "Website"],
+  ["youtube", "YouTube"],
+  ["facebook", "Facebook"],
+  ["instagram", "Instagram"],
+  ["x", "X"],
+  ["tiktok", "TikTok"],
+  ["rumble", "Rumble"],
+  ["twitch", "Twitch"],
+  ["linkedin", "LinkedIn"],
+] as const;
+
+const liveProviders = [
+  ["youtube", "YouTube Live"],
+  ["facebook", "Facebook Live"],
+  ["instagram", "Instagram Live"],
+  ["x", "X Live"],
+  ["tiktok", "TikTok Live"],
+  ["rumble", "Rumble Live"],
+  ["twitch", "Twitch Live"],
+  ["custom", "Other RTMPS / SRT destination"],
+] as const;
+
+function humanize(value: string | null | undefined) {
+  if (!value) return "Not configured";
+  return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function actorName(actor: SessionPayload["actor"] | undefined) {
+  if (!actor) return "Signed-in member";
+  if (typeof actor === "string") return actor;
+  return actor.displayName || actor.name || actor.email || "Signed-in member";
+}
+
+function formatDate(value: string | null | undefined) {
+  if (!value) return "Not scheduled";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(parsed);
+}
+
+function formatDuration(seconds: number | null | undefined) {
+  if (!seconds || seconds < 1) return null;
+  const minutes = Math.floor(seconds / 60);
+  const remainder = Math.round(seconds % 60);
+  return `${minutes}:${String(remainder).padStart(2, "0")}`;
+}
+
+function safeArtwork(record: MediaRecord) {
+  const candidate = record.thumbnailUrl || record.posterUrl || record.artworkUrl || "";
+  return candidate.startsWith("/") && !candidate.startsWith("//") ? candidate : null;
+}
+
+function safeProfileUrl(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function isReadyMedia(media: MediaRecord) {
+  if (typeof media.readyForDistribution === "boolean") return media.readyForDistribution;
+  if (typeof media.readyForDistribution === "number") return media.readyForDistribution === 1;
+  if (typeof media.distributionReady === "boolean") return media.distributionReady;
+  if (typeof media.distributionReady === "number") return media.distributionReady === 1;
+  const distribution = String(media.distributionStatus || "").toLowerCase();
+  if (["ready", "verified", "validated"].includes(distribution)) return true;
+  const archive = String(media.archiveStatus || "").toLowerCase();
+  const processing = String(media.processingStatus || media.playbackStatus || "").toLowerCase();
+  return ["ready", "verified", "validated"].includes(archive) && ["ready", "completed", "stream_ready"].includes(processing);
+}
+
+function isAvailableDestination(destination: DestinationRecord) {
+  const status = destination.status.toLowerCase();
+  return ["ready", "connected", "active", "enabled", "available"].includes(status);
+}
+
+function planProgress(plan: PlanRecord) {
+  const status = plan.status.toLowerCase();
+  const screening = String(plan.screeningStatus || "").toLowerCase();
+  const approval = String(plan.ownerApproval?.status || "").toLowerCase();
+  const confirmation = String(plan.finalConfirmation?.status || "").toLowerCase();
+  const screened = ["passed", "warning", "screened"].includes(screening) || ["screened", "plan_approved", "approved", "final_confirmed", "confirmed", "ready"].includes(status);
+  const approved = ["approved", "accepted"].includes(approval) || ["plan_approved", "approved", "final_confirmed", "confirmed", "ready"].includes(status);
+  const confirmed = ["confirmed", "accepted"].includes(confirmation) || ["final_confirmed", "confirmed", "ready"].includes(status);
+  return { screened, approved, confirmed };
+}
+
+async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    ...init,
+    cache: "no-store",
+    headers: {
+      accept: "application/json",
+      ...(init?.body ? { "content-type": "application/json" } : {}),
+      ...init?.headers,
+    },
+  });
+  let payload: (T & ApiMessage) | ApiMessage = {};
+  try {
+    payload = (await response.json()) as T & ApiMessage;
+  } catch {
+    // A failed upstream may not return JSON. The status-safe message below is still used.
+  }
+  if (!response.ok) {
+    throw new Error(payload.message || payload.error?.message || "Brand Studio could not complete that request.");
+  }
+  return payload as T;
+}
+
+function ProviderMark({ provider }: { provider: string }) {
+  const letters: Record<string, string> = { youtube: "YT", facebook: "f", instagram: "IG", x: "X", custom: "↗" };
+  return <span className={`bsProviderMark bsProvider-${provider.toLowerCase()}`} aria-hidden="true">{letters[provider.toLowerCase()] || provider.slice(0, 2).toUpperCase()}</span>;
+}
+
+function StatusPill({ status }: { status: string }) {
+  const normalized = status.toLowerCase();
+  const good = ["ready", "connected", "active", "enabled", "available", "public", "approved", "confirmed", "screened", "verified"].includes(normalized);
+  const caution = ["pending_review", "submitted", "warning", "draft", "screening"].includes(normalized);
+  return <span className={`bsStatus ${good ? "isGood" : caution ? "isCaution" : ""}`}>{humanize(status)}</span>;
+}
+
+export default function BrandStudioPage() {
+  const loadSequence = useRef(0);
+  const [session, setSession] = useState<SessionPayload | null>(null);
+  const [selectedSlug, setSelectedSlug] = useState("");
+  const [data, setData] = useState<ChannelPayload>(emptyChannel);
+  const [loadingSession, setLoadingSession] = useState(true);
+  const [loadingChannel, setLoadingChannel] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const [socialProvider, setSocialProvider] = useState("youtube");
+  const [socialLabel, setSocialLabel] = useState("");
+  const [socialUrl, setSocialUrl] = useState("");
+
+  const [manualProvider, setManualProvider] = useState("facebook");
+  const [manualName, setManualName] = useState("");
+  const [manualProtocol, setManualProtocol] = useState("rtmps");
+  const [manualServerUrl, setManualServerUrl] = useState("");
+  const [manualStreamKey, setManualStreamKey] = useState("");
+
+  const [planMediaId, setPlanMediaId] = useState("");
+  const [planDestinationIds, setPlanDestinationIds] = useState<string[]>([]);
+  const [planMode, setPlanMode] = useState<"vod" | "live">("vod");
+  const [planPrivacy, setPlanPrivacy] = useState("private");
+  const [planSchedule, setPlanSchedule] = useState("");
+  const [planTitle, setPlanTitle] = useState("");
+  const [planDescription, setPlanDescription] = useState("");
+
+  const loadChannel = useCallback(async (slug: string) => {
+    if (!slug) return;
+    const sequence = ++loadSequence.current;
+    setLoadingChannel(true);
+    setError("");
+    try {
+      const payload = await requestJson<ChannelPayload>(`/api/brand-studio/channels/${encodeURIComponent(slug)}`);
+      if (sequence !== loadSequence.current) return;
+      setData({
+        channel: payload.channel,
+        media: Array.isArray(payload.media) ? payload.media : [],
+        socialLinks: Array.isArray(payload.socialLinks) ? payload.socialLinks : [],
+        connections: Array.isArray(payload.connections) ? payload.connections : [],
+        destinations: Array.isArray(payload.destinations) ? payload.destinations : [],
+        plans: Array.isArray(payload.plans) ? payload.plans : [],
+      });
+    } catch (reason) {
+      if (sequence !== loadSequence.current) return;
+      setData(emptyChannel);
+      setError(reason instanceof Error ? reason.message : "This brand channel could not be loaded.");
+    } finally {
+      if (sequence === loadSequence.current) setLoadingChannel(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void requestJson<SessionPayload>("/api/brand-studio/session")
+      .then((payload) => {
+        if (!active) return;
+        const channels = Array.isArray(payload.channels) ? payload.channels : [];
+        setSession({ ...payload, channels });
+        const requested = new URLSearchParams(window.location.search).get("channel");
+        const firstSlug = channels.some((channel) => channel.slug === requested) ? String(requested) : channels[0]?.slug || "";
+        setSelectedSlug(firstSlug);
+      })
+      .catch((reason: unknown) => {
+        if (active) setError(reason instanceof Error ? reason.message : "Brand Studio could not be opened.");
+      })
+      .finally(() => {
+        if (active) setLoadingSession(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const outcome = url.searchParams.get("youtube");
+    if (!outcome) return;
+    const messages: Record<string, { kind: "notice" | "error"; text: string }> = {
+      pending_owner_review: { kind: "notice", text: "YouTube returned the selected channel. A TNGO owner must review its official identity before it becomes selectable." },
+      connection_failed: { kind: "error", text: "YouTube account linking did not complete. No destination was activated." },
+      state_expired: { kind: "error", text: "The YouTube linking window expired. Start a new secure connection." },
+      state_used: { kind: "error", text: "That YouTube linking request was already used. Start a new secure connection." },
+      access_required: { kind: "error", text: "This account no longer has access to that brand channel." },
+      not_connected: { kind: "error", text: "YouTube did not return a complete authorization response." },
+    };
+    const message = messages[outcome];
+    url.searchParams.delete("youtube");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    if (!message) return;
+
+    const feedbackTimer = window.setTimeout(() => {
+      if (message.kind === "notice") setNotice(message.text);
+      if (message.kind === "error") setError(message.text);
+    }, 0);
+    return () => window.clearTimeout(feedbackTimer);
+  }, []);
+
+  useEffect(() => {
+    // The state updates occur after the channel request resolves, not synchronously in this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (selectedSlug) void loadChannel(selectedSlug);
+  }, [loadChannel, selectedSlug]);
+
+  const selectedAccess = useMemo(
+    () => session?.channels.find((channel) => channel.slug === selectedSlug) || null,
+    [selectedSlug, session],
+  );
+  const role = selectedAccess?.role || data.channel.role || "brand_viewer";
+  const canEdit = role === "owner" || role === "brand_admin" || role === "brand_editor";
+  const canAdminister = role === "owner" || role === "brand_admin";
+  const youtubeConfigured = Boolean(session?.config?.youtubeOauth ?? session?.config?.youtubeOAuthConfigured ?? session?.config?.youtubeConfigured);
+  const credentialVaultConfigured = Boolean(session?.config?.secureCredentialVault);
+  const youtubeConnectionReady = youtubeConfigured && credentialVaultConfigured;
+  const dispatchEnabled = Boolean(session?.config?.socialDispatchEnabled ?? session?.config?.dispatchEnabled);
+  const readyMedia = data.media.filter(isReadyMedia);
+  const publicLinks = data.socialLinks.filter((link) => (link.visibility || link.status) === "public");
+  const readyDestinations = data.destinations.filter(isAvailableDestination);
+  const readyUnsentPlans = data.plans.filter((plan) => {
+    const state = planProgress(plan);
+    return (
+      plan.status.toLowerCase() === "confirmed" &&
+      plan.destinationsReady === true &&
+      Boolean(plan.destinations?.length) &&
+      plan.destinations?.every((destination) => destination.status === "ready") &&
+      state.screened &&
+      state.approved &&
+      state.confirmed &&
+      !dispatchEnabled
+    );
+  });
+
+  const changeChannel = (slug: string) => {
+    if (!slug || slug === selectedSlug || busy) return;
+    loadSequence.current += 1;
+    setNotice("");
+    setError("");
+    setData(emptyChannel);
+    setSelectedSlug(slug);
+    setSocialProvider("youtube");
+    setSocialLabel("");
+    setSocialUrl("");
+    setManualProvider("facebook");
+    setManualName("");
+    setManualProtocol("rtmps");
+    setManualServerUrl("");
+    setManualStreamKey("");
+    setPlanDestinationIds([]);
+    setPlanMediaId("");
+    setPlanMode("vod");
+    setPlanPrivacy("private");
+    setPlanSchedule("");
+    setPlanTitle("");
+    setPlanDescription("");
+    window.history.replaceState({}, "", `/brand-studio?channel=${encodeURIComponent(slug)}`);
+  };
+
+  const runMutation = async (key: string, action: () => Promise<string | void>) => {
+    setBusy(key);
+    setError("");
+    setNotice("");
+    try {
+      const message = await action();
+      await loadChannel(selectedSlug);
+      if (message) setNotice(message);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Brand Studio could not complete that request.");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const addSocialLink = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await runMutation("social", async () => {
+      await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/social-links`, {
+        method: "POST",
+        body: JSON.stringify({ provider: socialProvider, label: socialLabel.trim(), profileUrl: socialUrl.trim() }),
+      });
+      setSocialLabel("");
+      setSocialUrl("");
+      return session?.isOwner
+        ? "The profile link was saved for review. It is not public until explicitly approved."
+        : "The profile link was submitted to TNGO for review. It is not public yet.";
+    });
+  };
+
+  const reviewSocialLink = async (link: SocialLinkRecord, visibility: "public" | "hidden") => {
+    await runMutation(`social-${link.id}`, async () => {
+      await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/social-links/${encodeURIComponent(link.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ visibility, version: link.version }),
+      });
+      return visibility === "public" ? "The approved profile link can now appear on the public brand channel." : "The profile link is hidden from public view.";
+    });
+  };
+
+  const startYouTube = async () => {
+    setBusy("youtube");
+    setError("");
+    setNotice("");
+    try {
+      const result = await requestJson<{ authorizationUrl?: string; url?: string }>(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/youtube/start`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      const next = result.authorizationUrl || result.url;
+      if (!next) throw new Error("YouTube authorization could not be started.");
+      const parsed = new URL(next, window.location.origin);
+      if (parsed.protocol !== "https:" || parsed.hostname === window.location.hostname) {
+        throw new Error("YouTube authorization returned an invalid destination.");
+      }
+      window.location.assign(parsed.toString());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "YouTube authorization could not be started.");
+      setBusy("");
+    }
+  };
+
+  const reviewDestination = async (destination: DestinationRecord) => {
+    await runMutation(`destination-${destination.id}`, async () => {
+      await requestJson(
+        `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/destinations/${encodeURIComponent(destination.id)}/review`,
+        {
+          method: "POST",
+          body: JSON.stringify({ version: destination.version }),
+        },
+      );
+      return "The official account identity was owner-approved. It is ready for exact planning; nothing has been sent.";
+    });
+  };
+
+  const addManualConnection = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await runMutation("manual", async () => {
+      await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/connections/manual`, {
+        method: "POST",
+        body: JSON.stringify({
+          provider: manualProvider,
+          name: manualName.trim(),
+          protocol: manualProtocol,
+          serverUrl: manualServerUrl.trim(),
+          streamKey: manualStreamKey,
+        }),
+      });
+      setManualName("");
+      setManualServerUrl("");
+      setManualStreamKey("");
+      return "The secure destination was saved. Its stream credentials are sealed and are not shown in Brand Studio.";
+    });
+  };
+
+  const revokeConnection = async (connection: ConnectionRecord) => {
+    const reason = window.prompt(
+      "This permanently revokes the connection, removes its destinations from planning, and destroys every stored credential version. Enter a short audit reason (3–500 characters):",
+    );
+    if (reason === null) return;
+    const normalizedReason = reason.trim();
+    if (
+      normalizedReason.length < 3 ||
+      normalizedReason.length > 500 ||
+      /[\u0000-\u001f\u007f]/.test(normalizedReason)
+    ) {
+      setError("Enter a single-line revocation reason between 3 and 500 characters.");
+      return;
+    }
+
+    const revokedDestinationIds = new Set(
+      data.destinations
+        .filter((destination) => destination.connectionId === connection.id)
+        .map((destination) => destination.id),
+    );
+    await runMutation(`revoke-${connection.id}`, async () => {
+      await requestJson(
+        `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/connections/${encodeURIComponent(connection.id)}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            action: "revoke",
+            expectedVersion: connection.version,
+            reason: normalizedReason,
+          }),
+        },
+      );
+      setPlanDestinationIds((current) =>
+        current.filter((destinationId) => !revokedDestinationIds.has(destinationId)),
+      );
+      return "The connection was revoked, its destinations were removed from planning, and its stored credentials were permanently destroyed. Nothing was sent.";
+    });
+  };
+
+  const toggleDestination = (id: string) => {
+    setPlanDestinationIds((current) => current.includes(id) ? current.filter((candidate) => candidate !== id) : [...current, id]);
+  };
+
+  const selectPlanMedia = (id: string) => {
+    setPlanMediaId(id);
+    const selected = data.media.find((item) => item.id === id);
+    if (selected && !planTitle.trim()) setPlanTitle(selected.title);
+  };
+
+  const createPlan = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await runMutation("plan", async () => {
+      await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/plans`, {
+        method: "POST",
+        body: JSON.stringify({
+          mediaId: planMediaId,
+          destinationIds: planDestinationIds,
+          mode: planMode,
+          privacy: planPrivacy,
+          scheduledFor: planSchedule ? new Date(planSchedule).toISOString() : null,
+          title: planTitle.trim(),
+          description: planDescription.trim(),
+        }),
+      });
+      setPlanMediaId("");
+      setPlanDestinationIds([]);
+      setPlanMode("vod");
+      setPlanPrivacy("private");
+      setPlanSchedule("");
+      setPlanTitle("");
+      setPlanDescription("");
+      return "The distribution plan was saved as a draft. Nothing has been sent.";
+    });
+  };
+
+  const submitPlan = async (plan: PlanRecord) => {
+    await runMutation(`submit-${plan.id}`, async () => {
+      await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/plans/${encodeURIComponent(plan.id)}/submit`, {
+        method: "POST",
+        body: JSON.stringify({ version: plan.version }),
+      });
+      return "The exact plan version was submitted for screening and TNGO owner review. Nothing has been sent.";
+    });
+  };
+
+  const finalConfirmPlan = async (plan: PlanRecord) => {
+    await runMutation(`confirm-${plan.id}`, async () => {
+      await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/plans/${encodeURIComponent(plan.id)}/final-confirm`, {
+        method: "POST",
+        body: JSON.stringify({ version: plan.version }),
+      });
+      return "Final confirmation was recorded for this exact plan version. Screened and ready — not sent.";
+    });
+  };
+
+  const ownerApprovePlan = async (plan: PlanRecord) => {
+    await runMutation(`approve-${plan.id}`, async () => {
+      await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/plans/${encodeURIComponent(plan.id)}/owner-approve`, {
+        method: "POST",
+        body: JSON.stringify({ version: plan.version }),
+      });
+      return "TNGO owner approval was recorded for this exact plan version. Nothing has been sent.";
+    });
+  };
+
+  if (loadingSession) {
+    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><span>Opening private Brand Studio…</span></main>;
+  }
+
+  if (!session || session.channels.length === 0) {
+    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Brand Studio is not available</h1><p>{error || "This account has no active verified-brand channel."}</p><Link href="/">Return to TNGO TV</Link></main>;
+  }
+
+  return (
+    <main className="bsShell">
+      <aside className="bsRail">
+        <Link className="bsBrand" href="/" aria-label="TNGO TV home">
+          <img src="/tngo-logo.png" alt="TNGO" />
+          <span>BRAND STUDIO</span>
+        </Link>
+
+        <div className="bsChannelPicker">
+          <label htmlFor="brand-channel">Official channel</label>
+          <select id="brand-channel" value={selectedSlug} onChange={(event) => changeChannel(event.target.value)} disabled={Boolean(busy) || loadingChannel}>
+            {session.channels.map((channel) => <option value={channel.slug} key={channel.id}>{channel.name}</option>)}
+          </select>
+          <small><b>✓</b> TNGO Verified Brand</small>
+        </div>
+
+        <nav className="bsNav" aria-label="Brand Studio sections">
+          <a href="#overview">Overview</a>
+          <a href="#library">Media library</a>
+          <a href="#profiles">Public profiles</a>
+          <a href="#connections">Connections</a>
+          <a href="#distribution">Distribution plans</a>
+          <a href="#live">Live &amp; simulcast</a>
+        </nav>
+
+        <div className="bsRailFoot">
+          <span><i /> Private channel workspace</span>
+          <small>{humanize(role)} access</small>
+        </div>
+      </aside>
+
+      <section className="bsMain">
+        <header className="bsHeader">
+          <div>
+            <p>OFFICIAL CHANNEL OPERATIONS</p>
+            <h1>{selectedAccess?.name || data.channel.name || "Brand Studio"}</h1>
+          </div>
+          <div className="bsHeaderActions">
+            <span className="bsActor"><small>Signed in</small>{actorName(session.actor)}</span>
+            <Link href={`/manufacturers/${selectedSlug}`}>View public channel <b>↗</b></Link>
+          </div>
+        </header>
+
+        {error && <div className="bsAlert isError" role="alert"><b>Action needed</b><span>{error}</span></div>}
+        {notice && <div className="bsAlert isSuccess" role="status"><b>Saved</b><span>{notice}</span></div>}
+
+        <section className="bsTruthBanner" aria-label="Distribution safety status">
+          <div><span>CONTROLLED DISTRIBUTION</span><h2>Plan once. Choose every destination.</h2></div>
+          <p>Brand Studio prepares and screens exact media plans. Nothing is posted, syndicated or made live automatically.</p>
+          <strong>{dispatchEnabled ? "Dispatch controls enabled" : "PLANNING MODE · NOT SENT"}</strong>
+        </section>
+
+        <section className="bsMetrics" id="overview" aria-label="Channel overview">
+          <article><span>Channel media</span><strong>{loadingChannel ? "—" : data.media.length}</strong><small>Official-channel records</small></article>
+          <article><span>Ready to plan</span><strong>{loadingChannel ? "—" : readyMedia.length}</strong><small>Validated media only</small></article>
+          <article><span>Public profiles</span><strong>{loadingChannel ? "—" : publicLinks.length}</strong><small>Owner-approved links</small></article>
+          <article><span>Destinations</span><strong>{loadingChannel ? "—" : readyDestinations.length}</strong><small>Reported ready by API</small></article>
+        </section>
+
+        {readyUnsentPlans.length > 0 && (
+          <div className="bsReadyUnsent" role="status"><span>✓</span><div><strong>Screened and ready — not sent</strong><small>{readyUnsentPlans.length} fully confirmed plan{readyUnsentPlans.length === 1 ? "" : "s"} remain under TNGO control.</small></div></div>
+        )}
+
+        <section className="bsPanel bsLibrary" id="library">
+          <div className="bsPanelHead">
+            <div><p>CHANNEL LIBRARY</p><h2>Know what is ready before you plan.</h2></div>
+            <span>{data.media.length} media item{data.media.length === 1 ? "" : "s"}</span>
+          </div>
+          {loadingChannel ? <div className="bsEmpty">Loading the channel library…</div> : data.media.length === 0 ? (
+            <div className="bsEmpty"><b>No media is available in Brand Studio yet.</b><span>TNGO Operations can add verified channel media without publishing or syndicating it.</span></div>
+          ) : (
+            <div className="bsMediaGrid">
+              {data.media.map((media) => {
+                const artwork = safeArtwork(media);
+                const ready = isReadyMedia(media);
+                const kind = (media.mediaKind || media.kind || "video").toLowerCase();
+                return <article className="bsMediaCard" key={media.id}>
+                  <div className="bsMediaArt">
+                    {artwork ? <img src={artwork} alt="" /> : <span>{kind.includes("image") ? "IMAGE" : "FILM"}</span>}
+                    {kind.includes("video") || kind === "film" ? <i className="bsPlayMark" aria-label="Video">▶</i> : <i className="bsImageMark" aria-label="Image">▣</i>}
+                    {formatDuration(media.durationSeconds) && <small>{formatDuration(media.durationSeconds)}</small>}
+                  </div>
+                  <div className="bsMediaBody">
+                    <div><span>{humanize(media.orientation || kind)}</span><StatusPill status={ready ? "ready" : "preparing"} /></div>
+                    <h3>{media.title}</h3>
+                    <p>{ready ? "Available for an exact distribution plan." : "Not selectable until its media checks are complete."}</p>
+                  </div>
+                </article>;
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="bsTwoColumn" id="profiles">
+          <article className="bsPanel">
+            <div className="bsPanelHead"><div><p>PUBLIC IDENTITY</p><h2>Social profile links</h2></div><span>Review controlled</span></div>
+            <div className="bsRecordList">
+              {data.socialLinks.length === 0 ? <div className="bsEmpty isCompact">No social profile links have been submitted.</div> : data.socialLinks.map((link) => {
+                const url = safeProfileUrl(link.profileUrl || link.url);
+                const state = link.visibility || link.status || "draft";
+                return <div className="bsRecord" key={link.id}>
+                  <ProviderMark provider={link.provider} />
+                  <div><b>{link.label}</b>{url ? <a href={url} target="_blank" rel="noreferrer">{link.handle || url.replace(/^https:\/\//, "")}</a> : <small>{link.handle || "Profile URL held for review"}</small>}</div>
+                  <StatusPill status={state} />
+                  {session.isOwner && new Set(["pending_review", "public", "hidden"]).has(state) && <div className="bsInlineActions">{state !== "public" && <button type="button" onClick={() => reviewSocialLink(link, "public")} disabled={Boolean(busy)}>Approve</button>}{state !== "hidden" && <button className="isQuiet" type="button" onClick={() => reviewSocialLink(link, "hidden")} disabled={Boolean(busy)}>Hide</button>}</div>}
+                </div>;
+              })}
+            </div>
+            <p className="bsFootnote">Only a TNGO owner-approved link can appear on the public brand channel. Account credentials are never displayed here.</p>
+          </article>
+
+          <form className="bsPanel bsForm" onSubmit={addSocialLink}>
+            <div className="bsPanelHead"><div><p>ADD A PROFILE</p><h2>Submit a public link</h2></div></div>
+            <fieldset disabled={!canEdit || Boolean(busy)}>
+              <label>Platform<select value={socialProvider} onChange={(event) => setSocialProvider(event.target.value)}>{profileProviders.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+              <label>Public label<input value={socialLabel} onChange={(event) => setSocialLabel(event.target.value)} placeholder="Official YouTube channel" maxLength={80} required /></label>
+              <label>HTTPS profile URL<input type="url" inputMode="url" value={socialUrl} onChange={(event) => setSocialUrl(event.target.value)} placeholder="https://…" pattern="https://.*" maxLength={500} required /></label>
+              <button type="submit" disabled={!canEdit || Boolean(busy) || !socialLabel.trim() || !socialUrl.trim()}>{busy === "social" ? "Submitting…" : "Submit for review"}</button>
+            </fieldset>
+            {!canEdit && <p className="bsFootnote">Viewer access can inspect links but cannot submit changes.</p>}
+          </form>
+        </section>
+
+        <section className="bsPanel" id="connections">
+          <div className="bsPanelHead"><div><p>SECURE DESTINATIONS</p><h2>Connect accounts without exposing credentials.</h2></div><span>{data.connections.length} connection record{data.connections.length === 1 ? "" : "s"}</span></div>
+          <div className="bsConnectionGrid">
+            <article className="bsConnectionCard isYouTube">
+              <div className="bsConnectionTitle"><ProviderMark provider="youtube" /><div><h3>YouTube</h3><p>Authorize the official channel through Google&apos;s secure sign-in.</p></div></div>
+              {data.connections.filter((connection) => connection.provider === "youtube").map((connection) => <div className="bsConnectionState" key={connection.id}><span>{connection.displayName || connection.name || "YouTube channel"}</span><StatusPill status={connection.status} /></div>)}
+              <button type="button" onClick={startYouTube} disabled={!canAdminister || !youtubeConnectionReady || Boolean(busy)}>{busy === "youtube" ? "Opening authorization…" : youtubeConnectionReady ? "Connect YouTube" : "Secure setup required"}</button>
+              <small>{youtubeConnectionReady ? "You choose the Google account and channel. TNGO never sees your password; an owner reviews the returned channel before use." : "TNGO Operations must activate both the approved OAuth application and secure credential vault before connection can begin."}</small>
+            </article>
+
+            <form className="bsConnectionCard bsManualConnection" onSubmit={addManualConnection}>
+              <div className="bsConnectionTitle"><ProviderMark provider="custom" /><div><h3>Secure live destination</h3><p>Add a provider-issued RTMPS or SRT ingest destination.</p></div></div>
+              <fieldset disabled={!canAdminister || !credentialVaultConfigured || Boolean(busy)}>
+                <div className="bsFormSplit"><label>Provider<select value={manualProvider} onChange={(event) => setManualProvider(event.target.value)}>{liveProviders.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label>Protocol<select value={manualProtocol} onChange={(event) => setManualProtocol(event.target.value)}><option value="rtmps">RTMPS</option><option value="srt">SRT</option></select></label></div>
+                <label>Destination name<input value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder="Official Facebook Live" maxLength={100} required /></label>
+                <label>Secure server URL<input type="url" inputMode="url" value={manualServerUrl} onChange={(event) => setManualServerUrl(event.target.value)} placeholder={manualProtocol === "rtmps" ? "rtmps://…" : "srt://…"} pattern={manualProtocol === "rtmps" ? "rtmps://.*" : "srt://.*"} autoComplete="off" maxLength={1000} required /></label>
+                <label>Stream key or passphrase<input type="password" value={manualStreamKey} onChange={(event) => setManualStreamKey(event.target.value)} autoComplete="new-password" maxLength={1000} required /></label>
+                <button type="submit" disabled={!canAdminister || !credentialVaultConfigured || Boolean(busy) || !manualName.trim() || !manualServerUrl.trim() || !manualStreamKey}>{busy === "manual" ? "Securing destination…" : credentialVaultConfigured ? "Save secure destination" : "Secure vault setup required"}</button>
+              </fieldset>
+              <small>{credentialVaultConfigured ? "Secrets are encrypted when saved, never returned by the API and never shown again." : "TNGO Operations must activate the secure credential vault before a live destination can be saved."}</small>
+            </form>
+          </div>
+
+          {data.connections.length > 0 && <div className="bsConnectionManager" aria-label="Configured distribution connections">
+            <div className="bsConnectionManagerHead"><div><b>Configured connections</b><small>Revoke an incorrect or obsolete connection. This permanently destroys its stored credentials.</small></div></div>
+            {data.connections.map((connection) => <div className="bsConnectionManagerRow" key={connection.id}><ProviderMark provider={connection.provider} /><span><b>{connection.displayName || connection.name || humanize(connection.provider)}</b><small>{humanize(connection.authMode)} · {humanize(connection.status)}</small></span><StatusPill status={connection.status} />{canAdminister && <button type="button" onClick={() => revokeConnection(connection)} disabled={Boolean(busy)}>{busy === `revoke-${connection.id}` ? "Revoking…" : "Revoke connection"}</button>}</div>)}
+          </div>}
+
+          {data.destinations.length > 0 && <div className="bsDestinationStrip" aria-label="Available destinations">{data.destinations.map((destination) => <div key={destination.id}><ProviderMark provider={destination.provider} /><span><b>{destination.label || destination.name || humanize(destination.provider)}</b>{safeProfileUrl(destination.profileUrl) ? <a href={safeProfileUrl(destination.profileUrl) || undefined} target="_blank" rel="noreferrer">Review official account ↗</a> : null}<small>{humanize(destination.status)}</small></span>{session.isOwner && destination.status === "pending_review" && <button type="button" onClick={() => reviewDestination(destination)} disabled={Boolean(busy)}>{busy === `destination-${destination.id}` ? "Reviewing…" : "Approve identity"}</button>}</div>)}</div>}
+        </section>
+
+        <section className="bsDistribution" id="distribution">
+          <form className="bsPanel bsPlanComposer" onSubmit={createPlan}>
+            <div className="bsPanelHead"><div><p>EXACT DISTRIBUTION PLAN</p><h2>Choose the programme and every destination.</h2></div><span>Draft only</span></div>
+            <fieldset disabled={!canEdit || Boolean(busy)}>
+              <label>Media<select value={planMediaId} onChange={(event) => selectPlanMedia(event.target.value)} required><option value="">Select ready media…</option>{data.media.map((media) => <option value={media.id} disabled={!isReadyMedia(media)} key={media.id}>{media.title}{isReadyMedia(media) ? "" : " — preparing"}</option>)}</select></label>
+              <div className="bsFormSplit"><label>Distribution mode<select value={planMode} onChange={(event) => { setPlanMode(event.target.value as "vod" | "live"); setPlanDestinationIds([]); }}><option value="vod">On-demand upload</option><option value="live">Live simulcast</option></select></label><label>Requested visibility<select value={planPrivacy} onChange={(event) => setPlanPrivacy(event.target.value)}><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></label></div>
+              <label>{planMode === "live" ? "Required live start time" : "Requested publication time (optional)"}<input type="datetime-local" value={planSchedule} onChange={(event) => setPlanSchedule(event.target.value)} required={planMode === "live"} /></label>
+              <label>Programme title<input value={planTitle} onChange={(event) => setPlanTitle(event.target.value)} maxLength={100} required /></label>
+              <label>Description<textarea value={planDescription} onChange={(event) => setPlanDescription(event.target.value)} rows={5} maxLength={5000} required /></label>
+
+              <fieldset className="bsDestinationChoices">
+                <legend>Deploy this media to</legend>
+                {data.destinations.length === 0 ? <p>No destinations are available. Connect an account or add a secure live destination first.</p> : data.destinations.map((destination) => {
+                  const requiredCapability = planMode === "live" ? "live_simulcast" : "vod_upload";
+                  const available = isAvailableDestination(destination) && Boolean(destination.capabilities?.includes(requiredCapability));
+                  return <label className={available ? "" : "isUnavailable"} key={destination.id}><input type="checkbox" checked={planDestinationIds.includes(destination.id)} onChange={() => toggleDestination(destination.id)} disabled={!available} /><ProviderMark provider={destination.provider} /><span><b>{destination.label || destination.name || humanize(destination.provider)}</b><small>{available ? planMode === "live" ? "Secure live endpoint" : "On-demand upload" : isAvailableDestination(destination) ? `Not available for ${planMode === "live" ? "live simulcast" : "on-demand upload"}` : humanize(destination.status)}</small></span></label>;
+                })}
+              </fieldset>
+
+              <div className="bsPlanSafety"><b>No automatic posting</b><span>Saving creates a versioned plan for TNGO screening. It does not upload, schedule, stream or publish anything.</span></div>
+              <button type="submit" disabled={!canEdit || Boolean(busy) || !planMediaId || planDestinationIds.length === 0 || !planTitle.trim() || !planDescription.trim() || (planMode === "live" && !planSchedule)}>{busy === "plan" ? "Saving exact plan…" : "Save distribution plan"}</button>
+            </fieldset>
+          </form>
+
+          <article className="bsPanel bsPlanQueue">
+            <div className="bsPanelHead"><div><p>SCREENING &amp; CONFIRMATION</p><h2>Every decision follows the exact version.</h2></div><span>{data.plans.length} plan{data.plans.length === 1 ? "" : "s"}</span></div>
+            {data.plans.length === 0 ? <div className="bsEmpty"><b>No distribution plans yet.</b><span>Select ready media and at least one ready destination to create the first draft.</span></div> : <div className="bsPlans">{data.plans.map((plan) => {
+              const progress = planProgress(plan);
+              const planMedia = plan.mediaTitle || plan.media?.title || data.media.find((media) => media.id === plan.mediaId)?.title || "Exact media selection";
+              const destinations = plan.destinations?.map((destination) => destination.name || humanize(destination.provider)).filter(Boolean) || plan.destinationIds?.map((id) => data.destinations.find((destination) => destination.id === id)?.name || "Selected destination") || [];
+              const exactDestinationsReady = plan.destinationsReady === true && Boolean(plan.destinations?.length) && plan.destinations?.every((destination) => destination.status === "ready");
+              const canSubmit = canEdit && exactDestinationsReady && plan.status.toLowerCase() === "draft";
+              const canOwnerApprove = session.isOwner && exactDestinationsReady && !progress.approved && progress.screened && plan.status.toLowerCase() === "pending_review";
+              const canFinalConfirm = !session.isOwner && role === "brand_admin" && exactDestinationsReady && progress.approved && !progress.confirmed && plan.status.toLowerCase() === "awaiting_final_confirmation";
+              return <article className="bsPlan" key={plan.id}>
+                <header><div><span>EXACT CONTENT VERSION {plan.revisionNumber || 1}</span><h3>{plan.title}</h3><p>{planMedia}</p></div><StatusPill status={plan.status} /></header>
+                <div className="bsPlanMeta"><span><small>Destinations</small>{destinations.length ? destinations.join(" · ") : "Exact selections retained"}</span><span><small>Mode</small>{plan.distributionKind === "live_simulcast" ? "Live simulcast" : "VOD upload"}</span><span><small>Visibility</small>{humanize(plan.privacy || "private")}</span><span><small>Requested time</small>{formatDate(plan.scheduledFor)}</span></div>
+                <div className="bsPlanDescription"><small>Exact programme description</small><p>{plan.description || "No description supplied."}</p></div>
+                <div className="bsPlanStages">
+                  <div className={progress.screened ? "isComplete" : ""}><b>01</b><span>Metadata screening<small>{progress.screened ? "Complete" : "Waiting"}</small></span></div>
+                  <div className={progress.approved ? "isComplete" : ""}><b>02</b><span>TNGO owner approval<small>{progress.approved ? "Recorded" : "Waiting"}</small></span></div>
+                  <div className={progress.confirmed ? "isComplete" : ""}><b>03</b><span>Brand final confirmation<small>{progress.confirmed ? "Recorded" : "Waiting"}</small></span></div>
+                </div>
+                {plan.screeningFindings?.some((finding) => finding.code === "MANUAL_ENDPOINT_NOT_EXTERNALLY_VERIFIED") && <div className="bsPlanWarning" role="status"><b>Manual destination warning</b><span>TNGO has securely stored this endpoint, but the provider has not externally verified it. Owner approval records acceptance of this warning; it does not send or start the programme.</span></div>}
+                {!exactDestinationsReady && !new Set(["cancelled", "revoked", "rejected"]).has(plan.status.toLowerCase()) && <div className="bsPlanWarning" role="status"><b>Destination action required</b><span>One or more exact destinations is no longer securely connected. Reconnect it before this plan can advance.</span></div>}
+                {plan.status.toLowerCase() === "confirmed" && exactDestinationsReady && progress.screened && progress.approved && progress.confirmed && !dispatchEnabled && <div className="bsUnsentLabel">Screened and ready — not sent</div>}
+                {(canSubmit || canOwnerApprove || canFinalConfirm) && <footer>{canSubmit && <button type="button" onClick={() => submitPlan(plan)} disabled={Boolean(busy)}>{busy === `submit-${plan.id}` ? "Submitting…" : "Submit exact version"}</button>}{canOwnerApprove && <button type="button" onClick={() => ownerApprovePlan(plan)} disabled={Boolean(busy)}>{busy === `approve-${plan.id}` ? "Recording approval…" : plan.screeningStatus === "warning" ? "Owner-approve with warning" : "Owner-approve exact version"}</button>}{canFinalConfirm && <button type="button" onClick={() => finalConfirmPlan(plan)} disabled={Boolean(busy)}>{busy === `confirm-${plan.id}` ? "Confirming…" : "Final-confirm exact version"}</button>}<small>Approval records this exact content version only. It does not dispatch. A change requires a new distribution plan and fresh screening.</small></footer>}
+              </article>;
+            })}</div>}
+          </article>
+        </section>
+
+        <section className="bsPanel bsLive" id="live">
+          <div className="bsPanelHead"><div><p>LIVE &amp; SIMULCAST</p><h2>One production feed. Selected channels only.</h2></div><span>Cloudflare Stream hub</span></div>
+          <div className="bsLiveFlow" aria-label="Live distribution flow">
+            <article><b>01</b><span>OBS or playout</span><small>Your approved production system originates the programme.</small></article>
+            <i aria-hidden="true">→</i>
+            <article><b>02</b><span>Cloudflare Stream</span><small>One secure RTMPS or SRT contribution feed enters TNGO&apos;s media hub.</small></article>
+            <i aria-hidden="true">→</i>
+            <article><b>03</b><span>Selected destinations</span><small>Cloudflare fans out only to the destinations chosen for that live event.</small></article>
+          </div>
+          <div className="bsLiveNote"><strong>Brand Studio does not play a video in the background.</strong><p>Prerecorded programming must be played in real time by OBS or an approved playout system. A live event does not begin simply because a connection or plan exists.</p></div>
+        </section>
+
+        <footer className="bsFooter"><img src="/tngo-logo.png" alt="TNGO" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private verified-brand workspace</span></footer>
+      </section>
+    </main>
+  );
+}

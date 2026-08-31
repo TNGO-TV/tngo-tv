@@ -92,6 +92,13 @@
       "when": 1788179300000,
       "tag": "0012_legacy_exact_archive_compatibility",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1788183000000,
+      "tag": "0013_brand_studio_distribution",
+      "breakpoints": true
     }
   ]
 }
