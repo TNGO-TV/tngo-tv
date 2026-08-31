@@ -56,9 +56,11 @@ export function OfficialMediaLibrary({
   const hlsRef = useRef<Hls | null>(null);
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const playerStoppingRef = useRef(false);
+  const playerPlayIntentRef = useRef(false);
 
   const teardownPlayer = useCallback((target?: HTMLVideoElement | null) => {
     playerStoppingRef.current = true;
+    playerPlayIntentRef.current = false;
     const hls = hlsRef.current;
     hlsRef.current = null;
     hls?.destroy();
@@ -181,6 +183,7 @@ export function OfficialMediaLibrary({
   function openVideo(item: MediaItem, artwork: string | null, trigger: HTMLButtonElement) {
     if (!isPlaybackReady(item)) return;
     playerTriggerRef.current = trigger;
+    playerPlayIntentRef.current = true;
     setPlayerPlaying(false);
     setPlayerCurrentTime(0);
     setPlayerDuration(0);
@@ -193,6 +196,7 @@ export function OfficialMediaLibrary({
   async function togglePlayback() {
     const video = playerRef.current;
     if (!video || !playerCanPlay || playerPhase === "error") return;
+    playerPlayIntentRef.current = false;
     if (video.paused) {
       try {
         await video.play();
@@ -368,10 +372,17 @@ export function OfficialMediaLibrary({
                       if (!playerStoppingRef.current && !playerCanPlay) setPlayerPhase("loading");
                     }}
                     onLoadedMetadata={(event) => setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
-                    onCanPlay={() => {
+                    onCanPlay={(event) => {
                       if (playerStoppingRef.current) return;
                       setPlayerCanPlay(true);
                       setPlayerPhase("ready");
+                      if (playerPlayIntentRef.current) {
+                        playerPlayIntentRef.current = false;
+                        void event.currentTarget.play().catch(() => {
+                          // Browser policy may require the visible control as a fallback.
+                          setPlayerPlaying(false);
+                        });
+                      }
                     }}
                     onTimeUpdate={(event) => setPlayerCurrentTime(event.currentTarget.currentTime)}
                     onPlaying={() => {
@@ -403,7 +414,7 @@ export function OfficialMediaLibrary({
                     <i aria-hidden="true" />
                     <span>{playerStatus}</span>
                   </div>
-                  <div className="officialPlayerControls" aria-label="TNGO player controls">
+                  <div className="officialPlayerControls" role="group" aria-label="TNGO player controls">
                     <button
                       type="button"
                       onClick={togglePlayback}

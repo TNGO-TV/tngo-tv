@@ -150,7 +150,9 @@ export default function Home() {
           eyebrow="TNGO PLAYER SHOWCASE"
           title="Carbon Hunter"
           source="/hardy/carbon-hunter.mp4"
+          captions="/hardy/carbon-hunter.vtt"
           poster="/hardy/carbon-hunter-poster.jpg"
+          artwork="/hardy/carbon-hunter-hero.webp"
           sourceDisclosure="From Hardy Rifles’ official channel."
         />
       </section>

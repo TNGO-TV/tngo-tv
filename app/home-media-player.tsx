@@ -8,6 +8,7 @@ type HomeMediaPlayerProps = {
   source?: string;
   captions?: string;
   poster?: string;
+  artwork?: string;
   sourceDisclosure?: string;
   pendingLabel?: string;
 };
@@ -18,6 +19,7 @@ export function HomeMediaPlayer({
   source,
   captions,
   poster = "/tngo-logo.png",
+  artwork,
   sourceDisclosure,
   pendingLabel = "Trailers coming soon",
 }: HomeMediaPlayerProps) {
@@ -110,6 +112,13 @@ export function HomeMediaPlayer({
 
         {!started && (
           <div className="homePlayerPoster">
+            {source && artwork && (
+              <>
+                {/* Keep the authentic programme still visible before playback. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="homePlayerPosterArtwork" src={artwork} alt="" />
+              </>
+            )}
             <span className="homePlayerGrid" aria-hidden="true" />
             <div className="homePlayerPosterIdentity">
               <img src="/tngo-logo.png" alt="" />
@@ -133,7 +142,7 @@ export function HomeMediaPlayer({
         )}
 
         {source && started && (
-          <div className="homePlayerControls" aria-label="TNGO player controls">
+          <div className="homePlayerControls" role="group" aria-label="TNGO player controls">
             <button type="button" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>
               <i>{playing ? "Ⅱ" : "▶"}</i>
             </button>

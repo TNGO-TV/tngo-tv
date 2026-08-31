@@ -281,7 +281,10 @@ test("the TNGO player uses hls.js without losing static MP4 support", async () =
   assert.match(library, /hls\.loadSource/);
   assert.match(library, /const hls = hlsRef\.current;[\s\S]*?hlsRef\.current = null;[\s\S]*?hls\?\.destroy\(\)/);
   assert.match(library, /type PlayerPhase = "loading" \| "ready" \| "buffering" \| "error"/);
-  assert.match(library, /onCanPlay=\{\(\) => \{[\s\S]*?setPlayerCanPlay\(true\)[\s\S]*?setPlayerPhase\("ready"\)/);
+  assert.match(library, /onCanPlay=\{\(event\) => \{[\s\S]*?setPlayerCanPlay\(true\)[\s\S]*?setPlayerPhase\("ready"\)/);
+  assert.match(library, /playerPlayIntentRef\.current[\s\S]*?event\.currentTarget\.play\(\)/);
+  assert.match(library, /role="group" aria-label="TNGO player controls"/);
+  assert.doesNotMatch(library, /autoPlay|autoplay/);
   assert.match(library, /onWaiting=\{\(\) => \{[\s\S]*?setPlayerPhase\("buffering"\)[\s\S]*?\}\}/);
   assert.match(library, /data\.fatal && !disposed[\s\S]*?failPlayer\(\)/);
   assert.match(library, /activeVideo\.item\.previewPlaybackPath/);

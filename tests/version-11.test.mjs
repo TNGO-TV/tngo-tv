@@ -198,7 +198,13 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(homepage, /Trailers coming soon/);
   assert.match(player, /poster = "\/tngo-logo\.png"/);
   assert.match(player, /poster=\{poster\}/);
+  assert.match(player, /homePlayerPosterArtwork/);
+  assert.match(player, /source && artwork/);
+  assert.match(homepage, /artwork="\/hardy\/carbon-hunter-hero\.webp"/);
+  assert.match(homepage, /captions="\/hardy\/carbon-hunter\.vtt"/);
   assert.match(player, /homePlayerPlayCue/);
+  assert.match(player, /role="group" aria-label="TNGO player controls"/);
+  assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
   assert.match(homepage, /While traditional media frown on your freedom/);
@@ -225,6 +231,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.doesNotMatch(homepage, /slice\(0,\s*1\)/);
   assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 4);
   assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 4);
+  assert.doesNotMatch(manufacturerConfig, /(?:Rifles|Firearms|Stocks)\u2019s official channel/);
   assert.match(apiContract, /https:\/\/tngotv\.com\/api/);
   assert.doesNotMatch(apiContract, /tngo\.tv/);
 });

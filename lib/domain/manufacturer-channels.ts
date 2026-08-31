@@ -38,8 +38,8 @@ export const launchManufacturerChannels = [
       "Hardy Rifles’ official channel for product films, owner education, engineering explainers and stories from the field.",
     relationshipDisclosure:
       "A company related to TNGO is Hardy Rifles' U.S. distributor. This commercial relationship does not control TNGO editorial coverage.",
-    officialChannelDisclosure: "From Hardy Rifles’s official channel.",
-    defaultDisclosure: "From Hardy Rifles’s official channel.",
+    officialChannelDisclosure: "From Hardy Rifles’ official channel.",
+    defaultDisclosure: "From Hardy Rifles’ official channel.",
     pilotLabel: "Verified Brand",
     channelPath: "/manufacturers/hardy-rifles",
     hero: {
@@ -70,8 +70,8 @@ export const launchManufacturerChannels = [
     description:
       "Archon Firearms’ official channel for product education, familiarisation, maintenance and company programming.",
     relationshipDisclosure: "",
-    officialChannelDisclosure: "From Archon Firearms’s official channel.",
-    defaultDisclosure: "From Archon Firearms’s official channel.",
+    officialChannelDisclosure: "From Archon Firearms’ official channel.",
+    defaultDisclosure: "From Archon Firearms’ official channel.",
     pilotLabel: "Verified Brand",
     channelPath: "/manufacturers/archon-firearms",
     hero: {
@@ -100,8 +100,8 @@ export const launchManufacturerChannels = [
     description:
       "Grayboe Rifle Stocks’ official channel for stock education, product journeys, fitment guidance and stories from the field.",
     relationshipDisclosure: "",
-    officialChannelDisclosure: "From Grayboe Rifle Stocks’s official channel.",
-    defaultDisclosure: "From Grayboe Rifle Stocks’s official channel.",
+    officialChannelDisclosure: "From Grayboe Rifle Stocks’ official channel.",
+    defaultDisclosure: "From Grayboe Rifle Stocks’ official channel.",
     pilotLabel: "Verified Brand",
     channelPath: "/manufacturers/grayboe-rifle-stocks",
     hero: {
