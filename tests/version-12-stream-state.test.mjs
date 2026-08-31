@@ -12,11 +12,19 @@ const submitSource = await read("../app/api/studio/media-processing/[jobId]/subm
 const webhookSource = await read("../app/api/webhooks/cloudflare-stream/route.ts");
 
 const runnableStreamState = streamStateSource.replace(
-  'import { streamVideoReady, type StreamVideo } from "./cloudflare-stream";',
+  `import {
+  streamVideoPlaybackPolicyValid,
+  streamVideoReady,
+  type StreamVideo,
+} from "./cloudflare-stream";`,
   `const streamVideoReady = (video) =>
     video.readyToStream === true &&
     video.status?.state === "ready" &&
-    Number(video.status?.pctComplete ?? 0) >= 100;`,
+    Number(video.status?.pctComplete ?? 0) >= 100;
+const streamVideoPlaybackPolicyValid = (video) =>
+  video.requireSignedURLs === true &&
+  Array.isArray(video.allowedOrigins) &&
+  video.allowedOrigins.includes("tngotv.com");`,
 );
 assert.notEqual(runnableStreamState, streamStateSource, "the runtime harness must replace only the Worker import");
 
@@ -89,6 +97,7 @@ function createStreamStateHarness({
       organization_id TEXT NOT NULL,
       video_provider TEXT,
       provider_asset_id TEXT,
+      stream_access_policy TEXT NOT NULL DEFAULT 'unverified',
       status TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -172,12 +181,19 @@ function createStreamStateHarness({
 }
 
 function providerVideo(uid, state, pctComplete, extra = {}) {
+  const {
+    requireSignedURLs = true,
+    allowedOrigins = ["tngotv.com"],
+    ...statusExtra
+  } = extra;
   return {
     uid,
     creator: "tngo-org_tngo",
     readyToStream: state === "ready",
-    status: { state, pctComplete, ...extra },
+    status: { state, pctComplete, ...statusExtra },
     meta: { name: "tngo:asset_test", tngoAssetId: "asset_test", tngoAttempt: 1 },
+    requireSignedURLs,
+    allowedOrigins,
   };
 }
 
@@ -240,7 +256,29 @@ test("ready below 100 stays processing and reconciliation at 100 becomes playabl
       providerAssetId: uid,
       jobStatus: "ready",
       errorCode: null,
-      playbackStatus: "private_preview_ready",
+      playbackStatus: "stream_ready",
+    });
+  } finally {
+    harness.database.close();
+  }
+});
+
+test("ready Stream bytes remain non-playable until the signed-origin policy is valid", async () => {
+  const harness = createStreamStateHarness();
+  const uid = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  try {
+    const result = await persist(
+      harness,
+      providerVideo(uid, "ready", 100, { requireSignedURLs: false }),
+      "media.stream.reconciled",
+    );
+    assert.equal(result.ready, false);
+    assert.deepEqual(harness.state(), {
+      assetStatus: "processing",
+      providerAssetId: uid,
+      jobStatus: "processing",
+      errorCode: null,
+      playbackStatus: "stream_processing",
     });
   } finally {
     harness.database.close();
@@ -348,7 +386,7 @@ function ambiguousCopyRecovery(job, foundExactAttempt) {
 }
 
 test("ambiguous copy recovery searches the exact attempt before issuing another copy", () => {
-  const recoverySearch = submitSource.indexOf("const previousAttempt = await findExistingStreamVideo");
+  const recoverySearch = submitSource.indexOf("const foundAttempt = await findExistingStreamVideo");
   const staleClaim = submitSource.indexOf("const claimedAt = new Date().toISOString()");
   const copy = submitSource.indexOf("copyAssetToStream(job.assetId");
   assert.ok(recoverySearch >= 0 && recoverySearch < staleClaim);

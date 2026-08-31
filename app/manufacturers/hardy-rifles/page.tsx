@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useRef, useState } from "react";
 import { launchManufacturerChannels } from "../../../lib/domain/manufacturer-channels";
 import { BrandContactForm } from "../brand-contact-form";
 import { OfficialMediaLibrary } from "../official-media-library";
@@ -9,30 +6,7 @@ import "./hardy.css";
 
 const hardyChannel = launchManufacturerChannels.find((channel) => channel.slug === "hardy-rifles")!;
 
-const chapters = [
-  [0, "Compromising nothing"],
-  [5, "The calibre range"],
-  [10, "Match-grade barrels"],
-  [15, "Field set-up"],
-  [20, "On target"],
-] as const;
-
 export default function HardyChannel() {
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(() => typeof window === "undefined" ? 0 : Number(localStorage.getItem("tngo:hardy:progress") ?? 0));
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const openPlayer = () => {
-    setPlaying(true);
-    requestAnimationFrame(() => document.getElementById("hardy-player")?.scrollIntoView({ behavior: "smooth", block: "center" }));
-  };
-
-  const jumpTo = (seconds: number) => {
-    if (!videoRef.current) return;
-    videoRef.current.currentTime = seconds;
-    void videoRef.current.play();
-  };
-
   return (
     <main className="hardyPage">
       <section className="hardyHero">
@@ -46,7 +20,7 @@ export default function HardyChannel() {
           <p className="hardyKicker">THE HARDY STANDARD · NEW ZEALAND</p>
           <h1>Work this good<br /><em>deserves a stage.</em></h1>
           <p className="hardyLead">A retail-ready journey through the rifles, the precision work behind them and the knowledge Hardy shares with every owner.</p>
-          <div className="hardyHeroActions"><button onClick={openPlayer}>▶ Watch archive short</button><a href="#meet-the-line-up">Explore the channel</a></div>
+          <div className="hardyHeroActions"><a className="hardyPrimaryAction" href="#meet-the-line-up">▶ Open Hardy films</a><a href="#hardy-contact">Contact Hardy</a></div>
         </div>
       </section>
 
@@ -57,29 +31,15 @@ export default function HardyChannel() {
         <a href="#hardy-contact"><span>04</span><b>Contact Hardy</b><small>Send an enquiry to the official channel team</small></a>
       </nav>
 
-      {playing && (
-        <section className="hardyPlayer" id="hardy-player">
-          <div className="playerStage">
-            <video ref={videoRef} controls autoPlay poster="/hardy/carbon-hunter-poster.jpg" onLoadedMetadata={(event) => { event.currentTarget.currentTime = Math.min(progress, event.currentTarget.duration - 0.1); }} onTimeUpdate={(event) => { const value = Math.floor(event.currentTarget.currentTime); setProgress(value); localStorage.setItem("tngo:hardy:progress", String(value)); }}>
-              <source src="/hardy/carbon-hunter.mp4" type="video/mp4" />
-              <track default kind="captions" src="/hardy/carbon-hunter.vtt" srcLang="en" label="English" />
-            </video>
-          </div>
-          <div className="playerInfo">
-            <button className="closePlayer" onClick={() => setPlaying(false)}>Close ×</button>
-            <p className="hardyKicker">HARDY ARCHIVE SHORT · ORIGINAL 9:16 FORMAT</p>
-            <h2>Project X Carbon Hunter</h2>
-            <p>A real Hardy short-form field introduction, preserved in its original portrait frame and never cropped into a landscape master.</p>
-            <h3>Chapters</h3>
-            <div className="chapterList">{chapters.map(([time, label]) => <button onClick={() => jumpTo(time)} key={time}><b>00:{String(time).padStart(2, "0")}</b><span>{label}</span></button>)}</div>
-          </div>
-        </section>
-      )}
-
       <OfficialMediaLibrary slug="hardy-rifles" brandName="Hardy Rifles" disclosure="From Hardy Rifles’s official channel." />
 
       <div id="hardy-contact">
-        <BrandContactForm brandName="Hardy Rifles" recipients={hardyChannel.contact.recipients} officialContactUrl={hardyChannel.contact.officialUrl} />
+        <BrandContactForm
+          slug="hardy-rifles"
+          brandName="Hardy Rifles"
+          recipients={hardyChannel.contact.recipients.map(({ id, label }) => ({ id, label }))}
+          officialContactUrl={hardyChannel.contact.officialUrl}
+        />
       </div>
 
       <section className="hardyEditorial">

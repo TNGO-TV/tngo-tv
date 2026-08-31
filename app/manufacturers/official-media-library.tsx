@@ -271,8 +271,7 @@ export function OfficialMediaLibrary({
           </header>
           <div className="officialVideoGrid">
             {items.map((item, index) => {
-              const fallbackArtwork = images[(index + sectionIndex) % Math.max(images.length, 1)]?.localPreviewPath;
-              const artwork = item.cardArtworkPath ?? fallbackArtwork;
+              const artwork = item.cardArtworkPath;
               const playbackReady = isPlaybackReady(item);
               const visual = (
                 <>
@@ -318,7 +317,7 @@ export function OfficialMediaLibrary({
         <section className="officialStillSection">
           <div className="officialStillIntro">
             <p>SELECTED OFFICIAL MEDIA</p>
-            <h2>Made to stop the scroll.</h2>
+            <h2>Photography with purpose.</h2>
             <span>Authentic photography supplied by {brandName}, selected for this channel.</span>
           </div>
           <div className="officialStillGrid">
@@ -351,7 +350,7 @@ export function OfficialMediaLibrary({
             aria-describedby={`${activeVideo.item.id}-player-status`}
           >
             <header className="officialPlayerHead">
-              <div><b>TNGO PLAYER</b><span>Founding brand preview</span></div>
+              <div><b>TNGO PLAYER</b><span>Official-channel playback</span></div>
               <button type="button" onClick={closePlayer} aria-label="Close TNGO player" autoFocus>Close <i>×</i></button>
             </header>
             <div
@@ -434,7 +433,7 @@ export function OfficialMediaLibrary({
                   {activeVideo.artwork && <img src={activeVideo.artwork} alt="" />}
                   <div className="officialPlayerError" role="status">
                     <span>Playback unavailable</span>
-                    <strong>This preview did not load</strong>
+                    <strong>This film could not be loaded</strong>
                     <p>Close the player and try again later.</p>
                   </div>
                 </>
@@ -482,10 +481,10 @@ function isPlaybackReady(item: MediaItem) {
 }
 
 function playerPhaseLabel(phase: PlayerPhase) {
-  if (phase === "loading") return "Loading TNGO preview";
-  if (phase === "buffering") return "Buffering TNGO preview";
-  if (phase === "error") return "The TNGO preview could not be loaded";
-  return "TNGO preview ready";
+  if (phase === "loading") return "Loading TNGO playback";
+  if (phase === "buffering") return "Buffering TNGO playback";
+  if (phase === "error") return "TNGO playback could not be loaded";
+  return "TNGO playback ready";
 }
 
 function formatTime(value: number) {

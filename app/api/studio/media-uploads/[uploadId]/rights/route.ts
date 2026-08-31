@@ -22,6 +22,7 @@ type RightsRecord = {
   processingJobId: string;
   processingStatus: string;
   declarationVersion: number;
+  uploadStatus: string;
 };
 
 export async function POST(request: Request, context: RouteContext) {
@@ -64,6 +65,7 @@ export async function POST(request: Request, context: RouteContext) {
   const record = await db
     .prepare(`
       SELECT mu.id AS uploadId, mu.asset_id AS assetId,
+             mu.status AS uploadStatus,
              mu.manufacturer_name AS manufacturerName, mu.territory,
              mpj.id AS processingJobId, mpj.status AS processingStatus,
              COALESCE(MAX(mrd.declaration_version), 0) AS declarationVersion
@@ -74,9 +76,9 @@ export async function POST(request: Request, context: RouteContext) {
       LEFT JOIN media_rights_declarations mrd
         ON mrd.upload_id = mu.id AND mrd.organization_id = mu.organization_id
       WHERE mu.id = ? AND mu.organization_id = ?
-        AND mu.status = 'uploaded_unverified'
-        AND mpj.status IN ('blocked_rights', 'awaiting_provider')
-      GROUP BY mu.id, mu.asset_id, mu.manufacturer_name, mu.territory, mpj.id, mpj.status
+        AND mu.status IN ('uploaded_unverified', 'archive_validated')
+        AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_public_approval')
+      GROUP BY mu.id, mu.asset_id, mu.status, mu.manufacturer_name, mu.territory, mpj.id, mpj.status
       LIMIT 1
     `)
     .bind(uploadId, auth.organizationId)
@@ -102,10 +104,14 @@ export async function POST(request: Request, context: RouteContext) {
     payload.rightsConfirmed &&
     payload.publicReleaseConfirmed &&
     musicRightsStatus !== "unconfirmed";
-  const nextProcessingStatus = rightsReady ? "awaiting_provider" : "blocked_rights";
+  const nextProcessingStatus = rightsReady
+    ? record.uploadStatus === "archive_validated"
+      ? "awaiting_public_approval"
+      : "awaiting_archive_verification"
+    : "blocked_rights";
   const declaration = JSON.stringify({
     termsVersion: "manufacturer_media_terms_v1",
-    originLabel: "manufacturer_published",
+    originLabel: "official_channel_submission",
     manufacturerName: record.manufacturerName,
     rightsOwner,
     rightsConfirmed: payload.rightsConfirmed,
@@ -144,7 +150,8 @@ export async function POST(request: Request, context: RouteContext) {
           SET rights_owner = ?, rights_confirmed = ?, music_rights_status = ?,
               public_release_confirmed = ?, commercial_disclosure = ?,
               version = version + 1, updated_at = ?
-          WHERE id = ? AND organization_id = ? AND status = 'uploaded_unverified'
+          WHERE id = ? AND organization_id = ?
+            AND status IN ('uploaded_unverified', 'archive_validated')
         `)
         .bind(
           rightsOwner,
@@ -161,7 +168,7 @@ export async function POST(request: Request, context: RouteContext) {
           UPDATE media_processing_jobs
           SET status = ?, last_error_code = NULL, updated_at = ?
           WHERE id = ? AND organization_id = ?
-            AND status IN ('blocked_rights', 'awaiting_provider')
+            AND status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_public_approval')
         `)
         .bind(nextProcessingStatus, now, record.processingJobId, auth.organizationId),
       db

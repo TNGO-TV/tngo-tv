@@ -21,8 +21,10 @@ export async function GET(_request: Request, context: RouteContext) {
              playback.playback_status AS playbackStatus,
              playback.preview_path AS previewPlaybackPath,
              playback.source_kind AS playbackSourceKind,
+             ma.filename AS archiveFilename,
              CASE WHEN ma.status = 'ready'
                         AND ma.video_provider = 'cloudflare_stream'
+                        AND ma.stream_access_policy = 'signed_required'
                         AND ma.provider_asset_id IS NOT NULL
                   THEN 1 ELSE 0 END AS streamAssetReady
       FROM official_channel_media ocm
@@ -39,8 +41,8 @@ export async function GET(_request: Request, context: RouteContext) {
         AND c.channel_type = 'manufacturer'
         AND c.verification_status = 'verified'
         AND c.publishing_status = 'active'
-        AND ocm.inclusion_status = 'included_private'
-        AND ocm.release_status = 'draft_only'
+        AND ocm.inclusion_status = 'included_public'
+        AND ocm.release_status = 'public_preview'
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
       ORDER BY ocm.media_kind DESC, ocm.sort_order ASC, ocm.title ASC
@@ -53,12 +55,12 @@ export async function GET(_request: Request, context: RouteContext) {
     const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
     const staticReady =
       item.mediaKind === "video" &&
-      item.playbackStatus === "private_preview_ready" &&
-      item.playbackSourceKind === "owner_only_site_asset" &&
+      item.playbackStatus === "public_preview_ready" &&
+      item.playbackSourceKind === "public_site_asset" &&
       Boolean(previewPlaybackPath);
     const streamReady =
       item.mediaKind === "video" &&
-      item.playbackStatus === "private_preview_ready" &&
+      item.playbackStatus === "stream_ready" &&
       item.playbackSourceKind === "cloudflare_stream" &&
       Number(item.streamAssetReady) === 1 &&
       streamPlaybackAvailable;
@@ -136,11 +138,12 @@ function safeImageAssetPath(value: unknown) {
 
 function hasConsistentDeclaredMediaType(item: Record<string, unknown>) {
   if (typeof item.id !== "string" || typeof item.title !== "string" || typeof item.mimeType !== "string") return false;
+  const sourceName = typeof item.archiveFilename === "string" ? item.archiveFilename : item.title;
   if (item.mediaKind === "video") {
-    return item.mimeType.startsWith("video/") && /\.(?:m4v|mkv|mov|mp4|webm)$/i.test(item.title);
+    return item.mimeType.startsWith("video/") && /\.(?:m4v|mkv|mov|mp4|webm)$/i.test(sourceName);
   }
   if (item.mediaKind === "image") {
-    return item.mimeType.startsWith("image/") && /\.(?:avif|jpe?g|png|webp)$/i.test(item.title);
+    return item.mimeType.startsWith("image/") && /\.(?:avif|jpe?g|png|webp)$/i.test(sourceName);
   }
   return false;
 }

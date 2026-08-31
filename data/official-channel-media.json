@@ -6,7 +6,8 @@
   "policy": {
     "driveAccess": "read_only",
     "archiveVisibility": "private",
-    "releaseStatus": "draft_only",
+    "defaultReleaseStatus": "draft_only",
+    "curatedReleaseMode": "explicit_database_allowlist",
     "automaticPublish": false,
     "automaticSyndication": false,
     "excludedFolderName": "01. Strategy",
@@ -17,9 +18,12 @@
   },
   "summary": {
     "canonicalVideos": 40,
+    "publicVideos": 39,
+    "canonicalDraftVideos": 1,
     "aliasVideoSources": 13,
     "selectedImages": 23,
-    "privatePreviewVideos": 4
+    "publicMedia": 62,
+    "publicPreviewVideos": 4
   },
   "items": [
     {

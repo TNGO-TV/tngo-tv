@@ -10,6 +10,8 @@ import {
 type UploadSummary = {
   id: string;
   channelId: string;
+  targetMediaId?: string | null;
+  intakeSource?: string;
   assetId: string;
   manufacturerName: string;
   channelName?: string;
@@ -26,6 +28,8 @@ type UploadSummary = {
   uploadedParts: number | Array<{ partNumber: number }>;
   status: string;
   failureCode?: string | null;
+  archiveVerificationStatus?: string;
+  archiveVerifiedAt?: string | null;
   rightsConfirmed?: number;
   rightsOwner?: string;
   musicRightsStatus?: string;
@@ -40,6 +44,9 @@ type UploadSummary = {
   processingErrorCode?: string | null;
   attachedMediaId?: string | null;
   attachedMediaTitle?: string | null;
+  attachedInclusionStatus?: string | null;
+  attachedReleaseStatus?: string | null;
+  attachedReleaseVersion?: number | null;
   expiresAt?: string;
   createdAt?: string;
 };
@@ -52,6 +59,9 @@ type OfficialMediaCandidate = {
   mimeType: string;
   byteSize: number | null;
   archiveAssetId: string | null;
+  inclusionStatus: string;
+  releaseStatus: string;
+  releaseVersion: number;
 };
 
 type UploadDetail = UploadSummary & {
@@ -145,7 +155,6 @@ export default function MediaIntakePage() {
   const pauseRequested = useRef(false);
   const [uploads, setUploads] = useState<UploadSummary[]>([]);
   const [candidates, setCandidates] = useState<OfficialMediaCandidate[]>([]);
-  const [attachmentSelections, setAttachmentSelections] = useState<Record<string, string>>({});
   const [rightsDrafts, setRightsDrafts] = useState<Record<string, RightsDraft>>({});
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
@@ -154,6 +163,7 @@ export default function MediaIntakePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [targetMediaId, setTargetMediaId] = useState("");
   const [channelId, setChannelId] = useState<string>(launchManufacturerChannels[0].id);
   const [title, setTitle] = useState("");
   const [synopsis, setSynopsis] = useState("");
@@ -174,6 +184,7 @@ export default function MediaIntakePage() {
     const next = launchManufacturerById(nextChannelId);
     if (!next) return;
     setChannelId(next.id);
+    setTargetMediaId("");
     setRightsOwner(next.name);
     setCommercialDisclosure(next.defaultDisclosure);
     setRightsConfirmed(false);
@@ -226,7 +237,10 @@ export default function MediaIntakePage() {
       );
       await loadUploads().catch(() => undefined);
     };
-    const interval = window.setInterval(() => void refresh(), 15_000);
+    const interval = window.setInterval(
+      () => void refresh(),
+      90_000 + Math.floor(Math.random() * 20_000),
+    );
     return () => window.clearInterval(interval);
   }, [loadUploads, processingJobKey]);
 
@@ -262,6 +276,32 @@ export default function MediaIntakePage() {
       );
     }
     throw new Error(lastError);
+  };
+
+  const validateArchive = async (upload: UploadSummary) => {
+    for (let pass = 0; pass < 500; pass += 1) {
+      const response = await fetch(
+        `/api/studio/media-uploads/${encodeURIComponent(upload.id)}/verify-archive`,
+        { method: "POST" },
+      );
+      if (!response.ok) {
+        throw new Error(
+          (await errorMessage(response, "The private archive could not be validated.")).message,
+        );
+      }
+      const payload = (await response.json()) as {
+        upload: { status: string };
+        verification?: { verifiedParts: number; totalParts: number; complete: boolean };
+        processingStatus?: string;
+      };
+      if (payload.upload.status === "archive_validated" || payload.verification?.complete) {
+        return payload;
+      }
+      const verifiedParts = payload.verification?.verifiedParts ?? 0;
+      const totalParts = payload.verification?.totalParts ?? upload.totalParts;
+      setMessage(`Validating archived video parts ${verifiedParts} of ${totalParts}…`);
+    }
+    throw new Error("Archive validation did not finish within the safe retry window.");
   };
 
   const continueUpload = async (summary: UploadSummary, selectedFile: File) => {
@@ -314,7 +354,7 @@ export default function MediaIntakePage() {
         setProgress(Math.min(100, acceptedBytes / upload.byteSize * 100));
       }
 
-      setMessage("Verifying the complete object and creating the processing record…");
+      setMessage("Completing the private archive…");
       const completeResponse = await fetch(
         `/api/studio/media-uploads/${encodeURIComponent(upload.id)}/complete`,
         { method: "POST" },
@@ -324,14 +364,31 @@ export default function MediaIntakePage() {
           (await errorMessage(completeResponse, "The media master could not be completed.")).message,
         );
       }
-      const complete = (await completeResponse.json()) as {
-        upload: { processingStatus: string };
-      };
+      await completeResponse.json();
+      setMessage("Re-hashing every archived part against the immutable upload manifest…");
+      const validated = await validateArchive({ ...summary, id: upload.id, totalParts: upload.totalParts });
+      if (!upload.targetMediaId) {
+        throw new Error("This upload does not have an exact canonical-film binding.");
+      }
+      setMessage("Attaching the validated master to its exact official-channel film…");
+      const attachResponse = await fetch(
+        `/api/studio/official-channel-media/${encodeURIComponent(upload.targetMediaId)}/attach-upload`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ uploadId: upload.id }),
+        },
+      );
+      if (!attachResponse.ok) {
+        throw new Error(
+          (await errorMessage(attachResponse, "The validated master could not be attached.")).message,
+        );
+      }
       setProgress(100);
       setMessage(
-        complete.upload.processingStatus === "blocked_rights"
-          ? "Master archived. Processing is correctly blocked until rights are complete."
-          : "Master archived. The adaptive package is awaiting a production provider connection.",
+        validated.processingStatus === "blocked_rights"
+          ? "Master validated and attached. Rights remain incomplete, so public processing is blocked."
+          : "Master validated and attached. It now awaits your explicit public-preview approval.",
       );
       await loadUploads();
       return "completed" as const;
@@ -351,6 +408,7 @@ export default function MediaIntakePage() {
       const clientFingerprintSha256 = await fileResumeFingerprint(file);
       const requestBody = JSON.stringify({
         channelId,
+        targetMediaId,
         title,
         synopsis,
         contentCategory,
@@ -391,18 +449,18 @@ export default function MediaIntakePage() {
         throw new Error((await errorMessage(response, "The upload could not start.")).message);
       }
       const payload = (await response.json()) as { upload: UploadSummary };
-      try {
-        window.localStorage.removeItem(idempotencyStorageKey);
-      } catch {
-        // Storage can be unavailable in hardened browser modes; upload creation is unaffected.
-      }
       setUploads((current) => [payload.upload, ...current]);
       const result = await continueUpload(payload.upload, file);
       if (result === "completed") {
+        try {
+          window.localStorage.removeItem(idempotencyStorageKey);
+        } catch {
+          // Storage can be unavailable in hardened browser modes; upload completion is unaffected.
+        }
         setTitle("");
         setSynopsis("");
         setModelNames("");
-        setFile(null);
+        chooseFile(null);
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The media upload failed.");
@@ -431,6 +489,44 @@ export default function MediaIntakePage() {
     }
     setMessage(`${upload.title} was cancelled. Its incomplete R2 parts were discarded.`);
     await loadUploads();
+  };
+
+  const matchingTargetCandidates = candidates.filter(
+    (candidate) =>
+      candidate.channelId === channelId &&
+      !candidate.archiveAssetId &&
+      (!file || (
+        candidate.mimeType === inferredMimeType(file) &&
+        (candidate.byteSize === null || Number(candidate.byteSize) === file.size)
+      )),
+  );
+
+  const chooseFile = (nextFile: File | null) => {
+    setFile(nextFile);
+    if (!nextFile) {
+      setTargetMediaId("");
+      return;
+    }
+    const exact = candidates.filter(
+      (candidate) =>
+        candidate.channelId === channelId &&
+        !candidate.archiveAssetId &&
+        candidate.mimeType === inferredMimeType(nextFile) &&
+        (candidate.byteSize === null || Number(candidate.byteSize) === nextFile.size),
+    );
+    const selected = exact.length === 1 ? exact[0] : null;
+    setTargetMediaId(selected?.id ?? "");
+    if (selected && !title.trim()) {
+      setTitle(selected.title.replace(/\.(?:mp4|mov|m4v|webm|mkv)$/i, "").replaceAll("_", " "));
+    }
+  };
+
+  const chooseTarget = (nextMediaId: string) => {
+    setTargetMediaId(nextMediaId);
+    const target = candidates.find((candidate) => candidate.id === nextMediaId);
+    if (target && !title.trim()) {
+      setTitle(target.title.replace(/\.(?:mp4|mov|m4v|webm|mkv)$/i, "").replaceAll("_", " "));
+    }
   };
 
   const reverifyArchive = async (upload: UploadSummary) => {
@@ -462,6 +558,23 @@ export default function MediaIntakePage() {
     }
   };
 
+  const validateArchiveFromQueue = async (upload: UploadSummary) => {
+    setWorking(true);
+    setActiveUploadId(upload.id);
+    setError("");
+    setMessage(`Validating every archived part for ${upload.title}…`);
+    try {
+      await validateArchive(upload);
+      setMessage(`${upload.title} passed complete archived-part validation.`);
+      await loadUploads();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The archived master could not be validated.");
+    } finally {
+      setWorking(false);
+      setActiveUploadId("");
+    }
+  };
+
   const attachUpload = async (upload: UploadSummary, mediaId: string) => {
     if (!mediaId) return;
     setWorking(true);
@@ -482,6 +595,35 @@ export default function MediaIntakePage() {
       await loadUploads();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The archived master could not be attached.");
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const approvePublicPreview = async (upload: UploadSummary) => {
+    if (!upload.attachedMediaId || !upload.attachedReleaseVersion) return;
+    if (!window.confirm(`Approve “${upload.title}” for the public TNGO brand-channel preview?`)) return;
+    setWorking(true);
+    setError("");
+    try {
+      const response = await fetch(
+        `/api/studio/official-channel-media/${encodeURIComponent(upload.attachedMediaId)}/release`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            action: "approve_public",
+            expectedVersion: Number(upload.attachedReleaseVersion),
+          }),
+        },
+      );
+      if (!response.ok) {
+        throw new Error((await errorMessage(response, "The film could not be approved.")).message);
+      }
+      setMessage(`${upload.title} is explicitly approved for the public brand-channel preview. Stream processing remains a separate owner action.`);
+      await loadUploads();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The film could not be approved.");
     } finally {
       setWorking(false);
     }
@@ -603,6 +745,7 @@ export default function MediaIntakePage() {
         <nav className="intakeNav" aria-label="Studio navigation">
           <Link href="/studio">Control room</Link>
           <Link className="current" href="/studio/intake">Media intake</Link>
+          <Link href="/studio/enquiries">Brand enquiries</Link>
           <Link href="/tv">Living-room test</Link>
         </nav>
         <div className="intakeRailNote">
@@ -614,8 +757,8 @@ export default function MediaIntakePage() {
       <div className="intakeMain">
         <header className="intakeHeader">
           <div>
-            <p>OWNED MEDIA PLANE · CHECKPOINT 02</p>
-            <h1>Manufacturer Intake</h1>
+            <p>TNGO OPERATIONS ROOM · OWNED MEDIA</p>
+            <h1>Official Channel Intake</h1>
           </div>
           <Link href="/studio">Return to control room</Link>
         </header>
@@ -662,11 +805,34 @@ export default function MediaIntakePage() {
               <input
                 type="file"
                 accept="video/mp4,video/quicktime,video/x-m4v,video/webm,video/x-matroska,.mp4,.mov,.m4v,.webm,.mkv"
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
                 disabled={working}
               />
               <b>{file ? file.name : "Choose original video master"}</b>
               <span>{file ? formatBytes(file.size) : "MP4 · MOV · M4V · WEBM · MKV"}</span>
+            </label>
+
+            <label>
+              Exact official-channel film
+              <select
+                value={targetMediaId}
+                onChange={(event) => chooseTarget(event.target.value)}
+                disabled={working || !file}
+                required
+              >
+                <option value="">
+                  {!file
+                    ? "Choose the original file first"
+                    : matchingTargetCandidates.length
+                      ? "Select the matching canonical film"
+                      : "No exact MIME and byte-size match"}
+                </option>
+                {matchingTargetCandidates.map((candidate) => (
+                  <option value={candidate.id} key={candidate.id}>
+                    {candidate.collection} · {candidate.title}
+                  </option>
+                ))}
+              </select>
             </label>
 
             <div className="fieldPair">
@@ -702,7 +868,7 @@ export default function MediaIntakePage() {
 
             {working && <div className="uploadProgress" role="progressbar" aria-label="Master upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><span style={{ width: `${progress}%` }} /><b>{progress.toFixed(0)}%</b></div>}
             <div className="formActions">
-              <button type="submit" disabled={!file || !title.trim() || working}>{working ? "Uploading verified parts…" : "Start secure upload"}</button>
+              <button type="submit" disabled={!file || !targetMediaId || !title.trim() || working}>{working ? "Uploading verified parts…" : "Start secure upload"}</button>
               {working && <button className="pauseButton" type="button" onClick={() => { pauseRequested.current = true; setMessage("Pausing after the current verified part…"); }}>Pause safely</button>}
             </div>
             <p className="intakeFoot">Rights selections are written to an immutable declaration. Internal provenance never replaces the viewer-facing brand name, official-channel authorship or separate TNGO Verified Brand badge.</p>
@@ -726,18 +892,18 @@ export default function MediaIntakePage() {
                   const canReverifyArchive =
                     upload.status === "integrity_quarantined" &&
                     upload.failureCode === "archive_metadata_mismatch";
-                  const matchingCandidates = candidates.filter(
-                    (candidate) =>
-                      candidate.channelId === upload.channelId &&
-                      candidate.mimeType === upload.mimeType &&
-                      (candidate.byteSize === null || Number(candidate.byteSize) === Number(upload.byteSize)) &&
-                      (!candidate.archiveAssetId || candidate.archiveAssetId === upload.assetId),
-                  );
-                  const selectedCandidate = attachmentSelections[upload.id] ?? matchingCandidates[0]?.id ?? "";
+                  const selectedCandidate = upload.targetMediaId ?? "";
                   const canSubmit =
                     Boolean(upload.attachedMediaId) &&
+                    upload.attachedInclusionStatus === "included_public" &&
+                    upload.attachedReleaseStatus === "public_preview" &&
                     Boolean(upload.processingJobId) &&
                     new Set(["awaiting_provider", "provider_error", "failed"]).has(upload.processingStatus ?? "");
+                  const canApprovePublic =
+                    Boolean(upload.attachedMediaId) &&
+                    upload.attachedInclusionStatus === "included_private" &&
+                    upload.attachedReleaseStatus === "draft_only" &&
+                    upload.processingStatus === "awaiting_public_approval";
                   const rightsDraft = rightsDraftFor(upload);
                   const rightsReadyToSave =
                     rightsDraft.rightsConfirmed &&
@@ -771,29 +937,29 @@ export default function MediaIntakePage() {
                           <b>ATTACHED TO CANONICAL FILM</b>
                           <span>{upload.attachedMediaTitle}</span>
                         </div>
-                      ) : upload.status === "uploaded_unverified" ? (
+                      ) : upload.status === "archive_validated" && selectedCandidate ? (
                         <div className="mediaAttachmentControls">
-                          <label>
-                            Match this exact master
-                            <select
-                              value={selectedCandidate}
-                              disabled={working || matchingCandidates.length === 0}
-                              onChange={(event) => setAttachmentSelections((current) => ({ ...current, [upload.id]: event.target.value }))}
-                            >
-                              {matchingCandidates.length === 0 && <option value="">No exact MIME/size match</option>}
-                              {matchingCandidates.map((candidate) => <option value={candidate.id} key={candidate.id}>{candidate.collection} · {candidate.title}</option>)}
-                            </select>
-                          </label>
-                          <button type="button" disabled={working || !selectedCandidate} onClick={() => void attachUpload(upload, selectedCandidate)}>Attach master</button>
+                          <p>This master is locked to one canonical film. No filename or size guessing is used.</p>
+                          <button type="button" disabled={working} onClick={() => void attachUpload(upload, selectedCandidate)}>Attach exact master</button>
                         </div>
                       ) : null}
+                      {upload.status === "uploaded_unverified" && (
+                        <button className="streamSubmit" type="button" disabled={working} onClick={() => void validateArchiveFromQueue(upload)}>
+                          Validate archived parts
+                        </button>
+                      )}
+                      {canApprovePublic && (
+                        <button className="streamSubmit" type="button" disabled={working} onClick={() => void approvePublicPreview(upload)}>
+                          Approve public preview
+                        </button>
+                      )}
                       {canSubmit && (
                         <button className="streamSubmit" type="button" disabled={working} onClick={() => void submitToStream(upload)}>
                           {upload.processingStatus === "provider_error" ? "Retry for public preview" : "Process for public preview"}
                         </button>
                       )}
                       {new Set(["submitting", "processing"]).has(upload.processingStatus ?? "") && (
-                        <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes every 15 seconds.</small><button type="button" disabled={working} onClick={() => void reconcileStream(upload)}>Refresh Stream status</button></div>
+                        <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes about every 90 seconds.</small><button type="button" disabled={working} onClick={() => void reconcileStream(upload)}>Refresh Stream status</button></div>
                       )}
                       {upload.processingStatus === "ready" && <small className="streamReady">TNGO PLAYER READY</small>}
                       {canReverifyArchive && (

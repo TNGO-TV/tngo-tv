@@ -78,6 +78,13 @@
       "when": 1788126479056,
       "tag": "0010_precise_brand_authorship",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1788175034128,
+      "tag": "0011_cloudy_franklin_richards",
+      "breakpoints": true
     }
   ]
 }

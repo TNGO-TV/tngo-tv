@@ -21,6 +21,8 @@ export async function GET(request: Request, context: RouteContext) {
   const upload = await db
     .prepare(`
       SELECT id, manufacturer_name AS manufacturerName, title, synopsis,
+             channel_id AS channelId, target_media_id AS targetMediaId,
+             intake_source AS intakeSource, asset_id AS assetId,
              origin_label AS originLabel, content_category AS contentCategory,
              model_names_json AS modelNamesJson, rights_owner AS rightsOwner,
              rights_confirmed AS rightsConfirmed, music_rights_status AS musicRightsStatus,
@@ -30,6 +32,8 @@ export async function GET(request: Request, context: RouteContext) {
              client_fingerprint_sha256 AS clientFingerprintSha256,
              part_size AS partSize, total_parts AS totalParts,
              uploaded_bytes AS uploadedBytes, status, expires_at AS expiresAt,
+             archive_verification_status AS archiveVerificationStatus,
+             archive_verified_at AS archiveVerifiedAt,
              programme_id AS programmeId, episode_id AS episodeId,
              created_at AS createdAt, updated_at AS updatedAt
       FROM media_uploads

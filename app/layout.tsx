@@ -3,6 +3,7 @@ import "./globals.css";
 import "./v11.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tngotv.com"),
   title: "TNGO TV — Independent Firearms Media",
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",

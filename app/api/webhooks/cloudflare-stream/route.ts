@@ -1,5 +1,9 @@
 import { getD1 } from "../../../../db";
-import { verifyStreamWebhook, type StreamVideo } from "../../../../lib/server/cloudflare-stream";
+import {
+  streamVideoPlaybackPolicyValid,
+  verifyStreamWebhook,
+  type StreamVideo,
+} from "../../../../lib/server/cloudflare-stream";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError } from "../../../../lib/server/request";
 import { persistStreamVideoState } from "../../../../lib/server/stream-state";
@@ -73,6 +77,9 @@ export async function POST(request: Request) {
   if (!/^[a-f0-9]{32}$/i.test(payload.uid) || payload.creator !== "tngo-org_tngo") {
     return Response.json({ accepted: true, ignored: true }, { status: 202 });
   }
+  if (!streamVideoPlaybackPolicyValid(payload)) {
+    return Response.json({ accepted: true, ignored: true, reason: "signed_playback_required" }, { status: 202 });
+  }
   const metadataAssetId = typeof payload.meta?.tngoAssetId === "string" ? payload.meta.tngoAssetId : "";
   const metadataName = typeof payload.meta?.name === "string" ? payload.meta.name : "";
   const metadataAttempt = Number(payload.meta?.tngoAttempt);
@@ -104,9 +111,15 @@ export async function POST(request: Request) {
        AND mpj.job_type = 'adaptive_package' AND mpj.provider = 'cloudflare_stream'
       JOIN official_channel_media ocm
         ON ocm.archive_asset_id = ma.id AND ocm.organization_id = ma.organization_id
-       AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_private'
-       AND ocm.release_status = 'draft_only'
+       AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
+       AND ocm.release_status = 'public_preview'
        AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
+      JOIN media_uploads mu
+        ON mu.asset_id = ma.id AND mu.organization_id = ma.organization_id
+       AND mu.target_media_id = ocm.id
+       AND mu.status = 'archive_validated'
+       AND mu.archive_verification_status = 'verified'
+       AND mu.archive_verified_at IS NOT NULL
       WHERE ma.organization_id = 'org_tngo'
         AND mpj.attempts = ?
         AND (

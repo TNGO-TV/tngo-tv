@@ -18,6 +18,7 @@ export type VerifiedFoundingBrandChannel = {
   contact: {
     officialUrl: string;
     recipients: ReadonlyArray<{
+      id: string;
       label: string;
       email: string;
     }>;

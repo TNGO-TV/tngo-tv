@@ -313,6 +313,7 @@ export default function PartnerMessagesStudio() {
           <Link href="/studio">Control room</Link>
           <Link className="current" href="/studio/partners">Partner messages</Link>
           <Link href="/studio/intake">Media intake</Link>
+          <Link href="/studio/enquiries">Brand enquiries</Link>
           <Link href="/">Viewer experience</Link>
         </nav>
         <div className="partnerStudioBoundary"><b>FIRST-PARTY ONLY</b><span>No ad-network code, remote creative, arbitrary HTML, script or tracking pixel.</span></div>

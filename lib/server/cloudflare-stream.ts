@@ -24,7 +24,7 @@ type StreamEnvelope<T> = {
   errors?: Array<{ code?: number }>;
 };
 
-type StreamOperation = "LIST" | "COPY" | "GET";
+type StreamOperation = "LIST" | "COPY" | "GET" | "EDIT" | "TOKEN";
 
 function streamConfiguration() {
   const accountId = env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "";
@@ -103,7 +103,7 @@ export function streamVideoReady(video: StreamVideo) {
 
 export function streamVideoPlaybackPolicyValid(video: StreamVideo) {
   return (
-    video.requireSignedURLs === false &&
+    video.requireSignedURLs === true &&
     Array.isArray(video.allowedOrigins) &&
     video.allowedOrigins.includes("tngotv.com")
   );
@@ -137,7 +137,7 @@ export async function copyAssetToStream(assetId: string, sourceUrl: string, atte
       creator: "tngo-org_tngo",
       meta: { name, tngoAssetId: assetId, tngoAttempt: String(attempt), system: "tngo-tv" },
       allowedOrigins: ["tngotv.com"],
-      requireSignedURLs: false,
+      requireSignedURLs: true,
     }),
   });
   if (!validStreamUid(video.uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
@@ -151,6 +151,47 @@ export async function getStreamVideo(uid: string) {
     throw new Error("STREAM_PROVIDER_INVALID_ASSET");
   }
   return video;
+}
+
+export async function secureStreamVideo(video: StreamVideo) {
+  if (!validStreamUid(video.uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
+  if (streamVideoPlaybackPolicyValid(video)) return video;
+  const secured = await streamRequest<StreamVideo>("EDIT", `/${encodeURIComponent(video.uid)}`, {
+    method: "POST",
+    body: JSON.stringify({
+      uid: video.uid,
+      allowedOrigins: ["tngotv.com"],
+      requireSignedURLs: true,
+    }),
+  });
+  if (
+    !validStreamUid(secured.uid) ||
+    secured.uid.toLowerCase() !== video.uid.toLowerCase() ||
+    !streamVideoPlaybackPolicyValid(secured)
+  ) {
+    throw new Error("STREAM_PROVIDER_SECURITY_POLICY_MISMATCH");
+  }
+  return secured;
+}
+
+export async function createStreamPlaybackToken(uid: string) {
+  if (!validStreamUid(uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
+  // Long enough for feature programming, while remaining a short-lived token
+  // scoped to this single Stream asset rather than a permanent public URL.
+  const expiresAt = Math.floor(Date.now() / 1000) + 2 * 60 * 60;
+  const result = await streamRequest<{ token?: string }>(
+    "TOKEN",
+    `/${encodeURIComponent(uid)}/token`,
+    {
+      method: "POST",
+      body: JSON.stringify({ exp: expiresAt, downloadable: false }),
+    },
+  );
+  const token = result.token?.trim() ?? "";
+  if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) {
+    throw new Error("STREAM_PROVIDER_INVALID_TOKEN");
+  }
+  return token;
 }
 
 function bytesToHex(bytes: ArrayBuffer) {
@@ -216,10 +257,13 @@ export async function verifyStreamWebhook(rawBody: string, signatureHeader: stri
   return constantTimeEqual(expected, signature.toLowerCase());
 }
 
-export function streamHlsUrl(uid: string) {
+export function streamSignedHlsUrl(token: string) {
   const customerCode = env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "";
-  if (!streamPlaybackConfigured() || !validStreamUid(uid)) {
+  if (
+    !streamPlaybackConfigured() ||
+    !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)
+  ) {
     throw new Error("STREAM_PLAYBACK_NOT_CONFIGURED");
   }
-  return `https://customer-${customerCode}.cloudflarestream.com/${uid}/manifest/video.m3u8`;
+  return `https://customer-${customerCode}.cloudflarestream.com/${token}/manifest/video.m3u8`;
 }

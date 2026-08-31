@@ -5,6 +5,7 @@ import {
   findExistingStreamVideo,
   assertStreamProviderConfigured,
   getStreamVideo,
+  secureStreamVideo,
   streamVideoPlaybackPolicyValid,
 } from "../../../../../../lib/server/cloudflare-stream";
 import { apiError, requestId } from "../../../../../../lib/server/request";
@@ -21,6 +22,8 @@ type ProcessingRecord = {
   providerAssetId: string | null;
   attempts: number;
   uploadStatus: string;
+  archiveVerificationStatus: string;
+  archiveVerifiedAt: string | null;
   rightsConfirmed: number;
   musicRightsStatus: string;
   publicReleaseConfirmed: number;
@@ -37,6 +40,8 @@ export async function POST(request: Request, context: RouteContext) {
       SELECT mpj.id AS jobId, mpj.asset_id AS assetId, mpj.status AS jobStatus,
              mpj.provider, mpj.attempts, ma.provider_asset_id AS providerAssetId,
              mu.status AS uploadStatus, mu.rights_confirmed AS rightsConfirmed,
+             mu.archive_verification_status AS archiveVerificationStatus,
+             mu.archive_verified_at AS archiveVerifiedAt,
              mu.music_rights_status AS musicRightsStatus,
              mu.public_release_confirmed AS publicReleaseConfirmed,
              ocm.id AS mediaId
@@ -47,12 +52,13 @@ export async function POST(request: Request, context: RouteContext) {
         ON mu.asset_id = ma.id AND mu.organization_id = ma.organization_id
       JOIN official_channel_media ocm
         ON ocm.archive_asset_id = ma.id AND ocm.organization_id = ma.organization_id
+       AND mu.target_media_id = ocm.id
       WHERE mpj.id = ? AND mpj.organization_id = ?
         AND mpj.job_type = 'adaptive_package'
         AND ma.archive_provider = 'r2_owned'
         AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_private'
-        AND ocm.release_status = 'draft_only'
+        AND ocm.inclusion_status = 'included_public'
+        AND ocm.release_status = 'public_preview'
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
     `)
@@ -62,7 +68,9 @@ export async function POST(request: Request, context: RouteContext) {
     return apiError("STREAM_JOB_NOT_FOUND", "Attach a completed R2 master to its canonical film first.", 404);
   }
   if (
-    job.uploadStatus !== "uploaded_unverified" ||
+    job.uploadStatus !== "archive_validated" ||
+    job.archiveVerificationStatus !== "verified" ||
+    !job.archiveVerifiedAt ||
     !job.rightsConfirmed ||
     !job.publicReleaseConfirmed ||
     !new Set(["none", "owned", "licensed"]).has(job.musicRightsStatus)
@@ -79,18 +87,12 @@ export async function POST(request: Request, context: RouteContext) {
       503,
     );
   }
-  if (job.providerAssetId && job.jobStatus === "ready") {
-    return Response.json(
-      { job: { id: job.jobId, assetId: job.assetId, status: job.jobStatus }, replayed: true },
-      { headers: { "cache-control": "no-store" } },
-    );
-  }
   if (
     job.providerAssetId &&
-    new Set(["processing", "provider_error", "failed"]).has(job.jobStatus)
+    new Set(["processing", "provider_error", "failed", "ready"]).has(job.jobStatus)
   ) {
     try {
-      const video = await getStreamVideo(job.providerAssetId);
+      const video = await secureStreamVideo(await getStreamVideo(job.providerAssetId));
       if (
         video.creator !== "tngo-org_tngo" ||
         video.meta?.tngoAssetId !== job.assetId ||
@@ -123,7 +125,7 @@ export async function POST(request: Request, context: RouteContext) {
         );
       }
     } catch {
-      if (job.jobStatus === "processing") {
+      if (new Set(["processing", "ready"]).has(job.jobStatus)) {
         return apiError(
           "STREAM_PROVIDER_RECONCILE_FAILED",
           "Cloudflare Stream status could not be refreshed. The master remains safe in R2 and processing can be checked again.",
@@ -138,8 +140,9 @@ export async function POST(request: Request, context: RouteContext) {
     new Set(["submitting", "provider_error", "failed"]).has(job.jobStatus)
   ) {
     try {
-      const previousAttempt = await findExistingStreamVideo(job.assetId, Number(job.attempts));
-      if (previousAttempt) {
+      const foundAttempt = await findExistingStreamVideo(job.assetId, Number(job.attempts));
+      if (foundAttempt) {
+        const previousAttempt = await secureStreamVideo(foundAttempt);
         if (
           previousAttempt.creator !== "tngo-org_tngo" ||
           previousAttempt.meta?.tngoAssetId !== job.assetId ||
@@ -222,7 +225,8 @@ export async function POST(request: Request, context: RouteContext) {
     sourceUrl.searchParams.set("sig", signature);
 
     const existing = await findExistingStreamVideo(job.assetId, submissionAttempt);
-    const video = existing ?? (await copyAssetToStream(job.assetId, sourceUrl.toString(), submissionAttempt));
+    const submitted = existing ?? (await copyAssetToStream(job.assetId, sourceUrl.toString(), submissionAttempt));
+    const video = await secureStreamVideo(submitted);
     if (
       video.creator !== "tngo-org_tngo" ||
       video.meta?.tngoAssetId !== job.assetId ||

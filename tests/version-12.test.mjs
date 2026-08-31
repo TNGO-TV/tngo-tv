@@ -5,7 +5,7 @@ import test from "node:test";
 
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
-test("Version 12 public preview is reviewable but protected from indexing", async () => {
+test("the public review build is polished, reviewable and protected from indexing", async () => {
   const [layout, robots, worker, header, homepage, foundingBrandsApi] = await Promise.all([
     read("../app/layout.tsx"),
     read("../app/robots.ts"),
@@ -20,11 +20,11 @@ test("Version 12 public preview is reviewable but protected from indexing", asyn
   assert.match(robots, /allow:\s*"\/"/);
   assert.match(worker, /x-robots-tag/);
   assert.match(worker, /noindex, nofollow, noarchive, noimageindex/);
-  assert.match(header, /TNGO TV FOUNDING PREVIEW/);
-  assert.match(header, /FOUR OFFICIAL BRAND CHANNELS/);
+  assert.match(header, />Watch<|>Academy<|>Brands</);
+  assert.doesNotMatch(header, /FOUNDING PREVIEW|OWNER PREVIEW/);
   assert.doesNotMatch(header, /href="\/studio"/);
-  assert.match(homepage, /TNGO TV · FOUNDING BRAND PREVIEW/);
-  assert.doesNotMatch(homepage, /OWNER PREVIEW/);
+  assert.match(homepage, /TNGO TV · INDEPENDENT FIREARMS MEDIA/);
+  assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS|OWNER PREVIEW/);
   assert.match(foundingBrandsApi, /channels\.map\(\(channel\) => \(\{/);
   assert.doesNotMatch(foundingBrandsApi, /id:\s*channel\.id|verificationStatus|publishingStatus/);
 });
@@ -52,6 +52,7 @@ test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
   assert.match(bootstrap, /BOOTSTRAP_OWNER_FORBIDDEN/);
   assert.match(bootstrap, /auth\.actor !== bootstrapOwner/);
   assert.match(bootstrap, /source_kind IN \('none', 'owner_only_site_asset'\)/);
+  assert.match(bootstrap, /"public_site_asset"/);
   assert.match(overview, /await requireStudioOwner\(request\)/);
   assert.match(programmes, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(playbackTest, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
@@ -83,6 +84,11 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(stream, /input:\s*sourceUrl/);
   assert.doesNotMatch(stream, /thumbnailTimestampPct/);
   assert.match(stream, /allowedOrigins:\s*\["tngotv\.com"\]/);
+  assert.match(stream, /requireSignedURLs:\s*true/);
+  assert.match(stream, /secureStreamVideo/);
+  assert.match(stream, /createStreamPlaybackToken/);
+  assert.match(stream, /streamSignedHlsUrl/);
+  assert.doesNotMatch(stream, /\bstreamHlsUrl\b/);
   assert.match(stream, /creator:\s*"tngo-org_tngo"/);
   assert.match(stream, /meta:\s*\{\s*name,\s*tngoAssetId:\s*assetId/);
   assert.match(stream, /tngoAttempt:\s*String\(attempt\)/);
@@ -104,18 +110,25 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(source, /verifyStreamSourceSignature/);
   assert.match(source, /rights_confirmed = 1/);
   assert.match(source, /public_release_confirmed = 1/);
+  assert.match(source, /mu\.status = 'archive_validated'/);
+  assert.match(source, /mu\.archive_verification_status = 'verified'/);
+  assert.match(source, /ocm\.inclusion_status = 'included_public'/);
+  assert.match(source, /ocm\.release_status = 'public_preview'/);
   assert.match(source, /serveR2Range/);
   assert.doesNotMatch(source, /drive\.google\.com|source_file_id|source_path/);
   assert.match(attach, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(attach, /ARCHIVE_IDENTITY_MISMATCH/);
+  assert.match(attach, /record\.targetMediaId !== mediaId/);
+  assert.match(attach, /record\.archiveVerificationStatus !== "verified"/);
   assert.match(attach, /release_status = 'draft_only'/);
+  assert.match(attach, /release_status = 'public_preview'/);
   assert.match(attach, /automatic_publish = 0/);
   assert.match(attach, /automatic_syndication = 0/);
-  assert.match(attach, /official_channel_media_playback\.playback_status = 'private_preview_ready'/);
+  assert.match(attach, /official_channel_media_playback\.playback_status IN \('public_preview_ready', 'stream_ready'\)/);
   assert.match(attach, /INSERT OR IGNORE INTO audit_events/);
   assert.match(submit, /status = 'submitting'/);
   assert.match(submit, /STREAM_SUBMISSION_STALE/);
-  assert.match(submit, /assertStreamProviderConfigured\(\)[\s\S]*?if \(job\.providerAssetId/);
+  assert.match(submit, /assertStreamProviderConfigured\(\)[\s\S]*?job\.providerAssetId/);
   assert.match(submit, /findExistingStreamVideo/);
   assert.match(submit, /createStreamSourceSignature/);
   assert.match(submit, /"https:\/\/tngotv\.com"/);
@@ -128,15 +141,23 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(webhook, /target\.assetId !== metadataAssetId/);
   assert.match(webhook, /persistStreamVideoState/);
   assert.match(streamState, /streamVideoReady\(video\)/);
-  assert.match(streamState, /excluded\.playback_status <> 'private_preview_ready'/);
+  assert.match(streamState, /streamVideoPlaybackPolicyValid\(video\)/);
+  assert.match(streamState, /excluded\.playback_status <> 'stream_ready'/);
+  assert.match(streamState, /'signed_required'/);
   assert.match(streamState, /STREAM_STATE_CONFLICT/);
   assert.doesNotMatch(webhook, /UPDATE official_channel_media\s+SET/);
-  assert.match(playback, /streamHlsUrl/);
-  assert.match(playback, /try \{[\s\S]*?streamHlsUrl\(media\.providerAssetId\)[\s\S]*?catch \{[\s\S]*?OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE[\s\S]*?503/);
+  assert.match(playback, /createStreamPlaybackToken\(media\.providerAssetId\)/);
+  assert.match(playback, /streamSignedHlsUrl\(token\)/);
+  assert.match(playback, /stream_access_policy = 'signed_required'/);
+  assert.doesNotMatch(playback, /\bstreamHlsUrl\b/);
+  assert.match(playback, /try \{[\s\S]*?createStreamPlaybackToken[\s\S]*?catch \{[\s\S]*?OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE[\s\S]*?503/);
   assert.match(playback, /cache-control": "no-store/);
   assert.doesNotMatch(playback, /Cloudflare Stream playback is not configured/);
   assert.match(channelApi, /playbackKind/);
   assert.match(channelApi, /stream_hls/);
+  assert.match(channelApi, /ocm\.inclusion_status = 'included_public'/);
+  assert.match(channelApi, /ocm\.release_status = 'public_preview'/);
+  assert.match(channelApi, /ma\.stream_access_policy = 'signed_required'/);
 });
 
 test("Version 12 Stream bridge migration applies on a fresh chain and safely replays", async () => {
@@ -269,14 +290,32 @@ test("the TNGO player uses hls.js without losing static MP4 support", async () =
   assert.match(packageLock, /"version": "1\.7\.0"/);
 });
 
-test("brand contact forms stay direct and bounded", async () => {
-  const contact = await read("../app/manufacturers/brand-contact-form.tsx");
-  assert.match(contact, /mailto:/);
+test("brand contact forms are bounded, first-party and keep recipient emails server-side", async () => {
+  const [contact, route, genericPage, hardyPage] = await Promise.all([
+    read("../app/manufacturers/brand-contact-form.tsx"),
+    read("../app/api/v1/channels/[slug]/contact-enquiries/route.ts"),
+    read("../app/manufacturers/[slug]/page.tsx"),
+    read("../app/manufacturers/hardy-rifles/page.tsx"),
+  ]);
+  assert.doesNotMatch(contact, /mailto:|email:\s*string/);
+  assert.match(contact, /fetch\([\s\S]*?\/contact-enquiries/);
+  assert.match(contact, /"idempotency-key": submissionKey\.current/);
   for (const limit of [120, 254, 100, 160, 2000]) {
     assert.match(contact, new RegExp(`maxLength=\\{${limit}\\}`));
   }
-  assert.match(contact, /If it does not, email/);
-  assert.match(contact, /Nothing is submitted automatically/);
+  assert.match(contact, /name="consentConfirmed"/);
+  assert.match(contact, /Keep this reference/);
+  assert.match(route, /requireSameOrigin\(request\)/);
+  assert.match(route, /readCappedBody\(request, 12 \* 1024\)/);
+  assert.doesNotMatch(route, /await request\.text\(\)/);
+  assert.match(route, /cf-connecting-ip/);
+  assert.match(route, /public-contact\+\$\{clientFingerprint\.slice\(0, 32\)\}/);
+  assert.match(route, /channelCount[\s\S]*?< 30/);
+  assert.match(route, /totalCount[\s\S]*?< 100/);
+  assert.match(route, /configured\.contact\.recipients\.find/);
+  assert.match(route, /verification_status = 'verified'/);
+  assert.match(genericPage, /recipients=\{channel\.contact\.recipients\.map\(\(\{ id, label \}\)/);
+  assert.match(hardyPage, /recipients=\{hardyChannel\.contact\.recipients\.map\(\(\{ id, label \}\)/);
 });
 
 test("owner Stream submission is one explicit Studio action without a second browser dialog", async () => {

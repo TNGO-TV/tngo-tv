@@ -223,6 +223,7 @@ export default function StudioPage() {
           <a href="#pipeline">Content pipeline</a>
           <Link href="/studio/intake">Media intake</Link>
           <Link href="/studio/partners">Partner messages</Link>
+          <Link href="/studio/enquiries">Brand enquiries</Link>
           <a href="#channels">Channels</a>
           <a href="#distribution">Distribution</a>
           <a href="#audit">Audit journal</a>

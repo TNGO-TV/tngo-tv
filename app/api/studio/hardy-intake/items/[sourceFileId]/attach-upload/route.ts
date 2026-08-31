@@ -73,8 +73,8 @@ export async function POST(request: Request, context: RouteContext) {
   if (upload.channelId !== HARDY_CHANNEL_ID) {
     return apiError("UPLOAD_CHANNEL_MISMATCH", "Only a Hardy channel upload can be attached to this manifest item.", 409);
   }
-  if (upload.status !== "uploaded_unverified" || upload.assetStatus !== "uploaded_unverified") {
-    return apiError("UPLOAD_NOT_ARCHIVED", "Complete and integrity-check the resumable archive upload first.", 409);
+  if (upload.status !== "archive_validated" || upload.assetStatus !== "archive_validated") {
+    return apiError("UPLOAD_NOT_ARCHIVED", "Complete private R2 archive validation first.", 409);
   }
   if (upload.mimeType !== item.mimeType || upload.byteSize !== item.byteSize) {
     return apiError("SOURCE_IDENTITY_MISMATCH", "The uploaded bytes do not match the manifest MIME type and size.", 409);

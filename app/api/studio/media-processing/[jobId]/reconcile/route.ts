@@ -2,6 +2,7 @@ import { getD1 } from "../../../../../../db";
 import {
   assertStreamProviderConfigured,
   getStreamVideo,
+  secureStreamVideo,
   streamVideoPlaybackPolicyValid,
 } from "../../../../../../lib/server/cloudflare-stream";
 import { apiError, requestId } from "../../../../../../lib/server/request";
@@ -44,6 +45,9 @@ export async function POST(request: Request, context: RouteContext) {
         ON ma.id = mpj.asset_id AND ma.organization_id = mpj.organization_id
       JOIN official_channel_media ocm
         ON ocm.archive_asset_id = ma.id AND ocm.organization_id = ma.organization_id
+      JOIN media_uploads mu
+        ON mu.asset_id = ma.id AND mu.organization_id = ma.organization_id
+       AND mu.target_media_id = ocm.id
       WHERE mpj.id = ? AND mpj.organization_id = ?
         AND mpj.job_type = 'adaptive_package'
         AND mpj.provider = 'cloudflare_stream'
@@ -51,8 +55,11 @@ export async function POST(request: Request, context: RouteContext) {
         AND ma.video_provider = 'cloudflare_stream'
         AND ma.provider_asset_id IS NOT NULL
         AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_private'
-        AND ocm.release_status = 'draft_only'
+        AND mu.status = 'archive_validated'
+        AND mu.archive_verification_status = 'verified'
+        AND mu.archive_verified_at IS NOT NULL
+        AND ocm.inclusion_status = 'included_public'
+        AND ocm.release_status = 'public_preview'
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
     `)
@@ -65,15 +72,8 @@ export async function POST(request: Request, context: RouteContext) {
       404,
     );
   }
-  if (record.jobStatus === "ready") {
-    return Response.json(
-      { job: { id: record.jobId, assetId: record.assetId, status: "ready" }, replayed: true },
-      { headers: { "cache-control": "no-store" } },
-    );
-  }
-
   try {
-    const video = await getStreamVideo(record.providerAssetId);
+    const video = await secureStreamVideo(await getStreamVideo(record.providerAssetId));
     if (
       video.creator !== "tngo-org_tngo" ||
       video.meta?.tngoAssetId !== record.assetId ||

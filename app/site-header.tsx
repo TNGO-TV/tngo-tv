@@ -4,12 +4,9 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ home = false }: SiteHeaderProps) {
   const destination = (hash: string) => `${home ? "" : "/"}#${hash}`;
+  const brandsDestination = home ? "#brands" : "/manufacturers";
 
   return (
-    <>
-      <div className="foundingPreviewStrip" role="status">
-        TNGO TV FOUNDING PREVIEW <span>·</span> FOUR OFFICIAL BRAND CHANNELS
-      </div>
       <header className="siteHeader">
         <a className="siteBrand" href={home ? "#top" : "/"} aria-label="TNGO TV home">
           <img src="/tngo-logo.png" alt="TNGO" />
@@ -22,7 +19,7 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
             <div><a href={destination("firearms-101")}>Firearms 101</a></div>
           </details>
           <a href={destination("creators")}>Creators</a>
-          <a href={destination("brands")}>Brands</a>
+          <a href={brandsDestination}>Brands</a>
           <a href={destination("shooting-sports")}>Shooting Sports</a>
           <a href={destination("events")}>Events</a>
         </nav>
@@ -30,6 +27,5 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
           <a className="join" href={destination("events")}>Join TNGO</a>
         </div>
       </header>
-    </>
   );
 }

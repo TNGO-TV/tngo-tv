@@ -186,7 +186,8 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(homepage, /TNGO ORIGIN/);
   assert.match(homepage, /Our exclusive TNGO produced original programming\. More information coming soon\./);
   assert.match(homepage, /Trailers coming soon/);
-  assert.match(player, /poster="\/tngo-logo\.png"/);
+  assert.match(player, /poster = "\/tngo-logo\.png"/);
+  assert.match(player, /poster=\{poster\}/);
   assert.match(player, /homePlayerPlayCue/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
@@ -231,11 +232,17 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     read("../app/manufacturers/official-media-library.css"),
   ]);
 
-  for (const target of ["watch", "firearms-101", "creators", "brands", "shooting-sports", "events"]) {
+  for (const target of ["watch", "firearms-101", "creators", "shooting-sports", "events"]) {
     assert.ok(siteHeader.includes(`destination("${target}")`), `${target} must use the route-safe destination helper`);
   }
   assert.match(siteHeader, /home \? "" : "\/"/);
+  assert.match(siteHeader, /const brandsDestination = home \? "#brands" : "\/manufacturers"/);
+  assert.match(siteHeader, /href=\{brandsDestination\}>Brands/);
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
+  assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
+  assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
+  assert.match(genericPage, /recipients=\{channel\.contact\.recipients\.map/);
+  assert.match(hardyPage, /recipients=\{hardyChannel\.contact\.recipients\.map/);
   assert.doesNotMatch(genericPage, /officialTopbar|Official channel navigation/);
   assert.doesNotMatch(hardyPage, /hardyTopbar|Hardy official channel navigation/);
   assert.doesNotMatch(`${genericStyles}\n${hardyStyles}`, /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/);
@@ -300,7 +307,7 @@ test("first-party homepage placements are owner-controlled and fail closed", asy
   assert.doesNotMatch(`${studioPage}\n${publicRoute}`, /dangerouslySetInnerHTML/);
 });
 
-test("official brand libraries are database-controlled, private and source-labelled", async () => {
+test("source imports stay private while approved brand libraries are public and source-labelled", async () => {
   const [manifestText, api, sourceRoute, bootstrap, library, libraryStyles, contactForm, manufacturerConfig, homepage] = await Promise.all([
     read("../data/official-channel-media.json"),
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
@@ -317,11 +324,14 @@ test("official brand libraries are database-controlled, private and source-label
   assert.equal(manifest.summary.canonicalVideos, 40);
   assert.equal(manifest.summary.aliasVideoSources, 13);
   assert.equal(manifest.summary.selectedImages, 23);
-  assert.equal(manifest.summary.privatePreviewVideos, 4);
+  assert.equal(manifest.summary.publicMedia, 62);
+  assert.equal(manifest.summary.publicVideos, 39);
+  assert.equal(manifest.summary.canonicalDraftVideos, 1);
+  assert.equal(manifest.summary.publicPreviewVideos, 4);
   assert.equal(manifest.items.length, 76);
   assert.equal(manifest.items.filter((item) => item.mediaKind === "video").length, 53);
   assert.equal(manifest.policy.driveAccess, "read_only");
-  assert.equal(manifest.policy.releaseStatus, "draft_only");
+  assert.equal(manifest.policy.defaultReleaseStatus, "draft_only");
   assert.equal(manifest.policy.automaticPublish, false);
   assert.equal(manifest.policy.automaticSyndication, false);
   assert.ok(manifest.items.every((item) => item.releaseStatus === "draft_only" && !item.automaticPublish && !item.automaticSyndication));
@@ -355,7 +365,8 @@ test("official brand libraries are database-controlled, private and source-label
   assert.match(api, /playableVideos/);
   assert.match(api, /pendingVideos/);
   assert.doesNotMatch(api, /rejectedTypeMismatches|sourceRecords|videoSourceRecords|aliases/);
-  assert.match(api, /ocm\.release_status = 'draft_only'/);
+  assert.match(api, /ocm\.inclusion_status = 'included_public'/);
+  assert.match(api, /ocm\.release_status = 'public_preview'/);
   assert.match(api, /automatic_publish = 0/);
   assert.match(api, /automatic_syndication = 0/);
   assert.match(sourceRoute, /requireStudioOwner/);
@@ -367,6 +378,8 @@ test("official brand libraries are database-controlled, private and source-label
   assert.doesNotMatch(library, /Owner provenance note|source records|private R2 hashing|syndicated automatically/);
   assert.doesNotMatch(library, /The master remains safely archived/);
   assert.match(library, /TNGO PLAYER/);
+  assert.match(library, /const artwork = item\.cardArtworkPath/);
+  assert.doesNotMatch(library, /fallbackArtwork/);
   assert.match(library, /officialPlayCue/);
   assert.match(library, /officialPlayerControls/);
   assert.match(library, /officialMediaType film/);
@@ -396,10 +409,13 @@ test("official brand libraries are database-controlled, private and source-label
   for (const email of ["sales@hardyrifle.co.nz", "int@hardyrifle.co.nz", "sales@pof-usa.com", "technical@pof-usa.com", "info@archonfirearms.com", "support@grayboe.com", "sales@grayboe.com"]) {
     assert.match(manufacturerConfig, new RegExp(email.replace(".", "\\.")));
   }
-  assert.match(contactForm, /mailto:/);
+  assert.doesNotMatch(contactForm, /mailto:|email:\s*string/);
+  assert.match(contactForm, /fetch\([\s\S]*?\/contact-enquiries/);
+  assert.match(contactForm, /"idempotency-key": submissionKey\.current/);
   assert.match(contactForm, /name="enquiryRoute"/);
+  assert.match(contactForm, /name="consentConfirmed"/);
   assert.match(contactForm, /aria-live="polite"/);
-  assert.match(contactForm, /TNGO does not receive, store or forward your message/);
+  assert.match(contactForm, /TNGO does not publish your message or add you to a marketing list/);
   assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
 });
 

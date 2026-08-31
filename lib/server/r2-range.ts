@@ -39,9 +39,13 @@ export async function serveR2Range(options: {
   includeBody: boolean;
   cacheControl?: string;
   headContentRange?: boolean;
+  expectedEtag?: string;
 }) {
   const head = await options.bucket.head(options.storageKey);
   if (!head) return apiError("MEDIA_NOT_FOUND", "The archived media object was not found.", 404);
+  if (options.expectedEtag && head.etag !== options.expectedEtag) {
+    return apiError("MEDIA_ARCHIVE_IDENTITY_CHANGED", "The archived media identity no longer matches its verified record.", 409);
+  }
   const range = parseByteRange(options.request.headers.get("range"), head.size);
   if (range === "invalid") {
     return new Response(null, {
@@ -73,5 +77,8 @@ export async function serveR2Range(options: {
     ? await options.bucket.get(options.storageKey, { range: { offset: range.offset, length: range.length } })
     : await options.bucket.get(options.storageKey);
   if (!object) return apiError("MEDIA_NOT_FOUND", "The archived media object was not found.", 404);
+  if (options.expectedEtag && object.etag !== options.expectedEtag) {
+    return apiError("MEDIA_ARCHIVE_IDENTITY_CHANGED", "The archived media identity changed during delivery.", 409);
+  }
   return new Response(object.body, { status: range ? 206 : 200, headers });
 }

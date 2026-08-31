@@ -18,8 +18,8 @@ export const launchManufacturerChannels = [
     contact: {
       officialUrl: "https://www.pof-usa.com/contact/",
       recipients: [
-        { label: "Product and sales enquiry", email: "sales@pof-usa.com" },
-        { label: "Technical support", email: "technical@pof-usa.com" },
+        { id: "sales", label: "Product and sales enquiry", email: "sales@pof-usa.com" },
+        { id: "technical", label: "Technical support", email: "technical@pof-usa.com" },
       ],
     },
     logo: {
@@ -50,9 +50,9 @@ export const launchManufacturerChannels = [
     contact: {
       officialUrl: "https://www.hardyrifle.com/contact-us",
       recipients: [
-        { label: "Sales — New Zealand", email: "sales@hardyrifle.co.nz" },
-        { label: "Sales — outside New Zealand", email: "int@hardyrifle.co.nz" },
-        { label: "Technical enquiry", email: "info@hardyrifle.co.nz" },
+        { id: "sales-nz", label: "Sales — New Zealand", email: "sales@hardyrifle.co.nz" },
+        { id: "sales-international", label: "Sales — outside New Zealand", email: "int@hardyrifle.co.nz" },
+        { id: "technical", label: "Technical enquiry", email: "info@hardyrifle.co.nz" },
       ],
     },
     logo: {
@@ -82,7 +82,7 @@ export const launchManufacturerChannels = [
     contact: {
       officialUrl: "https://archonfirearms.com/#contact",
       recipients: [
-        { label: "General enquiry", email: "info@archonfirearms.com" },
+        { id: "general", label: "General enquiry", email: "info@archonfirearms.com" },
       ],
     },
     logo: {
@@ -112,8 +112,8 @@ export const launchManufacturerChannels = [
     contact: {
       officialUrl: "https://www.grayboe.com/pages/contacting-grayboe",
       recipients: [
-        { label: "Product and support enquiry", email: "support@grayboe.com" },
-        { label: "Sales and order enquiry", email: "sales@grayboe.com" },
+        { id: "support", label: "Product and support enquiry", email: "support@grayboe.com" },
+        { id: "sales", label: "Sales and order enquiry", email: "sales@grayboe.com" },
       ],
     },
     logo: {

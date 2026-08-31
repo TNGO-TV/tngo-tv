@@ -11,10 +11,15 @@ type AttachmentRecord = {
   mediaMimeType: string;
   mediaByteSize: number | null;
   archiveAssetId: string | null;
+  releaseStatus: string;
   uploadId: string;
+  targetMediaId: string | null;
   assetId: string;
   uploadChannelId: string;
   uploadStatus: string;
+  archiveVerificationStatus: string;
+  archiveVerifiedAt: string | null;
+  archiveEtag: string | null;
   assetStatus: string;
   uploadMimeType: string;
   uploadByteSize: number;
@@ -43,8 +48,13 @@ export async function POST(request: Request, context: RouteContext) {
       SELECT ocm.id AS mediaId, ocm.channel_id AS mediaChannelId,
              ocm.mime_type AS mediaMimeType, ocm.byte_size AS mediaByteSize,
              ocm.archive_asset_id AS archiveAssetId,
-             mu.id AS uploadId, mu.asset_id AS assetId,
+             ocm.release_status AS releaseStatus,
+             mu.id AS uploadId, mu.target_media_id AS targetMediaId,
+             mu.asset_id AS assetId,
              mu.channel_id AS uploadChannelId, mu.status AS uploadStatus,
+             mu.archive_verification_status AS archiveVerificationStatus,
+             mu.archive_verified_at AS archiveVerifiedAt,
+             mu.archive_etag AS archiveEtag,
              ma.status AS assetStatus, mu.mime_type AS uploadMimeType,
              mu.byte_size AS uploadByteSize, ma.storage_key AS storageKey
       FROM official_channel_media ocm
@@ -59,8 +69,11 @@ export async function POST(request: Request, context: RouteContext) {
         ON ma.id = mu.asset_id AND ma.organization_id = mu.organization_id
       WHERE ocm.id = ? AND ocm.organization_id = ?
         AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_private'
-        AND ocm.release_status = 'draft_only'
+        AND (
+          (ocm.inclusion_status = 'included_private' AND ocm.release_status = 'draft_only')
+          OR
+          (ocm.inclusion_status = 'included_public' AND ocm.release_status = 'public_preview')
+        )
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
       LIMIT 1
@@ -68,11 +81,20 @@ export async function POST(request: Request, context: RouteContext) {
     .bind(uploadId, mediaId, auth.organizationId)
     .first<AttachmentRecord>();
   if (!record) return apiError("OFFICIAL_MEDIA_NOT_FOUND", "The canonical official film was not found.", 404);
+  if (record.targetMediaId !== mediaId) {
+    return apiError("UPLOAD_TARGET_MISMATCH", "This upload is locked to a different canonical film.", 409);
+  }
   if (record.mediaChannelId !== record.uploadChannelId) {
     return apiError("UPLOAD_CHANNEL_MISMATCH", "The master belongs to a different official brand channel.", 409);
   }
-  if (record.uploadStatus !== "uploaded_unverified" || record.assetStatus !== "uploaded_unverified") {
-    return apiError("UPLOAD_NOT_ARCHIVED", "Complete the private R2 archive upload first.", 409);
+  if (
+    record.uploadStatus !== "archive_validated" ||
+    record.assetStatus !== "archive_validated" ||
+    record.archiveVerificationStatus !== "verified" ||
+    !record.archiveVerifiedAt ||
+    !record.archiveEtag
+  ) {
+    return apiError("UPLOAD_NOT_ARCHIVED", "Complete the private R2 archive validation first.", 409);
   }
   if (
     record.mediaMimeType !== record.uploadMimeType ||
@@ -100,9 +122,11 @@ export async function POST(request: Request, context: RouteContext) {
   if (
     !head ||
     head.size !== Number(record.uploadByteSize) ||
+    head.etag !== record.archiveEtag ||
     head.customMetadata?.organization !== auth.organizationId ||
     head.customMetadata?.channel !== record.uploadChannelId ||
-    head.customMetadata?.asset !== record.assetId
+    head.customMetadata?.asset !== record.assetId ||
+    head.customMetadata?.targetMedia !== mediaId
   ) {
     return apiError("ARCHIVE_IDENTITY_MISMATCH", "The private R2 object did not pass attachment validation.", 409);
   }
@@ -116,7 +140,11 @@ export async function POST(request: Request, context: RouteContext) {
         UPDATE official_channel_media
         SET archive_asset_id = ?, updated_at = ?
         WHERE id = ? AND organization_id = ? AND archive_asset_id IS NULL
-          AND release_status = 'draft_only'
+          AND (
+            (inclusion_status = 'included_private' AND release_status = 'draft_only')
+            OR
+            (inclusion_status = 'included_public' AND release_status = 'public_preview')
+          )
           AND automatic_publish = 0 AND automatic_syndication = 0
       `)
         .bind(record.assetId, now, mediaId, auth.organizationId)
@@ -157,15 +185,15 @@ export async function POST(request: Request, context: RouteContext) {
         )
         ON CONFLICT(media_id) DO UPDATE SET
           playback_status = CASE
-            WHEN official_channel_media_playback.playback_status = 'private_preview_ready'
+            WHEN official_channel_media_playback.playback_status IN ('public_preview_ready', 'stream_ready')
               THEN official_channel_media_playback.playback_status
             ELSE 'awaiting_stream_processing' END,
           preview_path = CASE
-            WHEN official_channel_media_playback.playback_status = 'private_preview_ready'
+            WHEN official_channel_media_playback.playback_status IN ('public_preview_ready', 'stream_ready')
               THEN official_channel_media_playback.preview_path
             ELSE NULL END,
           source_kind = CASE
-            WHEN official_channel_media_playback.playback_status = 'private_preview_ready'
+            WHEN official_channel_media_playback.playback_status IN ('public_preview_ready', 'stream_ready')
               THEN official_channel_media_playback.source_kind
             ELSE 'r2_owned_master' END,
           version = official_channel_media_playback.version + 1,
@@ -173,6 +201,17 @@ export async function POST(request: Request, context: RouteContext) {
         WHERE official_channel_media_playback.source_kind IN ('none', 'owner_only_site_asset', 'r2_owned_master')
       `)
       .bind(mediaId, now, now, mediaId, auth.organizationId, record.assetId),
+    db
+      .prepare(`
+        UPDATE drive_intake_items
+        SET archive_asset_id = ?, status = 'archived_private', updated_at = ?
+        WHERE source_file_id = (
+          SELECT source_file_id FROM official_channel_media
+          WHERE id = ? AND organization_id = ?
+        )
+          AND (archive_asset_id IS NULL OR archive_asset_id = ?)
+      `)
+      .bind(record.assetId, now, mediaId, auth.organizationId, record.assetId),
     db
       .prepare(`
         INSERT OR IGNORE INTO audit_events
@@ -190,7 +229,7 @@ export async function POST(request: Request, context: RouteContext) {
         auth.actor,
         mediaId,
         requestId(request),
-        JSON.stringify({ uploadId, assetId: record.assetId, releaseStatus: "draft_only", automaticPublish: false, automaticSyndication: false }),
+        JSON.stringify({ uploadId, assetId: record.assetId, releaseStatus: record.releaseStatus, automaticPublish: false, automaticSyndication: false }),
         now,
         mediaId,
         auth.organizationId,

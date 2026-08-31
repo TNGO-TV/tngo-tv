@@ -207,6 +207,7 @@ export const mediaAssets = sqliteTable(
     storageKey: text("storage_key"),
     videoProvider: text("video_provider"),
     providerAssetId: text("provider_asset_id"),
+    streamAccessPolicy: text("stream_access_policy").notNull().default("unverified"),
     filename: text("filename").notNull(),
     mimeType: text("mime_type").notNull(),
     byteSize: integer("byte_size"),
@@ -360,6 +361,9 @@ export const officialChannelMedia = sqliteTable(
     automaticSyndication: integer("automatic_syndication", { mode: "boolean" })
       .notNull()
       .default(false),
+    releaseVersion: integer("release_version").notNull().default(1),
+    publicApprovedAt: text("public_approved_at"),
+    publicApprovedBy: text("public_approved_by"),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -415,6 +419,56 @@ export const officialChannelMediaPlayback = sqliteTable(
   },
 );
 
+export const brandEnquiries = sqliteTable(
+  "brand_enquiries",
+  {
+    id: text("id").primaryKey(),
+    publicReference: text("public_reference").notNull(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    recipientLabel: text("recipient_label").notNull(),
+    recipientEmail: text("recipient_email").notNull(),
+    senderName: text("sender_name").notNull(),
+    replyEmail: text("reply_email").notNull(),
+    country: text("country").notNull().default(""),
+    subject: text("subject").notNull(),
+    message: text("message").notNull(),
+    messageSha256: text("message_sha256").notNull(),
+    createIdempotencyKey: text("create_idempotency_key").notNull(),
+    createRequestSha256: text("create_request_sha256").notNull(),
+    status: text("status").notNull().default("new"),
+    version: integer("version").notNull().default(1),
+    handledBy: text("handled_by"),
+    handledAt: text("handled_at"),
+    consentConfirmed: integer("consent_confirmed", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("brand_enquiries_public_reference_unique").on(table.publicReference),
+    uniqueIndex("brand_enquiries_create_idempotency_unique").on(
+      table.organizationId,
+      table.createIdempotencyKey,
+    ),
+    index("brand_enquiries_channel_status_created_idx").on(
+      table.channelId,
+      table.status,
+      table.createdAt,
+    ),
+    index("brand_enquiries_reply_created_idx").on(table.replyEmail, table.createdAt),
+    check(
+      "brand_enquiries_status_check",
+      sql`${table.status} IN ('new', 'reviewed', 'forwarded', 'closed', 'spam')`,
+    ),
+  ],
+);
+
 export const mediaUploads = sqliteTable(
   "media_uploads",
   {
@@ -425,6 +479,9 @@ export const mediaUploads = sqliteTable(
     channelId: text("channel_id")
       .notNull()
       .references(() => channels.id, { onDelete: "restrict" }),
+    targetMediaId: text("target_media_id").references(() => officialChannelMedia.id, {
+      onDelete: "restrict",
+    }),
     assetId: text("asset_id")
       .notNull()
       .references(() => mediaAssets.id, { onDelete: "restrict" }),
@@ -435,6 +492,7 @@ export const mediaUploads = sqliteTable(
       onDelete: "set null",
     }),
     initiatedBy: text("initiated_by").notNull(),
+    intakeSource: text("intake_source").notNull().default("owner_assisted"),
     idempotencyKey: text("idempotency_key").notNull(),
     initiationRequestSha256: text("initiation_request_sha256").notNull(),
     manufacturerName: text("manufacturer_name").notNull(),
@@ -470,6 +528,12 @@ export const mediaUploads = sqliteTable(
     clientSha256: text("client_sha256"),
     integrityManifestSha256: text("integrity_manifest_sha256"),
     archiveEtag: text("archive_etag"),
+    archiveVerificationStatus: text("archive_verification_status")
+      .notNull()
+      .default("pending"),
+    archiveVerificationClaim: text("archive_verification_claim"),
+    archiveVerificationClaimedAt: text("archive_verification_claimed_at"),
+    archiveVerifiedAt: text("archive_verified_at"),
     failureCode: text("failure_code"),
     expiresAt: text("expires_at").notNull(),
     completedAt: text("completed_at"),
@@ -489,6 +553,17 @@ export const mediaUploads = sqliteTable(
     index("media_uploads_org_status_idx").on(table.organizationId, table.status),
     index("media_uploads_status_expiry_idx").on(table.status, table.expiresAt),
     index("media_uploads_channel_created_idx").on(table.channelId, table.createdAt),
+    index("media_uploads_target_created_idx").on(table.targetMediaId, table.createdAt),
+    index("media_uploads_archive_verification_idx").on(
+      table.organizationId,
+      table.archiveVerificationStatus,
+      table.updatedAt,
+    ),
+    uniqueIndex("media_uploads_target_open_unique")
+      .on(table.targetMediaId)
+      .where(
+        sql`${table.targetMediaId} IS NOT NULL AND ${table.status} IN ('initiated', 'uploading', 'completing', 'uploaded_unverified', 'archive_validated', 'aborting')`,
+      ),
   ],
 );
 
@@ -554,12 +629,18 @@ export const mediaUploadParts = sqliteTable(
     sha256: text("sha256").notNull(),
     byteSize: integer("byte_size").notNull(),
     uploadedBy: text("uploaded_by").notNull(),
+    archiveVerifiedAt: text("archive_verified_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (table) => [
     uniqueIndex("media_upload_parts_upload_number_unique").on(
       table.uploadId,
+      table.partNumber,
+    ),
+    index("media_upload_parts_verification_idx").on(
+      table.uploadId,
+      table.archiveVerifiedAt,
       table.partNumber,
     ),
   ],

@@ -1,9 +1,38 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../../lib/server/founding-brand-channels";
 import { BrandContactForm } from "../brand-contact-form";
 import { OfficialMediaLibrary } from "../official-media-library";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const channels = await getVerifiedFoundingBrandChannels();
+  const channel = channels.find((candidate) => candidate.slug === slug);
+  if (!channel) return {};
+  return {
+    title: `${channel.name} Official Channel | TNGO TV`,
+    description: channel.description,
+    alternates: { canonical: channel.channelPath },
+    openGraph: {
+      title: `${channel.name} Official Channel | TNGO TV`,
+      description: channel.description,
+      url: channel.channelPath,
+      images: [{ url: channel.hero.image, alt: channel.hero.alt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${channel.name} Official Channel | TNGO TV`,
+      description: channel.description,
+      images: [channel.hero.image],
+    },
+  };
+}
 
 export default async function OfficialBrandChannelPage({
   params,
@@ -39,7 +68,12 @@ export default async function OfficialBrandChannelPage({
       <div id="official-films"><OfficialMediaLibrary slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></div>
 
       <div id="contact-the-brand">
-        <BrandContactForm brandName={channel.name} recipients={channel.contact.recipients} officialContactUrl={channel.contact.officialUrl} />
+        <BrandContactForm
+          slug={channel.slug}
+          brandName={channel.name}
+          recipients={channel.contact.recipients.map(({ id, label }) => ({ id, label }))}
+          officialContactUrl={channel.contact.officialUrl}
+        />
       </div>
 
       <section className="officialEditorialSeparation">

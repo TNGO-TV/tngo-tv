@@ -16,6 +16,7 @@ import { requireStudioOwner } from "../../../../lib/server/studio";
 
 type CreateUploadRequest = {
   channelId?: string;
+  targetMediaId?: string;
   title?: string;
   synopsis?: string;
   contentCategory?: string;
@@ -41,12 +42,15 @@ export async function GET(request: Request) {
   const uploads = await db
     .prepare(`
       SELECT mu.id, mu.manufacturer_name AS manufacturerName, mu.title,
-             mu.channel_id AS channelId, mu.asset_id AS assetId,
+             mu.channel_id AS channelId, mu.target_media_id AS targetMediaId,
+             mu.intake_source AS intakeSource, mu.asset_id AS assetId,
              mu.content_category AS contentCategory, mu.filename,
              mu.mime_type AS mimeType, mu.byte_size AS byteSize,
              mu.uploaded_bytes AS uploadedBytes, mu.part_size AS partSize,
              mu.total_parts AS totalParts, mu.status,
              mu.failure_code AS failureCode,
+             mu.archive_verification_status AS archiveVerificationStatus,
+             mu.archive_verified_at AS archiveVerifiedAt,
              mu.client_fingerprint_sha256 AS clientFingerprintSha256,
               mu.rights_confirmed AS rightsConfirmed,
               mu.rights_owner AS rightsOwner,
@@ -60,6 +64,9 @@ export async function GET(request: Request) {
              mpj.id AS processingJobId, mpj.status AS processingStatus,
              mpj.provider AS processingProvider, mpj.last_error_code AS processingErrorCode,
               attached.id AS attachedMediaId, attached.title AS attachedMediaTitle,
+              attached.inclusion_status AS attachedInclusionStatus,
+              attached.release_status AS attachedReleaseStatus,
+              attached.release_version AS attachedReleaseVersion,
               (SELECT MAX(mrd.declaration_version)
                  FROM media_rights_declarations mrd
                 WHERE mrd.upload_id = mu.id) AS rightsDeclarationVersion,
@@ -83,7 +90,10 @@ export async function GET(request: Request) {
     .prepare(`
       SELECT ocm.id, ocm.channel_id AS channelId, ocm.title, ocm.collection,
              ocm.mime_type AS mimeType, ocm.byte_size AS byteSize,
-             ocm.archive_asset_id AS archiveAssetId
+             ocm.archive_asset_id AS archiveAssetId,
+             ocm.inclusion_status AS inclusionStatus,
+             ocm.release_status AS releaseStatus,
+             ocm.release_version AS releaseVersion
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
@@ -91,8 +101,11 @@ export async function GET(request: Request) {
        AND c.verification_status = 'verified'
        AND c.publishing_status = 'active'
       WHERE ocm.organization_id = ? AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_private'
-        AND ocm.release_status = 'draft_only'
+        AND (
+          (ocm.inclusion_status = 'included_private' AND ocm.release_status = 'draft_only')
+          OR
+          (ocm.inclusion_status = 'included_public' AND ocm.release_status = 'public_preview')
+        )
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       ORDER BY c.name ASC, ocm.sort_order ASC, ocm.title ASC
     `)
@@ -152,6 +165,7 @@ export async function POST(request: Request) {
     );
   }
   const manufacturerName = databaseChannel.name;
+  const targetMediaId = payload.targetMediaId?.trim() ?? "";
   const title = payload.title?.trim() ?? "";
   const synopsis = payload.synopsis?.trim() ?? "";
   const contentCategory = payload.contentCategory?.trim() ?? "";
@@ -170,6 +184,51 @@ export async function POST(request: Request) {
   const byteSize = Number(payload.byteSize);
   const clientFingerprintSha256 = payload.clientFingerprintSha256?.trim().toLowerCase() ?? "";
   const modelNames = parseModelNames(payload.modelNames);
+
+  if (!/^official_media_[a-z0-9]{20,80}$/i.test(targetMediaId)) {
+    return apiError(
+      "CANONICAL_MEDIA_REQUIRED",
+      "Select the exact official-channel film this original master belongs to.",
+    );
+  }
+
+  const targetMedia = await db
+    .prepare(`
+      SELECT id, channel_id AS channelId, mime_type AS mimeType,
+             byte_size AS byteSize, archive_asset_id AS archiveAssetId
+      FROM official_channel_media
+      WHERE id = ? AND organization_id = ? AND channel_id = ?
+        AND media_kind = 'video'
+        AND (
+          (inclusion_status = 'included_private' AND release_status = 'draft_only')
+          OR
+          (inclusion_status = 'included_public' AND release_status = 'public_preview')
+        )
+        AND automatic_publish = 0 AND automatic_syndication = 0
+      LIMIT 1
+    `)
+    .bind(targetMediaId, auth.organizationId, databaseChannel.id)
+    .first<{
+      id: string;
+      channelId: string;
+      mimeType: string;
+      byteSize: number | null;
+      archiveAssetId: string | null;
+    }>();
+  if (!targetMedia) {
+    return apiError(
+      "CANONICAL_MEDIA_NOT_FOUND",
+      "That canonical film is not available in the selected verified channel.",
+      404,
+    );
+  }
+  if (targetMedia.archiveAssetId) {
+    return apiError(
+      "CANONICAL_MEDIA_ALREADY_ARCHIVED",
+      "That canonical film already has an archived master.",
+      409,
+    );
+  }
 
   if (!title || !contentCategory || !rightsOwner) {
     return apiError(
@@ -203,6 +262,16 @@ export async function POST(request: Request) {
   if (!isAcceptedVideo(filename, mimeType)) {
     return apiError("UNSUPPORTED_VIDEO", "Use an original MP4, MOV, M4V, WebM or MKV video master.");
   }
+  if (
+    targetMedia.mimeType !== mimeType ||
+    (targetMedia.byteSize !== null && Number(targetMedia.byteSize) !== byteSize)
+  ) {
+    return apiError(
+      "SOURCE_IDENTITY_MISMATCH",
+      "This original file does not match the canonical film's expected MIME type and byte size.",
+      409,
+    );
+  }
   if (!/^[a-f0-9]{64}$/.test(clientFingerprintSha256)) {
     return apiError(
       "INVALID_RESUME_FINGERPRINT",
@@ -219,6 +288,8 @@ export async function POST(request: Request) {
   const initiationRequestSha256 = await sha256Hex(
     JSON.stringify({
       channelId,
+      targetMediaId,
+      intakeSource: "tngo_portal",
       title,
       synopsis,
       contentCategory,
@@ -238,7 +309,8 @@ export async function POST(request: Request) {
   );
   const existing = await db
     .prepare(`
-      SELECT id, manufacturer_name AS manufacturerName, title, filename, mime_type AS mimeType,
+      SELECT id, target_media_id AS targetMediaId, intake_source AS intakeSource,
+             manufacturer_name AS manufacturerName, title, filename, mime_type AS mimeType,
              byte_size AS byteSize, uploaded_bytes AS uploadedBytes,
              part_size AS partSize, total_parts AS totalParts, status,
              client_fingerprint_sha256 AS clientFingerprintSha256,
@@ -302,13 +374,15 @@ export async function POST(request: Request) {
       organization: auth.organizationId,
       channel: channelId,
       asset: assetId,
-      origin: "manufacturer_published",
+      targetMedia: targetMediaId,
+      intakeSource: "tngo_portal",
+      origin: "official_channel_submission",
     },
   });
 
   const rightsDeclaration = JSON.stringify({
     termsVersion: "manufacturer_media_terms_v1",
-    originLabel: "manufacturer_published",
+    originLabel: "official_channel_submission",
     manufacturerName,
     rightsOwner,
     rightsConfirmed: Boolean(payload.rightsConfirmed),
@@ -343,7 +417,8 @@ export async function POST(request: Request) {
       db
         .prepare(`
           INSERT INTO media_uploads
-            (id, organization_id, channel_id, asset_id, initiated_by, idempotency_key,
+            (id, organization_id, channel_id, target_media_id, asset_id, initiated_by,
+             intake_source, idempotency_key,
              initiation_request_sha256,
              manufacturer_name, title, synopsis, origin_label, content_category,
              model_names_json, language, rights_owner, rights_confirmed,
@@ -352,13 +427,14 @@ export async function POST(request: Request) {
              client_fingerprint_sha256,
              part_size, total_parts, uploaded_bytes, storage_key, provider_upload_id,
              status, expires_at, version, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'manufacturer_published', ?, ?, ?, ?, ?, ?, ?, ?, ?,
+          VALUES (?, ?, ?, ?, ?, ?, 'tngo_portal', ?, ?, ?, ?, ?, 'official_channel_submission', ?, ?, ?, ?, ?, ?, ?, ?, ?,
                   ?, ?, ?, ?, ?, ?, 0, ?, ?, 'initiated', ?, 1, ?, ?)
         `)
         .bind(
           uploadId,
           auth.organizationId,
           channelId,
+          targetMediaId,
           assetId,
           auth.actor,
           idempotencyKey,
@@ -437,7 +513,9 @@ export async function POST(request: Request) {
             filename,
             byteSize,
             totalParts,
-            originLabel: "manufacturer_published",
+            targetMediaId,
+            intakeSource: "tngo_portal",
+            originLabel: "official_channel_submission",
             contentCategory,
           }),
           now.toISOString(),
@@ -452,6 +530,8 @@ export async function POST(request: Request) {
     {
       upload: {
         id: uploadId,
+        targetMediaId,
+        intakeSource: "tngo_portal",
         manufacturerName,
         title,
         filename,
@@ -464,7 +544,7 @@ export async function POST(request: Request) {
         uploadedParts: [],
         status: "initiated",
         expiresAt: expiresAt.toISOString(),
-        originLabel: "manufacturer_published",
+        originLabel: "official_channel_submission",
         contentCategory,
       },
     },

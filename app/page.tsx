@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { HomeMediaPlayer } from "./home-media-player";
 import { HomepagePartnerSlot } from "./homepage-partner-slot";
 import { SiteHeader } from "./site-header";
+import { TngoAgeGate, useTngoAgeGate } from "./age-gate";
 
 type FoundingBrandChannel = {
   slug: string;
@@ -57,20 +58,11 @@ const brandBenefits = [
 ] as const;
 
 export default function Home() {
-  const [accepted, setAccepted] = useState(false);
+  const { accepted, accept } = useTngoAgeGate();
   const [channels, setChannels] = useState<FoundingBrandChannel[]>([]);
   const [channelState, setChannelState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   useEffect(() => {
-    let ageFrame: number | null = null;
-    try {
-      if (window.sessionStorage.getItem("tngo-age-confirmed") === "yes") {
-        ageFrame = window.requestAnimationFrame(() => setAccepted(true));
-      }
-    } catch {
-      // A private browsing policy may disable session storage; the gate still works in memory.
-    }
-
     let active = true;
     fetch("/api/v1/channels/founding-brands", { cache: "no-store" })
       .then(async (response) => {
@@ -85,38 +77,17 @@ export default function Home() {
       .catch(() => active && setChannelState("unavailable"));
     return () => {
       active = false;
-      if (ageFrame !== null) window.cancelAnimationFrame(ageFrame);
     };
   }, []);
 
-  function acceptAgeGate() {
-    try {
-      window.sessionStorage.setItem("tngo-age-confirmed", "yes");
-    } catch {
-      // Keep the current in-memory acceptance when session storage is unavailable.
-    }
-    setAccepted(true);
-  }
-
   return (
     <main>
-      {!accepted && (
-        <div className="age">
-          <div className="ageCard">
-            <img className="ageLogo" src="/tngo-logo.png" alt="TNGO" />
-            <p className="eyebrow">INDEPENDENT 2A MEDIA</p>
-            <h1>Built for Freedom.<br />Built for Independence.<br />Built for Shooters.</h1>
-            <p>TNGO TV contains firearms-related media and is intended for viewers aged 18 and older. It does not facilitate firearm or ammunition sales.</p>
-            <button onClick={acceptAgeGate}>I am 18 or older <b>→</b></button>
-            <small>By entering, you agree to responsible-use and community standards.</small>
-          </div>
-        </div>
-      )}
+      <TngoAgeGate accepted={accepted} onAccept={accept} />
 
       <SiteHeader home />
 
       <section className="hero" id="top">
-        <div className="signal"><span /> TNGO TV · FOUNDING BRAND PREVIEW</div>
+        <div className="signal"><span /> TNGO TV · INDEPENDENT FIREARMS MEDIA</div>
         <div className="heroCopy">
           <p className="series">INDEPENDENT FIREARMS MEDIA</p>
           <h1>Truth travels<br /><em>further.</em></h1>
@@ -139,10 +110,11 @@ export default function Home() {
           <div className="playerFacts"><span>Embedded first-party experience</span><span>Captions and chapter-ready</span><span>Official and editorial labels retained</span></div>
         </div>
         <HomeMediaPlayer
-          eyebrow="TNGO SYSTEM PREVIEW"
-          title="Independent playback, built in."
-          source="/tngo-system-test.mp4"
-          captions="/tngo-system-test.vtt"
+          eyebrow="TNGO PLAYER SHOWCASE"
+          title="Carbon Hunter"
+          source="/hardy/carbon-hunter.mp4"
+          poster="/hardy/carbon-hunter-poster.jpg"
+          sourceDisclosure="From Hardy Rifles’ official channel."
         />
       </section>
 
@@ -172,7 +144,7 @@ export default function Home() {
         <div className="showGrid">
           {shows.map((show, index) => (
             <article className={`show ${show[4]}`} key={show[1]}>
-              <div className="showVisual"><span className="showIcon">{index === 0 ? "◎" : index === 1 ? "⌖" : "◇"}</span><span className="duration">{show[3]}</span>{index === 0 && <span className="premiere">FORMAT PREVIEW</span>}</div>
+              <div className="showVisual"><span className="showIcon">{index === 0 ? "◎" : index === 1 ? "⌖" : "◇"}</span><span className="duration">{show[3]}</span>{index === 0 && <span className="premiere">FORMAT CONCEPT</span>}</div>
               <div className="showBody"><p className="tag">{show[0]}</p><h3>{show[1]}</h3><p>{show[2]}</p><small>Illustrative programme concept</small></div>
             </article>
           ))}
@@ -269,7 +241,7 @@ export default function Home() {
       </div>
 
       <section className="cta" id="events">
-        <p className="eyebrow">EVENTS · FOUNDING ACCESS</p><h2>Live gatherings.<br />Independent signal.</h2>
+        <p className="eyebrow">TNGO EVENTS</p><h2>Live gatherings.<br />Independent signal.</h2>
         <p>Premieres, match coverage and community events will be announced as schedules and broadcast plans are confirmed.</p>
         <div><a className="primary" href="mailto:hello@tngotv.com">Register interest →</a><a className="ghost" href="mailto:creators@tngotv.com">Apply as a creator</a></div>
       </section>

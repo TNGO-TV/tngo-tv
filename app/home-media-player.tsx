@@ -7,6 +7,8 @@ type HomeMediaPlayerProps = {
   title: string;
   source?: string;
   captions?: string;
+  poster?: string;
+  sourceDisclosure?: string;
   pendingLabel?: string;
 };
 
@@ -15,6 +17,8 @@ export function HomeMediaPlayer({
   title,
   source,
   captions,
+  poster = "/tngo-logo.png",
+  sourceDisclosure,
   pendingLabel = "Trailers coming soon",
 }: HomeMediaPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -62,7 +66,7 @@ export function HomeMediaPlayer({
   }
 
   const stateLabel = failed
-    ? "Preview unavailable — the TNGO poster remains in place"
+    ? "Playback is temporarily unavailable"
     : source
       ? "Ready when you are"
       : pendingLabel;
@@ -71,14 +75,14 @@ export function HomeMediaPlayer({
     <div className="homePlayer" data-player-state={failed ? "failed" : source ? "ready" : "pending"}>
       <div className="playerChrome">
         <span><i /> TNGO PLAYER</span>
-        <b>{source ? "FIRST-PARTY PREVIEW" : "ORIGIN TRAILER BAY"}</b>
+        <b>{source ? "FIRST-PARTY PLAYBACK" : "ORIGIN TRAILER BAY"}</b>
       </div>
       <div className={`homePlayerStage ${started ? "started" : "waiting"}`} ref={stageRef}>
         {source && (
           <video
             ref={videoRef}
             src={source}
-            poster="/tngo-logo.png"
+            poster={poster}
             muted={muted}
             playsInline
             preload="metadata"
@@ -152,7 +156,7 @@ export function HomeMediaPlayer({
       </div>
       <div className="playerMeta">
         <div><small>{eyebrow}</small><strong>{title}</strong></div>
-        <span>{source ? "Captioned · First party" : pendingLabel}</span>
+        <span>{source ? sourceDisclosure ?? "First-party TNGO playback" : pendingLabel}</span>
       </div>
     </div>
   );

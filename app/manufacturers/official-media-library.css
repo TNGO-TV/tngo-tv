@@ -756,7 +756,7 @@
   color: #111;
   display: grid;
   gap: clamp(42px, 5vw, 80px);
-  grid-template-columns: minmax(0, 0.85fr) minmax(420px, 1.15fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   padding: 105px 7vw;
 }
 
@@ -892,6 +892,63 @@
 .brandContactForm button b {
   color: #d8ff55;
   font-size: 17px;
+}
+
+.brandContactForm button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.brandContactHoneypot {
+  height: 1px;
+  left: -10000px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
+.brandContactForm .brandContactConsent {
+  align-items: start;
+  display: grid;
+  gap: 11px;
+  grid-template-columns: 18px minmax(0, 1fr);
+}
+
+.brandContactConsent input {
+  height: 18px;
+  margin: 1px 0 0;
+  padding: 0;
+  width: 18px;
+}
+
+.brandContactConsent span {
+  color: #4f554f;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.brandContactError {
+  color: #a32c20 !important;
+  font-weight: 800;
+}
+
+.brandContactReceipt {
+  background: #e6efc5;
+  border-left: 4px solid #111;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+}
+
+.brandContactReceipt b {
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.brandContactReceipt span {
+  font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 .brandContactForm > small {

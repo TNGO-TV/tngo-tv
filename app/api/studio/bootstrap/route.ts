@@ -15,6 +15,17 @@ const destinations = [
   ["destination_x", "X Live", "x", "operator_assisted", "not_connected", "manual_review"],
 ] as const;
 
+const VERSION_25_LAST_CURATED_SORT_ORDER = 76;
+const GRAYBOE_EAGLE_DRAFT_ID = "official_media_3b077ccb673b6de06f4c89b7";
+
+function isVersion25PublicMedia(item: (typeof officialChannelMedia.items)[number]) {
+  return (
+    item.inclusionStatus === "included_private" &&
+    item.sortOrder <= VERSION_25_LAST_CURATED_SORT_ORDER &&
+    item.id !== GRAYBOE_EAGLE_DRAFT_ID
+  );
+}
+
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
@@ -294,17 +305,20 @@ export async function POST(request: Request) {
 
   await db.batch(statements);
 
-  const mediaStatements = officialChannelMedia.items.map((item) =>
-    db
+  const mediaStatements = officialChannelMedia.items.map((item) => {
+    const publicLaunch = isVersion25PublicMedia(item);
+    return db
       .prepare(`
         INSERT OR IGNORE INTO official_channel_media
           (id, organization_id, channel_id, source_provider, source_file_id,
            source_path, title, description, media_kind, mime_type, byte_size,
            width, height, rotation_degrees, orientation, duration_ms, collection,
            local_preview_path, archive_asset_id, inclusion_status, release_status,
-           automatic_publish, automatic_syndication, sort_order, created_at, updated_at)
+           automatic_publish, automatic_syndication, sort_order,
+           release_version, public_approved_at, public_approved_by,
+           created_at, updated_at)
         VALUES (?, 'org_tngo', ?, 'google_drive', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                NULL, ?, 'draft_only', 0, 0, ?, ?, ?)
+                NULL, ?, ?, 0, 0, ?, 1, ?, ?, ?, ?)
       `)
       .bind(
         item.id,
@@ -323,12 +337,15 @@ export async function POST(request: Request) {
         item.durationMs,
         item.collection,
         item.localPreviewPath,
-        item.inclusionStatus,
+        publicLaunch ? "included_public" : item.inclusionStatus,
+        publicLaunch ? "public_preview" : "draft_only",
         item.sortOrder,
+        publicLaunch ? now : null,
+        publicLaunch ? "system@tngotv.com" : null,
         now,
         now,
-      ),
-  );
+      );
+  });
 
   for (let index = 0; index < mediaStatements.length; index += 40) {
     await db.batch(mediaStatements.slice(index, index + 40));
@@ -365,8 +382,9 @@ export async function POST(request: Request) {
 
   const playbackStatements = officialChannelMedia.items
     .filter((item) => item.mediaKind === "video")
-    .map((item) =>
-      db
+    .map((item) => {
+      const publicPreview = isVersion25PublicMedia(item) && Boolean(item.previewPlaybackPath);
+      return db
         .prepare(`
           INSERT INTO official_channel_media_playback
             (media_id, playback_status, preview_path, source_kind,
@@ -381,13 +399,17 @@ export async function POST(request: Request) {
         `)
         .bind(
           item.id,
-          item.playbackStatus,
+          publicPreview ? "public_preview_ready" : item.playbackStatus,
           item.previewPlaybackPath,
-          item.previewPlaybackPath ? "owner_only_site_asset" : "none",
+          item.previewPlaybackPath
+            ? publicPreview
+              ? "public_site_asset"
+              : "owner_only_site_asset"
+            : "none",
           now,
           now,
-        ),
-    );
+        );
+    });
 
   for (let index = 0; index < playbackStatements.length; index += 40) {
     await db.batch(playbackStatements.slice(index, index + 40));

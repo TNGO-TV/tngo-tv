@@ -29,6 +29,7 @@ type UploadRecord = {
   originLabel: string;
   expiresAt: string;
   failureCode: string | null;
+  archiveVerificationStatus: string;
 };
 
 type PartRecord = {
@@ -54,7 +55,8 @@ export async function POST(request: Request, context: RouteContext) {
              public_release_confirmed AS publicReleaseConfirmed,
              title, content_category AS contentCategory,
              origin_label AS originLabel, expires_at AS expiresAt,
-             failure_code AS failureCode
+             failure_code AS failureCode,
+             archive_verification_status AS archiveVerificationStatus
       FROM media_uploads
       WHERE id = ? AND organization_id = ?
       LIMIT 1
@@ -63,7 +65,7 @@ export async function POST(request: Request, context: RouteContext) {
     .first<UploadRecord>();
 
   if (!upload) return apiError("UPLOAD_NOT_FOUND", "The media upload was not found.", 404);
-  if (upload.status === "uploaded_unverified") {
+  if (upload.status === "archive_validated") {
     const processing = await db
       .prepare(`
         SELECT status FROM media_processing_jobs
@@ -79,6 +81,20 @@ export async function POST(request: Request, context: RouteContext) {
           assetId: upload.assetId,
           status: upload.status,
           processingStatus: processing?.status ?? "awaiting_verification",
+        },
+        replayed: true,
+      },
+      { headers: { "cache-control": "no-store" } },
+    );
+  }
+  if (upload.status === "uploaded_unverified") {
+    return Response.json(
+      {
+        upload: {
+          id: upload.id,
+          assetId: upload.assetId,
+          status: upload.status,
+          processingStatus: "awaiting_archive_verification",
         },
         replayed: true,
       },
@@ -321,7 +337,7 @@ export async function POST(request: Request, context: RouteContext) {
       Boolean(upload.rightsConfirmed) &&
       upload.musicRightsStatus !== "unconfirmed" &&
       Boolean(upload.publicReleaseConfirmed);
-    const processingStatus = rightsReady ? "awaiting_provider" : "blocked_rights";
+    const processingStatus = "awaiting_archive_verification";
     const processingJobId = `processing_${upload.assetId}_adaptive_package`;
     const completionEventId = `asset_event_${upload.assetId}_uploaded_unverified`;
     const completionOutboxId = `outbox_${upload.assetId}_uploaded_unverified`;
@@ -351,6 +367,10 @@ export async function POST(request: Request, context: RouteContext) {
           UPDATE media_uploads
           SET status = 'uploaded_unverified', uploaded_bytes = byte_size,
               integrity_manifest_sha256 = ?, archive_etag = ?, completed_at = ?,
+              archive_verification_status = 'pending',
+              archive_verification_claim = NULL,
+              archive_verification_claimed_at = NULL,
+              archive_verified_at = NULL,
               active_part_number = NULL, active_part_claim = NULL,
               active_part_claimed_at = NULL,
               failure_code = NULL, updated_at = ?, version = version + 1
@@ -427,8 +447,8 @@ export async function POST(request: Request, context: RouteContext) {
           completionOutboxId,
           auth.organizationId,
           rightsReady
-            ? "media.adaptive_package.requested.v1"
-            : "media.rights_review.required.v1",
+            ? "media.archive_verification.requested.v1"
+            : "media.archive_verification_and_rights_review.required.v1",
           upload.assetId,
           JSON.stringify({
             assetId: upload.assetId,

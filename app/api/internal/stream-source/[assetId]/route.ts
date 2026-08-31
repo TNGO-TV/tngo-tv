@@ -27,7 +27,8 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
 
   const media = await getD1()
     .prepare(`
-      SELECT ma.storage_key AS storageKey, ma.mime_type AS mimeType
+      SELECT ma.storage_key AS storageKey, ma.mime_type AS mimeType,
+             mu.archive_etag AS archiveEtag
       FROM media_assets ma
       JOIN media_uploads mu
         ON mu.asset_id = ma.id AND mu.organization_id = ma.organization_id
@@ -36,23 +37,26 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
        AND mpj.job_type = 'adaptive_package'
       JOIN official_channel_media ocm
         ON ocm.archive_asset_id = ma.id AND ocm.organization_id = ma.organization_id
+       AND mu.target_media_id = ocm.id
       WHERE ma.id = ? AND ma.organization_id = 'org_tngo'
         AND ma.archive_provider = 'r2_owned' AND ma.storage_key IS NOT NULL
-        AND mu.status = 'uploaded_unverified'
+        AND mu.status = 'archive_validated'
+        AND mu.archive_verification_status = 'verified'
+        AND mu.archive_verified_at IS NOT NULL
         AND mu.rights_confirmed = 1
         AND mu.public_release_confirmed = 1
         AND mu.music_rights_status IN ('none', 'owned', 'licensed')
         AND mpj.provider = 'cloudflare_stream'
         AND mpj.status IN ('submitting', 'processing')
         AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_private'
-        AND ocm.release_status = 'draft_only'
+        AND ocm.inclusion_status = 'included_public'
+        AND ocm.release_status = 'public_preview'
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
       LIMIT 1
     `)
     .bind(assetId)
-    .first<{ storageKey: string; mimeType: string }>();
+    .first<{ storageKey: string; mimeType: string; archiveEtag: string }>();
   if (!media?.storageKey) {
     return apiError("STREAM_SOURCE_NOT_AVAILABLE", "The approved private source is unavailable.", 404);
   }
@@ -65,6 +69,7 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
     includeBody,
     cacheControl: "private, no-store",
     headContentRange: true,
+    expectedEtag: media.archiveEtag,
   });
 }
 

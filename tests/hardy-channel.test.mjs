@@ -7,13 +7,14 @@ test("Hardy official channel contains required provenance and journeys", async (
   const worker = await readFile(new URL("../dist/server/index.js", import.meta.url), "utf8");
   assert.match(source, /Verified Brand/);
   assert.match(source, /From Hardy Rifles’s official channel/);
-  assert.match(source, /Project X Carbon Hunter/);
+  assert.match(source, /Work this good[\s\S]*deserves a stage/);
+  assert.match(source, /OfficialMediaLibrary/);
   assert.match(source, /Meet the line up/);
   assert.match(source, /How it’s made/);
   assert.match(source, /Class Hardy/);
   assert.match(source, /Contact Hardy/);
   assert.match(source, /hardy-logo-white\.png/);
-  assert.match(source, /ARCHIVE SHORT · ORIGINAL 9:16 FORMAT/);
+  assert.doesNotMatch(source, /<video|autoPlay|autoplay/);
   assert.doesNotMatch(source, /hardyMark"><strong>HARDY/);
   assert.doesNotMatch(source, />Manufacturer Published</);
   assert.match(worker, /hardy-rifles/);
@@ -99,13 +100,14 @@ test("Hardy Studio uses owner-only persistent intake controls", async () => {
   assert.match(page, /Process next 25/);
 });
 
-test("Private archive attachment is exact, idempotent and draft-only", async () => {
+test("Private archive attachment requires validated bytes and remains draft-only", async () => {
   const route = await readFile(
     new URL("../app/api/studio/hardy-intake/items/[sourceFileId]/attach-upload/route.ts", import.meta.url),
     "utf8",
   );
   assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
-  assert.match(route, /uploaded_unverified/);
+  assert.match(route, /archive_validated/);
+  assert.doesNotMatch(route, /upload\.status !== "uploaded_unverified"/);
   assert.match(route, /upload\.mimeType !== item\.mimeType/);
   assert.match(route, /upload\.byteSize !== item\.byteSize/);
   assert.match(route, /copied_draft_unverified/);

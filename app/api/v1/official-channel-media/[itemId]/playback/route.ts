@@ -1,5 +1,8 @@
 import { getD1 } from "../../../../../../db";
-import { streamHlsUrl } from "../../../../../../lib/server/cloudflare-stream";
+import {
+  createStreamPlaybackToken,
+  streamSignedHlsUrl,
+} from "../../../../../../lib/server/cloudflare-stream";
 import { apiError } from "../../../../../../lib/server/request";
 
 type RouteContext = { params: Promise<{ itemId: string }> };
@@ -16,29 +19,31 @@ export async function GET(_request: Request, context: RouteContext) {
        AND c.verification_status = 'verified'
        AND c.publishing_status = 'active'
       JOIN official_channel_media_playback playback
-        ON playback.media_id = ocm.id
-       AND playback.playback_status = 'private_preview_ready'
+       ON playback.media_id = ocm.id
+       AND playback.playback_status = 'stream_ready'
        AND playback.source_kind = 'cloudflare_stream'
       JOIN media_assets ma
-        ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
+       ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
        AND ma.status = 'ready' AND ma.video_provider = 'cloudflare_stream'
+       AND ma.stream_access_policy = 'signed_required'
        AND ma.provider_asset_id IS NOT NULL
       WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo'
         AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_private'
-        AND ocm.release_status = 'draft_only'
+        AND ocm.inclusion_status = 'included_public'
+        AND ocm.release_status = 'public_preview'
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
     `)
     .bind(itemId)
     .first<{ providerAssetId: string }>();
   if (!media?.providerAssetId) {
-    return apiError("OFFICIAL_MEDIA_NOT_PLAYABLE", "This official-channel preview is still being prepared.", 404);
+    return apiError("OFFICIAL_MEDIA_NOT_PLAYABLE", "This official-channel film is still being prepared.", 404);
   }
 
   try {
+    const token = await createStreamPlaybackToken(media.providerAssetId);
     return Response.json(
-      { kind: "stream_hls", manifestUrl: streamHlsUrl(media.providerAssetId) },
+      { kind: "stream_hls", manifestUrl: streamSignedHlsUrl(token) },
       {
         headers: {
           "cache-control": "no-store",
@@ -48,6 +53,6 @@ export async function GET(_request: Request, context: RouteContext) {
       },
     );
   } catch {
-    return apiError("OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE", "This official-channel preview is temporarily unavailable.", 503);
+    return apiError("OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE", "This official-channel film is temporarily unavailable.", 503);
   }
 }

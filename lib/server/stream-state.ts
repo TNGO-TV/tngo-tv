@@ -1,4 +1,8 @@
-import { streamVideoReady, type StreamVideo } from "./cloudflare-stream";
+import {
+  streamVideoPlaybackPolicyValid,
+  streamVideoReady,
+  type StreamVideo,
+} from "./cloudflare-stream";
 
 export type AttachedStreamJob = {
   jobId: string;
@@ -9,12 +13,12 @@ export type AttachedStreamJob = {
 };
 
 export function describeStreamState(video: StreamVideo) {
-  const ready = streamVideoReady(video);
+  const ready = streamVideoReady(video) && streamVideoPlaybackPolicyValid(video);
   const failed = video.status?.state === "error";
   const jobStatus = ready ? "ready" : failed ? "provider_error" : "processing";
   const assetStatus = ready ? "ready" : failed ? "processing_failed" : "processing";
   const playbackStatus = ready
-    ? "private_preview_ready"
+    ? "stream_ready"
     : failed
       ? "stream_error"
       : "stream_processing";
@@ -45,6 +49,9 @@ export async function persistStreamVideoState(
         UPDATE media_assets
         SET video_provider = 'cloudflare_stream',
             provider_asset_id = CASE WHEN status = 'ready' THEN provider_asset_id ELSE ? END,
+            stream_access_policy = CASE
+              WHEN ? = 'stream_ready' THEN 'signed_required'
+              ELSE stream_access_policy END,
             status = CASE
               WHEN status = 'ready' THEN status
               WHEN status = 'processing_failed'
@@ -57,6 +64,7 @@ export async function persistStreamVideoState(
       `)
       .bind(
         video.uid,
+        state.playbackStatus,
         video.uid,
         state.assetStatus,
         state.assetStatus,
@@ -131,8 +139,8 @@ export async function persistStreamVideoState(
         )
         ON CONFLICT(media_id) DO UPDATE SET
           playback_status = CASE
-            WHEN excluded.playback_status <> 'private_preview_ready'
-             AND official_channel_media_playback.playback_status = 'private_preview_ready'
+            WHEN excluded.playback_status <> 'stream_ready'
+             AND official_channel_media_playback.playback_status = 'stream_ready'
               THEN official_channel_media_playback.playback_status
             WHEN excluded.playback_status = 'stream_processing'
              AND official_channel_media_playback.playback_status = 'stream_error'
@@ -145,13 +153,13 @@ export async function persistStreamVideoState(
               THEN official_channel_media_playback.playback_status
             ELSE excluded.playback_status END,
           preview_path = CASE
-            WHEN excluded.playback_status <> 'private_preview_ready'
-             AND official_channel_media_playback.playback_status = 'private_preview_ready'
+            WHEN excluded.playback_status <> 'stream_ready'
+             AND official_channel_media_playback.playback_status = 'stream_ready'
               THEN official_channel_media_playback.preview_path
             ELSE NULL END,
           source_kind = CASE
-            WHEN excluded.playback_status <> 'private_preview_ready'
-             AND official_channel_media_playback.playback_status = 'private_preview_ready'
+            WHEN excluded.playback_status <> 'stream_ready'
+             AND official_channel_media_playback.playback_status = 'stream_ready'
               THEN official_channel_media_playback.source_kind
             ELSE 'cloudflare_stream' END,
           version = official_channel_media_playback.version + 1,
