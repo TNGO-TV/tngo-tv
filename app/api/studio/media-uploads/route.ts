@@ -61,6 +61,7 @@ export async function GET(request: Request) {
              mu.created_at AS createdAt, mu.updated_at AS updatedAt,
              c.name AS channelName, c.verification_status AS channelVerification,
              ma.status AS assetStatus, ma.provider_asset_id AS providerAssetId,
+             ma.stream_access_policy AS streamAccessPolicy,
              mpj.id AS processingJobId, mpj.status AS processingStatus,
              mpj.provider AS processingProvider, mpj.last_error_code AS processingErrorCode,
               attached.id AS attachedMediaId, attached.title AS attachedMediaTitle,

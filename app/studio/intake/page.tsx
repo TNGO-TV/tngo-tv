@@ -38,6 +38,7 @@ type UploadSummary = {
   rightsDeclarationVersion?: number;
   assetStatus?: string;
   providerAssetId?: string | null;
+  streamAccessPolicy?: string;
   processingJobId?: string | null;
   processingStatus?: string | null;
   processingProvider?: string | null;
@@ -961,7 +962,13 @@ export default function MediaIntakePage() {
                       {new Set(["submitting", "processing"]).has(upload.processingStatus ?? "") && (
                         <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes about every 90 seconds.</small><button type="button" disabled={working} onClick={() => void reconcileStream(upload)}>Refresh Stream status</button></div>
                       )}
-                      {upload.processingStatus === "ready" && <small className="streamReady">TNGO PLAYER READY</small>}
+                      {upload.processingStatus === "ready" && upload.streamAccessPolicy !== "signed_required" && (
+                        <div className="streamRefresh">
+                          <small>The rendition is ready. Confirm signed tngotv.com playback before public use.</small>
+                          <button type="button" disabled={working} onClick={() => void reconcileStream(upload)}>Secure TNGO playback</button>
+                        </div>
+                      )}
+                      {upload.processingStatus === "ready" && upload.streamAccessPolicy === "signed_required" && <small className="streamReady">TNGO PLAYER READY · SIGNED</small>}
                       {canReverifyArchive && (
                         <div className="queueActions">
                           <small>The stored master can be checked again against its canonical R2 metadata.</small>

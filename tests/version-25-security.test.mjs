@@ -299,10 +299,12 @@ test("exact upload binding, range rehash and explicit release are fail-closed", 
 });
 
 test("signed Stream, direct brand gating and public client privacy remain enforced", async () => {
-  const [stream, playback, channelApi, manufacturerLayout, switcher, contact, contactRoute, genericPage, hardyPage, library, homepage] = await Promise.all([
+  const [stream, playback, channelApi, uploadsApi, intake, manufacturerLayout, switcher, contact, contactRoute, genericPage, hardyPage, library, homepage] = await Promise.all([
     read("../lib/server/cloudflare-stream.ts"),
     read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
+    read("../app/api/studio/media-uploads/route.ts"),
+    read("../app/studio/intake/page.tsx"),
     read("../app/manufacturers/layout.tsx"),
     read("../app/manufacturers/brand-channel-switcher.tsx"),
     read("../app/manufacturers/brand-contact-form.tsx"),
@@ -321,6 +323,10 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.doesNotMatch(`${stream}\n${playback}`, /\bstreamHlsUrl\b/);
   assert.match(channelApi, /ocm\.inclusion_status = 'included_public'/);
   assert.match(channelApi, /ocm\.release_status = 'public_preview'/);
+  assert.match(uploadsApi, /ma\.stream_access_policy AS streamAccessPolicy/);
+  assert.match(intake, /upload\.streamAccessPolicy !== "signed_required"/);
+  assert.match(intake, /Secure TNGO playback/);
+  assert.match(intake, /TNGO PLAYER READY · SIGNED/);
 
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
