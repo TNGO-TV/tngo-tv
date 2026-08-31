@@ -355,8 +355,7 @@ export default function TelevisionPage() {
             <div className="tvEmpty">
               <p className="tvKicker">CATALOGUE CONNECTED</p>
               <h2>No playable title yet.</h2>
-              <p>Open TNGO Studio and install the owned playback test. It will be archived to R2 and appear here as a published title.</p>
-              <Link className="tvAction" href="/studio">Open Studio</Link>
+              <p>New TNGO programmes will appear here as they become available.</p>
             </div>
           )}
         </section>

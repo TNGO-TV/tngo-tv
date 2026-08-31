@@ -6,12 +6,13 @@ import test from "node:test";
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
 test("Version 12 public preview is reviewable but protected from indexing", async () => {
-  const [layout, robots, worker, header, homepage] = await Promise.all([
+  const [layout, robots, worker, header, homepage, foundingBrandsApi] = await Promise.all([
     read("../app/layout.tsx"),
     read("../app/robots.ts"),
     read("../worker/index.ts"),
     read("../app/site-header.tsx"),
     read("../app/page.tsx"),
+    read("../app/api/v1/channels/founding-brands/route.ts"),
   ]);
 
   assert.match(layout, /robots:\s*\{[\s\S]*?index:\s*false[\s\S]*?follow:\s*false[\s\S]*?nocache:\s*true/);
@@ -19,11 +20,13 @@ test("Version 12 public preview is reviewable but protected from indexing", asyn
   assert.match(robots, /allow:\s*"\/"/);
   assert.match(worker, /x-robots-tag/);
   assert.match(worker, /noindex, nofollow, noarchive, noimageindex/);
-  assert.match(header, /FOUNDING BRAND PREVIEW/);
-  assert.match(header, /CONTENT AND PLAYBACK UNDER REVIEW/);
+  assert.match(header, /TNGO TV FOUNDING PREVIEW/);
+  assert.match(header, /FOUR OFFICIAL BRAND CHANNELS/);
   assert.doesNotMatch(header, /href="\/studio"/);
   assert.match(homepage, /TNGO TV · FOUNDING BRAND PREVIEW/);
   assert.doesNotMatch(homepage, /OWNER PREVIEW/);
+  assert.match(foundingBrandsApi, /channels\.map\(\(channel\) => \(\{/);
+  assert.doesNotMatch(foundingBrandsApi, /id:\s*channel\.id|verificationStatus|publishingStatus/);
 });
 
 test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
@@ -78,6 +81,7 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   ]);
 
   assert.match(stream, /input:\s*sourceUrl/);
+  assert.doesNotMatch(stream, /thumbnailTimestampPct/);
   assert.match(stream, /allowedOrigins:\s*\["tngotv\.com"\]/);
   assert.match(stream, /creator:\s*"tngo-org_tngo"/);
   assert.match(stream, /meta:\s*\{\s*name,\s*tngoAssetId:\s*assetId/);
@@ -88,6 +92,14 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(stream, /CLOUDFLARE_STREAM_WEBHOOK_SECRET/);
   assert.match(stream, /CLOUDFLARE_STREAM_CUSTOMER_CODE/);
   assert.match(stream, /Math\.abs\([\s\S]*?> 300/);
+  assert.match(stream, /new URLSearchParams\(\{ video_name: name, creator: "tngo-org_tngo" \}\)/);
+  assert.match(stream, /streamRequest<StreamVideo\[\]>\("LIST"/);
+  assert.match(stream, /streamRequest<StreamVideo>\("COPY", "\/copy"/);
+  assert.match(stream, /streamRequest<StreamVideo>\("GET"/);
+  assert.match(stream, /Number\.isSafeInteger\(providerCode\)/);
+  assert.match(stream, /`STREAM_\$\{operation\}_\$\{providerCode\}`/);
+  assert.match(stream, /`STREAM_\$\{operation\}_REQUEST_FAILED`/);
+  assert.doesNotMatch(stream, /errors\?\.\[0\]\?\.message|response\.text\(/);
   assert.match(source, /verifyStreamSourceSignature/);
   assert.match(source, /rights_confirmed = 1/);
   assert.match(source, /public_release_confirmed = 1/);
@@ -119,8 +131,9 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(streamState, /STREAM_STATE_CONFLICT/);
   assert.doesNotMatch(webhook, /UPDATE official_channel_media\s+SET/);
   assert.match(playback, /streamHlsUrl/);
-  assert.match(playback, /try \{[\s\S]*?streamHlsUrl\(media\.providerAssetId\)[\s\S]*?catch \{[\s\S]*?STREAM_PLAYBACK_NOT_CONFIGURED[\s\S]*?503/);
-  assert.match(playback, /cache-control": "private, no-store/);
+  assert.match(playback, /try \{[\s\S]*?streamHlsUrl\(media\.providerAssetId\)[\s\S]*?catch \{[\s\S]*?OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE[\s\S]*?503/);
+  assert.match(playback, /cache-control": "no-store/);
+  assert.doesNotMatch(playback, /Cloudflare Stream playback is not configured/);
   assert.match(channelApi, /playbackKind/);
   assert.match(channelApi, /stream_hls/);
 });

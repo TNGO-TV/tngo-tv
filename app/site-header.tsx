@@ -8,7 +8,7 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
   return (
     <>
       <div className="foundingPreviewStrip" role="status">
-        FOUNDING BRAND PREVIEW <span>·</span> CONTENT AND PLAYBACK UNDER REVIEW
+        TNGO TV FOUNDING PREVIEW <span>·</span> FOUR OFFICIAL BRAND CHANNELS
       </div>
       <header className="siteHeader">
         <a className="siteBrand" href={home ? "#top" : "/"} aria-label="TNGO TV home">

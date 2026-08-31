@@ -36,12 +36,6 @@ export default async function OfficialBrandChannelPage({
         </div>
       </section>
 
-      <section className="officialPolicy">
-        <p><b>Official source</b><span>The brand’s authorship stays attached.</span></p>
-        <p><b>Private intake first</b><span>Every supplied item remains draft-only.</span></p>
-        <p><b>Editorial stays separate</b><span>TNGO reporting lives outside this channel.</span></p>
-      </section>
-
       <div id="official-films"><OfficialMediaLibrary slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></div>
 
       <div id="contact-the-brand">

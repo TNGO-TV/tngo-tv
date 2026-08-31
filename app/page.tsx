@@ -7,12 +7,9 @@ import { HomepagePartnerSlot } from "./homepage-partner-slot";
 import { SiteHeader } from "./site-header";
 
 type FoundingBrandChannel = {
-  id: string;
   slug: string;
   name: string;
   description: string;
-  verificationStatus: "verified";
-  publishingStatus: "active";
   officialChannelDisclosure: string;
   channelPath: string;
   hero: {
@@ -56,7 +53,7 @@ const brandBenefits = [
   ["Verified identity", "An authentic logo, a separate TNGO Verified Brand badge and permanent official-channel authorship."],
   ["Direct audience", "Product education, ownership guidance and company stories live together on the brand’s own channel."],
   ["Protected context", "Brand-supplied material stays distinct from TNGO reviews, reporting, scoring and editorial conclusions."],
-  ["Controlled release", "Every imported item begins private and draft-only. Publication and syndication always require review."],
+  ["Channel control", "Your official films, product education and company stories stay organised on a channel your audience can return to."],
 ] as const;
 
 export default function Home() {
@@ -151,7 +148,7 @@ export default function Home() {
 
       <section className="embedProposition">
         <div><p className="eyebrow">THE BLACK SCREEN ENDS HERE</p><h2>Your channel.<br />On your website.</h2></div>
-        <div><p>Embed the TNGO player into your own website and carry a live feed directly from your official TNGO channel—without handing the audience journey back to a platform that suppresses firearms content.</p><p>Independent servers. Independent video feeds. A network founded on the principles of freedom.</p><span>EMBEDDED TNGO PLAYER · OFFICIAL SOURCE LABELS RETAINED · OWNER-CONTROLLED RELEASE</span></div>
+        <div><p>Embed the TNGO player into your own website and carry a live feed directly from your official TNGO channel—without handing the audience journey back to a platform that suppresses firearms content.</p><p>Independent servers. Independent video feeds. A network founded on the principles of freedom.</p><span>EMBEDDED TNGO PLAYER · OFFICIAL SOURCE LABELS · DIRECT AUDIENCE</span></div>
       </section>
 
       <section className="originSection" id="tngo-origin">
@@ -159,7 +156,7 @@ export default function Home() {
           <p className="eyebrow red">TNGO ORIGIN</p>
           <h2>Original programming.<br />Owned signal.</h2>
           <p>Our exclusive TNGO produced original programming. More information coming soon.</p>
-          <span>TRAILER BAY · OWNER-CONTROLLED RELEASE · NO PLACEHOLDER FILM</span>
+          <span>TRAILERS COMING SOON</span>
         </div>
         <HomeMediaPlayer
           eyebrow="TNGO ORIGIN"
@@ -201,12 +198,12 @@ export default function Home() {
 
       <section className="channels" id="brands">
         <Heading kicker="FOUR FOUNDING VERIFIED BRAND CHANNELS" title={<>Straight from<br />the source.</>} side="Official channels and TNGO editorial coverage are structurally and visibly separate." />
-        {channelState === "loading" && <p className="channelStatus">Checking verified channels in the TNGO database…</p>}
-        {channelState === "unavailable" && <p className="channelStatus error">Verified channels are temporarily unavailable. No unverified fallback will be displayed.</p>}
+        {channelState === "loading" && <p className="channelStatus">Loading the founding brand channels…</p>}
+        {channelState === "unavailable" && <p className="channelStatus error">The founding brand channels are temporarily unavailable.</p>}
         {channelState === "ready" && (
           <div className="channelGrid">
             {channels.map((channel) => (
-              <article key={channel.id}>
+              <article key={channel.slug}>
                 <div className="channelVisual">
                   <img className="channelVisualPhoto" src={channel.hero.image} alt="" style={{ objectPosition: channel.hero.position }} />
                   <span className="channelVisualShade" aria-hidden="true" />
@@ -273,7 +270,7 @@ export default function Home() {
 
       <section className="cta" id="events">
         <p className="eyebrow">EVENTS · FOUNDING ACCESS</p><h2>Live gatherings.<br />Independent signal.</h2>
-        <p>Premieres, match coverage and community events will launch only when schedules, rights and distribution destinations have been explicitly approved.</p>
+        <p>Premieres, match coverage and community events will be announced as schedules and broadcast plans are confirmed.</p>
         <div><a className="primary" href="mailto:hello@tngotv.com">Register interest →</a><a className="ghost" href="mailto:creators@tngotv.com">Apply as a creator</a></div>
       </section>
 

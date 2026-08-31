@@ -10,25 +10,16 @@ type MediaItem = {
   title: string;
   description: string;
   mediaKind: "video" | "image";
-  mimeType: string;
-  byteSize: number | null;
-  width: number | null;
-  height: number | null;
-  rotationDegrees: number;
   orientation: "portrait" | "landscape" | "square" | "unknown";
-  durationMs: number | null;
   collection: string;
   localPreviewPath: string | null;
   cardArtworkPath: string | null;
   channelSection: string | null;
   artworkDisclosure: string | null;
-  playbackStatus: "private_preview_ready" | "awaiting_private_archive";
+  playbackStatus: "ready" | "preparing";
   playbackKind: "static_mp4" | "stream_hls" | null;
   playbackEndpoint: string | null;
   previewPlaybackPath: string | null;
-  releaseStatus: "draft_only";
-  automaticPublish: false;
-  automaticSyndication: false;
 };
 
 type LibraryResponse = {
@@ -38,10 +29,6 @@ type LibraryResponse = {
     playableVideos: number;
     pendingVideos: number;
     images: number;
-    rejectedTypeMismatches: number;
-    sourceRecords: number;
-    videoSourceRecords: number;
-    aliases: number;
   };
   items: MediaItem[];
 };
@@ -274,13 +261,13 @@ export function OfficialMediaLibrary({
       </div>
 
       {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
-      {failed && <p className="officialLibraryState error">The verified media library is unavailable. No unverified fallback has been shown.</p>}
+      {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable.</p>}
 
       {videoSections.map(([section, items], sectionIndex) => (
         <section className="officialFilmSection" id={sectionId(section)} key={section}>
           <header className="officialFilmSectionHead">
             <div><span>{String(sectionIndex + 1).padStart(2, "0")}</span><h2>{section}</h2></div>
-            <p>{items.filter(isPlaybackReady).length} ready · {items.length} {items.length === 1 ? "film" : "films"} catalogued · {disclosure}</p>
+            <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"} · {disclosure}</p>
           </header>
           <div className="officialVideoGrid">
             {items.map((item, index) => {
@@ -295,7 +282,7 @@ export function OfficialMediaLibrary({
                   {item.orientation !== "unknown" && <small>{item.orientation.toUpperCase()} VIDEO</small>}
                   {playbackReady
                     ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
-                    : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Preview being prepared</em></span>}
+                    : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Coming soon</em></span>}
                 </>
               );
               return (
@@ -310,7 +297,7 @@ export function OfficialMediaLibrary({
                       {visual}
                     </button>
                   ) : (
-                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={`${cleanTitle(item.title)} is a video; its founding preview is being prepared`}>
+                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={`${cleanTitle(item.title)} is a video coming soon`}>
                       {visual}
                     </div>
                   )}
@@ -318,7 +305,7 @@ export function OfficialMediaLibrary({
                     <span>FILM {String(index + 1).padStart(2, "0")} · {item.collection}</span>
                     <h3>{cleanTitle(item.title)}</h3>
                     <p>{disclosure}</p>
-                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Playable in TNGO now" : "Founding preview being prepared"}</small>
+                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Coming soon"}</small>
                   </div>
                 </article>
               );
@@ -326,16 +313,6 @@ export function OfficialMediaLibrary({
           </div>
         </section>
       ))}
-
-      {library && (
-        <div className="officialLibraryStatus">
-          <p><b>Founding preview status.</b> {library.counts.playableVideos} {library.counts.playableVideos === 1 ? "preview is" : "previews are"} ready in the TNGO player; {library.counts.pendingVideos} {library.counts.pendingVideos === 1 ? "master is" : "masters are"} visibly marked as being prepared. Ready films are intentionally visible on this public founding preview. Nothing is released beyond this preview or syndicated automatically.</p>
-          <details>
-            <summary>Owner provenance note</summary>
-            <p>{library.counts.videoSourceRecords} supplied video source records are retained. {library.counts.aliases} possible aliases remain preserved until private R2 hashing can confirm whether their bytes are duplicates.</p>
-          </details>
-        </div>
-      )}
 
       {images.length > 0 && (
         <section className="officialStillSection">
@@ -458,7 +435,7 @@ export function OfficialMediaLibrary({
                   <div className="officialPlayerError" role="status">
                     <span>Playback unavailable</span>
                     <strong>This preview did not load</strong>
-                    <p>The master remains safely archived by TNGO and has not been replaced with an external link. Close the player and try again later.</p>
+                    <p>Close the player and try again later.</p>
                   </div>
                 </>
               )}
@@ -498,7 +475,7 @@ function sectionRank(section: string, preferredOrder: string[]) {
 }
 
 function isPlaybackReady(item: MediaItem) {
-  if (item.playbackStatus !== "private_preview_ready") return false;
+  if (item.playbackStatus !== "ready") return false;
   if (item.playbackKind === "stream_hls") return Boolean(item.playbackEndpoint);
   if (item.playbackKind === "static_mp4") return Boolean(item.previewPlaybackPath);
   return false;

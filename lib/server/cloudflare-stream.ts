@@ -21,8 +21,10 @@ export type StreamVideo = {
 type StreamEnvelope<T> = {
   success: boolean;
   result: T;
-  errors?: Array<{ code?: number; message?: string }>;
+  errors?: Array<{ code?: number }>;
 };
+
+type StreamOperation = "LIST" | "COPY" | "GET";
 
 function streamConfiguration() {
   const accountId = env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "";
@@ -48,21 +50,32 @@ export function streamPlaybackConfigured() {
   return /^[a-z0-9]{6,64}$/.test(customerCode);
 }
 
-async function streamRequest<T>(path: string, init?: RequestInit) {
+function streamRequestFailureCode(operation: StreamOperation, providerCode: unknown) {
+  return typeof providerCode === "number" && Number.isSafeInteger(providerCode) && providerCode > 0
+    ? `STREAM_${operation}_${providerCode}`
+    : `STREAM_${operation}_REQUEST_FAILED`;
+}
+
+async function streamRequest<T>(operation: StreamOperation, path: string, init?: RequestInit) {
   const { accountId, apiToken } = streamConfiguration();
-  const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/stream${path}`,
-    {
-      ...init,
-      signal: init?.signal ?? AbortSignal.timeout(15_000),
-      headers: {
-        authorization: `Bearer ${apiToken}`,
-        accept: "application/json",
-        ...(init?.body ? { "content-type": "application/json" } : {}),
-        ...init?.headers,
+  let response: Response;
+  try {
+    response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/stream${path}`,
+      {
+        ...init,
+        signal: init?.signal ?? AbortSignal.timeout(15_000),
+        headers: {
+          authorization: `Bearer ${apiToken}`,
+          accept: "application/json",
+          ...(init?.body ? { "content-type": "application/json" } : {}),
+          ...init?.headers,
+        },
       },
-    },
-  );
+    );
+  } catch {
+    throw new Error(streamRequestFailureCode(operation, null));
+  }
   let envelope: StreamEnvelope<T> | null = null;
   try {
     envelope = (await response.json()) as StreamEnvelope<T>;
@@ -71,7 +84,7 @@ async function streamRequest<T>(path: string, init?: RequestInit) {
   }
   if (!response.ok || !envelope?.success) {
     const providerCode = envelope?.errors?.[0]?.code;
-    throw new Error(providerCode ? `STREAM_PROVIDER_${providerCode}` : "STREAM_PROVIDER_REQUEST_FAILED");
+    throw new Error(streamRequestFailureCode(operation, providerCode));
   }
   return envelope.result;
 }
@@ -102,8 +115,8 @@ function streamAssetName(assetId: string, attempt: number) {
 
 export async function findExistingStreamVideo(assetId: string, attempt = 1) {
   const name = streamAssetName(assetId, attempt);
-  const query = new URLSearchParams({ search: name, creator: "tngo-org_tngo" });
-  const videos = await streamRequest<StreamVideo[]>(`?${query.toString()}`);
+  const query = new URLSearchParams({ video_name: name, creator: "tngo-org_tngo" });
+  const videos = await streamRequest<StreamVideo[]>("LIST", `?${query.toString()}`);
   return (
     videos.find(
       (video) =>
@@ -117,16 +130,14 @@ export async function findExistingStreamVideo(assetId: string, attempt = 1) {
 
 export async function copyAssetToStream(assetId: string, sourceUrl: string, attempt = 1) {
   const name = streamAssetName(assetId, attempt);
-  const video = await streamRequest<StreamVideo>("/copy", {
+  const video = await streamRequest<StreamVideo>("COPY", "/copy", {
     method: "POST",
     body: JSON.stringify({
       input: sourceUrl,
-      name,
       creator: "tngo-org_tngo",
       meta: { name, tngoAssetId: assetId, tngoAttempt: attempt, system: "tngo-tv" },
       allowedOrigins: ["tngotv.com"],
       requireSignedURLs: false,
-      thumbnailTimestampPct: 0.12,
     }),
   });
   if (!validStreamUid(video.uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
@@ -135,7 +146,7 @@ export async function copyAssetToStream(assetId: string, sourceUrl: string, atte
 
 export async function getStreamVideo(uid: string) {
   if (!validStreamUid(uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
-  const video = await streamRequest<StreamVideo>(`/${encodeURIComponent(uid)}`);
+  const video = await streamRequest<StreamVideo>("GET", `/${encodeURIComponent(uid)}`);
   if (!validStreamUid(video.uid) || video.uid.toLowerCase() !== uid.toLowerCase()) {
     throw new Error("STREAM_PROVIDER_INVALID_ASSET");
   }

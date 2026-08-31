@@ -152,7 +152,7 @@ export function HomeMediaPlayer({
       </div>
       <div className="playerMeta">
         <div><small>{eyebrow}</small><strong>{title}</strong></div>
-        <span>{source ? "Captioned · First party" : "Reserved · No trailer published"}</span>
+        <span>{source ? "Captioned · First party" : pendingLabel}</span>
       </div>
     </div>
   );

@@ -41,13 +41,13 @@ export async function GET(_request: Request, context: RouteContext) {
       { kind: "stream_hls", manifestUrl: streamHlsUrl(media.providerAssetId) },
       {
         headers: {
-          "cache-control": "private, no-store",
+          "cache-control": "no-store",
           "content-security-policy": "default-src 'none'",
           "referrer-policy": "no-referrer",
         },
       },
     );
   } catch {
-    return apiError("STREAM_PLAYBACK_NOT_CONFIGURED", "Cloudflare Stream playback is not configured.", 503);
+    return apiError("OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE", "This official-channel preview is temporarily unavailable.", 503);
   }
 }

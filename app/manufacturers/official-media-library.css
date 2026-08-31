@@ -376,46 +376,6 @@
   color: #d8ff55;
 }
 
-.officialLibraryStatus {
-  align-items: start;
-  background: #171b18;
-  border-left: 3px solid #d8ff55;
-  display: grid;
-  gap: 22px;
-  grid-template-columns: 1fr minmax(240px, 0.55fr);
-  margin: -28px 0 94px;
-  padding: 24px 26px;
-}
-
-.officialLibraryStatus > p {
-  color: #c7ccc7;
-  font-size: 11px;
-  line-height: 1.65;
-  margin: 0;
-}
-
-.officialLibraryStatus b {
-  color: #fff;
-}
-
-.officialLibraryStatus details {
-  color: #929a92;
-  font-size: 10px;
-}
-
-.officialLibraryStatus summary {
-  color: #d8ff55;
-  cursor: pointer;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.officialLibraryStatus details p {
-  line-height: 1.6;
-  margin: 12px 0 0;
-}
-
 .officialStillSection {
   display: grid;
   gap: 5vw;
@@ -1010,11 +970,6 @@
   .officialMediaVisual,
   .officialStillGrid article.officialStillLead .officialStillVisual {
     aspect-ratio: 16 / 10;
-  }
-
-  .officialLibraryStatus {
-    grid-template-columns: 1fr;
-    margin-bottom: 70px;
   }
 
   .officialStillSection {

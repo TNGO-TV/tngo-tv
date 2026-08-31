@@ -13,9 +13,7 @@ export async function GET(_request: Request, context: RouteContext) {
     .prepare(`
       SELECT ocm.id, ocm.title, ocm.description,
              ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
-             ocm.byte_size AS byteSize, ocm.width, ocm.height,
-             ocm.rotation_degrees AS rotationDegrees,
-             ocm.orientation, ocm.duration_ms AS durationMs,
+             ocm.orientation,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
              presentation.card_artwork_path AS cardArtworkPath,
              COALESCE(presentation.channel_section, ocm.collection) AS channelSection,
@@ -26,11 +24,7 @@ export async function GET(_request: Request, context: RouteContext) {
              CASE WHEN ma.status = 'ready'
                         AND ma.video_provider = 'cloudflare_stream'
                         AND ma.provider_asset_id IS NOT NULL
-                  THEN 1 ELSE 0 END AS streamAssetReady,
-             ocm.release_status AS releaseStatus,
-             ocm.automatic_publish AS automaticPublish,
-             ocm.automatic_syndication AS automaticSyndication,
-             ocm.sort_order AS sortOrder
+                  THEN 1 ELSE 0 END AS streamAssetReady
       FROM official_channel_media ocm
       JOIN channels c ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
       LEFT JOIN official_channel_media_presentation presentation
@@ -54,21 +48,6 @@ export async function GET(_request: Request, context: RouteContext) {
     .bind(slug)
     .all<Record<string, unknown>>();
 
-  const provenance = await getD1()
-    .prepare(`
-      SELECT COUNT(*) AS sourceRecords,
-             SUM(CASE WHEN ocm.media_kind = 'video' THEN 1 ELSE 0 END) AS videoSourceRecords,
-             SUM(CASE WHEN ocm.inclusion_status = 'source_alias_private' THEN 1 ELSE 0 END) AS aliases
-      FROM official_channel_media ocm
-      JOIN channels c ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
-      WHERE c.organization_id = 'org_tngo' AND c.slug = ?
-        AND ocm.organization_id = 'org_tngo'
-        AND ocm.inclusion_status IN ('included_private', 'source_alias_private')
-        AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
-    `)
-    .bind(slug)
-    .first<{ sourceRecords: number | null; videoSourceRecords: number | null; aliases: number | null }>();
-
   const streamPlaybackAvailable = streamPlaybackConfigured();
   const items = result.results.filter(hasConsistentDeclaredMediaType).map((item) => {
     const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
@@ -84,16 +63,19 @@ export async function GET(_request: Request, context: RouteContext) {
       Number(item.streamAssetReady) === 1 &&
       streamPlaybackAvailable;
     const playbackReady = staticReady || streamReady;
+    const mediaKind = item.mediaKind === "video" ? "video" : "image";
     return {
-      ...item,
-      playbackSourceKind: undefined,
-      streamAssetReady: undefined,
-      mediaKind: item.mediaKind,
-      localPreviewPath: item.mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
+      id: String(item.id),
+      title: publicMediaTitle(item.title),
+      description: publicText(item.description),
+      mediaKind,
+      orientation: publicOrientation(item.orientation),
+      collection: publicText(item.collection, "Official media"),
+      localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
       cardArtworkPath: safeImageAssetPath(item.cardArtworkPath),
-      automaticPublish: Boolean(item.automaticPublish),
-      automaticSyndication: Boolean(item.automaticSyndication),
-      playbackStatus: playbackReady ? "private_preview_ready" : "awaiting_private_archive",
+      channelSection: publicText(item.channelSection, "Official films"),
+      artworkDisclosure: publicText(item.artworkDisclosure, "Brand-supplied channel artwork"),
+      playbackStatus: playbackReady ? "ready" : "preparing",
       playbackKind: streamReady ? "stream_hls" : staticReady ? "static_mp4" : null,
       playbackEndpoint: streamReady ? `/api/v1/official-channel-media/${encodeURIComponent(String(item.id))}/playback` : null,
       previewPlaybackPath: staticReady ? previewPlaybackPath : null,
@@ -108,18 +90,36 @@ export async function GET(_request: Request, context: RouteContext) {
       },
       counts: {
         videos: items.filter((item) => item.mediaKind === "video").length,
-        playableVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus === "private_preview_ready").length,
-        pendingVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus !== "private_preview_ready").length,
+        playableVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus === "ready").length,
+        pendingVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus !== "ready").length,
         images: items.filter((item) => item.mediaKind === "image").length,
-        rejectedTypeMismatches: result.results.length - items.length,
-        sourceRecords: Number(provenance?.sourceRecords ?? items.length),
-        videoSourceRecords: Number(provenance?.videoSourceRecords ?? 0),
-        aliases: Number(provenance?.aliases ?? 0),
       },
       items,
     },
-    { headers: { "cache-control": "private, no-store" } },
+    { headers: { "cache-control": "no-store" } },
   );
+}
+
+function publicMediaTitle(value: unknown) {
+  const title = publicText(value)
+    .replace(/\.(?:mp4|mov|m4v|webm|mkv|avif|jpe?g|png|webp)$/i, "")
+    .replace(/(?:^|\s)(?:reel spec|final|draft \d+|v\d+)(?:\s|$)/gi, " ")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return title || "Official film";
+}
+
+function publicText(value: unknown, fallback = "") {
+  if (typeof value !== "string") return fallback;
+  const normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  return normalized.slice(0, 500) || fallback;
+}
+
+function publicOrientation(value: unknown) {
+  return new Set(["portrait", "landscape", "square"]).has(String(value))
+    ? String(value) as "portrait" | "landscape" | "square"
+    : "unknown" as const;
 }
 
 function safePrivatePreviewPath(value: unknown) {
@@ -135,7 +135,7 @@ function safeImageAssetPath(value: unknown) {
 }
 
 function hasConsistentDeclaredMediaType(item: Record<string, unknown>) {
-  if (typeof item.title !== "string" || typeof item.mimeType !== "string") return false;
+  if (typeof item.id !== "string" || typeof item.title !== "string" || typeof item.mimeType !== "string") return false;
   if (item.mediaKind === "video") {
     return item.mimeType.startsWith("video/") && /\.(?:m4v|mkv|mov|mp4|webm)$/i.test(item.title);
   }
