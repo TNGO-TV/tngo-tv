@@ -16,7 +16,7 @@ export default function HardyChannel() {
         <div className="hardyHeroContent">
           <div className="hardyIdentity">
             <div className="hardyMark"><img src="/hardy/hardy-logo-white.png" alt="Hardy — No Compromise" /></div>
-            <div><span className="verifiedBrand"><b>✓</b> TNGO Verified Brand</span><p>From Hardy Rifles’s official channel.</p></div>
+            <div><span className="verifiedBrand"><b>✓</b> TNGO Verified Brand</span><p>{hardyChannel.officialChannelDisclosure}</p></div>
           </div>
           <p className="hardyKicker">THE HARDY STANDARD · NEW ZEALAND</p>
           <h1>Work this good<br /><em>deserves a stage.</em></h1>
@@ -32,7 +32,7 @@ export default function HardyChannel() {
         <a href="#hardy-contact"><span>04</span><b>Contact Hardy</b><small>Send an enquiry to the official channel team</small></a>
       </nav>
 
-      <OfficialMediaLibrary slug="hardy-rifles" brandName="Hardy Rifles" disclosure="From Hardy Rifles’s official channel." />
+      <OfficialMediaLibrary slug="hardy-rifles" brandName="Hardy Rifles" disclosure={hardyChannel.officialChannelDisclosure} />
       <BrandSocialLinks slug="hardy-rifles" brandName="Hardy Rifles" />
 
       <div id="hardy-contact">

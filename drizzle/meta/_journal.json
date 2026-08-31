@@ -106,6 +106,13 @@
       "when": 1788186600000,
       "tag": "0014_portal_media_upload_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1788231600000,
+      "tag": "0015_classy_channel_disclosures",
+      "breakpoints": true
     }
   ]
 }

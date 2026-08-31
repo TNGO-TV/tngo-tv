@@ -105,8 +105,8 @@ async function openMigratedDatabase({ replayVersion29 = false } = {}) {
   const files = await migrationFiles();
   assert.deepEqual(
     files.map((name) => name.slice(0, 4)),
-    Array.from({ length: 15 }, (_, index) => String(index).padStart(4, "0")),
-    "the focused release test expects the complete 0000-0014 chain",
+    Array.from({ length: 16 }, (_, index) => String(index).padStart(4, "0")),
+    "the focused release test expects the complete 0000-0015 chain",
   );
   for (const name of files) await applyMigration(db, name);
   if (replayVersion29) await applyMigration(db, "0013_brand_studio_distribution.sql");
@@ -149,7 +149,7 @@ async function readSourceTree(relativeRoot) {
   return sources.join("\n");
 }
 
-test("Version 29 applies the fresh 0000-0014 chain, replays safely, and installs every guarded table", async () => {
+test("Version 29 applies the fresh migration chain, replays safely, and installs every guarded table", async () => {
   const [db, migration] = await Promise.all([
     openMigratedDatabase({ replayVersion29: true }),
     read("drizzle/0013_brand_studio_distribution.sql"),
