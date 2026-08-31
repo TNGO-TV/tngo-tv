@@ -902,8 +902,10 @@ export default function MediaIntakePage() {
                     new Set(["awaiting_provider", "provider_error", "failed"]).has(upload.processingStatus ?? "");
                   const canApprovePublic =
                     Boolean(upload.attachedMediaId) &&
-                    upload.attachedInclusionStatus === "included_private" &&
-                    upload.attachedReleaseStatus === "draft_only" &&
+                    ((upload.attachedInclusionStatus === "included_private" &&
+                      upload.attachedReleaseStatus === "draft_only") ||
+                      (upload.attachedInclusionStatus === "included_public" &&
+                        upload.attachedReleaseStatus === "public_preview")) &&
                     upload.processingStatus === "awaiting_public_approval";
                   const rightsDraft = rightsDraftFor(upload);
                   const rightsReadyToSave =
