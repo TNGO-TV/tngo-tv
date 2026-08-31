@@ -18,9 +18,10 @@ const migrationFiles = [
   "../drizzle/0009_classy_stream_bridge.sql",
   "../drizzle/0010_precise_brand_authorship.sql",
   "../drizzle/0011_cloudy_franklin_richards.sql",
+  "../drizzle/0012_legacy_exact_archive_compatibility.sql",
 ];
 
-test("Version 25 migration exposes exactly 62 curated items and keeps Eagle plus aliases private", async () => {
+test("Version 25 migrations expose 62 curated items and safely recover exact legacy archives", async () => {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   try {
@@ -42,7 +43,7 @@ test("Version 25 migration exposes exactly 62 curated items and keeps Eagle plus
         ('channel_manufacturer_d0cdc8c13252ee71', 'org_tngo', 'pof-usa', 'POF USA', '', 'manufacturer', 'pending', 'draft', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
         ('channel_manufacturer_c0628219d1c60484', 'org_tngo', 'archon-firearms', 'Archon Firearms', '', 'manufacturer', 'pending', 'draft', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
     `);
-    for (const migration of migrationFiles.slice(4, -1)) {
+    for (const migration of migrationFiles.slice(4, -2)) {
       db.exec((await read(migration)).replaceAll("--> statement-breakpoint", ""));
     }
     const manifest = JSON.parse(await read("../data/official-channel-media.json"));
@@ -67,7 +68,7 @@ test("Version 25 migration exposes exactly 62 curated items and keeps Eagle plus
         item.sortOrder,
       );
     }
-    db.exec((await read(migrationFiles.at(-1))).replaceAll("--> statement-breakpoint", ""));
+    db.exec((await read(migrationFiles.at(-2))).replaceAll("--> statement-breakpoint", ""));
 
     const publicCounts = db.prepare(`
       SELECT COUNT(*) AS total,
@@ -144,6 +145,113 @@ test("Version 25 migration exposes exactly 62 curated items and keeps Eagle plus
       assert.equal(uploadColumns.has(column), true, `media_uploads.${column} must exist`);
     }
     assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'brand_enquiries'").get());
+
+    db.exec(`
+      INSERT INTO media_assets
+        (id, organization_id, kind, status, archive_provider, storage_key,
+         video_provider, provider_asset_id, filename, mime_type, byte_size, created_by)
+      VALUES
+        ('asset_legacy_exact', 'org_tngo', 'video', 'integrity_quarantined', 'r2_owned',
+         'private-ingest/org_tngo/asset_legacy_exact/source', 'cloudflare_stream',
+         '11111111111111111111111111111111', 'POF-USA Revolution.mp4', 'video/mp4',
+         10754363, 'owner@tngotv.com');
+
+      UPDATE official_channel_media
+      SET archive_asset_id = 'asset_legacy_exact'
+      WHERE id = 'official_media_ec3af987a91644f536e934b6';
+
+      INSERT INTO media_uploads
+        (id, organization_id, channel_id, target_media_id, asset_id, initiated_by,
+         intake_source, idempotency_key, initiation_request_sha256,
+         manufacturer_name, title, content_category, rights_owner,
+         filename, mime_type, byte_size, client_fingerprint_sha256,
+         part_size, total_parts, storage_key, provider_upload_id,
+         status, archive_etag, failure_code, archive_verification_status, expires_at)
+      VALUES
+        ('upload_legacy_exact', 'org_tngo', 'channel_manufacturer_d0cdc8c13252ee71',
+         'official_media_ec3af987a91644f536e934b6', 'asset_legacy_exact', 'owner@tngotv.com',
+         'owner_assisted', 'legacy-idempotency-key',
+         'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+         'POF USA', 'POF-USA Revolution', 'product_overview', 'POF USA',
+         'POF-USA Revolution.mp4', 'video/mp4', 10754363,
+         'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+         8388608, 2, 'private-ingest/org_tngo/asset_legacy_exact/source',
+         'legacy-provider-upload', 'integrity_quarantined',
+         '12d53aa3e64039dd6959fa7e4e7fa221-2', 'archive_metadata_mismatch',
+         'failed', '2099-01-01T00:00:00.000Z');
+
+      INSERT INTO media_asset_events
+        (id, organization_id, asset_id, upload_id, from_status, to_status,
+         actor_email, reason_code, payload_json)
+      VALUES
+        ('event_legacy_metadata', 'org_tngo', 'asset_legacy_exact', 'upload_legacy_exact',
+         'uploaded_unverified', 'integrity_quarantined', 'owner@tngotv.com',
+         'archive_metadata_mismatch', '{}');
+
+      INSERT INTO media_assets
+        (id, organization_id, kind, status, archive_provider, storage_key,
+         filename, mime_type, byte_size, created_by)
+      VALUES
+        ('asset_legacy_no_etag', 'org_tngo', 'video', 'integrity_quarantined', 'r2_owned',
+         'private-ingest/org_tngo/asset_legacy_no_etag/source',
+         'POF-USA Renegade.mp4', 'video/mp4', 14447744, 'owner@tngotv.com');
+
+      UPDATE official_channel_media
+      SET archive_asset_id = 'asset_legacy_no_etag'
+      WHERE id = 'official_media_6024ac34408be47c4bf9206f';
+
+      INSERT INTO media_uploads
+        (id, organization_id, channel_id, target_media_id, asset_id, initiated_by,
+         intake_source, idempotency_key, initiation_request_sha256,
+         manufacturer_name, title, content_category, rights_owner,
+         filename, mime_type, byte_size, client_fingerprint_sha256,
+         part_size, total_parts, storage_key, provider_upload_id,
+         status, archive_etag, failure_code, archive_verification_status, expires_at)
+      VALUES
+        ('upload_legacy_no_etag', 'org_tngo', 'channel_manufacturer_d0cdc8c13252ee71',
+         'official_media_6024ac34408be47c4bf9206f', 'asset_legacy_no_etag', 'owner@tngotv.com',
+         'owner_assisted', 'legacy-no-etag-key',
+         'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+         'POF USA', 'POF-USA Renegade', 'product_overview', 'POF USA',
+         'POF-USA Renegade.mp4', 'video/mp4', 14447744,
+         'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+         8388608, 2, 'private-ingest/org_tngo/asset_legacy_no_etag/source',
+         'legacy-provider-no-etag', 'integrity_quarantined', NULL,
+         'archive_metadata_mismatch', 'failed', '2099-01-01T00:00:00.000Z');
+    `);
+    const compatibilityMigration = (await read(migrationFiles.at(-1))).replaceAll("--> statement-breakpoint", "");
+    db.exec(compatibilityMigration);
+    db.exec(compatibilityMigration);
+    const recovered = db.prepare(`
+      SELECT mu.status, mu.intake_source AS intakeSource,
+             mu.archive_verification_status AS verificationStatus,
+             mu.failure_code AS failureCode, mu.version,
+             ma.status AS assetStatus
+      FROM media_uploads mu
+      JOIN media_assets ma ON ma.id = mu.asset_id
+      WHERE mu.id = 'upload_legacy_exact'
+    `).get();
+    assert.deepEqual({ ...recovered }, {
+      status: "uploaded_unverified",
+      intakeSource: "legacy_exact_attachment",
+      verificationStatus: "pending",
+      failureCode: null,
+      version: 2,
+      assetStatus: "uploaded_unverified",
+    });
+    const missingEtag = db.prepare(`
+      SELECT status, intake_source AS intakeSource,
+             archive_verification_status AS verificationStatus,
+             failure_code AS failureCode, version
+      FROM media_uploads WHERE id = 'upload_legacy_no_etag'
+    `).get();
+    assert.deepEqual({ ...missingEtag }, {
+      status: "integrity_quarantined",
+      intakeSource: "owner_assisted",
+      verificationStatus: "failed",
+      failureCode: "archive_metadata_mismatch",
+      version: 1,
+    });
   } finally {
     db.close();
   }
@@ -173,6 +281,11 @@ test("exact upload binding, range rehash and explicit release are fail-closed", 
   assert.match(verifyArchive, /await sha256Hex\(bytes\)\) !== part\.sha256/);
   assert.match(verifyArchive, /SET status = 'archive_validated'/);
   assert.match(verifyArchive, /archive_verification_status = 'verified'/);
+  assert.match(verifyArchive, /intake_source = 'legacy_exact_attachment'/);
+  assert.match(verifyArchive, /upload\.exactLegacyAttachment === 1/);
+  assert.match(verifyArchive, /!head\?\.customMetadata\?\.targetMedia/);
+  assert.match(verifyArchive, /!upload\.archiveEtag/);
+  assert.match(verifyArchive, /head\.etag !== upload\.archiveEtag/);
 
   assert.match(release, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(release, /action === "approve_public"/);

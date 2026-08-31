@@ -18,6 +18,7 @@ type UploadRecord = {
   status: string;
   archiveEtag: string | null;
   archiveVerificationStatus: string;
+  exactLegacyAttachment: number;
   rightsConfirmed: number;
   musicRightsStatus: string;
   publicReleaseConfirmed: number;
@@ -43,6 +44,15 @@ export async function POST(request: Request, context: RouteContext) {
              byte_size AS byteSize, part_size AS partSize,
              total_parts AS totalParts, status, archive_etag AS archiveEtag,
              archive_verification_status AS archiveVerificationStatus,
+             CASE WHEN intake_source = 'legacy_exact_attachment'
+                        AND EXISTS (
+                          SELECT 1 FROM official_channel_media ocm
+                          WHERE ocm.id = media_uploads.target_media_id
+                            AND ocm.organization_id = media_uploads.organization_id
+                            AND ocm.channel_id = media_uploads.channel_id
+                            AND ocm.archive_asset_id = media_uploads.asset_id
+                        )
+                  THEN 1 ELSE 0 END AS exactLegacyAttachment,
              rights_confirmed AS rightsConfirmed,
              music_rights_status AS musicRightsStatus,
              public_release_confirmed AS publicReleaseConfirmed
@@ -156,14 +166,18 @@ export async function POST(request: Request, context: RouteContext) {
 
   try {
     const head = await getMediaBucket().head(upload.storageKey);
+    const targetMetadataMatches =
+      head?.customMetadata?.targetMedia === upload.targetMediaId ||
+      (upload.exactLegacyAttachment === 1 && !head?.customMetadata?.targetMedia);
     if (
       !head ||
       head.size !== Number(upload.byteSize) ||
-      (upload.archiveEtag && head.etag !== upload.archiveEtag) ||
+      !upload.archiveEtag ||
+      head.etag !== upload.archiveEtag ||
       head.customMetadata?.organization !== auth.organizationId ||
       head.customMetadata?.channel !== upload.channelId ||
       head.customMetadata?.asset !== upload.assetId ||
-      head.customMetadata?.targetMedia !== upload.targetMediaId
+      !targetMetadataMatches
     ) {
       await quarantine("archive_metadata_mismatch");
       return apiError(
