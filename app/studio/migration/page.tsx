@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  automaticDriveMigrationRetryDelay,
+  driveMigrationAutoRetryCandidate,
+} from "../../../lib/domain/drive-migration-auto-retry";
 import { launchManufacturerById } from "../../../lib/domain/manufacturer-channels";
 
 type MigrationItem = {
@@ -95,6 +99,16 @@ export default function DriveMigrationPage() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const advanceInFlight = useRef(false);
+  const automaticRetryTimer = useRef<number | null>(null);
+  const automaticRetryState = useRef({ checkpointKey: "", attempts: 0 });
+
+  const clearAutomaticRetry = useCallback((resetBudget = true) => {
+    if (automaticRetryTimer.current !== null) {
+      window.clearTimeout(automaticRetryTimer.current);
+      automaticRetryTimer.current = null;
+    }
+    if (resetBudget) automaticRetryState.current = { checkpointKey: "", attempts: 0 };
+  }, []);
 
   const load = useCallback(async () => {
     const response = await fetch("/api/studio/drive-migration", {
@@ -122,14 +136,18 @@ export default function DriveMigrationPage() {
     return () => {
       window.clearTimeout(initialTimer);
       window.clearInterval(refreshTimer);
+      clearAutomaticRetry();
     };
-  }, [load]);
+  }, [clearAutomaticRetry, load]);
 
-  const postAction = useCallback(async (action: "start" | "advance" | "pause" | "resume" | "retry") => {
+  const postAction = useCallback(async (
+    action: "start" | "advance" | "pause" | "resume" | "retry",
+    expectedVersion = snapshot?.run.version,
+  ) => {
     const response = await fetch("/api/studio/drive-migration", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, expectedVersion: snapshot?.run.version }),
+      body: JSON.stringify({ action, expectedVersion }),
     });
     const result = (await response.json()) as MigrationSnapshot & { message?: string; error?: string };
     if (!response.ok) {
@@ -158,7 +176,55 @@ export default function DriveMigrationPage() {
             setAutoRun(false);
             setError("Verified masters remain safe. Review and retry only the films that need attention.");
           }
-          if (next.run.status === "paused") setAutoRun(false);
+          if (next.run.status === "paused") {
+            const candidate = driveMigrationAutoRetryCandidate({
+              runStatus: next.run.status,
+              retryActionAllowed: next.run.actions.retry,
+              connectionStatus: next.connection.status,
+              needsConnection: next.connection.needsConnection,
+              items: next.items,
+            });
+            if (!candidate) {
+              setAutoRun(false);
+              return;
+            }
+
+            const previous = automaticRetryState.current;
+            const attemptIndex = previous.checkpointKey === candidate.checkpointKey
+              ? previous.attempts
+              : 0;
+            const delay = automaticDriveMigrationRetryDelay(attemptIndex);
+            if (delay === null) {
+              setAutoRun(false);
+              setError("Automatic retry limit reached; the transfer remains safely paused.");
+              return;
+            }
+
+            clearAutomaticRetry(false);
+            automaticRetryState.current = {
+              checkpointKey: candidate.checkpointKey,
+              attempts: attemptIndex + 1,
+            };
+            setError("");
+            setNotice(`Temporary cloud interruption—retrying from the verified checkpoint (${attemptIndex + 1}/2).`);
+            automaticRetryTimer.current = window.setTimeout(() => {
+              automaticRetryTimer.current = null;
+              void postAction("retry", next.run.version)
+                .then((retried) => {
+                  if (retried.run.status !== "running") {
+                    setAutoRun(false);
+                    setError("The automatic retry did not reopen the run; the checkpoint remains safely paused.");
+                    return;
+                  }
+                  setAdvanceDelayMs(750);
+                  setNotice("Temporary interruption cleared. The private transfer resumed from its verified checkpoint.");
+                })
+                .catch((reason) => {
+                  setAutoRun(false);
+                  setError(reason instanceof Error ? reason.message : "The automatic retry stopped at the safe checkpoint.");
+                });
+            }, delay);
+          }
         })
         .catch((reason) => {
           setAutoRun(false);
@@ -169,9 +235,10 @@ export default function DriveMigrationPage() {
         });
     }, advanceDelayMs);
     return () => window.clearTimeout(timer);
-  }, [snapshot, autoRun, advanceDelayMs, postAction]);
+  }, [snapshot, autoRun, advanceDelayMs, clearAutomaticRetry, postAction]);
 
   const connect = async () => {
+    clearAutomaticRetry();
     setControlBusy("connect");
     setError("");
     try {
@@ -199,6 +266,7 @@ export default function DriveMigrationPage() {
         `Start the private archive-only transfer of ${snapshot.scope.transferItems} films (${formatBytes(snapshot.scope.transferBytes)})? This will not publish, release or syndicate anything.`,
       )
     ) return;
+    clearAutomaticRetry();
     setControlBusy(action);
     setError("");
     setNotice("");

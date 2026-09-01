@@ -421,6 +421,10 @@ test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or 
   assert.doesNotMatch(page, /complete master receives a full SHA-256/);
   assert.match(page, /No automatic publishing|no publish, release or syndication command/i);
   assert.match(page, /window\.confirm/);
+  assert.match(page, /postAction\("retry", next\.run\.version\)/);
+  assert.match(page, /driveMigrationAutoRetryCandidate/);
+  assert.match(page, /clearAutomaticRetry\(\)/);
+  assert.match(route, /needsReauthorization \|\|\s*!retryable \|\|/);
   assert.match(page, /aria-pressed/);
   assert.doesNotMatch(page, /accountLabel|sourceFilename|sourceFileId|sourcePath/);
   assert.doesNotMatch(page, /type="file"|PowerShell|drive\.google\.com/);

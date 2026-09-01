@@ -584,13 +584,16 @@ async function advanceMigration(request: Request, actor: string) {
   } catch (reason) {
     const failure = migrationErrorDetails(reason);
     const needsReauthorization = driveReauthorizationCodes.has(failure.code);
-    const pauseForProvider = needsReauthorization || (failure.retryable && failure.code.startsWith("DRIVE_"));
     if (needsReauthorization) {
       await markGoogleDriveConnectionForReauthorization(actor, failure.code);
     }
     const retryable =
       (failure.retryable || needsReauthorization) &&
       !nonRetryableCodes.has(failure.code);
+    const pauseForFailure =
+      needsReauthorization ||
+      !retryable ||
+      (retryable && failure.code.startsWith("DRIVE_"));
     const now = new Date().toISOString();
     await db.batch([
       db
@@ -609,7 +612,7 @@ async function advanceMigration(request: Request, actor: string) {
               last_checkpoint_at = ?, updated_at = ?, version = version + 1
           WHERE id = ?
         `)
-        .bind(pauseForProvider ? 1 : 0, pauseForProvider ? 1 : 0, now, now, now, FOUNDING_DRIVE_RUN_ID),
+        .bind(pauseForFailure ? 1 : 0, pauseForFailure ? 1 : 0, now, now, now, FOUNDING_DRIVE_RUN_ID),
     ]);
     return;
   } finally {
