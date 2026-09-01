@@ -13,6 +13,8 @@ declare global {
       TNGO_SOCIAL_TOKEN_KEK_V1?: string;
       YOUTUBE_OAUTH_CLIENT_ID?: string;
       YOUTUBE_OAUTH_CLIENT_SECRET?: string;
+      GOOGLE_DRIVE_OAUTH_CLIENT_ID?: string;
+      GOOGLE_DRIVE_OAUTH_CLIENT_SECRET?: string;
       SOCIAL_DISPATCH_ENABLED?: string;
     }
   }

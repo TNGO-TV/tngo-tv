@@ -105,8 +105,8 @@ async function openMigratedDatabase({ replayVersion29 = false } = {}) {
   const files = await migrationFiles();
   assert.deepEqual(
     files.map((name) => name.slice(0, 4)),
-    Array.from({ length: 17 }, (_, index) => String(index).padStart(4, "0")),
-    "the focused release test expects the complete 0000-0016 chain",
+    Array.from({ length: 18 }, (_, index) => String(index).padStart(4, "0")),
+    "the focused release test expects the complete 0000-0017 chain",
   );
   for (const name of files) await applyMigration(db, name);
   if (replayVersion29) await applyMigration(db, "0013_brand_studio_distribution.sql");

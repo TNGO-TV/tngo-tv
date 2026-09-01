@@ -1971,3 +1971,276 @@ export const driveIntakeEvents = sqliteTable(
     index("drive_intake_events_item_created_idx").on(table.itemId, table.createdAt),
   ],
 );
+
+export const driveTransferConnections = sqliteTable(
+  "drive_transfer_connections",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull().default("google_drive"),
+    status: text("status").notNull().default("not_connected"),
+    accountLabel: text("account_label"),
+    scopesJson: text("scopes_json").notNull().default("[]"),
+    currentSecretRef: text("current_secret_ref"),
+    tokenExpiresAt: text("token_expires_at"),
+    lastVerifiedAt: text("last_verified_at"),
+    lastErrorCode: text("last_error_code"),
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("drive_transfer_connections_org_provider_unique").on(
+      table.organizationId,
+      table.provider,
+    ),
+    check(
+      "drive_transfer_connections_provider_check",
+      sql`${table.provider} = 'google_drive'`,
+    ),
+    check(
+      "drive_transfer_connections_status_check",
+      sql`${table.status} IN ('not_connected', 'authorization_pending', 'connected', 'reauthorization_required', 'error', 'revoked')`,
+    ),
+    check(
+      "drive_transfer_connections_version_check",
+      sql`${table.version} >= 1`,
+    ),
+  ],
+);
+
+export const driveTransferSecretVersions = sqliteTable(
+  "drive_transfer_secret_versions",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    connectionId: text("connection_id")
+      .notNull()
+      .references(() => driveTransferConnections.id, { onDelete: "restrict" }),
+    purpose: text("purpose").notNull(),
+    secretVersion: integer("secret_version").notNull(),
+    algorithm: text("algorithm").notNull().default("AES-256-GCM"),
+    kdf: text("kdf").notNull().default("HKDF-SHA-256"),
+    keyVersion: integer("key_version").notNull().default(1),
+    kdfSalt: text("kdf_salt").notNull(),
+    iv: text("iv").notNull(),
+    aadSha256: text("aad_sha256").notNull(),
+    ciphertext: text("ciphertext").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("drive_transfer_secret_version_unique").on(
+      table.organizationId,
+      table.connectionId,
+      table.purpose,
+      table.secretVersion,
+    ),
+    check(
+      "drive_transfer_secret_purpose_check",
+      sql`${table.purpose} = 'oauth_token_bundle'`,
+    ),
+    check(
+      "drive_transfer_secret_algorithm_check",
+      sql`${table.algorithm} = 'AES-256-GCM' AND ${table.kdf} = 'HKDF-SHA-256' AND ${table.keyVersion} = 1`,
+    ),
+    check(
+      "drive_transfer_secret_version_check",
+      sql`${table.secretVersion} >= 1`,
+    ),
+    check(
+      "drive_transfer_secret_aad_check",
+      sql`length(${table.aadSha256}) = 64 AND ${table.aadSha256} = lower(${table.aadSha256})`,
+    ),
+  ],
+);
+
+export const driveTransferOauthStates = sqliteTable(
+  "drive_transfer_oauth_states",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    connectionId: text("connection_id")
+      .notNull()
+      .references(() => driveTransferConnections.id, { onDelete: "restrict" }),
+    stateSha256: text("state_sha256").notNull(),
+    initiatedBy: text("initiated_by").notNull(),
+    status: text("status").notNull().default("pending"),
+    expiresAt: text("expires_at").notNull(),
+    consumedAt: text("consumed_at"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("drive_transfer_oauth_state_hash_unique").on(table.stateSha256),
+    index("drive_transfer_oauth_actor_expiry_idx").on(
+      table.initiatedBy,
+      table.status,
+      table.expiresAt,
+    ),
+    check(
+      "drive_transfer_oauth_state_hash_check",
+      sql`length(${table.stateSha256}) = 64 AND ${table.stateSha256} = lower(${table.stateSha256})`,
+    ),
+    check(
+      "drive_transfer_oauth_state_status_check",
+      sql`${table.status} IN ('pending', 'consumed', 'expired', 'revoked')`,
+    ),
+    check(
+      "drive_transfer_oauth_state_consumed_check",
+      sql`(${table.status} = 'consumed' AND ${table.consumedAt} IS NOT NULL) OR (${table.status} <> 'consumed' AND ${table.consumedAt} IS NULL)`,
+    ),
+  ],
+);
+
+export const driveTransferRuns = sqliteTable(
+  "drive_transfer_runs",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    manifestSha256: text("manifest_sha256").notNull(),
+    status: text("status").notNull().default("ready"),
+    totalItems: integer("total_items").notNull(),
+    totalBytes: integer("total_bytes").notNull(),
+    automaticPublish: integer("automatic_publish").notNull().default(0),
+    automaticSyndication: integer("automatic_syndication").notNull().default(0),
+    version: integer("version").notNull().default(1),
+    startedBy: text("started_by").notNull(),
+    startedAt: text("started_at"),
+    pausedAt: text("paused_at"),
+    completedAt: text("completed_at"),
+    lastCheckpointAt: text("last_checkpoint_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("drive_transfer_run_manifest_unique").on(
+      table.organizationId,
+      table.manifestSha256,
+    ),
+    check(
+      "drive_transfer_run_manifest_check",
+      sql`length(${table.manifestSha256}) = 64 AND ${table.manifestSha256} = lower(${table.manifestSha256})`,
+    ),
+    check(
+      "drive_transfer_run_status_check",
+      sql`${table.status} IN ('ready', 'running', 'paused', 'completed_with_errors', 'completed', 'cancelled')`,
+    ),
+    check(
+      "drive_transfer_run_count_check",
+      sql`${table.totalItems} > 0 AND ${table.totalBytes} > 0`,
+    ),
+    check(
+      "drive_transfer_run_release_lock_check",
+      sql`${table.automaticPublish} = 0 AND ${table.automaticSyndication} = 0`,
+    ),
+    check(
+      "drive_transfer_run_version_check",
+      sql`${table.version} >= 1`,
+    ),
+  ],
+);
+
+export const driveTransferItems = sqliteTable(
+  "drive_transfer_items",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => driveTransferRuns.id, { onDelete: "restrict" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    mediaId: text("media_id")
+      .notNull()
+      .references(() => officialChannelMedia.id, { onDelete: "restrict" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    sourceFileId: text("source_file_id").notNull(),
+    sourcePath: text("source_path").notNull(),
+    sourceFilename: text("source_filename").notNull(),
+    mimeType: text("mime_type").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    sourceSnapshotSha256: text("source_snapshot_sha256"),
+    sourceRevisionId: text("source_revision_id"),
+    sourceContentSha256: text("source_content_sha256"),
+    archiveObjectVersion: text("archive_object_version"),
+    archiveManifestSha256: text("archive_manifest_sha256"),
+    uploadId: text("upload_id").references(() => mediaUploads.id, {
+      onDelete: "restrict",
+    }),
+    status: text("status").notNull().default("waiting"),
+    transferredBytes: integer("transferred_bytes").notNull().default(0),
+    hashedParts: integer("hashed_parts").notNull().default(0),
+    hashedBytes: integer("hashed_bytes").notNull().default(0),
+    sha256: text("sha256"),
+    attemptCount: integer("attempt_count").notNull().default(0),
+    retryable: integer("retryable").notNull().default(1),
+    lastErrorCode: text("last_error_code"),
+    leaseToken: text("lease_token"),
+    leaseClaimedAt: text("lease_claimed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("drive_transfer_item_run_media_unique").on(table.runId, table.mediaId),
+    uniqueIndex("drive_transfer_item_upload_unique")
+      .on(table.uploadId)
+      .where(sql`${table.uploadId} IS NOT NULL`),
+    index("drive_transfer_item_run_status_idx").on(
+      table.runId,
+      table.status,
+      table.updatedAt,
+    ),
+    check(
+      "drive_transfer_item_status_check",
+      sql`${table.status} IN ('waiting', 'preflighted', 'initializing', 'transferring', 'completing', 'verifying', 'archived_private', 'rights_hold', 'failed', 'cancelled')`,
+    ),
+    check(
+      "drive_transfer_item_bytes_check",
+      sql`${table.byteSize} > 0 AND ${table.transferredBytes} BETWEEN 0 AND ${table.byteSize} AND ${table.hashedBytes} BETWEEN 0 AND ${table.byteSize} AND ${table.hashedParts} >= 0`,
+    ),
+    check(
+      "drive_transfer_item_sha_check",
+      sql`${table.sha256} IS NULL OR (length(${table.sha256}) = 64 AND ${table.sha256} = lower(${table.sha256}))`,
+    ),
+    check(
+      "drive_transfer_item_snapshot_check",
+      sql`${table.sourceSnapshotSha256} IS NULL OR (length(${table.sourceSnapshotSha256}) = 64 AND ${table.sourceSnapshotSha256} = lower(${table.sourceSnapshotSha256}))`,
+    ),
+    check(
+      "drive_transfer_item_revision_check",
+      sql`${table.sourceRevisionId} IS NULL OR length(${table.sourceRevisionId}) BETWEEN 1 AND 255`,
+    ),
+    check(
+      "drive_transfer_item_source_hash_check",
+      sql`${table.sourceContentSha256} IS NULL OR (length(${table.sourceContentSha256}) = 64 AND ${table.sourceContentSha256} = lower(${table.sourceContentSha256}))`,
+    ),
+    check(
+      "drive_transfer_item_archive_version_check",
+      sql`${table.archiveObjectVersion} IS NULL OR length(${table.archiveObjectVersion}) BETWEEN 1 AND 255`,
+    ),
+    check(
+      "drive_transfer_item_archive_manifest_check",
+      sql`${table.archiveManifestSha256} IS NULL OR (length(${table.archiveManifestSha256}) = 64 AND ${table.archiveManifestSha256} = lower(${table.archiveManifestSha256}))`,
+    ),
+    check(
+      "drive_transfer_item_retry_check",
+      sql`${table.retryable} IN (0, 1)`,
+    ),
+    check(
+      "drive_transfer_item_archive_hash_check",
+      sql`${table.status} NOT IN ('archived_private', 'rights_hold') OR (${table.sha256} IS NOT NULL AND ${table.sha256} = ${table.sourceContentSha256} AND ${table.sourceRevisionId} IS NOT NULL AND ${table.archiveObjectVersion} IS NOT NULL AND ${table.archiveManifestSha256} IS NOT NULL AND ${table.hashedBytes} = ${table.byteSize})`,
+    ),
+  ],
+);

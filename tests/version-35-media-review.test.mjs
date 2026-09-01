@@ -26,7 +26,7 @@ async function mediaReviewDatabase() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   const files = await migrationFiles();
-  assert.equal(files.at(-1), "0016_append_only_media_review.sql");
+  assert.ok(files.includes("0016_append_only_media_review.sql"));
   for (const file of files) await applyMigration(db, file);
   db.exec(`
     INSERT INTO organizations (id, slug, name, kind)

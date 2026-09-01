@@ -18,6 +18,8 @@ type UploadRecord = {
   status: string;
   archiveEtag: string | null;
   archiveVerificationStatus: string;
+  intakeSource: string;
+  driveArchiveVersion: string | null;
   exactLegacyAttachment: number;
   rightsConfirmed: number;
   musicRightsStatus: string;
@@ -32,6 +34,7 @@ type PartRecord = {
 };
 
 const VERIFICATION_BATCH_SIZE = 6;
+const DRIVE_MIGRATION_VERIFICATION_BATCH_SIZE = 1;
 
 export async function POST(request: Request, context: RouteContext) {
   const { uploadId } = await context.params;
@@ -49,8 +52,14 @@ export async function POST(request: Request, context: RouteContext) {
       SELECT id, asset_id AS assetId, channel_id AS channelId,
              target_media_id AS targetMediaId, storage_key AS storageKey,
              byte_size AS byteSize, part_size AS partSize,
-             total_parts AS totalParts, status, archive_etag AS archiveEtag,
-             archive_verification_status AS archiveVerificationStatus,
+              total_parts AS totalParts, status, archive_etag AS archiveEtag,
+              archive_verification_status AS archiveVerificationStatus,
+              intake_source AS intakeSource,
+              (
+                SELECT archive_object_version FROM drive_transfer_items
+                WHERE upload_id = media_uploads.id
+                LIMIT 1
+              ) AS driveArchiveVersion,
              CASE WHEN intake_source = 'legacy_exact_attachment'
                         AND EXISTS (
                           SELECT 1 FROM official_channel_media ocm
@@ -205,6 +214,34 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    if (upload.intakeSource === "drive_cloud_migration") {
+      if (upload.driveArchiveVersion && upload.driveArchiveVersion !== head.version) {
+        await quarantine("archive_object_generation_mismatch");
+        return apiError(
+          "ARCHIVE_INTEGRITY_QUARANTINED",
+          "The private R2 object generation changed during Drive migration verification.",
+          409,
+        );
+      }
+      const versionBound = await db
+        .prepare(`
+          UPDATE drive_transfer_items
+          SET archive_object_version = COALESCE(archive_object_version, ?), updated_at = ?
+          WHERE upload_id = ? AND organization_id = ?
+            AND (archive_object_version IS NULL OR archive_object_version = ?)
+        `)
+        .bind(head.version, new Date().toISOString(), uploadId, auth.organizationId, head.version)
+        .run();
+      if (Number(versionBound.meta.changes ?? 0) !== 1) {
+        await quarantine("archive_object_generation_mismatch");
+        return apiError(
+          "ARCHIVE_INTEGRITY_QUARANTINED",
+          "The private R2 object generation could not be pinned.",
+          409,
+        );
+      }
+    }
+
     const parts = await db
       .prepare(`
         SELECT part_number AS partNumber, sha256, byte_size AS byteSize
@@ -213,19 +250,35 @@ export async function POST(request: Request, context: RouteContext) {
         ORDER BY part_number ASC
         LIMIT ?
       `)
-      .bind(uploadId, VERIFICATION_BATCH_SIZE)
+      .bind(
+        uploadId,
+        upload.intakeSource === "drive_cloud_migration"
+          ? DRIVE_MIGRATION_VERIFICATION_BATCH_SIZE
+          : VERIFICATION_BATCH_SIZE,
+      )
       .all<PartRecord>();
     const verifiedAt = new Date().toISOString();
     for (const part of parts.results) {
       const offset = (part.partNumber - 1) * upload.partSize;
-      const object = await getMediaBucket().get(upload.storageKey, {
+      const archivedRange: R2ObjectBody | R2Object | null = await getMediaBucket().get(upload.storageKey, {
         range: { offset, length: part.byteSize },
+        onlyIf: { etagMatches: upload.archiveEtag },
       });
-      if (!object) {
+      if (
+        !archivedRange ||
+        !("body" in archivedRange) ||
+        archivedRange.etag !== upload.archiveEtag ||
+        archivedRange.version !== head.version ||
+        !archivedRange.range ||
+        !("offset" in archivedRange.range) ||
+        archivedRange.range.offset !== offset ||
+        !("length" in archivedRange.range) ||
+        archivedRange.range.length !== part.byteSize
+      ) {
         await quarantine("archive_part_missing");
         return apiError("ARCHIVE_INTEGRITY_QUARANTINED", "An archived video part is missing.", 409);
       }
-      const bytes = await object.arrayBuffer();
+      const bytes = await archivedRange.arrayBuffer();
       if (bytes.byteLength !== part.byteSize || (await sha256Hex(bytes)) !== part.sha256) {
         await quarantine("archive_part_sha256_mismatch");
         return apiError(
@@ -293,6 +346,26 @@ export async function POST(request: Request, context: RouteContext) {
           verification: { verifiedParts, totalParts: upload.totalParts, verifiedBytes, complete: false },
         },
         { status: 202, headers: { "cache-control": "no-store" } },
+      );
+    }
+
+    const finalHead = await getMediaBucket().head(upload.storageKey);
+    if (
+      !finalHead ||
+      finalHead.etag !== head.etag ||
+      finalHead.version !== head.version ||
+      finalHead.size !== head.size ||
+      finalHead.httpMetadata?.contentType !== head.httpMetadata?.contentType ||
+      finalHead.customMetadata?.organization !== auth.organizationId ||
+      finalHead.customMetadata?.channel !== upload.channelId ||
+      finalHead.customMetadata?.asset !== upload.assetId ||
+      finalHead.customMetadata?.targetMedia !== upload.targetMediaId
+    ) {
+      await quarantine("archive_object_generation_mismatch");
+      return apiError(
+        "ARCHIVE_INTEGRITY_QUARANTINED",
+        "The private R2 object changed before verification completed.",
+        409,
       );
     }
 

@@ -221,6 +221,7 @@ export default function StudioPage() {
           <a className="current" href="#overview">Overview</a>
           <Link href="/studio/hardy">Hardy Studio</Link>
           <a href="#pipeline">Content pipeline</a>
+          <Link href="/studio/migration">Cloud migration</Link>
           <Link href="/studio/media-review">Media review</Link>
           <Link href="/studio/intake">Media intake</Link>
           <Link href="/studio/partners">Partner messages</Link>
@@ -247,6 +248,7 @@ export default function StudioPage() {
             <Link href="/">Viewer experience</Link>
             <Link className="livingRoomLink" href="/tv">Living-room test</Link>
             <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
+            <Link className="livingRoomLink" href="/studio/migration">Cloud migration</Link>
             <Link className="livingRoomLink" href="/studio/media-review">Review media</Link>
             <Link className="livingRoomLink" href="/studio/partners">Manage placements</Link>
             {overview.initialized && (

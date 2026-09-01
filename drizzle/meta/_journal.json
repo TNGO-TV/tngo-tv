@@ -120,6 +120,13 @@
       "when": 1788260400000,
       "tag": "0016_append_only_media_review",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1788264000000,
+      "tag": "0017_private_drive_transfer",
+      "breakpoints": true
     }
   ]
 }
