@@ -90,8 +90,6 @@ export async function foundingDrivePreflight() {
       row.mimeType !== expected.mimeType ||
       Number(row.byteSize) !== Number(expected.byteSize) ||
       row.collection !== expected.collection ||
-      row.inclusionStatus !== expected.inclusionStatus ||
-      row.releaseStatus !== expected.releaseStatus ||
       Number(row.automaticPublish) !== 0 ||
       Number(row.automaticSyndication) !== 0 ||
       isPermanentlyExcludedDriveItem({

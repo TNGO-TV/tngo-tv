@@ -216,11 +216,12 @@ test("the pinned canonical manifest is exact and the pending transfer is the non
 });
 
 test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or release", async () => {
-  const [route, page, css, google, secret, attachment, verification] = await Promise.all([
+  const [route, page, css, google, migration, secret, attachment, verification] = await Promise.all([
     read("app/api/studio/drive-migration/route.ts"),
     read("app/studio/migration/page.tsx"),
     read("app/studio/migration/migration.css"),
     read("lib/server/google-drive-transfer.ts"),
+    read("lib/server/drive-migration.ts"),
     read("lib/server/drive-transfer-secret.ts"),
     read("app/api/studio/official-channel-media/[mediaId]/attach-upload/route.ts"),
     read("app/api/studio/media-uploads/[uploadId]/verify-archive/route.ts"),
@@ -257,6 +258,10 @@ test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or 
   assert.match(google, /revisions\/\$\{encodeURIComponent\(input\.revisionId\)\}/);
   assert.match(google, /response\.status !== 206/);
   assert.match(google, /DRIVE_RATE_LIMITED/);
+  assert.match(migration, /media\.inclusion_status IN \('included_private', 'included_public'\)/);
+  assert.match(migration, /media\.release_status IN \('draft_only', 'public_preview'\)/);
+  assert.doesNotMatch(migration, /row\.inclusionStatus !== expected\.inclusionStatus/);
+  assert.doesNotMatch(migration, /row\.releaseStatus !== expected\.releaseStatus/);
   assert.match(verification, /DRIVE_MIGRATION_VERIFICATION_BATCH_SIZE = 1/);
   assert.match(verification, /onlyIf: \{ etagMatches: upload\.archiveEtag \}/);
   assert.match(verification, /archive_object_version = COALESCE/);
