@@ -27,7 +27,7 @@ async function transferDatabase() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   const files = await migrationFiles();
-  assert.equal(files.at(-1), "0017_private_drive_transfer.sql");
+  assert.equal(files.at(-1), "0018_drive_transfer_filename_guard.sql");
   for (const file of files.filter((name) => name < "0017_")) await applyMigration(db, file);
   db.exec(`
     INSERT INTO organizations (id, slug, name, kind)
@@ -56,6 +56,7 @@ async function transferDatabase() {
        'video', 'video/mp4', 9000000, 'Alias', 'source_alias_private', 'draft_only', 0, 0, 4);
   `);
   await applyMigration(db, "0017_private_drive_transfer.sql");
+  await applyMigration(db, "0018_drive_transfer_filename_guard.sql");
   return db;
 }
 
@@ -118,7 +119,7 @@ test("Version 37 installs an idempotent, private and source-pinned transfer ledg
     read("drizzle/meta/_journal.json"),
     read("db/schema.ts"),
   ]);
-  assert.match(journal, /"tag": "0017_private_drive_transfer"/);
+  assert.match(journal, /"tag": "0018_drive_transfer_filename_guard"/);
   assert.match(schema, /export const driveTransferItems = sqliteTable/);
   assert.match(schema, /sourceContentSha256: text\("source_content_sha256"\)/);
   assert.match(schema, /archiveObjectVersion: text\("archive_object_version"\)/);
@@ -126,6 +127,7 @@ test("Version 37 installs an idempotent, private and source-pinned transfer ledg
   try {
     const before = db.prepare("SELECT COUNT(*) AS count FROM sqlite_master").get().count;
     await applyMigration(db, "0017_private_drive_transfer.sql");
+    await applyMigration(db, "0018_drive_transfer_filename_guard.sql");
     assert.equal(db.prepare("SELECT COUNT(*) AS count FROM sqlite_master").get().count, before);
     assert.equal(
       db.prepare("SELECT status FROM drive_transfer_connections WHERE id = 'drive_connection_founding_library_v1'").get().status,
@@ -182,6 +184,51 @@ test("Version 37 installs an idempotent, private and source-pinned transfer ledg
     assert.throws(
       () => db.exec(`UPDATE drive_transfer_runs SET automatic_publish = 1 WHERE id = 'drive_transfer_test'`),
       /drive_transfer_run_release_lock_check/,
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test("the canonical filename guard uses an exact suffix without LIKE or GLOB", async () => {
+  const db = await transferDatabase();
+  try {
+    const trigger = db.prepare(`
+      SELECT sql FROM sqlite_schema
+      WHERE type = 'trigger' AND name = 'drive_transfer_item_canonical_scope_insert'
+    `).get().sql;
+    const identityClause = trigger.slice(0, trigger.indexOf("OR instr("));
+    assert.doesNotMatch(identityClause, /\bLIKE\b|\bGLOB\b/i);
+    assert.match(identityClause, /replace\(media\.`source_path`, char\(92\), '\/'\)/);
+    assert.match(identityClause, /substr\([\s\S]*length\(NEW\.`source_filename`\) \+ 1[\s\S]*'\/' \|\| NEW\.`source_filename`/);
+    assert.match(trigger, /instr\([\s\S]*replace\(NEW\.`source_path`, char\(92\), '\/'\)[\s\S]*\/01\. strategy\//i);
+
+    const sourceFilename = `${"Long exact source name ".repeat(8)}film.mp4`;
+    const sourcePath = `Hardy Rifles/Product/${sourceFilename}`;
+    db.exec(runInsert());
+    db.prepare(`
+      INSERT INTO official_channel_media
+        (id, organization_id, channel_id, source_provider, source_file_id,
+         source_path, title, description, media_kind, mime_type, byte_size,
+         collection, inclusion_status, release_status, automatic_publish,
+         automatic_syndication, sort_order)
+      VALUES ('official_media_transfer_long_name', 'org_tngo',
+              'channel_manufacturer_079d83040836190d', 'google_drive',
+              'drive-long-name', ?, ?, '', 'video', 'video/mp4', 9000000,
+              'Meet the line up', 'included_private', 'draft_only', 0, 0, 5)
+    `).run(sourcePath, sourceFilename);
+    db.prepare(`
+      INSERT INTO drive_transfer_items
+        (id, run_id, organization_id, media_id, channel_id, source_file_id,
+         source_path, source_filename, mime_type, byte_size, status)
+      VALUES ('drive_item_long_name', 'drive_transfer_test', 'org_tngo',
+              'official_media_transfer_long_name',
+              'channel_manufacturer_079d83040836190d', 'drive-long-name',
+              ?, ?, 'video/mp4', 9000000, 'waiting')
+    `).run(sourcePath, sourceFilename);
+    assert.equal(
+      db.prepare("SELECT COUNT(*) AS count FROM drive_transfer_items WHERE id = 'drive_item_long_name'").get().count,
+      1,
     );
   } finally {
     db.close();

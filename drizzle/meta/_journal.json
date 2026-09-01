@@ -127,6 +127,13 @@
       "when": 1788264000000,
       "tag": "0017_private_drive_transfer",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1788271200000,
+      "tag": "0018_drive_transfer_filename_guard",
+      "breakpoints": true
     }
   ]
 }
