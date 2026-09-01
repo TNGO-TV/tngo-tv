@@ -87,6 +87,32 @@ function itemInsert({
   `;
 }
 
+async function startItemsSql() {
+  const route = await read("app/api/studio/drive-migration/route.ts");
+  const match = route.match(/const driveTransferStartItemsSql = `([\s\S]*?)`;/);
+  assert.ok(match, "the transfer route must expose its set-based ledger initializer");
+  return { route, sql: match[1] };
+}
+
+function pendingLedgerItem({
+  id = "drive_item_valid",
+  mediaId = "official_media_transfer_valid_01",
+  sourceFileId = "drive-valid-01",
+  sourcePath = "Hardy Rifles/Product/Film.mp4",
+  sourceFilename = "Film.mp4",
+} = {}) {
+  return {
+    id,
+    mediaId,
+    channelId: "channel_manufacturer_079d83040836190d",
+    sourceFileId,
+    sourcePath,
+    sourceFilename,
+    mimeType: "video/mp4",
+    byteSize: 9000000,
+  };
+}
+
 test("Version 37 installs an idempotent, private and source-pinned transfer ledger", async () => {
   const [journal, schema] = await Promise.all([
     read("drizzle/meta/_journal.json"),
@@ -191,6 +217,79 @@ test("Drive OAuth tokens are append-only and OAuth state consumption is one-way"
       () => db.exec("UPDATE drive_transfer_oauth_states SET status = 'pending', consumed_at = NULL WHERE id = 'drive_oauth_test'"),
       /invalid drive oauth state transition/,
     );
+  } finally {
+    db.close();
+  }
+});
+
+test("the transfer ledger starts through one atomic set-based item insert", async () => {
+  const { route, sql } = await startItemsSql();
+  assert.match(sql, /FROM json_each\(\?\)/);
+  assert.doesNotMatch(route, /for \(const item of preflight\.pending\)/);
+  assert.match(route, /\.prepare\(driveTransferStartItemsSql\)/);
+  assert.doesNotMatch(sql, /INSERT OR IGNORE|ON CONFLICT/i);
+
+  const now = "2026-09-01T12:00:00.000Z";
+  const db = await transferDatabase();
+  try {
+    db.exec(runInsert());
+    db.prepare(sql).run(
+      JSON.stringify([pendingLedgerItem()]),
+      "drive_transfer_test",
+      now,
+      now,
+    );
+    const inserted = db.prepare(`
+      SELECT id, media_id AS mediaId, source_file_id AS sourceFileId,
+             source_filename AS sourceFilename, byte_size AS byteSize,
+             status, transferred_bytes AS transferredBytes
+      FROM drive_transfer_items
+    `).get();
+    assert.deepEqual({ ...inserted }, {
+      id: "drive_item_valid",
+      mediaId: "official_media_transfer_valid_01",
+      sourceFileId: "drive-valid-01",
+      sourceFilename: "Film.mp4",
+      byteSize: 9000000,
+      status: "waiting",
+      transferredBytes: 0,
+    });
+  } finally {
+    db.close();
+  }
+});
+
+test("the set-based ledger initializer rolls back every row on canonical-scope failure", async () => {
+  const { sql } = await startItemsSql();
+  const now = "2026-09-01T12:00:00.000Z";
+  const db = await transferDatabase();
+  try {
+    db.exec("BEGIN IMMEDIATE");
+    let failure;
+    try {
+      db.exec(runInsert());
+      db.prepare(sql).run(
+        JSON.stringify([
+          pendingLedgerItem(),
+          pendingLedgerItem({
+            id: "drive_item_strategy",
+            mediaId: "official_media_transfer_strategy",
+            sourceFileId: "drive-strategy-01",
+            sourcePath: "Hardy Rifles/01. Strategy/Film.mp4",
+          }),
+        ]),
+        "drive_transfer_test",
+        now,
+        now,
+      );
+      db.exec("COMMIT");
+    } catch (reason) {
+      failure = reason;
+      db.exec("ROLLBACK");
+    }
+    assert.match(String(failure), /outside the immutable canonical source set/);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM drive_transfer_runs").get().count, 0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM drive_transfer_items").get().count, 0);
   } finally {
     db.close();
   }

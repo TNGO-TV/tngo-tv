@@ -122,6 +122,30 @@ const driveReauthorizationCodes = new Set([
   "DRIVE_TOKEN_OPEN_FAILED",
 ]);
 
+const driveTransferStartItemsSql = `
+  WITH pending_items AS (
+    SELECT value FROM json_each(?)
+  )
+  INSERT INTO drive_transfer_items
+    (id, run_id, organization_id, media_id, channel_id, source_file_id,
+     source_path, source_filename, mime_type, byte_size, status,
+     transferred_bytes, hashed_parts, hashed_bytes, attempt_count,
+     retryable, created_at, updated_at)
+  SELECT
+    CAST(json_extract(value, '$.id') AS TEXT),
+    ?,
+    'org_tngo',
+    CAST(json_extract(value, '$.mediaId') AS TEXT),
+    CAST(json_extract(value, '$.channelId') AS TEXT),
+    CAST(json_extract(value, '$.sourceFileId') AS TEXT),
+    CAST(json_extract(value, '$.sourcePath') AS TEXT),
+    CAST(json_extract(value, '$.sourceFilename') AS TEXT),
+    CAST(json_extract(value, '$.mimeType') AS TEXT),
+    CAST(json_extract(value, '$.byteSize') AS INTEGER),
+    'waiting', 0, 0, 0, 0, 1, ?, ?
+  FROM pending_items
+`;
+
 export async function GET(request: Request) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
   if (auth.response) return auth.response;
@@ -186,6 +210,19 @@ async function startMigration(request: Request, actor: string) {
 
   const preflight = await foundingDrivePreflight();
   const now = new Date().toISOString();
+  const transferRequestId = requestId(request);
+  const pendingItemsJson = JSON.stringify(
+    preflight.pending.map((item) => ({
+      id: `drive_item_${item.id.replace(/^official_media_/, "")}`,
+      mediaId: item.id,
+      channelId: item.channelId,
+      sourceFileId: item.sourceFileId,
+      sourcePath: item.sourcePath,
+      sourceFilename: safeDriveSourceFilename(item.sourcePath),
+      mimeType: item.mimeType,
+      byteSize: Number(item.byteSize),
+    })),
+  );
   const statements: D1PreparedStatement[] = [
     db
       .prepare(`
@@ -206,34 +243,10 @@ async function startMigration(request: Request, actor: string) {
         now,
         now,
       ),
+    db
+      .prepare(driveTransferStartItemsSql)
+      .bind(pendingItemsJson, FOUNDING_DRIVE_RUN_ID, now, now),
   ];
-  for (const item of preflight.pending) {
-    statements.push(
-      db
-        .prepare(`
-          INSERT INTO drive_transfer_items
-            (id, run_id, organization_id, media_id, channel_id, source_file_id,
-             source_path, source_filename, mime_type, byte_size, status,
-             transferred_bytes, hashed_parts, hashed_bytes, attempt_count,
-             retryable, created_at, updated_at)
-          VALUES (?, ?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, 'waiting',
-                  0, 0, 0, 0, 1, ?, ?)
-        `)
-        .bind(
-          `drive_item_${item.id.replace(/^official_media_/, "")}`,
-          FOUNDING_DRIVE_RUN_ID,
-          item.id,
-          item.channelId,
-          item.sourceFileId,
-          item.sourcePath,
-          safeDriveSourceFilename(item.sourcePath),
-          item.mimeType,
-          Number(item.byteSize),
-          now,
-          now,
-        ),
-    );
-  }
   statements.push(
     db
       .prepare(`
@@ -247,7 +260,7 @@ async function startMigration(request: Request, actor: string) {
         `audit_${FOUNDING_DRIVE_RUN_ID}_started`,
         actor,
         FOUNDING_DRIVE_RUN_ID,
-        requestId(request),
+        transferRequestId,
         JSON.stringify({
           totalItems: FOUNDING_DRIVE_PENDING_COUNT,
           totalBytes: FOUNDING_DRIVE_PENDING_BYTES,
@@ -262,10 +275,26 @@ async function startMigration(request: Request, actor: string) {
   try {
     await db.batch(statements);
   } catch (reason) {
-    const winner = await db
-      .prepare(`SELECT id FROM drive_transfer_runs WHERE id = ? LIMIT 1`)
-      .bind(FOUNDING_DRIVE_RUN_ID)
-      .first<{ id: string }>();
+    const failure = reason instanceof Error ? reason : null;
+    console.error("drive transfer ledger initialization failed", {
+      requestId: transferRequestId,
+      phase: "ledger_init",
+      name: failure?.name ?? "UnknownError",
+      code:
+        typeof reason === "object" && reason && "code" in reason
+          ? String(reason.code).slice(0, 120)
+          : null,
+      message: failure?.message.slice(0, 512) ?? "Non-error rejection",
+    });
+    let winner: { id: string } | null = null;
+    try {
+      winner = await db
+        .prepare(`SELECT id FROM drive_transfer_runs WHERE id = ? LIMIT 1`)
+        .bind(FOUNDING_DRIVE_RUN_ID)
+        .first<{ id: string }>();
+    } catch {
+      throw reason;
+    }
     if (!winner) throw reason;
   }
 }
