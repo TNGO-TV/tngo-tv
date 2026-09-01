@@ -1,5 +1,4 @@
 import { getD1 } from "../../../../../db";
-import { launchManufacturerById } from "../../../../../lib/domain/manufacturer-channels";
 import { sha256Hex } from "../../../../../lib/server/crypto";
 import { actorEmail, actorUserId, apiError, requestId, requireSameOrigin } from "../../../../../lib/server/request";
 import {
@@ -40,11 +39,12 @@ export async function POST(request: Request) {
              c.slug AS channelSlug, c.name AS channelName
       FROM channel_invitations ci
       JOIN channels c ON c.id = ci.channel_id AND c.organization_id = ci.organization_id
+      JOIN channel_studio_workspaces workspace
+        ON workspace.channel_id = c.id
+       AND workspace.organization_id = c.organization_id
+       AND workspace.status = 'active'
       WHERE ci.organization_id = 'org_tngo' AND ci.token_sha256 = ?
         AND ci.status = 'pending'
-        AND c.channel_type = 'manufacturer'
-        AND c.verification_status = 'verified'
-        AND c.publishing_status = 'active'
       LIMIT 1
     `).bind(tokenSha256).first<{
       id: string; organizationId: string; channelId: string; invitedEmail: string;
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       expiresAt: string; invitedBy: string; invitedAt: string;
       channelSlug: string; channelName: string;
     }>();
-    if (!invitation || launchManufacturerById(invitation.channelId)?.slug !== invitation.channelSlug) {
+    if (!invitation) {
       return apiError(
         "INVITATION_NOT_AVAILABLE",
         "This invitation is invalid, expired, revoked or already used.",

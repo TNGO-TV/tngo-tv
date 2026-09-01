@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import "./brand-access.css";
+import "./channel-workspace.css";
 
 type Channel = { id: string; slug: string; name: string };
 type Invitation = {
@@ -30,12 +31,13 @@ type Membership = {
   version: number;
 };
 type BrandRole = "brand_admin" | "brand_editor" | "brand_viewer";
+type ChannelStudioType = "manufacturer" | "creator" | "range" | "instructor";
 type AccessResponse = { channels: Channel[]; invitations: Invitation[]; memberships: Membership[] };
 
 const roleCopy: Record<BrandRole, { label: string; description: string }> = {
-  brand_admin: { label: "Brand admin", description: "Public-link submissions, secure destination setup, planning and final confirmation." },
-  brand_editor: { label: "Brand editor", description: "Read the verified media library, submit public links and prepare exact distribution plans." },
-  brand_viewer: { label: "Brand viewer", description: "Read-only access to the private official-channel workspace." },
+  brand_admin: { label: "Channel administrator", description: "Public-link submissions, secure destination setup, planning and final confirmation." },
+  brand_editor: { label: "Channel editor", description: "Read the verified media library, submit public links and prepare exact distribution plans." },
+  brand_viewer: { label: "Channel viewer", description: "Read-only access to the private official-channel workspace." },
 };
 
 export default function BrandAccessAdminPage() {
@@ -50,11 +52,15 @@ export default function BrandAccessAdminPage() {
   const [notice, setNotice] = useState("");
   const [acceptanceLink, setAcceptanceLink] = useState("");
   const [copied, setCopied] = useState(false);
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [workspaceSlug, setWorkspaceSlug] = useState("");
+  const [workspaceType, setWorkspaceType] = useState<ChannelStudioType>("manufacturer");
+  const [workspaceDescription, setWorkspaceDescription] = useState("");
 
   const load = useCallback(async () => {
     const response = await fetch("/api/studio/brand-access", { cache: "no-store" });
     const payload = (await response.json()) as AccessResponse & { message?: string };
-    if (!response.ok) throw new Error(payload.message ?? "Brand access could not be loaded.");
+    if (!response.ok) throw new Error(payload.message ?? "Channel access could not be loaded.");
     setData(payload);
     setChannelId((current) => current || payload.channels[0]?.id || "");
   }, []);
@@ -62,7 +68,7 @@ export default function BrandAccessAdminPage() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       void load()
-        .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Brand access could not be loaded."))
+        .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Channel access could not be loaded."))
         .finally(() => setLoading(false));
     });
     return () => window.cancelAnimationFrame(frame);
@@ -76,6 +82,41 @@ export default function BrandAccessAdminPage() {
     () => data.invitations.filter((invitation) => invitation.status === "pending").length,
     [data.invitations],
   );
+
+  async function createWorkspace(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (workspaceName.trim().length < 2 || working) return;
+    setWorking("workspace");
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/studio/channel-workspaces", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: workspaceName.trim(),
+          slug: workspaceSlug.trim() || undefined,
+          channelType: workspaceType,
+          description: workspaceDescription.trim(),
+        }),
+      });
+      const payload = (await response.json()) as {
+        message?: string;
+        workspace?: { id: string; name: string; slug: string };
+      };
+      if (!response.ok || !payload.workspace) throw new Error(payload.message ?? "The channel workspace could not be created.");
+      setWorkspaceName("");
+      setWorkspaceSlug("");
+      setWorkspaceDescription("");
+      await load();
+      setChannelId(payload.workspace.id);
+      setNotice(`${payload.workspace.name} now has a private Channel Studio workspace. Verification and public release remain separate.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The channel workspace could not be created.");
+    } finally {
+      setWorking("");
+    }
+  }
 
   async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -190,7 +231,7 @@ export default function BrandAccessAdminPage() {
           <Link href="/studio">Control room</Link>
           <Link href="/studio/intake">Media intake</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link className="current" href="/studio/brand-access">Brand access</Link>
+          <Link className="current" href="/studio/channel-access">Channel access</Link>
         </nav>
         <div className="brandAccessBoundary">
           <b>OWNER CONTROLLED</b>
@@ -200,24 +241,35 @@ export default function BrandAccessAdminPage() {
 
       <div className="brandAccessMain">
         <header className="brandAccessHeader">
-          <div><p>OPERATIONS ROOM · IDENTITY</p><h1>Brand access</h1></div>
-          <Link href="/brand-studio">Preview Brand Studio ↗</Link>
+          <div><p>OPERATIONS ROOM · IDENTITY</p><h1>Channel access</h1></div>
+          <Link href="/channel-studio">Preview Channel Studio ↗</Link>
         </header>
 
         {error && <div className="brandAccessAlert error" role="alert">{error}</div>}
         {notice && <div className="brandAccessAlert success" role="status">{notice}</div>}
 
-        <section className="brandAccessMetrics" aria-label="Brand-access status">
-          <article><span>Founding channels</span><strong>{data.channels.length || "—"}</strong></article>
+        <section className="brandAccessMetrics" aria-label="Channel-access status">
+          <article><span>Managed channels</span><strong>{data.channels.length || "—"}</strong></article>
           <article><span>Active members</span><strong>{activeMembers}</strong></article>
           <article><span>Pending invitations</span><strong>{pendingInvitations}</strong></article>
           <article><span>Invitation lifetime</span><strong>≤ 7d</strong></article>
         </section>
 
+        <form className="brandAccessPanel workspaceCreatePanel" onSubmit={createWorkspace}>
+          <div className="panelHeading"><div><p>STANDARD CHANNEL TEMPLATE</p><h2>Create a Channel Studio workspace</h2></div><span>Owner only</span></div>
+          <div className="workspaceCreateGrid">
+            <label>Channel name<input value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value)} minLength={2} maxLength={100} placeholder="Channel or creator name" required /></label>
+            <label>Channel type<select value={workspaceType} onChange={(event) => setWorkspaceType(event.target.value as ChannelStudioType)}><option value="manufacturer">Brand</option><option value="creator">Creator</option><option value="range">Range</option><option value="instructor">Instructor</option></select></label>
+            <label>URL slug <small>Optional — generated from the name</small><input value={workspaceSlug} onChange={(event) => setWorkspaceSlug(event.target.value)} maxLength={80} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="honest-outlaw" /></label>
+            <label className="workspaceDescription">Description <small>Optional · 600 characters</small><textarea value={workspaceDescription} onChange={(event) => setWorkspaceDescription(event.target.value)} maxLength={600} rows={2} placeholder="What viewers should expect from this channel" /></label>
+          </div>
+          <div className="workspaceCreateFoot"><p>Creates the private standard template only. It does not verify, publish or invite anyone automatically.</p><button type="submit" disabled={working === "workspace" || workspaceName.trim().length < 2}>{working === "workspace" ? "Creating workspace…" : "Create private workspace"}</button></div>
+        </form>
+
         <section className="brandAccessGrid">
           <form className="brandAccessPanel invitePanel" onSubmit={invite}>
             <div className="panelHeading"><div><p>CHANNEL GRANT</p><h2>Create a one-time invitation</h2></div><span>Owner only</span></div>
-            <label>Verified official channel
+            <label>Channel Studio workspace
               <select value={channelId} onChange={(event) => setChannelId(event.target.value)} required>
                 {data.channels.map((channel) => <option value={channel.id} key={channel.id}>{channel.name}</option>)}
               </select>
@@ -244,8 +296,8 @@ export default function BrandAccessAdminPage() {
 
           <section className="brandAccessPanel assurancePanel">
             <div className="panelHeading"><div><p>HARD BOUNDARIES</p><h2>What this grants</h2></div></div>
-            {["One verified brand channel", "Private Brand Studio workspace", "Role-limited media and planning tools", "Audited access lifecycle"].map((item) => <div className="assuranceRow" key={item}><span>{item}</span><b>YES</b></div>)}
-            {["TNGO organization ownership", "Newsroom or editorial controls", "Automatic publishing or syndication", "Other brands’ data"].map((item) => <div className="assuranceRow denied" key={item}><span>{item}</span><b>NEVER</b></div>)}
+            {["One authorised channel", "Private Channel Studio workspace", "Role-limited media and planning tools", "Audited access lifecycle"].map((item) => <div className="assuranceRow" key={item}><span>{item}</span><b>YES</b></div>)}
+            {["TNGO organization ownership", "Newsroom or editorial controls", "Automatic publishing or syndication", "Other channels’ data"].map((item) => <div className="assuranceRow denied" key={item}><span>{item}</span><b>NEVER</b></div>)}
           </section>
         </section>
 
@@ -259,7 +311,7 @@ export default function BrandAccessAdminPage() {
 
         <section className="brandAccessPanel registryPanel">
           <div className="panelHeading"><div><p>ACTIVE DIRECTORY</p><h2>Channel members</h2></div><span>{data.memberships.length} records</span></div>
-          {loading ? <div className="emptyState">Loading secure access records…</div> : data.memberships.length === 0 ? <div className="emptyState">No brand memberships have been activated.</div> : (
+          {loading ? <div className="emptyState">Loading secure access records…</div> : data.memberships.length === 0 ? <div className="emptyState">No channel memberships have been activated.</div> : (
             <div className="accessTable">
               {data.memberships.map((membership) => (
                 <article key={membership.id}>

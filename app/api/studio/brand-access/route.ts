@@ -1,5 +1,4 @@
 import { getD1 } from "../../../../db";
-import { launchManufacturerById, launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { requestId } from "../../../../lib/server/request";
 import {
@@ -38,7 +37,7 @@ function randomInvitationToken() {
 }
 
 function acceptancePath(rawToken: string) {
-  return `/brand-access#invite=${encodeURIComponent(rawToken)}`;
+  return `/channel-access#invite=${encodeURIComponent(rawToken)}`;
 }
 
 export async function GET(request: Request) {
@@ -46,20 +45,20 @@ export async function GET(request: Request) {
   if (auth.response) return auth.response;
 
   const db = getD1();
-  const channelIds = launchManufacturerChannels.map((channel) => channel.id);
   const now = new Date().toISOString();
   const [channels, invitations, memberships] = await Promise.all([
     db
       .prepare(`
-        SELECT id, slug, name
-        FROM channels
-        WHERE organization_id = ? AND id IN (?, ?, ?, ?)
-          AND channel_type = 'manufacturer'
-          AND verification_status = 'verified'
-          AND publishing_status = 'active'
-        ORDER BY name ASC
+        SELECT c.id, c.slug, c.name, c.channel_type AS channelType
+        FROM channels c
+        JOIN channel_studio_workspaces workspace
+          ON workspace.channel_id = c.id
+         AND workspace.organization_id = c.organization_id
+         AND workspace.status = 'active'
+        WHERE c.organization_id = ?
+        ORDER BY c.name ASC
       `)
-      .bind(auth.organizationId, ...channelIds)
+      .bind(auth.organizationId)
       .all(),
     db
       .prepare(`
@@ -75,12 +74,14 @@ export async function GET(request: Request) {
         FROM channel_invitations ci
         JOIN channels c
           ON c.id = ci.channel_id AND c.organization_id = ci.organization_id
-        WHERE ci.organization_id = ? AND c.id IN (?, ?, ?, ?)
-          AND c.channel_type = 'manufacturer'
+        JOIN channel_studio_workspaces workspace
+          ON workspace.channel_id = c.id
+         AND workspace.organization_id = c.organization_id
+        WHERE ci.organization_id = ?
         ORDER BY ci.created_at DESC
         LIMIT 200
       `)
-      .bind(now, auth.organizationId, ...channelIds)
+      .bind(now, auth.organizationId)
       .all(),
     db
       .prepare(`
@@ -96,13 +97,15 @@ export async function GET(request: Request) {
         FROM channel_memberships cm
         JOIN channels c
           ON c.id = cm.channel_id AND c.organization_id = cm.organization_id
-        WHERE cm.organization_id = ? AND c.id IN (?, ?, ?, ?)
-          AND c.channel_type = 'manufacturer'
+        JOIN channel_studio_workspaces workspace
+          ON workspace.channel_id = c.id
+         AND workspace.organization_id = c.organization_id
+        WHERE cm.organization_id = ?
         ORDER BY CASE cm.status WHEN 'active' THEN 0 WHEN 'suspended' THEN 1 ELSE 2 END,
                  c.name ASC, cm.user_email ASC
         LIMIT 200
       `)
-      .bind(auth.organizationId, ...channelIds)
+      .bind(auth.organizationId)
       .all(),
   ]);
 
@@ -131,7 +134,7 @@ export async function POST(request: Request) {
       throw new BrandStudioInputError("INVITATION_EMAIL_INVALID", "Enter a valid invitation email address.");
     }
     if (!invitationRoles.has(role)) {
-      throw new BrandStudioInputError("INVITATION_ROLE_INVALID", "Choose an approved brand role.");
+      throw new BrandStudioInputError("INVITATION_ROLE_INVALID", "Choose an approved channel role.");
     }
     if (!Number.isInteger(expiresInDays) || expiresInDays < 1 || expiresInDays > 7) {
       throw new BrandStudioInputError(
@@ -140,31 +143,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const configured = launchManufacturerById(channelId);
-    if (!configured) {
+    if (!channelId) {
       throw new BrandStudioInputError(
-        "FOUNDING_CHANNEL_REQUIRED",
-        "Choose an active verified founding brand channel.",
+        "CHANNEL_REQUIRED",
+        "Choose an active Channel Studio workspace.",
       );
     }
 
     const db = getD1();
     const channel = await db
       .prepare(`
-        SELECT id, slug, name
-        FROM channels
-        WHERE id = ? AND organization_id = ? AND slug = ?
-          AND channel_type = 'manufacturer'
-          AND verification_status = 'verified'
-          AND publishing_status = 'active'
+        SELECT c.id, c.slug, c.name
+        FROM channels c
+        JOIN channel_studio_workspaces workspace
+          ON workspace.channel_id = c.id
+         AND workspace.organization_id = c.organization_id
+         AND workspace.status = 'active'
+        WHERE c.id = ? AND c.organization_id = ?
         LIMIT 1
       `)
-      .bind(configured.id, auth.organizationId, configured.slug)
+      .bind(channelId, auth.organizationId)
       .first<{ id: string; slug: string; name: string }>();
     if (!channel) {
       throw new BrandStudioInputError(
-        "FOUNDING_CHANNEL_UNAVAILABLE",
-        "That founding brand channel is not verified and active in the database.",
+        "CHANNEL_WORKSPACE_UNAVAILABLE",
+        "That Channel Studio workspace is not active.",
         409,
       );
     }

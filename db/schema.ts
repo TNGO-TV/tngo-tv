@@ -73,6 +73,46 @@ export const channels = sqliteTable(
   ],
 );
 
+export const channelStudioWorkspaces = sqliteTable(
+  "channel_studio_workspaces",
+  {
+    channelId: text("channel_id")
+      .primaryKey()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("provisioning"),
+    templateKey: text("template_key").notNull().default("standard_channel_v1"),
+    templateVersion: integer("template_version").notNull().default(1),
+    termsVersion: text("terms_version").notNull(),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_studio_workspaces_org_channel_unique").on(
+      table.organizationId,
+      table.channelId,
+    ),
+    index("channel_studio_workspaces_org_status_idx").on(
+      table.organizationId,
+      table.status,
+    ),
+    check(
+      "channel_studio_workspaces_status_check",
+      sql`${table.status} IN ('provisioning', 'active', 'suspended', 'retired')`,
+    ),
+    check(
+      "channel_studio_workspaces_template_check",
+      sql`${table.templateKey} = 'standard_channel_v1' AND ${table.templateVersion} >= 1`,
+    ),
+    check("channel_studio_workspaces_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
 export const channelInvitations = sqliteTable(
   "channel_invitations",
   {
@@ -650,6 +690,67 @@ export const mediaAssets = sqliteTable(
     uniqueIndex("media_assets_video_provider_asset_unique")
       .on(table.videoProvider, table.providerAssetId)
       .where(sql`${table.providerAssetId} IS NOT NULL`),
+  ],
+);
+
+export const channelArtworkAssets = sqliteTable(
+  "channel_artwork_assets",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    slot: text("slot").notNull(),
+    assetId: text("asset_id")
+      .notNull()
+      .references(() => mediaAssets.id, { onDelete: "restrict" }),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    altText: text("alt_text").notNull().default(""),
+    status: text("status").notNull().default("pending_review"),
+    submittedBy: text("submitted_by").notNull(),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: text("reviewed_at"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("channel_artwork_assets_channel_slot_unique").on(
+      table.channelId,
+      table.slot,
+    ),
+    index("channel_artwork_assets_org_channel_status_idx").on(
+      table.organizationId,
+      table.channelId,
+      table.status,
+    ),
+    check(
+      "channel_artwork_assets_slot_check",
+      sql`${table.slot} IN ('logo_on_light', 'logo_on_dark', 'compact_mark', 'channel_hero', 'channel_hero_mobile', 'film_thumbnail', 'portrait_cover', 'square_social', 'series_cover')`,
+    ),
+    check(
+      "channel_artwork_assets_status_check",
+      sql`${table.status} IN ('pending_review', 'approved', 'hidden')`,
+    ),
+    check(
+      "channel_artwork_assets_dimensions_check",
+      sql`(${table.slot} IN ('logo_on_light', 'logo_on_dark') AND ${table.width} = 1800 AND ${table.height} = 600)
+        OR (${table.slot} = 'compact_mark' AND ${table.width} = 1200 AND ${table.height} = 1200)
+        OR (${table.slot} = 'channel_hero' AND ${table.width} = 2560 AND ${table.height} = 1440)
+        OR (${table.slot} = 'channel_hero_mobile' AND ${table.width} = 1080 AND ${table.height} = 1920)
+        OR (${table.slot} IN ('film_thumbnail', 'series_cover') AND ${table.width} = 1920 AND ${table.height} = 1080)
+        OR (${table.slot} = 'portrait_cover' AND ${table.width} = 1080 AND ${table.height} = 1920)
+        OR (${table.slot} = 'square_social' AND ${table.width} = 1080 AND ${table.height} = 1080)`,
+    ),
+    check(
+      "channel_artwork_assets_review_check",
+      sql`${table.status} <> 'approved' OR (${table.reviewedBy} IS NOT NULL AND ${table.reviewedAt} IS NOT NULL)`,
+    ),
+    check("channel_artwork_assets_version_check", sql`${table.version} >= 1`),
   ],
 );
 

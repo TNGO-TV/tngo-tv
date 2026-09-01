@@ -33,11 +33,11 @@ export async function GET(request: Request) {
   const code = requestUrl.searchParams.get("code")?.trim() ?? "";
   const rawState = requestUrl.searchParams.get("state")?.trim() ?? "";
   if (!actor || !code || !rawState || rawState.length > 256) {
-    return redirectResult("/brand-studio", "youtube", "not_connected");
+    return redirectResult("/channel-studio", "youtube", "not_connected");
   }
 
   const principal = await brandStudioAccessForEmail(actor, actorUserId(request));
-  if (!principal) return redirectResult("/brand-studio", "youtube", "access_required");
+  if (!principal) return redirectResult("/channel-studio", "youtube", "access_required");
   const stateSha256 = await sha256Hex(rawState);
   const now = new Date().toISOString();
   const db = getD1();
@@ -49,9 +49,10 @@ export async function GET(request: Request) {
       FROM channel_oauth_states os
       JOIN channels c
         ON c.id = os.channel_id AND c.organization_id = os.organization_id
-       AND c.channel_type = 'manufacturer'
-       AND c.verification_status = 'verified'
-       AND c.publishing_status = 'active'
+      JOIN channel_studio_workspaces workspace
+        ON workspace.channel_id = c.id
+       AND workspace.organization_id = c.organization_id
+       AND workspace.status = 'active'
       JOIN channel_distribution_connections dc
         ON dc.id = os.connection_id
        AND dc.organization_id = os.organization_id
@@ -65,11 +66,11 @@ export async function GET(request: Request) {
     `)
     .bind(stateSha256, now, actor)
     .first<OauthStateRow>();
-  if (!state) return redirectResult("/brand-studio", "youtube", "state_expired");
+  if (!state) return redirectResult("/channel-studio", "youtube", "state_expired");
 
   const channelAccess = principal.channels.find((channel) => channel.id === state.channelId);
   if (!channelAccess || !new Set(["owner", "brand_admin"]).has(channelAccess.role)) {
-    return redirectResult("/brand-studio", "youtube", "access_required");
+    return redirectResult("/channel-studio", "youtube", "access_required");
   }
 
   const consumed = await db
@@ -220,9 +221,9 @@ export async function GET(request: Request) {
 }
 
 function redirectResult(returnTo: string, key: string, value: string) {
-  const safe = returnTo.startsWith("/brand-studio") && !returnTo.startsWith("//")
+  const safe = (returnTo.startsWith("/channel-studio") || returnTo.startsWith("/brand-studio")) && !returnTo.startsWith("//")
     ? new URL(returnTo, "https://tngotv.com")
-    : new URL("/brand-studio", "https://tngotv.com");
+    : new URL("/channel-studio", "https://tngotv.com");
   safe.searchParams.set(key, value);
   return new Response(null, {
     status: 303,

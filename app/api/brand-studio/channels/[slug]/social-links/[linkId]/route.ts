@@ -76,7 +76,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     ) {
       throw new BrandStudioInputError(
         "SOCIAL_VERSION_CONFLICT",
-        "This profile link changed or is outside the brand channel. Refresh before reviewing it.",
+        "This profile link changed or is outside the channel. Refresh before reviewing it.",
         409,
       );
     }

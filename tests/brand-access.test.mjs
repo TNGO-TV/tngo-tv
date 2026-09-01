@@ -20,10 +20,10 @@ test("brand invitations remain owner-issued, channel-scoped and one-time", async
   assert.match(collection, /crypto\.getRandomValues\(bytes\)/);
   assert.match(collection, /const tokenSha256 = await sha256Hex\(rawToken\)/);
   assert.match(collection, /token_sha256, status, expires_at/);
-  assert.match(collection, /\/brand-access#invite=/);
+  assert.match(collection, /\/channel-access#invite=/);
   assert.match(collection, /expiresInDays < 1 \|\| expiresInDays > 7/);
-  assert.match(collection, /verification_status = 'verified'/);
-  assert.match(collection, /publishing_status = 'active'/);
+  assert.match(collection, /JOIN channel_studio_workspaces workspace/);
+  assert.match(collection, /workspace\.status = 'active'/);
   assert.match(collection, /db\.batch\(\[/);
   assert.match(invitationMutation, /status = 'pending' AND version = \?/);
   assert.match(membershipMutation, /version = \?/);

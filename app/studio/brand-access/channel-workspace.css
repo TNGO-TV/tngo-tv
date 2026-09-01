@@ -1,0 +1,115 @@
+.workspaceCreatePanel {
+  margin-top: 10px;
+}
+
+.workspaceCreateGrid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1.2fr 0.7fr 1fr 1.6fr;
+}
+
+.workspaceCreatePanel label {
+  color: #afb7b0;
+  display: block;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.workspaceCreatePanel label small {
+  color: #778179;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 5px;
+  text-transform: none;
+}
+
+.workspaceCreatePanel input,
+.workspaceCreatePanel select,
+.workspaceCreatePanel textarea {
+  background: #090d0a;
+  border: 1px solid #354139;
+  color: #fff;
+  display: block;
+  font: inherit;
+  font-size: 12px;
+  margin-top: 7px;
+  min-height: 44px;
+  outline: none;
+  padding: 11px;
+  width: 100%;
+}
+
+.workspaceCreatePanel textarea {
+  resize: vertical;
+}
+
+.workspaceCreatePanel input:focus,
+.workspaceCreatePanel select:focus,
+.workspaceCreatePanel textarea:focus {
+  border-color: #829283;
+}
+
+.workspaceCreateFoot {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+.workspaceCreateFoot p {
+  color: #7f8981;
+  font-size: 10px;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 650px;
+}
+
+.workspaceCreateFoot button {
+  background: var(--lime);
+  border: 1px solid var(--lime);
+  color: #111;
+  font-size: 10px;
+  font-weight: 900;
+  min-height: 44px;
+  padding: 11px 16px;
+  text-transform: uppercase;
+}
+
+.workspaceCreateFoot button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (max-width: 1100px) {
+  .workspaceCreateGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .workspaceDescription {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .workspaceCreateGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .workspaceDescription {
+    grid-column: auto;
+  }
+
+  .workspaceCreateFoot {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .workspaceCreateFoot button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect width="1920" height="1080" fill="#111612"/>
+  <rect x="1" y="1" width="1918" height="1078" fill="none" stroke="#f04a32" stroke-width="3"/>
+  <rect x="96" y="54" width="1728" height="972" fill="none" stroke="#d8ff55" stroke-width="7" stroke-dasharray="30 20"/>
+  <text x="96" y="40" fill="#f5f3ec" font-family="Arial, sans-serif" font-size="29" font-weight="700">SERIES / PLAYLIST COVER • 1920 × 1080</text>
+  <text x="960" y="560" fill="#d8ff55" font-family="Arial, sans-serif" font-size="36" font-weight="700" text-anchor="middle">1728 × 972 SAFE ZONE</text>
+  <text x="960" y="1048" fill="#aeb6af" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">Remove this template layer before export • No baked interface icons or verification badges</text>
+</svg>

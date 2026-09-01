@@ -15,9 +15,9 @@ type AcceptedMembership = {
 };
 
 const roleLabels = {
-  brand_admin: "Brand admin",
-  brand_editor: "Brand editor",
-  brand_viewer: "Brand viewer",
+  brand_admin: "Channel administrator",
+  brand_editor: "Channel editor",
+  brand_viewer: "Channel viewer",
 } as const;
 
 export default function BrandInvitationAcceptancePage() {
@@ -90,20 +90,20 @@ export default function BrandInvitationAcceptancePage() {
       <div className="brandInviteGlow" aria-hidden="true" />
       <header className="brandInviteTopbar">
         <Link href="/" aria-label="TNGO TV home"><img src="/tngo-logo.png" alt="TNGO" /></Link>
-        <span>PRIVATE BRAND ACCESS</span>
+        <span>PRIVATE CHANNEL ACCESS</span>
       </header>
 
       <section className="brandInviteCard" aria-live="polite">
-        <div className="brandInviteEyebrow"><i /> TNGO VERIFIED CHANNEL WORKSPACE</div>
+        <div className="brandInviteEyebrow"><i /> PRIVATE TNGO CHANNEL WORKSPACE</div>
         {phase === "loading" && (
           <><h1>Opening your invitation.</h1><p>Checking the secure fragment stored in this browser…</p><div className="inviteProgress"><span /></div></>
         )}
         {phase === "ready" && (
           <>
             <h1>Your official channel starts here.</h1>
-            <p>Accept with the exact ChatGPT email address invited by TNGO. Access is limited to one verified brand channel and its private workspace.</p>
+            <p>Accept with the exact ChatGPT email address invited by TNGO. Access is limited to the authorised channel and its private workspace.</p>
             <div className="brandInviteBoundaries">
-              <div><b>CHANNEL SCOPED</b><span>No access to other brands or TNGO editorial systems.</span></div>
+              <div><b>CHANNEL SCOPED</b><span>No access to other channels or TNGO editorial systems.</span></div>
               <div><b>OWNER CONTROLLED</b><span>No Site ownership or organization membership is transferred.</span></div>
               <div><b>NO AUTO PUBLISH</b><span>Content and destination plans remain behind explicit review.</span></div>
             </div>
@@ -118,7 +118,7 @@ export default function BrandInvitationAcceptancePage() {
             <div className="brandInviteSuccess">✓ ACCESS ACTIVATED</div>
             <h1>Welcome to {membership.channelName}.</h1>
             <p>Your role is <strong>{roleLabels[membership.role]}</strong>. The invitation token has been consumed and removed from this browser.</p>
-            <Link className="brandInviteAction" href={`/brand-studio?channel=${encodeURIComponent(membership.channelSlug)}`}>Open Brand Studio <b>→</b></Link>
+            <Link className="brandInviteAction" href={`/channel-studio?channel=${encodeURIComponent(membership.channelSlug)}`}>Open Channel Studio <b>→</b></Link>
           </>
         )}
         {phase === "error" && (
@@ -127,9 +127,9 @@ export default function BrandInvitationAcceptancePage() {
             <h1>Access needs attention.</h1>
             <p>{message}</p>
             {needsAccountSwitch ? (
-              <a className="brandInviteAction" href="/signout-with-chatgpt?return_to=%2Fbrand-access">Switch ChatGPT account <b>→</b></a>
+              <a className="brandInviteAction" href="/signout-with-chatgpt?return_to=%2Fchannel-access">Switch ChatGPT account <b>→</b></a>
             ) : needsSignIn ? (
-              <a className="brandInviteAction" href="/signin-with-chatgpt?return_to=%2Fbrand-access">Sign in with ChatGPT <b>→</b></a>
+              <a className="brandInviteAction" href="/signin-with-chatgpt?return_to=%2Fchannel-access">Sign in with ChatGPT <b>→</b></a>
             ) : token ? (
               <button type="button" onClick={() => void acceptInvitation()}>Try again <b>→</b></button>
             ) : (

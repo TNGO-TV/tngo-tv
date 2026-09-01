@@ -62,9 +62,12 @@ export async function POST(request: Request, context: RouteContext) {
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
-       AND c.channel_type = 'manufacturer'
        AND c.verification_status = 'verified'
        AND c.publishing_status = 'active'
+      JOIN channel_studio_workspaces workspace
+        ON workspace.channel_id = c.id
+       AND workspace.organization_id = c.organization_id
+       AND workspace.status = 'active'
       LEFT JOIN media_uploads mu
         ON mu.target_media_id = ocm.id AND mu.organization_id = ocm.organization_id
        AND mu.asset_id = ocm.archive_asset_id

@@ -29,7 +29,7 @@ async function applyMigration(db, name) {
 async function openDatabase() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  const files = await migrationFiles();
+  const files = (await migrationFiles()).filter((name) => name < "0015_");
   assert.ok(files.includes("0014_portal_media_upload_scope.sql"));
   for (const file of files) await applyMigration(db, file);
   await applyMigration(db, "0014_portal_media_upload_scope.sql");

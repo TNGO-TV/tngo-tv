@@ -8,6 +8,9 @@ export type BrandStudioChannel = {
   id: string;
   slug: string;
   name: string;
+  channelType: string;
+  verificationStatus: string;
+  publishingStatus: string;
   role: BrandStudioRole;
 };
 
@@ -101,35 +104,56 @@ export async function brandStudioAccessForEmail(
   if (owner) {
     const rows = await db
       .prepare(`
-          SELECT id, slug, name
-          FROM channels
-          WHERE organization_id = 'org_tngo'
-            AND channel_type = 'manufacturer'
-            AND verification_status = 'verified'
-            AND publishing_status = 'active'
-          ORDER BY name ASC
+          SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
+                 c.verification_status AS verificationStatus,
+                 c.publishing_status AS publishingStatus
+          FROM channels c
+          JOIN channel_studio_workspaces workspace
+            ON workspace.channel_id = c.id
+           AND workspace.organization_id = c.organization_id
+           AND workspace.status = 'active'
+          WHERE c.organization_id = 'org_tngo'
+          ORDER BY c.name ASC
         `)
-      .all<{ id: string; slug: string; name: string }>();
+      .all<{
+        id: string;
+        slug: string;
+        name: string;
+        channelType: string;
+        verificationStatus: string;
+        publishingStatus: string;
+      }>();
     channels = rows.results.map((row) => ({ ...row, role: "owner" }));
   } else if (accountUserId) {
     const rows = await db
       .prepare(`
-          SELECT c.id, c.slug, c.name, cm.role
+          SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
+                 c.verification_status AS verificationStatus,
+                 c.publishing_status AS publishingStatus, cm.role
           FROM channel_memberships cm
           JOIN channels c
             ON c.id = cm.channel_id
            AND c.organization_id = cm.organization_id
+          JOIN channel_studio_workspaces workspace
+            ON workspace.channel_id = c.id
+           AND workspace.organization_id = c.organization_id
+           AND workspace.status = 'active'
           WHERE cm.organization_id = 'org_tngo'
-             AND cm.user_email = ?
-             AND cm.account_user_id = ?
+            AND cm.user_email = ?
+            AND cm.account_user_id = ?
             AND cm.status = 'active'
-            AND c.channel_type = 'manufacturer'
-            AND c.verification_status = 'verified'
-            AND c.publishing_status = 'active'
           ORDER BY c.name ASC
         `)
       .bind(actor, accountUserId)
-      .all<{ id: string; slug: string; name: string; role: Exclude<BrandStudioRole, "owner"> }>();
+      .all<{
+        id: string;
+        slug: string;
+        name: string;
+        channelType: string;
+        verificationStatus: string;
+        publishingStatus: string;
+        role: Exclude<BrandStudioRole, "owner">;
+      }>();
     channels = rows.results.map((row) => ({ ...row, role: row.role }));
   } else {
     channels = [];
@@ -158,7 +182,7 @@ export async function requireBrandStudio(
   if (!actor) {
     return {
       principal: null,
-      response: apiError("BRAND_STUDIO_AUTHENTICATION_REQUIRED", "Sign in to open Brand Studio.", 401),
+      response: apiError("CHANNEL_STUDIO_AUTHENTICATION_REQUIRED", "Sign in to open Channel Studio.", 401),
     } as const;
   }
 
@@ -167,8 +191,8 @@ export async function requireBrandStudio(
     return {
       principal: null,
       response: apiError(
-        "BRAND_STUDIO_ACCESS_REQUIRED",
-        "This account has not been activated for a verified brand channel.",
+        "CHANNEL_STUDIO_ACCESS_REQUIRED",
+        "This account has not been activated for a TNGO channel workspace.",
         403,
       ),
     } as const;
@@ -191,7 +215,7 @@ export async function requireBrandChannel(
     return {
       principal: null,
       channel: null,
-      response: apiError("BRAND_CHANNEL_FORBIDDEN", "This brand channel is outside your access scope.", 403),
+      response: apiError("CHANNEL_FORBIDDEN", "This channel is outside your access scope.", 403),
     } as const;
   }
 
@@ -199,7 +223,7 @@ export async function requireBrandChannel(
     return {
       principal: null,
       channel: null,
-      response: apiError("BRAND_CHANNEL_ROLE_REQUIRED", "Your brand role cannot perform this action.", 403),
+      response: apiError("CHANNEL_ROLE_REQUIRED", "Your channel role cannot perform this action.", 403),
     } as const;
   }
 
@@ -259,7 +283,7 @@ export function brandStudioError(reason: unknown) {
   if (reason instanceof BrandStudioInputError) {
     return apiError(reason.code, reason.message, reason.status);
   }
-  return apiError("BRAND_STUDIO_REQUEST_FAILED", "Brand Studio could not complete the request.", 500);
+  return apiError("CHANNEL_STUDIO_REQUEST_FAILED", "Channel Studio could not complete the request.", 500);
 }
 
 type ChannelAuditInput = {

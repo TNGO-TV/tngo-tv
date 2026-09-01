@@ -27,7 +27,7 @@ async function transferDatabase() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   const files = await migrationFiles();
-  assert.equal(files.at(-1), "0018_drive_transfer_filename_guard.sql");
+  assert.ok(files.includes("0018_drive_transfer_filename_guard.sql"));
   for (const file of files.filter((name) => name < "0017_")) await applyMigration(db, file);
   db.exec(`
     INSERT INTO organizations (id, slug, name, kind)

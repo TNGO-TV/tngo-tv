@@ -8,7 +8,7 @@ import {
   type UploadProgress,
 } from "../../lib/client/media-upload-pipeline";
 
-type BrandRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
+type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
 type SelectedVideo = {
   key: string;
@@ -17,19 +17,19 @@ type SelectedVideo = {
 };
 
 type Props = {
-  channel: { id: string; name: string; role: BrandRole };
+  channel: { id: string; name: string; role: StoredChannelRole };
   disclosure: string;
   isOwner: boolean;
   onComplete: () => Promise<void> | void;
 };
 
 const categories = [
-  ["product_overview", "Product overview"],
-  ["setup", "Setup and familiarisation"],
-  ["cleaning", "Cleaning"],
-  ["maintenance", "Maintenance"],
-  ["safety_101", "Firearms 101 / Safety"],
-  ["promotion", "Promotion"],
+  ["product_overview", "Feature / product overview"],
+  ["setup", "Setup / familiarisation"],
+  ["cleaning", "Cleaning / care"],
+  ["maintenance", "Maintenance / how it works"],
+  ["safety_101", "Education / safety"],
+  ["promotion", "Trailer / promotion"],
   ["event", "Event"],
   ["behind_the_scenes", "Behind the scenes"],
 ] as const;
@@ -40,7 +40,7 @@ function formatBytes(value: number) {
   return `${Math.max(1, Math.round(value / 1024))} KiB`;
 }
 
-export default function BrandMediaUploader({ channel, disclosure, isOwner, onComplete }: Props) {
+export default function ChannelMediaUploader({ channel, disclosure, isOwner, onComplete }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [videos, setVideos] = useState<SelectedVideo[]>([]);
   const [category, setCategory] = useState("product_overview");
@@ -131,7 +131,7 @@ export default function BrandMediaUploader({ channel, disclosure, isOwner, onCom
       </p>
 
       {!canUpload ? (
-        <div className="bsEmpty"><b>Viewer access is read-only.</b><span>A brand editor, brand admin or TNGO owner can add original media.</span></div>
+        <div className="bsEmpty"><b>Viewer access is read-only.</b><span>A channel editor, channel administrator or TNGO owner can add original media.</span></div>
       ) : (
         <>
           <label className="bsUploadDrop">
@@ -165,7 +165,7 @@ export default function BrandMediaUploader({ channel, disclosure, isOwner, onCom
 
           <div className="bsFormSplit">
             <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-            <label>Product / models<input value={modelNames} onChange={(event) => setModelNames(event.target.value)} placeholder="Comma separated" maxLength={500} /></label>
+            <label>Topics / products / people<input value={modelNames} onChange={(event) => setModelNames(event.target.value)} placeholder="Comma separated" maxLength={500} /></label>
           </div>
           <label>Shared synopsis<textarea value={synopsis} onChange={(event) => setSynopsis(event.target.value)} rows={3} maxLength={4000} placeholder="Optional description applied to this queue" /></label>
           <label>Rights owner<input value={rightsOwner} onChange={(event) => setRightsOwner(event.target.value)} maxLength={160} required /></label>
@@ -177,7 +177,7 @@ export default function BrandMediaUploader({ channel, disclosure, isOwner, onCom
               <label><input type="checkbox" checked={publicReleaseConfirmed} onChange={(event) => setPublicReleaseConfirmed(event.target.checked)} /><span>The rights holder confirms these exact versions may be considered for public release.</span></label>
             </div>
           ) : (
-            <div className="bsUploaderNotice"><b>Rights review remains separate.</b><span>Your files will archive privately. A brand admin or TNGO owner must record the legal declarations before Stream processing.</span></div>
+            <div className="bsUploaderNotice"><b>Rights review remains separate.</b><span>Your files will archive privately. A channel administrator or TNGO owner must record the legal declarations before Stream processing.</span></div>
           )}
 
           <div className="bsUploaderSafety"><b>No automatic publication</b><span>{isOwner ? "After validation, TNGO starts private Stream processing. Public release still requires a separate owner decision." : "The completed archive enters TNGO Operations review. No external platform receives it."}</span></div>

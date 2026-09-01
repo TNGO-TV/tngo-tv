@@ -102,7 +102,7 @@ async function applyMigration(db, name) {
 async function openMigratedDatabase({ replayVersion29 = false } = {}) {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  const files = await migrationFiles();
+  const files = (await migrationFiles()).filter((name) => name < "0019_");
   assert.deepEqual(
     files.map((name) => name.slice(0, 4)),
     Array.from({ length: 19 }, (_, index) => String(index).padStart(4, "0")),
@@ -730,7 +730,7 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
 
   assert.match(ownerAccess, /crypto\.getRandomValues\(bytes\)/);
   assert.match(ownerAccess, /const tokenSha256 = await sha256Hex\(rawToken\)/);
-  assert.match(ownerAccess, /\/brand-access#invite=/);
+  assert.match(ownerAccess, /\/channel-access#invite=/);
   assert.doesNotMatch(ownerAccess, /organization_memberships\s*\(/);
   assert.match(acceptance, /const tokenSha256 = await sha256Hex\(rawToken\)/);
   assert.match(acceptance, /const accountUserId = actorUserId\(request\)/);
@@ -837,7 +837,7 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
   assert.match(youtubeCallback, /expectedSubjectType: "oauth_state"/);
   assert.match(youtubeCallback, /expectedPurpose: "pkce_verifier"/);
   assert.match(youtubeCallback, /destruction_reason = 'oauth_state_consumed'/);
-  assert.match(youtubeCallback, /returnTo\.startsWith\("\/brand-studio"\)/);
+  assert.match(youtubeCallback, /returnTo\.startsWith\("\/channel-studio"\)/);
   assert.match(youtubeCallback, /youtubeGrantedCapabilities\(tokenBundle\.scope\)/);
   assert.match(youtubeCallback, /current_secret_ref = \?, token_expires_at = \?/);
   assert.match(youtubeCallback, /capabilities_json, status, last_verified_at/);

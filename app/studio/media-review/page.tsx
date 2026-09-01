@@ -293,8 +293,8 @@ export default function MediaReviewPage() {
           <Link href="/studio/hardy">Hardy Studio</Link>
           <Link href="/studio/partners">Partner messages</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link href="/studio/brand-access">Brand access</Link>
-          <Link href="/brand-studio">Brand Studio</Link>
+          <Link href="/studio/channel-access">Channel access</Link>
+          <Link href="/channel-studio">Channel Studio</Link>
         </nav>
         <div className="studioRailFoot">
           <span className="statusDot" /> Owner operations

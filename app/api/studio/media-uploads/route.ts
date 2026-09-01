@@ -8,7 +8,6 @@ import {
   parseModelNames,
   safeFilename,
 } from "../../../../lib/domain/media-intake";
-import { launchManufacturerById } from "../../../../lib/domain/manufacturer-channels";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../lib/server/request";
 import { getMediaBucket } from "../../../../lib/server/storage";
@@ -106,9 +105,10 @@ export async function GET(request: Request) {
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
-       AND c.channel_type = 'manufacturer'
-       AND c.verification_status = 'verified'
-       AND c.publishing_status = 'active'
+      JOIN channel_studio_workspaces workspace
+        ON workspace.channel_id = c.id
+       AND workspace.organization_id = c.organization_id
+       AND workspace.status = 'active'
       WHERE ocm.organization_id = ? AND ocm.media_kind = 'video'
         AND (
           (ocm.inclusion_status = 'included_private' AND ocm.release_status = 'draft_only')
@@ -148,29 +148,56 @@ export async function POST(request: Request) {
     return brandStudioError(reason);
   }
 
-  const launchChannel = launchManufacturerById(payload.channelId?.trim() ?? "");
-  if (!launchChannel) {
+  const requestedChannelId = payload.channelId?.trim() ?? "";
+  if (!requestedChannelId) {
     return apiError(
-      "LAUNCH_CHANNEL_REQUIRED",
-      "Select one of the four verified founding brand channels for this intake.",
+      "CHANNEL_REQUIRED",
+      "Select an active Channel Studio workspace for this intake.",
     );
   }
   const databaseChannel = await db
     .prepare(`
-      SELECT id, name
-      FROM channels
-      WHERE organization_id = ? AND id = ? AND slug = ?
-        AND channel_type = 'manufacturer'
-        AND verification_status = 'verified'
-        AND publishing_status = 'active'
+      SELECT channel.id, channel.name, channel.channel_type AS channelType,
+             workspace.terms_version AS termsVersion,
+             COALESCE((
+               SELECT disclosure_text
+               FROM channel_relationship_disclosures
+               WHERE organization_id = channel.organization_id
+                 AND channel_id = channel.id
+                 AND disclosure_kind = 'official_channel_authorship'
+                 AND status = 'active'
+               ORDER BY version DESC LIMIT 1
+             ), 'From ' || channel.name || '’s official channel.') AS officialChannelDisclosure,
+             COALESCE((
+               SELECT disclosure_text
+               FROM channel_relationship_disclosures
+               WHERE organization_id = channel.organization_id
+                 AND channel_id = channel.id
+                 AND disclosure_kind <> 'official_channel_authorship'
+                 AND status = 'active'
+               ORDER BY version DESC LIMIT 1
+             ), '') AS relationshipDisclosure
+      FROM channels channel
+      JOIN channel_studio_workspaces workspace
+        ON workspace.channel_id = channel.id
+       AND workspace.organization_id = channel.organization_id
+       AND workspace.status = 'active'
+      WHERE channel.organization_id = ? AND channel.id = ?
       LIMIT 1
     `)
-    .bind(auth.principal.organizationId, launchChannel.id, launchChannel.slug)
-    .first<{ id: string; name: string }>();
+    .bind(auth.principal.organizationId, requestedChannelId)
+    .first<{
+      id: string;
+      name: string;
+      channelType: string;
+      termsVersion: string;
+      officialChannelDisclosure: string;
+      relationshipDisclosure: string;
+    }>();
   if (!databaseChannel) {
     return apiError(
-      "VERIFIED_CHANNEL_REQUIRED",
-      "This official channel is not verified and active in the TNGO database.",
+      "CHANNEL_WORKSPACE_REQUIRED",
+      "This channel does not have an active TNGO Studio workspace.",
       409,
     );
   }
@@ -181,12 +208,13 @@ export async function POST(request: Request) {
   );
   if (!channelAccess) {
     return apiError(
-      "BRAND_CHANNEL_FORBIDDEN",
-      "This verified brand channel is outside your upload scope.",
+      "CHANNEL_FORBIDDEN",
+      "This channel is outside your upload scope.",
       403,
     );
   }
   const manufacturerName = databaseChannel.name;
+  const termsVersion = databaseChannel.termsVersion;
   const canonicalMode =
     payload.canonicalMode ?? (payload.targetMediaId?.trim() ? "existing" : "create");
   const targetMediaId = payload.targetMediaId?.trim() ?? "";
@@ -198,8 +226,8 @@ export async function POST(request: Request) {
   const territory = payload.territory?.trim().toLowerCase() || "worldwide";
   const itemDisclosure =
     payload.commercialDisclosure?.trim() ||
-    launchChannel.defaultDisclosure;
-  const commercialDisclosure = [itemDisclosure, launchChannel.relationshipDisclosure]
+    databaseChannel.officialChannelDisclosure;
+  const commercialDisclosure = [itemDisclosure, databaseChannel.relationshipDisclosure]
     .filter(Boolean)
     .join(" ");
   const musicRightsStatus = payload.musicRightsStatus?.trim().toLowerCase() ?? "unconfirmed";
@@ -236,7 +264,7 @@ export async function POST(request: Request) {
   if (!title || !contentCategory || !rightsOwner) {
     return apiError(
       "REQUIRED_METADATA_MISSING",
-      "Manufacturer, title, category and rights owner are required.",
+      "Channel, title, category and rights owner are required.",
     );
   }
   if (
@@ -251,7 +279,7 @@ export async function POST(request: Request) {
     return apiError("FIELD_TOO_LONG", "One or more media fields exceed their maximum length.");
   }
   if (!isMediaContentCategory(contentCategory)) {
-    return apiError("INVALID_CONTENT_CATEGORY", "Select a supported manufacturer-content category.");
+    return apiError("INVALID_CONTENT_CATEGORY", "Select a supported channel-content category.");
   }
   if (!new Set(["none", "owned", "licensed", "unconfirmed"]).has(musicRightsStatus)) {
     return apiError("INVALID_MUSIC_RIGHTS", "Select a valid music-rights status.");
@@ -428,7 +456,7 @@ export async function POST(request: Request) {
   });
 
   const rightsDeclaration = JSON.stringify({
-    termsVersion: "manufacturer_media_terms_v1",
+    termsVersion,
     originLabel: "official_channel_submission",
     manufacturerName,
     rightsOwner,
@@ -496,7 +524,7 @@ export async function POST(request: Request) {
              collection, inclusion_status, release_status, automatic_publish,
              automatic_syndication, sort_order, created_at, updated_at)
           SELECT ?, ?, ?, 'tngo_portal', ?, ?, ?, ?, 'video', ?, ?,
-                 'Brand Studio uploads', 'included_private', 'draft_only', 0, 0,
+                 'Channel Studio uploads', 'included_private', 'draft_only', 0, 0,
                  (SELECT COALESCE(MAX(sort_order), 0) + 10
                     FROM official_channel_media
                    WHERE organization_id = ? AND channel_id = ?),
@@ -581,12 +609,13 @@ export async function POST(request: Request) {
           INSERT INTO media_rights_declarations
             (id, organization_id, upload_id, declaration_version, terms_version,
              declarant_email, declaration_json, declaration_sha256, created_at)
-          VALUES (?, ?, ?, 1, 'manufacturer_media_terms_v1', ?, ?, ?, ?)
+          VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)
         `)
         .bind(
           `rights_${crypto.randomUUID()}`,
           organizationId,
           uploadId,
+          termsVersion,
           actor,
           rightsDeclaration,
           rightsDeclarationSha256,

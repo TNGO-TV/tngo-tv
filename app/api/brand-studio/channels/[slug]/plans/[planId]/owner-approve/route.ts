@@ -58,7 +58,7 @@ export async function POST(request: Request, context: RouteContext) {
         destinationsReady: number;
       }>();
     if (!plan) {
-      throw new BrandStudioInputError("PLAN_NOT_FOUND", "This plan is outside the brand channel.", 404);
+      throw new BrandStudioInputError("PLAN_NOT_FOUND", "This plan is outside the channel.", 404);
     }
     if (plan.version !== expectedVersion || plan.status !== "pending_review") {
       throw new BrandStudioInputError("PLAN_VERSION_CONFLICT", "This plan changed. Refresh before approving it.", 409);

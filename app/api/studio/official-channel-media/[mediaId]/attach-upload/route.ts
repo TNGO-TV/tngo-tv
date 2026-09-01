@@ -97,9 +97,10 @@ export async function POST(request: Request, context: RouteContext) {
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
-       AND c.channel_type = 'manufacturer'
-       AND c.verification_status = 'verified'
-       AND c.publishing_status = 'active'
+      JOIN channel_studio_workspaces workspace
+        ON workspace.channel_id = c.id
+       AND workspace.organization_id = c.organization_id
+       AND workspace.status = 'active'
       JOIN media_uploads mu
         ON mu.id = ? AND mu.organization_id = ocm.organization_id
       JOIN media_assets ma
@@ -128,7 +129,7 @@ export async function POST(request: Request, context: RouteContext) {
     return apiError("UPLOAD_TARGET_MISMATCH", "This upload is locked to a different canonical film.", 409);
   }
   if (record.mediaChannelId !== record.uploadChannelId) {
-    return apiError("UPLOAD_CHANNEL_MISMATCH", "The master belongs to a different official brand channel.", 409);
+    return apiError("UPLOAD_CHANNEL_MISMATCH", "The master belongs to a different official channel.", 409);
   }
   if (
     record.uploadStatus !== "archive_validated" ||

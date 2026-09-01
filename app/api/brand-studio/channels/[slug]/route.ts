@@ -292,7 +292,7 @@ export async function GET(request: Request, context: RouteContext) {
     {
       channel: {
         ...auth.channel,
-        officialChannelDisclosure: `From ${auth.channel.name}'s official channel.`,
+        officialChannelDisclosure: `From ${auth.channel.name}’s official channel.`,
       },
       media: mediaResult.results,
       socialLinks: socialResult.results,

@@ -318,7 +318,7 @@ export default function DriveMigrationPage() {
           <Link className="current" href="/studio/migration" aria-current="page">Cloud migration</Link>
           <Link href="/studio/media-review">Media review</Link>
           <Link href="/studio/intake">Media intake</Link>
-          <Link href="/brand-studio">Brand Studio</Link>
+          <Link href="/channel-studio">Channel Studio</Link>
         </nav>
         <div className="studioRailFoot"><span className="statusDot" /> Owner operations<small>No automatic publishing</small></div>
       </aside>

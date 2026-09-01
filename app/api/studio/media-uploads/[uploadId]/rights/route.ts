@@ -22,6 +22,7 @@ type RightsRecord = {
   uploadId: string;
   assetId: string;
   manufacturerName: string;
+  termsVersion: string;
   territory: string;
   processingJobId: string;
   processingStatus: string;
@@ -77,9 +78,13 @@ export async function POST(request: Request, context: RouteContext) {
       SELECT mu.id AS uploadId, mu.asset_id AS assetId,
              mu.status AS uploadStatus,
              mu.manufacturer_name AS manufacturerName, mu.territory,
+             workspace.terms_version AS termsVersion,
              mpj.id AS processingJobId, mpj.status AS processingStatus,
              COALESCE(MAX(mrd.declaration_version), 0) AS declarationVersion
       FROM media_uploads mu
+      JOIN channel_studio_workspaces workspace
+        ON workspace.channel_id = mu.channel_id
+       AND workspace.organization_id = mu.organization_id
       JOIN media_processing_jobs mpj
         ON mpj.asset_id = mu.asset_id AND mpj.organization_id = mu.organization_id
        AND mpj.job_type = 'adaptive_package'
@@ -88,7 +93,8 @@ export async function POST(request: Request, context: RouteContext) {
       WHERE mu.id = ? AND mu.organization_id = ?
         AND mu.status IN ('uploaded_unverified', 'archive_validated')
         AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval')
-      GROUP BY mu.id, mu.asset_id, mu.status, mu.manufacturer_name, mu.territory, mpj.id, mpj.status
+      GROUP BY mu.id, mu.asset_id, mu.status, mu.manufacturer_name, mu.territory,
+               workspace.terms_version, mpj.id, mpj.status
       LIMIT 1
     `)
     .bind(uploadId, auth.organizationId)
@@ -120,7 +126,7 @@ export async function POST(request: Request, context: RouteContext) {
       : "awaiting_archive_verification"
     : "blocked_rights";
   const declaration = JSON.stringify({
-    termsVersion: "manufacturer_media_terms_v1",
+    termsVersion: record.termsVersion,
     originLabel: "official_channel_submission",
     manufacturerName: record.manufacturerName,
     rightsOwner,
@@ -142,13 +148,14 @@ export async function POST(request: Request, context: RouteContext) {
           INSERT INTO media_rights_declarations
             (id, organization_id, upload_id, declaration_version, terms_version,
              declarant_email, declaration_json, declaration_sha256, created_at)
-          VALUES (?, ?, ?, ?, 'manufacturer_media_terms_v1', ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         `)
         .bind(
           `rights_${crypto.randomUUID()}`,
           auth.organizationId,
           record.uploadId,
           nextVersion,
+          record.termsVersion,
           auth.actor,
           declaration,
           declarationSha256,

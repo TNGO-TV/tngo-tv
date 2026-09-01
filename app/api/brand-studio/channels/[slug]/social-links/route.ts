@@ -83,7 +83,7 @@ export async function POST(request: Request, context: RouteContext) {
       if (String(reason).toLowerCase().includes("unique")) {
         throw new BrandStudioInputError(
           "SOCIAL_LINK_EXISTS",
-          "That public profile is already registered for this brand channel.",
+          "That public profile is already registered for this channel.",
           409,
         );
       }

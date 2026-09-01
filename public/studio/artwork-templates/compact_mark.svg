@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <rect width="1200" height="1200" fill="#111612"/>
+  <rect x="1" y="1" width="1198" height="1198" fill="none" stroke="#f04a32" stroke-width="2"/>
+  <rect x="150" y="150" width="900" height="900" fill="none" stroke="#d8ff55" stroke-width="6" stroke-dasharray="24 16"/>
+  <text x="70" y="95" fill="#f5f3ec" font-family="Arial, sans-serif" font-size="28" font-weight="700">COMPACT MARK • 1200 × 1200 PNG</text>
+  <text x="600" y="615" fill="#d8ff55" font-family="Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle">900 × 900 SAFE ZONE</text>
+  <text x="600" y="1135" fill="#aeb6af" font-family="Arial, sans-serif" font-size="21" text-anchor="middle">Remove this template layer before export • Never invent or redraw a compact mark</text>
+</svg>

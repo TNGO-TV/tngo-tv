@@ -2,15 +2,23 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import BrandMediaUploader from "./brand-media-uploader";
+import { channelTypeLabel, channelVerificationLabel } from "../../lib/domain/channel-studio";
+import ChannelAppearance from "./channel-appearance";
+import ChannelMediaUploader from "./brand-media-uploader";
 
-type BrandRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
+type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
+type StudioArea = "overview" | "content" | "appearance" | "distribution" | "team";
 
 type SessionChannel = {
   id: string;
   slug: string;
   name: string;
-  role: BrandRole;
+  role: StoredChannelRole;
+  channelType?: string;
+  verificationStatus?: string;
+  publishingStatus?: string;
+  verificationLabel?: string;
+  publicPath?: string;
 };
 
 type SessionPayload = {
@@ -31,7 +39,12 @@ type ChannelRecord = {
   id: string;
   slug: string;
   name: string;
-  role?: BrandRole;
+  role?: StoredChannelRole;
+  channelType?: string;
+  verificationStatus?: string;
+  publishingStatus?: string;
+  verificationLabel?: string;
+  publicPath?: string;
   officialChannelDisclosure?: string | null;
 };
 
@@ -161,9 +174,28 @@ const liveProviders = [
   ["custom", "Other RTMPS / SRT destination"],
 ] as const;
 
+const studioAreas: ReadonlyArray<{ id: StudioArea; label: string; description: string }> = [
+  { id: "overview", label: "Overview", description: "Channel readiness" },
+  { id: "content", label: "Content", description: "Upload and library" },
+  { id: "appearance", label: "Appearance", description: "Artwork and profiles" },
+  { id: "distribution", label: "Distribution", description: "Destinations and plans" },
+  { id: "team", label: "Team", description: "Access and permissions" },
+];
+
 function humanize(value: string | null | undefined) {
   if (!value) return "Not configured";
   return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function channelRoleLabel(role: StoredChannelRole) {
+  if (role === "owner") return "TNGO owner";
+  if (role === "brand_admin") return "Channel administrator";
+  if (role === "brand_editor") return "Channel editor";
+  return "Channel viewer";
+}
+
+function isStudioArea(value: string): value is StudioArea {
+  return studioAreas.some((area) => area.id === value);
 }
 
 function actorName(actor: SessionPayload["actor"] | undefined) {
@@ -246,7 +278,7 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     // A failed upstream may not return JSON. The status-safe message below is still used.
   }
   if (!response.ok) {
-    throw new Error(payload.message || payload.error?.message || "Brand Studio could not complete that request.");
+    throw new Error(payload.message || payload.error?.message || "Channel Studio could not complete that request.");
   }
   return payload as T;
 }
@@ -265,6 +297,7 @@ function StatusPill({ status }: { status: string }) {
 
 export default function BrandStudioPage() {
   const loadSequence = useRef(0);
+  const [activeArea, setActiveArea] = useState<StudioArea>("overview");
   const [session, setSession] = useState<SessionPayload | null>(null);
   const [selectedSlug, setSelectedSlug] = useState("");
   const [data, setData] = useState<ChannelPayload>(emptyChannel);
@@ -311,10 +344,20 @@ export default function BrandStudioPage() {
     } catch (reason) {
       if (sequence !== loadSequence.current) return;
       setData(emptyChannel);
-      setError(reason instanceof Error ? reason.message : "This brand channel could not be loaded.");
+      setError(reason instanceof Error ? reason.message : "This channel could not be loaded.");
     } finally {
       if (sequence === loadSequence.current) setLoadingChannel(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const syncAreaFromHash = () => {
+      const requested = window.location.hash.replace(/^#/, "");
+      if (isStudioArea(requested)) setActiveArea(requested);
+    };
+    syncAreaFromHash();
+    window.addEventListener("hashchange", syncAreaFromHash);
+    return () => window.removeEventListener("hashchange", syncAreaFromHash);
   }, []);
 
   useEffect(() => {
@@ -329,7 +372,7 @@ export default function BrandStudioPage() {
         setSelectedSlug(firstSlug);
       })
       .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : "Brand Studio could not be opened.");
+        if (active) setError(reason instanceof Error ? reason.message : "Channel Studio could not be opened.");
       })
       .finally(() => {
         if (active) setLoadingSession(false);
@@ -348,7 +391,7 @@ export default function BrandStudioPage() {
       connection_failed: { kind: "error", text: "YouTube account linking did not complete. No destination was activated." },
       state_expired: { kind: "error", text: "The YouTube linking window expired. Start a new secure connection." },
       state_used: { kind: "error", text: "That YouTube linking request was already used. Start a new secure connection." },
-      access_required: { kind: "error", text: "This account no longer has access to that brand channel." },
+      access_required: { kind: "error", text: "This account no longer has access to that channel." },
       not_connected: { kind: "error", text: "YouTube did not return a complete authorization response." },
     };
     const message = messages[outcome];
@@ -376,6 +419,18 @@ export default function BrandStudioPage() {
   const role = selectedAccess?.role || data.channel.role || "brand_viewer";
   const canEdit = role === "owner" || role === "brand_admin" || role === "brand_editor";
   const canAdminister = role === "owner" || role === "brand_admin";
+  const selectedChannelType = selectedAccess?.channelType || data.channel.channelType || "manufacturer";
+  const selectedVerificationStatus = selectedAccess?.verificationStatus || data.channel.verificationStatus || "pending";
+  const selectedPublishingStatus = selectedAccess?.publishingStatus || data.channel.publishingStatus || "draft";
+  const selectedIsVerified = selectedVerificationStatus === "verified";
+  const selectedVerificationLabel = selectedIsVerified
+    ? selectedAccess?.verificationLabel || data.channel.verificationLabel || channelVerificationLabel(selectedChannelType)
+    : `${channelTypeLabel(selectedChannelType)} channel · ${humanize(selectedVerificationStatus)}`;
+  const selectedPublicPath = selectedAccess?.publicPath || data.channel.publicPath || (
+    selectedChannelType === "manufacturer" && selectedIsVerified && selectedPublishingStatus === "active"
+      ? `/manufacturers/${selectedSlug}`
+      : null
+  );
   const youtubeConfigured = Boolean(session?.config?.youtubeOauth ?? session?.config?.youtubeOAuthConfigured ?? session?.config?.youtubeConfigured);
   const credentialVaultConfigured = Boolean(session?.config?.secureCredentialVault);
   const youtubeConnectionReady = youtubeConfigured && credentialVaultConfigured;
@@ -419,7 +474,14 @@ export default function BrandStudioPage() {
     setPlanSchedule("");
     setPlanTitle("");
     setPlanDescription("");
-    window.history.replaceState({}, "", `/brand-studio?channel=${encodeURIComponent(slug)}`);
+    window.history.replaceState({}, "", `${window.location.pathname}?channel=${encodeURIComponent(slug)}#${activeArea}`);
+  };
+
+  const selectArea = (area: StudioArea) => {
+    setActiveArea(area);
+    const url = new URL(window.location.href);
+    url.hash = area;
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   };
 
   const runMutation = async (key: string, action: () => Promise<string | void>) => {
@@ -431,7 +493,7 @@ export default function BrandStudioPage() {
       await loadChannel(selectedSlug);
       if (message) setNotice(message);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Brand Studio could not complete that request.");
+      setError(reason instanceof Error ? reason.message : "Channel Studio could not complete that request.");
     } finally {
       setBusy("");
     }
@@ -458,7 +520,7 @@ export default function BrandStudioPage() {
         method: "PATCH",
         body: JSON.stringify({ visibility, version: link.version }),
       });
-      return visibility === "public" ? "The approved profile link can now appear on the public brand channel." : "The profile link is hidden from public view.";
+      return visibility === "public" ? "The approved profile link can now appear on the public channel." : "The profile link is hidden from public view.";
     });
   };
 
@@ -513,7 +575,7 @@ export default function BrandStudioPage() {
       setManualName("");
       setManualServerUrl("");
       setManualStreamKey("");
-      return "The secure destination was saved. Its stream credentials are sealed and are not shown in Brand Studio.";
+      return "The secure destination was saved. Its stream credentials are sealed and are not shown in Channel Studio.";
     });
   };
 
@@ -623,11 +685,11 @@ export default function BrandStudioPage() {
   };
 
   if (loadingSession) {
-    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><span>Opening private Brand Studio…</span></main>;
+    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><span>Opening private Channel Studio…</span></main>;
   }
 
   if (!session || session.channels.length === 0) {
-    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Brand Studio is not available</h1><p>{error || "This account has no active verified-brand channel."}</p><Link href="/">Return to TNGO TV</Link></main>;
+    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><Link href="/">Return to TNGO TV</Link></main>;
   }
 
   return (
@@ -635,30 +697,28 @@ export default function BrandStudioPage() {
       <aside className="bsRail">
         <Link className="bsBrand" href="/" aria-label="TNGO TV home">
           <img src="/tngo-logo.png" alt="TNGO" />
-          <span>BRAND STUDIO</span>
+          <span>CHANNEL STUDIO</span>
         </Link>
 
         <div className="bsChannelPicker">
-          <label htmlFor="brand-channel">Official channel</label>
-          <select id="brand-channel" value={selectedSlug} onChange={(event) => changeChannel(event.target.value)} disabled={Boolean(busy) || loadingChannel}>
+          <label htmlFor="channel-studio-channel">Your channel</label>
+          <select id="channel-studio-channel" value={selectedSlug} onChange={(event) => changeChannel(event.target.value)} disabled={Boolean(busy) || loadingChannel}>
             {session.channels.map((channel) => <option value={channel.slug} key={channel.id}>{channel.name}</option>)}
           </select>
-          <small><b>✓</b> TNGO Verified Brand</small>
+          <small><b>{selectedIsVerified ? "✓" : "•"}</b> {selectedVerificationLabel}</small>
         </div>
 
-        <nav className="bsNav" aria-label="Brand Studio sections">
-          <a href="#overview">Overview</a>
-          <a href="#upload">Upload media</a>
-          <a href="#library">Media library</a>
-          <a href="#profiles">Public profiles</a>
-          <a href="#connections">Connections</a>
-          <a href="#distribution">Distribution plans</a>
-          <a href="#live">Live &amp; simulcast</a>
+        <nav className="bsNav" aria-label="Channel Studio areas">
+          {studioAreas.map((area) => (
+            <button className={activeArea === area.id ? "current" : ""} type="button" onClick={() => selectArea(area.id)} aria-current={activeArea === area.id ? "page" : undefined} key={area.id}>
+              <span>{area.label}</span><small>{area.description}</small>
+            </button>
+          ))}
         </nav>
 
         <div className="bsRailFoot">
           <span><i /> Private channel workspace</span>
-          <small>{humanize(role)} access</small>
+          <small>{channelRoleLabel(role)}</small>
         </div>
       </aside>
 
@@ -666,39 +726,46 @@ export default function BrandStudioPage() {
         <header className="bsHeader">
           <div>
             <p>OFFICIAL CHANNEL OPERATIONS</p>
-            <h1>{selectedAccess?.name || data.channel.name || "Brand Studio"}</h1>
+            <h1>{selectedAccess?.name || data.channel.name || "Channel Studio"}</h1>
           </div>
           <div className="bsHeaderActions">
             <span className="bsActor"><small>Signed in</small>{actorName(session.actor)}</span>
-            <Link href={`/manufacturers/${selectedSlug}`}>View public channel <b>↗</b></Link>
+            {selectedPublicPath ? <Link href={selectedPublicPath}>View public channel <b>↗</b></Link> : <span className="bsPublicPending">Public channel pending</span>}
           </div>
         </header>
 
         {error && <div className="bsAlert isError" role="alert"><b>Action needed</b><span>{error}</span></div>}
         {notice && <div className="bsAlert isSuccess" role="status"><b>Saved</b><span>{notice}</span></div>}
 
-        <section className="bsTruthBanner" aria-label="Distribution safety status">
-          <div><span>CONTROLLED DISTRIBUTION</span><h2>Plan once. Choose every destination.</h2></div>
-          <p>Brand Studio prepares and screens exact media plans. Nothing is posted, syndicated or made live automatically.</p>
-          <strong>{dispatchEnabled ? "Dispatch controls enabled" : "PLANNING MODE · NOT SENT"}</strong>
-        </section>
+        {activeArea === "overview" && <div className="bsArea" id="overview">
+          <section className="bsTruthBanner" aria-label="Distribution safety status">
+            <div><span>YOUR CHANNEL, ONE WORKSPACE</span><h2>Prepare once. Stay in control.</h2></div>
+            <p>Channel Studio keeps media, artwork, destinations and permissions together. Nothing is posted, syndicated or made live automatically.</p>
+            <strong>{dispatchEnabled ? "Dispatch controls enabled" : "PLANNING MODE · NOT SENT"}</strong>
+          </section>
 
-        <section className="bsMetrics" id="overview" aria-label="Channel overview">
-          <article><span>Channel media</span><strong>{loadingChannel ? "—" : data.media.length}</strong><small>Official-channel records</small></article>
-          <article><span>Ready to plan</span><strong>{loadingChannel ? "—" : readyMedia.length}</strong><small>Validated media only</small></article>
-          <article><span>Public profiles</span><strong>{loadingChannel ? "—" : publicLinks.length}</strong><small>Owner-approved links</small></article>
-          <article><span>Destinations</span><strong>{loadingChannel ? "—" : readyDestinations.length}</strong><small>Reported ready by API</small></article>
-        </section>
+          <section className="bsMetrics" aria-label="Channel overview">
+            <article><span>Channel media</span><strong>{loadingChannel ? "—" : data.media.length}</strong><small>Official-channel records</small></article>
+            <article><span>Ready to plan</span><strong>{loadingChannel ? "—" : readyMedia.length}</strong><small>Validated media only</small></article>
+            <article><span>Public profiles</span><strong>{loadingChannel ? "—" : publicLinks.length}</strong><small>Owner-approved links</small></article>
+            <article><span>Destinations</span><strong>{loadingChannel ? "—" : readyDestinations.length}</strong><small>Reported ready by API</small></article>
+          </section>
 
-        {readyUnsentPlans.length > 0 && (
-          <div className="bsReadyUnsent" role="status"><span>✓</span><div><strong>Screened and ready — not sent</strong><small>{readyUnsentPlans.length} fully confirmed plan{readyUnsentPlans.length === 1 ? "" : "s"} remain under TNGO control.</small></div></div>
-        )}
+          {readyUnsentPlans.length > 0 && (
+            <div className="bsReadyUnsent" role="status"><span>✓</span><div><strong>Screened and ready — not sent</strong><small>{readyUnsentPlans.length} fully confirmed plan{readyUnsentPlans.length === 1 ? "" : "s"} remain under TNGO control.</small></div></div>
+          )}
 
+          <section className="bsOverviewSteps" aria-label="Channel Studio workflow">
+            {studioAreas.slice(1).map((area, index) => <button type="button" onClick={() => selectArea(area.id)} key={area.id}><b>0{index + 1}</b><span>{area.label}<small>{area.description}</small></span><i>→</i></button>)}
+          </section>
+        </div>}
+
+        {activeArea === "content" && <div className="bsArea" id="content">
         {selectedAccess && data.channel.id && (
-          <BrandMediaUploader
+          <ChannelMediaUploader
             key={selectedAccess.id}
             channel={selectedAccess}
-            disclosure={data.channel.officialChannelDisclosure || `From ${selectedAccess.name}'s official channel.`}
+            disclosure={data.channel.officialChannelDisclosure || `From ${selectedAccess.name}’s official channel.`}
             isOwner={Boolean(session.isOwner)}
             onComplete={() => loadChannel(selectedSlug)}
           />
@@ -710,7 +777,7 @@ export default function BrandStudioPage() {
             <span>{data.media.length} media item{data.media.length === 1 ? "" : "s"}</span>
           </div>
           {loadingChannel ? <div className="bsEmpty">Loading the channel library…</div> : data.media.length === 0 ? (
-            <div className="bsEmpty"><b>No media is available in Brand Studio yet.</b><span>TNGO Operations can add verified channel media without publishing or syndicating it.</span></div>
+            <div className="bsEmpty"><b>No media is available in Channel Studio yet.</b><span>TNGO Operations can add verified channel media without publishing or syndicating it.</span></div>
           ) : (
             <div className="bsMediaGrid">
               {data.media.map((media) => {
@@ -733,6 +800,10 @@ export default function BrandStudioPage() {
             </div>
           )}
         </section>
+        </div>}
+
+        {activeArea === "appearance" && <div className="bsArea" id="appearance">
+        <ChannelAppearance channelSlug={selectedSlug} canEdit={canEdit} isOwner={Boolean(session.isOwner)} />
 
         <section className="bsTwoColumn" id="profiles">
           <article className="bsPanel">
@@ -749,7 +820,7 @@ export default function BrandStudioPage() {
                 </div>;
               })}
             </div>
-            <p className="bsFootnote">Only a TNGO owner-approved link can appear on the public brand channel. Account credentials are never displayed here.</p>
+            <p className="bsFootnote">Only a TNGO owner-approved link can appear on the public channel. Account credentials are never displayed here.</p>
           </article>
 
           <form className="bsPanel bsForm" onSubmit={addSocialLink}>
@@ -763,7 +834,9 @@ export default function BrandStudioPage() {
             {!canEdit && <p className="bsFootnote">Viewer access can inspect links but cannot submit changes.</p>}
           </form>
         </section>
+        </div>}
 
+        {activeArea === "distribution" && <div className="bsArea" id="distribution">
         <section className="bsPanel" id="connections">
           <div className="bsPanelHead"><div><p>SECURE DESTINATIONS</p><h2>Connect accounts without exposing credentials.</h2></div><span>{data.connections.length} connection record{data.connections.length === 1 ? "" : "s"}</span></div>
           <div className="bsConnectionGrid">
@@ -795,7 +868,7 @@ export default function BrandStudioPage() {
           {data.destinations.length > 0 && <div className="bsDestinationStrip" aria-label="Available destinations">{data.destinations.map((destination) => <div key={destination.id}><ProviderMark provider={destination.provider} /><span><b>{destination.label || destination.name || humanize(destination.provider)}</b>{safeProfileUrl(destination.profileUrl) ? <a href={safeProfileUrl(destination.profileUrl) || undefined} target="_blank" rel="noreferrer">Review official account ↗</a> : null}<small>{humanize(destination.status)}</small></span>{session.isOwner && destination.status === "pending_review" && <button type="button" onClick={() => reviewDestination(destination)} disabled={Boolean(busy)}>{busy === `destination-${destination.id}` ? "Reviewing…" : "Approve identity"}</button>}</div>)}</div>}
         </section>
 
-        <section className="bsDistribution" id="distribution">
+        <section className="bsDistribution" id="plans">
           <form className="bsPanel bsPlanComposer" onSubmit={createPlan}>
             <div className="bsPanelHead"><div><p>EXACT DISTRIBUTION PLAN</p><h2>Choose the programme and every destination.</h2></div><span>Draft only</span></div>
             <fieldset disabled={!canEdit || Boolean(busy)}>
@@ -836,7 +909,7 @@ export default function BrandStudioPage() {
                 <div className="bsPlanStages">
                   <div className={progress.screened ? "isComplete" : ""}><b>01</b><span>Metadata screening<small>{progress.screened ? "Complete" : "Waiting"}</small></span></div>
                   <div className={progress.approved ? "isComplete" : ""}><b>02</b><span>TNGO owner approval<small>{progress.approved ? "Recorded" : "Waiting"}</small></span></div>
-                  <div className={progress.confirmed ? "isComplete" : ""}><b>03</b><span>Brand final confirmation<small>{progress.confirmed ? "Recorded" : "Waiting"}</small></span></div>
+                  <div className={progress.confirmed ? "isComplete" : ""}><b>03</b><span>Channel final confirmation<small>{progress.confirmed ? "Recorded" : "Waiting"}</small></span></div>
                 </div>
                 {plan.screeningFindings?.some((finding) => finding.code === "MANUAL_ENDPOINT_NOT_EXTERNALLY_VERIFIED") && <div className="bsPlanWarning" role="status"><b>Manual destination warning</b><span>TNGO has securely stored this endpoint, but the provider has not externally verified it. Owner approval records acceptance of this warning; it does not send or start the programme.</span></div>}
                 {!exactDestinationsReady && !new Set(["cancelled", "revoked", "rejected"]).has(plan.status.toLowerCase()) && <div className="bsPlanWarning" role="status"><b>Destination action required</b><span>One or more exact destinations is no longer securely connected. Reconnect it before this plan can advance.</span></div>}
@@ -856,10 +929,35 @@ export default function BrandStudioPage() {
             <i aria-hidden="true">→</i>
             <article><b>03</b><span>Selected destinations</span><small>Cloudflare fans out only to the destinations chosen for that live event.</small></article>
           </div>
-          <div className="bsLiveNote"><strong>Brand Studio does not play a video in the background.</strong><p>Prerecorded programming must be played in real time by OBS or an approved playout system. A live event does not begin simply because a connection or plan exists.</p></div>
+          <div className="bsLiveNote"><strong>Channel Studio does not play a video in the background.</strong><p>Prerecorded programming must be played in real time by OBS or an approved playout system. A live event does not begin simply because a connection or plan exists.</p></div>
         </section>
+        </div>}
 
-        <footer className="bsFooter"><img src="/tngo-logo.png" alt="TNGO" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private verified-brand workspace</span></footer>
+        {activeArea === "team" && <div className="bsArea" id="team">
+          <section className="bsTeamLead">
+            <div><p>CHANNEL-SCOPED ACCESS</p><h2>The right people. Only this channel.</h2><span>Every member signs in individually. Access to this workspace never grants TNGO ownership, newsroom access or another channel&apos;s data.</span></div>
+            <strong>{channelRoleLabel(role)}</strong>
+          </section>
+          <section className="bsTwoColumn bsTeamGrid">
+            <article className="bsPanel">
+              <div className="bsPanelHead"><div><p>CURRENT MEMBERSHIP</p><h2>Your access</h2></div><StatusPill status="active" /></div>
+              <div className="bsTeamMember"><span className="bsTeamAvatar">{actorName(session.actor).slice(0, 1).toUpperCase()}</span><div><b>{actorName(session.actor)}</b><small>{channelRoleLabel(role)} · {selectedAccess?.name || data.channel.name}</small></div></div>
+              <dl className="bsPermissionList">
+                <div><dt>View channel</dt><dd>Allowed</dd></div>
+                <div><dt>Upload and edit</dt><dd>{canEdit ? "Allowed" : "Read only"}</dd></div>
+                <div><dt>Connections and team</dt><dd>{canAdminister ? "Allowed" : "Restricted"}</dd></div>
+                <div><dt>TNGO owner approval</dt><dd>{session.isOwner ? "Allowed" : "Separate"}</dd></div>
+              </dl>
+            </article>
+            <article className="bsPanel bsTeamAccess">
+              <div className="bsPanelHead"><div><p>TEAM MANAGEMENT</p><h2>Invite without sharing passwords.</h2></div></div>
+              <p>Channel administrators can request administrator, editor or viewer access for named people. TNGO keeps every invitation channel-scoped and auditable.</p>
+              {session.isOwner ? <Link href="/studio/channel-access">Manage channel access</Link> : <div className="bsPlanSafety"><b>TNGO controlled</b><span>Ask TNGO Operations to add or change a channel member. Never share a Studio sign-in.</span></div>}
+            </article>
+          </section>
+        </div>}
+
+        <footer className="bsFooter"><img src="/tngo-logo.png" alt="TNGO" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private {selectedIsVerified ? "verified" : "authorised"} {channelTypeLabel(selectedChannelType).toLowerCase()} workspace</span></footer>
       </section>
     </main>
   );

@@ -1,5 +1,4 @@
 import { getD1 } from "../../../../../../db";
-import { launchManufacturerById } from "../../../../../../lib/domain/manufacturer-channels";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import {
@@ -34,20 +33,22 @@ export async function PATCH(request: Request, context: RouteContext) {
     const db = getD1();
     const membership = await db.prepare(`
       SELECT cm.id, cm.channel_id AS channelId, cm.user_email AS userEmail,
-             cm.role, cm.status, cm.version, c.slug AS channelSlug, c.name AS channelName
+             cm.role, cm.status, cm.version, c.slug AS channelSlug, c.name AS channelName,
+             workspace.status AS workspaceStatus
       FROM channel_memberships cm
       JOIN channels c ON c.id = cm.channel_id AND c.organization_id = cm.organization_id
+      JOIN channel_studio_workspaces workspace
+        ON workspace.channel_id = c.id
+       AND workspace.organization_id = c.organization_id
       WHERE cm.id = ? AND cm.organization_id = ?
-        AND c.channel_type = 'manufacturer'
-        AND c.verification_status = 'verified'
-        AND c.publishing_status = 'active'
       LIMIT 1
     `).bind(membershipId, auth.organizationId).first<{
       id: string; channelId: string; userEmail: string; role: string;
       status: string; version: number; channelSlug: string; channelName: string;
+      workspaceStatus: string;
     }>();
-    if (!membership || launchManufacturerById(membership.channelId)?.slug !== membership.channelSlug) {
-      return apiError("MEMBERSHIP_NOT_FOUND", "The founding-channel membership was not found.", 404);
+    if (!membership) {
+      return apiError("MEMBERSHIP_NOT_FOUND", "The channel membership was not found.", 404);
     }
     if (membership.version !== expectedVersion) {
       throw new BrandStudioInputError("MEMBERSHIP_VERSION_CONFLICT", "This membership changed. Refresh and try again.", 409);
@@ -57,6 +58,13 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
     if (action === "resume" && membership.status !== "suspended") {
       throw new BrandStudioInputError("MEMBERSHIP_NOT_SUSPENDED", "Only a suspended membership may be resumed.", 409);
+    }
+    if (action === "resume" && membership.workspaceStatus !== "active") {
+      throw new BrandStudioInputError(
+        "CHANNEL_WORKSPACE_SUSPENDED",
+        "Reactivate the Channel Studio workspace before resuming this membership.",
+        409,
+      );
     }
     if (action === "revoke" && !new Set(["active", "suspended"]).has(membership.status)) {
       throw new BrandStudioInputError("MEMBERSHIP_NOT_REVOCABLE", "Only an active or suspended membership may be revoked.", 409);

@@ -178,6 +178,22 @@ export async function POST(request: Request) {
         `)
         .bind(now, channel.slug),
     ),
+    ...launchManufacturerChannels.map((channel) =>
+      db
+        .prepare(`
+          INSERT OR IGNORE INTO channel_studio_workspaces
+            (channel_id, organization_id, status, template_key, template_version,
+             terms_version, created_by, updated_by, version, created_at, updated_at)
+          SELECT c.id, c.organization_id, 'active', 'standard_channel_v1', 1,
+                 'manufacturer_media_terms_v1', ?, ?, 1, ?, ?
+          FROM channels c
+          WHERE c.organization_id = 'org_tngo' AND c.slug = ?
+            AND c.channel_type = 'manufacturer'
+            AND c.verification_status = 'verified'
+            AND c.publishing_status = 'active'
+        `)
+        .bind(auth.actor, auth.actor, now, now, channel.slug),
+    ),
     db
       .prepare(`
         INSERT OR IGNORE INTO channel_hierarchy

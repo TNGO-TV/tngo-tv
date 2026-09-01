@@ -1,5 +1,4 @@
 import { getD1 } from "../../../../../../db";
-import { launchManufacturerById } from "../../../../../../lib/domain/manufacturer-channels";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import {
@@ -38,10 +37,10 @@ export async function PATCH(request: Request, context: RouteContext) {
         FROM channel_invitations ci
         JOIN channels c
           ON c.id = ci.channel_id AND c.organization_id = ci.organization_id
+        JOIN channel_studio_workspaces workspace
+          ON workspace.channel_id = c.id
+         AND workspace.organization_id = c.organization_id
         WHERE ci.id = ? AND ci.organization_id = ?
-          AND c.channel_type = 'manufacturer'
-          AND c.verification_status = 'verified'
-          AND c.publishing_status = 'active'
         LIMIT 1
       `)
       .bind(invitationId, auth.organizationId)
@@ -55,8 +54,8 @@ export async function PATCH(request: Request, context: RouteContext) {
         channelSlug: string;
         channelName: string;
       }>();
-    if (!invitation || launchManufacturerById(invitation.channelId)?.slug !== invitation.channelSlug) {
-      return apiError("INVITATION_NOT_FOUND", "The founding-channel invitation was not found.", 404);
+    if (!invitation) {
+      return apiError("INVITATION_NOT_FOUND", "The channel invitation was not found.", 404);
     }
     if (invitation.status !== "pending") {
       throw new BrandStudioInputError(
