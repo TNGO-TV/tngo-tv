@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DirectStreamSchemaControl from "./schema-control";
 
 export const metadata = {
   title: "Direct Stream Schema | TNGO TV",
@@ -35,24 +36,7 @@ export default function DirectStreamSchemaPage() {
           This owner-only operation verifies and, only when required, applies the fixed idempotent schema for direct
           Cloudflare Stream uploads. It cannot run arbitrary SQL, publish media or syndicate content.
         </p>
-        <form method="post" action="/api/studio/schema/direct-stream">
-          <button
-            type="submit"
-            style={{
-              minHeight: 48,
-              marginTop: 20,
-              border: 0,
-              background: "#e9282e",
-              color: "white",
-              padding: "0 22px",
-              fontWeight: 900,
-              textTransform: "uppercase",
-              cursor: "pointer",
-            }}
-          >
-            Verify and apply migration 0021
-          </button>
-        </form>
+        <DirectStreamSchemaControl />
         <Link href="/studio" style={{ display: "inline-block", marginTop: 24, color: "#aab6ad" }}>
           Return to operations room
         </Link>

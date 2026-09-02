@@ -409,9 +409,10 @@ test("brand upload route keeps Cloudflare processing private and webhook-driven"
 });
 
 test("owner schema maintenance is fixed, same-origin, transactional and replay-safe", async () => {
-  const [route, page] = await Promise.all([
+  const [route, page, control] = await Promise.all([
     read("app/api/studio/schema/direct-stream/route.ts"),
     read("app/studio/schema/direct-stream/page.tsx"),
+    read("app/studio/schema/direct-stream/schema-control.tsx"),
   ]);
 
   assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
@@ -423,6 +424,9 @@ test("owner schema maintenance is fixed, same-origin, transactional and replay-s
   assert.match(route, /DIRECT_STREAM_SCHEMA_CONFLICT/);
   assert.match(route, /columnConflicts/);
   assert.match(route, /objectConflicts/);
-  assert.match(page, /method="post" action="\/api\/studio\/schema\/direct-stream"/);
+  assert.match(page, /DirectStreamSchemaControl/);
+  assert.match(control, /fetch\("\/api\/studio\/schema\/direct-stream"/);
+  assert.match(control, /method: "POST"/);
+  assert.match(control, /role="status"/);
   assert.doesNotMatch(route, /automatic_publish\s*=\s*1|automatic_syndication\s*=\s*1/);
 });
