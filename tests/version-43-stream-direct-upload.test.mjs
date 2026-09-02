@@ -407,3 +407,22 @@ test("brand upload route keeps Cloudflare processing private and webhook-driven"
   assert.match(stream, /"Tus-Resumable": "1\.0\.0"/);
   assert.match(stream, /"Upload-Creator": "tngo-org_tngo"/);
 });
+
+test("owner schema maintenance is fixed, same-origin, transactional and replay-safe", async () => {
+  const [route, page] = await Promise.all([
+    read("app/api/studio/schema/direct-stream/route.ts"),
+    read("app/studio/schema/direct-stream/page.tsx"),
+  ]);
+
+  assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
+  assert.match(route, /DIRECT_STREAM_MIGRATION\.split\("--> statement-breakpoint"\)/);
+  assert.match(route, /await d1\.batch\(\[/);
+  assert.match(route, /\.\.\.DIRECT_STREAM_STATEMENTS\.map/);
+  assert.match(route, /auditStatement,/);
+  assert.doesNotMatch(route, /\.exec\(DIRECT_STREAM_MIGRATION\)/);
+  assert.match(route, /DIRECT_STREAM_SCHEMA_CONFLICT/);
+  assert.match(route, /columnConflicts/);
+  assert.match(route, /objectConflicts/);
+  assert.match(page, /method="post" action="\/api\/studio\/schema\/direct-stream"/);
+  assert.doesNotMatch(route, /automatic_publish\s*=\s*1|automatic_syndication\s*=\s*1/);
+});
