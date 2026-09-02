@@ -269,6 +269,7 @@ function normalizedSql(value: string | null) {
   return (value ?? "")
     .replace(/[`\"]/g, "")
     .replace(/\s+/g, " ")
+    .replace(/\s*,\s*/g, ",")
     .trim()
     .toLowerCase();
 }
@@ -316,7 +317,7 @@ async function schemaState() {
       return [`schema object ${object.name} has an unexpected type or table`];
     }
     const sql = normalizedSql(object.sql);
-    const missingClauses = expected.sqlIncludes.filter((clause) => !sql.includes(clause));
+    const missingClauses = expected.sqlIncludes.filter((clause) => !sql.includes(normalizedSql(clause)));
     return missingClauses.length > 0 ? [`schema object ${object.name} is missing expected safeguards`] : [];
   });
 
