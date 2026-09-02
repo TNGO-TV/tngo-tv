@@ -24,7 +24,13 @@ type StreamEnvelope<T> = {
   errors?: Array<{ code?: number }>;
 };
 
-type StreamOperation = "LIST" | "COPY" | "GET" | "EDIT" | "TOKEN";
+type StreamOperation = "LIST" | "COPY" | "GET" | "EDIT" | "TOKEN" | "DIRECT" | "DELETE";
+
+export type DirectStreamUpload = {
+  uid: string;
+  uploadUrl: string;
+  expiresAt: string;
+};
 
 function streamConfiguration() {
   const accountId = env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "";
@@ -89,8 +95,140 @@ async function streamRequest<T>(operation: StreamOperation, path: string, init?:
   return envelope.result;
 }
 
-function validStreamUid(value: unknown): value is string {
+export function validStreamUid(value: unknown): value is string {
   return typeof value === "string" && /^[a-f0-9]{32}$/i.test(value);
+}
+
+function base64Utf8(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function directUploadMetadata(entries: Array<[string, string | null]>) {
+  return entries
+    .map(([key, value]) => (value === null ? key : `${key} ${base64Utf8(value)}`))
+    .join(",");
+}
+
+function safeDirectUploadUrl(value: string | null, endpoint: string) {
+  if (!value) throw new Error("STREAM_DIRECT_INVALID_LOCATION");
+  let parsed: URL;
+  try {
+    parsed = new URL(value, endpoint);
+  } catch {
+    throw new Error("STREAM_DIRECT_INVALID_LOCATION");
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  const trustedHost =
+    hostname === "api.cloudflare.com" ||
+    hostname === "upload.videodelivery.net" ||
+    hostname.endsWith(".videodelivery.net");
+  if (
+    parsed.protocol !== "https:" ||
+    parsed.username ||
+    parsed.password ||
+    !trustedHost
+  ) {
+    throw new Error("STREAM_DIRECT_INVALID_LOCATION");
+  }
+  return parsed.toString();
+}
+
+export async function createDirectStreamUpload(input: {
+  assetId: string;
+  filename: string;
+  mimeType: string;
+  byteSize: number;
+  expiresAt: string;
+  maxDurationSeconds?: number;
+}) {
+  if (!/^asset_[a-f0-9-]{20,80}$/i.test(input.assetId)) {
+    throw new Error("STREAM_DIRECT_INVALID_ASSET");
+  }
+  if (!Number.isSafeInteger(input.byteSize) || input.byteSize <= 0) {
+    throw new Error("STREAM_DIRECT_INVALID_LENGTH");
+  }
+  const maximumDuration = input.maxDurationSeconds ?? 14_400;
+  if (!Number.isSafeInteger(maximumDuration) || maximumDuration < 1 || maximumDuration > 36_000) {
+    throw new Error("STREAM_DIRECT_INVALID_DURATION");
+  }
+  const expiry = new Date(input.expiresAt);
+  if (Number.isNaN(expiry.getTime()) || expiry.getTime() <= Date.now()) {
+    throw new Error("STREAM_DIRECT_INVALID_EXPIRY");
+  }
+
+  const { accountId, apiToken } = streamConfiguration();
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/stream?direct_user=true`;
+  const uploadMetadata = directUploadMetadata([
+    ["name", streamAssetName(input.assetId, 1)],
+    ["filetype", input.mimeType],
+    ["requiresignedurls", null],
+    ["allowedorigins", JSON.stringify(["tngotv.com"])],
+    ["maxDurationSeconds", String(maximumDuration)],
+    ["expiry", expiry.toISOString()],
+    ["tngoAssetId", input.assetId],
+    ["tngoAttempt", "1"],
+    ["system", "tngo-tv"],
+    ["originalFilename", input.filename],
+  ]);
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      signal: AbortSignal.timeout(15_000),
+      headers: {
+        authorization: `Bearer ${apiToken}`,
+        "Tus-Resumable": "1.0.0",
+        "Upload-Length": String(input.byteSize),
+        "Upload-Creator": "tngo-org_tngo",
+        "Upload-Metadata": uploadMetadata,
+      },
+    });
+  } catch {
+    throw new Error(streamRequestFailureCode("DIRECT", null));
+  }
+  if (!response.ok) {
+    throw new Error(streamRequestFailureCode("DIRECT", Number(response.headers.get("cf-error-code"))));
+  }
+  const uid = response.headers.get("stream-media-id")?.trim().toLowerCase() ?? "";
+  if (!validStreamUid(uid)) throw new Error("STREAM_DIRECT_INVALID_ASSET");
+  const uploadUrl = safeDirectUploadUrl(response.headers.get("location"), endpoint);
+  return { uid, uploadUrl, expiresAt: expiry.toISOString() } satisfies DirectStreamUpload;
+}
+
+export async function deleteStreamVideo(uid: string) {
+  if (!validStreamUid(uid)) return;
+  await streamRequest<unknown>("DELETE", `/${encodeURIComponent(uid)}`, { method: "DELETE" });
+}
+
+export async function getDirectStreamUploadProgress(uploadUrl: string) {
+  const endpoint = safeDirectUploadUrl(uploadUrl, "https://upload.videodelivery.net/");
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: "HEAD",
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+      headers: { "Tus-Resumable": "1.0.0" },
+    });
+  } catch {
+    throw new Error("STREAM_DIRECT_STATUS_REQUEST_FAILED");
+  }
+  if (!response.ok) throw new Error("STREAM_DIRECT_STATUS_REQUEST_FAILED");
+  const offset = Number(response.headers.get("upload-offset"));
+  const length = Number(response.headers.get("upload-length"));
+  if (
+    !Number.isSafeInteger(offset) ||
+    !Number.isSafeInteger(length) ||
+    offset < 0 ||
+    length <= 0 ||
+    offset > length
+  ) {
+    throw new Error("STREAM_DIRECT_INVALID_STATUS");
+  }
+  return { offset, length };
 }
 
 export function streamVideoReady(video: StreamVideo) {

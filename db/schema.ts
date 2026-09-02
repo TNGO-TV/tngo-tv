@@ -1167,6 +1167,55 @@ export const mediaUploads = sqliteTable(
   ],
 );
 
+export const streamDirectUploads = sqliteTable(
+  "stream_direct_uploads",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    uploadId: text("upload_id")
+      .notNull()
+      .references(() => mediaUploads.id, { onDelete: "restrict" }),
+    assetId: text("asset_id")
+      .notNull()
+      .references(() => mediaAssets.id, { onDelete: "restrict" }),
+    mediaId: text("media_id")
+      .notNull()
+      .references(() => officialChannelMedia.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull().default("cloudflare_stream"),
+    providerAssetId: text("provider_asset_id").notNull(),
+    uploadUrl: text("upload_url").notNull(),
+    uploadLength: integer("upload_length").notNull(),
+    reservedDurationSeconds: integer("reserved_duration_seconds").notNull(),
+    status: text("status").notNull().default("provisioned"),
+    expiresAt: text("expires_at").notNull(),
+    transferredAt: text("transferred_at"),
+    failureCode: text("failure_code"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("stream_direct_uploads_upload_unique").on(table.uploadId),
+    uniqueIndex("stream_direct_uploads_asset_unique").on(table.assetId),
+    uniqueIndex("stream_direct_uploads_media_unique").on(table.mediaId),
+    uniqueIndex("stream_direct_uploads_provider_asset_unique").on(
+      table.provider,
+      table.providerAssetId,
+    ),
+    index("stream_direct_uploads_channel_status_idx").on(
+      table.channelId,
+      table.status,
+      table.createdAt,
+    ),
+    index("stream_direct_uploads_status_expiry_idx").on(table.status, table.expiresAt),
+  ],
+);
+
 export const mediaAssetEvents = sqliteTable(
   "media_asset_events",
   {

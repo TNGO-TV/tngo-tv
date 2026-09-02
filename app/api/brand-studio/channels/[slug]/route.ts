@@ -76,21 +76,66 @@ export async function GET(request: Request, context: RouteContext) {
                  omp.card_artwork_path AS artworkUrl,
                  ocmp.playback_status AS playbackStatus,
                  mpj.status AS processingStatus,
+                 mu.id AS uploadId,
+                 mu.rights_owner AS rightsOwner,
+                 mu.rights_confirmed AS rightsConfirmed,
+                 mu.music_rights_status AS musicRightsStatus,
+                 mu.public_release_confirmed AS publicReleaseConfirmed,
+                 (SELECT MAX(declaration_version) FROM media_rights_declarations rights
+                  WHERE rights.upload_id = mu.id AND rights.organization_id = mu.organization_id)
+                    AS rightsDeclarationVersion,
+                 CASE WHEN EXISTS (
+                   SELECT 1 FROM stream_direct_uploads direct_identity
+                   WHERE direct_identity.upload_id = mu.id
+                     AND direct_identity.organization_id = mu.organization_id
+                     AND direct_identity.media_id = ocm.id
+                     AND direct_identity.asset_id = ma.id
+                 ) THEN 1 ELSE 0 END AS directStream,
                  CASE
                    WHEN ocm.media_kind = 'video'
-                    AND mu.status = 'archive_validated'
-                    AND mu.archive_verification_status = 'verified'
-                    AND mu.rights_confirmed = 1
-                    AND mu.public_release_confirmed = 1
                     AND (
-                      LENGTH(ma.sha256) = 64
-                      OR LENGTH(mu.integrity_manifest_sha256) = 64
+                      (
+                        ma.archive_provider = 'r2_owned'
+                        AND mu.status = 'archive_validated'
+                        AND mu.archive_verification_status = 'verified'
+                        AND (
+                          LENGTH(ma.sha256) = 64
+                          OR LENGTH(mu.integrity_manifest_sha256) = 64
+                        )
+                      )
+                      OR
+                      (
+                        ma.archive_provider = 'cloudflare_stream'
+                        AND ma.video_provider = 'cloudflare_stream'
+                        AND LENGTH(ma.provider_asset_id) = 32
+                        AND ma.status = 'ready'
+                        AND mpj.status = 'ready'
+                        AND ocmp.playback_status = 'stream_ready'
+                         AND EXISTS (
+                           SELECT 1 FROM stream_direct_uploads direct
+                           WHERE direct.upload_id = mu.id
+                             AND direct.organization_id = mu.organization_id
+                             AND direct.provider_asset_id = ma.provider_asset_id
+                             AND mu.status = 'complete'
+                             AND mu.archive_verification_status = 'provider_managed'
+                             AND mu.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
+                             AND direct.status = 'ready'
+                         )
+                      )
                     )
-                    AND ocm.automatic_publish = 0
+                     AND mu.rights_confirmed = 1
+                     AND mu.public_release_confirmed = 1
+                     AND mu.music_rights_status IN ('none', 'owned', 'licensed')
+                     AND ocm.automatic_publish = 0
                     AND ocm.automatic_syndication = 0
                    THEN 1 ELSE 0
                  END AS distributionReady,
                  CASE
+                   WHEN ma.archive_provider = 'cloudflare_stream' AND mpj.status = 'ready'
+                    THEN 'stream_ready'
+                   WHEN ma.archive_provider = 'cloudflare_stream' AND mpj.status IN ('provider_error', 'failed')
+                    THEN 'provider_error'
+                   WHEN ma.archive_provider = 'cloudflare_stream' THEN 'stream_processing'
                    WHEN mu.archive_verification_status = 'verified' THEN 'verified'
                    WHEN ocm.archive_asset_id IS NULL THEN 'awaiting_archive'
                    ELSE 'validating'

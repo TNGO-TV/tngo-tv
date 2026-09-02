@@ -119,6 +119,30 @@ function createStreamStateHarness({
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE stream_direct_uploads (
+      upload_id TEXT PRIMARY KEY,
+      organization_id TEXT NOT NULL,
+      asset_id TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      provider_asset_id TEXT NOT NULL,
+      status TEXT NOT NULL,
+      transferred_at TEXT,
+      failure_code TEXT,
+      version INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE media_uploads (
+      id TEXT PRIMARY KEY,
+      organization_id TEXT NOT NULL,
+      asset_id TEXT NOT NULL,
+      status TEXT NOT NULL,
+      byte_size INTEGER NOT NULL,
+      uploaded_bytes INTEGER NOT NULL DEFAULT 0,
+      completed_at TEXT,
+      failure_code TEXT,
+      version INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT NOT NULL
+    );
     CREATE TABLE audit_events (
       id TEXT PRIMARY KEY,
       organization_id TEXT NOT NULL,
@@ -295,7 +319,7 @@ function webhookTargetsCurrentAttempt(current, event) {
 
 test("a webhook from an old Stream attempt is ignored after retry advances the lease", () => {
   assert.match(webhookSource, /AND mpj\.attempts = \?[\s\S]*?ma\.provider_asset_id = \?[\s\S]*?ma\.status <> 'ready'/);
-  assert.match(webhookSource, /\.bind\(metadataAttempt, payload\.uid, metadataAssetId\)/);
+  assert.match(webhookSource, /\.bind\(payload\.uid, payload\.uid, payload\.uid, metadataAttempt, payload\.uid, metadataAssetId\)/);
   assert.match(webhookSource, /target\.assetId !== metadataAssetId/);
 
   const oldUid = "33333333333333333333333333333333";

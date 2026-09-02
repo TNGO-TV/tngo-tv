@@ -5,6 +5,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { channelTypeLabel, channelVerificationLabel } from "../../lib/domain/channel-studio";
 import ChannelAppearance from "./channel-appearance";
 import ChannelMediaUploader from "./brand-media-uploader";
+import BrandMediaRightsEditor from "./brand-media-rights-editor";
+import BrandMediaPrivatePreview from "./brand-media-private-preview";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 type StudioArea = "overview" | "content" | "appearance" | "distribution" | "team";
@@ -65,6 +67,13 @@ type MediaRecord = {
   thumbnailUrl?: string | null;
   posterUrl?: string | null;
   artworkUrl?: string | null;
+  uploadId?: string | null;
+  rightsOwner?: string | null;
+  rightsConfirmed?: boolean | number | null;
+  musicRightsStatus?: string | null;
+  publicReleaseConfirmed?: boolean | number | null;
+  rightsDeclarationVersion?: number | null;
+  directStream?: boolean | number | null;
 };
 
 type SocialLinkRecord = {
@@ -213,8 +222,9 @@ function formatDate(value: string | null | undefined) {
 
 function formatDuration(seconds: number | null | undefined) {
   if (!seconds || seconds < 1) return null;
-  const minutes = Math.floor(seconds / 60);
-  const remainder = Math.round(seconds % 60);
+  const rounded = Math.round(seconds);
+  const minutes = Math.floor(rounded / 60);
+  const remainder = rounded % 60;
   return `${minutes}:${String(remainder).padStart(2, "0")}`;
 }
 
@@ -243,6 +253,21 @@ function isReadyMedia(media: MediaRecord) {
   const archive = String(media.archiveStatus || "").toLowerCase();
   const processing = String(media.processingStatus || media.playbackStatus || "").toLowerCase();
   return ["ready", "verified", "validated"].includes(archive) && ["ready", "completed", "stream_ready"].includes(processing);
+}
+
+function mediaProviderFailed(media: MediaRecord) {
+  return [media.archiveStatus, media.processingStatus, media.playbackStatus]
+    .some((value) => new Set(["provider_error", "processing_failed", "stream_error", "failed"])
+      .has(value?.toLowerCase() ?? ""));
+}
+
+function mediaStillProcessing(media: MediaRecord) {
+  if (!media.directStream || mediaProviderFailed(media)) return false;
+  return !(
+    media.archiveStatus === "stream_ready" &&
+    media.processingStatus === "ready" &&
+    media.playbackStatus === "stream_ready"
+  );
 }
 
 function isAvailableDestination(destination: DestinationRecord) {
@@ -290,9 +315,10 @@ function ProviderMark({ provider }: { provider: string }) {
 
 function StatusPill({ status }: { status: string }) {
   const normalized = status.toLowerCase();
-  const good = ["ready", "connected", "active", "enabled", "available", "public", "approved", "confirmed", "screened", "verified"].includes(normalized);
+  const good = ["ready", "playback_ready", "connected", "active", "enabled", "available", "public", "approved", "confirmed", "screened", "verified"].includes(normalized);
   const caution = ["pending_review", "submitted", "warning", "draft", "screening"].includes(normalized);
-  return <span className={`bsStatus ${good ? "isGood" : caution ? "isCaution" : ""}`}>{humanize(status)}</span>;
+  const failed = ["provider_error", "processing_failed", "stream_error", "failed"].includes(normalized);
+  return <span className={`bsStatus ${good ? "isGood" : caution ? "isCaution" : failed ? "isError" : ""}`}>{humanize(status)}</span>;
 }
 
 export default function BrandStudioPage() {
@@ -325,11 +351,14 @@ export default function BrandStudioPage() {
   const [planTitle, setPlanTitle] = useState("");
   const [planDescription, setPlanDescription] = useState("");
 
-  const loadChannel = useCallback(async (slug: string) => {
+  const loadChannel = useCallback(async (slug: string, options: { silent?: boolean } = {}) => {
     if (!slug) return;
+    const silent = options.silent === true;
     const sequence = ++loadSequence.current;
-    setLoadingChannel(true);
-    setError("");
+    if (!silent) {
+      setLoadingChannel(true);
+      setError("");
+    }
     try {
       const payload = await requestJson<ChannelPayload>(`/api/brand-studio/channels/${encodeURIComponent(slug)}`);
       if (sequence !== loadSequence.current) return;
@@ -343,10 +372,12 @@ export default function BrandStudioPage() {
       });
     } catch (reason) {
       if (sequence !== loadSequence.current) return;
-      setData(emptyChannel);
-      setError(reason instanceof Error ? reason.message : "This channel could not be loaded.");
+      if (!silent) {
+        setData(emptyChannel);
+        setError(reason instanceof Error ? reason.message : "This channel could not be loaded.");
+      }
     } finally {
-      if (sequence === loadSequence.current) setLoadingChannel(false);
+      if (sequence === loadSequence.current && !silent) setLoadingChannel(false);
     }
   }, []);
 
@@ -411,6 +442,20 @@ export default function BrandStudioPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (selectedSlug) void loadChannel(selectedSlug);
   }, [loadChannel, selectedSlug]);
+
+  useEffect(() => {
+    if (
+      activeArea !== "content" ||
+      !selectedSlug ||
+      !data.media.some(mediaStillProcessing)
+    ) {
+      return;
+    }
+    const statusTimer = window.setInterval(() => {
+      void loadChannel(selectedSlug, { silent: true });
+    }, 15_000);
+    return () => window.clearInterval(statusTimer);
+  }, [activeArea, data.media, loadChannel, selectedSlug]);
 
   const selectedAccess = useMemo(
     () => session?.channels.find((channel) => channel.slug === selectedSlug) || null,
@@ -774,7 +819,10 @@ export default function BrandStudioPage() {
         <section className="bsPanel bsLibrary" id="library">
           <div className="bsPanelHead">
             <div><p>CHANNEL LIBRARY</p><h2>Know what is ready before you plan.</h2></div>
-            <span>{data.media.length} media item{data.media.length === 1 ? "" : "s"}</span>
+            <div className="bsLibraryHeadActions">
+              <span>{data.media.length} media item{data.media.length === 1 ? "" : "s"}</span>
+              <button type="button" onClick={() => void loadChannel(selectedSlug, { silent: true })}>Refresh status</button>
+            </div>
           </div>
           {loadingChannel ? <div className="bsEmpty">Loading the channel library…</div> : data.media.length === 0 ? (
             <div className="bsEmpty"><b>No media is available in Channel Studio yet.</b><span>TNGO Operations can add verified channel media without publishing or syndicating it.</span></div>
@@ -784,17 +832,51 @@ export default function BrandStudioPage() {
                 const artwork = safeArtwork(media);
                 const ready = isReadyMedia(media);
                 const kind = (media.mediaKind || media.kind || "video").toLowerCase();
+                const isVideo = kind.includes("video") || kind === "film";
+                const providerFailed = mediaProviderFailed(media);
+                const privatePlaybackReady = Boolean(media.directStream) &&
+                  media.releaseStatus === "draft_only" &&
+                  media.playbackStatus === "stream_ready" &&
+                  media.processingStatus === "ready";
+                const status = providerFailed
+                  ? "provider_error"
+                  : ready
+                    ? "ready"
+                    : privatePlaybackReady
+                      ? "playback_ready"
+                      : "preparing";
                 return <article className="bsMediaCard" key={media.id}>
                   <div className="bsMediaArt">
                     {artwork ? <img src={artwork} alt="" /> : <span>{kind.includes("image") ? "IMAGE" : "FILM"}</span>}
-                    {kind.includes("video") || kind === "film" ? <i className="bsPlayMark" aria-label="Video">▶</i> : <i className="bsImageMark" aria-label="Image">▣</i>}
+                    {isVideo && privatePlaybackReady ? (
+                      <BrandMediaPrivatePreview
+                        channelSlug={selectedSlug}
+                        mediaId={media.id}
+                        title={media.title}
+                        artwork={artwork}
+                        disclosure={data.channel.officialChannelDisclosure || `From ${selectedAccess?.name || data.channel.name}’s official channel.`}
+                      />
+                    ) : isVideo ? <i className="bsPlayMark" aria-label="Video">▶</i> : <i className="bsImageMark" aria-label="Image">▣</i>}
                     {formatDuration(media.durationSeconds) && <small>{formatDuration(media.durationSeconds)}</small>}
                   </div>
                   <div className="bsMediaBody">
-                    <div><span>{humanize(media.orientation || kind)}</span><StatusPill status={ready ? "ready" : "preparing"} /></div>
+                    <div><span>{humanize(media.orientation || kind)}</span><StatusPill status={status} /></div>
                     <h3>{media.title}</h3>
-                    <p>{ready ? "Available for an exact distribution plan." : "Not selectable until its media checks are complete."}</p>
+                    <p>{providerFailed
+                      ? "Cloudflare could not prepare this film. Select the original above to open a fresh private transfer."
+                      : ready
+                        ? "Available for a provider-locked distribution plan."
+                        : privatePlaybackReady
+                          ? "Private playback is ready. Complete the remaining rights checks before distribution planning."
+                          : "Cloudflare is preparing private playback. This status refreshes automatically."}</p>
                   </div>
+                  {canAdminister && Boolean(media.directStream) && media.releaseStatus === "draft_only" && (
+                    <BrandMediaRightsEditor
+                      media={media}
+                      disclosure={data.channel.officialChannelDisclosure || `From ${selectedAccess?.name || data.channel.name}’s official channel.`}
+                      onComplete={() => loadChannel(selectedSlug)}
+                    />
+                  )}
                 </article>;
               })}
             </div>

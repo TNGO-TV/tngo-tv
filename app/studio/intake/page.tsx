@@ -47,6 +47,7 @@ type UploadSummary = {
   processingStatus?: string | null;
   processingProvider?: string | null;
   processingErrorCode?: string | null;
+  directStream?: number;
   attachedMediaId?: string | null;
   attachedMediaTitle?: string | null;
   attachedInclusionStatus?: string | null;
@@ -222,7 +223,7 @@ export default function MediaIntakePage() {
     .filter((upload) => new Set(["submitting", "processing"]).has(upload.processingStatus ?? ""))
     .map((upload) =>
       upload.processingJobId
-        ? `${upload.processingStatus}:${upload.processingJobId}`
+        ? `${upload.directStream ? "direct" : "legacy"}:${upload.processingStatus}:${upload.processingJobId}`
         : "",
     )
     .filter(Boolean)
@@ -234,7 +235,8 @@ export default function MediaIntakePage() {
     const refresh = async () => {
       await Promise.allSettled(
         jobs.map((entry) => {
-          const [status, jobId] = entry.split(":", 2);
+          const [source, status, jobId] = entry.split(":", 3);
+          if (source === "direct") return Promise.resolve();
           const action = status === "submitting" ? "submit" : "reconcile";
           return fetch(`/api/studio/media-processing/${encodeURIComponent(jobId)}/${action}`, {
             method: "POST",
@@ -949,6 +951,7 @@ export default function MediaIntakePage() {
                     upload.failureCode === "archive_metadata_mismatch";
                   const selectedCandidate = upload.targetMediaId ?? "";
                   const canSubmit =
+                    !upload.directStream &&
                     Boolean(upload.attachedMediaId) &&
                     Boolean(upload.processingJobId) &&
                     new Set(["awaiting_provider", "awaiting_public_approval", "provider_error", "failed"]).has(upload.processingStatus ?? "");
@@ -965,6 +968,13 @@ export default function MediaIntakePage() {
                     new Set(["unconfirmed", "none", "owned", "licensed"]).has(rightsDraft.musicRightsStatus) &&
                     rightsDraft.rightsOwner.trim().length >= 2 &&
                     rightsDraft.commercialDisclosure.trim().length >= 2;
+                  const canReviewRights =
+                    new Set(["blocked_rights", "awaiting_archive_verification", "awaiting_provider", "awaiting_public_approval"]).has(upload.processingStatus ?? "") ||
+                    (Boolean(upload.directStream) &&
+                      upload.archiveVerificationStatus === "provider_managed" &&
+                      upload.attachedInclusionStatus === "included_private" &&
+                      upload.attachedReleaseStatus === "draft_only" &&
+                      new Set(["processing", "ready", "provider_error"]).has(upload.processingStatus ?? ""));
                   return (
                     <article key={upload.id} className={activeUploadId === upload.id ? "active" : ""}>
                       <div className="queueTop"><span>{upload.manufacturerName} · {upload.channelVerification === "verified" ? "✓ verified brand" : "verification pending"}</span><i className={upload.status}>{display(upload.status)}</i></div>
@@ -974,12 +984,12 @@ export default function MediaIntakePage() {
                       <small>{uploadedPartCount} / {upload.totalParts} verified parts</small>
                       {upload.processingStatus && <div className="processingState"><b>PROCESSING</b><span>{display(upload.processingStatus)}</span></div>}
                       {upload.processingErrorCode && <small className="queueErrorCode">Safe retry code: {upload.processingErrorCode}</small>}
-                      {new Set(["blocked_rights", "awaiting_archive_verification", "awaiting_provider", "awaiting_public_approval"]).has(upload.processingStatus ?? "") && (
+                      {canReviewRights && (
                         <details className="rightsRevision">
                           <summary>Review rights declaration</summary>
-                          <p>Confirm, correct or revoke these declarations before Stream submission begins. Every save creates a new immutable revision.</p>
+                          <p>Confirm, correct or revoke these declarations while the film remains a private draft. Every save creates a new immutable revision.</p>
                           <label>Rights owner<input value={rightsDraft.rightsOwner} maxLength={160} onChange={(event) => updateRightsDraft(upload, { rightsOwner: event.target.value })} /></label>
-                          <label>Viewer-facing disclosure<textarea value={rightsDraft.commercialDisclosure} maxLength={2000} rows={3} onChange={(event) => updateRightsDraft(upload, { commercialDisclosure: event.target.value })} /></label>
+                          <label>Canonical viewer disclosure<textarea value={rightsDraft.commercialDisclosure} maxLength={2000} rows={3} readOnly /></label>
                           <label>Music and audio rights<select value={rightsDraft.musicRightsStatus} onChange={(event) => updateRightsDraft(upload, { musicRightsStatus: event.target.value })}><option value="unconfirmed">Not yet confirmed</option><option value="none">No third-party music</option><option value="owned">Owned by rights holder</option><option value="licensed">Licensed for TNGO distribution</option></select></label>
                           <label className="checkRow"><input type="checkbox" checked={rightsDraft.rightsConfirmed} onChange={(event) => updateRightsDraft(upload, { rightsConfirmed: event.target.checked })} /><span>Written authority covers TNGO hosting, transcoding and streaming.</span></label>
                           <label className="checkRow"><input type="checkbox" checked={rightsDraft.publicReleaseConfirmed} onChange={(event) => updateRightsDraft(upload, { publicReleaseConfirmed: event.target.checked })} /><span>The rights holder confirms this exact version for the public founding preview.</span></label>
@@ -1013,15 +1023,16 @@ export default function MediaIntakePage() {
                         </button>
                       )}
                       {new Set(["submitting", "processing"]).has(upload.processingStatus ?? "") && (
-                        <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes about every 90 seconds.</small><button type="button" disabled={working} onClick={() => void reconcileStream(upload)}>Refresh Stream status</button></div>
+                        <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes about every 90 seconds.</small><button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Refresh Stream status</button></div>
                       )}
                       {upload.processingStatus === "ready" && upload.streamAccessPolicy !== "signed_required" && (
                         <div className="streamRefresh">
                           <small>The rendition is ready. Confirm signed tngotv.com playback before public use.</small>
-                          <button type="button" disabled={working} onClick={() => void reconcileStream(upload)}>Secure TNGO playback</button>
+                          <button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Secure TNGO playback</button>
                         </div>
                       )}
                       {upload.processingStatus === "ready" && upload.streamAccessPolicy === "signed_required" && <small className="streamReady">TNGO PLAYER READY · SIGNED</small>}
+                      {upload.directStream && upload.processingStatus === "provider_error" && <small className="queueErrorCode">Cloudflare could not prepare this film. Re-upload the original to open a fresh private Stream session.</small>}
                       {canReverifyArchive && (
                         <div className="queueActions">
                           <small>The stored master can be checked again against its canonical R2 metadata.</small>

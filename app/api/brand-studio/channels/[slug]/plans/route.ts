@@ -23,8 +23,15 @@ type MediaRow = {
   id: string;
   title: string;
   archiveAssetId: string;
+  archiveProvider: string;
   archiveSha256: string | null;
   integrityManifestSha256: string | null;
+  providerAssetId: string | null;
+  providerUploadId: string | null;
+  directStatus: string | null;
+  assetStatus: string;
+  processingStatus: string | null;
+  playbackStatus: string | null;
   archiveByteSize: number;
   durationMs: number | null;
   orientation: string;
@@ -83,8 +90,15 @@ export async function POST(request: Request, context: RouteContext) {
     const media = await db
       .prepare(`
         SELECT ocm.id, ocm.title, ocm.archive_asset_id AS archiveAssetId,
+               ma.archive_provider AS archiveProvider,
                ma.sha256 AS archiveSha256,
                mu.integrity_manifest_sha256 AS integrityManifestSha256,
+               ma.provider_asset_id AS providerAssetId,
+               mu.provider_upload_id AS providerUploadId,
+               direct.status AS directStatus,
+               ma.status AS assetStatus,
+               mpj.status AS processingStatus,
+               playback.playback_status AS playbackStatus,
                ma.byte_size AS archiveByteSize,
                COALESCE(ocm.duration_ms, ma.duration_ms) AS durationMs,
                ocm.orientation, mu.status AS uploadStatus,
@@ -102,6 +116,16 @@ export async function POST(request: Request, context: RouteContext) {
          AND mu.channel_id = ocm.channel_id
          AND mu.target_media_id = ocm.id
          AND mu.asset_id = ocm.archive_asset_id
+        LEFT JOIN media_processing_jobs mpj
+          ON mpj.asset_id = ma.id AND mpj.organization_id = ma.organization_id
+         AND mpj.job_type = 'adaptive_package'
+        LEFT JOIN official_channel_media_playback playback
+          ON playback.media_id = ocm.id
+        LEFT JOIN stream_direct_uploads direct
+          ON direct.upload_id = mu.id AND direct.organization_id = mu.organization_id
+         AND direct.channel_id = mu.channel_id AND direct.asset_id = mu.asset_id
+         AND direct.media_id = mu.target_media_id AND direct.provider = 'cloudflare_stream'
+         AND direct.provider_asset_id = ma.provider_asset_id
         WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo'
           AND ocm.channel_id = ? AND ocm.media_kind = 'video'
           AND ocm.inclusion_status IN ('included_private', 'included_public')
@@ -114,7 +138,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (!media || !isMediaReady(media)) {
       throw new BrandStudioInputError(
         "PLAN_MEDIA_NOT_READY",
-        "This film is not archive-validated and rights-ready for distribution planning.",
+        "This film is not privately prepared and rights-ready for distribution planning.",
         409,
       );
     }
@@ -203,12 +227,21 @@ export async function POST(request: Request, context: RouteContext) {
         title: media.title,
         archiveAssetId: media.archiveAssetId,
         archiveSha256: media.archiveSha256,
-        archiveIntegrity: {
-          scheme: media.archiveSha256
-            ? "sha256_full_object"
-            : "sha256_ordered_part_manifest",
-          digest: media.archiveSha256 ?? media.integrityManifestSha256,
-        },
+        archiveIntegrity: media.archiveProvider === "cloudflare_stream"
+          ? null
+          : {
+              scheme: media.archiveSha256
+                ? "sha256_full_object"
+                : "sha256_ordered_part_manifest",
+              digest: media.archiveSha256 ?? media.integrityManifestSha256,
+            },
+        providerCustody: media.archiveProvider === "cloudflare_stream"
+          ? {
+              scheme: "cloudflare_stream_asset_uid",
+              providerAssetId: media.providerAssetId,
+              uploadTransport: "tus",
+            }
+          : null,
         archiveByteSize: media.archiveByteSize,
         durationMs: media.durationMs,
         orientation: media.orientation,
@@ -402,17 +435,31 @@ function normalizeSchedule(value: string | null | undefined) {
 }
 
 function isMediaReady(media: MediaRow) {
-  return (
+  const providerReady =
+    media.archiveProvider === "cloudflare_stream" &&
+    media.uploadStatus === "complete" &&
+    media.archiveVerificationStatus === "provider_managed" &&
+    media.assetStatus === "ready" &&
+    media.processingStatus === "ready" &&
+    media.playbackStatus === "stream_ready" &&
+    media.directStatus === "ready" &&
+    typeof media.providerAssetId === "string" &&
+    /^[a-f0-9]{32}$/.test(media.providerAssetId) &&
+    media.providerUploadId === `stream-tus:${media.providerAssetId}`;
+  const archiveReady =
+    media.archiveProvider === "r2_owned" &&
     media.uploadStatus === "archive_validated" &&
     media.archiveVerificationStatus === "verified" &&
+    ((typeof media.archiveSha256 === "string" && /^[a-f0-9]{64}$/.test(media.archiveSha256)) ||
+      (typeof media.integrityManifestSha256 === "string" &&
+        /^[a-f0-9]{64}$/.test(media.integrityManifestSha256)));
+  return (
+    (archiveReady || providerReady) &&
     Boolean(media.rightsConfirmed) &&
     Boolean(media.publicReleaseConfirmed) &&
     new Set(["none", "owned", "licensed"]).has(media.musicRightsStatus) &&
     !media.automaticPublish &&
     !media.automaticSyndication &&
-    ((typeof media.archiveSha256 === "string" && /^[a-f0-9]{64}$/.test(media.archiveSha256)) ||
-      (typeof media.integrityManifestSha256 === "string" &&
-        /^[a-f0-9]{64}$/.test(media.integrityManifestSha256))) &&
     Number(media.archiveByteSize) > 0
   );
 }

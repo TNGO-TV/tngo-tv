@@ -60,6 +60,7 @@ export async function persistStreamVideoState(
               ELSE ? END,
             updated_at = ?
         WHERE id = ? AND organization_id = ?
+          AND status <> 'upload_aborted'
           AND (provider_asset_id IS NULL OR provider_asset_id = ? OR provider_asset_id = ?)
       `)
       .bind(
@@ -106,6 +107,7 @@ export async function persistStreamVideoState(
           AND EXISTS (
             SELECT 1 FROM media_assets ma
             WHERE ma.id = ? AND ma.organization_id = ?
+              AND ma.status <> 'upload_aborted'
               AND (ma.status = 'ready' OR ma.provider_asset_id = ?)
           )
       `)
@@ -135,6 +137,7 @@ export async function persistStreamVideoState(
         WHERE EXISTS (
           SELECT 1 FROM media_assets ma
           WHERE ma.id = ? AND ma.organization_id = ?
+            AND ma.status <> 'upload_aborted'
             AND (ma.status = 'ready' OR ma.provider_asset_id = ?)
         )
         ON CONFLICT(media_id) DO UPDATE SET
@@ -173,6 +176,76 @@ export async function persistStreamVideoState(
         target.assetId,
         target.organizationId,
         video.uid,
+        target.assetId,
+        target.organizationId,
+        video.uid,
+      ),
+    db
+      .prepare(`
+        UPDATE stream_direct_uploads
+        SET status = CASE
+              WHEN status = 'ready' THEN status
+              WHEN status = 'provider_error' AND ? = 'processing' THEN status
+              WHEN ? = 'ready' THEN 'ready'
+              WHEN ? = 'provider_error' THEN 'provider_error'
+              ELSE 'processing' END,
+            transferred_at = COALESCE(transferred_at, ?),
+            failure_code = CASE
+              WHEN ? = 'provider_error' THEN ?
+              WHEN ? = 'ready' THEN NULL
+              ELSE failure_code END,
+            updated_at = ?, version = version + 1
+        WHERE asset_id = ? AND organization_id = ?
+          AND provider = 'cloudflare_stream' AND provider_asset_id = ?
+          AND status <> 'expired'
+      `)
+      .bind(
+        state.jobStatus,
+        state.jobStatus,
+        state.jobStatus,
+        now,
+        state.jobStatus,
+        state.errorCode,
+        state.jobStatus,
+        now,
+        target.assetId,
+        target.organizationId,
+        video.uid,
+      ),
+    db
+      .prepare(`
+        UPDATE media_uploads
+        SET status = CASE
+              WHEN status = 'complete' THEN status
+              WHEN status = 'processing_failed' AND ? = 'processing' THEN status
+              WHEN ? = 'ready' THEN 'complete'
+              WHEN ? = 'provider_error' THEN 'processing_failed'
+              ELSE 'processing' END,
+            uploaded_bytes = byte_size,
+            completed_at = COALESCE(completed_at, ?),
+            failure_code = CASE
+              WHEN ? = 'provider_error' THEN ?
+              WHEN ? = 'ready' THEN NULL
+              ELSE failure_code END,
+            updated_at = ?, version = version + 1
+        WHERE asset_id = ? AND organization_id = ?
+          AND status NOT IN ('aborting', 'aborted')
+          AND EXISTS (
+            SELECT 1 FROM stream_direct_uploads direct
+            WHERE direct.upload_id = media_uploads.id
+              AND direct.organization_id = media_uploads.organization_id
+              AND direct.provider_asset_id = ?
+          )
+      `)
+      .bind(
+        state.jobStatus,
+        state.jobStatus,
+        state.jobStatus,
+        now,
+        state.jobStatus,
+        state.errorCode,
+        state.jobStatus,
+        now,
         target.assetId,
         target.organizationId,
         video.uid,

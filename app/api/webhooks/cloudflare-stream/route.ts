@@ -121,9 +121,28 @@ export async function POST(request: Request) {
       JOIN media_uploads mu
         ON mu.asset_id = ma.id AND mu.organization_id = ma.organization_id
        AND mu.target_media_id = ocm.id
-       AND mu.status = 'archive_validated'
-       AND mu.archive_verification_status = 'verified'
-       AND mu.archive_verified_at IS NOT NULL
+       AND (
+         (
+           ma.archive_provider = 'r2_owned'
+           AND mu.status = 'archive_validated'
+           AND mu.archive_verification_status = 'verified'
+           AND mu.archive_verified_at IS NOT NULL
+         )
+         OR
+         (
+           ma.archive_provider = 'cloudflare_stream'
+           AND ma.video_provider = 'cloudflare_stream'
+           AND ma.provider_asset_id = ?
+           AND mu.provider_upload_id = 'stream-tus:' || ?
+           AND EXISTS (
+             SELECT 1 FROM stream_direct_uploads direct
+             WHERE direct.upload_id = mu.id
+               AND direct.organization_id = mu.organization_id
+               AND direct.provider_asset_id = ?
+               AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error')
+           )
+         )
+       )
       WHERE ma.organization_id = 'org_tngo'
         AND mpj.attempts = ?
         AND (
@@ -132,7 +151,7 @@ export async function POST(request: Request) {
         )
       LIMIT 1
     `)
-    .bind(metadataAttempt, payload.uid, metadataAssetId)
+    .bind(payload.uid, payload.uid, payload.uid, metadataAttempt, payload.uid, metadataAssetId)
     .first<StreamTarget>();
   if (!target) return Response.json({ accepted: true, ignored: true }, { status: 202 });
   if (target.assetId !== metadataAssetId) {

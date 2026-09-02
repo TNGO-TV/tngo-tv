@@ -21,6 +21,7 @@ type RightsRevisionRequest = {
 type RightsRecord = {
   uploadId: string;
   assetId: string;
+  mediaId: string;
   manufacturerName: string;
   termsVersion: string;
   territory: string;
@@ -28,6 +29,9 @@ type RightsRecord = {
   processingStatus: string;
   declarationVersion: number;
   uploadStatus: string;
+  directStream: number;
+  officialChannelDisclosure: string;
+  relationshipDisclosure: string;
 };
 
 export async function POST(request: Request, context: RouteContext) {
@@ -49,13 +53,9 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const rightsOwner = payload.rightsOwner?.trim() ?? "";
-  const commercialDisclosure = payload.commercialDisclosure?.trim() ?? "";
   const musicRightsStatus = payload.musicRightsStatus?.trim() ?? "";
   if (rightsOwner.length < 2 || rightsOwner.length > 160) {
     return apiError("RIGHTS_OWNER_REQUIRED", "Enter the rights owner using 2 to 160 characters.");
-  }
-  if (commercialDisclosure.length < 2 || commercialDisclosure.length > 2000) {
-    return apiError("DISCLOSURE_REQUIRED", "Enter the viewer-facing disclosure using 2 to 2,000 characters.");
   }
   if (!new Set(["unconfirmed", "none", "owned", "licensed"]).has(musicRightsStatus)) {
     return apiError("MUSIC_RIGHTS_INVALID", "Select the current music and audio rights status.");
@@ -76,25 +76,70 @@ export async function POST(request: Request, context: RouteContext) {
   const record = await db
     .prepare(`
       SELECT mu.id AS uploadId, mu.asset_id AS assetId,
+             mu.target_media_id AS mediaId,
              mu.status AS uploadStatus,
              mu.manufacturer_name AS manufacturerName, mu.territory,
              workspace.terms_version AS termsVersion,
              mpj.id AS processingJobId, mpj.status AS processingStatus,
+             CASE WHEN direct.id IS NULL THEN 0 ELSE 1 END AS directStream,
+             COALESCE((
+               SELECT disclosure_text FROM channel_relationship_disclosures
+               WHERE organization_id = channel.organization_id
+                 AND channel_id = channel.id
+                 AND disclosure_kind = 'official_channel_authorship'
+                 AND status = 'active'
+               ORDER BY version DESC LIMIT 1
+             ), 'From ' || channel.name || '’s official channel.') AS officialChannelDisclosure,
+             COALESCE((
+               SELECT disclosure_text FROM channel_relationship_disclosures
+               WHERE organization_id = channel.organization_id
+                 AND channel_id = channel.id
+                 AND disclosure_kind <> 'official_channel_authorship'
+                 AND status = 'active'
+               ORDER BY version DESC LIMIT 1
+             ), '') AS relationshipDisclosure,
              COALESCE(MAX(mrd.declaration_version), 0) AS declarationVersion
       FROM media_uploads mu
+      JOIN channels channel
+        ON channel.id = mu.channel_id AND channel.organization_id = mu.organization_id
       JOIN channel_studio_workspaces workspace
         ON workspace.channel_id = mu.channel_id
        AND workspace.organization_id = mu.organization_id
+       AND workspace.status = 'active'
+      JOIN official_channel_media media
+        ON media.id = mu.target_media_id
+       AND media.organization_id = mu.organization_id
+       AND media.channel_id = mu.channel_id
+       AND media.archive_asset_id = mu.asset_id
+       AND media.inclusion_status = 'included_private'
+       AND media.release_status = 'draft_only'
+       AND media.automatic_publish = 0
+       AND media.automatic_syndication = 0
       JOIN media_processing_jobs mpj
         ON mpj.asset_id = mu.asset_id AND mpj.organization_id = mu.organization_id
        AND mpj.job_type = 'adaptive_package'
       LEFT JOIN media_rights_declarations mrd
         ON mrd.upload_id = mu.id AND mrd.organization_id = mu.organization_id
+      LEFT JOIN stream_direct_uploads direct
+        ON direct.upload_id = mu.id AND direct.organization_id = mu.organization_id
+       AND direct.channel_id = mu.channel_id AND direct.asset_id = mu.asset_id
+       AND direct.media_id = mu.target_media_id AND direct.provider = 'cloudflare_stream'
       WHERE mu.id = ? AND mu.organization_id = ?
-        AND mu.status IN ('uploaded_unverified', 'archive_validated')
-        AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval')
+        AND (
+          (direct.id IS NULL
+           AND mu.status IN ('uploaded_unverified', 'archive_validated')
+           AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval'))
+          OR
+          (direct.id IS NOT NULL
+           AND mu.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
+           AND mu.status IN ('uploading', 'processing', 'complete', 'processing_failed')
+           AND mpj.provider = 'cloudflare_stream'
+           AND mpj.status IN ('processing', 'ready', 'provider_error')
+           AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error'))
+        )
       GROUP BY mu.id, mu.asset_id, mu.status, mu.manufacturer_name, mu.territory,
-               workspace.terms_version, mpj.id, mpj.status
+               mu.target_media_id, workspace.terms_version, mpj.id, mpj.status, direct.id,
+               channel.id, channel.name
       LIMIT 1
     `)
     .bind(uploadId, auth.organizationId)
@@ -102,7 +147,7 @@ export async function POST(request: Request, context: RouteContext) {
   if (!record) {
     return apiError(
       "RIGHTS_REVISION_NOT_AVAILABLE",
-      "Rights can only be revised before Stream submission begins.",
+      "Rights can only be revised while the film remains a private draft.",
       409,
     );
   }
@@ -113,6 +158,17 @@ export async function POST(request: Request, context: RouteContext) {
       409,
     );
   }
+  const commercialDisclosure = [
+    record.officialChannelDisclosure,
+    record.relationshipDisclosure,
+  ].filter(Boolean).join(" ");
+  if (commercialDisclosure.length < 2 || commercialDisclosure.length > 2000) {
+    return apiError(
+      "DISCLOSURE_CONFIGURATION_INVALID",
+      "The canonical official-channel disclosure needs TNGO owner review.",
+      409,
+    );
+  }
 
   const nextVersion = Number(record.declarationVersion) + 1;
   const now = new Date().toISOString();
@@ -120,11 +176,13 @@ export async function POST(request: Request, context: RouteContext) {
     payload.rightsConfirmed &&
     payload.publicReleaseConfirmed &&
     musicRightsStatus !== "unconfirmed";
-  const nextProcessingStatus = rightsReady
-    ? record.uploadStatus === "archive_validated"
-      ? "awaiting_provider"
-      : "awaiting_archive_verification"
-    : "blocked_rights";
+  const nextProcessingStatus = record.directStream
+    ? record.processingStatus
+    : rightsReady
+      ? record.uploadStatus === "archive_validated"
+        ? "awaiting_provider"
+        : "awaiting_archive_verification"
+      : "blocked_rights";
   const declaration = JSON.stringify({
     termsVersion: record.termsVersion,
     originLabel: "official_channel_submission",
@@ -141,17 +199,59 @@ export async function POST(request: Request, context: RouteContext) {
   });
   const declarationSha256 = await sha256Hex(declaration);
 
+  const rightsId = `rights_${crypto.randomUUID()}`;
   try {
-    await db.batch([
+    const changes = await db.batch([
       db
         .prepare(`
           INSERT INTO media_rights_declarations
             (id, organization_id, upload_id, declaration_version, terms_version,
              declarant_email, declaration_json, declaration_sha256, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+          WHERE EXISTS (
+            SELECT 1
+            FROM media_uploads current_upload
+            JOIN official_channel_media media
+              ON media.id = current_upload.target_media_id
+             AND media.organization_id = current_upload.organization_id
+             AND media.channel_id = current_upload.channel_id
+             AND media.archive_asset_id = current_upload.asset_id
+            LEFT JOIN stream_direct_uploads direct
+              ON direct.upload_id = current_upload.id
+             AND direct.organization_id = current_upload.organization_id
+             AND direct.channel_id = current_upload.channel_id
+             AND direct.asset_id = current_upload.asset_id
+             AND direct.media_id = current_upload.target_media_id
+             AND direct.provider = 'cloudflare_stream'
+            JOIN media_processing_jobs job
+              ON job.asset_id = current_upload.asset_id
+             AND job.organization_id = current_upload.organization_id
+             AND job.job_type = 'adaptive_package'
+            WHERE current_upload.id = ? AND current_upload.organization_id = ?
+              AND media.inclusion_status = 'included_private'
+              AND media.release_status = 'draft_only'
+              AND media.automatic_publish = 0
+              AND media.automatic_syndication = 0
+              AND COALESCE((SELECT MAX(declaration_version)
+                            FROM media_rights_declarations current_rights
+                            WHERE current_rights.upload_id = current_upload.id
+                              AND current_rights.organization_id = current_upload.organization_id), 0) = ?
+              AND (
+                (direct.id IS NULL
+                 AND current_upload.status IN ('uploaded_unverified', 'archive_validated')
+                 AND job.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval'))
+                OR
+                (direct.id IS NOT NULL
+                 AND current_upload.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
+                 AND current_upload.status IN ('uploading', 'processing', 'complete', 'processing_failed')
+                 AND job.provider = 'cloudflare_stream'
+                 AND job.status IN ('processing', 'ready', 'provider_error')
+                 AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error'))
+              )
+          )
         `)
         .bind(
-          `rights_${crypto.randomUUID()}`,
+          rightsId,
           auth.organizationId,
           record.uploadId,
           nextVersion,
@@ -160,6 +260,9 @@ export async function POST(request: Request, context: RouteContext) {
           declaration,
           declarationSha256,
           now,
+          record.uploadId,
+          auth.organizationId,
+          record.declarationVersion,
         ),
       db
         .prepare(`
@@ -168,7 +271,38 @@ export async function POST(request: Request, context: RouteContext) {
               public_release_confirmed = ?, commercial_disclosure = ?,
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = ?
-            AND status IN ('uploaded_unverified', 'archive_validated')
+            AND (SELECT COALESCE(MAX(declaration_version), 0)
+                 FROM media_rights_declarations current_rights
+                 WHERE current_rights.upload_id = media_uploads.id
+                   AND current_rights.organization_id = media_uploads.organization_id) = ?
+            AND EXISTS (
+              SELECT 1 FROM official_channel_media media
+              WHERE media.id = media_uploads.target_media_id
+                AND media.organization_id = media_uploads.organization_id
+                AND media.channel_id = media_uploads.channel_id
+                AND media.archive_asset_id = media_uploads.asset_id
+                AND media.inclusion_status = 'included_private'
+                AND media.release_status = 'draft_only'
+                AND media.automatic_publish = 0
+                AND media.automatic_syndication = 0
+            )
+            AND (
+              (? = 0 AND status IN ('uploaded_unverified', 'archive_validated')
+               AND NOT EXISTS (SELECT 1 FROM stream_direct_uploads direct
+                               WHERE direct.upload_id = media_uploads.id
+                                 AND direct.organization_id = media_uploads.organization_id))
+              OR
+              (? = 1 AND status IN ('uploading', 'processing', 'complete', 'processing_failed')
+               AND EXISTS (SELECT 1 FROM stream_direct_uploads direct
+                           WHERE direct.upload_id = media_uploads.id
+                             AND direct.organization_id = media_uploads.organization_id
+                             AND direct.channel_id = media_uploads.channel_id
+                             AND direct.asset_id = media_uploads.asset_id
+                             AND direct.media_id = media_uploads.target_media_id
+                             AND direct.provider = 'cloudflare_stream'
+                             AND media_uploads.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
+                             AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error')))
+            )
         `)
         .bind(
           rightsOwner,
@@ -179,21 +313,29 @@ export async function POST(request: Request, context: RouteContext) {
           now,
           record.uploadId,
           auth.organizationId,
+          nextVersion,
+          record.directStream,
+          record.directStream,
         ),
       db
         .prepare(`
           UPDATE media_processing_jobs
           SET status = ?, last_error_code = NULL, updated_at = ?
           WHERE id = ? AND organization_id = ?
+            AND ? = 0
             AND status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval')
         `)
-        .bind(nextProcessingStatus, now, record.processingJobId, auth.organizationId),
+        .bind(nextProcessingStatus, now, record.processingJobId, auth.organizationId, record.directStream),
       db
         .prepare(`
           INSERT INTO audit_events
             (id, organization_id, actor_email, action, entity_type, entity_id,
              request_id, payload_json, created_at)
-          VALUES (?, ?, ?, 'media.rights.revised', 'media_upload', ?, ?, ?, ?)
+          SELECT ?, ?, ?, 'media.rights.revised', 'media_upload', ?, ?, ?, ?
+          WHERE EXISTS (
+            SELECT 1 FROM media_rights_declarations
+            WHERE id = ? AND organization_id = ? AND upload_id = ?
+          )
         `)
         .bind(
           `audit_${crypto.randomUUID()}`,
@@ -210,8 +352,22 @@ export async function POST(request: Request, context: RouteContext) {
             musicRightsStatus,
           }),
           now,
+          rightsId,
+          auth.organizationId,
+          record.uploadId,
         ),
     ]);
+    if (
+      Number(changes[0]?.meta.changes ?? 0) !== 1 ||
+      Number(changes[1]?.meta.changes ?? 0) !== 1 ||
+      Number(changes[3]?.meta.changes ?? 0) !== 1
+    ) {
+      return apiError(
+        "RIGHTS_DECLARATION_CONFLICT",
+        "The private film or rights declaration changed while it was being saved. Refresh and try again.",
+        409,
+      );
+    }
   } catch {
     return apiError(
       "RIGHTS_DECLARATION_CONFLICT",

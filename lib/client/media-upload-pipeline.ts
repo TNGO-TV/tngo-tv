@@ -128,13 +128,13 @@ export function jitteredUploadBackoff(stallCount: number, random = Math.random) 
 }
 
 export function inferredVideoMimeType(file: Pick<UploadableVideo, "name" | "type">) {
-  if (file.type) return file.type.toLowerCase();
   const extension = file.name.toLowerCase().split(".").pop();
+  if (extension === "mp4") return "video/mp4";
   if (extension === "mov") return "video/quicktime";
   if (extension === "m4v") return "video/x-m4v";
   if (extension === "webm") return "video/webm";
   if (extension === "mkv") return "video/x-matroska";
-  return "video/mp4";
+  return file.type?.toLowerCase() || "application/octet-stream";
 }
 
 export function titleFromVideoFilename(filename: string) {

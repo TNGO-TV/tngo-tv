@@ -71,6 +71,7 @@ export async function GET(request: Request) {
              ma.stream_access_policy AS streamAccessPolicy,
              mpj.id AS processingJobId, mpj.status AS processingStatus,
              mpj.provider AS processingProvider, mpj.last_error_code AS processingErrorCode,
+              CASE WHEN direct.id IS NULL THEN 0 ELSE 1 END AS directStream,
               attached.id AS attachedMediaId, attached.title AS attachedMediaTitle,
               attached.inclusion_status AS attachedInclusionStatus,
               attached.release_status AS attachedReleaseStatus,
@@ -87,6 +88,10 @@ export async function GET(request: Request) {
        AND mpj.job_type = 'adaptive_package'
       LEFT JOIN official_channel_media attached
         ON attached.archive_asset_id = mu.asset_id AND attached.organization_id = mu.organization_id
+      LEFT JOIN stream_direct_uploads direct
+        ON direct.upload_id = mu.id AND direct.organization_id = mu.organization_id
+       AND direct.channel_id = mu.channel_id AND direct.asset_id = mu.asset_id
+       AND direct.media_id = mu.target_media_id AND direct.provider = 'cloudflare_stream'
       WHERE mu.organization_id = ?
       ORDER BY mu.created_at DESC
       LIMIT 50
