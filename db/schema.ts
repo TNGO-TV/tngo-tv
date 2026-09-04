@@ -693,6 +693,767 @@ export const mediaAssets = sqliteTable(
   ],
 );
 
+export const academyInstructorProfiles = sqliteTable(
+  "academy_instructor_profiles",
+  {
+    channelId: text("channel_id")
+      .primaryKey()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    displayName: text("display_name").notNull(),
+    headline: text("headline").notNull().default(""),
+    biography: text("biography").notNull().default(""),
+    credentialsJson: text("credentials_json").notNull().default("[]"),
+    verificationStatus: text("verification_status").notNull().default("pending"),
+    verificationEvidenceJson: text("verification_evidence_json"),
+    verificationEvidenceSha256: text("verification_evidence_sha256"),
+    verifiedBy: text("verified_by"),
+    verifiedAt: text("verified_at"),
+    status: text("status").notNull().default("draft"),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("academy_instructor_profiles_org_status_idx").on(
+      table.organizationId,
+      table.verificationStatus,
+      table.status,
+    ),
+    check(
+      "academy_instructor_profiles_credentials_json_check",
+      sql`json_valid(${table.credentialsJson})`,
+    ),
+    check(
+      "academy_instructor_profiles_verification_status_check",
+      sql`${table.verificationStatus} IN ('pending', 'verified', 'rejected', 'suspended')`,
+    ),
+    check(
+      "academy_instructor_profiles_status_check",
+      sql`${table.status} IN ('draft', 'active', 'suspended', 'archived')`,
+    ),
+    check(
+      "academy_instructor_profiles_verification_evidence_check",
+      sql`
+        (${table.verificationStatus} = 'pending'
+          AND ${table.verificationEvidenceJson} IS NULL
+          AND ${table.verificationEvidenceSha256} IS NULL
+          AND ${table.verifiedBy} IS NULL
+          AND ${table.verifiedAt} IS NULL)
+        OR
+        (${table.verificationStatus} <> 'pending'
+          AND ${table.verificationEvidenceJson} IS NOT NULL
+          AND json_valid(${table.verificationEvidenceJson})
+          AND ${table.verificationEvidenceSha256} IS NOT NULL
+          AND length(${table.verificationEvidenceSha256}) = 64
+          AND ${table.verificationEvidenceSha256} = lower(${table.verificationEvidenceSha256})
+          AND ${table.verificationEvidenceSha256} NOT GLOB '*[^0-9a-f]*'
+          AND ${table.verifiedBy} IS NOT NULL
+          AND ${table.verifiedAt} IS NOT NULL)
+      `,
+    ),
+    check(
+      "academy_instructor_profiles_active_check",
+      sql`${table.status} <> 'active' OR ${table.verificationStatus} = 'verified'`,
+    ),
+    check("academy_instructor_profiles_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyCourses = sqliteTable(
+  "academy_courses",
+  {
+    programmeId: text("programme_id")
+      .primaryKey()
+      .references(() => programmes.id, { onDelete: "restrict" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    academyChannelId: text("academy_channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    instructorChannelId: text("instructor_channel_id").references(() => channels.id, {
+      onDelete: "restrict",
+    }),
+    shortDescription: text("short_description").notNull().default(""),
+    description: text("description").notNull().default(""),
+    outcomesJson: text("outcomes_json").notNull().default("[]"),
+    audience: text("audience").notNull().default(""),
+    prerequisites: text("prerequisites").notNull().default(""),
+    level: text("level").notNull().default("all_levels"),
+    accessModel: text("access_model").notNull().default("free"),
+    priceMinor: integer("price_minor").notNull().default(0),
+    currency: text("currency").notNull().default("ZAR"),
+    coverAssetId: text("cover_asset_id").references(() => mediaAssets.id, {
+      onDelete: "restrict",
+    }),
+    trailerAssetId: text("trailer_asset_id").references(() => mediaAssets.id, {
+      onDelete: "restrict",
+    }),
+    durationSeconds: integer("duration_seconds").notNull().default(0),
+    status: text("status").notNull().default("draft"),
+    reviewSnapshotJson: text("review_snapshot_json"),
+    reviewSnapshotSha256: text("review_snapshot_sha256"),
+    reviewEvidenceJson: text("review_evidence_json"),
+    reviewEvidenceSha256: text("review_evidence_sha256"),
+    submittedBy: text("submitted_by"),
+    submittedAt: text("submitted_at"),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: text("reviewed_at"),
+    publishEvidenceSha256: text("publish_evidence_sha256"),
+    publishedBy: text("published_by"),
+    publishedAt: text("published_at"),
+    archivedBy: text("archived_by"),
+    archivedAt: text("archived_at"),
+    automaticPublish: integer("automatic_publish", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    automaticSyndication: integer("automatic_syndication", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    createIdempotencyKey: text("create_idempotency_key").notNull(),
+    createRequestSha256: text("create_request_sha256").notNull(),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    lastMutationId: text("last_mutation_id"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_courses_creator_idempotency_unique").on(
+      table.organizationId,
+      table.createdBy,
+      table.createIdempotencyKey,
+    ),
+    index("academy_courses_channel_status_idx").on(
+      table.academyChannelId,
+      table.status,
+      table.publishedAt,
+    ),
+    index("academy_courses_instructor_status_idx").on(
+      table.instructorChannelId,
+      table.status,
+      table.updatedAt,
+    ),
+    check("academy_courses_outcomes_json_check", sql`json_valid(${table.outcomesJson})`),
+    check(
+      "academy_courses_level_check",
+      sql`${table.level} IN ('all_levels', 'beginner', 'intermediate', 'advanced')`,
+    ),
+    check(
+      "academy_courses_access_model_check",
+      sql`${table.accessModel} IN ('free', 'paid', 'invitation')`,
+    ),
+    check(
+      "academy_courses_price_check",
+      sql`${table.priceMinor} >= 0
+        AND (${table.accessModel} <> 'free' OR ${table.priceMinor} = 0)
+        AND (${table.accessModel} <> 'paid' OR ${table.priceMinor} > 0)`,
+    ),
+    check(
+      "academy_courses_currency_check",
+      sql`length(${table.currency}) = 3
+        AND ${table.currency} = upper(${table.currency})
+        AND ${table.currency} NOT GLOB '*[^A-Z]*'`,
+    ),
+    check("academy_courses_duration_check", sql`${table.durationSeconds} >= 0`),
+    check(
+      "academy_courses_status_check",
+      sql`${table.status} IN ('draft', 'pending_review', 'approved', 'published', 'archived')`,
+    ),
+    check(
+      "academy_courses_review_lifecycle_check",
+      sql`
+        (${table.status} = 'draft'
+          AND ${table.reviewSnapshotJson} IS NULL
+          AND ${table.reviewSnapshotSha256} IS NULL
+          AND ${table.reviewEvidenceJson} IS NULL
+          AND ${table.reviewEvidenceSha256} IS NULL
+          AND ${table.submittedBy} IS NULL
+          AND ${table.submittedAt} IS NULL
+          AND ${table.reviewedBy} IS NULL
+          AND ${table.reviewedAt} IS NULL
+          AND ${table.publishEvidenceSha256} IS NULL
+          AND ${table.publishedBy} IS NULL
+          AND ${table.publishedAt} IS NULL
+          AND ${table.archivedBy} IS NULL
+          AND ${table.archivedAt} IS NULL)
+        OR
+        (${table.status} = 'pending_review'
+          AND ${table.reviewSnapshotJson} IS NOT NULL
+          AND json_valid(${table.reviewSnapshotJson})
+          AND ${table.reviewSnapshotSha256} IS NOT NULL
+          AND ${table.submittedBy} IS NOT NULL
+          AND ${table.submittedAt} IS NOT NULL
+          AND ${table.reviewEvidenceJson} IS NULL
+          AND ${table.reviewEvidenceSha256} IS NULL
+          AND ${table.reviewedBy} IS NULL
+          AND ${table.reviewedAt} IS NULL
+          AND ${table.publishEvidenceSha256} IS NULL
+          AND ${table.publishedBy} IS NULL
+          AND ${table.publishedAt} IS NULL
+          AND ${table.archivedBy} IS NULL
+          AND ${table.archivedAt} IS NULL)
+        OR
+        (${table.status} = 'approved'
+          AND ${table.reviewSnapshotJson} IS NOT NULL
+          AND json_valid(${table.reviewSnapshotJson})
+          AND ${table.reviewSnapshotSha256} IS NOT NULL
+          AND ${table.reviewEvidenceJson} IS NOT NULL
+          AND json_valid(${table.reviewEvidenceJson})
+          AND ${table.reviewEvidenceSha256} IS NOT NULL
+          AND ${table.submittedBy} IS NOT NULL
+          AND ${table.submittedAt} IS NOT NULL
+          AND ${table.reviewedBy} IS NOT NULL
+          AND ${table.reviewedAt} IS NOT NULL
+          AND ${table.publishEvidenceSha256} IS NULL
+          AND ${table.publishedBy} IS NULL
+          AND ${table.publishedAt} IS NULL
+          AND ${table.archivedBy} IS NULL
+          AND ${table.archivedAt} IS NULL)
+        OR
+        (${table.status} = 'published'
+          AND ${table.reviewSnapshotJson} IS NOT NULL
+          AND json_valid(${table.reviewSnapshotJson})
+          AND ${table.reviewSnapshotSha256} IS NOT NULL
+          AND ${table.reviewEvidenceJson} IS NOT NULL
+          AND json_valid(${table.reviewEvidenceJson})
+          AND ${table.reviewEvidenceSha256} IS NOT NULL
+          AND ${table.submittedBy} IS NOT NULL
+          AND ${table.submittedAt} IS NOT NULL
+          AND ${table.reviewedBy} IS NOT NULL
+          AND ${table.reviewedAt} IS NOT NULL
+          AND ${table.publishEvidenceSha256} IS NOT NULL
+          AND ${table.publishedBy} IS NOT NULL
+          AND ${table.publishedAt} IS NOT NULL
+          AND ${table.archivedBy} IS NULL
+          AND ${table.archivedAt} IS NULL)
+        OR
+        (${table.status} = 'archived'
+          AND ${table.archivedBy} IS NOT NULL
+          AND ${table.archivedAt} IS NOT NULL)
+      `,
+    ),
+    check(
+      "academy_courses_hashes_check",
+      sql`
+        length(${table.createRequestSha256}) = 64
+        AND ${table.createRequestSha256} = lower(${table.createRequestSha256})
+        AND ${table.createRequestSha256} NOT GLOB '*[^0-9a-f]*'
+        AND (${table.reviewSnapshotSha256} IS NULL OR (
+          length(${table.reviewSnapshotSha256}) = 64
+          AND ${table.reviewSnapshotSha256} = lower(${table.reviewSnapshotSha256})
+          AND ${table.reviewSnapshotSha256} NOT GLOB '*[^0-9a-f]*'))
+        AND (${table.reviewEvidenceSha256} IS NULL OR (
+          length(${table.reviewEvidenceSha256}) = 64
+          AND ${table.reviewEvidenceSha256} = lower(${table.reviewEvidenceSha256})
+          AND ${table.reviewEvidenceSha256} NOT GLOB '*[^0-9a-f]*'))
+        AND (${table.publishEvidenceSha256} IS NULL OR (
+          length(${table.publishEvidenceSha256}) = 64
+          AND ${table.publishEvidenceSha256} = lower(${table.publishEvidenceSha256})
+          AND ${table.publishEvidenceSha256} NOT GLOB '*[^0-9a-f]*'))
+      `,
+    ),
+    check(
+      "academy_courses_manual_release_check",
+      sql`${table.automaticPublish} = 0 AND ${table.automaticSyndication} = 0`,
+    ),
+    check("academy_courses_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyModules = sqliteTable(
+  "academy_modules",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    courseId: text("course_id")
+      .notNull()
+      .references(() => academyCourses.programmeId, { onDelete: "restrict" }),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    status: text("status").notNull().default("draft"),
+    createIdempotencyKey: text("create_idempotency_key").notNull(),
+    createRequestSha256: text("create_request_sha256").notNull(),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_modules_creator_idempotency_unique").on(
+      table.organizationId,
+      table.createdBy,
+      table.createIdempotencyKey,
+    ),
+    uniqueIndex("academy_modules_course_slug_unique").on(table.courseId, table.slug),
+    uniqueIndex("academy_modules_course_order_unique").on(table.courseId, table.sortOrder),
+    index("academy_modules_course_status_idx").on(table.courseId, table.status, table.sortOrder),
+    check("academy_modules_order_check", sql`${table.sortOrder} >= 0`),
+    check(
+      "academy_modules_status_check",
+      sql`${table.status} IN ('draft', 'published', 'archived')`,
+    ),
+    check(
+      "academy_modules_request_hash_check",
+      sql`length(${table.createRequestSha256}) = 64
+        AND ${table.createRequestSha256} = lower(${table.createRequestSha256})
+        AND ${table.createRequestSha256} NOT GLOB '*[^0-9a-f]*'`,
+    ),
+    check("academy_modules_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyLessons = sqliteTable(
+  "academy_lessons",
+  {
+    episodeId: text("episode_id")
+      .primaryKey()
+      .references(() => episodes.id, { onDelete: "restrict" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    courseId: text("course_id")
+      .notNull()
+      .references(() => academyCourses.programmeId, { onDelete: "restrict" }),
+    moduleId: text("module_id")
+      .notNull()
+      .references(() => academyModules.id, { onDelete: "restrict" }),
+    shortDescription: text("short_description").notNull().default(""),
+    description: text("description").notNull().default(""),
+    lessonType: text("lesson_type").notNull().default("video"),
+    articleBody: text("article_body"),
+    videoAssetId: text("video_asset_id").references(() => mediaAssets.id, {
+      onDelete: "restrict",
+    }),
+    durationSeconds: integer("duration_seconds").notNull().default(0),
+    previewAvailable: integer("preview_available", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    status: text("status").notNull().default("draft"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createIdempotencyKey: text("create_idempotency_key").notNull(),
+    createRequestSha256: text("create_request_sha256").notNull(),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_lessons_creator_idempotency_unique").on(
+      table.organizationId,
+      table.createdBy,
+      table.createIdempotencyKey,
+    ),
+    uniqueIndex("academy_lessons_module_order_unique").on(table.moduleId, table.sortOrder),
+    index("academy_lessons_course_status_idx").on(
+      table.courseId,
+      table.status,
+      table.moduleId,
+      table.sortOrder,
+    ),
+    check(
+      "academy_lessons_type_check",
+      sql`${table.lessonType} IN ('video', 'article')`,
+    ),
+    check(
+      "academy_lessons_payload_check",
+      sql`
+        ${table.status} NOT IN ('ready', 'published')
+        OR (${table.lessonType} = 'video' AND ${table.videoAssetId} IS NOT NULL)
+        OR (${table.lessonType} = 'article' AND length(trim(coalesce(${table.articleBody}, ''))) > 0)
+      `,
+    ),
+    check("academy_lessons_duration_check", sql`${table.durationSeconds} >= 0`),
+    check("academy_lessons_order_check", sql`${table.sortOrder} >= 0`),
+    check(
+      "academy_lessons_status_check",
+      sql`${table.status} IN ('draft', 'ready', 'published', 'archived')`,
+    ),
+    check(
+      "academy_lessons_request_hash_check",
+      sql`length(${table.createRequestSha256}) = 64
+        AND ${table.createRequestSha256} = lower(${table.createRequestSha256})
+        AND ${table.createRequestSha256} NOT GLOB '*[^0-9a-f]*'`,
+    ),
+    check("academy_lessons_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyEntitlements = sqliteTable(
+  "academy_entitlements",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    courseId: text("course_id")
+      .notNull()
+      .references(() => academyCourses.programmeId, { onDelete: "restrict" }),
+    accountUserId: text("account_user_id").notNull(),
+    userEmail: text("user_email").notNull(),
+    grantType: text("grant_type").notNull(),
+    sourceReference: text("source_reference"),
+    status: text("status").notNull().default("active"),
+    startsAt: text("starts_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    expiresAt: text("expires_at"),
+    grantedBy: text("granted_by").notNull(),
+    revokedBy: text("revoked_by"),
+    revokedAt: text("revoked_at"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_entitlements_active_account_unique")
+      .on(table.courseId, table.accountUserId)
+      .where(sql`${table.status} = 'active'`),
+    uniqueIndex("academy_entitlements_active_email_unique")
+      .on(table.courseId, table.userEmail)
+      .where(sql`${table.status} = 'active'`),
+    uniqueIndex("academy_entitlements_source_unique")
+      .on(table.organizationId, table.grantType, table.sourceReference)
+      .where(sql`${table.sourceReference} IS NOT NULL`),
+    index("academy_entitlements_learner_status_idx").on(
+      table.accountUserId,
+      table.status,
+      table.expiresAt,
+    ),
+    check(
+      "academy_entitlements_email_check",
+      sql`${table.userEmail} = lower(trim(${table.userEmail}))
+        AND instr(${table.userEmail}, '@') > 1`,
+    ),
+    check("academy_entitlements_account_check", sql`length(trim(${table.accountUserId})) > 0`),
+    check(
+      "academy_entitlements_grant_type_check",
+      sql`${table.grantType} IN ('owner_grant', 'purchase', 'invitation', 'promotion')`,
+    ),
+    check(
+      "academy_entitlements_status_check",
+      sql`${table.status} IN ('active', 'revoked', 'expired')`,
+    ),
+    check(
+      "academy_entitlements_lifecycle_check",
+      sql`
+        (${table.status} = 'active' AND ${table.revokedBy} IS NULL AND ${table.revokedAt} IS NULL)
+        OR (${table.status} = 'revoked' AND ${table.revokedBy} IS NOT NULL AND ${table.revokedAt} IS NOT NULL)
+        OR (${table.status} = 'expired' AND ${table.expiresAt} IS NOT NULL
+          AND ${table.revokedBy} IS NULL AND ${table.revokedAt} IS NULL)
+      `,
+    ),
+    check(
+      "academy_entitlements_window_check",
+      sql`${table.expiresAt} IS NULL OR ${table.expiresAt} > ${table.startsAt}`,
+    ),
+    check("academy_entitlements_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyEnrollments = sqliteTable(
+  "academy_enrollments",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    courseId: text("course_id")
+      .notNull()
+      .references(() => academyCourses.programmeId, { onDelete: "restrict" }),
+    entitlementId: text("entitlement_id").references(() => academyEntitlements.id, {
+      onDelete: "restrict",
+    }),
+    accountUserId: text("account_user_id").notNull(),
+    userEmail: text("user_email").notNull(),
+    status: text("status").notNull().default("active"),
+    enrolledAt: text("enrolled_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    completedAt: text("completed_at"),
+    withdrawnAt: text("withdrawn_at"),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_enrollments_course_account_unique").on(
+      table.courseId,
+      table.accountUserId,
+    ),
+    uniqueIndex("academy_enrollments_entitlement_unique")
+      .on(table.entitlementId)
+      .where(sql`${table.entitlementId} IS NOT NULL`),
+    index("academy_enrollments_learner_status_idx").on(
+      table.accountUserId,
+      table.status,
+      table.updatedAt,
+    ),
+    check(
+      "academy_enrollments_email_check",
+      sql`${table.userEmail} = lower(trim(${table.userEmail}))
+        AND instr(${table.userEmail}, '@') > 1`,
+    ),
+    check("academy_enrollments_account_check", sql`length(trim(${table.accountUserId})) > 0`),
+    check(
+      "academy_enrollments_status_check",
+      sql`${table.status} IN ('active', 'completed', 'withdrawn')`,
+    ),
+    check(
+      "academy_enrollments_lifecycle_check",
+      sql`
+        (${table.status} = 'active'
+          AND ${table.completedAt} IS NULL
+          AND ${table.withdrawnAt} IS NULL)
+        OR (${table.status} = 'completed'
+          AND ${table.completedAt} IS NOT NULL
+          AND ${table.withdrawnAt} IS NULL)
+        OR (${table.status} = 'withdrawn'
+          AND ${table.completedAt} IS NULL
+          AND ${table.withdrawnAt} IS NOT NULL)
+      `,
+    ),
+    check("academy_enrollments_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyLessonProgress = sqliteTable(
+  "academy_lesson_progress",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    enrollmentId: text("enrollment_id")
+      .notNull()
+      .references(() => academyEnrollments.id, { onDelete: "restrict" }),
+    lessonEpisodeId: text("lesson_episode_id")
+      .notNull()
+      .references(() => academyLessons.episodeId, { onDelete: "restrict" }),
+    status: text("status").notNull().default("in_progress"),
+    progressPercent: integer("progress_percent").notNull().default(0),
+    lastEventId: text("last_event_id").notNull(),
+    lastEventSha256: text("last_event_sha256").notNull(),
+    occurredAt: text("occurred_at").notNull(),
+    startedAt: text("started_at").notNull(),
+    completedAt: text("completed_at"),
+    version: integer("version").notNull().default(1),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_lesson_progress_enrollment_lesson_unique").on(
+      table.enrollmentId,
+      table.lessonEpisodeId,
+    ),
+    uniqueIndex("academy_lesson_progress_event_unique").on(table.lastEventId),
+    index("academy_lesson_progress_enrollment_status_idx").on(
+      table.enrollmentId,
+      table.status,
+      table.updatedAt,
+    ),
+    check(
+      "academy_lesson_progress_status_check",
+      sql`${table.status} IN ('in_progress', 'completed')`,
+    ),
+    check(
+      "academy_lesson_progress_percent_check",
+      sql`${table.progressPercent} BETWEEN 0 AND 100`,
+    ),
+    check(
+      "academy_lesson_progress_completion_check",
+      sql`
+        (${table.status} = 'in_progress' AND ${table.completedAt} IS NULL)
+        OR (${table.status} = 'completed'
+          AND ${table.progressPercent} = 100
+          AND ${table.completedAt} IS NOT NULL)
+      `,
+    ),
+    check(
+      "academy_lesson_progress_event_hash_check",
+      sql`length(${table.lastEventSha256}) = 64
+        AND ${table.lastEventSha256} = lower(${table.lastEventSha256})
+        AND ${table.lastEventSha256} NOT GLOB '*[^0-9a-f]*'`,
+    ),
+    check("academy_lesson_progress_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyMarketingOpportunities = sqliteTable(
+  "academy_marketing_opportunities",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    scopeType: text("scope_type").notNull(),
+    scopeRef: text("scope_ref").notNull(),
+    academyChannelId: text("academy_channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "restrict" }),
+    courseId: text("course_id").references(() => academyCourses.programmeId, {
+      onDelete: "restrict",
+    }),
+    moduleId: text("module_id").references(() => academyModules.id, {
+      onDelete: "restrict",
+    }),
+    lessonEpisodeId: text("lesson_episode_id").references(() => academyLessons.episodeId, {
+      onDelete: "restrict",
+    }),
+    placementKey: text("placement_key").notNull(),
+    opportunityType: text("opportunity_type").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    brandChannelId: text("brand_channel_id").references(() => channels.id, {
+      onDelete: "restrict",
+    }),
+    disclosureLabel: text("disclosure_label").notNull().default("sponsored"),
+    destinationUrl: text("destination_url"),
+    status: text("status").notNull().default("draft"),
+    startsAt: text("starts_at"),
+    endsAt: text("ends_at"),
+    reservedBy: text("reserved_by"),
+    reservedAt: text("reserved_at"),
+    activatedBy: text("activated_by"),
+    activatedAt: text("activated_at"),
+    closedBy: text("closed_by"),
+    closedAt: text("closed_at"),
+    archivedBy: text("archived_by"),
+    archivedAt: text("archived_at"),
+    automaticActivation: integer("automatic_activation", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    createIdempotencyKey: text("create_idempotency_key").notNull(),
+    createRequestSha256: text("create_request_sha256").notNull(),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_marketing_creator_idempotency_unique").on(
+      table.organizationId,
+      table.createdBy,
+      table.createIdempotencyKey,
+    ),
+    uniqueIndex("academy_marketing_scope_placement_unique").on(
+      table.organizationId,
+      table.scopeType,
+      table.scopeRef,
+      table.placementKey,
+    ),
+    index("academy_marketing_org_status_window_idx").on(
+      table.organizationId,
+      table.status,
+      table.startsAt,
+      table.endsAt,
+    ),
+    index("academy_marketing_brand_status_idx").on(table.brandChannelId, table.status),
+    check(
+      "academy_marketing_scope_type_check",
+      sql`${table.scopeType} IN ('academy', 'subchannel', 'course', 'module', 'lesson')`,
+    ),
+    check(
+      "academy_marketing_opportunity_type_check",
+      sql`${table.opportunityType} IN ('sponsorship', 'presented_by', 'resource_offer')`,
+    ),
+    check(
+      "academy_marketing_status_check",
+      sql`${table.status} IN ('draft', 'open', 'reserved', 'active', 'closed', 'archived')`,
+    ),
+    check(
+      "academy_marketing_scope_shape_check",
+      sql`
+        (${table.scopeType} IN ('academy', 'subchannel')
+          AND ${table.scopeRef} = ${table.academyChannelId}
+          AND ${table.courseId} IS NULL
+          AND ${table.moduleId} IS NULL
+          AND ${table.lessonEpisodeId} IS NULL)
+        OR (${table.scopeType} = 'course'
+          AND ${table.scopeRef} = ${table.courseId}
+          AND ${table.courseId} IS NOT NULL
+          AND ${table.moduleId} IS NULL
+          AND ${table.lessonEpisodeId} IS NULL)
+        OR (${table.scopeType} = 'module'
+          AND ${table.scopeRef} = ${table.moduleId}
+          AND ${table.courseId} IS NOT NULL
+          AND ${table.moduleId} IS NOT NULL
+          AND ${table.lessonEpisodeId} IS NULL)
+        OR (${table.scopeType} = 'lesson'
+          AND ${table.scopeRef} = ${table.lessonEpisodeId}
+          AND ${table.courseId} IS NOT NULL
+          AND ${table.moduleId} IS NOT NULL
+          AND ${table.lessonEpisodeId} IS NOT NULL)
+      `,
+    ),
+    check(
+      "academy_marketing_window_check",
+      sql`${table.endsAt} IS NULL OR (${table.startsAt} IS NOT NULL AND ${table.endsAt} > ${table.startsAt})`,
+    ),
+    check(
+      "academy_marketing_lifecycle_check",
+      sql`
+        (${table.status} IN ('draft', 'open')
+          AND ${table.brandChannelId} IS NULL
+          AND ${table.reservedBy} IS NULL
+          AND ${table.reservedAt} IS NULL
+          AND ${table.activatedBy} IS NULL
+          AND ${table.activatedAt} IS NULL
+          AND ${table.closedBy} IS NULL
+          AND ${table.closedAt} IS NULL
+          AND ${table.archivedBy} IS NULL
+          AND ${table.archivedAt} IS NULL)
+        OR (${table.status} = 'reserved'
+          AND ${table.brandChannelId} IS NOT NULL
+          AND ${table.reservedBy} IS NOT NULL
+          AND ${table.reservedAt} IS NOT NULL
+          AND ${table.activatedBy} IS NULL
+          AND ${table.activatedAt} IS NULL
+          AND ${table.closedBy} IS NULL
+          AND ${table.closedAt} IS NULL
+          AND ${table.archivedBy} IS NULL
+          AND ${table.archivedAt} IS NULL)
+        OR (${table.status} = 'active'
+          AND ${table.brandChannelId} IS NOT NULL
+          AND ${table.reservedBy} IS NOT NULL
+          AND ${table.reservedAt} IS NOT NULL
+          AND ${table.activatedBy} IS NOT NULL
+          AND ${table.activatedAt} IS NOT NULL
+          AND ${table.closedBy} IS NULL
+          AND ${table.closedAt} IS NULL
+          AND ${table.archivedBy} IS NULL
+          AND ${table.archivedAt} IS NULL)
+        OR (${table.status} = 'closed'
+          AND ${table.closedBy} IS NOT NULL
+          AND ${table.closedAt} IS NOT NULL
+          AND ${table.archivedBy} IS NULL
+          AND ${table.archivedAt} IS NULL)
+        OR (${table.status} = 'archived'
+          AND ${table.archivedBy} IS NOT NULL
+          AND ${table.archivedAt} IS NOT NULL)
+      `,
+    ),
+    check(
+      "academy_marketing_request_hash_check",
+      sql`length(${table.createRequestSha256}) = 64
+        AND ${table.createRequestSha256} = lower(${table.createRequestSha256})
+        AND ${table.createRequestSha256} NOT GLOB '*[^0-9a-f]*'`,
+    ),
+    check("academy_marketing_manual_activation_check", sql`${table.automaticActivation} = 0`),
+    check("academy_marketing_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
 export const channelArtworkAssets = sqliteTable(
   "channel_artwork_assets",
   {

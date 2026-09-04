@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { academyStudioAccessForIdentity } from "../../lib/server/academy-studio";
+import { requireChatGPTUser } from "../chatgpt-auth";
+import "./course-studio.css";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Course Studio | TNGO Academy",
+  description: "Private curriculum, instructor review and course publishing workspace for TNGO Academy.",
+};
+
+export default async function CourseStudioLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireChatGPTUser("/course-studio");
+  const access = await academyStudioAccessForIdentity(user.email, user.accountUserId);
+  if (!access) notFound();
+  return children;
+}

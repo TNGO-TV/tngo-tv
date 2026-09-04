@@ -173,7 +173,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   }
   assert.match(homepage, /<SiteHeader home \/>/);
   assert.match(siteHeader, /<summary>Academy<\/summary>/);
-  assert.match(siteHeader, /destination\("firearms-101"\)/);
+  assert.match(siteHeader, /href="\/academy"[\s\S]*href="\/academy\/firearms-101"[\s\S]*href="\/academy\/library"/);
   assert.match(homepage, /Independent by design\. Fair in coverage\. Truthful in reporting\./);
   assert.match(homepage, /The network[\s\S]*for shooters\./);
   assert.match(homepage, /Official channel films now\. Originals, Academy and live events next\./);
@@ -249,7 +249,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     read("../app/manufacturers/official-media-library.css"),
   ]);
 
-  for (const target of ["watch", "firearms-101", "creators", "shooting-sports", "events"]) {
+  for (const target of ["watch", "creators", "shooting-sports", "events"]) {
     assert.ok(siteHeader.includes(`destination("${target}")`), `${target} must use the route-safe destination helper`);
   }
   assert.match(siteHeader, /home \? "" : "\/"/);

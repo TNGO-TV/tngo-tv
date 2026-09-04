@@ -195,7 +195,7 @@ export default function Home() {
           <p className="eyebrow">ACADEMY · FIRST SUBCHANNEL</p>
           <h2>Knowledge makes<br />ownership safer.</h2>
           <p>Academy is the parent learning channel. Firearms 101 is its first subchannel: a permanent, searchable foundation for safe handling, familiarisation, storage, cleaning and maintenance.</p>
-          <a className="darkButton" href="#firearms-101">Explore Firearms 101 →</a>
+          <a className="darkButton" href="/academy/firearms-101">Explore Firearms 101 →</a>
         </div>
         <div className="lessonGrid" id="firearms-101">
           {lessons.map((lesson, index) => (

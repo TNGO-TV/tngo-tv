@@ -16,7 +16,11 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
           <a href={destination("watch")}>Watch</a>
           <details className="academyNav">
             <summary>Academy</summary>
-            <div><a href={destination("firearms-101")}>Firearms 101</a></div>
+            <div>
+              <a href="/academy">Academy home</a>
+              <a href="/academy/firearms-101">Firearms 101</a>
+              <a href="/academy/library">My library</a>
+            </div>
           </details>
           <a href={destination("creators")}>Creators</a>
           <a href={brandsDestination}>Brands</a>
