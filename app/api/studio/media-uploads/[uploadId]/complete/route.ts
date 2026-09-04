@@ -341,8 +341,7 @@ export async function POST(request: Request, context: RouteContext) {
 
     const rightsReady =
       Boolean(upload.rightsConfirmed) &&
-      upload.musicRightsStatus !== "unconfirmed" &&
-      Boolean(upload.publicReleaseConfirmed);
+      new Set(["none", "owned", "licensed"]).has(upload.musicRightsStatus);
     const processingStatus = "awaiting_archive_verification";
     const processingJobId = `processing_${upload.assetId}_adaptive_package`;
     const completionEventId = `asset_event_${upload.assetId}_uploaded_unverified`;

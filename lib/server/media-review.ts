@@ -61,14 +61,24 @@ export async function loadMediaReviewPayload(organizationId: string, mediaId?: s
         playback.source_kind AS playbackSourceKind,
         playback.version AS playbackVersion,
         ocm.archive_asset_id AS archiveAssetId,
+        asset.archive_provider AS archiveProvider,
         asset.status AS assetStatus,
         asset.stream_access_policy AS streamAccessPolicy,
+        upload.id AS uploadId,
         upload.status AS uploadStatus,
         upload.archive_verification_status AS archiveVerificationStatus,
         upload.archive_verified_at AS archiveVerifiedAt,
+        upload.rights_owner AS rightsOwner,
         upload.rights_confirmed AS rightsConfirmed,
         upload.music_rights_status AS musicRightsStatus,
         upload.public_release_confirmed AS publicReleaseConfirmed,
+        COALESCE((
+          SELECT MAX(rights.declaration_version)
+          FROM media_rights_declarations rights
+          WHERE rights.organization_id = upload.organization_id
+            AND rights.upload_id = upload.id
+        ), 0) AS rightsDeclarationVersion,
+        processing.id AS processingJobId,
         processing.status AS processingStatus,
         processing.last_error_code AS processingErrorCode
       FROM official_channel_media ocm
@@ -86,7 +96,9 @@ export async function loadMediaReviewPayload(organizationId: string, mediaId?: s
           SELECT newest_upload.id
           FROM media_uploads newest_upload
           WHERE newest_upload.organization_id = ocm.organization_id
+            AND newest_upload.channel_id = ocm.channel_id
             AND newest_upload.target_media_id = ocm.id
+            AND newest_upload.asset_id = ocm.archive_asset_id
           ORDER BY newest_upload.created_at DESC, newest_upload.id DESC
           LIMIT 1
         )
@@ -222,6 +234,7 @@ function mediaReviewItemFromRow(row: MediaReviewRow) {
     },
     archive: {
       assetId: optionalText(row.archiveAssetId),
+      provider: optionalText(row.archiveProvider),
       status: optionalText(row.assetStatus ?? row.uploadStatus),
       verificationStatus: optionalText(row.archiveVerificationStatus),
       verifiedAt: optionalText(row.archiveVerifiedAt),
@@ -233,10 +246,14 @@ function mediaReviewItemFromRow(row: MediaReviewRow) {
       errorCode: optionalText(row.processingErrorCode),
     },
     rights: {
+      uploadId: optionalText(row.uploadId),
+      owner: optionalText(row.rightsOwner),
       confirmed: Boolean(row.rightsConfirmed),
       musicStatus: optionalText(row.musicRightsStatus),
       publicReleaseConfirmed: Boolean(row.publicReleaseConfirmed),
+      declarationVersion: integer(row.rightsDeclarationVersion, 0),
     },
+    processingJobId: optionalText(row.processingJobId),
   };
 }
 
@@ -299,4 +316,3 @@ function orientation(value: unknown) {
     ? String(value) as "portrait" | "landscape" | "square"
     : "unknown" as const;
 }
-

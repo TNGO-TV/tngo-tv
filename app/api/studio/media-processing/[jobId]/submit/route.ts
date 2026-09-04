@@ -26,7 +26,6 @@ type ProcessingRecord = {
   archiveVerifiedAt: string | null;
   rightsConfirmed: number;
   musicRightsStatus: string;
-  publicReleaseConfirmed: number;
   mediaId: string;
 };
 
@@ -43,7 +42,6 @@ export async function POST(request: Request, context: RouteContext) {
              mu.archive_verification_status AS archiveVerificationStatus,
              mu.archive_verified_at AS archiveVerifiedAt,
              mu.music_rights_status AS musicRightsStatus,
-             mu.public_release_confirmed AS publicReleaseConfirmed,
              ocm.id AS mediaId
       FROM media_processing_jobs mpj
       JOIN media_assets ma
@@ -75,10 +73,13 @@ export async function POST(request: Request, context: RouteContext) {
     job.archiveVerificationStatus !== "verified" ||
     !job.archiveVerifiedAt ||
     !job.rightsConfirmed ||
-    !job.publicReleaseConfirmed ||
     !new Set(["none", "owned", "licensed"]).has(job.musicRightsStatus)
   ) {
-    return apiError("STREAM_JOB_RIGHTS_BLOCKED", "Complete the rights and public-release declarations before processing.", 409);
+    return apiError(
+      "STREAM_JOB_RIGHTS_BLOCKED",
+      "Confirm hosting and music rights before private Stream processing.",
+      409,
+    );
   }
 
   try {
@@ -113,9 +114,9 @@ export async function POST(request: Request, context: RouteContext) {
           {
             jobId: job.jobId,
             assetId: job.assetId,
-          mediaId: job.mediaId,
-          organizationId: auth.organizationId,
-          previousProviderAssetId: job.providerAssetId,
+            mediaId: job.mediaId,
+            organizationId: auth.organizationId,
+            previousProviderAssetId: job.providerAssetId,
           },
           video,
           auth.actor,

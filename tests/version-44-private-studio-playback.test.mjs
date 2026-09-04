@@ -77,14 +77,18 @@ test("unfinished direct uploads can be recovered or cancelled without resurrecti
 });
 
 test("Channel Studio reports processing honestly and protects active transfers", async () => {
-  const [page, uploader] = await Promise.all([
+  const [page, uploader, reconcile] = await Promise.all([
     read("../app/brand-studio/page.tsx"),
     read("../app/brand-studio/brand-media-uploader.tsx"),
+    read("../app/api/brand-studio/channels/[slug]/stream-uploads/[uploadId]/reconcile/route.ts"),
   ]);
 
   assert.match(page, /window\.setInterval/);
   assert.match(page, /window\.clearInterval/);
   assert.match(page, /Refresh status/);
+  assert.match(page, /directUploadsToReconcile/);
+  assert.match(page, /\.slice\(0, 3\)/);
+  assert.match(page, /stream-uploads\/\$\{encodeURIComponent\(media\.uploadId!\)\}\/reconcile/);
   assert.match(page, /provider_error/);
   assert.match(page, /Cloudflare could not prepare this film/);
   assert.match(uploader, /beforeunload/);
@@ -92,4 +96,11 @@ test("Channel Studio reports processing honestly and protects active transfers",
   assert.match(uploader, /Unfinished private transfers/);
   assert.match(uploader, /Select the same source file to resume/);
   assert.match(uploader, /Cancel active transfers/);
+  assert.match(reconcile, /requireBrandMediaUpload\(request, uploadId, "brand_editor"/);
+  assert.match(reconcile, /sameOrigin: true/);
+  assert.match(reconcile, /getStreamVideo\(record\.providerAssetId\)/);
+  assert.match(reconcile, /persistStreamVideoState/);
+  assert.match(reconcile, /media\.automatic_publish = 0/);
+  assert.match(reconcile, /media\.automatic_syndication = 0/);
+  assert.doesNotMatch(reconcile, /UPDATE official_channel_media/);
 });

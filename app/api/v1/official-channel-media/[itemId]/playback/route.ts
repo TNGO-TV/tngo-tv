@@ -27,10 +27,19 @@ export async function GET(_request: Request, context: RouteContext) {
        AND ma.status = 'ready' AND ma.video_provider = 'cloudflare_stream'
        AND ma.stream_access_policy = 'signed_required'
        AND ma.provider_asset_id IS NOT NULL
+      JOIN media_uploads upload
+       ON upload.organization_id = ocm.organization_id
+       AND upload.channel_id = ocm.channel_id
+       AND upload.target_media_id = ocm.id
+       AND upload.asset_id = ocm.archive_asset_id
+       AND upload.rights_confirmed = 1
+       AND upload.public_release_confirmed = 1
+       AND upload.music_rights_status IN ('none', 'owned', 'licensed')
       WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo'
         AND ocm.media_kind = 'video'
         AND ocm.inclusion_status = 'included_public'
         AND ocm.release_status = 'public_preview'
+        AND ocm.public_approved_at IS NOT NULL
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
     `)

@@ -93,28 +93,37 @@ export async function GET(request: Request, context: RouteContext) {
                  ) THEN 1 ELSE 0 END AS directStream,
                  CASE
                    WHEN ocm.media_kind = 'video'
+                    AND ma.status = 'ready'
+                    AND ma.video_provider = 'cloudflare_stream'
+                    AND LENGTH(ma.provider_asset_id) = 32
+                    AND ma.stream_access_policy = 'signed_required'
+                    AND mpj.provider = 'cloudflare_stream'
+                    AND mpj.status = 'ready'
+                    AND ocmp.playback_status = 'stream_ready'
                     AND (
                       (
                         ma.archive_provider = 'r2_owned'
                         AND mu.status = 'archive_validated'
                         AND mu.archive_verification_status = 'verified'
+                        AND mu.archive_verified_at IS NOT NULL
                         AND (
-                          LENGTH(ma.sha256) = 64
-                          OR LENGTH(mu.integrity_manifest_sha256) = 64
+                          (length(lower(ma.sha256)) = 64
+                           AND lower(ma.sha256) NOT GLOB '*[^0-9a-f]*')
+                          OR
+                          (length(lower(mu.integrity_manifest_sha256)) = 64
+                           AND lower(mu.integrity_manifest_sha256) NOT GLOB '*[^0-9a-f]*')
                         )
                       )
                       OR
                       (
                         ma.archive_provider = 'cloudflare_stream'
-                        AND ma.video_provider = 'cloudflare_stream'
-                        AND LENGTH(ma.provider_asset_id) = 32
-                        AND ma.status = 'ready'
-                        AND mpj.status = 'ready'
-                        AND ocmp.playback_status = 'stream_ready'
-                         AND EXISTS (
+                        AND EXISTS (
                            SELECT 1 FROM stream_direct_uploads direct
                            WHERE direct.upload_id = mu.id
                              AND direct.organization_id = mu.organization_id
+                             AND direct.channel_id = mu.channel_id
+                             AND direct.media_id = ocm.id
+                             AND direct.asset_id = ma.id
                              AND direct.provider_asset_id = ma.provider_asset_id
                              AND mu.status = 'complete'
                              AND mu.archive_verification_status = 'provider_managed'
@@ -131,11 +140,52 @@ export async function GET(request: Request, context: RouteContext) {
                    THEN 1 ELSE 0
                  END AS distributionReady,
                  CASE
-                   WHEN ma.archive_provider = 'cloudflare_stream' AND mpj.status = 'ready'
+                   WHEN ocm.media_kind = 'video'
+                    AND ma.status = 'ready'
+                    AND ma.video_provider = 'cloudflare_stream'
+                    AND LENGTH(ma.provider_asset_id) = 32
+                    AND ma.stream_access_policy = 'signed_required'
+                    AND mpj.provider = 'cloudflare_stream'
+                    AND mpj.status = 'ready'
+                    AND ocmp.playback_status = 'stream_ready'
+                    AND mu.rights_confirmed = 1
+                    AND mu.music_rights_status IN ('none', 'owned', 'licensed')
+                    AND ocm.automatic_publish = 0
+                    AND ocm.automatic_syndication = 0
+                    AND (
+                      (
+                        ma.archive_provider = 'r2_owned'
+                        AND mu.status = 'archive_validated'
+                        AND mu.archive_verification_status = 'verified'
+                        AND mu.archive_verified_at IS NOT NULL
+                      )
+                      OR
+                      (
+                        ma.archive_provider = 'cloudflare_stream'
+                        AND mu.status = 'complete'
+                        AND mu.archive_verification_status = 'provider_managed'
+                        AND EXISTS (
+                          SELECT 1 FROM stream_direct_uploads private_direct
+                          WHERE private_direct.upload_id = mu.id
+                            AND private_direct.organization_id = mu.organization_id
+                            AND private_direct.channel_id = mu.channel_id
+                            AND private_direct.media_id = ocm.id
+                            AND private_direct.asset_id = ma.id
+                            AND private_direct.provider_asset_id = ma.provider_asset_id
+                            AND private_direct.provider = 'cloudflare_stream'
+                            AND private_direct.status = 'ready'
+                            AND mu.provider_upload_id = 'stream-tus:' || private_direct.provider_asset_id
+                        )
+                      )
+                    )
+                   THEN 1 ELSE 0
+                 END AS privatePlaybackReady,
+                 CASE
+                   WHEN ma.video_provider = 'cloudflare_stream' AND mpj.status = 'ready'
                     THEN 'stream_ready'
-                   WHEN ma.archive_provider = 'cloudflare_stream' AND mpj.status IN ('provider_error', 'failed')
+                   WHEN ma.video_provider = 'cloudflare_stream' AND mpj.status IN ('provider_error', 'failed')
                     THEN 'provider_error'
-                   WHEN ma.archive_provider = 'cloudflare_stream' THEN 'stream_processing'
+                   WHEN ma.video_provider = 'cloudflare_stream' THEN 'stream_processing'
                    WHEN mu.archive_verification_status = 'verified' THEN 'verified'
                    WHEN ocm.archive_asset_id IS NULL THEN 'awaiting_archive'
                    ELSE 'validating'

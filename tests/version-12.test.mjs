@@ -109,7 +109,8 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.doesNotMatch(stream, /errors\?\.\[0\]\?\.message|response\.text\(/);
   assert.match(source, /verifyStreamSourceSignature/);
   assert.match(source, /rights_confirmed = 1/);
-  assert.match(source, /public_release_confirmed = 1/);
+  assert.doesNotMatch(source, /public_release_confirmed = 1/);
+  assert.match(source, /music_rights_status IN \('none', 'owned', 'licensed'\)/);
   assert.match(source, /mu\.status = 'archive_validated'/);
   assert.match(source, /mu\.archive_verification_status = 'verified'/);
   assert.match(source, /ocm\.inclusion_status = 'included_private'/);
@@ -151,6 +152,7 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(playback, /createStreamPlaybackToken\(media\.providerAssetId\)/);
   assert.match(playback, /streamSignedHlsUrl\(token\)/);
   assert.match(playback, /stream_access_policy = 'signed_required'/);
+  assert.match(playback, /public_release_confirmed = 1/);
   assert.doesNotMatch(playback, /\bstreamHlsUrl\b/);
   assert.match(playback, /try \{[\s\S]*?createStreamPlaybackToken[\s\S]*?catch \{[\s\S]*?OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE[\s\S]*?503/);
   assert.match(playback, /cache-control": "no-store/);
@@ -160,6 +162,7 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(channelApi, /ocm\.inclusion_status = 'included_public'/);
   assert.match(channelApi, /ocm\.release_status = 'public_preview'/);
   assert.match(channelApi, /ma\.stream_access_policy = 'signed_required'/);
+  assert.match(channelApi, /public_upload\.public_release_confirmed = 1/);
 });
 
 test("Version 12 Stream bridge migration applies on a fresh chain and safely replays", async () => {

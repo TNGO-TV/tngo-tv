@@ -74,6 +74,7 @@ type MediaRecord = {
   publicReleaseConfirmed?: boolean | number | null;
   rightsDeclarationVersion?: number | null;
   directStream?: boolean | number | null;
+  privatePlaybackReady?: boolean | number | null;
 };
 
 type SocialLinkRecord = {
@@ -262,12 +263,10 @@ function mediaProviderFailed(media: MediaRecord) {
 }
 
 function mediaStillProcessing(media: MediaRecord) {
-  if (!media.directStream || mediaProviderFailed(media)) return false;
-  return !(
-    media.archiveStatus === "stream_ready" &&
-    media.processingStatus === "ready" &&
-    media.playbackStatus === "stream_ready"
-  );
+  if (mediaProviderFailed(media) || Boolean(media.privatePlaybackReady)) return false;
+  return [media.archiveStatus, media.processingStatus, media.playbackStatus]
+    .some((value) => new Set(["stream_processing", "submitting", "processing"])
+      .has(value?.toLowerCase() ?? ""));
 }
 
 function isAvailableDestination(destination: DestinationRecord) {
@@ -444,6 +443,11 @@ export default function BrandStudioPage() {
   }, [loadChannel, selectedSlug]);
 
   useEffect(() => {
+    let cancelled = false;
+    const refreshSlug = selectedSlug;
+    const directUploadsToReconcile = data.media
+      .filter((media) => Boolean(media.directStream && media.uploadId) && mediaStillProcessing(media))
+      .slice(0, 3);
     if (
       activeArea !== "content" ||
       !selectedSlug ||
@@ -452,9 +456,19 @@ export default function BrandStudioPage() {
       return;
     }
     const statusTimer = window.setInterval(() => {
-      void loadChannel(selectedSlug, { silent: true });
+      void Promise.allSettled(
+        directUploadsToReconcile.map((media) => fetch(
+          `/api/brand-studio/channels/${encodeURIComponent(refreshSlug)}/stream-uploads/${encodeURIComponent(media.uploadId!)}/reconcile`,
+          { method: "POST", headers: { accept: "application/json" } },
+        )),
+      ).finally(() => {
+        if (!cancelled) return loadChannel(refreshSlug, { silent: true });
+      });
     }, 15_000);
-    return () => window.clearInterval(statusTimer);
+    return () => {
+      cancelled = true;
+      window.clearInterval(statusTimer);
+    };
   }, [activeArea, data.media, loadChannel, selectedSlug]);
 
   const selectedAccess = useMemo(
@@ -834,10 +848,7 @@ export default function BrandStudioPage() {
                 const kind = (media.mediaKind || media.kind || "video").toLowerCase();
                 const isVideo = kind.includes("video") || kind === "film";
                 const providerFailed = mediaProviderFailed(media);
-                const privatePlaybackReady = Boolean(media.directStream) &&
-                  media.releaseStatus === "draft_only" &&
-                  media.playbackStatus === "stream_ready" &&
-                  media.processingStatus === "ready";
+                const privatePlaybackReady = Boolean(media.privatePlaybackReady);
                 const status = providerFailed
                   ? "provider_error"
                   : ready
@@ -870,7 +881,7 @@ export default function BrandStudioPage() {
                           ? "Private playback is ready. Complete the remaining rights checks before distribution planning."
                           : "Cloudflare is preparing private playback. This status refreshes automatically."}</p>
                   </div>
-                  {canAdminister && Boolean(media.directStream) && media.releaseStatus === "draft_only" && (
+                  {canAdminister && Boolean(media.uploadId) && isVideo && (
                     <BrandMediaRightsEditor
                       media={media}
                       disclosure={data.channel.officialChannelDisclosure || `From ${selectedAccess?.name || data.channel.name}’s official channel.`}

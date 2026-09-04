@@ -372,7 +372,6 @@ export async function POST(request: Request, context: RouteContext) {
     const now = new Date().toISOString();
     const rightsReady =
       Boolean(upload.rightsConfirmed) &&
-      Boolean(upload.publicReleaseConfirmed) &&
       new Set(["none", "owned", "licensed"]).has(upload.musicRightsStatus);
     const processingStatus = rightsReady ? "awaiting_provider" : "blocked_rights";
     const finalized = await db.batch([

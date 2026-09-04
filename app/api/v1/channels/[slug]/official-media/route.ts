@@ -43,6 +43,18 @@ export async function GET(_request: Request, context: RouteContext) {
                         AND ma.video_provider = 'cloudflare_stream'
                         AND ma.stream_access_policy = 'signed_required'
                         AND ma.provider_asset_id IS NOT NULL
+                        AND ocm.public_approved_at IS NOT NULL
+                        AND EXISTS (
+                          SELECT 1
+                          FROM media_uploads public_upload
+                          WHERE public_upload.organization_id = ocm.organization_id
+                            AND public_upload.channel_id = ocm.channel_id
+                            AND public_upload.target_media_id = ocm.id
+                            AND public_upload.asset_id = ocm.archive_asset_id
+                            AND public_upload.rights_confirmed = 1
+                            AND public_upload.public_release_confirmed = 1
+                            AND public_upload.music_rights_status IN ('none', 'owned', 'licensed')
+                        )
                   THEN 1 ELSE 0 END AS streamAssetReady
       FROM official_channel_media ocm
       JOIN channels c ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id

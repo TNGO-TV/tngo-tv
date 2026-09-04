@@ -24,6 +24,8 @@ type MediaRow = {
   title: string;
   archiveAssetId: string;
   archiveProvider: string;
+  videoProvider: string | null;
+  streamAccessPolicy: string | null;
   archiveSha256: string | null;
   integrityManifestSha256: string | null;
   providerAssetId: string | null;
@@ -37,6 +39,7 @@ type MediaRow = {
   orientation: string;
   uploadStatus: string;
   archiveVerificationStatus: string;
+  archiveVerifiedAt: string | null;
   rightsConfirmed: number;
   publicReleaseConfirmed: number;
   musicRightsStatus: string;
@@ -91,6 +94,8 @@ export async function POST(request: Request, context: RouteContext) {
       .prepare(`
         SELECT ocm.id, ocm.title, ocm.archive_asset_id AS archiveAssetId,
                ma.archive_provider AS archiveProvider,
+               ma.video_provider AS videoProvider,
+               ma.stream_access_policy AS streamAccessPolicy,
                ma.sha256 AS archiveSha256,
                mu.integrity_manifest_sha256 AS integrityManifestSha256,
                ma.provider_asset_id AS providerAssetId,
@@ -103,6 +108,7 @@ export async function POST(request: Request, context: RouteContext) {
                COALESCE(ocm.duration_ms, ma.duration_ms) AS durationMs,
                ocm.orientation, mu.status AS uploadStatus,
                mu.archive_verification_status AS archiveVerificationStatus,
+               mu.archive_verified_at AS archiveVerifiedAt,
                mu.rights_confirmed AS rightsConfirmed,
                mu.public_release_confirmed AS publicReleaseConfirmed,
                mu.music_rights_status AS musicRightsStatus,
@@ -435,26 +441,31 @@ function normalizeSchedule(value: string | null | undefined) {
 }
 
 function isMediaReady(media: MediaRow) {
-  const providerReady =
+  const streamReady =
+    media.assetStatus === "ready" &&
+    media.videoProvider === "cloudflare_stream" &&
+    media.streamAccessPolicy === "signed_required" &&
+    media.processingStatus === "ready" &&
+    media.playbackStatus === "stream_ready" &&
+    typeof media.providerAssetId === "string" &&
+    /^[a-f0-9]{32}$/.test(media.providerAssetId);
+  const providerCustodyReady =
     media.archiveProvider === "cloudflare_stream" &&
     media.uploadStatus === "complete" &&
     media.archiveVerificationStatus === "provider_managed" &&
-    media.assetStatus === "ready" &&
-    media.processingStatus === "ready" &&
-    media.playbackStatus === "stream_ready" &&
     media.directStatus === "ready" &&
-    typeof media.providerAssetId === "string" &&
-    /^[a-f0-9]{32}$/.test(media.providerAssetId) &&
     media.providerUploadId === `stream-tus:${media.providerAssetId}`;
-  const archiveReady =
+  const archiveCustodyReady =
     media.archiveProvider === "r2_owned" &&
     media.uploadStatus === "archive_validated" &&
     media.archiveVerificationStatus === "verified" &&
+    Boolean(media.archiveVerifiedAt) &&
     ((typeof media.archiveSha256 === "string" && /^[a-f0-9]{64}$/.test(media.archiveSha256)) ||
       (typeof media.integrityManifestSha256 === "string" &&
         /^[a-f0-9]{64}$/.test(media.integrityManifestSha256)));
   return (
-    (archiveReady || providerReady) &&
+    streamReady &&
+    (archiveCustodyReady || providerCustodyReady) &&
     Boolean(media.rightsConfirmed) &&
     Boolean(media.publicReleaseConfirmed) &&
     new Set(["none", "owned", "licensed"]).has(media.musicRightsStatus) &&

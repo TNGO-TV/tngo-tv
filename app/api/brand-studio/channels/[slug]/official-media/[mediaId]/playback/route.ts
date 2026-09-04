@@ -26,13 +26,6 @@ export async function POST(request: Request, context: RouteContext) {
       JOIN media_assets asset
         ON asset.id = upload.asset_id
        AND asset.organization_id = upload.organization_id
-      JOIN stream_direct_uploads direct
-        ON direct.upload_id = upload.id
-       AND direct.organization_id = upload.organization_id
-       AND direct.channel_id = upload.channel_id
-       AND direct.asset_id = asset.id
-       AND direct.media_id = media.id
-       AND direct.provider_asset_id = asset.provider_asset_id
       JOIN media_processing_jobs job
         ON job.asset_id = asset.id
        AND job.organization_id = asset.organization_id
@@ -46,21 +39,47 @@ export async function POST(request: Request, context: RouteContext) {
         AND media.organization_id = 'org_tngo'
         AND media.channel_id = ?
         AND media.media_kind = 'video'
-        AND media.inclusion_status = 'included_private'
-        AND media.release_status = 'draft_only'
+        AND (
+          (media.inclusion_status = 'included_private' AND media.release_status = 'draft_only')
+          OR
+          (media.inclusion_status = 'included_public' AND media.release_status = 'public_preview')
+        )
         AND media.automatic_publish = 0
         AND media.automatic_syndication = 0
-        AND asset.kind = 'stream_source'
         AND asset.status = 'ready'
-        AND asset.archive_provider = 'cloudflare_stream'
         AND asset.video_provider = 'cloudflare_stream'
         AND asset.stream_access_policy = 'signed_required'
-        AND upload.status = 'complete'
-        AND upload.archive_verification_status = 'provider_managed'
-        AND upload.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
-        AND direct.provider = 'cloudflare_stream'
-        AND direct.status = 'ready'
+        AND upload.rights_confirmed = 1
+        AND upload.music_rights_status IN ('none', 'owned', 'licensed')
         AND job.status = 'ready'
+        AND (
+          (
+            asset.kind = 'video_master'
+            AND asset.archive_provider = 'r2_owned'
+            AND upload.status = 'archive_validated'
+            AND upload.archive_verification_status = 'verified'
+            AND upload.archive_verified_at IS NOT NULL
+          )
+          OR
+          (
+            asset.kind = 'stream_source'
+            AND asset.archive_provider = 'cloudflare_stream'
+            AND upload.status = 'complete'
+            AND upload.archive_verification_status = 'provider_managed'
+            AND EXISTS (
+              SELECT 1 FROM stream_direct_uploads direct
+              WHERE direct.upload_id = upload.id
+                AND direct.organization_id = upload.organization_id
+                AND direct.channel_id = upload.channel_id
+                AND direct.asset_id = asset.id
+                AND direct.media_id = media.id
+                AND direct.provider_asset_id = asset.provider_asset_id
+                AND direct.provider = 'cloudflare_stream'
+                AND direct.status = 'ready'
+                AND upload.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
+            )
+          )
+        )
       LIMIT 1
     `)
     .bind(mediaId, auth.channel.id)

@@ -49,6 +49,7 @@ type ReviewItem = {
   playback: { status: string | null; sourceKind: string | null; version: number };
   archive: {
     assetId: string | null;
+    provider: string | null;
     status: string | null;
     verificationStatus: string | null;
     verifiedAt: string | null;
@@ -60,10 +61,14 @@ type ReviewItem = {
     errorCode: string | null;
   };
   rights: {
+    uploadId: string | null;
+    owner: string | null;
     confirmed: boolean;
     musicStatus: string | null;
     publicReleaseConfirmed: boolean;
+    declarationVersion: number;
   };
+  processingJobId: string | null;
 };
 
 type ReviewPayload = {
@@ -87,6 +92,15 @@ type EditorDraft = {
   cardArtworkPath: string;
 };
 
+type BatchProgress = {
+  total: number;
+  completed: number;
+  accepted: number;
+  failed: number;
+  current: string;
+  failures: string[];
+};
+
 const emptyDraft: EditorDraft = {
   curatedTitle: "",
   curatedSynopsis: "",
@@ -105,6 +119,31 @@ const filters = [
   ["attention", "Needs attention"],
 ] as const;
 
+async function responseMessage(response: Response) {
+  try {
+    const payload = (await response.json()) as { message?: string };
+    return payload.message || "The private Stream action could not be completed.";
+  } catch {
+    return "The private Stream action could not be completed.";
+  }
+}
+
+async function runWithConcurrency<T>(
+  items: T[],
+  maximum: number,
+  worker: (item: T) => Promise<void>,
+) {
+  let cursor = 0;
+  const runners = Array.from({ length: Math.min(maximum, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      await worker(items[index]);
+    }
+  });
+  await Promise.all(runners);
+}
+
 export default function MediaReviewPage() {
   const [payload, setPayload] = useState<ReviewPayload | null>(null);
   const selectedIdRef = useRef("");
@@ -119,6 +158,13 @@ export default function MediaReviewPage() {
   const [draft, setDraft] = useState<EditorDraft>(emptyDraft);
   const [busyAction, setBusyAction] = useState<"" | "draft" | "approved">("");
   const [conflict, setConflict] = useState(false);
+  const [batchScope, setBatchScope] = useState<"visible" | "all">("all");
+  const [batchMusicStatus, setBatchMusicStatus] = useState("");
+  const [batchMusicSelectionKey, setBatchMusicSelectionKey] = useState("");
+  const [batchAuthorityConfirmed, setBatchAuthorityConfirmed] = useState(false);
+  const [batchAuthorityKey, setBatchAuthorityKey] = useState("");
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [batchProgress, setBatchProgress] = useState<BatchProgress | null>(null);
 
   const applySelection = useCallback((item: ReviewItem | undefined) => {
     if (!item) {
@@ -143,6 +189,13 @@ export default function MediaReviewPage() {
     selectedIdRef.current = item?.id ?? "";
     setSelectedId(item?.id ?? "");
     setDraft(item ? draftFromItem(item) : emptyDraft);
+  }, []);
+
+  const refreshStreamStatuses = useCallback(async () => {
+    const response = await fetch("/api/studio/media-review", { cache: "no-store" });
+    const next = (await response.json()) as ReviewPayload & { message?: string };
+    if (!response.ok) throw new Error(next.message ?? "Stream status could not be refreshed.");
+    setPayload(next);
   }, []);
 
   const reload = async () => {
@@ -194,6 +247,50 @@ export default function MediaReviewPage() {
       return true;
     });
   }, [brand, filter, payload, query]);
+  const allBatchCandidates = useMemo(
+    () => (payload?.items ?? []).filter(isPrivateStreamCandidate),
+    [payload],
+  );
+  const visibleBatchCandidates = useMemo(
+    () => visibleItems.filter(isPrivateStreamCandidate),
+    [visibleItems],
+  );
+  const batchCandidates = batchScope === "all" ? allBatchCandidates : visibleBatchCandidates;
+  const batchCandidateKey = [
+    batchScope,
+    brand,
+    filter,
+    query.trim().toLowerCase(),
+    ...batchCandidates.map((item) => [
+      item.id,
+      item.rights.uploadId,
+      item.rights.declarationVersion,
+      item.rights.confirmed ? 1 : 0,
+      item.rights.musicStatus,
+      item.rights.publicReleaseConfirmed ? 1 : 0,
+    ].join(":")),
+  ].join("|");
+  const currentBatchMusicStatus = batchMusicSelectionKey === batchCandidateKey
+    ? batchMusicStatus
+    : "";
+  const currentBatchAuthorityConfirmed =
+    batchAuthorityConfirmed && batchAuthorityKey === batchCandidateKey;
+  const batchNeedsMusicChoice = batchCandidates.some((item) =>
+    !new Set(["none", "owned", "licensed"]).has(item.rights.musicStatus ?? "")
+  );
+  const activeStreamCount = (payload?.items ?? []).filter((item) =>
+    new Set(["submitting", "processing"]).has(item.stream.jobStatus ?? "")
+  ).length;
+
+  useEffect(() => {
+    if (batchBusy || activeStreamCount < 1) return;
+    const statusTimer = window.setInterval(() => {
+      void refreshStreamStatuses().catch((reason: unknown) =>
+        setError(reason instanceof Error ? reason.message : "Stream status could not be refreshed."),
+      );
+    }, 15_000);
+    return () => window.clearInterval(statusTimer);
+  }, [activeStreamCount, batchBusy, refreshStreamStatuses]);
 
   const order = Number(draft.displayOrder);
   const valid = Boolean(
@@ -278,6 +375,79 @@ export default function MediaReviewPage() {
     }
   };
 
+  const preparePrivateStream = async () => {
+    if (
+      batchBusy ||
+      !currentBatchAuthorityConfirmed ||
+      (batchNeedsMusicChoice && !new Set(["none", "owned", "licensed"]).has(currentBatchMusicStatus)) ||
+      !batchCandidates.length
+    ) return;
+    const targets = [...batchCandidates];
+    setBatchBusy(true);
+    setError("");
+    setNotice("");
+    setBatchProgress({
+      total: targets.length,
+      completed: 0,
+      accepted: 0,
+      failed: 0,
+      current: "Opening the private Stream queue…",
+      failures: [],
+    });
+    try {
+      await runWithConcurrency(targets, 3, async (item) => {
+        setBatchProgress((current) => current ? { ...current, current: item.editorial.curatedTitle } : current);
+        try {
+          const currentMusicStatus = new Set(["none", "owned", "licensed"]).has(item.rights.musicStatus ?? "")
+            ? item.rights.musicStatus!
+            : currentBatchMusicStatus;
+          if (!item.rights.confirmed || item.rights.musicStatus !== currentMusicStatus) {
+            const rightsResponse = await fetch(
+              `/api/studio/media-uploads/${encodeURIComponent(item.rights.uploadId!)}/rights`,
+              {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  expectedVersion: item.rights.declarationVersion,
+                  rightsOwner: item.rights.owner || item.channel.name,
+                  rightsConfirmed: true,
+                  musicRightsStatus: currentMusicStatus,
+                  publicReleaseConfirmed: item.rights.publicReleaseConfirmed,
+                }),
+              },
+            );
+            if (!rightsResponse.ok) throw new Error(await responseMessage(rightsResponse));
+          }
+
+          const reconcile = item.stream.jobStatus === "processing";
+          const streamResponse = await fetch(
+            `/api/studio/media-processing/${encodeURIComponent(item.processingJobId!)}/${reconcile ? "reconcile" : "submit"}`,
+            { method: "POST" },
+          );
+          if (!streamResponse.ok) throw new Error(await responseMessage(streamResponse));
+          setBatchProgress((current) => current ? {
+            ...current,
+            completed: current.completed + 1,
+            accepted: current.accepted + 1,
+          } : current);
+        } catch (reason) {
+          const message = reason instanceof Error ? reason.message : "Private Stream preparation failed.";
+          setBatchProgress((current) => current ? {
+            ...current,
+            completed: current.completed + 1,
+            failed: current.failed + 1,
+            failures: [...current.failures, `${item.editorial.curatedTitle}: ${message}`].slice(-8),
+          } : current);
+        }
+      });
+      await refreshStreamStatuses();
+      setNotice("Private Stream preparation finished. Public release and syndication remain disabled; failed films can be retried with the same button.");
+    } finally {
+      setBatchBusy(false);
+      setBatchProgress((current) => current ? { ...current, current: "Queue complete" } : current);
+    }
+  };
+
   return (
     <main className="studioShell mediaReviewShell">
       <aside className="studioRail">
@@ -318,6 +488,29 @@ export default function MediaReviewPage() {
         <p className="mediaReviewAssurance">
           Shape how each official film is presented. Drafts never affect viewers. Approval never releases a private film, sends media to another platform or enables syndication.
         </p>
+        {payload && (
+          <section className="mediaReviewBatch" aria-labelledby="private-stream-heading">
+            <div className="mediaReviewBatchIntro">
+              <p>PRIVATE CLOUDFLARE PREPARATION</p>
+              <h2 id="private-stream-heading">Prepare the verified film library in one controlled queue.</h2>
+              <span>Up to three films move at once. Originals remain in TNGO custody, and existing release decisions are not changed or syndicated.</span>
+            </div>
+            <div className="mediaReviewBatchControls">
+              <label>Queue<select value={batchScope} disabled={batchBusy} onChange={(event) => setBatchScope(event.target.value as "visible" | "all")}><option value="all">All eligible founding-brand films ({allBatchCandidates.length})</option><option value="visible">Current filtered view ({visibleBatchCandidates.length})</option></select></label>
+              <label>Music and audio rights<select value={currentBatchMusicStatus} disabled={batchBusy || !batchNeedsMusicChoice} onChange={(event) => { setBatchMusicStatus(event.target.value); setBatchMusicSelectionKey(batchCandidateKey); }}><option value="">{batchNeedsMusicChoice ? "Choose once for unconfirmed films" : "Selected films already cleared"}</option><option value="none">No third-party music</option><option value="owned">Owned by the rights holder</option><option value="licensed">Licensed for TNGO streaming</option></select></label>
+              <label className="mediaReviewBatchCheck"><input type="checkbox" checked={currentBatchAuthorityConfirmed} disabled={batchBusy} onChange={(event) => { setBatchAuthorityConfirmed(event.target.checked); setBatchAuthorityKey(event.target.checked ? batchCandidateKey : ""); }} /><span>I confirm TNGO may host and privately transcode these exact brand-supplied masters. No release decision is changed.</span></label>
+              <button type="button" disabled={batchBusy || !currentBatchAuthorityConfirmed || (batchNeedsMusicChoice && !currentBatchMusicStatus) || !batchCandidates.length} onClick={() => void preparePrivateStream()}>{batchBusy ? `Preparing ${batchProgress?.completed ?? 0} / ${batchProgress?.total ?? 0}…` : batchCandidates.length ? `Prepare ${batchCandidates.length} private film${batchCandidates.length === 1 ? "" : "s"}` : "Private Stream queue is clear"}</button>
+              <button className="mediaReviewBatchRefresh" type="button" disabled={batchBusy || reloading} onClick={() => void reload()}>{reloading ? "Refreshing…" : activeStreamCount ? `Refresh ${activeStreamCount} processing film${activeStreamCount === 1 ? "" : "s"}` : "Refresh Stream status"}</button>
+            </div>
+            {batchProgress && (
+              <div className="mediaReviewBatchProgress" aria-live="polite">
+                <progress value={batchProgress.completed} max={batchProgress.total || 1} />
+                <div><b>{batchProgress.accepted} accepted · {batchProgress.failed} need attention</b><span>{batchProgress.current}</span></div>
+                {batchProgress.failures.length > 0 && <details><summary>Show recent issues</summary>{batchProgress.failures.map((failure) => <p key={failure}>{failure}</p>)}</details>}
+              </div>
+            )}
+          </section>
+        )}
         {error && <div className="studioAlert error" role="alert">{error}{conflict && <button type="button" disabled={reloading} onClick={() => void reload()}>{reloading ? "Reloading…" : "Reload review desk"}</button>}</div>}
         {notice && <div className="studioAlert success" aria-live="polite">{notice}</div>}
 
@@ -471,6 +664,35 @@ function isPlayable(item: ReviewItem) {
   ) || (
     item.playback.status === "public_preview_ready" &&
     item.playback.sourceKind === "public_site_asset"
+  );
+}
+
+function isPrivateStreamCandidate(item: ReviewItem) {
+  const streamReady =
+    item.playback.status === "stream_ready" &&
+    item.playback.sourceKind === "cloudflare_stream" &&
+    item.stream.assetStatus === "ready" &&
+    item.stream.jobStatus === "ready" &&
+    item.stream.accessPolicy === "signed_required";
+  return Boolean(
+    !streamReady &&
+    item.rights.uploadId &&
+    item.rights.declarationVersion >= 1 &&
+    item.processingJobId &&
+    item.archive.assetId &&
+    item.archive.provider === "r2_owned" &&
+    item.archive.verificationStatus === "verified" &&
+    item.archive.verifiedAt &&
+    new Set([
+      "blocked_rights",
+      "awaiting_archive_verification",
+      "awaiting_provider",
+      "awaiting_public_approval",
+      "submitting",
+      "processing",
+      "provider_error",
+      "failed",
+    ]).has(item.stream.jobStatus ?? ""),
   );
 }
 

@@ -30,6 +30,7 @@ type RightsRecord = {
   declarationVersion: number;
   uploadStatus: string;
   directStream: number;
+  publicApprovedAt: string | null;
   officialChannelDisclosure: string;
   relationshipDisclosure: string;
 };
@@ -82,6 +83,7 @@ export async function POST(request: Request, context: RouteContext) {
              workspace.terms_version AS termsVersion,
              mpj.id AS processingJobId, mpj.status AS processingStatus,
              CASE WHEN direct.id IS NULL THEN 0 ELSE 1 END AS directStream,
+             media.public_approved_at AS publicApprovedAt,
              COALESCE((
                SELECT disclosure_text FROM channel_relationship_disclosures
                WHERE organization_id = channel.organization_id
@@ -111,8 +113,11 @@ export async function POST(request: Request, context: RouteContext) {
        AND media.organization_id = mu.organization_id
        AND media.channel_id = mu.channel_id
        AND media.archive_asset_id = mu.asset_id
-       AND media.inclusion_status = 'included_private'
-       AND media.release_status = 'draft_only'
+       AND (
+         (media.inclusion_status = 'included_private' AND media.release_status = 'draft_only')
+         OR
+         (media.inclusion_status = 'included_public' AND media.release_status = 'public_preview')
+       )
        AND media.automatic_publish = 0
        AND media.automatic_syndication = 0
       JOIN media_processing_jobs mpj
@@ -128,7 +133,7 @@ export async function POST(request: Request, context: RouteContext) {
         AND (
           (direct.id IS NULL
            AND mu.status IN ('uploaded_unverified', 'archive_validated')
-           AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval'))
+           AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'submitting', 'processing', 'ready', 'provider_error', 'failed'))
           OR
           (direct.id IS NOT NULL
            AND mu.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
@@ -147,7 +152,7 @@ export async function POST(request: Request, context: RouteContext) {
   if (!record) {
     return apiError(
       "RIGHTS_REVISION_NOT_AVAILABLE",
-      "Rights can only be revised while the film remains a private draft.",
+      "Rights can only be revised for a release-locked official film.",
       409,
     );
   }
@@ -174,9 +179,10 @@ export async function POST(request: Request, context: RouteContext) {
   const now = new Date().toISOString();
   const rightsReady =
     payload.rightsConfirmed &&
-    payload.publicReleaseConfirmed &&
-    musicRightsStatus !== "unconfirmed";
-  const nextProcessingStatus = record.directStream
+    new Set(["none", "owned", "licensed"]).has(musicRightsStatus);
+  const privateProcessingAlreadyActive = new Set(["submitting", "processing", "ready"])
+    .has(record.processingStatus);
+  const nextProcessingStatus = record.directStream || privateProcessingAlreadyActive
     ? record.processingStatus
     : rightsReady
       ? record.uploadStatus === "archive_validated"
@@ -228,8 +234,11 @@ export async function POST(request: Request, context: RouteContext) {
              AND job.organization_id = current_upload.organization_id
              AND job.job_type = 'adaptive_package'
             WHERE current_upload.id = ? AND current_upload.organization_id = ?
-              AND media.inclusion_status = 'included_private'
-              AND media.release_status = 'draft_only'
+              AND (
+                (media.inclusion_status = 'included_private' AND media.release_status = 'draft_only')
+                OR
+                (media.inclusion_status = 'included_public' AND media.release_status = 'public_preview')
+              )
               AND media.automatic_publish = 0
               AND media.automatic_syndication = 0
               AND COALESCE((SELECT MAX(declaration_version)
@@ -239,7 +248,7 @@ export async function POST(request: Request, context: RouteContext) {
               AND (
                 (direct.id IS NULL
                  AND current_upload.status IN ('uploaded_unverified', 'archive_validated')
-                 AND job.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval'))
+                 AND job.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'submitting', 'processing', 'ready', 'provider_error', 'failed'))
                 OR
                 (direct.id IS NOT NULL
                  AND current_upload.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
@@ -281,8 +290,11 @@ export async function POST(request: Request, context: RouteContext) {
                 AND media.organization_id = media_uploads.organization_id
                 AND media.channel_id = media_uploads.channel_id
                 AND media.archive_asset_id = media_uploads.asset_id
-                AND media.inclusion_status = 'included_private'
-                AND media.release_status = 'draft_only'
+                AND (
+                  (media.inclusion_status = 'included_private' AND media.release_status = 'draft_only')
+                  OR
+                  (media.inclusion_status = 'included_public' AND media.release_status = 'public_preview')
+                )
                 AND media.automatic_publish = 0
                 AND media.automatic_syndication = 0
             )
@@ -323,9 +335,25 @@ export async function POST(request: Request, context: RouteContext) {
           SET status = ?, last_error_code = NULL, updated_at = ?
           WHERE id = ? AND organization_id = ?
             AND ? = 0
-            AND status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval')
+            AND status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'provider_error', 'failed')
         `)
         .bind(nextProcessingStatus, now, record.processingJobId, auth.organizationId, record.directStream),
+      db
+        .prepare(`
+          UPDATE official_channel_media
+          SET public_approved_at = NULL, public_approved_by = NULL,
+              release_version = release_version + 1, updated_at = ?
+          WHERE id = ? AND organization_id = ?
+            AND public_approved_at IS NOT NULL
+            AND automatic_publish = 0 AND automatic_syndication = 0
+            AND EXISTS (
+              SELECT 1 FROM media_rights_declarations current_rights
+              WHERE current_rights.id = ?
+                AND current_rights.organization_id = official_channel_media.organization_id
+                AND current_rights.upload_id = ?
+            )
+        `)
+        .bind(now, record.mediaId, auth.organizationId, rightsId, record.uploadId),
       db
         .prepare(`
           INSERT INTO audit_events
@@ -350,6 +378,7 @@ export async function POST(request: Request, context: RouteContext) {
             rightsConfirmed: payload.rightsConfirmed,
             publicReleaseConfirmed: payload.publicReleaseConfirmed,
             musicRightsStatus,
+            publicApprovalRevoked: Boolean(record.publicApprovedAt),
           }),
           now,
           rightsId,
@@ -360,7 +389,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (
       Number(changes[0]?.meta.changes ?? 0) !== 1 ||
       Number(changes[1]?.meta.changes ?? 0) !== 1 ||
-      Number(changes[3]?.meta.changes ?? 0) !== 1
+      Number(changes[4]?.meta.changes ?? 0) !== 1
     ) {
       return apiError(
         "RIGHTS_DECLARATION_CONFLICT",

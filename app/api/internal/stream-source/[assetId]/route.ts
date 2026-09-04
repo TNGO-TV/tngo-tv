@@ -44,7 +44,6 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
         AND mu.archive_verification_status = 'verified'
         AND mu.archive_verified_at IS NOT NULL
         AND mu.rights_confirmed = 1
-        AND mu.public_release_confirmed = 1
         AND mu.music_rights_status IN ('none', 'owned', 'licensed')
         AND mpj.provider = 'cloudflare_stream'
         AND mpj.status IN ('submitting', 'processing')
