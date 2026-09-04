@@ -78,3 +78,26 @@ test("Course Studio separates draft creation from opening and hides unsupported 
     "failed Studio actions must preserve form data for a safe retry",
   );
 });
+
+test("Course Studio keeps the 659px rail nav scroll local to its zero-minimum track", async () => {
+  const styles = await read("../app/course-studio/course-studio.css");
+  const viewportWidth = 659;
+
+  assert.ok(viewportWidth <= 850 && viewportWidth > 620);
+  assert.match(
+    styles,
+    /@media\(max-width:850px\)\{\.csShell\{grid-template-columns:minmax\(0,1fr\)\}/,
+  );
+  assert.match(
+    styles,
+    /@media\(max-width:850px\)[\s\S]*?\.csRail\{[^}]*min-width:0/,
+  );
+  assert.match(
+    styles,
+    /@media\(max-width:850px\)[\s\S]*?\.csRail nav\{[^}]*max-width:100%;[^}]*min-width:0;[^}]*overflow-x:auto;[^}]*width:100%/,
+  );
+  assert.doesNotMatch(
+    styles,
+    /@media\(max-width:850px\)\{\.csShell\{grid-template-columns:1fr\}/,
+  );
+});
