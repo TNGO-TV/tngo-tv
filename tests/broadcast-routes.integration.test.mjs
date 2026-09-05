@@ -41,17 +41,21 @@ class D1Database {
   }
 }
 
-async function migratedDatabase() {
+async function migratedDatabase({ through = Number.POSITIVE_INFINITY, reapplyLatest = true } = {}) {
   const raw = new DatabaseSync(":memory:");
   raw.exec("PRAGMA foreign_keys=ON");
   const directory = new URL("../drizzle/", import.meta.url);
-  const files = (await readdir(directory)).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
+  const files = (await readdir(directory))
+    .filter((name) => /^\d{4}_.+\.sql$/.test(name) && Number(name.slice(0, 4)) <= through)
+    .sort();
   for (const name of files) {
     const sql = await readFile(path.join(directory.pathname, name), "utf8");
     for (const statement of sql.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) raw.exec(statement);
   }
-  const latest = await readFile(new URL("../drizzle/0024_broadcast_control_room.sql", import.meta.url), "utf8");
-  for (const statement of latest.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) raw.exec(statement);
+  if (reapplyLatest) {
+    const latest = await readFile(new URL(`../drizzle/${files.at(-1)}`, import.meta.url), "utf8");
+    for (const statement of latest.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) raw.exec(statement);
+  }
   raw.prepare("INSERT INTO organizations (id,slug,name,kind,status,version,created_at,updated_at) VALUES ('org_tngo','tngo','TNGO','platform','active',1,'now','now')").run();
   raw.prepare("INSERT INTO channels (id,organization_id,slug,name,description,channel_type,verification_status,publishing_status,version,created_at,updated_at) VALUES ('channel_tngo_originals','org_tngo','tngo-originals','TNGO Originals','','platform','verified','active',1,'now','now')").run();
   raw.prepare("INSERT INTO organization_memberships (id,organization_id,user_email,role,status,created_at) VALUES ('membership_broadcast_owner','org_tngo',?,'platform_owner','active','now')").run(OWNER);
@@ -68,6 +72,43 @@ async function loadRoute(name, dependencies) {
   return import(`data:text/javascript;base64,${Buffer.from(`${code}\n//# ${key}`).toString("base64")}`);
 }
 
+async function loadRealChannelAudit(database) {
+  let source = await readFile(new URL("../lib/server/brand-studio.ts", import.meta.url), "utf8");
+  source = source.replace(/^import .*;\r?\n/gm, "");
+  const key = `__tngoAuditDeps_${crypto.randomUUID().replaceAll("-", "")}`;
+  globalThis[key] = {
+    getD1: () => database,
+    sha256Hex: async (value) => createHash("sha256").update(value).digest("hex"),
+    apiError: (code, message, status) => Response.json({ code, message }, { status }),
+    actorEmail: () => "",
+    actorUserId: () => "",
+    requireSameOrigin: () => null,
+    requestId: (request) => request.headers.get("x-request-id") ?? "test-request-id",
+  };
+  const injected = `const { getD1, sha256Hex, apiError, actorEmail, actorUserId, requireSameOrigin, requestId } = globalThis[${JSON.stringify(key)}];\n`;
+  const code = ts.transpileModule(injected + source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const loaded = await import(`data:text/javascript;base64,${Buffer.from(`${code}\n//# ${key}`).toString("base64")}`);
+  return loaded.channelAuditStatement;
+}
+
+async function socialRouteDependencies(db) {
+  const source = await readFile(new URL("../lib/domain/broadcast-control.ts", import.meta.url), "utf8");
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const domain = await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
+  return {
+    getD1: () => db,
+    validateOfficialSocialProfile: domain.validateOfficialSocialProfile,
+    requireStudioOwner: async (request, options = {}) => {
+      if (request.headers.get("x-test-owner") !== OWNER) return { response: Response.json({ message: "Owner required." }, { status: 401 }) };
+      if (options.sameOrigin && request.headers.get("origin") !== new URL(request.url).origin) return { response: Response.json({ message: "Same origin required." }, { status: 403 }) };
+      return { actor: OWNER };
+    },
+    readBoundedJson: async (request) => request.json(),
+    apiError: (errorCode, message, status) => Response.json({ code: errorCode, message }, { status, headers: { "cache-control": "private, no-store" } }),
+    channelAuditStatement: await loadRealChannelAudit(db),
+  };
+}
+
 function jsonRequest(pathname, body, options = {}) {
   return new Request(`https://tngotv.com${pathname}`, {
     method: options.method ?? "POST",
@@ -82,6 +123,79 @@ function jsonRequest(pathname, body, options = {}) {
 }
 
 async function body(response) { return response.json(); }
+
+test("released initializer failure is reproduced through migration 0024 with the real audit statement", async () => {
+  const db = await migratedDatabase({ through: 24, reapplyLatest: false });
+  const collection = await loadRoute("app/api/studio/broadcasts/route.ts", await socialRouteDependencies(db));
+  const response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { headers: { "x-request-id": "production-failure-reproduction" } }));
+  assert.equal(response.status, 400);
+  assert.equal((await body(response)).code, "channel audit event tenant or workspace mismatch");
+  assert.equal((await db.prepare("SELECT COUNT(*) AS count FROM channel_social_links").first()).count, 0);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS count FROM channel_audit_events").first()).count, 0);
+  db.raw.close();
+});
+
+test("canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly", async () => {
+  const db = await migratedDatabase();
+  const dependencies = await socialRouteDependencies(db);
+  const collection = await loadRoute("app/api/studio/broadcasts/route.ts", dependencies);
+  const publicProfiles = await loadRoute("app/api/v1/tngo-socials/route.ts", dependencies);
+
+  assert.equal((await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { owner: false }))).status, 401);
+  assert.equal((await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { origin: "https://example.com" }))).status, 403);
+
+  let response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { headers: { "x-request-id": "initialize-profiles-1" } }));
+  assert.equal(response.status, 200);
+  const profiles = (await db.prepare("SELECT provider,label,handle,profile_url AS profileUrl,visibility,sort_order AS sortOrder,version,created_by AS createdBy FROM channel_social_links ORDER BY sort_order").all()).results;
+  assert.deepEqual(profiles.map((profile) => ({ ...profile })), [
+    { provider: "youtube", label: "YouTube", handle: "@TNGOTV", profileUrl: "https://www.youtube.com/@TNGOTV", visibility: "public", sortOrder: 0, version: 1, createdBy: OWNER },
+    { provider: "instagram", label: "Instagram", handle: "@tngo.tv", profileUrl: "https://www.instagram.com/tngo.tv", visibility: "public", sortOrder: 1, version: 1, createdBy: OWNER },
+    { provider: "x", label: "X", handle: "@officialtngo", profileUrl: "https://x.com/officialtngo", visibility: "public", sortOrder: 2, version: 1, createdBy: OWNER },
+  ]);
+  const publicProjection = await body(await publicProfiles.GET());
+  assert.deepEqual(publicProjection.profiles.map((profile) => profile.profileUrl), ["https://www.youtube.com/@TNGOTV", "https://www.instagram.com/tngo.tv", "https://x.com/officialtngo"]);
+  const firstAudit = await db.prepare("SELECT actor_email AS actorEmail,actor_role AS actorRole,action,entity_type AS entityType,entity_id AS entityId,request_id AS requestId FROM channel_audit_events WHERE action='broadcast.profiles_initialized'").first();
+  assert.deepEqual({ ...firstAudit }, { actorEmail: OWNER, actorRole: "owner", action: "broadcast.profiles_initialized", entityType: "channel", entityId: "channel_tngo_originals", requestId: "initialize-profiles-1" });
+
+  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "update_profile", profileId: (await db.prepare("SELECT id FROM channel_social_links WHERE provider='youtube'").first()).id, profileUrl: "https://www.youtube.com/@TNGOTV-edited", visibility: "hidden", version: 1 }));
+  assert.equal(response.status, 200);
+  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { headers: { "x-request-id": "initialize-profiles-2" } }));
+  assert.equal(response.status, 200);
+  const preserved = await db.prepare("SELECT profile_url AS profileUrl,visibility,version FROM channel_social_links WHERE provider='youtube'").first();
+  assert.deepEqual({ ...preserved }, { profileUrl: "https://www.youtube.com/@TNGOTV-edited", visibility: "hidden", version: 2 });
+  assert.equal((await db.prepare("SELECT COUNT(*) AS count FROM channel_audit_events WHERE action='broadcast.profiles_initialized'").first()).count, 2);
+  db.raw.close();
+});
+
+test("canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails", async () => {
+  const db = await migratedDatabase();
+  const dependencies = await socialRouteDependencies(db);
+  const collection = await loadRoute("app/api/studio/broadcasts/route.ts", dependencies);
+  db.raw.exec("CREATE TRIGGER test_force_channel_audit_failure BEFORE INSERT ON channel_audit_events BEGIN SELECT RAISE(ABORT, 'forced channel audit failure'); END");
+  const response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }));
+  assert.equal(response.status, 400);
+  assert.equal((await body(response)).code, "forced channel audit failure");
+  assert.equal((await db.prepare("SELECT COUNT(*) AS count FROM channel_social_links").first()).count, 0);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS count FROM channel_audit_events").first()).count, 0);
+  db.raw.exec("DROP TRIGGER test_force_channel_audit_failure");
+  db.raw.prepare("DELETE FROM organization_memberships WHERE user_email=?").run(OWNER);
+  assert.throws(() => db.raw.prepare("INSERT INTO channel_social_links (id,organization_id,channel_id,provider,label,handle,profile_url,visibility,sort_order,version,created_by,updated_by,created_at,updated_at) VALUES ('social_inactive_owner','org_tngo','channel_tngo_originals','youtube','YouTube','@TNGOTV','https://www.youtube.com/@TNGOTV','public',0,1,?,?, 'now','now')").run(OWNER, OWNER), /active owner/);
+  assert.throws(() => db.raw.prepare("INSERT INTO channel_audit_events (id,organization_id,channel_id,actor_email,actor_role,action,entity_type,entity_id,request_id,payload_json,payload_sha256,occurred_at,created_at) VALUES ('audit_cross_tenant','wrong_org','channel_tngo_originals',?,'owner','broadcast.profiles_initialized','channel','channel_tngo_originals','cross-tenant','{}',?,'now','now')").run(OWNER, "a".repeat(64)), /tenant or workspace mismatch/);
+  db.raw.close();
+});
+
+test("audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact", async () => {
+  const db = await migratedDatabase();
+  const audit = await loadRealChannelAudit(db);
+  const request = new Request("https://tngotv.com/api/studio/broadcasts", { headers: { "x-request-id": "audit-scope" } });
+  await assert.rejects((await audit(db, { actor: OWNER, actorRole: "owner", channelId: "channel_tngo_originals", action: "academy.course.published", entityType: "channel", entityId: "channel_tngo_originals", request })).run(), /tenant or workspace mismatch/);
+
+  db.raw.prepare("INSERT INTO channels (id,organization_id,slug,name,description,channel_type,verification_status,publishing_status,version,created_at,updated_at) VALUES ('channel_workspace_test','org_tngo','workspace-test','Workspace Test','','manufacturer','verified','active',1,'now','now')").run();
+  db.raw.prepare("INSERT INTO channel_studio_workspaces (channel_id,organization_id,status,template_key,template_version,terms_version,created_by,updated_by,version,created_at,updated_at) VALUES ('channel_workspace_test','org_tngo','active','standard_channel_v1',1,'manufacturer_media_terms_v1',?,?,1,'now','now')").run(OWNER, OWNER);
+  await (await audit(db, { actor: "brand-editor@example.com", actorRole: "brand_editor", channelId: "channel_workspace_test", action: "channel_social_link.submitted", entityType: "channel", entityId: "channel_workspace_test", request })).run();
+  assert.equal((await db.prepare("SELECT COUNT(*) AS count FROM channel_audit_events WHERE channel_id='channel_workspace_test'").first()).count, 1);
+  db.raw.close();
+});
 
 test("owner broadcast routes execute the lifecycle against isolated SQLite with provider and secret fakes", async () => {
   const db = await migratedDatabase();

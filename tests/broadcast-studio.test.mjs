@@ -108,7 +108,7 @@ async function fullDatabase() {
     const sql = await readFile(path.join(directory.pathname, name), "utf8");
     for (const statement of sql.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) db.exec(statement);
   }
-  const latest = await read("drizzle/0024_broadcast_control_room.sql");
+  const latest = await read("drizzle/0025_tngo_originals_broadcast_audit.sql");
   for (const statement of latest.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) db.exec(statement);
   return db;
 }
