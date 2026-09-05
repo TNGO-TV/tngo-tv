@@ -18,3 +18,4 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html{scroll-padding-top:calc(var(--site-header-height) + 48px)}
 .brandInviteCard footer{background:transparent;padding:19px 0 0!important}
+.officialSocials{display:flex;gap:12px}.officialSocials a{color:#c9d0c9;text-decoration:none}.officialSocials a:hover{color:#d8ff55}

@@ -385,6 +385,50 @@ test("batch transfers use three workers and preserve successful indexes for retr
   assert.equal(results[1].ok, false);
 });
 
+test("batch cancellation returns partial successes, waits for workers, and leaves only unfinished files retryable", async () => {
+  const files = ["Done.mp4", "Cancel.mp4", "Waiting.mp4"].map(
+    (name) => new File([new Uint8Array([1])], name, { type: "video/mp4" }),
+  );
+  const controller = new AbortController();
+  const started = [];
+  let activeWorkers = 0;
+  const results = await uploadDirectStreamQueue(
+    files.map((file) => ({ file, metadata: metadata({ title: file.name }) })),
+    {
+      concurrency: 2,
+      signal: controller.signal,
+      uploadOne: async (file) => {
+        started.push(file.name);
+        activeWorkers += 1;
+        if (file.name === "Done.mp4") {
+          activeWorkers -= 1;
+          return {
+            uploadId: "upload_done",
+            mediaId: "media_done",
+            assetId: "asset_done",
+            providerAssetId: "c".repeat(32),
+            title: "Done",
+            status: "processing_private",
+          };
+        }
+        controller.abort();
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        activeWorkers -= 1;
+        throw new DOMException("cancelled", "AbortError");
+      },
+    },
+  );
+
+  assert.equal(activeWorkers, 0, "the queue must not return while a transfer worker is still cleaning up");
+  assert.deepEqual(started, ["Done.mp4", "Cancel.mp4"]);
+  assert.equal(results.length, 3);
+  assert.equal(results[0].ok, true, "a completed acknowledgement must survive a later batch abort");
+  assert.deepEqual(
+    results.filter((result) => !result.ok).map((result) => [result.index, result.cancelled]),
+    [[1, true], [2, true]],
+  );
+});
+
 test("brand upload route keeps Cloudflare processing private and webhook-driven", async () => {
   const [route, complete, uploader, webhook, stream] = await Promise.all([
     read("app/api/brand-studio/channels/[slug]/stream-uploads/route.ts"),

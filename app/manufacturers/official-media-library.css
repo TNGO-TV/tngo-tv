@@ -181,56 +181,6 @@
   filter: saturate(0.84) brightness(0.82);
 }
 
-.officialMediaType {
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  color: #fff;
-  font-size: 7px;
-  font-style: normal;
-  font-weight: 900;
-  left: 10px;
-  letter-spacing: 0.13em;
-  padding: 6px 8px;
-  position: absolute;
-  text-transform: uppercase;
-  top: 10px;
-  z-index: 3;
-}
-
-.officialMediaType.film {
-  background: rgba(10, 12, 11, 0.86);
-}
-
-.officialArtworkLabel {
-  background: rgba(9, 11, 10, 0.78);
-  bottom: 12px;
-  color: #cbd0ca;
-  font-size: 7px;
-  font-weight: 800;
-  left: 12px;
-  letter-spacing: 0.08em;
-  max-width: 52%;
-  overflow: hidden;
-  padding: 6px 8px;
-  position: absolute;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-  z-index: 2;
-}
-
-.officialMediaVisual > small {
-  background: #d8ff55;
-  color: #111;
-  font-size: 7px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  padding: 6px 8px;
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  z-index: 2;
-}
-
 .officialPlayCue {
   align-items: center;
   background: rgba(9, 11, 10, 0.86);

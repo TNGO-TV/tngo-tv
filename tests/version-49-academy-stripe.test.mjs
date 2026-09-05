@@ -52,7 +52,7 @@ async function openMigratedDatabase() {
   const migrations = (await readdir(migrationRoot))
     .filter((name) => /^\d{4}_.+\.sql$/.test(name))
     .sort();
-  assert.equal(migrations.at(-1), "0023_academy_stripe_test_commerce.sql");
+  assert.equal(migrations.at(-1), "0024_broadcast_control_room.sql");
   for (const name of migrations) {
     const source = await readFile(path.join(migrationRoot, name), "utf8");
     const statements = source

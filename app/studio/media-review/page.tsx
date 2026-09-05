@@ -573,7 +573,6 @@ export default function MediaReviewPage() {
                         <span className="mediaReviewFilmArt">
                           <img src={item.editorial.cardArtworkPath} alt="" />
                           <i className="mediaReviewPlayCue" aria-hidden="true">▶</i>
-                          <em>{item.media.orientation}</em>
                         </span>
                         <span className="mediaReviewFilmCopy">
                           <small>{item.channel.name} · {item.editorial.channelSection}</small>
@@ -616,7 +615,7 @@ export default function MediaReviewPage() {
                         <label key={option.path} className={draft.cardArtworkPath === option.path ? "selected" : ""}>
                           <input type="radio" name="cardArtworkPath" value={option.path} checked={draft.cardArtworkPath === option.path} onChange={() => setDraft((current) => ({ ...current, cardArtworkPath: option.path }))} />
                           <img src={option.path} alt={option.label} />
-                          <span>{option.label}<small>{option.orientation}</small></span>
+                          <span>{option.label}</span>
                         </label>
                       ))}</div>
                     </fieldset>

@@ -378,5 +378,6 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);
-  assert.doesNotMatch(`${stream}\n${playback}\n${channelApi}\n${homepage}`, /(^|[^a-z0-9])tngo\.tv([^a-z0-9]|$)/i);
+  assert.doesNotMatch(`${stream}\n${playback}\n${channelApi}`, /(^|[^a-z0-9])tngo\.tv([^a-z0-9]|$)/i);
+  assert.match(homepage, /fetch\("\/api\/v1\/tngo-socials"/);
 });

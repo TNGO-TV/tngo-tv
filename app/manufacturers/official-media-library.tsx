@@ -259,7 +259,7 @@ export function OfficialMediaLibrary({
         </div>
         <div className="officialLibraryCount" aria-label="Official channel media totals">
           <strong>{library?.counts.playableVideos ?? "—"}</strong><span>Playable now</span>
-          <strong>{library?.counts.pendingVideos ?? "—"}</strong><span>Preparing</span>
+          <strong>{library?.counts.pendingVideos ?? "—"}</strong><span>Coming soon</span>
           <strong>{library?.counts.images ?? "—"}</strong><span>Photographs</span>
         </div>
       </div>
@@ -279,10 +279,7 @@ export function OfficialMediaLibrary({
               const playbackReady = isPlaybackReady(item);
               const visual = (
                 <>
-                  {artwork ? <img src={artwork} alt="" /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
-                  <span className="officialMediaType film">Film</span>
-                  <span className="officialArtworkLabel">{item.artworkDisclosure ?? "Brand-supplied channel artwork"}</span>
-                  {item.orientation !== "unknown" && <small>{item.orientation.toUpperCase()} VIDEO</small>}
+                  {artwork ? <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
                   {playbackReady
                     ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
                     : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Coming soon</em></span>}
@@ -305,7 +302,7 @@ export function OfficialMediaLibrary({
                     </div>
                   )}
                   <div className="officialMediaBody">
-                    <span>FILM {String(index + 1).padStart(2, "0")} · {item.collection}</span>
+                    <span>{item.collection}</span>
                     <h3>{cleanTitle(item.title)}</h3>
                     <p>{disclosure}</p>
                     <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Coming soon"}</small>
