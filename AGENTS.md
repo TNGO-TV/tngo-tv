@@ -14,7 +14,8 @@ Continue this existing application; do not scaffold a replacement Site.
 
 ## Setup and verification
 
-Use Node.js 24 on Linux for a cloud environment. Preserve `package-lock.json`.
+Use Node.js 22.13 or newer on Linux. The saved cloud environment selects Node.js 22.
+Preserve `package-lock.json`.
 For a fresh cloud checkout, run `npm run install:ci` once and wait for completion.
 Do not copy a local `node_modules` directory into a cloud environment.
 

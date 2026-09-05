@@ -6,14 +6,14 @@ The live application, database, object storage, and video encoding already run
 in the cloud. This setup concerns the development agent and validation jobs.
 Adding a remote checkout does not create another Site or change `tngotv.com`.
 
-The existing Sites source repository remains the release repository. A future
-private GitHub development mirror must preserve its history and hosting identity.
+The existing Sites source repository remains the release repository. The private
+GitHub development mirror must preserve its history and hosting identity.
 Do not put TNGO in the unrelated LOKD or AmmoSync repositories. Do not enable
 automatic production deployment merely to enable cloud development.
 
 ## Environment configuration
 
-- Linux, Node.js 24, with Bash, curl, flock, GNU timeout, and sha256sum.
+- Linux, Node.js 22 (minimum 22.13), with Bash, curl, flock, GNU timeout, and sha256sum.
 - Repository root as the working directory; no laptop or OneDrive paths.
 - Setup command: `npm run install:ci` (the existing bounded lockfile install).
 - Agent validation command: `node scripts/cloud-verify.mjs`.
@@ -31,17 +31,20 @@ without opening PowerShell windows or using shell-specific environment syntax.
 Its checks are sequential and fail on a nonzero exit, timeout, or empty test list.
 The build writes ignored local artifacts only; no database migrations are applied.
 
-## Connection status at preparation (2026-09-05)
+## Connection status (2026-09-05)
 
-The connected GitHub integration could access only the private
-`zenascapetown-code/lokd-platform` repository. The inspected Codex Cloud settings
-page reported no GitHub connection and no environments. Preparing these files
-does not resolve that account connection or constitute a successful cloud run.
+The dedicated private GitHub repository is `zenascapetown-code/tngo-tv`.
+It is included in the OpenAI GitHub app's selected-repository installation.
+The saved Codex Cloud environment is `TNGO TV`, ID
+`6a9bf5eb4c8081918b1a85aee22f0f86`, connected to that repository.
+The environment selects Node.js 22 and requires at least version 22.13.
+Agent-phase internet is off; no production secrets have been added.
 
-Connect a dedicated private TNGO repository and grant only the necessary access.
-Then create the environment with the configuration above. Keep the existing
-Sites repository as the release destination until a deliberate, verified source
-workflow is established. Never paste source-repository credentials into a task.
+Source transfer and remote validation remain pending. Creating the environment
+does not constitute a successful cloud run. Reuse this repository and environment;
+do not create replacements. Keep the existing Sites repository as the release
+destination until a deliberate, verified source workflow is established.
+Never paste source-repository credentials into a task.
 
 ## First remote acceptance test
 

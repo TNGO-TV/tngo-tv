@@ -48,7 +48,7 @@ export function executionOptions(step) {
 function main() {
   assertSiteIdentity(JSON.parse(readFileSync(join(projectRoot, ".openai/hosting.json"), "utf8")));
   const [major, minor] = process.versions.node.split(".").map(Number);
-  if (major < 22 || (major === 22 && minor < 13)) throw new Error("Node.js 22.13+ is required; use Node.js 24 for cloud checks.");
+  if (major < 22 || (major === 22 && minor < 13)) throw new Error("Node.js 22.13+ is required for cloud checks.");
   const testFiles = readdirSync(join(projectRoot, "tests"))
     .filter((name) => name.endsWith(".test.mjs"))
     .sort()
