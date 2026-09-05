@@ -1,0 +1,42 @@
+# TNGO TV development
+
+Continue this existing application; do not scaffold a replacement Site.
+
+- Site ID: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5`.
+- Public domain: `https://tngotv.com`.
+- Preserve `.openai/hosting.json`, D1 `DB`, and R2 `BUCKET`.
+- This repository is independent of AmmoSync and LOKD. Do not use their source,
+  storage, credentials, jobs, or repositories for TNGO.
+- Use repository-relative paths. A cloud checkout must not require OneDrive,
+  a Windows user profile, or the owner's laptop.
+- Check the current commit, working tree, and existing Site before changes.
+  Preserve unrelated work and never force-push or reset existing history.
+
+## Setup and verification
+
+Use Node.js 24 on Linux for a cloud environment. Preserve `package-lock.json`.
+For a fresh cloud checkout, run `npm run install:ci` once and wait for completion.
+Do not copy a local `node_modules` directory into a cloud environment.
+
+Run `node scripts/cloud-verify.mjs` for the Site identity check, type-check,
+lint, production build, and complete test suite. It runs from the repository
+root regardless of the caller's working directory and stops on the first failure.
+It does not deploy, apply database migrations, import media, or require production
+secrets. See `docs/cloud-development.md` for environment and acceptance checks.
+
+## Data and publication boundaries
+
+- Production runs on Cloudflare; keep credentials in hosted secret settings,
+  never in source, Git URLs, logs, task prompts, or browser storage.
+- Build checks use local simulated bindings, not the production database.
+- Stripe remains test-only until an explicit launch instruction.
+- Preserve official brand/editorial separation and publication approval.
+- Imported content is private by default. Do not automatically publish or syndicate.
+- Google Drive is read-only import material, not permanent video delivery.
+  Always exclude `01. Strategy` and both Grayboe
+  `Letter of Demand Edco Services (Pty) Ltd .pdf` files.
+- Do not fabricate brand media or change image/video and portrait/landscape labels.
+- Do not change domain recovery, access policy, billing, or live infrastructure
+  as a side effect of development-environment setup.
+- Release only the validated source to the existing Site through its supported
+  hosting workflow and the user's applicable publication authorization.
