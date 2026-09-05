@@ -31,7 +31,7 @@ export type DirectStreamUploadResult = {
 
 export type DirectStreamQueueResult =
   | { index: number; fileName: string; ok: true; result: DirectStreamUploadResult }
-  | { index: number; fileName: string; ok: false; error: string };
+  | { index: number; fileName: string; ok: false; error: string; cancelled?: true };
 
 export type DirectStreamPipelineOptions = {
   fetcher?: typeof fetch;
@@ -326,7 +326,8 @@ export async function uploadOneDirectStreamMedia(
         signal: options.signal,
       },
     );
-  } catch {
+  } catch (reason) {
+    if (isUploadAbortError(reason)) throw reason;
     throw new Error(
       "Cloudflare received the transfer, but TNGO could not confirm it yet. Retry this file; the completed bytes will not be sent again.",
     );
@@ -404,7 +405,7 @@ export async function uploadDirectStreamQueue(
   const uploadOne = options.uploadOne ?? uploadOneDirectStreamMedia;
   const worker = async () => {
     while (cursor < queue.length) {
-      throwIfAborted(options.signal);
+      if (options.signal?.aborted) return;
       const index = cursor;
       cursor += 1;
       const entry = queue[index];
@@ -416,7 +417,16 @@ export async function uploadDirectStreamQueue(
         });
         results[index] = { index, fileName: entry.file.name, ok: true, result };
       } catch (reason) {
-        if (isUploadAbortError(reason)) throw reason;
+        if (isUploadAbortError(reason)) {
+          results[index] = {
+            index,
+            fileName: entry.file.name,
+            ok: false,
+            error: "Cancelled before private processing was acknowledged.",
+            cancelled: true,
+          };
+          return;
+        }
         results[index] = {
           index,
           fileName: entry.file.name,
@@ -427,5 +437,16 @@ export async function uploadDirectStreamQueue(
     }
   };
   await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  for (let index = 0; index < queue.length; index += 1) {
+    if (!results[index]) {
+      results[index] = {
+        index,
+        fileName: queue[index].file.name,
+        ok: false,
+        error: "Cancelled before this private transfer started.",
+        cancelled: true,
+      };
+    }
+  }
   return results;
 }

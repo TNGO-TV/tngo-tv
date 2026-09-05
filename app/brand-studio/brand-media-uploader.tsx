@@ -168,9 +168,17 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
     const supportedFiles = allFiles.filter(
       (file) => !file.name.toLowerCase().endsWith(".m4v") && file.type.toLowerCase() !== "video/x-m4v",
     );
-    const selected = supportedFiles.slice(0, 20);
+    const seenFiles = new Set<string>();
+    const uniqueFiles = supportedFiles.filter((file) => {
+      const identity = `${file.name}\u0000${file.size}\u0000${file.lastModified}\u0000${file.type}`;
+      if (seenFiles.has(identity)) return false;
+      seenFiles.add(identity);
+      return true;
+    });
+    const selected = uniqueFiles.slice(0, 20);
     const rejectedM4v = allFiles.length - supportedFiles.length;
-    const overLimit = Math.max(0, supportedFiles.length - selected.length);
+    const duplicateFiles = supportedFiles.length - uniqueFiles.length;
+    const overLimit = Math.max(0, uniqueFiles.length - selected.length);
     setInspectingFiles(true);
     const inspected = await Promise.all(
       selected.map(async (file, index) => {
@@ -192,6 +200,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
     setProgress({});
     const notices = [];
     if (rejectedM4v > 0) notices.push(`${rejectedM4v} M4V file${rejectedM4v === 1 ? " was" : "s were"} not added; export as MP4 or MOV.`);
+    if (duplicateFiles > 0) notices.push(`${duplicateFiles} duplicate selection${duplicateFiles === 1 ? " was" : "s were"} not added to the queue twice.`);
     if (overLimit > 0) notices.push(`20-file queue limit: ${overLimit} additional file${overLimit === 1 ? " was" : "s were"} not added.`);
     setSelectionNotice(notices.join(" "));
     setError("");
@@ -289,6 +298,9 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       }
       if (uploaded.every((result) => result.ok)) {
         if (inputRef.current) inputRef.current.value = "";
+      }
+      if (uploaded.some((result) => !result.ok && result.cancelled)) {
+        setError("The active private transfers were cancelled. Completed films were retained; no film was published or syndicated.");
       }
     } catch (reason) {
       const cancelled = reason instanceof DOMException && reason.name === "AbortError";
