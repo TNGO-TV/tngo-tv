@@ -3,9 +3,13 @@ import { apiError, requestId } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
 type RouteContext = { params: Promise<{ mediaId: string }> };
+type ReleaseRequest = { action?: string; expectedVersion?: number; expectedRightsDeclarationVersion?: number; expectedUploadId?: string; expectedAssetId?: string };
 
 type ReleaseRecord = {
   mediaId: string;
+  uploadId: string | null;
+  assetId: string | null;
+  rightsDeclarationVersion: number;
   inclusionStatus: string;
   releaseStatus: string;
   releaseVersion: number;
@@ -33,9 +37,9 @@ export async function POST(request: Request, context: RouteContext) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
   if (auth.response) return auth.response;
   const { mediaId } = await context.params;
-  let payload: { action?: string; expectedVersion?: number };
+  let payload: ReleaseRequest;
   try {
-    payload = (await request.json()) as { action?: string; expectedVersion?: number };
+    payload = (await request.json()) as ReleaseRequest;
   } catch {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
@@ -47,11 +51,20 @@ export async function POST(request: Request, context: RouteContext) {
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
     return apiError("RELEASE_VERSION_REQUIRED", "Refresh this film before changing its public release state.");
   }
+  const exactApproval = payload.expectedRightsDeclarationVersion !== undefined || payload.expectedUploadId !== undefined || payload.expectedAssetId !== undefined;
+  if (exactApproval && (!Number.isSafeInteger(payload.expectedRightsDeclarationVersion) || Number(payload.expectedRightsDeclarationVersion) < 1
+    || typeof payload.expectedUploadId !== "string" || !payload.expectedUploadId || payload.expectedUploadId.length > 200
+    || typeof payload.expectedAssetId !== "string" || !payload.expectedAssetId || payload.expectedAssetId.length > 200)) {
+    return apiError("EXACT_RELEASE_SNAPSHOT_REQUIRED", "Supply the complete reviewed film and rights versions.");
+  }
 
   const db = getD1();
   const record = await db
     .prepare(`
       SELECT ocm.id AS mediaId, ocm.inclusion_status AS inclusionStatus,
+             mu.id AS uploadId, ma.id AS assetId,
+             COALESCE((SELECT MAX(rights.declaration_version) FROM media_rights_declarations rights
+                       WHERE rights.upload_id = mu.id AND rights.organization_id = mu.organization_id), 0) AS rightsDeclarationVersion,
              ocm.release_status AS releaseStatus, ocm.release_version AS releaseVersion,
              ocm.automatic_publish AS automaticPublish,
              ocm.automatic_syndication AS automaticSyndication,
@@ -102,6 +115,10 @@ export async function POST(request: Request, context: RouteContext) {
   if (!record) return apiError("OFFICIAL_MEDIA_NOT_FOUND", "The canonical official film was not found.", 404);
   if (record.releaseVersion !== expectedVersion) {
     return apiError("RELEASE_VERSION_CONFLICT", "This film changed. Refresh before trying again.", 409);
+  }
+  if (exactApproval && (record.uploadId !== payload.expectedUploadId || record.assetId !== payload.expectedAssetId
+    || Number(record.rightsDeclarationVersion) !== payload.expectedRightsDeclarationVersion)) {
+    return apiError("RELEASE_SNAPSHOT_CHANGED", "The reviewed master or rights declaration changed. Refresh before public release.", 409);
   }
   if (record.automaticPublish || record.automaticSyndication) {
     return apiError("AUTOMATIC_RELEASE_FORBIDDEN", "Automatic publishing and syndication must remain disabled.", 409);
@@ -187,6 +204,12 @@ export async function POST(request: Request, context: RouteContext) {
                 AND current_upload.organization_id = official_channel_media.organization_id
                 AND current_upload.asset_id = official_channel_media.archive_asset_id
                 AND current_upload.version = ?
+                AND (? IS NULL OR current_upload.id = ?)
+                AND (? IS NULL OR current_asset.id = ?)
+                AND (? IS NULL OR COALESCE((SELECT MAX(current_rights.declaration_version)
+                     FROM media_rights_declarations current_rights
+                     WHERE current_rights.upload_id = current_upload.id
+                       AND current_rights.organization_id = current_upload.organization_id), 0) = ?)
                 AND current_upload.rights_confirmed = 1
                 AND current_upload.public_release_confirmed = 1
                 AND current_upload.music_rights_status IN ('none', 'owned', 'licensed')
@@ -223,6 +246,9 @@ export async function POST(request: Request, context: RouteContext) {
         expectedVersion,
         action,
         record.uploadVersion,
+        payload.expectedUploadId ?? null, payload.expectedUploadId ?? null,
+        payload.expectedAssetId ?? null, payload.expectedAssetId ?? null,
+        payload.expectedRightsDeclarationVersion ?? null, payload.expectedRightsDeclarationVersion ?? null,
       ),
     db
       .prepare(`

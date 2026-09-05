@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PublicFilmRelease } from "./public-film-release";
 import "./media-review.css";
 
 type ArtworkOption = {
@@ -29,6 +30,7 @@ type ReviewItem = {
     inclusionStatus: string;
     releaseStatus: string;
     version: number;
+    publicApprovedAt: string | null;
     automaticPublish: false;
     automaticSyndication: false;
   };
@@ -156,7 +158,7 @@ export default function MediaReviewPage() {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [draft, setDraft] = useState<EditorDraft>(emptyDraft);
-  const [busyAction, setBusyAction] = useState<"" | "draft" | "approved">("");
+  const [busyAction, setBusyAction] = useState<"" | "draft" | "approved" | "release">("");
   const [conflict, setConflict] = useState(false);
   const [batchScope, setBatchScope] = useState<"visible" | "all">("all");
   const [batchMusicStatus, setBatchMusicStatus] = useState("");
@@ -377,6 +379,7 @@ export default function MediaReviewPage() {
 
   const preparePrivateStream = async () => {
     if (
+      busyAction ||
       batchBusy ||
       !currentBatchAuthorityConfirmed ||
       (batchNeedsMusicChoice && !new Set(["none", "owned", "licensed"]).has(currentBatchMusicStatus)) ||
@@ -499,8 +502,8 @@ export default function MediaReviewPage() {
               <label>Queue<select value={batchScope} disabled={batchBusy} onChange={(event) => setBatchScope(event.target.value as "visible" | "all")}><option value="all">All eligible founding-brand films ({allBatchCandidates.length})</option><option value="visible">Current filtered view ({visibleBatchCandidates.length})</option></select></label>
               <label>Music and audio rights<select value={currentBatchMusicStatus} disabled={batchBusy || !batchNeedsMusicChoice} onChange={(event) => { setBatchMusicStatus(event.target.value); setBatchMusicSelectionKey(batchCandidateKey); }}><option value="">{batchNeedsMusicChoice ? "Choose once for unconfirmed films" : "Selected films already cleared"}</option><option value="none">No third-party music</option><option value="owned">Owned by the rights holder</option><option value="licensed">Licensed for TNGO streaming</option></select></label>
               <label className="mediaReviewBatchCheck"><input type="checkbox" checked={currentBatchAuthorityConfirmed} disabled={batchBusy} onChange={(event) => { setBatchAuthorityConfirmed(event.target.checked); setBatchAuthorityKey(event.target.checked ? batchCandidateKey : ""); }} /><span>I confirm TNGO may host and privately transcode these exact brand-supplied masters. No release decision is changed.</span></label>
-              <button type="button" disabled={batchBusy || !currentBatchAuthorityConfirmed || (batchNeedsMusicChoice && !currentBatchMusicStatus) || !batchCandidates.length} onClick={() => void preparePrivateStream()}>{batchBusy ? `Preparing ${batchProgress?.completed ?? 0} / ${batchProgress?.total ?? 0}…` : batchCandidates.length ? `Prepare ${batchCandidates.length} private film${batchCandidates.length === 1 ? "" : "s"}` : "Private Stream queue is clear"}</button>
-              <button className="mediaReviewBatchRefresh" type="button" disabled={batchBusy || reloading} onClick={() => void reload()}>{reloading ? "Refreshing…" : activeStreamCount ? `Refresh ${activeStreamCount} processing film${activeStreamCount === 1 ? "" : "s"}` : "Refresh Stream status"}</button>
+              <button type="button" disabled={Boolean(busyAction) || batchBusy || !currentBatchAuthorityConfirmed || (batchNeedsMusicChoice && !currentBatchMusicStatus) || !batchCandidates.length} onClick={() => void preparePrivateStream()}>{batchBusy ? `Preparing ${batchProgress?.completed ?? 0} / ${batchProgress?.total ?? 0}…` : batchCandidates.length ? `Prepare ${batchCandidates.length} private film${batchCandidates.length === 1 ? "" : "s"}` : "Private Stream queue is clear"}</button>
+              <button className="mediaReviewBatchRefresh" type="button" disabled={Boolean(busyAction) || batchBusy || reloading} onClick={() => void reload()}>{reloading ? "Refreshing…" : activeStreamCount ? `Refresh ${activeStreamCount} processing film${activeStreamCount === 1 ? "" : "s"}` : "Refresh Stream status"}</button>
             </div>
             {batchProgress && (
               <div className="mediaReviewBatchProgress" aria-live="polite">
@@ -513,6 +516,7 @@ export default function MediaReviewPage() {
         )}
         {error && <div className="studioAlert error" role="alert">{error}{conflict && <button type="button" disabled={reloading} onClick={() => void reload()}>{reloading ? "Reloading…" : "Reload review desk"}</button>}</div>}
         {notice && <div className="studioAlert success" aria-live="polite">{notice}</div>}
+        {payload && <PublicFilmRelease items={visibleItems} disabled={batchBusy || Boolean(busyAction) || reloading || dirty} onBusy={(busy) => setBusyAction(busy ? "release" : "")} onComplete={refreshStreamStatuses} />}
 
         {loading ? (
           <div className="mediaReviewState" role="status"><b>Opening the owner review desk…</b><span>Reading canonical films, archive state and TNGO presentation versions.</span></div>
@@ -573,7 +577,6 @@ export default function MediaReviewPage() {
                         <span className="mediaReviewFilmArt">
                           <img src={item.editorial.cardArtworkPath} alt="" />
                           <i className="mediaReviewPlayCue" aria-hidden="true">▶</i>
-                          <em>{item.media.orientation}</em>
                         </span>
                         <span className="mediaReviewFilmCopy">
                           <small>{item.channel.name} · {item.editorial.channelSection}</small>
@@ -616,7 +619,7 @@ export default function MediaReviewPage() {
                         <label key={option.path} className={draft.cardArtworkPath === option.path ? "selected" : ""}>
                           <input type="radio" name="cardArtworkPath" value={option.path} checked={draft.cardArtworkPath === option.path} onChange={() => setDraft((current) => ({ ...current, cardArtworkPath: option.path }))} />
                           <img src={option.path} alt={option.label} />
-                          <span>{option.label}<small>{option.orientation}</small></span>
+                          <span>{option.label}</span>
                         </label>
                       ))}</div>
                     </fieldset>

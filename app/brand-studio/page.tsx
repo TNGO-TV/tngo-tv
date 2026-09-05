@@ -849,16 +849,18 @@ export default function BrandStudioPage() {
                 const isVideo = kind.includes("video") || kind === "film";
                 const providerFailed = mediaProviderFailed(media);
                 const privatePlaybackReady = Boolean(media.privatePlaybackReady);
-                const status = providerFailed
-                  ? "provider_error"
-                  : ready
-                    ? "ready"
-                    : privatePlaybackReady
-                      ? "playback_ready"
-                      : "preparing";
+                const status = !isVideo
+                  ? media.releaseStatus || "private_artwork"
+                  : providerFailed
+                    ? "provider_error"
+                    : ready
+                      ? "ready"
+                      : privatePlaybackReady
+                        ? "playback_ready"
+                        : "preparing";
                 return <article className="bsMediaCard" key={media.id}>
-                  <div className="bsMediaArt">
-                    {artwork ? <img src={artwork} alt="" /> : <span>{kind.includes("image") ? "IMAGE" : "FILM"}</span>}
+                  <div className="bsMediaArt" aria-label={`${media.title} ${isVideo ? "video" : "artwork"}`}>
+                    {artwork ? <img src={artwork} alt="" /> : <span>Preview unavailable</span>}
                     {isVideo && privatePlaybackReady ? (
                       <BrandMediaPrivatePreview
                         channelSlug={selectedSlug}
@@ -867,13 +869,15 @@ export default function BrandStudioPage() {
                         artwork={artwork}
                         disclosure={data.channel.officialChannelDisclosure || `From ${selectedAccess?.name || data.channel.name}’s official channel.`}
                       />
-                    ) : isVideo ? <i className="bsPlayMark" aria-label="Video">▶</i> : <i className="bsImageMark" aria-label="Image">▣</i>}
-                    {formatDuration(media.durationSeconds) && <small>{formatDuration(media.durationSeconds)}</small>}
+                    ) : isVideo ? <i className="bsPlayMark" aria-label="Video coming soon">◷</i> : null}
+                    {isVideo && formatDuration(media.durationSeconds) && <small>{formatDuration(media.durationSeconds)}</small>}
                   </div>
                   <div className="bsMediaBody">
-                    <div><span>{humanize(media.orientation || kind)}</span><StatusPill status={status} /></div>
+                    <div><StatusPill status={status} /></div>
                     <h3>{media.title}</h3>
-                    <p>{providerFailed
+                    <p>{!isVideo
+                      ? "Authentic channel artwork retained for review. No video playback or processing applies."
+                      : providerFailed
                       ? "Cloudflare could not prepare this film. Select the original above to open a fresh private transfer."
                       : ready
                         ? "Available for a provider-locked distribution plan."

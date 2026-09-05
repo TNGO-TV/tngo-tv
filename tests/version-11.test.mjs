@@ -400,8 +400,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.doesNotMatch(library, /fallbackArtwork/);
   assert.match(library, /officialPlayCue/);
   assert.match(library, /officialPlayerControls/);
-  assert.match(library, /officialMediaType film/);
-  assert.doesNotMatch(library, /officialMediaType photo|>Photo<|>PHOTO</);
+  assert.doesNotMatch(library, /officialMediaType|>Photo<|>PHOTO|\.toUpperCase\(\)\} VIDEO/);
   assert.match(library, /Coming soon/);
   assert.match(library, /officialMediaVisualPending/);
   assert.match(library, /if \(!isPlaybackReady\(item\)\) return/);
