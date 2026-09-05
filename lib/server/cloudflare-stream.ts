@@ -24,7 +24,7 @@ type StreamEnvelope<T> = {
   errors?: Array<{ code?: number }>;
 };
 
-type StreamOperation = "LIST" | "COPY" | "GET" | "EDIT" | "TOKEN" | "DIRECT" | "DELETE";
+type StreamOperation = "LIST" | "COPY" | "GET" | "EDIT" | "TOKEN" | "DIRECT" | "DELETE" | "LIVE";
 
 export type DirectStreamUpload = {
   uid: string;
@@ -97,6 +97,83 @@ async function streamRequest<T>(operation: StreamOperation, path: string, init?:
 
 export function validStreamUid(value: unknown): value is string {
   return typeof value === "string" && /^[a-f0-9]{32}$/i.test(value);
+}
+
+export type StreamLiveInput = {
+  uid: string;
+  rtmps?: { url?: string; streamKey?: string };
+  enabled?: boolean;
+  status?: "connected" | "reconnected" | "reconnecting" | "client_disconnect" | "ttl_exceeded" | "failed_to_connect" | "failed_to_reconnect" | "new_configuration_accepted" | null;
+  meta?: Record<string, unknown>;
+};
+
+export type StreamLiveOutput = { uid: string; enabled?: boolean };
+export type StreamLiveLifecycle = { live?: boolean };
+type StreamLiveInputList = { liveInputs?: StreamLiveInput[] };
+
+export async function createDisabledStreamLiveInput(name: string, operationKey: string) {
+  const input = await streamRequest<StreamLiveInput>("LIVE", "/live_inputs", {
+    method: "POST",
+    body: JSON.stringify({
+      meta: { name: name.slice(0, 120), system: "tngo-broadcast-studio", operationKey },
+      defaultCreator: "tngo-org_tngo",
+      enabled: false,
+      recording: { mode: "automatic", timeoutSeconds: 0, requireSignedURLs: true, allowedOrigins: ["tngotv.com"] },
+    }),
+  });
+  if (input.enabled !== false) throw new Error("STREAM_LIVE_INPUT_NOT_DISABLED");
+  return input;
+}
+
+export async function getStreamLiveInput(uid: string) {
+  if (!validStreamUid(uid)) throw new Error("STREAM_LIVE_INVALID_INPUT");
+  return streamRequest<StreamLiveInput>("LIVE", `/live_inputs/${encodeURIComponent(uid)}`);
+}
+
+export async function listStreamLiveInputs() {
+  const result = await streamRequest<StreamLiveInputList>("LIVE", "/live_inputs");
+  if (!result || !Array.isArray(result.liveInputs)) throw new Error("STREAM_LIVE_INVALID_INPUT_LIST");
+  return result.liveInputs;
+}
+
+export async function listStreamLiveOutputs(inputUid: string) {
+  if (!validStreamUid(inputUid)) throw new Error("STREAM_LIVE_INVALID_INPUT");
+  return streamRequest<StreamLiveOutput[]>("LIVE", `/live_inputs/${encodeURIComponent(inputUid)}/outputs`);
+}
+
+export async function getStreamLiveInputLifecycle(inputUid: string) {
+  if (!validStreamUid(inputUid)) throw new Error("STREAM_LIVE_INVALID_INPUT");
+  const input = await getStreamLiveInput(inputUid);
+  const connected = new Set(["connected", "reconnected", "reconnecting"]);
+  return {
+    live: input.enabled === false ? false : connected.has(input.status ?? "") ? true : undefined,
+  } satisfies StreamLiveLifecycle;
+}
+
+export async function setStreamLiveInputEnabled(uid: string, enabled: boolean) {
+  if (!validStreamUid(uid)) throw new Error("STREAM_LIVE_INVALID_INPUT");
+  return streamRequest<StreamLiveInput>("LIVE", `/live_inputs/${encodeURIComponent(uid)}`, {
+    method: "PUT", body: JSON.stringify({ enabled }),
+  });
+}
+
+export async function createDisabledStreamLiveOutput(inputUid: string, url: string, streamKey: string) {
+  if (!validStreamUid(inputUid) || !streamKey || streamKey.length > 500) throw new Error("STREAM_LIVE_INVALID_OUTPUT");
+  return streamRequest<StreamLiveOutput>("LIVE", `/live_inputs/${encodeURIComponent(inputUid)}/outputs`, {
+    method: "POST", body: JSON.stringify({ url, streamKey, enabled: false }),
+  });
+}
+
+export async function setStreamLiveOutputEnabled(inputUid: string, outputUid: string, enabled: boolean) {
+  if (!validStreamUid(inputUid) || !/^[a-zA-Z0-9_-]{8,32}$/.test(outputUid)) throw new Error("STREAM_LIVE_INVALID_OUTPUT");
+  return streamRequest<StreamLiveOutput>("LIVE", `/live_inputs/${encodeURIComponent(inputUid)}/outputs/${encodeURIComponent(outputUid)}`, {
+    method: "PUT", body: JSON.stringify({ enabled }),
+  });
+}
+
+export async function deleteStreamLiveOutput(inputUid: string, outputUid: string) {
+  if (!validStreamUid(inputUid) || !/^[a-zA-Z0-9_-]{8,32}$/.test(outputUid)) return;
+  await streamRequest<unknown>("LIVE", `/live_inputs/${encodeURIComponent(inputUid)}/outputs/${encodeURIComponent(outputUid)}`, { method: "DELETE" });
 }
 
 function base64Utf8(value: string) {

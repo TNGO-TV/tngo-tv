@@ -61,6 +61,7 @@ const brandBenefits = [
 export default function Home() {
   const { accepted, accept } = useTngoAgeGate();
   const [channels, setChannels] = useState<FoundingBrandChannel[]>([]);
+  const [socialProfiles, setSocialProfiles] = useState<Array<{ provider: string; label: string; profileUrl: string }>>([]);
   const [channelState, setChannelState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   useEffect(() => {
@@ -76,6 +77,10 @@ export default function Home() {
         setChannelState(result.channels.length === 4 ? "ready" : "unavailable");
       })
       .catch(() => active && setChannelState("unavailable"));
+    fetch("/api/v1/tngo-socials", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() as Promise<{ profiles: Array<{ provider: string; label: string; profileUrl: string }> }> : Promise.reject())
+      .then((result) => active && setSocialProfiles(result.profiles))
+      .catch(() => undefined);
     return () => {
       active = false;
     };
@@ -287,7 +292,9 @@ export default function Home() {
 
       <footer>
         <a className="brand" href="#top" aria-label="TNGO TV home"><img src="/tngo-logo.png" alt="TNGO" /><span>TV</span></a>
-        <p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
+        <p>Built for Freedom. Built for Independence. Built for Shooters.</p>
+        {socialProfiles.length > 0 && <nav className="officialSocials" aria-label="Official TNGO social profiles">{socialProfiles.map((profile) => <a key={profile.provider} href={profile.profileUrl}>{profile.label}</a>)}</nav>}
+        <span>© 2026 TNGO TV · 18+ · No commerce</span>
       </footer>
     </main>
   );

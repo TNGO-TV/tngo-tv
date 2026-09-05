@@ -3363,3 +3363,58 @@ export const driveTransferItems = sqliteTable(
     ),
   ],
 );
+
+export const broadcastSecretSubjects = sqliteTable("broadcast_secret_subjects", {
+  id: text("id").primaryKey(), organizationId: text("organization_id").notNull(), channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  subjectType: text("subject_type").notNull(), purpose: text("purpose").notNull(), createdBy: text("created_by").notNull(), createdAt: createdAt(),
+});
+
+export const broadcastDestinations = sqliteTable(
+  "broadcast_destinations",
+  {
+    id: text("id").primaryKey(), organizationId: text("organization_id").notNull(), channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull(), name: text("name").notNull(), rtmpsUrlRedacted: text("rtmps_url_redacted").notNull(),
+    secretId: text("secret_id").notNull().references(() => channelSecretVersions.id, { onDelete: "restrict" }), secretVersion: integer("secret_version").notNull(),
+    status: text("status").notNull().default("disabled"), policyAcknowledged: integer("policy_acknowledged", { mode: "boolean" }).notNull().default(false),
+    configurationVersion: integer("configuration_version").notNull().default(1), forwardingEventId: text("forwarding_event_id"), activeEventId: text("active_event_id"), activeOperationKey: text("active_operation_key"),
+    version: integer("version").notNull().default(1), createdBy: text("created_by").notNull(), updatedBy: text("updated_by").notNull(), createdAt: createdAt(), updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("broadcast_destination_provider_unique").on(table.organizationId, table.channelId, table.provider).where(sql`${table.status} <> 'revoked'`),
+    check("broadcast_destination_version_check", sql`${table.version} > 0 AND ${table.configurationVersion} > 0 AND ${table.secretVersion} > 0`),
+  ],
+);
+
+export const broadcastEvents = sqliteTable(
+  "broadcast_events",
+  {
+    id: text("id").primaryKey(), organizationId: text("organization_id").notNull(), channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+    title: text("title").notNull(), sourceType: text("source_type").notNull(), programmeId: text("programme_id"), scheduledFor: text("scheduled_for"), contentPolicy: text("content_policy").notNull(),
+    cloudflareInputId: text("cloudflare_input_id"), ingestSecretId: text("ingest_secret_id").references(() => channelSecretVersions.id, { onDelete: "restrict" }), ingestSecretVersion: integer("ingest_secret_version"), status: text("status").notNull().default("draft"),
+    playoutReady: integer("playout_ready", { mode: "boolean" }).notNull().default(false), destinationIdsJson: text("destination_ids_json").notNull().default("[]"),
+    createIdempotencyKey: text("create_idempotency_key").notNull(), createRequestSha256: text("create_request_sha256").notNull(), activeOperationKey: text("active_operation_key"),
+    activeOperationAction: text("active_operation_action"), activeOperationFromVersion: integer("active_operation_from_version"), providerAllocationKey: text("provider_allocation_key"), providerEvidenceAt: text("provider_evidence_at"),
+    version: integer("version").notNull().default(1), createdBy: text("created_by").notNull(), updatedBy: text("updated_by").notNull(), createdAt: createdAt(), updatedAt: updatedAt(),
+  },
+  (table) => [uniqueIndex("broadcast_event_retry_unique").on(table.organizationId, table.createdBy, table.createIdempotencyKey), check("broadcast_event_version_check", sql`${table.version} > 0`) ],
+);
+
+export const broadcastEventDestinations = sqliteTable(
+  "broadcast_event_destinations",
+  {
+    eventId: text("event_id").notNull().references(() => broadcastEvents.id, { onDelete: "restrict" }), destinationId: text("destination_id").notNull().references(() => broadcastDestinations.id, { onDelete: "restrict" }),
+    destinationVersion: integer("destination_version").notNull(), secretId: text("secret_id").notNull(), secretVersion: integer("secret_version").notNull(), cloudflareOutputId: text("cloudflare_output_id"),
+    status: text("status").notNull().default("disabled"), operationKey: text("operation_key"), version: integer("version").notNull().default(1), updatedAt: updatedAt(),
+  },
+  (table) => [uniqueIndex("broadcast_event_destination_unique").on(table.eventId, table.destinationId), check("broadcast_event_destination_versions_check", sql`${table.version} > 0 AND ${table.destinationVersion} > 0 AND ${table.secretVersion} > 0`) ],
+);
+
+export const broadcastOperationClaims = sqliteTable(
+  "broadcast_operation_claims",
+  {
+    id: text("id").primaryKey(), idempotencyKey: text("idempotency_key").notNull(), organizationId: text("organization_id").notNull(), eventId: text("event_id").notNull().references(() => broadcastEvents.id, { onDelete: "restrict" }),
+    action: text("action").notNull(), expectedEventVersion: integer("expected_event_version").notNull(), requestSha256: text("request_sha256").notNull(), outcomeStatus: text("outcome_status").notNull().default("claimed"),
+    createdBy: text("created_by").notNull(), createdAt: createdAt(), completedAt: text("completed_at"),
+  },
+  (table) => [uniqueIndex("broadcast_operation_retry_unique").on(table.organizationId, table.createdBy, table.idempotencyKey), check("broadcast_operation_version_check", sql`${table.expectedEventVersion} > 0`) ],
+);
