@@ -1,4 +1,5 @@
 import { getD1 } from "../../../../../../../db";
+import { academyEnrollmentAccessPredicate } from "../../../../../../../lib/server/academy-access";
 import {
   AcademyLearnerInputError,
   academyLearnerCourseNotFound,
@@ -84,7 +85,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const db = getD1();
-    const enrollment = await loadFreeEnrollment(
+    const enrollment = await loadAccessibleEnrollment(
       db,
       courseId,
       auth.principal.accountUserId,
@@ -252,7 +253,7 @@ export async function POST(request: Request, context: RouteContext) {
 
     const [saved, savedEnrollment] = await Promise.all([
       loadProgress(db, enrollment.id, lessonId),
-      loadFreeEnrollment(
+      loadAccessibleEnrollment(
         db,
         courseId,
         auth.principal.accountUserId,
@@ -320,13 +321,11 @@ function insertProgressStatement(db: D1Database, input: ProgressWrite) {
         AND enrollment.user_email = ?
         AND enrollment.status = 'active'
         AND enrollment.course_id = ?
-        AND enrollment.entitlement_id IS NULL
         AND course.status = 'published'
         AND course.published_at IS NOT NULL
-        AND course.access_model = 'free'
-        AND course.price_minor = 0
         AND course.automatic_publish = 0
         AND course.automatic_syndication = 0
+        AND ${academyEnrollmentAccessPredicate}
         AND programme.status = 'published'
         AND programme.rights_confirmed = 1
         AND EXISTS (
@@ -407,13 +406,11 @@ function updateProgressStatement(
             AND enrollment.user_email = ?
             AND enrollment.status = 'active'
             AND enrollment.course_id = ?
-            AND enrollment.entitlement_id IS NULL
             AND course.status = 'published'
             AND course.published_at IS NOT NULL
-            AND course.access_model = 'free'
-            AND course.price_minor = 0
             AND course.automatic_publish = 0
             AND course.automatic_syndication = 0
+            AND ${academyEnrollmentAccessPredicate}
             AND programme.status = 'published'
             AND programme.rights_confirmed = 1
             AND EXISTS (
@@ -581,7 +578,7 @@ function completeEnrollmentStatement(
     );
 }
 
-async function loadFreeEnrollment(
+async function loadAccessibleEnrollment(
   db: D1Database,
   courseId: string,
   accountUserId: string,
@@ -608,13 +605,11 @@ async function loadFreeEnrollment(
         AND enrollment.account_user_id = ?
         AND enrollment.user_email = ?
         AND enrollment.status IN ('active', 'completed')
-        AND enrollment.entitlement_id IS NULL
         AND course.status = 'published'
         AND course.published_at IS NOT NULL
-        AND course.access_model = 'free'
-        AND course.price_minor = 0
         AND course.automatic_publish = 0
         AND course.automatic_syndication = 0
+        AND ${academyEnrollmentAccessPredicate}
         AND programme.status = 'published'
         AND programme.rights_confirmed = 1
         AND instructor.channel_type = 'instructor'

@@ -13,6 +13,7 @@ import {
 } from "../../../../../../lib/server/academy-workflow";
 import { channelAuditStatement } from "../../../../../../lib/server/brand-studio";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
+import { stripeTestConfigurationStatus } from "../../../../../../lib/server/stripe-academy";
 
 type RouteContext = { params: Promise<{ courseId: string }> };
 type ReviewAction = "approve" | "request_changes" | "publish";
@@ -32,6 +33,7 @@ type CourseReviewRow = {
   version: number;
   accessModel: string;
   priceMinor: number;
+  currency: string;
   reviewSnapshotJson: string | null;
   reviewSnapshotSha256: string | null;
   reviewEvidenceJson: string | null;
@@ -701,12 +703,44 @@ async function publishCourse(
   db: D1Database,
 ) {
   assertCourseState(course, "approved", "publishing");
-  if (course.accessModel !== "free" || Number(course.priceMinor) !== 0) {
+  const freeRelease = course.accessModel === "free" && Number(course.priceMinor) === 0;
+  const paidRelease = course.accessModel === "paid"
+    && Number.isSafeInteger(Number(course.priceMinor))
+    && Number(course.priceMinor) > 0
+    && course.currency === "USD";
+  if (!freeRelease && !paidRelease) {
     throw new AcademyStudioInputError(
       "ACADEMY_COMMERCE_NOT_CONFIGURED",
-      "Paid and invitation courses remain private until TNGO configures commerce and entitlement delivery.",
+      "This course does not have a supported Academy access model and exact USD price.",
       409,
     );
+  }
+  let commerceConfigured = false;
+  if (paidRelease) {
+    const provider = stripeTestConfigurationStatus();
+    const commerce = provider.checkoutConfigured
+      ? await db.prepare(`
+          SELECT 1 AS ready
+          FROM academy_course_commerce
+          WHERE organization_id = 'org_tngo'
+            AND course_id = ?
+            AND provider = 'stripe'
+            AND mode = 'test'
+            AND status = 'active'
+            AND price_minor = ?
+            AND currency = 'USD'
+            AND automatic_activation = 0
+          LIMIT 1
+        `).bind(course.programmeId, Number(course.priceMinor)).first<{ ready: number }>()
+      : null;
+    if (!commerce) {
+      throw new AcademyStudioInputError(
+        "ACADEMY_COMMERCE_NOT_CONFIGURED",
+        "Activate Stripe test checkout for this exact USD price before publishing the paid course.",
+        409,
+      );
+    }
+    commerceConfigured = true;
   }
   const verified = await verifyLockedReview(course, db);
   const issues = liveReviewIssues(verified);
@@ -731,7 +765,7 @@ async function publishCourse(
   const reasonCodes =
     suppliedReasonCodes.length > 0
       ? suppliedReasonCodes
-      : ["free_course_release", "owner_confirmed"];
+      : [paidRelease ? "paid_test_course_release" : "free_course_release", "owner_confirmed"];
   const publishEvidence = {
     action: "publish",
     courseId: course.programmeId,
@@ -742,11 +776,12 @@ async function publishCourse(
     accountUserId,
     reasonCodes,
     notes,
-    accessModel: "free",
+    accessModel: course.accessModel,
     lessonCount,
     moduleCount,
     episodeRevisionNonce: revisionNonce,
-    commerceConfigured: false,
+    commerceConfigured,
+    commerceMode: paidRelease ? "test" : null,
     automaticPublish: false,
     automaticSyndication: false,
     publishedAt: now,
@@ -770,7 +805,7 @@ async function publishCourse(
       publishEvidenceSha256,
       lessonCount,
       moduleCount,
-      accessModel: "free",
+      accessModel: course.accessModel,
       automaticPublish: false,
       automaticSyndication: false,
     },
@@ -789,8 +824,24 @@ async function publishCourse(
             AND course.publish_evidence_sha256 = ?
             AND course.published_by = ?
             AND course.published_at = ?
-            AND course.access_model = 'free'
-            AND course.price_minor = 0
+            AND (
+              (course.access_model = 'free' AND course.price_minor = 0)
+              OR (
+                course.access_model = 'paid'
+                AND course.price_minor > 0
+                AND course.currency = 'USD'
+                AND EXISTS (
+                  SELECT 1 FROM academy_course_commerce commerce
+                  WHERE commerce.course_id = course.programme_id
+                    AND commerce.organization_id = course.organization_id
+                    AND commerce.provider = 'stripe'
+                    AND commerce.mode = 'test'
+                    AND commerce.status = 'active'
+                    AND commerce.price_minor = course.price_minor
+                    AND commerce.currency = course.currency
+                )
+              )
+            )
             AND course.automatic_publish = 0
             AND course.automatic_syndication = 0
             AND programme.status = 'published'
@@ -875,8 +926,24 @@ async function publishCourse(
                 AND course.version = ?
                 AND course.review_snapshot_sha256 = ?
                 AND course.review_evidence_sha256 = ?
-                AND course.access_model = 'free'
-                AND course.price_minor = 0
+                AND (
+                  (course.access_model = 'free' AND course.price_minor = 0)
+                  OR (
+                    course.access_model = 'paid'
+                    AND course.price_minor > 0
+                    AND course.currency = 'USD'
+                    AND EXISTS (
+                      SELECT 1 FROM academy_course_commerce commerce
+                      WHERE commerce.course_id = course.programme_id
+                        AND commerce.organization_id = course.organization_id
+                        AND commerce.provider = 'stripe'
+                        AND commerce.mode = 'test'
+                        AND commerce.status = 'active'
+                        AND commerce.price_minor = course.price_minor
+                        AND commerce.currency = course.currency
+                    )
+                  )
+                )
                 AND course.automatic_publish = 0
                 AND course.automatic_syndication = 0
                 AND programme.status = 'approved'
@@ -1060,8 +1127,24 @@ async function publishCourse(
         .prepare(`
           UPDATE academy_courses
           SET status = CASE
-                WHEN access_model = 'free'
-                  AND price_minor = 0
+                WHEN (
+                  (access_model = 'free' AND price_minor = 0)
+                  OR (
+                    access_model = 'paid'
+                    AND price_minor > 0
+                    AND currency = 'USD'
+                    AND EXISTS (
+                      SELECT 1 FROM academy_course_commerce commerce
+                      WHERE commerce.course_id = academy_courses.programme_id
+                        AND commerce.organization_id = academy_courses.organization_id
+                        AND commerce.provider = 'stripe'
+                        AND commerce.mode = 'test'
+                        AND commerce.status = 'active'
+                        AND commerce.price_minor = academy_courses.price_minor
+                        AND commerce.currency = academy_courses.currency
+                    )
+                  )
+                )
                   AND EXISTS (
                     SELECT 1 FROM programmes programme
                     WHERE programme.id = academy_courses.programme_id
@@ -1160,7 +1243,7 @@ async function publishCourse(
         id: course.programmeId,
         status: "published",
         version: course.version + 1,
-        accessModel: "free",
+        accessModel: course.accessModel,
       },
       publication: {
         published: true,
@@ -1169,7 +1252,8 @@ async function publishCourse(
         episodeCount: lessonCount,
         automaticPublish: false,
         automaticSyndication: false,
-        commerceConfigured: false,
+        commerceConfigured,
+        commerceMode: paidRelease ? "test" : null,
       },
     },
     { headers: { "cache-control": "private, no-store" } },
@@ -1186,6 +1270,7 @@ async function loadCourseReview(db: D1Database, courseId: string) {
              course.version,
              course.access_model AS accessModel,
              course.price_minor AS priceMinor,
+             course.currency,
              course.review_snapshot_json AS reviewSnapshotJson,
              course.review_snapshot_sha256 AS reviewSnapshotSha256,
              course.review_evidence_json AS reviewEvidenceJson,

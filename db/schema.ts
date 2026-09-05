@@ -967,6 +967,214 @@ export const academyCourses = sqliteTable(
   ],
 );
 
+export const academyCourseCommerce = sqliteTable(
+  "academy_course_commerce",
+  {
+    courseId: text("course_id")
+      .primaryKey()
+      .references(() => academyCourses.programmeId, { onDelete: "restrict" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull().default("stripe"),
+    mode: text("mode").notNull().default("test"),
+    priceMinor: integer("price_minor").notNull(),
+    currency: text("currency").notNull().default("USD"),
+    status: text("status").notNull().default("draft"),
+    automaticActivation: integer("automatic_activation", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    activatedBy: text("activated_by"),
+    activatedAt: text("activated_at"),
+    suspendedBy: text("suspended_by"),
+    suspendedAt: text("suspended_at"),
+    lastMutationId: text("last_mutation_id"),
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("academy_course_commerce_status_idx").on(
+      table.organizationId,
+      table.status,
+      table.updatedAt,
+    ),
+    check("academy_course_commerce_provider_check", sql`${table.provider} = 'stripe'`),
+    check("academy_course_commerce_mode_check", sql`${table.mode} = 'test'`),
+    check("academy_course_commerce_price_check", sql`${table.priceMinor} > 0`),
+    check("academy_course_commerce_currency_check", sql`${table.currency} = 'USD'`),
+    check(
+      "academy_course_commerce_status_check",
+      sql`${table.status} IN ('draft', 'active', 'suspended')`,
+    ),
+    check(
+      "academy_course_commerce_lifecycle_check",
+      sql`
+        (${table.status} = 'draft'
+          AND ${table.activatedBy} IS NULL
+          AND ${table.activatedAt} IS NULL
+          AND ${table.suspendedBy} IS NULL
+          AND ${table.suspendedAt} IS NULL)
+        OR
+        (${table.status} = 'active'
+          AND ${table.activatedBy} IS NOT NULL
+          AND ${table.activatedAt} IS NOT NULL
+          AND ${table.suspendedBy} IS NULL
+          AND ${table.suspendedAt} IS NULL)
+        OR
+        (${table.status} = 'suspended'
+          AND ${table.activatedBy} IS NOT NULL
+          AND ${table.activatedAt} IS NOT NULL
+          AND ${table.suspendedBy} IS NOT NULL
+          AND ${table.suspendedAt} IS NOT NULL)
+      `,
+    ),
+    check(
+      "academy_course_commerce_manual_check",
+      sql`${table.automaticActivation} = 0`,
+    ),
+    check("academy_course_commerce_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyCheckoutOrders = sqliteTable(
+  "academy_checkout_orders",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    courseId: text("course_id")
+      .notNull()
+      .references(() => academyCourses.programmeId, { onDelete: "restrict" }),
+    accountUserId: text("account_user_id").notNull(),
+    userEmail: text("user_email").notNull(),
+    provider: text("provider").notNull().default("stripe"),
+    mode: text("mode").notNull().default("test"),
+    stripeCheckoutSessionId: text("stripe_checkout_session_id"),
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
+    stripeChargeId: text("stripe_charge_id"),
+    checkoutUrl: text("checkout_url"),
+    priceMinor: integer("price_minor").notNull(),
+    currency: text("currency").notNull().default("USD"),
+    status: text("status").notNull().default("creating"),
+    createIdempotencyKey: text("create_idempotency_key").notNull(),
+    createRequestSha256: text("create_request_sha256").notNull(),
+    failureCode: text("failure_code"),
+    paidAt: text("paid_at"),
+    refundedAt: text("refunded_at"),
+    disputedAt: text("disputed_at"),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_checkout_orders_user_idempotency_unique").on(
+      table.organizationId,
+      table.accountUserId,
+      table.createIdempotencyKey,
+    ),
+    uniqueIndex("academy_checkout_orders_session_unique")
+      .on(table.stripeCheckoutSessionId)
+      .where(sql`${table.stripeCheckoutSessionId} IS NOT NULL`),
+    index("academy_checkout_orders_user_status_idx").on(
+      table.accountUserId,
+      table.status,
+      table.updatedAt,
+    ),
+    uniqueIndex("academy_checkout_orders_payment_intent_unique")
+      .on(table.stripePaymentIntentId)
+      .where(sql`${table.stripePaymentIntentId} IS NOT NULL`),
+    uniqueIndex("academy_checkout_orders_charge_unique")
+      .on(table.stripeChargeId)
+      .where(sql`${table.stripeChargeId} IS NOT NULL`),
+    check("academy_checkout_orders_provider_check", sql`${table.provider} = 'stripe'`),
+    check("academy_checkout_orders_mode_check", sql`${table.mode} = 'test'`),
+    check("academy_checkout_orders_price_check", sql`${table.priceMinor} > 0`),
+    check("academy_checkout_orders_currency_check", sql`${table.currency} = 'USD'`),
+    check(
+      "academy_checkout_orders_email_check",
+      sql`${table.userEmail} = lower(trim(${table.userEmail}))
+        AND instr(${table.userEmail}, '@') > 1`,
+    ),
+    check(
+      "academy_checkout_orders_status_check",
+      sql`${table.status} IN ('creating', 'open', 'processing', 'paid', 'expired', 'failed', 'refunded', 'disputed')`,
+    ),
+    check(
+      "academy_checkout_orders_hash_check",
+      sql`length(${table.createRequestSha256}) = 64
+        AND ${table.createRequestSha256} = lower(${table.createRequestSha256})
+        AND ${table.createRequestSha256} NOT GLOB '*[^0-9a-f]*'`,
+    ),
+    check(
+      "academy_checkout_orders_session_check",
+      sql`(${table.status} IN ('creating', 'failed') OR ${table.stripeCheckoutSessionId} IS NOT NULL)
+        AND (${table.checkoutUrl} IS NULL OR ${table.checkoutUrl} LIKE 'https://checkout.stripe.com/%')`,
+    ),
+    check(
+      "academy_checkout_orders_lifecycle_check",
+      sql`(${table.status} <> 'paid' OR ${table.paidAt} IS NOT NULL)
+        AND (${table.status} <> 'refunded' OR (${table.paidAt} IS NOT NULL AND ${table.refundedAt} IS NOT NULL))
+        AND (${table.status} <> 'disputed' OR (${table.paidAt} IS NOT NULL AND ${table.disputedAt} IS NOT NULL))`,
+    ),
+    check("academy_checkout_orders_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyPaymentEvents = sqliteTable(
+  "academy_payment_events",
+  {
+    eventId: text("event_id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    checkoutOrderId: text("checkout_order_id").references(
+      () => academyCheckoutOrders.id,
+      { onDelete: "restrict" },
+    ),
+    provider: text("provider").notNull().default("stripe"),
+    mode: text("mode").notNull().default("test"),
+    eventType: text("event_type").notNull(),
+    objectId: text("object_id").notNull(),
+    payloadSha256: text("payload_sha256").notNull(),
+    livemode: integer("livemode", { mode: "boolean" }).notNull().default(false),
+    status: text("status").notNull().default("received"),
+    outcomeCode: text("outcome_code"),
+    receivedAt: text("received_at").notNull(),
+    processedAt: text("processed_at"),
+    version: integer("version").notNull().default(1),
+  },
+  (table) => [
+    index("academy_payment_events_order_idx").on(
+      table.checkoutOrderId,
+      table.receivedAt,
+    ),
+    index("academy_payment_events_type_idx").on(table.eventType, table.receivedAt),
+    check("academy_payment_events_provider_check", sql`${table.provider} = 'stripe'`),
+    check("academy_payment_events_mode_check", sql`${table.mode} = 'test'`),
+    check("academy_payment_events_livemode_check", sql`${table.livemode} = 0`),
+    check(
+      "academy_payment_events_status_check",
+      sql`${table.status} IN ('received', 'applied', 'ignored', 'failed')`,
+    ),
+    check(
+      "academy_payment_events_hash_check",
+      sql`length(${table.payloadSha256}) = 64
+        AND ${table.payloadSha256} = lower(${table.payloadSha256})
+        AND ${table.payloadSha256} NOT GLOB '*[^0-9a-f]*'`,
+    ),
+    check(
+      "academy_payment_events_lifecycle_check",
+      sql`(${table.status} = 'received' AND ${table.processedAt} IS NULL)
+        OR (${table.status} <> 'received' AND ${table.processedAt} IS NOT NULL)`,
+    ),
+    check("academy_payment_events_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
 export const academyModules = sqliteTable(
   "academy_modules",
   {

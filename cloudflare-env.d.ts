@@ -16,6 +16,9 @@ declare global {
       GOOGLE_DRIVE_OAUTH_CLIENT_ID?: string;
       GOOGLE_DRIVE_OAUTH_CLIENT_SECRET?: string;
       SOCIAL_DISPATCH_ENABLED?: string;
+      STRIPE_TEST_SECRET_KEY?: string;
+      STRIPE_TEST_WEBHOOK_SECRET?: string;
+      STRIPE_TEST_CHECKOUT_ENABLED?: string;
     }
   }
 }

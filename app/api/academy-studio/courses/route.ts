@@ -18,13 +18,14 @@ export async function POST(request: Request) {
     const slug = academySlug(title);
     const level = input.level;
     const accessModel = input.accessModel;
-    const currency = academyCurrency(input.currency) || "ZAR";
+    const currency = academyCurrency(input.currency) || "USD";
     const priceMinor = Number(input.priceMinor ?? 0);
     const academyChannelId = academyText(input.academyChannelId, 200);
     let instructorChannelId = academyText(input.instructorChannelId, 200) || null;
     if (title.length < 4 || shortDescription.length < 20 || !slug) throw new AcademyStudioInputError("ACADEMY_COURSE_BRIEF_REQUIRED", "Enter a real course title and a clear short description.");
     if (!isOneOf(level, ACADEMY_LEVELS) || !isOneOf(accessModel, ACADEMY_ACCESS_MODELS)) throw new AcademyStudioInputError("ACADEMY_COURSE_FORMAT_INVALID", "Choose a valid level and access model.");
     if (!Number.isSafeInteger(priceMinor) || priceMinor < 0 || (accessModel === "paid" && priceMinor <= 0) || (accessModel === "free" && priceMinor !== 0)) throw new AcademyStudioInputError("ACADEMY_COURSE_PRICE_INVALID", "Set a positive paid-course price, or use free access with no price.");
+    if (accessModel === "paid" && currency !== "USD") throw new AcademyStudioInputError("ACADEMY_COURSE_CURRENCY_INVALID", "Stripe test checkout currently supports paid courses in USD only.");
 
     const db = getD1();
     const academyChannel = await db.prepare(`SELECT id FROM channels WHERE organization_id='org_tngo' AND id=? AND channel_type='platform' AND slug IN ('academy','firearms-101') AND verification_status='verified' AND publishing_status='active' LIMIT 1`).bind(academyChannelId).first<{ id: string }>();

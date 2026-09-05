@@ -42,14 +42,19 @@ test("self-enrollment is idempotent and restricted to released free courses", as
 });
 
 test("protected learner view requires an approved instructor without exposing media credentials", async () => {
-  const view = await read(
-    "../app/api/academy/learner/courses/[courseId]/route.ts",
-  );
+  const [view, access] = await Promise.all([
+    read("../app/api/academy/learner/courses/[courseId]/route.ts"),
+    read("../lib/server/academy-access.ts"),
+  ]);
 
   assert.match(view, /enrollment\.account_user_id = \?/);
   assert.match(view, /enrollment\.user_email = \?/);
-  assert.match(view, /enrollment\.entitlement_id IS NULL/);
-  assert.match(view, /course\.access_model = 'free'/);
+  assert.match(view, /academyEnrollmentAccessPredicate/);
+  assert.match(view, /AND \$\{academyEnrollmentAccessPredicate\}/);
+  assert.match(access, /enrollment\.entitlement_id IS NULL/);
+  assert.match(access, /course\.access_model = 'free'/);
+  assert.match(access, /course\.access_model = 'paid'/);
+  assert.match(access, /orders\.status = 'paid'/);
   assert.match(view, /JOIN channels instructor/);
   assert.match(view, /revision\.status = 'approved'/);
   assert.match(view, /articleBody/);

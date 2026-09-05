@@ -1,4 +1,6 @@
 import { getD1 } from "../../db";
+import { academyEnrollmentAccessPredicate } from "./academy-access";
+import { stripeTestConfigurationStatus } from "./stripe-academy";
 
 export type PublishedAcademyCourse = {
   id: string;
@@ -16,6 +18,7 @@ export type PublishedAcademyCourse = {
   academyChannelName: string;
   academyChannelSlug: string;
   coverUrl: string | null;
+  testCheckoutAvailable: boolean;
 };
 
 export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
@@ -56,10 +59,11 @@ export type LearnerAcademyCourse = PublishedAcademyCourse & {
   enrolledAt: string;
 };
 
-type CourseRow = Omit<PublishedAcademyCourse, "coverUrl" | "lessonCount" | "priceMinor" | "estimatedDurationMinutes"> & {
+type CourseRow = Omit<PublishedAcademyCourse, "coverUrl" | "lessonCount" | "priceMinor" | "estimatedDurationMinutes" | "testCheckoutAvailable"> & {
   priceMinor: number | null;
   durationSeconds: number | null;
   lessonCount: number;
+  testCheckoutActive: number | boolean;
 };
 
 function safeStringArray(value: string): string[] {
@@ -77,6 +81,7 @@ function safeStringArray(value: string): string[] {
 }
 
 function publicCourse(row: CourseRow): PublishedAcademyCourse {
+  const stripeTest = stripeTestConfigurationStatus();
   return {
     ...row,
     priceMinor: row.priceMinor == null ? null : Number(row.priceMinor),
@@ -87,6 +92,10 @@ function publicCourse(row: CourseRow): PublishedAcademyCourse {
     lessonCount: Number(row.lessonCount),
     // Course artwork is intentionally withheld until a reviewed public asset route exists.
     coverUrl: null,
+    testCheckoutAvailable:
+      row.accessModel === "paid" &&
+      Boolean(row.testCheckoutActive) &&
+      stripeTest.checkoutConfigured,
   };
 }
 
@@ -100,6 +109,17 @@ const publishedCourseSelect = `
          instructor_profile.display_name AS instructorName,
          academy_channel.name AS academyChannelName,
          academy_channel.slug AS academyChannelSlug,
+         CASE WHEN EXISTS (
+           SELECT 1 FROM academy_course_commerce commerce
+           WHERE commerce.organization_id = course.organization_id
+             AND commerce.course_id = course.programme_id
+             AND commerce.provider = 'stripe'
+             AND commerce.mode = 'test'
+             AND commerce.status = 'active'
+             AND commerce.price_minor = course.price_minor
+             AND commerce.currency = course.currency
+             AND commerce.automatic_activation = 0
+         ) THEN 1 ELSE 0 END AS testCheckoutActive,
          COUNT(DISTINCT lesson.episode_id) AS lessonCount
   FROM academy_courses course
   JOIN programmes programme
@@ -280,6 +300,7 @@ export async function getLearnerAcademyLibrary(accountUserId: string, email: str
              instructor_profile.display_name AS instructorName,
              academy_channel.name AS academyChannelName,
              academy_channel.slug AS academyChannelSlug,
+             0 AS testCheckoutActive,
              enrollment.id AS enrollmentId, enrollment.status AS enrollmentStatus,
              COALESCE(ROUND(AVG(COALESCE(progress.progress_percent, 0))), 0)
                AS progressPercent,
@@ -324,6 +345,7 @@ export async function getLearnerAcademyLibrary(accountUserId: string, email: str
         AND course.published_at IS NOT NULL
         AND course.automatic_publish = 0
         AND course.automatic_syndication = 0
+        AND ${academyEnrollmentAccessPredicate}
       GROUP BY course.programme_id, programme.slug, programme.title,
                course.short_description, course.description, course.level,
                course.access_model, course.price_minor, course.currency,

@@ -162,6 +162,13 @@
       "when": 1788472800000,
       "tag": "0022_academy_learning_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1788568918696,
+      "tag": "0023_academy_stripe_test_commerce",
+      "breakpoints": true
     }
   ]
 }

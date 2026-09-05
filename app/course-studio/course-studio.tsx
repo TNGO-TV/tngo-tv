@@ -48,6 +48,13 @@ type Course = {
   submittedAt: string | null;
   approvedAt: string | null;
   publishedAt: string | null;
+  commerce: null | {
+    status: "active" | "suspended";
+    priceMinor: number;
+    currency: string | null;
+    version: number;
+    mode: "test";
+  };
 };
 type Module = { id: string; courseId: string; slug: string; title: string; summary: string; position: number; version: number };
 type Lesson = {
@@ -88,7 +95,13 @@ type Payload = {
   modules: Module[];
   lessons: Lesson[];
   opportunities: Opportunity[];
-  commerce: { providerConfigured: boolean; paidPublicationEnabled: boolean };
+  commerce: {
+    providerConfigured: boolean;
+    webhookConfigured: boolean;
+    testCheckoutEnabled: boolean;
+    paidPublicationEnabled: boolean;
+    mode: "test";
+  };
 };
 
 const areas: Array<[Area, string, string]> = [
@@ -110,11 +123,24 @@ const emptyPayload: Payload = {
   modules: [],
   lessons: [],
   opportunities: [],
-  commerce: { providerConfigured: false, paidPublicationEnabled: false },
+  commerce: {
+    providerConfigured: false,
+    webhookConfigured: false,
+    testCheckoutEnabled: false,
+    paidPublicationEnabled: false,
+    mode: "test",
+  },
 };
 
 function human(value: string) {
   return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function usdMinor(value: FormDataEntryValue | null) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!/^\d{1,7}(?:\.\d{1,2})?$/.test(raw)) return Number.NaN;
+  const [whole, fraction = ""] = raw.split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
 }
 
 function roleCanEdit(role: ChannelRole) {
@@ -255,7 +281,7 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
     const succeeded = await perform("create-course", "/api/academy-studio/courses", {
       academyChannelId: form.get("academyChannelId"), instructorChannelId: form.get("instructorChannelId") || null,
       title: form.get("title"), shortDescription: form.get("shortDescription"), level: form.get("level"), accessModel: form.get("accessModel"),
-      priceMinor: form.get("accessModel") === "paid" ? Math.round(Number(form.get("price")) * 100) : null, currency: form.get("currency"),
+      priceMinor: form.get("accessModel") === "paid" ? usdMinor(form.get("price")) : null, currency: form.get("currency"),
     }, "A private course studio was created. Add the full course brief and curriculum next.");
     if (succeeded) formElement.reset();
   };
@@ -264,7 +290,7 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
     await perform(`save-${selected.id}`, `/api/academy-studio/courses/${encodeURIComponent(selected.id)}`, {
       expectedVersion: selected.version, title: form.get("title"), shortDescription: form.get("shortDescription"), description: form.get("description"),
       outcomes: String(form.get("outcomes") ?? "").split("\n").map((v) => v.trim()).filter(Boolean), audience: form.get("audience"), prerequisites: form.get("prerequisites"),
-      level: form.get("level"), accessModel: form.get("accessModel"), priceMinor: form.get("accessModel") === "paid" ? Math.round(Number(form.get("price")) * 100) : null,
+      level: form.get("level"), accessModel: form.get("accessModel"), priceMinor: form.get("accessModel") === "paid" ? usdMinor(form.get("price")) : null,
       currency: form.get("currency"), estimatedDurationMinutes: Number(form.get("duration")) || null, instructorChannelId: form.get("instructorChannelId") || null,
     }, "Course details were saved privately.", "PATCH");
   };
@@ -280,7 +306,7 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
         <label>Instructor<select name="instructorChannelId" defaultValue=""><option value="">Assign later</option>{assignableInstructors.map((item) => <option key={item.channelId} value={item.channelId}>{item.displayName || item.name}</option>)}</select></label>
         <label>Level<select name="level" defaultValue="all_levels"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="all_levels">All levels</option></select></label>
         <label>Access<select name="accessModel" defaultValue="free"><option value="free">Free course</option><option value="paid">Paid course</option></select></label>
-        <label>Price<input name="price" type="number" min="0" step="0.01" placeholder="0.00" /></label><label>Currency<input name="currency" defaultValue="ZAR" pattern="[A-Za-z]{3}" maxLength={3} /></label>
+        <label>Price<input name="price" type="number" min="0" step="0.01" placeholder="0.00" /></label><label>Currency<input name="currency" defaultValue="USD" pattern="USD" maxLength={3} readOnly /></label>
       </div><button disabled={working === "create-course"}>{working === "create-course" ? "Creating…" : "Create private course studio"}</button></form>}
       {selected && <form className="csPanel csForm csEditor" onSubmit={save}><header><div><p>COURSE BRIEF</p><h2>{selected.title}</h2></div><i className={`csPill ${selected.status}`}>{human(selected.status)}</i></header>
         {selected.status !== "draft" && <p className="csLocked">This reviewed version is locked. Request changes before editing it.</p>}
@@ -295,7 +321,7 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
           <label>Level<select name="level" defaultValue={selected.level}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="all_levels">All levels</option></select></label>
           <label>Access<select name="accessModel" defaultValue={selected.accessModel}><option value="paid">Paid course</option><option value="free">Free course</option></select></label>
           <label>Price<input name="price" type="number" min="0" step="0.01" defaultValue={selected.priceMinor == null ? "" : selected.priceMinor / 100} /></label>
-          <label>Currency<input name="currency" defaultValue={selected.currency ?? "ZAR"} pattern="[A-Za-z]{3}" maxLength={3} /></label>
+          <label>Currency<input name="currency" defaultValue={selected.currency ?? "USD"} pattern="USD" maxLength={3} readOnly /></label>
           <label>Estimated minutes<input name="duration" type="number" min="1" max="10000" defaultValue={selected.estimatedDurationMinutes ?? ""} /></label>
         </div><button disabled={working === `save-${selected.id}`}>{working === `save-${selected.id}` ? "Saving…" : "Save course brief"}</button></fieldset>
       </form>}
@@ -333,13 +359,22 @@ function Review({ selected, modules, lessons, isOwner, commerce, perform, workin
     ["Paid price configured", selected.accessModel === "free" || Boolean(selected.priceMinor && selected.currency)],
   ] as const;
   const ready = checks.every(([, pass]) => pass);
+  const exactTestCheckout = selected.accessModel === "paid"
+    && commerce.paidPublicationEnabled
+    && selected.commerce?.status === "active"
+    && selected.commerce.mode === "test"
+    && selected.commerce.currency === "USD"
+    && selected.commerce.priceMinor === selected.priceMinor;
   const submit = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const form = new FormData(event.currentTarget); await perform("submit", `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/submit`, { expectedVersion: selected.version, rightsConfirmed: form.get("rightsConfirmed") === "on" }, "The exact course snapshot is now awaiting TNGO owner review."); };
   return <div className="csReviewGrid"><section className="csPanel"><header><div><p>RELEASE READINESS</p><h2>{selected.title}</h2></div><i className={`csPill ${selected.status}`}>{human(selected.status)}</i></header>{checks.map(([label, pass]) => <div className={`csCheckRow ${pass ? "pass" : ""}`} key={label}><span>{label}</span><b>{pass ? "READY" : "NEEDED"}</b></div>)}
-    <div className="csCommerce"><b>PAID COURSE CHECKOUT</b><span>{commerce.providerConfigured ? "Provider connected" : "Provider selection pending"}</span><p>Course pricing can be prepared now. Paid publication stays disabled until a marketplace-capable provider, transparent fee display and entitlement webhooks are configured.</p></div>
+    <div className="csCommerce"><b>STRIPE TEST CHECKOUT</b><span>{selected.accessModel === "free" ? "Not required for this free course" : exactTestCheckout ? "Active for this exact course price" : commerce.paidPublicationEnabled ? "Ready for owner activation" : "Test credentials or webhook switch required"}</span><p>Test mode only. It uses Stripe-hosted checkout and cannot make a real charge. Course publication and checkout activation remain separate owner decisions.</p>
+      {isOwner && selected.accessModel === "paid" && selected.commerce?.status === "active" && <button className="quiet" type="button" disabled={Boolean(working)} onClick={() => void perform(`commerce-${selected.id}`, `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/commerce`, { action: "suspend", expectedCourseVersion: selected.version, expectedCommerceVersion: selected.commerce?.version ?? null }, "Stripe test checkout is suspended for this course.")}>Suspend test checkout</button>}
+      {isOwner && selected.accessModel === "paid" && selected.commerce?.status !== "active" && <button type="button" disabled={Boolean(working) || !commerce.paidPublicationEnabled} onClick={() => void perform(`commerce-${selected.id}`, `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/commerce`, { action: "activate", expectedCourseVersion: selected.version, expectedCommerceVersion: selected.commerce?.version ?? null }, "Stripe test checkout is active for this exact USD course price.")}>Activate test checkout</button>}
+    </div>
   </section><section className="csPanel csRelease"><header><div><p>EDITORIAL CONTROL</p><h2>Exact review. Deliberate release.</h2></div></header>
     {selected.status === "draft" && (canSubmit ? <form onSubmit={submit}><p>Submitting locks a tamper-evident snapshot of the brief, modules and lessons. Any requested change returns the course to draft.</p><label className="csCheck"><input name="rightsConfirmed" type="checkbox" required /> I confirm TNGO has the rights and permissions required to review this course material.</label><button disabled={!ready || working === "submit"}>{working === "submit" ? "Submitting…" : "Submit exact course for review"}</button></form> : <p>Your role can review this draft but cannot submit it for owner approval.</p>)}
     {selected.status === "pending_review" && <><p>The course is locked while the TNGO owner reviews the submitted snapshot.</p>{isOwner && <div className="csActionGrid"><button className="approve" disabled={Boolean(working)} onClick={() => void perform("approve", `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/review`, { action: "approve", expectedVersion: selected.version }, "The reviewed course is approved but not yet public.")}>Approve course</button><button className="quiet" disabled={Boolean(working)} onClick={() => void perform("changes", `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/review`, { action: "request_changes", expectedVersion: selected.version }, "The course is back in draft for requested changes.")}>Request changes</button></div>}</>}
-    {selected.status === "approved" && <>{selected.accessModel === "paid" && !commerce.paidPublicationEnabled ? <div className="csHold"><b>APPROVED · RELEASE HELD</b><span>Paid checkout is not configured. The course remains safely private.</span></div> : isOwner ? <button className="publish" disabled={Boolean(working)} onClick={() => void perform("publish", `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/review`, { action: "publish", expectedVersion: selected.version }, "The approved course is now published in TNGO Academy.")}>Publish approved course</button> : <p>Owner publication is required.</p>}</>}
+    {selected.status === "approved" && <>{selected.accessModel === "paid" && !exactTestCheckout ? <div className="csHold"><b>APPROVED · RELEASE HELD</b><span>Activate the exact Stripe test checkout terms before publishing. The course remains private.</span></div> : isOwner ? <button className="publish" disabled={Boolean(working)} onClick={() => void perform("publish", `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/review`, { action: "publish", expectedVersion: selected.version }, "The approved course is now published in TNGO Academy.")}>Publish approved course</button> : <p>Owner publication is required.</p>}</>}
     {selected.status === "published" && <div className="csHold live"><b>LIVE IN ACADEMY</b><span>Published from the approved snapshot. Automatic syndication remains off.</span></div>}
   </section></div>;
 }

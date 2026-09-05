@@ -5,6 +5,7 @@ import {
   type AcademyStudioChannel,
   type AcademyStudioRole,
 } from "../../../../lib/server/academy-studio";
+import { stripeTestConfigurationStatus } from "../../../../lib/server/stripe-academy";
 
 type AcademyChannelRow = {
   id: string;
@@ -55,6 +56,10 @@ type CourseRow = {
   submittedAt: string | null;
   reviewedAt: string | null;
   publishedAt: string | null;
+  commerceStatus: string | null;
+  commercePriceMinor: number | null;
+  commerceCurrency: string | null;
+  commerceVersion: number | null;
 };
 
 type ModuleRow = {
@@ -266,6 +271,10 @@ export async function GET(request: Request) {
                course.submitted_at AS submittedAt,
                course.reviewed_at AS reviewedAt,
                course.published_at AS publishedAt
+               , commerce.status AS commerceStatus
+               , commerce.price_minor AS commercePriceMinor
+               , commerce.currency AS commerceCurrency
+               , commerce.version AS commerceVersion
         FROM academy_courses course
         JOIN programmes programme
           ON programme.id = course.programme_id
@@ -280,6 +289,9 @@ export async function GET(request: Request) {
         LEFT JOIN academy_instructor_profiles instructor_profile
           ON instructor_profile.channel_id = course.instructor_channel_id
          AND instructor_profile.organization_id = course.organization_id
+        LEFT JOIN academy_course_commerce commerce
+          ON commerce.course_id = course.programme_id
+         AND commerce.organization_id = course.organization_id
         WHERE course.organization_id = 'org_tngo'
           ${instructorMembershipScope("course")}
         ORDER BY course.updated_at DESC, programme.title ASC
@@ -446,6 +458,13 @@ export async function GET(request: Request) {
       submittedAt: row.submittedAt,
       approvedAt: row.reviewedAt,
       publishedAt: row.publishedAt,
+      commerce: row.commerceStatus ? {
+        status: row.commerceStatus === "active" ? "active" as const : "suspended" as const,
+        priceMinor: Number(row.commercePriceMinor),
+        currency: row.commerceCurrency,
+        version: Number(row.commerceVersion),
+        mode: "test" as const,
+      } : null,
     }));
 
     const modules = moduleRows.results.map((row) => ({
@@ -492,6 +511,7 @@ export async function GET(request: Request) {
       version: row.version,
     }));
 
+    const stripeTest = stripeTestConfigurationStatus();
     return Response.json(
       {
         actor,
@@ -504,8 +524,11 @@ export async function GET(request: Request) {
         lessons,
         opportunities,
         commerce: {
-          providerConfigured: false,
-          paidPublicationEnabled: false,
+          providerConfigured: stripeTest.apiKeyConfigured,
+          webhookConfigured: stripeTest.webhookConfigured,
+          testCheckoutEnabled: stripeTest.enabled,
+          paidPublicationEnabled: stripeTest.checkoutConfigured,
+          mode: "test",
         },
       },
       { headers: { "cache-control": "private, no-store" } },

@@ -68,8 +68,9 @@ type LearnerCoursePayload = {
     version: number;
   };
   commerce: {
-    configured: false;
-    paidAccessAvailable: false;
+    configured: boolean;
+    mode: "test" | null;
+    paidAccessAvailable: boolean;
   };
 };
 
@@ -86,7 +87,7 @@ type ProgressResult = {
   replayed: boolean;
   playback: {
     available: false;
-    paidAccessAvailable: false;
+    paidAccessAvailable: boolean;
   };
 };
 

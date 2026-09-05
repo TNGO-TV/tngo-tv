@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
-test("published course detail offers real free enrollment and honest unavailable commerce", async () => {
+test("published course detail offers free enrollment and explicit Stripe test checkout", async () => {
   const [detail, enrollment] = await Promise.all([
     read("../app/academy/courses/[slug]/page.tsx"),
     read("../app/academy/enrollment-action.tsx"),
@@ -14,6 +14,7 @@ test("published course detail offers real free enrollment and honest unavailable
   assert.match(detail, /getChatGPTUser\(\)/);
   assert.match(detail, /<AcademyEnrollmentAction/);
   assert.match(detail, /courseId=\{course\.id\}/);
+  assert.match(detail, /testCheckoutAvailable=\{course\.testCheckoutAvailable\}/);
   assert.match(enrollment, /accessModel !== "free"/);
   assert.match(enrollment, /Sign in to join free/);
   assert.match(enrollment, /Join free course/);
@@ -26,10 +27,12 @@ test("published course detail offers real free enrollment and honest unavailable
     /router\.push\(\`\/academy\/learn\/\$\{encodeURIComponent\(courseId\)\}\`\)/,
   );
   assert.match(enrollment, /<button type="button" disabled>/);
-  assert.match(enrollment, /Paid enrollment unavailable/);
+  assert.match(enrollment, /Open test checkout/);
+  assert.match(enrollment, /TEST MODE/);
+  assert.match(enrollment, /no real charge/i);
   assert.match(enrollment, /Invitation access unavailable/);
-  assert.match(enrollment, /Checkout and paid enrollment are not configured/);
-  assert.doesNotMatch(enrollment, /checkoutUrl|paymentIntent|simulate|mock checkout/i);
+  assert.match(enrollment, /Test checkout not activated/);
+  assert.doesNotMatch(enrollment, /paymentIntent|simulate|mock checkout/i);
 });
 
 test("learner course page is protected and reads only the account-backed learner endpoint", async () => {

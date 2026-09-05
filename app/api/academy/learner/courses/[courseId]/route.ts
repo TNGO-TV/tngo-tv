@@ -1,4 +1,5 @@
 import { getD1 } from "../../../../../../db";
+import { academyEnrollmentAccessPredicate } from "../../../../../../lib/server/academy-access";
 import {
   academyLearnerCourseNotFound,
   academyLearnerError,
@@ -27,6 +28,9 @@ type LearnerCourseRow = {
   enrolledAt: string;
   completedAt: string | null;
   enrollmentVersion: number;
+  accessModel: "free" | "paid";
+  priceMinor: number;
+  currency: string;
 };
 
 type LearnerLessonRow = {
@@ -94,6 +98,8 @@ export async function GET(request: Request, context: RouteContext) {
                course.short_description AS shortDescription,
                course.description, course.outcomes_json AS outcomesJson,
                course.audience, course.prerequisites, course.level,
+               course.access_model AS accessModel,
+               course.price_minor AS priceMinor, course.currency,
                course.duration_seconds AS durationSeconds,
                academy_channel.name AS academyChannelName,
                academy_channel.slug AS academyChannelSlug,
@@ -124,13 +130,11 @@ export async function GET(request: Request, context: RouteContext) {
           AND enrollment.account_user_id = ?
           AND enrollment.user_email = ?
           AND enrollment.status IN ('active', 'completed')
-          AND enrollment.entitlement_id IS NULL
           AND course.status = 'published'
           AND course.published_at IS NOT NULL
-          AND course.access_model = 'free'
-          AND course.price_minor = 0
           AND course.automatic_publish = 0
           AND course.automatic_syndication = 0
+          AND ${academyEnrollmentAccessPredicate}
           AND programme.status = 'published'
           AND programme.rights_confirmed = 1
           AND instructor.channel_type = 'instructor'
@@ -214,8 +218,9 @@ export async function GET(request: Request, context: RouteContext) {
           audience: course.audience,
           prerequisites: course.prerequisites,
           level: course.level,
-          accessModel: "free",
-          priceMinor: 0,
+          accessModel: course.accessModel,
+          priceMinor: Number(course.priceMinor),
+          currency: course.currency,
           estimatedDurationMinutes:
             Number(course.durationSeconds) > 0
               ? Math.ceil(Number(course.durationSeconds) / 60)
@@ -234,7 +239,11 @@ export async function GET(request: Request, context: RouteContext) {
           completedAt: course.completedAt,
           version: Number(course.enrollmentVersion),
         },
-        commerce: { configured: false, paidAccessAvailable: false },
+        commerce: {
+          configured: course.accessModel === "paid",
+          mode: course.accessModel === "paid" ? "test" : null,
+          paidAccessAvailable: course.accessModel === "paid",
+        },
       },
       { headers: { "cache-control": "private, no-store" } },
     );

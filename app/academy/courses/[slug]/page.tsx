@@ -71,6 +71,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
               accessModel={course.accessModel}
               courseId={course.id}
               signedIn={Boolean(user)}
+              testCheckoutAvailable={course.testCheckoutAvailable}
               signInHref={chatGPTSignInPath(`/academy/courses/${encodeURIComponent(slug)}`)}
             />
           </div>
@@ -99,7 +100,9 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
           <strong>{accessLabel(course)}</strong>
           <p>{course.accessModel === "free"
             ? "Join with a signed-in account to begin and keep verified lesson progress."
-            : "Paid and invitation enrollment are not available in this release. No checkout is presented."}</p>
+            : course.testCheckoutAvailable
+              ? "Stripe test checkout is available for validation. It cannot make a real charge. Access is granted only after a verified test payment event."
+              : "Test checkout has not been activated for this course. Real payments remain disabled."}</p>
           <Link href="/academy/library">Check my access <b>→</b></Link>
         </aside>
       </section>

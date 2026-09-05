@@ -16,12 +16,13 @@ export async function PATCH(request: Request, context: Context) {
     if (auth.course.status !== "draft") throw new AcademyStudioInputError("ACADEMY_COURSE_LOCKED", "Only a draft course can be edited.", 409);
     const title = academyText(input.title, 140), shortDescription = academyText(input.shortDescription, 240), description = academyText(input.description, 5000);
     const outcomes = academyStringList(input.outcomes), audience = academyText(input.audience, 1200), prerequisites = academyText(input.prerequisites, 1200);
-    const level = input.level, accessModel = input.accessModel, currency = academyCurrency(input.currency) || "ZAR", priceMinor = Number(input.priceMinor ?? 0);
+    const level = input.level, accessModel = input.accessModel, currency = academyCurrency(input.currency) || "USD", priceMinor = Number(input.priceMinor ?? 0);
     const minutes = input.estimatedDurationMinutes == null ? 0 : Number(input.estimatedDurationMinutes);
     let instructorChannelId = academyText(input.instructorChannelId, 200) || null;
     if (title.length < 4 || shortDescription.length < 20) throw new AcademyStudioInputError("ACADEMY_COURSE_BRIEF_REQUIRED", "Keep a real title and clear short description.");
     if (!isOneOf(level, ACADEMY_LEVELS) || !isOneOf(accessModel, ACADEMY_ACCESS_MODELS)) throw new AcademyStudioInputError("ACADEMY_COURSE_FORMAT_INVALID", "Choose a valid level and access model.");
     if (!Number.isSafeInteger(priceMinor) || priceMinor < 0 || (accessModel === "paid" && priceMinor <= 0) || (accessModel === "free" && priceMinor !== 0)) throw new AcademyStudioInputError("ACADEMY_COURSE_PRICE_INVALID", "Set a positive paid-course price, or use free access with no price.");
+    if (accessModel === "paid" && currency !== "USD") throw new AcademyStudioInputError("ACADEMY_COURSE_CURRENCY_INVALID", "Stripe test checkout currently supports paid courses in USD only.");
     if (!Number.isSafeInteger(minutes) || minutes < 0 || minutes > 10000) throw new AcademyStudioInputError("ACADEMY_DURATION_INVALID", "Enter a realistic course duration.");
     if (!auth.principal.isOwner) instructorChannelId = auth.course.instructorChannelId;
     const db = getD1();

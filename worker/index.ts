@@ -12,6 +12,9 @@ interface Env {
   CLOUDFLARE_STREAM_API_TOKEN?: string;
   CLOUDFLARE_STREAM_WEBHOOK_SECRET?: string;
   CLOUDFLARE_STREAM_CUSTOMER_CODE?: string;
+  STRIPE_TEST_SECRET_KEY?: string;
+  STRIPE_TEST_WEBHOOK_SECRET?: string;
+  STRIPE_TEST_CHECKOUT_ENABLED?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
