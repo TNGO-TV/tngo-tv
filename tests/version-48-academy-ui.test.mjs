@@ -85,7 +85,7 @@ test("learner library requires identity and shows only account-backed enrollment
   ]);
 
   assert.match(library, /export const dynamic = "force-dynamic"/);
-  assert.match(library, /requireChatGPTUser\("\/academy\/library"\)/);
+  assert.match(library, /requireCustomerUser\("\/academy\/library"\)/);
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
   assert.match(library, /Your learning library is empty\./);
   assert.match(library, /Course access and progress are not shown unless the current account records can be verified\./);

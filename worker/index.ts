@@ -2,7 +2,12 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
+import { handleCustomerAuthentication } from "../lib/server/clerk-customer";
+
 interface Env {
+  CLERK_PUBLISHABLE_KEY?: string;
+  CLERK_SECRET_KEY?: string;
+  TNGO_CLERK_ENABLED?: string;
   ASSETS: Fetcher;
   DB: D1Database;
   BUCKET: R2Bucket;
@@ -50,7 +55,7 @@ const worker = {
       }, allowedWidths);
     }
 
-    const response = await handler.fetch(request, env, ctx);
+    const response = await handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx));
     const headers = new Headers(response.headers);
     headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     return new Response(response.body, {

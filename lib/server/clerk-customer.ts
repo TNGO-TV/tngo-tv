@@ -1,0 +1,74 @@
+import { createClerkClient, type User } from "@clerk/backend";
+import type { CustomerUser } from "../auth/customer";
+import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration";
+import { withCustomerContext } from "./customer-context";
+
+const CUSTOMER_ORIGINS = ["https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"];
+
+export function isCustomerPath(pathname: string) {
+  return /^\/(?:sign-in|sign-up|account|academy)(?:\/|$)/.test(pathname)
+    || /^\/api\/(?:academy|account)(?:\/|$)/.test(pathname);
+}
+
+export function customerFromClerkUser(user: Pick<User, "id" | "banned" | "locked" | "primaryEmailAddressId" | "emailAddresses" | "firstName" | "lastName">): CustomerUser | null {
+  if (!/^user_[A-Za-z0-9]+$/.test(user.id) || user.id.length > 180 || user.banned || user.locked) return null;
+  const primary = user.emailAddresses.find((email) => email.id === user.primaryEmailAddressId);
+  if (!primary || primary.verification?.status !== "verified") return null;
+  const email = primary.emailAddress.trim().toLowerCase();
+  if (email.length > 320 || !/^[^\s@]+@[^\s@]+$/.test(email)) return null;
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim() || null;
+  return { accountUserId: `clerk:${user.id}`, email, fullName, displayName: fullName ?? email, provider: "clerk" };
+}
+
+/** Called once at the Worker boundary. No customer-controlled identity headers. */
+export async function handleCustomerAuthentication(
+  request: Request,
+  env: ClerkEnvironment,
+  next: () => Promise<Response>,
+): Promise<Response> {
+  const url = new URL(request.url);
+  if (!isCustomerPath(url.pathname)) return next();
+  const config = clerkConfiguration(env);
+  if (!config.enabled) return next();
+  const localDevelopment = config.publishableKey.startsWith("pk_test_")
+    && ["localhost", "127.0.0.1"].includes(url.hostname) && url.protocol === "http:";
+  if (!CUSTOMER_ORIGINS.includes(url.origin) && !localDevelopment) {
+    return Response.json({ error: "ACCOUNT_ORIGIN_FORBIDDEN" }, { status: 403 });
+  }
+  const cookie = request.headers.get("cookie") ?? "";
+  const clerkSessionPresent = /(?:^|;\s*)__session(?:_[^=;]+)?=/.test(cookie)
+    || Boolean(request.headers.get("authorization"));
+  try {
+    const client = createClerkClient({ publishableKey: config.publishableKey, secretKey: config.secretKey });
+    const state = await client.authenticateRequest(request, {
+      authorizedParties: localDevelopment ? [url.origin] : CUSTOMER_ORIGINS,
+      acceptsToken: "session_token",
+    });
+    if (state.status === "handshake") {
+      // Browser navigation can refresh its session. APIs must not redirect a POST.
+      if (request.method === "GET" && !url.pathname.startsWith("/api/") && state.headers.has("location")) {
+        const headers = new Headers(state.headers);
+        headers.set("cache-control", "private, no-store");
+        return new Response(null, { status: 307, headers });
+      }
+      return Response.json({ error: "ACCOUNT_SESSION_REFRESH_REQUIRED", message: "Please sign in again." }, { status: 401, headers: { "cache-control": "no-store" } });
+    }
+    const auth = state.toAuth();
+    let user: CustomerUser | null = null;
+    if (state.isAuthenticated && auth?.userId && auth.sessionStatus !== "pending"
+      && auth.sessionClaims.iss === config.issuer
+      && (localDevelopment ? [url.origin] : CUSTOMER_ORIGINS).includes(auth.sessionClaims.azp ?? "")) {
+      const profile = await client.users.getUser(auth.userId);
+      if (profile.id === auth.userId) user = customerFromClerkUser(profile);
+    }
+    const response = await withCustomerContext({ user, clerkSessionPresent }, next);
+    const headers = new Headers(response.headers);
+    // Preserve SDK session-refresh cookies; never cache personalised responses.
+    for (const value of state.headers.getSetCookie()) headers.append("set-cookie", value);
+    headers.set("cache-control", "private, no-store");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  } catch {
+    // SDK messages can contain request details. Fail closed without logging them.
+    return Response.json({ error: "ACCOUNT_TEMPORARILY_UNAVAILABLE", message: "Account services are temporarily unavailable. Please try again." }, { status: 503, headers: { "cache-control": "no-store" } });
+  }
+}

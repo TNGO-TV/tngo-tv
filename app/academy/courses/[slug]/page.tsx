@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
-import { chatGPTSignInPath, getChatGPTUser } from "../../../chatgpt-auth";
+import { getCustomerUser } from "../../../customer-auth";
+import { customerSignInPath } from "../../../../lib/auth/customer";
 import {
   AcademyFooter,
   accessLabel,
@@ -28,7 +29,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
   const { slug } = await params;
   const [course, user] = await Promise.all([
     getPublishedAcademyCourse(slug),
-    getChatGPTUser(),
+    getCustomerUser(),
   ]);
   if (!course) notFound();
 
@@ -72,7 +73,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
               courseId={course.id}
               signedIn={Boolean(user)}
               testCheckoutAvailable={course.testCheckoutAvailable}
-              signInHref={chatGPTSignInPath(`/academy/courses/${encodeURIComponent(slug)}`)}
+              signInHref={customerSignInPath(`/academy/courses/${encodeURIComponent(slug)}`)}
             />
           </div>
         </div>

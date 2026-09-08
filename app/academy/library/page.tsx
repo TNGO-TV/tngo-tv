@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLearnerAcademyLibrary } from "../../../lib/server/academy-public";
-import { requireChatGPTUser } from "../../chatgpt-auth";
+import { requireCustomerUser } from "../../customer-auth";
 import { AcademyEmptyState, AcademyFooter, LearnerCourseGrid } from "../academy-components";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AcademyLibraryPage() {
-  const user = await requireChatGPTUser("/academy/library");
+  const user = await requireCustomerUser("/academy/library");
   let courses: Awaited<ReturnType<typeof getLearnerAcademyLibrary>> = [];
   let libraryUnavailable = false;
   try {

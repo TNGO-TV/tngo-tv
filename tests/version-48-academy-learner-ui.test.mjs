@@ -11,7 +11,7 @@ test("published course detail offers free enrollment and explicit Stripe test ch
   ]);
 
   assert.match(detail, /getPublishedAcademyCourse\(slug\)/);
-  assert.match(detail, /getChatGPTUser\(\)/);
+  assert.match(detail, /getCustomerUser\(\)/);
   assert.match(detail, /<AcademyEnrollmentAction/);
   assert.match(detail, /courseId=\{course\.id\}/);
   assert.match(detail, /testCheckoutAvailable=\{course\.testCheckoutAvailable\}/);
@@ -42,7 +42,7 @@ test("learner course page is protected and reads only the account-backed learner
   ]);
 
   assert.match(page, /export const dynamic = "force-dynamic"/);
-  assert.match(page, /requireChatGPTUser\(returnTo\)/);
+  assert.match(page, /requireCustomerUser\(returnTo\)/);
   assert.match(page, /\/academy\/learn\/\$\{encodeURIComponent\(courseId\)\}/);
   assert.match(page, /<LearnerCourseExperience/);
   assert.match(

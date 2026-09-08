@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireChatGPTUser } from "../../../chatgpt-auth";
+import { requireCustomerUser } from "../../../customer-auth";
 import { AcademyFooter } from "../../academy-components";
 import { AcademyCheckoutStatus } from "./status";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function AcademyCheckoutReturnPage({ params }: CheckoutReturnPageProps) {
   const { orderId } = await params;
   const returnTo = `/academy/checkout/${encodeURIComponent(orderId)}`;
-  const user = await requireChatGPTUser(returnTo);
+  const user = await requireCustomerUser(returnTo);
 
   return (
     <main className="academyPage academyCheckoutPage">

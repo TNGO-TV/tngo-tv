@@ -1,0 +1,184 @@
+import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { generateKeyPairSync, sign } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import ts from "typescript";
+import { createClerkClient } from "@clerk/backend";
+
+async function load(relative, dependencies = {}) {
+  const source = await readFile(new URL(`../${relative}`, import.meta.url), "utf8");
+  const file = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
+  let body = "";
+  for (const node of file.statements) if (!ts.isImportDeclaration(node)) body += node.getFullText(file);
+  const key = `__clerk_test_${crypto.randomUUID().replaceAll("-", "")}`;
+  globalThis[key] = dependencies;
+  const code = ts.transpileModule(`const { ${Object.keys(dependencies).join(",")} } = globalThis[${JSON.stringify(key)}];\n${body}`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+  try { return await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`); }
+  finally { delete globalThis[key]; }
+}
+const context = await load("lib/server/customer-context.ts", { AsyncLocalStorage });
+const configuration = await load("lib/server/clerk-configuration.ts");
+const paths = await load("lib/auth/customer.ts");
+const env = {
+  CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from("clerk.tngotv.com$").toString("base64")}`,
+  CLERK_SECRET_KEY: "sk_live_testfixtureonly",
+  TNGO_CLERK_ENABLED: "true",
+};
+const profile = {
+  id: "user_customer1", banned: false, locked: false, primaryEmailAddressId: "email_1",
+  emailAddresses: [{ id: "email_1", emailAddress: "Viewer@example.com", verification: { status: "verified" } }],
+  firstName: "Test", lastName: "Viewer",
+};
+async function mockHandler(state = {}, user = profile) {
+  return load("lib/server/clerk-customer.ts", {
+    ...configuration, ...context,
+    createClerkClient: () => ({
+      authenticateRequest: async (_request, options) => {
+        assert.equal(options.acceptsToken, "session_token");
+        assert.deepEqual(options.authorizedParties, ["https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"]);
+        return { status: "signed-in", isAuthenticated: true, headers: new Headers(), toAuth: () => ({ userId: profile.id, sessionStatus: "active", sessionClaims: { iss: "https://clerk.tngotv.com", azp: "https://tngotv.com" } }), ...state };
+      },
+      users: { getUser: async () => user },
+    }),
+  });
+}
+const request = (path = "/academy/library", headers = {}) => new Request(`https://tngotv.com${path}`, { headers });
+const showContext = async () => Response.json(context.getCustomerContext() ?? null);
+
+test("configuration requires explicit activation and matching key modes", () => {
+  assert.equal(configuration.clerkConfiguration({}).enabled, false);
+  assert.equal(configuration.clerkConfiguration({ ...env, TNGO_CLERK_ENABLED: "false" }).enabled, false);
+  assert.equal(configuration.clerkConfiguration({ ...env, CLERK_SECRET_KEY: "sk_test_fixture" }).enabled, false);
+  assert.equal(configuration.clerkConfiguration(env).enabled, true);
+});
+
+test("verified Clerk identity is namespaced and never copied into owner headers", async () => {
+  const handler = await mockHandler();
+  const req = request("/academy/library", { cookie: "__session=test", "oai-authenticated-user-email": "owner@example.com" });
+  const response = await handler.handleCustomerAuthentication(req, env, showContext);
+  const result = await response.json();
+  assert.equal(result.user.accountUserId, "clerk:user_customer1");
+  assert.equal(result.user.email, "viewer@example.com");
+  assert.equal(req.headers.get("oai-authenticated-user-email"), "owner@example.com");
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.equal(context.getCustomerContext(), undefined);
+});
+
+test("unverified, banned, locked, and mismatched users cannot obtain customer access", async () => {
+  for (const user of [
+    { ...profile, banned: true }, { ...profile, locked: true }, { ...profile, id: "user_other" },
+    { ...profile, primaryEmailAddressId: "email_other" },
+    { ...profile, emailAddresses: [{ ...profile.emailAddresses[0], verification: { status: "unverified" } }] },
+  ]) {
+    const handler = await mockHandler({}, user);
+    const response = await handler.handleCustomerAuthentication(request("/account", { cookie: "__session=test" }), env, showContext);
+    assert.equal((await response.json()).user, null);
+  }
+});
+
+test("pending sessions and invalid sessions cannot fall back to a legacy account", async () => {
+  for (const state of [
+    { toAuth: () => ({ userId: profile.id, sessionStatus: "pending" }) },
+    { isAuthenticated: false, status: "signed-out", toAuth: () => ({ userId: null }) },
+  ]) {
+    const handler = await mockHandler(state);
+    const result = await (await handler.handleCustomerAuthentication(request("/account", { cookie: "__session=invalid" }), env, showContext)).json();
+    assert.equal(result.user, null);
+    assert.equal(result.clerkSessionPresent, true);
+  }
+});
+
+test("Studio and machine endpoints are not authenticated by Clerk", async () => {
+  const handler = await load("lib/server/clerk-customer.ts", { ...configuration, ...context, createClerkClient: () => { throw new Error("must not be called"); } });
+  for (const path of ["/studio", "/brand-studio", "/course-studio", "/api/studio/media-recovery", "/api/internal/media-recovery", "/api/academy-studio/session"]) {
+    assert.equal(handler.isCustomerPath(path), false);
+    assert.equal((await handler.handleCustomerAuthentication(request(path), env, async () => new Response("existing auth"))).status, 200);
+  }
+});
+
+test("session handshake refreshes navigation but never redirects a mutation", async () => {
+  const handler = await mockHandler({ status: "handshake", headers: new Headers({ location: "https://clerk.tngotv.com/v1/client/handshake" }) });
+  assert.equal((await handler.handleCustomerAuthentication(request(), env, showContext)).status, 307);
+  const post = new Request("https://tngotv.com/api/academy/courses/course1/enroll", { method: "POST" });
+  const response = await handler.handleCustomerAuthentication(post, env, showContext);
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get("location"), null);
+});
+
+test("request context isolates concurrent customers", async () => {
+  const first = { user: { ...profile, accountUserId: "clerk:first" }, clerkSessionPresent: true };
+  const second = { user: { ...profile, accountUserId: "clerk:second" }, clerkSessionPresent: true };
+  const results = await Promise.all([first, second].map((value) => context.withCustomerContext(value, async () => {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    return context.getCustomerContext().user.accountUserId;
+  })));
+  assert.deepEqual(results, ["clerk:first", "clerk:second"]);
+  assert.equal(context.getCustomerContext(), undefined);
+});
+
+test("redirect destinations remain on customer pages", () => {
+  for (const value of ["https://evil.example", "//evil.example", "/\\evil.example", "/api/account/delete", "/studio", "/signin-with-chatgpt", "/academy/../../api/test", "/account\n"]) {
+    assert.equal(paths.safeAccountReturnTo(value), "/account");
+  }
+  assert.equal(paths.safeAccountReturnTo("/academy/courses/safety?lesson=1"), "/academy/courses/safety?lesson=1");
+});
+
+test("actual Clerk SDK verifies JWT signatures, expiry, issuer and authorised party", async () => {
+  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const jwtKey = publicKey.export({ type: "spki", format: "pem" });
+  let profileReads = 0;
+  const handler = await load("lib/server/clerk-customer.ts", {
+    ...configuration, ...context,
+    createClerkClient: (options) => {
+      const client = createClerkClient({ ...options, jwtKey });
+      client.users.getUser = async () => { profileReads++; return profile; };
+      return client;
+    },
+  });
+  const now = Math.floor(Date.now() / 1000);
+  function token(overrides = {}) {
+    const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const data = `${encode({ alg: "RS256", typ: "JWT", kid: "fixture" })}.${encode({ iss: "https://clerk.tngotv.com", sub: profile.id, sid: "sess_fixture", azp: "https://tngotv.com", iat: now, nbf: now - 1, exp: now + 60, v: 2, sts: "active", ...overrides })}`;
+    return `${data}.${sign("RSA-SHA256", Buffer.from(data), privateKey).toString("base64url")}`;
+  }
+  for (const [bearer, valid] of [
+    [token(), true], [token({ exp: now - 60 }), false], [token({ azp: "https://evil.example" }), false],
+    [token({ iss: "https://wrong.clerk.accounts.dev" }), false], [token().slice(0, -20) + "bad", false],
+  ]) {
+    const before = profileReads;
+    const response = await handler.handleCustomerAuthentication(request("/account", { authorization: `Bearer ${bearer}` }), env, showContext);
+    const result = await response.json();
+    if (valid) { assert.equal(response.status, 200); assert.equal(result.user.accountUserId, "clerk:user_customer1"); assert.equal(profileReads, before + 1); }
+    else { assert.equal(result.user ?? null, null); assert.equal(profileReads, before); }
+  }
+});
+
+test("learner access uses verified customer context, preserves legacy identity, and retains CSRF checks", async () => {
+  const requestHelpers = await load("lib/server/request.ts", { getD1: () => { throw new Error("unexpected database access"); }, sha256Hex: () => { throw new Error("unexpected device auth"); } });
+  const learner = await load("lib/server/academy-learner.ts", {
+    ...requestHelpers, ...context,
+    BrandStudioInputError: class extends Error {}, readBoundedJson: async () => ({}),
+  });
+  const req = request("/api/academy/courses/course1/enroll", {
+    origin: "https://tngotv.com", "oai-authenticated-user-email": "legacy@example.com", "oai-authenticated-user-id": "legacy1",
+  });
+  const legacy = await learner.requireAcademyLearner(req, { sameOrigin: true });
+  assert.equal(legacy.principal.accountUserId, "legacy1");
+  const customer = (await mockHandler()).customerFromClerkUser(profile);
+  const signedIn = await context.withCustomerContext({ user: customer, clerkSessionPresent: true }, () => learner.requireAcademyLearner(req, { sameOrigin: true }));
+  assert.equal(signedIn.principal.accountUserId, "clerk:user_customer1");
+  assert.equal(signedIn.principal.actor, "viewer@example.com");
+  const invalid = await context.withCustomerContext({ user: null, clerkSessionPresent: true }, () => learner.requireAcademyLearner(req));
+  assert.equal(invalid.response.status, 401);
+  const crossOrigin = request("/api/academy/courses/course1/enroll", { origin: "https://evil.example" });
+  const forbidden = await context.withCustomerContext({ user: customer, clerkSessionPresent: true }, () => learner.requireAcademyLearner(crossOrigin, { sameOrigin: true }));
+  assert.equal(forbidden.response.status, 403);
+});
+
+test("provider failure fails closed and does not leak SDK errors", async () => {
+  const handler = await load("lib/server/clerk-customer.ts", { ...configuration, ...context, createClerkClient: () => { throw new Error("sensitive fixture detail"); } });
+  const response = await handler.handleCustomerAuthentication(request(), env, async () => { throw new Error("must not run"); });
+  assert.equal(response.status, 503);
+  assert.doesNotMatch(await response.text(), /sensitive fixture/);
+});
