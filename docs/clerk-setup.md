@@ -24,7 +24,11 @@ Never put the secret in task text, source, command arguments, browser storage or
 
 Configure email registration with verified email in the Clerk dashboard. Use development keys for initial integration acceptance. Production requires the application's production instance and its Clerk-provided domain/DNS setup for `tngotv.com`. Copy DNS records from that application's dashboard; never guess record targets. The integration allows token parties from `https://tngotv.com` and the existing generated Site origin `https://tngo-tv.zenas-capetown.chatgpt.site`. The custom domain is the customer entry point; the generated origin may require additional Clerk domain configuration and is not claimed accepted merely because it is allowlisted. Test keys additionally permit exact localhost/127.0.0.1 HTTP origins for local testing.
 
-The existing application has no Clerk management connector. Owner dashboard access is needed to select the instance, complete production DNS configuration and provide the keys through protected hosted settings. Stripe remains test-only.
+The owner supplied Clerk CLI instructions selecting application `app_3J49TTT7Of512FUfnAITLofHKBo`. The official CLI is installed under the user's local prefix. Run `clerk init --app app_3J49TTT7Of512FUfnAITLofHKBo` only after CLI authentication completes, then `clerk doctor`. Do not create an accountless or replacement application. Do not read/print existing environment files. Inspect initializer source changes against the preserved implementation before accepting them.
+
+This repository runs Vinext on Cloudflare. The installed Vinext compatibility checker marks `@clerk/nextjs` partial: middleware and client components work, while server-component `auth()` requires a work-in-progress shim. The prepared integration uses Clerk's React and backend packages with a Worker boundary to avoid that unresolved server-component dependency. If the CLI emits Next.js middleware/proxy code, reconcile it with this runtime and include its required `/__clerk/:path*` matcher when that proxy is actually used; do not add an inert proxy file or silently replace the Worker.
+
+CLI browser login on this VPS uses a temporary loopback callback. A browser on another computer needs an SSH local forward for the exact callback port printed by the current login invocation. That port/link expires with the login process and must not be treated as permanent setup. Never expose the callback listener publicly or paste OAuth codes into chat. Stripe remains test-only.
 
 ## Acceptance
 
@@ -47,3 +51,7 @@ For rollback, set only `TNGO_CLERK_ENABLED=false` and redeploy the last validate
 - [Backend request authentication](https://clerk.com/docs/reference/backend/authenticate-request)
 - [Clerk environment variables](https://clerk.com/docs/guides/development/clerk-environment-variables)
 - [Cloudflare Workers best practices](https://developers.cloudflare.com/workers/best-practices/workers-best-practices/)
+
+## Checkpoint — 9 September 2026
+
+The complete verifier passed all 34 test files, including 11 Clerk security/integration cases. Existing image-element and large-bundle warnings remain. Homepage, registration and account routes returned HTTP 200 on the local preview with Clerk disabled. These checks do not prove a real Clerk registration. CLI authentication is pending the owner's browser callback; init and doctor have not run. No Clerk keys or activation flag have been added to hosted settings, and this account change has not been published. The existing public release remains Version 55.
