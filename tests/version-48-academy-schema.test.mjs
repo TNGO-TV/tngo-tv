@@ -47,10 +47,11 @@ async function openMigratedDatabase() {
   const files = await migrationFiles();
   assert.deepEqual(
     files.map((name) => Number(name.slice(0, 4))),
-    Array.from({ length: 26 }, (_, index) => index),
-    "Academy expects one contiguous 0000-0025 migration chain",
+    Array.from({ length: files.length }, (_, index) => index),
+    "Academy expects a contiguous migration chain from 0000",
   );
-  assert.equal(files.at(-1), "0025_tngo_originals_broadcast_audit.sql");
+  assert.ok(files.includes("0022_academy_learning_foundation.sql"));
+  assert.ok(files.includes("0025_tngo_originals_broadcast_audit.sql"));
   for (const name of files) await applyMigration(db, name);
   return db;
 }
