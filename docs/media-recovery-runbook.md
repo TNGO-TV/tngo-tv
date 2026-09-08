@@ -2,7 +2,7 @@
 
 ## Release status
 
-Prepared locally for the existing TNGO Site; not deployed or scheduled by this work. New migration: `drizzle/0026_media_recovery.sql`. The generated schema and snapshot are committed together when the source is released. No live database migration has been applied.
+Published as Version 55 to the existing TNGO Site through the supported hosting workflow, including migration `drizzle/0026_media_recovery.sql`. On 9 September 2026, the owner separately approved the dedicated hosted/VPS credential and both five-minute timers. Both are active and their first live checks passed. See `docs/release-2026-09-09.md` and `ops/systemd/README.md` for evidence and remaining acceptance limits.
 
 ## What the pass does
 
@@ -30,11 +30,11 @@ The machine routes require `Authorization: Bearer …` with a dedicated 64-chara
 
 For a simulated local setup, `.env.example` documents this optional key with no value. Local `.env` files remain ignored. No production credential is needed for `node scripts/cloud-verify.mjs`.
 
-After approval and deployment, the cloud scheduler runs `node scripts/media-recovery.mjs` from this repository (the script itself has no working-directory dependency). Supply the token through the environment. It makes one request to the fixed TNGO origin, refuses redirects and prints only allowlisted counts. Exit 0 means completed or another pass is already running, exit 2 indicates deferred/attention results, and exit 1 indicates invocation failure. A 409 alone is not proof of progress: monitor the completed-pass heartbeat independently.
+The approved VPS scheduler runs `node scripts/media-recovery.mjs` from this repository (the script itself has no working-directory dependency). Supply the token through the environment. It makes one request to the fixed TNGO origin, refuses redirects and prints only allowlisted counts. Exit 0 means completed or another pass is already running, exit 2 indicates deferred/attention results, and exit 1 indicates invocation failure. A 409 alone is not proof of progress: monitor the completed-pass heartbeat independently.
 
-A proposed five-minute interval checks up to 60 jobs/hour. This is a conservative launch limit, not a capacity commitment. Increase it only after measuring queue age, provider API limits and Worker execution behavior. Apply scheduler concurrency limits in addition to the D1 lease. Use an external monitor to evaluate the authenticated health response: `never_run` or a heartbeat older than 15 minutes requires attention once the schedule is intended to be active.
+The active five-minute interval checks up to 60 jobs/hour. This is a conservative launch limit, not a capacity commitment. Increase it only after measuring queue age, provider API limits and Worker execution behavior. Apply scheduler concurrency limits in addition to the D1 lease. Use an external monitor to evaluate the authenticated health response: `never_run` or a heartbeat older than 15 minutes requires attention once the schedule is intended to be active.
 
-Do not configure a timer in another project's service. Scheduling and credential activation remain a separate approved infrastructure operation. The runner is ready for an independent TNGO cloud process; this task does not start an always-running agent.
+Do not configure a timer in another project's service. Scheduling and credential activation were separately approved and completed using dedicated TNGO user services. These are bounded scheduled processes.
 
 ## Failure handling
 

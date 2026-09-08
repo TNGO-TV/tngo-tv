@@ -6,11 +6,10 @@ After=network-online.target
 [Service]
 Type=oneshot
 EnvironmentFile=%h/.config/tngo-tv/recovery.env
-ExecStart=/usr/bin/node %h/.local/share/tngo-tv/recovery/media-recovery.mjs
+ExecStart=/usr/bin/setpriv --inh-caps=-all --ambient-caps=-all --no-new-privs /usr/bin/node %h/.local/share/tngo-tv/recovery/media-recovery.mjs
 TimeoutStartSec=270
 UMask=0077
 NoNewPrivileges=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-CapabilityBoundingSet=
 LockPersonality=yes
 LimitCORE=0
