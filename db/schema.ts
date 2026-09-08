@@ -2295,6 +2295,26 @@ export const mediaProcessingJobs = sqliteTable(
   ],
 );
 
+export const mediaRecoveryChecks = sqliteTable("media_recovery_checks", {
+  jobId: text("job_id").primaryKey().references(() => mediaProcessingJobs.id, { onDelete: "cascade" }),
+  providerAssetId: text("provider_asset_id").notNull(),
+  providerAttempt: integer("provider_attempt").notNull(),
+  consecutiveFailures: integer("consecutive_failures").notNull().default(0),
+  outcome: text("outcome").notNull(),
+  errorCode: text("error_code"),
+  checkedAt: text("checked_at").notNull(),
+  nextCheckAt: text("next_check_at").notNull(),
+});
+
+export const mediaRecoveryRuns = sqliteTable("media_recovery_runs", {
+  organizationId: text("organization_id").primaryKey().references(() => organizations.id, { onDelete: "cascade" }),
+  leaseToken: text("lease_token"),
+  leaseUntil: text("lease_until").notNull(),
+  startedAt: text("started_at").notNull(),
+  completedAt: text("completed_at"),
+  resultJson: text("result_json"),
+});
+
 export const mediaBindings = sqliteTable(
   "media_bindings",
   {

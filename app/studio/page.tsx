@@ -224,6 +224,7 @@ export default function StudioPage() {
           <Link href="/studio/migration">Cloud migration</Link>
           <Link href="/studio/media-review">Media review</Link>
           <Link href="/studio/broadcasts">Broadcast Studio</Link>
+          <Link href="/studio/processing">Processing health</Link>
           <Link href="/studio/intake">Media intake</Link>
           <Link href="/studio/partners">Partner messages</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>

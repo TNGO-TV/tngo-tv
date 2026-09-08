@@ -144,11 +144,20 @@ export default function Home() {
         <div className="heroFoot"><span>Built for Freedom.</span><span>Built for Independence.</span><span>Built for Shooters.</span></div>
       </section>
 
+      <nav className="homeCategories" aria-label="Browse content categories">
+        <a href="#brands"><strong>Official channels</strong><span>Browse brand films</span></a>
+        <a href="#academy"><strong>Academy</strong><span>Courses in development</span></a>
+        <a href="#tngo-origin"><strong>TNGO Origin</strong><span>Originals coming soon</span></a>
+        <a href="#shooting-sports"><strong>Shooting Sports</strong><span>Explore the channel plans</span></a>
+        <a href="#hunting-the-world"><strong>Hunting the World</strong><span>Explore the channel plans</span></a>
+        <a href="#events"><strong>Events</strong><span>Future live programming</span></a>
+      </nav>
+
       <section className="playerSection" id="watch">
         <div className="playerIntro">
           <p className="eyebrow red">THE TNGO PLAYER</p>
-          <h2>Playback belongs inside the network.</h2>
-          <p>TNGO’s embedded player keeps the programme, source label, captions, disclosures and next episode together—without sending the audience to a general video platform.</p>
+          <h2>Watch Carbon Hunter.</h2>
+          <p>A film from Hardy Rifles’ official channel. Watch here, then explore the founding brands below.</p>
           <div className="playerFacts"><span>Embedded first-party experience</span><span>Captions and chapter-ready</span><span>Official and editorial labels retained</span></div>
         </div>
         <HomeMediaPlayer
@@ -160,6 +169,46 @@ export default function Home() {
           artwork="/hardy/carbon-hunter-hero.webp"
           sourceDisclosure="From Hardy Rifles’ official channel."
         />
+      </section>
+
+      <section className="channels" id="brands">
+        <Heading kicker="FOUR FOUNDING VERIFIED BRAND CHANNELS" title={<>Straight from<br />the source.</>} side="Official channels and TNGO editorial coverage are structurally and visibly separate." />
+        {channelState === "loading" && <p className="channelStatus">Loading the founding brand channels…</p>}
+        {channelState === "unavailable" && <p className="channelStatus error">The founding brand channels are temporarily unavailable.</p>}
+        {channelState === "ready" && (
+          <div className="channelGrid">
+            {channels.map((channel) => (
+              <article key={channel.slug}>
+                <div className="channelVisual">
+                  <img className="channelVisualPhoto" src={channel.hero.image} alt="" style={{ objectPosition: channel.hero.position }} />
+                  <span className="channelVisualShade" aria-hidden="true" />
+                  <img className={`channelVisualLogo channelVisualLogo-${channel.slug}`} src={channel.logo.hero} alt={channel.logo.alt} />
+                </div>
+                <div className="channelIdentity"><span className="verified"><b>✓</b> TNGO Verified Brand</span><h3>{channel.name}</h3><p>{channel.officialChannelDisclosure}</p><small>{channel.description}</small></div>
+                <a className="channelOpen" href={channel.channelPath}>Open official channel →</a>
+              </article>
+            ))}
+          </div>
+        )}
+        <div className="channelRule"><b>IDENTITY YOU CAN SEE</b><span>✓ TNGO Verified Brand</span><span>Official channel authorship</span><span>TNGO editorial</span><p>The verification badge is always separate from the authentic brand logo. Every official item retains its source line; reviews and reporting remain independent TNGO editorial work.</p></div>
+
+      </section>
+
+      <section className="safety" id="academy">
+        <div className="safetyIntro">
+          <p className="eyebrow">ACADEMY · IN DEVELOPMENT</p>
+          <h2>Knowledge makes<br />ownership safer.</h2>
+          <p>Academy is the parent learning channel. Firearms 101 is its first subchannel: a permanent, searchable foundation for safe handling, familiarisation, storage, cleaning and maintenance.</p>
+          <a className="darkButton" href="/academy/firearms-101">Explore Firearms 101 →</a>
+        </div>
+        <div className="lessonGrid" id="firearms-101">
+          {lessons.map((lesson, index) => (
+            <article key={lesson[0]}>
+              <div className="lessonIcon">{index === 2 ? "✦" : index === 3 ? "▣" : "◎"}</div>
+              <div><small>LESSON {lesson[0]} · {lesson[1]}</small><h3>{lesson[2]}</h3><p>Planned instructor review · Chapters + transcript</p></div><b>{lesson[3]}</b>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="embedProposition">
@@ -184,7 +233,7 @@ export default function Home() {
       <HomepagePartnerSlot slot="home_after_origin" enabled={accepted} />
 
       <section className="content">
-        <Heading kicker="START HERE" title="Work worth watching." side="Illustrative formats are clearly marked until reviewed programming is released." />
+        <Heading kicker="IN DEVELOPMENT" title="Programme concepts." side="Illustrative formats are clearly marked until reviewed programming is released." />
         <div className="showGrid">
           {shows.map((show, index) => (
             <article className={`show ${show[4]}`} key={show[1]}>
@@ -192,49 +241,6 @@ export default function Home() {
               <div className="showBody"><p className="tag">{show[0]}</p><h3>{show[1]}</h3><p>{show[2]}</p><small>Illustrative programme concept</small></div>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section className="safety" id="academy">
-        <div className="safetyIntro">
-          <p className="eyebrow">ACADEMY · FIRST SUBCHANNEL</p>
-          <h2>Knowledge makes<br />ownership safer.</h2>
-          <p>Academy is the parent learning channel. Firearms 101 is its first subchannel: a permanent, searchable foundation for safe handling, familiarisation, storage, cleaning and maintenance.</p>
-          <a className="darkButton" href="/academy/firearms-101">Explore Firearms 101 →</a>
-        </div>
-        <div className="lessonGrid" id="firearms-101">
-          {lessons.map((lesson, index) => (
-            <article key={lesson[0]}>
-              <div className="lessonIcon">{index === 2 ? "✦" : index === 3 ? "▣" : "◎"}</div>
-              <div><small>LESSON {lesson[0]} · {lesson[1]}</small><h3>{lesson[2]}</h3><p>Planned instructor review · Chapters + transcript</p></div><b>{lesson[3]}</b>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="channels" id="brands">
-        <Heading kicker="FOUR FOUNDING VERIFIED BRAND CHANNELS" title={<>Straight from<br />the source.</>} side="Official channels and TNGO editorial coverage are structurally and visibly separate." />
-        {channelState === "loading" && <p className="channelStatus">Loading the founding brand channels…</p>}
-        {channelState === "unavailable" && <p className="channelStatus error">The founding brand channels are temporarily unavailable.</p>}
-        {channelState === "ready" && (
-          <div className="channelGrid">
-            {channels.map((channel) => (
-              <article key={channel.slug}>
-                <div className="channelVisual">
-                  <img className="channelVisualPhoto" src={channel.hero.image} alt="" style={{ objectPosition: channel.hero.position }} />
-                  <span className="channelVisualShade" aria-hidden="true" />
-                  <img className={`channelVisualLogo channelVisualLogo-${channel.slug}`} src={channel.logo.hero} alt={channel.logo.alt} />
-                </div>
-                <div className="channelIdentity"><span className="verified"><b>✓</b> TNGO Verified Brand</span><h3>{channel.name}</h3><p>{channel.officialChannelDisclosure}</p><small>{channel.description}</small></div>
-                <a className="channelOpen" href={channel.channelPath}>Open official channel →</a>
-              </article>
-            ))}
-          </div>
-        )}
-        <div className="channelRule"><b>IDENTITY YOU CAN SEE</b><span>✓ TNGO Verified Brand</span><span>Official channel authorship</span><span>TNGO editorial</span><p>The verification badge is always separate from the authentic brand logo. Every official item retains its source line; reviews and reporting remain independent TNGO editorial work.</p></div>
-        <div className="brandBenefits">
-          <div className="brandBenefitsLead"><p className="eyebrow red">WHY BRANDS JOIN</p><h2>A direct channel.<br />Credibility intact.</h2><p>Billions of social accounts look enticing, yet brands can spend heavily to reach an audience the platform is actively suppressing. TNGO replaces rented reach with a live channel, an active community and durable brand access.</p></div>
-          <div className="brandBenefitsGrid">{brandBenefits.map((benefit, index) => <article key={benefit[0]}><b>0{index + 1}</b><h3>{benefit[0]}</h3><p>{benefit[1]}</p></article>)}</div>
         </div>
       </section>
 
@@ -252,6 +258,13 @@ export default function Home() {
             ["Visible interests", "Samples, travel, affiliate revenue, ownership and commercial relationships appear beside the work."],
             ["A real corrections record", "Material changes are timestamped, explained and permanently attached to the story."],
           ].map((principle, index) => <article key={principle[0]}><b>0{index + 1}</b><div><h3>{principle[0]}</h3><p>{principle[1]}</p></div></article>)}
+        </div>
+      </section>
+
+      <section className="homeBrandInformation" aria-label="For brands">
+        <div className="brandBenefits">
+          <div className="brandBenefitsLead"><p className="eyebrow red">WHY BRANDS JOIN</p><h2>A direct channel.<br />Credibility intact.</h2><p>Billions of social accounts look enticing, yet brands can spend heavily to reach an audience the platform is actively suppressing. TNGO replaces rented reach with a live channel, an active community and durable brand access.</p></div>
+          <div className="brandBenefitsGrid">{brandBenefits.map((benefit, index) => <article key={benefit[0]}><b>0{index + 1}</b><h3>{benefit[0]}</h3><p>{benefit[1]}</p></article>)}</div>
         </div>
       </section>
 

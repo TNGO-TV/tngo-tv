@@ -19,3 +19,6 @@
 html{scroll-padding-top:calc(var(--site-header-height) + 48px)}
 .brandInviteCard footer{background:transparent;padding:19px 0 0!important}
 .officialSocials{display:flex;gap:12px}.officialSocials a{color:#c9d0c9;text-decoration:none}.officialSocials a:hover{color:#d8ff55}
+
+/* Existing content categories stay usable on touch screens and at larger text sizes. */
+.homeCategories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#384239;border-block:1px solid #384239;padding:0 5vw}.homeCategories a{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:104px;padding:20px 24px;background:var(--ink);text-decoration:none;transition:background .15s}.homeCategories a:hover{background:#202a22}.homeCategories a:focus-visible{outline:3px solid var(--lime);outline-offset:-4px}.homeCategories strong{font-size:1rem;color:#f1efe9}.homeCategories span{font-size:.875rem;line-height:1.5;color:#b8c1b9}.homeBrandInformation{padding:50px 5vw;background:var(--paper);color:var(--ink)}.homeBrandInformation .brandBenefits{margin-top:0}@media(max-width:700px){.homeCategories{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}.homeCategories a{padding:18px 20px}}@media(max-width:360px){.homeCategories{grid-template-columns:1fr}}

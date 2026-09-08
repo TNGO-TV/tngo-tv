@@ -10,6 +10,7 @@ export type AttachedStreamJob = {
   mediaId: string;
   organizationId: string;
   previousProviderAssetId?: string | null;
+  expectedAttempt?: number;
 };
 
 export function describeStreamState(video: StreamVideo) {
@@ -43,6 +44,49 @@ export async function persistStreamVideoState(
   const now = new Date().toISOString();
   const actionKey = action.split(".").at(-1) ?? "event";
 
+  // Recovery must never apply an old provider response to a replacement attempt.
+  // This predicate is evaluated inside every statement of the atomic D1 batch.
+  const recoveryGuard = target.expectedAttempt === undefined ? "1" : `EXISTS (
+    SELECT 1 FROM media_processing_jobs recovery_job
+    JOIN media_assets recovery_asset
+      ON recovery_asset.id = recovery_job.asset_id
+     AND recovery_asset.organization_id = recovery_job.organization_id
+    WHERE recovery_job.id = ? AND recovery_job.organization_id = ?
+      AND recovery_job.attempts = ? AND recovery_asset.provider_asset_id = ?
+      AND recovery_asset.status <> 'upload_aborted'
+      AND recovery_job.status IN ('processing', 'provider_error', 'failed', 'ready')
+      AND NOT EXISTS (
+        SELECT 1 FROM stream_direct_uploads recovery_direct
+        WHERE recovery_direct.asset_id = recovery_asset.id
+          AND recovery_direct.organization_id = recovery_asset.organization_id
+          AND recovery_direct.status NOT IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error')
+      )
+      AND EXISTS (
+        SELECT 1 FROM media_uploads recovery_upload
+        JOIN official_channel_media recovery_media
+          ON recovery_media.id = recovery_upload.target_media_id
+         AND recovery_media.organization_id = recovery_upload.organization_id
+         AND recovery_media.channel_id = recovery_upload.channel_id
+         AND recovery_media.archive_asset_id = recovery_asset.id
+         AND recovery_media.automatic_publish = 0 AND recovery_media.automatic_syndication = 0
+         AND ((recovery_media.inclusion_status = 'included_private' AND recovery_media.release_status = 'draft_only')
+           OR (recovery_media.inclusion_status = 'included_public' AND recovery_media.release_status = 'public_preview'))
+        WHERE recovery_upload.asset_id = recovery_asset.id
+          AND recovery_upload.organization_id = recovery_asset.organization_id
+          AND recovery_upload.target_media_id = ?
+          AND ((recovery_asset.archive_provider = 'r2_owned'
+              AND recovery_upload.status = 'archive_validated'
+              AND recovery_upload.archive_verification_status = 'verified'
+              AND recovery_upload.archive_verified_at IS NOT NULL)
+            OR (recovery_asset.archive_provider = 'cloudflare_stream'
+              AND recovery_upload.provider_upload_id = 'stream-tus:' || recovery_asset.provider_asset_id
+              AND recovery_upload.status IN ('initiated', 'uploading', 'processing', 'complete', 'processing_failed')))
+      )
+  )`;
+  const recoveryBindings = target.expectedAttempt === undefined ? [] : [
+    target.jobId, target.organizationId, target.expectedAttempt, video.uid, target.mediaId,
+  ];
+
   const results = await db.batch([
     db
       .prepare(`
@@ -62,6 +106,7 @@ export async function persistStreamVideoState(
         WHERE id = ? AND organization_id = ?
           AND status <> 'upload_aborted'
           AND (provider_asset_id IS NULL OR provider_asset_id = ? OR provider_asset_id = ?)
+          AND (${recoveryGuard})
       `)
       .bind(
         video.uid,
@@ -74,6 +119,7 @@ export async function persistStreamVideoState(
         target.organizationId,
         video.uid,
         target.previousProviderAssetId ?? video.uid,
+        ...recoveryBindings,
       ),
     db
       .prepare(`
@@ -110,6 +156,7 @@ export async function persistStreamVideoState(
               AND ma.status <> 'upload_aborted'
               AND (ma.status = 'ready' OR ma.provider_asset_id = ?)
           )
+          AND (${recoveryGuard})
       `)
       .bind(
         state.jobStatus,
@@ -128,6 +175,7 @@ export async function persistStreamVideoState(
         target.assetId,
         target.organizationId,
         video.uid,
+        ...recoveryBindings,
       ),
     db
       .prepare(`
@@ -140,6 +188,7 @@ export async function persistStreamVideoState(
             AND ma.status <> 'upload_aborted'
             AND (ma.status = 'ready' OR ma.provider_asset_id = ?)
         )
+          AND (${recoveryGuard})
         ON CONFLICT(media_id) DO UPDATE SET
           playback_status = CASE
             WHEN excluded.playback_status <> 'stream_ready'
@@ -176,6 +225,7 @@ export async function persistStreamVideoState(
         target.assetId,
         target.organizationId,
         video.uid,
+        ...recoveryBindings,
         target.assetId,
         target.organizationId,
         video.uid,
@@ -198,6 +248,7 @@ export async function persistStreamVideoState(
         WHERE asset_id = ? AND organization_id = ?
           AND provider = 'cloudflare_stream' AND provider_asset_id = ?
           AND status <> 'expired'
+          AND (${recoveryGuard})
       `)
       .bind(
         state.jobStatus,
@@ -211,6 +262,7 @@ export async function persistStreamVideoState(
         target.assetId,
         target.organizationId,
         video.uid,
+        ...recoveryBindings,
       ),
     db
       .prepare(`
@@ -236,6 +288,7 @@ export async function persistStreamVideoState(
               AND direct.organization_id = media_uploads.organization_id
               AND direct.provider_asset_id = ?
           )
+          AND (${recoveryGuard})
       `)
       .bind(
         state.jobStatus,
@@ -249,8 +302,13 @@ export async function persistStreamVideoState(
         target.assetId,
         target.organizationId,
         video.uid,
+        ...recoveryBindings,
       ),
   ]);
+
+  if (target.expectedAttempt !== undefined && Number(results[0]?.meta.changes ?? 0) !== 1) {
+    throw new Error("STREAM_STATE_CONFLICT");
+  }
 
   if (Number(results[0]?.meta.changes ?? 0) !== 1) {
     const current = await db
