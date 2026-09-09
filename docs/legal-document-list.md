@@ -18,4 +18,4 @@ Open decisions — mark these explicitly rather than inventing terms: operator/c
 
 Drafts require owner decisions and Legal approval before publication. Do not substitute AmmoSync or LOKD entities or agreements.
 
-Delivery status: prepared for the separate Legal project. That project was not identifiable in the available project/task list, and no task-message tool is available here; direct delivery is not claimed.
+Delivery update: Legal has received the original list through Central’s START-HERE.md collection. Its CURRENT-HANDOFF.md has now been read; concise current product corrections were delivered to `/srv/ammosync/workspaces/legal/TNGO-PRODUCT-CORRECTIONS-20260909.md`. Drafts remain unapproved.

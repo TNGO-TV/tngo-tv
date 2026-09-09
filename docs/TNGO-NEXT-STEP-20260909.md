@@ -1,6 +1,10 @@
 # TNGO TV next-step checkpoint — 9 September 2026
 
-**Latest update:** Production Clerk creation is complete and explicitly approved. Read `docs/clerk-production-connection.md` first for the consolidated access checklist and verified Google callback, then `docs/release-evidence-20260909-followup.md` for current provider and public-route evidence. Public homepage returned 200 but sign-in/signup returned 404; production account entry is not verified. Version 56 remains saved. The short Legal brief is `docs/legal-document-list.md`; its destination is unavailable for direct delivery.
+**Latest update:** Clerk DNS, SSL, mail and Google configuration are complete. Google remains test-user-only. Matching live keys are staged in environment revision 13; published Version 55 still uses revision 12. Owner explicitly designated zenas.capetown@gmail.com, but no production website user exists yet. Verified signup and subject binding precede activation/release. Read `docs/central-receipt-20260909.md` first. Legal product corrections have been delivered.
+
+## Latest central receipt
+
+Received START-ENGINES-20260909/05-tngo-tv.md in the existing task. SSL is now verified. Production website user count is zero; owner designation/verified signup is the current dependency. See `docs/central-receipt-20260909.md`. Legal destination is now available and corrections are prepared separately.
 
 ## Resume here
 
@@ -32,9 +36,9 @@ Read `docs/clerk-release-acceptance-2026-09-09.md`.
 
 ## Concrete blockers, not completed claims
 
-1. **Production Clerk:** Creation is complete and approved. Existing production instance `ins_3J5qUMgwc0DpFAylSOPf0YXvYw4` belongs to the existing TNGO application. Domain, SSL, mail and Google remain pending; see `docs/clerk-production-connection.md`.
-2. **Management access:** No additional production-creation approval is needed. Cloudflare CLI is unauthenticated; no DNS or Google Cloud management connector is available. Resume existing configuration only, never recreate the instance.
-3. **Hosted identity:** Environment revision 12 has no Clerk keys/activation/owner binding. Do not install development keys as production credentials. After production setup, move matching live keys directly into Sites secret settings and verify the correct domain. Use `TNGO_CLERK_ENABLED=true` only for validated activation.
+1. **Production Clerk:** Creation is complete and approved. Existing production instance `ins_3J5qUMgwc0DpFAylSOPf0YXvYw4` belongs to the existing TNGO application. Domain, SSL, mail and Google are now verified; see `docs/clerk-production-connection.md`.
+2. **Management access:** No additional production-creation approval is needed. Owner completed DNS and Google configuration. Preserve test-user-only Google access; never recreate the instance.
+3. **Hosted identity:** Published environment revision 12 has no Clerk configuration. Matching live keys are now staged in revision 13; activation and owner binding remain absent. Do not install development keys as production credentials. After production setup, move matching live keys directly into Sites secret settings and verify the correct domain. Use `TNGO_CLERK_ENABLED=true` only for validated activation.
 4. **Production owner:** Explicitly designate a verified production owner/operations subject and bind `TNGO_CLERK_OWNER_USER_ID`, with an active owner membership. Never promote a temporary test user, the first signup, or an email match alone. An approved operations identity can be used; the user's personal walkthrough can remain deferred.
 5. **Real media:** Hosted Stream account/customer settings exist, but the API token is write-only in Sites, unavailable to this isolated runtime. Wrangler has no authenticated session. No real private video upload/encode/review/playback happened in this run. Provide the existing TNGO Stream credential through authorized test-runtime secret settings, or exercise the workflow through the authenticated hosted application after identity activation. Never paste keys into chat or borrow another application's access.
 6. **Content classification:** No automated video-content classifier is connected. Stream technical checks are not content classification. Manual owner decisions and quarantine remain mandatory.
