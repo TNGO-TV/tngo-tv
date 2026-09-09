@@ -4,11 +4,11 @@
 
 Continue the existing TNGO task and application. Receipts: START-ENGINES-20260909/05-tngo-tv.md and TNGO-PRODUCT-MOBILE-20260909. These were steering, not restarts. Do not rebuild completed pricing/moderation/private-media foundations or recreate Clerk.
 
-- Public **Version 59** deployed successfully, environment **14**.
-- Deployment: `appgdep_6aa1a0dc557c8191bc44de95fbb8270b`.
-- Version: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_c381d4d073c08191af556ce05d2debce`.
-- Native source: `0db6bedc6ec02f4024a73d56545ee7a850b01389`; development code commit `45c19ff` after `5b4600d` and `da7338e`. Later documentation-only checkpoint commits may follow.
-- Validated archive: `/tmp/tngo-product-studio-release.tar.gz`; provider content hash `sha256:1b74b711f111318c65a9d699376c633cc5add5d5f9e6a44fbb5b8b7063790e92`.
+- Public **Version 60** deployed successfully, environment **14**.
+- Deployment: `appgdep_6aa1a6439ef08191bb15c3d49a6c8b35`.
+- Version: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_f43535aa08e48191833c658ed06273a1`.
+- Native source: `8cc28c46d778c007ce534695c156ac4c60acf29e`; development code commit `e389bba`; see course-plan restoration receipt. Later documentation-only checkpoint commits may follow.
+- Validated archive: `/tmp/tngo-course-plans-release.tar.gz`; provider content hash `sha256:089665c7a540fc8c53c95a17f1af5d865cf2bacefeadcc1b886c261aca0978b6`.
 - All 227 tests plus typecheck, lint (warnings) and build passed. Log `/tmp/tngo-product-studio-verify.log`.
 
 ## Clerk is activated, not pending setup
@@ -16,6 +16,10 @@ Continue the existing TNGO task and application. Receipts: START-ENGINES-2026090
 Same approved application `app_3J5FDk6kQfWbfofchl1ZticbuWz`, production instance `ins_3J5qUMgwc0DpFAylSOPf0YXvYw4`, domain `tngotv.com`. DNS, SSL, email domain and Google configuration verified. Owner explicitly keeps Google restricted to test users.
 
 Owner completed registration: `user_3J6HradogCkN3olu3AaC47R4fTt`, verified primary email zenas.capetown@gmail.com, not banned/locked. Existing active organization owner membership was read and confirmed. Exact subject binding and activation are now hosted, preserving unrelated settings. Production browser session showed Platform owner, Studio inventory and Academy Studio access 200; sign-out returned account API 401. No reset or blanket role promotion occurred.
+
+## Restored course announcements
+
+Owner corrected the missing public course plans. Version 60 restores all four supplied titles and the three Firearms 101 topics with searchable cards and linked plan pages. These are visible In preparation announcements, not published playable learning. See docs/academy-course-plan-restoration-20260909.md.
 
 ## Product milestone
 
