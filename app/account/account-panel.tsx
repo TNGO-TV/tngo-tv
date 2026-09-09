@@ -1,9 +1,8 @@
 "use client";
 
-import { ClerkProvider, useClerk, useUser } from "@clerk/nextjs";
-// Next's routing wrappers use CommonJS require() in ESM. The official React
-// controls support our hash routes without that Vinext-incompatible wrapper.
-import { SignIn, SignUp } from "@clerk/react";
+// Vinext's browser runtime cannot load Next SDK server-action dependencies.
+// Keep browser components on Clerk's framework-independent React SDK.
+import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from "@clerk/react";
 import { createContext, useContext } from "react";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 
