@@ -19,7 +19,7 @@ The owner plans a website review about one hour after requesting preparation. Th
 | 1 | Reloading - Beginner | Pending | Not uploaded |
 | 2 | Get PRS Ready | Pending | Not uploaded |
 | 3 | Be Prepared: Protecting Your Castle | Pending | Not uploaded |
-| 4 | Pending | Pending | Not uploaded |
+| 4 | Firearms 101: Safe Storage; Responsible Ownership; Critical Gun Care | Pending; confirm combined trailer versus separate videos | Not uploaded |
 
 Confirm the owning instructor/channel and exact course for every file. Preserve the source filenames, original quality and orientation. Record duration, dimensions, bytes and checksum after the actual files are available. Obtain the real rights/disclosure details during intake; do not invent them. Upload privately, wait for processing, preview, then seek the applicable content-publication approval. A trailer is promotional course media, not a lesson or proof that the full course is ready.
 

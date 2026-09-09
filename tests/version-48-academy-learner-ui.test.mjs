@@ -87,10 +87,10 @@ test("video lessons disclose unavailable protected playback without exposing med
   );
 
   assert.match(experience, /selectedLesson\.lessonType === "video"/);
-  assert.match(experience, /Protected playback is not configured\./);
+  assert.match(experience, /Video playback is not available yet\./);
   assert.match(
     experience,
-    /No video file, asset identifier or playback address is exposed on this page\./,
+    /You can browse the course outline while this video is unavailable\./,
   );
   assert.doesNotMatch(experience, /<video|<source|videoAssetId|assetId|playbackUrl|signedUrl|\.src\s*=/);
   assert.match(

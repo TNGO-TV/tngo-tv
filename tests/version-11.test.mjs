@@ -207,8 +207,8 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
-  assert.match(homepage, /While traditional media frown on your freedom/);
-  assert.match(homepage, /hell bent on keeping citizens across the world responsibly armed and ready/);
+  assert.match(homepage, /An independent home for lawful firearms businesses/);
+  assert.match(homepage, /We champion the Second Amendment in the United States/);
   const sportsPosition = homepage.indexOf('id="shooting-sports"');
   const huntingPosition = homepage.indexOf('id="hunting-the-world"');
   assert.ok(sportsPosition > -1 && huntingPosition > sportsPosition, "Hunting the World must immediately follow Shooting Sports");

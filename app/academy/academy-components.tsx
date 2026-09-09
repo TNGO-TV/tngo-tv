@@ -157,7 +157,7 @@ export function AcademyFooter() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/tngo-logo.png" alt="TNGO" /><span>ACADEMY</span>
       </Link>
-      <p>Responsible knowledge. Published with care.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
+      <p>Championing the Second Amendment. Responsible ownership. Respect for lawful rights worldwide.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
     </footer>
   );
 }
