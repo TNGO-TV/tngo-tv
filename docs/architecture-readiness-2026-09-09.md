@@ -23,7 +23,7 @@ Course Studio now has working private trailer/lesson uploads, processing status,
 | Course trailers | Private upload, owner review, draft attachment, snapshot binding and published signed playback | Real provider/browser acceptance and emergency revocation |
 | Lesson video | Private upload, reviewed ready-state binding, enrolled signed playback and learner progress controls | Real provider/browser acceptance, cross-session transfer resume and archive retention |
 | General media | Existing owner/channel upload and processing recovery | Verify provider settings, interrupted transfer and processing with real files; do not substitute public channel uploads for private course lessons |
-| Payments | Existing test-only Academy checkout foundations | Creator fee design/integration, refund terms and verified payment-gated application flow; no live charging |
+| Payments | Dedicated creator pricing controls, versioned pricing audit and existing test-only Academy checkout | Creator fee design/integration, refund terms and verified payment-gated application flow; no live charging |
 | Moderation | Human publication control and account privileges | Automated screening provider, quarantined results, flags/timestamps, review decisions, reporting and replacement-media checks |
 | Abuse controls | Authentication, scoped access and same-origin mutation checks | Registration/upload/payment rate limits and bot mitigation; abuse workflow acceptance |
 | Account reset | Owner-only read-only inventory and cutover procedure | Replacement owner, final inventory, old grants/devices/playback/history reset and verification |

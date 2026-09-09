@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { CoursePricingPanel } from "./course-pricing-panel";
 import { CourseCoverPanel } from "./course-cover-panel";
 import { CourseMediaPanel } from "./course-media-panel";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-type Area = "overview" | "uploads" | "courses" | "curriculum" | "review" | "instructors" | "marketing";
+type Area = "pricing" | "overview" | "uploads" | "courses" | "curriculum" | "review" | "instructors" | "marketing";
 type ChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
 type AcademyChannel = { id: string; slug: string; name: string };
@@ -110,7 +111,8 @@ type Payload = {
 
 const areas: Array<[Area, string, string]> = [
   ["overview", "Overview", "Readiness and workflow"],
-  ["courses", "Courses", "Positioning and pricing"],
+  ["courses", "Courses", "Positioning and course details"],
+  ["pricing", "Pricing & sales", "Course prices and checkout status"],
   ["curriculum", "Lessons & modules", "Arrange your course outline"],
   ["uploads", "Uploads", "Cover, trailer and lesson videos"],
   ["review", "Review & publish", "Owner-controlled release"],
@@ -248,6 +250,7 @@ export default function CourseStudio({ previewAvailable = false }: { previewAvai
         {area === "courses" && <Courses data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} />}
         {area === "curriculum" && <Curriculum courses={data.courses} selected={selected} setSelected={setSelectedCourseId} modules={modules} lessons={lessons} perform={perform} working={working} />}
         {area === "uploads" && (selected ? <div key={selected.id}><CourseCoverPanel course={selected} onChanged={load} /><CourseMediaPanel key={selected.id} course={selected} lessons={lessons} isOwner={data.isOwner} onChanged={load} /></div> : <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />)}
+        {area === "pricing" && <><div className="csSelectRow"><label>Course<select value={selectedCourseId} onChange={event=>setSelectedCourseId(event.target.value)}><option value="">Choose a course</option>{data.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label></div>{selected ? <CoursePricingPanel key={`${selected.id}-${selected.version}`} course={selected} onChanged={load}/> : <p>Select a course to manage its pricing.</p>}</>}
         {area === "review" && <Review selected={selected} modules={modules} lessons={lessons} isOwner={data.isOwner} commerce={data.commerce} perform={perform} working={working} />}
         {area === "instructors" && <Instructors data={data} perform={perform} working={working} />}
         {area === "marketing" && <Marketing data={data} perform={perform} working={working} />}
@@ -296,8 +299,8 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
     await perform(`save-${selected.id}`, `/api/academy-studio/courses/${encodeURIComponent(selected.id)}`, {
       expectedVersion: selected.version, title: form.get("title"), shortDescription: form.get("shortDescription"), description: form.get("description"),
       outcomes: String(form.get("outcomes") ?? "").split("\n").map((v) => v.trim()).filter(Boolean), audience: form.get("audience"), prerequisites: form.get("prerequisites"), essentials: form.get("essentials"), recommendedTools: form.get("recommendedTools"),
-      level: form.get("level"), accessModel: form.get("accessModel"), priceMinor: form.get("accessModel") === "paid" ? usdMinor(form.get("price")) : null,
-      currency: form.get("currency"), estimatedDurationMinutes: Number(form.get("duration")) || null, instructorChannelId: form.get("instructorChannelId") || null,
+      level: form.get("level"), accessModel: selected.accessModel, priceMinor: selected.priceMinor,
+      currency: selected.currency, estimatedDurationMinutes: Number(form.get("duration")) || null, instructorChannelId: form.get("instructorChannelId") || null,
     }, "Course details were saved privately.", "PATCH");
   };
   return <div className="csCourseLayout">
@@ -327,9 +330,7 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
           <label className="wide">Prerequisites<textarea name="prerequisites" defaultValue={selected.prerequisites} maxLength={1200} rows={3} /></label>
           <label>Instructor<select name="instructorChannelId" defaultValue={selected.instructorChannelId ?? ""}><option value="">Assign later</option>{assignableInstructors.map((item) => <option key={item.channelId} value={item.channelId}>{item.displayName || item.name}</option>)}</select></label>
           <label>Level<select name="level" defaultValue={selected.level}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="all_levels">All levels</option></select></label>
-          <label>Access<select name="accessModel" defaultValue={selected.accessModel}><option value="paid">Paid course</option><option value="free">Free course</option></select></label>
-          <label>Price<input name="price" type="number" min="0" step="0.01" defaultValue={selected.priceMinor == null ? "" : selected.priceMinor / 100} /></label>
-          <label>Currency<input name="currency" defaultValue={selected.currency ?? "USD"} pattern="USD" maxLength={3} readOnly /></label>
+          <p className="wide">Manage free or paid access in Pricing &amp; sales.</p>
           <label>Estimated minutes<input name="duration" type="number" min="1" max="10000" defaultValue={selected.estimatedDurationMinutes ?? ""} /></label>
         </div><button disabled={working === `save-${selected.id}`}>{working === `save-${selected.id}` ? "Saving…" : "Save course brief"}</button></fieldset>
       </form>}
