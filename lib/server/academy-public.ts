@@ -67,6 +67,7 @@ type CourseRow = Omit<PublishedAcademyCourse, "coverUrl" | "lessonCount" | "pric
   durationSeconds: number | null;
   lessonCount: number;
   testCheckoutActive: number | boolean;
+  coverAssetId?: string | null;
 };
 
 function safeStringArray(value: string): string[] {
@@ -93,8 +94,7 @@ function publicCourse(row: CourseRow): PublishedAcademyCourse {
         ? null
         : Math.ceil(Number(row.durationSeconds) / 60),
     lessonCount: Number(row.lessonCount),
-    // Course artwork is intentionally withheld until a reviewed public asset route exists.
-    coverUrl: null,
+    coverUrl: row.coverAssetId ? `/api/academy/covers/${encodeURIComponent(row.slug)}` : null,
     testCheckoutAvailable:
       row.accessModel === "paid" &&
       Boolean(row.testCheckoutActive) &&
@@ -103,7 +103,7 @@ function publicCourse(row: CourseRow): PublishedAcademyCourse {
 }
 
 const publishedCourseSelect = `
-  SELECT course.programme_id AS id, programme.slug, programme.title,
+  SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,
          course.short_description AS shortDescription,
          course.description,
          course.level, course.access_model AS accessModel,
@@ -298,7 +298,7 @@ export async function getLearnerAcademyLibrary(accountUserId: string, email: str
   const normalizedEmail = email.trim().toLowerCase();
   const result = await getD1()
     .prepare(`
-      SELECT course.programme_id AS id, programme.slug, programme.title,
+      SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,
              course.short_description AS shortDescription,
              course.description, course.level, course.access_model AS accessModel,
              course.price_minor AS priceMinor, course.currency,

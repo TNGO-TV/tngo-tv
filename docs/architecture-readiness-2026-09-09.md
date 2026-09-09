@@ -19,7 +19,7 @@ Course Studio now has working private trailer/lesson uploads, processing status,
 | Course structure | Course details, ordered modules/lessons, article lessons, next-lesson navigation | Walkthrough usability acceptance with actual course data |
 | Course resources | Essentials and optional tools saved in Course Studio, reviewed and shown on pages | Populate actual instructor-supplied content |
 | Review and publication | Draft/review/owner-release workflow, permission and version checks | Verify end-to-end with the finished media integration |
-| Course covers | Separate, labelled local preview slot | Dedicated approved artwork upload/assignment |
+| Course covers | Private R2 upload, rights declaration, draft preview, immutable snapshot binding and publication-gated delivery | Real signed-in upload and owner publication acceptance |
 | Course trailers | Private upload, owner review, draft attachment, snapshot binding and published signed playback | Real provider/browser acceptance and emergency revocation |
 | Lesson video | Private upload, reviewed ready-state binding, enrolled signed playback and learner progress controls | Real provider/browser acceptance, cross-session transfer resume and archive retention |
 | General media | Existing owner/channel upload and processing recovery | Verify provider settings, interrupted transfer and processing with real files; do not substitute public channel uploads for private course lessons |

@@ -3475,3 +3475,14 @@ export const academyMediaUploads = sqliteTable("academy_media_uploads", {
   check("academy_media_music_check", sql`${table.musicRights} IN ('none','owned','licensed')`),
   check("academy_media_review_check", sql`${table.status} NOT IN ('approved','rejected') OR (${table.reviewedBy} IS NOT NULL AND ${table.reviewedAt} IS NOT NULL AND length(trim(${table.reviewNotes})) > 0)`),
 ]);
+
+export const academyCourseCovers = sqliteTable("academy_course_covers", {
+  assetId: text("asset_id").primaryKey().references(() => mediaAssets.id),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  courseId: text("course_id").notNull().references(() => academyCourses.programmeId),
+  altText: text("alt_text").notNull(),
+  rightsOwner: text("rights_owner").notNull(),
+  accountUserId: text("account_user_id").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});

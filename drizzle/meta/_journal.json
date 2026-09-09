@@ -204,6 +204,13 @@
       "when": 1788950871397,
       "tag": "0028_academy_media",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1788952602020,
+      "tag": "0029_academy_course_covers",
+      "breakpoints": true
     }
   ]
 }
