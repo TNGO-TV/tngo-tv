@@ -63,7 +63,9 @@ export async function startAcademyMedia(courseId: string, actor: string, account
   }
   // Reservation precedes the provider call. An ambiguous provider failure leaves
   // provisioning for owner investigation; never retry creation automatically.
-  const direct = await createDirectStreamUpload({ assetId: asset, filename, mimeType, byteSize: bytes, expiresAt: expiry });
+  let direct;
+  try { direct = await createDirectStreamUpload({ assetId: asset, filename, mimeType, byteSize: bytes, expiresAt: expiry }); }
+  catch { fail("ACADEMY_STREAM_RESERVATION_UNCONFIRMED", "The video provider did not confirm an upload address. Your reservation is saved; an owner must check it before another transfer is started.", 503); }
   await db.batch([
     db.prepare("UPDATE academy_media_uploads SET provider_asset_id=?,upload_url=?,status='uploading',updated_at=?,version=version+1 WHERE id=? AND status='provisioning'").bind(direct.uid,direct.uploadUrl,now,id),
     db.prepare("UPDATE media_assets SET provider_asset_id=?,status='uploading',updated_at=? WHERE id=? AND organization_id='org_tngo'").bind(direct.uid,now,asset),

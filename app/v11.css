@@ -1521,3 +1521,9 @@
   .academySubnav a, .academyTextLink, .academyHeroActions a { min-height: 44px; display: inline-flex; align-items: center; }
   .watchChannels a, .watchReturn a { max-width: 100%; overflow-wrap: anywhere; }
 }
+@media (max-width: 650px) {
+  .sectionHead { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .sectionHead > *, .review > *, .charter > *, .principles article > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .review, .charter { grid-template-columns: minmax(0, 1fr); }
+  .score { min-width: 0; }
+}
