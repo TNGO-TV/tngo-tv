@@ -182,3 +182,11 @@ test("provider failure fails closed and does not leak SDK errors", async () => {
   assert.equal(response.status, 503);
   assert.doesNotMatch(await response.text(), /sensitive fixture/);
 });
+
+test("session cookies preserve multiple values under the Workers Headers API", async () => {
+  const handler = await mockHandler();
+  const cookies = ["__session=one; Expires=Wed, 09 Sep 2026 12:00:00 GMT; HttpOnly", "__client_uat=two; Secure"];
+  const workerHeaders = { getAll: (name) => { assert.equal(name, "Set-Cookie"); return cookies; } };
+  assert.deepEqual(handler.clerkResponseCookies(workerHeaders), cookies);
+  assert.deepEqual(handler.clerkResponseCookies(new Headers()), []);
+});

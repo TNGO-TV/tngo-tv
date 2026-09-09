@@ -1,6 +1,3 @@
-import { env } from "cloudflare:workers";
-import { clerkConfiguration, type ClerkEnvironment } from "../../lib/server/clerk-configuration";
-import { CustomerSession } from "../account/account-panel";
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
 import { SiteHeader } from "../site-header";
@@ -16,8 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function AcademyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const config = clerkConfiguration(env as ClerkEnvironment);
-  const content = (
+  return (
     <>
       <AgeGateBoundary />
       <SiteHeader />
@@ -25,5 +21,4 @@ export default function AcademyLayout({ children }: Readonly<{ children: React.R
       {children}
     </>
   );
-  return config.enabled ? <CustomerSession publishableKey={config.publishableKey}>{content}</CustomerSession> : content;
 }

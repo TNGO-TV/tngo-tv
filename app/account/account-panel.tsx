@@ -1,10 +1,13 @@
 "use client";
 
-import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from "@clerk/react";
+import { ClerkProvider, useClerk, useUser } from "@clerk/nextjs";
+// Next's routing wrappers use CommonJS require() in ESM. The official React
+// controls support our hash routes without that Vinext-incompatible wrapper.
+import { SignIn, SignUp } from "@clerk/react";
+import { createContext, useContext } from "react";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 
 type AccountPanelProps = {
-  publishableKey: string;
   mode: "sign-in" | "sign-up" | "account";
   returnTo: string;
 };
@@ -32,25 +35,31 @@ function ExistingAccount({ returnTo }: { returnTo: string }) {
   }}>Continue with your existing account →</a><small>New accounts have a separate course library. Purchases are not transferred automatically.</small></div>;
 }
 
+const CustomerSessionEnabled = createContext(false);
+
 export function CustomerSession({ publishableKey, children }: { publishableKey: string; children: React.ReactNode }) {
-  return <ClerkProvider publishableKey={publishableKey} signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/sign-in">{children}</ClerkProvider>;
+  return <CustomerSessionEnabled.Provider value={Boolean(publishableKey)}>{publishableKey ? <ClerkProvider publishableKey={publishableKey} signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/sign-in" appearance={{ variables: { colorPrimary: "#b6212b", borderRadius: "0.5rem", fontFamily: "Arial, sans-serif" } }}>{children}</ClerkProvider> : children}</CustomerSessionEnabled.Provider>;
 }
 
-export function AccountPanel({ publishableKey, mode, returnTo }: AccountPanelProps) {
+function SignedAccountNavigation() {
+  const { isLoaded, isSignedIn, user } = useUser();
+  if (!isLoaded) return <a href="/account">My account</a>;
+  if (!isSignedIn) return <><a href="/sign-in">Sign in</a><a className="join" href="/sign-up">Join TNGO</a></>;
+  return <a href="/account" aria-label="Your TNGO account"><span aria-hidden="true">● </span>{user.firstName || "My account"}</a>;
+}
+
+export function AccountNavigation() {
+  const enabled = useContext(CustomerSessionEnabled);
+  return enabled ? <SignedAccountNavigation /> : <><a href="/account">My account</a><a className="join" href="/sign-up">Join TNGO</a></>;
+}
+
+export function AccountPanel({ mode, returnTo }: AccountPanelProps) {
   const destination = safeAccountReturnTo(returnTo);
   const query = `?return_to=${encodeURIComponent(destination)}`;
-  return <ClerkProvider
-    publishableKey={publishableKey}
-    signInUrl={`/sign-in${query}`}
-    signUpUrl={`/sign-up${query}`}
-    signInForceRedirectUrl={destination}
-    signUpForceRedirectUrl={destination}
-    afterSignOutUrl="/sign-in"
-    appearance={{ variables: { colorPrimary: "#b6212b", borderRadius: "0.5rem", fontFamily: "Arial, sans-serif" } }}
-  >
+  return <>
     {mode === "sign-in" ? <SignIn routing="hash" signUpUrl={`/sign-up${query}`} forceRedirectUrl={destination} signUpForceRedirectUrl={destination} />
       : mode === "sign-up" ? <SignUp routing="hash" signInUrl={`/sign-in${query}`} forceRedirectUrl={destination} signInForceRedirectUrl={destination} />
         : <SignedInAccount />}
     <ExistingAccount returnTo={destination} />
-  </ClerkProvider>;
+  </>;
 }

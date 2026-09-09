@@ -20,6 +20,15 @@ export function customerFromClerkUser(user: Pick<User, "id" | "banned" | "locked
   return { accountUserId: `clerk:${user.id}`, email, fullName, displayName: fullName ?? email, provider: "clerk" };
 }
 
+/** Workers exposes getAll("Set-Cookie"); Node exposes getSetCookie(). */
+export function clerkResponseCookies(headers: Headers): string[] {
+  const compatible = headers as Headers & { getSetCookie?: () => string[]; getAll?: (name: string) => string[] };
+  if (typeof compatible.getSetCookie === "function") return compatible.getSetCookie();
+  if (typeof compatible.getAll === "function") return compatible.getAll("Set-Cookie");
+  if (!headers.has("set-cookie")) return [];
+  throw new Error("Unsupported response cookie API");
+}
+
 /** Called once at the Worker boundary. No customer-controlled identity headers. */
 export async function handleCustomerAuthentication(
   request: Request,
@@ -64,7 +73,7 @@ export async function handleCustomerAuthentication(
     const response = await withCustomerContext({ user, clerkSessionPresent }, next);
     const headers = new Headers(response.headers);
     // Preserve SDK session-refresh cookies; never cache personalised responses.
-    for (const value of state.headers.getSetCookie()) headers.append("set-cookie", value);
+    for (const value of clerkResponseCookies(state.headers)) headers.append("set-cookie", value);
     headers.set("cache-control", "private, no-store");
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   } catch {

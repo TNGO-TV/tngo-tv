@@ -1,3 +1,6 @@
+import { env } from "cloudflare:workers";
+import { clerkConfiguration, type ClerkEnvironment } from "../lib/server/clerk-configuration";
+import { CustomerSession } from "./account/account-panel";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./v11.css";
@@ -27,9 +30,14 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const config = clerkConfiguration(env as ClerkEnvironment);
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <CustomerSession publishableKey={config.enabled ? config.publishableKey : ""}>
+          {children}
+        </CustomerSession>
+      </body>
     </html>
   );
 }
