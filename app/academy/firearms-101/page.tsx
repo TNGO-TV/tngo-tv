@@ -1,3 +1,4 @@
+import { PlannedCourses } from "../planned-courses";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listOpenAcademyOpportunities, listPublishedAcademyCourses } from "../../../lib/server/academy-public";
@@ -37,6 +38,8 @@ export default async function Firearms101Page() {
           </div>
         </div>
       </section>
+
+      <PlannedCourses firearmsOnly />
 
       <section className="academySection" aria-labelledby="firearms-101-courses-heading">
         <div className="academySectionHead">

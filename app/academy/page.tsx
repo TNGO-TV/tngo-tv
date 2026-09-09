@@ -1,3 +1,4 @@
+import { PlannedCourses } from "./planned-courses";
 import Link from "next/link";
 import { listOpenAcademyOpportunities, listPublishedAcademyCourses } from "../../lib/server/academy-public";
 import { AcademyFooter, AcademyInstructorCallout, CourseGrid, OpportunitySection } from "./academy-components";
@@ -46,6 +47,8 @@ export default async function AcademyPage() {
           <b>Explore <i>→</i></b>
         </Link>
       </section>
+
+      <PlannedCourses />
 
       <section className="academySection isSage" aria-labelledby="academy-courses-heading">
         <div className="academySectionHead">
