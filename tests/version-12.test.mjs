@@ -38,7 +38,7 @@ test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
     read("../app/api/studio/playback-test/route.ts"),
   ]);
 
-  assert.match(studioLayout, /requireChatGPTUser\("\/studio"\)/);
+  assert.match(studioLayout, /requireCustomerUser\("\/studio"\)/);
   assert.match(studioLayout, /role IN \('owner', 'platform_owner'\)/);
   assert.match(studioLayout, /if \(!membership\) \{/);
   assert.match(studioLayout, /ownerCount/);

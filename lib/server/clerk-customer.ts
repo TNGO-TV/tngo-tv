@@ -6,8 +6,8 @@ import { withCustomerContext } from "./customer-context";
 const CUSTOMER_ORIGINS = ["https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"];
 
 export function isCustomerPath(pathname: string) {
-  return /^\/(?:sign-in|sign-up|account|academy)(?:\/|$)/.test(pathname)
-    || /^\/api\/(?:academy|account)(?:\/|$)/.test(pathname);
+  return pathname === "/api/v1/device-authorizations/approve" || /^\/(?:sign-in|sign-up|account|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|$)/.test(pathname)
+    || /^\/api\/(?:academy|account|studio|brand-studio|academy-studio)(?:\/|$)/.test(pathname);
 }
 
 export function customerFromClerkUser(user: Pick<User, "id" | "banned" | "locked" | "primaryEmailAddressId" | "emailAddresses" | "firstName" | "lastName">): CustomerUser | null {
@@ -70,7 +70,9 @@ export async function handleCustomerAuthentication(
       const profile = await client.users.getUser(auth.userId);
       if (profile.id === auth.userId) user = customerFromClerkUser(profile);
     }
-    const response = await withCustomerContext({ user, clerkSessionPresent }, next);
+    const canUseOwnerMembership = Boolean(user && /^user_[A-Za-z0-9]+$/.test(env.TNGO_CLERK_OWNER_USER_ID ?? "")
+      && user.accountUserId === `clerk:${env.TNGO_CLERK_OWNER_USER_ID}`);
+    const response = await withCustomerContext({ user, clerkSessionPresent, canUseOwnerMembership }, next);
     const headers = new Headers(response.headers);
     // Preserve SDK session-refresh cookies; never cache personalised responses.
     for (const value of clerkResponseCookies(state.headers)) headers.append("set-cookie", value);

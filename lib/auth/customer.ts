@@ -1,4 +1,4 @@
-/** Customer identity is deliberately separate from Studio's hosted identity. */
+/** Verified TNGO identity; workspace privileges are resolved separately. */
 export type CustomerUser = {
   accountUserId: string;
   email: string;
@@ -12,8 +12,8 @@ export function safeAccountReturnTo(value: unknown): string {
   try {
     const url = new URL(value, "https://tngotv.com");
     if (url.origin !== "https://tngotv.com") return "/account";
-    // Return only to customer pages, never a mutation, external redirect or Studio.
-    if (url.pathname !== "/account" && url.pathname !== "/" && !/^\/academy(?:\/|$)/.test(url.pathname)) return "/account";
+    // Return only to recognised pages; workspace routes enforce their own permissions.
+    if (url.pathname !== "/account" && url.pathname !== "/" && !/^\/(?:academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|$)/.test(url.pathname)) return "/account";
     return url.pathname + url.search + url.hash;
   } catch { return "/account"; }
 }

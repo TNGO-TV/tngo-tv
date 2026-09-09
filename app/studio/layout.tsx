@@ -1,13 +1,15 @@
+import { ownerIdentityAllowed } from "../../lib/server/customer-context";
 import "./studio.css";
 import { env } from "cloudflare:workers";
 import { notFound } from "next/navigation";
 import { getD1 } from "../../db";
-import { requireChatGPTUser } from "../chatgpt-auth";
+import { requireCustomerUser } from "../customer-auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireChatGPTUser("/studio");
+  const user = await requireCustomerUser("/studio");
+  if (!ownerIdentityAllowed(user.email, user.accountUserId)) notFound();
   const membership = await getD1()
     .prepare(`
       SELECT 1 AS allowed

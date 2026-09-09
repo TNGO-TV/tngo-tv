@@ -10,7 +10,7 @@ async function load(relative, dependencies = {}) {
   const source = await readFile(new URL(`../${relative}`, import.meta.url), "utf8");
   const file = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
   let body = "";
-  for (const node of file.statements) if (!ts.isImportDeclaration(node)) body += node.getFullText(file);
+  for (const node of file.statements) if (!ts.isImportDeclaration(node) && !(ts.isExportDeclaration(node) && node.moduleSpecifier)) body += node.getFullText(file);
   const key = `__clerk_test_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = dependencies;
   const code = ts.transpileModule(`const { ${Object.keys(dependencies).join(",")} } = globalThis[${JSON.stringify(key)}];\n${body}`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
@@ -89,9 +89,9 @@ test("pending sessions and invalid sessions cannot fall back to a legacy account
   }
 });
 
-test("Studio and machine endpoints are not authenticated by Clerk", async () => {
+test("machine and provider webhook endpoints retain their own authentication", async () => {
   const handler = await load("lib/server/clerk-customer.ts", { ...configuration, ...context, createClerkClient: () => { throw new Error("must not be called"); } });
-  for (const path of ["/studio", "/brand-studio", "/course-studio", "/api/studio/media-recovery", "/api/internal/media-recovery", "/api/academy-studio/session"]) {
+  for (const path of ["/api/internal/media-recovery", "/api/webhooks/stripe-academy", "/api/webhooks/cloudflare-stream"]) {
     assert.equal(handler.isCustomerPath(path), false);
     assert.equal((await handler.handleCustomerAuthentication(request(path), env, async () => new Response("existing auth"))).status, 200);
   }
@@ -118,7 +118,7 @@ test("request context isolates concurrent customers", async () => {
 });
 
 test("redirect destinations remain on customer pages", () => {
-  for (const value of ["https://evil.example", "//evil.example", "/\\evil.example", "/api/account/delete", "/studio", "/signin-with-chatgpt", "/academy/../../api/test", "/account\n"]) {
+  for (const value of ["https://evil.example", "//evil.example", "/\\evil.example", "/api/account/delete", "/signin-with-chatgpt", "/academy/../../api/test", "/account\n"]) {
     assert.equal(paths.safeAccountReturnTo(value), "/account");
   }
   assert.equal(paths.safeAccountReturnTo("/academy/courses/safety?lesson=1"), "/academy/courses/safety?lesson=1");
@@ -155,7 +155,7 @@ test("actual Clerk SDK verifies JWT signatures, expiry, issuer and authorised pa
 });
 
 test("learner access uses verified customer context, preserves legacy identity, and retains CSRF checks", async () => {
-  const requestHelpers = await load("lib/server/request.ts", { getD1: () => { throw new Error("unexpected database access"); }, sha256Hex: () => { throw new Error("unexpected device auth"); } });
+  const requestHelpers = await load("lib/server/request.ts", { ...context, getD1: () => { throw new Error("unexpected database access"); }, sha256Hex: () => { throw new Error("unexpected device auth"); } });
   const learner = await load("lib/server/academy-learner.ts", {
     ...requestHelpers, ...context,
     BrandStudioInputError: class extends Error {}, readBoundedJson: async () => ({}),
@@ -189,4 +189,89 @@ test("session cookies preserve multiple values under the Workers Headers API", a
   const workerHeaders = { getAll: (name) => { assert.equal(name, "Set-Cookie"); return cookies; } };
   assert.deepEqual(handler.clerkResponseCookies(workerHeaders), cookies);
   assert.deepEqual(handler.clerkResponseCookies(new Headers()), []);
+});
+
+test("Clerk-enabled signed-out requests cannot reuse old hosted identity headers", async () => {
+  const helpers = await load("lib/server/request.ts", { ...context, getD1: () => null, sha256Hex: () => "" });
+  const req = request("/api/studio/overview", { "oai-authenticated-user-email": "owner@example.com", "oai-authenticated-user-id": "old_owner" });
+  context.withCustomerContext({ user: null, clerkSessionPresent: false }, () => {
+    assert.equal(helpers.actorEmail(req), "");
+    assert.equal(helpers.actorUserId(req), "");
+    assert.equal(helpers.requireActor(req).response.status, 401);
+  });
+});
+
+test("only an explicitly configured verified Clerk subject can use owner memberships", async () => {
+  const handler = await mockHandler();
+  for (const [ownerId, expected] of [[undefined, false], ["user_someoneelse", false], [profile.id, true]]) {
+    const result = await (await handler.handleCustomerAuthentication(request("/studio"), { ...env, TNGO_CLERK_OWNER_USER_ID: ownerId }, showContext)).json();
+    assert.equal(result.canUseOwnerMembership, expected);
+  }
+  assert.equal(context.ownerIdentityAllowed(profile.emailAddresses[0].emailAddress, "clerk:user_customer1"), false);
+});
+
+test("workspace roles enforce exact identities, channel scope and revocation using actual SQL", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readdir } = await import("node:fs/promises");
+  const raw = new DatabaseSync(":memory:");
+  for (const file of (await readdir(new URL("../drizzle/", import.meta.url))).filter((name) => /^\d.*\.sql$/.test(name)).sort()) raw.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
+  function insert(table, values) {
+    const data = { ...values };
+    for (const col of raw.prepare(`PRAGMA table_info(${table})`).all()) if (col.notnull && col.dflt_value === null && !(col.name in data)) data[col.name] = col.type.toUpperCase() === "INTEGER" ? 0 : "";
+    raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(",")}) VALUES (${Object.keys(data).map(() => "?").join(",")})`).run(...Object.values(data));
+  }
+  class Statement {
+    constructor(sql, args = []) { this.sql = sql; this.args = args; }
+    bind(...args) { return new Statement(this.sql, args); }
+    async first() { return raw.prepare(this.sql).get(...this.args) ?? null; }
+    async all() { return { results: raw.prepare(this.sql).all(...this.args) }; }
+  }
+  const db = { prepare: (sql) => new Statement(sql) };
+  insert("organizations", { id: "org_tngo", slug: "tngo", name: "TNGO", kind: "platform" });
+  insert("organization_memberships", { id: "owner_membership", organization_id: "org_tngo", user_email: "owner@example.com", role: "owner", status: "active" });
+  for (const [id, type] of [["brand_a", "manufacturer"], ["brand_b", "manufacturer"], ["instructor_a", "instructor"]]) {
+    insert("channels", { id, slug: id, name: id, organization_id: "org_tngo", channel_type: type, verification_status: "verified", publishing_status: "active" });
+    insert("channel_studio_workspaces", { organization_id: "org_tngo", channel_id: id, status: "active" });
+  }
+  for (const [id, channel, subject, email, role, hash] of [
+    ["member_brand", "brand_a", "user_brand", "brand@example.com", "brand_viewer", "a"],
+    ["member_instructor", "instructor_a", "user_instructor", "instructor@example.com", "brand_editor", "b"],
+  ]) {
+    insert("channel_invitations", { id: `invite_${id}`, organization_id: "org_tngo", channel_id: channel, invited_email: email, role, status: "accepted", token_sha256: hash.repeat(64), accepted_by: email, accepted_at: "2026-09-09T00:00:00Z" });
+    insert("channel_memberships", { id, invitation_id: `invite_${id}`, organization_id: "org_tngo", channel_id: channel, account_user_id: `clerk:${subject}`, user_email: email, role, status: "active", activated_by: email, activated_at: "2026-09-09T00:00:00Z" });
+  }
+  const helpers = await load("lib/server/request.ts", { ...context, getD1: () => db, sha256Hex: () => "fixture" });
+  const brand = await load("lib/server/brand-studio.ts", { ...context, ...helpers, getD1: () => db, sha256Hex: () => "fixture" });
+  const academy = await load("lib/server/academy-studio.ts", { ...context, ...helpers, ...brand, getD1: () => db });
+  const studio = await load("lib/server/studio.ts", { ...context, ...helpers, getD1: () => db });
+  const asUser = (id, email, owner, fn) => context.withCustomerContext({ user: { accountUserId: `clerk:${id}`, email, provider: "clerk", displayName: email, fullName: null }, clerkSessionPresent: true, canUseOwnerMembership: owner }, fn);
+  try {
+    await asUser("user_rogue", "owner@example.com", false, async () => {
+      assert.equal(await brand.brandStudioAccessForEmail("owner@example.com", "clerk:user_rogue"), null);
+      assert.equal(await academy.academyStudioAccessForIdentity("owner@example.com", "clerk:user_rogue"), null);
+      assert.equal((await studio.requireStudioOwner(request("/api/studio/overview"))).response.status, 403);
+    });
+    await asUser("user_owner", "owner@example.com", true, async () => {
+      assert.equal((await studio.requireStudioOwner(request("/api/studio/overview"))).response, null);
+      assert.equal((await brand.brandStudioAccessForEmail("owner@example.com", "clerk:user_owner")).isOwner, true);
+      assert.equal((await academy.academyStudioAccessForIdentity("owner@example.com", "clerk:user_owner")).isOwner, true);
+    });
+    await asUser("user_brand", "brand@example.com", false, async () => {
+      const principal = await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_brand");
+      assert.equal(principal.channels.length, 1);
+      assert.ok(brand.brandChannelAccessById(principal, "brand_a", "brand_viewer"));
+      assert.equal(brand.brandChannelAccessById(principal, "brand_a", "brand_editor"), null);
+      assert.equal(brand.brandChannelAccessById(principal, "brand_b"), null);
+      assert.equal(await academy.academyStudioAccessForIdentity("brand@example.com", "clerk:user_brand"), null);
+      assert.equal((await studio.requireStudioOwner(request("/api/studio/overview"))).response.status, 403);
+    });
+    await asUser("user_other", "brand@example.com", false, async () => assert.equal(await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_other"), null));
+    await asUser("user_instructor", "instructor@example.com", false, async () => {
+      const principal = await academy.academyStudioAccessForIdentity("instructor@example.com", "clerk:user_instructor");
+      assert.ok(academy.academyChannelAccessById(principal, "instructor_a", "brand_editor"));
+      assert.equal(academy.academyChannelAccessById(principal, "instructor_a", "brand_admin"), null);
+    });
+    raw.prepare("UPDATE channel_memberships SET status='revoked', revoked_by='owner@example.com', revoked_at='2026-09-09T01:00:00Z', revocation_reason='Test revocation' WHERE id='member_brand'").run();
+    await asUser("user_brand", "brand@example.com", false, async () => assert.equal(await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_brand"), null));
+  } finally { raw.close(); }
 });

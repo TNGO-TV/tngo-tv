@@ -439,7 +439,7 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
 
   assert.match(canonicalPage, /export \{ default \} from "\.\.\/brand-studio\/page"/);
   assert.match(canonicalLayout, /Channel Studio \| TNGO TV/);
-  assert.match(canonicalLayout, /requireChatGPTUser\("\/channel-studio"\)/);
+  assert.match(canonicalLayout, /requireCustomerUser\("\/channel-studio"\)/);
   assert.match(legacyLayout, /Channel Studio \| TNGO TV/);
   assert.match(studioPage, /type StudioArea = "overview" \| "content" \| "appearance" \| "distribution" \| "team"/);
   for (const [id, label] of [

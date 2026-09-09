@@ -1,8 +1,8 @@
+import { requireStudioOwner } from "../../../../../lib/server/studio";
 import { getD1 } from "../../../../../db";
 import { normalizeUserCode, sha256Hex } from "../../../../../lib/server/crypto";
 import {
   apiError,
-  requireActor,
   requireSameOrigin,
   requestId,
 } from "../../../../../lib/server/request";
@@ -10,19 +10,8 @@ import {
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
-  const auth = requireActor(request);
+  const auth = await requireStudioOwner(request);
   if (auth.response) return auth.response;
-
-  const membership = await getD1()
-    .prepare(`
-      SELECT role FROM organization_memberships
-      WHERE organization_id = 'org_tngo' AND user_email = ?
-        AND status = 'active' AND role IN ('owner', 'platform_owner')
-      LIMIT 1
-    `)
-    .bind(auth.actor)
-    .first<{ role: string }>();
-  if (!membership) return apiError("OWNER_ROLE_REQUIRED", "Only a TNGO owner may approve a television.", 403);
 
   let payload: { userCode?: string };
   try {

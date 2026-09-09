@@ -1,3 +1,4 @@
+import { ownerIdentityAllowed } from "./customer-context";
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 import { apiError, actorEmail, actorUserId, requireSameOrigin, requestId } from "./request";
@@ -89,7 +90,7 @@ export async function brandStudioAccessForEmail(
   if (!actor) return null;
 
   const db = getD1();
-  const owner = await db
+  const owner = ownerIdentityAllowed(actor, accountUserId) ? await db
     .prepare(`
       SELECT 1 AS allowed
       FROM organization_memberships
@@ -98,7 +99,7 @@ export async function brandStudioAccessForEmail(
       LIMIT 1
     `)
     .bind(actor)
-    .first<{ allowed: number }>();
+    .first<{ allowed: number }>() : null;
 
   let channels: BrandStudioChannel[];
   if (owner) {

@@ -3,6 +3,7 @@ export type ClerkEnvironment = {
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
   CLERK_SECRET_KEY?: string;
   TNGO_CLERK_ENABLED?: string;
+  TNGO_CLERK_OWNER_USER_ID?: string;
 };
 
 export function clerkConfiguration(env: ClerkEnvironment) {

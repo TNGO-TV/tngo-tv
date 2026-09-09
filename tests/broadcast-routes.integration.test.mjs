@@ -80,12 +80,13 @@ async function loadRealChannelAudit(database) {
     getD1: () => database,
     sha256Hex: async (value) => createHash("sha256").update(value).digest("hex"),
     apiError: (code, message, status) => Response.json({ code, message }, { status }),
+    ownerIdentityAllowed: () => true,
     actorEmail: () => "",
     actorUserId: () => "",
     requireSameOrigin: () => null,
     requestId: (request) => request.headers.get("x-request-id") ?? "test-request-id",
   };
-  const injected = `const { getD1, sha256Hex, apiError, actorEmail, actorUserId, requireSameOrigin, requestId } = globalThis[${JSON.stringify(key)}];\n`;
+  const injected = `const { getD1, sha256Hex, apiError, actorEmail, actorUserId, requireSameOrigin, requestId, ownerIdentityAllowed } = globalThis[${JSON.stringify(key)}];\n`;
   const code = ts.transpileModule(injected + source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
   const loaded = await import(`data:text/javascript;base64,${Buffer.from(`${code}\n//# ${key}`).toString("base64")}`);
   return loaded.channelAuditStatement;

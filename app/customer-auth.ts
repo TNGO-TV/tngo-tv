@@ -5,8 +5,7 @@ import { customerSignInPath } from "../lib/auth/customer";
 
 export async function getCustomerUser() {
   const context = getCustomerContext();
-  if (context?.user) return context.user;
-  if (context?.clerkSessionPresent) return null;
+  if (context) return context.user;
   return getChatGPTUser();
 }
 
