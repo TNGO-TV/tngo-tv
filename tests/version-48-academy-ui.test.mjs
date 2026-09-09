@@ -12,7 +12,7 @@ test("Academy navigation uses durable absolute routes", async () => {
   ]);
 
   assert.match(siteHeader, /<summary>Academy<\/summary>/);
-  assert.match(siteHeader, /href="\/academy">Academy home<\/a>/);
+  assert.match(siteHeader, /href="\/academy"[^>]*>Academy home<\/a>/);
   assert.match(siteHeader, /href="\/academy\/firearms-101">Firearms 101<\/a>/);
   assert.match(siteHeader, /href="\/academy\/library">My library<\/a>/);
   assert.doesNotMatch(siteHeader, /destination\("firearms-101"\)/);
@@ -41,7 +41,7 @@ test("public Academy pages render only live catalogue records and honest empty s
   assert.match(firearms, /listPublishedAcademyCourses\(FIREARMS_101_SLUG\)/);
   assert.match(firearms, /emptyTitle="No Firearms 101 courses are published yet\."/);
   assert.match(firearms, /No placeholder curriculum is being presented as released learning\./);
-  assert.match(components, /courses\.map\(\(course\) => <CourseCard course=\{course\}/);
+  assert.match(components, /courses\.map[\s\S]*content: <CourseCard course=\{course\}/);
   assert.match(components, /course\.instructorName &&/);
   assert.match(components, /course\.coverUrl \?/);
   assert.doesNotMatch(publicAcademy, /const\s+(?:courses|instructors|ratings)\s*=\s*\[/);

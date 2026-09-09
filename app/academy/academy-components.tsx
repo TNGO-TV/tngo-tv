@@ -1,3 +1,4 @@
+import { DiscoveryFilter } from "../discovery-filter";
 import Link from "next/link";
 import type {
   LearnerAcademyCourse,
@@ -42,7 +43,7 @@ export function CourseGrid({
   if (courses.length === 0) {
     return <AcademyEmptyState eyebrow="COURSE CATALOGUE" title={emptyTitle} copy={emptyCopy} />;
   }
-  return <div className="academyCourseGrid">{courses.map((course) => <CourseCard course={course} key={course.id} />)}</div>;
+  return <DiscoveryFilter label="Search courses" className="academyCourseGrid" items={courses.map(course => ({ key: course.id, text: `${course.title} ${course.shortDescription} ${course.academyChannelName} ${course.instructorName ?? ""}`, content: <CourseCard course={course} /> }))} />;
 }
 
 export function CourseCard({ course }: { course: PublishedAcademyCourse }) {

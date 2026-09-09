@@ -1483,3 +1483,41 @@
     grid-column: auto;
   }
 }
+
+/* Product navigation and touch controls, September 2026. */
+.mobileNavToggle { display: none; }
+.sitePrimaryNav a[aria-current="page"], .watchChannels a[aria-current="page"] { color: #ef4935; text-decoration: underline; text-underline-offset: 6px; }
+.discoveryFilter { margin: 24px 0; }
+.discoveryFilter label { display: block; margin: 12px 0; font-size: 16px; }
+.discoveryFilter input, .discoveryFilter select { display: block; width: 100%; max-width: 640px; min-height: 44px; margin-top: 8px; padding: 10px 14px; background: #171d18; color: #fff; border: 1px solid #778477; border-radius: 4px; font: inherit; }
+.discoveryFilter button, .discoveryEmpty button { min-height: 44px; padding: 10px 16px; }
+.watchPage { max-width: 1400px; margin: auto; padding: 32px clamp(16px, 4vw, 60px); }
+.watchPage h1 { font-size: clamp(32px, 5vw, 64px); }
+.watchChannels, .watchReturn { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.watchChannels a, .watchReturn a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid #536151; }
+.homePlayerControls button, .officialPlayerControls button, .officialPlayerHead button { min-width: 44px; min-height: 44px; }
+.homePlayerStage:fullscreen { background: black; }
+.homePlayerStage:fullscreen video { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 900px) {
+  .siteHeader { min-height: 80px; padding: 10px 16px; gap: 10px; }
+  .mobileNavToggle { display: block; min-width: 64px; min-height: 44px; margin-left: auto; padding: 8px; background: #171d18; color: white; border: 1px solid #536151; }
+  .siteHeader .headActions { margin-left: 0; }
+  .sitePrimaryNav { display: none; height: auto; overflow: visible; }
+  .sitePrimaryNav.isOpen { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 12px; }
+  .sitePrimaryNav > a, .academyNav > summary { min-height: 44px; padding: 8px 12px; }
+  .academyNav[open] { display: block; }
+  .academyNav > div { min-width: 0; flex-direction: column; }
+}
+@media (max-width: 650px) {
+  .homePlayerPosterCopy p { display: block; font-size: 14px; }
+  .homePlayerControls { grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 6px; padding: 8px; }
+  .homePlayerControls input { min-width: 0; width: 100%; }
+  .homePlayerControls button:nth-last-child(-n+2) { display: block; }
+  .homePlayerControls time { display: block; grid-row: 2; grid-column: 1 / -1; text-align: center; font-size: 12px; }
+  .homePlayerPlayCue { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 650px) {
+  .academySubnav, .academySubnav > div { flex-wrap: wrap; height: auto; }
+  .academySubnav a, .academyTextLink, .academyHeroActions a { min-height: 44px; display: inline-flex; align-items: center; }
+  .watchChannels a, .watchReturn a { max-width: 100%; overflow-wrap: anywhere; }
+}
