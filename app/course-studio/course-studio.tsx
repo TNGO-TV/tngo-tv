@@ -171,6 +171,7 @@ async function api(path: string, init?: RequestInit) {
 
 export default function CourseStudio({ previewAvailable = false }: { previewAvailable?: boolean }) {
   const [data, setData] = useState<Payload>(emptyPayload);
+  const [areaMenuOpen, setAreaMenuOpen] = useState(false);
   const [area, setArea] = useState<Area>("overview");
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -228,9 +229,10 @@ export default function CourseStudio({ previewAvailable = false }: { previewAvai
       <aside className="csRail">
         <Link className="csBrand" href="/"><img src="/tngo-logo.png" alt="TNGO" /><span>ACADEMY</span></Link>
         <p className="csRailLabel">COURSE STUDIO</p>
-        <nav aria-label="Course Studio areas">
+        <button type="button" className="csMenuToggle" aria-expanded={areaMenuOpen} aria-controls="course-studio-areas" onClick={() => setAreaMenuOpen(!areaMenuOpen)}>{areaMenuOpen ? "Close Studio menu" : "Studio menu"}</button>
+        <nav id="course-studio-areas" className={areaMenuOpen ? "isOpen" : ""} aria-label="Course Studio areas">
           {areas.map(([id, label, description]) => (
-            <button className={area === id ? "current" : ""} key={id} onClick={() => setArea(id)}>
+            <button className={area === id ? "current" : ""} key={id} aria-current={area === id ? "page" : undefined} onClick={() => { setArea(id); setAreaMenuOpen(false); }}>
               <b>{label}</b><small>{description}</small>
             </button>
           ))}

@@ -1527,3 +1527,4 @@
   .review, .charter { grid-template-columns: minmax(0, 1fr); }
   .score { min-width: 0; }
 }
+.homePlayerControls button{font-size:14px}
