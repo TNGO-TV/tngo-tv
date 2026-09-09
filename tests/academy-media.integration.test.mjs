@@ -25,9 +25,11 @@ async function fixture() {
   let calls=0;let providerVideo={};let tokenCalls=0;
   class InputError extends Error{constructor(code,message,status){super(message);this.code=code;this.status=status;}}
   const provider={assertStreamProviderConfigured:()=>{},createDirectStreamUpload:async({assetId})=>{calls++;providerVideo={uid:"a".repeat(32),meta:{tngoAssetId:assetId},requireSignedURLs:true,readyToStream:true,status:{state:"ready"}};return {uid:"a".repeat(32),uploadUrl:"https://upload.videodelivery.net/fixture"};},getStreamVideo:async()=>providerVideo,createStreamPlaybackToken:async()=>{tokenCalls++;return "fixture.token.signature";},streamSignedHlsUrl:()=>"https://customer-fixture.cloudflarestream.com/fixture/manifest/video.m3u8"};
-  const service=await load("lib/server/academy-media.ts",{getD1:()=>db,...await load("lib/domain/media-intake.ts"),...provider,sha256Hex:async(value)=>createHash("sha256").update(value).digest("hex"),AcademyStudioInputError:InputError});
+  const moderation=await load("lib/server/academy-moderation.ts",{getD1:()=>db,...provider,AcademyStudioInputError:InputError});
+  const limits=await load("lib/server/academy-upload-limits.ts",{getD1:()=>db,AcademyStudioInputError:InputError});
+  const service=await load("lib/server/academy-media.ts",{...moderation,...limits,getD1:()=>db,...await load("lib/domain/media-intake.ts"),...provider,sha256Hex:async(value)=>createHash("sha256").update(value).digest("hex"),AcademyStudioInputError:InputError});
   const playback=await load("lib/server/academy-playback.ts",{getD1:()=>db,...provider,apiError:(error,message,status)=>Response.json({error,message},{status})});
-  return {raw,db,service,playback,calls:()=>calls,tokens:()=>tokenCalls,changeVideo:(values)=>{providerVideo={...providerVideo,...values};}};
+  return {raw,db,service,playback,moderation,limits,calls:()=>calls,tokens:()=>tokenCalls,changeVideo:(values)=>{providerVideo={...providerVideo,...values};}};
 }
 const input={purpose:"trailer",filename:"trailer.mp4",mimeType:"video/mp4",byteSize:1024,idempotencyKey:"request_fixture_1234",rightsOwner:"Fixture owner",rightsConfirmed:true,musicRights:"none"};
 test("private media reservation is idempotent, quarantined, owner-reviewed and attached with version checks",async()=>{
@@ -39,11 +41,11 @@ test("private media reservation is idempotent, quarantined, owner-reviewed and a
     assert.equal(f.raw.prepare("SELECT count(*) AS n FROM official_channel_media").get().n,0);
     let row=await f.service.findAcademyMedia("course",upload.id);
     f.changeVideo({requireSignedURLs:false});await assert.rejects(()=>f.service.refreshAcademyMedia(row),/privacy settings/);
-    f.changeVideo({requireSignedURLs:true});assert.deepEqual(await f.service.recoverAcademyMedia(),{checked:1,quarantined:1,errors:0});
+    f.changeVideo({requireSignedURLs:true});assert.deepEqual(await f.service.recoverAcademyMedia(),{checked:1,quarantined:1,errors:0,moderation:{checked:1,manualRequired:1,errors:0}});
     row=await f.service.findAcademyMedia("course",upload.id);assert.equal(row.upload_url,null);
     await assert.rejects(()=>f.service.attachAcademyMedia(row,"owner@example.com",1,0),/Only an approved video/);
-    await assert.rejects(()=>f.service.reviewAcademyMedia(row,"attacker@example.com","approve","Reviewed content and rights",row.version),/owner review/);
-    await f.service.reviewAcademyMedia(row,"owner@example.com","approve","Reviewed content and rights",row.version);
+    await assert.rejects(async()=>f.service.reviewAcademyMedia(row,"attacker@example.com","approve","Reviewed content and rights",row.version,(await f.moderation.findScreening(row.id)).revision),/owner review/);
+    await f.service.reviewAcademyMedia(row,"owner@example.com","approve","Reviewed content and rights",row.version,(await f.moderation.findScreening(row.id)).revision);
     row=await f.service.findAcademyMedia("course",upload.id);
     assert.equal((await f.service.attachAcademyMedia(row,"owner@example.com",1,0)).courseVersion,2);
     assert.equal(f.raw.prepare("SELECT trailer_asset_id AS id FROM academy_courses").get().id,row.asset_id);
@@ -77,7 +79,8 @@ test("approved lesson video binds only to its original lesson and advances the d
       INSERT INTO academy_lessons(episode_id,organization_id,course_id,module_id,lesson_type,create_idempotency_key,create_request_sha256,created_by,updated_by) VALUES('lesson','org_tngo','course','module','video','lesson-key','${"c".repeat(64)}','owner@example.com','owner@example.com');`);
     const result=await f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,{...input,purpose:"lesson",lessonId:"lesson"});
     let row=await f.service.findAcademyMedia("course",result.id);await f.service.refreshAcademyMedia(row);row=await f.service.findAcademyMedia("course",result.id);
-    await f.service.reviewAcademyMedia(row,"owner@example.com","approve","Content and rights reviewed",row.version);row=await f.service.findAcademyMedia("course",result.id);
+    await f.moderation.runAcademyScreening(row.id);
+    await f.service.reviewAcademyMedia(row,"owner@example.com","approve","Content and rights reviewed",row.version,(await f.moderation.findScreening(row.id)).revision);row=await f.service.findAcademyMedia("course",result.id);
     await assert.rejects(()=>f.service.attachAcademyMedia(row,"owner@example.com",1,9),/draft changed/);
     assert.equal(f.raw.prepare("SELECT version FROM academy_courses").get().version,1);
     await f.service.attachAcademyMedia(row,"owner@example.com",1,1);
@@ -89,11 +92,13 @@ test("approved lesson video binds only to its original lesson and advances the d
 test("signed playback requires approved matching media and verified provider privacy",async()=>{
   const raw=new DatabaseSync(":memory:");let minted=0;let signed=true;
   raw.exec(`CREATE TABLE academy_courses(programme_id TEXT,organization_id TEXT,status TEXT,trailer_asset_id TEXT);
-    CREATE TABLE academy_media_uploads(course_id TEXT,organization_id TEXT,status TEXT,reviewed_by TEXT,asset_id TEXT,provider_asset_id TEXT,purpose TEXT,lesson_id TEXT);
+    CREATE TABLE academy_media_uploads(id TEXT,version INTEGER,course_id TEXT,organization_id TEXT,status TEXT,reviewed_by TEXT,asset_id TEXT,provider_asset_id TEXT,purpose TEXT,lesson_id TEXT);
+    CREATE TABLE academy_media_screenings(upload_id TEXT,asset_id TEXT,provider_asset_id TEXT,media_version INTEGER,decision TEXT);
+    INSERT INTO academy_media_screenings VALUES('upload','asset','provider',3,'approve');
     CREATE TABLE media_assets(id TEXT,organization_id TEXT,status TEXT,video_provider TEXT,stream_access_policy TEXT,provider_asset_id TEXT);
     CREATE TABLE academy_lessons(episode_id TEXT,course_id TEXT,status TEXT,video_asset_id TEXT);
     INSERT INTO academy_courses VALUES('course','org_tngo','published','asset');
-    INSERT INTO academy_media_uploads VALUES('course','org_tngo','approved','owner','asset','provider','trailer',NULL);
+    INSERT INTO academy_media_uploads VALUES('upload',4,'course','org_tngo','approved','owner','asset','provider','trailer',NULL);
     INSERT INTO media_assets VALUES('asset','org_tngo','ready','cloudflare_stream','signed_required','provider');`);
   const db={prepare(sql){return{bind(...args){return{async first(){return raw.prepare(sql).get(...args)??null;}};}};}};
   const route=await load("lib/server/academy-playback.ts",{getD1:()=>db,getStreamVideo:async()=>({uid:"provider",meta:{tngoAssetId:"asset"},readyToStream:true,requireSignedURLs:signed}),createStreamPlaybackToken:async()=>{minted++;return "signed";},streamSignedHlsUrl:()=>"https://stream.example/manifest.m3u8",apiError:(error,message,status)=>Response.json({error,message},{status})});

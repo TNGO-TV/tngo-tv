@@ -8,6 +8,7 @@ export async function academyPlaybackResponse(courseId: string, lessonId: string
     FROM academy_courses course
     JOIN academy_media_uploads upload ON upload.course_id=course.programme_id AND upload.organization_id=course.organization_id
       AND upload.status='approved' AND upload.reviewed_by IS NOT NULL
+      AND EXISTS (SELECT 1 FROM academy_media_screenings s WHERE s.upload_id=upload.id AND s.asset_id=upload.asset_id AND s.provider_asset_id=upload.provider_asset_id AND s.media_version=upload.version-1 AND s.decision='approve')
     JOIN media_assets asset ON asset.id=upload.asset_id AND asset.organization_id=upload.organization_id
       AND asset.status='ready' AND asset.video_provider='cloudflare_stream' AND asset.stream_access_policy='signed_required'
       AND asset.provider_asset_id=upload.provider_asset_id

@@ -2,7 +2,8 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CourseVideo } from "../academy/course-video";
 
-type MediaRow = { id:string; purpose:string; lessonId:string|null; filename:string; byteSize:number; status:string; version:number; reviewNotes:string|null; uploadUrl?:string };
+type Screening = {status:string;revision:number;mediaVersion:number;provider:string;jobId:string;providerReference:string;attempts:number;maxAttempts:number;nextAttemptAt:string;findings:Array<{code:string;detail:string}>;lastError:string|null;decision:string|null};
+type MediaRow = { rightsOwner:string;musicRights:string; screening?:Screening|null; id:string; purpose:string; lessonId:string|null; filename:string; byteSize:number; status:string; version:number; reviewNotes:string|null; uploadUrl?:string };
 type Lesson = { id:string; title:string; lessonType:string; version:number };
 async function request(path:string, body?:Record<string,unknown>) {
   const response=await fetch(path,{method:body ? "POST":"GET",cache:"no-store",headers:body ? {"content-type":"application/json"}:undefined,body:body ? JSON.stringify(body):undefined});
@@ -53,7 +54,7 @@ export function CourseMediaPanel({ course,lessons,isOwner,onChanged }: {course:{
   async function action(row:MediaRow,kind:string,notes="") {
     setBusy(true);setError("");setNotice("");
     try {
-      const result=await request(`${base}/${encodeURIComponent(row.id)}`,{action:kind,notes,reviewConfirmed:true,expectedVersion:row.version,expectedCourseVersion:course.version,expectedLessonVersion:lessons.find((lesson)=>lesson.id===row.lessonId)?.version});
+      const result=await request(`${base}/${encodeURIComponent(row.id)}`,{action:kind,notes,reviewConfirmed:true,manualContentReviewConfirmed:true,expectedScreeningRevision:row.screening?.revision,expectedVersion:row.version,expectedCourseVersion:course.version,expectedLessonVersion:lessons.find((lesson)=>lesson.id===row.lessonId)?.version});
       if(!alive.current)return;
       if(kind==="preview")setPreview({url:result.manifestUrl,title:row.filename});
       else {setNotice(kind==="attach"?"Approved video attached to the draft. Submit the course when it is ready.":"Media status updated.");await load();if(kind==="attach")await onChanged();}
@@ -61,6 +62,7 @@ export function CourseMediaPanel({ course,lessons,isOwner,onChanged }: {course:{
     finally{if(alive.current)setBusy(false);}
   }
   return <section className="csPanel csForm"><header><div><p>PRIVATE COURSE MEDIA</p><h2>{course.title}</h2></div></header>
+    <p>Upload limits: 5 active transfers and 20 videos per account per day; 5 submissions per destination per day. Reusing a transfer request does not create another file.</p>
     <p>Choose exactly where this video belongs. It remains private through processing and owner review.</p>
     {error&&<p role="alert" className="csAlert error">{error}</p>}{notice&&<p role="status" className="csAlert success">{notice}</p>}
     {editable&&course.status==="draft"&&<form onSubmit={start}><fieldset disabled={busy} style={{border:0,padding:0,display:"grid",gap:16}}>
@@ -80,12 +82,22 @@ export function CourseMediaPanel({ course,lessons,isOwner,onChanged }: {course:{
 }
 function UploadRow({row,lesson,busy,editable,isOwner,draft,action}:{row:MediaRow;lesson?:string;busy:boolean;editable:boolean;isOwner:boolean;draft:boolean;action:(row:MediaRow,kind:string,notes?:string)=>Promise<void>}) {
   const [notes,setNotes]=useState("");const [confirmed,setConfirmed]=useState(false);
-  const label:Record<string,string>={provisioning:"Preparing upload — unresolved requests need owner investigation",uploading:"Uploading / processing",quarantined:"Ready for owner review",approved:"Approved for draft attachment",rejected:"Rejected",failed:"Processing failed"};
+  const label:Record<string,string>={provisioning:"Preparing upload — unresolved requests need owner investigation",uploading:"Uploading / processing",quarantined:"Quarantined — not approved",approved:"Approved for draft attachment",rejected:"Rejected",failed:"Processing failed"};
   return <article className="csPanel"><h3>{row.filename}</h3><p>{row.purpose==="trailer"?"Course trailer":`Lesson: ${lesson??"Unavailable lesson"}`}</p><p>{label[row.status]??row.status}</p>
-    {row.reviewNotes&&<p>Review: {row.reviewNotes}</p>}
+    <p>Rights owner: {row.rightsOwner} · Music rights: {row.musicRights}</p>
+    {row.reviewNotes&&<p>Owner decision: {row.reviewNotes}</p>}
+    {row.screening && <section aria-label="Screening status"><h4>Screening &amp; content review</h4>
+      <p>{row.screening.decision ? `Owner decision recorded: ${row.screening.decision}` : ({pending:"Technical checks queued",running:"Technical checks in progress",retry_wait:"Provider unavailable — retry scheduled",manual_required:"Technical checks complete — manual content review required",blocked:"Technical checks blocked — do not approve this file",failed:"Retry limit reached — owner investigation required"} as Record<string,string>)[row.screening.status]}</p>
+      <p>Automated content screening: not connected. Encoding and privacy checks do not establish that content is acceptable.</p>
+      <p>Attempts: {row.screening.attempts} / {row.screening.maxAttempts} · Media version: {row.screening.mediaVersion}</p>
+      {row.screening.status === "retry_wait" && <p>Next retry after {new Date(row.screening.nextAttemptAt).toLocaleString()}</p>}
+      <details><summary>Findings and job references</summary><p>Check provider: {row.screening.provider}<br/>Job: {row.screening.jobId}<br/>Provider reference: {row.screening.providerReference}</p><ul>{row.screening.findings.map((f,i)=><li key={i}><b>{f.code.replaceAll("_"," ")}</b>: {f.detail}</li>)}</ul></details>
+      {editable && !row.screening.decision && ["pending","retry_wait"].includes(row.screening.status) && <button disabled={busy} onClick={()=>void action(row,"screen")}>{row.screening.status === "pending"?"Run technical checks":"Retry technical checks"}</button>}
+    </section>}
+    {["rejected","failed"].includes(row.status) && <p>Use Upload video above to submit a replacement. The replacement receives its own screening and owner decision.</p>}
     {editable&&row.status==="uploading"&&<button disabled={busy} onClick={()=>void action(row,"refresh")}>Check processing</button>}
     {editable&&["quarantined","approved"].includes(row.status)&&<button disabled={busy} onClick={()=>void action(row,"preview")}>Watch private preview</button>}
-    {isOwner&&row.status==="quarantined"&&<div><label>Review notes<textarea value={notes} maxLength={2000} onChange={(event)=>setNotes(event.target.value)} placeholder="Record your content, rights and course-fit decision."/></label><label className="csCheck"><input type="checkbox" checked={confirmed} onChange={(event)=>setConfirmed(event.target.checked)}/>I reviewed the video and its rights declaration.</label><button disabled={busy||!confirmed||notes.trim().length<10} onClick={()=>void action(row,"approve",notes)}>Approve for attachment</button><button disabled={busy||!confirmed||notes.trim().length<10} onClick={()=>void action(row,"reject",notes)}>Reject video</button></div>}
+    {isOwner&&row.status==="quarantined"&&<div><label>Review notes<textarea value={notes} maxLength={2000} onChange={(event)=>setNotes(event.target.value)} placeholder="Record your content, rights and course-fit decision."/></label><label className="csCheck"><input type="checkbox" checked={confirmed} onChange={(event)=>setConfirmed(event.target.checked)}/>I watched the complete video, checked the findings and rights declaration, and performed the content review manually.</label><button disabled={busy||!confirmed||notes.trim().length<10||row.screening?.status!=="manual_required"} onClick={()=>void action(row,"approve",notes)}>Approve for attachment</button><button disabled={busy||!confirmed||notes.trim().length<10} onClick={()=>void action(row,"reject",notes)}>Reject video</button></div>}
     {editable&&draft&&row.status==="approved"&&<button disabled={busy} onClick={()=>void action(row,"attach")}>Attach to this draft</button>}
   </article>;
 }

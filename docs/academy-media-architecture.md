@@ -28,7 +28,7 @@ Video progress controls become available after media loads and use the existing 
 
 Tests execute the upload/review/attachment SQL against the actual migrated schema, including idempotent reservation, wrong destination, privacy mismatch, quarantine, owner-only review, stale attachment rollback and lesson binding. Playback tests check both the enrollment boundary and approved-media/provider checks before minting tokens. Actual provider calls are mocked in these tests; full browser/provider acceptance remains pending.
 
-Automated moderation, creator application billing and bot mitigation remain separate unfinished integrations. Do not infer that these were activated by the media pipeline. Existing Stream environment settings are required for provider calls. The current provider upload policy targets `tngotv.com`; a successful local build is not proof of localhost Stream playback. Original-master retention also needs the planned independent archive decision: a Stream upload is not an independently verified R2 master archive.
+Automated content classification, creator application billing and registration/payment bot mitigation remain unfinished. Version-bound technical screening, owner decisions, bounded recovery and upload-abuse controls are now implemented; see `docs/moderation-upload-controls.md`. Do not infer that these were activated by the media pipeline. Existing Stream environment settings are required for provider calls. The current provider upload policy targets `tngotv.com`; a successful local build is not proof of localhost Stream playback. Original-master retention also needs the planned independent archive decision: a Stream upload is not an independently verified R2 master archive.
 
 
 ## Course covers

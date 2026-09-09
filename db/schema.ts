@@ -3486,3 +3486,35 @@ export const academyCourseCovers = sqliteTable("academy_course_covers", {
   createdBy: text("created_by").notNull(),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
+
+export const academyMediaScreenings = sqliteTable("academy_media_screenings", {
+  uploadId: text("upload_id").primaryKey().references(() => academyMediaUploads.id),
+  assetId: text("asset_id").notNull().references(() => mediaAssets.id),
+  providerAssetId: text("provider_asset_id").notNull(),
+  mediaVersion: integer("media_version").notNull(),
+  status: text("status").notNull().default("pending"),
+  provider: text("provider").notNull().default("cloudflare_stream_identity"),
+  jobId: text("job_id"),
+  attempts: integer("attempts").notNull().default(0),
+  nextAttemptAt: text("next_attempt_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  leaseUntil: text("lease_until"),
+  findingsJson: text("findings_json").notNull().default("[]"),
+  lastError: text("last_error"),
+  decision: text("decision"),
+  decidedBy: text("decided_by"),
+  decisionNotes: text("decision_notes"),
+  decidedAt: text("decided_at"),
+  revision: integer("revision").notNull().default(1),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  check("academy_screening_status_check", sql`${table.status} IN ('pending','running','retry_wait','manual_required','blocked','failed')`),
+  check("academy_screening_attempts_check", sql`${table.attempts} BETWEEN 0 AND 3`),
+  check("academy_screening_findings_check", sql`json_valid(${table.findingsJson})`),
+  check("academy_screening_decision_check", sql`${table.decision} IS NULL OR (${table.decision} IN ('approve','reject') AND ${table.decidedBy} IS NOT NULL AND ${table.decidedAt} IS NOT NULL AND length(trim(${table.decisionNotes})) >= 10)`),
+]);
+export const academyUploadLimits = sqliteTable("academy_upload_limits", {
+  key: text("key").primaryKey(),
+  hits: integer("hits").notNull(),
+  resetAt: integer("reset_at").notNull(),
+});

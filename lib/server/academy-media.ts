@@ -1,3 +1,5 @@
+import { findScreening, recoverAcademyScreenings } from "./academy-moderation";
+import { consumeAcademyLimit } from "./academy-upload-limits";
 import { getD1 } from "../../db";
 import { MEDIA_UPLOAD_MAX_BYTES, isAcceptedVideo, safeFilename } from "../domain/media-intake";
 import { sha256Hex } from "./crypto";
@@ -15,7 +17,7 @@ function fail(code: string, message: string, status = 409): never { throw new Ac
 export function academyMediaView(row: AcademyMedia, includeUploadUrl = false) {
   return { id: row.id, purpose: row.purpose, lessonId: row.lesson_id, filename: row.filename,
     byteSize: row.byte_size, status: row.status, version: row.version, expiresAt: row.expires_at,
-    reviewNotes: row.review_notes,
+    reviewNotes: row.review_notes, rightsOwner:row.rights_owner, musicRights:row.music_rights,
     ...(includeUploadUrl && row.status === "uploading" && row.expires_at > new Date().toISOString() ? { uploadUrl: row.upload_url } : {}) };
 }
 export async function findAcademyMedia(courseId: string, uploadId: string) {
@@ -49,11 +51,15 @@ export async function startAcademyMedia(courseId: string, actor: string, account
   const asset = `asset_${crypto.randomUUID()}`;
   const now = new Date().toISOString();
   const expiry = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
-  await db.batch([
+  try { await db.batch([
     db.prepare("INSERT INTO media_assets (id,organization_id,kind,status,archive_provider,video_provider,stream_access_policy,filename,mime_type,byte_size,created_by,created_at,updated_at) VALUES (?,'org_tngo','video','initiated','cloudflare_stream','cloudflare_stream','unverified',?,?,?,?,?,?)").bind(asset,filename,mimeType,bytes,actor,now,now),
     db.prepare(`INSERT INTO academy_media_uploads (id,organization_id,course_id,lesson_id,purpose,asset_id,account_user_id,created_by,idempotency_key,request_sha256,filename,byte_size,mime_type,rights_owner,music_rights,expires_at,created_at,updated_at)
       VALUES (?,'org_tngo',(SELECT programme_id FROM academy_courses WHERE programme_id=? AND organization_id='org_tngo' AND status='draft' AND version=?),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,courseId,courseVersion,lessonId,purpose,asset,accountUserId,actor,key,hash,filename,bytes,mimeType,rightsOwner,input.musicRights,expiry,now,now),
   ]);
+  } catch (reason) {
+    if(String(reason).includes("ACADEMY_UPLOAD_RESERVATION_LIMIT")) fail("ACADEMY_UPLOAD_RESERVATION_LIMIT","Upload limit reached: at most 5 active transfers, 20 videos per account per day and 5 files per destination per day.",429);
+    throw reason;
+  }
   // Reservation precedes the provider call. An ambiguous provider failure leaves
   // provisioning for owner investigation; never retry creation automatically.
   const direct = await createDirectStreamUpload({ assetId: asset, filename, mimeType, byteSize: bytes, expiresAt: expiry });
@@ -89,12 +95,24 @@ export async function previewAcademyMedia(row: AcademyMedia) {
   const token = await createStreamPlaybackToken(row.provider_asset_id);
   return { manifestUrl: streamSignedHlsUrl(token) };
 }
-export async function reviewAcademyMedia(row: AcademyMedia, actor: string, decision: string, notes: string, expectedVersion: number) {
+export async function reviewAcademyMedia(row: AcademyMedia, actor: string, decision: string, notes: string, expectedVersion: number, expectedScreeningRevision: number) {
   if (row.status !== "quarantined" || row.version !== expectedVersion || !["approve","reject"].includes(decision)
     || notes.trim().length < 10 || notes.length > 2000) fail("ACADEMY_MEDIA_REVIEW_INVALID", "Review the current quarantined video and record a decision with notes.");
   const now = new Date().toISOString();
-  const result = await getD1().prepare("UPDATE academy_media_uploads SET status=?,reviewed_by=?,reviewed_at=?,review_notes=?,version=version+1,updated_at=? WHERE id=? AND status='quarantined' AND version=?").bind(decision === "approve" ? "approved" : "rejected",actor,now,notes.trim(),now,row.id,expectedVersion).run();
-  if (Number(result.meta.changes) !== 1) fail("ACADEMY_MEDIA_VERSION_CONFLICT", "This review changed. Refresh before trying again.");
+  const screening=await findScreening(row.id);
+  if(!screening || screening.revision !== expectedScreeningRevision || screening.decision || screening.media_version !== row.version
+    || screening.asset_id !== row.asset_id || screening.provider_asset_id !== row.provider_asset_id || (decision === "approve" && screening.status !== "manual_required"))
+    fail("ACADEMY_SCREENING_REVIEW_REQUIRED","Refresh screening findings. Approval requires completed technical checks and an explicit manual content review.");
+  const result=await getD1().batch([
+    getD1().prepare(`UPDATE academy_media_screenings SET decision=?,decided_by=?,decision_notes=?,decided_at=?,lease_until=NULL,revision=revision+1,updated_at=?
+      WHERE upload_id=? AND revision=? AND decision IS NULL AND media_version=?
+      AND EXISTS (SELECT 1 FROM academy_media_uploads u WHERE u.id=upload_id AND u.status='quarantined' AND u.version=?)`)
+      .bind(decision,actor,notes.trim(),now,now,row.id,expectedScreeningRevision,row.version,row.version),
+    getD1().prepare(`UPDATE academy_media_uploads SET status=?,reviewed_by=?,reviewed_at=?,review_notes=?,version=version+1,updated_at=?
+      WHERE id=? AND status='quarantined' AND version=? AND EXISTS (SELECT 1 FROM academy_media_screenings s WHERE s.upload_id=? AND s.revision=? AND s.decision=? AND s.decided_by=?)`)
+      .bind(decision === "approve" ? "approved" : "rejected",actor,now,notes.trim(),now,row.id,expectedVersion,row.id,expectedScreeningRevision+1,decision,actor),
+  ]);
+  if(result.some(r=>Number(r.meta.changes)!==1)) fail("ACADEMY_MEDIA_VERSION_CONFLICT","This review changed. Refresh before trying again.");
   return { reviewed: true };
 }
 
@@ -110,7 +128,7 @@ export async function attachAcademyMedia(row: AcademyMedia, actor: string, expec
     db.prepare(`UPDATE academy_courses SET trailer_asset_id=CASE WHEN ?='trailer' THEN ? ELSE trailer_asset_id END,
       updated_by=?,updated_at=?,last_mutation_id=?,version=version+1
       WHERE organization_id='org_tngo' AND programme_id=? AND status='draft' AND version=?
-        AND EXISTS (SELECT 1 FROM academy_media_uploads u WHERE u.id=? AND u.course_id=academy_courses.programme_id AND u.status='approved' AND u.version=?)
+        AND EXISTS (SELECT 1 FROM academy_media_uploads u WHERE u.id=? AND u.course_id=academy_courses.programme_id AND u.status='approved' AND u.version=? AND EXISTS (SELECT 1 FROM academy_media_screenings s WHERE s.upload_id=u.id AND s.asset_id=u.asset_id AND s.provider_asset_id=u.provider_asset_id AND s.media_version=u.version-1 AND s.decision='approve'))
         AND (? IS NULL OR EXISTS (SELECT 1 FROM academy_lessons l WHERE l.episode_id=? AND l.course_id=academy_courses.programme_id AND l.version=? AND l.lesson_type='video' AND l.status IN ('draft','ready')))`)
       .bind(row.purpose,row.asset_id,actor,now,mutation,row.course_id,expectedCourseVersion,row.id,row.version,row.lesson_id,row.lesson_id,lessonVersion),
     db.prepare(`UPDATE media_assets SET status='ready',stream_access_policy='signed_required',updated_at=? WHERE id=? AND organization_id='org_tngo'
@@ -130,10 +148,13 @@ export async function attachAcademyMedia(row: AcademyMedia, actor: string, expec
 
 /** Bounded provider reads; the existing recovery caller owns machine auth. */
 export async function recoverAcademyMedia() {
+  try { await consumeAcademyLimit("recovery:academy",1,60); }
+  catch(reason) { if(reason instanceof AcademyStudioInputError && reason.status===429) return {checked:0,quarantined:0,errors:0,moderation:null}; throw reason; }
+  await getD1().prepare("UPDATE academy_media_uploads SET status='failed',upload_url=NULL,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id IN (SELECT id FROM academy_media_uploads WHERE status IN ('provisioning','uploading') AND datetime(expires_at,'+1 day')<CURRENT_TIMESTAMP ORDER BY expires_at,id LIMIT 20)").run();
   const rows=await getD1().prepare("SELECT * FROM academy_media_uploads WHERE status='uploading' AND provider_asset_id IS NOT NULL ORDER BY updated_at,id LIMIT 3").all<AcademyMedia>();
   const results=await Promise.allSettled(rows.results.map(async(row)=>{
     try { return await refreshAcademyMedia(row); }
     finally { await getD1().prepare("UPDATE academy_media_uploads SET updated_at=? WHERE id=? AND status='uploading'").bind(new Date().toISOString(),row.id).run(); }
   }));
-  return { checked:results.length, quarantined:results.filter((item)=>item.status==="fulfilled"&&item.value.status==="quarantined").length, errors:results.filter((item)=>item.status==="rejected").length };
+  return { checked:results.length, quarantined:results.filter((item)=>item.status==="fulfilled"&&item.value.status==="quarantined").length, errors:results.filter((item)=>item.status==="rejected").length, moderation:await recoverAcademyScreenings() };
 }

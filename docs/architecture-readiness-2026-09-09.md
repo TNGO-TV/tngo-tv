@@ -24,8 +24,8 @@ Course Studio now has working private trailer/lesson uploads, processing status,
 | Lesson video | Private upload, reviewed ready-state binding, enrolled signed playback and learner progress controls | Real provider/browser acceptance, cross-session transfer resume and archive retention |
 | General media | Existing owner/channel upload and processing recovery | Verify provider settings, interrupted transfer and processing with real files; do not substitute public channel uploads for private course lessons |
 | Payments | Dedicated creator pricing controls, versioned pricing audit and existing test-only Academy checkout | Creator fee design/integration, refund terms and verified payment-gated application flow; no live charging |
-| Moderation | Human publication control and account privileges | Automated screening provider, quarantined results, flags/timestamps, review decisions, reporting and replacement-media checks |
-| Abuse controls | Authentication, scoped access and same-origin mutation checks | Registration/upload/payment rate limits and bot mitigation; abuse workflow acceptance |
+| Moderation | Version-bound quarantine, technical screening jobs/findings, manual owner decisions, rejection, bounded retry/recovery and independent replacement checks | Automated content-classification connection, real-provider acceptance, reporting/appeals |
+| Abuse controls | Atomic video reservation/destination caps, processing/review request limits, cover limits, scoped access and same-origin checks | Registration/payment limits, broader bot mitigation and real-account acceptance |
 | Account reset | Owner-only read-only inventory and cutover procedure | Replacement owner, final inventory, old grants/devices/playback/history reset and verification |
 | Delivery operations | Existing cloud media plan and recovery health workflow | Actual encode, startup, seeking, rebuffering and load measurements in South Africa and internationally |
 
@@ -40,3 +40,5 @@ Course Studio now has working private trailer/lesson uploads, processing status,
 - Existing D1/R2/Site identity remains unchanged. The developer preview is not the public release.
 
 The architecture has substantial working foundations, but the unfinished integrations above mean the platform is not yet functionally complete. The placeholder experience is intended to resolve navigation and labelling before those integrations are accepted.
+
+See `docs/moderation-upload-controls.md` for the exact limits, evidence model, missing classifier connection and release status.
