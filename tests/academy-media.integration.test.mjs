@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import { readFile,readdir } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
+import { createHash } from "node:crypto";
+import test from "node:test";
+import ts from "typescript";
+async function load(file,deps={}) {
+  const source=await readFile(new URL(`../${file}`,import.meta.url),"utf8");
+  const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
+  const body=ast.statements.filter((node)=>!ts.isImportDeclaration(node)&&!(ts.isExportDeclaration(node)&&node.moduleSpecifier)).map((node)=>node.getFullText(ast)).join("\n");
+  const key=`__media_${crypto.randomUUID().replaceAll("-","")}`;globalThis[key]=deps;
+  const js=ts.transpileModule(`const {${Object.keys(deps).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+  try{return await import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);}finally{delete globalThis[key];}
+}
+async function fixture() {
+  const raw=new DatabaseSync(":memory:");raw.exec("PRAGMA foreign_keys=ON");
+  for(const file of (await readdir(new URL("../drizzle/",import.meta.url))).filter((name)=>/^\d.*\.sql$/.test(name)).sort())raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),"utf8"));
+  raw.exec(`INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform');
+    INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('owner','org_tngo','owner@example.com','owner','active');
+    INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('academy','org_tngo','academy','Academy','academy','verified','active');
+    INSERT INTO programmes(id,organization_id,channel_id,slug,title,classification,rights_confirmed,created_by) VALUES('course','org_tngo','academy','course','Fixture course','education',1,'owner@example.com');
+    INSERT INTO academy_courses(programme_id,organization_id,academy_channel_id,create_idempotency_key,create_request_sha256,created_by,updated_by) VALUES('course','org_tngo','academy','fixture-key','${"a".repeat(64)}','owner@example.com','owner@example.com');`);
+  class Statement{constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args);}async first(){return raw.prepare(this.sql).get(...this.args)??null;}async all(){return {results:raw.prepare(this.sql).all(...this.args)};}async run(){return {meta:raw.prepare(this.sql).run(...this.args)};}}
+  const db={prepare:(sql)=>new Statement(sql),async batch(statements){raw.exec("BEGIN");try{const result=[];for(const statement of statements)result.push(await statement.run());raw.exec("COMMIT");return result;}catch(error){raw.exec("ROLLBACK");throw error;}}};
+  let calls=0;let providerVideo={};let tokenCalls=0;
+  class InputError extends Error{constructor(code,message,status){super(message);this.code=code;this.status=status;}}
+  const provider={assertStreamProviderConfigured:()=>{},createDirectStreamUpload:async({assetId})=>{calls++;providerVideo={uid:"a".repeat(32),meta:{tngoAssetId:assetId},requireSignedURLs:true,readyToStream:true,status:{state:"ready"}};return {uid:"a".repeat(32),uploadUrl:"https://upload.videodelivery.net/fixture"};},getStreamVideo:async()=>providerVideo,createStreamPlaybackToken:async()=>{tokenCalls++;return "fixture.token.signature";},streamSignedHlsUrl:()=>"https://customer-fixture.cloudflarestream.com/fixture/manifest/video.m3u8"};
+  const moderation=await load("lib/server/academy-moderation.ts",{getD1:()=>db,...provider,AcademyStudioInputError:InputError});
+  const limits=await load("lib/server/academy-upload-limits.ts",{getD1:()=>db,AcademyStudioInputError:InputError});
+  const service=await load("lib/server/academy-media.ts",{...moderation,...limits,getD1:()=>db,...await load("lib/domain/media-intake.ts"),...provider,sha256Hex:async(value)=>createHash("sha256").update(value).digest("hex"),AcademyStudioInputError:InputError});
+  const playback=await load("lib/server/academy-playback.ts",{getD1:()=>db,...provider,apiError:(error,message,status)=>Response.json({error,message},{status})});
+  return {raw,db,service,playback,moderation,limits,calls:()=>calls,tokens:()=>tokenCalls,changeVideo:(values)=>{providerVideo={...providerVideo,...values};}};
+}
+const input={purpose:"trailer",filename:"trailer.mp4",mimeType:"video/mp4",byteSize:1024,idempotencyKey:"request_fixture_1234",rightsOwner:"Fixture owner",rightsConfirmed:true,musicRights:"none"};
+test("private media reservation is idempotent, quarantined, owner-reviewed and attached with version checks",async()=>{
+  const f=await fixture();try{
+    const upload=await f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,input);
+    assert.equal(upload.status,"uploading");assert.ok(upload.uploadUrl);
+    assert.equal((await f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,input)).id,upload.id);assert.equal(f.calls(),1);
+    await assert.rejects(()=>f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,{...input,byteSize:2048}),/different file details/);
+    assert.equal(f.raw.prepare("SELECT count(*) AS n FROM official_channel_media").get().n,0);
+    let row=await f.service.findAcademyMedia("course",upload.id);
+    f.changeVideo({requireSignedURLs:false});await assert.rejects(()=>f.service.refreshAcademyMedia(row),/privacy settings/);
+    f.changeVideo({requireSignedURLs:true});assert.deepEqual(await f.service.recoverAcademyMedia(),{checked:1,quarantined:1,errors:0,moderation:{checked:1,manualRequired:1,errors:0}});
+    row=await f.service.findAcademyMedia("course",upload.id);assert.equal(row.upload_url,null);
+    await assert.rejects(()=>f.service.attachAcademyMedia(row,"owner@example.com",1,0),/Only an approved video/);
+    await assert.rejects(async()=>f.service.reviewAcademyMedia(row,"attacker@example.com","approve","Reviewed content and rights",row.version,(await f.moderation.findScreening(row.id)).revision),/owner review/);
+    await f.service.reviewAcademyMedia(row,"owner@example.com","approve","Reviewed content and rights",row.version,(await f.moderation.findScreening(row.id)).revision);
+    row=await f.service.findAcademyMedia("course",upload.id);
+    assert.equal((await f.service.attachAcademyMedia(row,"owner@example.com",1,0)).courseVersion,2);
+    assert.equal(f.raw.prepare("SELECT trailer_asset_id AS id FROM academy_courses").get().id,row.asset_id);
+    assert.equal(f.raw.prepare("SELECT status FROM media_assets").get().status,"ready");
+    await assert.rejects(()=>f.service.attachAcademyMedia(row,"owner@example.com",1,0),/draft changed/);
+    assert.equal(f.raw.prepare("SELECT version FROM academy_courses").get().version,2);
+    assert.equal((await f.playback.academyPlaybackResponse("course",null)).status,404);assert.equal(f.tokens(),0,"draft media must never mint a public playback token");
+    assert.throws(()=>f.raw.prepare("UPDATE academy_media_uploads SET provider_asset_id=? WHERE id=?").run("b".repeat(32),row.id),/immutable/);
+  }finally{f.raw.close();}
+});
+test("media reservation rolls back if course version or destination is invalid",async()=>{
+  const f=await fixture();try{
+    await assert.rejects(()=>f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",9,input));
+    assert.equal(f.raw.prepare("SELECT count(*) AS n FROM media_assets").get().n,0);assert.equal(f.calls(),0);
+    await assert.rejects(()=>f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,{...input,purpose:"lesson",lessonId:"someone_elses_lesson"}),/Choose a video lesson/);
+    assert.equal(f.calls(),0);
+  }finally{f.raw.close();}
+});
+test("lesson playback uses the existing enrollment gate before media token generation",async()=>{
+  let tokens=0;
+  const make=async(response)=>load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts",{getLearnerCourse:async()=>response,academyPlaybackResponse:async()=>{tokens++;return new Response("signed");},apiError:(error,message,status)=>Response.json({error,message},{status})});
+  const context={params:Promise.resolve({courseId:"course",lessonId:"lesson"})};
+  let route=await make(new Response("denied",{status:403}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,403);
+  route=await make(Response.json({course:{modules:[{lessons:[{id:"other",lessonType:"video"}]}]}}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,404);assert.equal(tokens,0);
+  route=await make(Response.json({course:{modules:[{lessons:[{id:"lesson",lessonType:"video"}]}]}}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,200);assert.equal(tokens,1);
+});
+test("approved lesson video binds only to its original lesson and advances the draft atomically",async()=>{
+  const f=await fixture();try{
+    f.raw.exec(`INSERT INTO academy_modules(id,organization_id,course_id,slug,title,sort_order,create_idempotency_key,create_request_sha256,created_by,updated_by) VALUES('module','org_tngo','course','module','Fixture module',1,'module-key','${"b".repeat(64)}','owner@example.com','owner@example.com');
+      INSERT INTO episodes(id,organization_id,programme_id,slug,title,created_by) VALUES('lesson','org_tngo','course','lesson','Fixture lesson','owner@example.com');
+      INSERT INTO academy_lessons(episode_id,organization_id,course_id,module_id,lesson_type,create_idempotency_key,create_request_sha256,created_by,updated_by) VALUES('lesson','org_tngo','course','module','video','lesson-key','${"c".repeat(64)}','owner@example.com','owner@example.com');`);
+    const result=await f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,{...input,purpose:"lesson",lessonId:"lesson"});
+    let row=await f.service.findAcademyMedia("course",result.id);await f.service.refreshAcademyMedia(row);row=await f.service.findAcademyMedia("course",result.id);
+    await f.moderation.runAcademyScreening(row.id);
+    await f.service.reviewAcademyMedia(row,"owner@example.com","approve","Content and rights reviewed",row.version,(await f.moderation.findScreening(row.id)).revision);row=await f.service.findAcademyMedia("course",result.id);
+    await assert.rejects(()=>f.service.attachAcademyMedia(row,"owner@example.com",1,9),/draft changed/);
+    assert.equal(f.raw.prepare("SELECT version FROM academy_courses").get().version,1);
+    await f.service.attachAcademyMedia(row,"owner@example.com",1,1);
+    assert.deepEqual({...f.raw.prepare("SELECT video_asset_id,status,version FROM academy_lessons").get()},{video_asset_id:row.asset_id,status:"ready",version:2});
+    assert.equal(f.raw.prepare("SELECT status FROM episodes").get().status,"ready");
+    assert.equal(f.raw.prepare("SELECT status FROM academy_courses").get().status,"draft");
+  }finally{f.raw.close();}
+});
+test("signed playback requires approved matching media and verified provider privacy",async()=>{
+  const raw=new DatabaseSync(":memory:");let minted=0;let signed=true;
+  raw.exec(`CREATE TABLE academy_courses(programme_id TEXT,organization_id TEXT,status TEXT,trailer_asset_id TEXT);
+    CREATE TABLE academy_media_uploads(id TEXT,version INTEGER,course_id TEXT,organization_id TEXT,status TEXT,reviewed_by TEXT,asset_id TEXT,provider_asset_id TEXT,purpose TEXT,lesson_id TEXT);
+    CREATE TABLE academy_media_screenings(upload_id TEXT,asset_id TEXT,provider_asset_id TEXT,media_version INTEGER,decision TEXT);
+    INSERT INTO academy_media_screenings VALUES('upload','asset','provider',3,'approve');
+    CREATE TABLE media_assets(id TEXT,organization_id TEXT,status TEXT,video_provider TEXT,stream_access_policy TEXT,provider_asset_id TEXT);
+    CREATE TABLE academy_lessons(episode_id TEXT,course_id TEXT,status TEXT,video_asset_id TEXT);
+    INSERT INTO academy_courses VALUES('course','org_tngo','published','asset');
+    INSERT INTO academy_media_uploads VALUES('upload',4,'course','org_tngo','approved','owner','asset','provider','trailer',NULL);
+    INSERT INTO media_assets VALUES('asset','org_tngo','ready','cloudflare_stream','signed_required','provider');`);
+  const db={prepare(sql){return{bind(...args){return{async first(){return raw.prepare(sql).get(...args)??null;}};}};}};
+  const route=await load("lib/server/academy-playback.ts",{getD1:()=>db,getStreamVideo:async()=>({uid:"provider",meta:{tngoAssetId:"asset"},readyToStream:true,requireSignedURLs:signed}),createStreamPlaybackToken:async()=>{minted++;return "signed";},streamSignedHlsUrl:()=>"https://stream.example/manifest.m3u8",apiError:(error,message,status)=>Response.json({error,message},{status})});
+  try{
+    assert.equal((await route.academyPlaybackResponse("course",null)).status,200);assert.equal(minted,1);
+    assert.equal((await route.academyPlaybackResponse("course","other-lesson")).status,404);assert.equal(minted,1);
+    signed=false;assert.equal((await route.academyPlaybackResponse("course",null)).status,503);assert.equal(minted,1);
+    signed=true;raw.exec("UPDATE academy_media_uploads SET status='rejected'");assert.equal((await route.academyPlaybackResponse("course",null)).status,404);assert.equal(minted,1);
+  }finally{raw.close();}
+});
+test("missing Stream configuration returns an actionable unavailable response before reservation",async()=>{
+ const f=await fixture();try {
+  class InputError extends Error {constructor(code,message,status){super(message);this.code=code;this.status=status;}}
+  const service=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),sha256Hex:async()=>"a".repeat(64),AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{throw new Error("STREAM_PROVIDER_NOT_CONFIGURED");}});
+  await assert.rejects(()=>service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input),error=>error.status===503&&error.code==='ACADEMY_STREAM_NOT_CONFIGURED');
+  assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_media_uploads").get().n,0);
+ }finally{f.raw.close();}
+});

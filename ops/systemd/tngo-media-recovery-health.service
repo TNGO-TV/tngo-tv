@@ -1,0 +1,15 @@
+[Unit]
+Description=TNGO TV recovery heartbeat check
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/tngo-tv/recovery.env
+ExecStart=/usr/bin/setpriv --inh-caps=-all --ambient-caps=-all --no-new-privs /usr/bin/node %h/.local/share/tngo-tv/recovery/media-recovery-health.mjs
+TimeoutStartSec=45
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+LimitCORE=0

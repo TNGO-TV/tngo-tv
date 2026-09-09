@@ -25,6 +25,9 @@ export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
   outcomes: string[];
   audience: string;
   prerequisites: string;
+  essentials: string;
+  recommendedTools: string;
+  hasTrailer: boolean;
   modules: Array<{
     id: string;
     title: string;
@@ -64,6 +67,7 @@ type CourseRow = Omit<PublishedAcademyCourse, "coverUrl" | "lessonCount" | "pric
   durationSeconds: number | null;
   lessonCount: number;
   testCheckoutActive: number | boolean;
+  coverAssetId?: string | null;
 };
 
 function safeStringArray(value: string): string[] {
@@ -90,8 +94,7 @@ function publicCourse(row: CourseRow): PublishedAcademyCourse {
         ? null
         : Math.ceil(Number(row.durationSeconds) / 60),
     lessonCount: Number(row.lessonCount),
-    // Course artwork is intentionally withheld until a reviewed public asset route exists.
-    coverUrl: null,
+    coverUrl: row.coverAssetId ? `/api/academy/covers/${encodeURIComponent(row.slug)}` : null,
     testCheckoutAvailable:
       row.accessModel === "paid" &&
       Boolean(row.testCheckoutActive) &&
@@ -100,7 +103,7 @@ function publicCourse(row: CourseRow): PublishedAcademyCourse {
 }
 
 const publishedCourseSelect = `
-  SELECT course.programme_id AS id, programme.slug, programme.title,
+  SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,
          course.short_description AS shortDescription,
          course.description,
          course.level, course.access_model AS accessModel,
@@ -185,13 +188,13 @@ export async function getPublishedAcademyCourse(
 
   const courseMeta = await getD1()
     .prepare(`
-      SELECT outcomes_json AS outcomesJson, audience, prerequisites
+      SELECT outcomes_json AS outcomesJson, audience, prerequisites, essentials, recommended_tools AS recommendedTools, trailer_asset_id AS trailerAssetId
       FROM academy_courses
       WHERE organization_id = 'org_tngo' AND programme_id = ? AND status = 'published'
       LIMIT 1
     `)
     .bind(row.id)
-    .first<{ outcomesJson: string; audience: string; prerequisites: string }>();
+    .first<{ outcomesJson: string; audience: string; prerequisites: string; essentials: string; recommendedTools: string; trailerAssetId: string | null }>();
 
   const lessonRows = await getD1()
     .prepare(`
@@ -262,6 +265,9 @@ export async function getPublishedAcademyCourse(
     outcomes: safeStringArray(courseMeta?.outcomesJson ?? "[]"),
     audience: courseMeta?.audience ?? "",
     prerequisites: courseMeta?.prerequisites ?? "",
+    essentials: courseMeta?.essentials ?? "",
+    recommendedTools: courseMeta?.recommendedTools ?? "",
+    hasTrailer: Boolean(courseMeta?.trailerAssetId),
     modules: [...moduleMap.values()],
   };
 }
@@ -292,7 +298,7 @@ export async function getLearnerAcademyLibrary(accountUserId: string, email: str
   const normalizedEmail = email.trim().toLowerCase();
   const result = await getD1()
     .prepare(`
-      SELECT course.programme_id AS id, programme.slug, programme.title,
+      SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,
              course.short_description AS shortDescription,
              course.description, course.level, course.access_model AS accessModel,
              course.price_minor AS priceMinor, course.currency,

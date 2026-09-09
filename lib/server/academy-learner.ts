@@ -1,3 +1,4 @@
+import { getCustomerContext } from "./customer-context";
 import {
   BrandStudioInputError,
   readBoundedJson,
@@ -35,8 +36,9 @@ export async function requireAcademyLearner(
     if (originError) return { principal: null, response: originError };
   }
 
-  const actor = actorEmail(request);
-  const accountUserId = actorUserId(request);
+  const context = getCustomerContext();
+  const actor = context?.user?.email ?? (context ? "" : actorEmail(request));
+  const accountUserId = context?.user?.accountUserId ?? (context ? "" : actorUserId(request));
   if (!actor) {
     return {
       principal: null,

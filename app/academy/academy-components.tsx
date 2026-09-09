@@ -90,11 +90,7 @@ export function LearnerCourseGrid({ courses }: { courses: readonly LearnerAcadem
               <p>{course.academyChannelName}</p><h2>{course.title}</h2>
               <div className="academyProgressMeta"><span>{humanize(course.enrollmentStatus)}</span><b>{progress}%</b></div>
               <div className="academyProgressTrack" aria-label={progress + "% complete"}><i style={{ width: progress + "%" }} /></div>
-              {course.accessModel === "free" ? (
-                <Link href={learnerCoursePath(course.id)}>{progress > 0 ? "Continue course" : "Start course"} <b>→</b></Link>
-              ) : (
-                <span className="academyLibraryUnavailable">Paid or invitation access is unavailable</span>
-              )}
+              <Link href={learnerCoursePath(course.id)}>{progress > 0 ? "Continue course" : "Start course"} <b>→</b></Link>
             </div>
           </article>
         );
@@ -157,7 +153,7 @@ export function AcademyFooter() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/tngo-logo.png" alt="TNGO" /><span>ACADEMY</span>
       </Link>
-      <p>Responsible knowledge. Published with care.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
+      <p>Championing the Second Amendment. Responsible ownership. Respect for lawful rights worldwide.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
     </footer>
   );
 }

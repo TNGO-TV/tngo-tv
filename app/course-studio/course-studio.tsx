@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { CoursePricingPanel } from "./course-pricing-panel";
+import { CourseCoverPanel } from "./course-cover-panel";
+import { CourseMediaPanel } from "./course-media-panel";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-type Area = "overview" | "courses" | "curriculum" | "review" | "instructors" | "marketing";
+type Area = "pricing" | "overview" | "uploads" | "courses" | "curriculum" | "review" | "instructors" | "marketing";
 type ChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
 type AcademyChannel = { id: string; slug: string; name: string };
@@ -27,6 +30,8 @@ type Course = {
   outcomes: string[];
   audience: string;
   prerequisites: string;
+  essentials: string;
+  recommendedTools: string;
   level: string;
   accessModel: "free" | "paid";
   priceMinor: number | null;
@@ -106,8 +111,10 @@ type Payload = {
 
 const areas: Array<[Area, string, string]> = [
   ["overview", "Overview", "Readiness and workflow"],
-  ["courses", "Courses", "Positioning and pricing"],
-  ["curriculum", "Curriculum", "Modules and lessons"],
+  ["courses", "Courses", "Positioning and course details"],
+  ["pricing", "Pricing & sales", "Course prices and checkout status"],
+  ["curriculum", "Lessons & modules", "Arrange your course outline"],
+  ["uploads", "Uploads", "Cover, trailer and lesson videos"],
   ["review", "Review & publish", "Owner-controlled release"],
   ["instructors", "Instructor studios", "Verification and access"],
   ["marketing", "Marketing", "Brand opportunities"],
@@ -162,7 +169,7 @@ async function api(path: string, init?: RequestInit) {
   return payload;
 }
 
-export default function CourseStudio() {
+export default function CourseStudio({ previewAvailable = false }: { previewAvailable?: boolean }) {
   const [data, setData] = useState<Payload>(emptyPayload);
   const [area, setArea] = useState<Area>("overview");
   const [selectedCourseId, setSelectedCourseId] = useState("");
@@ -242,6 +249,8 @@ export default function CourseStudio() {
         {area === "overview" && <Overview data={data} setArea={setArea} />}
         {area === "courses" && <Courses data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} />}
         {area === "curriculum" && <Curriculum courses={data.courses} selected={selected} setSelected={setSelectedCourseId} modules={modules} lessons={lessons} perform={perform} working={working} />}
+        {area === "uploads" && (selected ? <div key={selected.id}><CourseCoverPanel course={selected} onChanged={load} /><CourseMediaPanel key={selected.id} course={selected} lessons={lessons} isOwner={data.isOwner} onChanged={load} /></div> : <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />)}
+        {area === "pricing" && <><div className="csSelectRow"><label>Course<select value={selectedCourseId} onChange={event=>setSelectedCourseId(event.target.value)}><option value="">Choose a course</option>{data.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label></div>{selected ? <CoursePricingPanel key={`${selected.id}-${selected.version}`} course={selected} onChanged={load}/> : <p>Select a course to manage its pricing.</p>}</>}
         {area === "review" && <Review selected={selected} modules={modules} lessons={lessons} isOwner={data.isOwner} commerce={data.commerce} perform={perform} working={working} />}
         {area === "instructors" && <Instructors data={data} perform={perform} working={working} />}
         {area === "marketing" && <Marketing data={data} perform={perform} working={working} />}
@@ -289,9 +298,9 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
     event.preventDefault(); if (!selected) return; const form = new FormData(event.currentTarget);
     await perform(`save-${selected.id}`, `/api/academy-studio/courses/${encodeURIComponent(selected.id)}`, {
       expectedVersion: selected.version, title: form.get("title"), shortDescription: form.get("shortDescription"), description: form.get("description"),
-      outcomes: String(form.get("outcomes") ?? "").split("\n").map((v) => v.trim()).filter(Boolean), audience: form.get("audience"), prerequisites: form.get("prerequisites"),
-      level: form.get("level"), accessModel: form.get("accessModel"), priceMinor: form.get("accessModel") === "paid" ? usdMinor(form.get("price")) : null,
-      currency: form.get("currency"), estimatedDurationMinutes: Number(form.get("duration")) || null, instructorChannelId: form.get("instructorChannelId") || null,
+      outcomes: String(form.get("outcomes") ?? "").split("\n").map((v) => v.trim()).filter(Boolean), audience: form.get("audience"), prerequisites: form.get("prerequisites"), essentials: form.get("essentials"), recommendedTools: form.get("recommendedTools"),
+      level: form.get("level"), accessModel: selected.accessModel, priceMinor: selected.priceMinor,
+      currency: selected.currency, estimatedDurationMinutes: Number(form.get("duration")) || null, instructorChannelId: form.get("instructorChannelId") || null,
     }, "Course details were saved privately.", "PATCH");
   };
   return <div className="csCourseLayout">
@@ -316,12 +325,12 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
           <label className="wide">Full description<textarea name="description" defaultValue={selected.description} required maxLength={5000} rows={6} /></label>
           <label className="wide">Learning outcomes <small>One outcome per line</small><textarea name="outcomes" defaultValue={selected.outcomes.join("\n")} maxLength={3000} rows={5} /></label>
           <label className="wide">Who this is for<textarea name="audience" defaultValue={selected.audience} maxLength={1200} rows={3} /></label>
+          <label className="wide">Essentials <small>Required materials and preparation</small><textarea name="essentials" defaultValue={selected.essentials} maxLength={3000} rows={5} /></label>
+          <label className="wide">Recommended Tools <small>Optional equipment; one recommendation per line</small><textarea name="recommendedTools" defaultValue={selected.recommendedTools} maxLength={3000} rows={5} /></label>
           <label className="wide">Prerequisites<textarea name="prerequisites" defaultValue={selected.prerequisites} maxLength={1200} rows={3} /></label>
           <label>Instructor<select name="instructorChannelId" defaultValue={selected.instructorChannelId ?? ""}><option value="">Assign later</option>{assignableInstructors.map((item) => <option key={item.channelId} value={item.channelId}>{item.displayName || item.name}</option>)}</select></label>
           <label>Level<select name="level" defaultValue={selected.level}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="all_levels">All levels</option></select></label>
-          <label>Access<select name="accessModel" defaultValue={selected.accessModel}><option value="paid">Paid course</option><option value="free">Free course</option></select></label>
-          <label>Price<input name="price" type="number" min="0" step="0.01" defaultValue={selected.priceMinor == null ? "" : selected.priceMinor / 100} /></label>
-          <label>Currency<input name="currency" defaultValue={selected.currency ?? "USD"} pattern="USD" maxLength={3} readOnly /></label>
+          <p className="wide">Manage free or paid access in Pricing &amp; sales.</p>
           <label>Estimated minutes<input name="duration" type="number" min="1" max="10000" defaultValue={selected.estimatedDurationMinutes ?? ""} /></label>
         </div><button disabled={working === `save-${selected.id}`}>{working === `save-${selected.id}` ? "Saving…" : "Save course brief"}</button></fieldset>
       </form>}
@@ -439,3 +448,22 @@ function Marketing({ data, perform, working }: { data: Payload; perform: Perform
 }
 
 function Empty({ title, copy }: { title: string; copy: string }) { return <div className="csEmpty"><b>◇</b><span><strong>{title}</strong><small>{copy}</small></span></div>; }
+
+function Uploads({ selected, lessons, previewAvailable, setArea }: { selected: Course | null; lessons: Lesson[]; previewAvailable: boolean; setArea: (area: Area) => void }) {
+  return <section className="csPanel csForm">
+    <header><div><p>COURSE MEDIA</p><h2>{selected?.title ?? "Choose a course first"}</h2></div></header>
+    <p>Each file has one destination. Course covers, trailers and lesson videos stay separate.</p>
+    {!selected && <button type="button" onClick={() => setArea("courses")}>Choose or create a course →</button>}
+    <div className="csFormGrid">
+      <article><h3>Course cover</h3><p>The image shown on the course card and introduction.</p><p className="csFootnote">Placeholder · course artwork upload is awaiting integration.</p></article>
+      <article><h3>Course trailer</h3><p>The introduction viewers watch before starting the lessons.</p><p className="csFootnote">Placeholder · trailer attachment and playback are awaiting integration.</p></article>
+    </div>
+    <article><h3>Lesson videos</h3><p>One video per lesson. Create and name the lessons before adding their media.</p>
+      {lessons.length ? <ol>{lessons.map((lesson) => <li key={lesson.id}>{lesson.title} · {lesson.lessonType === "video" ? "Video upload awaiting integration" : "Article — edit its text in Lessons & modules"}</li>)}</ol> : <p>No lessons have been added to this course.</p>}
+      <button type="button" onClick={() => setArea("curriculum")}>Open Lessons & modules →</button>
+    </article>
+    <article><h3>Essentials & Recommended Tools</h3><p>Add required preparation and optional equipment in your course details. These sections save with the course and populate its pages automatically.</p><button type="button" onClick={() => setArea("courses")}>Edit course details →</button></article>
+    {previewAvailable && <Link href="/academy/course-preview">Try the course layout with files from your computer →</Link>}
+    <p className="csFootnote">Live course-media upload is not enabled by these placeholders. A local preview does not upload, approve or publish a file.</p>
+  </section>;
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Check TNGO recovery heartbeat every five minutes
+
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=5min
+AccuracySec=15s
+Unit=tngo-media-recovery-health.service
+
+[Install]
+WantedBy=timers.target

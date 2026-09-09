@@ -1,11 +1,16 @@
+import { getCustomerContext } from "./customer-context";
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 
 export function actorEmail(request: Request) {
+  const context = getCustomerContext();
+  if (context) return context.user?.email ?? "";
   return request.headers.get("oai-authenticated-user-email")?.trim().toLowerCase() ?? "";
 }
 
 export function actorUserId(request: Request) {
+  const context = getCustomerContext();
+  if (context) return context.user?.accountUserId ?? "";
   const value = request.headers.get("oai-authenticated-user-id")?.trim() ?? "";
   return value.length > 0 && value.length <= 200 ? value : "";
 }
@@ -79,6 +84,11 @@ export async function requireViewer(request: Request) {
         { status: 401, headers: { "cache-control": "no-store" } },
       ),
     } as const;
+  }
+
+  if (principal.authType === "browser" && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    const response = requireSameOrigin(request);
+    if (response) return { principal: null, response } as const;
   }
 
   return { principal, response: null } as const;

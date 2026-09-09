@@ -277,7 +277,7 @@ export default function Home() {
 
       <section className="sports" id="shooting-sports">
         <p className="eyebrow red">SHOOTING SPORTS</p><h2>Your freedom. Your sport. A permanent home.</h2>
-        <p className="sportsLead">While traditional media frown on your freedom, we embrace your right to protect and compete. From live events to magazine shows, reality series to discussions with leading experts and professional shooters, TNGO is not just a media platform, it is a dedicated community hell bent on keeping citizens across the world responsibly armed and ready.</p>
+        <p className="sportsLead">An independent home for lawful firearms businesses, instructors, creators and the people they serve. We champion the Second Amendment in the United States and advocate for responsible, lawful ownership worldwide. Through films, education and shooting sports, we give this community the space to build, teach and be heard.</p>
         <div className="sportsGrid"><article><b>01</b><h3>Live competition</h3><p>Event coverage and recaps designed around the stage, squad and athlete—not an algorithmic clip feed.</p></article><article><b>02</b><h3>Original shows</h3><p>Magazine programmes and reality series that give disciplines, clubs and competitors room to breathe.</p></article><article><b>03</b><h3>Expert voices</h3><p>Discussions with leading experts and professional shooters, grounded in responsible readiness.</p></article></div>
       </section>
 

@@ -1,3 +1,4 @@
+import { ownerIdentityAllowed } from "../../../../lib/server/customer-context";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../db";
 import officialChannelMedia from "../../../../data/official-channel-media.json";
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
   const auth = requireActor(request);
   if (auth.response) return auth.response;
 
+  if (!ownerIdentityAllowed(auth.actor)) return apiError("BOOTSTRAP_OWNER_FORBIDDEN", "An explicitly authorised owner account is required.", 403);
   const db = getD1();
   const ownerCount = await db
     .prepare(`

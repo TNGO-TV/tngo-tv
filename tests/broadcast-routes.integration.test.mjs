@@ -53,7 +53,8 @@ async function migratedDatabase({ through = Number.POSITIVE_INFINITY, reapplyLat
     for (const statement of sql.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) raw.exec(statement);
   }
   if (reapplyLatest) {
-    const latest = await readFile(new URL(`../drizzle/${files.at(-1)}`, import.meta.url), "utf8");
+    // Replay the original idempotent broadcast/recovery migration, not later ALTER TABLE migrations.
+    const latest = await readFile(new URL(`../drizzle/${files.filter((name) => Number(name.slice(0, 4)) <= 26).at(-1)}`, import.meta.url), "utf8");
     for (const statement of latest.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) raw.exec(statement);
   }
   raw.prepare("INSERT INTO organizations (id,slug,name,kind,status,version,created_at,updated_at) VALUES ('org_tngo','tngo','TNGO','platform','active',1,'now','now')").run();
@@ -80,12 +81,13 @@ async function loadRealChannelAudit(database) {
     getD1: () => database,
     sha256Hex: async (value) => createHash("sha256").update(value).digest("hex"),
     apiError: (code, message, status) => Response.json({ code, message }, { status }),
+    ownerIdentityAllowed: () => true,
     actorEmail: () => "",
     actorUserId: () => "",
     requireSameOrigin: () => null,
     requestId: (request) => request.headers.get("x-request-id") ?? "test-request-id",
   };
-  const injected = `const { getD1, sha256Hex, apiError, actorEmail, actorUserId, requireSameOrigin, requestId } = globalThis[${JSON.stringify(key)}];\n`;
+  const injected = `const { getD1, sha256Hex, apiError, actorEmail, actorUserId, requireSameOrigin, requestId, ownerIdentityAllowed } = globalThis[${JSON.stringify(key)}];\n`;
   const code = ts.transpileModule(injected + source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
   const loaded = await import(`data:text/javascript;base64,${Buffer.from(`${code}\n//# ${key}`).toString("base64")}`);
   return loaded.channelAuditStatement;

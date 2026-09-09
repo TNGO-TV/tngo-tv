@@ -58,7 +58,7 @@ test("protected learner view requires an approved instructor without exposing me
   assert.match(view, /JOIN channels instructor/);
   assert.match(view, /revision\.status = 'approved'/);
   assert.match(view, /articleBody/);
-  assert.match(view, /ACADEMY_SIGNED_PLAYBACK_NOT_CONFIGURED/);
+  assert.match(view, /request_required/);
   assert.doesNotMatch(
     view,
     /provider_asset_id|providerAssetId|storage_key|storageKey|signedToken|playbackUrl/,

@@ -365,7 +365,7 @@ test("the Stripe return page polls account-scoped state and never grants access"
     checkoutRouteSource,
   ].join("\n");
 
-  assert.match(checkoutPageSource, /requireChatGPTUser\(returnTo\)/);
+  assert.match(checkoutPageSource, /requireCustomerUser\(returnTo\)/);
   assert.match(checkoutStatusSource, /fetch\(`\/api\/academy\/checkout\/\$\{encodeURIComponent\(orderId\)\}`/);
   assert.match(checkoutStatusSource, /Reaching this page never grants access/);
   assert.match(checkoutStatusSource, /verified Stripe test webhook/);

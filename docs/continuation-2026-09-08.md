@@ -53,3 +53,7 @@ Validation: `node scripts/cloud-verify.mjs` passed after the final application c
 The local homepage preview returned HTTP 200. No browser interaction/visual QA was requested or performed. A local preview does not establish production database state or real media-provider acceptance.
 
 Remaining dependencies: explicit existing-Site publication/migration authorization; a dedicated TNGO schedule and hosted recovery token; live private recovery acceptance and alert verification; catalogue/source-volume and audience sizing plus a spending ceiling before server trials; independently retained originals for the direct Stream path; protected Academy playback and payment-to-learning acceptance. The implementation is prepared locally, not a claim that launch infrastructure is fully operational.
+
+## Published and activated — 9 September 2026
+
+The later owner instructions authorized publication and then dedicated credential/timer activation. Version 55 is live at https://tngotv.com; the same saved version was redeployed with environment revision 12. Both five-minute recovery/health timers are enabled on the VPS, with successful authenticated empty recovery and healthy heartbeat checks. Earlier statements above describe the pre-release stage. Current evidence and remaining acceptance dependencies are in `docs/release-2026-09-09.md`.

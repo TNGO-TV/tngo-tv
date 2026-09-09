@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CourseVideo } from "../../course-video";
 import {
   useCallback,
   useEffect,
@@ -32,8 +33,7 @@ type LearnerLesson = {
   position: number;
   progress: LessonProgress;
   playback: null | {
-    available: false;
-    reason: "ACADEMY_SIGNED_PLAYBACK_NOT_CONFIGURED";
+    status: "request_required";
   };
 };
 
@@ -52,6 +52,10 @@ type LearnerCoursePayload = {
     title: string;
     shortDescription: string;
     description: string;
+    prerequisites: string;
+    essentials: string;
+    recommendedTools: string;
+    audience: string;
     level: string;
     estimatedDurationMinutes: number | null;
     academyChannelName: string;
@@ -105,6 +109,8 @@ export function LearnerCourseExperience({
 }) {
   const [payload, setPayload] = useState<LearnerCoursePayload | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState("");
+  const [section, setSection] = useState<"outline" | "essentials" | "tools">("outline");
+  const [playableLessonId, setPlayableLessonId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -161,6 +167,8 @@ export function LearnerCourseExperience({
   );
   const selectedLesson =
     lessons.find((lesson) => lesson.id === selectedLessonId) ?? lessons[0] ?? null;
+
+  const nextLesson = selectedLesson ? lessons[lessons.findIndex((lesson) => lesson.id === selectedLesson.id) + 1] : null;
 
   const progressSaved = useCallback(
     (
@@ -255,7 +263,57 @@ export function LearnerCourseExperience({
 
       {selectedLesson ? (
         <section className="academyLearnWorkspace">
+          <article className="academyLessonPane">
+            <header>
+              <div>
+                <p>{humanize(selectedLesson.lessonType)}</p>
+                <h2>{selectedLesson.title}</h2>
+                {selectedLesson.description && <span>{selectedLesson.description}</span>}
+              </div>
+              {formatLessonDuration(selectedLesson.durationMs) && (
+                <time>{formatLessonDuration(selectedLesson.durationMs)}</time>
+              )}
+            </header>
+
+            {selectedLesson.lessonType === "article" ? (
+              selectedLesson.articleBody ? (
+                <div className="academyArticleBody">{selectedLesson.articleBody}</div>
+              ) : (
+                <div className="academyLessonUnavailable">
+                  <b>ARTICLE UNAVAILABLE</b>
+                  <p>This published lesson does not include learner article text.</p>
+                </div>
+              )
+            ) : selectedLesson.lessonType === "video" ? (
+              <CourseVideo key={selectedLesson.id} onReady={() => setPlayableLessonId(selectedLesson.id)} title={selectedLesson.title} endpoint={`/api/academy/learner/courses/${encodeURIComponent(payload.course.id)}/lessons/${encodeURIComponent(selectedLesson.id)}/playback`} />
+            ) : (
+              <div className="academyLessonUnavailable">
+                <b>LESSON FORMAT UNAVAILABLE</b>
+                <p>This published lesson format is not available in the learner experience.</p>
+              </div>
+            )}
+
+            {((selectedLesson.lessonType === "article" && selectedLesson.articleBody) || (selectedLesson.lessonType === "video" && playableLessonId === selectedLesson.id)) && (
+              <LessonProgressControls
+                key={selectedLesson.id + ":" + selectedLesson.progress.version}
+                courseId={payload.course.id}
+                enrollmentStatus={payload.enrollment.status}
+                lesson={selectedLesson}
+                onSaved={progressSaved}
+                onRefresh={loadCourse}
+              />
+            )}
+          </article>
+          <section className="academyUpNext" aria-label="Next lesson">
+            <div><p>{nextLesson ? "UP NEXT" : "END OF OUTLINE"}</p><h2>{nextLesson?.title ?? "You’ve reached the final lesson."}</h2>
+              <span>{nextLesson ? formatLessonDuration(nextLesson.durationMs) : "Review the course outline to revisit a lesson. Your saved progress stays separate."}</span></div>
+            {nextLesson && <button type="button" onClick={() => { setSelectedLessonId(nextLesson.id); document.querySelector(".academyLessonPane")?.scrollIntoView({ block: "start" }); }}>Continue to next lesson →</button>}
+          </section>
           <aside className="academyLearnOutline">
+            <nav className="academyCourseMenu" aria-label="Course information">
+              {([["outline", "Course Outline"], ["essentials", "Essentials"], ["tools", "Recommended Tools"]] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={section === key} aria-controls={`course-${key}`} onClick={() => setSection(key)}>{label}</button>)}
+            </nav>
+            <div id="course-outline" hidden={section !== "outline"}>
             <header><p>COURSE OUTLINE</p><h2>Published lessons</h2></header>
             <nav aria-label="Course lessons">
               {payload.course.modules.map((moduleRecord, moduleIndex) => (
@@ -288,56 +346,21 @@ export function LearnerCourseExperience({
                 </section>
               ))}
             </nav>
+            </div>
+            <section id="course-essentials" hidden={section !== "essentials"} className="academyCourseInformation">
+              <h2>Essentials</h2>
+              <h3>Required materials and preparation</h3>
+              <p>{payload.course.essentials?.trim() || "No required materials have been listed for this course."}</p>
+              <h3>Before you begin</h3>
+              <p>{payload.course.prerequisites?.trim() || "No prerequisites have been supplied for this course."}</p>
+              {payload.course.audience?.trim() && <><h3>Who this course is for</h3><p>{payload.course.audience}</p></>}
+            </section>
+            <section id="course-tools" hidden={section !== "tools"} className="academyCourseInformation">
+              <h2>Recommended Tools</h2>
+              <p>{payload.course.recommendedTools?.trim() || "No optional tools have been listed for this course yet."}</p>
+            </section>
           </aside>
 
-          <article className="academyLessonPane">
-            <header>
-              <div>
-                <p>{humanize(selectedLesson.lessonType)}</p>
-                <h2>{selectedLesson.title}</h2>
-                {selectedLesson.description && <span>{selectedLesson.description}</span>}
-              </div>
-              {formatLessonDuration(selectedLesson.durationMs) && (
-                <time>{formatLessonDuration(selectedLesson.durationMs)}</time>
-              )}
-            </header>
-
-            {selectedLesson.lessonType === "article" ? (
-              selectedLesson.articleBody ? (
-                <div className="academyArticleBody">{selectedLesson.articleBody}</div>
-              ) : (
-                <div className="academyLessonUnavailable">
-                  <b>ARTICLE UNAVAILABLE</b>
-                  <p>This published lesson does not include learner article text.</p>
-                </div>
-              )
-            ) : selectedLesson.lessonType === "video" ? (
-              <div className="academyPlaybackUnavailable">
-                <span aria-hidden="true">▶</span>
-                <div>
-                  <b>PROTECTED VIDEO</b>
-                  <h3>Protected playback is not configured.</h3>
-                  <p>No video file, asset identifier or playback address is exposed on this page.</p>
-                </div>
-              </div>
-            ) : (
-              <div className="academyLessonUnavailable">
-                <b>LESSON FORMAT UNAVAILABLE</b>
-                <p>This published lesson format is not available in the learner experience.</p>
-              </div>
-            )}
-
-            {selectedLesson.lessonType === "article" && selectedLesson.articleBody && (
-              <LessonProgressControls
-                key={selectedLesson.id + ":" + selectedLesson.progress.version}
-                courseId={payload.course.id}
-                enrollmentStatus={payload.enrollment.status}
-                lesson={selectedLesson}
-                onSaved={progressSaved}
-                onRefresh={loadCourse}
-              />
-            )}
-          </article>
         </section>
       ) : (
         <section className="academyLearnStatus compact">

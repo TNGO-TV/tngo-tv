@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-09-09",
+  "scope": "Read-only D1 metadata inventory; no R2 object retrieval or checksum recomputation",
+  "assets": 41,
+  "ownedOriginals": 40,
+  "ownedBytes": 5007016635,
+  "ownedWithChecksum": 37,
+  "ownedWithDuration": 0,
+  "archiveProviders": {
+    "r2_owned": 40,
+    "r2_private_test": 1
+  },
+  "states": {
+    "ready": 40,
+    "archive_validated": 1
+  },
+  "missingOwnedChecksumAssetIds": [
+    "asset_80ffd4c3-8a0e-4397-8aa2-f7b29a51627e",
+    "asset_d0097b75-d0a7-4438-b0a6-76ab8106829a",
+    "asset_edd770b5-720b-4e58-8c79-3f452fd1a199"
+  ]
+}

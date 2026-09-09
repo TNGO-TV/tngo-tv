@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireChatGPTUser } from "../../../chatgpt-auth";
+import { requireCustomerUser } from "../../../customer-auth";
 import { AcademyFooter } from "../../academy-components";
 import { LearnerCourseExperience } from "./learner-course-experience";
 
@@ -19,7 +19,7 @@ export default async function LearnerCoursePage({
 }: LearnerCoursePageProps) {
   const { courseId } = await params;
   const returnTo = `/academy/learn/${encodeURIComponent(courseId)}`;
-  const user = await requireChatGPTUser(returnTo);
+  const user = await requireCustomerUser(returnTo);
 
   return (
     <main className="academyPage academyLearnPage">

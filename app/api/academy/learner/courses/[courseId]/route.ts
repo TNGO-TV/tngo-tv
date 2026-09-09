@@ -18,6 +18,8 @@ type LearnerCourseRow = {
   outcomesJson: string;
   audience: string;
   prerequisites: string;
+  essentials: string;
+  recommendedTools: string;
   level: string;
   durationSeconds: number;
   academyChannelName: string;
@@ -76,8 +78,7 @@ type LearnerModule = {
       completedAt: string | null;
     };
     playback: null | {
-      available: false;
-      reason: "ACADEMY_SIGNED_PLAYBACK_NOT_CONFIGURED";
+      status: "request_required";
     };
   }>;
 };
@@ -97,7 +98,7 @@ export async function GET(request: Request, context: RouteContext) {
         SELECT course.programme_id AS id, programme.slug, programme.title,
                course.short_description AS shortDescription,
                course.description, course.outcomes_json AS outcomesJson,
-               course.audience, course.prerequisites, course.level,
+               course.audience, course.prerequisites, course.essentials, course.recommended_tools AS recommendedTools, course.level,
                course.access_model AS accessModel,
                course.price_minor AS priceMinor, course.currency,
                course.duration_seconds AS durationSeconds,
@@ -217,6 +218,7 @@ export async function GET(request: Request, context: RouteContext) {
           outcomes: safeStringArray(course.outcomesJson),
           audience: course.audience,
           prerequisites: course.prerequisites,
+          essentials: course.essentials, recommendedTools: course.recommendedTools,
           level: course.level,
           accessModel: course.accessModel,
           priceMinor: Number(course.priceMinor),
@@ -285,8 +287,7 @@ function modulesFromRows(rows: LearnerLessonRow[]) {
       },
       playback: hasProtectedVideo
         ? {
-            available: false,
-            reason: "ACADEMY_SIGNED_PLAYBACK_NOT_CONFIGURED",
+            status: "request_required",
           }
         : null,
     });

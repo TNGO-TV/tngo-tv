@@ -1,3 +1,5 @@
+import { AccountNavigation } from "./account/account-panel";
+
 type SiteHeaderProps = {
   home?: boolean;
 };
@@ -28,7 +30,7 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
           <a href={destination("events")}>Events</a>
         </nav>
         <div className="headActions">
-          <a className="join" href={destination("events")}>Join TNGO</a>
+          <AccountNavigation />
         </div>
       </header>
   );
