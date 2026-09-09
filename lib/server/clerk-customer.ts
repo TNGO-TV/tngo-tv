@@ -5,8 +5,14 @@ import { withCustomerContext } from "./customer-context";
 
 const CUSTOMER_ORIGINS = ["https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"];
 
+function isViewerPath(pathname: string) {
+  return ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname);
+}
+
 export function isCustomerPath(pathname: string) {
-  return pathname === "/api/v1/device-authorizations/approve" || /^\/(?:sign-in|sign-up|account|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|$)/.test(pathname)
+  return isViewerPath(pathname) || pathname === "/api/v1/device-authorizations/approve"
+    || /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(pathname)
+    || /^\/(?:sign-in|sign-up|account|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|$)/.test(pathname)
     || /^\/api\/(?:academy|account|studio|brand-studio|academy-studio)(?:\/|$)/.test(pathname);
 }
 
@@ -45,11 +51,27 @@ export async function handleCustomerAuthentication(
     return Response.json({ error: "ACCOUNT_ORIGIN_FORBIDDEN" }, { status: 403 });
   }
   const cookie = request.headers.get("cookie") ?? "";
-  const clerkSessionPresent = /(?:^|;\s*)__session(?:_[^=;]+)?=/.test(cookie)
+  const clerkCookiePresent = /(?:^|;\s*)__session(?:_[^=;]+)?=/.test(cookie);
+  const viewerPath = isViewerPath(url.pathname);
+  // These existing TV APIs reserve Authorization for opaque device tokens.
+  // Browser identity comes from Clerk cookies; device validation stays in D1.
+  if (viewerPath && !clerkCookiePresent) {
+    const response = await withCustomerContext({ user: null, clerkSessionPresent: false }, next);
+    const headers = new Headers(response.headers);
+    headers.set("cache-control", "private, no-store");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
+  const clerkSessionPresent = clerkCookiePresent
     || Boolean(request.headers.get("authorization"));
   try {
     const client = createClerkClient({ publishableKey: config.publishableKey, secretKey: config.secretKey });
-    const state = await client.authenticateRequest(request, {
+    let authenticationRequest = request;
+    if (viewerPath && request.headers.has("authorization")) {
+      const headers = new Headers(request.headers);
+      headers.delete("authorization");
+      authenticationRequest = new Request(request.url, { method: request.method, headers });
+    }
+    const state = await client.authenticateRequest(authenticationRequest, {
       authorizedParties: localDevelopment ? [url.origin] : CUSTOMER_ORIGINS,
       acceptsToken: "session_token",
     });

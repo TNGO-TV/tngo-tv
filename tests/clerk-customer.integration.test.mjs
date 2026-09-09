@@ -275,3 +275,66 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
     await asUser("user_brand", "brand@example.com", false, async () => assert.equal(await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_brand"), null));
   } finally { raw.close(); }
 });
+
+test("TV browser APIs use Clerk cookies and reject legacy identity and cross-origin writes", async () => {
+  const helpers = await load("lib/server/request.ts", { ...context, getD1: () => { throw new Error("browser must not query devices"); }, sha256Hex: () => "" });
+  const handler = await mockHandler();
+  for (const path of ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"]) {
+    assert.equal(handler.isCustomerPath(path), true);
+    const req = request(path, { cookie: "__session=test", "oai-authenticated-user-email": "old@example.com" });
+    const response = await handler.handleCustomerAuthentication(req, env, async () => Response.json(await helpers.requireViewer(req)));
+    const result = await response.json();
+    assert.equal(result.principal.userEmail, "viewer@example.com");
+    assert.equal(result.principal.authType, "browser");
+    const legacy = request(path, { "oai-authenticated-user-email": "owner@example.com" });
+    assert.equal((await handler.handleCustomerAuthentication(legacy, env, async () => (await helpers.requireViewer(legacy)).response)).status, 401);
+  }
+  for (const origin of [undefined, "https://evil.example", "https://tngotv.com"]) {
+    const req = new Request("https://tngotv.com/api/v1/progress", { method: "PUT", headers: { cookie: "__session=test", ...(origin ? { origin } : {}) } });
+    const response = await handler.handleCustomerAuthentication(req, env, async () => {
+      const auth = await helpers.requireViewer(req);
+      return auth.response ?? new Response(null, { status: 204 });
+    });
+    assert.equal(response.status, origin === "https://tngotv.com" ? 204 : 403);
+  }
+});
+
+test("TV device tokens retain database verification without being sent to Clerk", async () => {
+  const { createHash } = await import("node:crypto");
+  const sha256Hex = async (value) => createHash("sha256").update(value).digest("hex");
+  const token = "device_fixture_".padEnd(48, "x");
+  const hash = await sha256Hex(token);
+  let deviceActive = true;
+  let deviceReads = 0;
+  const db = { prepare(sql) { return { bind(...args) { return {
+    async first() {
+      deviceReads++;
+      assert.match(sql, /status = 'active' AND token_expires_at > \?/);
+      return deviceActive && args[0] === hash ? { id: "device_fixture", userEmail: "viewer@example.com" } : null;
+    }, async run() { return { meta: { changes: 1 } }; },
+  }; } }; } };
+  const helpers = await load("lib/server/request.ts", { ...context, getD1: () => db, sha256Hex });
+  const handler = await load("lib/server/clerk-customer.ts", { ...configuration, ...context, createClerkClient: () => { throw new Error("device-only request must not call Clerk"); } });
+  async function resolve(req, activeHandler = handler) {
+    return activeHandler.handleCustomerAuthentication(req, env, async () => {
+      const auth = await helpers.requireViewer(req);
+      return auth.response ?? Response.json(auth.principal);
+    });
+  }
+  const req = new Request("https://tngotv.com/api/v1/playback-sessions", { method: "POST", headers: { authorization: `Bearer ${token}`, "oai-authenticated-user-email": "old@example.com" } });
+  assert.equal((await (await resolve(req)).json()).authType, "device");
+  assert.equal(deviceReads, 1);
+  deviceActive = false;
+  assert.equal((await resolve(req)).status, 401);
+  deviceActive = true;
+  const mixed = request("/api/v1/catalog/home", { authorization: `Bearer ${token}`, cookie: "__session=test" });
+  const cookieHandler = await load("lib/server/clerk-customer.ts", { ...configuration, ...context, createClerkClient: () => ({
+    authenticateRequest: async (clerkRequest) => {
+      assert.equal(clerkRequest.headers.has("authorization"), false);
+      assert.equal(clerkRequest.headers.get("cookie"), "__session=test");
+      return { isAuthenticated: true, status: "signed-in", headers: new Headers(), toAuth: () => ({ userId: profile.id, sessionClaims: { iss: "https://clerk.tngotv.com", azp: "https://tngotv.com" } }) };
+    }, users: { getUser: async () => profile },
+  }) });
+  assert.equal((await resolve(mixed, cookieHandler)).status, 200);
+  assert.equal(mixed.headers.get("authorization"), `Bearer ${token}`);
+});

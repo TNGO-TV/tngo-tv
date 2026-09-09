@@ -80,3 +80,9 @@ The user confirmed the rendered signup form. At the account-reset inventory, the
 Automated validation passed Site identity, type-check, lint, production build and all 35 test files. The 15 Clerk integration cases include real SDK token verification and an actual migrated-SQLite permission matrix for explicit owner binding, cross-channel denial, read-only membership, instructor editing, exact account-ID matching and revoked membership. These checks do not replace signed-in browser acceptance of every workspace.
 
 All 27 existing migrations were applied to the local simulated D1 binding only, using the preview's placeholder database ID and `.wrangler/state` persistence. Local signup returns 200, the unauthenticated account-access API returns 401, and Studio redirects to sign-in. The owner subject is not yet configured: a real owner registration is the next acceptance step. Clerk production setup, hosted activation, live reset and publication remain pending; the public release is still Version 55.
+
+## Deferred signup follow-up
+
+The owner deferred signup while other work continues. Clerk cookie authentication now also covers the authenticated TV catalogue, playback-session and progress APIs. Their Authorization header remains reserved for existing opaque TV device tokens, verified against active, unexpired D1 device records. Device-only requests bypass Clerk network calls and cannot use legacy hosted browser identity. Browser mutations require same-origin evidence. The retired owner-only source endpoint also passes through Clerk authentication. Public media routes retain their existing publication/session controls.
+
+See `docs/account-cutover-checklist.md` for the remaining reset sequence, the separate playback-session revocation requirement and the email-keyed legacy viewing-history limitation. No production reset, owner assignment or publication was performed during this follow-up.
