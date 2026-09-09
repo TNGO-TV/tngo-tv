@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-type Area = "overview" | "courses" | "curriculum" | "review" | "instructors" | "marketing";
+type Area = "overview" | "uploads" | "courses" | "curriculum" | "review" | "instructors" | "marketing";
 type ChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
 type AcademyChannel = { id: string; slug: string; name: string };
@@ -109,7 +109,8 @@ type Payload = {
 const areas: Array<[Area, string, string]> = [
   ["overview", "Overview", "Readiness and workflow"],
   ["courses", "Courses", "Positioning and pricing"],
-  ["curriculum", "Curriculum", "Modules and lessons"],
+  ["curriculum", "Lessons & modules", "Arrange your course outline"],
+  ["uploads", "Uploads", "Cover, trailer and lesson videos"],
   ["review", "Review & publish", "Owner-controlled release"],
   ["instructors", "Instructor studios", "Verification and access"],
   ["marketing", "Marketing", "Brand opportunities"],
@@ -164,7 +165,7 @@ async function api(path: string, init?: RequestInit) {
   return payload;
 }
 
-export default function CourseStudio() {
+export default function CourseStudio({ previewAvailable = false }: { previewAvailable?: boolean }) {
   const [data, setData] = useState<Payload>(emptyPayload);
   const [area, setArea] = useState<Area>("overview");
   const [selectedCourseId, setSelectedCourseId] = useState("");
@@ -244,6 +245,7 @@ export default function CourseStudio() {
         {area === "overview" && <Overview data={data} setArea={setArea} />}
         {area === "courses" && <Courses data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} />}
         {area === "curriculum" && <Curriculum courses={data.courses} selected={selected} setSelected={setSelectedCourseId} modules={modules} lessons={lessons} perform={perform} working={working} />}
+        {area === "uploads" && <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />}
         {area === "review" && <Review selected={selected} modules={modules} lessons={lessons} isOwner={data.isOwner} commerce={data.commerce} perform={perform} working={working} />}
         {area === "instructors" && <Instructors data={data} perform={perform} working={working} />}
         {area === "marketing" && <Marketing data={data} perform={perform} working={working} />}
@@ -443,3 +445,22 @@ function Marketing({ data, perform, working }: { data: Payload; perform: Perform
 }
 
 function Empty({ title, copy }: { title: string; copy: string }) { return <div className="csEmpty"><b>◇</b><span><strong>{title}</strong><small>{copy}</small></span></div>; }
+
+function Uploads({ selected, lessons, previewAvailable, setArea }: { selected: Course | null; lessons: Lesson[]; previewAvailable: boolean; setArea: (area: Area) => void }) {
+  return <section className="csPanel csForm">
+    <header><div><p>COURSE MEDIA</p><h2>{selected?.title ?? "Choose a course first"}</h2></div></header>
+    <p>Each file has one destination. Course covers, trailers and lesson videos stay separate.</p>
+    {!selected && <button type="button" onClick={() => setArea("courses")}>Choose or create a course →</button>}
+    <div className="csFormGrid">
+      <article><h3>Course cover</h3><p>The image shown on the course card and introduction.</p><p className="csFootnote">Placeholder · course artwork upload is awaiting integration.</p></article>
+      <article><h3>Course trailer</h3><p>The introduction viewers watch before starting the lessons.</p><p className="csFootnote">Placeholder · trailer attachment and playback are awaiting integration.</p></article>
+    </div>
+    <article><h3>Lesson videos</h3><p>One video per lesson. Create and name the lessons before adding their media.</p>
+      {lessons.length ? <ol>{lessons.map((lesson) => <li key={lesson.id}>{lesson.title} · {lesson.lessonType === "video" ? "Video upload awaiting integration" : "Article — edit its text in Lessons & modules"}</li>)}</ol> : <p>No lessons have been added to this course.</p>}
+      <button type="button" onClick={() => setArea("curriculum")}>Open Lessons & modules →</button>
+    </article>
+    <article><h3>Essentials & Recommended Tools</h3><p>Add required preparation and optional equipment in your course details. These sections save with the course and populate its pages automatically.</p><button type="button" onClick={() => setArea("courses")}>Edit course details →</button></article>
+    {previewAvailable && <Link href="/academy/course-preview">Try the course layout with files from your computer →</Link>}
+    <p className="csFootnote">Live course-media upload is not enabled by these placeholders. A local preview does not upload, approve or publish a file.</p>
+  </section>;
+}
