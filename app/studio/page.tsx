@@ -229,6 +229,7 @@ export default function StudioPage() {
           <Link href="/studio/partners">Partner messages</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
           <Link href="/studio/channel-access">Channel access</Link>
+          <Link href="/studio/accounts">Accounts &amp; access</Link>
           <Link href="/channel-studio">Channel Studio</Link>
           <a href="#channels">Channels</a>
           <a href="#distribution">Distribution</a>

@@ -229,6 +229,11 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   const db = { prepare: (sql) => new Statement(sql) };
   insert("organizations", { id: "org_tngo", slug: "tngo", name: "TNGO", kind: "platform" });
   insert("organization_memberships", { id: "owner_membership", organization_id: "org_tngo", user_email: "owner@example.com", role: "owner", status: "active" });
+  insert("organizations", { id: "org_fixture_other", slug: "fixture-other", name: "Other fixture", kind: "platform" });
+  insert("organization_memberships", { id: "other_membership", organization_id: "org_fixture_other", user_email: "other@example.com", role: "owner", status: "active" });
+  for (const [id, expiry, status] of [["active", "2099-01-01T00:00:00Z", "active"], ["expired", "2000-01-01T00:00:00Z", "active"], ["revoked", "2099-01-01T00:00:00Z", "revoked"]]) {
+    insert("devices", { id, user_email: "viewer@example.com", device_identifier: id, token_hash: id, token_expires_at: expiry, status });
+  }
   for (const [id, type] of [["brand_a", "manufacturer"], ["brand_b", "manufacturer"], ["instructor_a", "instructor"]]) {
     insert("channels", { id, slug: id, name: id, organization_id: "org_tngo", channel_type: type, verification_status: "verified", publishing_status: "active" });
     insert("channel_studio_workspaces", { organization_id: "org_tngo", channel_id: id, status: "active" });
@@ -245,6 +250,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   const academy = await load("lib/server/academy-studio.ts", { ...context, ...helpers, ...brand, getD1: () => db });
   const studio = await load("lib/server/studio.ts", { ...context, ...helpers, getD1: () => db });
   const access = await load("app/api/account/access/route.ts", { ...context, ...helpers, ...brand, ...academy, ...studio });
+  const inventory = await load("app/api/studio/account-inventory/route.ts", { ...helpers, ...studio, getD1: () => db });
   async function checkAccess(accountType, workspaces) {
     const response = await access.GET(request("/api/account/access"));
     assert.equal(response.status, 200);
@@ -257,12 +263,19 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   const asUser = (id, email, owner, fn) => context.withCustomerContext({ user: { accountUserId: `clerk:${id}`, email, provider: "clerk", displayName: email, fullName: null }, clerkSessionPresent: true, canUseOwnerMembership: owner }, fn);
   try {
     await asUser("user_rogue", "owner@example.com", false, async () => {
+      assert.equal((await inventory.GET(request("/api/studio/account-inventory"))).status, 403);
       await checkAccess("Viewer", []);
       assert.equal(await brand.brandStudioAccessForEmail("owner@example.com", "clerk:user_rogue"), null);
       assert.equal(await academy.academyStudioAccessForIdentity("owner@example.com", "clerk:user_rogue"), null);
       assert.equal((await studio.requireStudioOwner(request("/api/studio/overview"))).response.status, 403);
     });
     await asUser("user_owner", "owner@example.com", true, async () => {
+      const response = await inventory.GET(request("/api/studio/account-inventory"));
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("cache-control"), "private, no-store");
+      const result = await response.json();
+      assert.deepEqual(result.counts, { organizationAccess: 1, owners: 1, channelAccess: 2, pendingInvitations: 0, activeDevices: 1, openDeviceApprovals: 0, activePlaybackSessions: 0, viewingHistory: 0, progressReceipts: 0, enrollments: 0, checkoutOrders: 0 });
+      assert.doesNotMatch(JSON.stringify(result), /@|token_hash|user_email/);
       await checkAccess("Platform owner", ["/studio", "/channel-studio", "/course-studio"]);
       assert.equal((await studio.requireStudioOwner(request("/api/studio/overview"))).response, null);
       assert.equal((await brand.brandStudioAccessForEmail("owner@example.com", "clerk:user_owner")).isOwner, true);
@@ -292,6 +305,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
     });
     await context.withCustomerContext({ user: null, clerkSessionPresent: false }, async () => {
       assert.equal((await access.GET(request("/api/account/access"))).status, 401);
+      assert.equal((await inventory.GET(request("/api/studio/account-inventory"))).status, 401);
     });
   } finally { raw.close(); }
 });
