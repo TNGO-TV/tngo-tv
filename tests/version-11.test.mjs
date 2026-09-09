@@ -249,12 +249,13 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     read("../app/manufacturers/official-media-library.css"),
   ]);
 
-  for (const target of ["watch", "creators", "shooting-sports", "events"]) {
+  assert.match(siteHeader, /href="\/watch"/);
+  for (const target of ["creators", "shooting-sports", "events"]) {
     assert.ok(siteHeader.includes(`destination("${target}")`), `${target} must use the route-safe destination helper`);
   }
   assert.match(siteHeader, /home \? "" : "\/"/);
-  assert.match(siteHeader, /const brandsDestination = home \? "#brands" : "\/manufacturers"/);
-  assert.match(siteHeader, /href=\{brandsDestination\}>Brands/);
+  assert.match(siteHeader, /const brandsDestination = "\/manufacturers"/);
+  assert.match(siteHeader, /href=\{brandsDestination\}[^>]*>Brands/);
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);

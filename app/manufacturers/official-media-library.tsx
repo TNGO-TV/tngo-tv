@@ -42,6 +42,9 @@ export function OfficialMediaLibrary({
   brandName: string;
   disclosure: string;
 }) {
+  const [libraryAttempt, setLibraryAttempt] = useState(0);
+  const [query, setQuery] = useState("");
+  const [sectionFilter, setSectionFilter] = useState("");
   const [library, setLibrary] = useState<LibraryResponse | null>(null);
   const [failed, setFailed] = useState(false);
   const [activeVideo, setActiveVideo] = useState<{ item: MediaItem; artwork: string | null } | null>(null);
@@ -100,7 +103,7 @@ export function OfficialMediaLibrary({
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, libraryAttempt]);
 
   useEffect(() => {
     if (!library || !window.location.hash) return;
@@ -118,6 +121,12 @@ export function OfficialMediaLibrary({
     document.body.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closePlayer();
+      if (event.key === "Tab") {
+        const controls = Array.from(document.querySelectorAll<HTMLElement>(".officialPlayer button:not(:disabled), .officialPlayer input:not(:disabled), .officialPlayer a[href]"));
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
@@ -227,8 +236,15 @@ export function OfficialMediaLibrary({
   }
 
   async function enterFullscreen() {
-    if (!playerStageRef.current?.requestFullscreen) return;
-    await playerStageRef.current.requestFullscreen();
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (playerStageRef.current?.requestFullscreen) await playerStageRef.current.requestFullscreen();
+      else {
+        const video = playerRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+        if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        else if (video) video.controls = true;
+      }
+    } catch { if (playerRef.current) playerRef.current.controls = true; }
   }
 
   const playerStatus = playerPhaseLabel(playerPhase);
@@ -237,7 +253,7 @@ export function OfficialMediaLibrary({
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
   const videoSections = useMemo(() => {
     const sections = new Map<string, MediaItem[]>();
-    for (const item of videos) {
+    for (const item of videos.filter(item => `${item.title} ${item.description}`.toLowerCase().includes(query.toLowerCase()) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter))) {
       const section = item.channelSection || item.collection || "Official films";
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
@@ -248,7 +264,7 @@ export function OfficialMediaLibrary({
         ? ["Archon in motion", "Control", "Versatility"]
         : [];
     return entries.sort(([left], [right]) => sectionRank(left, preferredOrder) - sectionRank(right, preferredOrder));
-  }, [slug, videos]);
+  }, [slug, videos, query, sectionFilter]);
 
   return (
     <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
@@ -265,8 +281,13 @@ export function OfficialMediaLibrary({
       </div>
 
       {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
-      {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable.</p>}
+      {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable. <button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
 
+      {library && <div className="discoveryFilter">
+        <label>Search films<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Film title or topic" /></label>
+        <label>Section<select value={sectionFilter} onChange={e => setSectionFilter(e.target.value)}><option value="">All sections</option>{[...new Set(videos.map(item => item.channelSection || item.collection || "Official films"))].map(section => <option key={section}>{section}</option>)}</select></label>
+        {videoSections.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); }}>Clear filters</button></div>}
+      </div>}
       {videoSections.map(([section, items], sectionIndex) => (
         <section className="officialFilmSection" id={sectionId(section)} key={section}>
           <header className="officialFilmSectionHead">
@@ -441,7 +462,8 @@ export function OfficialMediaLibrary({
                   <div className="officialPlayerError" role="status">
                     <span>Playback unavailable</span>
                     <strong>This film could not be loaded</strong>
-                    <p>Close the player and try again later.</p>
+                    <p>Check your connection and retry, or close this player to choose another film.</p>
+                    <button type="button" onClick={() => { setPlayerPhase("loading"); setPlayerCanPlay(false); setActiveVideo({ ...activeVideo }); }}>Retry film</button>
                   </div>
                 </>
               )}

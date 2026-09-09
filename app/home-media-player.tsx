@@ -34,7 +34,8 @@ export function HomeMediaPlayer({
 
   async function togglePlayback() {
     const video = videoRef.current;
-    if (!source || !video || failed) return;
+    if (!source || !video) return;
+    if (failed) { video.load(); setFailed(false); }
     if (!video.paused) {
       video.pause();
       return;
@@ -46,6 +47,7 @@ export function HomeMediaPlayer({
     } catch {
       setFailed(true);
       setPlaying(false);
+      setStarted(false);
     }
   }
 
@@ -64,11 +66,19 @@ export function HomeMediaPlayer({
   }
 
   async function enterFullscreen() {
-    if (stageRef.current?.requestFullscreen) await stageRef.current.requestFullscreen();
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (stageRef.current?.requestFullscreen) await stageRef.current.requestFullscreen();
+      else {
+        const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+        if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        else if (video) video.controls = true;
+      }
+    } catch { if (videoRef.current) videoRef.current.controls = true; }
   }
 
   const stateLabel = failed
-    ? "Playback is temporarily unavailable"
+    ? "Playback could not start. Retry, or choose another film below."
     : source
       ? "Ready when you are"
       : pendingLabel;
@@ -133,10 +143,10 @@ export function HomeMediaPlayer({
               className="homePlayerPlayCue"
               type="button"
               onClick={togglePlayback}
-              disabled={!source || failed}
-              aria-label={source ? `Play ${title}` : `${title}: ${pendingLabel}`}
+              disabled={!source}
+              aria-label={source ? `${failed ? "Retry" : "Play"} ${title}` : `${title}: ${pendingLabel}`}
             >
-              <i aria-hidden="true">▶</i><span>{source ? "Play" : "Soon"}</span>
+              <i aria-hidden="true">▶</i><span>{source ? failed ? "Retry" : "Play" : "Soon"}</span>
             </button>
           </div>
         )}

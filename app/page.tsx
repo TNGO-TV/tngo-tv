@@ -62,7 +62,7 @@ export default function Home() {
   const { accepted, accept } = useTngoAgeGate();
   const [channels, setChannels] = useState<FoundingBrandChannel[]>([]);
   const [socialProfiles, setSocialProfiles] = useState<Array<{ provider: string; label: string; profileUrl: string }>>([]);
-  const [channelState, setChannelState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [channelState, setChannelState] = useState<"loading" | "ready" | "empty" | "unavailable">("loading");
 
   useEffect(() => {
     let active = true;
@@ -74,7 +74,7 @@ export default function Home() {
       .then((result) => {
         if (!active) return;
         setChannels(result.channels);
-        setChannelState(result.channels.length === 4 ? "ready" : "unavailable");
+        setChannelState(result.channels.length > 0 ? "ready" : "empty");
       })
       .catch(() => active && setChannelState("unavailable"));
     fetch("/api/v1/tngo-socials", { cache: "no-store" })
@@ -172,9 +172,10 @@ export default function Home() {
       </section>
 
       <section className="channels" id="brands">
-        <Heading kicker="FOUR FOUNDING VERIFIED BRAND CHANNELS" title={<>Straight from<br />the source.</>} side="Official channels and TNGO editorial coverage are structurally and visibly separate." />
+        <Heading kicker="VERIFIED BRAND CHANNELS" title={<>Straight from<br />the source.</>} side="Official channels and TNGO editorial coverage are structurally and visibly separate." />
         {channelState === "loading" && <p className="channelStatus">Loading the founding brand channels…</p>}
-        {channelState === "unavailable" && <p className="channelStatus error">The founding brand channels are temporarily unavailable.</p>}
+        {channelState === "unavailable" && <p className="channelStatus error">The founding brand channels are temporarily unavailable. <Link href="/manufacturers">Try the channel directory</Link></p>}
+        {channelState === "empty" && <p className="channelStatus">No official channels are available yet. <a href="/academy">Explore Academy</a></p>}
         {channelState === "ready" && (
           <div className="channelGrid">
             {channels.map((channel) => (

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function ManufacturerChannelsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const channels = await getVerifiedFoundingBrandChannels();
+  const channels = await getVerifiedFoundingBrandChannels().catch(() => []);
   return (
     <>
       <AgeGateBoundary />

@@ -1054,3 +1054,12 @@
     animation: none;
   }
 }
+
+@media (max-width: 650px) {
+  .officialPlayerControls { grid-template-columns: 44px minmax(0, 1fr) auto auto; padding: 8px; }
+  .officialPlayerControls button:last-child { display: block; }
+  .officialPlayerControls time { grid-row: 2; grid-column: 1 / -1; font-size: 12px; }
+  .officialPlayerControls input { width: 100%; min-width: 0; }
+  .officialPlayerError button { min-height: 44px; padding: 10px 18px; }
+  .officialPlayer { overflow-y: auto; max-height: calc(100dvh - 20px); }
+}

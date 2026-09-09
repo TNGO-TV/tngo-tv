@@ -23,8 +23,10 @@ Sources: [Clerk testing workflow](https://clerk.com/docs/guides/development/test
 
 ## Provider and release findings
 
+Subsequent approved production setup: see `docs/clerk-production-connection.md` and `docs/release-evidence-20260909-followup.md`. The instance exists; DNS and Google configuration remain pending. Creation does not need repeating or another approval.
+
 - Dedicated app remains `app_3J5FDk6kQfWbfofchl1ZticbuWz`; development instance `ins_3J5FDnRKlX7UDTthUaMLtFKLLA1`.
-- Authenticated `clerk deploy status`: `not_started`, no production instance, no domain, no production DNS records yet. The CLI explicitly requires an interactive `clerk deploy` to create/configure production.
+- Production creation is complete and explicitly approved. Current instance `ins_3J5qUMgwc0DpFAylSOPf0YXvYw4` reports `domain_pending`; DNS, SSL, mail and Google remain pending.
 - Sites environment revision 12 has no Clerk keys or activation/owner binding. Development keys were not installed as production credentials.
 - Existing hosted Stream account/customer configuration is visible, but the Stream API token is write-only and unavailable for local retrieval. The Cloudflare CLI has no authenticated session. Therefore no real video upload, processing, review or authorized playback is claimed in this acceptance run. The hosted token was preserved.
 - Missing Stream configuration now returns actionable HTTP 503 before reserving an upload, with regression coverage. This is an application behavior test, not a provider upload.

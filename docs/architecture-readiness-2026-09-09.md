@@ -14,7 +14,7 @@ Course Studio now has working private trailer/lesson uploads, processing status,
 
 | Area | Implemented | Still required before launch acceptance |
 | --- | --- | --- |
-| Identity | Dedicated TNGO Clerk development configuration; real browser signup, password sign-in, verification and sign-out passed | Production instance/domain/live keys, approved production owner binding and hosted acceptance |
+| Identity | Dedicated TNGO Clerk development configuration; real browser signup, password sign-in, verification and sign-out passed | Production instance created; domain verification/live keys, Google OAuth, approved production owner binding and hosted acceptance pending |
 | Privileges | Owner, scoped channel roles, instructor scope, revocation checks and account workspace links; real development sessions tested against isolated local grants | Production-grant acceptance after identity activation |
 | Course structure | Course details, ordered modules/lessons, article lessons, next-lesson navigation | Walkthrough usability acceptance with actual course data |
 | Course resources | Essentials and optional tools saved in Course Studio, reviewed and shown on pages | Populate actual instructor-supplied content |
