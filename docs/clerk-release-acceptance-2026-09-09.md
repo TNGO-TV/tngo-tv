@@ -23,6 +23,8 @@ Sources: [Clerk testing workflow](https://clerk.com/docs/guides/development/test
 
 ## Provider and release findings
 
+Subsequent approved production setup: see `docs/clerk-production-connection.md`. The instance now exists; DNS and Google configuration remain pending. The earlier not-started/approval observations below are historical.
+
 - Dedicated app remains `app_3J5FDk6kQfWbfofchl1ZticbuWz`; development instance `ins_3J5FDnRKlX7UDTthUaMLtFKLLA1`.
 - Authenticated `clerk deploy status`: `not_started`, no production instance, no domain, no production DNS records yet. The CLI explicitly requires an interactive `clerk deploy` to create/configure production.
 - Sites environment revision 12 has no Clerk keys or activation/owner binding. Development keys were not installed as production credentials.

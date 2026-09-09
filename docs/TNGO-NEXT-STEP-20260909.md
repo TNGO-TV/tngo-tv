@@ -1,5 +1,7 @@
 # TNGO TV next-step checkpoint — 9 September 2026
 
+**Latest update:** Production Clerk instance has now been created with explicit user approval. Read `docs/clerk-production-connection.md` first: it supersedes the not-started status and approval blocker below, and records the exact pending DNS and Google configuration. Public release remains unchanged.
+
 ## Resume here
 
 Continue the existing application in `/srv/ammosync/workspaces/tngo-tv-current`. Do not rebuild pricing, covers, private media or moderation. Preserve `.openai/hosting.json`, D1 `DB`, R2 `BUCKET`, publication decisions and Stripe test-only mode. Do not touch AmmoSync or LOKD.
