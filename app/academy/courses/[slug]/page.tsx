@@ -1,3 +1,4 @@
+import { CourseVideo } from "../../course-video";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -110,6 +111,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
         </aside>
       </section>
 
+      {course.hasTrailer && <section className="academyCurriculum"><h2>Course trailer</h2><CourseVideo title={`${course.title} — trailer`} endpoint={`/api/academy/trailers/${encodeURIComponent(course.slug)}`} /></section>}
       <section className="academyCurriculum" aria-labelledby="academy-curriculum-heading">
         <div className="academySectionHead">
           <div><p className="eyebrow red">COURSE OUTLINE</p><h2 id="academy-curriculum-heading">Published lessons.</h2></div>

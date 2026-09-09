@@ -81,21 +81,18 @@ test("article lessons render as text and progress writes carry retry and optimis
   assert.match(experience, /Each update checks the latest lesson version\./);
 });
 
-test("video lessons disclose unavailable protected playback without exposing media access", async () => {
+test("video lessons request gated playback without embedding media credentials", async () => {
   const experience = await read(
     "../app/academy/learn/[courseId]/learner-course-experience.tsx",
   );
 
   assert.match(experience, /selectedLesson\.lessonType === "video"/);
-  assert.match(experience, /Video playback is not available yet\./);
-  assert.match(
-    experience,
-    /You can browse the course outline while this video is unavailable\./,
-  );
+  assert.match(experience, /<CourseVideo/);
+  assert.match(experience, /lessons\/\$\{encodeURIComponent\(selectedLesson.id\)\}\/playback/);
   assert.doesNotMatch(experience, /<video|<source|videoAssetId|assetId|playbackUrl|signedUrl|\.src\s*=/);
   assert.match(
     experience,
-    /selectedLesson\.lessonType === "article" && selectedLesson\.articleBody && \([\s\S]*?<LessonProgressControls/,
+    /selectedLesson\.lessonType === "video" && playableLessonId === selectedLesson\.id[\s\S]*?<LessonProgressControls/,
   );
 });
 
@@ -107,7 +104,7 @@ test("library cards continue into the protected learner route and responsive sty
 
   assert.match(components, /learnerCoursePath\(course\.id\)/);
   assert.match(components, /"\/academy\/learn\/" \+ encodeURIComponent\(courseId\)/);
-  assert.match(components, /Paid or invitation access is unavailable/);
+  assert.doesNotMatch(components, /Paid or invitation access is unavailable/);
   for (const className of [
     "academyEnrollment",
     "academyLearnHero",

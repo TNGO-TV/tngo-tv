@@ -202,7 +202,7 @@ test("machine and owner routes deny unauthorized work before touching jobs", asy
   let runs = 0;
   const deps = {
     ...auth, env: { TNGO_MEDIA_RECOVERY_TOKEN: "a".repeat(64) },
-    getD1: () => { runs++; return {}; }, recoverMediaJobs: async () => ({ checked: 0 }), mediaRecoveryHealth: async () => ({}),
+    getD1: () => { runs++; return {}; }, recoverMediaJobs: async () => ({ checked: 0 }), recoverAcademyMedia: async () => ({ checked: 0 }), mediaRecoveryHealth: async () => ({}),
     apiError: (code, message, status) => Response.json({ code, message }, { status }),
     requireStudioOwner: async (req, options) => {
       if (req.headers.get("x-test-owner") !== "yes") return { response: new Response(null, { status: 403 }) };

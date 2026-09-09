@@ -78,8 +78,7 @@ type LearnerModule = {
       completedAt: string | null;
     };
     playback: null | {
-      available: false;
-      reason: "ACADEMY_SIGNED_PLAYBACK_NOT_CONFIGURED";
+      status: "request_required";
     };
   }>;
 };
@@ -288,8 +287,7 @@ function modulesFromRows(rows: LearnerLessonRow[]) {
       },
       playback: hasProtectedVideo
         ? {
-            available: false,
-            reason: "ACADEMY_SIGNED_PLAYBACK_NOT_CONFIGURED",
+            status: "request_required",
           }
         : null,
     });

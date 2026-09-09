@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CourseMediaPanel } from "./course-media-panel";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Area = "overview" | "uploads" | "courses" | "curriculum" | "review" | "instructors" | "marketing";
@@ -245,7 +246,7 @@ export default function CourseStudio({ previewAvailable = false }: { previewAvai
         {area === "overview" && <Overview data={data} setArea={setArea} />}
         {area === "courses" && <Courses data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} />}
         {area === "curriculum" && <Curriculum courses={data.courses} selected={selected} setSelected={setSelectedCourseId} modules={modules} lessons={lessons} perform={perform} working={working} />}
-        {area === "uploads" && <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />}
+        {area === "uploads" && (selected ? <CourseMediaPanel key={selected.id} course={selected} lessons={lessons} isOwner={data.isOwner} onChanged={load} /> : <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />)}
         {area === "review" && <Review selected={selected} modules={modules} lessons={lessons} isOwner={data.isOwner} commerce={data.commerce} perform={perform} working={working} />}
         {area === "instructors" && <Instructors data={data} perform={perform} working={working} />}
         {area === "marketing" && <Marketing data={data} perform={perform} working={working} />}

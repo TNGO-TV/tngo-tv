@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CourseVideo } from "../../course-video";
 import {
   useCallback,
   useEffect,
@@ -32,8 +33,7 @@ type LearnerLesson = {
   position: number;
   progress: LessonProgress;
   playback: null | {
-    available: false;
-    reason: "ACADEMY_SIGNED_PLAYBACK_NOT_CONFIGURED";
+    status: "request_required";
   };
 };
 
@@ -110,6 +110,7 @@ export function LearnerCourseExperience({
   const [payload, setPayload] = useState<LearnerCoursePayload | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState("");
   const [section, setSection] = useState<"outline" | "essentials" | "tools">("outline");
+  const [playableLessonId, setPlayableLessonId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -284,14 +285,7 @@ export function LearnerCourseExperience({
                 </div>
               )
             ) : selectedLesson.lessonType === "video" ? (
-              <div className="academyPlaybackUnavailable">
-                <span aria-hidden="true">▶</span>
-                <div>
-                  <b>PROTECTED VIDEO</b>
-                  <h3>Video playback is not available yet.</h3>
-                  <p>You can browse the course outline while this video is unavailable.</p>
-                </div>
-              </div>
+              <CourseVideo key={selectedLesson.id} onReady={() => setPlayableLessonId(selectedLesson.id)} title={selectedLesson.title} endpoint={`/api/academy/learner/courses/${encodeURIComponent(payload.course.id)}/lessons/${encodeURIComponent(selectedLesson.id)}/playback`} />
             ) : (
               <div className="academyLessonUnavailable">
                 <b>LESSON FORMAT UNAVAILABLE</b>
@@ -299,7 +293,7 @@ export function LearnerCourseExperience({
               </div>
             )}
 
-            {selectedLesson.lessonType === "article" && selectedLesson.articleBody && (
+            {((selectedLesson.lessonType === "article" && selectedLesson.articleBody) || (selectedLesson.lessonType === "video" && playableLessonId === selectedLesson.id)) && (
               <LessonProgressControls
                 key={selectedLesson.id + ":" + selectedLesson.progress.version}
                 courseId={payload.course.id}

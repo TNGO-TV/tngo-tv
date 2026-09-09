@@ -1,0 +1,139 @@
+import { getD1 } from "../../db";
+import { MEDIA_UPLOAD_MAX_BYTES, isAcceptedVideo, safeFilename } from "../domain/media-intake";
+import { sha256Hex } from "./crypto";
+import { assertStreamProviderConfigured, createDirectStreamUpload, getStreamVideo, createStreamPlaybackToken, streamSignedHlsUrl } from "./cloudflare-stream";
+import { AcademyStudioInputError } from "./academy-studio";
+
+export type AcademyMedia = {
+  id: string; course_id: string; lesson_id: string | null; purpose: "trailer" | "lesson";
+  asset_id: string; account_user_id: string; request_sha256: string; filename: string;
+  byte_size: number; mime_type: string; rights_owner: string; music_rights: string;
+  provider_asset_id: string | null; upload_url: string | null; expires_at: string;
+  status: string; version: number; reviewed_by: string | null; reviewed_at: string | null; review_notes: string | null;
+};
+function fail(code: string, message: string, status = 409): never { throw new AcademyStudioInputError(code, message, status); }
+export function academyMediaView(row: AcademyMedia, includeUploadUrl = false) {
+  return { id: row.id, purpose: row.purpose, lessonId: row.lesson_id, filename: row.filename,
+    byteSize: row.byte_size, status: row.status, version: row.version, expiresAt: row.expires_at,
+    reviewNotes: row.review_notes,
+    ...(includeUploadUrl && row.status === "uploading" && row.expires_at > new Date().toISOString() ? { uploadUrl: row.upload_url } : {}) };
+}
+export async function findAcademyMedia(courseId: string, uploadId: string) {
+  return getD1().prepare("SELECT * FROM academy_media_uploads WHERE organization_id='org_tngo' AND course_id=? AND id=? LIMIT 1").bind(courseId, uploadId).first<AcademyMedia>();
+}
+export async function startAcademyMedia(courseId: string, actor: string, accountUserId: string, courseVersion: number, input: Record<string, unknown>) {
+  const purpose = input.purpose;
+  const lessonId = purpose === "lesson" && typeof input.lessonId === "string" ? input.lessonId : null;
+  const filename = safeFilename(typeof input.filename === "string" ? input.filename : "");
+  const mimeType = typeof input.mimeType === "string" ? input.mimeType : "";
+  const bytes = Number(input.byteSize);
+  const key = typeof input.idempotencyKey === "string" ? input.idempotencyKey : "";
+  const rightsOwner = typeof input.rightsOwner === "string" ? input.rightsOwner.trim() : "";
+  if (!accountUserId || !["trailer", "lesson"].includes(String(purpose)) || (purpose === "lesson" && !lessonId)
+    || !/^[A-Za-z0-9_-]{16,100}$/.test(key) || !filename || !isAcceptedVideo(filename, mimeType)
+    || !Number.isSafeInteger(bytes) || bytes < 1 || bytes > MEDIA_UPLOAD_MAX_BYTES
+    || rightsOwner.length < 2 || rightsOwner.length > 200 || input.rightsConfirmed !== true
+    || !["none", "owned", "licensed"].includes(String(input.musicRights))) {
+    fail("ACADEMY_MEDIA_INPUT_INVALID", "Choose a video destination, valid file and confirmed video/music rights.", 400);
+  }
+  const hash = await sha256Hex(JSON.stringify({ courseId, lessonId, purpose, filename, mimeType, bytes, rightsOwner, musicRights: input.musicRights }));
+  const db = getD1();
+  const prior = await db.prepare("SELECT * FROM academy_media_uploads WHERE organization_id='org_tngo' AND account_user_id=? AND idempotency_key=? LIMIT 1").bind(accountUserId, key).first<AcademyMedia>();
+  if (prior) {
+    if (prior.request_sha256 !== hash) fail("ACADEMY_MEDIA_REQUEST_CONFLICT", "This upload request belongs to different file details.");
+    return academyMediaView(prior, true);
+  }
+  if (lessonId && !await db.prepare("SELECT 1 FROM academy_lessons WHERE organization_id='org_tngo' AND course_id=? AND episode_id=? AND lesson_type='video' AND status IN ('draft','ready')").bind(courseId, lessonId).first()) fail("ACADEMY_MEDIA_LESSON_INVALID", "Choose a video lesson in this draft course.", 404);
+  assertStreamProviderConfigured();
+  const id = `academy_upload_${crypto.randomUUID()}`;
+  const asset = `asset_${crypto.randomUUID()}`;
+  const now = new Date().toISOString();
+  const expiry = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
+  await db.batch([
+    db.prepare("INSERT INTO media_assets (id,organization_id,kind,status,archive_provider,video_provider,stream_access_policy,filename,mime_type,byte_size,created_by,created_at,updated_at) VALUES (?,'org_tngo','video','initiated','cloudflare_stream','cloudflare_stream','unverified',?,?,?,?,?,?)").bind(asset,filename,mimeType,bytes,actor,now,now),
+    db.prepare(`INSERT INTO academy_media_uploads (id,organization_id,course_id,lesson_id,purpose,asset_id,account_user_id,created_by,idempotency_key,request_sha256,filename,byte_size,mime_type,rights_owner,music_rights,expires_at,created_at,updated_at)
+      VALUES (?,'org_tngo',(SELECT programme_id FROM academy_courses WHERE programme_id=? AND organization_id='org_tngo' AND status='draft' AND version=?),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,courseId,courseVersion,lessonId,purpose,asset,accountUserId,actor,key,hash,filename,bytes,mimeType,rightsOwner,input.musicRights,expiry,now,now),
+  ]);
+  // Reservation precedes the provider call. An ambiguous provider failure leaves
+  // provisioning for owner investigation; never retry creation automatically.
+  const direct = await createDirectStreamUpload({ assetId: asset, filename, mimeType, byteSize: bytes, expiresAt: expiry });
+  await db.batch([
+    db.prepare("UPDATE academy_media_uploads SET provider_asset_id=?,upload_url=?,status='uploading',updated_at=?,version=version+1 WHERE id=? AND status='provisioning'").bind(direct.uid,direct.uploadUrl,now,id),
+    db.prepare("UPDATE media_assets SET provider_asset_id=?,status='uploading',updated_at=? WHERE id=? AND organization_id='org_tngo'").bind(direct.uid,now,asset),
+  ]);
+  const row = await findAcademyMedia(courseId,id);
+  if (!row) fail("ACADEMY_MEDIA_UNAVAILABLE", "The upload could not be read.", 503);
+  return academyMediaView(row,true);
+}
+
+export async function refreshAcademyMedia(row: AcademyMedia) {
+  if (row.status !== "uploading" || !row.provider_asset_id) return academyMediaView(row);
+  const video = await getStreamVideo(row.provider_asset_id);
+  if (video.uid !== row.provider_asset_id || video.meta?.tngoAssetId !== row.asset_id || video.requireSignedURLs !== true) fail("ACADEMY_MEDIA_PROVIDER_MISMATCH", "This video's identity or privacy settings require an owner review.");
+  if (video.status?.state === "error") {
+    await getD1().prepare("UPDATE academy_media_uploads SET status='failed',upload_url=NULL,version=version+1,updated_at=? WHERE id=? AND status='uploading' AND version=?").bind(new Date().toISOString(),row.id,row.version).run();
+    return academyMediaView({ ...row, status:"failed", version:row.version+1 });
+  }
+  if (!video.readyToStream || video.status?.state !== "ready") {
+    await getD1().prepare("UPDATE academy_media_uploads SET updated_at=? WHERE id=? AND status='uploading'").bind(new Date().toISOString(),row.id).run();
+    return academyMediaView(row,true);
+  }
+  const now = new Date().toISOString();
+  await getD1().prepare("UPDATE academy_media_uploads SET status='quarantined',upload_url=NULL,version=version+1,updated_at=? WHERE id=? AND status='uploading' AND version=?").bind(now,row.id,row.version).run();
+  const current = await findAcademyMedia(row.course_id,row.id);
+  if (!current) fail("ACADEMY_MEDIA_UNAVAILABLE", "The upload could not be read.", 503);
+  return academyMediaView(current);
+}
+export async function previewAcademyMedia(row: AcademyMedia) {
+  if (!["quarantined", "approved"].includes(row.status) || !row.provider_asset_id) fail("ACADEMY_MEDIA_NOT_READY", "Wait for processing before opening the private preview.");
+  const token = await createStreamPlaybackToken(row.provider_asset_id);
+  return { manifestUrl: streamSignedHlsUrl(token) };
+}
+export async function reviewAcademyMedia(row: AcademyMedia, actor: string, decision: string, notes: string, expectedVersion: number) {
+  if (row.status !== "quarantined" || row.version !== expectedVersion || !["approve","reject"].includes(decision)
+    || notes.trim().length < 10 || notes.length > 2000) fail("ACADEMY_MEDIA_REVIEW_INVALID", "Review the current quarantined video and record a decision with notes.");
+  const now = new Date().toISOString();
+  const result = await getD1().prepare("UPDATE academy_media_uploads SET status=?,reviewed_by=?,reviewed_at=?,review_notes=?,version=version+1,updated_at=? WHERE id=? AND status='quarantined' AND version=?").bind(decision === "approve" ? "approved" : "rejected",actor,now,notes.trim(),now,row.id,expectedVersion).run();
+  if (Number(result.meta.changes) !== 1) fail("ACADEMY_MEDIA_VERSION_CONFLICT", "This review changed. Refresh before trying again.");
+  return { reviewed: true };
+}
+
+export async function attachAcademyMedia(row: AcademyMedia, actor: string, expectedCourseVersion: number, expectedLessonVersion: number) {
+  if (row.status !== "approved" || !row.provider_asset_id || !Number.isSafeInteger(expectedCourseVersion)) fail("ACADEMY_MEDIA_NOT_APPROVED", "Only an approved video can be attached to the current draft.");
+  const video = await getStreamVideo(row.provider_asset_id);
+  if (video.uid !== row.provider_asset_id || video.meta?.tngoAssetId !== row.asset_id || !video.readyToStream || video.status?.state !== "ready" || video.requireSignedURLs !== true) fail("ACADEMY_MEDIA_PROVIDER_MISMATCH", "Verify this video's identity, processing and privacy settings before attachment.");
+  const db = getD1();
+  const now = new Date().toISOString();
+  const mutation = `academy_mutation_${crypto.randomUUID()}`;
+  const lessonVersion = Number.isSafeInteger(expectedLessonVersion) ? expectedLessonVersion : 0;
+  const statements = [
+    db.prepare(`UPDATE academy_courses SET trailer_asset_id=CASE WHEN ?='trailer' THEN ? ELSE trailer_asset_id END,
+      updated_by=?,updated_at=?,last_mutation_id=?,version=version+1
+      WHERE organization_id='org_tngo' AND programme_id=? AND status='draft' AND version=?
+        AND EXISTS (SELECT 1 FROM academy_media_uploads u WHERE u.id=? AND u.course_id=academy_courses.programme_id AND u.status='approved' AND u.version=?)
+        AND (? IS NULL OR EXISTS (SELECT 1 FROM academy_lessons l WHERE l.episode_id=? AND l.course_id=academy_courses.programme_id AND l.version=? AND l.lesson_type='video' AND l.status IN ('draft','ready')))`)
+      .bind(row.purpose,row.asset_id,actor,now,mutation,row.course_id,expectedCourseVersion,row.id,row.version,row.lesson_id,row.lesson_id,lessonVersion),
+    db.prepare(`UPDATE media_assets SET status='ready',stream_access_policy='signed_required',updated_at=? WHERE id=? AND organization_id='org_tngo'
+      AND provider_asset_id=? AND EXISTS (SELECT 1 FROM academy_courses WHERE programme_id=? AND last_mutation_id=?)`)
+      .bind(now,row.asset_id,row.provider_asset_id,row.course_id,mutation),
+  ];
+  if (row.lesson_id) statements.push(
+    db.prepare(`UPDATE academy_lessons SET video_asset_id=?,status='ready',updated_by=?,updated_at=?,version=version+1 WHERE episode_id=? AND course_id=? AND version=?
+      AND EXISTS (SELECT 1 FROM academy_courses WHERE programme_id=? AND last_mutation_id=?)`).bind(row.asset_id,actor,now,row.lesson_id,row.course_id,lessonVersion,row.course_id,mutation),
+    db.prepare(`UPDATE episodes SET status='ready',updated_at=?,version=version+1 WHERE id=? AND programme_id=?
+      AND EXISTS (SELECT 1 FROM academy_courses WHERE programme_id=? AND last_mutation_id=?)`).bind(now,row.lesson_id,row.course_id,row.course_id,mutation),
+  );
+  const results = await db.batch(statements);
+  if (results.some((result) => Number(result.meta.changes) !== 1)) fail("ACADEMY_MEDIA_ATTACHMENT_CONFLICT", "The draft changed. Refresh before attaching this video.");
+  return { attached: true, courseVersion: expectedCourseVersion + 1 };
+}
+
+/** Bounded provider reads; the existing recovery caller owns machine auth. */
+export async function recoverAcademyMedia() {
+  const rows=await getD1().prepare("SELECT * FROM academy_media_uploads WHERE status='uploading' AND provider_asset_id IS NOT NULL ORDER BY updated_at,id LIMIT 3").all<AcademyMedia>();
+  const results=await Promise.allSettled(rows.results.map(async(row)=>{
+    try { return await refreshAcademyMedia(row); }
+    finally { await getD1().prepare("UPDATE academy_media_uploads SET updated_at=? WHERE id=? AND status='uploading'").bind(new Date().toISOString(),row.id).run(); }
+  }));
+  return { checked:results.length, quarantined:results.filter((item)=>item.status==="fulfilled"&&item.value.status==="quarantined").length, errors:results.filter((item)=>item.status==="rejected").length };
+}

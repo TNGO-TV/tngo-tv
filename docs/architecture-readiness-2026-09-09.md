@@ -8,7 +8,7 @@ Requested by the owner for the website walkthrough. This is an implementation in
 
 The four owner-supplied class entries can be selected. Covers, trailers and each lesson video have distinct file slots. Selected files use temporary browser object URLs; there is no upload request, saved enrollment, fake payment or simulated publication. Changing classes preserves their local selections until refresh/navigation clears them. Replaced files and unmounted previews release their object URLs. Firearms 101 uses the supplied topics; other lesson titles are explicit placeholders.
 
-Course Studio has an Uploads section describing each destination, links to course details and lesson organisation, and a development-only link to the preview. It does not expose pretend working upload buttons for unimplemented course-media integrations.
+Course Studio now has working private trailer/lesson uploads, processing status, owner review and draft attachment for selected courses. The separate development preview remains a layout-only sandbox. See `docs/academy-media-architecture.md` for exact behavior and limits.
 
 ## Current readiness
 
@@ -20,8 +20,8 @@ Course Studio has an Uploads section describing each destination, links to cours
 | Course resources | Essentials and optional tools saved in Course Studio, reviewed and shown on pages | Populate actual instructor-supplied content |
 | Review and publication | Draft/review/owner-release workflow, permission and version checks | Verify end-to-end with the finished media integration |
 | Course covers | Separate, labelled local preview slot | Dedicated approved artwork upload/assignment |
-| Course trailers | Schema field and local preview slot | Scoped upload/assignment, review integrity, private preview and approved public playback |
-| Lesson video | Private lesson metadata and local preview slots | Dedicated protected upload, ready-state binding, signed enrolled playback and video progress |
+| Course trailers | Private upload, owner review, draft attachment, snapshot binding and published signed playback | Real provider/browser acceptance and emergency revocation |
+| Lesson video | Private upload, reviewed ready-state binding, enrolled signed playback and learner progress controls | Real provider/browser acceptance, cross-session transfer resume and archive retention |
 | General media | Existing owner/channel upload and processing recovery | Verify provider settings, interrupted transfer and processing with real files; do not substitute public channel uploads for private course lessons |
 | Payments | Existing test-only Academy checkout foundations | Creator fee design/integration, refund terms and verified payment-gated application flow; no live charging |
 | Moderation | Human publication control and account privileges | Automated screening provider, quarantined results, flags/timestamps, review decisions, reporting and replacement-media checks |

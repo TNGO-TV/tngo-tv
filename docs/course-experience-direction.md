@@ -10,8 +10,8 @@ The layout uses the existing dark TNGO palette, restrained red actions and large
 
 - Essentials and Recommended Tools now have dedicated plain-text fields in Course Studio (3,000 characters each). Their approved values populate public course details and learner sections. No equipment is generated or recommended automatically.
 - Essentials holds required materials/preparation separately from prerequisites. Recommended Tools holds optional equipment; both preserve line breaks without accepting embedded HTML.
-- Trailer upload assignment, private preview and approved course-page playback remain incomplete; see the walkthrough document.
-- The existing learner video implementation still rejects unavailable playback. The new layout does not unlock media, fabricate playback URLs or claim the video service is complete.
+- Trailer and lesson upload assignment, private review preview and approved playback are now implemented; see `docs/academy-media-architecture.md`. Live provider/browser acceptance remains pending.
+- The learner player now requests access-checked signed playback. It shows a recoverable error when media is unavailable and never bypasses enrollment or review gates.
 - The proposed one-time USD 10 creator fee, bot protection, automated moderation and review queue are not implemented or activated by this visual change. Stripe remains test-only.
 - Human editorial approval remains required for publication. The intended moderation sequence is private upload, processing/screening, course-fit checks, owner decision and approved publication; replacing approved content requires fresh review.
 - Policies should refer to relevant law enforcement authorities internationally. Payment references can assist an investigation; payment is not proof of identity, and records must be handled responsibly.

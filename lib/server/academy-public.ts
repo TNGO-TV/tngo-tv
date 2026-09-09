@@ -27,6 +27,7 @@ export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
   prerequisites: string;
   essentials: string;
   recommendedTools: string;
+  hasTrailer: boolean;
   modules: Array<{
     id: string;
     title: string;
@@ -187,13 +188,13 @@ export async function getPublishedAcademyCourse(
 
   const courseMeta = await getD1()
     .prepare(`
-      SELECT outcomes_json AS outcomesJson, audience, prerequisites, essentials, recommended_tools AS recommendedTools
+      SELECT outcomes_json AS outcomesJson, audience, prerequisites, essentials, recommended_tools AS recommendedTools, trailer_asset_id AS trailerAssetId
       FROM academy_courses
       WHERE organization_id = 'org_tngo' AND programme_id = ? AND status = 'published'
       LIMIT 1
     `)
     .bind(row.id)
-    .first<{ outcomesJson: string; audience: string; prerequisites: string; essentials: string; recommendedTools: string }>();
+    .first<{ outcomesJson: string; audience: string; prerequisites: string; essentials: string; recommendedTools: string; trailerAssetId: string | null }>();
 
   const lessonRows = await getD1()
     .prepare(`
@@ -266,6 +267,7 @@ export async function getPublishedAcademyCourse(
     prerequisites: courseMeta?.prerequisites ?? "",
     essentials: courseMeta?.essentials ?? "",
     recommendedTools: courseMeta?.recommendedTools ?? "",
+    hasTrailer: Boolean(courseMeta?.trailerAssetId),
     modules: [...moduleMap.values()],
   };
 }
