@@ -12,3 +12,8 @@ Read Legal CURRENT-HANDOFF.md and IMPLEMENTATION-HANDOFF.md. These corrections u
 - Your proposed acceptance/versioning, separate complaints processes, actual contacts and data/cookie assessment remain work for approval and implementation, not completed product features. No optional tracking consent, retention schedule or legal efficacy is certified here.
 
 The simple document list remains `docs/legal-document-list.md` in the TNGO repository. Drafting can proceed without an architecture pack. Preserve separate entities and do not import AmmoSync or LOKD terms into TNGO.
+
+
+## Later same-day update
+
+Production Clerk authentication and explicit verified owner binding are now live in Version 59. Real authorized production session, owner/Studio access and sign-out were verified; Google intentionally remains test-user-only. The earlier zero-user and pending-activation statements above are historical. Public Academy still has no published courses. A clearly labelled private technical draft/reservation was created for acceptance, but Stream provisioning failed before any upload address or bytes transfer. No encode, human approval or private playback is certified. Billing remains test-only and all Legal drafts remain unapproved.

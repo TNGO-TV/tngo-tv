@@ -4,12 +4,12 @@
 
 Continue the existing TNGO task and application. Receipts: START-ENGINES-20260909/05-tngo-tv.md and TNGO-PRODUCT-MOBILE-20260909. These were steering, not restarts. Do not rebuild completed pricing/moderation/private-media foundations or recreate Clerk.
 
-- Public **Version 58** deployed successfully, environment **14**.
-- Deployment: `appgdep_6aa19f60ecac81918814c06fab7d03ca`.
-- Version: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_929a2c5c05248191ac80b8b5a781a67a`.
-- Native source: `d0ca62def4b9d9e501cd670c0b1518c840693ba3`; development code commit `5b4600d` after `da7338e`. Later documentation-only checkpoint commits may follow.
-- Validated archive: `/tmp/tngo-product-release-final.tar.gz`; provider content hash `sha256:519c83224eab2ca3ac6d487c56724de5f89d767e50ccabc839e52e92b93a1240`.
-- All 227 tests plus typecheck, lint (warnings) and build passed. Log `/tmp/tngo-product-final2-verify.log`.
+- Public **Version 59** deployed successfully, environment **14**.
+- Deployment: `appgdep_6aa1a0dc557c8191bc44de95fbb8270b`.
+- Version: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_c381d4d073c08191af556ce05d2debce`.
+- Native source: `0db6bedc6ec02f4024a73d56545ee7a850b01389`; development code commit `45c19ff` after `5b4600d` and `da7338e`. Later documentation-only checkpoint commits may follow.
+- Validated archive: `/tmp/tngo-product-studio-release.tar.gz`; provider content hash `sha256:1b74b711f111318c65a9d699376c633cc5add5d5f9e6a44fbb5b8b7063790e92`.
+- All 227 tests plus typecheck, lint (warnings) and build passed. Log `/tmp/tngo-product-studio-verify.log`.
 
 ## Clerk is activated, not pending setup
 

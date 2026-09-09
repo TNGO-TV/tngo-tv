@@ -33,7 +33,7 @@ Latest authenticated `clerk deploy status` reports `complete: true`: DNS, SSL, m
 
 ## Current release and account status
 
-Version 58 is public using hosted environment revision 14. Matching live keys, activation and explicit owner binding are installed. The owner completed registration and primary-email verification: user_3J6HradogCkN3olu3AaC47R4fTt, zenas.capetown@gmail.com. Existing active owner membership was verified before binding.
+Version 59 is public using hosted environment revision 14. Matching live keys, activation and explicit owner binding are installed. The owner completed registration and primary-email verification: user_3J6HradogCkN3olu3AaC47R4fTt, zenas.capetown@gmail.com. Existing active owner membership was verified before binding.
 
 Real production session acceptance passed: Platform owner, Studio inventory and Academy Studio APIs 200; sign-out and anonymous account access 401. These checks used an authorized short-lived Clerk ticket, not the owner's password or an end-user Google consent walkthrough. Google intentionally remains test-user-only.
 
