@@ -117,3 +117,13 @@ test("missing Stream configuration returns an actionable unavailable response be
   assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_media_uploads").get().n,0);
  }finally{f.raw.close();}
 });
+
+test("ambiguous provider reservation failure is actionable and cannot create duplicate provider jobs",async()=>{
+ const f=await fixture();try {
+  let calls=0;class InputError extends Error {constructor(code,message,status){super(message);this.code=code;this.status=status;}}
+  const service=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),sha256Hex:async()=>"a".repeat(64),AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{},createDirectStreamUpload:async()=>{calls++;throw new Error("provider unavailable");}});
+  await assert.rejects(()=>service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input),e=>e.status===503&&e.code==='ACADEMY_STREAM_RESERVATION_UNCONFIRMED');
+  const replay=await service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input);
+  assert.equal(replay.status,'provisioning');assert.equal(replay.uploadUrl,undefined);assert.equal(calls,1);assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_media_uploads").get().n,1);
+ }finally{f.raw.close();}
+});
