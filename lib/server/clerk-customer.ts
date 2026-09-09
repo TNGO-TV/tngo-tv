@@ -44,6 +44,12 @@ export async function handleCustomerAuthentication(
   const url = new URL(request.url);
   if (!isCustomerPath(url.pathname)) return next();
   const config = clerkConfiguration(env);
+  if (env.TNGO_CLERK_ENABLED === "true" && !config.configured) {
+    return Response.json(
+      { error: "ACCOUNT_TEMPORARILY_UNAVAILABLE", message: "Account services are temporarily unavailable. Please try again." },
+      { status: 503, headers: { "cache-control": "no-store" } },
+    );
+  }
   if (!config.enabled) return next();
   const localDevelopment = config.publishableKey.startsWith("pk_test_")
     && ["localhost", "127.0.0.1"].includes(url.hostname) && url.protocol === "http:";

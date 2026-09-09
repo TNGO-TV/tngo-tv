@@ -244,19 +244,32 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   const brand = await load("lib/server/brand-studio.ts", { ...context, ...helpers, getD1: () => db, sha256Hex: () => "fixture" });
   const academy = await load("lib/server/academy-studio.ts", { ...context, ...helpers, ...brand, getD1: () => db });
   const studio = await load("lib/server/studio.ts", { ...context, ...helpers, getD1: () => db });
+  const access = await load("app/api/account/access/route.ts", { ...context, ...helpers, ...brand, ...academy, ...studio });
+  async function checkAccess(accountType, workspaces) {
+    const response = await access.GET(request("/api/account/access"));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    const body = await response.json();
+    assert.equal(body.accountType, accountType);
+    assert.deepEqual(body.workspaces.map((workspace) => workspace.href), workspaces);
+    return body;
+  }
   const asUser = (id, email, owner, fn) => context.withCustomerContext({ user: { accountUserId: `clerk:${id}`, email, provider: "clerk", displayName: email, fullName: null }, clerkSessionPresent: true, canUseOwnerMembership: owner }, fn);
   try {
     await asUser("user_rogue", "owner@example.com", false, async () => {
+      await checkAccess("Viewer", []);
       assert.equal(await brand.brandStudioAccessForEmail("owner@example.com", "clerk:user_rogue"), null);
       assert.equal(await academy.academyStudioAccessForIdentity("owner@example.com", "clerk:user_rogue"), null);
       assert.equal((await studio.requireStudioOwner(request("/api/studio/overview"))).response.status, 403);
     });
     await asUser("user_owner", "owner@example.com", true, async () => {
+      await checkAccess("Platform owner", ["/studio", "/channel-studio", "/course-studio"]);
       assert.equal((await studio.requireStudioOwner(request("/api/studio/overview"))).response, null);
       assert.equal((await brand.brandStudioAccessForEmail("owner@example.com", "clerk:user_owner")).isOwner, true);
       assert.equal((await academy.academyStudioAccessForIdentity("owner@example.com", "clerk:user_owner")).isOwner, true);
     });
     await asUser("user_brand", "brand@example.com", false, async () => {
+      assert.deepEqual((await checkAccess("Brand/channel team member", ["/channel-studio"])).channels, [{ name: "brand_a", role: "brand_viewer" }]);
       const principal = await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_brand");
       assert.equal(principal.channels.length, 1);
       assert.ok(brand.brandChannelAccessById(principal, "brand_a", "brand_viewer"));
@@ -267,12 +280,19 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
     });
     await asUser("user_other", "brand@example.com", false, async () => assert.equal(await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_other"), null));
     await asUser("user_instructor", "instructor@example.com", false, async () => {
+      await checkAccess("Instructor team member", ["/channel-studio", "/course-studio"]);
       const principal = await academy.academyStudioAccessForIdentity("instructor@example.com", "clerk:user_instructor");
       assert.ok(academy.academyChannelAccessById(principal, "instructor_a", "brand_editor"));
       assert.equal(academy.academyChannelAccessById(principal, "instructor_a", "brand_admin"), null);
     });
     raw.prepare("UPDATE channel_memberships SET status='revoked', revoked_by='owner@example.com', revoked_at='2026-09-09T01:00:00Z', revocation_reason='Test revocation' WHERE id='member_brand'").run();
-    await asUser("user_brand", "brand@example.com", false, async () => assert.equal(await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_brand"), null));
+    await asUser("user_brand", "brand@example.com", false, async () => {
+      assert.equal(await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_brand"), null);
+      await checkAccess("Viewer", []);
+    });
+    await context.withCustomerContext({ user: null, clerkSessionPresent: false }, async () => {
+      assert.equal((await access.GET(request("/api/account/access"))).status, 401);
+    });
   } finally { raw.close(); }
 });
 
@@ -337,4 +357,28 @@ test("TV device tokens retain database verification without being sent to Clerk"
   }) });
   assert.equal((await resolve(mixed, cookieHandler)).status, 200);
   assert.equal(mixed.headers.get("authorization"), `Bearer ${token}`);
+});
+
+test("enabled Clerk with broken configuration cannot fall back to legacy access", async () => {
+  const handler = await load("lib/server/clerk-customer.ts", { ...configuration, ...context, createClerkClient: () => { throw new Error("invalid configuration must not call Clerk"); } });
+  for (const settings of [
+    { TNGO_CLERK_ENABLED: "true" },
+    { ...env, CLERK_SECRET_KEY: undefined },
+    { ...env, CLERK_SECRET_KEY: "sk_test_fixture" },
+    { ...env, CLERK_PUBLISHABLE_KEY: "pk_live_invalid" },
+  ]) {
+    for (const path of ["/studio", "/api/brand-studio/session", "/api/account/access", "/api/v1/catalog/home"]) {
+      const req = request(path, { "oai-authenticated-user-email": "owner@example.com", "oai-authenticated-user-id": "old_owner" });
+      const response = await handler.handleCustomerAuthentication(req, settings, () => { throw new Error("must not use legacy identity"); });
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.doesNotMatch(await response.text(), /sk_|pk_|owner@example/);
+    }
+    for (const path of ["/", "/api/internal/media-recovery", "/api/webhooks/stripe-academy"]) {
+      assert.equal((await handler.handleCustomerAuthentication(request(path), settings, async () => new Response("independent"))).status, 200);
+    }
+  }
+  for (const settings of [{}, { ...env, TNGO_CLERK_ENABLED: "false" }]) {
+    assert.equal(await (await handler.handleCustomerAuthentication(request("/studio"), settings, async () => new Response("legacy explicitly retained"))).text(), "legacy explicitly retained");
+  }
 });
