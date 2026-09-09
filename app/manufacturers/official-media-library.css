@@ -1063,3 +1063,4 @@
   .officialPlayerError button { min-height: 44px; padding: 10px 18px; }
   .officialPlayer { overflow-y: auto; max-height: calc(100dvh - 20px); }
 }
+.officialPlayerControls button{font-size:14px;letter-spacing:0;text-transform:none}

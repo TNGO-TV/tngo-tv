@@ -33,3 +33,13 @@ Remaining acceptance: public product release and live channel journeys, landscap
 ## Lessons
 
 A saved version and provider-ready domain do not prove application login; verify the exact deployed session and sign-out. Navigation must expose reachable destinations at phone width. A rejected play promise is recoverable and must not permanently disable the action. Partial eligible data must not be discarded because a target marketing count was unmet. Reuse the browser receipt and separate fixture tests from published-content and real provider tests.
+
+## Public acceptance addendum
+
+Version 58 succeeded using environment 14. Final public run (no CSS injection or catalogue mocks) passed 30 layout checks: Home, Watch, Brands, Academy and Firearms 101 at 360×740, 390×844, 430×932, 768×1024, 844×390 and 1440×900. No page-wide horizontal overflow. A prior Version 57 run exposed homepage min-content overflow; targeted section/grid corrections were tested first as isolated candidate styles, then rechecked on deployed Version 58.
+
+Actual Hardy film selected: Hybrid walk through off the shelf. Search, section filters, play/pause, mute/unmute, fullscreen, close, brand search/selection and back/reload passed. Anonymous account and Studio APIs returned 401. Public Academy has zero course cards: no fabricated course-detail/purchase acceptance. One approved-owner browser action opened mobile Course Studio Courses; a private technical draft was created through its authenticated API. Screenshot inspection additionally exposed the Studio horizontal navigation strip, now replaced by an explicit Studio menu in the follow-up source.
+
+One Chromium network-emulation sample: 150ms latency, 200,000 bytes/s download; Watch DOM navigation 5,943ms, click-to-playing 894ms. This is a single emulation observation, not capacity, rebuffering or physical-device certification. Mobile brand form rejected missing/invalid input; no enquiry was submitted. Real on-screen keyboards, Safari/WebKit fullscreen fallback and physical device behavior remain unverified.
+
+Private provider attempt: a real private draft and reservation were created, but Stream did not return a validated direct-upload address. No media bytes, encode, human review, attachment or entitled private playback succeeded. Preserve reservation academy_upload_821c01a9-7df3-47d4-a989-b0e7ba7820eb and inspect the provider account before attempting recovery. The final correction adds actionable 503 and an idempotency regression; 227 tests pass. It does not claim a diagnosed credential failure or live automated content classification.
