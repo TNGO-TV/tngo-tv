@@ -1,6 +1,6 @@
 # TNGO TV next-step checkpoint — 9 September 2026
 
-**Latest update:** Production Clerk instance has now been created with explicit user approval. Read `docs/clerk-production-connection.md` first: it supersedes the not-started status and approval blocker below, and records the exact pending DNS and Google configuration. Public release remains unchanged.
+**Latest update:** Production Clerk creation is complete and explicitly approved. Read `docs/clerk-production-connection.md` first for the consolidated access checklist and verified Google callback, then `docs/release-evidence-20260909-followup.md` for current provider and public-route evidence. Public homepage returned 200 but sign-in/signup returned 404; production account entry is not verified. Version 56 remains saved. The short Legal brief is `docs/legal-document-list.md`; its destination is unavailable for direct delivery.
 
 ## Resume here
 
@@ -32,8 +32,8 @@ Read `docs/clerk-release-acceptance-2026-09-09.md`.
 
 ## Concrete blockers, not completed claims
 
-1. **Production Clerk:** App `app_3J5FDk6kQfWbfofchl1ZticbuWz` has only development instance `ins_3J5FDnRKlX7UDTthUaMLtFKLLA1`. `clerk deploy status` returned `not_started`, no production instance/domain/DNS records. CLI says interactive `clerk deploy` is required.
-2. **Approval boundary:** An unqualified mutating `clerk deploy` command was rejected by automatic approval review as a live-authentication change. Do not bypass it through alternate APIs or indirect execution. Read-only status and authorized development tests proceeded. Obtain specific approval for production Clerk setup on `tngotv.com`, and complete the CLI's required interactive owner steps.
+1. **Production Clerk:** Creation is complete and approved. Existing production instance `ins_3J5qUMgwc0DpFAylSOPf0YXvYw4` belongs to the existing TNGO application. Domain, SSL, mail and Google remain pending; see `docs/clerk-production-connection.md`.
+2. **Management access:** No additional production-creation approval is needed. Cloudflare CLI is unauthenticated; no DNS or Google Cloud management connector is available. Resume existing configuration only, never recreate the instance.
 3. **Hosted identity:** Environment revision 12 has no Clerk keys/activation/owner binding. Do not install development keys as production credentials. After production setup, move matching live keys directly into Sites secret settings and verify the correct domain. Use `TNGO_CLERK_ENABLED=true` only for validated activation.
 4. **Production owner:** Explicitly designate a verified production owner/operations subject and bind `TNGO_CLERK_OWNER_USER_ID`, with an active owner membership. Never promote a temporary test user, the first signup, or an email match alone. An approved operations identity can be used; the user's personal walkthrough can remain deferred.
 5. **Real media:** Hosted Stream account/customer settings exist, but the API token is write-only in Sites, unavailable to this isolated runtime. Wrangler has no authenticated session. No real private video upload/encode/review/playback happened in this run. Provide the existing TNGO Stream credential through authorized test-runtime secret settings, or exercise the workflow through the authenticated hosted application after identity activation. Never paste keys into chat or borrow another application's access.
