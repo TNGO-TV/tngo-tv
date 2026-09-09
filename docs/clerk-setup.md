@@ -90,3 +90,7 @@ See `docs/account-cutover-checklist.md` for the remaining reset sequence, the se
 ## Configuration failure and account-type checks
 
 Protected routes now fail closed when Clerk activation is requested but configuration is invalid. Regression cases verify that old owner headers cannot bypass this failure and that independent public, recovery and webhook paths continue. The migrated-SQLite role matrix also executes the account-access API itself: owner, brand viewer, instructor editor, unprivileged and revoked accounts receive the expected account type and workspace links, and signed-out requests are rejected. Real user acceptance remains pending.
+
+## Automated acceptance update — 9 September 2026
+
+Real development-provider signup, email verification, password sign-in/new-device challenge, sign-out and four-account role separation now pass in an isolated browser/local-D1 environment. The owner's personal walkthrough remains deferred. See `docs/clerk-release-acceptance-2026-09-09.md` for evidence, cleanup, exact production configuration dependencies and release status. Production Clerk is not yet provisioned; temporary development users were not promoted or installed as production owners.

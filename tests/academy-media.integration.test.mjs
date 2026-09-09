@@ -109,3 +109,11 @@ test("signed playback requires approved matching media and verified provider pri
     signed=true;raw.exec("UPDATE academy_media_uploads SET status='rejected'");assert.equal((await route.academyPlaybackResponse("course",null)).status,404);assert.equal(minted,1);
   }finally{raw.close();}
 });
+test("missing Stream configuration returns an actionable unavailable response before reservation",async()=>{
+ const f=await fixture();try {
+  class InputError extends Error {constructor(code,message,status){super(message);this.code=code;this.status=status;}}
+  const service=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),sha256Hex:async()=>"a".repeat(64),AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{throw new Error("STREAM_PROVIDER_NOT_CONFIGURED");}});
+  await assert.rejects(()=>service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input),error=>error.status===503&&error.code==='ACADEMY_STREAM_NOT_CONFIGURED');
+  assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_media_uploads").get().n,0);
+ }finally{f.raw.close();}
+});

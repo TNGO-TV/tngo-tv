@@ -46,7 +46,8 @@ export async function startAcademyMedia(courseId: string, actor: string, account
     return academyMediaView(prior, true);
   }
   if (lessonId && !await db.prepare("SELECT 1 FROM academy_lessons WHERE organization_id='org_tngo' AND course_id=? AND episode_id=? AND lesson_type='video' AND status IN ('draft','ready')").bind(courseId, lessonId).first()) fail("ACADEMY_MEDIA_LESSON_INVALID", "Choose a video lesson in this draft course.", 404);
-  assertStreamProviderConfigured();
+  try { assertStreamProviderConfigured(); }
+  catch { fail("ACADEMY_STREAM_NOT_CONFIGURED", "The Stream upload connection is not configured for this environment.", 503); }
   const id = `academy_upload_${crypto.randomUUID()}`;
   const asset = `asset_${crypto.randomUUID()}`;
   const now = new Date().toISOString();
