@@ -8,8 +8,8 @@ The layout uses the existing dark TNGO palette, restrained red actions and large
 
 ## Remaining work
 
-- Recommended Tools needs structured course data and instructor editing; its current panel is an honest empty state, not generated equipment advice.
-- Course essentials may need dedicated required-material fields beyond existing prerequisites.
+- Essentials and Recommended Tools now have dedicated plain-text fields in Course Studio (3,000 characters each). Their approved values populate public course details and learner sections. No equipment is generated or recommended automatically.
+- Essentials holds required materials/preparation separately from prerequisites. Recommended Tools holds optional equipment; both preserve line breaks without accepting embedded HTML.
 - Trailer upload assignment, private preview and approved course-page playback remain incomplete; see the walkthrough document.
 - The existing learner video implementation still rejects unavailable playback. The new layout does not unlock media, fabricate playback URLs or claim the video service is complete.
 - The proposed one-time USD 10 creator fee, bot protection, automated moderation and review queue are not implemented or activated by this visual change. Stripe remains test-only.
@@ -17,3 +17,7 @@ The layout uses the existing dark TNGO palette, restrained red actions and large
 - Policies should refer to relevant law enforcement authorities internationally. Payment references can assist an investigation; payment is not proof of identity, and records must be handled responsibly.
 
 The owner has supplied four class entries. File locations remain pending. Do not generate substitute trailers, invent instructors, or publish placeholder classes as if actual course media had been supplied.
+
+## Resource-field implementation
+
+Migration `0027_course_resources.sql` adds two empty-by-default fields and freezes resource changes outside draft. Existing role checks and optimistic version checks govern edits. Resource text enters the review snapshot when nonempty; empty new fields are omitted from the snapshot to preserve historical hash shape. Older clients that omit the fields preserve their stored values. Live schema and publication have not been changed.

@@ -172,3 +172,67 @@ test("all four Academy Studio curriculum mutations gate dependent writes with th
     assert.match(source, /mutationId/);
   }
 });
+
+test("course resource edits persist through the actual route and enter the review snapshot", async () => {
+  const ts = (await import("typescript")).default;
+  async function load(relative, dependencies = {}) {
+    const source = await readFile(path.join(projectRoot, relative), "utf8");
+    const parsed = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
+    const body = parsed.statements.filter((node) => !ts.isImportDeclaration(node)).map((node) => node.getFullText(parsed)).join("\n");
+    const key = `__resources_${crypto.randomUUID().replaceAll("-", "")}`;
+    globalThis[key] = dependencies;
+    const js = ts.transpileModule(`const {${Object.keys(dependencies).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+    try { return await import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`); }
+    finally { delete globalThis[key]; }
+  }
+  const raw = await openMigratedDatabase();
+  seedDraftCourse(raw);
+  class Statement {
+    constructor(sql, args = []) { this.sql = sql; this.args = args; }
+    bind(...args) { return new Statement(this.sql, args); }
+    async first() { return raw.prepare(this.sql).get(...this.args) ?? null; }
+    async all() { return { results: raw.prepare(this.sql).all(...this.args) }; }
+  }
+  const db = { prepare: (sql) => new Statement(sql), async batch(statements) {
+    raw.exec("BEGIN");
+    try { const results = statements.map((statement) => ({ meta: { changes: raw.prepare(statement.sql).run(...statement.args).changes } })); raw.exec("COMMIT"); return results; }
+    catch (error) { raw.exec("ROLLBACK"); throw error; }
+  } };
+  class InputError extends Error { constructor(code, message, status = 400) { super(message); this.status = status; } }
+  const domain = await load("lib/domain/academy.ts");
+  const route = await load("app/api/academy-studio/courses/[courseId]/route.ts", {
+    ...domain, getD1: () => db, AcademyStudioInputError: InputError,
+    academyStudioError: (error) => Response.json({ error: error.message }, { status: error.status ?? 500 }),
+    readAcademyStudioJson: (req) => req.json(),
+    requireAcademyCourse: async () => ({ response: null, principal: { actor: "owner@tngo.test", isOwner: true }, course: { version: raw.prepare("SELECT version FROM academy_courses").get().version, status: "draft" } }),
+  });
+  const workflow = await load("lib/server/academy-workflow.ts", { getD1: () => db });
+  const brief = { title: "Course resources", shortDescription: "A complete course description for this fixture.", description: "Fixture only", outcomes: [], audience: "Fixture audience", prerequisites: "Prior enrollment", level: "all_levels", accessModel: "free", priceMinor: 0, currency: "USD", estimatedDurationMinutes: 10 };
+  async function edit(input) { return route.PATCH(new Request("https://tngotv.com/api/academy-studio/courses/course_cas", { method: "PATCH", body: JSON.stringify({ ...brief, ...input }) }), { params: Promise.resolve({ courseId: "course_cas" }) }); }
+  try {
+    const initial = await workflow.academyWorkflowSnapshot("course_cas", db);
+    assert.equal("essentials" in initial.course, false, "empty fields preserve legacy snapshot shape");
+    assert.equal((await edit({ expectedVersion: 1, essentials: "Course workbook", recommendedTools: "Optional notebook" })).status, 200);
+    const snapshot = await workflow.academyWorkflowSnapshot("course_cas", db);
+    assert.equal(snapshot.course.essentials, "Course workbook");
+    assert.equal(snapshot.course.recommendedTools, "Optional notebook");
+    assert.equal((await edit({ expectedVersion: 2 })).status, 200);
+    assert.equal(raw.prepare("SELECT recommended_tools FROM academy_courses").get().recommended_tools, "Optional notebook", "older clients preserve omitted resource fields");
+    assert.equal((await edit({ expectedVersion: 3, essentials: "x".repeat(3001) })).status, 400);
+    assert.equal((await edit({ expectedVersion: 1, essentials: "Stale edit" })).status, 409);
+  } finally { raw.close(); }
+});
+
+test("reviewed resource fields cannot change directly in SQLite", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec("CREATE TABLE academy_courses (status TEXT); INSERT INTO academy_courses VALUES ('draft')");
+    db.exec(await readFile(path.join(migrationRoot, "0027_course_resources.sql"), "utf8"));
+    db.exec("UPDATE academy_courses SET essentials='Workbook', recommended_tools='Notebook'");
+    for (const status of ["pending_review", "approved", "published", "archived"]) {
+      db.prepare("UPDATE academy_courses SET status=?").run(status);
+      assert.throws(() => db.exec("UPDATE academy_courses SET essentials='Replaced'"), /frozen outside draft/);
+      assert.throws(() => db.exec("UPDATE academy_courses SET recommended_tools='Replaced'"), /frozen outside draft/);
+    }
+  } finally { db.close(); }
+});

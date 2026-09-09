@@ -3,7 +3,7 @@ import { ACADEMY_ACCESS_MODELS, ACADEMY_LEVELS, academyCurrency, academyStringLi
 import { AcademyStudioInputError, academyStudioError, readAcademyStudioJson, requireAcademyCourse } from "../../../../../lib/server/academy-studio";
 
 type Context = { params: Promise<{ courseId: string }> };
-type Input = { expectedVersion?: unknown; title?: unknown; shortDescription?: unknown; description?: unknown; outcomes?: unknown; audience?: unknown; prerequisites?: unknown; level?: unknown; accessModel?: unknown; priceMinor?: unknown; currency?: unknown; estimatedDurationMinutes?: unknown; instructorChannelId?: unknown };
+type Input = { expectedVersion?: unknown; title?: unknown; shortDescription?: unknown; description?: unknown; outcomes?: unknown; audience?: unknown; prerequisites?: unknown; essentials?: unknown; recommendedTools?: unknown; level?: unknown; accessModel?: unknown; priceMinor?: unknown; currency?: unknown; estimatedDurationMinutes?: unknown; instructorChannelId?: unknown };
 
 export async function PATCH(request: Request, context: Context) {
   const { courseId } = await context.params;
@@ -16,6 +16,11 @@ export async function PATCH(request: Request, context: Context) {
     if (auth.course.status !== "draft") throw new AcademyStudioInputError("ACADEMY_COURSE_LOCKED", "Only a draft course can be edited.", 409);
     const title = academyText(input.title, 140), shortDescription = academyText(input.shortDescription, 240), description = academyText(input.description, 5000);
     const outcomes = academyStringList(input.outcomes), audience = academyText(input.audience, 1200), prerequisites = academyText(input.prerequisites, 1200);
+    for (const value of [input.essentials, input.recommendedTools]) {
+      if (value !== undefined && (typeof value !== "string" || value.length > 3000)) throw new AcademyStudioInputError("ACADEMY_RESOURCES_INVALID", "Keep each course resource section within 3,000 characters.");
+    }
+    const essentials = typeof input.essentials === "string" ? input.essentials.trim() : null;
+    const recommendedTools = typeof input.recommendedTools === "string" ? input.recommendedTools.trim() : null;
     const level = input.level, accessModel = input.accessModel, currency = academyCurrency(input.currency) || "USD", priceMinor = Number(input.priceMinor ?? 0);
     const minutes = input.estimatedDurationMinutes == null ? 0 : Number(input.estimatedDurationMinutes);
     let instructorChannelId = academyText(input.instructorChannelId, 200) || null;
@@ -33,7 +38,7 @@ export async function PATCH(request: Request, context: Context) {
     const mutationId = `academy_mutation_${crypto.randomUUID()}`;
     const now = new Date().toISOString();
     const results = await db.batch([
-      db.prepare(`UPDATE academy_courses SET instructor_channel_id=?,short_description=?,description=?,outcomes_json=?,audience=?,prerequisites=?,level=?,access_model=?,price_minor=?,currency=?,duration_seconds=?,updated_by=?,updated_at=?,last_mutation_id=?,version=version+1 WHERE organization_id='org_tngo' AND programme_id=? AND status='draft' AND version=?`).bind(instructorChannelId,shortDescription,description,JSON.stringify(outcomes),audience,prerequisites,level,accessModel,priceMinor,currency,minutes*60,auth.principal.actor,now,mutationId,courseId,expectedVersion),
+      db.prepare(`UPDATE academy_courses SET instructor_channel_id=?,short_description=?,description=?,outcomes_json=?,audience=?,prerequisites=?,essentials=COALESCE(?,essentials),recommended_tools=COALESCE(?,recommended_tools),level=?,access_model=?,price_minor=?,currency=?,duration_seconds=?,updated_by=?,updated_at=?,last_mutation_id=?,version=version+1 WHERE organization_id='org_tngo' AND programme_id=? AND status='draft' AND version=?`).bind(instructorChannelId,shortDescription,description,JSON.stringify(outcomes),audience,prerequisites,essentials,recommendedTools,level,accessModel,priceMinor,currency,minutes*60,auth.principal.actor,now,mutationId,courseId,expectedVersion),
       db.prepare(`UPDATE programmes SET title=?,synopsis=?,updated_at=?,version=version+1 WHERE organization_id='org_tngo' AND id=? AND status='draft' AND EXISTS (SELECT 1 FROM academy_courses course WHERE course.programme_id=programmes.id AND course.version=? AND course.last_mutation_id=?)`).bind(title,shortDescription,now,courseId,expectedVersion+1,mutationId),
     ]);
     if (Number(results[0]?.meta.changes ?? 0) !== 1 || Number(results[1]?.meta.changes ?? 0) !== 1) throw new AcademyStudioInputError("ACADEMY_COURSE_VERSION_CONFLICT", "This course changed. Refresh before saving again.", 409);

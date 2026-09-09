@@ -784,6 +784,8 @@ export const academyCourses = sqliteTable(
     outcomesJson: text("outcomes_json").notNull().default("[]"),
     audience: text("audience").notNull().default(""),
     prerequisites: text("prerequisites").notNull().default(""),
+    essentials: text("essentials").notNull().default(""),
+    recommendedTools: text("recommended_tools").notNull().default(""),
     level: text("level").notNull().default("all_levels"),
     accessModel: text("access_model").notNull().default("free"),
     priceMinor: integer("price_minor").notNull().default(0),

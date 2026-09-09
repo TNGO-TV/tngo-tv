@@ -11,6 +11,8 @@ export type AcademyWorkflowSnapshot = {
     outcomes: string[];
     audience: string;
     prerequisites: string;
+    essentials?: string;
+    recommendedTools?: string;
     level: string;
     accessModel: string;
     priceMinor: number;
@@ -64,7 +66,7 @@ export async function academyWorkflowSnapshot(
   const course = await db.prepare(`
     SELECT course.programme_id AS id, programme.slug, programme.title,
            course.short_description AS shortDescription, course.description,
-           course.outcomes_json AS outcomesJson, course.audience, course.prerequisites,
+           course.outcomes_json AS outcomesJson, course.audience, course.prerequisites, course.essentials, course.recommended_tools AS recommendedTools,
            course.level, course.access_model AS accessModel,
            course.price_minor AS priceMinor, course.currency,
            course.duration_seconds AS durationSeconds, course.status, course.version,
@@ -85,7 +87,7 @@ export async function academyWorkflowSnapshot(
     LIMIT 1
   `).bind(courseId).first<{
     id: string; slug: string; title: string; shortDescription: string; description: string;
-    outcomesJson: string; audience: string; prerequisites: string; level: string;
+    outcomesJson: string; audience: string; prerequisites: string; essentials: string; recommendedTools: string; level: string;
     accessModel: string; priceMinor: number; currency: string; durationSeconds: number;
     status: string; version: number; academyChannelId: string; instructorChannelId: string | null;
     instructorName: string | null; instructorApproved: number | boolean; rightsConfirmed: number | boolean;
@@ -144,7 +146,10 @@ export async function academyWorkflowSnapshot(
       id: course.id, slug: course.slug, title: course.title,
       shortDescription: course.shortDescription, description: course.description,
       outcomes: parseOutcomes(course.outcomesJson), audience: course.audience,
-      prerequisites: course.prerequisites, level: course.level, accessModel: course.accessModel,
+      prerequisites: course.prerequisites,
+      ...(course.essentials ? { essentials: course.essentials } : {}),
+      ...(course.recommendedTools ? { recommendedTools: course.recommendedTools } : {}),
+      level: course.level, accessModel: course.accessModel,
       priceMinor: Number(course.priceMinor), currency: course.currency,
       durationSeconds: Number(course.durationSeconds), status: course.status,
       version: Number(course.version), academyChannelId: course.academyChannelId,

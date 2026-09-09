@@ -27,6 +27,8 @@ type Course = {
   outcomes: string[];
   audience: string;
   prerequisites: string;
+  essentials: string;
+  recommendedTools: string;
   level: string;
   accessModel: "free" | "paid";
   priceMinor: number | null;
@@ -289,7 +291,7 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
     event.preventDefault(); if (!selected) return; const form = new FormData(event.currentTarget);
     await perform(`save-${selected.id}`, `/api/academy-studio/courses/${encodeURIComponent(selected.id)}`, {
       expectedVersion: selected.version, title: form.get("title"), shortDescription: form.get("shortDescription"), description: form.get("description"),
-      outcomes: String(form.get("outcomes") ?? "").split("\n").map((v) => v.trim()).filter(Boolean), audience: form.get("audience"), prerequisites: form.get("prerequisites"),
+      outcomes: String(form.get("outcomes") ?? "").split("\n").map((v) => v.trim()).filter(Boolean), audience: form.get("audience"), prerequisites: form.get("prerequisites"), essentials: form.get("essentials"), recommendedTools: form.get("recommendedTools"),
       level: form.get("level"), accessModel: form.get("accessModel"), priceMinor: form.get("accessModel") === "paid" ? usdMinor(form.get("price")) : null,
       currency: form.get("currency"), estimatedDurationMinutes: Number(form.get("duration")) || null, instructorChannelId: form.get("instructorChannelId") || null,
     }, "Course details were saved privately.", "PATCH");
@@ -316,6 +318,8 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
           <label className="wide">Full description<textarea name="description" defaultValue={selected.description} required maxLength={5000} rows={6} /></label>
           <label className="wide">Learning outcomes <small>One outcome per line</small><textarea name="outcomes" defaultValue={selected.outcomes.join("\n")} maxLength={3000} rows={5} /></label>
           <label className="wide">Who this is for<textarea name="audience" defaultValue={selected.audience} maxLength={1200} rows={3} /></label>
+          <label className="wide">Essentials <small>Required materials and preparation</small><textarea name="essentials" defaultValue={selected.essentials} maxLength={3000} rows={5} /></label>
+          <label className="wide">Recommended Tools <small>Optional equipment; one recommendation per line</small><textarea name="recommendedTools" defaultValue={selected.recommendedTools} maxLength={3000} rows={5} /></label>
           <label className="wide">Prerequisites<textarea name="prerequisites" defaultValue={selected.prerequisites} maxLength={1200} rows={3} /></label>
           <label>Instructor<select name="instructorChannelId" defaultValue={selected.instructorChannelId ?? ""}><option value="">Assign later</option>{assignableInstructors.map((item) => <option key={item.channelId} value={item.channelId}>{item.displayName || item.name}</option>)}</select></label>
           <label>Level<select name="level" defaultValue={selected.level}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="all_levels">All levels</option></select></label>

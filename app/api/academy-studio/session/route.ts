@@ -35,6 +35,8 @@ type CourseRow = {
   outcomesJson: string;
   audience: string;
   prerequisites: string;
+  essentials: string;
+  recommendedTools: string;
   level: string;
   accessModel: string;
   priceMinor: number;
@@ -229,7 +231,7 @@ export async function GET(request: Request) {
                course.description,
                course.outcomes_json AS outcomesJson,
                course.audience,
-               course.prerequisites,
+               course.prerequisites, course.essentials, course.recommended_tools AS recommendedTools,
                course.level,
                course.access_model AS accessModel,
                course.price_minor AS priceMinor,
@@ -429,6 +431,7 @@ export async function GET(request: Request) {
       outcomes: parseOutcomes(row.outcomesJson),
       audience: row.audience,
       prerequisites: row.prerequisites,
+          essentials: row.essentials, recommendedTools: row.recommendedTools,
       level: row.level,
       accessModel: row.accessModel === "paid" ? ("paid" as const) : ("free" as const),
       priceMinor: row.accessModel === "paid" ? row.priceMinor : null,

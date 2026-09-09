@@ -53,7 +53,8 @@ async function migratedDatabase({ through = Number.POSITIVE_INFINITY, reapplyLat
     for (const statement of sql.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) raw.exec(statement);
   }
   if (reapplyLatest) {
-    const latest = await readFile(new URL(`../drizzle/${files.at(-1)}`, import.meta.url), "utf8");
+    // Replay the original idempotent broadcast/recovery migration, not later ALTER TABLE migrations.
+    const latest = await readFile(new URL(`../drizzle/${files.filter((name) => Number(name.slice(0, 4)) <= 26).at(-1)}`, import.meta.url), "utf8");
     for (const statement of latest.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) raw.exec(statement);
   }
   raw.prepare("INSERT INTO organizations (id,slug,name,kind,status,version,created_at,updated_at) VALUES ('org_tngo','tngo','TNGO','platform','active',1,'now','now')").run();

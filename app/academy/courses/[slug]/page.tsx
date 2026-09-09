@@ -93,6 +93,8 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
             </div>
           )}
           {course.audience && <div className="academyDetailBlock"><h3>Who it is for</h3><p>{course.audience}</p></div>}
+          {course.essentials && <div className="academyDetailBlock"><h3>Essentials</h3><p style={{ whiteSpace: "pre-line" }}>{course.essentials}</p></div>}
+          {course.recommendedTools && <div className="academyDetailBlock"><h3>Recommended Tools</h3><p style={{ whiteSpace: "pre-line" }}>{course.recommendedTools}</p></div>}
           {course.prerequisites && <div className="academyDetailBlock"><h3>Prerequisites</h3><p>{course.prerequisites}</p></div>}
         </article>
 

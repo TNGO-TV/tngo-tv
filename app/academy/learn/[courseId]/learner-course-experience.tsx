@@ -53,6 +53,8 @@ type LearnerCoursePayload = {
     shortDescription: string;
     description: string;
     prerequisites: string;
+    essentials: string;
+    recommendedTools: string;
     audience: string;
     level: string;
     estimatedDurationMinutes: number | null;
@@ -353,13 +355,15 @@ export function LearnerCourseExperience({
             </div>
             <section id="course-essentials" hidden={section !== "essentials"} className="academyCourseInformation">
               <h2>Essentials</h2>
+              <h3>Required materials and preparation</h3>
+              <p>{payload.course.essentials?.trim() || "No required materials have been listed for this course."}</p>
               <h3>Before you begin</h3>
               <p>{payload.course.prerequisites?.trim() || "No prerequisites have been supplied for this course."}</p>
               {payload.course.audience?.trim() && <><h3>Who this course is for</h3><p>{payload.course.audience}</p></>}
             </section>
             <section id="course-tools" hidden={section !== "tools"} className="academyCourseInformation">
               <h2>Recommended Tools</h2>
-              <p>No optional tools have been listed for this course yet.</p>
+              <p>{payload.course.recommendedTools?.trim() || "No optional tools have been listed for this course yet."}</p>
             </section>
           </aside>
 
