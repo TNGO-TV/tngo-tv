@@ -1,3 +1,16 @@
+# Latest media-access checkpoint — 11 September 2026
+
+Owner supplied TNGO-TV-MEDIA-ACCESS-20260911.txt directing inspection of existing cloud media before requesting external folders. Read and executed read-only work; Version 62 remains deployed, no new access mechanism or deployment.
+
+Current public inventory: 40 films — Hardy 21, Archon 10, Grayboe 6, POF 3. Real checks: 39 public playback endpoints and HLS manifests returned 200; one existing static MP4 HEAD returned 200. 39 Stream IDs recorded without saving signed URLs/tokens. These are current provider playback checks, not new uploads or R2 original checks.
+
+Live D1 transfer catalogue: all 37 rows paginated using next_offset; 37 exact film-ID matches, 4,969,533,398 bytes, 37 recorded SHA-256 values. Transfer rows retain historical rights_hold; public approvals remain separate. Three POF originals do not appear in this transfer table. Do not infer their file metadata or associate them with the three missing hashes by count alone.
+
+Full report docs/media-inventory-20260911.md; exact inventories docs/evidence/20260911/media-inventory/{combined,transfers,playback}.json. No exact Academy trailer match found among inspected titles/filenames. Unlisted private catalogue coverage remains incomplete, so no claim that the Academy source files are genuinely absent and no repeat external-folder request yet.
+
+Unresolved: fresh R2 HEAD presence/size and actual object-key mapping. Owner media review and old source route both return 401 AUTHENTICATION_REQUIRED in this session. The old source route is retired (410 after auth), not a way to retrieve originals. Sites schema overview omits media_assets/media_uploads from returned identifiers despite reporting no omission; do not guess table reads. Need authorized owner session or Sites Settings full asset mapping, then safe server-side HEAD checks. Clerk management session expiry remains distinct from website auth and Stream playback (which worked). No original body downloaded, no missing-object conclusion, no rehash of 5 GB. Saved technical reservation stays separate/unmodified.
+
+---
 # Latest continuation — 11 September 2026, upload inspection
 
 Owner said Please continue after Version 61. Completed and deployed Version 62, environment 14, appgdep_6aa33c9e1fd881918cb6691a27f58e12. Version appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_6d7350aafb888191a1a2be1fce3e20c9. Sites source 1d5b427d93e33e84ffdd4cb6a740d88945778fb3, development code 4ca690e. Public https://tngotv.com.
