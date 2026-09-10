@@ -87,7 +87,7 @@ export function HomeMediaPlayer({
     <div className="homePlayer" data-player-state={failed ? "failed" : source ? "ready" : "pending"}>
       <div className="playerChrome">
         <span><i /> TNGO PLAYER</span>
-        <b>{source ? "FIRST-PARTY PLAYBACK" : "ORIGIN TRAILER BAY"}</b>
+        <b>{source ? "READY TO WATCH" : "IN PREPARATION"}</b>
       </div>
       <div className={`homePlayerStage ${started ? "started" : "waiting"}`} ref={stageRef}>
         {source && (
@@ -175,7 +175,7 @@ export function HomeMediaPlayer({
       </div>
       <div className="playerMeta">
         <div><small>{eyebrow}</small><strong>{title}</strong></div>
-        <span>{source ? sourceDisclosure ?? "First-party TNGO playback" : pendingLabel}</span>
+        <span>{source ? sourceDisclosure ?? "Watch on TNGO TV" : pendingLabel}</span>
       </div>
     </div>
   );

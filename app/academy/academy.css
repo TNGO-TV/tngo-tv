@@ -46,3 +46,12 @@
 .academyCourseInformation h2{font-size:28px;margin:0 0 24px}.academyCourseInformation h3{font-size:16px}.academyCourseInformation p{max-width:78ch;line-height:1.75;color:#b5bdb6;white-space:pre-line}
 .academyUpNext{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;box-sizing:border-box;padding:28px;border:1px solid #343e36;border-top:0;background:#181f19}.academyUpNext p{font-size:10px;letter-spacing:.16em;color:#c2cbbe;font-weight:800;margin:0 0 10px}.academyUpNext h2{font-size:24px;margin:0 0 8px}.academyUpNext span{font-size:13px;color:#aeb8ad}.academyUpNext button{background:#b6212b;color:#fff;border:0;padding:15px 22px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0}
 @media(max-width:760px){.academyUpNext{align-items:stretch;flex-direction:column;padding:22px}.academyLearnPage .academyCourseMenu{flex-direction:column}.academyLearnPage .academyCourseMenu button{width:100%}.academyLearnPage .academyLearnOutline{padding:20px}}
+
+/* Course-plan destinations remain visible below the sticky site header. */
+.academyPlanPage [id]{scroll-margin-top:calc(var(--site-header-height) + 24px)}
+.academyPlanPage h1{font-size:clamp(32px,6vw,64px);line-height:1.1;overflow-wrap:anywhere}
+.academyPlanPage .academyBreadcrumbs{font-size:14px;letter-spacing:normal}
+.academyPlanPage .academyBreadcrumbs a{color:#384438;min-height:44px;display:inline-flex;align-items:center}
+.academyPlanPage .academyBreadcrumbs b{color:#141615}
+.academyPlanPage p,.academyPlanPage li{font-size:16px;line-height:1.6}
+.academyPlanPage .academySection{padding-top:48px;padding-bottom:48px}
