@@ -1,0 +1,1727 @@
+[TNGO] Site identity verified. Runtime: v22.22.1 linux.
+
+[TNGO] Type-check
+
+[TNGO] Lint
+
+/srv/ammosync/workspaces/tngo-tv-current/app/activate/activation-form.tsx
+  51:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/age-gate.tsx
+  40:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/brand-access/page.tsx
+  93:50  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/brand-studio/channel-appearance.tsx
+  218:28  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/brand-studio/page.tsx
+   747:40  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   751:40  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   758:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   863:32  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  1057:38  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/course-studio/course-cover-panel.tsx
+  29:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/course-studio/course-studio.tsx
+  225:51  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  230:44  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/home-media-player.tsx
+  134:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/homepage-partner-slot.tsx
+  100:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  103:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/manufacturers/[slug]/page.tsx
+  51:9   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  56:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/manufacturers/hardy-rifles/page.tsx
+  14:9   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  18:40  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  54:76  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/manufacturers/official-media-library.tsx
+  303:30  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  349:45  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  461:43  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/manufacturers/page.tsx
+  27:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  30:52  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/page.tsx
+  184:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  186:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  308:68  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/site-header.tsx
+  21:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/brand-access/page.tsx
+  228:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/enquiries/page.tsx
+  75:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/hardy/page.tsx
+  122:46  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  123:76  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/intake/page.tsx
+  800:11   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  858:74   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  908:116  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/media-review/page.tsx
+  458:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  553:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  578:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  603:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  606:62  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  621:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/migration/page.tsx
+  314:11   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  395:105  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  409:106  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/page.tsx
+  217:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/partners/page.tsx
+  310:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/tv/page.tsx
+  269:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  323:38  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  342:47  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/scripts/acceptance/clerk-signup.mjs
+  11:9  warning  'readFile' is defined but never used  @typescript-eslint/no-unused-vars
+
+/srv/ammosync/workspaces/tngo-tv-current/tests/academy-pricing.integration.test.mjs
+  4:10  warning  'createHash' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 52 problems (0 errors, 52 warnings)
+
+
+[TNGO] Production build
+
+  vinext build  (Vite 8.0.13)
+
+(node:770237) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/5] analyze client references...
+[2Ktransforming...✓ 586 modules transformed.
+rendering chunks...
+✓ built in 840ms
+[2/5] analyze server references...
+[2Ktransforming...✓ 208 modules transformed.
+rendering chunks...
+✓ built in 280ms
+[3/5] build rsc environment...
+[2Ktransforming...✓ 595 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 1.05s
+[4/5] build client environment...
+[2Ktransforming...✓ 242 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 368ms
+[5/5] build ssr environment...
+[2Ktransforming...✓ 307 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 580ms
+[0m
+  Route (app)
+  ┌ ? /                                                                  
+  ├ ? /academy                                                           
+  ├ ƒ /academy/checkout/:orderId                                         
+  ├ ƒ /academy/course-preview                                            
+  ├ ƒ /academy/courses/:slug                                             
+  ├ ? /academy/firearms-101                                              
+  ├ ƒ /academy/learn/:courseId                                           
+  ├ ƒ /academy/library                                                   
+  ├ ƒ /academy/upcoming/:slug                                            
+  ├ ƒ /account                                                           
+  ├ ? /activate                                                          
+  ├ λ /api/academy-studio/courses                                        
+  ├ λ /api/academy-studio/courses/:courseId                              
+  ├ λ /api/academy-studio/courses/:courseId/commerce                     
+  ├ λ /api/academy-studio/courses/:courseId/cover                        
+  ├ λ /api/academy-studio/courses/:courseId/lessons                      
+  ├ λ /api/academy-studio/courses/:courseId/media                        
+  ├ λ /api/academy-studio/courses/:courseId/media/:uploadId              
+  ├ λ /api/academy-studio/courses/:courseId/modules                      
+  ├ λ /api/academy-studio/courses/:courseId/pricing                      
+  ├ λ /api/academy-studio/courses/:courseId/review                       
+  ├ λ /api/academy-studio/courses/:courseId/submit                       
+  ├ λ /api/academy-studio/instructors/:channelId/review                  
+  ├ λ /api/academy-studio/lessons/:lessonId                              
+  ├ λ /api/academy-studio/opportunities                                  
+  ├ λ /api/academy-studio/opportunities/:opportunityId                   
+  ├ λ /api/academy-studio/session                                        
+  ├ λ /api/academy/checkout/:orderId                                     
+  ├ λ /api/academy/courses/:courseId/checkout                            
+  ├ λ /api/academy/courses/:courseId/enroll                              
+  ├ λ /api/academy/covers/:slug                                          
+  ├ λ /api/academy/learner/courses/:courseId                             
+  ├ λ /api/academy/learner/courses/:courseId/lessons/:lessonId/playback  
+  ├ λ /api/academy/learner/courses/:courseId/progress                    
+  ├ λ /api/academy/trailers/:slug                                        
+  ├ λ /api/account/access                                                
+  ├ λ /api/brand-studio/channels/:slug                                   
+  ├ λ /api/brand-studio/channels/:slug/artwork                           
+  ├ λ /api/brand-studio/channels/:slug/artwork/:slot                     
+  ├ λ /api/brand-studio/channels/:slug/connections/:connectionId         
+  ├ λ /api/brand-studio/channels/:slug/connections/manual                
+  ├ λ /api/brand-studio/channels/:slug/destinations/:destinationId/review
+  ├ λ /api/brand-studio/channels/:slug/official-media/:mediaId/playback  
+  ├ λ /api/brand-studio/channels/:slug/plans                             
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/final-confirm       
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/owner-approve       
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/submit              
+  ├ λ /api/brand-studio/channels/:slug/social-links                      
+  ├ λ /api/brand-studio/channels/:slug/social-links/:linkId              
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads                    
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId          
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId/complete 
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId/reconcile
+  ├ λ /api/brand-studio/channels/:slug/youtube/start                     
+  ├ λ /api/brand-studio/invitations/accept                               
+  ├ λ /api/brand-studio/oauth/youtube/callback                           
+  ├ λ /api/brand-studio/session                                          
+  ├ λ /api/internal/media-recovery                                       
+  ├ λ /api/internal/stream-source/:assetId                               
+  ├ λ /api/studio/account-inventory                                      
+  ├ λ /api/studio/bootstrap                                              
+  ├ λ /api/studio/brand-access                                           
+  ├ λ /api/studio/brand-access/invitations/:invitationId                 
+  ├ λ /api/studio/brand-access/memberships/:membershipId                 
+  ├ λ /api/studio/brand-enquiries                                        
+  ├ λ /api/studio/brand-enquiries/:enquiryId                             
+  ├ λ /api/studio/broadcasts                                             
+  ├ λ /api/studio/broadcasts/:eventId                                    
+  ├ λ /api/studio/broadcasts/:eventId/ingest                             
+  ├ λ /api/studio/broadcasts/destinations/:destinationId                 
+  ├ λ /api/studio/channel-workspaces                                     
+  ├ λ /api/studio/drive-migration                                        
+  ├ λ /api/studio/drive-migration/oauth/callback                         
+  ├ λ /api/studio/drive-migration/oauth/start                            
+  ├ λ /api/studio/hardy-intake                                           
+  ├ λ /api/studio/hardy-intake/items/:sourceFileId/attach-upload         
+  ├ λ /api/studio/media-processing/:jobId/reconcile                      
+  ├ λ /api/studio/media-processing/:jobId/submit                         
+  ├ λ /api/studio/media-recovery                                         
+  ├ λ /api/studio/media-review                                           
+  ├ λ /api/studio/media-review/:mediaId                                  
+  ├ λ /api/studio/media-uploads                                          
+  ├ λ /api/studio/media-uploads/:uploadId                                
+  ├ λ /api/studio/media-uploads/:uploadId/complete                       
+  ├ λ /api/studio/media-uploads/:uploadId/parts/:partNumber              
+  ├ λ /api/studio/media-uploads/:uploadId/rights                         
+  ├ λ /api/studio/media-uploads/:uploadId/verify-archive                 
+  ├ λ /api/studio/official-channel-media/:mediaId/attach-upload          
+  ├ λ /api/studio/official-channel-media/:mediaId/release                
+  ├ λ /api/studio/overview                                               
+  ├ λ /api/studio/partner-assets                                         
+  ├ λ /api/studio/partner-assets/:assetId                                
+  ├ λ /api/studio/partner-messages                                       
+  ├ λ /api/studio/partner-messages/:messageId                            
+  ├ λ /api/studio/playback-test                                          
+  ├ λ /api/studio/programmes                                             
+  ├ λ /api/studio/schema/direct-stream                                   
+  ├ λ /api/v1/catalog/home                                               
+  ├ λ /api/v1/channels/:slug/contact-enquiries                           
+  ├ λ /api/v1/channels/:slug/official-media                              
+  ├ λ /api/v1/channels/:slug/social-links                                
+  ├ λ /api/v1/channels/founding-brands                                   
+  ├ λ /api/v1/device-authorizations                                      
+  ├ λ /api/v1/device-authorizations/:deviceCode                          
+  ├ λ /api/v1/device-authorizations/approve                              
+  ├ λ /api/v1/official-channel-media/:itemId/playback                    
+  ├ λ /api/v1/official-channel-media/:itemId/source                      
+  ├ λ /api/v1/partners/:messageId/click                                  
+  ├ λ /api/v1/partners/:messageId/impression                             
+  ├ λ /api/v1/partners/assets/:assetId                                   
+  ├ λ /api/v1/partners/home                                              
+  ├ λ /api/v1/playback-sessions                                          
+  ├ λ /api/v1/playback/content/:episodeId                                
+  ├ λ /api/v1/progress                                                   
+  ├ λ /api/v1/tngo-socials                                               
+  ├ λ /api/webhooks/cloudflare-stream                                    
+  ├ λ /api/webhooks/stripe-academy                                       
+  ├ ? /brand-access                                                      
+  ├ ? /brand-studio                                                      
+  ├ ? /channel-access                                                    
+  ├ ? /channel-studio                                                    
+  ├ ? /course-studio                                                     
+  ├ ƒ /manufacturers                                                     
+  ├ ƒ /manufacturers/:slug                                               
+  ├ ? /manufacturers/hardy-rifles                                        
+  ├ ƒ /sign-in                                                           
+  ├ ƒ /sign-up                                                           
+  ├ ? /studio                                                            
+  ├ ? /studio/accounts                                                   
+  ├ ? /studio/brand-access                                               
+  ├ ? /studio/broadcasts                                                 
+  ├ ? /studio/channel-access                                             
+  ├ ? /studio/enquiries                                                  
+  ├ ? /studio/hardy                                                      
+  ├ ? /studio/intake                                                     
+  ├ ? /studio/media-review                                               
+  ├ ? /studio/migration                                                  
+  ├ ? /studio/partners                                                   
+  ├ ? /studio/processing                                                 
+  ├ ? /studio/schema/direct-stream                                       
+  ├ ? /tv                                                                
+  └ ƒ /watch                                                             
+
+  λ API  ƒ Dynamic  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+
+
+[TNGO] Tests
+TAP version 13
+# (node:770297) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cover upload stores private immutable artwork and uses a draft version check
+ok 1 - cover upload stores private immutable artwork and uses a draft version check
+  ---
+  duration_ms: 194.931635
+  type: 'test'
+  ...
+# Subtest: cover validation rejects mismatched dimensions, MIME and missing rights before storage
+ok 2 - cover validation rejects mismatched dimensions, MIME and missing rights before storage
+  ---
+  duration_ms: 95.914073
+  type: 'test'
+  ...
+# Subtest: cover multipart reader enforces the actual byte limit without Content-Length
+ok 3 - cover multipart reader enforces the actual byte limit without Content-Length
+  ---
+  duration_ms: 98.5348
+  type: 'test'
+  ...
+# Subtest: cover routes check course scope before touching private storage and hide unpublished covers
+ok 4 - cover routes check course scope before touching private storage and hide unpublished covers
+  ---
+  duration_ms: 9.723038
+  type: 'test'
+  ...
+# Subtest: a concurrent draft edit during R2 upload leaves no attached cover or orphan object
+ok 5 - a concurrent draft edit during R2 upload leaves no attached cover or orphan object
+  ---
+  duration_ms: 90.543567
+  type: 'test'
+  ...
+# (node:770298) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: private media reservation is idempotent, quarantined, owner-reviewed and attached with version checks
+ok 6 - private media reservation is idempotent, quarantined, owner-reviewed and attached with version checks
+  ---
+  duration_ms: 163.627626
+  type: 'test'
+  ...
+# Subtest: media reservation rolls back if course version or destination is invalid
+ok 7 - media reservation rolls back if course version or destination is invalid
+  ---
+  duration_ms: 152.182343
+  type: 'test'
+  ...
+# Subtest: lesson playback uses the existing enrollment gate before media token generation
+ok 8 - lesson playback uses the existing enrollment gate before media token generation
+  ---
+  duration_ms: 30.676327
+  type: 'test'
+  ...
+# Subtest: approved lesson video binds only to its original lesson and advances the draft atomically
+ok 9 - approved lesson video binds only to its original lesson and advances the draft atomically
+  ---
+  duration_ms: 108.98808
+  type: 'test'
+  ...
+# Subtest: signed playback requires approved matching media and verified provider privacy
+ok 10 - signed playback requires approved matching media and verified provider privacy
+  ---
+  duration_ms: 4.503544
+  type: 'test'
+  ...
+# Subtest: missing Stream configuration returns an actionable unavailable response before reservation
+ok 11 - missing Stream configuration returns an actionable unavailable response before reservation
+  ---
+  duration_ms: 107.625737
+  type: 'test'
+  ...
+# Subtest: ambiguous provider reservation failure is actionable and cannot create duplicate provider jobs
+ok 12 - ambiguous provider reservation failure is actionable and cannot create duplicate provider jobs
+  ---
+  duration_ms: 93.725346
+  type: 'test'
+  ...
+# (node:770299) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: replacement receives independent quarantine and cannot inherit the rejected file decision
+ok 13 - replacement receives independent quarantine and cannot inherit the rejected file decision
+  ---
+  duration_ms: 143.711339
+  type: 'test'
+  ...
+# Subtest: provider failure retries are delayed, capped and leave no automatic approval
+ok 14 - provider failure retries are delayed, capped and leave no automatic approval
+  ---
+  duration_ms: 119.895201
+  type: 'test'
+  ...
+# Subtest: recovery resumes due transient jobs and expires a lost final lease
+ok 15 - recovery resumes due transient jobs and expires a lost final lease
+  ---
+  duration_ms: 132.440326
+  type: 'test'
+  ...
+# Subtest: privacy mismatch blocks approval; rejection and late results preserve exact owner decision
+ok 16 - privacy mismatch blocks approval; rejection and late results preserve exact owner decision
+  ---
+  duration_ms: 80.597429
+  type: 'test'
+  ...
+# Subtest: atomic action limits reject concurrent excess and recover after the window
+ok 17 - atomic action limits reject concurrent excess and recover after the window
+  ---
+  duration_ms: 82.707276
+  type: 'test'
+  ...
+# Subtest: reservation cap stops provider calls and rolls back excess assets; existing request resumes
+ok 18 - reservation cap stops provider calls and rolls back excess assets; existing request resumes
+  ---
+  duration_ms: 94.380308
+  type: 'test'
+  ...
+# Subtest: owner and course access denials precede moderation; stale screening decisions fail
+ok 19 - owner and course access denials precede moderation; stale screening decisions fail
+  ---
+  duration_ms: 73.241839
+  type: 'test'
+  ...
+# Subtest: daily account and repeated-destination caps also apply after processing finishes
+ok 20 - daily account and repeated-destination caps also apply after processing finishes
+  ---
+  duration_ms: 61.569435
+  type: 'test'
+  ...
+# Subtest: processing endpoint enforces a shared per-upload request limit
+ok 21 - processing endpoint enforces a shared per-upload request limit
+  ---
+  duration_ms: 64.811161
+  type: 'test'
+  ...
+# (node:770305) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: creator pricing saves exact cents and audit evidence atomically without activating checkout
+ok 22 - creator pricing saves exact cents and audit evidence atomically without activating checkout
+  ---
+  duration_ms: 90.335297
+  type: 'test'
+  ...
+# Subtest: pricing rejects invalid inputs and scoped/locked access
+ok 23 - pricing rejects invalid inputs and scoped/locked access
+  ---
+  duration_ms: 57.282823
+  type: 'test'
+  ...
+# Subtest: brand invitations remain owner-issued, channel-scoped and one-time
+ok 24 - brand invitations remain owner-issued, channel-scoped and one-time
+  ---
+  duration_ms: 3.62755
+  type: 'test'
+  ...
+# (node:770336) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: released initializer failure is reproduced through migration 0024 with the real audit statement
+ok 25 - released initializer failure is reproduced through migration 0024 with the real audit statement
+  ---
+  duration_ms: 191.300324
+  type: 'test'
+  ...
+# Subtest: canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+ok 26 - canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+  ---
+  duration_ms: 166.569685
+  type: 'test'
+  ...
+# Subtest: canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+ok 27 - canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+  ---
+  duration_ms: 96.259814
+  type: 'test'
+  ...
+# Subtest: audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+ok 28 - audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+  ---
+  duration_ms: 47.535706
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute the lifecycle against isolated SQLite with provider and secret fakes
+ok 29 - owner broadcast routes execute the lifecycle against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 89.401094
+  type: 'test'
+  ...
+# (node:770365) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: state, policy, URL, and prerecorded executor gates fail closed
+ok 30 - state, policy, URL, and prerecorded executor gates fail closed
+  ---
+  duration_ms: 0.902903
+  type: 'test'
+  ...
+# Subtest: social profile validation is exact and excludes Facebook
+ok 31 - social profile validation is exact and excludes Facebook
+  ---
+  duration_ms: 8.731415
+  type: 'test'
+  ...
+# Subtest: provisioning durably reports each provider id and rolls back without swallowing failures
+ok 32 - provisioning durably reports each provider id and rolls back without swallowing failures
+  ---
+  duration_ms: 1.347863
+  type: 'test'
+  ...
+# Subtest: start rollback includes the ambiguous failed target and stop verifies disabled state
+ok 33 - start rollback includes the ambiguous failed target and stop verifies disabled state
+  ---
+  duration_ms: 0.425811
+  type: 'test'
+  ...
+# Subtest: Cloudflare live-input evidence uses the documented list envelope and input resource
+ok 34 - Cloudflare live-input evidence uses the documented list envelope and input resource
+  ---
+  duration_ms: 66.75006
+  type: 'test'
+  ...
+# Subtest: full migration chain enforces tenant, secret ownership, immutable snapshots, and CAS locks
+ok 35 - full migration chain enforces tenant, secret ownership, immutable snapshots, and CAS locks
+  ---
+  duration_ms: 51.555216
+  type: 'test'
+  ...
+# Subtest: routes retain retry keys, hide secrets, serialize operations, and expose ingest only by confirmed owner POST
+ok 36 - routes retain retry keys, hide secrets, serialize operations, and expose ingest only by confirmed owner POST
+  ---
+  duration_ms: 1.077493
+  type: 'test'
+  ...
+# Subtest: the built browser bundle contains no server-only async-hooks dependency
+ok 37 - the built browser bundle contains no server-only async-hooks dependency
+  ---
+  duration_ms: 22.188113
+  type: 'test'
+  ...
+# Subtest: configuration requires explicit activation and matching key modes
+ok 38 - configuration requires explicit activation and matching key modes
+  ---
+  duration_ms: 0.809123
+  type: 'test'
+  ...
+# Subtest: verified Clerk identity is namespaced and never copied into owner headers
+ok 39 - verified Clerk identity is namespaced and never copied into owner headers
+  ---
+  duration_ms: 20.746419
+  type: 'test'
+  ...
+# Subtest: unverified, banned, locked, and mismatched users cannot obtain customer access
+ok 40 - unverified, banned, locked, and mismatched users cannot obtain customer access
+  ---
+  duration_ms: 76.305412
+  type: 'test'
+  ...
+# Subtest: pending sessions and invalid sessions cannot fall back to a legacy account
+ok 41 - pending sessions and invalid sessions cannot fall back to a legacy account
+  ---
+  duration_ms: 14.48295
+  type: 'test'
+  ...
+# Subtest: machine and provider webhook endpoints retain their own authentication
+ok 42 - machine and provider webhook endpoints retain their own authentication
+  ---
+  duration_ms: 25.601371
+  type: 'test'
+  ...
+# Subtest: session handshake refreshes navigation but never redirects a mutation
+ok 43 - session handshake refreshes navigation but never redirects a mutation
+  ---
+  duration_ms: 13.908909
+  type: 'test'
+  ...
+# Subtest: request context isolates concurrent customers
+ok 44 - request context isolates concurrent customers
+  ---
+  duration_ms: 5.250425
+  type: 'test'
+  ...
+# Subtest: redirect destinations remain on customer pages
+ok 45 - redirect destinations remain on customer pages
+  ---
+  duration_ms: 0.350251
+  type: 'test'
+  ...
+# Subtest: actual Clerk SDK verifies JWT signatures, expiry, issuer and authorised party
+ok 46 - actual Clerk SDK verifies JWT signatures, expiry, issuer and authorised party
+  ---
+  duration_ms: 101.635344
+  type: 'test'
+  ...
+# Subtest: learner access uses verified customer context, preserves legacy identity, and retains CSRF checks
+ok 47 - learner access uses verified customer context, preserves legacy identity, and retains CSRF checks
+  ---
+  duration_ms: 41.191794
+  type: 'test'
+  ...
+# Subtest: provider failure fails closed and does not leak SDK errors
+ok 48 - provider failure fails closed and does not leak SDK errors
+  ---
+  duration_ms: 9.764878
+  type: 'test'
+  ...
+# Subtest: session cookies preserve multiple values under the Workers Headers API
+ok 49 - session cookies preserve multiple values under the Workers Headers API
+  ---
+  duration_ms: 10.410688
+  type: 'test'
+  ...
+# Subtest: Clerk-enabled signed-out requests cannot reuse old hosted identity headers
+ok 50 - Clerk-enabled signed-out requests cannot reuse old hosted identity headers
+  ---
+  duration_ms: 9.826358
+  type: 'test'
+  ...
+# (node:770389) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: only an explicitly configured verified Clerk subject can use owner memberships
+ok 51 - only an explicitly configured verified Clerk subject can use owner memberships
+  ---
+  duration_ms: 12.606446
+  type: 'test'
+  ...
+# Subtest: workspace roles enforce exact identities, channel scope and revocation using actual SQL
+ok 52 - workspace roles enforce exact identities, channel scope and revocation using actual SQL
+  ---
+  duration_ms: 109.157644
+  type: 'test'
+  ...
+# Subtest: TV browser APIs use Clerk cookies and reject legacy identity and cross-origin writes
+ok 53 - TV browser APIs use Clerk cookies and reject legacy identity and cross-origin writes
+  ---
+  duration_ms: 18.850883
+  type: 'test'
+  ...
+# Subtest: TV device tokens retain database verification without being sent to Clerk
+ok 54 - TV device tokens retain database verification without being sent to Clerk
+  ---
+  duration_ms: 15.824564
+  type: 'test'
+  ...
+# Subtest: enabled Clerk with broken configuration cannot fall back to legacy access
+ok 55 - enabled Clerk with broken configuration cannot fall back to legacy access
+  ---
+  duration_ms: 6.485108
+  type: 'test'
+  ...
+# [TNGO] Type-check
+# [TNGO] Type-check
+# [TNGO] Type-check
+# [TNGO] Type-check
+# [TNGO] Lint
+# [TNGO] Production build
+# [TNGO] Tests
+# Subtest: cloud validation accepts only the existing TNGO Site and bindings
+ok 56 - cloud validation accepts only the existing TNGO Site and bindings
+  ---
+  duration_ms: 0.658583
+  type: 'test'
+  ...
+# Subtest: cloud checks run build before tests, without deploying or migrating
+ok 57 - cloud checks run build before tests, without deploying or migrating
+  ---
+  duration_ms: 1.408644
+  type: 'test'
+  ...
+# Subtest: cloud checks stop at a failed or timed-out stage
+ok 58 - cloud checks stop at a failed or timed-out stage
+  ---
+  duration_ms: 0.610432
+  type: 'test'
+  ...
+# Subtest: cloud checks run every stage when each succeeds
+ok 59 - cloud checks run every stage when each succeeds
+  ---
+  duration_ms: 0.1433
+  type: 'test'
+  ...
+# Subtest: cloud stages enforce a hard timeout without shell or visible windows
+ok 60 - cloud stages enforce a hard timeout without shell or visible windows
+  ---
+  duration_ms: 0.230851
+  type: 'test'
+  ...
+# Subtest: shared Drive intake remains read-only, private and draft-only
+ok 61 - shared Drive intake remains read-only, private and draft-only
+  ---
+  duration_ms: 0.831493
+  type: 'test'
+  ...
+# Subtest: all Strategy paths and both Grayboe legal-demand files are permanently excluded
+ok 62 - all Strategy paths and both Grayboe legal-demand files are permanently excluded
+  ---
+  duration_ms: 0.312231
+  type: 'test'
+  ...
+# Subtest: Hardy allowlisting is preserved and the planner fails closed for permanent exclusions
+ok 63 - Hardy allowlisting is preserved and the planner fails closed for permanent exclusions
+  ---
+  duration_ms: 0.291281
+  type: 'test'
+  ...
+# Subtest: media orientation is derived only from valid source dimensions
+ok 64 - media orientation is derived only from valid source dimensions
+  ---
+  duration_ms: 0.087911
+  type: 'test'
+  ...
+# Subtest: new POF videos are authentic owner-only previews and remain private drafts
+ok 65 - new POF videos are authentic owner-only previews and remain private drafts
+  ---
+  duration_ms: 44.826147
+  type: 'test'
+  ...
+# Subtest: founding-brand provenance records only authentic supplied logo bytes
+ok 66 - founding-brand provenance records only authentic supplied logo bytes
+  ---
+  duration_ms: 15.545104
+  type: 'test'
+  ...
+# Subtest: transparent brand lockups remain authentic PNG derivatives with recorded provenance
+ok 67 - transparent brand lockups remain authentic PNG derivatives with recorded provenance
+  ---
+  duration_ms: 3.86171
+  type: 'test'
+  ...
+# Subtest: only one isolated generic transfer interruption is eligible for automatic retry
+ok 68 - only one isolated generic transfer interruption is eligible for automatic retry
+  ---
+  duration_ms: 1.445574
+  type: 'test'
+  ...
+# Subtest: automatic retry backoff is bounded to two attempts at one checkpoint
+ok 69 - automatic retry backoff is bounded to two attempts at one checkpoint
+  ---
+  duration_ms: 0.110432
+  type: 'test'
+  ...
+# Subtest: Hardy official channel contains required provenance and journeys
+ok 70 - Hardy official channel contains required provenance and journeys
+  ---
+  duration_ms: 11.469363
+  type: 'test'
+  ...
+# Subtest: Hardy manifest is allowlisted, draft-only and permanently excludes strategy
+ok 71 - Hardy manifest is allowlisted, draft-only and permanently excludes strategy
+  ---
+  duration_ms: 1.991355
+  type: 'test'
+  ...
+# Subtest: Hardy playback assets are real, bounded and captioned
+ok 72 - Hardy playback assets are real, bounded and captioned
+  ---
+  duration_ms: 1.502633
+  type: 'test'
+  ...
+# Subtest: Hardy logo and short-form format retain internal Drive provenance
+ok 73 - Hardy logo and short-form format retain internal Drive provenance
+  ---
+  duration_ms: 3.27522
+  type: 'test'
+  ...
+# Subtest: Drive intake migration contains resumable and fail-closed controls
+ok 74 - Drive intake migration contains resumable and fail-closed controls
+  ---
+  duration_ms: 0.513612
+  type: 'test'
+  ...
+# Subtest: Drive intake planner skips duplicates and never mutates the source
+ok 75 - Drive intake planner skips duplicates and never mutates the source
+  ---
+  duration_ms: 28.413181
+  type: 'test'
+  ...
+# Subtest: Hardy Studio uses owner-only persistent intake controls
+ok 76 - Hardy Studio uses owner-only persistent intake controls
+  ---
+  duration_ms: 1.302613
+  type: 'test'
+  ...
+# Subtest: Private archive attachment requires validated bytes and remains draft-only
+ok 77 - Private archive attachment requires validated bytes and remains draft-only
+  ---
+  duration_ms: 0.460891
+  type: 'test'
+  ...
+# Subtest: public official-media cards use a genuine compact play action without technical badges
+ok 78 - public official-media cards use a genuine compact play action without technical badges
+  ---
+  duration_ms: 6.387278
+  type: 'test'
+  ...
+# Subtest: Channel Studio separates image artwork from private video playback processing
+ok 79 - Channel Studio separates image artwork from private video playback processing
+  ---
+  duration_ms: 0.877903
+  type: 'test'
+  ...
+# Subtest: owner media review keeps play cues, artwork names, and release controls without orientation badges
+ok 80 - owner media review keeps play cues, artwork names, and release controls without orientation badges
+  ---
+  duration_ms: 1.365935
+  type: 'test'
+  ...
+# Subtest: heartbeat checks detect stale runs, failures and review stops without exposing job data
+ok 81 - heartbeat checks detect stale runs, failures and review stops without exposing job data
+  ---
+  duration_ms: 15.363602
+  type: 'test'
+  ...
+# Subtest: unreachable or malformed health is never reported healthy
+ok 82 - unreachable or malformed health is never reported healthy
+  ---
+  duration_ms: 0.641393
+  type: 'test'
+  ...
+# (node:770451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: missed webhooks recover real migrated R2 and direct uploads without publication
+ok 83 - missed webhooks recover real migrated R2 and direct uploads without publication
+  ---
+  duration_ms: 76.576525
+  type: 'test'
+  ...
+# Subtest: incomplete direct transfers stay incomplete, back off, and stop for review
+ok 84 - incomplete direct transfers stay incomplete, back off, and stop for review
+  ---
+  duration_ms: 75.629182
+  type: 'test'
+  ...
+# Subtest: concurrent passes use one durable lease and stale leases can be reclaimed
+ok 85 - concurrent passes use one durable lease and stale leases can be reclaimed
+  ---
+  duration_ms: 64.652301
+  type: 'test'
+  ...
+# Subtest: late provider response cannot mark a replacement attempt ready
+ok 86 - late provider response cannot mark a replacement attempt ready
+  ---
+  duration_ms: 65.592213
+  type: 'test'
+  ...
+# Subtest: identity and playback policy mismatches stop safely and redact provider exceptions
+ok 87 - identity and playback policy mismatches stop safely and redact provider exceptions
+  ---
+  duration_ms: 152.253976
+  type: 'test'
+  ...
+# Subtest: batch size is bounded and next pass advances to remaining jobs
+ok 88 - batch size is bounded and next pass advances to remaining jobs
+  ---
+  duration_ms: 41.091415
+  type: 'test'
+  ...
+# Subtest: aborted, unverified, unpublished-excluded and unsubmitted jobs are not checked
+ok 89 - aborted, unverified, unpublished-excluded and unsubmitted jobs are not checked
+  ---
+  duration_ms: 34.578287
+  type: 'test'
+  ...
+# Subtest: machine credential validation fails closed and runner never follows redirects or exposes payloads
+ok 90 - machine credential validation fails closed and runner never follows redirects or exposes payloads
+  ---
+  duration_ms: 23.681057
+  type: 'test'
+  ...
+# Subtest: withdrawal or cancellation during a provider read prevents all recovery writes
+ok 91 - withdrawal or cancellation during a provider read prevents all recovery writes
+  ---
+  duration_ms: 69.572024
+  type: 'test'
+  ...
+# Subtest: an interrupted pass leaves its heartbeat incomplete and releases its lease
+ok 92 - an interrupted pass leaves its heartbeat incomplete and releases its lease
+  ---
+  duration_ms: 33.529403
+  type: 'test'
+  ...
+# Subtest: machine and owner routes deny unauthorized work before touching jobs
+ok 93 - machine and owner routes deny unauthorized work before touching jobs
+  ---
+  duration_ms: 20.680178
+  type: 'test'
+  ...
+# Subtest: public batch excludes unready, rights-blocked, already released and static-preview films
+ok 94 - public batch excludes unready, rights-blocked, already released and static-preview films
+  ---
+  duration_ms: 0.697141
+  type: 'test'
+  ...
+# Subtest: public release records explicit rights first then publishes only the same reviewed film
+ok 95 - public release records explicit rights first then publishes only the same reviewed film
+  ---
+  duration_ms: 14.582241
+  type: 'test'
+  ...
+# Subtest: already confirmed release permission does not create another rights declaration
+ok 96 - already confirmed release permission does not create another rights declaration
+  ---
+  duration_ms: 0.438161
+  type: 'test'
+  ...
+# Subtest: stale review and changed master fail before a write
+ok 97 - stale review and changed master fail before a write
+  ---
+  duration_ms: 1.098103
+  type: 'test'
+  ...
+# Subtest: rights failure never attempts publication
+ok 98 - rights failure never attempts publication
+  ---
+  duration_ms: 0.419471
+  type: 'test'
+  ...
+# Subtest: concurrent change after rights write cannot be included in the approved batch
+ok 99 - concurrent change after rights write cannot be included in the approved batch
+  ---
+  duration_ms: 0.370891
+  type: 'test'
+  ...
+# Subtest: failed release is surfaced and a completed release is excluded on refresh
+ok 100 - failed release is surfaced and a completed release is excluded on refresh
+  ---
+  duration_ms: 0.277741
+  type: 'test'
+  ...
+# Subtest: approval fingerprint changes when the exact selected media or rights version changes
+ok 101 - approval fingerprint changes when the exact selected media or rights version changes
+  ---
+  duration_ms: 0.086151
+  type: 'test'
+  ...
+# Subtest: release endpoint rejects changed exact approval pins without any writes
+ok 102 - release endpoint rejects changed exact approval pins without any writes
+  ---
+  duration_ms: 2.295546
+  type: 'test'
+  ...
+# Subtest: release endpoint requires complete valid pins while preserving legacy callers
+ok 103 - release endpoint requires complete valid pins while preserving legacy callers
+  ---
+  duration_ms: 1.721465
+  type: 'test'
+  ...
+# Subtest: atomic release condition includes every reviewed pin with complete SQL bindings
+ok 104 - atomic release condition includes every reviewed pin with complete SQL bindings
+  ---
+  duration_ms: 0.591852
+  type: 'test'
+  ...
+# Subtest: multipart completion validates canonical HEAD metadata when complete omits it
+ok 105 - multipart completion validates canonical HEAD metadata when complete omits it
+  ---
+  duration_ms: 0.920333
+  type: 'test'
+  ...
+# Subtest: canonical HEAD metadata mismatch remains quarantinable
+ok 106 - canonical HEAD metadata mismatch remains quarantinable
+  ---
+  duration_ms: 0.14149
+  type: 'test'
+  ...
+# Subtest: an existing completed object is idempotently reused without completing again
+ok 107 - an existing completed object is idempotently reused without completing again
+  ---
+  duration_ms: 0.092811
+  type: 'test'
+  ...
+# Subtest: NoSuchUpload is recovered when a concurrent completion is visible by HEAD
+ok 108 - NoSuchUpload is recovered when a concurrent completion is visible by HEAD
+  ---
+  duration_ms: 0.19775
+  type: 'test'
+  ...
+# Subtest: a successful complete with no readable object fails retryably instead of reporting missing
+ok 109 - a successful complete with no readable object fails retryably instead of reporting missing
+  ---
+  duration_ms: 0.27615
+  type: 'test'
+  ...
+# Subtest: only the known metadata false-positive quarantine is eligible for re-verification
+ok 110 - only the known metadata false-positive quarantine is eligible for re-verification
+  ---
+  duration_ms: 0.20742
+  type: 'test'
+  ...
+# Subtest: a successful development walkthrough cannot authorize missing production identity configuration
+ok 111 - a successful development walkthrough cannot authorize missing production identity configuration
+  ---
+  duration_ms: 0.550151
+  type: 'test'
+  ...
+# Subtest: release requires the intended verified domain, hosted keys and explicit production owner
+ok 112 - release requires the intended verified domain, hosted keys and explicit production owner
+  ---
+  duration_ms: 0.121651
+  type: 'test'
+  ...
+# Subtest: build emits the deployable Sites worker with preview integration
+ok 113 - build emits the deployable Sites worker with preview integration
+  ---
+  duration_ms: 9.559267
+  type: 'test'
+  ...
+# (node:770498) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 11 migrations are additive and idempotent
+ok 114 - Version 11 migrations are additive and idempotent
+  ---
+  duration_ms: 15.932075
+  type: 'test'
+  ...
+# Subtest: Version 11 homepage implements the supplied brief and recorded adjustments
+ok 115 - Version 11 homepage implements the supplied brief and recorded adjustments
+  ---
+  duration_ms: 2.144816
+  type: 'test'
+  ...
+# Subtest: all four brand suites inherit the same responsive primary navigation
+ok 116 - all four brand suites inherit the same responsive primary navigation
+  ---
+  duration_ms: 5.329315
+  type: 'test'
+  ...
+# Subtest: first-party homepage placements are owner-controlled and fail closed
+ok 117 - first-party homepage placements are owner-controlled and fail closed
+  ---
+  duration_ms: 1.232394
+  type: 'test'
+  ...
+# Subtest: source imports stay private while approved brand libraries are public and source-labelled
+ok 118 - source imports stay private while approved brand libraries are public and source-labelled
+  ---
+  duration_ms: 7.056599
+  type: 'test'
+  ...
+# Subtest: selected official stills are present and match their recorded hashes
+ok 119 - selected official stills are present and match their recorded hashes
+  ---
+  duration_ms: 23.612756
+  type: 'test'
+  ...
+# (node:770509) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a fast Stream error cannot be regressed by a later stale processing event
+ok 120 - a fast Stream error cannot be regressed by a later stale processing event
+  ---
+  duration_ms: 2.695457
+  type: 'test'
+  ...
+# Subtest: ready below 100 stays processing and reconciliation at 100 becomes playable
+ok 121 - ready below 100 stays processing and reconciliation at 100 becomes playable
+  ---
+  duration_ms: 0.891692
+  type: 'test'
+  ...
+# Subtest: ready Stream bytes remain non-playable until the signed-origin policy is valid
+ok 122 - ready Stream bytes remain non-playable until the signed-origin policy is valid
+  ---
+  duration_ms: 0.651722
+  type: 'test'
+  ...
+# Subtest: a webhook from an old Stream attempt is ignored after retry advances the lease
+ok 123 - a webhook from an old Stream attempt is ignored after retry advances the lease
+  ---
+  duration_ms: 0.210031
+  type: 'test'
+  ...
+# Subtest: a stale submitting lease reuses its attempt number instead of creating a duplicate
+ok 124 - a stale submitting lease reuses its attempt number instead of creating a duplicate
+  ---
+  duration_ms: 0.13617
+  type: 'test'
+  ...
+# Subtest: webhook receipt leases recover stale work and make failed application retryable
+ok 125 - webhook receipt leases recover stale work and make failed application retryable
+  ---
+  duration_ms: 0.17063
+  type: 'test'
+  ...
+# Subtest: ambiguous copy recovery searches the exact attempt before issuing another copy
+ok 126 - ambiguous copy recovery searches the exact attempt before issuing another copy
+  ---
+  duration_ms: 0.146871
+  type: 'test'
+  ...
+# (node:770529) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the public review build is polished, reviewable and protected from indexing
+ok 127 - the public review build is polished, reviewable and protected from indexing
+  ---
+  duration_ms: 7.514031
+  type: 'test'
+  ...
+# Subtest: Version 12 Studio pages and APIs fail closed to non-owners
+ok 128 - Version 12 Studio pages and APIs fail closed to non-owners
+  ---
+  duration_ms: 3.828251
+  type: 'test'
+  ...
+# Subtest: the Hardy Drive manifest is not imported into a public client component
+ok 129 - the Hardy Drive manifest is not imported into a public client component
+  ---
+  duration_ms: 0.678793
+  type: 'test'
+  ...
+# Subtest: Cloudflare Stream handoff is explicit, signed and cannot publish or syndicate
+ok 130 - Cloudflare Stream handoff is explicit, signed and cannot publish or syndicate
+  ---
+  duration_ms: 1.583674
+  type: 'test'
+  ...
+# Subtest: Version 12 Stream bridge migration applies on a fresh chain and safely replays
+ok 131 - Version 12 Stream bridge migration applies on a fresh chain and safely replays
+  ---
+  duration_ms: 6.548088
+  type: 'test'
+  ...
+# Subtest: the TNGO player uses hls.js without losing static MP4 support
+ok 132 - the TNGO player uses hls.js without losing static MP4 support
+  ---
+  duration_ms: 1.080743
+  type: 'test'
+  ...
+# Subtest: brand contact forms are bounded, first-party and keep recipient emails server-side
+ok 133 - brand contact forms are bounded, first-party and keep recipient emails server-side
+  ---
+  duration_ms: 0.833733
+  type: 'test'
+  ...
+# Subtest: owner Stream submission is one explicit Studio action without a second browser dialog
+ok 134 - owner Stream submission is one explicit Studio action without a second browser dialog
+  ---
+  duration_ms: 1.705905
+  type: 'test'
+  ...
+# (node:770540) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 25 migrations expose 62 curated items and safely recover exact legacy archives
+ok 135 - Version 25 migrations expose 62 curated items and safely recover exact legacy archives
+  ---
+  duration_ms: 25.837512
+  type: 'test'
+  ...
+# Subtest: exact upload binding, range rehash and explicit release are fail-closed
+ok 136 - exact upload binding, range rehash and explicit release are fail-closed
+  ---
+  duration_ms: 2.695368
+  type: 'test'
+  ...
+# Subtest: signed Stream, direct brand gating and public client privacy remain enforced
+ok 137 - signed Stream, direct brand gating and public client privacy remain enforced
+  ---
+  duration_ms: 4.346112
+  type: 'test'
+  ...
+# (node:770547) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 29 applies the fresh migration chain, replays safely, and installs every guarded table
+ok 138 - Version 29 applies the fresh migration chain, replays safely, and installs every guarded table
+  ---
+  duration_ms: 33.005412
+  type: 'test'
+  ...
+# Subtest: invitation activation is hashed, exact-email, single-use, channel-only, and cross-channel writes are rejected
+ok 139 - invitation activation is hashed, exact-email, single-use, channel-only, and cross-channel writes are rejected
+  ---
+  duration_ms: 39.04918
+  type: 'test'
+  ...
+# Subtest: sealed destination credentials and exact distribution decisions stay non-dispatching and immutable
+ok 140 - sealed destination credentials and exact distribution decisions stay non-dispatching and immutable
+  ---
+  duration_ms: 24.484768
+  type: 'test'
+  ...
+# Subtest: owner Studio and public profile boundaries stay separate from invited Brand Studio access
+ok 141 - owner Studio and public profile boundaries stay separate from invited Brand Studio access
+  ---
+  duration_ms: 1.169833
+  type: 'test'
+  ...
+# Subtest: secret envelopes, VOD-only YouTube OAuth, owner review, and manual live inputs never expose credentials
+ok 142 - secret envelopes, VOD-only YouTube OAuth, owner review, and manual live inputs never expose credentials
+  ---
+  duration_ms: 18.03085
+  type: 'test'
+  ...
+# Subtest: exact plan approval remains owner-screened, brand-admin-confirmed, and visibly not sent
+ok 143 - exact plan approval remains owner-screened, brand-admin-confirmed, and visibly not sent
+  ---
+  duration_ms: 4.363402
+  type: 'test'
+  ...
+# Subtest: the age gate remains usable on short screens and TNGO icon assets are wired
+ok 144 - the age gate remains usable on short screens and TNGO icon assets are wired
+  ---
+  duration_ms: 4.178982
+  type: 'test'
+  ...
+# (node:770562) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 30 migration keeps portal-created media private and rejects target-scope drift
+ok 145 - Version 30 migration keeps portal-created media private and rejects target-scope drift
+  ---
+  duration_ms: 43.12649
+  type: 'test'
+  ...
+# Subtest: one file and a multi-file queue share the same private pipeline without release or syndication
+ok 146 - one file and a multi-file queue share the same private pipeline without release or syndication
+  ---
+  duration_ms: 31.656009
+  type: 'test'
+  ...
+# Subtest: Brand Studio exposes a true one-or-many file control while public release remains owner-only
+ok 147 - Brand Studio exposes a true one-or-many file control while public release remains owner-only
+  ---
+  duration_ms: 2.325756
+  type: 'test'
+  ...
+# Subtest: archive verification honors Retry-After and then completes without a request storm
+ok 148 - archive verification honors Retry-After and then completes without a request storm
+  ---
+  duration_ms: 5.012595
+  type: 'test'
+  ...
+# Subtest: stalled archive verification uses bounded increasing waits
+ok 149 - stalled archive verification uses bounded increasing waits
+  ---
+  duration_ms: 2.939598
+  type: 'test'
+  ...
+# Subtest: Retry-After zero is floored and a busy archive verifier retries safely
+ok 150 - Retry-After zero is floored and a busy archive verifier retries safely
+  ---
+  duration_ms: 4.461292
+  type: 'test'
+  ...
+# Subtest: a terminal archive integrity conflict does not retry or attach
+ok 151 - a terminal archive integrity conflict does not retry or attach
+  ---
+  duration_ms: 0.959752
+  type: 'test'
+  ...
+# Subtest: archive verification stops safely after 500 attempts
+ok 152 - archive verification stops safely after 500 attempts
+  ---
+  duration_ms: 18.589442
+  type: 'test'
+  ...
+# Subtest: a cancelled queue makes no request for the next file
+ok 153 - a cancelled queue makes no request for the next file
+  ---
+  duration_ms: 7.747162
+  type: 'test'
+  ...
+# Subtest: pre-cancellation makes no request and a cancelled upload preserves its idempotency key
+ok 154 - pre-cancellation makes no request and a cancelled upload preserves its idempotency key
+  ---
+  duration_ms: 3.84041
+  type: 'test'
+  ...
+# (node:770577) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 34 keeps every founding brand visible with polished, versioned authorship
+ok 155 - Version 34 keeps every founding brand visible with polished, versioned authorship
+  ---
+  duration_ms: 92.72112
+  type: 'test'
+  ...
+# (node:770589) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 35 installs an idempotent append-only editorial journal with brand scope guards
+ok 156 - Version 35 installs an idempotent append-only editorial journal with brand scope guards
+  ---
+  duration_ms: 72.813433
+  type: 'test'
+  ...
+# Subtest: approved editorial versions remain public while a newer draft stays private
+ok 157 - approved editorial versions remain public while a newer draft stays private
+  ---
+  duration_ms: 35.017408
+  type: 'test'
+  ...
+# Subtest: the four founding channels use only their authentic selected artwork and exact sections
+ok 158 - the four founding channels use only their authentic selected artwork and exact sections
+  ---
+  duration_ms: 1.188583
+  type: 'test'
+  ...
+# Subtest: the owner review routes and desk keep curation separate from release and syndication
+ok 159 - the owner review routes and desk keep curation separate from release and syndication
+  ---
+  duration_ms: 1.383685
+  type: 'test'
+  ...
+# (node:770600) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 37 installs an idempotent, private and source-pinned transfer ledger
+ok 160 - Version 37 installs an idempotent, private and source-pinned transfer ledger
+  ---
+  duration_ms: 34.099665
+  type: 'test'
+  ...
+# Subtest: the canonical filename guard uses an exact suffix without LIKE or GLOB
+ok 161 - the canonical filename guard uses an exact suffix without LIKE or GLOB
+  ---
+  duration_ms: 18.369801
+  type: 'test'
+  ...
+# Subtest: Drive OAuth tokens are append-only and OAuth state consumption is one-way
+ok 162 - Drive OAuth tokens are append-only and OAuth state consumption is one-way
+  ---
+  duration_ms: 19.095644
+  type: 'test'
+  ...
+# Subtest: the transfer ledger starts through one atomic set-based item insert
+ok 163 - the transfer ledger starts through one atomic set-based item insert
+  ---
+  duration_ms: 18.458131
+  type: 'test'
+  ...
+# Subtest: the set-based ledger initializer rolls back every row on canonical-scope failure
+ok 164 - the set-based ledger initializer rolls back every row on canonical-scope failure
+  ---
+  duration_ms: 19.722306
+  type: 'test'
+  ...
+# Subtest: the pinned canonical manifest is exact and the pending transfer is the non-POF 37
+ok 165 - the pinned canonical manifest is exact and the pending transfer is the non-POF 37
+  ---
+  duration_ms: 1.414463
+  type: 'test'
+  ...
+# Subtest: the transfer stays owner-only, cloud-to-cloud and separate from Stream or release
+ok 166 - the transfer stays owner-only, cloud-to-cloud and separate from Stream or release
+  ---
+  duration_ms: 1.357875
+  type: 'test'
+  ...
+# (node:770611) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 42 applies the complete chain, seeds the four verified brands, and replays safely
+ok 167 - Version 42 applies the complete chain, seeds the four verified brands, and replays safely
+  ---
+  duration_ms: 51.771396
+  type: 'test'
+  ...
+# Subtest: an explicitly provisioned creator can join while unprovisioned and suspended creators are denied
+ok 168 - an explicitly provisioned creator can join while unprovisioned and suspended creators are denied
+  ---
+  duration_ms: 48.333815
+  type: 'test'
+  ...
+# Subtest: channel artwork enforces exact canvases, active tenancy, private R2 assets, and review history
+ok 169 - channel artwork enforces exact canvases, active tenancy, private R2 assets, and review history
+  ---
+  duration_ms: 42.681419
+  type: 'test'
+  ...
+# Subtest: the canonical Channel Studio route exposes one template, exact artwork specs, and no automatic release
+ok 170 - the canonical Channel Studio route exposes one template, exact artwork specs, and no automatic release
+  ---
+  duration_ms: 2.847179
+  type: 'test'
+  ...
+# (node:770617) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: direct Stream migration replaces the Version 14 portal guard, replays, and preserves both safe intake forms
+ok 171 - direct Stream migration replaces the Version 14 portal guard, replays, and preserves both safe intake forms
+  ---
+  duration_ms: 5.312075
+  type: 'test'
+  ...
+# Subtest: an interrupted completion acknowledgement retains the retry key and the second attempt does not transfer bytes again
+ok 172 - an interrupted completion acknowledgement retains the retry key and the second attempt does not transfer bytes again
+  ---
+  duration_ms: 11.575983
+  type: 'test'
+  ...
+# Subtest: apiError string codes replace stale direct-session keys and retry once
+ok 173 - apiError string codes replace stale direct-session keys and retry once
+  ---
+  duration_ms: 0.717101
+  type: 'test'
+  ...
+# Subtest: a recovered canonical session reports metadata reuse and keeps duration and orientation in the request
+ok 174 - a recovered canonical session reports metadata reuse and keeps duration and orientation in the request
+  ---
+  duration_ms: 0.620462
+  type: 'test'
+  ...
+# Subtest: batch transfers use three workers and preserve successful indexes for retry-only-failed UI
+ok 175 - batch transfers use three workers and preserve successful indexes for retry-only-failed UI
+  ---
+  duration_ms: 20.803288
+  type: 'test'
+  ...
+# Subtest: batch cancellation returns partial successes, waits for workers, and leaves only unfinished files retryable
+ok 176 - batch cancellation returns partial successes, waits for workers, and leaves only unfinished files retryable
+  ---
+  duration_ms: 10.75232
+  type: 'test'
+  ...
+# Subtest: brand upload route keeps Cloudflare processing private and webhook-driven
+ok 177 - brand upload route keeps Cloudflare processing private and webhook-driven
+  ---
+  duration_ms: 0.863373
+  type: 'test'
+  ...
+# Subtest: owner schema maintenance is fixed, same-origin, transactional and replay-safe
+ok 178 - owner schema maintenance is fixed, same-origin, transactional and replay-safe
+  ---
+  duration_ms: 0.848232
+  type: 'test'
+  ...
+# Subtest: private Studio playback is channel-scoped, signed and never releases media
+ok 179 - private Studio playback is channel-scoped, signed and never releases media
+  ---
+  duration_ms: 3.57828
+  type: 'test'
+  ...
+# Subtest: unfinished direct uploads can be recovered or cancelled without resurrection
+ok 180 - unfinished direct uploads can be recovered or cancelled without resurrection
+  ---
+  duration_ms: 1.785085
+  type: 'test'
+  ...
+# Subtest: Channel Studio reports processing honestly and protects active transfers
+ok 181 - Channel Studio reports processing honestly and protects active transfers
+  ---
+  duration_ms: 1.026783
+  type: 'test'
+  ...
+# Subtest: private Stream preparation requires rights but never requires a public-release decision
+ok 182 - private Stream preparation requires rights but never requires a public-release decision
+  ---
+  duration_ms: 5.348945
+  type: 'test'
+  ...
+# Subtest: public Stream discovery and playback remain explicitly release-gated
+ok 183 - public Stream discovery and playback remain explicitly release-gated
+  ---
+  duration_ms: 1.801705
+  type: 'test'
+  ...
+# Subtest: owner batch is bounded, resumable and preserves every release decision
+ok 184 - owner batch is bounded, resumable and preserves every release decision
+  ---
+  duration_ms: 0.839152
+  type: 'test'
+  ...
+# Subtest: authenticated brand playback supports both R2 masters and direct Stream uploads
+ok 185 - authenticated brand playback supports both R2 masters and direct Stream uploads
+  ---
+  duration_ms: 0.702933
+  type: 'test'
+  ...
+# Subtest: distribution planning requires a ready signed Stream asset for an R2 archive
+ok 186 - distribution planning requires a ready signed Stream asset for an R2 archive
+  ---
+  duration_ms: 1.186613
+  type: 'test'
+  ...
+# Subtest: rights revisions revoke any earlier owner public approval
+ok 187 - rights revisions revoke any earlier owner public approval
+  ---
+  duration_ms: 0.415891
+  type: 'test'
+  ...
+# Subtest: direct Stream reconciliation is editor-gated and recovers only complete transfers
+ok 188 - direct Stream reconciliation is editor-gated and recovers only complete transfers
+  ---
+  duration_ms: 0.425062
+  type: 'test'
+  ...
+# (node:770646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 48 CAS claim prevents a losing request from committing a phantom module
+ok 189 - Version 48 CAS claim prevents a losing request from committing a phantom module
+  ---
+  duration_ms: 57.578771
+  type: 'test'
+  ...
+# Subtest: all four Academy Studio curriculum mutations gate dependent writes with the request claim
+ok 190 - all four Academy Studio curriculum mutations gate dependent writes with the request claim
+  ---
+  duration_ms: 1.779855
+  type: 'test'
+  ...
+# Subtest: course resource edits persist through the actual route and enter the review snapshot
+ok 191 - course resource edits persist through the actual route and enter the review snapshot
+  ---
+  duration_ms: 359.775985
+  type: 'test'
+  ...
+# Subtest: reviewed resource fields cannot change directly in SQLite
+ok 192 - reviewed resource fields cannot change directly in SQLite
+  ---
+  duration_ms: 1.832475
+  type: 'test'
+  ...
+# Subtest: published course detail offers free enrollment and explicit Stripe test checkout
+ok 193 - published course detail offers free enrollment and explicit Stripe test checkout
+  ---
+  duration_ms: 4.584433
+  type: 'test'
+  ...
+# Subtest: learner course page is protected and reads only the account-backed learner endpoint
+ok 194 - learner course page is protected and reads only the account-backed learner endpoint
+  ---
+  duration_ms: 1.174263
+  type: 'test'
+  ...
+# Subtest: article lessons render as text and progress writes carry retry and optimistic versions
+ok 195 - article lessons render as text and progress writes carry retry and optimistic versions
+  ---
+  duration_ms: 1.208354
+  type: 'test'
+  ...
+# Subtest: video lessons request gated playback without embedding media credentials
+ok 196 - video lessons request gated playback without embedding media credentials
+  ---
+  duration_ms: 0.625431
+  type: 'test'
+  ...
+# Subtest: library cards continue into the protected learner route and responsive styles are present
+ok 197 - library cards continue into the protected learner route and responsive styles are present
+  ---
+  duration_ms: 0.640172
+  type: 'test'
+  ...
+# Subtest: Academy learner mutations require exact browser identity and same-origin requests
+ok 198 - Academy learner mutations require exact browser identity and same-origin requests
+  ---
+  duration_ms: 4.009262
+  type: 'test'
+  ...
+# Subtest: self-enrollment is idempotent and restricted to released free courses
+ok 199 - self-enrollment is idempotent and restricted to released free courses
+  ---
+  duration_ms: 0.549711
+  type: 'test'
+  ...
+# Subtest: protected learner view requires an approved instructor without exposing media credentials
+ok 200 - protected learner view requires an approved instructor without exposing media credentials
+  ---
+  duration_ms: 2.408467
+  type: 'test'
+  ...
+# Subtest: lesson progress is bounded, monotonic, versioned and uses a durable event ledger
+ok 201 - lesson progress is bounded, monotonic, versioned and uses a durable event ledger
+  ---
+  duration_ms: 0.514641
+  type: 'test'
+  ...
+# Subtest: learner library uses the real email column and includes unfinished lessons in progress
+ok 202 - learner library uses the real email column and includes unfinished lessons in progress
+  ---
+  duration_ms: 0.485362
+  type: 'test'
+  ...
+# Subtest: v1 Academy content and opportunity contracts match implemented workflows
+ok 203 - v1 Academy content and opportunity contracts match implemented workflows
+  ---
+  duration_ms: 0.471831
+  type: 'test'
+  ...
+# Subtest: Course Studio readiness count includes review-ready and published lessons
+ok 204 - Course Studio readiness count includes review-ready and published lessons
+  ---
+  duration_ms: 0.633172
+  type: 'test'
+  ...
+# Subtest: Academy opportunity creation is owner-only and always starts as a draft
+ok 205 - Academy opportunity creation is owner-only and always starts as a draft
+  ---
+  duration_ms: 3.675621
+  type: 'test'
+  ...
+# Subtest: opening an Academy opportunity is an audited optimistic transition
+ok 206 - opening an Academy opportunity is an audited optimistic transition
+  ---
+  duration_ms: 0.809282
+  type: 'test'
+  ...
+# Subtest: Course Studio separates draft creation from opening and hides unsupported lessons
+ok 207 - Course Studio separates draft creation from opening and hides unsupported lessons
+  ---
+  duration_ms: 4.00947
+  type: 'test'
+  ...
+# Subtest: Course Studio keeps the 659px rail nav scroll local to its zero-minimum track
+ok 208 - Course Studio keeps the 659px rail nav scroll local to its zero-minimum track
+  ---
+  duration_ms: 0.822643
+  type: 'test'
+  ...
+# (node:770695) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 48 applies and replays idempotently without seeding Academy actors or content
+ok 209 - Version 48 applies and replays idempotently without seeding Academy actors or content
+  ---
+  duration_ms: 70.992848
+  type: 'test'
+  ...
+# Subtest: Version 48 supports draft shells, review reset, and the owner-approved publish order
+ok 210 - Version 48 supports draft shells, review reset, and the owner-approved publish order
+  ---
+  duration_ms: 51.328703
+  type: 'test'
+  ...
+# Subtest: Version 48 guards learner identity, monotonic progress, and owner marketing control
+ok 211 - Version 48 guards learner identity, monotonic progress, and owner marketing control
+  ---
+  duration_ms: 41.093284
+  type: 'test'
+  ...
+# Subtest: Version 48 database publication guard rejects paid access and a missing instructor
+ok 212 - Version 48 database publication guard rejects paid access and a missing instructor
+  ---
+  duration_ms: 63.895149
+  type: 'test'
+  ...
+# Subtest: Academy navigation uses durable absolute routes
+ok 213 - Academy navigation uses durable absolute routes
+  ---
+  duration_ms: 8.633314
+  type: 'test'
+  ...
+# Subtest: public Academy pages render only live catalogue records and honest empty states
+ok 214 - public Academy pages render only live catalogue records and honest empty states
+  ---
+  duration_ms: 1.850136
+  type: 'test'
+  ...
+# Subtest: course detail is published-data-driven and exposes locked lesson state honestly
+ok 215 - course detail is published-data-driven and exposes locked lesson state honestly
+  ---
+  duration_ms: 0.739831
+  type: 'test'
+  ...
+# Subtest: learner library requires identity and shows only account-backed enrollment progress
+ok 216 - learner library requires identity and shows only account-backed enrollment progress
+  ---
+  duration_ms: 0.577582
+  type: 'test'
+  ...
+# Subtest: Academy keeps Course Studio, marketing disclosures and imagery provenance explicit
+ok 217 - Academy keeps Course Studio, marketing disclosures and imagery provenance explicit
+  ---
+  duration_ms: 2.822439
+  type: 'test'
+  ...
+# Subtest: Course Studio exposes controls only at the role enforced for that course
+ok 218 - Course Studio exposes controls only at the role enforced for that course
+  ---
+  duration_ms: 0.554041
+  type: 'test'
+  ...
+# (node:770722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Stripe Academy accepts test credentials only and rejects live events
+ok 219 - Stripe Academy accepts test credentials only and rejects live events
+  ---
+  duration_ms: 1.413954
+  type: 'test'
+  ...
+# Subtest: Stripe signatures bind the exact raw body and expire after five minutes
+ok 220 - Stripe signatures bind the exact raw body and expire after five minutes
+  ---
+  duration_ms: 3.319719
+  type: 'test'
+  ...
+# Subtest: checkout price, currency, product and redirects are server authoritative
+ok 221 - checkout price, currency, product and redirects are server authoritative
+  ---
+  duration_ms: 13.001146
+  type: 'test'
+  ...
+# Subtest: the Stripe return page polls account-scoped state and never grants access
+ok 222 - the Stripe return page polls account-scoped state and never grants access
+  ---
+  duration_ms: 0.31223
+  type: 'test'
+  ...
+# Subtest: the webhook verifies before parsing and applies each entitlement intent exactly once
+ok 223 - the webhook verifies before parsing and applies each entitlement intent exactly once
+  ---
+  duration_ms: 0.247511
+  type: 'test'
+  ...
+# Subtest: the commerce migration installs guarded test ledgers and idempotency markers
+ok 224 - the commerce migration installs guarded test ledgers and idempotency markers
+  ---
+  duration_ms: 44.531055
+  type: 'test'
+  ...
+# Subtest: all paid learner paths share the exact entitlement and paid-order predicate
+ok 225 - all paid learner paths share the exact entitlement and paid-order predicate
+  ---
+  duration_ms: 0.954082
+  type: 'test'
+  ...
+# Subtest: 0023 guards the complete paid grant, duplicate, and refund revocation sequence
+ok 226 - 0023 guards the complete paid grant, duplicate, and refund revocation sequence
+  ---
+  duration_ms: 31.511558
+  type: 'test'
+  ...
+# Subtest: Course Studio labels checkout as exact USD test mode under owner control
+ok 227 - Course Studio labels checkout as exact USD test mode under owner control
+  ---
+  duration_ms: 0.940333
+  type: 'test'
+  ...
+1..227
+# tests 227
+# suites 0
+# pass 227
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2505.110814
+
+[TNGO] All checks passed. No deployment or production data changes were performed.

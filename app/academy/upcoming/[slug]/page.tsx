@@ -13,7 +13,7 @@ export default async function UpcomingCoursePage({ params }: { params: Promise<{
   const { slug } = await params;
   const course = plannedAcademyCourses.find(item => item.slug === slug);
   if (!course) notFound();
-  return <main className="academyPage">
+  return <main className="academyPage academyPlanPage">
     <section className="academySection">
       <div className="academyBreadcrumbs"><Link href="/academy">Academy</Link><span>→</span>{slug === "firearms-101" && <><Link href="/academy/firearms-101">Firearms 101</Link><span>→</span></>}<b>{course.title}</b></div>
       <p className="eyebrow red">COURSE IN PREPARATION</p><h1>{course.title}</h1>

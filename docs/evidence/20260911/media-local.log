@@ -1,0 +1,84 @@
+[
+  {
+    "width": 360,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 390,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 430,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 768,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 1440,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "retryAfterInjectedPlayFailure": true,
+    "realMP4PlayPause": true,
+    "mute": true,
+    "fullscreen": true
+  },
+  {
+    "brandSearchRecovery": true
+  },
+  {
+    "unavailableChannelRecovery": true
+  },
+  {
+    "academyLoaded": true
+  }
+]
+[
+  {
+    "width": 360,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 390,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 430,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 768,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "width": 1440,
+    "watchNavigation": true,
+    "noHorizontalOverflow": true
+  },
+  {
+    "retryAfterInjectedPlayFailure": true,
+    "realMP4PlayPause": true,
+    "mute": true,
+    "fullscreen": true
+  },
+  {
+    "brandSearchRecovery": true
+  },
+  {
+    "unavailableChannelRecovery": true
+  },
+  {
+    "academyLoaded": true
+  }
+]
