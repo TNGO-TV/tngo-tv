@@ -26,3 +26,16 @@ Physical iPhone/Android/WebKit testing remains outstanding. No authentication se
 Owner-supplied trailers/lesson files and reviewed course outlines, essentials and recommended tools are still needed. No invented enrolment, progress or playable courses. Substantive new design direction awaits owner. The next focused task is attaching the four supplied trailers after resolving the saved Stream provisioning hold, then testing the actual private upload/review/playback path. Do not retry that ambiguous reservation with a new key. Automated content classification is still unconnected.
 
 Release and public acceptance receipt to be appended after hosting succeeds. Stop after this milestone.
+
+## Hosting and actual public behavior
+
+- Development source: cd9b035. Sites source: 7a7ff401fdbeb44f703f2c420037d18f21e8a7a8.
+- Saved version 61: appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_1d646be729d48191ac5a54ce7380f31b.
+- Archive hash: sha256:4aef5c946862eb181a3c859b1ef1cffc164af762161083220f98e3cddd1f4cfc.
+- First deployment appgdep_6aa334f8024c8191bd271a9d0df1477c returned failed, “AppGen deployment failed.”, environment 14, at 2026-09-10T22:54:18.585292Z (11 September local).
+- Despite that failed provider status, public /watch returned 200 with the new Ready to watch label. All new browser journeys then passed against https://tngotv.com at 360,844,1440px. Exact result: docs/evidence/20260911/journeys-public.json. /sign-in returned 200; anonymous /api/account/access returned 401. Recent error-only Worker logs returned no events. This demonstrates updated public behavior; it does not turn the failed deployment response into success.
+- One recovery retry uses the SAME saved version, deployment appgdep_6aa3359a00048191932276f0261018a5. No second version, new credentials, migrations or settings changes.
+
+Lessons: the Sites packaging helper in the installed plugin contained CRLF shell endings; an LF-only temporary copy with its unchanged companion packaged the validated output successfully. Provider deployment status and actual public response must be recorded separately when they disagree. Do not claim a generic error identifies a cause unavailable in the logs.
+
+Recovery result: succeeded at 2026-09-10T22:56:48.484798Z, environment 14; https://tngo-tv.zenas-capetown.chatgpt.site. Public custom domain remains https://tngotv.com. No further deployment required. The exact same validated source passed public acceptance before the successful retry; no additional browser run was necessary.
