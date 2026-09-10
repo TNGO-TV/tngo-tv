@@ -2,18 +2,20 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CourseVideo } from "../academy/course-video";
 
+type Inspection = {uploadId:string;assetId:string;mediaVersion:number;checkedAt:string;state:string;providerReference:string|null;code?:string;message:string};
 type Screening = {status:string;revision:number;mediaVersion:number;provider:string;jobId:string;providerReference:string;attempts:number;maxAttempts:number;nextAttemptAt:string;findings:Array<{code:string;detail:string}>;lastError:string|null;decision:string|null};
 type MediaRow = { rightsOwner:string;musicRights:string; screening?:Screening|null; id:string; purpose:string; lessonId:string|null; filename:string; byteSize:number; status:string; version:number; reviewNotes:string|null; uploadUrl?:string };
 type Lesson = { id:string; title:string; lessonType:string; version:number };
 async function request(path:string, body?:Record<string,unknown>) {
   const response=await fetch(path,{method:body ? "POST":"GET",cache:"no-store",headers:body ? {"content-type":"application/json"}:undefined,body:body ? JSON.stringify(body):undefined});
-  const data=await response.json() as { message?:string; uploads:MediaRow[]; upload:MediaRow; manifestUrl:string };
+  const data=await response.json() as { message?:string; uploads:MediaRow[]; upload:MediaRow; manifestUrl:string; inspection?:Inspection };
   if(!response.ok) throw new Error(data.message || "The media request could not be completed.");
   return data;
 }
 export function CourseMediaPanel({ course,lessons,isOwner,onChanged }: {course:{id:string;title:string;version:number;status:string;role:string};lessons:Lesson[];isOwner:boolean;onChanged:()=>Promise<void>}) {
   const [rows,setRows]=useState<MediaRow[]>([]);
   const [error,setError]=useState("");
+  const [inspection,setInspection]=useState<Inspection|null>(null);
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
   const [progress,setProgress]=useState(0);
@@ -56,7 +58,8 @@ export function CourseMediaPanel({ course,lessons,isOwner,onChanged }: {course:{
     try {
       const result=await request(`${base}/${encodeURIComponent(row.id)}`,{action:kind,notes,reviewConfirmed:true,manualContentReviewConfirmed:true,expectedScreeningRevision:row.screening?.revision,expectedVersion:row.version,expectedCourseVersion:course.version,expectedLessonVersion:lessons.find((lesson)=>lesson.id===row.lessonId)?.version});
       if(!alive.current)return;
-      if(kind==="preview")setPreview({url:result.manifestUrl,title:row.filename});
+      if(kind==="inspect" && result.inspection)setInspection(result.inspection);
+      else if(kind==="preview")setPreview({url:result.manifestUrl,title:row.filename});
       else {setNotice(kind==="attach"?"Approved video attached to the draft. Submit the course when it is ready.":"Media status updated.");await load();if(kind==="attach")await onChanged();}
     }catch(reason){if(alive.current)setError(reason instanceof Error?reason.message:"Action failed.");}
     finally{if(alive.current)setBusy(false);}
@@ -72,6 +75,7 @@ export function CourseMediaPanel({ course,lessons,isOwner,onChanged }: {course:{
       <label>Music rights<select name="musicRights" required><option value="">Choose music rights</option><option value="none">No music</option><option value="owned">We own the music rights</option><option value="licensed">Music is licensed for this use</option></select></label>
       <label className="csCheck"><input type="checkbox" name="rightsConfirmed" required/>I have permission to upload and use this video in this course.</label>
       <button>Upload privately</button></fieldset></form>}
+    {inspection && <section className="csPanel" aria-label="Upload connection check"><h3>Upload connection check</h3><p role="status">{inspection.message}</p><dl><dt>Reservation</dt><dd style={{overflowWrap:"anywhere",marginInlineStart:0}}>{inspection.uploadId}</dd><dt>Media version</dt><dd style={{overflowWrap:"anywhere",marginInlineStart:0}}>{inspection.mediaVersion}</dd><dt>Checked</dt><dd style={{overflowWrap:"anywhere",marginInlineStart:0}}>{new Date(inspection.checkedAt).toLocaleString()}</dd>{inspection.providerReference && <><dt>Provider video</dt><dd style={{overflowWrap:"anywhere",marginInlineStart:0}}>{inspection.providerReference}</dd></>}{inspection.code && <><dt>Connection result</dt><dd style={{overflowWrap:"anywhere",marginInlineStart:0}}>{inspection.code}</dd></>}</dl><p>This check does not upload, approve, attach or publish a video.</p></section>}
     {busy&&<p role="status">{progress>0?`Transfer ${progress}% — keep this page open.`:"Working…"}</p>}
     <h3>Processing & review</h3><button type="button" disabled={busy} onClick={()=>{setError("");void load().catch(()=>setError("Course uploads could not be loaded."));}}>Refresh list</button>
     {!rows.length&&<p>No course videos have been uploaded.</p>}
@@ -95,6 +99,7 @@ function UploadRow({row,lesson,busy,editable,isOwner,draft,action}:{row:MediaRow
       {editable && !row.screening.decision && ["pending","retry_wait"].includes(row.screening.status) && <button disabled={busy} onClick={()=>void action(row,"screen")}>{row.screening.status === "pending"?"Run technical checks":"Retry technical checks"}</button>}
     </section>}
     {["rejected","failed"].includes(row.status) && <p>Use Upload video above to submit a replacement. The replacement receives its own screening and owner decision.</p>}
+    {isOwner && ["provisioning","failed"].includes(row.status) && <button disabled={busy} onClick={()=>void action(row,"inspect")}>Check upload connection</button>}
     {editable&&row.status==="uploading"&&<button disabled={busy} onClick={()=>void action(row,"refresh")}>Check processing</button>}
     {editable&&["quarantined","approved"].includes(row.status)&&<button disabled={busy} onClick={()=>void action(row,"preview")}>Watch private preview</button>}
     {isOwner&&row.status==="quarantined"&&<div><label>Review notes<textarea value={notes} maxLength={2000} onChange={(event)=>setNotes(event.target.value)} placeholder="Record your content, rights and course-fit decision."/></label><label className="csCheck"><input type="checkbox" checked={confirmed} onChange={(event)=>setConfirmed(event.target.checked)}/>I watched the complete video, checked the findings and rights declaration, and performed the content review manually.</label><button disabled={busy||!confirmed||notes.trim().length<10||row.screening?.status!=="manual_required"} onClick={()=>void action(row,"approve",notes)}>Approve for attachment</button><button disabled={busy||!confirmed||notes.trim().length<10} onClick={()=>void action(row,"reject",notes)}>Reject video</button></div>}

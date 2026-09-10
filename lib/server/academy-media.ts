@@ -3,7 +3,7 @@ import { consumeAcademyLimit } from "./academy-upload-limits";
 import { getD1 } from "../../db";
 import { MEDIA_UPLOAD_MAX_BYTES, isAcceptedVideo, safeFilename } from "../domain/media-intake";
 import { sha256Hex } from "./crypto";
-import { assertStreamProviderConfigured, createDirectStreamUpload, getStreamVideo, createStreamPlaybackToken, streamSignedHlsUrl } from "./cloudflare-stream";
+import { assertStreamProviderConfigured, findExistingStreamVideo, createDirectStreamUpload, getStreamVideo, createStreamPlaybackToken, streamSignedHlsUrl } from "./cloudflare-stream";
 import { AcademyStudioInputError } from "./academy-studio";
 
 export type AcademyMedia = {
@@ -73,6 +73,26 @@ export async function startAcademyMedia(courseId: string, actor: string, account
   const row = await findAcademyMedia(courseId,id);
   if (!row) fail("ACADEMY_MEDIA_UNAVAILABLE", "The upload could not be read.", 503);
   return academyMediaView(row,true);
+}
+
+/** Owner-only caller: inspect an unresolved reservation without creating or changing media. */
+export async function inspectAcademyReservation(row: AcademyMedia) {
+  if (row.provider_asset_id || !["provisioning", "failed"].includes(row.status))
+    fail("ACADEMY_RESERVATION_INSPECTION_INVALID", "Use Check processing for a video with a confirmed upload connection.");
+  const reference = { uploadId: row.id, assetId: row.asset_id, mediaVersion: row.version, checkedAt: new Date().toISOString() };
+  try {
+    const video = await findExistingStreamVideo(row.asset_id);
+    if (!video) return { ...reference, state: "not_found", providerReference: null,
+      message: "No matching video was returned by the provider. This does not authorize another upload; confirm the original request in the Stream account first." };
+    const privateMatch = video.meta?.tngoAssetId === row.asset_id && video.requireSignedURLs === true;
+    return { ...reference, state: privateMatch ? "found" : "needs_review", providerReference: video.uid,
+      message: privateMatch ? "The provider has a matching private video. The upload connection still needs owner recovery; no new upload was created." : "The provider record needs identity or privacy review. Do not attach or publish it." };
+  } catch (reason) {
+    const message = reason instanceof Error ? reason.message : "";
+    const code = /^STREAM_(?:LIST_(?:[0-9]+|REQUEST_FAILED)|PROVIDER_NOT_CONFIGURED)$/.test(message) ? message : "STREAM_INSPECTION_FAILED";
+    return { ...reference, state: "unavailable", providerReference: null, code,
+      message: "The provider could not be inspected. Check the configured Stream account and token access before trying another upload." };
+  }
 }
 
 export async function refreshAcademyMedia(row: AcademyMedia) {
