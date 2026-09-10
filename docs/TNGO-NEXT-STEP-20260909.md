@@ -1,3 +1,16 @@
+# Latest continuation — 11 September 2026, upload inspection
+
+Owner said Please continue after Version 61. Completed and deployed Version 62, environment 14, appgdep_6aa33c9e1fd881918cb6691a27f58e12. Version appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_6d7350aafb888191a1a2be1fce3e20c9. Sites source 1d5b427d93e33e84ffdd4cb6a740d88945778fb3, development code 4ca690e. Public https://tngotv.com.
+
+Owner-only Check upload connection now inspects the exact unresolved reservation through existing hosted Stream configuration without mutations or duplicate provisioning. 229 tests/typecheck/lint/build passed; fixtures are not live provider verification. Deployed anonymous inspection returned 401. Full receipt docs/reservation-inspection-20260911.md.
+
+Actual Stream reservation still provisioning with null provider ID and expired window. No bytes uploaded. Clerk management session is now expired (website auth untouched); fresh automated owner-session/provider inspection is blocked until CLI reauthentication or the signed-in owner runs the Studio action. Trailer folder question remains unanswered. These are the exact remaining inputs, not a request to recreate any application or change production access. No new reservation keys, invented course videos or publication approvals.
+
+Next: owner opens Course Studio, selects the saved Private technical media acceptance September 9 draft, opens its media panel and runs Check upload connection; capture result and reconcile the original reservation. Obtain actual trailer folder. Keep Google test-user restriction, human publication and test-only billing. Classifier still unconnected.
+
+Earlier dated checkpoints below retain historical release status; this section supersedes them.
+
+---
 # Latest checkpoint — 11 September 2026
 
 Owner explicitly resumed TNGO only through TNGO-TV-RESUME.txt. Completed the authorized bounded product/mobile milestone and STOPPED as requested; do not begin a follow-on task without owner direction.
