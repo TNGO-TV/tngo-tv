@@ -1,3 +1,16 @@
+# Latest checkpoint — 11 September 2026
+
+Owner explicitly resumed TNGO only through TNGO-TV-RESUME.txt. Completed the authorized bounded product/mobile milestone and STOPPED as requested; do not begin a follow-on task without owner direction.
+
+Public Version 61 is now successfully deployed, environment 14. Deployment appgdep_6aa3359a00048191932276f0261018a5; version appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_1d646be729d48191ac5a54ce7380f31b; Sites source 7a7ff401fdbeb44f703f2c420037d18f21e8a7a8; development code cd9b035. Public https://tngotv.com.
+
+Repaired Firearms topic search, phone Escape focus, course-plan anchors/breadcrumb readability and visitor player labels. 227 tests plus typecheck/lint/build passed. Browser local/media and real public journeys passed; see docs/product-resume-20260911.md and docs/evidence/20260911. First deployment reported generic failure while serving the new working code; one same-version retry succeeded. No unchanged prior release was redeployed.
+
+Four course plans and three Firearms topics remain honest announcements without playable lessons. Existing owner authentication, Google test-only restriction, human review/publication, test-only Stripe, and the exact private Stream hold below remain unchanged. No new provider upload/classification verification. Owner media and substantive design direction remain outstanding. Next focused task, only when requested: resolve saved Stream provisioning hold and attach supplied trailers via the private review workflow. Physical-device acceptance remains outstanding.
+
+---
+Historical September 9 checkpoint follows; current release statements below are superseded by the September 11 receipt above.
+
 # TNGO next-step checkpoint — 9 September 2026
 
 ## Current state
