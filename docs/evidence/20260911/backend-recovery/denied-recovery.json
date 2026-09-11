@@ -1,0 +1,40 @@
+{
+  "recovery": {
+    "status": 409,
+    "body": {
+      "error": "ACADEMY_RECOVERY_IDENTITY",
+      "message": "Recovery requires the matching private provider video and TNGO playback restriction."
+    }
+  },
+  "after": {
+    "status": 200,
+    "body": {
+      "uploads": [
+        {
+          "id": "academy_upload_821c01a9-7df3-47d4-a989-b0e7ba7820eb",
+          "purpose": "trailer",
+          "lessonId": null,
+          "filename": "private-technical-acceptance.webm",
+          "byteSize": 19159,
+          "status": "failed",
+          "version": 2,
+          "expiresAt": "2026-09-09T23:57:46.412Z",
+          "reviewNotes": null,
+          "rightsOwner": "TNGO generated technical acceptance fixture",
+          "musicRights": "none",
+          "screening": null
+        }
+      ]
+    }
+  },
+  "denied": [
+    {
+      "path": "/api/studio/media-review?originals=1",
+      "status": 401
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_d7d07aa2-be8c-4cfc-9cf6-7db9a116612a/media",
+      "status": 401
+    }
+  ]
+}

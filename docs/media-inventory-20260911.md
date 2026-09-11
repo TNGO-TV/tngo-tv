@@ -1,3 +1,8 @@
+# Fresh original verification — 11 September 2026
+
+Version 63 owner-only hosted HEAD inspection verified all 41 catalogued original objects present with matching sizes; no video body downloaded or moved to the VPS. The 40 brand originals total 5,007,016,635 bytes; the additional system test is 67,097 bytes. Checksums were not recomputed. See docs/evidence/20260911/backend-recovery/provider-checks.json. Unreferenced bucket objects are outside this catalogue check. Older “R2 HEAD unverified” statements below are historical and superseded.
+
+---
 # TNGO existing media inventory — 11 September 2026
 
 Version 62 preserved. Read-only inspection; no new uploads, publication changes, code changes or deployment.
