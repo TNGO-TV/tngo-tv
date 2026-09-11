@@ -15,3 +15,9 @@ Exact remaining dependencies:
 4. Automated content classification remains unconnected; technical inspection is not content review. Human approval and test-only billing preserved.
 
 No follow-on media provisioning is safe to infer from fixture success or secret presence. Next focused action: owner runs Check upload connection on the saved private technical draft and provides its result, plus the trailer folder location; alternatively restore management authentication for automated owner-session testing.
+
+## Release receipt
+
+Public Version 62 successfully deployed at 2026-09-10T23:26:46.803138Z (11 September local), environment 14. Deployment appgdep_6aa33c9e1fd881918cb6691a27f58e12; version appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_6d7350aafb888191a1a2be1fce3e20c9; Sites source 1d5b427d93e33e84ffdd4cb6a740d88945778fb3; development code 4ca690e.
+
+Hosted archive sha256:a30af1a7014b61e5b9c5f561698a9f0c81e0a9c6b4bfafc26e8eea759c8b0bea. Public URL https://tngotv.com; returned Sites URL https://tngo-tv.zenas-capetown.chatgpt.site. Anonymous /course-studio returned 307; POST action inspect against the exact saved reservation returned 401. Authenticated live provider lookup was not performed because management authentication is expired. No owner UI browser acceptance claimed for this feature.

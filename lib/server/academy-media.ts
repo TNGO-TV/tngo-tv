@@ -85,7 +85,11 @@ export async function inspectAcademyReservation(row: AcademyMedia) {
     if (!video) return { ...reference, state: "not_found", providerReference: null,
       message: "No matching video was returned by the provider. This does not authorize another upload; confirm the original request in the Stream account first." };
     const privateMatch = video.meta?.tngoAssetId === row.asset_id && video.requireSignedURLs === true;
-    return { ...reference, state: privateMatch ? "found" : "needs_review", providerReference: video.uid,
+    const providerState = ["pendingupload","downloading","queued","inprogress","ready","error"].includes(video.status?.state ?? "") ? video.status!.state : "unknown";
+    return { ...reference, providerState, readyToStream: video.readyToStream === true,
+      uploadExpiry: typeof video.uploadExpiry === "string" && Number.isFinite(Date.parse(video.uploadExpiry)) ? video.uploadExpiry : null,
+      recoverable: privateMatch && video.readyToStream === true && providerState === "ready" && video.allowedOrigins?.includes("tngotv.com") === true,
+      state: privateMatch ? "found" : "needs_review", providerReference: video.uid,
       message: privateMatch ? "The provider has a matching private video. The upload connection still needs owner recovery; no new upload was created." : "The provider record needs identity or privacy review. Do not attach or publish it." };
   } catch (reason) {
     const message = reason instanceof Error ? reason.message : "";
@@ -93,6 +97,29 @@ export async function inspectAcademyReservation(row: AcademyMedia) {
     return { ...reference, state: "unavailable", providerReference: null, code,
       message: "The provider could not be inspected. Check the configured Stream account and token access before trying another upload." };
   }
+}
+
+export async function reconcileAcademyReservation(row: AcademyMedia, expectedVersion: number) {
+  if (row.provider_asset_id || !["provisioning", "failed"].includes(row.status) || row.version !== expectedVersion)
+    fail("ACADEMY_RESERVATION_CHANGED", "Refresh this reservation before recovery.");
+  const video = await findExistingStreamVideo(row.asset_id);
+  if (!video || video.meta?.tngoAssetId !== row.asset_id || video.requireSignedURLs !== true || !video.allowedOrigins?.includes("tngotv.com"))
+    fail("ACADEMY_RECOVERY_IDENTITY", "Recovery requires the matching private provider video and TNGO playback restriction.");
+  if (!video.readyToStream || video.status?.state !== "ready")
+    fail("ACADEMY_RECOVERY_NOT_PROCESSED", "The original provider video has not finished uploading and processing. Its expired upload address cannot be recreated from the video ID. No replacement was created.");
+  const db = getD1();
+  const now = new Date().toISOString();
+  const results = await db.batch([
+    db.prepare(`UPDATE academy_media_uploads SET provider_asset_id=?,status='quarantined',upload_url=NULL,version=version+1,updated_at=?
+      WHERE id=? AND organization_id='org_tngo' AND version=? AND provider_asset_id IS NULL AND status IN ('provisioning','failed')
+      AND EXISTS (SELECT 1 FROM academy_courses c WHERE c.programme_id=course_id AND c.status='draft')`)
+      .bind(video.uid,now,row.id,expectedVersion),
+    db.prepare(`UPDATE media_assets SET provider_asset_id=?,updated_at=? WHERE id=? AND organization_id='org_tngo'
+      AND EXISTS (SELECT 1 FROM academy_media_uploads u WHERE u.id=? AND u.asset_id=media_assets.id AND u.version=? AND u.status='quarantined' AND u.provider_asset_id=?)`)
+      .bind(video.uid,now,row.asset_id,row.id,expectedVersion+1,video.uid),
+  ]);
+  if (results.some(r=>Number(r.meta.changes)!==1)) fail("ACADEMY_RESERVATION_CHANGED", "This reservation changed. Refresh before continuing.");
+  return { recovered: true, status: "quarantined", message: "Existing video recovered into quarantine. Technical checks and human review are still required." };
 }
 
 export async function refreshAcademyMedia(row: AcademyMedia) {

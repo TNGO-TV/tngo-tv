@@ -1,7 +1,7 @@
 import { runAcademyScreening } from "../../../../../../../lib/server/academy-moderation";
 import { consumeAcademyLimit } from "../../../../../../../lib/server/academy-upload-limits";
 import { requireAcademyCourse, readAcademyStudioJson, academyStudioError } from "../../../../../../../lib/server/academy-studio";
-import { findAcademyMedia, inspectAcademyReservation, refreshAcademyMedia, previewAcademyMedia, reviewAcademyMedia, attachAcademyMedia } from "../../../../../../../lib/server/academy-media";
+import { findAcademyMedia, inspectAcademyReservation, reconcileAcademyReservation, refreshAcademyMedia, previewAcademyMedia, reviewAcademyMedia, attachAcademyMedia } from "../../../../../../../lib/server/academy-media";
 import { requireStudioOwner } from "../../../../../../../lib/server/studio";
 import { apiError } from "../../../../../../../lib/server/request";
 type Context = { params: Promise<{ courseId: string; uploadId: string }> };
@@ -16,10 +16,10 @@ export async function POST(request: Request, context: Context) {
     await consumeAcademyLimit(`upload:${row.id}`,6,60);
     const input = await readAcademyStudioJson<Record<string,unknown>>(request);
     let result;
-    if (input.action === "inspect") {
+    if (input.action === "inspect" || input.action === "reconcile") {
       const owner = await requireStudioOwner(request);
       if (owner.response) return owner.response;
-      result = { inspection: await inspectAcademyReservation(row) };
+      result = input.action === "inspect" ? { inspection: await inspectAcademyReservation(row) } : await reconcileAcademyReservation(row,Number(input.expectedVersion));
     }
     else if (input.action === "screen") result = {screening:await runAcademyScreening(row.id)};
     else if (input.action === "refresh") result = { upload: await refreshAcademyMedia(row) };

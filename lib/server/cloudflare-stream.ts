@@ -7,6 +7,9 @@ export type StreamVideo = {
   creator?: string | null;
   readyToStream?: boolean;
   modified?: string;
+  uploadExpiry?: string;
+  size?: number;
+  duration?: number;
   status?: {
     state?: string;
     pctComplete?: string | number;
