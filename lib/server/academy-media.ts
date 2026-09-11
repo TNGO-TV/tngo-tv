@@ -65,7 +65,13 @@ export async function startAcademyMedia(courseId: string, actor: string, account
   // provisioning for owner investigation; never retry creation automatically.
   let direct;
   try { direct = await createDirectStreamUpload({ assetId: asset, filename, mimeType, byteSize: bytes, expiresAt: expiry }); }
-  catch { fail("ACADEMY_STREAM_RESERVATION_UNCONFIRMED", "The video provider did not confirm an upload address. Your reservation is saved; an owner must check it before another transfer is started.", 503); }
+  catch (reason) {
+    const rawCode=reason instanceof Error ? reason.message : "";
+    const providerCode=/^STREAM_DIRECT_(?:INVALID_(?:ASSET|LOCATION|LENGTH|DURATION|EXPIRY)|REQUEST_FAILED|[0-9]+)$/.test(rawCode) ? rawCode : "STREAM_DIRECT_REQUEST_FAILED";
+    await db.prepare("INSERT INTO audit_events (id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json) VALUES (?,'org_tngo',?,'academy.upload_connection_failed','academy_media_upload',?,?,?)")
+      .bind(crypto.randomUUID(),actor,id,crypto.randomUUID(),JSON.stringify({assetId:asset,mediaVersion:1,providerCode})).run();
+    fail("ACADEMY_STREAM_RESERVATION_UNCONFIRMED", `The video provider did not confirm an upload address (${providerCode}). Your reservation is saved; check its connection before starting another transfer.`, 503);
+  }
   await db.batch([
     db.prepare("UPDATE academy_media_uploads SET provider_asset_id=?,upload_url=?,status='uploading',updated_at=?,version=version+1 WHERE id=? AND status='provisioning'").bind(direct.uid,direct.uploadUrl,now,id),
     db.prepare("UPDATE media_assets SET provider_asset_id=?,status='uploading',updated_at=? WHERE id=? AND organization_id='org_tngo'").bind(direct.uid,now,asset),
@@ -79,7 +85,10 @@ export async function startAcademyMedia(courseId: string, actor: string, account
 export async function inspectAcademyReservation(row: AcademyMedia) {
   if (row.provider_asset_id || !["provisioning", "failed"].includes(row.status))
     fail("ACADEMY_RESERVATION_INSPECTION_INVALID", "Use Check processing for a video with a confirmed upload connection.");
-  const reference = { uploadId: row.id, assetId: row.asset_id, mediaVersion: row.version, checkedAt: new Date().toISOString() };
+  const diagnostic = await getD1().prepare("SELECT payload_json FROM audit_events WHERE organization_id='org_tngo' AND entity_type='academy_media_upload' AND entity_id=? AND action='academy.upload_connection_failed' ORDER BY created_at DESC,id DESC LIMIT 1").bind(row.id).first<{payload_json:string}>();
+  let recordedFailure:string|null=null;
+  try { const saved=JSON.parse(diagnostic?.payload_json ?? "{}"); if(saved.assetId===row.asset_id && /^STREAM_DIRECT_(?:INVALID_(?:ASSET|LOCATION|LENGTH|DURATION|EXPIRY)|REQUEST_FAILED|[0-9]+)$/.test(saved.providerCode))recordedFailure=saved.providerCode; } catch { /* Never reflect malformed audit payloads. */ }
+  const reference = { uploadId: row.id, assetId: row.asset_id, mediaVersion: row.version, checkedAt: new Date().toISOString(), recordedFailure };
   try {
     const video = await findExistingStreamVideo(row.asset_id);
     if (!video) return { ...reference, state: "not_found", providerReference: null,
