@@ -1,0 +1,54 @@
+{
+  "reservationStatus": 503,
+  "byteSize": 28099,
+  "reservation": {
+    "error": "ACADEMY_STREAM_RESERVATION_UNCONFIRMED",
+    "message": "The video provider did not confirm an upload address (STREAM_DIRECT_INVALID_LOCATION). Your reservation is saved; check its connection before starting another transfer."
+  },
+  "uploads": {
+    "uploads": [
+      {
+        "id": "academy_upload_47f459eb-398d-4814-b728-df8ce6bac3e0",
+        "purpose": "trailer",
+        "lessonId": null,
+        "filename": "private-technical-acceptance-20260911.webm",
+        "byteSize": 28099,
+        "status": "provisioning",
+        "version": 1,
+        "expiresAt": "2026-09-12T00:00:51.307Z",
+        "reviewNotes": null,
+        "rightsOwner": "TNGO generated technical acceptance fixture",
+        "musicRights": "none",
+        "screening": null
+      },
+      {
+        "id": "academy_upload_c2573b3d-3214-4c45-9d56-3e0fa569b3a3",
+        "purpose": "trailer",
+        "lessonId": null,
+        "filename": "private-technical-acceptance-20260911.webm",
+        "byteSize": 28099,
+        "status": "provisioning",
+        "version": 1,
+        "expiresAt": "2026-09-11T23:36:13.567Z",
+        "reviewNotes": null,
+        "rightsOwner": "TNGO generated technical acceptance fixture",
+        "musicRights": "none",
+        "screening": null
+      },
+      {
+        "id": "academy_upload_821c01a9-7df3-47d4-a989-b0e7ba7820eb",
+        "purpose": "trailer",
+        "lessonId": null,
+        "filename": "private-technical-acceptance.webm",
+        "byteSize": 19159,
+        "status": "failed",
+        "version": 2,
+        "expiresAt": "2026-09-09T23:57:46.412Z",
+        "reviewNotes": null,
+        "rightsOwner": "TNGO generated technical acceptance fixture",
+        "musicRights": "none",
+        "screening": null
+      }
+    ]
+  }
+}

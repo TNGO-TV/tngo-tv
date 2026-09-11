@@ -1,0 +1,42 @@
+{
+  "reservationStatus": 201,
+  "byteSize": 28099,
+  "reservation": {
+    "upload": {
+      "id": "academy_upload_4b4885e7-6110-46a5-8c66-4f4a35b9ac3c",
+      "purpose": "trailer",
+      "lessonId": null,
+      "filename": "private-technical-acceptance-20260911.webm",
+      "byteSize": 28099,
+      "status": "uploading",
+      "version": 2,
+      "expiresAt": "2026-09-12T00:05:14.992Z",
+      "reviewNotes": null,
+      "rightsOwner": "TNGO generated technical acceptance fixture",
+      "musicRights": "none"
+    }
+  },
+  "uploadHost": "upload.cloudflarestream.com",
+  "transfer": {
+    "status": 204,
+    "offset": "28099"
+  },
+  "refresh": {
+    "status": 200,
+    "body": {
+      "upload": {
+        "id": "academy_upload_4b4885e7-6110-46a5-8c66-4f4a35b9ac3c",
+        "purpose": "trailer",
+        "lessonId": null,
+        "filename": "private-technical-acceptance-20260911.webm",
+        "byteSize": 28099,
+        "status": "uploading",
+        "version": 2,
+        "expiresAt": "2026-09-12T00:05:14.992Z",
+        "reviewNotes": null,
+        "rightsOwner": "TNGO generated technical acceptance fixture",
+        "musicRights": "none"
+      }
+    }
+  }
+}
