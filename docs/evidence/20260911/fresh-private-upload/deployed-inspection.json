@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "body": {
+    "inspection": {
+      "uploadId": "academy_upload_c2573b3d-3214-4c45-9d56-3e0fa569b3a3",
+      "assetId": "asset_2a6e6400-eaed-404d-9c4f-10193e5c3713",
+      "mediaVersion": 1,
+      "checkedAt": "2026-09-11T17:42:15.011Z",
+      "recordedFailure": null,
+      "providerState": "pendingupload",
+      "readyToStream": false,
+      "uploadExpiry": "2026-09-11T23:36:13.567Z",
+      "recoverable": false,
+      "state": "found",
+      "providerReference": "607ac42f8607d0c862519e2bf889395f",
+      "message": "The provider has a matching private video. The upload connection still needs owner recovery; no new upload was created."
+    }
+  }
+}
