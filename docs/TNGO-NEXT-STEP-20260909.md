@@ -1,3 +1,12 @@
+# Latest Central-resumed checkpoint — 11 September 2026
+
+Owner resumed this existing task. Version 62 remains deployed; no product code/deployment changed. See docs/private-media-checkpoint-20260911.md for the completed first checkpoint and exact provider dependency.
+
+Clerk management access IS WORKING again. Verified approved owner session reached private catalogue and deployed Check upload connection. Exact saved reservation now failed/version 2 after expiry; inspection found matching PRIVATE Stream video a3f8012611df38f4a683272ea1073ba4. No duplicate upload/key, no bytes transferred or approval claimed. Provider admin must reconcile the original expired upload address/record before further transfer; no direct Cloudflare management connection is available here. Do not ask owner to rerun the already completed inspection or initiate another Clerk login based on stale notes below.
+
+Private catalogues returned 200: 40 brand uploads / 5,007,016,635 bytes, only one Academy technical draft and no lessons. Three historically missing hashes now map exactly to the three POF originals (detailed receipt). R2 presence/size and object-key reads still unverified; historical verified labels are not new HEAD checks. No named Academy trailers located, no assertion unlisted files absent. Evidence saved under docs/evidence/20260911/private-reconciliation. Physical-device and content-classification acceptance still outstanding. Stop at provider recovery dependency; future actual review must be performed by owner.
+
+---
 # Latest media-access checkpoint — 11 September 2026
 
 Owner supplied TNGO-TV-MEDIA-ACCESS-20260911.txt directing inspection of existing cloud media before requesting external folders. Read and executed read-only work; Version 62 remains deployed, no new access mechanism or deployment.
