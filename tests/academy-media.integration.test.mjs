@@ -124,22 +124,22 @@ test("ambiguous provider reservation failure is actionable and cannot create dup
   const service=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),sha256Hex:async()=>"a".repeat(64),AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{},createDirectStreamUpload:async()=>{calls++;throw new Error("provider unavailable");}});
   await assert.rejects(()=>service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input),e=>e.status===503&&e.code==='ACADEMY_STREAM_RESERVATION_UNCONFIRMED');
   const replay=await service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input);
-  assert.equal(replay.status,'provisioning');assert.equal(replay.uploadUrl,undefined);assert.equal(calls,1);assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_media_uploads").get().n,1);
+  const audit=f.raw.prepare("SELECT payload_json FROM audit_events WHERE action='academy.upload_connection_failed'").get();assert.deepEqual(JSON.parse(audit.payload_json),{assetId:f.raw.prepare('SELECT asset_id FROM academy_media_uploads').get().asset_id,mediaVersion:1,providerCode:'STREAM_DIRECT_REQUEST_FAILED'});assert.equal(JSON.stringify(audit).includes('provider unavailable'),false);assert.equal(replay.status,'provisioning');assert.equal(replay.uploadUrl,undefined);assert.equal(calls,1);assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_media_uploads").get().n,1);
  }finally{f.raw.close();}
 });
 
 test("reservation inspection reads exact media only, redacts failures, never reserves or approves", async()=>{
  const row={id:'upload_test',asset_id:'asset_test',version:3,status:'provisioning',provider_asset_id:null};
  let calls=0;
- const service=await load('lib/server/academy-media.ts', {findExistingStreamVideo:async id=>{calls++;assert.equal(id,row.asset_id);return {uid:'provider',requireSignedURLs:true,meta:{tngoAssetId:id}};}});
+ const service=await load('lib/server/academy-media.ts', {getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async id=>{calls++;assert.equal(id,row.asset_id);return {uid:'provider',requireSignedURLs:true,meta:{tngoAssetId:id}};}});
  const result=await service.inspectAcademyReservation(row);
  assert.equal(result.state,'found');assert.equal(result.mediaVersion,3);assert.equal(result.providerReference,'provider');assert.equal(row.status,'provisioning');assert.equal(calls,1);
- const missing=await load('lib/server/academy-media.ts',{findExistingStreamVideo:async()=>null});assert.equal((await missing.inspectAcademyReservation(row)).state,'not_found');
+ const missing=await load('lib/server/academy-media.ts',{getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>null});assert.equal((await missing.inspectAcademyReservation(row)).state,'not_found');
  for(const [message,code] of [['STREAM_LIST_10000','STREAM_LIST_10000'],['private provider body with token','STREAM_INSPECTION_FAILED']]) {
-  const unavailable=await load('lib/server/academy-media.ts',{findExistingStreamVideo:async()=>{throw new Error(message)}});
+  const unavailable=await load('lib/server/academy-media.ts',{getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>{throw new Error(message)}});
   const result=await unavailable.inspectAcademyReservation(row);assert.equal(result.code,code);assert.equal(result.state,'unavailable');assert.equal(JSON.stringify(result).includes('private provider body'),false);
  }
- const insecure=await load('lib/server/academy-media.ts',{findExistingStreamVideo:async()=>({uid:'provider',requireSignedURLs:false})});assert.equal((await insecure.inspectAcademyReservation(row)).state,'needs_review');
+ const insecure=await load('lib/server/academy-media.ts',{getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>({uid:'provider',requireSignedURLs:false})});assert.equal((await insecure.inspectAcademyReservation(row)).state,'needs_review');
 });
 
 test("reservation inspection denies non-owners before making a provider call",async()=>{
