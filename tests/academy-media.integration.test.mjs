@@ -150,3 +150,31 @@ test("reservation inspection denies non-owners before making a provider call",as
  });
  const response=await route.POST(new Request('https://tngotv.com/media',{method:'POST',body:JSON.stringify({action:'inspect'})}),{params:Promise.resolve({courseId:'course',uploadId:'upload'})});assert.equal(response.status,403);
 });
+
+test('original inventory uses HEAD only and separates absence, size mismatch and hash metadata',async()=>{
+ const rows=[{id:'a',storage_key:'a',byte_size:10,sha256:'saved'},{id:'b',storage_key:'b',byte_size:20,sha256:null},{id:'c',storage_key:'c',byte_size:5},{id:'d',storage_key:'d',byte_size:5}];
+ const service=await load('lib/server/media-original-inventory.ts',{getD1:()=>({prepare:()=>({bind:(org,after)=>{assert.equal(org,'org_tngo');assert.equal(after,'');return {all:async()=>({results:rows})}}})}),getMediaBucket:()=>({head:async key=>{if(key==='d')throw Error('private failure');return key==='b'?null:{size:10}}})});
+ const result=await service.inspectOriginals('org_tngo','');assert.deepEqual(result.items.map(x=>x.presence),['present','absent','present','check_failed']);assert.equal(result.items[2].sizeMatches,false);assert.equal(result.items[1].checksumRecorded,false);assert.equal(result.checksumRecomputed,false);
+});
+
+test('recovery refuses unfinished provider uploads without database mutation',async()=>{
+ const service=await load('lib/server/academy-media.ts',{AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:['tngotv.com'],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>{assert.fail('unfinished upload mutated database')}});
+ await assert.rejects(()=>service.reconcileAcademyReservation({id:'upload',asset_id:'asset',status:'failed',version:2},2),/ACADEMY_RECOVERY_NOT_PROCESSED/);
+});
+
+test('only a matching ready private video is recovered into quarantine with the same reservation',async()=>{
+ const f=await fixture();try{
+  const starter=await load('lib/server/academy-media.ts',{getD1:()=>f.db,...await load('lib/domain/media-intake.ts'),sha256Hex:async()=> 'a'.repeat(64),AcademyStudioInputError:class extends Error{},assertStreamProviderConfigured:()=>{},createDirectStreamUpload:async()=>{throw Error('lost response')}});
+  await assert.rejects(()=>starter.startAcademyMedia('course','owner@example.com','clerk:owner',1,input));
+  const upload=await starter.startAcademyMedia('course','owner@example.com','clerk:owner',1,input);
+  f.raw.prepare("UPDATE academy_media_uploads SET status='failed' WHERE id=?").run(upload.id);
+  const row=await f.service.findAcademyMedia('course',upload.id);
+  const service=await load('lib/server/academy-media.ts',{getD1:()=>f.db,AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:row.asset_id},requireSignedURLs:true,allowedOrigins:['tngotv.com'],readyToStream:true,status:{state:'ready'}})});
+  await service.reconcileAcademyReservation(row,row.version);
+  const current=await f.service.findAcademyMedia('course',upload.id);assert.equal(current.status,'quarantined');assert.equal(current.reviewed_by,null);assert.equal(current.id,upload.id);assert.equal(f.calls(),0);assert.equal(f.raw.prepare('SELECT COUNT(*) n FROM academy_media_uploads').get().n,1);
+ }finally{f.raw.close()}
+});
+
+test('original inventory owner denial happens before database or storage access',async()=>{
+ const route=await load('app/api/studio/media-review/route.ts',{requireStudioOwner:async()=>({response:new Response(null,{status:401})}),inspectOriginals:()=>assert.fail('owner gate bypassed')});assert.equal((await route.GET(new Request('https://tngotv.com/api/studio/media-review?originals=1'))).status,401);
+});
