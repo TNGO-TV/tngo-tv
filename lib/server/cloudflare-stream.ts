@@ -203,12 +203,14 @@ function safeDirectUploadUrl(value: string | null, endpoint: string) {
   const hostname = parsed.hostname.toLowerCase();
   const trustedHost =
     hostname === "api.cloudflare.com" ||
+    hostname === "upload.cloudflarestream.com" ||
     hostname === "upload.videodelivery.net" ||
     hostname.endsWith(".videodelivery.net");
   if (
     parsed.protocol !== "https:" ||
     parsed.username ||
     parsed.password ||
+    parsed.port ||
     !trustedHost
   ) {
     throw new Error("STREAM_DIRECT_INVALID_LOCATION");
@@ -275,6 +277,13 @@ export async function createDirectStreamUpload(input: {
   const uid = response.headers.get("stream-media-id")?.trim().toLowerCase() ?? "";
   if (!validStreamUid(uid)) throw new Error("STREAM_DIRECT_INVALID_ASSET");
   const uploadUrl = safeDirectUploadUrl(response.headers.get("location"), endpoint);
+  // Verify the provider's actual policy before handing a direct address to a creator.
+  // TUS metadata alone is not proof that Stream applied the intended restrictions.
+  const video = await getStreamVideo(uid);
+  if (video.meta?.tngoAssetId !== input.assetId || video.creator !== "tngo-org_tngo") {
+    throw new Error("STREAM_DIRECT_INVALID_ASSET");
+  }
+  await secureStreamVideo(video);
   return { uid, uploadUrl, expiresAt: expiry.toISOString() } satisfies DirectStreamUpload;
 }
 

@@ -178,3 +178,21 @@ test('only a matching ready private video is recovered into quarantine with the 
 test('original inventory owner denial happens before database or storage access',async()=>{
  const route=await load('app/api/studio/media-review/route.ts',{requireStudioOwner:async()=>({response:new Response(null,{status:401})}),inspectOriginals:()=>assert.fail('owner gate bypassed')});assert.equal((await route.GET(new Request('https://tngotv.com/api/studio/media-review?originals=1'))).status,401);
 });
+
+
+test("direct Stream accepts the Cloudflare upload host, verifies identity and enforces private origins",async()=>{
+ const assetId='asset_aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';const uid='b'.repeat(32);const calls=[];
+ const service=await load('lib/server/cloudflare-stream.ts',{env:{CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_STREAM_API_TOKEN:'fixture-provider-token-not-real'},fetch:async(url,options)=>{
+  calls.push({url,options});if(url.includes('?direct_user=true'))return new Response(null,{status:201,headers:{'stream-media-id':uid,location:'https://upload.cloudflarestream.com/tus/private-fixture?token=fixture'}});
+  if(options?.method==='POST'){const body=JSON.parse(options.body);assert.equal(body.requireSignedURLs,true);assert.deepEqual(body.allowedOrigins,['tngotv.com']);return Response.json({success:true,result:{uid,requireSignedURLs:true,allowedOrigins:['tngotv.com']}});}
+  return Response.json({success:true,result:{uid,creator:'tngo-org_tngo',meta:{tngoAssetId:assetId},requireSignedURLs:true,allowedOrigins:['["tngotv.com"]']}});
+ }});
+ const result=await service.createDirectStreamUpload({assetId,filename:'test.webm',mimeType:'video/webm',byteSize:1024,expiresAt:new Date(Date.now()+60000).toISOString()});assert.equal(new URL(result.uploadUrl).hostname,'upload.cloudflarestream.com');assert.equal(result.uid,uid);assert.equal(calls.length,3);
+});
+
+test("direct Stream refuses untrusted upload destinations before any follow-up fetch",async()=>{
+ for(const location of ['https://upload.cloudflarestream.com.attacker.example/tus/x','https://upload.cloudflarestream.com:8443/tus/x','http://upload.cloudflarestream.com/tus/x','https://user:password@upload.cloudflarestream.com/tus/x']){
+ let calls=0;const service=await load('lib/server/cloudflare-stream.ts',{env:{CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_STREAM_API_TOKEN:'fixture-provider-token-not-real'},fetch:async()=>{calls++;return new Response(null,{status:201,headers:{'stream-media-id':'b'.repeat(32),location}});}});
+ await assert.rejects(()=>service.createDirectStreamUpload({assetId:'asset_aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',filename:'test.webm',mimeType:'video/webm',byteSize:1,expiresAt:new Date(Date.now()+60000).toISOString()}),/STREAM_DIRECT_INVALID_LOCATION/);assert.equal(calls,1);
+ }
+});
