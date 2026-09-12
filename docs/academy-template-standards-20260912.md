@@ -25,3 +25,5 @@ Migration 0031 creates academy_banners and registers the four new empty Academy 
 Desktop 1440×1000 and simulated phone 390×844: topic search, no-results/reset, Range Days category, selectable Firearms 101 lesson placeholders, next lesson, resource tabs, and no page-width overflow. This is browser viewport acceptance, not a claim of physical-device testing. Initial overflow and old layout-specific assertions were corrected.
 
 New SQLite/backend tests cover owned asset validation, draft invisibility, explicit publication, stale-write refusal, pause/revocation, unsafe destinations and unauthorised writes. Placeholder artwork is authored layout material; no automated content classification was connected or claimed.
+
+Final release: Version 67, environment 14. All 237 tests passed; live owner artwork upload/draft persistence and anonymous denial verified. Full evidence and exact deployment in docs/TNGO-NEXT-STEP-20260909.md.

@@ -1,0 +1,15 @@
+{
+  "tabs": [
+    "Academy",
+    "Firearms 101",
+    "Range Days",
+    "Precision Rifle",
+    "Reloading",
+    "Tactical Training"
+  ],
+  "legacyRouteUsesSharedLayout": true,
+  "legacyCards": [
+    "Firearms 101"
+  ],
+  "rootTabWorks": true
+}
