@@ -27,7 +27,7 @@ export function AcademyDiscovery({courses,unavailable,initialSubject=""}:{course
     <div className="amSearchBar">
       <span className="amWordmark">TNGO ACADEMY</span>
       <label className="amSearch"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search Academy courses and topics" placeholder="What do you want to learn?" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-      
+
     </div>
     <section className="amHero" aria-labelledby="academy-market-title">
       <div className="amHeroCard"><p className="amEyebrow">LEARN WITH TNGO</p><h1 id="academy-market-title">KNOW MORE.<br/>BE READY.</h1><p>Build practical knowledge for the range, your home and the responsibilities of ownership.</p><a className="amButton" href="#academy-course-selection">Explore the courses <span>→</span></a></div>

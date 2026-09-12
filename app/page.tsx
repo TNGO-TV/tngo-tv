@@ -99,7 +99,7 @@ export default function Home() {
           <p className="eyebrow red">FEATURED FILM</p>
           <h2>Watch Carbon Hunter.</h2>
           <p>A film from Hardy Rifles’ official channel. Watch here, then explore the founding brands below.</p>
-          
+
         </div>
         <HomeMediaPlayer
           eyebrow="HARDY RIFLES · OFFICIAL CHANNEL"
