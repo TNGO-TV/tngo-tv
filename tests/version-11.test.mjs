@@ -155,7 +155,7 @@ test("Version 11 migrations are additive and idempotent", async () => {
 
 test("Version 11 homepage implements the supplied brief and recorded adjustments", async () => {
   const [homepage, siteHeader, styles, player, placements, manufacturerConfig, apiContract] = await Promise.all([
-    read("../app/page.tsx"),
+    Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
     read("../app/site-header.tsx"),
     read("../app/v11.css"),
     read("../app/home-media-player.tsx"),
@@ -171,7 +171,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
     assert.ok(position > previous, `${label} must appear in the required navigation order`);
     previous = position;
   }
-  assert.match(homepage, /<SiteHeader home \/>/);
+  assert.match(homepage, /<SiteHeader home\s*\/>/);
   assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
   assert.match(homepage, /Watch Carbon Hunter/);
@@ -191,8 +191,8 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(player, /poster=\{poster\}/);
   assert.match(player, /homePlayerPosterArtwork/);
   assert.match(player, /source && artwork/);
-  assert.match(homepage, /artwork="\/hardy\/carbon-hunter-poster\.jpg"/);
-  assert.match(homepage, /captions="\/hardy\/carbon-hunter\.vtt"/);
+  assert.match(homepage, /artwork=\{s.image.src\}/);
+  assert.match(homepage, /captions=\{s.captions\|\|undefined\}/);
   assert.match(player, /homePlayerPlayCue/);
   assert.match(player, /role="group" aria-label="TNGO player controls"/);
   assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
@@ -200,9 +200,9 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.doesNotMatch(player, /autoPlay|autoplay/);
   assert.match(homepage, /An independent home for lawful firearms businesses/);
   assert.match(homepage, /We champion the Second Amendment in the United States/);
-  const sportsPosition = homepage.indexOf('id="shooting-sports"');
-  const huntingPosition = homepage.indexOf('id="hunting-the-world"');
-  assert.ok(sportsPosition > -1 && huntingPosition > sportsPosition, "Hunting the World must immediately follow Shooting Sports");
+  const sportsPosition = homepage.indexOf("section('shooting-sports'");
+  const huntingPosition = homepage.indexOf("id:'hunting-the-world'");
+  assert.ok(sportsPosition > -1 && huntingPosition > sportsPosition, "The default edition keeps Hunting the World after Shooting Sports");
   assert.match(homepage.slice(sportsPosition, huntingPosition), /Expert voices/);
   assert.doesNotMatch(homepage.slice(sportsPosition, huntingPosition), /Outdoor life/);
   assert.match(homepage, /A dedicated channel in development exploring the world of hunting/);
@@ -327,7 +327,7 @@ test("source imports stay private while approved brand libraries are public and 
     read("../app/manufacturers/official-media-library.css"),
     read("../app/manufacturers/brand-contact-form.tsx"),
     read("../lib/domain/manufacturer-channels.ts"),
-    read("../app/page.tsx"),
+    Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
   ]);
   const manifest = JSON.parse(manifestText);
 

@@ -338,7 +338,7 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
     read("../app/manufacturers/[slug]/page.tsx"),
     read("../app/manufacturers/hardy-rifles/page.tsx"),
     read("../app/manufacturers/official-media-library.tsx"),
-    read("../app/page.tsx"),
+    Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
   ]);
 
   assert.match(stream, /requireSignedURLs:\s*true/);
@@ -379,5 +379,5 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);
   assert.doesNotMatch(`${stream}\n${playback}\n${channelApi}`, /(^|[^a-z0-9])tngo\.tv([^a-z0-9]|$)/i);
-  assert.match(homepage, /fetch\("\/api\/v1\/tngo-socials"/);
+  assert.match(homepage, /fetch\(["']\/api\/v1\/tngo-socials["']/);
 });

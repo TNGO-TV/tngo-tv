@@ -1,0 +1,58 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Full document navigation preserves unsaved-draft unload protection across the existing Studio routes. */
+"use client";
+
+import { usePathname } from "next/navigation";
+import "./studio-navigation.css";
+
+const areas = [
+  { label: "Overview", href: "/studio", paths: [] },
+  { label: "Homepage", href: "/studio/homepage", paths: ["homepage"] },
+  { label: "Brands", href: "/studio/brands", paths: ["brands", "hardy", "enquiries"] },
+  { label: "Academy", href: "/studio/academy", paths: ["academy", "academy-layout"] },
+  { label: "Live events", href: "/studio/broadcasts", paths: ["broadcasts"] },
+  { label: "Media", href: "/studio/intake", paths: ["intake", "media-review", "processing", "migration", "schema"] },
+  { label: "Partners", href: "/studio/partners", paths: ["partners"] },
+  { label: "Access", href: "/studio/channel-access", paths: ["channel-access", "brand-access", "accounts"] },
+];
+
+const tools: Record<string, Array<{ label: string; href: string }>> = {
+  Brands: [
+    { label: "Brand workspaces", href: "/studio/brands" },
+    { label: "Brand enquiries", href: "/studio/enquiries" },
+    { label: "Hardy archive", href: "/studio/hardy" },
+  ],
+  Academy: [
+    { label: "Academy workspace", href: "/studio/academy" },
+    { label: "Artwork & banners", href: "/studio/academy-layout" },
+  ],
+  Media: [
+    { label: "Upload media", href: "/studio/intake" },
+    { label: "Review & release", href: "/studio/media-review" },
+    { label: "Processing health", href: "/studio/processing" },
+    { label: "Archive migration", href: "/studio/migration" },
+  ],
+  Access: [
+    { label: "Channel permissions", href: "/studio/channel-access" },
+    { label: "Accounts", href: "/studio/accounts" },
+  ],
+};
+
+export function StudioNavigation() {
+  const pathname = usePathname() ?? "/studio";
+  const segment = pathname.split("/")[2];
+  const active = areas.find(area => area.paths.includes(segment)) ?? areas[0];
+  return (
+    <header className="operationsNavigation">
+      <div className="operationsIdentity">
+        <a href="/studio" className="operationsBrand"><img src="/tngo-logo.png" alt="TNGO" /><span>Operations Studio</span></a>
+        <a href="/">View website ↗</a>
+      </div>
+      <nav className="operationsTabs" aria-label="Operations Studio areas">
+        {areas.map(area => <a key={area.label} href={area.href} aria-current={active.label === area.label ? "page" : undefined}>{area.label}</a>)}
+      </nav>
+      {tools[active.label] && <nav className="operationsTools" aria-label={`${active.label} tools`}>
+        {tools[active.label].map(tool => <a key={tool.href} href={tool.href} aria-current={pathname === tool.href ? "page" : undefined}>{tool.label}</a>)}
+      </nav>}
+    </header>
+  );
+}
