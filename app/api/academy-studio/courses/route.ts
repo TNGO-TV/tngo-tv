@@ -28,8 +28,8 @@ export async function POST(request: Request) {
     if (accessModel === "paid" && currency !== "USD") throw new AcademyStudioInputError("ACADEMY_COURSE_CURRENCY_INVALID", "Stripe test checkout currently supports paid courses in USD only.");
 
     const db = getD1();
-    const academyChannel = await db.prepare(`SELECT id FROM channels WHERE organization_id='org_tngo' AND id=? AND channel_type='platform' AND slug IN ('academy','firearms-101') AND verification_status='verified' AND publishing_status='active' LIMIT 1`).bind(academyChannelId).first<{ id: string }>();
-    if (!academyChannel) throw new AcademyStudioInputError("ACADEMY_CHANNEL_INVALID", "Choose Academy or Firearms 101.");
+    const academyChannel = await db.prepare(`SELECT id FROM channels WHERE organization_id='org_tngo' AND id=? AND channel_type='platform' AND slug IN ('academy','firearms-101','range-days','precision-rifle','reloading','tactical-training') AND verification_status='verified' AND publishing_status='active' LIMIT 1`).bind(academyChannelId).first<{ id: string }>();
+    if (!academyChannel) throw new AcademyStudioInputError("ACADEMY_CHANNEL_INVALID", "Choose an Academy subject.");
 
     if (!auth.principal.isOwner) {
       instructorChannelId ||= auth.principal.channels.find((channel) => channel.channelType === "instructor" && academyChannelAccessById(auth.principal, channel.id, "brand_editor"))?.id ?? null;

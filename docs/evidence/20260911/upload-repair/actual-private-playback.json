@@ -1,0 +1,79 @@
+{
+  "refresh": {
+    "status": 200,
+    "body": {
+      "upload": {
+        "id": "academy_upload_4b4885e7-6110-46a5-8c66-4f4a35b9ac3c",
+        "purpose": "trailer",
+        "lessonId": null,
+        "filename": "private-technical-acceptance-20260911.webm",
+        "byteSize": 28099,
+        "status": "quarantined",
+        "version": 3,
+        "expiresAt": "2026-09-12T00:05:14.992Z",
+        "reviewNotes": null,
+        "rightsOwner": "TNGO generated technical acceptance fixture",
+        "musicRights": "none"
+      }
+    }
+  },
+  "screen": {
+    "status": 200,
+    "body": {
+      "screening": {
+        "status": "manual_required",
+        "provider": "cloudflare_stream_identity",
+        "jobId": "screen_academy_upload_4b4885e7-6110-46a5-8c66-4f4a35b9ac3c",
+        "providerReference": "77e72563a72ee037804481b811b1ad70",
+        "mediaVersion": 3,
+        "revision": 3,
+        "attempts": 1,
+        "maxAttempts": 3,
+        "nextAttemptAt": "2026-09-11T18:07:34.912Z",
+        "findings": [
+          {
+            "code": "IDENTITY_MATCH",
+            "detail": "Attempt 1: Stream asset identity and upload metadata checked."
+          },
+          {
+            "code": "PRIVATE_DELIVERY",
+            "detail": "Attempt 1: Signed playback requirement checked."
+          },
+          {
+            "code": "ENCODE_READY",
+            "detail": "Attempt 1: Stream processing state checked."
+          },
+          {
+            "code": "CONTENT_SCREENING_NOT_CONNECTED",
+            "detail": "Attempt 1: No automated content classifier ran. Owner must watch the complete video and review rights before deciding."
+          }
+        ],
+        "lastError": null,
+        "automaticContentScreening": "not_connected",
+        "decision": null,
+        "decidedBy": null,
+        "decisionNotes": null,
+        "decidedAt": null
+      }
+    }
+  },
+  "attach": {
+    "status": 409,
+    "body": {
+      "error": "ACADEMY_MEDIA_NOT_APPROVED",
+      "message": "Only an approved video can be attached to the current draft."
+    }
+  },
+  "anonymousPreview": {
+    "status": 401
+  },
+  "player": {
+    "readyState": 4,
+    "width": 426,
+    "height": 240,
+    "duration": 3,
+    "currentTime": 0.513358,
+    "decodedFrames": 9
+  },
+  "approvalRequiresHuman": true
+}

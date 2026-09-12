@@ -3518,3 +3518,13 @@ export const academyUploadLimits = sqliteTable("academy_upload_limits", {
   hits: integer("hits").notNull(),
   resetAt: integer("reset_at").notNull(),
 });
+
+export const academyBanners = sqliteTable("academy_banners", {
+ slot:text("slot").primaryKey(),
+ organizationId:text("organization_id").notNull().references(()=>organizations.id),
+ assetId:text("asset_id").notNull().references(()=>mediaAssets.id),
+ headline:text("headline").notNull(),altText:text("alt_text").notNull(),
+ destination:text("destination").notNull().default(""),rightsOwner:text("rights_owner").notNull(),
+ status:text("status").notNull().default("draft"),version:integer("version").notNull().default(1),
+ updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+},table=>[check("academy_banner_status",sql`${table.status} IN ('draft','active','paused')`),check("academy_banner_version",sql`${table.version}>0`)]);

@@ -13,7 +13,7 @@ test("Academy navigation uses durable absolute routes", async () => {
 
   assert.match(siteHeader, /<summary>Academy<\/summary>/);
   assert.match(siteHeader, /href="\/academy"[^>]*>Academy home<\/a>/);
-  assert.match(siteHeader, /href="\/academy\/firearms-101">Firearms 101<\/a>/);
+  assert.match(siteHeader, /href="\/academy\?subject=firearms-101">Firearms 101<\/a>/);
   assert.match(siteHeader, /href="\/academy\/library">My library<\/a>/);
   assert.doesNotMatch(siteHeader, /destination\("firearms-101"\)/);
   assert.match(homepage, /className="darkButton" href="\/academy\/firearms-101"/);
@@ -36,8 +36,11 @@ test("public Academy pages render only live catalogue records and honest empty s
   assert.match(layout, /<SiteHeader \/>/);
   assert.match(academy, /listPublishedAcademyCourses\(\)/);
   assert.match(academy, /Promise\.allSettled/);
-  assert.match(academy, /emptyTitle="Courses are being prepared\."/);
-  assert.match(academy, /Every card below comes from the live Academy catalogue\./);
+  assert.match(academy, /<AcademyDiscovery key=\{subject\} courses=\{courses\} unavailable=\{catalogueUnavailable\}/);
+  const discovery=await read("../app/academy/academy-discovery.tsx");
+  assert.match(discovery, /Upcoming course/);
+  assert.match(discovery, /Available courses could not be loaded/);
+  assert.match(discovery, /published\.map\(c=><CourseCard/);
   assert.match(firearms, /listPublishedAcademyCourses\(FIREARMS_101_SLUG\)/);
   assert.match(firearms, /emptyTitle="No Firearms 101 courses are published yet\."/);
   assert.match(firearms, /No placeholder curriculum is being presented as released learning\./);
@@ -106,7 +109,7 @@ test("Academy keeps Course Studio, marketing disclosures and imagery provenance 
     read("../app/homepage-partner-slot.tsx"),
     read("../app/academy/academy.css"),
   ]);
-  const academySource = [academy, firearms, library, components, css].join("\n");
+  const academySource = [academy, firearms, library, components, css, await read("../app/academy/academy-discovery.tsx")].join("\n");
 
   assert.ok(
     (academySource.match(/href="\/course-studio"/g) ?? []).length >= 4,
