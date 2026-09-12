@@ -1,0 +1,2 @@
+import type { HomeImage } from '../lib/domain/homepage';
+export function HomePhotoCredit({image}:{image:HomeImage}){if(!image.credit&&!image.creditUrl&&!image.license)return null;return <p className="homePhotoCredit">{image.credit}{image.creditUrl&&<> · <a href={image.creditUrl}>Photo source</a></>}{image.license&&<> · {image.licenseUrl?<a href={image.licenseUrl}>{image.license}</a>:image.license}</>}</p>;}

@@ -3528,3 +3528,11 @@ export const academyBanners = sqliteTable("academy_banners", {
  status:text("status").notNull().default("draft"),version:integer("version").notNull().default(1),
  updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 },table=>[check("academy_banner_status",sql`${table.status} IN ('draft','active','paused')`),check("academy_banner_version",sql`${table.version}>0`)]);
+
+export const homepageDocuments = sqliteTable("homepage_documents", {
+ organizationId:text("organization_id").primaryKey().references(()=>organizations.id),
+ draftJson:text("draft_json").notNull(),publishedJson:text("published_json"),
+ version:integer("version").notNull().default(1),publishedVersion:integer("published_version"),
+ updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
+ publishedBy:text("published_by"),publishedAt:text("published_at"),
+},t=>[check("homepage_draft_json",sql`json_valid(${t.draftJson})`),check("homepage_published_json",sql`${t.publishedJson} IS NULL OR json_valid(${t.publishedJson})`),check("homepage_version",sql`${t.version}>0`)]);

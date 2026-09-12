@@ -1,0 +1,13 @@
+{
+  "mode": "Isolated real editor component with mocked owner API and header; no production authentication or writes",
+  "actions": [
+    "save",
+    "save",
+    "publish"
+  ],
+  "privateSave": true,
+  "unsavedPreview": true,
+  "eventEditable": true,
+  "publishConfirmation": true,
+  "mobileOverflow": false
+}

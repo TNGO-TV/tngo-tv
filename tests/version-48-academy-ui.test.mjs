@@ -6,14 +6,15 @@ const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
 test("Academy navigation uses durable absolute routes", async () => {
   const [siteHeader, homepage, components, account] = await Promise.all([
-    read("../app/site-header.tsx"), read("../app/page.tsx"),
+    read("../app/site-header.tsx"), Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
     read("../app/academy/academy-components.tsx"), read("../app/account/account-panel.tsx"),
   ]);
   assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
   assert.match(components, /subject.slug === "firearms-101" \? "\/academy\/upcoming\/firearms-101"/);
   assert.match(account, /href="\/academy\/library">My course library/);
-  assert.match(homepage, /href="\/academy\/upcoming\/firearms-101"/);
+  assert.match(homepage, /href:'\/academy\/upcoming\/firearms-101'/);
+  assert.match(homepage, /href=\{i.href\}/);
 
 });
 

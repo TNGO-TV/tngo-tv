@@ -11,7 +11,7 @@ test("the public review build is polished, reviewable and protected from indexin
     read("../app/robots.ts"),
     read("../worker/index.ts"),
     read("../app/site-header.tsx"),
-    read("../app/page.tsx"),
+    Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
     read("../app/api/v1/channels/founding-brands/route.ts"),
   ]);
 
