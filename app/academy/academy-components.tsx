@@ -12,7 +12,7 @@ export function AcademySubnav() {
     <nav className="academySubnav" aria-label="Academy navigation">
       <Link href="/academy" className="academyHomeTab">Academy</Link>
       <div>
-        {academySubjects.map(subject=><Link key={subject.slug} href={`/academy?subject=${subject.slug}`}>{subject.name}</Link>)}
+        {academySubjects.map(subject=><Link key={subject.slug} href={subject.slug === "firearms-101" ? "/academy/upcoming/firearms-101" : `/academy?subject=${subject.slug}`}>{subject.name}</Link>)}
       </div>
     </nav>
   );

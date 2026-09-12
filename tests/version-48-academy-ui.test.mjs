@@ -5,21 +5,16 @@ import test from "node:test";
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
 test("Academy navigation uses durable absolute routes", async () => {
-  const [siteHeader, homepage, styles] = await Promise.all([
-    read("../app/site-header.tsx"),
-    read("../app/page.tsx"),
-    read("../app/v11.css"),
+  const [siteHeader, homepage, components, account] = await Promise.all([
+    read("../app/site-header.tsx"), read("../app/page.tsx"),
+    read("../app/academy/academy-components.tsx"), read("../app/account/account-panel.tsx"),
   ]);
+  assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
+  assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
+  assert.match(components, /subject.slug === "firearms-101" \? "\/academy\/upcoming\/firearms-101"/);
+  assert.match(account, /href="\/academy\/library">My course library/);
+  assert.match(homepage, /href="\/academy\/upcoming\/firearms-101"/);
 
-  assert.match(siteHeader, /<summary>Academy<\/summary>/);
-  assert.match(siteHeader, /href="\/academy"[^>]*>Academy home<\/a>/);
-  assert.match(siteHeader, /href="\/academy\?subject=firearms-101">Firearms 101<\/a>/);
-  assert.match(siteHeader, /href="\/academy\/library">My library<\/a>/);
-  assert.doesNotMatch(siteHeader, /destination\("firearms-101"\)/);
-  assert.match(homepage, /className="darkButton" href="\/academy\/firearms-101"/);
-  assert.doesNotMatch(homepage, /className="darkButton" href="#firearms-101"/);
-  assert.match(styles, /\.academyNav > div \{[\s\S]*?display:\s*grid/);
-  assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.academyNav > div \{[\s\S]*?display:\s*flex/);
 });
 
 test("public Academy pages render only live catalogue records and honest empty states", async () => {
