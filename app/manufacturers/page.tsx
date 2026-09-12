@@ -17,8 +17,8 @@ export default async function BrandDirectoryPage() {
   return (
     <main className="brandDirectory">
       <header className="brandDirectoryIntro">
-        <div><p>VERIFIED OFFICIAL CHANNELS</p><h1>Built by the brands.<br />Clearly labelled.</h1></div>
-        <p>Authentic product films, education and company stories from four founding brands—kept visibly separate from TNGO reporting, reviews and editorial conclusions.</p>
+        <div><p>VERIFIED OFFICIAL CHANNELS</p><h1>THE CHANNELS.</h1></div>
+        <p>Explore the films, people and products behind the brands. Every channel is official; TNGO editorial coverage remains independent.</p>
       </header>
       {result.status === "rejected" && <p role="status">Brand channels could not load. <Link href="/manufacturers">Retry directory</Link></p>}
       <section aria-label="Verified brand channels">

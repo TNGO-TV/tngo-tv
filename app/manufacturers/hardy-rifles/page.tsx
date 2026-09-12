@@ -19,9 +19,9 @@ export default function HardyChannel() {
             <div><span className="verifiedBrand"><b>✓</b> TNGO Verified Brand</span><p>{hardyChannel.officialChannelDisclosure}</p></div>
           </div>
           <p className="hardyKicker">THE HARDY STANDARD · NEW ZEALAND</p>
-          <h1>Work this good<br /><em>deserves a stage.</em></h1>
-          <p className="hardyLead">A retail-ready journey through the rifles, the precision work behind them and the knowledge Hardy shares with every owner.</p>
-          <div className="hardyHeroActions"><a className="hardyPrimaryAction" href="#meet-the-line-up">▶ Open Hardy films</a><a href="#hardy-contact">Contact Hardy</a></div>
+          <h1>HARDY RIFLES.</h1>
+          <p className="hardyLead">Rifles, precision engineering and field stories. From Hardy Rifles’ official channel.</p>
+          <div className="hardyHeroActions"><a className="hardyPrimaryAction" href="#meet-the-line-up">▶ Watch the films</a><a href="#hardy-contact">Contact Hardy</a></div>
         </div>
       </section>
 

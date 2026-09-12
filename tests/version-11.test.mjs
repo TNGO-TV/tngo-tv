@@ -383,7 +383,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(sourceRoute, /SOURCE_ROUTE_RETIRED/);
   assert.match(sourceRoute, /\n\s*410,/);
   assert.doesNotMatch(sourceRoute, /drive\.google\.com|Location|redirect/);
-  assert.match(library, /Films worth watching\. Stories worth keeping\./);
+  assert.match(library, /WATCH THE FILMS\./);
   assert.match(library, /Brand-supplied channel artwork/);
   assert.doesNotMatch(library, /Owner provenance note|source records|private R2 hashing|syndicated automatically/);
   assert.doesNotMatch(library, /The master remains safely archived/);

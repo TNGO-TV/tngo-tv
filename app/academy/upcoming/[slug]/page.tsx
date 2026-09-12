@@ -20,7 +20,7 @@ export default async function UpcomingCoursePage({ params }: { params: Promise<{
   if(published)redirect(`/academy/courses/${encodeURIComponent(slug)}`);
   return <main className="academyPage academyPlanPage">
     <section className="academySection">
-      <div className="academyBreadcrumbs"><Link href="/academy">Academy</Link><span>→</span>{slug === "firearms-101" && <><Link href="/academy/firearms-101">Firearms 101</Link><span>→</span></>}<b>{course.title}</b></div>
+      <div className="academyBreadcrumbs"><Link href="/academy">Academy</Link><span>→</span><b>{course.title}</b></div>
       <p className="eyebrow red">COURSE IN PREPARATION</p><h1>{course.title}</h1>
       <p>The course is being prepared. The trailer and lessons are not available to watch yet.</p>
     </section>
