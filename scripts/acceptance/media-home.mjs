@@ -32,6 +32,12 @@ try {
  }
  await page.goto('http://127.0.0.1:5173/');await page.getByRole('link',{name:'Explore the Brands channel →',exact:true}).click();await page.waitForURL('**/manufacturers');await page.getByRole('heading',{name:'BEHIND THE BRANDS.',exact:true}).waitFor();
  results.push({journey:'Homepage single Brands gateway → Brands channel homepage',passed:true});
+ for(const [slug,title] of [['firearms-101','Firearms 101'],['get-prs-ready','Get PRS Ready'],['reloading-beginner','Reloading – Beginner']]) {
+  await page.goto('http://127.0.0.1:5173/');await page.locator('.mediaCourseList a[href="/academy/upcoming/'+slug+'"]').click();await page.waitForURL('**/academy/upcoming/'+slug);await page.getByRole('heading',{name:title,exact:true}).waitFor();results.push({journey:'Academy course → '+title,passed:true});
+ }
+ await page.goto('http://127.0.0.1:5173/');
+ for(const detail of await page.locator('.mediaPrinciples details').all()){await detail.locator('summary').click();await detail.locator('p').waitFor({state:'visible'});await detail.locator('summary').click();}
+ results.push({journey:'All editorial disclosures open and close',passed:true});
  await page.goto('http://127.0.0.1:5173/');await page.locator('.heroActions .primary').click();await page.waitForFunction(()=>document.querySelector('#watch video')?.currentTime>0,{timeout:15000});
  results.push({journey:'Homepage Watch now starts Carbon Hunter',passed:true});
  writeFileSync(out+'/checks.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));

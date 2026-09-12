@@ -1,5 +1,7 @@
 # TNGO media homepage correction
 
+Superseded by `docs/TNGO-THREAD-HANDOFF-20260912-HOME-CONTINUATION.md`. Do not publish the older prepared archive listed below.
+
 Owner asked the homepage to tell the media-platform story and specified Brands as one attraction leading to the Brands channel homepage. Owner asked to continue with less discussion; existing publication authorization carries forward.
 
 ## Changes
