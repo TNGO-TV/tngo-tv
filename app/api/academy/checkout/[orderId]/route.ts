@@ -1,3 +1,4 @@
+import { getAcademyCourseAccess } from "../../../../../lib/server/academy-course-access";
 import { getD1 } from "../../../../../db";
 import {
   academyLearnerError,
@@ -70,6 +71,9 @@ export async function GET(request: Request, context: RouteContext) {
       .first<CheckoutStatusRow>();
     if (!order) return checkoutNotFound();
 
+    const access = order.hasAccess
+      ? await getAcademyCourseAccess(order.courseId, auth.principal.accountUserId, auth.principal.actor)
+      : null;
     return Response.json(
       {
         order: {
@@ -81,7 +85,7 @@ export async function GET(request: Request, context: RouteContext) {
           title: order.courseTitle,
           slug: order.courseSlug,
         },
-        hasAccess: Boolean(order.hasAccess),
+        hasAccess: Boolean(access),
       },
       { headers: { "cache-control": "private, no-store" } },
     );

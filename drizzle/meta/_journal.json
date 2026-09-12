@@ -232,6 +232,13 @@
       "when": 1789246583907,
       "tag": "0032_homepage_content",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1789249884433,
+      "tag": "0033_academy_enrollment_time_guard",
+      "breakpoints": true
     }
   ]
 }

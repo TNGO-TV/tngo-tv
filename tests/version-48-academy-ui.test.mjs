@@ -69,9 +69,9 @@ test("course detail is published-data-driven and exposes locked lesson state hon
   assert.match(detail, /if \(!course\) notFound\(\)/);
   assert.match(detail, /\[\.\.\.course\.modules\]\.sort/);
   assert.match(detail, /\[\.\.\.module\.lessons\]\.sort/);
-  assert.match(detail, /lesson\.previewAvailable \? "isPreview" : "isLocked"/);
-  assert.match(detail, /lesson\.previewAvailable \? "Preview available"/);
-  assert.match(detail, /Course access/);
+  assert.match(detail, /access \? "isPreview" : "isLocked"/);
+  assert.match(detail, /Open lesson →/);
+  assert.match(detail, /Unlock class/);
   assert.match(detail, /The lesson outline is not published yet\./);
   assert.doesNotMatch(detail, /<video|<audio|autoPlay|autoplay|youtube|vimeo/i);
 });

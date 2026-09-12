@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
 import { getCustomerUser } from "../../../customer-auth";
-import { customerSignInPath } from "../../../../lib/auth/customer";
+import { getAcademyCourseAccess } from "../../../../lib/server/academy-course-access";
 import {
   AcademyFooter,
   accessLabel,
@@ -12,7 +12,9 @@ import {
   formatLessonDuration,
   humanize,
 } from "../../academy-components";
-import { AcademyEnrollmentAction } from "../../enrollment-action";
+import { AcademyCoursePaywall } from "../../course-paywall";
+
+export const dynamic = "force-dynamic";
 
 type CoursePageProps = { params: Promise<{ slug: string }> };
 
@@ -33,6 +35,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
     getCustomerUser(),
   ]);
   if (!course) notFound();
+  const access = user ? await getAcademyCourseAccess(course.id, user.accountUserId, user.email) : null;
 
   const duration = formatCourseDuration(course.estimatedDurationMinutes);
   const description = course.description.trim() || course.shortDescription.trim();
@@ -69,13 +72,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
               <span><small>Access</small>{accessLabel(course)}</span>
             </div>
             {course.instructorName && <p className="academyCourseInstructor"><small>Instructor</small>{course.instructorName}</p>}
-            <AcademyEnrollmentAction
-              accessModel={course.accessModel}
-              courseId={course.id}
-              signedIn={Boolean(user)}
-              testCheckoutAvailable={course.testCheckoutAvailable}
-              signInHref={customerSignInPath(`/academy/courses/${encodeURIComponent(slug)}`)}
-            />
+            <a className="academyJoinButton" href="#course-access">{access ? "Continue learning" : course.accessModel === "free" ? "Join this class" : "Unlock this class"}</a>
           </div>
         </div>
       </section>
@@ -99,16 +96,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
           {course.prerequisites && <div className="academyDetailBlock"><h3>Prerequisites</h3><p>{course.prerequisites}</p></div>}
         </article>
 
-        <aside className="academyAccessPanel">
-          <span>COURSE ACCESS</span>
-          <strong>{accessLabel(course)}</strong>
-          <p>{course.accessModel === "free"
-            ? "Join with a signed-in account to begin and keep verified lesson progress."
-            : course.testCheckoutAvailable
-              ? "Stripe test checkout is available for validation. It cannot make a real charge. Access is granted only after a verified test payment event."
-              : "Test checkout has not been activated for this course. Real payments remain disabled."}</p>
-          <Link href="/academy/library">Check my access <b>→</b></Link>
-        </aside>
+        <AcademyCoursePaywall course={course} signedIn={Boolean(user)} hasAccess={Boolean(access)} />
       </section>
 
       {course.hasTrailer && <section className="academyCurriculum"><h2>Course trailer</h2><CourseVideo title={`${course.title} — trailer`} endpoint={`/api/academy/trailers/${encodeURIComponent(course.slug)}`} /></section>}
@@ -143,9 +131,9 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
                             <span>{String(lessonIndex + 1).padStart(2, "0")}</span>
                             <div><small>{humanize(lesson.lessonType)}</small><h4>{lesson.title}</h4>{lesson.description && <p>{lesson.description}</p>}</div>
                             {lessonDuration && <time>{lessonDuration}</time>}
-                            <b className={lesson.previewAvailable ? "isPreview" : "isLocked"}>
-                              {lesson.previewAvailable ? "Preview available" : <><i aria-hidden="true">▣</i> Course access</>}
-                            </b>
+                            <Link className={access ? "isPreview" : "isLocked"} href={access ? `/academy/learn/${encodeURIComponent(course.id)}?lesson=${encodeURIComponent(lesson.id)}` : "#course-access"}>
+                              {access ? "Open lesson →" : <><i aria-hidden="true">▣</i> {course.accessModel === "free" ? "Join to open" : "Unlock class"}</>}
+                            </Link>
                           </li>
                         );
                       })}

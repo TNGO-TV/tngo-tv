@@ -103,12 +103,14 @@ type ApiMessage = {
 export function LearnerCourseExperience({
   courseId,
   learnerName,
+  initialLessonId = "",
 }: {
   courseId: string;
   learnerName: string;
+  initialLessonId?: string;
 }) {
   const [payload, setPayload] = useState<LearnerCoursePayload | null>(null);
-  const [selectedLessonId, setSelectedLessonId] = useState("");
+  const [selectedLessonId, setSelectedLessonId] = useState(initialLessonId);
   const [section, setSection] = useState<"outline" | "essentials" | "tools">("outline");
   const [playableLessonId, setPlayableLessonId] = useState("");
   const [loading, setLoading] = useState(true);
