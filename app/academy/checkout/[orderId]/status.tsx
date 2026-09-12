@@ -89,5 +89,6 @@ function checkoutState(payload: CheckoutStatusPayload | null) {
   if (payload.order.status === "refunded") return { title: "Test payment refunded.", copy: "This test entitlement is no longer active. No real money moved." };
   if (payload.order.status === "disputed") return { title: "Test access is on hold.", copy: "A test dispute is being reviewed. No real money moved." };
   if (payload.order.status === "failed" || payload.order.status === "expired") return { title: "Test checkout did not complete.", copy: "You can return to the course and start a new test checkout. No real charge was made." };
+  if (payload.order.status === "paid") return { title: "Payment verified. Class unavailable.", copy: "Your test payment is recorded, but class access is currently unavailable. Return to the class for its current availability or check again shortly." };
   return { title: "Payment confirmation pending.", copy: "Stripe has returned you to TNGO. Access appears only after the verified test webhook is processed." };
 }

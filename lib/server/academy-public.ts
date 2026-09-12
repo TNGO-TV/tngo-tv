@@ -119,6 +119,8 @@ const publishedCourseSelect = `
              AND commerce.provider = 'stripe'
              AND commerce.mode = 'test'
              AND commerce.status = 'active'
+             AND commerce.activated_at IS NOT NULL
+             AND commerce.suspended_at IS NULL
              AND commerce.price_minor = course.price_minor
              AND commerce.currency = course.currency
              AND commerce.automatic_activation = 0
@@ -173,9 +175,10 @@ export async function listPublishedAcademyCourses(channelSlug?: string) {
 
 export async function getPublishedAcademyCourse(
   slug: string,
+  lookup: "slug" | "id" = "slug",
 ): Promise<PublishedAcademyCourseDetail | null> {
   const row = await getD1()
-    .prepare(`${publishedCourseSelect} AND programme.slug = ?
+    .prepare(`${publishedCourseSelect} AND ${lookup === "id" ? "course.programme_id" : "programme.slug"} = ?
       GROUP BY course.programme_id, programme.slug, programme.title,
                course.short_description, course.description, course.level,
                course.access_model, course.price_minor, course.currency,

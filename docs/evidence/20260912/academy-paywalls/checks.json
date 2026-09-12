@@ -1,0 +1,10 @@
+{
+  "mode": "Real components; mocked identity, payment and enrollment responses. No production writes.",
+  "anonymousSignIn": true,
+  "checkoutFailureRecoverable": true,
+  "ownedClassResumes": true,
+  "unavailableCheckoutDisabled": true,
+  "freeEnrollment": true,
+  "verifiedStatusUnlock": true,
+  "mobileOverflow": false
+}

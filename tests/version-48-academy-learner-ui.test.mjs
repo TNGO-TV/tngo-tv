@@ -5,16 +5,18 @@ import test from "node:test";
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
 test("published course detail offers free enrollment and explicit Stripe test checkout", async () => {
-  const [detail, enrollment] = await Promise.all([
+  const [detail, enrollment, paywall] = await Promise.all([
     read("../app/academy/courses/[slug]/page.tsx"),
     read("../app/academy/enrollment-action.tsx"),
+    read("../app/academy/course-paywall.tsx"),
   ]);
 
   assert.match(detail, /getPublishedAcademyCourse\(slug\)/);
   assert.match(detail, /getCustomerUser\(\)/);
-  assert.match(detail, /<AcademyEnrollmentAction/);
-  assert.match(detail, /courseId=\{course\.id\}/);
-  assert.match(detail, /testCheckoutAvailable=\{course\.testCheckoutAvailable\}/);
+  assert.match(detail, /<AcademyCoursePaywall/);
+  assert.match(paywall, /<AcademyEnrollmentAction/);
+  assert.match(paywall, /courseId=\{course\.id\}/);
+  assert.match(paywall, /testCheckoutAvailable=\{course\.testCheckoutAvailable\}/);
   assert.match(enrollment, /accessModel !== "free"/);
   assert.match(enrollment, /Sign in to join free/);
   assert.match(enrollment, /Join free course/);
