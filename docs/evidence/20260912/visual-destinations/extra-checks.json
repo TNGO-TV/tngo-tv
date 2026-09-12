@@ -1,0 +1,42 @@
+[
+  {
+    "route": "creators",
+    "width": 390,
+    "textScale": "200%",
+    "overflow": false
+  },
+  {
+    "route": "creators",
+    "width": 768,
+    "textScale": "200%",
+    "overflow": false
+  },
+  {
+    "route": "creators",
+    "width": 1440,
+    "textScale": "200%",
+    "overflow": false
+  },
+  {
+    "route": "shooting-sports",
+    "width": 390,
+    "textScale": "200%",
+    "overflow": false
+  },
+  {
+    "route": "shooting-sports",
+    "width": 768,
+    "textScale": "200%",
+    "overflow": false
+  },
+  {
+    "route": "shooting-sports",
+    "width": 1440,
+    "textScale": "200%",
+    "overflow": false
+  },
+  {
+    "journey": "Creators artwork → existing Carbon Hunter player",
+    "passed": true
+  }
+]

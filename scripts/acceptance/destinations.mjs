@@ -19,6 +19,12 @@ try {
    if(width===390){await page.getByRole('button',{name:'Close menu',exact:true}).click();}
    if(route==='/creators') {for(const name of ['Open Channel Studio →','Open Course Studio →'])await page.getByRole('link',{name,exact:true}).waitFor();}
    if(route==='/shooting-sports') {if(await page.locator('video').count())throw Error('fictional sports video');await page.getByText('Channel trailer coming soon',{exact:true}).first().waitFor();}
+   // Scroll each image into view so lazy assets are checked, then restore the page.
+   const images=page.locator('main img');
+   for(const img of await images.all()) { await img.scrollIntoViewIfNeeded(); await img.evaluate(node=>node.decode()); }
+   await page.evaluate(()=>scrollTo(0,0));
+   if(route!=='/' && await images.count()<2)throw Error('missing destination photography');
+   if(route==='/shooting-sports')await page.getByRole('link',{name:'CC BY 4.0',exact:true}).waitFor();
    await page.screenshot({path:`${evidence}/${route.slice(1)||'home'}-${width}.png`,fullPage:true});
    results.push({route,width,status:response.status(),overflow:false});
   }

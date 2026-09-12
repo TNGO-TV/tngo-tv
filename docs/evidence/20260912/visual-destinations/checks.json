@@ -1,0 +1,50 @@
+[
+  {
+    "route": "/",
+    "width": 1440,
+    "status": 200,
+    "overflow": false
+  },
+  {
+    "route": "/creators",
+    "width": 1440,
+    "status": 200,
+    "overflow": false
+  },
+  {
+    "route": "/shooting-sports",
+    "width": 1440,
+    "status": 200,
+    "overflow": false
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "status": 200,
+    "overflow": false
+  },
+  {
+    "route": "/creators",
+    "width": 390,
+    "status": 200,
+    "overflow": false
+  },
+  {
+    "route": "/shooting-sports",
+    "width": 390,
+    "status": 200,
+    "overflow": false
+  },
+  {
+    "journey": "Creators → Channel Studio",
+    "passed": true
+  },
+  {
+    "journey": "Creators → Course Studio",
+    "passed": true
+  },
+  {
+    "journey": "Shooting Sports → Get PRS Ready",
+    "passed": true
+  }
+]
