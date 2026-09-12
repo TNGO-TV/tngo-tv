@@ -89,7 +89,7 @@ export default function Home() {
         <a href="#brands"><strong>Official channels</strong><span>Browse brand films</span></a>
         <a href="/academy"><strong>Academy</strong><span>Explore the courses</span></a>
         <a href="#tngo-origin"><strong>TNGO Origin</strong><span>Originals coming soon</span></a>
-        <a href="#shooting-sports"><strong>Shooting Sports</strong><span>Coming soon</span></a>
+        <a href="/shooting-sports"><strong>Shooting Sports</strong><span>Explore the channel</span></a>
         <a href="#hunting-the-world"><strong>Hunting the World</strong><span>Coming soon</span></a>
         <a href="#events"><strong>Events</strong><span>Future live programming</span></a>
       </nav>
@@ -154,13 +154,26 @@ export default function Home() {
 
       <HomepagePartnerSlot slot="home_after_origin" enabled={accepted} />
 
-      <section className="broadcastCreator" id="creators"><div><p className="eyebrow">CREATORS & BRANDS</p><h2>YOUR STORIES.<br/>YOUR AUDIENCE.</h2></div><div><p>A home for lawful firearms businesses, instructors and independent creators.</p><Link className="primary" href="/course-studio">Open Course Studio →</Link><Link className="ghost" href="/manufacturers">Explore the brands →</Link></div></section>
+      <section className="broadcastCreator" id="creators"><div><p className="eyebrow">CREATORS & BRANDS</p><h2>YOUR STORIES.<br/>YOUR AUDIENCE.</h2></div><div><p>A home for independent filmmakers, instructors and lawful firearms brands. Pitch a film, build an Academy course or bring your official channel to an audience that cares about your work.</p><p>Explore the offering, how to join and the rights and commercial questions to agree before release. Existing contributors can go straight to their Channel or Course Studio.</p><Link className="primary" href="/creators">Explore Creators & Studio →</Link><Link className="ghost" href="/creators#studio">Enter your workspace →</Link></div></section>
 
       <section className="sports" id="shooting-sports">
         <p className="eyebrow red">SHOOTING SPORTS</p><h2>Your freedom. Your sport. A permanent home.</h2>
         <p className="sportsLead">An independent home for lawful firearms businesses, instructors, creators and the people they serve. We champion the Second Amendment in the United States and advocate for responsible, lawful ownership worldwide. Through films, education and shooting sports, we give this community the space to build, teach and be heard.</p>
-        <div className="sportsGrid"><article><b>01</b><h3>Live competition</h3><p>Event coverage and recaps designed around the stage, squad and athlete—not an algorithmic clip feed.</p></article><article><b>02</b><h3>Original shows</h3><p>Magazine programmes and reality series that give disciplines, clubs and competitors room to breathe.</p></article><article><b>03</b><h3>Expert voices</h3><p>Discussions with leading experts and professional shooters, grounded in responsible readiness.</p></article></div>
+        <p className="upcomingLabel">Channel programming in development · Broadcast dates to be announced</p>
+        <div className="sportsGrid"><article><b>01</b><h3>Live competition</h3><p>Planned event coverage and recaps built around the stage, squad and competitor.</p></article><article><b>02</b><h3>Original shows</h3><p>Proposed magazine programmes and stories that give disciplines, clubs and competitors room to breathe.</p></article><article><b>03</b><h3>Expert voices</h3><p>Planned conversations with experts and competitors, grounded in responsible participation.</p></article></div>
+        <Link className="primary" href="/shooting-sports">Visit Shooting Sports →</Link>
       </section>
+
+      <section className="destinationSection destinationLight" id="for-brands"><p className="eyebrow">WHY BRANDS JOIN</p><h2>A DIRECT CHANNEL.<br />CREDIBILITY INTACT.</h2><div className="destinationColumns"><article><h3>Recognisable identity.</h3><p>Your authentic brand, a separate verification badge and clear official-channel authorship. Viewers know when they are watching material supplied by your company.</p></article><article><h3>A place to return to.</h3><p>Keep product education, company stories and official films together. Give your audience a channel they can explore beyond a single social post.</p></article><article><h3>Independent context.</h3><p>Official channels sit alongside the wider TNGO network while remaining distinct from its reviews and reporting. Commercial access does not buy an editorial outcome.</p></article></div><div className="destinationActions"><Link className="darkButton" href="/manufacturers">Explore official channels →</Link><a href="mailto:hello@tngotv.com?subject=Official%20channel%20enquiry">Discuss your brand channel →</a></div></section>
+
+      <section className="destinationSection" id="distribution"><div className="destinationSectionHead"><div><p className="eyebrow red">BEYOND A SINGLE PLATFORM</p><h2>YOUR CHANNEL.<br />YOUR AUDIENCE.</h2></div><div><p>TNGO brings official films into a dedicated viewing experience with their source clearly identified. Channel Studio lets contributors prepare distribution plans and submit them for review.</p><p>Want TNGO video on your own website? Talk to us about the proposed embedded-player offering and your site’s requirements. Self-service website embedding is not available yet; availability and permissions must be agreed before integration.</p><a href="mailto:hello@tngotv.com?subject=TNGO%20website%20embedding%20enquiry">Discuss website embedding →</a></div></div></section>
+
+      <section className="charter" id="charter"><div className="charterTitle"><p className="eyebrow">OUR EDITORIAL COMMITMENT</p><h2>INDEPENDENCE<br />HAS A STANDARD.</h2><p>Independent by design. Fair in coverage. Truthful in reporting. Major brands, smaller manufacturers, start-ups and innovators deserve the same fair opportunity to be heard.</p><span>COMMERCIAL ACCESS NEVER BUYS AN EDITORIAL OUTCOME</span></div><div className="principles">{[
+        ["No pay-to-rank", "Sponsorship must not buy a favourable verdict, an editorial ranking or silence. Paid placements must be recognisable as commercial content."],
+        ["Fair evaluation", "Our commitment is to assess products against disclosed criteria, with context and limitations explained. Brand size and advertising spend must not determine the conclusion."],
+        ["Visible interests", "Relevant samples, travel, affiliate interests and commercial relationships should be disclosed beside the work so viewers can judge the context."],
+        ["Accountable reporting", "Material corrections should be explained and attached to the work. Send concerns or a correction request to hello@tngotv.com."],
+      ].map(([title, copy], index) => <article key={title}><b>0{index + 1}</b><div><h3>{title}</h3><p>{copy}</p></div></article>)}</div></section>
 
       <section className="huntingSection" id="hunting-the-world">
         <div>
@@ -168,7 +181,7 @@ export default function Home() {
           <h2>The world beyond<br />the firing line.</h2>
         </div>
         <div>
-          <p>A dedicated channel exploring the world of hunting, including magazine shows, real live hunts, original programming, advice and everything in between.</p>
+          <p>A dedicated channel in development exploring the world of hunting, with plans for magazine shows, filmed hunts, original programming and practical advice. Programmes and release dates will be announced when confirmed.</p>
           <div className="huntingSignal"><span>FIELD STORIES</span><span>REAL HUNTS</span><span>ORIGINAL PROGRAMMING</span><span>PRACTICAL ADVICE</span></div>
         </div>
       </section>

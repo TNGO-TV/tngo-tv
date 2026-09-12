@@ -205,7 +205,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.ok(sportsPosition > -1 && huntingPosition > sportsPosition, "Hunting the World must immediately follow Shooting Sports");
   assert.match(homepage.slice(sportsPosition, huntingPosition), /Expert voices/);
   assert.doesNotMatch(homepage.slice(sportsPosition, huntingPosition), /Outdoor life/);
-  assert.match(homepage, /A dedicated channel exploring the world of hunting, including magazine shows, real live hunts, original programming, advice and everything in between\./);
+  assert.match(homepage, /A dedicated channel in development exploring the world of hunting/);
   for (const slot of ["home_after_origin", "home_after_hunting", "home_before_events"]) {
     assert.match(homepage, new RegExp(`slot="${slot}"`));
   }
@@ -241,9 +241,10 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   ]);
 
   assert.match(siteHeader, /href="\/watch"/);
-  for (const target of ["creators", "shooting-sports", "events"]) {
-    assert.ok(siteHeader.includes(`destination("${target}")`), `${target} must use the route-safe destination helper`);
+  for (const target of ["creators", "shooting-sports"]) {
+    assert.ok(siteHeader.includes(`href="/${target}"`), `${target} must have a dedicated public destination`);
   }
+  assert.ok(siteHeader.includes('destination("events")'));
   assert.match(siteHeader, /home \? "" : "\/"/);
   assert.match(siteHeader, /const brandsDestination = "\/manufacturers"/);
   assert.match(siteHeader, /href=\{brandsDestination\}[^>]*>Brands/);
