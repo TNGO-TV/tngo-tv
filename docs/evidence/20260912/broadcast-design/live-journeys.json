@@ -1,0 +1,22 @@
+{
+  "homeWatch": true,
+  "hardy-rifles": {
+    "font": "TngoCondensed, \"Arial Narrow\", Arial, sans-serif",
+    "films": 21
+  },
+  "pof-usa": {
+    "font": "TngoCondensed, \"Arial Narrow\", Arial, sans-serif",
+    "films": 3
+  },
+  "archon-firearms": {
+    "font": "TngoCondensed, \"Arial Narrow\", Arial, sans-serif",
+    "films": 10
+  },
+  "grayboe-rifle-stocks": {
+    "font": "TngoCondensed, \"Arial Narrow\", Arial, sans-serif",
+    "films": 6
+  },
+  "firearmsCourse": true,
+  "mobileMenu": true,
+  "noHorizontalOverflow": true
+}

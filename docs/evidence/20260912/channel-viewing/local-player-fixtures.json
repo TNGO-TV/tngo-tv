@@ -1,0 +1,12 @@
+{
+  "kind": "local browser fixture using existing Hardy clip",
+  "nextFilm": true,
+  "skipsPending": true,
+  "lastFilmReturn": true,
+  "focusReturn": true,
+  "searchReset": true,
+  "mobileNext": true,
+  "retryAfterFailure": true,
+  "escapeFocus": true,
+  "overflow": false
+}

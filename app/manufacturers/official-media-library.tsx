@@ -141,6 +141,9 @@ export function OfficialMediaLibrary({
     const controller = new AbortController();
     let disposed = false;
     playerStoppingRef.current = false;
+    // Each active selection comes from a Play, Watch next or Retry gesture.
+    // Restore that intent after the previous stream cleanup has completed.
+    playerPlayIntentRef.current = true;
 
     const attachSource = async () => {
       let source = activeVideo.item.previewPlaybackPath;
@@ -189,9 +192,10 @@ export function OfficialMediaLibrary({
     };
   }, [activeVideo, failPlayer, teardownPlayer]);
 
-  function openVideo(item: MediaItem, artwork: string | null, trigger: HTMLButtonElement) {
+  function openVideo(item: MediaItem, artwork: string | null, trigger?: HTMLButtonElement) {
     if (!isPlaybackReady(item)) return;
-    playerTriggerRef.current = trigger;
+    if (trigger) playerTriggerRef.current = trigger;
+    teardownPlayer();
     playerPlayIntentRef.current = true;
     setPlayerPlaying(false);
     setPlayerCurrentTime(0);
@@ -266,17 +270,21 @@ export function OfficialMediaLibrary({
     return entries.sort(([left], [right]) => sectionRank(left, preferredOrder) - sectionRank(right, preferredOrder));
   }, [slug, videos, query, sectionFilter]);
 
+  const viewingQueue = videoSections.flatMap(([, items]) => items.filter(isPlaybackReady));
+  const currentIndex = activeVideo ? viewingQueue.findIndex(item => item.id === activeVideo.item.id) : -1;
+  const nextFilm = currentIndex >= 0 ? viewingQueue[currentIndex + 1] : undefined;
+
   return (
     <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
       <div className="officialLibraryHead">
         <div>
           <p>THE OFFICIAL CHANNEL</p>
-          <h2 id={`${slug}-library-heading`}>Films worth watching. Stories worth keeping.</h2>
+          <h2 id={`${slug}-library-heading`}>WATCH THE FILMS.</h2>
         </div>
         <div className="officialLibraryCount" aria-label="Official channel media totals">
           <strong>{library?.counts.playableVideos ?? "—"}</strong><span>Playable now</span>
-          <strong>{library?.counts.pendingVideos ?? "—"}</strong><span>Coming soon</span>
-          <strong>{library?.counts.images ?? "—"}</strong><span>Photographs</span>
+          {Boolean(library?.counts.pendingVideos) && <><strong>{library?.counts.pendingVideos}</strong><span>Coming soon</span></>}
+          {Boolean(library?.counts.images) && <><strong>{library?.counts.images}</strong><span>Photographs</span></>}
         </div>
       </div>
 
@@ -339,7 +347,7 @@ export function OfficialMediaLibrary({
         <section className="officialStillSection">
           <div className="officialStillIntro">
             <p>SELECTED OFFICIAL MEDIA</p>
-            <h2>Photography with purpose.</h2>
+            <h2>FROM THE CHANNEL.</h2>
             <span>Authentic photography supplied by {brandName}, selected for this channel.</span>
           </div>
           <div className="officialStillGrid">
@@ -477,6 +485,12 @@ export function OfficialMediaLibrary({
                 {playerStatus}. {disclosure}
               </p>
             </footer>
+            <div className="officialPlayerNext">
+              {nextFilm ? <>
+                <div><span>NEXT FILM</span><strong>{cleanTitle(nextFilm.title)}</strong></div>
+                <button type="button" onClick={() => openVideo(nextFilm, nextFilm.cardArtworkPath)}>Watch next <span aria-hidden="true">→</span></button>
+              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGO"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
+            </div>
           </section>
         </div>
       )}

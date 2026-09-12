@@ -8,7 +8,7 @@ test("Hardy official channel contains required provenance and journeys", async (
   assert.match(source, /Verified Brand/);
   assert.match(source, /hardyChannel\.officialChannelDisclosure/);
   assert.doesNotMatch(source, /Hardy Rifles’s official channel/);
-  assert.match(source, /Work this good[\s\S]*deserves a stage/);
+  assert.match(source, /<h1>HARDY RIFLES\.<\/h1>/);
   assert.match(source, /OfficialMediaLibrary/);
   assert.match(source, /Meet the line up/);
   assert.match(source, /How it’s made/);

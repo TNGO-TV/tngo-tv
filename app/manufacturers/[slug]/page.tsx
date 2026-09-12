@@ -60,7 +60,7 @@ export default async function OfficialBrandChannelPage({
           <h1>{channel.name}</h1>
           <p className="officialDescription">{channel.description}</p>
           <div className="officialActions">
-            <a href="#official-films">Explore the official films</a>
+            <a href="#official-films">▶ Watch the films</a>
             <a href="#contact-the-brand">Contact the brand</a>
           </div>
         </div>
