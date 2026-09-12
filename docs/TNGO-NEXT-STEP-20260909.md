@@ -1,3 +1,7 @@
+# PAUSED — owner moving to a new task, 12 September 2026
+
+Read **docs/TNGO-THREAD-HANDOFF-20260912.md** first. The owner rejected the remaining catalogue-only experience: Shooting Sports and Creators need dedicated public homepages, meaningful creator information and restored homepage substance. This work has NOT been implemented. Only read-only inspection followed the request; then owner paused and authorized this handoff only. Version69 remains live. Do not resume implementation until the owner says proceed. Save a handoff at every subsequent checkpoint; the owner will move to a new task each time.
+
 # Latest channel viewing release — 12 September 2026
 
 Owner said continue the premium broadcast direction. Version69 now live: compact shared channel heroes, consistent film cards and filters, visual Watch channel directory, channel-aware Watch heading, explicit Next film and final Back to films. Fixed next-selection play intent being cleared by old-stream teardown. Removed duplicate Firearms101 breadcrumb. Full cloud-verify passes; local fixtures verify next/pending-skip/retry/focus/phone controls; real public POF three-film next journey and phone next passed. Details: docs/channel-viewing-20260912.md. Human publication and test-only billing preserved. No private media milestone repeated. Physical-device acceptance still outstanding.
