@@ -1,5 +1,7 @@
 # TNGO TV — paused task handoff, 12 September 2026
 
+> Historical checkpoint. Owner resumed and Version 70 delivered the corrections. Current state: [destination milestone handoff](TNGO-THREAD-HANDOFF-20260912-DESTINATIONS.md).
+
 ## Start here
 
 The owner is moving to a new task at this checkpoint. Read this file first, then the repository AGENTS.md and the latest sections of docs/TNGO-NEXT-STEP-20260909.md. Continue the existing application at /srv/ammosync/workspaces/tngo-tv-current; do not scaffold a replacement, repeat completed milestones, or create another implementation task.

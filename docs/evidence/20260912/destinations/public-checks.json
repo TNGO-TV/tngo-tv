@@ -1,0 +1,42 @@
+{
+  "kind": "Live HTTP responses using curl with browser user agent; no authenticated session or physical-device acceptance",
+  "checks": [
+    {
+      "route": "/",
+      "httpStatus": 200,
+      "requiredLinks": [
+        "/creators",
+        "/shooting-sports"
+      ],
+      "linksPresent": true
+    },
+    {
+      "route": "/creators",
+      "httpStatus": 200,
+      "requiredLinks": [
+        "/channel-studio",
+        "/course-studio"
+      ],
+      "linksPresent": true
+    },
+    {
+      "route": "/shooting-sports",
+      "httpStatus": 200,
+      "requiredLinks": [
+        "/creators",
+        "/academy/upcoming/get-prs-ready"
+      ],
+      "linksPresent": true
+    },
+    {
+      "route": "/channel-studio",
+      "finalStatus": 200,
+      "anonymousRedirect": "/sign-in?return_to=%2Fchannel-studio"
+    },
+    {
+      "route": "/course-studio",
+      "finalStatus": 200,
+      "anonymousRedirect": "/sign-in?return_to=%2Fcourse-studio"
+    }
+  ]
+}
