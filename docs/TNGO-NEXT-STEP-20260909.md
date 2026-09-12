@@ -1,3 +1,7 @@
+# Latest owner design direction and release — 12 September 2026
+
+Owner rejected the earlier Academy font/menu, requested simple premium BKFC-style sports broadcasting for the homepage and consistent quality across brands/channels/components. Completed broadcast design release Version68; details and live evidence in docs/broadcast-design-20260912.md and docs/evidence/20260912/broadcast-design/. Homepage now leads with actual Carbon Hunter film, working Watch action and direct official channel rail. Shared typography verified on all four real brand pages. Academy menu simplified, Firearms101 links to its course, library stays with account, upload templates preserved. Invented scorecard/programme concepts and speculative percentage economics removed from homepage. Full cloud-verify passes, real homepage playback and mobile navigation pass. Physical-device acceptance and owner assessment of this design remain outstanding. Billing test-only, human publication controls intact, classifier unconnected. Do not restart prior upload fixes or banner milestone.
+
 # Latest completed Academy layout milestone — 12 September 2026
 
 Owner requested an Udemy-style Academy layout, visible video/banner placeholders backed by real upload destinations, reusable media/ad templates, and exact navigation: Academy → Firearms 101 → Range Days → Precision Rifle → Reloading → Tactical Training. Completed and deployed. Do not restart the earlier upload repair; that remains completed.
