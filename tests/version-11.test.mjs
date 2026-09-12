@@ -178,7 +178,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(homepage, /watchFeaturedFilm/);
   assert.match(homepage, /playButton\.click\(\)/);
   assert.match(homepage, /broadcastHero/);
-  assert.match(homepage, /carbon-hunter-hero\.webp/);
+  assert.match(homepage, /carbon-hunter-poster\.jpg/);
   assert.doesNotMatch(homepage.slice(homepage.indexOf('className="broadcastHero"'), homepage.indexOf('className="playerSection"')), /<video|autoPlay|autoplay/);
   assert.match(homepage, /Built for Freedom\.[\s\S]*Built for Independence\.[\s\S]*Built for Shooters\./);
   assert.doesNotMatch(homepage, /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/);
@@ -191,7 +191,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(player, /poster=\{poster\}/);
   assert.match(player, /homePlayerPosterArtwork/);
   assert.match(player, /source && artwork/);
-  assert.match(homepage, /artwork="\/hardy\/carbon-hunter-hero\.webp"/);
+  assert.match(homepage, /artwork="\/hardy\/carbon-hunter-poster\.jpg"/);
   assert.match(homepage, /captions="\/hardy\/carbon-hunter\.vtt"/);
   assert.match(player, /homePlayerPlayCue/);
   assert.match(player, /role="group" aria-label="TNGO player controls"/);
