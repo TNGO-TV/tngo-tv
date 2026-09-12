@@ -218,6 +218,13 @@
       "when": 1788956441497,
       "tag": "0030_academy_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1789236879104,
+      "tag": "0031_academy_layout_templates",
+      "breakpoints": true
     }
   ]
 }

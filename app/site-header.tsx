@@ -28,7 +28,7 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
             <summary>Academy</summary>
             <div>
               <a href="/academy" aria-current={pathname === "/academy" ? "page" : undefined}>Academy home</a>
-              <a href="/academy/firearms-101">Firearms 101</a>
+              <a href="/academy?subject=firearms-101">Firearms 101</a><a href="/academy?subject=range-days">Range Days</a><a href="/academy?subject=precision-rifle">Precision Rifle</a><a href="/academy?subject=reloading">Reloading</a><a href="/academy?subject=tactical-training">Tactical Training</a>
               <a href="/academy/library">My library</a>
             </div>
           </details>

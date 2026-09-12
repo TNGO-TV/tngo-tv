@@ -173,7 +173,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   }
   assert.match(homepage, /<SiteHeader home \/>/);
   assert.match(siteHeader, /<summary>Academy<\/summary>/);
-  assert.match(siteHeader, /href="\/academy"[\s\S]*href="\/academy\/firearms-101"[\s\S]*href="\/academy\/library"/);
+  assert.match(siteHeader, /href="\/academy"[\s\S]*href="\/academy\?subject=firearms-101"[\s\S]*href="\/academy\/library"/);
   assert.match(homepage, /Independent by design\. Fair in coverage\. Truthful in reporting\./);
   assert.match(homepage, /The network[\s\S]*for shooters\./);
   assert.match(homepage, /Official channel films now\. Originals, Academy and live events next\./);

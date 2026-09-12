@@ -1,3 +1,4 @@
+import { academySubjects } from "../../lib/domain/academy-layout";
 import { DiscoveryFilter } from "../discovery-filter";
 import Link from "next/link";
 import type {
@@ -11,10 +12,8 @@ export function AcademySubnav() {
     <nav className="academySubnav" aria-label="Academy navigation">
       <span>Academy</span>
       <div>
-        <Link href="/academy">Discover</Link>
-        <Link href="/academy/firearms-101">Firearms 101</Link>
-        <Link href="/academy/library">My library</Link>
-        <Link className="academyStudioLink" href="/course-studio">Course Studio ↗</Link>
+        <Link href="/academy">All courses</Link>
+        {academySubjects.map(subject=><Link key={subject.slug} href={`/academy?subject=${subject.slug}`}>{subject.name}</Link>)}
       </div>
     </nav>
   );
