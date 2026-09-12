@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Full document navigation avoids the observed vinext client transition failure into Studio. */
 import type { Metadata } from "next";
 import { SiteHeader } from "../site-header";
 import { AgeGateBoundary } from "../age-gate";
