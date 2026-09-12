@@ -47,7 +47,7 @@ function setStripeTestEnv(values = {}) {
   Object.assign(stripeTestEnv, values);
 }
 
-async function openMigratedDatabase() {
+async function openMigratedDatabase(maximumPrefix = "9999") {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   const migrations = (await readdir(migrationRoot))
@@ -55,7 +55,7 @@ async function openMigratedDatabase() {
     .sort();
   assert.ok(migrations.includes("0023_academy_stripe_test_commerce.sql"));
   assert.ok(migrations.includes("0025_tngo_originals_broadcast_audit.sql"));
-  for (const name of migrations) {
+  for (const name of migrations.filter(name => name.slice(0, 4) <= maximumPrefix)) {
     const source = await readFile(path.join(migrationRoot, name), "utf8");
     const statements = source
       .split("--> statement-breakpoint")
@@ -306,7 +306,7 @@ test("the webhook verifies before parsing and applies each entitlement intent ex
 });
 
 test("the commerce migration installs guarded test ledgers and idempotency markers", async () => {
-  const db = await openMigratedDatabase();
+  const db = await openMigratedDatabase("0033");
   try {
     const tables = new Set(
       db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'")

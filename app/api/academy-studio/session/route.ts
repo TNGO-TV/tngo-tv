@@ -39,6 +39,7 @@ type CourseRow = {
   recommendedTools: string;
   level: string;
   accessModel: string;
+  paywallEnabled: number;
   priceMinor: number;
   currency: string;
   durationSeconds: number;
@@ -233,7 +234,7 @@ export async function GET(request: Request) {
                course.audience,
                course.prerequisites, course.essentials, course.recommended_tools AS recommendedTools,
                course.level,
-               course.access_model AS accessModel,
+               course.access_model AS accessModel, course.paywall_enabled AS paywallEnabled,
                course.price_minor AS priceMinor,
                course.currency,
                course.duration_seconds AS durationSeconds,
@@ -434,6 +435,7 @@ export async function GET(request: Request) {
           essentials: row.essentials, recommendedTools: row.recommendedTools,
       level: row.level,
       accessModel: row.accessModel === "paid" ? ("paid" as const) : ("free" as const),
+      paywallEnabled: Boolean(row.paywallEnabled),
       priceMinor: row.accessModel === "paid" ? row.priceMinor : null,
       currency: row.accessModel === "paid" ? row.currency : null,
       estimatedDurationMinutes:
