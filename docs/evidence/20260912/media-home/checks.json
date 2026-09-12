@@ -1,0 +1,46 @@
+[
+  {
+    "route": "/",
+    "width": 1440,
+    "status": 200,
+    "imagesLoaded": true,
+    "ageGateDismissed": true,
+    "overflow": false,
+    "enlargedTextOverflow": false
+  },
+  {
+    "route": "/manufacturers",
+    "width": 1440,
+    "status": 200,
+    "imagesLoaded": true,
+    "ageGateDismissed": true,
+    "overflow": false,
+    "enlargedTextOverflow": false
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "status": 200,
+    "imagesLoaded": true,
+    "ageGateDismissed": true,
+    "overflow": false,
+    "enlargedTextOverflow": false
+  },
+  {
+    "route": "/manufacturers",
+    "width": 390,
+    "status": 200,
+    "imagesLoaded": true,
+    "ageGateDismissed": true,
+    "overflow": false,
+    "enlargedTextOverflow": false
+  },
+  {
+    "journey": "Homepage single Brands gateway → Brands channel homepage",
+    "passed": true
+  },
+  {
+    "journey": "Homepage Watch now starts Carbon Hunter",
+    "passed": true
+  }
+]
