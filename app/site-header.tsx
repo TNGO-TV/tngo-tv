@@ -25,9 +25,9 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
         <nav id="primary-navigation" className={`sitePrimaryNav ${menuOpen ? "isOpen" : ""}`} aria-label="Primary navigation" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setMenuOpen(false); }} onKeyDown={(event) => { if (event.key === "Escape") { setMenuOpen(false); menuToggle.current?.focus(); } }}>
           <a href="/watch" aria-current={pathname === "/watch" ? "page" : undefined}>Watch</a>
           <a href="/academy" aria-current={pathname.startsWith("/academy") ? "page" : undefined}>Academy</a>
-          <a href={destination("creators")}>Creators</a>
+          <a href="/creators" aria-current={pathname === "/creators" ? "page" : undefined}>Creators</a>
           <a href={brandsDestination} aria-current={pathname.startsWith("/manufacturers") ? "page" : undefined}>Brands</a>
-          <a href={destination("shooting-sports")}>Shooting Sports</a>
+          <a href="/shooting-sports" aria-current={pathname === "/shooting-sports" ? "page" : undefined}>Shooting Sports</a>
           <a href={destination("events")}>Events</a>
         </nav>
         <div className="headActions">

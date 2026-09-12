@@ -1,0 +1,54 @@
+{
+  "kind": "Local Chromium browser acceptance; 1440px and 390px emulation, not physical-device acceptance",
+  "studioJourneys": "Anonymous visits correctly reach sign-in with channel-studio/course-studio return_to; existing private tools not retested",
+  "results": [
+    {
+      "route": "/",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/creators",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/shooting-sports",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/creators",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/shooting-sports",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "journey": "Creators \u2192 Channel Studio",
+      "passed": true
+    },
+    {
+      "journey": "Creators \u2192 Course Studio",
+      "passed": true
+    },
+    {
+      "journey": "Shooting Sports \u2192 Get PRS Ready",
+      "passed": true
+    }
+  ]
+}

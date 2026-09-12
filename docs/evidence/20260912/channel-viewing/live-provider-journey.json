@@ -1,0 +1,13 @@
+{
+  "kind": "real public provider playback; no fixture routes",
+  "directoryCards": 4,
+  "playedTitles": [
+    "POF USA RENEGADE",
+    "POF USA REVOLUTION DI",
+    "POF USA REVOLUTION"
+  ],
+  "returnFocus": true,
+  "phoneNext": true,
+  "phoneOverflow": false,
+  "channelFilmAnchor": true
+}
