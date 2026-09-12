@@ -1,0 +1,61 @@
+{
+  "artworkUpload": {
+    "status": 201,
+    "width": 1600,
+    "height": 400,
+    "assetId": "asset_partner_c5e7008be34ab0da33952b074b0852c1",
+    "byteSize": 29191
+  },
+  "save": {
+    "status": 200,
+    "body": {
+      "banner": {
+        "slot": "academy_sponsor",
+        "organization_id": "org_tngo",
+        "asset_id": "asset_partner_c5e7008be34ab0da33952b074b0852c1",
+        "headline": "Private template acceptance test",
+        "alt_text": "Generated private TNGO banner template test",
+        "destination": "/academy",
+        "rights_owner": "TNGO generated layout test",
+        "status": "draft",
+        "version": 1,
+        "updated_by": "zenas.capetown@gmail.com",
+        "updated_at": "2026-09-12 18:29:40"
+      }
+    }
+  },
+  "publicDraftCheck": {
+    "status": 200,
+    "body": {
+      "banner": null
+    }
+  },
+  "subjects": [
+    {
+      "slug": "academy",
+      "name": "Academy"
+    },
+    {
+      "slug": "firearms-101",
+      "name": "Firearms 101"
+    },
+    {
+      "slug": "precision-rifle",
+      "name": "Precision Rifle"
+    },
+    {
+      "slug": "range-days",
+      "name": "Range Days"
+    },
+    {
+      "slug": "reloading",
+      "name": "Reloading"
+    },
+    {
+      "slug": "tactical-training",
+      "name": "Tactical Training"
+    }
+  ],
+  "anonymousSave": 401,
+  "ownerFormHeadline": "Private template acceptance test"
+}

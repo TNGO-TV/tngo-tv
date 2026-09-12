@@ -41,9 +41,8 @@ test("public Academy pages render only live catalogue records and honest empty s
   assert.match(discovery, /Upcoming course/);
   assert.match(discovery, /Available courses could not be loaded/);
   assert.match(discovery, /published\.map\(c=><CourseCard/);
-  assert.match(firearms, /listPublishedAcademyCourses\(FIREARMS_101_SLUG\)/);
-  assert.match(firearms, /emptyTitle="No Firearms 101 courses are published yet\."/);
-  assert.match(firearms, /No placeholder curriculum is being presented as released learning\./);
+  assert.match(firearms, /<AcademyPage searchParams=/);
+  assert.match(firearms, /subject:"firearms-101"/);
   assert.match(components, /courses\.map[\s\S]*content: <CourseCard course=\{course\}/);
   assert.match(components, /course\.instructorName &&/);
   assert.match(components, /course\.coverUrl \?/);
@@ -112,12 +111,12 @@ test("Academy keeps Course Studio, marketing disclosures and imagery provenance 
   const academySource = [academy, firearms, library, components, css, await read("../app/academy/academy-discovery.tsx")].join("\n");
 
   assert.ok(
-    (academySource.match(/href="\/course-studio"/g) ?? []).length >= 4,
+    (academySource.match(/href="\/course-studio"/g) ?? []).length >= 3,
     "public Academy surfaces must lead authorised instructors to Course Studio",
   );
   assert.doesNotMatch(academySource, /href="\/channel-studio"/);
   assert.match(academy, /listOpenAcademyOpportunities\(\)/);
-  assert.match(firearms, /listOpenAcademyOpportunities\(FIREARMS_101_SLUG\)/);
+  assert.match(firearms, /import AcademyPage from "\.\.\/page"/);
   assert.match(components, /OPEN ACADEMY OPPORTUNITIES/);
   assert.match(components, /Only currently open opportunities are shown here\./);
   assert.match(publicData, /opportunity\.status = 'open'/);

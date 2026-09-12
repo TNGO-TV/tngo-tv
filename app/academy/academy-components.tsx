@@ -10,9 +10,8 @@ import type {
 export function AcademySubnav() {
   return (
     <nav className="academySubnav" aria-label="Academy navigation">
-      <span>Academy</span>
+      <Link href="/academy" className="academyHomeTab">Academy</Link>
       <div>
-        <Link href="/academy">All courses</Link>
         {academySubjects.map(subject=><Link key={subject.slug} href={`/academy?subject=${subject.slug}`}>{subject.name}</Link>)}
       </div>
     </nav>
