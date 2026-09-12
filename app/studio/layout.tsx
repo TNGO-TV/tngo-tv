@@ -1,5 +1,6 @@
 import { ownerIdentityAllowed } from "../../lib/server/customer-context";
 import "./studio.css";
+import { StudioNavigation } from "./studio-navigation";
 import { env } from "cloudflare:workers";
 import { notFound } from "next/navigation";
 import { getD1 } from "../../db";
@@ -34,5 +35,5 @@ export default async function StudioLayout({ children }: { children: React.React
     const canBootstrap = Number(ownerCount?.count ?? 0) === 0 && Boolean(bootstrapOwner) && user.email.trim().toLowerCase() === bootstrapOwner;
     if (!canBootstrap) notFound();
   }
-  return children;
+  return <div className="operationsStudio"><StudioNavigation />{children}</div>;
 }

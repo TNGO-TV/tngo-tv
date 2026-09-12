@@ -1,0 +1,17 @@
+{
+  "mode": "Real navigation and hub components with isolated pathname and protected-page fixtures. No owner-authentication bypass or production writes.",
+  "checks": [
+    {
+      "width": 1440,
+      "allEightAreas": true,
+      "activeSubroute": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "allEightAreas": true,
+      "activeSubroute": true,
+      "overflow": false
+    }
+  ]
+}
