@@ -28,36 +28,6 @@ type FoundingBrandChannel = {
   };
 };
 
-const shows = [
-  ["ORIGINAL · FIELD TEST", "The Dust Standard", "Four carbines. 2,000 rounds each. No sponsor edits.", "47:16", "ember"],
-  ["RANGE STORY", "The Last Public Lane", "How a family range became a regional training ground.", "22:08", "steel"],
-  ["MAKER PROFILE", "Built Small. Tested Hard.", "A six-person Arizona shop takes on the duty-optic category.", "18:42", "sand"],
-] as const;
-
-const lessons = [
-  ["01", "Start here", "The four universal safety rules", "06:14"],
-  ["02", "Know your pistol", "Controls, condition checks and safe handling", "12:08"],
-  ["03", "Cleaning basics", "Field-strip, inspect, clean and reassemble", "18:32"],
-  ["04", "Safe storage", "Home, vehicle and child-access prevention", "09:47"],
-  ["05", "Know your rifle", "Action types, controls and safe familiarisation", "15:21"],
-  ["06", "Range ready", "Transport, etiquette and first-visit preparation", "11:05"],
-] as const;
-
-const creatorEconomics = [
-  ["Membership pool", "55%", "of net member revenue, allocated by qualified watch-time and member support"],
-  ["Direct channel members", "80%", "to the creator after payment fees, with portable member export"],
-  ["Creator-sold sponsor", "85%", "to the creator; disclosure and suitability review required"],
-  ["Platform-sold sponsor", "60%", "to the creator on their inventory; no editorial consideration"],
-  ["Tips & premieres", "90%", "to the creator after payment fees and chargebacks"],
-] as const;
-
-const brandBenefits = [
-  ["Verified identity", "An authentic logo, a separate TNGO Verified Brand badge and permanent official-channel authorship."],
-  ["Direct audience", "Product education, ownership guidance and company stories live together on the brand’s own channel."],
-  ["Protected context", "Brand-supplied material stays distinct from TNGO reviews, reporting, scoring and editorial conclusions."],
-  ["Channel control", "Your official films, product education and company stories stay organised on a channel your audience can return to."],
-] as const;
-
 export default function Home() {
   const { accepted, accept } = useTngoAgeGate();
   const [channels, setChannels] = useState<FoundingBrandChannel[]>([]);
@@ -95,73 +65,44 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <main className="homeBroadcast">
       <TngoAgeGate accepted={accepted} onAccept={accept} />
 
       <SiteHeader home />
 
-      <section className="hero" id="top">
-        <div className="signal"><span /> TNGO TV · INDEPENDENT FIREARMS MEDIA NETWORK</div>
-        <div className="heroCopy">
-          <p className="series">STREAMING · STORIES · LIVE EVENTS</p>
-          <h1>The network<br /><em>for shooters.</em></h1>
-          <p className="heroPromise">Official channel films now. Originals, Academy and live events next.</p>
-          <p className="lead">One focused media platform for the stories, people, products and disciplines the mainstream would rather ignore.</p>
-          <p className="heroEditorialStandard">Independent by design. Fair in coverage. Truthful in reporting.</p>
-          <div className="heroActions">
-            <a className="primary" href="#watch" onClick={watchFeaturedFilm}>▶ &nbsp; Watch Carbon Hunter</a>
-            <a className="ghost" href="#brands">Browse channels ↘</a>
-          </div>
+      <section className="broadcastHero" id="top">
+        <img className="broadcastHeroImage" src="/hardy/carbon-hunter-hero.webp" alt="" />
+        <div className="broadcastHeroShade" />
+        <div className="broadcastHeroCopy">
+          <p className="eyebrow">FEATURED FILM · HARDY RIFLES</p>
+          <h1>CARBON<br />HUNTER.</h1>
+          <p>From the official Hardy Rifles channel.</p>
+          <div className="heroActions"><a className="primary" href="#watch" onClick={watchFeaturedFilm}>▶ &nbsp; Watch now</a><Link className="ghost" href="/watch">Explore films →</Link></div>
         </div>
-        <section className="heroMediaWall" aria-label="Featured TNGO programming and official channels">
-          <a className="heroFeature" href="#watch" onClick={watchFeaturedFilm} aria-label="Play Carbon Hunter in the TNGO player">
-            {/* Authentic supplied media is served directly; keep the original crop and provenance. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hardy/carbon-hunter-hero.webp" alt="" />
-            <span className="heroMediaShade" aria-hidden="true" />
-            <span className="heroMediaSignal">NOW ON TNGO</span>
-            <span className="heroPlayIcon" aria-hidden="true">▶</span>
-            <span className="heroMediaCopy"><small>From Hardy Rifles’ official channel.</small><strong>Carbon Hunter</strong><em>Brand-supplied channel film · Play in the TNGO player</em></span>
-          </a>
-          <div className="heroChannelRail">
-            <Link href="/manufacturers/pof-usa" aria-label="Open the POF USA official channel">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brands/pof/media/pof-compact-rifle-sunset.webp" alt="" />
-              <span><small>From POF USA’s official channel.</small><strong>POF USA</strong></span>
-            </Link>
-            <Link href="/manufacturers/archon-firearms" aria-label="Open the Archon Firearms official channel">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brands/archon/media/archon-pistol-lineup-red.webp" alt="" />
-              <span><small>From Archon Firearms’ official channel.</small><strong>Archon Firearms</strong></span>
-            </Link>
-            <Link href="/manufacturers/grayboe-rifle-stocks" aria-label="Open the Grayboe Rifle Stocks official channel">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brands/grayboe/media/grayboe-phoenix-2-mountains.webp" alt="" />
-              <span><small>From Grayboe Rifle Stocks’ official channel.</small><strong>Grayboe</strong></span>
-            </Link>
-          </div>
-        </section>
-        <div className="heroFoot"><span>Built for Freedom.</span><span>Built for Independence.</span><span>Built for Shooters.</span></div>
+        <div className="broadcastSignature">TNGO TV <span>BUILT FOR SHOOTERS.</span></div>
       </section>
+      <nav className="broadcastChannelRail" aria-label="Featured official channels">
+        {[["pof-usa","POF USA","/brands/pof/media/pof-compact-rifle-sunset.webp"],["archon-firearms","Archon Firearms","/brands/archon/media/archon-pistol-lineup-red.webp"],["grayboe-rifle-stocks","Grayboe","/brands/grayboe/media/grayboe-phoenix-2-mountains.webp"]].map(([slug,name,image])=><Link key={slug} href={`/manufacturers/${slug}`}><img src={image} alt=""/><span><small>OFFICIAL CHANNEL</small><strong>{name}</strong></span><b aria-hidden="true">↗</b></Link>)}
+      </nav>
 
       <nav className="homeCategories" aria-label="Browse content categories">
         <a href="#brands"><strong>Official channels</strong><span>Browse brand films</span></a>
-        <a href="#academy"><strong>Academy</strong><span>Courses in development</span></a>
+        <a href="/academy"><strong>Academy</strong><span>Explore the courses</span></a>
         <a href="#tngo-origin"><strong>TNGO Origin</strong><span>Originals coming soon</span></a>
-        <a href="#shooting-sports"><strong>Shooting Sports</strong><span>Explore the channel plans</span></a>
-        <a href="#hunting-the-world"><strong>Hunting the World</strong><span>Explore the channel plans</span></a>
+        <a href="#shooting-sports"><strong>Shooting Sports</strong><span>Coming soon</span></a>
+        <a href="#hunting-the-world"><strong>Hunting the World</strong><span>Coming soon</span></a>
         <a href="#events"><strong>Events</strong><span>Future live programming</span></a>
       </nav>
 
       <section className="playerSection" id="watch">
         <div className="playerIntro">
-          <p className="eyebrow red">THE TNGO PLAYER</p>
+          <p className="eyebrow red">FEATURED FILM</p>
           <h2>Watch Carbon Hunter.</h2>
           <p>A film from Hardy Rifles’ official channel. Watch here, then explore the founding brands below.</p>
-          <div className="playerFacts"><span>Embedded first-party experience</span><span>Captions and chapter-ready</span><span>Official and editorial labels retained</span></div>
+          
         </div>
         <HomeMediaPlayer
-          eyebrow="TNGO PLAYER SHOWCASE"
+          eyebrow="HARDY RIFLES · OFFICIAL CHANNEL"
           title="Carbon Hunter"
           source="/hardy/carbon-hunter.mp4"
           captions="/hardy/carbon-hunter.vtt"
@@ -172,7 +113,7 @@ export default function Home() {
       </section>
 
       <section className="channels" id="brands">
-        <Heading kicker="VERIFIED BRAND CHANNELS" title={<>Straight from<br />the source.</>} side="Official channels and TNGO editorial coverage are structurally and visibly separate." />
+        <Heading kicker="VERIFIED BRAND CHANNELS" title="THE CHANNELS." side="Films, stories and product knowledge. Direct from the brands." />
         {channelState === "loading" && <p className="channelStatus">Loading the founding brand channels…</p>}
         {channelState === "unavailable" && <p className="channelStatus error">The founding brand channels are temporarily unavailable. <Link href="/manufacturers">Try the channel directory</Link></p>}
         {channelState === "empty" && <p className="channelStatus">No official channels are available yet. <a href="/academy">Explore Academy</a></p>}
@@ -191,30 +132,10 @@ export default function Home() {
             ))}
           </div>
         )}
-        <div className="channelRule"><b>IDENTITY YOU CAN SEE</b><span>✓ TNGO Verified Brand</span><span>Official channel authorship</span><span>TNGO editorial</span><p>The verification badge is always separate from the authentic brand logo. Every official item retains its source line; reviews and reporting remain independent TNGO editorial work.</p></div>
-
       </section>
-
       <section className="safety" id="academy">
-        <div className="safetyIntro">
-          <p className="eyebrow">ACADEMY · IN DEVELOPMENT</p>
-          <h2>Knowledge makes<br />ownership safer.</h2>
-          <p>Academy is the parent learning channel. Firearms 101 is its first subchannel: a permanent, searchable foundation for safe handling, familiarisation, storage, cleaning and maintenance.</p>
-          <a className="darkButton" href="/academy/firearms-101">Explore Firearms 101 →</a>
-        </div>
-        <div className="lessonGrid" id="firearms-101">
-          {lessons.map((lesson, index) => (
-            <article key={lesson[0]}>
-              <div className="lessonIcon">{index === 2 ? "✦" : index === 3 ? "▣" : "◎"}</div>
-              <div><small>LESSON {lesson[0]} · {lesson[1]}</small><h3>{lesson[2]}</h3><p>Planned instructor review · Chapters + transcript</p></div><b>{lesson[3]}</b>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="embedProposition">
-        <div><p className="eyebrow">THE BLACK SCREEN ENDS HERE</p><h2>Your channel.<br />On your website.</h2></div>
-        <div><p>Embed the TNGO player into your own website and carry a live feed directly from your official TNGO channel—without handing the audience journey back to a platform that suppresses firearms content.</p><p>Independent servers. Independent video feeds. A network founded on the principles of freedom.</p><span>EMBEDDED TNGO PLAYER · OFFICIAL SOURCE LABELS · DIRECT AUDIENCE</span></div>
+        <div className="safetyIntro"><p className="eyebrow">TNGO ACADEMY</p><h2>KNOW MORE.<br/>BE READY.</h2><p>Explore courses in responsible ownership, precision shooting, reloading and preparedness.</p><Link className="darkButton" href="/academy">Explore Academy →</Link></div>
+        <div className="homeCoursePreview"><p className="eyebrow">UPCOMING COURSE</p><h3>FIREARMS 101</h3><p>Safe Storage · Responsible Ownership · Critical Gun Care</p><Link href="/academy/upcoming/firearms-101">View course →</Link></div>
       </section>
 
       <section className="originSection" id="tngo-origin">
@@ -233,48 +154,7 @@ export default function Home() {
 
       <HomepagePartnerSlot slot="home_after_origin" enabled={accepted} />
 
-      <section className="content">
-        <Heading kicker="IN DEVELOPMENT" title="Programme concepts." side="Illustrative formats are clearly marked until reviewed programming is released." />
-        <div className="showGrid">
-          {shows.map((show, index) => (
-            <article className={`show ${show[4]}`} key={show[1]}>
-              <div className="showVisual"><span className="showIcon">{index === 0 ? "◎" : index === 1 ? "⌖" : "◇"}</span><span className="duration">{show[3]}</span>{index === 0 && <span className="premiere">FORMAT CONCEPT</span>}</div>
-              <div className="showBody"><p className="tag">{show[0]}</p><h3>{show[1]}</h3><p>{show[2]}</p><small>Illustrative programme concept</small></div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="review">
-        <div><p className="eyebrow red">ILLUSTRATIVE OPEN SCORECARD</p><h2>A fair standard makes room for better ideas.</h2><p>Big manufacturers, smaller makers, start-ups and innovators are evaluated against the same published protocol. Reach, ad spend and company size never change the test.</p></div>
-        <div className="score"><div className="scoreTop"><span>SAMPLE FIELD TEST</span><b>CONCEPT DATA</b></div><div className="scoreProduct"><div className="productGlyph">⌾</div><div><small>ILLUSTRATIVE PRODUCT</small><h3>Northline M2</h3><p>Fictional placeholder for interface testing</p></div><strong>8.4<small>/10</small></strong></div>{[["Durability", 9.1], ["Optical clarity", 8.3], ["Controls", 7.8], ["Value", 8.5]].map((metric) => <div className="metric" key={metric[0]}><span>{metric[0]}</span><i><b style={{ width: Number(metric[1]) * 10 + "%" }} /></i><strong>{metric[1]}</strong></div>)}<div className="disclose"><b>DISCLOSURE</b><span>Illustrative score and product; no real-world verdict is being published.</span></div></div>
-      </section>
-
-      <section className="charter" id="charter">
-        <div className="charterTitle"><p className="eyebrow">THE FOUNDING DOCUMENT</p><h2>Independence is infrastructure.</h2><p>Independent by design. Fair in coverage. Truthful in reporting. The same standard gives smaller manufacturers, start-ups and innovators a fair opportunity to shine.</p><span>COMMERCIAL ACCESS NEVER BUYS AN EDITORIAL OUTCOME</span></div>
-        <div className="principles">
-          {[
-            ["No pay-to-rank", "Sponsors may fund programming. They cannot buy a verdict, score, placement or silence."],
-            ["One published standard", "Every product—major brand or garage startup—is measured against the same disclosed protocol."],
-            ["Visible interests", "Samples, travel, affiliate revenue, ownership and commercial relationships appear beside the work."],
-            ["A real corrections record", "Material changes are timestamped, explained and permanently attached to the story."],
-          ].map((principle, index) => <article key={principle[0]}><b>0{index + 1}</b><div><h3>{principle[0]}</h3><p>{principle[1]}</p></div></article>)}
-        </div>
-      </section>
-
-      <section className="homeBrandInformation" aria-label="For brands">
-        <div className="brandBenefits">
-          <div className="brandBenefitsLead"><p className="eyebrow red">WHY BRANDS JOIN</p><h2>A direct channel.<br />Credibility intact.</h2><p>Billions of social accounts look enticing, yet brands can spend heavily to reach an audience the platform is actively suppressing. TNGO replaces rented reach with a live channel, an active community and durable brand access.</p></div>
-          <div className="brandBenefitsGrid">{brandBenefits.map((benefit, index) => <article key={benefit[0]}><b>0{index + 1}</b><h3>{benefit[0]}</h3><p>{benefit[1]}</p></article>)}</div>
-        </div>
-      </section>
-
-      <section className="economics" id="creators">
-        <Heading kicker="EQUAL CREATOR ECONOMICS" title={<>Build an audience.<br />Keep the upside.</>} side="The same published economics apply to every eligible creator. Rights stay portable and performance remains auditable." />
-        <div className="equalityPromise"><b>ONE ECONOMIC STANDARD</b><p>No tiers. No artificial milestones. No pay-to-reach gates. Founding creators and aspiring channel owners enter on a level playing field. Your channel is yours.</p></div>
-        <div className="moneyGrid">{creatorEconomics.map((item) => <article key={item[0]}><span>{item[0]}</span><strong>{item[1]}</strong><p>{item[2]}</p></article>)}</div>
-        <p className="fine">Creators retain their intellectual property and license it non-exclusively. TNGO owns only commissioned originals under a separate agreement. Final rates remain subject to the same published payment-cost model for everyone.</p>
-      </section>
+      <section className="broadcastCreator" id="creators"><div><p className="eyebrow">CREATORS & BRANDS</p><h2>YOUR STORIES.<br/>YOUR AUDIENCE.</h2></div><div><p>A home for lawful firearms businesses, instructors and independent creators.</p><Link className="primary" href="/course-studio">Open Course Studio →</Link><Link className="ghost" href="/manufacturers">Explore the brands →</Link></div></section>
 
       <section className="sports" id="shooting-sports">
         <p className="eyebrow red">SHOOTING SPORTS</p><h2>Your freedom. Your sport. A permanent home.</h2>
@@ -308,7 +188,7 @@ export default function Home() {
         <a className="brand" href="#top" aria-label="TNGO TV home"><img src="/tngo-logo.png" alt="TNGO" /><span>TV</span></a>
         <p>Built for Freedom. Built for Independence. Built for Shooters.</p>
         {socialProfiles.length > 0 && <nav className="officialSocials" aria-label="Official TNGO social profiles">{socialProfiles.map((profile) => <a key={profile.provider} href={profile.profileUrl}>{profile.label}</a>)}</nav>}
-        <span>© 2026 TNGO TV · 18+ · No commerce</span>
+        <span>© 2026 TNGO TV · 18+</span>
       </footer>
     </main>
   );

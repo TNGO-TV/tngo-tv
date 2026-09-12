@@ -4,6 +4,7 @@ import { CustomerSession } from "./account/account-panel";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./v11.css";
+import "./broadcast.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tngotv.com"),
