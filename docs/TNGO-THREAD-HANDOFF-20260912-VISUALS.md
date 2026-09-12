@@ -1,10 +1,16 @@
-# TNGO destination visual refresh — ready, publication blocked
+# TNGO destination visual refresh — Version 71 published
 
 ## Current state
 
 Owner rejected the text/block-heavy public destination design and said Proceed with a photographic redesign. When asked about sports imagery, owner said Find something suitable.
 
-Implementation is complete and validated. **Not deployed. Version 70 remains the last confirmed live release.** Automatic approval review rejected the native source push twice, including after rechecking the prior handoff's carried-forward publication authorization. The reviewer requires a direct user authorization for this exact source push/release; do not bypass that block. No new version or deployment was created.
+Implementation is complete and validated. **Version 71 is published.** The user directly instructed “publish” after the previous approval block. Normal source push, version saving and deployment then succeeded.
+
+- Version: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_1d9f9eefd3a08191ba1e3565869a77d7`.
+- Deployment: `appgdep_6aa5b17ab51c8191969eb97575eb51a8`, succeeded `2026-09-12T20:09:55.234254+00:00`.
+- Native URL: https://tngo-tv.zenas-capetown.chatgpt.site. Public domain remains https://tngotv.com.
+- Environment revision 14; public access preserved.
+- The user mentioned an age-gate-obscured preview and lettering in a photo but did not attach the referenced photo. No lettering fix or owner design acceptance is claimed; user subsequently explicitly authorized publication.
 
 ## Changes
 
@@ -25,12 +31,12 @@ Implementation is complete and validated. **Not deployed. Version 70 remains the
 ## Exact release prepared
 
 - Development source: `3d31c07fe8618f8a5509f252560b9850b2d03641`.
-- Native release checkout: `/tmp/tngo-native-release`, source commit `6fd79f8777a4e552ff75d79965c38a46cc62b3b4` (not pushed).
+- Native release checkout: `/tmp/tngo-native-release`, source commit `6fd79f8777a4e552ff75d79965c38a46cc62b3b4` (pushed normally).
 - Both source trees matched `246c4da887d6672cb0d2e713639037088995198d`. This handoff is a subsequent documentation-only checkpoint.
 - Native checkout fetched and fast-forward check completed before committing; no reset or force push.
 - Archive built successfully from validated matching source: `/tmp/tngo-visual-destinations-release.tar.gz`.
 - SHA-256: `8f872bdafdb54d956fb767898c210b63b642dd39f574acd121874625d881fa59`.
-- Once user explicitly approves the exact push/publication, resume supported Sites hosting: normal native source push, verify complete native HEAD SHA, save archive-backed version, deploy to existing public Site, wait for terminal success. Renew repo-scoped credential if expired; never expose/persist token. Preserve source/archive match and avoid duplicate releases.
+- Publication completed from the prepared archive and exact native source SHA. Do not republish this unchanged milestone. Continue from owner corrections.
 - Site: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5`, https://tngotv.com.
 
 No new task was created. Owner acceptance of the revised design remains outstanding.
