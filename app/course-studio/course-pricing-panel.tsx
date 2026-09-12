@@ -1,6 +1,7 @@
 "use client";
+import { CoursePaywallControl } from "./course-paywall-control";
 import { useState, type FormEvent } from "react";
-type Course={id:string;title:string;status:string;role:string;version:number;accessModel:string;priceMinor:number|null;currency:string|null;commerce:null|{status:string;priceMinor:number;currency:string|null;mode:string;version:number}};
+type Course={id:string;title:string;status:string;role:string;version:number;accessModel:string;paywallEnabled?:boolean;priceMinor:number|null;currency:string|null;commerce:null|{status:string;priceMinor:number;currency:string|null;mode:string;version:number}};
 export function CoursePricingPanel({course,onChanged}:{course:Course;onChanged:()=>Promise<void>}) {
   const [access,setAccess]=useState(course.accessModel);
   const [price,setPrice]=useState(((course.priceMinor ?? 0)/100).toFixed(2));
@@ -20,6 +21,7 @@ export function CoursePricingPanel({course,onChanged}:{course:Course;onChanged:(
     }catch(error){setMessage(error instanceof Error?error.message:"Pricing could not be saved.");}finally{setBusy(false);}
   }
   return <section className="csPanel csForm"><header><div><p>CREATOR PRICING</p><h2>{course.title}</h2></div><span>{course.status}</span></header>
+    <CoursePaywallControl course={course} onChanged={onChanged} />
     <p>Set the course price here. TNGO approves publication and activates checkout for the approved price.</p>
     <form onSubmit={save}><fieldset disabled={!editable || busy}><div className="csFormGrid">
       <label>Course access<select value={access} onChange={event=>setAccess(event.target.value)}><option value="free">Free course</option><option value="paid">One-time course purchase</option></select></label>

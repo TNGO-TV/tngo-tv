@@ -35,6 +35,7 @@ type Course = {
   recommendedTools: string;
   level: string;
   accessModel: "free" | "paid";
+  paywallEnabled: boolean;
   priceMinor: number | null;
   currency: string | null;
   estimatedDurationMinutes: number | null;

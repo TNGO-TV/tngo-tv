@@ -64,6 +64,9 @@ async function fixture() {
   const webhook = await load('app/api/webhooks/stripe-academy/route.ts', { ...shared, ...stripe, retrieveStripeTestObject: async path => {
     assert.ok(providerObjects.has(path), `Unexpected provider request ${path}`); return providerObjects.get(path);
   } });
+  let ownerAllowed = true;
+  const toggleRoute = await load('app/api/academy-studio/courses/[courseId]/paywall/route.ts', { ...shared, AcademyStudioInputError: InputError, academyStudioError: shared.academyLearnerError, readAcademyStudioJson: request => request.json(), requestId: () => 'paywall-owner-request', requireAcademyOwner: async (_request, options) => { assert.equal(options.sameOrigin, true); return ownerAllowed ? { actor: 'owner@tngo.test', response: null } : { response: apiError('FORBIDDEN', 'Owner required', 403) }; } });
+  const enrollRoute = await load('app/api/academy/courses/[courseId]/enroll/route.ts', { ...shared, requestId: () => 'paywall-enroll-request' });
   const learner = await load('app/api/academy/learner/courses/[courseId]/route.ts', shared);
   const progress = await load('app/api/academy/learner/courses/[courseId]/progress/route.ts', { ...shared, readAcademyLearnerJson: request => request.json(), requestId: () => 'paywall-progress-request' });
   const playback = await load('app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts', { ...shared, getLearnerCourse: learner.GET, academyPlaybackResponse: () => { throw new Error('Article lessons must not request a media token'); } });
@@ -72,6 +75,8 @@ async function fixture() {
   const context = { params: Promise.resolve({ courseId: 'stripe_paid_course' }) };
   const request = (path, method = 'GET', extra = {}) => new Request(`https://tngotv.com${path}`, { method, headers: { origin: 'https://tngotv.com', 'x-fixture-user': 'learner', ...extra } });
   const start = key => checkout.POST(request('/checkout', 'POST', { 'idempotency-key': key }), context);
+  const toggle = (enabled, version) => toggleRoute.PATCH(new Request('https://tngotv.com/paywall', { method: 'PATCH', body: JSON.stringify({ enabled, expectedVersion: version }), headers: { 'content-type': 'application/json' } }), context);
+  const enroll = () => enrollRoute.POST(request('/enroll', 'POST'), context);
   const view = () => learner.GET(request('/learn'), context);
   const saveProgress = () => progress.POST(new Request('https://tngotv.com/progress', { method: 'POST', headers: { origin: 'https://tngotv.com', 'x-fixture-user': 'learner', 'content-type': 'application/json' }, body: JSON.stringify({ lessonId: 'stripe_lesson', eventId: 'paywall-progress-event', progressPercent: 100, expectedVersion: 0 }) }), context);
   const play = () => playback.GET(request('/playback'), { params: Promise.resolve({ courseId: 'stripe_paid_course', lessonId: 'stripe_lesson' }) });
@@ -89,7 +94,7 @@ async function fixture() {
     Object.assign(session, { status: 'complete', payment_status: 'paid', payment_intent: `pi_flow${sessionCreates}12345678` });
     return notify(`evt_paid${sessionCreates}12345678`, 'checkout.session.completed', session);
   };
-  return { raw, start, view, saveProgress, play, check, hasAccess, notify, pay, publicData, providerObjects, principal, get session() { return session; }, get sessionCreates() { return sessionCreates; } };
+  return { raw, start, toggle, enroll, setOwnerAllowed: value => { ownerAllowed = value; }, view, saveProgress, play, check, hasAccess, notify, pay, publicData, providerObjects, principal, get session() { return session; }, get sessionCreates() { return sessionCreates; } };
 }
 
 test('locked class → checkout → signed payment → lesson/library access → full refund → locked again', async () => {
@@ -152,5 +157,42 @@ test('a disputed purchase and a withdrawn class cannot advertise unlocked access
     assert.equal(response.status, 200, await response.clone().text());
     assert.equal(await f.hasAccess(), null);
     assert.equal((await f.view()).status, 404);
+  } finally { f.raw.close(); }
+});
+
+
+test('owner toggles a published paywall: free enrollment, relock, purchase upgrade, preserved progress', async () => {
+  const f = await fixture();
+  try {
+    assert.throws(() => f.raw.exec("UPDATE academy_courses SET paywall_enabled=0,updated_by='learner@example.test',version=version+1 WHERE programme_id='stripe_paid_course'"), /active owner/);
+    f.setOwnerAllowed(false);
+    assert.equal((await f.toggle(false, 4)).status, 403);
+    f.setOwnerAllowed(true);
+    assert.equal((await f.toggle(false, 3)).status, 409);
+    assert.equal((await f.toggle('false', 4)).status, 400);
+    const off = await f.toggle(false, 4); assert.equal(off.status, 200, await off.clone().text());
+    assert.deepEqual({ ...f.raw.prepare("SELECT paywall_enabled, price_minor, access_model, status FROM academy_courses WHERE programme_id='stripe_paid_course'").get() }, { paywall_enabled: 0, price_minor: 2500, access_model: 'paid', status: 'published' });
+    assert.equal((await f.toggle(false, 4)).status, 409);
+    const course = await f.publicData.getPublishedAcademyCourse('stripe-paid-course');
+    assert.equal(course.accessModel, 'free'); assert.equal(course.priceMinor, 0); assert.equal(course.testCheckoutAvailable, false);
+    assert.equal((await f.start('paywall-disabled-checkout')).status, 404);
+    const joined = await f.enroll(); assert.equal(joined.status, 201, await joined.clone().text());
+    assert.ok(await f.hasAccess());
+    assert.equal((await f.view()).status, 200);
+    const saved = await f.saveProgress(); assert.equal(saved.status, 200, await saved.clone().text());
+    assert.equal((await f.toggle(true, 5)).status, 200);
+    assert.equal(await f.hasAccess(), null);
+    assert.equal((await f.view()).status, 404);
+    assert.equal((await f.saveProgress()).status, 404);
+    assert.equal((await f.enroll()).status, 409);
+    assert.equal((await f.start('paywall-free-to-purchase')).status, 201);
+    const paid = await f.pay(); assert.equal(paid.status, 200, await paid.clone().text());
+    assert.ok(await f.hasAccess());
+    assert.equal((await (await f.view()).json()).enrollment.progressPercent, 100);
+    assert.equal((await f.toggle(false, 6)).status, 200);
+    assert.ok(await f.hasAccess());
+    assert.equal((await f.toggle(true, 7)).status, 200);
+    assert.ok(await f.hasAccess(), 'purchasers keep access when the paywall comes back on');
+    assert.equal(f.raw.prepare("SELECT count(*) AS n FROM audit_events WHERE action='academy.paywall.changed'").get().n, 4);
   } finally { f.raw.close(); }
 });

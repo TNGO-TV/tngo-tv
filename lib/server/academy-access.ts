@@ -7,6 +7,7 @@ export const academyEnrollmentAccessPredicate = `
     (course.access_model = 'free'
       AND course.price_minor = 0
       AND enrollment.entitlement_id IS NULL)
+    OR (course.access_model = 'paid' AND course.paywall_enabled = 0)
     OR (
       course.access_model = 'paid'
       AND course.price_minor > 0

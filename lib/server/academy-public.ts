@@ -67,6 +67,7 @@ type CourseRow = Omit<PublishedAcademyCourse, "coverUrl" | "lessonCount" | "pric
   durationSeconds: number | null;
   lessonCount: number;
   testCheckoutActive: number | boolean;
+  paywallEnabled: number | boolean;
   coverAssetId?: string | null;
 };
 
@@ -88,7 +89,8 @@ function publicCourse(row: CourseRow): PublishedAcademyCourse {
   const stripeTest = stripeTestConfigurationStatus();
   return {
     ...row,
-    priceMinor: row.priceMinor == null ? null : Number(row.priceMinor),
+    accessModel: row.accessModel === "paid" && !row.paywallEnabled ? "free" : row.accessModel,
+    priceMinor: row.accessModel === "paid" && !row.paywallEnabled ? 0 : row.priceMinor == null ? null : Number(row.priceMinor),
     estimatedDurationMinutes:
       row.durationSeconds == null || Number(row.durationSeconds) <= 0
         ? null
@@ -97,6 +99,7 @@ function publicCourse(row: CourseRow): PublishedAcademyCourse {
     coverUrl: row.coverAssetId ? `/api/academy/covers/${encodeURIComponent(row.slug)}` : null,
     testCheckoutAvailable:
       row.accessModel === "paid" &&
+      Boolean(row.paywallEnabled) &&
       Boolean(row.testCheckoutActive) &&
       stripeTest.checkoutConfigured,
   };
@@ -106,7 +109,7 @@ const publishedCourseSelect = `
   SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,
          course.short_description AS shortDescription,
          course.description,
-         course.level, course.access_model AS accessModel,
+         course.level, course.access_model AS accessModel, course.paywall_enabled AS paywallEnabled,
          course.price_minor AS priceMinor, course.currency,
          course.duration_seconds AS durationSeconds,
          instructor_profile.display_name AS instructorName,
@@ -303,7 +306,7 @@ export async function getLearnerAcademyLibrary(accountUserId: string, email: str
     .prepare(`
       SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,
              course.short_description AS shortDescription,
-             course.description, course.level, course.access_model AS accessModel,
+             course.description, course.level, course.access_model AS accessModel, course.paywall_enabled AS paywallEnabled,
              course.price_minor AS priceMinor, course.currency,
              course.duration_seconds AS durationSeconds,
              instructor_profile.display_name AS instructorName,

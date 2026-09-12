@@ -788,6 +788,7 @@ export const academyCourses = sqliteTable(
     recommendedTools: text("recommended_tools").notNull().default(""),
     level: text("level").notNull().default("all_levels"),
     accessModel: text("access_model").notNull().default("free"),
+    paywallEnabled: integer("paywall_enabled", { mode: "boolean" }).notNull().default(true),
     priceMinor: integer("price_minor").notNull().default(0),
     currency: text("currency").notNull().default("ZAR"),
     coverAssetId: text("cover_asset_id").references(() => mediaAssets.id, {

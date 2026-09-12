@@ -715,8 +715,7 @@ async function applyPaidCheckout(
     enrollment &&
     (enrollment.accountUserId !== order.accountUserId ||
       enrollment.userEmail !== order.userEmail ||
-      !enrollment.entitlementId ||
-      (enrollment.entitlementStatus !== "revoked" &&
+      (enrollment.entitlementId !== null && enrollment.entitlementStatus !== "revoked" &&
         enrollment.entitlementStatus !== "expired"))
   ) {
     throw new WebhookTransientError("The existing enrollment cannot be rebound safely.");
@@ -766,15 +765,15 @@ async function applyPaidCheckout(
             updated_by = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND organization_id = ? AND course_id = ?
           AND account_user_id = ? AND user_email = ? AND version = ?
-          AND entitlement_id = ? AND status = ?
+          AND entitlement_id IS ? AND status = ?
           AND completed_at IS ? AND withdrawn_at IS ?
-          AND EXISTS (
+          AND (entitlement_id IS NULL OR EXISTS (
             SELECT 1 FROM academy_entitlements previous
             WHERE previous.id = academy_enrollments.entitlement_id
               AND previous.organization_id = ? AND previous.course_id = ?
               AND previous.account_user_id = ? AND previous.user_email = ?
               AND previous.status IN ('revoked', 'expired')
-          )
+          ))
       `).bind(
         entitlementId,
         STRIPE_ACTOR,

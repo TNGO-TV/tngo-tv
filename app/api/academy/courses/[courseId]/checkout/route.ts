@@ -308,6 +308,7 @@ async function loadPaidCourse(db: D1Database, courseId: string) {
         AND course.status = 'published'
         AND course.published_at IS NOT NULL
         AND course.access_model = 'paid'
+        AND course.paywall_enabled = 1
         AND course.price_minor > 0
         AND course.currency = 'USD'
         AND course.automatic_publish = 0
