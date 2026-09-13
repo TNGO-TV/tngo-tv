@@ -157,3 +157,29 @@ for(const [file,path,title] of [
  assert.match(html,/<meta name="googlebot" content="noindex, nofollow, noimageindex"/);
  assert.doesNotMatch(html,/utm_source|\?channel=/);
 });
+
+test('Brand routes register their own error and not-found recovery boundaries',async()=>{
+ const {appRouter,invalidateAppRouteCache}=await import('../node_modules/vinext/dist/routing/app-router.js');
+ const {fileURLToPath}=await import('node:url');
+ invalidateAppRouteCache();
+ const routes=await appRouter(fileURLToPath(new URL('../app',import.meta.url)));
+ for(const pattern of ['/manufacturers','/manufacturers/hardy-rifles','/manufacturers/:slug']){
+  const route=routes.find(r=>r.pattern===pattern);assert.ok(route,pattern);
+  assert.ok(route.errorPaths.some(path=>path.endsWith('/manufacturers/error.tsx')),`${pattern}: missing error recovery`);
+  assert.ok(route.notFoundPaths.some(path=>path?.endsWith('/manufacturers/not-found.tsx')),`${pattern}: missing not-found recovery`);
+ }
+ // Local boundaries must not change other owners' route recovery.
+ const academy=routes.find(r=>r.pattern==='/academy');
+ assert.ok(!academy.errorPaths.some(path=>path.includes('/manufacturers/')));
+});
+
+test('Brand recovery distinguishes a temporary failure from an unavailable channel with safe destinations',async()=>{
+ for(const [file,title,retry] of [['error','Brand page could not load.',true],['not-found','Channel not found.',false]]){
+  const {default:Page}=await load(`app/manufacturers/${file}.tsx`);
+  const html=renderToStaticMarkup(React.createElement(Page,{error:Error('private fixture detail'),reset:()=>{}}));
+  assert.ok(html.includes(title));assert.equal(html.includes('Retry page'),retry);
+  assert.match(html,/href="\/manufacturers">Browse brands/);assert.match(html,/href="\/watch">Return to Watch/);
+  assert.doesNotMatch(html,/private fixture detail|stack|digest/);
+  await checkLocalDestinations(html);
+ }
+});

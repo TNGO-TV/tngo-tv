@@ -34,6 +34,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 
 | CP6-M-PUBLIC | Public page canonical metadata | Four missing canonical destinations and Watch title fixed; 19 focused cases and full verifier passed (286 tests) | Local validation complete; review noindex preserved |
 
+| CP6-N-PUBLIC | Brand error/not-found recovery | Scoped recovery screens, framework route registration, 26 browser checks and full verifier passed (288 tests) | Third authorized checkpoint complete; Central release/hosted acceptance pending |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.

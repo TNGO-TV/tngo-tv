@@ -1,0 +1,59 @@
+{
+  "checkpoint": "CP6-N-PUBLIC",
+  "observedAt": "2026-09-13T21:35:32.340373+00:00",
+  "baselineCommit": "21de4e7b3a45f6b28fd108231924390e72e03952",
+  "defect": "PUB-12: brand routes have no custom error/not-found recovery destinations",
+  "focused": {
+    "command": "node --test tests/public-page-states.test.mjs",
+    "baselinePass": 19,
+    "baselineFail": 1,
+    "finalPass": 21,
+    "finalFail": 0,
+    "note": "One registration regression added before source changes; one rendered recovery case added after implementation",
+    "provenance": "Installed Vinext route graph and actual component server rendering; existing fixture catalogue failure-versus-not-found checks reused",
+    "baselineLogSha256": "8fae1ae6af4d14df7f5eec045dba746eeffa622dba72c11041ea2c890187a90a",
+    "finalLogSha256": "e93ec0082383e2be79f4ae8486c145a1ed4d1293be9d13f573c0df3de6e45a00"
+  },
+  "browser": {
+    "script": "scripts/acceptance/brand-recovery.mjs",
+    "checks": 26,
+    "passed": 26,
+    "failed": 0,
+    "errors": 0,
+    "provenance": "Actual recovery components and global/owned CSS in isolated Chromium at 1440/390px; 200% root text, keyboard focus, same-URL document retry. No full framework HTTP routing or live provider acceptance.",
+    "visualReview": "Both 390px/200% screenshots inspected: readable text, distinct focus, wrapping actions, no clipped or overlapping content."
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "testSummary": [
+      "# tests 288",
+      "# pass 288",
+      "# fail 0",
+      "# skipped 0"
+    ],
+    "logSha256": "628ca93ec2bbe6e6fa15f49a4803a7fd6d37467b351e875b6ee3f95b34e2d520"
+  },
+  "sourceSha256": {
+    "app/manufacturers/error.tsx": "124781090c5dfd8e6e3d62d2bc3e7fadb5a5848eb7f304e3d1e7972f7adca673",
+    "app/manufacturers/not-found.tsx": "39f7fa52f5628659e29e9a6a551e55111d398175be92570a511bb4ec39fa0849",
+    "app/manufacturers/brand-recovery.css": "8af1b38c14004b25ff72bddf9cc5e2aab2cd313315e78f78253f1cafcaee4066",
+    "scripts/acceptance/brand-recovery.mjs": "ed3bf0367a3c1756bbdecbbb3e50a12c6f303fce83905266ae68fb0c50c3537b",
+    "tests/public-page-states.test.mjs": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "sharedContractChanges": false,
+  "deployed": false,
+  "productionWrites": false,
+  "limitations": [
+    "Hosted HTTP 404/error status and full framework failure injection remain Central release checks",
+    "Global/root errors remain outside this scoped manufacturer boundary",
+    "Retry re-requests current document; it does not guarantee provider recovery",
+    "Prior player/Stream/device/caption acceptance limits are unchanged"
+  ]
+}

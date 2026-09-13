@@ -1,0 +1,111 @@
+{
+  "observedAt": "2026-09-13T21:33:27.428Z",
+  "provenance": "Actual brand recovery components and global/owned CSS in isolated Chromium at 1440/390px, 200% root text; local document reload, no full framework routing, provider or hosted acceptance",
+  "results": [
+    {
+      "check": "1440px failure: public recovery destinations",
+      "passed": true
+    },
+    {
+      "check": "1440px failure: retry only for failure",
+      "passed": true
+    },
+    {
+      "check": "1440px failure: first action keyboard reachable",
+      "passed": true
+    },
+    {
+      "check": "1440px failure: visible keyboard focus",
+      "passed": true
+    },
+    {
+      "check": "1440px failure: retry reloads the same URL including selection",
+      "passed": true
+    },
+    {
+      "check": "1440px failure: 200% text has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "check": "1440px failure: actions retain usable dimensions",
+      "passed": true
+    },
+    {
+      "check": "1440px not found: public recovery destinations",
+      "passed": true
+    },
+    {
+      "check": "1440px not found: retry only for failure",
+      "passed": true
+    },
+    {
+      "check": "1440px not found: first action keyboard reachable",
+      "passed": true
+    },
+    {
+      "check": "1440px not found: visible keyboard focus",
+      "passed": true
+    },
+    {
+      "check": "1440px not found: 200% text has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "check": "1440px not found: actions retain usable dimensions",
+      "passed": true
+    },
+    {
+      "check": "390px failure: public recovery destinations",
+      "passed": true
+    },
+    {
+      "check": "390px failure: retry only for failure",
+      "passed": true
+    },
+    {
+      "check": "390px failure: first action keyboard reachable",
+      "passed": true
+    },
+    {
+      "check": "390px failure: visible keyboard focus",
+      "passed": true
+    },
+    {
+      "check": "390px failure: retry reloads the same URL including selection",
+      "passed": true
+    },
+    {
+      "check": "390px failure: 200% text has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "check": "390px failure: actions retain usable dimensions",
+      "passed": true
+    },
+    {
+      "check": "390px not found: public recovery destinations",
+      "passed": true
+    },
+    {
+      "check": "390px not found: retry only for failure",
+      "passed": true
+    },
+    {
+      "check": "390px not found: first action keyboard reachable",
+      "passed": true
+    },
+    {
+      "check": "390px not found: visible keyboard focus",
+      "passed": true
+    },
+    {
+      "check": "390px not found: 200% text has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "check": "390px not found: actions retain usable dimensions",
+      "passed": true
+    }
+  ],
+  "errors": []
+}
