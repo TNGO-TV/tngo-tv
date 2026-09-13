@@ -614,7 +614,23 @@ async function advanceMigration(request: Request, actor: string) {
       !retryable ||
       (retryable && failure.code.startsWith("DRIVE_"));
     const now = new Date().toISOString();
+    // Check the claim before clearing it. An expired operation must not pause
+    // a newer owner, and a late failure must preserve a terminal run decision.
     await db.batch([
+      db
+        .prepare(`
+          UPDATE drive_transfer_runs
+          SET status = CASE WHEN ? = 1 THEN 'paused' ELSE status END,
+              paused_at = CASE WHEN ? = 1 THEN ? ELSE paused_at END,
+              last_checkpoint_at = ?, updated_at = ?, version = version + 1
+          WHERE id = ? AND status = 'running'
+            AND EXISTS (
+              SELECT 1 FROM drive_transfer_items
+              WHERE id = ? AND run_id = drive_transfer_runs.id AND lease_token = ?
+            )
+        `)
+        .bind(pauseForFailure ? 1 : 0, pauseForFailure ? 1 : 0, now, now, now,
+          FOUNDING_DRIVE_RUN_ID, candidate.id, lease),
       db
         .prepare(`
           UPDATE drive_transfer_items
@@ -623,15 +639,6 @@ async function advanceMigration(request: Request, actor: string) {
           WHERE id = ? AND lease_token = ?
         `)
         .bind(retryable ? 1 : 0, failure.code, now, candidate.id, lease),
-      db
-        .prepare(`
-          UPDATE drive_transfer_runs
-          SET status = CASE WHEN ? = 1 THEN 'paused' ELSE status END,
-              paused_at = CASE WHEN ? = 1 THEN ? ELSE paused_at END,
-              last_checkpoint_at = ?, updated_at = ?, version = version + 1
-          WHERE id = ?
-        `)
-        .bind(pauseForFailure ? 1 : 0, pauseForFailure ? 1 : 0, now, now, now, FOUNDING_DRIVE_RUN_ID),
     ]);
     return;
   } finally {

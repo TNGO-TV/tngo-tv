@@ -1,0 +1,2 @@
+route,owner,scope,evidence,hosted_acceptance,next
+/api/studio/drive-migration,Studios & Operations,Advance lease and failure ownership,Actual handler and migrated local SQLite; see validation JSON,Not established,"CP6-C-SO9 — source-preflight persistence only: valid metadata pinning and orientation; invalid identity/checksum/exclusions; stale lease or conflicting pins; atomic audit rollback using synthetic metadata and real validation/hash helpers. No media transfer or provider calls. Fix demonstrated defects, validate, save handoff and commit."

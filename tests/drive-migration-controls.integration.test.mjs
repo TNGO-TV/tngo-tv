@@ -292,3 +292,47 @@ test('start leaves completed and cancelled ledgers unchanged',async t=>{
     assert.equal((await h.post({action:'start'})).status,200);assert.deepEqual(h.run(),before);assert.equal(h.preflights(),0);assert.equal(startedAudits(h).length,0);
   }
 });
+
+test('advance rejects missing runs and leaves non-running runs unchanged',async t=>{
+  for(const runStatus of [null,'ready','paused','completed','completed_with_errors','cancelled']) {
+    const h=await harness(t,{runStatus});const before=h.run();
+    assert.equal((await h.post({action:'advance'})).status,runStatus?200:409);assert.deepEqual(h.run(),before);
+  }
+});
+test('advance skips fresh leases and reclaims expired leases before recording a failure',async t=>{
+  for(const stale of [false,true]) {
+    let calls=0;const h=await harness(t,{tokenCheck:async()=>{calls++;throw Error('fixture interruption');}});
+    h.db.raw.prepare("UPDATE drive_transfer_items SET lease_token='previous',lease_claimed_at=?").run(new Date(Date.now()-(stale?16*60*1000:0)).toISOString());
+    assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(calls,stale?1:0);assert.equal(item(h).lease_token,stale?null:'previous');
+    assert.equal(item(h).status,stale?'failed':'waiting');assert.equal(h.run().status,stale?'paused':'running');
+  }
+});
+test('advance failure from a superseded lease cannot mutate the run or newer claim',async t=>{
+  let h;h=await harness(t,{tokenCheck:async()=>{
+    h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner',lease_claimed_at='2099-01-01T00:00:00.000Z'");
+    throw Error('fixture old operation failure');
+  }});
+  const before=h.run();assert.equal((await h.post({action:'advance'})).status,200);
+  assert.deepEqual(h.run(),before);assert.equal(item(h).status,'waiting');assert.equal(item(h).lease_token,'new-owner');
+});
+test('advance failure cannot overwrite a newer terminal run state',async t=>{
+  let h;h=await harness(t,{tokenCheck:async()=>{
+    h.db.raw.exec("UPDATE drive_transfer_runs SET status='cancelled',version=version+1");throw Error('fixture late failure');
+  }});
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(h.run().status,'cancelled');assert.equal(h.run().version,2);assert.equal(item(h).lease_token,null);
+});
+test('advance failure persistence rolls back together and releases its claim on DB failure',async t=>{
+  const h=await harness(t,{tokenCheck:async()=>{throw Error('fixture failure');}});const before=h.run();
+  h.db.raw.exec("CREATE TRIGGER reject_failure BEFORE UPDATE ON drive_transfer_runs WHEN NEW.status='paused' BEGIN SELECT RAISE(ABORT,'fixture write failure'); END");
+  assert.equal((await h.post({action:'advance'})).status,503);
+  assert.deepEqual(h.run(),before);assert.equal(item(h).status,'waiting');assert.equal(item(h).last_error_code,null);assert.equal(item(h).lease_token,null);
+});
+test('advance claims are exclusive while the first operation is pending',async t=>{
+  let entered,release;const entry=new Promise(r=>entered=r),pending=new Promise(r=>release=r);let calls=0;
+  const h=await harness(t,{tokenCheck:async()=>{calls++;entered();await pending;throw Error('fixture pending failure');}});
+  const first=h.post({action:'advance'});await entry;
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(calls,1);
+  release();assert.equal((await first).status,200);assert.equal(h.run().version,2);assert.equal(item(h).lease_token,null);
+});
