@@ -48,3 +48,7 @@ The owner requires one bounded testing-readiness checkpoint per Codex task.
 Follow `docs/testing/CHECKPOINTS.md` and the latest `HANDOFF-CP*.md`.
 At each checkpoint, save evidence and a concise handoff, then end the task and
 continue in a new task. Do not carry the entire testing plan through one long task.
+
+## Three-owner assignment — owner instruction, 13 September 2026
+
+The owner has split TNGO into three implementation tasks and designated `01a09bd1-d0db-75d2-9653-94ce20b75be0` as Central Command. Read `/srv/ammosync/workspaces/ammosync-housekeeping-v51/docs/coordination/tngo-owners/OWNERSHIP.md` before work. It defines Public Experience, Academy & Accounts, and Studios & Operations ownership and supersedes the former single broad implementation mandate. Use only the workspace assigned to your owner. Preserve existing histories and completed work. Central Command integrates shared files/migrations and owns production publication; implementation owners prepare local commits, evidence and handovers. Keep existing private imports, test-only Stripe and provider boundaries.
