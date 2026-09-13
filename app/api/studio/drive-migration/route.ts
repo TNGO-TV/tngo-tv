@@ -393,7 +393,32 @@ async function retryFailedItems(request: Request, actor: string, expectedVersion
   }
   await currentGoogleDriveAccessToken(actor);
   const now = new Date().toISOString();
+  const auditId = `audit_${FOUNDING_DRIVE_RUN_ID}_retry_${crypto.randomUUID()}`;
+  // Authorize this request inside the transaction. The unique audit gates both
+  // updates, so a concurrent loser cannot reuse another retry's resulting version.
   const retried = await db.batch([
+    db
+      .prepare(`
+        INSERT INTO audit_events
+          (id, organization_id, actor_email, action, entity_type, entity_id,
+           request_id, payload_json, created_at)
+        SELECT ?, 'org_tngo', ?, 'drive_transfer.retry_started',
+               'drive_transfer_run', id, ?, '{}', ?
+        FROM drive_transfer_runs
+        WHERE id = ? AND organization_id = 'org_tngo' AND version = ?
+          AND status IN ('completed_with_errors', 'paused')
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_connections
+            WHERE id = ? AND organization_id = 'org_tngo' AND status = 'connected'
+          )
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_items
+            WHERE run_id = drive_transfer_runs.id AND organization_id = 'org_tngo'
+              AND status = 'failed' AND retryable = 1
+          )
+      `)
+      .bind(auditId, actor, requestId(request), now,
+        FOUNDING_DRIVE_RUN_ID, run.version, FOUNDING_DRIVE_CONNECTION_ID),
     db
       .prepare(`
         UPDATE drive_transfer_items
@@ -406,50 +431,22 @@ async function retryFailedItems(request: Request, actor: string, expectedVersion
               ELSE 'waiting' END,
             retryable = 1, last_error_code = NULL, lease_token = NULL,
             lease_claimed_at = NULL, updated_at = ?
-        WHERE run_id = ? AND status = 'failed' AND retryable = 1
-          AND EXISTS (
-            SELECT 1 FROM drive_transfer_runs
-            WHERE id = ? AND version = ?
-              AND status IN ('completed_with_errors', 'paused')
-          )
+        WHERE run_id = ? AND organization_id = 'org_tngo'
+          AND status = 'failed' AND retryable = 1
+          AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)
       `)
-      .bind(
-        now,
-        FOUNDING_DRIVE_RUN_ID,
-        FOUNDING_DRIVE_RUN_ID,
-        run.version,
-      ),
+      .bind(now, FOUNDING_DRIVE_RUN_ID, auditId),
     db
       .prepare(`
         UPDATE drive_transfer_runs
         SET status = 'running', paused_at = NULL, completed_at = NULL,
             updated_at = ?, last_checkpoint_at = ?, version = version + 1
-        WHERE id = ? AND version = ?
+        WHERE id = ? AND organization_id = 'org_tngo' AND version = ?
+          AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)
       `)
-      .bind(now, now, FOUNDING_DRIVE_RUN_ID, run.version),
-    db
-      .prepare(`
-        INSERT INTO audit_events
-          (id, organization_id, actor_email, action, entity_type, entity_id,
-           request_id, payload_json, created_at)
-        SELECT ?, 'org_tngo', ?, 'drive_transfer.retry_started',
-               'drive_transfer_run', ?, ?, '{}', ?
-        WHERE EXISTS (
-          SELECT 1 FROM drive_transfer_runs
-          WHERE id = ? AND status = 'running' AND version = ?
-        )
-      `)
-      .bind(
-        `audit_${FOUNDING_DRIVE_RUN_ID}_retry_${crypto.randomUUID()}`,
-        actor,
-        FOUNDING_DRIVE_RUN_ID,
-        requestId(request),
-        now,
-        FOUNDING_DRIVE_RUN_ID,
-        Number(run.version) + 1,
-      ),
+      .bind(now, now, FOUNDING_DRIVE_RUN_ID, run.version, auditId),
   ]);
-  if (Number(retried[1]?.meta.changes ?? 0) !== 1) {
+  if (Number(retried[2]?.meta.changes ?? 0) !== 1) {
     throw new GoogleDriveTransferError(
       "DRIVE_TRANSFER_VERSION_CONFLICT",
       "The transfer changed while retrying failed films.",

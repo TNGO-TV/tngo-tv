@@ -385,7 +385,8 @@ test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or 
   assert.match(route, /last_error_code = 'DRIVE_SOURCE_PREFLIGHT_CONFLICT' THEN 'waiting'/);
   assert.match(route, /SUM\(CASE WHEN status = 'failed' THEN 1 ELSE 0 END\) AS failed/);
   assert.match(route, /Number\(preflight\?\.initialized \?\? 0\) === 0 && Number\(preflight\?\.failed \?\? 0\) > 0/);
-  assert.match(route, /WHERE id = \? AND status = 'running' AND version = \?/);
+  // Retry version conflicts and audit ownership are exercised by the actual-handler
+  // concurrency tests in drive-migration-controls.integration.test.mjs.
   assert.match(route, /private archive attachment did not match its verified transfer evidence/i);
   assert.match(route, /attached archive no longer matches its verified transfer evidence/i);
   assert.match(route, /rightsConfirmed: false/);

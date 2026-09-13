@@ -64,3 +64,9 @@ This owner-scoped entry supplements historical CP5/CP6-B statuses with the newer
 | CP6-C-SO5 | Drive status and pause/resume controls | Three control/input defects validated locally; Central Command retains hosted acceptance and release | [SO5 handoff](HANDOFF-CP6-C-SO5.md) |
 
 Owner update at SO5: SO1–SO4 integrated and live; Drive connected and transfer completed. Hosted consent-denial/cookie/session/replay checks remain with Central Command. This updates the release status of those earlier checkpoints without rewriting their historical evidence.
+
+## Studios & Operations SO6
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO6 | Drive retry eligibility, concurrent audits and transaction rollback | Three retry defects fixed locally; validation evidence in handoff; Central Command retains hosted acceptance and release | [SO6 handoff](HANDOFF-CP6-C-SO6.md) |

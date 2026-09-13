@@ -1,0 +1,100 @@
+{
+  "checkpoint": "CP6-C-SO6",
+  "baseline_commit": "568bbfcb6041135f0673e6ebeaaa0a1615a20aea",
+  "site": {
+    "provenance": "Sites get_site read-only",
+    "date": "2026-09-13",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latest_version_number": 78,
+    "status": "active"
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "linux",
+    "dependencies": "Existing locked installation reused; package-lock unchanged",
+    "fixture": "Actual GET/POST; all migrations in SQLite with foreign keys; serialized D1 batch adapter; synthetic token check and substituted owner/config/preflight; provider/media operations forbidden"
+  },
+  "defects": [
+    {
+      "id": "SO6-F01",
+      "priority": "P2",
+      "before": "Concurrent losing retry recorded duplicate success audit",
+      "after": "Request-specific conditional audit gates transactional item/run writes"
+    },
+    {
+      "id": "SO6-F02",
+      "priority": "P2",
+      "before": "Empty or permanent-only failure sets could restart despite unavailable snapshot action",
+      "after": "Transactional gate requires a retryable failed item"
+    },
+    {
+      "id": "SO6-F03",
+      "priority": "P2",
+      "before": "Connection and run status could change before retry transaction without preventing restart",
+      "after": "Transaction-entry connection/status/version eligibility required"
+    }
+  ],
+  "focused": {
+    "command": "node --test tests/drive-migration-controls.integration.test.mjs tests/drive-migration-auto-retry.test.mjs",
+    "reproduction_after_fixture_corrections": {
+      "control_tests": 19,
+      "passed": 16,
+      "failed": 3
+    },
+    "fixture_corrections": "Second item must reference matching private media and valid 64-character hashes; restored accidentally broadened original SO5 expected actions",
+    "final": {
+      "tests": 23,
+      "passed": 23,
+      "failed": 0
+    },
+    "log_sha256": "b35051bd600cd40343c6be10074810a96f733fb7fda878ce76ffba23635de6c0"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "initial": {
+      "typecheck": "passed",
+      "lint": "passed",
+      "build": "passed",
+      "tests": 313,
+      "passed": 312,
+      "failed": 1,
+      "reason": "Legacy assertion required the obsolete post-update audit SQL; replaced by existing actual-handler concurrency coverage"
+    },
+    "final": {
+      "exit_code": 0,
+      "site_identity": "passed",
+      "typecheck": "passed",
+      "lint": "passed; 68 warnings, 0 errors",
+      "production_build": "passed; existing chunk-size/deprecation warnings",
+      "tests": 313,
+      "passed": 313,
+      "failed": 0,
+      "log_sha256": "03fc8f9d77f996be8f0d77b69745f6ae59136c94282ba2803bc5a776156b6878"
+    }
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "bdde06d806f520378efac2c8d5e861eb957ff2413836fb7f52fa6dac82d28cee",
+    "tests/drive-migration-controls.integration.test.mjs": "34ccc5bfcb7e6f0a0f4f974db8ca8ebd2e2ecd2ed1a89fb31386cf323ba72bc0",
+    "tests/version-37-drive-transfer.test.mjs": "1aabf88f81f5fdbc0f91cd4c79d7ac5b113c4e060219fa9d0dd36935b1ee32c8"
+  },
+  "contracts": {
+    "source_boundary": "retryFailedItems only",
+    "shared_helpers_auth_schema_migrations_worker_hosting_package_changes": false,
+    "response_change": "Existing 409 DRIVE_TRANSFER_VERSION_CONFLICT now rejects unavailable retries; success shapes and optional expectedVersion unchanged"
+  },
+  "limitations": [
+    "Hosted D1 and real owner/session acceptance not established by SQLite/substituted guard.",
+    "Token refresh transport is substituted; no Google calls made.",
+    "Upload checkpoint branch retains existing evidence; real multipart resumption not established.",
+    "Hosted OAuth and off-host/retention/storage/alert dependencies remain with Central Command and existing owners."
+  ],
+  "references": [
+    "https://developers.cloudflare.com/d1/worker-api/d1-database/#batch"
+  ],
+  "deployment": false,
+  "production_mutations": false,
+  "account_connections": false,
+  "imports_started_or_restarted": false,
+  "publication": false,
+  "external_messages": false
+}

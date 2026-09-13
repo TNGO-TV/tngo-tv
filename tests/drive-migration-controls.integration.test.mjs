@@ -48,7 +48,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -64,7 +64,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     insert(raw,'drive_transfer_items',{id:'item_fixture',run_id:domain.FOUNDING_DRIVE_RUN_ID,organization_id:'org_tngo',media_id:'media_fixture',channel_id:channelId,source_file_id:'fixture-private-source',source_path:'Fixture/Product/Film.mp4',source_filename:'Film.mp4',mime_type:'video/mp4',byte_size:100,status:itemStatus,transferred_bytes:25,attempt_count:1});
   }
   let preflights=0;let providerCalls=0;
-  const forbidden=()=>{providerCalls++;throw Error('SO5 must not invoke transfer/provider operations');};
+  const forbidden=()=>{providerCalls++;throw Error('Control tests must not invoke transfer/provider operations');};
   const deps={...domain,...google,getD1:()=>db,migrationErrorDetails,readBoundedJson,
     apiError:(error,message,status=400)=>Response.json({error,message},{status}),requestId:()=> 'fixture-request',
     requireStudioOwner:async(request,options)=>{
@@ -74,7 +74,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     },
     googleDriveOauthConfigured:()=>true,driveTransferSecretConfigured:()=>true,
     foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId:'channel_fixture',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
-    getMediaBucket:forbidden,currentGoogleDriveAccessToken:forbidden,readGoogleDriveMetadata:forbidden,readGoogleDriveRange:forbidden,
+    getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:forbidden,readGoogleDriveRange:forbidden,
     createMediaUpload:forbidden,acceptMediaPart:forbidden,completeMediaUpload:forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
@@ -84,7 +84,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     get:(extra={})=>route.GET(new Request('https://tngotv.com/api/studio/drive-migration',{headers:{...headers,...extra}})),
     post:(body,extra={})=>route.POST(new Request('https://tngotv.com/api/studio/drive-migration',{method:'POST',headers:{...headers,...extra},body:typeof body==='string'?body:JSON.stringify(body)})),
     run:()=>raw.prepare('SELECT * FROM drive_transfer_runs').get(),
-    audits:()=>raw.prepare("SELECT * FROM audit_events WHERE action IN ('drive_transfer.paused','drive_transfer.running')").all(),
+    audits:()=>raw.prepare("SELECT * FROM audit_events WHERE action IN ('drive_transfer.paused','drive_transfer.running','drive_transfer.retry_started')").all(),
   };
 }
 test('migration status and controls require owner/same-origin invocation',async t=>{
@@ -165,4 +165,82 @@ test('resume rechecks connection eligibility at transaction entry',async t=>{
   };
   assert.equal((await h.post({action:'resume',expectedVersion:1})).status,409);
   assert.equal(h.run().status,'paused');assert.equal(h.run().version,1);assert.equal(h.audits().length,0);
+});
+
+async function retryHarness(t, options = {}) {
+  return harness(t, {runStatus:'paused', itemStatus:'failed', tokenCheck:async()=> 'fixture-token', ...options});
+}
+const item = h => h.db.raw.prepare("SELECT * FROM drive_transfer_items WHERE id='item_fixture'").get();
+test('retry rejects stale versions and ineligible run states without writes',async t=>{
+  for (const runStatus of [null,'ready','running','completed','cancelled','paused']) {
+    const h=await retryHarness(t,{runStatus});const before=h.run();
+    assert.equal((await h.post({action:'retry',expectedVersion:runStatus==='paused'?0:1})).status,409);
+    assert.deepEqual(h.run(),before);assert.equal(h.audits().length,0);
+  }
+});
+test('retry refuses empty and permanent-only failure sets advertised as unavailable',async t=>{
+  for (const itemStatus of ['waiting','failed']) {
+    const h=await retryHarness(t,{itemStatus});
+    if(itemStatus==='failed')h.db.raw.exec("UPDATE drive_transfer_items SET retryable=0,last_error_code='DRIVE_SOURCE_NOT_FOUND'");
+    const before=h.run(), beforeItem=item(h);
+    assert.equal((await (await h.get()).json()).run.actions.retry,false);
+    assert.equal((await h.post({action:'retry',expectedVersion:1})).status,409);
+    assert.deepEqual(h.run(),before);assert.deepEqual(item(h),beforeItem);assert.equal(h.audits().length,0);
+  }
+});
+test('concurrent retries produce only one success audit',async t=>{
+  const h=await retryHarness(t);
+  const responses=await Promise.all([h.post({action:'retry',expectedVersion:1}),h.post({action:'retry',expectedVersion:1})]);
+  assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);
+  assert.equal(h.run().version,2);assert.equal(h.audits().length,1);assert.equal(item(h).status,'waiting');
+});
+test('retry rechecks connection, run state and retryable failures at transaction entry',async t=>{
+  for (const mutation of ["UPDATE drive_transfer_connections SET status='reauthorization_required'","UPDATE drive_transfer_runs SET status='cancelled'","UPDATE drive_transfer_items SET retryable=0"]) {
+    const h=await retryHarness(t);const batch=h.db.batch.bind(h.db);
+    h.db.batch=statements=>{h.db.raw.exec(mutation);return batch(statements);};
+    assert.equal((await h.post({action:'retry',expectedVersion:1})).status,409);
+    assert.equal(h.run().version,1);assert.equal(item(h).status,'failed');assert.equal(h.audits().length,0);
+  }
+});
+test('retry transaction rolls back on audit, item or run write failure',async t=>{
+  for (const [table,event] of [['audit_events','INSERT'],['drive_transfer_items','UPDATE'],['drive_transfer_runs','UPDATE']]) {
+    const h=await retryHarness(t);const before=h.run(),beforeItem=item(h);
+    h.db.raw.exec(`CREATE TRIGGER reject_retry BEFORE ${event} ON ${table} BEGIN SELECT RAISE(ABORT,'fixture write failure'); END`);
+    assert.equal((await h.post({action:'retry',expectedVersion:1})).status,503);
+    assert.deepEqual(h.run(),before);assert.deepEqual(item(h),beforeItem);assert.equal(h.audits().length,0);
+  }
+});
+test('retry preserves permanent failures and resumes eligible checkpoints with optional version',async t=>{
+  for (const runStatus of ['paused','completed_with_errors']) {
+    const h=await retryHarness(t,{runStatus});
+    const original=item(h);
+    insert(h.db.raw,'official_channel_media',{...h.db.raw.prepare("SELECT * FROM official_channel_media WHERE id='media_fixture'").get(),id:'permanent_media',source_file_id:'permanent-source'});
+    insert(h.db.raw,'drive_transfer_items',{...original,id:'permanent_fixture',media_id:'permanent_media',source_file_id:'permanent-source',retryable:0,last_error_code:'DRIVE_SOURCE_NOT_FOUND'});
+    const permanent=h.db.raw.prepare("SELECT * FROM drive_transfer_items WHERE id='permanent_fixture'").get();
+    h.db.raw.exec("UPDATE drive_transfer_items SET source_snapshot_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',source_revision_id='revision',source_content_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',last_error_code='DRIVE_RATE_LIMITED',lease_token='old',lease_claimed_at='old' WHERE id='item_fixture'");
+    assert.equal((await h.post({action:'retry'})).status,200);
+    assert.equal(item(h).status,'preflighted');assert.equal(item(h).last_error_code,null);assert.equal(item(h).lease_token,null);
+    assert.equal(item(h).attempt_count,original.attempt_count);assert.equal(item(h).transferred_bytes,original.transferred_bytes);
+    assert.deepEqual(h.db.raw.prepare("SELECT * FROM drive_transfer_items WHERE id='permanent_fixture'").get(),permanent);
+    assert.equal(h.run().status,'running');assert.equal(h.run().version,2);assert.equal(h.audits().length,1);
+  }
+});
+test('retry token failure leaves persisted controls unchanged',async t=>{
+  const h=await retryHarness(t,{tokenCheck:async()=>{throw new google.GoogleDriveTransferError('DRIVE_REAUTHORIZATION_REQUIRED','Reconnect Drive.',409);}});
+  const before=h.run(),beforeItem=item(h);
+  assert.equal((await h.post({action:'retry',expectedVersion:1})).status,409);
+  assert.deepEqual(h.run(),before);assert.deepEqual(item(h),beforeItem);assert.equal(h.audits().length,0);
+});
+
+test('retry cannot bypass a disconnected snapshot action gate',async t=>{
+  const h=await retryHarness(t,{connectionStatus:'reauthorization_required'});const before=h.run();
+  assert.equal((await (await h.get()).json()).run.actions.retry,false);
+  assert.equal((await h.post({action:'retry',expectedVersion:1})).status,409);
+  assert.deepEqual(h.run(),before);assert.equal(item(h).status,'failed');assert.equal(h.audits().length,0);
+});
+test('retry preflight conflict returns to waiting even with a complete source snapshot',async t=>{
+  const h=await retryHarness(t);
+  h.db.raw.prepare("UPDATE drive_transfer_items SET source_snapshot_sha256=?,source_revision_id='revision',source_content_sha256=?,last_error_code='DRIVE_SOURCE_PREFLIGHT_CONFLICT'").run('a'.repeat(64),'b'.repeat(64));
+  assert.equal((await h.post({action:'retry',expectedVersion:1})).status,200);
+  assert.equal(item(h).status,'waiting');assert.equal(item(h).last_error_code,null);assert.equal(item(h).source_snapshot_sha256,'a'.repeat(64));
 });
