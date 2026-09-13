@@ -44,16 +44,16 @@ async function databaseSnapshot(database:D1Database) {
     const group=groups[groups.length-1];
     if(group.length===4||new TextEncoder().encode([...group,sql].join(' UNION ALL ')).length>60000)groups.push([sql]);else group.push(sql);
   });
-  const budget=Math.floor(4194304/groups.length);
+  const budget=1048576; // Per-group cap; dense groups may use more than an equal share.
   const statements=groups.map(group=>session.prepare(`WITH rows AS (${group.join(' UNION ALL ')||"SELECT 0 AS table_id,'' AS encoded WHERE 0"}), limits AS (SELECT COUNT(*) n,COALESCE(SUM(length(CAST(encoded AS BLOB))),0) bytes FROM rows) SELECT n,bytes,CASE WHEN bytes<=${budget} AND n<=20000 THEN (SELECT json_group_array(json_array(table_id,json(encoded))) FROM rows) ELSE NULL END payload FROM limits`));
   statements.push(session.prepare(SCHEMA_SQL));
   const batch=await session.batch(statements);
   if(batch.some(result=>!result.success))throw Error('Snapshot batch failed');
   if(JSON.stringify(batch.at(-1)?.results)!==JSON.stringify(before.results))return reply({error:'Schema changed during capture'},409);
-  let total=0;
+  let total=0,totalBytes=0;
   for(const result of batch.slice(0,-1)) {
-    const record=result.results[0] as {n:number;payload:string|null};total+=record.n;
-    if(record.payload===null||total>20000)return reply({error:'Snapshot exceeds bounded export capacity'},422);
+    const record=result.results[0] as {n:number;bytes:number;payload:string|null};total+=record.n;totalBytes+=record.bytes;
+    if(record.payload===null||total>20000||totalBytes>8388608)return reply({error:'Snapshot exceeds bounded export capacity',group_bytes:record.bytes,group_limit:budget,total_rows:total,total_bytes:totalBytes},422);
     for(const [index,parts] of JSON.parse(record.payload) as [number,unknown[][]][])tables[index].rows.push(parts.flat());
   }
   return reply({format:'sqlite-typed-cells-v2',captured_at:new Date().toISOString(),schema:applicationSchema,tables,excluded_provider_internal:before.results.filter(s=>s.name.toLowerCase().startsWith('_cf_')).map(s=>s.name)});
