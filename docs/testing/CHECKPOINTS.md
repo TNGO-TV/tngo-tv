@@ -25,6 +25,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | AA8 | Academy & Accounts consolidated candidate/hosted handover | Reconciled route/method inventory, evidence layers, integration notices and prioritized next package | 49 routes reconciled; AA1–AA7 evidence consolidated; AA9 checkout return UI next; hosted gates remain open |
 | AA9 | Checkout return UI | Response ordering, malformed data, status/retry/polling and navigation | Two local P2 display fixes; 44 browser observations and full 48-file verifier passed; hosted/provider acceptance pending |
 | AA10 | Learner library UI | Empty/error/populated/account-specific composition and navigation | 21 browser observations and 48 test files passed; no application fix; hosted gates open |
+| AA11 | Enrollment action UI | Free/test-paid/access/unavailable and retry/navigation controls | 40 browser observations and 48 test files passed; no application fix; hosted gates open |
 
 ## Rules for each task
 

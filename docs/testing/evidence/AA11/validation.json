@@ -1,0 +1,25 @@
+{
+  "baseline": "6201368",
+  "site": {
+    "status": "active",
+    "latest_version_number": 78,
+    "provenance": "Task-entry metadata observation"
+  },
+  "browser": {
+    "passed": 40,
+    "failed": 0,
+    "provenance": "Current component; synthetic POST/router and locally fulfilled document navigations; no provider transaction"
+  },
+  "cloud_verify": {
+    "passed": true,
+    "test_files_passed": 48,
+    "lint_errors": 0,
+    "lint_warnings": 68
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa11.mjs": "95b089ae41216b5634207b1315981d5a072e69d1568bfa99e57476c78696af64",
+    "app/academy/enrollment-action.tsx": "9ad7543832164cc5ec110de2e0b9e71433439a4a1586599a5cacb5d674aa08f5"
+  },
+  "application_changed": false,
+  "deployed": false
+}
