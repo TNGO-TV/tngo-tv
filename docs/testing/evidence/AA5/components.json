@@ -1,0 +1,196 @@
+{
+  "provenance": "Current CourseStudio/Pricing/Paywall React components and owned CSS; isolated synthetic session and PATCH responses. No provider, database, payment or hosted authorization acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "check": "draft paid role controls: owner",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "draft paid role controls: brand_admin",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "draft paid role controls: brand_editor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "draft paid role controls: brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "locked price and owner paywall state: in_review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "locked price and owner paywall state: approved",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "locked price and owner paywall state: published",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "locked price and owner paywall state: archived",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "free draft with provider disabled",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "pricing 503 retains edits and exact cents",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "pricing 409 retains edits and exact cents",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "invalid amounts produce no mutation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "successful price save reloads session without checkout activation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "paid to free saves zero cents",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "matching saved test-checkout record displayed with provider disabled",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "mismatched checkout record displayed",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "paywall 503 preserves saved state and permits retry",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "paywall 409 preserves saved state and permits retry",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "successful paywall off/on retains price in fixture",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "draft paid role controls: owner",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "draft paid role controls: brand_admin",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "draft paid role controls: brand_editor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "draft paid role controls: brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "locked price and owner paywall state: in_review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "locked price and owner paywall state: approved",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "locked price and owner paywall state: published",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "locked price and owner paywall state: archived",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "free draft with provider disabled",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "pricing 503 retains edits and exact cents",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "pricing 409 retains edits and exact cents",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "invalid amounts produce no mutation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "successful price save reloads session without checkout activation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "paid to free saves zero cents",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "matching saved test-checkout record displayed with provider disabled",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "mismatched checkout record displayed",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "paywall 503 preserves saved state and permits retry",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "paywall 409 preserves saved state and permits retry",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "successful paywall off/on retains price in fixture",
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}
