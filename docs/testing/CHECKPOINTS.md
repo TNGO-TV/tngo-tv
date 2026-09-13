@@ -16,6 +16,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6-A | Accounts and testing coordination | Fresh provider/anonymous checks and normal account-holder acceptance; named lead/roster/time | Prechecks passed; human acceptance and coordination pending |
 | CP6-B | Production recovery, storage and alerts | Actual backup/media recovery evidence and owner alert rehearsal | Wiring healthy; recipient confirmed; backup/storage/alert delivery gates open |
 
+| CP6-C-PUBLIC | Public Experience owned route/evidence reconciliation | Ten routes mapped; unchanged CP2 evidence reused; current HTTP probe blocked; Central integration and hosted/player/device acceptance remain open | Documentation checkpoint complete; see HANDOFF-CP6-C-PUBLIC.md |
 
 ## Rules for each task
 
