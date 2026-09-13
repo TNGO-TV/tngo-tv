@@ -32,6 +32,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 
 | CP6-L-PUBLIC | Serialized sitemap/robots readiness | Seven focused cases and lint passed; actual framework response serialization verified; no application defect reproduced | Local evidence complete; hosted verification pending |
 
+| CP6-M-PUBLIC | Public page canonical metadata | Four missing canonical destinations and Watch title fixed; 19 focused cases and full verifier passed (286 tests) | Local validation complete; review noindex preserved |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.

@@ -137,3 +137,23 @@ test('Shooting Sports keeps valid local destinations and accurately labels plann
  assert.match(html,/Channel trailer coming soon/);assert.match(html,/Historical image; no TNGO coverage or affiliation implied/);
  assert.doesNotMatch(html,/<video|<iframe/);
 });
+
+for(const [file,path,title] of [
+ ['app/page.tsx','/','TNGO TV — Independent Firearms Media'],
+ ['app/watch/page.tsx','/watch','Watch Films | TNGO TV'],
+ ['app/creators/page.tsx','/creators','Creators & Studio | TNGO TV'],
+ ['app/shooting-sports/page.tsx','/shooting-sports','Shooting Sports | TNGO TV'],
+])test(`Public metadata serializes the canonical destination and review restrictions: ${path}`,async()=>{
+ const {MetadataHead,mergeMetadata,resolveModuleMetadata}=await import('../node_modules/vinext/dist/shims/metadata.js');
+ const root=await load('app/layout.tsx');const page=await load(file);
+ // Query values must not turn filter/tracking variants into separate canonical pages.
+ const metadata=mergeMetadata([root.metadata,await resolveModuleMetadata(page,{}, {channel:'hardy-rifles',utm_source:'fixture'})].filter(Boolean));
+ const html=renderToStaticMarkup(React.createElement(MetadataHead,{metadata}));
+ assert.ok(html.includes(`href="https://tngotv.com${path}"`),html);
+ assert.equal((html.match(/rel="canonical"/g)||[]).length,1);
+ assert.ok(html.includes(`<title>${title.replaceAll('&','&amp;')}</title>`),html);
+ assert.match(html,/<meta name="description" content="[^"]+"/);
+ assert.match(html,/<meta name="robots" content="noindex, nofollow, nocache"/);
+ assert.match(html,/<meta name="googlebot" content="noindex, nofollow, noimageindex"/);
+ assert.doesNotMatch(html,/utm_source|\?channel=/);
+});

@@ -5,6 +5,7 @@ import { AgeGateBoundary } from "../age-gate";
 import "../destination-visual.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shooting-sports" },
   title: "Shooting Sports | TNGO TV",
   description: "Competition. People. Perspective. The shooting sports channel taking shape on TNGO.",
 };

@@ -6,6 +6,7 @@ import { AgeGateBoundary } from "../age-gate";
 import "../destination-visual.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/creators" },
   title: "Creators & Studio | TNGO TV",
   description: "Films, courses and official channels. Bring your work to TNGO and enter your creator workspace.",
 };

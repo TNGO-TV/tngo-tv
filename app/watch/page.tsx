@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "../site-header";
 import { AgeGateBoundary } from "../age-gate";
@@ -5,6 +6,12 @@ import { HomeMediaPlayer } from "../home-media-player";
 import { OfficialMediaLibrary } from "../manufacturers/official-media-library";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
 import "../manufacturers/official-media-library.css";
+
+export const metadata: Metadata = {
+  title: "Watch Films | TNGO TV",
+  description: "Watch official brand films and explore published channels on TNGO TV.",
+  alternates: { canonical: "/watch" },
+};
 
 export const dynamic = "force-dynamic";
 export default async function WatchPage({ searchParams }: { searchParams: Promise<{ channel?: string }> }) {
