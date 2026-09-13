@@ -22,7 +22,7 @@ Carry CP1-01 through CP1-04 unchanged. Carry CP3-01 through CP3-05 from `CP3-ACA
 
 ## Additional work authorized in this task
 
-The owner explicitly requested that this task continue after CP3 for research on `https://www.akta.tech/`. Research follows the CP3 commit and will be saved separately as `docs/research/AKTA-FIT-20260913.md`. This authorizes research, not vendor contact, procurement, integration, media transfer or a deployment. CP4 does not start in this task.
+The owner explicitly requested that this task continue after CP3 for research on `https://www.akta.tech/`. CP3 was committed as `80e3f2c`. Research is complete and saved separately as `docs/research/AKTA-FIT-20260913.md`: conditional future broadcast fit, with content-policy clarification, commercial terms and integration evidence required before a pilot. This authorizes research, not vendor contact, procurement, integration, media transfer or a deployment. CP4 does not start in this task.
 
 ## Exact next development task
 
