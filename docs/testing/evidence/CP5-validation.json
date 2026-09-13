@@ -1,0 +1,105 @@
+{
+  "checkpoint": "CP5",
+  "observedAt": "2026-09-13T15:37:48.748399+00:00",
+  "baselineCommit": "c204f1450079b66cf7e389ae82689077cca71fe9",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "url": "https://tngotv.com",
+    "latestVersion": 74,
+    "status": "active",
+    "provenance": "Sites get_site and list_custom_domains read-only",
+    "ssl": "active",
+    "alternateDomain": {
+      "hostname": "tngo.tv",
+      "status": "pending",
+      "ssl": "pending_validation"
+    }
+  },
+  "database": {
+    "binding": "DB",
+    "overviewTablesReturned": 50,
+    "completeMigrationStateVerified": false,
+    "limitation": "Overview ends at editorial_decisions despite omitted_tables=0; no guessed table reads"
+  },
+  "scheduler": {
+    "provenance": "Read-only systemctl user show and last 24 journal lines for dedicated TNGO recovery services, 2026-09-13 around 15:32 UTC",
+    "timers": "both active/waiting",
+    "lastTriggerSast": "2026-09-13 17:31:12",
+    "serviceExitCodes": [
+      0,
+      0
+    ],
+    "recentHealth": {
+      "heartbeat": "recent",
+      "processing": 0,
+      "stalled": 0,
+      "failed": 0,
+      "uncertainSubmissions": 0,
+      "attention": 0,
+      "healthy": true
+    },
+    "recentPass": {
+      "checked": 0,
+      "ready": 0,
+      "processing": 0,
+      "deferred": 0,
+      "attention": 0,
+      "busy": false
+    },
+    "externalAlertDelivery": "unconfigured, not rehearsed"
+  },
+  "historicalR2": {
+    "provenance": "2026-09-11 provider-checks.json; reconciled without fresh object reads",
+    "catalogued": 41,
+    "present": 41,
+    "matchingSize": 41,
+    "bytes": 5007083732,
+    "recordedHashes": 38,
+    "hashesRecomputed": false,
+    "retentionVerified": false
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "linux",
+    "dependencies": "existing Linux install reused; lockfile unchanged",
+    "productionWrites": false,
+    "deployment": false,
+    "secretReads": false
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "siteIdentity": "passed",
+    "typecheck": "passed",
+    "lint": {
+      "errors": 0,
+      "warnings": 68
+    },
+    "productionBuild": "passed",
+    "testFilesPassed": 46,
+    "testFilesFailed": 0
+  },
+  "focused": {
+    "sixFileRun": "passed; sandbox runner reported file totals only",
+    "directCases": {
+      "media-recovery-health": 2,
+      "media-recovery.integration": 11,
+      "academy-media.integration": 15
+    },
+    "failures": 0
+  },
+  "restore": "CP5-restore.json",
+  "http": "CP5-http.json",
+  "gates": [
+    "CP1-01 through CP1-04",
+    "CP2 release verification",
+    "CP3-01 through CP3-05",
+    "CP4-01 through CP4-04",
+    "CP5-01 through CP5-04"
+  ],
+  "sourceSha256": {
+    "scripts/acceptance/cp5-restore.py": "044f09493c28832994895a43e1e65a8c7e6f68bc21b61451175b96f0a70fcc31",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  }
+}

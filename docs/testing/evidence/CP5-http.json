@@ -1,0 +1,111 @@
+{
+  "observedAt": "2026-09-13T15:34:54.600621+00:00",
+  "provenance": "Eight sequential curl GETs from current Linux VPS; region/network not established; no browser, playback or concurrency load",
+  "samples": [
+    {
+      "route": "/",
+      "sample": 1,
+      "exitCode": 0,
+      "http_code": 200,
+      "time_namelookup": 0.003044,
+      "time_connect": 0.003404,
+      "time_appconnect": 0.010113,
+      "time_starttransfer": 4.594322,
+      "time_total": 4.594813,
+      "size_download": 36521,
+      "ssl_verify_result": 0
+    },
+    {
+      "route": "/",
+      "sample": 2,
+      "exitCode": 0,
+      "http_code": 200,
+      "time_namelookup": 0.000694,
+      "time_connect": 0.001079,
+      "time_appconnect": 0.008606,
+      "time_starttransfer": 0.768422,
+      "time_total": 0.768892,
+      "size_download": 36521,
+      "ssl_verify_result": 0
+    },
+    {
+      "route": "/academy",
+      "sample": 1,
+      "exitCode": 0,
+      "http_code": 200,
+      "time_namelookup": 0.000552,
+      "time_connect": 0.00092,
+      "time_appconnect": 0.00603,
+      "time_starttransfer": 0.761957,
+      "time_total": 0.762063,
+      "size_download": 16186,
+      "ssl_verify_result": 0
+    },
+    {
+      "route": "/academy",
+      "sample": 2,
+      "exitCode": 0,
+      "http_code": 200,
+      "time_namelookup": 0.000741,
+      "time_connect": 0.001157,
+      "time_appconnect": 0.008716,
+      "time_starttransfer": 0.716634,
+      "time_total": 0.716739,
+      "size_download": 16186,
+      "ssl_verify_result": 0
+    },
+    {
+      "route": "/api/v1/channels/hardy/official-media",
+      "sample": 1,
+      "exitCode": 0,
+      "http_code": 404,
+      "time_namelookup": 0.000578,
+      "time_connect": 0.000917,
+      "time_appconnect": 0.006767,
+      "time_starttransfer": 0.056339,
+      "time_total": 0.056419,
+      "size_download": 29,
+      "ssl_verify_result": 0
+    },
+    {
+      "route": "/api/v1/channels/hardy/official-media",
+      "sample": 2,
+      "exitCode": 0,
+      "http_code": 404,
+      "time_namelookup": 0.000624,
+      "time_connect": 0.000902,
+      "time_appconnect": 0.006562,
+      "time_starttransfer": 0.044345,
+      "time_total": 0.044504,
+      "size_download": 29,
+      "ssl_verify_result": 0
+    },
+    {
+      "route": "/api/v1/channels/hardy-rifles/official-media",
+      "sample": 1,
+      "exitCode": 0,
+      "http_code": 200,
+      "time_namelookup": 0.000784,
+      "time_connect": 0.001212,
+      "time_appconnect": 0.008523,
+      "time_starttransfer": 3.759408,
+      "time_total": 3.759503,
+      "size_download": 14561,
+      "ssl_verify_result": 0
+    },
+    {
+      "route": "/api/v1/channels/hardy-rifles/official-media",
+      "sample": 2,
+      "exitCode": 0,
+      "http_code": 200,
+      "time_namelookup": 0.000669,
+      "time_connect": 0.001098,
+      "time_appconnect": 0.006694,
+      "time_starttransfer": 0.385705,
+      "time_total": 0.38581,
+      "size_download": 14561,
+      "ssl_verify_result": 0
+    }
+  ],
+  "samplingCorrection": "Initial hardy slug returned 404; repository data confirms hardy-rifles. Incorrect-slug samples retained, excluded from successful-route latency interpretation."
+}
