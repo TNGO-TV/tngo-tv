@@ -20,6 +20,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6-D-PUBLIC | Watch/library search and keyboard regression | Fixed displayed-title search and malformed-fragment crash; 11 isolated browser checks and complete verifier passed | Validated locally; Central release and hosted/device acceptance pending |
 | CP6-E-PUBLIC | Public contact/player mobile keyboard and text resize | Restored visible consent checkbox state; 21 isolated checks and complete verifier passed | Validated locally; physical browser and hosted acceptance remain open |
 | CP6-F-PUBLIC | Public player seek/mute/fullscreen and caption contract | Fixed fullscreen labels/focus boundary; 14 control checks, 11 regressions and complete verifier passed | Local validation complete; library caption contract and hosted/device gates open |
+| CP6-G-PUBLIC | Homepage/Watch public composition states | Six rendered-state regressions; catalogue retry and disabled hero links fixed; complete verifier passed | Local checkpoint complete; stop and continue in a new task per owner |
 
 ## Rules for each task
 
