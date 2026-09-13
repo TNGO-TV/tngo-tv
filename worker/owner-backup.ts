@@ -73,7 +73,7 @@ export async function ownerBackup(request:Request,env:OwnerBackupEnv):Promise<Re
     const reader=request.body?.getReader(),decoder=new TextDecoder();let body='',size=0;
     if(reader)while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>8192){await reader.cancel();return reply({error:'Request too large'},413);}body+=decoder.decode(part.value,{stream:true});}
     body+=decoder.decode();
-    const input=JSON.parse(body) as {action?:string;cursor?:string;key?:string;etag?:string;version?:string};
+    const input=JSON.parse(body) as {action?:string;cursor?:string;key?:string;etag?:string;version?:string;offset?:number;length?:number};
     switch(input.action) {
       case 'health':return reply({ok:true,read_only:true,expires_at:until});
       case 'runtime': {
@@ -89,10 +89,12 @@ export async function ownerBackup(request:Request,env:OwnerBackupEnv):Promise<Re
       }
       case 'object': {
         if(typeof input.key!=='string'||typeof input.etag!=='string'||typeof input.version!=='string')return reply({error:'Object identity required'},400);
-        const object=await env.BUCKET.get(input.key,{onlyIf:{etagMatches:input.etag}});
+        const offset=input.offset??0,length=input.length;
+        if(!Number.isSafeInteger(offset)||offset<0||(length!==undefined&&(!Number.isSafeInteger(length)||length<1||length>16777216)))return reply({error:'Invalid byte range'},400);
+        const object=await env.BUCKET.get(input.key,{onlyIf:{etagMatches:input.etag},...(length!==undefined?{range:{offset,length}}:{})});
         if(!object)return reply({error:'Object missing'},404);
         if(!('body' in object)||object.version!==input.version)return reply({error:'Object changed'},412);
-        return new Response(object.body,{headers:{...PRIVATE_HEADERS,'content-type':'application/octet-stream','content-length':String(object.size),'x-backup-version':object.version,'x-backup-etag':object.etag}});
+        return new Response(object.body,{headers:{...PRIVATE_HEADERS,'content-type':'application/octet-stream','content-length':String(object.range && 'length' in object.range ? object.range.length??object.size : object.size),'x-backup-offset':String(object.range && 'offset' in object.range ? object.range.offset??0 : 0),'x-backup-version':object.version,'x-backup-etag':object.etag}});
       }
       default:return reply({error:'Unknown backup action'},400);
     }
