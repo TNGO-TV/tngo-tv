@@ -14,6 +14,7 @@ try {
  await db.exec("CREATE TABLE edge(id INTEGER PRIMARY KEY AUTOINCREMENT,n INTEGER,b BLOB,txt TEXT,g TEXT GENERATED ALWAYS AS(txt||'!') STORED);INSERT INTO edge(id,n,b,txt) VALUES(71,9223372036854775807,X'00FF','fixture')");
  for(let i=0;i<30;i++)await db.exec('CREATE TABLE wide'+i+'('+Array.from({length:45},(_,j)=>'c'+j+' TEXT').join(',')+')');
  await db.prepare('INSERT INTO edge(txt) VALUES(?)').bind('x'.repeat(300000)).run();
+ await db.exec('ANALYZE');
  const call=body=>runtime.dispatchFetch('https://fixture.invalid/api/internal/owner-backup',{method:'POST',headers:{'x-owner-backup-token':token},body:JSON.stringify(body)});
  const response=await call({action:'database'});assert.equal(response.status,200);const snapshot=await response.json();assert.equal(snapshot.tables.length,32);
  const directory=mkdtempSync(join(tmpdir(),'tngo-recovery-fixture-'));writeFileSync(join(directory,'snapshot.json'),JSON.stringify(snapshot));
