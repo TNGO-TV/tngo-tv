@@ -1,0 +1,116 @@
+{
+  "provenance": "Current Academy layout component/CSS with intercepted synthetic APIs. Existing logo supplied only for fixture preview. No upload or successful publication request; successful draft persistence is in-memory, not database or hosted acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "check": "owner-only load denial 401",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "owner-only load denial 403",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "empty private editor requires artwork",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "all seven empty slot forms selectable",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "slot switch initializes selected record and resets publication approval",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "editing existing artwork requires renewed rights confirmation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "save 503 retains input and unchanged retry payload",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "save 409 retains input and unchanged retry payload",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "save 403 retains input and unchanged retry payload",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "rejected unconfirmed publish retains input; no activation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "successful private draft fixture reloads updated record and clears consent",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "owner-only load denial 401",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "owner-only load denial 403",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "empty private editor requires artwork",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "all seven empty slot forms selectable",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "slot switch initializes selected record and resets publication approval",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "editing existing artwork requires renewed rights confirmation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "save 503 retains input and unchanged retry payload",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "save 409 retains input and unchanged retry payload",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "save 403 retains input and unchanged retry payload",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "rejected unconfirmed publish retains input; no activation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "successful private draft fixture reloads updated record and clears consent",
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}
