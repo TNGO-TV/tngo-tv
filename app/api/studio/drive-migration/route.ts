@@ -1407,6 +1407,8 @@ async function finalizeRunStatus() {
   const failed = Number(counts?.failed ?? 0);
   const active = Number(counts?.active ?? 0);
   const now = new Date().toISOString();
+  // The read chooses a candidate transition; each terminal write rechecks the
+  // current ledger so concurrent work cannot be finalized from stale totals.
   if (total === FOUNDING_DRIVE_PENDING_COUNT && archived === total) {
     await db
       .prepare(`
@@ -1414,8 +1416,13 @@ async function finalizeRunStatus() {
         SET status = 'completed', completed_at = COALESCE(completed_at, ?),
             last_checkpoint_at = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND status = 'running'
+          AND (SELECT COUNT(*) FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id) = ?
+          AND NOT EXISTS (
+            SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id
+              AND status NOT IN ('archived_private', 'rights_hold')
+          )
       `)
-      .bind(now, now, now, FOUNDING_DRIVE_RUN_ID)
+      .bind(now, now, now, FOUNDING_DRIVE_RUN_ID, FOUNDING_DRIVE_PENDING_COUNT)
       .run();
   } else if (active === 0 && failed > 0) {
     await db
@@ -1424,6 +1431,13 @@ async function finalizeRunStatus() {
         SET status = 'completed_with_errors', completed_at = ?,
             last_checkpoint_at = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND status = 'running'
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id AND status = 'failed'
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id
+              AND status IN ('waiting', 'preflighted', 'initializing', 'transferring', 'completing', 'verifying')
+          )
       `)
       .bind(now, now, now, FOUNDING_DRIVE_RUN_ID)
       .run();

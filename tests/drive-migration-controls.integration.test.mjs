@@ -657,3 +657,46 @@ test('attachment checkpoint write failure preserves recorded identity for recove
   const h=await attachHarness(t);h.db.raw.exec("CREATE TRIGGER reject_attachment BEFORE UPDATE ON drive_transfer_items WHEN NEW.status='rights_hold' BEGIN SELECT RAISE(ABORT,'fixture checkpoint failure'); END");
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).sha256,'b'.repeat(64));assert.equal(item(h).hashed_bytes,100);assert.equal(item(h).lease_token,null);
 });
+
+async function finalRunHarness(t,full=true) {
+  const h=await identityHarness(t);assert.equal((await h.post({action:'advance'})).status,200);
+  h.db.raw.exec("UPDATE drive_transfer_items SET status='rights_hold',retryable=0");
+  if(full) {
+    const originalItem=item(h),originalMedia=mediaRow(h);
+    for(let n=1;n<domain.FOUNDING_DRIVE_PENDING_COUNT;n++) {
+      const mediaId=`final_media_${n}`,sourceId=`final_source_${n}`;
+      insert(h.db.raw,'official_channel_media',{...originalMedia,id:mediaId,source_file_id:sourceId});
+      insert(h.db.raw,'drive_transfer_items',{...originalItem,id:`final_item_${n}`,media_id:mediaId,source_file_id:sourceId,upload_id:null});
+    }
+    h.db.raw.prepare('UPDATE drive_transfer_runs SET total_items=?,total_bytes=?').run(domain.FOUNDING_DRIVE_PENDING_COUNT,domain.FOUNDING_DRIVE_PENDING_COUNT*100);
+  }
+  return h;
+}
+test('finalization completes only a full canonical-count archive ledger and remains idempotent',async t=>{
+  const h=await finalRunHarness(t);assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(h.run().status,'completed');assert.ok(h.run().completed_at);const before=h.run();
+  assert.equal((await h.post({action:'advance'})).status,200);assert.deepEqual(h.run(),before);assert.equal(mediaRow(h).release_status,'draft_only');
+});
+test('finalization does not complete an undersized archived ledger',async t=>{
+  const h=await finalRunHarness(t,false);assert.equal((await h.post({action:'advance'})).status,200);assert.equal(h.run().status,'running');assert.equal(h.run().completed_at,null);
+});
+test('finalization records completed-with-errors only when no active items remain',async t=>{
+  const h=await partHarness(t);h.db.raw.exec("UPDATE drive_transfer_items SET status='failed'");
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(h.run().status,'completed_with_errors');assert.ok(h.run().completed_at);
+  const before=h.run();assert.equal((await h.post({action:'advance'})).status,200);assert.deepEqual(h.run(),before);
+});
+test('finalization cannot use stale failure totals after an item becomes active',async t=>{
+  const h=await partHarness(t);h.db.raw.exec("UPDATE drive_transfer_items SET status='failed'");const prepare=h.db.prepare.bind(h.db);
+  h.db.prepare=sql=>{if(sql.includes("SET status = 'completed_with_errors'"))h.db.raw.exec("UPDATE drive_transfer_items SET status='waiting'");return prepare(sql);};
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(h.run().status,'running');assert.equal(h.run().completed_at,null);
+});
+test('finalization cannot use stale archive totals after an item fails',async t=>{
+  const h=await finalRunHarness(t);const prepare=h.db.prepare.bind(h.db);
+  h.db.prepare=sql=>{if(sql.includes("SET status = 'completed',"))h.db.raw.exec("UPDATE drive_transfer_items SET status='failed' WHERE id='item_fixture'");return prepare(sql);};
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(h.run().status,'running');assert.equal(h.run().completed_at,null);
+});
+test('finalization preserves a pause issued before its terminal write',async t=>{
+  const h=await finalRunHarness(t);const prepare=h.db.prepare.bind(h.db);
+  h.db.prepare=sql=>{if(sql.includes("SET status = 'completed',"))h.db.raw.exec("UPDATE drive_transfer_runs SET status='paused',version=version+1");return prepare(sql);};
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(h.run().status,'paused');assert.equal(h.run().completed_at,null);assert.equal(h.run().version,2);
+});
