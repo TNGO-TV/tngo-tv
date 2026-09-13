@@ -1,0 +1,61 @@
+{
+  "checkpoint": "CP6-I-PUBLIC",
+  "observedAt": "2026-09-13T20:45:13.390031+00:00",
+  "baselineCommit": "941b77c53d48f2c534f6c8254be2ea32f4522b83",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latestVersionNumber": 78,
+    "status": "active",
+    "provenance": "Fresh read-only Sites metadata; not hosted route acceptance"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "testSummary": [
+      "# tests 277",
+      "# pass 277",
+      "# fail 0",
+      "# skipped 0"
+    ],
+    "logSha256": "d1f7385d2e35b7c6a3a784f7ba9c9889a677cec7d076664022566a041a5d8290",
+    "subsequentHarnessOnlyChange": "Added read-only local Git baseline loading; targeted ESLint and final same-harness before/after browser runs passed as expected. Application/test source unchanged after verifier."
+  },
+  "navigation": {
+    "script": "scripts/acceptance/hardy-navigation.mjs",
+    "checks": 22,
+    "baselinePass": 10,
+    "baselineFail": 12,
+    "finalPass": 22,
+    "finalFail": 0,
+    "provenance": "Actual Hardy page/library and styles in isolated Chromium at 1440/390px. Fixture catalogue, substituted Next Link and contact/social shell. Loading/error/empty/populated/search/section filter anchors, keyboard scroll and horizontal overflow. No provider or hosted checks."
+  },
+  "playerRegression": {
+    "script": "scripts/acceptance/public-player.mjs",
+    "firstPass": 10,
+    "firstFail": 1,
+    "firstFailure": "Escape closes and returns to original film",
+    "repeatPass": 11,
+    "repeatFail": 0,
+    "limitation": "First immediate focus assertion failed; unchanged repeat passed. Focus restoration is scheduled with requestAnimationFrame; timing flake suspected, not proven. Both reports retained; no focus code change in this checkpoint."
+  },
+  "sourceSha256": {
+    "app/manufacturers/hardy-rifles/page.tsx": "5ba85eb00034afbf0e3d04bf814caeb0459d13e9af928e43921a757cb4031b23",
+    "app/manufacturers/official-media-library.tsx": "4a8754d2b055f204213fdbb4e737284b7b165c7e7123af9d7d7628443c749c32",
+    "tests/hardy-channel.test.mjs": "f46d6aad60297fe44479ac954d57a65824891a502f294cba26daed8dd0d31476",
+    "scripts/acceptance/hardy-navigation.mjs": "4c49b897719a2324d00ba59bda71cf52a30d4da32c1c2e54b993cbc74f3c0562",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "existingEvidenceReused": [
+    "CP2 route navigation with original limitations",
+    "CP6-D/E/F player/mobile/caption evidence",
+    "CP6-G/H page composition evidence"
+  ],
+  "publicComponentContractChange": "Optional showHardyJourney prop on owned OfficialMediaLibrary; only Hardy page opts in. No API or cross-owner schema changes.",
+  "deploymentPerformed": false,
+  "productionWrites": false
+}

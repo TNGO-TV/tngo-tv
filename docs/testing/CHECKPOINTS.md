@@ -24,6 +24,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 
 | CP6-H-PUBLIC | Manufacturer directory and brand-page composition/navigation | Fixed misleading empty/outage search state; six added rendered-state checks; complete verifier passed (277 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
 
+| CP6-I-PUBLIC | Hardy collection navigation | Permanent hero destination and visible-section journey links; 22 isolated browser checks; full verifier passed (277 tests) | Local checkpoint complete; Central release and hosted/device acceptance pending |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.

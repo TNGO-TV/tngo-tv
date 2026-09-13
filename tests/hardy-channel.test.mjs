@@ -10,9 +10,11 @@ test("Hardy official channel contains required provenance and journeys", async (
   assert.doesNotMatch(source, /Hardy Rifles’s official channel/);
   assert.match(source, /<h1>HARDY RIFLES\.<\/h1>/);
   assert.match(source, /OfficialMediaLibrary/);
-  assert.match(source, /Meet the line up/);
-  assert.match(source, /How it’s made/);
-  assert.match(source, /Class Hardy/);
+  const library = await readFile(new URL("../app/manufacturers/official-media-library.tsx", import.meta.url), "utf8");
+  assert.match(source, /showHardyJourney/);
+  assert.match(library, /Meet the line up/);
+  assert.match(library, /How it’s made/);
+  assert.match(library, /Class Hardy/);
   assert.match(source, /Contact Hardy/);
   assert.match(source, /hardy-logo-white\.png/);
   assert.doesNotMatch(source, /<video|autoPlay|autoplay/);

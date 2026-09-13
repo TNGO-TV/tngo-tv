@@ -21,18 +21,11 @@ export default function HardyChannel() {
           <p className="hardyKicker">THE HARDY STANDARD · NEW ZEALAND</p>
           <h1>HARDY RIFLES.</h1>
           <p className="hardyLead">Rifles, precision engineering and field stories. From Hardy Rifles’ official channel.</p>
-          <div className="hardyHeroActions"><a className="hardyPrimaryAction" href="#meet-the-line-up">▶ Watch the films</a><a href="#hardy-contact">Contact Hardy</a></div>
+          <div className="hardyHeroActions"><a className="hardyPrimaryAction" href="#hardy-films">▶ Watch the films</a><a href="#hardy-contact">Contact Hardy</a></div>
         </div>
       </section>
 
-      <nav className="hardyJourney" aria-label="Explore Hardy films by collection">
-        <a href="#meet-the-line-up"><span>01</span><b>Meet the line up</b><small>Rifles, walk-throughs and introductions</small></a>
-        <a href="#how-it-s-made"><span>02</span><b>How it’s made</b><small>Receivers, barrels and precision engineering</small></a>
-        <a href="#class-hardy"><span>03</span><b>Class Hardy</b><small>Knowledge, field stories and owner education</small></a>
-        <a href="#hardy-contact"><span>04</span><b>Contact Hardy</b><small>Send an enquiry to the official channel team</small></a>
-      </nav>
-
-      <OfficialMediaLibrary slug="hardy-rifles" brandName="Hardy Rifles" disclosure={hardyChannel.officialChannelDisclosure} />
+      <div id="hardy-films"><OfficialMediaLibrary slug="hardy-rifles" brandName="Hardy Rifles" disclosure={hardyChannel.officialChannelDisclosure} showHardyJourney /></div>
       <BrandSocialLinks slug="hardy-rifles" brandName="Hardy Rifles" />
 
       <div id="hardy-contact">

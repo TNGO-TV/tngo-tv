@@ -37,10 +37,12 @@ export function OfficialMediaLibrary({
   slug,
   brandName,
   disclosure,
+  showHardyJourney = false,
 }: {
   slug: string;
   brandName: string;
   disclosure: string;
+  showHardyJourney?: boolean;
 }) {
   const [libraryAttempt, setLibraryAttempt] = useState(0);
   const [query, setQuery] = useState("");
@@ -289,6 +291,17 @@ export function OfficialMediaLibrary({
   const nextFilm = currentIndex >= 0 ? viewingQueue[currentIndex + 1] : undefined;
 
   return (
+    <>
+      {showHardyJourney && slug === "hardy-rifles" && <nav className="hardyJourney" aria-label="Explore Hardy films by collection">
+        {[
+          { title: "Meet the line up", description: "Rifles, walk-throughs and introductions" },
+          { title: "How it’s made", description: "Receivers, barrels and precision engineering" },
+          { title: "Class Hardy", description: "Knowledge, field stories and owner education" },
+        ].map(({ title, description }, index) => videoSections.some(([section]) => section === title) && (
+          <a href={`#${sectionId(title)}`} key={title}><span>{String(index + 1).padStart(2, "0")}</span><b>{title}</b><small>{description}</small></a>
+        ))}
+        <a href="#hardy-contact"><span>04</span><b>Contact Hardy</b><small>Send an enquiry to the official channel team</small></a>
+      </nav>}
     <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
       <div className="officialLibraryHead">
         <div>
@@ -509,6 +522,7 @@ export function OfficialMediaLibrary({
         </div>
       )}
     </section>
+    </>
   );
 }
 
