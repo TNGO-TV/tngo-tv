@@ -1,0 +1,115 @@
+{
+  "checkpoint": "CP3",
+  "observedAt": "2026-09-13T13:13:35.718772+00:00",
+  "baselineCommit": "d4347462bdab9282994a77fdabad48f4c620bcc1",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "url": "https://tngotv.com",
+    "latestVersion": 74,
+    "provenance": "Sites get_site, read-only"
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "linux",
+    "dependencies": "existing Linux install reused; package-lock unchanged",
+    "fixture": "fresh in-memory SQLite per case, foreign_keys ON, all drizzle SQL migrations; transactional D1 adapter",
+    "productionWrites": false,
+    "deployments": false,
+    "realStripeCalls": false,
+    "realStreamCalls": false,
+    "realR2Calls": false,
+    "newBrowserAcceptance": false
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "siteIdentity": "passed",
+    "typecheck": "passed",
+    "lint": {
+      "errors": 0,
+      "warnings": 68
+    },
+    "productionBuild": "passed",
+    "tests": {
+      "passedFiles": 45,
+      "failedFiles": 0,
+      "files": [
+        "tests/academy-covers.integration.test.mjs",
+        "tests/academy-layout-templates.test.mjs",
+        "tests/academy-lifecycle.integration.test.mjs",
+        "tests/academy-media.integration.test.mjs",
+        "tests/academy-moderation.integration.test.mjs",
+        "tests/academy-paywall.integration.test.mjs",
+        "tests/academy-pricing.integration.test.mjs",
+        "tests/brand-access.test.mjs",
+        "tests/broadcast-routes.integration.test.mjs",
+        "tests/broadcast-studio.test.mjs",
+        "tests/clerk-browser-bundle.test.mjs",
+        "tests/clerk-customer.integration.test.mjs",
+        "tests/cloud-development.test.mjs",
+        "tests/drive-intake-policy.test.mjs",
+        "tests/drive-migration-auto-retry.test.mjs",
+        "tests/hardy-channel.test.mjs",
+        "tests/homepage.integration.test.mjs",
+        "tests/media-card-label-cleanup.test.mjs",
+        "tests/media-recovery-health.test.mjs",
+        "tests/media-recovery.integration.test.mjs",
+        "tests/public-film-release.test.mjs",
+        "tests/r2-multipart-completion.test.mjs",
+        "tests/release-readiness.test.mjs",
+        "tests/rendered-html.test.mjs",
+        "tests/sitemap.integration.test.mjs",
+        "tests/version-11.test.mjs",
+        "tests/version-12-stream-state.test.mjs",
+        "tests/version-12.test.mjs",
+        "tests/version-25-security.test.mjs",
+        "tests/version-29-brand-studio.test.mjs",
+        "tests/version-30-upload.test.mjs",
+        "tests/version-34-channel-disclosures.test.mjs",
+        "tests/version-35-media-review.test.mjs",
+        "tests/version-37-drive-transfer.test.mjs",
+        "tests/version-42-channel-studio.test.mjs",
+        "tests/version-43-stream-direct-upload.test.mjs",
+        "tests/version-44-private-studio-playback.test.mjs",
+        "tests/version-47-private-stream-batch.test.mjs",
+        "tests/version-48-academy-cas.test.mjs",
+        "tests/version-48-academy-learner-ui.test.mjs",
+        "tests/version-48-academy-learner.test.mjs",
+        "tests/version-48-academy-marketing.test.mjs",
+        "tests/version-48-academy-schema.test.mjs",
+        "tests/version-48-academy-ui.test.mjs",
+        "tests/version-49-academy-stripe.test.mjs"
+      ]
+    },
+    "warnings": [
+      "SQLite experimental in focused direct test runs",
+      "Existing punycode deprecation and large build chunk warnings"
+    ],
+    "initialAttempt": "lint rejected a new test variable named module; renamed courseModule; complete verifier rerun passed"
+  },
+  "focusedChecks": {
+    "academy-lifecycle.integration.test.mjs": {
+      "passed": 2,
+      "cases": [
+        "Free actual-handler creation, editing, curriculum, requested changes, resubmission, approval, explicit release",
+        "Paid same lifecycle with required mocked-provider test-commerce activation"
+      ]
+    },
+    "academy-paywall.integration.test.mjs": {
+      "passed": 5,
+      "cases": [
+        "Checkout, payment, article/library, progress, refund and repurchase",
+        "Dispute and withdrawn class deny access",
+        "Paywall off/on, free enrollment, upgrade and purchaser retention",
+        "Delayed unpaid payment, async success/failure and expired retry",
+        "Wrong amount blocked; progress idempotency, conflicting/stale/backward/invalid writes and completion"
+      ]
+    }
+  },
+  "limitations": [
+    "Identity helpers and Stripe/Stream/R2 are fixtures, not real provider acceptance",
+    "CP1-01 through CP1-04 carried forward",
+    "CP3-01 through CP3-05 in CP3-ACADEMY.md remain open",
+    "Durable percent progress is not exact cross-session playback-time resume"
+  ]
+}
