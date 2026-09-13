@@ -51,7 +51,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept,uploadComplete,archiveVerify,bucketHead}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept,uploadComplete,archiveVerify,bucketHead,archiveAttach}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -78,7 +78,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
     foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId,mimeType:'video/mp4',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
     getMediaBucket:bucketHead ? ()=>({head:bucketHead}) : forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:rangeRead ?? forbidden,
-    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:partAccept ?? forbidden,completeMediaUpload:uploadComplete ?? forbidden,verifyMediaArchive:archiveVerify ?? forbidden,attachMediaArchive:forbidden,
+    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:partAccept ?? forbidden,completeMediaUpload:uploadComplete ?? forbidden,verifyMediaArchive:archiveVerify ?? forbidden,attachMediaArchive:archiveAttach ?? forbidden,
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
   t.after(()=>assert.equal(providerCalls,0));
@@ -626,4 +626,34 @@ test('archive identity audit failure rolls back all identity hashes',async t=>{
 test('archive identity stale lease cannot update any identity evidence',async t=>{
   let h;h=await identityHarness(t,{bucketHead:async()=>{h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner'");return headFixture(h);}});const before=h.run();
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).sha256,null);assert.equal(assetRow(h).sha256,null);assert.equal(uploadRow(h).client_sha256,null);assert.equal(identityAudits(h).length,0);assert.deepEqual(h.run(),before);
+});
+
+async function attachHarness(t,options={}) {
+  const h=await identityHarness(t,{archiveAttach:async()=>Response.json({ok:true}),...options});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).sha256,'b'.repeat(64));return h;
+}
+test('attachment adapter success records a rights hold without automatic publication',async t=>{
+  const h=await attachHarness(t,{archiveAttach:async(request,context)=>{
+    assert.deepEqual(await context.params,{mediaId:'media_fixture'});assert.deepEqual(await request.json(),{uploadId:'upload_fixture'});return Response.json({ok:true});
+  }});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'rights_hold');assert.equal(item(h).retryable,0);
+  assert.equal(mediaRow(h).release_status,'draft_only');assert.equal(mediaRow(h).automatic_publish,0);assert.equal(mediaRow(h).automatic_syndication,0);
+});
+test('attachment adapter errors and malformed responses do not claim a rights hold',async t=>{
+  for(const response of [()=>Response.json({error:'UPLOAD_BUSY'},{status:409}),()=>Response.json(null)]) {
+    const h=await attachHarness(t,{archiveAttach:async()=>response()});assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).status,'failed');assert.equal(item(h).sha256,'b'.repeat(64));assert.equal(item(h).hashed_bytes,100);
+  }
+});
+test('attachment stale lease preserves newer state and run decision',async t=>{
+  let h;h=await attachHarness(t,{archiveAttach:async()=>{h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner'");return Response.json({ok:true});}});const before=h.run();
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'verifying');assert.equal(item(h).lease_token,'new-owner');assert.deepEqual(h.run(),before);
+});
+test('attachment checkpoint requires full verified-byte evidence',async t=>{
+  const h=await attachHarness(t);h.db.raw.exec('UPDATE drive_transfer_items SET hashed_bytes=0');
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).last_error_code,'DRIVE_ARCHIVE_STATE_INVALID');assert.equal(item(h).hashed_bytes,0);
+});
+test('attachment checkpoint write failure preserves recorded identity for recovery',async t=>{
+  const h=await attachHarness(t);h.db.raw.exec("CREATE TRIGGER reject_attachment BEFORE UPDATE ON drive_transfer_items WHEN NEW.status='rights_hold' BEGIN SELECT RAISE(ABORT,'fixture checkpoint failure'); END");
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).sha256,'b'.repeat(64));assert.equal(item(h).hashed_bytes,100);assert.equal(item(h).lease_token,null);
 });

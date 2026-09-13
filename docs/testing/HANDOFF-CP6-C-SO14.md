@@ -1,6 +1,6 @@
 # CP6-C-SO14 — Archive verification adapter acceptance
 
-Completed from clean `474ec459cb03684d5170704499e941214c8b728d` on `codex/tngo-studios-operations`. Resolve the checkpoint commit with `git log -1 --format=%H -- docs/testing/HANDOFF-CP6-C-SO14.md`. The user authorized three checkpoints in this task; each has a separate validated commit and handoff.
+Completed from clean `474ec459cb03684d5170704499e941214c8b728d` on `codex/tngo-studios-operations`. Resolve the checkpoint commit with `git log -1 --format=%H -- docs/testing/HANDOFF-CP6-C-SO14.md`. The user authorized five checkpoints in this task; each has a separate validated commit and handoff.
 
 ## Result and evidence
 

@@ -2,7 +2,7 @@
   "checkpoint": "CP6-C-SO13",
   "baseline_commit": "84bb48edbac1f41ae127656ddea8bba37a04d6ec",
   "site": {
-    "provenance": "Read-only Sites get_site at three-checkpoint task start",
+    "provenance": "Read-only Sites get_site at multi-checkpoint task start",
     "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
     "status": "active",
     "latest_version_number": 78

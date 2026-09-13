@@ -1,6 +1,6 @@
 # CP6-C-SO15 — Archive identity transaction consistency
 
-Completed from clean `c949cf9373f3b3271cccdb1ff00de819711a6fcb` on `codex/tngo-studios-operations`. Resolve the checkpoint commit with `git log -1 --format=%H -- docs/testing/HANDOFF-CP6-C-SO15.md`. The user authorized three checkpoints in this task; each has a separate validated commit and handoff.
+Completed from clean `c949cf9373f3b3271cccdb1ff00de819711a6fcb` on `codex/tngo-studios-operations`. Resolve the checkpoint commit with `git log -1 --format=%H -- docs/testing/HANDOFF-CP6-C-SO15.md`. The user authorized five checkpoints in this task; each has a separate validated commit and handoff.
 
 ## Result and evidence
 

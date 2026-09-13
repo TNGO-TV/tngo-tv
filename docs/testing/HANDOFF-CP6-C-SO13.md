@@ -1,6 +1,6 @@
 # CP6-C-SO13 — Completion adapter acceptance
 
-Completed from clean `84bb48edbac1f41ae127656ddea8bba37a04d6ec` on `codex/tngo-studios-operations`. Resolve the checkpoint commit with `git log -1 --format=%H -- docs/testing/HANDOFF-CP6-C-SO13.md`. The user authorized three checkpoints in this task; each has a separate validated commit and handoff.
+Completed from clean `84bb48edbac1f41ae127656ddea8bba37a04d6ec` on `codex/tngo-studios-operations`. Resolve the checkpoint commit with `git log -1 --format=%H -- docs/testing/HANDOFF-CP6-C-SO13.md`. The user authorized five checkpoints in this task; each has a separate validated commit and handoff.
 
 ## Result and evidence
 
