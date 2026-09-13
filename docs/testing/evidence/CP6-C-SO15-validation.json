@@ -1,0 +1,40 @@
+{
+  "checkpoint": "CP6-C-SO15",
+  "baseline_commit": "c949cf9373f3b3271cccdb1ff00de819711a6fcb",
+  "site": {
+    "provenance": "Read-only Sites get_site at three-checkpoint task start",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78
+  },
+  "environment": {
+    "node": "22.22.1 Linux",
+    "dependencies": "Existing locked installation; package files unchanged",
+    "provenance": "Actual POST/recordValidatedArchiveIdentity, real source/hash helpers, migrated SQLite, synthetic R2 head and preverified part ledger. No object download, R2 access or actual rehash. The initial ledger test tried to mutate immutable evidence; corrected to seed invalid fixtures at insertion without disabling guards."
+  },
+  "findings": "Fixed SO15-F01 (P2): asset/upload eligibility conflicts allowed the item hash, other target hashes and a success audit to commit before the handler reported mismatch. The first transactional item update now requires all asset/upload identity targets to be eligible; downstream writes/audit depend on that accepted item pin. Seven tests cover successful identity recording, object-generation mismatch, ordered part evidence, asset conflicts, upload eligibility changes, audit rollback and stale leases.",
+  "focused": "After fixture correction: 73 controls, 71 passed and 2 failed before fix. Final 73 passed; full verifier passed.",
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed with existing warnings",
+    "production_build": "passed with existing warnings",
+    "tests": 365,
+    "passed": 365,
+    "failed": 0,
+    "log_sha256": "d824846a379d170234ec6fe1f2e9f26d610df35963a97ea41428b68e3046eafd"
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "ab6d5ef273a4fd630a036f5ad7a462ca45866068adfab16b4b6aaf6ee1dd171f",
+    "tests/drive-migration-controls.integration.test.mjs": "d9cf2e66c55eb0cad9673b1e0e292dc619db295f0547c5650e3c313232fbe404"
+  },
+  "source_boundary": "recordValidatedArchiveIdentity first item-update eligibility/bindings only; tests and checkpoint documents",
+  "limitations": "Synthetic head/verified-part evidence does not establish real R2 content integrity or hosted D1 atomicity. A mismatch remains a failed item; the fix prevents partial identity and success-audit evidence. No publication or storage calls.",
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "imports_restarted": false,
+  "publication": false,
+  "external_messages": false
+}

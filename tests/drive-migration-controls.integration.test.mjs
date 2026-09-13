@@ -51,7 +51,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept,uploadComplete,archiveVerify}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept,uploadComplete,archiveVerify,bucketHead}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -77,7 +77,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     },
     googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
     foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId,mimeType:'video/mp4',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
-    getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:rangeRead ?? forbidden,
+    getMediaBucket:bucketHead ? ()=>({head:bucketHead}) : forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:rangeRead ?? forbidden,
     createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:partAccept ?? forbidden,completeMediaUpload:uploadComplete ?? forbidden,verifyMediaArchive:archiveVerify ?? forbidden,attachMediaArchive:forbidden,
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
@@ -577,4 +577,53 @@ test('verification superseded lease leaves newer state and run unchanged',async 
 test('verification checkpoint DB failure remains a retryable unverified item',async t=>{
   const h=await verifyHarness(t);h.db.raw.exec("CREATE TRIGGER reject_verify BEFORE UPDATE ON drive_transfer_items WHEN NEW.status='verifying' BEGIN SELECT RAISE(ABORT,'fixture checkpoint failure'); END");
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).retryable,1);assert.equal(item(h).sha256,null);assert.equal(item(h).lease_token,null);
+});
+
+const assetRow=h=>h.db.raw.prepare("SELECT * FROM media_assets WHERE id='asset_fixture'").get();
+const identityAudits=h=>h.db.raw.prepare("SELECT * FROM audit_events WHERE action='drive_transfer.archive_identity_recorded'").all();
+function headFixture(h,overrides={}) {
+  return {size:100,etag:'etag-fixture',version:'object-fixture',httpMetadata:{contentType:'video/mp4'},customMetadata:{organization:'org_tngo',channel:item(h).channel_id,asset:'asset_fixture',targetMedia:'media_fixture'},...overrides};
+}
+async function identityHarness(t,options={},partOverrides={}) {
+  let h;h=await partHarness(t,{bucketHead:async()=>headFixture(h),...options},{status:'archive_validated',archive_verification_status:'verified',archive_etag:'etag-fixture'});
+  const manifest=await cryptoHelpers.sha256Hex(JSON.stringify([{partNumber:1,sha256:'a'.repeat(64),byteSize:100}]));
+  h.db.raw.prepare("UPDATE media_uploads SET integrity_manifest_sha256=?").run(manifest);
+  h.db.raw.exec("UPDATE media_assets SET status='archive_validated'; UPDATE drive_transfer_items SET status='verifying',archive_object_version='object-fixture',transferred_bytes=100");
+  insert(h.db.raw,'media_upload_parts',{id:'verified_part',upload_id:'upload_fixture',part_number:1,byte_size:100,sha256:'a'.repeat(64),archive_verified_at:'2026-01-01T00:00:00Z',...partOverrides});
+  return h;
+}
+test('archive identity records pinned source hash across item asset upload and one audit',async t=>{
+  const h=await identityHarness(t);assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).sha256,'b'.repeat(64));assert.equal(item(h).hashed_bytes,100);assert.equal(item(h).hashed_parts,1);
+  assert.equal(assetRow(h).sha256,'b'.repeat(64));assert.equal(uploadRow(h).client_sha256,'b'.repeat(64));assert.equal(identityAudits(h).length,1);
+  assert.equal(mediaRow(h).archive_asset_id,null);assert.equal(mediaRow(h).release_status,'draft_only');
+});
+test('archive identity rejects changed object generation without recording hashes',async t=>{
+  let h;h=await identityHarness(t,{bucketHead:async()=>headFixture(h,{version:'different-object'})});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).last_error_code,'ARCHIVE_FULL_HASH_MISMATCH');assert.equal(item(h).sha256,null);assert.equal(identityAudits(h).length,0);
+});
+test('archive identity rejects unverified or changed ordered part manifests',async t=>{
+  for(const partOverrides of [{byte_size:99},{archive_verified_at:null},{sha256:'c'.repeat(64)}]) {
+    const h=await identityHarness(t,{},partOverrides);
+    assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).last_error_code,'ARCHIVE_FULL_HASH_MISMATCH');assert.equal(item(h).sha256,null);assert.equal(identityAudits(h).length,0);
+  }
+});
+test('archive identity asset conflicts leave all identity evidence unrecorded',async t=>{
+  for(const mutation of ["UPDATE media_assets SET status='failed'","UPDATE media_assets SET sha256='"+'c'.repeat(64)+"'"]) {
+    const h=await identityHarness(t);h.db.raw.exec(mutation);const beforeAsset=assetRow(h),beforeUpload=uploadRow(h);
+    assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).sha256,null);assert.equal(item(h).hashed_bytes,0);
+    assert.deepEqual(assetRow(h),beforeAsset);assert.deepEqual(uploadRow(h),beforeUpload);assert.equal(identityAudits(h).length,0);
+  }
+});
+test('archive identity rechecks upload eligibility before recording any evidence',async t=>{
+  let h;h=await identityHarness(t,{bucketHead:async()=>{h.db.raw.exec("UPDATE media_uploads SET archive_verification_status='failed'");return headFixture(h);}});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).sha256,null);assert.equal(assetRow(h).sha256,null);assert.equal(uploadRow(h).client_sha256,null);assert.equal(identityAudits(h).length,0);
+});
+test('archive identity audit failure rolls back all identity hashes',async t=>{
+  const h=await identityHarness(t);h.db.raw.exec("CREATE TRIGGER reject_identity_audit BEFORE INSERT ON audit_events WHEN NEW.action='drive_transfer.archive_identity_recorded' BEGIN SELECT RAISE(ABORT,'fixture audit failure'); END");
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).sha256,null);assert.equal(assetRow(h).sha256,null);assert.equal(uploadRow(h).client_sha256,null);assert.equal(identityAudits(h).length,0);
+});
+test('archive identity stale lease cannot update any identity evidence',async t=>{
+  let h;h=await identityHarness(t,{bucketHead:async()=>{h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner'");return headFixture(h);}});const before=h.run();
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).sha256,null);assert.equal(assetRow(h).sha256,null);assert.equal(uploadRow(h).client_sha256,null);assert.equal(identityAudits(h).length,0);assert.deepEqual(h.run(),before);
 });

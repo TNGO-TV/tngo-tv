@@ -1097,6 +1097,8 @@ async function recordValidatedArchiveIdentity(
   const digest = item.sourceContentSha256;
   const now = new Date().toISOString();
   const db = getD1();
+  // Gate the first write on every identity target; later writes and the audit
+  // depend on this accepted item pin within the same transaction.
   const updated = await db.batch([
     db
       .prepare(`
@@ -1110,6 +1112,17 @@ async function recordValidatedArchiveIdentity(
           AND archive_object_version = ?
           AND (sha256 IS NULL OR sha256 = ?)
           AND (archive_manifest_sha256 IS NULL OR archive_manifest_sha256 = ?)
+          AND EXISTS (
+            SELECT 1 FROM media_assets asset
+            JOIN media_uploads upload
+              ON upload.asset_id = asset.id AND upload.organization_id = asset.organization_id
+            WHERE asset.id = ? AND asset.organization_id = 'org_tngo'
+              AND asset.status = 'archive_validated' AND (asset.sha256 IS NULL OR asset.sha256 = ?)
+              AND upload.id = ? AND upload.status = 'archive_validated'
+              AND upload.archive_verification_status = 'verified'
+              AND upload.integrity_manifest_sha256 = ? AND upload.archive_etag = ?
+              AND (upload.client_sha256 IS NULL OR upload.client_sha256 = ?)
+          )
       `)
       .bind(
         digest,
@@ -1123,6 +1136,12 @@ async function recordValidatedArchiveIdentity(
         item.archiveObjectVersion,
         digest,
         archiveManifestSha256,
+        item.uploadAssetId,
+        digest,
+        item.uploadId,
+        archiveManifestSha256,
+        item.archiveEtag,
+        digest,
       ),
     db
       .prepare(`
