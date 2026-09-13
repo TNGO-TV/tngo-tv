@@ -29,6 +29,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | AA12 | Academy banner admin handlers | JSON save/read/CAS/input/owner/rate/error cases | Two P2 error-handling fixes; seven direct handler cases and 49 test files passed; hosted gates open |
 | AA13 | Covers UI | AA13 cover panel role/rights/error/course-switch fixture acceptance | 34 browser observations and 49 test files passed; hosted gates remain open |
 | AA14 | Submission UI | AA14 reservation/form/retry-identity fixtures passed; no transfer | 36 browser observations and 49 test files passed; hosted gates remain open |
+| AA15 | Review-Recovery UI | AA15 review/recovery/attachment control fixtures passed; no real decision or recovery | 56 browser observations and 49 test files passed; hosted gates remain open |
 
 ## Rules for each task
 
