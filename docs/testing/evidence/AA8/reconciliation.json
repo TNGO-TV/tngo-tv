@@ -1,0 +1,59 @@
+{
+  "baseline": "e425a56969b8e93968a5114f476944e609b9cee4",
+  "provenance": "AA8 documentation reconciliation and source inventory checks; no new browser/provider execution",
+  "site": {
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78,
+    "url": "https://tngotv.com",
+    "source": "Fresh Sites get_site metadata; does not identify deployed source or validate journeys"
+  },
+  "routes": 49,
+  "kinds": {
+    "page": 16,
+    "API": 33
+  },
+  "families": {
+    "AA-COMMERCE": 7,
+    "AA-DISCOVERY": 5,
+    "AA-LEARNER": 5,
+    "AA-ACCOUNT": 6,
+    "AA-DEVICE": 4,
+    "AA-LAYOUT": 3,
+    "AA-MEDIA": 5,
+    "AA-AUTHORING": 11,
+    "AA-PRICING": 1,
+    "AA-MARKETING": 2
+  },
+  "checks": {
+    "owned_source_inventory_matches": true,
+    "exported_api_methods_match": true,
+    "evidence_paths_exist": true,
+    "unique_routes": true,
+    "new_markdown_links_resolve": true,
+    "aa7_recorded_source_hashes_unchanged": true,
+    "application_diff_from_baseline_empty": true
+  },
+  "historical_browser_observation_counts": {
+    "AA3/pages.json": 14,
+    "AA3/components.json": 16,
+    "AA4/components.json": 45,
+    "AA5/components.json": 38,
+    "AA6/components.json": 50,
+    "AA7/components.json": 22
+  },
+  "historical_browser_observation_total": 185,
+  "historical_browser_limit": "Repeated states/viewports included; not 185 unique scenarios or end-to-end passes",
+  "reused_full_verifier": "docs/testing/evidence/AA7/validation.json: 48 test files, identity/typecheck/lint/build passed; not rerun for docs-only AA8",
+  "sha256": {
+    "docs/testing/AA8-route-coverage.csv": "89edaeaae140ef81c7a351212651f2e8c08d6c5c70cba88f6a8fa1b6e08e19ac",
+    "docs/testing/evidence/AA3/pages.json": "0030ed27ad0d157053f5d3308d8909209ef097b62b5e33df36279816c2fdd79c",
+    "docs/testing/evidence/AA3/components.json": "a1cdeb7ba616bca051aad73cf98e91cd2e86b706463d36957a1df9e7f4827311",
+    "docs/testing/evidence/AA4/components.json": "bf9df0a66c65cacb2ce3d437099ddb476f870c8bca9f1ccd8d57fd9c6ceb9778",
+    "docs/testing/evidence/AA5/components.json": "409652f82af94811e90dd4adee22ef90fb9bd6d79dad9bd4214aa30d8341bd7c",
+    "docs/testing/evidence/AA6/components.json": "e8537768f1a33bed70720ce8849e392a992c2c263123426fcc58ddf15211e07f",
+    "docs/testing/evidence/AA7/components.json": "d32a4d8ba93c33fb80fb5736c65c30d7b6b5bd14e6a544c20864ab65cc722a5f"
+  },
+  "application_changed": false,
+  "deployed": false
+}
