@@ -51,7 +51,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -68,7 +68,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
   }
   let preflights=0;let providerCalls=0;
   const forbidden=()=>{providerCalls++;throw Error('Control tests must not invoke transfer/provider operations');};
-  const deps={...domain,...google,...cryptoHelpers,...manufacturers,getD1:()=>db,migrationErrorDetails,readBoundedJson,assertDriveMetadataMatches,driveSourceSnapshotSha256,mediaOrientation:intake.mediaOrientation,
+  const deps={...domain,...google,...cryptoHelpers,...manufacturers,...mediaIntake,getD1:()=>db,migrationErrorDetails,readBoundedJson,assertDriveMetadataMatches,driveSourceSnapshotSha256,mediaOrientation:intake.mediaOrientation,
     apiError:(error,message,status=400)=>Response.json({error,message},{status}),requestId:()=> 'fixture-request',
     requireStudioOwner:async(request,options)=>{
       assert.equal(options.sameOrigin,true);
@@ -77,8 +77,8 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     },
     googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
     foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId,mimeType:'video/mp4',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
-    getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:forbidden,
-    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:forbidden,completeMediaUpload:forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
+    getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:rangeRead ?? forbidden,
+    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:partAccept ?? forbidden,completeMediaUpload:forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
   t.after(()=>assert.equal(providerCalls,0));
@@ -468,4 +468,55 @@ test('pipeline typed errors retain status-based retry policy',async t=>{
     assert.equal((await h.post({action:'advance'})).status,200);
     assert.equal(item(h).last_error_code,'UPLOAD_BUSY');assert.equal(item(h).retryable,[409,429,500].includes(status)?1:0);assert.equal(item(h).upload_id,null);
   }
+});
+
+async function partHarness(t,options={},uploadOverrides={}) {
+  const h=await preflightHarness(t,{rangeRead:async({length})=>new Uint8Array(length).fill(7).buffer,partAccept:async()=>Response.json({uploadedBytes:100}),...options});
+  await pinFixture(h);insertUpload(h,uploadOverrides);
+  h.db.raw.exec("UPDATE drive_transfer_items SET upload_id='upload_fixture',status='transferring',transferred_bytes=0");return h;
+}
+test('part transfer forwards exact pinned range and bytes and records final progress',async t=>{
+  let range;const h=await partHarness(t,{rangeRead:async input=>{range=input;return new Uint8Array(input.length).fill(7).buffer;},partAccept:async(request,context)=>{
+    assert.deepEqual(await context.params,{uploadId:'upload_fixture',partNumber:'1'});
+    assert.equal(request.headers.get('content-type'),'application/octet-stream');assert.equal(request.headers.get('content-length'),'100');
+    assert.deepEqual(new Uint8Array(await request.arrayBuffer()),new Uint8Array(100).fill(7));return Response.json({uploadedBytes:100});
+  }});
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(range.revisionId,'revision');assert.equal(range.fileId,'fixture-private-source');assert.equal(range.offset,0);assert.equal(range.length,100);assert.equal(range.totalSize,100);
+  assert.equal(item(h).transferred_bytes,100);assert.equal(item(h).status,'completing');assert.equal(item(h).lease_token,null);
+});
+test('part transfer uses next contiguous offset and supports omitted progress response',async t=>{
+  let range;const h=await partHarness(t,{rangeRead:async input=>{range=input;return new ArrayBuffer(input.length);},partAccept:async()=>Response.json({})},{part_size:60,total_parts:2});
+  insert(h.db.raw,'media_upload_parts',{id:'part_1',upload_id:'upload_fixture',part_number:1,byte_size:60,sha256:'a'.repeat(64)});
+  h.db.raw.exec('UPDATE drive_transfer_items SET transferred_bytes=60');
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(range.offset,60);assert.equal(range.length,40);
+  assert.equal(item(h).transferred_bytes,100);assert.equal(item(h).status,'completing');
+});
+test('part transfer records a partial checkpoint without completing',async t=>{
+  const h=await partHarness(t,{partAccept:async()=>Response.json({uploadedBytes:60})},{part_size:60,total_parts:2});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).transferred_bytes,60);assert.equal(item(h).status,'transferring');
+});
+test('part transfer rejects malformed or inconsistent adapter progress',async t=>{
+  for(const uploadedBytes of [0,50.5,-1,101,'100']) {
+    const h=await partHarness(t,{partAccept:async()=>Response.json({uploadedBytes})});
+    assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).last_error_code,'DRIVE_PIPELINE_RESPONSE_INVALID');assert.equal(item(h).transferred_bytes,0);assert.equal(item(h).retryable,1);
+  }
+});
+test('part transfer losing its lease cannot overwrite a newer checkpoint',async t=>{
+  let h;h=await partHarness(t,{partAccept:async()=>{h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner',transferred_bytes=20");return Response.json({uploadedBytes:100});}});
+  const before=h.run();assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).transferred_bytes,20);assert.equal(item(h).lease_token,'new-owner');assert.deepEqual(h.run(),before);
+});
+test('part transfer refuses source drift and noncontiguous manifests before copying',async t=>{
+  for(const manifestGap of [false,true]) {
+    const h=await partHarness(t,{metadataRead:async()=>metadataFixture({version:'2'}),rangeRead:async()=>{assert.fail('invalid source or manifest must not copy');}},{part_size:60,total_parts:2});
+    if(manifestGap)insert(h.db.raw,'media_upload_parts',{id:'part_2',upload_id:'upload_fixture',part_number:2,byte_size:40,sha256:'a'.repeat(64)});
+    assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).transferred_bytes,0);assert.equal(item(h).retryable,0);
+    assert.equal(item(h).last_error_code,manifestGap?'DRIVE_UPLOAD_PART_MANIFEST_INVALID':'DRIVE_SOURCE_CHANGED');
+  }
+});
+test('part adapter rejection preserves the previous byte checkpoint',async t=>{
+  const h=await partHarness(t,{partAccept:async()=>Response.json({error:'UPLOAD_BUSY'},{status:409})});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).transferred_bytes,0);assert.equal(item(h).status,'failed');assert.equal(item(h).last_error_code,'UPLOAD_BUSY');
 });

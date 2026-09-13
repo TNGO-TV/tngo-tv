@@ -901,7 +901,19 @@ async function transferOnePart(
     params: Promise.resolve({ uploadId: item.uploadId, partNumber: String(partNumber) }),
   });
   const result = await requireRouteResult<{ uploadedBytes?: number }>(response);
-  const uploadedBytes = Number(result.uploadedBytes ?? offset + length);
+  const uploadedBytes = result.uploadedBytes ?? offset + length;
+  if (
+    typeof uploadedBytes !== "number" ||
+    !Number.isSafeInteger(uploadedBytes) ||
+    uploadedBytes !== offset + length
+  ) {
+    throw new GoogleDriveTransferError(
+      "DRIVE_PIPELINE_RESPONSE_INVALID",
+      "The private archive pipeline returned an inconsistent part checkpoint.",
+      503,
+      true,
+    );
+  }
   const now = new Date().toISOString();
   const updated = await getD1()
     .prepare(`
