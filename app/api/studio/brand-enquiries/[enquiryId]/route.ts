@@ -35,34 +35,35 @@ export async function PATCH(request: Request, context: RouteContext) {
     return apiError("ENQUIRY_VERSION_CONFLICT", "This enquiry changed. Refresh and try again.", 409);
   }
   const now = new Date().toISOString();
-  const changed = await db
-    .prepare(`
-      UPDATE brand_enquiries
-      SET status = ?, version = version + 1, handled_by = ?, handled_at = ?, updated_at = ?
-      WHERE id = ? AND organization_id = ? AND version = ?
-    `)
-    .bind(status, auth.actor, now, now, enquiryId, auth.organizationId, expectedVersion)
-    .run();
-  if (Number(changed.meta.changes ?? 0) !== 1) {
-    return apiError("ENQUIRY_VERSION_CONFLICT", "This enquiry changed. Refresh and try again.", 409);
+  try {
+    // D1 batches are transactional. Record the version being changed before the
+    // update so a losing compare-and-swap cannot produce a spurious audit event.
+    const results = await db.batch([
+      db.prepare(`
+        INSERT INTO audit_events
+          (id, organization_id, actor_email, action, entity_type, entity_id,
+           request_id, payload_json, created_at)
+        SELECT ?, ?, ?, 'brand_enquiry.status_changed', 'brand_enquiry', ?, ?, ?, ?
+        FROM brand_enquiries
+        WHERE id = ? AND organization_id = ? AND version = ?
+      `).bind(
+        `audit_${crypto.randomUUID()}`, auth.organizationId, auth.actor,
+        enquiryId, requestId(request),
+        JSON.stringify({ fromStatus: current.status, toStatus: status }), now,
+        enquiryId, auth.organizationId, expectedVersion,
+      ),
+      db.prepare(`
+        UPDATE brand_enquiries
+        SET status = ?, version = version + 1, handled_by = ?, handled_at = ?, updated_at = ?
+        WHERE id = ? AND organization_id = ? AND version = ?
+      `).bind(status, auth.actor, now, now, enquiryId, auth.organizationId, expectedVersion),
+    ]);
+    if (Number(results[1]?.meta.changes ?? 0) !== 1) {
+      return apiError("ENQUIRY_VERSION_CONFLICT", "This enquiry changed. Refresh and try again.", 409);
+    }
+  } catch {
+    return apiError("ENQUIRY_SAVE_FAILED", "The enquiry could not be updated safely. Refresh and retry.", 503);
   }
-  await db
-    .prepare(`
-      INSERT INTO audit_events
-        (id, organization_id, actor_email, action, entity_type, entity_id,
-         request_id, payload_json, created_at)
-      VALUES (?, ?, ?, 'brand_enquiry.status_changed', 'brand_enquiry', ?, ?, ?, ?)
-    `)
-    .bind(
-      `audit_${crypto.randomUUID()}`,
-      auth.organizationId,
-      auth.actor,
-      enquiryId,
-      requestId(request),
-      JSON.stringify({ fromStatus: current.status, toStatus: status }),
-      now,
-    )
-    .run();
   return Response.json(
     { enquiry: { id: enquiryId, status, version: expectedVersion + 1 } },
     { headers: { "cache-control": "private, no-store" } },

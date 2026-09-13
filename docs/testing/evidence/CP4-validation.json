@@ -1,0 +1,69 @@
+{
+  "checkpoint": "CP4",
+  "observedAt": "2026-09-13T15:06:55.763458+00:00",
+  "baselineCommit": "b32165fa2d10a2dac87e03919d3eb3be7dbf8306",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "url": "https://tngotv.com",
+    "latestVersion": 74,
+    "provenance": "Sites get_site read-only"
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "linux",
+    "dependencies": "existing Linux install reused; lockfile unchanged",
+    "fixture": "new in-memory SQLite per case; all migrations; foreign keys ON; transactional D1 adapter; substituted owner identity",
+    "productionWrites": false,
+    "deployment": false,
+    "realProviderCalls": false,
+    "newBrowserAcceptance": false
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "siteIdentity": "passed",
+    "typecheck": "passed",
+    "lint": {
+      "errors": 0,
+      "warnings": 68
+    },
+    "productionBuild": "passed",
+    "tests": {
+      "passedFiles": 46,
+      "failedFiles": 0
+    },
+    "existingWarnings": [
+      "punycode deprecation",
+      "large client chunk"
+    ]
+  },
+  "focused": {
+    "command": "node tests/studio-workflows.integration.test.mjs",
+    "passedCases": 7,
+    "failedCases": 0,
+    "cases": [
+      "enquiries validate consent, replay safely, isolate organizations and reject stale owner updates",
+      "enquiry audit failure rolls back the status and permits retry with the same version",
+      "TV activation hashes codes, throttles polls, approves once and denies expired or revoked device credentials",
+      "partner draft, explicit placement, pause and delete keep public projection and atomic audit consistent",
+      "enquiry competing update creates no false audit and update failure rolls back its audit",
+      "owner denial stops enquiry, partner and device approval handlers before writes",
+      "instructor approval is explicit, audited, repeatable and does not publish courses"
+    ]
+  },
+  "sourceSha256": {
+    "app/api/studio/brand-enquiries/[enquiryId]/route.ts": "77a0763f47aca4fb9d753bf5293041da2aecc49413ca6245bffb32a2b3a87cb4",
+    "tests/studio-workflows.integration.test.mjs": "cb168dc529b2ce4bf504087abf8dc9cdd1cae50423c542f467b9622bbe1bedca"
+  },
+  "initialFindings": [
+    "Enquiry audit failure reproduced before fix; original route rejected after persisting the status update.",
+    "Instructor fixture initially lacked an owner membership and a version increment for workspace suspension; corrected fixture to honor existing database guards."
+  ],
+  "gates": [
+    "CP1-01 through CP1-04",
+    "CP2 release verification",
+    "CP3-01 through CP3-05",
+    "CP4-01 through CP4-04"
+  ],
+  "evidenceGuide": "docs/testing/CP4-STUDIO.md"
+}
