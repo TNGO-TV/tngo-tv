@@ -1,0 +1,48 @@
+{
+  "checkpoint": "CP6-C-SO1",
+  "baseline_commit": "da223023e01f1b6a71fbc1bd8b1fd820846e28d9",
+  "branch": "codex/tngo-studios-operations",
+  "application_inventory": {
+    "page": 42,
+    "API": 112,
+    "metadata": 2
+  },
+  "owned_inventory": {
+    "API": 63,
+    "page": 14,
+    "Worker API": 1
+  },
+  "coordination_routes": 22,
+  "exact_source_reference_rows": 62,
+  "validation": {
+    "type": "Documentation and source/evidence reconciliation; no new application tests",
+    "prior_evidence": "docs/testing/evidence/CP5-validation.json",
+    "prior_full_verifier_passed_files": 46,
+    "unchanged_since_cp5": [
+      "app",
+      "lib",
+      "drizzle",
+      "package.json",
+      "package-lock.json"
+    ],
+    "limits": "Worker backup and recovery scripts were added after CP5. Prior CP5 pass does not certify entire current candidate; Central Command runs full verifier on integration."
+  },
+  "new_application_changes": false,
+  "deployment": false,
+  "provider_mutations": false,
+  "messages_sent": false,
+  "documentation_checks": {
+    "result": "passed",
+    "owned_entries": 78,
+    "disjoint_boundary_entries": 22,
+    "checks": [
+      "CSV route uniqueness and counts",
+      "Complete original app page/API inventory against filesystem",
+      "All source and evidence references exist",
+      "JSON parses",
+      "Report and checkpoint local links resolve",
+      "Application, worker, migrations, scripts, tests, hosting manifest and package files unchanged",
+      "git diff --check"
+    ]
+  }
+}

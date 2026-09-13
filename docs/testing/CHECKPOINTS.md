@@ -30,3 +30,11 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 9. If an external dependency blocks the checkpoint, record what is blocked and why, complete independent work within that checkpoint, and hand off the next independent checkpoint. Carry the blocker into the final readiness gate; never silently drop it.
 
 Publication approval for version 74 is recorded. That does not mean future builds are already published. Follow the applicable authorization and supported Sites release workflow. Test-only Stripe, manual editorial approval and private-by-default content remain mandatory.
+
+## Studios & Operations owner checkpoint
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO1 | Owned route/evidence reconciliation and verified recovery subitem closure | Documentation package complete locally; hosted/media/off-host/alert acceptance remains open; no release | [Studios & Operations handoff](HANDOFF-CP6-C-SO1.md) |
+
+This owner-scoped entry supplements historical CP5/CP6-B statuses with the newer verified recovery receipt. It does not close all recovery gates or supersede Central Command's integrated candidate/release authority.

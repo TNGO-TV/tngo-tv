@@ -1,0 +1,64 @@
+{
+  "checkpoint": "CP6-C-SO1",
+  "source_revision": "da223023e01f1b6a71fbc1bd8b1fd820846e28d9",
+  "provenance": {
+    "kind": "Existing Central Command production recovery receipt; not a new restore or capture",
+    "receipt_name": "TNGO-RECOVERY-VERIFIED.json",
+    "receipt_sha256": "225457242f76f5dd6102de5f24d6c1d810d3d5b47703ab10102eac2094b2c54a",
+    "recorded_at": "2026-09-13T18:46:49.049664+00:00"
+  },
+  "site_read_only_check": {
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "date": "2026-09-13",
+    "tool": "Sites get_site",
+    "status": "active",
+    "latest_version_number": 77,
+    "url": "https://tngotv.com"
+  },
+  "restored_database": {
+    "tables": 85,
+    "rows": 1913,
+    "schema_match": true,
+    "cells_match": true,
+    "storage_classes_match": true,
+    "integrity": "ok",
+    "foreign_keys": "ok"
+  },
+  "r2": {
+    "objects": 42,
+    "object_bytes": 5007112923,
+    "missing_ready_objects": 0,
+    "media_hash_mismatches": 0,
+    "inventory_unchanged_during_capture": true
+  },
+  "runtime_configuration_value_count": 18,
+  "stream": {
+    "inventory": 44,
+    "ready": 41,
+    "r2_originals_cover_ready_videos": 39,
+    "stream_only_playback_captured": 2,
+    "unuploaded_reservations": 3,
+    "independent_decode_verified": true
+  },
+  "archive_checks": {
+    "provider_archive": {
+      "decrypted_files_match": true
+    },
+    "source_archive": {
+      "decrypted_files_match": true
+    }
+  },
+  "source_bundle_validation": "PASS",
+  "independent_off_host_copy": false,
+  "backup_export_disabled_receipt_http": 404,
+  "application_recovery_verified": true,
+  "full_production_recovery_complete": false,
+  "limitations": [
+    "Two Stream entries have decoded playback transcodes, not original uploads.",
+    "Provider records were verified; external provider accounts were not recreated.",
+    "No independent off-host archive/key recovery, agreed retention or RPO/RTO acceptance.",
+    "Clerk credential export limitation remains private account recovery scope, not a blanket customer blocker.",
+    "Live migration ledger versus integrated candidate still requires Central Command reconciliation.",
+    "Existing timers untouched; CP6-B health observations are historical, not fresh SO1 checks."
+  ]
+}
