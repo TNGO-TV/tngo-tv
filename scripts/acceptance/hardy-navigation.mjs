@@ -23,17 +23,24 @@ try{
   let mode='loading',pending;
   const titles=['Meet the line up','How it’s made','Class Hardy'];
   const items=titles.map((title,i)=>({id:`fixture-${i}`,title:`Film ${i}`,description:'Isolated navigation fixture',mediaKind:'video',orientation:'landscape',collection:title,channelSection:title,localPreviewPath:null,cardArtworkPath:null,artworkDisclosure:null,playbackStatus:'preparing',playbackKind:null,playbackEndpoint:null,previewPlaybackPath:null}));
-  const reply=route=>route.fulfill(mode==='failure'?{status:503,body:'Unavailable'}:{json:{channel:{name:'Hardy Rifles',disclosure:'Fixture'},counts:{videos:mode==='empty'?0:3,playableVideos:0,pendingVideos:mode==='empty'?0:3,images:0},items:mode==='empty'?[]:items}});
+  const reply=route=>route.fulfill(mode==='failure'?{status:503,body:'Unavailable'}:{json:{channel:{name:'Hardy Rifles',disclosure:'Fixture'},counts:{videos:['empty','images'].includes(mode)?0:3,playableVideos:0,pendingVideos:['empty','images'].includes(mode)?0:3,images:mode==='images'?1:0},items:mode==='empty'?[]:mode==='images'?[{...items[0],id:'fixture-photo',title:'Official photograph',mediaKind:'image',description:'Official photograph fixture'}]:items}});
   await page.route('**/api/v1/channels/hardy-rifles/official-media',route=>{if(mode==='loading'){pending=route;return;}return reply(route);});
   await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.fallback():route.abort());
   const anchors=async label=>{const missing=await page.locator('.hardyHeroActions a,.hardyJourney a').evaluateAll(links=>links.filter(a=>a.hash&&!document.getElementById(decodeURIComponent(a.hash.slice(1)))).map(a=>a.hash));add(`${width}px ${label}: every hero/journey anchor exists`,missing.length===0);};
   await page.goto('http://127.0.0.1:5196');await page.getByText('Loading the official channel…',{exact:true}).waitFor();await anchors('loading');
   mode='failure';await reply(pending);await page.getByRole('button',{name:'Retry library'}).waitFor();await anchors('failure');
-  mode='empty';await page.getByRole('button',{name:'Retry library'}).click();await page.getByText('No matching films.',{exact:true}).waitFor();await anchors('empty');
+  mode='loading';pending=null;await page.getByRole('button',{name:'Retry library'}).click();await page.getByText('Loading the official channel…',{exact:true}).waitFor();await anchors('retry loading');
+  while(!pending)await new Promise(resolve=>setTimeout(resolve,10));
+  mode='empty';await reply(pending);await page.getByText('Loading the official channel…',{exact:true}).waitFor({state:'hidden'});await anchors('empty');
+  const emptyState=async label=>{add(`${width}px ${label}: honest no-published-films state`,await page.getByText('No published films are available yet.',{exact:true}).count()===1);add(`${width}px ${label}: no unusable filters`,await page.getByRole('searchbox').count()===0&&await page.getByRole('combobox').count()===0&&await page.getByRole('button',{name:'Clear filters'}).count()===0);};
+  await emptyState('empty');
+  mode='images';await page.reload();await page.getByText('Official photograph fixture',{exact:true}).waitFor();await emptyState('images only');await anchors('images only');
+  add(`${width}px images only: photography retained`,await page.getByRole('heading',{name:'FROM THE CHANNEL.'}).count()===1);
+
   mode='populated';await page.reload();await page.locator('#class-hardy').waitFor();await anchors('populated');
   add(`${width}px populated: all three collection links retained`,await page.locator('.hardyJourney a[href="#meet-the-line-up"],.hardyJourney a[href="#how-it-s-made"],.hardyJourney a[href="#class-hardy"]').count()===3);
   const link=page.locator('.hardyJourney a[href="#class-hardy"]');await link.focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>location.hash==='#class-hardy');await page.waitForFunction(()=>{const top=document.getElementById('class-hardy').getBoundingClientRect().top;return top>=0&&top<innerHeight-50;});add(`${width}px keyboard collection jump`,true);
-  await page.getByRole('searchbox').fill('nothing-matches');await anchors('search no matches');
+  await page.getByRole('searchbox').fill('nothing-matches');await page.getByText('No matching films.',{exact:true}).waitFor();await anchors('search no matches');add(`${width}px search no matches: distinct from unpublished catalogue`,await page.getByText('No published films are available yet.',{exact:true}).count()===0);
   await page.getByRole('button',{name:'Clear filters'}).click();await page.getByRole('combobox').selectOption('Class Hardy');await anchors('section filter');
   add(`${width}px section filter: only matching collection and contact links`,await page.locator('.hardyJourney a').count()===2);
   await page.getByRole('combobox').selectOption('');await anchors('filters cleared');

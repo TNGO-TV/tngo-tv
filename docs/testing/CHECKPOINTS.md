@@ -28,6 +28,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 
 | CP6-J-PUBLIC | Creators and Shooting Sports destination states | Creators film link uses dedicated Watch; three added composition cases; full verifier passed (280 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
 
+| CP6-K-PUBLIC | Official-library empty and recovery states | Empty/image-only catalogues distinguished from no search matches; 38 isolated browser checks and full verifier passed (280 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.

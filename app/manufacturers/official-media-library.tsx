@@ -318,7 +318,8 @@ export function OfficialMediaLibrary({
       {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
       {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable. <button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
 
-      {library && <div className="discoveryFilter">
+      {library && videos.length === 0 && <p className="officialLibraryState" role="status">No published films are available yet.</p>}
+      {library && videos.length > 0 && <div className="discoveryFilter">
         <label>Search films<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Film title or topic" /></label>
         <label>Section<select value={sectionFilter} onChange={e => setSectionFilter(e.target.value)}><option value="">All sections</option>{[...new Set(videos.map(item => item.channelSection || item.collection || "Official films"))].map(section => <option key={section}>{section}</option>)}</select></label>
         {videoSections.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); }}>Clear filters</button></div>}
