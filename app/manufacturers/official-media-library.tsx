@@ -37,10 +37,12 @@ export function OfficialMediaLibrary({
   slug,
   brandName,
   disclosure,
+  showHardyJourney = false,
 }: {
   slug: string;
   brandName: string;
   disclosure: string;
+  showHardyJourney?: boolean;
 }) {
   const [libraryAttempt, setLibraryAttempt] = useState(0);
   const [query, setQuery] = useState("");
@@ -60,6 +62,13 @@ export function OfficialMediaLibrary({
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const playerStoppingRef = useRef(false);
   const playerPlayIntentRef = useRef(false);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    const syncFullscreen = () => setFullscreen(Boolean(playerStageRef.current) && document.fullscreenElement === playerStageRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   const teardownPlayer = useCallback((target?: HTMLVideoElement | null) => {
     playerStoppingRef.current = true;
@@ -107,7 +116,13 @@ export function OfficialMediaLibrary({
 
   useEffect(() => {
     if (!library || !window.location.hash) return;
-    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    let targetId: string;
+    try {
+      targetId = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      // A malformed incoming fragment must not prevent browsing the library.
+      return;
+    }
     const target = document.getElementById(targetId);
     if (!target) return;
     const frame = window.requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
@@ -122,7 +137,8 @@ export function OfficialMediaLibrary({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closePlayer();
       if (event.key === "Tab") {
-        const controls = Array.from(document.querySelectorAll<HTMLElement>(".officialPlayer button:not(:disabled), .officialPlayer input:not(:disabled), .officialPlayer a[href]"));
+        const scope = document.fullscreenElement ?? document.querySelector(".officialPlayer");
+        const controls = Array.from(scope?.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), a[href]") ?? []);
         const first = controls[0], last = controls[controls.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -257,7 +273,7 @@ export function OfficialMediaLibrary({
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
   const videoSections = useMemo(() => {
     const sections = new Map<string, MediaItem[]>();
-    for (const item of videos.filter(item => `${item.title} ${item.description}`.toLowerCase().includes(query.toLowerCase()) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter))) {
+    for (const item of videos.filter(item => `${cleanTitle(item.title)} ${item.title} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter))) {
       const section = item.channelSection || item.collection || "Official films";
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
@@ -275,6 +291,17 @@ export function OfficialMediaLibrary({
   const nextFilm = currentIndex >= 0 ? viewingQueue[currentIndex + 1] : undefined;
 
   return (
+    <>
+      {showHardyJourney && slug === "hardy-rifles" && <nav className="hardyJourney" aria-label="Explore Hardy films by collection">
+        {[
+          { title: "Meet the line up", description: "Rifles, walk-throughs and introductions" },
+          { title: "How it’s made", description: "Receivers, barrels and precision engineering" },
+          { title: "Class Hardy", description: "Knowledge, field stories and owner education" },
+        ].map(({ title, description }, index) => videoSections.some(([section]) => section === title) && (
+          <a href={`#${sectionId(title)}`} key={title}><span>{String(index + 1).padStart(2, "0")}</span><b>{title}</b><small>{description}</small></a>
+        ))}
+        <a href="#hardy-contact"><span>04</span><b>Contact Hardy</b><small>Send an enquiry to the official channel team</small></a>
+      </nav>}
     <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
       <div className="officialLibraryHead">
         <div>
@@ -291,7 +318,8 @@ export function OfficialMediaLibrary({
       {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
       {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable. <button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
 
-      {library && <div className="discoveryFilter">
+      {library && videos.length === 0 && <p className="officialLibraryState" role="status">No published films are available yet.</p>}
+      {library && videos.length > 0 && <div className="discoveryFilter">
         <label>Search films<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Film title or topic" /></label>
         <label>Section<select value={sectionFilter} onChange={e => setSectionFilter(e.target.value)}><option value="">All sections</option>{[...new Set(videos.map(item => item.channelSection || item.collection || "Official films"))].map(section => <option key={section}>{section}</option>)}</select></label>
         {videoSections.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); }}>Clear filters</button></div>}
@@ -461,7 +489,7 @@ export function OfficialMediaLibrary({
                       disabled={!playerCanPlay || playerDuration <= 0}
                     />
                     <button type="button" onClick={toggleMute} aria-label={playerMuted ? "Unmute film" : "Mute film"} disabled={!playerCanPlay}>{playerMuted ? "Muted" : "Sound"}</button>
-                    <button type="button" onClick={enterFullscreen} aria-label="Enter fullscreen">Full</button>
+                    <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>{fullscreen ? "Exit full" : "Full"}</button>
                   </div>
                 </>
               ) : (
@@ -495,6 +523,7 @@ export function OfficialMediaLibrary({
         </div>
       )}
     </section>
+    </>
   );
 }
 

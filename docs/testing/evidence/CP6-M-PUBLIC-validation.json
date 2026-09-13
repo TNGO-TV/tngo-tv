@@ -1,0 +1,45 @@
+{
+  "checkpoint": "CP6-M-PUBLIC",
+  "observedAt": "2026-09-13T21:31:03.446513+00:00",
+  "baselineCommit": "ac3484e0824b6c691b1f3fc0286a043672725738",
+  "defect": "PUB-11: homepage, Watch, Creators and Shooting Sports omit canonical links; Watch inherits generic homepage title",
+  "focused": {
+    "command": "node --test tests/public-page-states.test.mjs",
+    "baselinePass": 15,
+    "baselineFail": 4,
+    "finalPass": 19,
+    "finalFail": 0,
+    "provenance": "Actual page/root metadata resolved, merged and rendered by installed Vinext metadata implementation with React server rendering; tracking/channel query fixture",
+    "baselineLogSha256": "d98d487ff9a48aedec108485b2ac4a4ad93996b399a00f26e1e740a0177c1d2b",
+    "finalLogSha256": "c5f0f4f7d6b0b6284e65b8022498262abd24737f60a66d57885b6a6a6426ce3f",
+    "harnessNote": "Initial harness did not filter null metadata exports; corrected before recorded baseline and source edits"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "testSummary": [
+      "# tests 286",
+      "# pass 286",
+      "# fail 0",
+      "# skipped 0"
+    ],
+    "logSha256": "dead4c0de0fbe4616d983f80e76651254c800ac579f77b6a547baa094906246f"
+  },
+  "sourceSha256": {
+    "app/page.tsx": "95cdff4305ff9df3710e4649abf80637bdb76ae39dc633a87ef228e5f6c9c6a1",
+    "app/watch/page.tsx": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+    "app/creators/page.tsx": "2abc5b472c5a3205e31c0d4b894308e8c6c6caea75570137f05cf2343369c8e6",
+    "app/shooting-sports/page.tsx": "08401c07c86a2e4f67986727793ee8dc239086daf02026201f3cc0456eaa7e59",
+    "tests/public-page-states.test.mjs": "080b0d863543ddc80fe39250fa9d5a612558fb828f51a23f9fe4ab0093d0d41b",
+    "app/layout.tsx": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "sharedContractChanges": false,
+  "deployed": false,
+  "limitations": "No hosted HTML/SEO crawl acceptance. Root and Worker noindex remain; no social media generated or edited."
+}

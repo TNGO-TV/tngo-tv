@@ -1,0 +1,160 @@
+{
+  "baseline": "dfc5264",
+  "observedAt": "2026-09-13T21:21:24.882Z",
+  "provenance": "Isolated actual Hardy page/library and CSS in Chromium at 1440/390px; intercepted catalogue fixtures; Next Link and contact/social shell substituted; no media playback, provider, enquiry or hosted acceptance",
+  "results": [
+    {
+      "check": "1440px loading: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px failure: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px retry loading: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px empty: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px empty: honest no-published-films state",
+      "passed": false
+    },
+    {
+      "check": "1440px empty: no unusable filters",
+      "passed": false
+    },
+    {
+      "check": "1440px images only: honest no-published-films state",
+      "passed": false
+    },
+    {
+      "check": "1440px images only: no unusable filters",
+      "passed": false
+    },
+    {
+      "check": "1440px images only: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px images only: photography retained",
+      "passed": true
+    },
+    {
+      "check": "1440px populated: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px populated: all three collection links retained",
+      "passed": true
+    },
+    {
+      "check": "1440px keyboard collection jump",
+      "passed": true
+    },
+    {
+      "check": "1440px search no matches: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px search no matches: distinct from unpublished catalogue",
+      "passed": true
+    },
+    {
+      "check": "1440px section filter: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px section filter: only matching collection and contact links",
+      "passed": true
+    },
+    {
+      "check": "1440px filters cleared: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "1440px no horizontal overflow",
+      "passed": true
+    },
+    {
+      "check": "390px loading: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px failure: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px retry loading: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px empty: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px empty: honest no-published-films state",
+      "passed": false
+    },
+    {
+      "check": "390px empty: no unusable filters",
+      "passed": false
+    },
+    {
+      "check": "390px images only: honest no-published-films state",
+      "passed": false
+    },
+    {
+      "check": "390px images only: no unusable filters",
+      "passed": false
+    },
+    {
+      "check": "390px images only: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px images only: photography retained",
+      "passed": true
+    },
+    {
+      "check": "390px populated: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px populated: all three collection links retained",
+      "passed": true
+    },
+    {
+      "check": "390px keyboard collection jump",
+      "passed": true
+    },
+    {
+      "check": "390px search no matches: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px search no matches: distinct from unpublished catalogue",
+      "passed": true
+    },
+    {
+      "check": "390px section filter: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px section filter: only matching collection and contact links",
+      "passed": true
+    },
+    {
+      "check": "390px filters cleared: every hero/journey anchor exists",
+      "passed": true
+    },
+    {
+      "check": "390px no horizontal overflow",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

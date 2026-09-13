@@ -859,6 +859,9 @@
 }
 
 .brandContactConsent input {
+  appearance: auto;
+  accent-color: #111;
+  color-scheme: light;
   height: 18px;
   margin: 1px 0 0;
   padding: 0;

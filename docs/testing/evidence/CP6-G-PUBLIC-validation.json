@@ -1,0 +1,54 @@
+{
+  "checkpoint": "CP6-G-PUBLIC",
+  "observedAt": "2026-09-13T20:13:19.749910+00:00",
+  "baselineCommit": "83027776738ecd3c45b3647fb41b539e2721672b",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "version": 77,
+    "status": "active",
+    "provenance": "Fresh read-only Sites metadata before application edits"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "testSummary": [
+      "# tests 271",
+      "# suites 0",
+      "# pass 271",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "logSha256": "36666a9eae0279aad260665c60e1c1522fa83f8d014379c9cbe7bcf39bc2c4d1"
+  },
+  "focused": {
+    "file": "tests/public-page-states.test.mjs",
+    "cases": 6,
+    "beforeFailures": [
+      "Watch distinguishes catalogue outage from a confirmed unavailable channel and preserves retry selection",
+      "Homepage hero omits section links when their target is disabled and preserves enabled destinations"
+    ],
+    "finalAllPass": true,
+    "provenance": "Actual TS/TSX source transpiled and rendered through React server rendering; fixture services and substituted shared shell/age gate/partner components; not hydrated browser or provider acceptance"
+  },
+  "sourceSha256": {
+    "app/homepage-view.tsx": "e9e2c38e7dd6ab6416c2f13f3204742e98fbf027ff91b34288683a7be0eef748",
+    "app/watch/page.tsx": "359bca4aa1b5795eac41408d289c979fa9092742d0b8c5a7d3ee15612f99df8f",
+    "tests/public-page-states.test.mjs": "0e4cfe6b6522a36181c1a9e171418eeddfc7e00917217c5cb04c8fc9de02fac6",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "existingEvidenceReused": [
+    "CP2 public geometry/navigation with original limitations",
+    "CP6-D player search/retry",
+    "CP6-E mobile/consent",
+    "CP6-F controls/captions"
+  ],
+  "apiSchemaSharedContractChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false
+}

@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { defaultHomepage } from '../lib/domain/homepage';
 import { publicHomepage } from '../lib/server/homepage';
 import { HomepageView } from './homepage-view';
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export const dynamic = 'force-dynamic';
 

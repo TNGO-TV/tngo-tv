@@ -1,0 +1,59 @@
+{
+  "checkpoint": "CP6-C-PUBLIC",
+  "baselineCommit": "da223023e01f1b6a71fbc1bd8b1fd820846e28d9",
+  "branch": "codex/tngo-public-experience",
+  "observedAt": "2026-09-13T19:44:48.061017+00:00",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latestVersion": 77,
+    "url": "https://tngotv.com",
+    "provenance": "Fresh read-only Sites get_site; allowlisted fields only"
+  },
+  "ownedRoutes": [
+    "/",
+    "/watch",
+    "/manufacturers",
+    "/manufacturers/[slug]",
+    "/manufacturers/hardy-rifles",
+    "/shooting-sports",
+    "/creators",
+    "/tv",
+    "/sitemap.xml",
+    "/robots.txt"
+  ],
+  "ownedRouteCount": 10,
+  "publicSourceUnchangedSinceCP2": true,
+  "comparedPublicPaths": [
+    "app/page.tsx",
+    "app/watch",
+    "app/manufacturers",
+    "app/creators",
+    "app/shooting-sports",
+    "app/tv",
+    "app/sitemap.ts",
+    "app/robots.ts",
+    "app/site-header.tsx",
+    "app/home-media-player.tsx",
+    "app/homepage-view.tsx"
+  ],
+  "publicFilesDifferentFromRecordedV77Source": [
+    "app/creators/page.tsx",
+    "app/robots.ts",
+    "app/sitemap.ts"
+  ],
+  "historicalEvidenceReuse": {
+    "CP2": "251 tests across 44 files, five sitemap integration cases, six browser journeys (three Academy-owned), 32 cross-area viewport/typography checks; preserve scope of each original record",
+    "CP5": "46 passing test files; historical full verifier, not a fresh validation of HEAD"
+  },
+  "freshVerifierRun": false,
+  "reason": "Documentation-only checkpoint; no application changes; no dependency install required for reconciliation",
+  "freshHttpEvidence": "CP6-C-PUBLIC-http.json",
+  "deploymentPerformed": false,
+  "applicationChanges": false,
+  "sharedContractChanges": false,
+  "bindingHashes": {
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  }
+}

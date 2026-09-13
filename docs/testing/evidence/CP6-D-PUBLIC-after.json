@@ -1,0 +1,51 @@
+{
+  "observedAt": "2026-09-13T19:50:27.821Z",
+  "provenance": "Isolated Chromium; actual React component and repository MP4; fixture catalogue; synthetic media error; no provider/database calls",
+  "results": [
+    {
+      "check": "Library failure and retry",
+      "passed": true
+    },
+    {
+      "check": "Search matches displayed title with surrounding whitespace",
+      "passed": true
+    },
+    {
+      "check": "No-match recovery clears filters",
+      "passed": true
+    },
+    {
+      "check": "Section filter retains pending label and no play action",
+      "passed": true
+    },
+    {
+      "check": "Reverse Tab wraps inside modal",
+      "passed": true
+    },
+    {
+      "check": "Tab wraps to close",
+      "passed": true
+    },
+    {
+      "check": "Real local MP4 play pause resume",
+      "passed": true
+    },
+    {
+      "check": "Playback failure retains keyboard inside modal",
+      "passed": true
+    },
+    {
+      "check": "Playback retry recovers genuine MP4",
+      "passed": true
+    },
+    {
+      "check": "Escape closes and returns to original film",
+      "passed": true
+    },
+    {
+      "check": "Malformed deep-link fragment does not crash library",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

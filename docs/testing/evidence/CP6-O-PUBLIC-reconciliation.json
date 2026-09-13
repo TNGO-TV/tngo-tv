@@ -1,0 +1,1381 @@
+{
+  "checkpoint": "CP6-O-PUBLIC",
+  "observedAt": "2026-09-13T21:48:26.656437+00:00",
+  "centralReleasedCandidate": "0b56c0b0a4d4f6119695dbdd1674b1b000a94acc",
+  "centralReleaseProvenance": "User-designated released candidate; local Git object inspected. Sites metadata alone does not establish live source identity.",
+  "publicSourceHead": "09b8fabf6929d33c3d193a9022bfcd9f2e7b642a",
+  "mergeBase": "da223023e01f1b6a71fbc1bd8b1fd820846e28d9",
+  "siteMetadata": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latestVersion": 78,
+    "provenance": "Fresh allowlisted read-only metadata; no deployment/source binding inferred"
+  },
+  "pendingCommits": [
+    {
+      "checkpoint": "CP6-C-PUBLIC",
+      "sha": "3e5bd7cc83dcadbf40c2bfc31a16f7496856571a",
+      "subject": "Reconcile Public Experience route evidence and checkpoint handoff",
+      "files": [
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-C-PUBLIC.md",
+        "docs/testing/evidence/CP6-C-PUBLIC-http.json",
+        "docs/testing/evidence/CP6-C-PUBLIC-reconciliation.json",
+        "docs/testing/public-route-coverage-20260913.csv"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-D-PUBLIC",
+      "sha": "f0a9b7dc21aa4ca4cf01ee53e0f92b929ffebe3b",
+      "subject": "Fix public film search and malformed deep-link recovery",
+      "files": [
+        "app/manufacturers/official-media-library.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-D-PUBLIC.md",
+        "docs/testing/evidence/CP6-D-PUBLIC-after.json",
+        "docs/testing/evidence/CP6-D-PUBLIC-before.json",
+        "docs/testing/evidence/CP6-D-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "scripts/acceptance/public-player.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-E-PUBLIC",
+      "sha": "4e965d31f4fe31b76113bb24609d2ab0a236dffd",
+      "subject": "Restore visible contact consent and verify mobile keyboard layouts",
+      "files": [
+        "app/manufacturers/official-media-library.css",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-E-PUBLIC.md",
+        "docs/testing/evidence/CP6-E-PUBLIC-after.json",
+        "docs/testing/evidence/CP6-E-PUBLIC-before.json",
+        "docs/testing/evidence/CP6-E-PUBLIC-validation.json",
+        "docs/testing/evidence/CP6-E-PUBLIC/consent-checked.png",
+        "docs/testing/evidence/CP6-E-PUBLIC/consent-unchecked.png",
+        "docs/testing/evidence/CP6-E-PUBLIC/form.png",
+        "docs/testing/evidence/CP6-E-PUBLIC/player.png",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "scripts/acceptance/public-mobile.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-F-PUBLIC",
+      "sha": "83027776738ecd3c45b3647fb41b539e2721672b",
+      "subject": "Fix public fullscreen controls and record caption acceptance boundaries",
+      "files": [
+        "app/home-media-player.tsx",
+        "app/manufacturers/official-media-library.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-F-PUBLIC.md",
+        "docs/testing/evidence/CP6-F-PUBLIC-after.json",
+        "docs/testing/evidence/CP6-F-PUBLIC-before.json",
+        "docs/testing/evidence/CP6-F-PUBLIC-regression.json",
+        "docs/testing/evidence/CP6-F-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "scripts/acceptance/public-controls.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-G-PUBLIC",
+      "sha": "b721dfff9513c0c6d20e92da434caca71ec3a264",
+      "subject": "Fix public page recovery and prepare next-task handoff",
+      "files": [
+        "app/homepage-view.tsx",
+        "app/watch/page.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-G-PUBLIC.md",
+        "docs/testing/evidence/CP6-G-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "tests/public-page-states.test.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-H-PUBLIC",
+      "sha": "941b77c53d48f2c534f6c8254be2ea32f4522b83",
+      "subject": "Fix empty brand directory states and record public checkpoint",
+      "files": [
+        "app/manufacturers/page.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-H-PUBLIC.md",
+        "docs/testing/evidence/CP6-H-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "tests/public-page-states.test.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-I-PUBLIC",
+      "sha": "61e40184374ad46a7a8d1cc02f3aed3d6aa09e71",
+      "subject": "Keep Hardy collection links aligned with visible films",
+      "files": [
+        "app/manufacturers/hardy-rifles/page.tsx",
+        "app/manufacturers/official-media-library.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-I-PUBLIC.md",
+        "docs/testing/evidence/CP6-I-PUBLIC-after.json",
+        "docs/testing/evidence/CP6-I-PUBLIC-before.json",
+        "docs/testing/evidence/CP6-I-PUBLIC-player-first.json",
+        "docs/testing/evidence/CP6-I-PUBLIC-player-repeat.json",
+        "docs/testing/evidence/CP6-I-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "scripts/acceptance/hardy-navigation.mjs",
+        "tests/hardy-channel.test.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-J-PUBLIC",
+      "sha": "dfc52643d6ce438ae761ed881c0d81fb38f5f903",
+      "subject": "Keep Creators film destination independent of homepage sections",
+      "files": [
+        "app/creators/page.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-J-PUBLIC.md",
+        "docs/testing/evidence/CP6-J-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "tests/public-page-states.test.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-K-PUBLIC",
+      "sha": "1dc22629e4ee61a7c05fb4c187790bb471fc36da",
+      "subject": "Distinguish empty official film catalogues from search misses",
+      "files": [
+        "app/manufacturers/official-media-library.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-K-PUBLIC.md",
+        "docs/testing/evidence/CP6-K-PUBLIC-after.json",
+        "docs/testing/evidence/CP6-K-PUBLIC-before.json",
+        "docs/testing/evidence/CP6-K-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "scripts/acceptance/hardy-navigation.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-L-PUBLIC",
+      "sha": "ac3484e0824b6c691b1f3fc0286a043672725738",
+      "subject": "Verify serialized public sitemap and robots responses",
+      "files": [
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-L-PUBLIC.md",
+        "docs/testing/evidence/CP6-L-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "tests/sitemap.integration.test.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-M-PUBLIC",
+      "sha": "21de4e7b3a45f6b28fd108231924390e72e03952",
+      "subject": "Add canonical metadata to public destination pages",
+      "files": [
+        "app/creators/page.tsx",
+        "app/page.tsx",
+        "app/shooting-sports/page.tsx",
+        "app/watch/page.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-M-PUBLIC.md",
+        "docs/testing/evidence/CP6-M-PUBLIC-validation.json",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "tests/public-page-states.test.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    },
+    {
+      "checkpoint": "CP6-N-PUBLIC",
+      "sha": "09b8fabf6929d33c3d193a9022bfcd9f2e7b642a",
+      "subject": "Add public brand error and not-found recovery",
+      "files": [
+        "app/manufacturers/brand-recovery.css",
+        "app/manufacturers/error.tsx",
+        "app/manufacturers/not-found.tsx",
+        "docs/testing/CHECKPOINTS.md",
+        "docs/testing/HANDOFF-CP6-N-PUBLIC.md",
+        "docs/testing/evidence/CP6-N-PUBLIC-browser.json",
+        "docs/testing/evidence/CP6-N-PUBLIC-validation.json",
+        "docs/testing/evidence/CP6-N-PUBLIC/error-mobile-200.png",
+        "docs/testing/evidence/CP6-N-PUBLIC/not-found-mobile-200.png",
+        "docs/testing/public-route-coverage-20260913.csv",
+        "scripts/acceptance/brand-recovery.mjs",
+        "tests/public-page-states.test.mjs"
+      ],
+      "status": "pending; no patch-equivalent commit found in Central history"
+    }
+  ],
+  "publicChangedFileCount": 68,
+  "applicationChangedFileCount": 13,
+  "centralChangesSinceBase": [
+    "app/api/studio/drive-migration/oauth/callback/route.ts",
+    "app/api/studio/media-processing/[jobId]/reconcile/route.ts",
+    "app/api/studio/media-uploads/[uploadId]/parts/[partNumber]/route.ts",
+    "app/api/studio/media-uploads/[uploadId]/route.ts",
+    "docs/testing/CHECKPOINTS.md",
+    "docs/testing/CP6-C-SO1-STUDIOS-OPERATIONS.md",
+    "docs/testing/HANDOFF-CP6-C-SO1.md",
+    "docs/testing/HANDOFF-CP6-C-SO2.md",
+    "docs/testing/HANDOFF-CP6-C-SO3.md",
+    "docs/testing/HANDOFF-CP6-C-SO4.md",
+    "docs/testing/evidence/CP6-C-SO1-reconciliation.json",
+    "docs/testing/evidence/CP6-C-SO1-recovery.json",
+    "docs/testing/evidence/CP6-C-SO2-validation.json",
+    "docs/testing/evidence/CP6-C-SO3-validation.json",
+    "docs/testing/evidence/CP6-C-SO4-validation.json",
+    "docs/testing/route-boundaries-CP6-C-SO1.csv",
+    "docs/testing/route-coverage-CP6-C-SO1.csv",
+    "docs/testing/route-coverage-CP6-C-SO2.csv",
+    "docs/testing/route-coverage-CP6-C-SO3.csv",
+    "docs/testing/route-coverage-CP6-C-SO4.csv",
+    "tests/drive-oauth-routes.integration.test.mjs",
+    "tests/media-recovery.integration.test.mjs",
+    "tests/multipart-routes.integration.test.mjs"
+  ],
+  "overlap": [
+    "docs/testing/CHECKPOINTS.md"
+  ],
+  "mergePreview": {
+    "method": "git merge-tree <base> <central> <public> (read-only three-tree preview) plus git merge-file -p on temporary checkpoint-register copies",
+    "conflictMarkers": false,
+    "registerMergeExitCode": 0,
+    "allSO1ThroughSO4AndPublicRowsPreserved": true,
+    "mergeTreeOutputSha256": "3b5dcaace424b713388c1127233ed2dcb6bd1a718d58de56e983ee955ca5c786",
+    "mergedRegisterSha256": "0b3e62c9164877173b347968f4cbba4b3b545dd6ea318293273dd55a09ea6c92",
+    "integrationPerformed": false
+  },
+  "fileInventory": [
+    {
+      "path": "app/creators/page.tsx",
+      "kind": "application",
+      "baseSha256": "f60155a99aafe7d160261d0a2ac46200d29cd28652bc97c0b9000cc796fd1555",
+      "centralSha256": "f60155a99aafe7d160261d0a2ac46200d29cd28652bc97c0b9000cc796fd1555",
+      "publicSha256": "2abc5b472c5a3205e31c0d4b894308e8c6c6caea75570137f05cf2343369c8e6",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/home-media-player.tsx",
+      "kind": "application",
+      "baseSha256": "def60c99706e2c575f3e49bd6b9aa67d5c11a245bf4d1d0a31a6344b93cc1d8f",
+      "centralSha256": "def60c99706e2c575f3e49bd6b9aa67d5c11a245bf4d1d0a31a6344b93cc1d8f",
+      "publicSha256": "9e9fef5639369770afbee4a14ce0043c83413a6bf3fc0452d25be9af64c86969",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/homepage-view.tsx",
+      "kind": "application",
+      "baseSha256": "61eb4e3da7881c997a633f247f4c2fb982b050930bacf3a9d0bf113795fb8ced",
+      "centralSha256": "61eb4e3da7881c997a633f247f4c2fb982b050930bacf3a9d0bf113795fb8ced",
+      "publicSha256": "e9e2c38e7dd6ab6416c2f13f3204742e98fbf027ff91b34288683a7be0eef748",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/manufacturers/brand-recovery.css",
+      "kind": "application",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "8af1b38c14004b25ff72bddf9cc5e2aab2cd313315e78f78253f1cafcaee4066",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/manufacturers/error.tsx",
+      "kind": "application",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "124781090c5dfd8e6e3d62d2bc3e7fadb5a5848eb7f304e3d1e7972f7adca673",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/manufacturers/hardy-rifles/page.tsx",
+      "kind": "application",
+      "baseSha256": "603abd808a7a7aef9695e033cacf3ea316e1a6794f07821b72e4c717ded21b47",
+      "centralSha256": "603abd808a7a7aef9695e033cacf3ea316e1a6794f07821b72e4c717ded21b47",
+      "publicSha256": "5ba85eb00034afbf0e3d04bf814caeb0459d13e9af928e43921a757cb4031b23",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/manufacturers/not-found.tsx",
+      "kind": "application",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "39f7fa52f5628659e29e9a6a551e55111d398175be92570a511bb4ec39fa0849",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/manufacturers/official-media-library.css",
+      "kind": "application",
+      "baseSha256": "8f7e0a9099e0d21b6a2c22de1ad7bf8e7f7e63ede458ace1647e477f950d8e2c",
+      "centralSha256": "8f7e0a9099e0d21b6a2c22de1ad7bf8e7f7e63ede458ace1647e477f950d8e2c",
+      "publicSha256": "3044014760b7b2798dad274a2ce5846384d0b9d9a6a56d05ff17779a081733d8",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/manufacturers/official-media-library.tsx",
+      "kind": "application",
+      "baseSha256": "fe2f241efa6aea4ad2634b2bac03e610983ac36f26f10e07a13707c9c0e4a93d",
+      "centralSha256": "fe2f241efa6aea4ad2634b2bac03e610983ac36f26f10e07a13707c9c0e4a93d",
+      "publicSha256": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/manufacturers/page.tsx",
+      "kind": "application",
+      "baseSha256": "e92412ad0b806b8825d503e5f45f8c1d87c7b1e16bf970d9e122df021b42344a",
+      "centralSha256": "e92412ad0b806b8825d503e5f45f8c1d87c7b1e16bf970d9e122df021b42344a",
+      "publicSha256": "588d3c7776b8a4e42c6c1277f6b1b3d180abd69b5aaad2d8cac428cb4f63178d",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/page.tsx",
+      "kind": "application",
+      "baseSha256": "e88c0ac899f0ac933266f2d42ca3b5b9f6ce62f84c1854043af93b56793d1fc6",
+      "centralSha256": "e88c0ac899f0ac933266f2d42ca3b5b9f6ce62f84c1854043af93b56793d1fc6",
+      "publicSha256": "95cdff4305ff9df3710e4649abf80637bdb76ae39dc633a87ef228e5f6c9c6a1",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/shooting-sports/page.tsx",
+      "kind": "application",
+      "baseSha256": "ca8274e67e89a8fa95d939a97ba156a498cbda40fbf5e085ac666951c9db3f2c",
+      "centralSha256": "ca8274e67e89a8fa95d939a97ba156a498cbda40fbf5e085ac666951c9db3f2c",
+      "publicSha256": "08401c07c86a2e4f67986727793ee8dc239086daf02026201f3cc0456eaa7e59",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "app/watch/page.tsx",
+      "kind": "application",
+      "baseSha256": "961316f9da03a020be22e30b92d04a878630c7fa290a601497906140dd7f2985",
+      "centralSha256": "961316f9da03a020be22e30b92d04a878630c7fa290a601497906140dd7f2985",
+      "publicSha256": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/CHECKPOINTS.md",
+      "kind": "documentation/evidence",
+      "baseSha256": "493bb68a893ed89120c03bef5f19c264f454aa57d53eb24a2cf228da72885ed0",
+      "centralSha256": "977ce69ecdf68b69ff47e8049593d8b638fb05ff94ad70e929b00823b5c45a27",
+      "publicSha256": "ff1dc1dac430be4c913cf66dfdf4f4ac2e9a3a2fa0140555b71d1eca3ae8361d",
+      "centralChangedSinceBase": true
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-C-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "afb534bf6f2f3c88d768cae31516e14deefb921af8abde0b3cce8bc9dfd637d2",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-D-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "d19134159fa63276b3fc3d7a07539aa7d436fe64c0618c2eec096633bd0ef6b5",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-E-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "25bc03e6fcd951ec0649b11f34410996f6a0f44bac5be370f008bc2788eba532",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-F-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "088609d25be83fda3bd6cda107124e3a96e471c700165e6a901c6e9881e5689b",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-G-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "f4b8c3fd52085ce77d59c6c35fc5fa4d65bd47eb20a4846976c74b24465de9d4",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-H-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "742d80398f79bf4709bfa911060b18325d515a20f4442a9a9da54e6ca177e352",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-I-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "92df6b1ad0f1032df7497f2089a1f9f9392db3a6d36047a2fd0899c41c9b0f5b",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-J-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "fb53ef48648aa421da33fba7552042fd0381be7cad89f73224c59f52214cc905",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-K-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "066e64ab7c5cc75ff0d08ea4e6960b3e3fed850e5009df216dc3705001c382f2",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-L-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "8393b4bb100dd02b6232a8c532b0196a3c7367fcae055d334fe8888db92070d1",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-M-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "db2e2dcdc299a3422a0234784e6da03351fc2076bbb144f3b73dc85379012996",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP6-N-PUBLIC.md",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "2fdfdb7b799faa48a2d8c2b71a51448304fc4a6a4db5b7db228f8d84dc4c4723",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-C-PUBLIC-http.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "9a5237aea3ca0df4ba514899f50ed5dec8d7594f6f8d86c71056b63e093b3814",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-C-PUBLIC-reconciliation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "d4170ebb0986a3263b028d3f70fb9e449cebfd31b4d46a3e427e0c9d8266312d",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-D-PUBLIC-after.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "5fa20c3c1454ee05d405ea07395af717f9e5c162075c2e0dd3404f13b581ba56",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-D-PUBLIC-before.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "3b9137a946214504f413f56fff2a09f739018cb516b61ceed8b289cd7d76ac34",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-D-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "4c6fed7af2129ace3940f4d00c78da56653481c7c117cd372a2d123be50710a8",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-E-PUBLIC-after.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "042c7838216d0e2feb34fdaf85d825f6db56d15e984e3ec7b4db1f05506373bc",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-E-PUBLIC-before.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "9ec78e46dfb7209b12c2786a9a7a84306fa0bd8c209536e6a22bd5f311e0cf40",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-E-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "2c3dc6b9ba659957a3e2686d4df0cd8b7d38627804c39bab0b6127ab7f36332b",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-E-PUBLIC/consent-checked.png",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "a489b2a5e5c9491587b8a3786cada2eb3b26b539ede01b84c67d545efb3a4474",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-E-PUBLIC/consent-unchecked.png",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "688b46e77484615916f44440eb1277ab95827e44bd7d367b1fe7a58f200437d3",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-E-PUBLIC/form.png",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "cb0708e4ac07e991ebe8961158c30169d2ce59f9b8fe3506bd4e0715540b747f",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-E-PUBLIC/player.png",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "b62f182bf1bbdef704bc63fc04f4e43bec338165edd9d2b304e5a91dab6d199c",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-F-PUBLIC-after.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "013fdfa60ad4bafb3787e7848b84320cbaeae13a52d89dd361b570c93b95baa2",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-F-PUBLIC-before.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "2b9271fd07261292bb12dee0a95d2f35639f83a53eff4562b68ea66f6cdc5bc9",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-F-PUBLIC-regression.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "6f5d564900af16900eb916066e3fcbae656100f341a0087b2f6afbee03f505a6",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-F-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "105eb63ecd63946c6b7586ea839b73315089f27b592920fa624049126bd93316",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-G-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "f0a3676dcac8e289b470c9bbd309de848754e3e16574dd72f95057c3466946bc",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-H-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "cca019fa49967dca3eb2200a05ce6258991e9c79ab89a90e626a548821b022fe",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-I-PUBLIC-after.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "4e970688d130680152f9935ee0e3c3042842667c156fe982160913f3ae472e19",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-I-PUBLIC-before.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "02c5e63283de6e1c1db3a9f0e2e3f1b15ad3fed589307b798a11315b1b6f0376",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-I-PUBLIC-player-first.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "ea317fdb97b2026f013dd251608a37e9b11b1422435ebecf7a72f21bc53961e5",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-I-PUBLIC-player-repeat.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "f033846f084feb40278259951c420dc82bc15d12d6ec1d9e848789a4547d08a3",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-I-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "12846410d7c1e9005aee3d8a42d53d65e6a2ad33099774b319cc59a428be48a3",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-J-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "79fdaf1ebbb5c16be37ce11ceca614193aeec81be333f01d72a6cf08a6d71768",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-K-PUBLIC-after.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "4ea25a7af1ebaf44e59fc95277f6327a1ddbdfcdf8de930e927b1d3a54395593",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-K-PUBLIC-before.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "762b5d06ec95b405a0c5a21bf5f359d433844fb791de7fc4bd8ed023bbdd273b",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-K-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "92a54d2bb9886583bef89ccbfd840cb2b3b7fe31b69c87f6a1392be515330630",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-L-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "0acc1042a30dd574f61abb7fa1dfad77e47c718949bef38434eb20f675e392e9",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-M-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "39c5be367ef9b32f5f12c7396d8b9089702fe162c13b819f94b7c489a64add3d",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-N-PUBLIC-browser.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "73cbb1db8527e32f22c0ad1da4ddcd39797b0983d7119185f62c5f9211d491ad",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-N-PUBLIC-validation.json",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "0076f6e563aa0164e73cb2538c87683da0b5362cd4103dbb92a482afb629a727",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-N-PUBLIC/error-mobile-200.png",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "4849843130c7f02c628d372d528d66895d77a65199ad1b1a2aa45863900f0d5d",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/evidence/CP6-N-PUBLIC/not-found-mobile-200.png",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "1c1058d14bd1c740af092d90e0d90ffd8ca114cc98a35f5f25e185b4546eebec",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "docs/testing/public-route-coverage-20260913.csv",
+      "kind": "documentation/evidence",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "c495924bdcdd1a498c3aa95b5d37ed3b06ca5becfaeb161cefc9ac31eb5ee185",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "scripts/acceptance/brand-recovery.mjs",
+      "kind": "test/harness",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "ed3bf0367a3c1756bbdecbbb3e50a12c6f303fce83905266ae68fb0c50c3537b",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "scripts/acceptance/hardy-navigation.mjs",
+      "kind": "test/harness",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "d741b6e4469ed59c43a36cd4dc269ab96104d54589e960793f65dbee4ed9c470",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "scripts/acceptance/public-controls.mjs",
+      "kind": "test/harness",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "70a396d101c4c6e4ee953e3c02d516bbae0018e4e150c8b6048e2ad4b8a21768",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "scripts/acceptance/public-mobile.mjs",
+      "kind": "test/harness",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "43c410f4f9a34c2c173fb615099c6eb675fc9ca044704bf57f48b60ac675463b",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "scripts/acceptance/public-player.mjs",
+      "kind": "test/harness",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "2da0b5c5b9233b6daa46882d792cf6140e51b89753ec9946ff0fb87e002c1ed8",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "tests/hardy-channel.test.mjs",
+      "kind": "test/harness",
+      "baseSha256": "10fea43d797e16cb68a25e53a5c5390f275bc00b4aeae48dd7c317d1832d9bf7",
+      "centralSha256": "10fea43d797e16cb68a25e53a5c5390f275bc00b4aeae48dd7c317d1832d9bf7",
+      "publicSha256": "f46d6aad60297fe44479ac954d57a65824891a502f294cba26daed8dd0d31476",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "tests/public-page-states.test.mjs",
+      "kind": "test/harness",
+      "baseSha256": null,
+      "centralSha256": null,
+      "publicSha256": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+      "centralChangedSinceBase": false
+    },
+    {
+      "path": "tests/sitemap.integration.test.mjs",
+      "kind": "test/harness",
+      "baseSha256": "c79e2d13fe28c068a097f7d2ad28e91b4e30a451b1cdf8025ab4f9c555cae8da",
+      "centralSha256": "c79e2d13fe28c068a097f7d2ad28e91b4e30a451b1cdf8025ab4f9c555cae8da",
+      "publicSha256": "2f4b24ef006e314f7c53658eaa89921e7c0b8080ff7d25b31058228e1dcea8da",
+      "centralChangedSinceBase": false
+    }
+  ],
+  "protectedAndInheritedMetadata": [
+    {
+      "path": "worker/index.ts",
+      "centralSha256": "802c9acac6bc663f110c2f7ece3299486eda2b28a7d1a44cbfdb214a045c8dac",
+      "publicSha256": "802c9acac6bc663f110c2f7ece3299486eda2b28a7d1a44cbfdb214a045c8dac",
+      "identical": true
+    },
+    {
+      "path": ".openai/hosting.json",
+      "centralSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "publicSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "identical": true
+    },
+    {
+      "path": "package.json",
+      "centralSha256": "b03189b4ab71cfda6339984a031b426117dc6ac4967eb4a307752f13b1805d89",
+      "publicSha256": "b03189b4ab71cfda6339984a031b426117dc6ac4967eb4a307752f13b1805d89",
+      "identical": true
+    },
+    {
+      "path": "package-lock.json",
+      "centralSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "publicSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "identical": true
+    },
+    {
+      "path": "app/layout.tsx",
+      "centralSha256": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+      "publicSha256": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+      "identical": true
+    },
+    {
+      "path": "app/site-header.tsx",
+      "centralSha256": "1db50b3d23627572404a236e53958763bf98489279f3e6b41ffff4e7626637fa",
+      "publicSha256": "1db50b3d23627572404a236e53958763bf98489279f3e6b41ffff4e7626637fa",
+      "identical": true
+    },
+    {
+      "path": "app/globals.css",
+      "centralSha256": "87c76e4de482d735d2921743d0109e7f52b42e69af1f6e0bd507ab8c575badf5",
+      "publicSha256": "87c76e4de482d735d2921743d0109e7f52b42e69af1f6e0bd507ab8c575badf5",
+      "identical": true
+    },
+    {
+      "path": "app/sitemap.ts",
+      "centralSha256": "dc8430a00aa10b2185a0a1158eecbfb437e119602132a978d61a1bf2749e8dd8",
+      "publicSha256": "dc8430a00aa10b2185a0a1158eecbfb437e119602132a978d61a1bf2749e8dd8",
+      "identical": true
+    },
+    {
+      "path": "app/robots.ts",
+      "centralSha256": "d36e3822a1693212afee3a2215492dcc5e094f0daaac2613311671dabc994586",
+      "publicSha256": "d36e3822a1693212afee3a2215492dcc5e094f0daaac2613311671dabc994586",
+      "identical": true
+    }
+  ],
+  "historicalEvidenceHashAudit": [
+    {
+      "checkpoint": "C",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "C",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "D",
+      "file": "app/manufacturers/official-media-library.tsx",
+      "recordedSha256": "b779979a56dbab0ad39a116b4a4f64134489a54113f5937516396919a41d03b1",
+      "checkpointSha256": "b779979a56dbab0ad39a116b4a4f64134489a54113f5937516396919a41d03b1",
+      "currentSha256": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "D",
+      "file": "scripts/acceptance/public-player.mjs",
+      "recordedSha256": "2da0b5c5b9233b6daa46882d792cf6140e51b89753ec9946ff0fb87e002c1ed8",
+      "checkpointSha256": "2da0b5c5b9233b6daa46882d792cf6140e51b89753ec9946ff0fb87e002c1ed8",
+      "currentSha256": "2da0b5c5b9233b6daa46882d792cf6140e51b89753ec9946ff0fb87e002c1ed8",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "D",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "D",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "E",
+      "file": "app/manufacturers/official-media-library.css",
+      "recordedSha256": "3044014760b7b2798dad274a2ce5846384d0b9d9a6a56d05ff17779a081733d8",
+      "checkpointSha256": "3044014760b7b2798dad274a2ce5846384d0b9d9a6a56d05ff17779a081733d8",
+      "currentSha256": "3044014760b7b2798dad274a2ce5846384d0b9d9a6a56d05ff17779a081733d8",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "E",
+      "file": "scripts/acceptance/public-mobile.mjs",
+      "recordedSha256": "43c410f4f9a34c2c173fb615099c6eb675fc9ca044704bf57f48b60ac675463b",
+      "checkpointSha256": "43c410f4f9a34c2c173fb615099c6eb675fc9ca044704bf57f48b60ac675463b",
+      "currentSha256": "43c410f4f9a34c2c173fb615099c6eb675fc9ca044704bf57f48b60ac675463b",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "E",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "E",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "F",
+      "file": "app/home-media-player.tsx",
+      "recordedSha256": "9e9fef5639369770afbee4a14ce0043c83413a6bf3fc0452d25be9af64c86969",
+      "checkpointSha256": "9e9fef5639369770afbee4a14ce0043c83413a6bf3fc0452d25be9af64c86969",
+      "currentSha256": "9e9fef5639369770afbee4a14ce0043c83413a6bf3fc0452d25be9af64c86969",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "F",
+      "file": "app/manufacturers/official-media-library.tsx",
+      "recordedSha256": "226e275f13351eb174374904da32754b6f8c61cb4510214171956bdf6732527f",
+      "checkpointSha256": "226e275f13351eb174374904da32754b6f8c61cb4510214171956bdf6732527f",
+      "currentSha256": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "F",
+      "file": "scripts/acceptance/public-controls.mjs",
+      "recordedSha256": "70a396d101c4c6e4ee953e3c02d516bbae0018e4e150c8b6048e2ad4b8a21768",
+      "checkpointSha256": "70a396d101c4c6e4ee953e3c02d516bbae0018e4e150c8b6048e2ad4b8a21768",
+      "currentSha256": "70a396d101c4c6e4ee953e3c02d516bbae0018e4e150c8b6048e2ad4b8a21768",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "F",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "F",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "G",
+      "file": "app/homepage-view.tsx",
+      "recordedSha256": "e9e2c38e7dd6ab6416c2f13f3204742e98fbf027ff91b34288683a7be0eef748",
+      "checkpointSha256": "e9e2c38e7dd6ab6416c2f13f3204742e98fbf027ff91b34288683a7be0eef748",
+      "currentSha256": "e9e2c38e7dd6ab6416c2f13f3204742e98fbf027ff91b34288683a7be0eef748",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "G",
+      "file": "app/watch/page.tsx",
+      "recordedSha256": "359bca4aa1b5795eac41408d289c979fa9092742d0b8c5a7d3ee15612f99df8f",
+      "checkpointSha256": "359bca4aa1b5795eac41408d289c979fa9092742d0b8c5a7d3ee15612f99df8f",
+      "currentSha256": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "G",
+      "file": "tests/public-page-states.test.mjs",
+      "recordedSha256": "0e4cfe6b6522a36181c1a9e171418eeddfc7e00917217c5cb04c8fc9de02fac6",
+      "checkpointSha256": "0e4cfe6b6522a36181c1a9e171418eeddfc7e00917217c5cb04c8fc9de02fac6",
+      "currentSha256": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "G",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "G",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "H",
+      "file": "app/manufacturers/page.tsx",
+      "recordedSha256": "588d3c7776b8a4e42c6c1277f6b1b3d180abd69b5aaad2d8cac428cb4f63178d",
+      "checkpointSha256": "588d3c7776b8a4e42c6c1277f6b1b3d180abd69b5aaad2d8cac428cb4f63178d",
+      "currentSha256": "588d3c7776b8a4e42c6c1277f6b1b3d180abd69b5aaad2d8cac428cb4f63178d",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "H",
+      "file": "tests/public-page-states.test.mjs",
+      "recordedSha256": "afc6dcac346c78cebbca3618838d8e6f15018c05f923ad15e68082df63564742",
+      "checkpointSha256": "afc6dcac346c78cebbca3618838d8e6f15018c05f923ad15e68082df63564742",
+      "currentSha256": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "H",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "H",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "I",
+      "file": "app/manufacturers/hardy-rifles/page.tsx",
+      "recordedSha256": "5ba85eb00034afbf0e3d04bf814caeb0459d13e9af928e43921a757cb4031b23",
+      "checkpointSha256": "5ba85eb00034afbf0e3d04bf814caeb0459d13e9af928e43921a757cb4031b23",
+      "currentSha256": "5ba85eb00034afbf0e3d04bf814caeb0459d13e9af928e43921a757cb4031b23",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "I",
+      "file": "app/manufacturers/official-media-library.tsx",
+      "recordedSha256": "4a8754d2b055f204213fdbb4e737284b7b165c7e7123af9d7d7628443c749c32",
+      "checkpointSha256": "4a8754d2b055f204213fdbb4e737284b7b165c7e7123af9d7d7628443c749c32",
+      "currentSha256": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "I",
+      "file": "tests/hardy-channel.test.mjs",
+      "recordedSha256": "f46d6aad60297fe44479ac954d57a65824891a502f294cba26daed8dd0d31476",
+      "checkpointSha256": "f46d6aad60297fe44479ac954d57a65824891a502f294cba26daed8dd0d31476",
+      "currentSha256": "f46d6aad60297fe44479ac954d57a65824891a502f294cba26daed8dd0d31476",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "I",
+      "file": "scripts/acceptance/hardy-navigation.mjs",
+      "recordedSha256": "4c49b897719a2324d00ba59bda71cf52a30d4da32c1c2e54b993cbc74f3c0562",
+      "checkpointSha256": "4c49b897719a2324d00ba59bda71cf52a30d4da32c1c2e54b993cbc74f3c0562",
+      "currentSha256": "d741b6e4469ed59c43a36cd4dc269ab96104d54589e960793f65dbee4ed9c470",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "I",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "I",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "J",
+      "file": "app/creators/page.tsx",
+      "recordedSha256": "1fb559444aed36fa43107262d7591b395d3b5467858a0166e91e8e3cb668b00c",
+      "checkpointSha256": "1fb559444aed36fa43107262d7591b395d3b5467858a0166e91e8e3cb668b00c",
+      "currentSha256": "2abc5b472c5a3205e31c0d4b894308e8c6c6caea75570137f05cf2343369c8e6",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "J",
+      "file": "tests/public-page-states.test.mjs",
+      "recordedSha256": "962b7ba882a691749b2d5ef89a2f5dfab1ef55d3eaedbb668c33ff9d02468e83",
+      "checkpointSha256": "962b7ba882a691749b2d5ef89a2f5dfab1ef55d3eaedbb668c33ff9d02468e83",
+      "currentSha256": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "J",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "J",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "K",
+      "file": "app/manufacturers/official-media-library.tsx",
+      "recordedSha256": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+      "checkpointSha256": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+      "currentSha256": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "K",
+      "file": "scripts/acceptance/hardy-navigation.mjs",
+      "recordedSha256": "d741b6e4469ed59c43a36cd4dc269ab96104d54589e960793f65dbee4ed9c470",
+      "checkpointSha256": "d741b6e4469ed59c43a36cd4dc269ab96104d54589e960793f65dbee4ed9c470",
+      "currentSha256": "d741b6e4469ed59c43a36cd4dc269ab96104d54589e960793f65dbee4ed9c470",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "K",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "K",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "L",
+      "file": "app/sitemap.ts",
+      "recordedSha256": "dc8430a00aa10b2185a0a1158eecbfb437e119602132a978d61a1bf2749e8dd8",
+      "checkpointSha256": "dc8430a00aa10b2185a0a1158eecbfb437e119602132a978d61a1bf2749e8dd8",
+      "currentSha256": "dc8430a00aa10b2185a0a1158eecbfb437e119602132a978d61a1bf2749e8dd8",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "L",
+      "file": "app/robots.ts",
+      "recordedSha256": "d36e3822a1693212afee3a2215492dcc5e094f0daaac2613311671dabc994586",
+      "checkpointSha256": "d36e3822a1693212afee3a2215492dcc5e094f0daaac2613311671dabc994586",
+      "currentSha256": "d36e3822a1693212afee3a2215492dcc5e094f0daaac2613311671dabc994586",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "L",
+      "file": "tests/sitemap.integration.test.mjs",
+      "recordedSha256": "2f4b24ef006e314f7c53658eaa89921e7c0b8080ff7d25b31058228e1dcea8da",
+      "checkpointSha256": "2f4b24ef006e314f7c53658eaa89921e7c0b8080ff7d25b31058228e1dcea8da",
+      "currentSha256": "2f4b24ef006e314f7c53658eaa89921e7c0b8080ff7d25b31058228e1dcea8da",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "M",
+      "file": "app/page.tsx",
+      "recordedSha256": "95cdff4305ff9df3710e4649abf80637bdb76ae39dc633a87ef228e5f6c9c6a1",
+      "checkpointSha256": "95cdff4305ff9df3710e4649abf80637bdb76ae39dc633a87ef228e5f6c9c6a1",
+      "currentSha256": "95cdff4305ff9df3710e4649abf80637bdb76ae39dc633a87ef228e5f6c9c6a1",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "M",
+      "file": "app/watch/page.tsx",
+      "recordedSha256": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+      "checkpointSha256": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+      "currentSha256": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "M",
+      "file": "app/creators/page.tsx",
+      "recordedSha256": "2abc5b472c5a3205e31c0d4b894308e8c6c6caea75570137f05cf2343369c8e6",
+      "checkpointSha256": "2abc5b472c5a3205e31c0d4b894308e8c6c6caea75570137f05cf2343369c8e6",
+      "currentSha256": "2abc5b472c5a3205e31c0d4b894308e8c6c6caea75570137f05cf2343369c8e6",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "M",
+      "file": "app/shooting-sports/page.tsx",
+      "recordedSha256": "08401c07c86a2e4f67986727793ee8dc239086daf02026201f3cc0456eaa7e59",
+      "checkpointSha256": "08401c07c86a2e4f67986727793ee8dc239086daf02026201f3cc0456eaa7e59",
+      "currentSha256": "08401c07c86a2e4f67986727793ee8dc239086daf02026201f3cc0456eaa7e59",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "M",
+      "file": "tests/public-page-states.test.mjs",
+      "recordedSha256": "080b0d863543ddc80fe39250fa9d5a612558fb828f51a23f9fe4ab0093d0d41b",
+      "checkpointSha256": "080b0d863543ddc80fe39250fa9d5a612558fb828f51a23f9fe4ab0093d0d41b",
+      "currentSha256": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+      "matchesCheckpoint": true,
+      "matchesCurrent": false
+    },
+    {
+      "checkpoint": "M",
+      "file": "app/layout.tsx",
+      "recordedSha256": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+      "checkpointSha256": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+      "currentSha256": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "M",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "M",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "N",
+      "file": "app/manufacturers/error.tsx",
+      "recordedSha256": "124781090c5dfd8e6e3d62d2bc3e7fadb5a5848eb7f304e3d1e7972f7adca673",
+      "checkpointSha256": "124781090c5dfd8e6e3d62d2bc3e7fadb5a5848eb7f304e3d1e7972f7adca673",
+      "currentSha256": "124781090c5dfd8e6e3d62d2bc3e7fadb5a5848eb7f304e3d1e7972f7adca673",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "N",
+      "file": "app/manufacturers/not-found.tsx",
+      "recordedSha256": "39f7fa52f5628659e29e9a6a551e55111d398175be92570a511bb4ec39fa0849",
+      "checkpointSha256": "39f7fa52f5628659e29e9a6a551e55111d398175be92570a511bb4ec39fa0849",
+      "currentSha256": "39f7fa52f5628659e29e9a6a551e55111d398175be92570a511bb4ec39fa0849",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "N",
+      "file": "app/manufacturers/brand-recovery.css",
+      "recordedSha256": "8af1b38c14004b25ff72bddf9cc5e2aab2cd313315e78f78253f1cafcaee4066",
+      "checkpointSha256": "8af1b38c14004b25ff72bddf9cc5e2aab2cd313315e78f78253f1cafcaee4066",
+      "currentSha256": "8af1b38c14004b25ff72bddf9cc5e2aab2cd313315e78f78253f1cafcaee4066",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "N",
+      "file": "scripts/acceptance/brand-recovery.mjs",
+      "recordedSha256": "ed3bf0367a3c1756bbdecbbb3e50a12c6f303fce83905266ae68fb0c50c3537b",
+      "checkpointSha256": "ed3bf0367a3c1756bbdecbbb3e50a12c6f303fce83905266ae68fb0c50c3537b",
+      "currentSha256": "ed3bf0367a3c1756bbdecbbb3e50a12c6f303fce83905266ae68fb0c50c3537b",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "N",
+      "file": "tests/public-page-states.test.mjs",
+      "recordedSha256": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+      "checkpointSha256": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+      "currentSha256": "42ec0ec995c5b244fad5ed082fafce1d7d64b73cfabbb3872857285ebd9fd3e2",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "N",
+      "file": ".openai/hosting.json",
+      "recordedSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "checkpointSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "currentSha256": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    },
+    {
+      "checkpoint": "N",
+      "file": "package-lock.json",
+      "recordedSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "checkpointSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "currentSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "matchesCheckpoint": true,
+      "matchesCurrent": true
+    }
+  ],
+  "validationReuse": {
+    "publicFullVerifier": "CP6-N: identity/typecheck/lint/build and 288 tests passed on public source 09b8fab; application source unchanged in CP6-O",
+    "combinedCandidateValidated": false,
+    "freshTestRun": false,
+    "reason": "Documentation-only readiness package; Central must run verifier after integration to cover SO1-SO4 together with pending public commits"
+  },
+  "deploymentPerformed": false,
+  "productionWrites": false,
+  "otherOwnerWorktreesChanged": false,
+  "packageChecks": {
+    "result": "passed",
+    "checks": [
+      "12 local commit IDs resolve",
+      "68 manifest file hashes match the pinned public source; package edits limited to documentation",
+      "56 recorded hashes match their own checkpoint commits",
+      "All protected/inherited metadata comparisons identical",
+      "All 10 owned routes mapped to hosted smoke IDs",
+      "Handoff artifact paths exist",
+      "git diff --check passed"
+    ],
+    "note": "No application tests rerun and no integrated candidate created"
+  }
+}

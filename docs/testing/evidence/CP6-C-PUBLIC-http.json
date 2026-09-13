@@ -1,0 +1,76 @@
+{
+  "observedAt": "2026-09-13T19:42:58.465720+00:00",
+  "provenance": "Anonymous production HTTP GET; no browser or playback acceptance",
+  "requests": [
+    {
+      "path": "/",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": null
+    },
+    {
+      "path": "/watch",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": null
+    },
+    {
+      "path": "/manufacturers",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": null
+    },
+    {
+      "path": "/manufacturers/hardy-rifles",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": null
+    },
+    {
+      "path": "/creators",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": null
+    },
+    {
+      "path": "/shooting-sports",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": null
+    },
+    {
+      "path": "/tv",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": null
+    },
+    {
+      "path": "/robots.txt",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": "error code: 1010\n"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": "error code: 1010\n"
+    },
+    {
+      "path": "/manufacturers/cp-public-missing",
+      "status": 403,
+      "contentType": "text/plain; charset=UTF-8",
+      "robots": null,
+      "body": null
+    }
+  ]
+}

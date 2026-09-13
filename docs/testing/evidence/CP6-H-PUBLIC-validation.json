@@ -1,0 +1,58 @@
+{
+  "checkpoint": "CP6-H-PUBLIC",
+  "observedAt": "2026-09-13T20:29:56.068435+00:00",
+  "baselineCommit": "b721dfff9513c0c6d20e92da434caca71ec3a264",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latestVersionNumber": 78,
+    "status": "active",
+    "provenance": "Fresh read-only Sites metadata; not hosted route acceptance"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "testSummary": [
+      "# tests 277",
+      "# pass 277",
+      "# fail 0",
+      "# skipped 0"
+    ],
+    "logSha256": "c8fe66ced416753d89acabe7dc249bcaae35e37ab346dc086400303b225f0c2d"
+  },
+  "focused": {
+    "file": "tests/public-page-states.test.mjs",
+    "cases": 12,
+    "addedCases": 6,
+    "beforeFailures": [
+      "Brand directory outage offers retry without suggesting an unsuccessful search",
+      "Brand directory empty catalogue offers Watch without unusable search controls"
+    ],
+    "beforePass": 10,
+    "beforeFail": 2,
+    "afterPass": 12,
+    "afterFail": 0,
+    "beforeLogSha256": "32a16550f087a8d6ac571d624f50dc099aa7612c593027e146bbede8cf2a90f4",
+    "afterLogSha256": "5253be15989709ecdccbbe9a34a5717eb0faed7bbffb951b5ef89819d4ab9a5e",
+    "provenance": "Actual TS/TSX rendered with React server rendering and fixture catalogue services; real DiscoveryFilter, OfficialMediaLibrary loading markup and switcher. Social/contact child components substituted; no hydration, hosted error-boundary UI, physical device, provider or enquiry acceptance."
+  },
+  "sourceSha256": {
+    "app/manufacturers/page.tsx": "588d3c7776b8a4e42c6c1277f6b1b3d180abd69b5aaad2d8cac428cb4f63178d",
+    "tests/public-page-states.test.mjs": "afc6dcac346c78cebbca3618838d8e6f15018c05f923ad15e68082df63564742",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "existingEvidenceReused": [
+    "CP2 navigation/geometry with original limits",
+    "CP6-D search/player",
+    "CP6-E mobile/consent",
+    "CP6-F controls/captions",
+    "CP6-G homepage/Watch states"
+  ],
+  "apiSchemaSharedContractChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false
+}

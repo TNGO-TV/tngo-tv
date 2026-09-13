@@ -1,6 +1,6 @@
 # TNGO testing checkpoints
 
-User instruction: finish one bounded checkpoint per task, save a handoff, then continue in a new task. Do not extend one task through the entire testing plan.
+User instruction: finish one bounded checkpoint per task, save a handoff, then continue in a new task. For CP6-L/M/N-PUBLIC, the owner explicitly authorized three consecutive checkpoints in the same task; retain a separate commit and handoff for each.
 
 Target: internal and external invited testing on 14 September 2026. 08:00 SAST is an assumed planning target; the user did not confirm a time. Full scope and acceptance criteria are in `TNGO-TEST-READINESS-PLAN-20260914.md`.
 
@@ -16,6 +16,27 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6-A | Accounts and testing coordination | Fresh provider/anonymous checks and normal account-holder acceptance; named lead/roster/time | Prechecks passed; human acceptance and coordination pending |
 | CP6-B | Production recovery, storage and alerts | Actual backup/media recovery evidence and owner alert rehearsal | Wiring healthy; recipient confirmed; backup/storage/alert delivery gates open |
 
+| CP6-C-PUBLIC | Public Experience owned route/evidence reconciliation | Ten routes mapped; unchanged CP2 evidence reused; current HTTP probe blocked; Central integration and hosted/player/device acceptance remain open | Documentation checkpoint complete; see HANDOFF-CP6-C-PUBLIC.md |
+| CP6-D-PUBLIC | Watch/library search and keyboard regression | Fixed displayed-title search and malformed-fragment crash; 11 isolated browser checks and complete verifier passed | Validated locally; Central release and hosted/device acceptance pending |
+| CP6-E-PUBLIC | Public contact/player mobile keyboard and text resize | Restored visible consent checkbox state; 21 isolated checks and complete verifier passed | Validated locally; physical browser and hosted acceptance remain open |
+| CP6-F-PUBLIC | Public player seek/mute/fullscreen and caption contract | Fixed fullscreen labels/focus boundary; 14 control checks, 11 regressions and complete verifier passed | Local validation complete; library caption contract and hosted/device gates open |
+| CP6-G-PUBLIC | Homepage/Watch public composition states | Six rendered-state regressions; catalogue retry and disabled hero links fixed; complete verifier passed | Local checkpoint complete; stop and continue in a new task per owner |
+
+| CP6-H-PUBLIC | Manufacturer directory and brand-page composition/navigation | Fixed misleading empty/outage search state; six added rendered-state checks; complete verifier passed (277 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
+
+| CP6-I-PUBLIC | Hardy collection navigation | Permanent hero destination and visible-section journey links; 22 isolated browser checks; full verifier passed (277 tests) | Local checkpoint complete; Central release and hosted/device acceptance pending |
+
+| CP6-J-PUBLIC | Creators and Shooting Sports destination states | Creators film link uses dedicated Watch; three added composition cases; full verifier passed (280 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
+
+| CP6-K-PUBLIC | Official-library empty and recovery states | Empty/image-only catalogues distinguished from no search matches; 38 isolated browser checks and full verifier passed (280 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
+
+| CP6-L-PUBLIC | Serialized sitemap/robots readiness | Seven focused cases and lint passed; actual framework response serialization verified; no application defect reproduced | Local evidence complete; hosted verification pending |
+
+| CP6-M-PUBLIC | Public page canonical metadata | Four missing canonical destinations and Watch title fixed; 19 focused cases and full verifier passed (286 tests) | Local validation complete; review noindex preserved |
+
+| CP6-N-PUBLIC | Brand error/not-found recovery | Scoped recovery screens, framework route registration, 26 browser checks and full verifier passed (288 tests) | Third authorized checkpoint complete; Central release/hosted acceptance pending |
+
+| CP6-O-PUBLIC | Integration readiness against Central 0b56c0b | Complete 12-commit chain reconciled; 56/56 historical hashes match; read-only merge preview clean; hosted checklist/decisions saved | Ready for Central integration review; combined and hosted acceptance pending |
 
 ## Rules for each task
 

@@ -1,0 +1,46 @@
+{
+  "checkpoint": "CP6-K-PUBLIC",
+  "observedAt": "2026-09-13T21:23:12.951387+00:00",
+  "baselineCommit": "dfc52643d6ce438ae761ed881c0d81fb38f5f903",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latestVersionNumber": 78,
+    "status": "active",
+    "provenance": "Fresh read-only Sites metadata; not hosted route acceptance"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "tests": 280,
+    "pass": 280,
+    "fail": 0,
+    "logSha256": "5cc4cd718740dace5b29d04272f95265b1046a2daa1171a8d076863bb6a6b909"
+  },
+  "browser": {
+    "script": "scripts/acceptance/hardy-navigation.mjs",
+    "checks": 38,
+    "baselinePass": 30,
+    "baselineFail": 8,
+    "finalPass": 38,
+    "finalFail": 0,
+    "provenance": "Actual Hardy page/library and CSS in isolated Chromium at 1440/390px; fixture catalogue, substituted Link/contact/social shell; no hosted/provider acceptance",
+    "runtime": "Existing /tmp/tngo-browser-acceptance Playwright runtime via TNGO_PLAYWRIGHT_MODULE; initial default module lookup unavailable; no dependency changes"
+  },
+  "sourceSha256": {
+    "app/manufacturers/official-media-library.tsx": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+    "scripts/acceptance/hardy-navigation.mjs": "d741b6e4469ed59c43a36cd4dc269ab96104d54589e960793f65dbee4ed9c470",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "existingEvidenceReused": [
+    "CP6-D/I player evidence with original limits; CP6-I initial focus-return failure and passing repeat remain recorded",
+    "CP6-G/H/J actual-page composition checks pass in full verifier"
+  ],
+  "apiSchemaSharedContractChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false
+}
