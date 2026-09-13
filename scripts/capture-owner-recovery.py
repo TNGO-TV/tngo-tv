@@ -88,9 +88,13 @@ def capture(args):
  (source/'objects').mkdir();manifest=[]
  for index,obj in enumerate(objects):
   file=source/'objects'/f'{index:08d}.bin'
-  with call('object',key=obj['key'],etag=obj['etag'],version=obj['version']) as response,file.open('xb') as output:
-   if response.headers.get('x-backup-version')!=obj['version']:raise RuntimeError('Object version changed')
-   for block in iter(lambda:response.read(1048576),b''):output.write(block)
+  with file.open('xb') as output:
+   for offset in range(0,obj['size'],16777216):
+    length=min(16777216,obj['size']-offset);received=0
+    with call('object',key=obj['key'],etag=obj['etag'],version=obj['version'],offset=offset,length=length) as response:
+     if response.headers.get('x-backup-version')!=obj['version'] or int(response.headers.get('x-backup-offset','-1'))!=offset:raise RuntimeError('Object version or range changed')
+     for block in iter(lambda:response.read(1048576),b''):output.write(block);received+=len(block)
+    if received!=length:raise RuntimeError('Incomplete object byte range')
   if file.stat().st_size!=obj['size']:raise RuntimeError('Object size mismatch')
   manifest.append({'metadata':obj,'file':str(file.relative_to(source)),'sha256':digest(file)})
   print('Captured object',index+1,'of',len(objects),flush=True)

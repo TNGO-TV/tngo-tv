@@ -20,5 +20,6 @@ try {
  const bucket=await runtime.getR2Bucket('BUCKET');await bucket.put('test/item',new Uint8Array([0,255,9]),{customMetadata:{purpose:'fixture'},httpMetadata:{contentType:'application/test'}});
  const list=await (await call({action:'objects'})).json();const object=list.objects[0];assert.equal(object.customMetadata.purpose,'fixture');assert.equal(object.httpMetadata.contentType,'application/test');
  const file=await call({action:'object',key:object.key,etag:object.etag,version:object.version});assert.deepEqual([...new Uint8Array(await file.arrayBuffer())],[0,255,9]);
+ const part=await call({action:'object',key:object.key,etag:object.etag,version:object.version,offset:1,length:2});assert.equal(part.headers.get('x-backup-offset'),'1');assert.deepEqual([...new Uint8Array(await part.arrayBuffer())],[255,9]);
  console.log('TNGO D1 wide-schema/Python restore and R2 bytes/metadata PASS');
 }finally{await runtime.dispose();}
