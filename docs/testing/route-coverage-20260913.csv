@@ -7,7 +7,7 @@ route,kind,source,intended_roles,evidence_type,status,notes
 /academy/library,page,app/academy/library/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /academy,page,app/academy/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /academy/upcoming/[slug],page,app/academy/upcoming/[slug]/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/account,page,app/account/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/account,page,app/account/page.tsx,All verified users,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
 /activate,page,app/activate/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/academy/banners/[slot],API,app/api/academy/banners/[slot]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/academy/checkout/[orderId],API,app/api/academy/checkout/[orderId]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
@@ -34,8 +34,8 @@ route,kind,source,intended_roles,evidence_type,status,notes
 /api/academy-studio/lessons/[lessonId],API,app/api/academy-studio/lessons/[lessonId]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/academy-studio/opportunities/[opportunityId],API,app/api/academy-studio/opportunities/[opportunityId]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/academy-studio/opportunities,API,app/api/academy-studio/opportunities/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/api/academy-studio/session,API,app/api/academy-studio/session/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/api/account/access,API,app/api/account/access/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/api/academy-studio/session,API,app/api/academy-studio/session/route.ts,Owner; scoped instructor,CP1 live anonymous HTTP; local migrated-SQL role matrix,Partial: anonymous 401 verified; live roles pending,Private no-store; scoped permissions simulated locally; see CP1-ACCOUNTS.md
+/api/account/access,API,app/api/account/access/route.ts,Verified user,CP1 live anonymous HTTP; local migrated-SQL role matrix,Partial: anonymous 401 verified; live roles pending,Private no-store; scoped permissions simulated locally; see CP1-ACCOUNTS.md
 /api/brand-studio/channels/[slug]/artwork/[slot],API,app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/brand-studio/channels/[slug]/artwork,API,app/api/brand-studio/channels/[slug]/artwork/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/brand-studio/channels/[slug]/connections/[connectionId],API,app/api/brand-studio/channels/[slug]/connections/[connectionId]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
@@ -56,11 +56,11 @@ route,kind,source,intended_roles,evidence_type,status,notes
 /api/brand-studio/channels/[slug]/youtube/start,API,app/api/brand-studio/channels/[slug]/youtube/start/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/brand-studio/invitations/accept,API,app/api/brand-studio/invitations/accept/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/brand-studio/oauth/youtube/callback,API,app/api/brand-studio/oauth/youtube/callback/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/api/brand-studio/session,API,app/api/brand-studio/session/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/api/brand-studio/session,API,app/api/brand-studio/session/route.ts,Owner; scoped channel member,CP1 live anonymous HTTP; local migrated-SQL role matrix,Partial: anonymous 401 verified; live roles pending,Private no-store; scoped permissions simulated locally; see CP1-ACCOUNTS.md
 /api/internal/media-recovery,API,app/api/internal/media-recovery/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/internal/stream-source/[assetId],API,app/api/internal/stream-source/[assetId]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/studio/academy-banners,API,app/api/studio/academy-banners/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/api/studio/account-inventory,API,app/api/studio/account-inventory/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/api/studio/account-inventory,API,app/api/studio/account-inventory/route.ts,Owner,CP1 live anonymous HTTP; local migrated-SQL role matrix,Partial: anonymous 401 verified; live roles pending,Private no-store; scoped permissions simulated locally; see CP1-ACCOUNTS.md
 /api/studio/bootstrap,API,app/api/studio/bootstrap/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/studio/brand-access/invitations/[invitationId],API,app/api/studio/brand-access/invitations/[invitationId]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/studio/brand-access/memberships/[membershipId],API,app/api/studio/brand-access/memberships/[membershipId]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
@@ -124,16 +124,16 @@ route,kind,source,intended_roles,evidence_type,status,notes
 /brand-access,page,app/brand-access/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /brand-studio,page,app/brand-studio/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /channel-access,page,app/channel-access/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/channel-studio,page,app/channel-studio/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/course-studio,page,app/course-studio/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/channel-studio,page,app/channel-studio/page.tsx,Owner; scoped channel member,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
+/course-studio,page,app/course-studio/page.tsx,Owner; scoped instructor,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
 /creators,page,app/creators/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /manufacturers/[slug],page,app/manufacturers/[slug]/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /manufacturers/hardy-rifles,page,app/manufacturers/hardy-rifles/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /manufacturers,page,app/manufacturers/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /,page,app/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /shooting-sports,page,app/shooting-sports/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/sign-in,page,app/sign-in/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/sign-up,page,app/sign-up/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/sign-in,page,app/sign-in/page.tsx,Anonymous; all account roles,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
+/sign-up,page,app/sign-up/page.tsx,Anonymous external/internal learner,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
 /studio/academy,page,app/studio/academy/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /studio/academy-layout,page,app/studio/academy-layout/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /studio/accounts,page,app/studio/accounts/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
@@ -147,7 +147,7 @@ route,kind,source,intended_roles,evidence_type,status,notes
 /studio/intake,page,app/studio/intake/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /studio/media-review,page,app/studio/media-review/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /studio/migration,page,app/studio/migration/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/studio,page,app/studio/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/studio,page,app/studio/page.tsx,Owner,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
 /studio/partners,page,app/studio/partners/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /studio/processing,page,app/studio/processing/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /studio/schema/direct-stream,page,app/studio/schema/direct-stream/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested

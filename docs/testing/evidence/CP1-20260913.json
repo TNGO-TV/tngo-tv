@@ -1,0 +1,112 @@
+{
+  "checkpoint": "CP1",
+  "observed_utc": "2026-09-13T11:24:02Z",
+  "source_commit": "dcdebab96196194902bfda8924d7079661ee259a",
+  "application_changes": false,
+  "site": {
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "live_url": "https://tngotv.com",
+    "version": 74,
+    "access_mode": "public",
+    "bindings": [
+      "DB",
+      "BUCKET"
+    ]
+  },
+  "provider": {
+    "provenance": "Authenticated read-only Clerk CLI 3.3.0 on host",
+    "production_instance": "ins_3J5qUMgwc0DpFAylSOPf0YXvYw4",
+    "deployment_complete": true,
+    "dns": "complete",
+    "ssl": "complete",
+    "mail": "complete",
+    "google_configured": true,
+    "google_test_audience": "Preserved; eligibility not independently verified",
+    "email_verification_required": true,
+    "password_enabled": true,
+    "password_required": true,
+    "password_min_length": 15,
+    "signup_mode": "public",
+    "bot_protection_enabled": true,
+    "session_max_seconds": 604800,
+    "inactivity_timeout_enabled": false,
+    "multi_session_enabled": false,
+    "owner": {
+      "primary_email_verified": true,
+      "password_enabled": true,
+      "banned": false,
+      "locked": false,
+      "google_connected": false
+    }
+  },
+  "live_browser": {
+    "provenance": "Headless Chromium; fresh anonymous context; real public site and providers; no credentials submitted",
+    "sign_in": 200,
+    "sign_up": 200,
+    "email_password_google_controls_present": true,
+    "studio_redirects_to_sign_in": [
+      "/studio",
+      "/course-studio",
+      "/channel-studio"
+    ],
+    "anonymous_account_page": 200,
+    "denials": {
+      "/api/account/access": {
+        "status": 401,
+        "cache_control": "private, no-store"
+      },
+      "/api/studio/account-inventory": {
+        "status": 401,
+        "cache_control": "private, no-store"
+      },
+      "/api/academy-studio/session": {
+        "status": 401,
+        "cache_control": "private, no-store"
+      },
+      "/api/brand-studio/session": {
+        "status": 401,
+        "cache_control": "private, no-store"
+      }
+    },
+    "google_entry": {
+      "host": "accounts.google.com",
+      "path": "/v3/signin/identifier",
+      "consent_completed": false
+    },
+    "recovery": {
+      "initial_form_link_present": false,
+      "password_input_required": false,
+      "status": "Account-specific recovery step and real inbox reset unverified"
+    }
+  },
+  "local": {
+    "runtime": "Node 22.22.1 / Linux",
+    "dependencies": "Existing installation; lockfile unchanged",
+    "verifier": "node scripts/cloud-verify.mjs",
+    "result": "passed",
+    "test_files": 43,
+    "lint_errors": 0,
+    "lint_warnings": 68,
+    "build_warnings": [
+      "punycode deprecation",
+      "large chunks"
+    ],
+    "focused": "node --test tests/clerk-customer.integration.test.mjs tests/brand-access.test.mjs tests/clerk-browser-bundle.test.mjs",
+    "focused_result": "3 files passed",
+    "isolation": "In-memory SQLite with repository migrations, generated fixture JWT signing keys, mocked profile lookup; no production bindings or secrets",
+    "provider_session_acceptance": "Not rerun in CP1; previous ticket/development-OTP results remain historical"
+  },
+  "mutations": {
+    "production_accounts": false,
+    "production_grants": false,
+    "provider_configuration": false,
+    "content_publication": false,
+    "deployment": false
+  },
+  "open_dependencies": [
+    "Actual live signup/email verification/password login and recovery by account holder",
+    "Google approved-user eligibility, consent and completed callback",
+    "Current signed-in owner and invited role/browser acceptance",
+    "Approved real content and provider test-payment journey in later checkpoints"
+  ]
+}
