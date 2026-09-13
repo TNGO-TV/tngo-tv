@@ -17,6 +17,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6-B | Production recovery, storage and alerts | Actual backup/media recovery evidence and owner alert rehearsal | Wiring healthy; recipient confirmed; backup/storage/alert delivery gates open |
 | AA1 | Academy & Accounts scoped candidate readiness | Owned route matrix, preserved live/local fixes, focused regression and central integration handoff | 49 routes reconciled; 8 focused files passed; hosted acceptance pending |
 | AA2 | Academy authoring handler acceptance | Actual opportunity/lesson/session checks and demonstrated fixes | Two local P1 fixes; 7 new cases and full 48-file verifier passed; central release pending |
+| AA3 | Academy/account UI subset | Desktop/mobile public shells and isolated Studio/learner states; demonstrated owned UI fixes | P2 progress-label contrast fixed; 14 page observations, 16 component checks and full 48-file verifier passed; hosted acceptance pending |
 
 ## Rules for each task
 
