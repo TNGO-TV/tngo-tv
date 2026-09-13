@@ -1,0 +1,63 @@
+{
+  "checkpoint": "AA2",
+  "observedAt": "2026-09-13T19:52:15.159143+00:00",
+  "baselineCommit": "2d6a385f1052dbf445dde007a600098da8b261cb",
+  "site": {
+    "version": 77,
+    "status": "active",
+    "provenance": "Fresh selected fields from Sites get_site before edits"
+  },
+  "defects": [
+    {
+      "id": "AA2-F01",
+      "priority": "P1",
+      "before": "Actual opportunity open returned 500 against platform subject without channel workspace",
+      "after": "Platform audit and state transition succeed atomically; audit failure rolls back; same owner/key replay only",
+      "status": "fixed locally; central release pending"
+    },
+    {
+      "id": "AA2-F02",
+      "priority": "P1",
+      "before": "Lesson-version race returned 409 but advanced course version from 1 to 2",
+      "after": "Course mutation claim checks lesson identity/version; losing lesson/course races leave dependent state unchanged",
+      "status": "fixed locally; central release pending"
+    }
+  ],
+  "focused": {
+    "command": "node tests/academy-authoring.integration.test.mjs",
+    "cases": 7,
+    "passed": 7,
+    "failed": 0,
+    "additionalFiles": [
+      "tests/version-48-academy-marketing.test.mjs",
+      "tests/version-48-academy-cas.test.mjs"
+    ],
+    "additionalPassed": 2,
+    "provenance": "Actual handlers/helpers and migrated in-memory SQL; provider identity supplied, session projection principal injected"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": {
+      "errors": 0,
+      "warnings": 68
+    },
+    "productionBuild": "passed",
+    "testFilesPassed": 48,
+    "testFilesFailed": 0
+  },
+  "sourceSha256": {
+    "app/api/academy-studio/opportunities/[opportunityId]/route.ts": "c70f966e6e04af06284eaefacf15b8a96dac9b67d012d102521040be7f3db45f",
+    "app/api/academy-studio/lessons/[lessonId]/route.ts": "d3879e1d9e0b13499807c0a0d715e28350a8202825b92dd1fedf0d31e1b2fdfe",
+    "tests/academy-authoring.integration.test.mjs": "18ea13bcf0faeb56e07bab5f3cb0e793a4f50836ce9e6ffa235d89c53488bafd",
+    "tests/version-48-academy-marketing.test.mjs": "efa0e469c769b2e5951e91cf7e3a60166115f43db4538d2b74c3a4cf3ba99301"
+  },
+  "schemaChanged": false,
+  "sharedHelpersChanged": false,
+  "auditContract": "New academy.marketing_opportunity.opened events in audit_events; subject channel in payload; legacy channel audit replay lookup retained",
+  "deployment": false,
+  "providerMutations": false,
+  "productionDataWrites": false
+}

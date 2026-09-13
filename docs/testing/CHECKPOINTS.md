@@ -16,7 +16,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6-A | Accounts and testing coordination | Fresh provider/anonymous checks and normal account-holder acceptance; named lead/roster/time | Prechecks passed; human acceptance and coordination pending |
 | CP6-B | Production recovery, storage and alerts | Actual backup/media recovery evidence and owner alert rehearsal | Wiring healthy; recipient confirmed; backup/storage/alert delivery gates open |
 | AA1 | Academy & Accounts scoped candidate readiness | Owned route matrix, preserved live/local fixes, focused regression and central integration handoff | 49 routes reconciled; 8 focused files passed; hosted acceptance pending |
-
+| AA2 | Academy authoring handler acceptance | Actual opportunity/lesson/session checks and demonstrated fixes | Two local P1 fixes; 7 new cases and full 48-file verifier passed; central release pending |
 
 ## Rules for each task
 

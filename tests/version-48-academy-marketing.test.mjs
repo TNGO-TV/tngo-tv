@@ -35,13 +35,13 @@ test("opening an Academy opportunity is an audited optimistic transition", async
     route,
     /UPDATE academy_marketing_opportunities[\s\S]*?SET status = 'open',[\s\S]*?version = version \+ 1[\s\S]*?status = 'draft'[\s\S]*?version = \?/,
   );
-  assert.match(route, /channelAuditStatement\(db,/);
+  assert.match(route, /INSERT INTO audit_events/);
   assert.match(route, /academy\.marketing_opportunity\.opened/);
   assert.match(route, /brand_channel_id IS NULL/);
   assert.match(route, /reserved_by IS NULL/);
   assert.match(route, /activated_by IS NULL/);
   assert.match(route, /automatic_activation = 0/);
-  assert.match(route, /hasOpenAudit\(db, opportunityId\)/);
+  assert.match(route, /hasOpenAudit\(db, opportunityId, idempotencyKey, auth.actor\)/);
   assert.match(route, /return opportunityResponse\(opportunity, true\)/);
   assert.doesNotMatch(
     route,
