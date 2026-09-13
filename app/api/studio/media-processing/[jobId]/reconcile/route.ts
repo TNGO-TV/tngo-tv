@@ -14,6 +14,7 @@ type RouteContext = { params: Promise<{ jobId: string }> };
 type ReconciliationRecord = {
   jobId: string;
   jobStatus: string;
+  providerAttempt: number;
   assetId: string;
   mediaId: string;
   providerAssetId: string;
@@ -37,7 +38,7 @@ export async function POST(request: Request, context: RouteContext) {
   const db = getD1();
   const record = await db
     .prepare(`
-      SELECT mpj.id AS jobId, mpj.status AS jobStatus,
+      SELECT mpj.id AS jobId, mpj.status AS jobStatus, mpj.attempts AS providerAttempt,
              ma.id AS assetId, ma.provider_asset_id AS providerAssetId,
              ocm.id AS mediaId
       FROM media_processing_jobs mpj
@@ -80,6 +81,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (
       video.creator !== "tngo-org_tngo" ||
       video.meta?.tngoAssetId !== record.assetId ||
+      Number(video.meta?.tngoAttempt) !== record.providerAttempt ||
       !streamVideoPlaybackPolicyValid(video)
     ) {
       return apiError(
@@ -96,6 +98,7 @@ export async function POST(request: Request, context: RouteContext) {
         mediaId: record.mediaId,
         organizationId: auth.organizationId,
         previousProviderAssetId: record.providerAssetId,
+        expectedAttempt: record.providerAttempt,
       },
       video,
       auth.actor,
@@ -106,7 +109,14 @@ export async function POST(request: Request, context: RouteContext) {
       { job: { id: record.jobId, assetId: record.assetId, status: state.jobStatus } },
       { headers: { "cache-control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "STREAM_STATE_CONFLICT") {
+      return apiError(
+        "STREAM_STATE_CONFLICT",
+        "This processing attempt changed while its status was being checked. Refresh the job before trying again.",
+        409,
+      );
+    }
     return apiError(
       "STREAM_PROVIDER_RECONCILE_FAILED",
       "Cloudflare Stream status could not be refreshed. The master remains safe in R2 and can be checked again.",

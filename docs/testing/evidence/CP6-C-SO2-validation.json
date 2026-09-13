@@ -1,0 +1,80 @@
+{
+  "checkpoint": "CP6-C-SO2",
+  "baseline_commit": "e523234fdb201bf166a88eef1a738d619e0d4fbf",
+  "site": {
+    "tool": "Sites get_site read-only",
+    "date": "2026-09-13",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 77
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "linux",
+    "dependency_install": "npm run install:ci; one successful locked install; no copied node_modules",
+    "fixture": "actual TypeScript handler and stream-state helper; all migrations in in-memory SQLite; transactional D1 adapter; substituted auth and provider transport",
+    "production_mutations": false,
+    "deployment": false
+  },
+  "defect": {
+    "id": "SO2-F01",
+    "priority": "P1",
+    "state": "fixed locally; hosted verification pending",
+    "before": "Mismatched provider attempt and incremented attempt during provider read both returned 200 instead of 409.",
+    "after": "Route validates provider attempt and passes expectedAttempt into existing persistence guards; races return STREAM_STATE_CONFLICT 409 without media/job/playback/audit writes."
+  },
+  "focused": {
+    "command": "node tests/media-recovery.integration.test.mjs",
+    "before": {
+      "passed": 14,
+      "failed": 2
+    },
+    "after": {
+      "passed": 16,
+      "failed": 0
+    },
+    "new_cases": 5,
+    "coverage": [
+      "role/origin and ineligible job denial before provider read",
+      "redacted provider failure; retry and replay with private state and one audit",
+      "creator/asset/attempt/playback-policy mismatches",
+      "attempt replacement and media withdrawal/cancellation during provider read",
+      "provider error retained after delayed processing status"
+    ]
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "tests": "passed",
+    "totals": [
+      "# tests 270",
+      "# pass 270",
+      "# fail 0"
+    ]
+  },
+  "source_sha256": {
+    "app/api/studio/media-processing/[jobId]/reconcile/route.ts": "31ca3da63c31197b1ae9e3555660be921e5925904f81442653e8f91ffb413959",
+    "tests/media-recovery.integration.test.mjs": "bb97f5e926d4d63fbf3b42fd24096c426edb808f4cabb5861b296b24e8103caa"
+  },
+  "contract_changes": [
+    "Manual reconcile can now return 409 STREAM_STATE_CONFLICT when the attempt or eligibility changes during provider I/O.",
+    "Provider tngoAttempt must match the recorded attempt, consistent with automatic recovery."
+  ],
+  "shared_changes": {
+    "helpers": false,
+    "schemas": false,
+    "migrations": false,
+    "worker": false,
+    "hosting": false,
+    "auth_policy": false
+  },
+  "limits": [
+    "Auth and provider fixtures do not establish real Clerk or Stream acceptance.",
+    "No live upload, media processing or signed-in browser run.",
+    "All SO1 off-host, retention, alert and hosted acceptance gates remain open."
+  ]
+}

@@ -38,3 +38,9 @@ Publication approval for version 74 is recorded. That does not mean future build
 | CP6-C-SO1 | Owned route/evidence reconciliation and verified recovery subitem closure | Documentation package complete locally; hosted/media/off-host/alert acceptance remains open; no release | [Studios & Operations handoff](HANDOFF-CP6-C-SO1.md) |
 
 This owner-scoped entry supplements historical CP5/CP6-B statuses with the newer verified recovery receipt. It does not close all recovery gates or supersede Central Command's integrated candidate/release authority.
+
+## Studios & Operations SO2
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO2 | Manual media-processing reconciliation: attempt/race guard and actual-handler regressions | Fixed and fully validated locally; hosted verification pending | [SO2 handoff](HANDOFF-CP6-C-SO2.md) |

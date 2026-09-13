@@ -221,3 +221,112 @@ test("machine and owner routes deny unauthorized work before touching jobs", asy
   assert.equal((await owner.POST(new Request(req, { headers: { "x-test-owner": "yes", origin: "https://tngotv.com" } }))).status, 200);
   assert.equal(runs, 2);
 });
+
+// SO2 executes the manual reconciliation route with the same migrated SQL/state
+// implementation as recovery. Identity and provider transport remain fixtures.
+async function manualReconcile(db, overrides = {}) {
+  const route = await load("app/api/studio/media-processing/[jobId]/reconcile/route.ts", {
+    ...provider, ...state,
+    getD1: () => db,
+    assertStreamProviderConfigured: () => {},
+    getStreamVideo: async (uid) => readyVideo(uid),
+    secureStreamVideo: async (video) => video,
+    apiError: (code, message, status) => Response.json({ code, message }, { status }),
+    requestId: () => "manual-fixture-request",
+    requireStudioOwner: async (request, options) => {
+      assert.equal(options?.sameOrigin, true);
+      if (request.headers.get("x-test-role") !== "owner") return { response: new Response(null, { status: 403 }) };
+      if (request.headers.get("origin") !== "https://tngotv.com") return { response: new Response(null, { status: 403 }) };
+      return { organizationId: "org_tngo", actor: "owner@test" };
+    },
+    ...overrides,
+  });
+  return (jobId = "job_1", headers = {}) => route.POST(new Request("https://tngotv.com/api/studio/media-processing/job_1/reconcile", {
+    method: "POST", headers: { "x-test-role": "owner", origin: "https://tngotv.com", ...headers },
+  }), { params: Promise.resolve({ jobId }) });
+}
+function privateMaster(db) {
+  const media = db.raw.prepare("SELECT inclusion_status,release_status,automatic_publish,automatic_syndication FROM official_channel_media WHERE id='media_1'").get();
+  assert.deepEqual({ ...media }, { inclusion_status: "included_private", release_status: "draft_only", automatic_publish: 0, automatic_syndication: 0 });
+}
+
+test("manual reconcile denies role/origin and ineligible jobs before provider reads", async t => {
+  const db = await database(); t.after(() => db.raw.close()); seed(db);
+  let reads = 0;
+  const reconcile = await manualReconcile(db, { getStreamVideo: async () => { reads++; assert.fail("Provider read denied"); } });
+  for (const headers of [{ "x-test-role": "viewer" }, { "x-test-role": "" }, { origin: "https://attacker.example" }]) {
+    assert.equal((await reconcile("job_1", headers)).status, 403);
+  }
+  assert.equal((await reconcile("unknown")).status, 404);
+  db.raw.exec("UPDATE media_uploads SET archive_verification_status='pending'");
+  assert.equal((await reconcile()).status, 404);
+  assert.equal(reads, 0); privateMaster(db);
+});
+
+test("manual reconcile provider failure is redacted and retry/replay stays private", async t => {
+  const db = await database(); t.after(() => db.raw.close()); seed(db);
+  let fail = true;
+  const reconcile = await manualReconcile(db, { getStreamVideo: async uid => {
+    if (fail) throw new Error("secret-provider-fixture-token");
+    return readyVideo(uid);
+  } });
+  const failed = await reconcile(); assert.equal(failed.status, 503);
+  assert.doesNotMatch(await failed.text(), /secret-provider-fixture-token/);
+  assert.equal(db.raw.prepare("SELECT status FROM media_processing_jobs").get().status, "processing");
+  fail = false;
+  for (let i = 0; i < 2; i++) {
+    const response = await reconcile(); assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal((await response.json()).job.status, "ready");
+  }
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM audit_events WHERE action='media.stream.reconciled'").get().n, 1);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM official_channel_media_playback").get().n, 1);
+  privateMaster(db);
+});
+
+test("manual reconcile rejects provider identity and playback policy mismatches", async t => {
+  for (const variant of ["creator", "asset", "attempt", "policy"]) {
+    const db = await database(); t.after(() => db.raw.close()); seed(db);
+    const reconcile = await manualReconcile(db, { getStreamVideo: async uid => {
+      const video = readyVideo(uid);
+      if (variant === "creator") video.creator = "other-tenant";
+      if (variant === "asset") video.meta.tngoAssetId = "other-asset";
+      if (variant === "attempt") video.meta.tngoAttempt = 2;
+      if (variant === "policy") video.requireSignedURLs = false;
+      return video;
+    } });
+    assert.equal((await reconcile()).status, 409, variant);
+    assert.equal(db.raw.prepare("SELECT status FROM media_processing_jobs").get().status, "processing");
+    assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM audit_events").get().n, 0);
+    privateMaster(db);
+  }
+});
+
+test("manual reconcile cannot apply late results after replacement or withdrawal", async t => {
+  for (const mutation of [
+    "UPDATE media_processing_jobs SET attempts=2",
+    "UPDATE media_processing_jobs SET attempts=2; UPDATE media_assets SET provider_asset_id='ffffffffffffffffffffffffffffffff'",
+    "UPDATE media_uploads SET status='aborting'",
+    "UPDATE official_channel_media SET inclusion_status='excluded'",
+  ]) {
+    const db = await database(); t.after(() => db.raw.close()); seed(db);
+    const reconcile = await manualReconcile(db, { getStreamVideo: async uid => {
+      db.raw.exec(mutation); return readyVideo(uid);
+    } });
+    assert.equal((await reconcile()).status, 409, mutation);
+    assert.equal(db.raw.prepare("SELECT status FROM media_processing_jobs").get().status, "processing");
+    assert.equal(db.raw.prepare("SELECT status FROM media_assets").get().status, "processing");
+    assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM official_channel_media_playback").get().n, 0);
+    assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM audit_events").get().n, 0);
+  }
+});
+
+test("manual reconcile records provider errors without allowing delayed processing to clear them", async t => {
+  const db = await database(); t.after(() => db.raw.close()); seed(db);
+  let status = { state: "error", errorReasonCode: "bad-source" };
+  const reconcile = await manualReconcile(db, { getStreamVideo: async uid => ({ ...readyVideo(uid), readyToStream: false, status }) });
+  assert.equal((await (await reconcile()).json()).job.status, "provider_error");
+  status = { state: "inprogress" };
+  assert.equal((await (await reconcile()).json()).job.status, "provider_error");
+  privateMaster(db);
+});
