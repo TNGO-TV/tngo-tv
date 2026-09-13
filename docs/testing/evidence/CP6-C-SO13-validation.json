@@ -1,0 +1,39 @@
+{
+  "checkpoint": "CP6-C-SO13",
+  "baseline_commit": "84bb48edbac1f41ae127656ddea8bba37a04d6ec",
+  "site": {
+    "provenance": "Read-only Sites get_site at three-checkpoint task start",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78
+  },
+  "environment": {
+    "node": "22.22.1 Linux",
+    "dependencies": "Existing locked installation; package files unchanged",
+    "provenance": "Actual POST and completeTransferItem with migrated SQLite. Real pinned-source helpers; synthetic metadata/token/completion responses, no provider or storage calls. Existing provider completion and multipart suites remain in full verification."
+  },
+  "findings": "No application defect demonstrated. Five new actual-handler tests verify completion request/context, pinned-source drift refusal, adapter errors/invalid JSON, superseded leases and checkpoint-write failure. Success advances only to verifying and does not attach or publish media.",
+  "focused": "61 control tests passed; full verifier passed",
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed with existing warnings",
+    "production_build": "passed with existing warnings",
+    "tests": 353,
+    "passed": 353,
+    "failed": 0,
+    "log_sha256": "2b1432eea0b34c5d87764285d6e89e957e3effb92c10918af3f6d5e7a0ebadb8"
+  },
+  "source_sha256": {
+    "tests/drive-migration-controls.integration.test.mjs": "70c83c389921bd8cf9567b1be7bdfc14fb78b8a9253c99d5132f7559e424f95c"
+  },
+  "source_boundary": "Tests and checkpoint documents only",
+  "limitations": "No actual multipart completion or hosted D1 acceptance. Adapter success is synthetic and does not establish that storage has completed. In-flight external resources are not cancelled by these local lease guards.",
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "imports_restarted": false,
+  "publication": false,
+  "external_messages": false
+}

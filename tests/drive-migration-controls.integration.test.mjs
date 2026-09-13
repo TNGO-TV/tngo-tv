@@ -51,7 +51,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept,uploadComplete}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -78,7 +78,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
     foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId,mimeType:'video/mp4',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
     getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:rangeRead ?? forbidden,
-    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:partAccept ?? forbidden,completeMediaUpload:forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
+    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:partAccept ?? forbidden,completeMediaUpload:uploadComplete ?? forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
   t.after(()=>assert.equal(providerCalls,0));
@@ -519,4 +519,34 @@ test('part transfer refuses source drift and noncontiguous manifests before copy
 test('part adapter rejection preserves the previous byte checkpoint',async t=>{
   const h=await partHarness(t,{partAccept:async()=>Response.json({error:'UPLOAD_BUSY'},{status:409})});
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).transferred_bytes,0);assert.equal(item(h).status,'failed');assert.equal(item(h).last_error_code,'UPLOAD_BUSY');
+});
+
+const completeHarness=(t,options={})=>partHarness(t,{uploadComplete:async()=>Response.json({ok:true}),...options},{status:'completing'});
+test('completion adapter accepts the pinned source and advances only to verification',async t=>{
+  const h=await completeHarness(t,{uploadComplete:async(request,context)=>{
+    assert.equal(new URL(request.url).pathname,'/api/studio/media-uploads/upload_fixture/complete');assert.equal(request.method,'POST');
+    assert.deepEqual(await context.params,{uploadId:'upload_fixture'});return Response.json({ok:true});
+  }});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'verifying');assert.equal(item(h).transferred_bytes,100);assert.equal(item(h).lease_token,null);
+  assert.equal(mediaRow(h).archive_asset_id,null);assert.equal(mediaRow(h).release_status,'draft_only');
+});
+test('completion rejects changed pinned metadata before adapter work',async t=>{
+  const h=await completeHarness(t,{metadataRead:async()=>metadataFixture({version:'2'}),uploadComplete:async()=>assert.fail('source drift must not complete')});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).last_error_code,'DRIVE_SOURCE_CHANGED');assert.equal(item(h).transferred_bytes,0);
+});
+test('completion adapter failures and invalid payloads preserve byte checkpoint',async t=>{
+  for(const response of [()=>Response.json({error:'UPLOAD_BUSY'},{status:409}),()=>Response.json(null),()=>new Response('bad-json')]) {
+    const h=await completeHarness(t,{uploadComplete:async()=>response()});
+    assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).transferred_bytes,0);assert.equal(item(h).retryable,1);
+  }
+});
+test('completion response from a superseded lease preserves newer progress',async t=>{
+  let h;h=await completeHarness(t,{uploadComplete:async()=>{h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner',transferred_bytes=20");return Response.json({ok:true});}});
+  const before=h.run();assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).lease_token,'new-owner');assert.equal(item(h).transferred_bytes,20);assert.deepEqual(h.run(),before);
+});
+test('completion checkpoint failure records retryable failure without claiming verified bytes',async t=>{
+  const h=await completeHarness(t);
+  h.db.raw.exec("CREATE TRIGGER reject_completion_checkpoint BEFORE UPDATE ON drive_transfer_items WHEN NEW.status='verifying' BEGIN SELECT RAISE(ABORT,'fixture checkpoint failure'); END");
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).transferred_bytes,0);assert.equal(item(h).lease_token,null);
 });
