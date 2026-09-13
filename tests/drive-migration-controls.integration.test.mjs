@@ -48,7 +48,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -72,8 +72,8 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
       if (request.headers.get('x-test-role')!=='owner'||request.headers.get('origin')!=='https://tngotv.com')return {response:new Response(null,{status:403})};
       return {actor:'owner@example.test',organizationId:'org_tngo'};
     },
-    googleDriveOauthConfigured:()=>true,driveTransferSecretConfigured:()=>true,
-    foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId:'channel_fixture',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
+    googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
+    foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId,mimeType:'video/mp4',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
     getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:forbidden,readGoogleDriveRange:forbidden,
     createMediaUpload:forbidden,acceptMediaPart:forbidden,completeMediaUpload:forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
   };
@@ -243,4 +243,52 @@ test('retry preflight conflict returns to waiting even with a complete source sn
   h.db.raw.prepare("UPDATE drive_transfer_items SET source_snapshot_sha256=?,source_revision_id='revision',source_content_sha256=?,last_error_code='DRIVE_SOURCE_PREFLIGHT_CONFLICT'").run('a'.repeat(64),'b'.repeat(64));
   assert.equal((await h.post({action:'retry',expectedVersion:1})).status,200);
   assert.equal(item(h).status,'waiting');assert.equal(item(h).last_error_code,null);assert.equal(item(h).source_snapshot_sha256,'a'.repeat(64));
+});
+
+const startedAudits=h=>h.db.raw.prepare("SELECT * FROM audit_events WHERE action='drive_transfer.started'").all();
+const startHarness=(t,options={})=>harness(t,{runStatus:null,tokenCheck:async()=> 'fixture-token',...options});
+test('start initializes one private ledger and repeat requests are idempotent',async t=>{
+  const h=await startHarness(t);
+  assert.equal((await h.post({action:'start'})).status,200);
+  const run=h.run();assert.equal(run.status,'running');assert.equal(run.automatic_publish,0);assert.equal(run.automatic_syndication,0);
+  const rows=h.db.raw.prepare('SELECT * FROM drive_transfer_items').all();
+  assert.equal(rows.length,1);assert.equal(rows[0].status,'waiting');assert.equal(rows[0].transferred_bytes,0);
+  assert.equal(startedAudits(h).length,1);assert.equal(h.preflights(),1);
+  assert.equal((await h.post({action:'start'})).status,200);
+  assert.deepEqual(h.run(),run);assert.deepEqual(h.db.raw.prepare('SELECT * FROM drive_transfer_items').all(),rows);
+  assert.equal(startedAudits(h).length,1);assert.equal(h.preflights(),1);
+});
+test('concurrent starts leave one complete ledger and one audit',async t=>{
+  const h=await startHarness(t);const results=await Promise.all([h.post({action:'start'}),h.post({action:'start'})]);
+  assert.deepEqual(results.map(r=>r.status),[200,200]);assert.equal(h.run().version,1);
+  assert.equal(h.db.raw.prepare('SELECT COUNT(*) AS count FROM drive_transfer_items').get().count,1);assert.equal(startedAudits(h).length,1);
+});
+test('start configuration token and preflight failures never initialize a ledger',async t=>{
+  for(const options of [{configured:false},{tokenCheck:async()=>{throw Error('fixture token failure');}},{preflightError:Error('fixture preflight failure')}]) {
+    const h=await startHarness(t,options);const response=await h.post({action:'start'});
+    assert.equal(response.status,503);assert.equal(h.run(),undefined);assert.equal(startedAudits(h).length,0);
+    assert.doesNotMatch(await response.text(),/fixture (token|preflight) failure/);
+  }
+});
+test('start audit and item failures roll back the entire ledger',async t=>{
+  for(const table of ['audit_events','drive_transfer_items']) {
+    const h=await startHarness(t);h.db.raw.exec(`CREATE TRIGGER reject_start BEFORE INSERT ON ${table} BEGIN SELECT RAISE(ABORT,'fixture start failure'); END`);
+    assert.equal((await h.post({action:'start'})).status,503);
+    assert.equal(h.run(),undefined);assert.equal(startedAudits(h).length,0);
+    assert.equal(h.db.raw.prepare('SELECT COUNT(*) AS count FROM drive_transfer_items').get().count,0);
+  }
+});
+test('start on an existing ready or paused run retains resume eligibility rules',async t=>{
+  for(const runStatus of ['ready','paused']) {
+    const h=await startHarness(t,{runStatus});assert.equal((await h.post({action:'start'})).status,200);
+    assert.equal(h.run().status,'running');assert.equal(h.run().version,2);assert.equal(h.preflights(),0);
+    const failed=await startHarness(t,{runStatus,itemStatus:'failed'});
+    assert.equal((await failed.post({action:'start'})).status,409);assert.equal(failed.run().status,runStatus);
+  }
+});
+test('start leaves completed and cancelled ledgers unchanged',async t=>{
+  for(const runStatus of ['completed','completed_with_errors','cancelled']) {
+    const h=await startHarness(t,{runStatus});const before=h.run();
+    assert.equal((await h.post({action:'start'})).status,200);assert.deepEqual(h.run(),before);assert.equal(h.preflights(),0);assert.equal(startedAudits(h).length,0);
+  }
 });

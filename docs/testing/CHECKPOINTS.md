@@ -70,3 +70,9 @@ Owner update at SO5: SO1–SO4 integrated and live; Drive connected and transfer
 | Checkpoint | Scope | Status | Handoff |
 | --- | --- | --- | --- |
 | CP6-C-SO6 | Drive retry eligibility, concurrent audits and transaction rollback | Three retry defects fixed locally; validation evidence in handoff; Central Command retains hosted acceptance and release | [SO6 handoff](HANDOFF-CP6-C-SO6.md) |
+
+## Studios & Operations SO7
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO7 | Start-ledger initialization acceptance | Validated locally; hosted acceptance and release remain with Central Command | [SO7 handoff](HANDOFF-CP6-C-SO7.md) |

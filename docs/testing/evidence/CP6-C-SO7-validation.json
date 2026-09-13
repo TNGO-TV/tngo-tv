@@ -1,0 +1,39 @@
+{
+  "checkpoint": "CP6-C-SO7",
+  "baseline_commit": "6b04cbf42eedcc099df5c932226b082f3043dc97",
+  "site": {
+    "provenance": "Read-only Sites get_site at three-checkpoint task start",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78
+  },
+  "environment": {
+    "node": "22.22.1 Linux",
+    "dependencies": "Existing locked installation; package files unchanged",
+    "provenance": "Actual POST handler, JSON and snapshot logic; all migrations in in-memory SQLite with foreign keys and serialized transactional D1 batches. The preflight returns one synthetic matching private media row, not the full production manifest; run totals continue using production constants. Identity/configuration/token/preflight are substituted. Provider/media transfer calls forbidden. Concurrency produces expected duplicate-insert diagnostic output while both callers observe the single committed ledger."
+  },
+  "findings": "No application defect demonstrated. Added six actual-handler tests: first private initialization and idempotent repeats; concurrent initialization; configuration/token/preflight rejection; item/audit rollback; existing ready/paused resume gates; terminal-run no-op. Existing version-37 set-based SQL and canonical exclusion tests remain intact.",
+  "focused": "27 control tests passed; full verifier 319 passed",
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed with existing warnings",
+    "production_build": "passed with existing warnings",
+    "tests": 319,
+    "passed": 319,
+    "failed": 0,
+    "log_sha256": "a9fb4fa3bfd3a5f73e73e839384ef1e9f2cc1b9c64f3bfad9e78c0f7cff6bb50"
+  },
+  "source_sha256": {
+    "tests/drive-migration-controls.integration.test.mjs": "a904fc3fc6fe797b1f8a79d20dadeb8cd951431b97e0f450eedf0cec80eb55dc"
+  },
+  "source_boundary": "Tests only: tests/drive-migration-controls.integration.test.mjs plus checkpoint documents",
+  "limitations": "Local SQL acceptance only; canonical preflight itself, real token refresh, hosted D1/session acceptance and full production-size initialization are not established. Start does not execute advance or transfer bytes.",
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "imports_restarted": false,
+  "publication": false,
+  "external_messages": false
+}
