@@ -1,0 +1,62 @@
+{
+  "baseline": "02f5ea0",
+  "provenance": "Actual TypeScript handlers/services and migrated in-memory SQLite; supplied owner identity; no hosted auth, R2, provider or publication",
+  "before": {
+    "passed": 5,
+    "failed": 2,
+    "failures": [
+      {
+        "case": "Null JSON controlled 400",
+        "actual": "500",
+        "expected": "400"
+      },
+      {
+        "case": "Controlled DB read/write failure and retry",
+        "actual": "GET rejected with injected database error",
+        "expected": "controlled generic 500 Response"
+      }
+    ]
+  },
+  "after": {
+    "passed": 7,
+    "failed": 0,
+    "cases": [
+      {
+        "name": "Private draft create/update/read/CAS and response headers",
+        "passed": true
+      },
+      {
+        "name": "Owner denial before DB/limiter",
+        "passed": true
+      },
+      {
+        "name": "Null JSON controlled 400",
+        "passed": true
+      },
+      {
+        "name": "Malformed/oversized JSON rejected",
+        "passed": true
+      },
+      {
+        "name": "Rights/consent/asset/destination validation",
+        "passed": true
+      },
+      {
+        "name": "Actor rate limit request 21",
+        "passed": true
+      },
+      {
+        "name": "Controlled DB read/write failure and retry",
+        "passed": true
+      }
+    ]
+  },
+  "focused": {
+    "files": [
+      "tests/academy-banner-admin.integration.test.mjs",
+      "tests/academy-layout-templates.test.mjs"
+    ],
+    "passed": 2,
+    "failed": 0
+  }
+}

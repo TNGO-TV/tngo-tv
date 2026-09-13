@@ -1,0 +1,30 @@
+{
+  "baseline": "02f5ea0",
+  "site": {
+    "status": "active",
+    "latest_version_number": 78,
+    "provenance": "Fresh metadata read during AA12; no deployment"
+  },
+  "handler_cases": {
+    "passed": 7,
+    "failed": 0,
+    "focused_files_passed": 2
+  },
+  "cloud_verify": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "site_identity": "passed",
+    "typecheck": "passed",
+    "lint_errors": 0,
+    "lint_warnings": 68,
+    "production_build": "passed",
+    "test_files_passed": 49,
+    "test_files_failed": 0
+  },
+  "sha256": {
+    "app/api/studio/academy-banners/route.ts": "8f92d3861ad724b6133f2752f84562c26447be6d878672e22ff52baf40d5558b",
+    "tests/academy-banner-admin.integration.test.mjs": "90889304cb27577983d1e475f576792d8440dcaad08af4bc60f59e9f3efecc1d"
+  },
+  "application_changed": true,
+  "deployed": false
+}
