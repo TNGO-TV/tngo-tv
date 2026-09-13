@@ -1,0 +1,81 @@
+{
+  "checkpoint": "CP6-P-PUBLIC",
+  "observedAt": "2026-09-13T23:39:07.006167+00:00",
+  "baselineCommit": "2b95552de38262444877425147b3b1d9fe4bcdbf",
+  "centralIntegrationCommit": "7f6882700d594282ebf4e214ccf1e10f260c2cf0",
+  "releaseStatus": "Owner reports release through CP6-O. Read-only Sites metadata reports active/latest version 79; this is not an independent deployment-to-source mapping.",
+  "h06Result": "Local full-framework page/metadata error and keyboard retry acceptance passed",
+  "command": "TNGO_PLAYWRIGHT_MODULE=/tmp/tngo-browser-acceptance/node_modules/playwright/index.mjs node scripts/acceptance/brand-framework-recovery.mjs /tmp/CP6-P-framework.json",
+  "checks": 16,
+  "passed": 16,
+  "failed": 0,
+  "browserErrors": 0,
+  "widths": [
+    1440,
+    390
+  ],
+  "faults": [
+    "server page rendering",
+    "server generateMetadata"
+  ],
+  "responseObservation": "Injected failures stream a 200 response with the owned error UI; recovered document is 200 with Archon channel content/title. Not a verified HTTP 500.",
+  "setupIssue": "Initial cache under .sites-runtime caused duplicate-default-export dependency transform errors before route execution. Moving the isolated cache under node_modules/.vite-h06 resolved the harness setup; no application/dependency/package changes.",
+  "lint": "New harness ESLint passed",
+  "fullVerifier": "Not rerun: no application source changes. CP6-N 288-test verifier remains historical public-source evidence, not a newly claimed combined/deployed verification.",
+  "sourceComparison": [
+    {
+      "path": "app/manufacturers/[slug]/page.tsx",
+      "publicSha256": "f0a6934dd25258d3dcf57ed714a626c09d95e43eb45502adb4a0d9105aea3287",
+      "centralSha256": "f0a6934dd25258d3dcf57ed714a626c09d95e43eb45502adb4a0d9105aea3287",
+      "identical": true
+    },
+    {
+      "path": "app/manufacturers/[slug]/layout.tsx",
+      "publicSha256": "0edb911ac98c74cb52473c6c8fe1316d200296be39ad5a1aa268d516d0766a20",
+      "centralSha256": "0edb911ac98c74cb52473c6c8fe1316d200296be39ad5a1aa268d516d0766a20",
+      "identical": true
+    },
+    {
+      "path": "app/manufacturers/layout.tsx",
+      "publicSha256": "50720c2d6312cf217ae48fa6dbf1857c9c8fe1b3a67b8ca2bf6bfe36155a3d36",
+      "centralSha256": "50720c2d6312cf217ae48fa6dbf1857c9c8fe1b3a67b8ca2bf6bfe36155a3d36",
+      "identical": true
+    },
+    {
+      "path": "app/manufacturers/error.tsx",
+      "publicSha256": "124781090c5dfd8e6e3d62d2bc3e7fadb5a5848eb7f304e3d1e7972f7adca673",
+      "centralSha256": "124781090c5dfd8e6e3d62d2bc3e7fadb5a5848eb7f304e3d1e7972f7adca673",
+      "identical": true
+    },
+    {
+      "path": "app/layout.tsx",
+      "publicSha256": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+      "centralSha256": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+      "identical": true
+    },
+    {
+      "path": "lib/server/founding-brand-channels.ts",
+      "publicSha256": "a229672e2ee4fc5ae9bf3876308bb21ff544a22d1f4a45b869501972364dff7a",
+      "centralSha256": "a229672e2ee4fc5ae9bf3876308bb21ff544a22d1f4a45b869501972364dff7a",
+      "identical": true
+    },
+    {
+      "path": "package-lock.json",
+      "publicSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "centralSha256": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+      "identical": true
+    }
+  ],
+  "harnessSha256": "39e1a93a79329e45e879e62c91e64e0604bbacf08f3cf443d46a1217eae14d75",
+  "runLogSha256": "011f27857a8e0f3d1ebb0b399c8e1c902413672430e16ac3a7716317d4366b32",
+  "boundaries": [
+    "Actual root/manufacturer layouts, page, metadata generation, error boundary and HTTP/RSC hydration through installed Vinext dev framework",
+    "Test-only source transform injects errors selected by local request header; catalogue fixture replaces server service, env is empty, /api responses stubbed and external browser requests blocked",
+    "No app source or production fault hook installed; no D1/R2/provider requests required",
+    "Visible error UI omits fixture diagnostic; no claim of production wire-payload sanitization",
+    "Worker adapter, hosted failure injection, parent/root-layout error handling, physical devices, real providers and other interactive acceptance remain open"
+  ],
+  "deploymentPerformed": false,
+  "productionWrites": false,
+  "applicationChanges": false
+}
