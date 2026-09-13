@@ -1,0 +1,24 @@
+{
+  "baseline": "5e1ca65",
+  "site": {
+    "status": "active",
+    "latest_version_number": 78,
+    "provenance": "Task-entry metadata; no deployment"
+  },
+  "browser": {
+    "passed": 34,
+    "failed": 0,
+    "provenance": "Actual panel, keyed by course as in Course Studio, global/owned CSS bundled directly by esbuild; synthetic APIs; all external traffic blocked. No auth/provider/storage or real media acceptance."
+  },
+  "cloud_verify": {
+    "passed": true,
+    "test_files_passed": 49,
+    "lint_errors": 0,
+    "lint_warnings": 68
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa13.mjs": "4df3ae086fc41250677c2d498d25eac8d3c73c1d5cc6a3d6f3993f6151e7ceed",
+    "scripts/acceptance/academy-panel-fixture.mjs": "c56cdda3c7aae5833a0e53f5616e92f72244e6debcf4b15dc5b1131dc83f83f9"
+  },
+  "deployed": false
+}

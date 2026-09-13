@@ -1,0 +1,175 @@
+{
+  "provenance": "Actual panel, keyed by course as in Course Studio, global/owned CSS bundled directly by esbuild; synthetic APIs; all external traffic blocked. No auth/provider/storage or real media acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "check": "draft role owner",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "draft role brand_admin",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "draft role brand_editor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "draft role brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "locked in_review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "locked approved",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "locked published",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "required file/rights block request",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "rejected upload 400 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "rejected upload 403 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "rejected upload 409 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "rejected upload 413 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "rejected upload 503 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "private success updates preview and calls parent",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "keyed course switch clears previous file and rights",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "load failure 401",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "load failure 503",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "draft role owner",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "draft role brand_admin",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "draft role brand_editor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "draft role brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "locked in_review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "locked approved",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "locked published",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "required file/rights block request",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "rejected upload 400 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "rejected upload 403 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "rejected upload 409 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "rejected upload 413 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "rejected upload 503 retains file and fields",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "private success updates preview and calls parent",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "keyed course switch clears previous file and rights",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "load failure 401",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "load failure 503",
+      "passed": true
+    }
+  ]
+}

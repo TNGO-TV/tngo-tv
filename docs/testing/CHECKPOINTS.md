@@ -27,6 +27,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | AA10 | Learner library UI | Empty/error/populated/account-specific composition and navigation | 21 browser observations and 48 test files passed; no application fix; hosted gates open |
 | AA11 | Enrollment action UI | Free/test-paid/access/unavailable and retry/navigation controls | 40 browser observations and 48 test files passed; no application fix; hosted gates open |
 | AA12 | Academy banner admin handlers | JSON save/read/CAS/input/owner/rate/error cases | Two P2 error-handling fixes; seven direct handler cases and 49 test files passed; hosted gates open |
+| AA13 | Covers UI | AA13 cover panel role/rights/error/course-switch fixture acceptance | 34 browser observations and 49 test files passed; hosted gates remain open |
 
 ## Rules for each task
 
