@@ -1,0 +1,29 @@
+# TNGO testing checkpoints
+
+User instruction: finish one bounded checkpoint per task, save a handoff, then continue in a new task. Do not extend one task through the entire testing plan.
+
+Target: internal and external invited testing on 14 September 2026. 08:00 SAST is an assumed planning target; the user did not confirm a time. Full scope and acceptance criteria are in `TNGO-TEST-READINESS-PLAN-20260914.md`.
+
+| Checkpoint | Task scope | Required handoff result | Status |
+| --- | --- | --- | --- |
+| CP0 | Plan and inventory | Full work plan, 42-page/112-API register, current baseline and next-task brief | Complete |
+| CP1 | Accounts and testing environment | Current provider/configuration evidence; usable internal/external account paths; role/return-to/session checks; isolated test setup and explicit dependencies | Next |
+| CP2 | Sitemap and visitor journeys | Human-readable sitemap, XML sitemap/robots, public-route navigation and indexing checks; broken links/routes fixed | Pending |
+| CP3 | Academy end-to-end | Creation/media/review/payment/access/progress and paywall lifecycle tested; fixes and exact provider-versus-fixture evidence | Pending |
+| CP4 | Studio and remaining product workflows | Homepage, brands, instructors, partners, enquiries, permissions, account/device/TV and broadcast workflow coverage; defects fixed or explicitly blocked | Pending |
+| CP5 | Infrastructure and recovery | Existing media/storage/scheduler checks, isolated restore rehearsal, monitoring/recovery evidence and bounded performance observations | Pending |
+| CP6 | Final regression and testing handoff | Closed P0/P1 defects for testing scope, frozen candidate, applicable publication approval, successful deployment/smoke, tester pack and go/no-go | Pending |
+
+## Rules for each task
+
+1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.
+2. Inspect current commit, working tree and relevant live state. Preserve unrelated changes and existing TNGO identity/resources.
+3. Complete only the assigned checkpoint. If its scope grows substantially, define a named sub-checkpoint and hand it off separately rather than growing the task indefinitely.
+4. Run focused checks while fixing issues. Run the required full verifier for application changes before calling the checkpoint validated. Do not rerun an unchanged passing suite for documentation-only handoffs.
+5. Save evidence with clear provenance: static/local integration/mocked browser/real provider/human test. Never represent a dependency-blocked check as passed.
+6. Save `HANDOFF-CP<number>.md`: completed work; commit/working-tree state; tests and evidence; deployed versus local state; unresolved defects/dependencies; exact next task. Keep it concise and exclude credentials or copied logs.
+7. Update this register and checkpoint the authorized source/document changes in Git. Preserve source history.
+8. End the task after the handoff. Start a fresh task for the next checkpoint when a create-task tool is available; otherwise give the user one copy/paste continuation prompt. Do not claim a task was created when the tool is unavailable.
+9. If an external dependency blocks the checkpoint, record what is blocked and why, complete independent work within that checkpoint, and hand off the next independent checkpoint. Carry the blocker into the final readiness gate; never silently drop it.
+
+Publication approval for version 74 is recorded. That does not mean future builds are already published. Follow the applicable authorization and supported Sites release workflow. Test-only Stripe, manual editorial approval and private-by-default content remain mandatory.

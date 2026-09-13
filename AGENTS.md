@@ -41,3 +41,10 @@ secrets. See `docs/cloud-development.md` for environment and acceptance checks.
   as a side effect of development-environment setup.
 - Release only the validated source to the existing Site through its supported
   hosting workflow and the user's applicable publication authorization.
+
+## Checkpoint handoffs
+
+The owner requires one bounded testing-readiness checkpoint per Codex task.
+Follow `docs/testing/CHECKPOINTS.md` and the latest `HANDOFF-CP*.md`.
+At each checkpoint, save evidence and a concise handoff, then end the task and
+continue in a new task. Do not carry the entire testing plan through one long task.
