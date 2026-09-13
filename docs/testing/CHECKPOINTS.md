@@ -20,6 +20,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | AA3 | Academy/account UI subset | Desktop/mobile public shells and isolated Studio/learner states; demonstrated owned UI fixes | P2 progress-label contrast fixed; 14 page observations, 16 component checks and full 48-file verifier passed; hosted acceptance pending |
 | AA4 | Populated Academy authoring and learner progress UI | Failed-save retention, course selection, successful progress and keyboard/zoom-equivalent checks | P1 wrong-course brief fixed; 45 component observations and full 48-file verifier passed; hosted acceptance pending |
 | AA5 | Academy Pricing & sales UI | Populated pricing, role/lock/provider-disabled states and save/conflict retention | 38 component observations and full 48-file verifier passed; no application fix required; hosted acceptance pending |
+| AA6 | Academy review/readiness UI | Draft readiness, rights, roles and rejected/conflicting review actions | 50 component observations and full 48-file verifier passed; no application fix required; hosted acceptance pending |
 
 ## Rules for each task
 

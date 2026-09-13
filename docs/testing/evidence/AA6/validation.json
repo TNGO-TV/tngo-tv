@@ -1,0 +1,34 @@
+{
+  "baseline": "37b5c5e",
+  "site": {
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "version": 78,
+    "source": "Sites get_site before work; non-sensitive fields only",
+    "note": "Release advanced externally since AA5; no deployment or integration by this task"
+  },
+  "runtime": "Node.js 22.22.1 Linux",
+  "browser": {
+    "passed": 50,
+    "page_errors": 0,
+    "command": "node scripts/acceptance/academy-aa6.mjs",
+    "provenance": "Current components; synthetic sessions and rejected submit/review POSTs only"
+  },
+  "cloud_verify": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "site_identity": "passed",
+    "typecheck": "passed",
+    "lint_errors": 0,
+    "lint_warnings": 68,
+    "production_build": "passed",
+    "test_files_passed": 48,
+    "test_files_failed": 0
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa6.mjs": "8a22140b29e78be3da07cdbabc82c953186d405efbcdd87fc36226e8f5ef5f81",
+    "app/course-studio/course-studio.tsx": "dcbec73ff50f8345aacea8edf094ca5d79f1e338aaedb2c14c78509fe7d427d5"
+  },
+  "application_changed": false,
+  "deployed": false
+}
