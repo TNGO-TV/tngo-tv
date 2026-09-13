@@ -798,10 +798,13 @@ async function initializeTransferItem(
   if (!item.sourceSnapshotSha256 || !item.sourceRevisionId || !item.sourceContentSha256) {
     throw new Error("DRIVE_SOURCE_PREFLIGHT_REQUIRED");
   }
-  await db
+  const initializing = await db
     .prepare(`UPDATE drive_transfer_items SET status = 'initializing' WHERE id = ? AND lease_token = ?`)
     .bind(item.id, lease)
     .run();
+  if (Number(initializing.meta.changes ?? 0) !== 1) {
+    throw new Error("DRIVE_UPLOAD_INITIALIZATION_CONFLICT");
+  }
   const accessToken = await currentGoogleDriveAccessToken(actor);
   const metadata = await readGoogleDriveMetadata(accessToken, item.sourceFileId);
   await assertPinnedSource(item, metadata, "The Drive source changed after its transfer preflight.");
@@ -847,8 +850,12 @@ async function initializeTransferItem(
         SET intake_source = 'drive_cloud_migration', expires_at = ?, updated_at = ?
         WHERE id = ? AND organization_id = 'org_tngo'
           AND target_media_id = ? AND intake_source IN ('tngo_portal', 'drive_cloud_migration')
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_items
+            WHERE id = ? AND lease_token = ? AND upload_id IS NULL
+          )
       `)
-      .bind(expiresAt, now, uploadId, item.mediaId),
+      .bind(expiresAt, now, uploadId, item.mediaId, item.id, lease),
     db
       .prepare(`
         UPDATE drive_transfer_items

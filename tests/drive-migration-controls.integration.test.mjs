@@ -40,6 +40,7 @@ const domain = await load('lib/domain/founding-drive-transfer.ts', {
 });
 const google = await load('lib/server/google-drive-transfer.ts', {});
 const mediaIntake = await load('lib/domain/media-intake.ts', {});
+const manufacturers = await load('lib/domain/manufacturer-channels.ts', {});
 const cryptoHelpers = await load('lib/server/crypto.ts', {});
 const {migrationErrorDetails,assertDriveMetadataMatches,driveSourceSnapshotSha256} = await load('lib/server/drive-migration.ts', {...google,...intake,...mediaIntake,...cryptoHelpers});
 const {readBoundedJson} = await load('lib/server/brand-studio.ts', {});
@@ -50,7 +51,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -67,7 +68,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
   }
   let preflights=0;let providerCalls=0;
   const forbidden=()=>{providerCalls++;throw Error('Control tests must not invoke transfer/provider operations');};
-  const deps={...domain,...google,getD1:()=>db,migrationErrorDetails,readBoundedJson,assertDriveMetadataMatches,driveSourceSnapshotSha256,mediaOrientation:intake.mediaOrientation,
+  const deps={...domain,...google,...cryptoHelpers,...manufacturers,getD1:()=>db,migrationErrorDetails,readBoundedJson,assertDriveMetadataMatches,driveSourceSnapshotSha256,mediaOrientation:intake.mediaOrientation,
     apiError:(error,message,status=400)=>Response.json({error,message},{status}),requestId:()=> 'fixture-request',
     requireStudioOwner:async(request,options)=>{
       assert.equal(options.sameOrigin,true);
@@ -77,7 +78,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
     foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId,mimeType:'video/mp4',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
     getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:forbidden,
-    createMediaUpload:forbidden,acceptMediaPart:forbidden,completeMediaUpload:forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
+    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:forbidden,completeMediaUpload:forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
   t.after(()=>assert.equal(providerCalls,0));
@@ -387,4 +388,62 @@ test('source preflight preserves dimensions when metadata provides none',async t
   h.db.raw.exec("UPDATE official_channel_media SET width=1080,height=1920,orientation='portrait',duration_ms=2000 WHERE id='media_fixture'");
   assert.equal((await h.post({action:'advance'})).status,200);
   assert.equal(item(h).status,'preflighted');assert.equal(mediaRow(h).orientation,'portrait');assert.equal(mediaRow(h).width,1080);assert.equal(mediaRow(h).duration_ms,2000);
+});
+
+async function pinFixture(h) {
+  h.db.raw.prepare("UPDATE drive_transfer_items SET status='preflighted',source_snapshot_sha256=?,source_revision_id='revision',source_content_sha256=?").run(await driveSourceSnapshotSha256(metadataFixture()),'b'.repeat(64));
+}
+function insertUpload(h,overrides={}) {
+  insert(h.db.raw,'media_assets',{id:'asset_fixture',organization_id:'org_tngo',kind:'video_master',status:'uploading',archive_provider:'r2_owned'});
+  insert(h.db.raw,'media_uploads',{id:'upload_fixture',organization_id:'org_tngo',channel_id:item(h).channel_id,asset_id:'asset_fixture',target_media_id:'media_fixture',intake_source:'drive_cloud_migration',status:'initiated',byte_size:100,part_size:100,total_parts:1,storage_key:'private/fixture',provider_upload_id:'fixture-upload',expires_at:'2099-01-01T00:00:00Z',...overrides});
+}
+const uploadRow=h=>h.db.raw.prepare("SELECT * FROM media_uploads WHERE id='upload_fixture'").get();
+test('initialization passes private canonical upload instructions and stable idempotency',async t=>{
+  const requests=[];let h;h=await preflightHarness(t,{uploadCreate:async request=>{
+    requests.push({headers:request.headers,body:await request.json()});
+    if(!uploadRow(h))insertUpload(h);return Response.json({upload:{id:'upload_fixture'}});
+  }});await pinFixture(h);
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).upload_id,'upload_fixture');assert.equal(item(h).status,'transferring');assert.equal(item(h).attempt_count,2);
+  const body=requests[0].body;assert.equal(body.canonicalMode,'existing');assert.equal(body.targetMediaId,'media_fixture');assert.equal(body.rightsConfirmed,false);assert.equal(body.publicReleaseConfirmed,false);assert.equal(body.musicRightsStatus,'unconfirmed');
+  assert.match(requests[0].headers.get('idempotency-key'),/^drive-v1-[a-f0-9]{64}$/);
+  assert.equal(uploadRow(h).intake_source,'drive_cloud_migration');assert.equal(mediaRow(h).release_status,'draft_only');
+});
+test('initialization rejects changed pinned sources before upload adapter invocation',async t=>{
+  const h=await preflightHarness(t,{metadataRead:async()=>metadataFixture({version:'2'})});await pinFixture(h);
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).upload_id,null);
+  assert.equal(item(h).last_error_code,'DRIVE_SOURCE_CHANGED');assert.equal(item(h).retryable,0);
+});
+test('initialization losing its lease leaves returned upload metadata unchanged',async t=>{
+  let h;h=await preflightHarness(t,{uploadCreate:async()=>{
+    insertUpload(h);h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner',lease_claimed_at='2099-01-01T00:00:00Z'");
+    return Response.json({upload:{id:'upload_fixture'}});
+  }});await pinFixture(h);
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).upload_id,null);assert.equal(item(h).lease_token,'new-owner');assert.equal(uploadRow(h).expires_at,'2099-01-01T00:00:00Z');
+});
+test('initialization adapter failures preserve source pins and do not link an upload',async t=>{
+  for(const response of [()=>Response.json({error:'UPLOAD_BUSY'},{status:409}),()=>Response.json({}),()=>new Response('invalid-json')]) {
+    const h=await preflightHarness(t,{uploadCreate:async()=>response()});await pinFixture(h);const pin=item(h).source_snapshot_sha256;
+    assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).upload_id,null);assert.equal(item(h).source_snapshot_sha256,pin);
+  }
+});
+test('initialization item write failure rolls back upload lifetime changes',async t=>{
+  let h;h=await preflightHarness(t,{uploadCreate:async()=>{insertUpload(h);return Response.json({upload:{id:'upload_fixture'}});}});await pinFixture(h);
+  h.db.raw.exec("CREATE TRIGGER reject_upload_link BEFORE UPDATE OF upload_id ON drive_transfer_items WHEN NEW.upload_id IS NOT NULL BEGIN SELECT RAISE(ABORT,'fixture link failure'); END");
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).upload_id,null);assert.equal(uploadRow(h).expires_at,'2099-01-01T00:00:00Z');
+});
+
+test('initialization duplicate advances invoke the upload adapter once',async t=>{
+  let entered,release;const entry=new Promise(r=>entered=r),pending=new Promise(r=>release=r);let calls=0,h;
+  h=await preflightHarness(t,{uploadCreate:async()=>{calls++;entered();await pending;insertUpload(h);return Response.json({upload:{id:'upload_fixture'}});}});await pinFixture(h);
+  const first=h.post({action:'advance'});await entry;
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(calls,1);
+  release();assert.equal((await first).status,200);assert.equal(item(h).upload_id,'upload_fixture');assert.equal(item(h).attempt_count,2);
+});
+test('initialization refuses work when its initial lease write loses',async t=>{
+  const h=await preflightHarness(t);await pinFixture(h);const prepare=h.db.prepare.bind(h.db);
+  h.db.prepare=sql=>{if(sql.includes("SET status = 'initializing'"))h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner'");return prepare(sql);};
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).lease_token,'new-owner');assert.equal(item(h).upload_id,null);
 });

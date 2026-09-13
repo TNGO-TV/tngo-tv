@@ -1,0 +1,40 @@
+{
+  "checkpoint": "CP6-C-SO10",
+  "baseline_commit": "05fee8587f8e85dba9bcd92fa2db988e9aa00279",
+  "site": {
+    "provenance": "Read-only Sites get_site at three-checkpoint task start",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78
+  },
+  "environment": {
+    "node": "22.22.1 Linux",
+    "dependencies": "Existing locked installation; package files unchanged",
+    "provenance": "Actual POST/init handler, source validation/hash helpers, migrated SQLite transactions. Synthetic token, metadata and createMediaUpload adapter responses/rows; no provider, R2 or real media upload. Existing guards and source exclusions remain enabled."
+  },
+  "findings": "Fixed SO10-F01 (P2): a losing initialization still changed the returned upload expiry before its item link failed. Upload metadata updates now require the active item lease and no prior linked upload. The initial initializing-state write is also checked before token/metadata/upload work. Seven added tests cover private canonical request data, idempotency header, source drift, replaced leases, adapter errors/missing IDs/invalid JSON, rollback, duplicate advances and initial claim loss.",
+  "focused": "Initial 44 tests: 43 passed and one expiry race failed. Final 46 controls passed. Full verifier passed.",
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed with existing warnings",
+    "production_build": "passed with existing warnings",
+    "tests": 338,
+    "passed": 338,
+    "failed": 0,
+    "log_sha256": "16b239360313fb685ec9dd09d4c665aec7d66d4c697df4d9870c4d64e92e8269"
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "f7638ae922ef661bf15fe14f7d5af508b3b688da25f7d8aa6c71e241c435a9f1",
+    "tests/drive-migration-controls.integration.test.mjs": "292c51aa3d141363e00b739474de0923faf1a3ed886e131832dee3cf6c8d1aa1"
+  },
+  "source_boundary": "initializeTransferItem lease checks and upload metadata predicate only; control integration tests and checkpoint documents",
+  "limitations": "Adapter fixture does not establish actual multipart initialization, full upload idempotency or hosted D1 acceptance. An adapter may already have created an upload before lease loss; this patch preserves its metadata and does not cancel provider resources.",
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "imports_restarted": false,
+  "publication": false,
+  "external_messages": false
+}
