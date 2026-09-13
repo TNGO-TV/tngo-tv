@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Full document navigation avoids the observed vinext client transition failure into Studio. */
 import type { Metadata } from "next";
+import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
 import { SiteHeader } from "../site-header";
 import { AgeGateBoundary } from "../age-gate";
 import "../destination-visual.css";
@@ -9,7 +10,12 @@ export const metadata: Metadata = {
   description: "Films, courses and official channels. Bring your work to TNGO and enter your creator workspace.",
 };
 
-export default function CreatorsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CreatorsPage() {
+  let activeSlugs: string[] = [];
+  try { activeSlugs = (await getVerifiedFoundingBrandChannels()).map(channel => channel.slug); }
+  catch { /* Do not link visitors to channels whose public status cannot be verified. */ }
   return <><AgeGateBoundary /><SiteHeader /><main className="destinationPage creatorDestination visualDestination">
     <section className="creatorFilmHero">
       <div className="filmHeroCopy"><p className="eyebrow">TNGO CREATORS</p><h1>GIVE YOUR<br />STORY A<br /><em>SCREEN.</em></h1><p>For the filmmakers, instructors and brands with something worth sharing.</p><div className="destinationActions"><a className="primary" href="mailto:creators@tngotv.com?subject=TNGO%20creator%20enquiry">Pitch your idea ↗</a><a className="ghost" href="#studio">Enter your Studio</a></div><p className="heroFootnote">Independent films. Lasting knowledge. Official channels.</p></div>
@@ -20,7 +26,7 @@ export default function CreatorsPage() {
       <article><span className="destinationNumber">01 / FILMMAKERS</span><div><h3>Stories worth staying for.</h3><p>Pitch a film, interview or original series. Show us your point of view and the work behind it.</p></div><a href="mailto:creators@tngotv.com?subject=Independent%20film%20pitch">Pitch a film ↗</a></article>
       <article><span className="destinationNumber">02 / INSTRUCTORS</span><div><h3>Pass on what you know.</h3><p>Turn your experience into a course. Build lessons in Course Studio and submit them for review.</p></div><a href="/academy">Explore Academy ↗</a></article>
       <article><span className="destinationNumber">03 / BRANDS</span><div><h3>A channel of your own.</h3><p>Official films and product stories under your verified identity, clearly separate from independent editorial.</p></div><a href="/manufacturers">See official channels ↗</a></article>
-    </div><div className="creatorChannelExamples"><a href="/manufacturers/pof-usa"><img src="/brands/pof/media/pof-compact-rifle-sunset.webp" alt="POF USA rifle photographed at sunset" width="1080" height="1080" loading="lazy" /><span><small>OFFICIAL CHANNEL · BRAND-SUPPLIED CONTENT</small><strong>POF USA</strong><span>Explore the channel ↗</span></span></a><a href="/manufacturers/archon-firearms"><img src="/brands/archon/media/archon-pistol-lineup-red.webp" alt="Archon pistol lineup under red studio lighting" width="1800" height="1200" loading="lazy" /><span><small>OFFICIAL CHANNEL · BRAND-SUPPLIED CONTENT</small><strong>ARCHON FIREARMS</strong><span>Explore the channel ↗</span></span></a></div></section>
+    </div><div className="creatorChannelExamples">{activeSlugs.includes("pof-usa") && <a href="/manufacturers/pof-usa"><img src="/brands/pof/media/pof-compact-rifle-sunset.webp" alt="POF USA rifle photographed at sunset" width="1080" height="1080" loading="lazy" /><span><small>OFFICIAL CHANNEL · BRAND-SUPPLIED CONTENT</small><strong>POF USA</strong><span>Explore the channel ↗</span></span></a>}{activeSlugs.includes("archon-firearms") && <a href="/manufacturers/archon-firearms"><img src="/brands/archon/media/archon-pistol-lineup-red.webp" alt="Archon pistol lineup under red studio lighting" width="1800" height="1200" loading="lazy" /><span><small>OFFICIAL CHANNEL · BRAND-SUPPLIED CONTENT</small><strong>ARCHON FIREARMS</strong><span>Explore the channel ↗</span></span></a>}</div></section>
     <section className="destinationSection studioDestination" id="studio"><div className="destinationSectionHead"><div><p className="eyebrow">TNGO STUDIO</p><h2>YOUR NEXT CUT<br />STARTS HERE.</h2></div><p>Already a contributor? Sign in with the account invited to your channel or course workspace.</p></div><div className="studioChoices">
       <article><p className="eyebrow">FILMS & OFFICIAL CHANNELS</p><h3>Channel Studio</h3><p>Your channel identity, media library, rights information and team. Prepare content and distribution plans for review.</p><a className="primary" href="/channel-studio">Open Channel Studio →</a></article>
       <article><p className="eyebrow">INSTRUCTORS & EDUCATION</p><h3>Course Studio</h3><p>Your curriculum, lessons, course artwork and pricing. Bring the course together before submitting it for approval.</p><a className="primary" href="/course-studio">Open Course Studio →</a></article>

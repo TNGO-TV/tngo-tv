@@ -1,0 +1,294 @@
+{
+  "observedAt": "2026-09-13T12:49:38.222Z",
+  "provenance": "Local Chromium, GET-only, rendered CSS and geometry; 2x browser zoom emulated with half-size CSS viewport and deviceScaleFactor 2",
+  "results": [
+    {
+      "route": "/",
+      "width": 360,
+      "zoom": 1,
+      "condensedTextElements": 27,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/watch",
+      "width": 360,
+      "zoom": 1,
+      "condensedTextElements": 3,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/academy",
+      "width": 360,
+      "zoom": 1,
+      "condensedTextElements": 8,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/academy/upcoming/firearms-101",
+      "width": 360,
+      "zoom": 1,
+      "condensedTextElements": 2,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/creators",
+      "width": 360,
+      "zoom": 1,
+      "condensedTextElements": 19,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/shooting-sports",
+      "width": 360,
+      "zoom": 1,
+      "condensedTextElements": 16,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/manufacturers",
+      "width": 360,
+      "zoom": 1,
+      "condensedTextElements": 7,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/manufacturers/hardy-rifles",
+      "width": 360,
+      "zoom": 1,
+      "condensedTextElements": 6,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/",
+      "width": 600,
+      "zoom": 1,
+      "condensedTextElements": 27,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/watch",
+      "width": 600,
+      "zoom": 1,
+      "condensedTextElements": 3,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/academy",
+      "width": 600,
+      "zoom": 1,
+      "condensedTextElements": 8,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/academy/upcoming/firearms-101",
+      "width": 600,
+      "zoom": 1,
+      "condensedTextElements": 2,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/creators",
+      "width": 600,
+      "zoom": 1,
+      "condensedTextElements": 19,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/shooting-sports",
+      "width": 600,
+      "zoom": 1,
+      "condensedTextElements": 16,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/manufacturers",
+      "width": 600,
+      "zoom": 1,
+      "condensedTextElements": 7,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/manufacturers/hardy-rifles",
+      "width": 600,
+      "zoom": 1,
+      "condensedTextElements": 6,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "zoom": 1,
+      "condensedTextElements": 27,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/watch",
+      "width": 1440,
+      "zoom": 1,
+      "condensedTextElements": 3,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/academy",
+      "width": 1440,
+      "zoom": 1,
+      "condensedTextElements": 8,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/academy/upcoming/firearms-101",
+      "width": 1440,
+      "zoom": 1,
+      "condensedTextElements": 2,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/creators",
+      "width": 1440,
+      "zoom": 1,
+      "condensedTextElements": 19,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/shooting-sports",
+      "width": 1440,
+      "zoom": 1,
+      "condensedTextElements": 16,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/manufacturers",
+      "width": 1440,
+      "zoom": 1,
+      "condensedTextElements": 7,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/manufacturers/hardy-rifles",
+      "width": 1440,
+      "zoom": 1,
+      "condensedTextElements": 6,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "zoom": 2,
+      "condensedTextElements": 27,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/watch",
+      "width": 1440,
+      "zoom": 2,
+      "condensedTextElements": 3,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/academy",
+      "width": 1440,
+      "zoom": 2,
+      "condensedTextElements": 8,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/academy/upcoming/firearms-101",
+      "width": 1440,
+      "zoom": 2,
+      "condensedTextElements": 2,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/creators",
+      "width": 1440,
+      "zoom": 2,
+      "condensedTextElements": 19,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/shooting-sports",
+      "width": 1440,
+      "zoom": 2,
+      "condensedTextElements": 16,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/manufacturers",
+      "width": 1440,
+      "zoom": 2,
+      "condensedTextElements": 7,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    },
+    {
+      "route": "/manufacturers/hardy-rifles",
+      "width": 1440,
+      "zoom": 2,
+      "condensedTextElements": 6,
+      "bad": [],
+      "overflow": false,
+      "ageHeadingFits": true
+    }
+  ]
+}

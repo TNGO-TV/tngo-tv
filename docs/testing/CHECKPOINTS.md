@@ -8,8 +8,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | --- | --- | --- | --- |
 | CP0 | Plan and inventory | Full work plan, 42-page/112-API register, current baseline and next-task brief | Complete |
 | CP1 | Accounts and testing environment | Current provider/configuration evidence; usable internal/external account paths; role/return-to/session checks; isolated test setup and explicit dependencies | Checks complete; live acceptance gates open |
-| CP2 | Sitemap and visitor journeys | Human-readable sitemap, XML sitemap/robots, public-route navigation and indexing checks; broken links/routes fixed | Next |
-| CP3 | Academy end-to-end | Creation/media/review/payment/access/progress and paywall lifecycle tested; fixes and exact provider-versus-fixture evidence | Pending |
+| CP2 | Sitemap and visitor journeys | Human-readable sitemap, XML sitemap/robots, public-route navigation and indexing checks; broken links/routes fixed | Validated locally; release verification pending |
+| CP3 | Academy end-to-end | Creation/media/review/payment/access/progress and paywall lifecycle tested; fixes and exact provider-versus-fixture evidence | Next |
 | CP4 | Studio and remaining product workflows | Homepage, brands, instructors, partners, enquiries, permissions, account/device/TV and broadcast workflow coverage; defects fixed or explicitly blocked | Pending |
 | CP5 | Infrastructure and recovery | Existing media/storage/scheduler checks, isolated restore rehearsal, monitoring/recovery evidence and bounded performance observations | Pending |
 | CP6 | Final regression and testing handoff | Closed P0/P1 defects for testing scope, frozen candidate, applicable publication approval, successful deployment/smoke, tester pack and go/no-go | Pending |

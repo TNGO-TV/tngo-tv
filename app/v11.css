@@ -273,9 +273,10 @@
 
 .heroMediaCopy strong {
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(28px, 3.2vw, 50px);
-  letter-spacing: -0.055em;
-  line-height: 0.92;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin-top: 10px;
   text-transform: uppercase;
 }
@@ -328,9 +329,10 @@
 
 .heroChannelRail strong {
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(17px, 1.65vw, 26px);
-  letter-spacing: -0.04em;
-  line-height: 0.95;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin-top: 6px;
   text-transform: uppercase;
 }
@@ -367,9 +369,9 @@
 .huntingSection h2 {
   font-family: var(--display);
   font-size: clamp(38px, 5vw, 67px);
-  font-weight: 900;
-  letter-spacing: -0.055em;
-  line-height: 0.94;
+  font-weight: 400;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin: 14px 0 25px;
   text-transform: uppercase;
 }
@@ -546,9 +548,10 @@
 .homePlayerPosterCopy strong {
   display: block;
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(24px, 3.2vw, 45px);
-  letter-spacing: -0.05em;
-  line-height: 0.95;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin-top: 10px;
   text-transform: uppercase;
 }
@@ -687,9 +690,10 @@
 
 .embedProposition h2 {
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(42px, 6vw, 78px);
-  letter-spacing: -0.06em;
-  line-height: 0.9;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin: 15px 0 0;
   text-transform: uppercase;
 }
@@ -831,8 +835,9 @@
 
 .channelIdentity h3 {
   font-family: var(--display);
+  font-weight: 400;
   font-size: 25px;
-  letter-spacing: -0.035em;
+  letter-spacing: .01em;
   line-height: 1;
   margin: 15px 0 8px;
   text-transform: uppercase;
@@ -946,6 +951,7 @@
 
 .sportsGrid h3 {
   font-family: var(--display);
+  font-weight: 400;
   font-size: 28px;
   text-transform: uppercase;
 }
@@ -1092,9 +1098,10 @@
 .partnerCreativeCopy > strong {
   display: block;
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(25px, 3.2vw, 46px);
-  letter-spacing: -0.05em;
-  line-height: 0.96;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin-top: 13px;
   text-transform: uppercase;
 }

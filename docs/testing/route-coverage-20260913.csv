@@ -1,12 +1,12 @@
 route,kind,source,intended_roles,evidence_type,status,notes
 /academy/checkout/[orderId],page,app/academy/checkout/[orderId]/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /academy/course-preview,page,app/academy/course-preview/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/academy/courses/[slug],page,app/academy/courses/[slug]/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/academy/firearms-101,page,app/academy/firearms-101/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/academy/courses/[slug],page,app/academy/courses/[slug]/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md; dynamic course success is local fixture; live unknown course is 404; TV shell only
+/academy/firearms-101,page,app/academy/firearms-101/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
 /academy/learn/[courseId],page,app/academy/learn/[courseId]/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /academy/library,page,app/academy/library/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/academy,page,app/academy/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/academy/upcoming/[slug],page,app/academy/upcoming/[slug]/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/academy,page,app/academy/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
+/academy/upcoming/[slug],page,app/academy/upcoming/[slug]/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
 /account,page,app/account/page.tsx,All verified users,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
 /activate,page,app/activate/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /api/academy/banners/[slot],API,app/api/academy/banners/[slot]/route.ts,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
@@ -126,12 +126,12 @@ route,kind,source,intended_roles,evidence_type,status,notes
 /channel-access,page,app/channel-access/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /channel-studio,page,app/channel-studio/page.tsx,Owner; scoped channel member,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
 /course-studio,page,app/course-studio/page.tsx,Owner; scoped instructor,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
-/creators,page,app/creators/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/manufacturers/[slug],page,app/manufacturers/[slug]/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/manufacturers/hardy-rifles,page,app/manufacturers/hardy-rifles/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/manufacturers,page,app/manufacturers/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/,page,app/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/shooting-sports,page,app/shooting-sports/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/creators,page,app/creators/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
+/manufacturers/[slug],page,app/manufacturers/[slug]/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
+/manufacturers/hardy-rifles,page,app/manufacturers/hardy-rifles/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
+/manufacturers,page,app/manufacturers/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
+/,page,app/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
+/shooting-sports,page,app/shooting-sports/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
 /sign-in,page,app/sign-in/page.tsx,Anonymous; all account roles,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
 /sign-up,page,app/sign-up/page.tsx,Anonymous external/internal learner,CP1 live anonymous browser; local auth integration,Partial: entry/denial verified; signed-in UAT pending,See evidence/CP1-20260913.json and CP1-ACCOUNTS.md; HTTP 200 account shell is not signed-in access
 /studio/academy,page,app/studio/academy/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
@@ -151,5 +151,7 @@ route,kind,source,intended_roles,evidence_type,status,notes
 /studio/partners,page,app/studio/partners/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /studio/processing,page,app/studio/processing/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
 /studio/schema/direct-stream,page,app/studio/schema/direct-stream/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/tv,page,app/tv/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
-/watch,page,app/watch/page.tsx,To verify,Inventory only,Needs coverage reconciliation,Existing tests must be mapped; not a claim this route is untested
+/tv,page,app/tv/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md; dynamic course success is local fixture; live unknown course is 404; TV shell only
+/watch,page,app/watch/page.tsx,Anonymous public visitor,CP2 live HTTP/browser; isolated local HTTP and SQL,Public navigation checked; deeper workflows remain CP3/CP4,See CP2-SITEMAP.md and CP2 evidence; release verification pending
+/sitemap.xml,metadata,app/sitemap.ts,Public crawler,CP2 isolated HTTP; integration tests,Validated locally; not deployed,Review noindex remains; canonical domain and private exclusions verified
+/robots.txt,metadata,app/robots.ts,Public crawler,CP2 isolated HTTP; integration tests,Validated locally; not deployed,Review noindex remains; canonical domain and private exclusions verified

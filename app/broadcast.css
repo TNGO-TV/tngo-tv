@@ -1,3 +1,4 @@
+/* Display text uses the bundled regular face; do not synthesize heavy weights or tighten its spacing. */
 @font-face{font-family:TngoCondensed;src:url('/fonts/BebasNeue-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 :root{--display:TngoCondensed,'Arial Narrow',Arial,sans-serif;--body:Arial,Helvetica,sans-serif;--official-display:var(--display);--official-body:var(--body)}
 .siteHeader.siteHeader{padding-inline:5vw;gap:28px;background:#101111;backdrop-filter:none}.siteHeader .siteBrand{min-width:145px}.siteHeader .sitePrimaryNav{gap:24px;align-items:center}.siteHeader .sitePrimaryNav>a,.siteHeader .headActions>a{font-family:var(--body);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;letter-spacing:0;color:#eee}.siteHeader .sitePrimaryNav>a[aria-current=page]{color:#f04a32}.siteHeader .headActions .join{background:#f04a32;border-color:#f04a32;padding:12px 18px}.siteHeader .headActions{margin-left:auto}
