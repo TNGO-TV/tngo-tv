@@ -1,10 +1,11 @@
+import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
 import { handleCustomerAuthentication } from "../lib/server/clerk-customer";
 
-interface Env {
+interface Env extends OwnerBackupEnv {
   CLERK_PUBLISHABLE_KEY?: string;
   CLERK_SECRET_KEY?: string;
   TNGO_CLERK_ENABLED?: string;
@@ -42,6 +43,8 @@ interface ExecutionContext {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const backup = await ownerBackup(request, env);
+    if (backup) return backup;
     const url = new URL(request.url);
 
     if (url.pathname === "/_vinext/image") {
