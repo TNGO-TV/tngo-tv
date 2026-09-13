@@ -1,0 +1,100 @@
+{
+  "checkpoint": "CP6-C-SO5",
+  "baseline_commit": "3da25ad492fdc447c17ac83abd1ce633bfa0cfd1",
+  "site": {
+    "date": "2026-09-13",
+    "provenance": "Sites get_site read-only",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latest_version_number": 78,
+    "status": "active"
+  },
+  "owner_release_report": {
+    "SO1_SO4": "integrated and live; 292 prior tests passed",
+    "Drive": "connected and transfer completed per owner screenshot report; screenshot and production transfer data not independently inspected in SO5",
+    "remaining_hosted_oauth_owner": "Central Command: consent-denial, cookie/session and replay"
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "linux",
+    "dependencies": "Existing locked SO2 installation reused; lockfile unchanged",
+    "fixture": "Actual GET/POST route, JSON parser and error normalization; all migrations; SQLite foreign keys and serialized transactional D1 batch adapter; synthetic private item; substituted identity/config/preflight; provider/upload functions forbidden"
+  },
+  "defects": [
+    {
+      "id": "SO5-F01",
+      "priority": "P2",
+      "before": "Audit failure returned 503 after status/version mutation committed.",
+      "after": "Conditional audit and update in one transaction; failures roll back either write; stale requests write neither.",
+      "status": "fixed locally"
+    },
+    {
+      "id": "SO5-F02",
+      "priority": "P2",
+      "before": "Direct resume returned 200 for disconnected or failed-item runs even though snapshot disabled resume.",
+      "after": "Transactional eligibility requires connected Drive and no failed items; otherwise existing version-conflict 409.",
+      "status": "fixed locally"
+    },
+    {
+      "id": "SO5-F03",
+      "priority": "P2",
+      "before": "JSON null threw an unhandled TypeError before action validation.",
+      "after": "Non-object/null/array bodies return existing invalid-action 400.",
+      "status": "fixed locally"
+    }
+  ],
+  "focused": {
+    "command": "node --test tests/drive-migration-controls.integration.test.mjs",
+    "reproduction_after_fixture_corrections": {
+      "tests": 10,
+      "passed": 6,
+      "failed": 4
+    },
+    "fixture_corrections": "Use migration-seeded permitted channel so existing canonical-source SQL guards remain enabled.",
+    "final": {
+      "tests": 12,
+      "passed": 12,
+      "failed": 0
+    }
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "site_identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed; 68 problems (0 errors, 68 warnings)",
+    "production_build": "passed; existing chunk-size and deprecation warnings",
+    "tests": 304,
+    "passed": 304,
+    "failed": 0,
+    "log_sha256": "05141ca7af4aea2d89b3d1239c204f5f0d96caff80a79ad9814c4c0640cf44a7"
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "b4f6aa5d24144c2e38a8661b5463faf2898f9a99f598f433ad90cc1a45f5adf6",
+    "tests/drive-migration-controls.integration.test.mjs": "ded5c22c8c184679d6d456b494a3297532e0cf398c266c1fcd09088d02142bb8"
+  },
+  "contracts": {
+    "shared_helpers_auth_schema_migrations_worker_hosting_package_changes": false,
+    "source_boundaries": [
+      "POST payload validation",
+      "transitionRun (pause/resume)"
+    ],
+    "response_change": "Resume now rejects existing unavailable states with DRIVE_TRANSFER_VERSION_CONFLICT 409. JSON null now returns DRIVE_TRANSFER_ACTION_INVALID 400. Success shapes and optional expectedVersion retained.",
+    "GET_start_advance_retry_implementation_changes": false
+  },
+  "limitations": [
+    "Substituted owner guard does not establish real session/access acceptance.",
+    "SQLite D1 adapter does not establish hosted transactional acceptance.",
+    "Not-started preflight is substituted; canonical manifest acceptance not added.",
+    "Pause does not cancel in-flight provider I/O; only local persisted controls tested.",
+    "Prior hosted OAuth, off-host, retention and alert gates remain with Central Command/dependency owners."
+  ],
+  "references": [
+    "https://developers.cloudflare.com/d1/worker-api/d1-database/#batch"
+  ],
+  "deployment": false,
+  "production_mutations": false,
+  "account_connections": false,
+  "imports_started_or_restarted": false,
+  "publication": false,
+  "external_messages": false
+}

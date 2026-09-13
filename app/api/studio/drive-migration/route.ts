@@ -168,7 +168,13 @@ export async function POST(request: Request) {
   } catch {
     return apiError("DRIVE_TRANSFER_ACTION_INVALID", "Choose a valid private-transfer action.");
   }
-  if (!payload.action || !new Set<MigrationAction>(["start", "advance", "pause", "resume", "retry"]).has(payload.action)) {
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    Array.isArray(payload) ||
+    !payload.action ||
+    !new Set<MigrationAction>(["start", "advance", "pause", "resume", "retry"]).has(payload.action)
+  ) {
     return apiError("DRIVE_TRANSFER_ACTION_INVALID", "Choose a valid private-transfer action.");
   }
 
@@ -307,49 +313,65 @@ async function transitionRun(
 ) {
   const db = getD1();
   const now = new Date().toISOString();
-  const result = await db
-    .prepare(`
-      UPDATE drive_transfer_runs
-      SET status = ?, paused_at = CASE WHEN ? = 'paused' THEN ? ELSE NULL END,
-          updated_at = ?, last_checkpoint_at = ?, version = version + 1
-      WHERE id = ? AND organization_id = 'org_tngo' AND status = ?
-        AND (? IS NULL OR version = ?)
-    `)
-    .bind(
-      toStatus,
-      toStatus,
-      now,
-      now,
-      now,
-      FOUNDING_DRIVE_RUN_ID,
-      fromStatus,
-      expectedVersion ?? null,
-      expectedVersion ?? null,
-    )
-    .run();
-  if (Number(result.meta.changes ?? 0) !== 1) {
+  const eligibleRunSql = `
+    WHERE id = ? AND organization_id = 'org_tngo' AND status = ?
+      AND (? IS NULL OR version = ?)
+      AND (? <> 'running' OR (
+        EXISTS (
+          SELECT 1 FROM drive_transfer_connections
+          WHERE id = ? AND organization_id = 'org_tngo' AND status = 'connected'
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM drive_transfer_items
+          WHERE run_id = drive_transfer_runs.id AND organization_id = 'org_tngo'
+            AND status = 'failed'
+        )
+      ))
+  `;
+  const eligibility = [
+    FOUNDING_DRIVE_RUN_ID,
+    fromStatus,
+    expectedVersion ?? null,
+    expectedVersion ?? null,
+    toStatus,
+    FOUNDING_DRIVE_CONNECTION_ID,
+  ];
+  // Check eligibility for both writes inside one transaction. An audit failure
+  // must leave the run unchanged; a stale request must not create an audit.
+  const results = await db.batch([
+    db
+      .prepare(`
+        INSERT INTO audit_events
+          (id, organization_id, actor_email, action, entity_type, entity_id,
+           request_id, payload_json, created_at)
+        SELECT ?, 'org_tngo', ?, ?, 'drive_transfer_run', id, ?, '{}', ?
+        FROM drive_transfer_runs
+        ${eligibleRunSql}
+      `)
+      .bind(
+        `audit_${FOUNDING_DRIVE_RUN_ID}_${toStatus}_${crypto.randomUUID()}`,
+        actor,
+        `drive_transfer.${toStatus}`,
+        `drive-transfer:${crypto.randomUUID()}`,
+        now,
+        ...eligibility,
+      ),
+    db
+      .prepare(`
+        UPDATE drive_transfer_runs
+        SET status = ?, paused_at = CASE WHEN ? = 'paused' THEN ? ELSE NULL END,
+            updated_at = ?, last_checkpoint_at = ?, version = version + 1
+        ${eligibleRunSql}
+      `)
+      .bind(toStatus, toStatus, now, now, now, ...eligibility),
+  ]);
+  if (Number(results[1].meta.changes ?? 0) !== 1) {
     throw new GoogleDriveTransferError(
       "DRIVE_TRANSFER_VERSION_CONFLICT",
       "The transfer state changed in another operation. Refresh and try again.",
       409,
     );
   }
-  await db
-    .prepare(`
-      INSERT INTO audit_events
-        (id, organization_id, actor_email, action, entity_type, entity_id,
-         request_id, payload_json, created_at)
-      VALUES (?, 'org_tngo', ?, ?, 'drive_transfer_run', ?, ?, '{}', ?)
-    `)
-    .bind(
-      `audit_${FOUNDING_DRIVE_RUN_ID}_${toStatus}_${crypto.randomUUID()}`,
-      actor,
-      `drive_transfer.${toStatus}`,
-      FOUNDING_DRIVE_RUN_ID,
-      `drive-transfer:${crypto.randomUUID()}`,
-      now,
-    )
-    .run();
 }
 
 async function retryFailedItems(request: Request, actor: string, expectedVersion?: number) {
