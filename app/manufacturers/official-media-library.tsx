@@ -60,6 +60,13 @@ export function OfficialMediaLibrary({
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const playerStoppingRef = useRef(false);
   const playerPlayIntentRef = useRef(false);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    const syncFullscreen = () => setFullscreen(Boolean(playerStageRef.current) && document.fullscreenElement === playerStageRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   const teardownPlayer = useCallback((target?: HTMLVideoElement | null) => {
     playerStoppingRef.current = true;
@@ -128,7 +135,8 @@ export function OfficialMediaLibrary({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closePlayer();
       if (event.key === "Tab") {
-        const controls = Array.from(document.querySelectorAll<HTMLElement>(".officialPlayer button:not(:disabled), .officialPlayer input:not(:disabled), .officialPlayer a[href]"));
+        const scope = document.fullscreenElement ?? document.querySelector(".officialPlayer");
+        const controls = Array.from(scope?.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), a[href]") ?? []);
         const first = controls[0], last = controls[controls.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -467,7 +475,7 @@ export function OfficialMediaLibrary({
                       disabled={!playerCanPlay || playerDuration <= 0}
                     />
                     <button type="button" onClick={toggleMute} aria-label={playerMuted ? "Unmute film" : "Mute film"} disabled={!playerCanPlay}>{playerMuted ? "Muted" : "Sound"}</button>
-                    <button type="button" onClick={enterFullscreen} aria-label="Enter fullscreen">Full</button>
+                    <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>{fullscreen ? "Exit full" : "Full"}</button>
                   </div>
                 </>
               ) : (

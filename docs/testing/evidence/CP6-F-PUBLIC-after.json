@@ -1,0 +1,71 @@
+{
+  "observedAt": "2026-09-13T20:03:31.873Z",
+  "provenance": "Isolated Chromium; real public players, MP4 and WebVTT; actual Fullscreen API; fixture catalogue; no provider requests",
+  "results": [
+    {
+      "check": "home: keyboard seek changes media time",
+      "passed": true,
+      "position": 1
+    },
+    {
+      "check": "home: mute updates real media and control name",
+      "passed": true
+    },
+    {
+      "check": "home: unmute restores sound state",
+      "passed": true
+    },
+    {
+      "check": "home: supplied English WebVTT loads and shows active cue",
+      "passed": true,
+      "captions": {
+        "tracks": 1,
+        "mode": "showing",
+        "cues": 5,
+        "active": 1
+      }
+    },
+    {
+      "check": "home: browser enters actual fullscreen",
+      "passed": true
+    },
+    {
+      "check": "home: fullscreen action is labelled Exit fullscreen",
+      "passed": true
+    },
+    {
+      "check": "home: control exits fullscreen and restores Enter label",
+      "passed": true
+    },
+    {
+      "check": "library: keyboard seek changes media time",
+      "passed": true,
+      "position": 1
+    },
+    {
+      "check": "library: mute updates real media and control name",
+      "passed": true
+    },
+    {
+      "check": "library: unmute restores sound state",
+      "passed": true
+    },
+    {
+      "check": "library: browser enters actual fullscreen",
+      "passed": true
+    },
+    {
+      "check": "library: fullscreen action is labelled Exit fullscreen",
+      "passed": true
+    },
+    {
+      "check": "library: reverse Tab stays inside visible fullscreen controls",
+      "passed": true
+    },
+    {
+      "check": "library: control exits fullscreen and restores Enter label",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

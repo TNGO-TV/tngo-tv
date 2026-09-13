@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type HomeMediaPlayerProps = {
   eyebrow: string;
@@ -31,6 +31,13 @@ export function HomeMediaPlayer({
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    const syncFullscreen = () => setFullscreen(Boolean(stageRef.current) && document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   async function togglePlayback() {
     const video = videoRef.current;
@@ -169,7 +176,7 @@ export function HomeMediaPlayer({
             <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute video" : "Mute video"}>
               {muted ? "Muted" : "Sound"}
             </button>
-            <button type="button" onClick={enterFullscreen} aria-label="Enter fullscreen">Full</button>
+            <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>{fullscreen ? "Exit full" : "Full"}</button>
           </div>
         )}
       </div>

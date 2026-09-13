@@ -1,0 +1,54 @@
+{
+  "checkpoint": "CP6-F-PUBLIC",
+  "observedAt": "2026-09-13T20:05:52.648242+00:00",
+  "baselineCommit": "4e965d31f4fe31b76113bb24609d2ab0a236dffd",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "version": 77,
+    "status": "active",
+    "provenance": "Fresh read-only Sites metadata"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "testSummary": [
+      "# tests 265",
+      "# suites 0",
+      "# pass 265",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "logSha256": "5f0e940aeeb3404f805c4f8e48ee07b15039df1a88814ea8d99a30e4b1a1a9ae"
+  },
+  "browser": {
+    "controlsPassed": 14,
+    "existingPlayerRegressionPassed": 11,
+    "failed": 0,
+    "provenance": "Isolated Chromium; real players, repository MP4/VTT, actual Fullscreen API; fixture catalogue; external requests blocked",
+    "beforeFailures": [
+      "Home fullscreen label",
+      "Library fullscreen label",
+      "Library reverse Tab outside fullscreen stage"
+    ],
+    "captionCuesLoaded": 5,
+    "captionActiveCueVerified": true,
+    "physicalDeviceAcceptance": false,
+    "providerAcceptance": false
+  },
+  "sourceSha256": {
+    "app/home-media-player.tsx": "9e9fef5639369770afbee4a14ce0043c83413a6bf3fc0452d25be9af64c86969",
+    "app/manufacturers/official-media-library.tsx": "226e275f13351eb174374904da32754b6f8c61cb4510214171956bdf6732527f",
+    "scripts/acceptance/public-controls.mjs": "70a396d101c4c6e4ee953e3c02d516bbae0018e4e150c8b6048e2ad4b8a21768",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "apiSchemaChanges": false,
+  "captionContractRequest": "Operations/Central to define approved caption metadata for official-library playback; not implemented here",
+  "deploymentPerformed": false,
+  "productionWrites": false
+}
