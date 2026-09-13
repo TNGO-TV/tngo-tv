@@ -107,7 +107,13 @@ export function OfficialMediaLibrary({
 
   useEffect(() => {
     if (!library || !window.location.hash) return;
-    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    let targetId: string;
+    try {
+      targetId = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      // A malformed incoming fragment must not prevent browsing the library.
+      return;
+    }
     const target = document.getElementById(targetId);
     if (!target) return;
     const frame = window.requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
@@ -257,7 +263,7 @@ export function OfficialMediaLibrary({
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
   const videoSections = useMemo(() => {
     const sections = new Map<string, MediaItem[]>();
-    for (const item of videos.filter(item => `${item.title} ${item.description}`.toLowerCase().includes(query.toLowerCase()) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter))) {
+    for (const item of videos.filter(item => `${cleanTitle(item.title)} ${item.title} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter))) {
       const section = item.channelSection || item.collection || "Official films";
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
