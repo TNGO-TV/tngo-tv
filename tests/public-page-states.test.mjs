@@ -101,3 +101,39 @@ test('Brand switcher marks only the current destination and retains directory re
   assert.match(empty,/href="\/manufacturers"/);
  }
 });
+
+async function creators(channels,failed=false) {
+ const {default:Page}=await load('app/creators/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated catalogue outage');return channels;}});
+ return renderToStaticMarkup(await Page());
+}
+async function checkLocalDestinations(html) {
+ const {access}=await import('node:fs/promises');
+ for(const [,href] of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
+  if(href.startsWith('#')){assert.ok(html.includes(`id="${href.slice(1)}"`),`Missing anchor ${href}`);continue;}
+  if(!href.startsWith('/')||href.startsWith('//'))continue;
+  const pathname=href.split(/[?#]/)[0];
+  try{await access(new URL(`../app${pathname==='/'?'':pathname}/page.tsx`,import.meta.url));}
+  catch(error){if(launchManufacturerChannels.some(c=>c.channelPath===pathname)){await access(new URL('../app/manufacturers/[slug]/page.tsx',import.meta.url));}else if(pathname==='/academy/upcoming/get-prs-ready'){await access(new URL('../app/academy/upcoming/[slug]/page.tsx',import.meta.url));}else throw error;}
+ }
+}
+test('Creators featured film reaches dedicated Watch even when the homepage Watch section is disabled',async()=>{
+ const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id==='watch').enabled=false;
+ const home=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.doesNotMatch(home,/id="watch"/);
+ const html=await creators([]);assert.match(html,/class="creatorFilmArtwork" href="\/watch"/);
+ const destination=await watch([]);assert.match(destination,/Carbon Hunter/);assert.match(destination,/carbon-hunter\.mp4/);
+});
+test('Creators preserves studio and anchored journeys while gating examples on catalogue eligibility',async()=>{
+ for(const [channels,failed] of [[launchManufacturerChannels,false],[[],false],[[],true]]){
+  const html=await creators(channels,failed);await checkLocalDestinations(html);
+  for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/manufacturers/${slug}"`),channels.some(c=>c.slug===slug));
+  assert.match(html,/href="\/channel-studio"/);assert.match(html,/href="\/course-studio"/);
+  assert.match(html,/Drafts stay private until approved for release/);assert.match(html,/Live payments are not open yet/);
+ }
+});
+test('Shooting Sports keeps valid local destinations and accurately labels planned programming',async()=>{
+ const {default:Page}=await load('app/shooting-sports/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null});
+ const html=renderToStaticMarkup(Page());await checkLocalDestinations(html);
+ assert.match(html,/CHANNEL IN DEVELOPMENT/);assert.match(html,/no broadcasts or event dates announced yet/);
+ assert.match(html,/Channel trailer coming soon/);assert.match(html,/Historical image; no TNGO coverage or affiliation implied/);
+ assert.doesNotMatch(html,/<video|<iframe/);
+});

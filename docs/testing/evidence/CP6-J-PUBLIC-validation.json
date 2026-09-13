@@ -1,0 +1,53 @@
+{
+  "checkpoint": "CP6-J-PUBLIC",
+  "observedAt": "2026-09-13T20:54:44.163766+00:00",
+  "baselineCommit": "61e40184374ad46a7a8d1cc02f3aed3d6aa09e71",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latestVersionNumber": 78,
+    "status": "active",
+    "provenance": "Fresh read-only Sites metadata; not hosted route acceptance"
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "testSummary": [
+      "# tests 280",
+      "# pass 280",
+      "# fail 0",
+      "# skipped 0"
+    ],
+    "logSha256": "a3545cb795690633baafafc83115978b7c8c399fc4faaf06f8c273a92c36cdf7"
+  },
+  "focused": {
+    "file": "tests/public-page-states.test.mjs",
+    "addedCases": 3,
+    "totalCases": 15,
+    "baselinePass": 14,
+    "baselineFail": 1,
+    "finalPass": 15,
+    "finalFail": 0,
+    "baselineFailure": "Creators featured film reaches dedicated Watch even when the homepage Watch section is disabled",
+    "beforeLogSha256": "20859e7e319e36a3dc528aca731e42865abc3c243c9f0542e34518791e439229",
+    "afterLogSha256": "a91a01ddd57b1b2ab13cdb10f59a82879748529add2226ec88ffd58bf5a4531a",
+    "provenance": "Actual TS/TSX rendered with React server rendering; fixture channel service and substituted shared header/age gate. Local anchor existence and route-file checks, not HTTP status or auth/course/provider acceptance. Real Watch and homepage composition confirms explicit featured clip with disabled homepage section."
+  },
+  "sourceSha256": {
+    "app/creators/page.tsx": "1fb559444aed36fa43107262d7591b395d3b5467858a0166e91e8e3cb668b00c",
+    "tests/public-page-states.test.mjs": "962b7ba882a691749b2d5ef89a2f5dfab1ef55d3eaedbb668c33ff9d02468e83",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "existingEvidenceReused": [
+    "CP2 destination typography/navigation and eligibility query evidence with original limits",
+    "CP6-G/H rendered Watch/homepage/brand state checks",
+    "CP6-I navigation/player evidence unchanged; initial focus-return failure remains recorded"
+  ],
+  "apiSchemaSharedContractChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false
+}
