@@ -322,7 +322,7 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
         <label>Access<select name="accessModel" defaultValue="free"><option value="free">Free course</option><option value="paid">Paid course</option></select></label>
         <label>Price<input name="price" type="number" min="0" step="0.01" placeholder="0.00" /></label><label>Currency<input name="currency" defaultValue="USD" pattern="USD" maxLength={3} readOnly /></label>
       </div><button disabled={working === "create-course"}>{working === "create-course" ? "Creating…" : "Create private course studio"}</button></form>}
-      {selected && <form className="csPanel csForm csEditor" onSubmit={save}><header><div><p>COURSE BRIEF</p><h2>{selected.title}</h2></div><i className={`csPill ${selected.status}`}>{human(selected.status)}</i></header>
+      {selected && <form key={selected.id} className="csPanel csForm csEditor" onSubmit={save}><header><div><p>COURSE BRIEF</p><h2>{selected.title}</h2></div><i className={`csPill ${selected.status}`}>{human(selected.status)}</i></header>
         {selected.status !== "draft" && <p className="csLocked">This reviewed version is locked. Request changes before editing it.</p>}
         <fieldset disabled={!canEdit || selected.status !== "draft"}><div className="csFormGrid">
           <label className="wide">Title<input name="title" defaultValue={selected.title} required maxLength={140} /></label>

@@ -1,0 +1,21 @@
+{
+  "provenance": "Current React components and owned CSS; framework and APIs isolated in-browser. 720 CSS pixels models reflow of a 1440px desktop at 200% zoom; not native browser zoom or physical-device acceptance. Reload persistence is an in-memory API fixture, not database verification.",
+  "results": [
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "Save course brief failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "populated course editor",
+      "passed": true
+    },
+    {
+      "error": "Error: Course switch retained wrong title: Edited alpha fixture\n    at file:///srv/ammosync/workspaces/tngo-tv-current/scripts/acceptance/academy-aa4.mjs:47:134"
+    }
+  ],
+  "pageErrors": []
+}

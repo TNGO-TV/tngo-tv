@@ -1,0 +1,276 @@
+{
+  "provenance": "Current React components and owned CSS; framework and APIs isolated in-browser. 720 × 450 CSS pixels models reflow of a 1440 × 900 desktop at 200% zoom; not native browser zoom or physical-device acceptance. Reload persistence is an in-memory API fixture, not database verification.",
+  "results": [
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "Save course brief failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "populated course editor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "Save course brief failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "course switch uses selected record and mutation target",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "Create private course studio failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "Add module failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "Add private lesson failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "populated curriculum",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "Save private draft failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "populated marketing",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "keyboard slider and successful partial progress update",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "both lesson completions and enrollment summary update",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "reload renders persisted in-memory fixture progress",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "completed learner",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "zoom": 1,
+      "check": "progress payload versions and fresh event identities",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "Save course brief failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "populated course editor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "Save course brief failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "course switch uses selected record and mutation target",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "Create private course studio failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "Add module failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "Add private lesson failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "populated curriculum",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "Save private draft failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "populated marketing",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "keyboard slider and successful partial progress update",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "both lesson completions and enrollment summary update",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "reload renders persisted in-memory fixture progress",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "completed learner",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "zoom": 1,
+      "check": "progress payload versions and fresh event identities",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "Save course brief failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "populated course editor",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "Save course brief failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "course switch uses selected record and mutation target",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "Create private course studio failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "Add module failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "Add private lesson failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "populated curriculum",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "Save private draft failure retains all inputs and retry key",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "populated marketing",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "keyboard slider and successful partial progress update",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "both lesson completions and enrollment summary update",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "reload renders persisted in-memory fixture progress",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "completed learner",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "zoom": 2,
+      "check": "progress payload versions and fresh event identities",
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}
