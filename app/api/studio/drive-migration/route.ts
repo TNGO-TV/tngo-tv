@@ -703,6 +703,7 @@ async function preflightTransferItem(
         sourceRevisionId,
         sourceContentSha256,
       ),
+    // Only project metadata from the source pin accepted under this lease.
     db
       .prepare(`
         UPDATE official_channel_media
@@ -714,6 +715,14 @@ async function preflightTransferItem(
         WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
           AND source_provider = 'google_drive' AND source_file_id = ?
           AND automatic_publish = 0 AND automatic_syndication = 0
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_items
+            WHERE id = ? AND lease_token = ? AND status = 'preflighted'
+              AND upload_id IS NULL
+              AND source_snapshot_sha256 = ?
+              AND source_revision_id = ?
+              AND source_content_sha256 = ?
+          )
       `)
       .bind(
         metadata.width,
@@ -728,6 +737,11 @@ async function preflightTransferItem(
         item.mediaId,
         item.channelId,
         item.sourceFileId,
+        item.id,
+        lease,
+        sourceSnapshotSha256,
+        sourceRevisionId,
+        sourceContentSha256,
       ),
     db
       .prepare(`

@@ -39,7 +39,9 @@ const domain = await load('lib/domain/founding-drive-transfer.ts', {
   ...intake, officialMediaManifest: JSON.parse(await readFile(new URL('../data/official-channel-media.json', import.meta.url),'utf8')),
 });
 const google = await load('lib/server/google-drive-transfer.ts', {});
-const {migrationErrorDetails} = await load('lib/server/drive-migration.ts', google);
+const mediaIntake = await load('lib/domain/media-intake.ts', {});
+const cryptoHelpers = await load('lib/server/crypto.ts', {});
+const {migrationErrorDetails,assertDriveMetadataMatches,driveSourceSnapshotSha256} = await load('lib/server/drive-migration.ts', {...google,...intake,...mediaIntake,...cryptoHelpers});
 const {readBoundedJson} = await load('lib/server/brand-studio.ts', {});
 function insert(raw, table, values) {
   const data={...values};
@@ -48,7 +50,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -65,7 +67,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
   }
   let preflights=0;let providerCalls=0;
   const forbidden=()=>{providerCalls++;throw Error('Control tests must not invoke transfer/provider operations');};
-  const deps={...domain,...google,getD1:()=>db,migrationErrorDetails,readBoundedJson,
+  const deps={...domain,...google,getD1:()=>db,migrationErrorDetails,readBoundedJson,assertDriveMetadataMatches,driveSourceSnapshotSha256,mediaOrientation:intake.mediaOrientation,
     apiError:(error,message,status=400)=>Response.json({error,message},{status}),requestId:()=> 'fixture-request',
     requireStudioOwner:async(request,options)=>{
       assert.equal(options.sameOrigin,true);
@@ -74,7 +76,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     },
     googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
     foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId,mimeType:'video/mp4',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
-    getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:forbidden,readGoogleDriveRange:forbidden,
+    getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:forbidden,
     createMediaUpload:forbidden,acceptMediaPart:forbidden,completeMediaUpload:forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
@@ -335,4 +337,54 @@ test('advance claims are exclusive while the first operation is pending',async t
   const first=h.post({action:'advance'});await entry;
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(calls,1);
   release();assert.equal((await first).status,200);assert.equal(h.run().version,2);assert.equal(item(h).lease_token,null);
+});
+
+const metadataFixture=(overrides={})=>({id:'fixture-private-source',name:'Film.mp4',mimeType:'video/mp4',size:100,modifiedTime:'2026-01-01T00:00:00Z',version:'1',headRevisionId:'revision',md5Checksum:null,sha256Checksum:'b'.repeat(64),canDownload:true,canReadRevisions:true,trashed:false,width:1920,height:1080,durationMillis:1000,...overrides});
+const preflightHarness=(t,options={})=>harness(t,{tokenCheck:async()=> 'fixture-token',metadataRead:async()=>metadataFixture(),...options});
+const mediaRow=h=>h.db.raw.prepare("SELECT * FROM official_channel_media WHERE id='media_fixture'").get();
+const sourceAudits=h=>h.db.raw.prepare("SELECT * FROM audit_events WHERE action='drive_transfer.source_preflighted'").all();
+test('source preflight pins real metadata hashes and dimensions without publishing or uploading',async t=>{
+  const h=await preflightHarness(t);
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).status,'preflighted');assert.equal(item(h).source_snapshot_sha256,await driveSourceSnapshotSha256(metadataFixture()));
+  assert.equal(item(h).source_content_sha256,'b'.repeat(64));assert.equal(item(h).source_revision_id,'revision');
+  assert.equal(item(h).upload_id,null);assert.equal(item(h).lease_token,null);assert.equal(item(h).attempt_count,2);
+  assert.equal(mediaRow(h).width,1920);assert.equal(mediaRow(h).height,1080);assert.equal(mediaRow(h).orientation,'landscape');
+  assert.equal(mediaRow(h).release_status,'draft_only');assert.equal(mediaRow(h).automatic_publish,0);assert.equal(mediaRow(h).automatic_syndication,0);
+  assert.equal(sourceAudits(h).length,1);
+});
+test('source preflight rejects identity checksum and permanently excluded metadata',async t=>{
+  for(const change of [{size:101},{sha256Checksum:null},{headRevisionId:null},{name:'Letter of Demand Edco Services (Pty) Ltd .pdf'}]) {
+    const h=await preflightHarness(t,{metadataRead:async()=>metadataFixture(change)});const before=mediaRow(h);
+    assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).status,'failed');assert.equal(item(h).retryable,0);assert.equal(item(h).source_snapshot_sha256,null);
+    assert.deepEqual(mediaRow(h),before);assert.equal(sourceAudits(h).length,0);
+  }
+});
+test('source preflight with conflicting pinned evidence cannot rewrite media metadata',async t=>{
+  const h=await preflightHarness(t);h.db.raw.prepare('UPDATE drive_transfer_items SET source_snapshot_sha256=?').run('c'.repeat(64));
+  const before=mediaRow(h);assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).source_snapshot_sha256,'c'.repeat(64));assert.equal(item(h).last_error_code,'DRIVE_SOURCE_PREFLIGHT_CONFLICT');
+  assert.deepEqual(mediaRow(h),before);assert.equal(sourceAudits(h).length,0);
+});
+test('source preflight from a replaced lease cannot rewrite media metadata',async t=>{
+  let h;h=await preflightHarness(t,{metadataRead:async()=>{
+    h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner',lease_claimed_at='2099-01-01T00:00:00Z'");return metadataFixture();
+  }});const before=mediaRow(h),beforeRun=h.run();
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.deepEqual(mediaRow(h),before);assert.deepEqual(h.run(),beforeRun);assert.equal(sourceAudits(h).length,0);
+  assert.equal(item(h).lease_token,'new-owner');assert.equal(item(h).source_snapshot_sha256,null);
+});
+test('source preflight audit failure rolls back source pins and media metadata',async t=>{
+  const h=await preflightHarness(t);const before=mediaRow(h);
+  h.db.raw.exec("CREATE TRIGGER reject_preflight_audit BEFORE INSERT ON audit_events WHEN NEW.action='drive_transfer.source_preflighted' BEGIN SELECT RAISE(ABORT,'fixture audit failure'); END");
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).status,'failed');assert.equal(item(h).source_snapshot_sha256,null);assert.equal(item(h).attempt_count,1);
+  assert.deepEqual(mediaRow(h),before);assert.equal(sourceAudits(h).length,0);
+});
+test('source preflight preserves dimensions when metadata provides none',async t=>{
+  const h=await preflightHarness(t,{metadataRead:async()=>metadataFixture({width:null,height:null,durationMillis:null})});
+  h.db.raw.exec("UPDATE official_channel_media SET width=1080,height=1920,orientation='portrait',duration_ms=2000 WHERE id='media_fixture'");
+  assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(item(h).status,'preflighted');assert.equal(mediaRow(h).orientation,'portrait');assert.equal(mediaRow(h).width,1080);assert.equal(mediaRow(h).duration_ms,2000);
 });
