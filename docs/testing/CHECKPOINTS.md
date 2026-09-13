@@ -13,6 +13,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP4 | Studio and remaining product workflows | Homepage, brands, instructors, partners, enquiries, permissions, account/device/TV and broadcast workflow coverage; defects fixed or explicitly blocked | Validated locally; hosted/device/broadcast gates open |
 | CP5 | Infrastructure and recovery | Existing media/storage/scheduler checks, isolated restore rehearsal, monitoring/recovery evidence and bounded performance observations | Locally checked; production recovery/alert/performance gates open |
 | CP6 | Final regression and testing handoff | Closed P0/P1 defects for testing scope, frozen candidate, applicable publication approval, successful deployment/smoke, tester pack and go/no-go | Handoff complete; NO-GO, release and live acceptance blocked |
+| CP6-A | Accounts and testing coordination | Fresh provider/anonymous checks and normal account-holder acceptance; named lead/roster/time | Prechecks passed; human acceptance and coordination pending |
 
 ## Rules for each task
 

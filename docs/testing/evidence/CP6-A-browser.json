@@ -1,0 +1,60 @@
+{
+  "observedAt": "2026-09-13T16:09:16.514Z",
+  "provenance": "Fresh anonymous headless Chromium, real site/provider UI. No identifier, password or OTP submitted; no test token, saved session or inbox access.",
+  "results": [
+    {
+      "path": "/sign-in?return_to=%2Facademy%2Flibrary",
+      "status": 200,
+      "emailControl": true,
+      "passwordControl": true,
+      "googleControl": true,
+      "initialRecoveryControl": false
+    },
+    {
+      "path": "/sign-up",
+      "status": 200,
+      "emailControl": true,
+      "passwordControl": true,
+      "googleControl": true,
+      "initialRecoveryControl": false
+    },
+    {
+      "path": "/studio",
+      "finalPath": "/sign-in",
+      "returnTo": "/studio",
+      "redirectedToSignIn": true
+    },
+    {
+      "path": "/course-studio",
+      "finalPath": "/sign-in",
+      "returnTo": "/course-studio",
+      "redirectedToSignIn": true
+    },
+    {
+      "path": "/channel-studio",
+      "finalPath": "/sign-in",
+      "returnTo": "/channel-studio",
+      "redirectedToSignIn": true
+    },
+    {
+      "path": "/api/account/access",
+      "status": 401,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/studio/account-inventory",
+      "status": 401,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "status": 401,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "status": 401,
+      "cacheControl": "private, no-store"
+    }
+  ]
+}
