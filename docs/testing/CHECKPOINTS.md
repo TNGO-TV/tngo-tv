@@ -36,6 +36,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 
 | CP6-N-PUBLIC | Brand error/not-found recovery | Scoped recovery screens, framework route registration, 26 browser checks and full verifier passed (288 tests) | Third authorized checkpoint complete; Central release/hosted acceptance pending |
 
+| CP6-O-PUBLIC | Integration readiness against Central 0b56c0b | Complete 12-commit chain reconciled; 56/56 historical hashes match; read-only merge preview clean; hosted checklist/decisions saved | Ready for Central integration review; combined and hosted acceptance pending |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.
