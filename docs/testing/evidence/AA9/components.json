@@ -1,0 +1,225 @@
+{
+  "provenance": "Current checkout component and owned CSS; all APIs synthetic. Only 2000ms poll timers are manually advanced. No backend/auth/Stripe/provider or physical-device acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "check": "pending access=false",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "paid access=true",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "paid access=false",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "expired access=false",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "failed access=false",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "refunded access=false",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "disputed access=false",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "loading then pending; keyboard retry recovers 503",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "malformed response null",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "malformed response {\"order\":{},\"course\":{}}",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "malformed response {\"order\":{\"id\":\"order_a\",\"status\":\"pending\"},\"course\":{\"id\":\"course a\",\"title\":\"Synthetic checkout course\",\"slug\":\"fixture-course\"},\"hasAccess\":\"yes\"}",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "denied status 401",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "denied status 403",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "invalid JSON remains retryable",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "wrong order response is rejected",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "manual terminal refresh cancels already scheduled poll",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "unmount ignores outstanding response",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "order switch removes previously rendered access while loading",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "polling stops after 20 requests; manual retry remains usable",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "unmount clears scheduled poll",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "older response cannot replace newer paid response",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "changing order clears previous entitlement and ignores old response",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "pending access=false",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "paid access=true",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "paid access=false",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "expired access=false",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "failed access=false",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "refunded access=false",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "disputed access=false",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "loading then pending; keyboard retry recovers 503",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "malformed response null",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "malformed response {\"order\":{},\"course\":{}}",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "malformed response {\"order\":{\"id\":\"order_a\",\"status\":\"pending\"},\"course\":{\"id\":\"course a\",\"title\":\"Synthetic checkout course\",\"slug\":\"fixture-course\"},\"hasAccess\":\"yes\"}",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "denied status 401",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "denied status 403",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "invalid JSON remains retryable",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "wrong order response is rejected",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "manual terminal refresh cancels already scheduled poll",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "unmount ignores outstanding response",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "order switch removes previously rendered access while loading",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "polling stops after 20 requests; manual retry remains usable",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "unmount clears scheduled poll",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "older response cannot replace newer paid response",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "changing order clears previous entitlement and ignores old response",
+      "passed": true
+    }
+  ]
+}

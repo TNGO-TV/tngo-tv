@@ -1,0 +1,35 @@
+{
+  "baseline": "20b080c",
+  "site": {
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78,
+    "source": "Sites get_site metadata before work; not deployed source acceptance"
+  },
+  "runtime": "Node.js 22.22.1 Linux",
+  "browser": {
+    "passed": 44,
+    "failed": 0,
+    "page_errors": 0,
+    "command": "node scripts/acceptance/academy-aa9.mjs",
+    "provenance": "Current component/CSS; synthetic APIs and manually advanced 2000ms timers; no provider/auth/database acceptance"
+  },
+  "cloud_verify": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "site_identity": "passed",
+    "typecheck": "passed",
+    "lint_errors": 0,
+    "lint_warnings": 68,
+    "production_build": "passed",
+    "test_files_passed": 48,
+    "test_files_failed": 0
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa9.mjs": "c4862d43d2e96d9a5fde05eacb83048765a58f729c0910a6e668959f42d746d3",
+    "app/academy/checkout/[orderId]/status.tsx": "ae357b2e660d328869c0a460313686e605bd226562dc4c62b6c4fcc102c9edfc",
+    "docs/testing/evidence/AA9/components.json": "6ae676fcf3af29efb445e70cde425f7e613d0c9c89f8a8df3c53a88deb3bf0ec"
+  },
+  "application_changed": true,
+  "deployed": false
+}
