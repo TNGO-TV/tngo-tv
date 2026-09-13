@@ -447,3 +447,25 @@ test('initialization refuses work when its initial lease write loses',async t=>{
   h.db.prepare=sql=>{if(sql.includes("SET status = 'initializing'"))h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner'");return prepare(sql);};
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).lease_token,'new-owner');assert.equal(item(h).upload_id,null);
 });
+
+test('pipeline rejects non-object JSON responses with a stable retryable error',async t=>{
+  for(const payload of [null,[],true,123,'unexpected']) {
+    const h=await preflightHarness(t,{uploadCreate:async()=>Response.json(payload)});await pinFixture(h);
+    assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).last_error_code,'DRIVE_PIPELINE_RESPONSE_INVALID');assert.equal(item(h).retryable,1);assert.equal(item(h).upload_id,null);
+  }
+});
+test('pipeline non-string error fields cannot escape the handled failure path',async t=>{
+  for(const error of [123,['UPLOAD_BUSY'],{code:'UPLOAD_BUSY'}]) {
+    const h=await preflightHarness(t,{uploadCreate:async()=>Response.json({error,message:{private:'fixture'}},{status:503})});await pinFixture(h);
+    assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).last_error_code,'DRIVE_PIPELINE_STEP_FAILED');assert.equal(item(h).retryable,1);assert.equal(item(h).lease_token,null);
+  }
+});
+test('pipeline typed errors retain status-based retry policy',async t=>{
+  for(const status of [400,403,409,429,500]) {
+    const h=await preflightHarness(t,{uploadCreate:async()=>Response.json({error:'UPLOAD_BUSY',message:'Fixture pipeline error.'},{status})});await pinFixture(h);
+    assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).last_error_code,'UPLOAD_BUSY');assert.equal(item(h).retryable,[409,429,500].includes(status)?1:0);assert.equal(item(h).upload_id,null);
+  }
+});

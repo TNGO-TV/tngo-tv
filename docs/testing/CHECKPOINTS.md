@@ -94,3 +94,9 @@ Owner update at SO5: SO1–SO4 integrated and live; Drive connected and transfer
 | Checkpoint | Scope | Status | Handoff |
 | --- | --- | --- | --- |
 | CP6-C-SO10 | Upload initialization lease ownership | Validated locally; hosted acceptance and release remain with Central Command | [SO10 handoff](HANDOFF-CP6-C-SO10.md) |
+
+## Studios & Operations SO11
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO11 | Pipeline response validation | Validated locally; hosted acceptance and release remain with Central Command | [SO11 handoff](HANDOFF-CP6-C-SO11.md) |

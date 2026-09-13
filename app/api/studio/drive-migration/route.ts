@@ -1719,6 +1719,9 @@ async function requireRouteResult<T extends Record<string, unknown> = Record<str
   let payload: T & { error?: string; message?: string };
   try {
     payload = (await response.json()) as T & { error?: string; message?: string };
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error("Invalid pipeline response object");
+    }
   } catch {
     throw new GoogleDriveTransferError(
       "DRIVE_PIPELINE_RESPONSE_INVALID",
@@ -1728,12 +1731,14 @@ async function requireRouteResult<T extends Record<string, unknown> = Record<str
     );
   }
   if (!response.ok) {
-    const code = payload.error && /^[A-Z0-9_]{3,80}$/.test(payload.error)
+    const code = typeof payload.error === "string" && /^[A-Z0-9_]{3,80}$/.test(payload.error)
       ? payload.error
       : "DRIVE_PIPELINE_STEP_FAILED";
     throw new GoogleDriveTransferError(
       code,
-      payload.message ?? "The private archive pipeline step was interrupted.",
+      typeof payload.message === "string"
+        ? payload.message
+        : "The private archive pipeline step was interrupted.",
       response.status,
       response.status === 409 || response.status === 429 || response.status >= 500,
     );
