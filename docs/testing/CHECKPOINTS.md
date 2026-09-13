@@ -1,6 +1,6 @@
 # TNGO testing checkpoints
 
-User instruction: finish one bounded checkpoint per task, save a handoff, then continue in a new task. Do not extend one task through the entire testing plan.
+User instruction: finish one bounded checkpoint per task, save a handoff, then continue in a new task. For CP6-L/M/N-PUBLIC, the owner explicitly authorized three consecutive checkpoints in the same task; retain a separate commit and handoff for each.
 
 Target: internal and external invited testing on 14 September 2026. 08:00 SAST is an assumed planning target; the user did not confirm a time. Full scope and acceptance criteria are in `TNGO-TEST-READINESS-PLAN-20260914.md`.
 
@@ -29,6 +29,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6-J-PUBLIC | Creators and Shooting Sports destination states | Creators film link uses dedicated Watch; three added composition cases; full verifier passed (280 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
 
 | CP6-K-PUBLIC | Official-library empty and recovery states | Empty/image-only catalogues distinguished from no search matches; 38 isolated browser checks and full verifier passed (280 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
+
+| CP6-L-PUBLIC | Serialized sitemap/robots readiness | Seven focused cases and lint passed; actual framework response serialization verified; no application defect reproduced | Local evidence complete; hosted verification pending |
 
 ## Rules for each task
 

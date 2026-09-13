@@ -1,0 +1,30 @@
+{
+  "checkpoint": "CP6-L-PUBLIC",
+  "observedAt": "2026-09-13T21:28:14.036223+00:00",
+  "baselineCommit": "1dc22629e4ee61a7c05fb4c187790bb471fc36da",
+  "scope": "Serialized sitemap and robots candidate readiness",
+  "site": {
+    "status": "active",
+    "latestVersionNumber": 78,
+    "provenance": "Fresh read-only Sites metadata; not hosted acceptance"
+  },
+  "focused": {
+    "command": "node --test tests/sitemap.integration.test.mjs",
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "logSha256": "d26c031e1cad1f4523313ff89177ac95b4477f1c85ffb4f3af95a5953645d23d",
+    "provenance": "Actual app metadata exports and installed vinext metadata response handler; fixture eligibility inputs, plus existing SQLite eligibility integration cases"
+  },
+  "lint": "passed after renaming test local variable prohibited by Next lint",
+  "sourceSha256": {
+    "app/sitemap.ts": "dc8430a00aa10b2185a0a1158eecbfb437e119602132a978d61a1bf2749e8dd8",
+    "app/robots.ts": "d36e3822a1693212afee3a2215492dcc5e094f0daaac2613311671dabc994586",
+    "tests/sitemap.integration.test.mjs": "2f4b24ef006e314f7c53658eaa89921e7c0b8080ff7d25b31058228e1dcea8da"
+  },
+  "fullVerifier": "CP6-K 280-test full pass reused; no application changes in L",
+  "applicationChanges": false,
+  "sharedContractChanges": false,
+  "deployed": false,
+  "remaining": "Hosted XML/text and review headers still require Central release smoke. Robots is discovery guidance, not access control."
+}

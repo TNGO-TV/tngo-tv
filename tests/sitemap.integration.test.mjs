@@ -87,3 +87,45 @@ test('Creators links only to currently eligible example channels, including a ca
     assert.ok(html.includes('href="/manufacturers"'));
   }
 });
+
+// Exercise the installed framework response path, not a hand-written serializer.
+test('metadata route responses serialize canonical public XML and private robots exclusions',async()=>{
+  const {handleMetadataRouteRequest}=await import('../node_modules/vinext/dist/server/metadata-route-response.js');
+  const {launchManufacturerChannels}=await load('lib/domain/manufacturer-channels.ts');
+  const sitemapModule=await load('app/sitemap.ts',{
+    getVerifiedFoundingBrandChannels:async()=>launchManufacturerChannels,
+    listPublishedAcademyCourseSlugs:async()=>[],
+  });
+  const robotsModule=await load('app/robots.ts');
+  const metadataRoutes=[
+    {type:'sitemap',servedUrl:'/sitemap.xml',contentType:'application/xml',isDynamic:true,module:sitemapModule},
+    {type:'robots',servedUrl:'/robots.txt',contentType:'text/plain',isDynamic:true,module:robotsModule},
+  ];
+  const request=cleanPathname=>handleMetadataRouteRequest({metadataRoutes,cleanPathname,makeThenableParams:params=>Promise.resolve(params)});
+  const response=await request('/sitemap.xml');
+  assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/^application\/xml/);
+  assert.equal(response.headers.get('cache-control'),'public, max-age=0, must-revalidate');
+  const xml=await response.text();assert.match(xml,/<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+  const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+  const owned=['/','/watch','/manufacturers','/shooting-sports','/creators',...launchManufacturerChannels.map(c=>c.channelPath)];
+  for(const path of owned)assert.ok(urls.includes(`https://tngotv.com${path}`),path);
+  assert.equal(urls.length,new Set(urls).size);
+  for(const url of urls){assert.equal(new URL(url).origin,'https://tngotv.com');assert.doesNotMatch(url,/studio|account|checkout|learn\/|library|preview|upcoming|activate|\/tv$/);}
+  const robots=await request('/robots.txt');assert.equal(robots.status,200);assert.match(robots.headers.get('content-type'),/^text\/plain/);
+  const text=await robots.text();assert.match(text,/User-Agent: \*/i);assert.match(text,/Sitemap: https:\/\/tngotv.com\/sitemap.xml/);
+  for(const path of robotsModule.default().rules.disallow)assert.ok(text.split('\n').includes(`Disallow: ${path}`),path);
+  assert.equal(await request('/not-a-metadata-route'),null);
+});
+
+test('serialized sitemap does not fabricate catalogue entries on empty or failed eligibility',async()=>{
+  const {handleMetadataRouteRequest}=await import('../node_modules/vinext/dist/server/metadata-route-response.js');
+  for(const state of ['empty','brand-failed','course-failed']){
+    const routeModule=await load('app/sitemap.ts',{
+      getVerifiedFoundingBrandChannels:async()=>{if(state==='brand-failed')throw Error('Fixture eligibility failure');return [];},
+      listPublishedAcademyCourseSlugs:async()=>{if(state==='course-failed')throw Error('Fixture eligibility failure');return [];},
+    });
+    const request=()=>handleMetadataRouteRequest({metadataRoutes:[{type:'sitemap',servedUrl:'/sitemap.xml',contentType:'application/xml',isDynamic:true,module:routeModule}],cleanPathname:'/sitemap.xml',makeThenableParams:params=>Promise.resolve(params)});
+    if(state!=='empty')await assert.rejects(request,/Fixture eligibility failure/);
+    else{const xml=await (await request()).text();assert.doesNotMatch(xml,/\/manufacturers\/|\/academy\/courses\//);assert.match(xml,/<loc>https:\/\/tngotv.com\/watch<\/loc>/);}
+  }
+});
