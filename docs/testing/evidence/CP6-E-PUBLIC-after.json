@@ -1,0 +1,183 @@
+{
+  "observedAt": "2026-09-13T19:57:05.131Z",
+  "provenance": "Isolated Chromium real components/global and owned CSS; simulated 200% computed text/line sizes, not physical browser text settings; API requests intercepted, no enquiry sent",
+  "results": [
+    {
+      "check": "Keyboard consent toggles and has a visible checked state",
+      "passed": true,
+      "appearance": "auto"
+    },
+    {
+      "check": "Contact keyboard order skips honeypot and reaches submit",
+      "passed": true,
+      "order": [
+        "replyEmail",
+        "enquiryRoute",
+        "country",
+        "subject",
+        "message",
+        "consentConfirmed",
+        "BUTTON"
+      ]
+    },
+    {
+      "check": "Required-field validation prevents a request",
+      "passed": true
+    },
+    {
+      "check": "Simulated error preserves form and announces failure",
+      "passed": true
+    },
+    {
+      "check": "Simulated retry produces announced receipt and resets form",
+      "passed": true
+    },
+    {
+      "check": "Contact at 360px / 100% text stays within width",
+      "passed": true,
+      "form": {
+        "client": 320,
+        "scroll": 320,
+        "width": 320
+      },
+      "doc": {
+        "client": 360,
+        "scroll": 360
+      }
+    },
+    {
+      "check": "Player at 360px / 100% text stays within width",
+      "passed": true,
+      "modal": {
+        "client": 338,
+        "scroll": 338,
+        "width": 340
+      }
+    },
+    {
+      "check": "Player reverse Tab at 360px / 100% text remains visible",
+      "passed": true
+    },
+    {
+      "check": "Player retry at 360px / 100% text is reachable",
+      "passed": true,
+      "reachable": true,
+      "rect": {
+        "top": 375.34375,
+        "bottom": 419.34375,
+        "right": 230.046875
+      }
+    },
+    {
+      "check": "Contact at 360px / 200% text stays within width",
+      "passed": true,
+      "form": {
+        "client": 320,
+        "scroll": 320,
+        "width": 320
+      },
+      "doc": {
+        "client": 360,
+        "scroll": 360
+      }
+    },
+    {
+      "check": "Player at 360px / 200% text stays within width",
+      "passed": true,
+      "modal": {
+        "client": 338,
+        "scroll": 338,
+        "width": 340
+      }
+    },
+    {
+      "check": "Player reverse Tab at 360px / 200% text remains visible",
+      "passed": true
+    },
+    {
+      "check": "Player retry at 360px / 200% text is reachable",
+      "passed": true,
+      "reachable": true,
+      "rect": {
+        "top": 345.21875,
+        "bottom": 455.21875,
+        "right": 232.15625
+      }
+    },
+    {
+      "check": "Contact at 390px / 100% text stays within width",
+      "passed": true,
+      "form": {
+        "client": 350,
+        "scroll": 350,
+        "width": 350
+      },
+      "doc": {
+        "client": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "check": "Player at 390px / 100% text stays within width",
+      "passed": true,
+      "modal": {
+        "client": 368,
+        "scroll": 368,
+        "width": 370
+      }
+    },
+    {
+      "check": "Player reverse Tab at 390px / 100% text remains visible",
+      "passed": true
+    },
+    {
+      "check": "Player retry at 390px / 100% text is reachable",
+      "passed": true,
+      "reachable": true,
+      "rect": {
+        "top": 375.34375,
+        "bottom": 419.34375,
+        "right": 245.046875
+      }
+    },
+    {
+      "check": "Contact at 390px / 200% text stays within width",
+      "passed": true,
+      "form": {
+        "client": 350,
+        "scroll": 350,
+        "width": 350
+      },
+      "doc": {
+        "client": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "check": "Player at 390px / 200% text stays within width",
+      "passed": true,
+      "modal": {
+        "client": 368,
+        "scroll": 368,
+        "width": 370
+      }
+    },
+    {
+      "check": "Player reverse Tab at 390px / 200% text remains visible",
+      "passed": true
+    },
+    {
+      "check": "Player retry at 390px / 200% text is reachable",
+      "passed": true,
+      "reachable": true,
+      "rect": {
+        "top": 31.59375,
+        "bottom": 141.59375,
+        "right": 247.15625
+      }
+    }
+  ],
+  "errors": [],
+  "interceptedEnquiries": 2,
+  "escapedMutations": 0
+}

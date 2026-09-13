@@ -18,6 +18,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 
 | CP6-C-PUBLIC | Public Experience owned route/evidence reconciliation | Ten routes mapped; unchanged CP2 evidence reused; current HTTP probe blocked; Central integration and hosted/player/device acceptance remain open | Documentation checkpoint complete; see HANDOFF-CP6-C-PUBLIC.md |
 | CP6-D-PUBLIC | Watch/library search and keyboard regression | Fixed displayed-title search and malformed-fragment crash; 11 isolated browser checks and complete verifier passed | Validated locally; Central release and hosted/device acceptance pending |
+| CP6-E-PUBLIC | Public contact/player mobile keyboard and text resize | Restored visible consent checkbox state; 21 isolated checks and complete verifier passed | Validated locally; physical browser and hosted acceptance remain open |
 
 ## Rules for each task
 
