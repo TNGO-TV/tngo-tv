@@ -46,3 +46,58 @@ test('Homepage empty news/events and unavailable featured media have honest rend
 test('Homepage hero omits section links when their target is disabled and preserves enabled destinations',()=>{
  for(const disabled of ['watch','explore']){const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id===disabled).enabled=false;const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.ok(!html.includes(`id="${disabled}"`));assert.ok(!html.includes(`href="#${disabled}"`));assert.ok(html.includes(`href="#${disabled==='watch'?'explore':'watch'}"`));if(disabled==='watch')assert.match(html,/heroActions"><a class="ghost" href="#explore">Explore/);}
 });
+
+const Link = ({children,...props}) => React.createElement('a',props,children);
+const {DiscoveryFilter} = await load('app/discovery-filter.tsx',hooks);
+const {launchManufacturerChannels} = await load('lib/domain/manufacturer-channels.ts');
+async function directory(channels,failed=false) {
+ const {default:Page}=await load('app/manufacturers/page.tsx',{Link,DiscoveryFilter,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
+ return renderToStaticMarkup(await Page());
+}
+test('Brand directory outage offers retry without suggesting an unsuccessful search',async()=>{
+ const html=await directory([],true);
+ assert.match(html,/Brand channels could not load/);
+ assert.match(html,/href="\/manufacturers">Retry directory/);
+ assert.doesNotMatch(html,/No matches|Clear search|No published brand channels|type="search"/);
+});
+test('Brand directory empty catalogue offers Watch without unusable search controls',async()=>{
+ const html=await directory([]);
+ assert.match(html,/No published brand channels are available/);
+ assert.match(html,/href="\/watch">Return to Watch/);
+ assert.doesNotMatch(html,/No matches|Clear search|Retry directory|type="search"/);
+});
+test('Brand directory populated catalogue retains searchable official destinations and disclosures',async()=>{
+ const html=await directory(launchManufacturerChannels);
+ assert.match(html,/type="search"/);
+ for(const brand of launchManufacturerChannels){assert.ok(html.includes(`href="${brand.channelPath}"`));assert.ok(html.includes(brand.officialChannelDisclosure));}
+ assert.doesNotMatch(html,/No matches|Retry directory|No published brand channels/);
+});
+test('Brand channel page and metadata resolve eligible channels and preserve anchored navigation',async()=>{
+ const brand=launchManufacturerChannels.find(c=>c.slug==='archon-firearms');
+ const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');},OfficialMediaLibrary,BrandSocialLinks:()=>null,BrandContactForm:()=>null});
+ const args={params:Promise.resolve({slug:brand.slug})};
+ const html=renderToStaticMarkup(await Page(args));
+ assert.ok(html.includes(brand.officialChannelDisclosure));
+ assert.match(html,/Loading the official channel/);
+ for(const id of ['official-films','contact-the-brand']){assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));}
+ assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);
+ await assert.rejects(Page({params:Promise.resolve({slug:'unknown'})}),/NOT_FOUND/);
+ assert.deepEqual(await generateMetadata({params:Promise.resolve({slug:'unknown'})}),{});
+});
+test('Brand lookup outage propagates to the error boundary instead of becoming a false not-found',async()=>{
+ const failure=Error('Isolated catalogue outage');
+ const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{getVerifiedFoundingBrandChannels:async()=>{throw failure;},notFound:()=>{throw Error('NOT_FOUND');}});
+ const args={params:Promise.resolve({slug:'archon-firearms'})};
+ await assert.rejects(Page(args),e=>e===failure);
+ await assert.rejects(generateMetadata(args),e=>e===failure);
+});
+test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
+ for(const pathname of ['/manufacturers',...launchManufacturerChannels.map(c=>c.channelPath)]){
+  const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{Link,usePathname:()=>pathname});
+  const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:launchManufacturerChannels}));
+  assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
+  assert.ok(html.includes(`href="${pathname}" aria-current="page"`));
+  const empty=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[]}));
+  assert.match(empty,/href="\/manufacturers"/);
+ }
+});

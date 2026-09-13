@@ -22,6 +22,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6-F-PUBLIC | Public player seek/mute/fullscreen and caption contract | Fixed fullscreen labels/focus boundary; 14 control checks, 11 regressions and complete verifier passed | Local validation complete; library caption contract and hosted/device gates open |
 | CP6-G-PUBLIC | Homepage/Watch public composition states | Six rendered-state regressions; catalogue retry and disabled hero links fixed; complete verifier passed | Local checkpoint complete; stop and continue in a new task per owner |
 
+| CP6-H-PUBLIC | Manufacturer directory and brand-page composition/navigation | Fixed misleading empty/outage search state; six added rendered-state checks; complete verifier passed (277 tests) | Local checkpoint complete; Central integration and hosted acceptance pending |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.
