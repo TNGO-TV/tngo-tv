@@ -51,7 +51,7 @@ function insert(raw, table, values) {
   }
   raw.prepare(`INSERT INTO ${table} (${Object.keys(data).join(',')}) VALUES (${Object.keys(data).map(()=>'?').join(',')})`).run(...Object.values(data));
 }
-async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept,uploadComplete}={}) {
+async function harness(t,{runStatus='running',connectionStatus='connected',itemStatus='waiting',preflightError,tokenCheck,configured=true,metadataRead,uploadCreate,rangeRead,partAccept,uploadComplete,archiveVerify}={}) {
   const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d+.*\.sql$/.test(f)).sort()) {
     raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -78,7 +78,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
     foundingDrivePreflight:async()=>{preflights++;if(preflightError)throw preflightError;return {pending:[{id:'media_fixture',channelId,mimeType:'video/mp4',channelSlug:'fixture',brandName:'Fixture Brand',title:'Fixture Film',byteSize:100,sourceFileId:'fixture-private-source',sourcePath:'Fixture/Product/Film.mp4'}]};},
     getMediaBucket:forbidden,currentGoogleDriveAccessToken:tokenCheck ?? forbidden,readGoogleDriveMetadata:metadataRead ?? forbidden,readGoogleDriveRange:rangeRead ?? forbidden,
-    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:partAccept ?? forbidden,completeMediaUpload:uploadComplete ?? forbidden,verifyMediaArchive:forbidden,attachMediaArchive:forbidden,
+    createMediaUpload:uploadCreate ?? forbidden,acceptMediaPart:partAccept ?? forbidden,completeMediaUpload:uploadComplete ?? forbidden,verifyMediaArchive:archiveVerify ?? forbidden,attachMediaArchive:forbidden,
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
   t.after(()=>assert.equal(providerCalls,0));
@@ -549,4 +549,32 @@ test('completion checkpoint failure records retryable failure without claiming v
   const h=await completeHarness(t);
   h.db.raw.exec("CREATE TRIGGER reject_completion_checkpoint BEFORE UPDATE ON drive_transfer_items WHEN NEW.status='verifying' BEGIN SELECT RAISE(ABORT,'fixture checkpoint failure'); END");
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).transferred_bytes,0);assert.equal(item(h).lease_token,null);
+});
+
+const verifyHarness=(t,options={})=>partHarness(t,{archiveVerify:async()=>Response.json({ok:true}),...options},{status:'uploaded_unverified'});
+test('verification adapter is scoped to the private upload and records only a verification checkpoint',async t=>{
+  const h=await verifyHarness(t,{archiveVerify:async(request,context)=>{
+    assert.equal(new URL(request.url).pathname,'/api/studio/media-uploads/upload_fixture/verify-archive');assert.deepEqual(await context.params,{uploadId:'upload_fixture'});return Response.json({ok:true});
+  }});
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'verifying');assert.equal(item(h).sha256,null);assert.equal(item(h).hashed_bytes,0);assert.equal(mediaRow(h).archive_asset_id,null);
+});
+test('verification response classification preserves quarantine and retry policy',async t=>{
+  for(const [error,status,retryable] of [['ARCHIVE_INTEGRITY_QUARANTINED',409,0],['UPLOAD_BUSY',409,1],['UPLOAD_FORBIDDEN',403,0]]) {
+    const h=await verifyHarness(t,{archiveVerify:async()=>Response.json({error},{status})});assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).status,'failed');assert.equal(item(h).last_error_code,error);assert.equal(item(h).retryable,retryable);assert.equal(item(h).sha256,null);
+  }
+});
+test('verification malformed responses do not record archive identity',async t=>{
+  for(const response of [()=>Response.json(null),()=>new Response('bad-json')]) {
+    const h=await verifyHarness(t,{archiveVerify:async()=>response()});assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).last_error_code,'DRIVE_PIPELINE_RESPONSE_INVALID');assert.equal(item(h).hashed_bytes,0);assert.equal(item(h).lease_token,null);
+  }
+});
+test('verification superseded lease leaves newer state and run unchanged',async t=>{
+  let h;h=await verifyHarness(t,{archiveVerify:async()=>{h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner'");return Response.json({ok:true});}});const before=h.run();
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).lease_token,'new-owner');assert.equal(item(h).status,'transferring');assert.deepEqual(h.run(),before);
+});
+test('verification checkpoint DB failure remains a retryable unverified item',async t=>{
+  const h=await verifyHarness(t);h.db.raw.exec("CREATE TRIGGER reject_verify BEFORE UPDATE ON drive_transfer_items WHEN NEW.status='verifying' BEGIN SELECT RAISE(ABORT,'fixture checkpoint failure'); END");
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).retryable,1);assert.equal(item(h).sha256,null);assert.equal(item(h).lease_token,null);
 });

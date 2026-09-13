@@ -112,3 +112,9 @@ Owner update at SO5: SO1–SO4 integrated and live; Drive connected and transfer
 | Checkpoint | Scope | Status | Handoff |
 | --- | --- | --- | --- |
 | CP6-C-SO13 | Completion adapter acceptance | Validated locally; hosted acceptance and release remain with Central Command | [SO13 handoff](HANDOFF-CP6-C-SO13.md) |
+
+## Studios & Operations SO14
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO14 | Archive verification adapter acceptance | Validated locally; hosted acceptance and release remain with Central Command | [SO14 handoff](HANDOFF-CP6-C-SO14.md) |
