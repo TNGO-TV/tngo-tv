@@ -15,6 +15,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6 | Final regression and testing handoff | Closed P0/P1 defects for testing scope, frozen candidate, applicable publication approval, successful deployment/smoke, tester pack and go/no-go | Handoff complete; NO-GO, release and live acceptance blocked |
 | CP6-A | Accounts and testing coordination | Fresh provider/anonymous checks and normal account-holder acceptance; named lead/roster/time | Prechecks passed; human acceptance and coordination pending |
 | CP6-B | Production recovery, storage and alerts | Actual backup/media recovery evidence and owner alert rehearsal | Wiring healthy; recipient confirmed; backup/storage/alert delivery gates open |
+| AA1 | Academy & Accounts scoped candidate readiness | Owned route matrix, preserved live/local fixes, focused regression and central integration handoff | 49 routes reconciled; 8 focused files passed; hosted acceptance pending |
 
 
 ## Rules for each task

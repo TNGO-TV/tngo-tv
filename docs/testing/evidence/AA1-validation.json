@@ -1,0 +1,40 @@
+{
+  "checkpoint": "AA1",
+  "observedAt": "2026-09-13T19:44:00.676190+00:00",
+  "baselineCommit": "da223023e01f1b6a71fbc1bd8b1fd820846e28d9",
+  "owner": "Academy & Accounts",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "version": 77,
+    "status": "active",
+    "provenance": "Fresh Sites get_site, selected fields only"
+  },
+  "liveSourceFromCentralReceipt": "b1cd33c0a055d4151eebba8214139a2c32e2dce5",
+  "routes": {
+    "count": 49,
+    "byKind": {
+      "page": 16,
+      "API": 33
+    },
+    "previouslyUnreconciled": 19,
+    "completeAcceptanceClaim": false
+  },
+  "focused": {
+    "command": "node --test tests/academy-lifecycle.integration.test.mjs tests/academy-paywall.integration.test.mjs tests/clerk-customer.integration.test.mjs tests/academy-media.integration.test.mjs tests/academy-covers.integration.test.mjs tests/academy-pricing.integration.test.mjs tests/academy-layout-templates.test.mjs tests/studio-workflows.integration.test.mjs",
+    "exitCode": 0,
+    "passedFiles": 8,
+    "failedFiles": 0,
+    "provenance": "Fresh local isolated integration; provider/auth fixtures, not live UAT"
+  },
+  "fullVerifier": {
+    "rerun": false,
+    "reason": "No application changes in AA1; Central Command validates integrated release"
+  },
+  "changes": "Documentation/evidence only",
+  "deployment": false,
+  "providerMutations": false,
+  "sharedSchemaChanges": false,
+  "backupReceiptAdopted": true,
+  "customerUsers": "None per owner; one observed Clerk record purpose not established, preserve it",
+  "nextTask": "AA2: actual opportunity/lesson edit/session handler evidence"
+}
