@@ -1,0 +1,63 @@
+{
+  "observedAt": "2026-09-13T12:50:57.875330+00:00",
+  "baselineCommit": "9391cf2",
+  "liveVersion": 74,
+  "deployed": false,
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "node": "22.22.1",
+    "testFiles": 44,
+    "testsPassed": 251,
+    "testsFailed": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "logSha256": "e6f9d36415543c346559206082def84cf983163d3726904cd863b1adce40c54f",
+    "lintWarnings": 68,
+    "lintErrors": 0
+  },
+  "isolatedSitemap": {
+    "status": 200,
+    "namespace": "http://www.sitemaps.org/schemas/sitemap/0.9",
+    "canonicalUrls": [
+      "https://tngotv.com/",
+      "https://tngotv.com/watch",
+      "https://tngotv.com/manufacturers",
+      "https://tngotv.com/shooting-sports",
+      "https://tngotv.com/creators",
+      "https://tngotv.com/academy",
+      "https://tngotv.com/academy/firearms-101",
+      "https://tngotv.com/academy/courses/stripe-paid-course"
+    ],
+    "robotsReferencesSitemap": true,
+    "noindexRetained": true
+  },
+  "liveBrowser": {
+    "checksPassed": 6,
+    "mutationRequests": "blocked",
+    "providerAcceptance": false
+  },
+  "gatesCarried": [
+    "CP1-01",
+    "CP1-02",
+    "CP1-03",
+    "CP1-04",
+    "CP6 deployment and live sitemap verification"
+  ],
+  "localEnvironment": "Default preview schema is behind; isolated migrated fixture used; existing DB left unchanged",
+  "typography": {
+    "checksPassed": 32,
+    "pages": 8,
+    "viewportWidths": [
+      360,
+      600,
+      1440
+    ],
+    "zoomEmulation": "200% via 720 CSS px and DPR 2",
+    "condensedWeight": 400,
+    "negativeTrackingRemoved": true,
+    "mobileCoursePlanOverflowFixed": true,
+    "evidenceDirectory": "CP2-typography"
+  }
+}

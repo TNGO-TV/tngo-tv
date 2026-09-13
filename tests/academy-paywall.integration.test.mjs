@@ -13,7 +13,7 @@ async function load(file, deps = {}) {
   const key = `__paywall_${crypto.randomUUID().replaceAll('-', '')}`;
   globalThis[key] = deps;
   const js = ts.transpileModule(`const {${Object.keys(deps).join(',')}}=globalThis[${JSON.stringify(key)}];\n${body}`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-  try { return await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`); } finally { delete globalThis[key]; }
+  try { return await import(`data:text/javascript;base64,${Buffer.from(js + `\n//# sourceURL=${file}`).toString('base64')}`); } finally { delete globalThis[key]; }
 }
 
 async function fixture() {
@@ -78,7 +78,7 @@ async function fixture() {
   const toggle = (enabled, version) => toggleRoute.PATCH(new Request('https://tngotv.com/paywall', { method: 'PATCH', body: JSON.stringify({ enabled, expectedVersion: version }), headers: { 'content-type': 'application/json' } }), context);
   const enroll = () => enrollRoute.POST(request('/enroll', 'POST'), context);
   const view = () => learner.GET(request('/learn'), context);
-  const saveProgress = () => progress.POST(new Request('https://tngotv.com/progress', { method: 'POST', headers: { origin: 'https://tngotv.com', 'x-fixture-user': 'learner', 'content-type': 'application/json' }, body: JSON.stringify({ lessonId: 'stripe_lesson', eventId: 'paywall-progress-event', progressPercent: 100, expectedVersion: 0 }) }), context);
+  const saveProgress = (input = {}) => progress.POST(new Request('https://tngotv.com/progress', { method: 'POST', headers: { origin: 'https://tngotv.com', 'x-fixture-user': 'learner', 'content-type': 'application/json' }, body: JSON.stringify({ lessonId: 'stripe_lesson', eventId: 'paywall-progress-event', progressPercent: 100, expectedVersion: 0, ...input }) }), context);
   const play = () => playback.GET(request('/playback'), { params: Promise.resolve({ courseId: 'stripe_paid_course', lessonId: 'stripe_lesson' }) });
   const check = orderId => status.GET(request('/status'), { params: Promise.resolve({ orderId }) });
   const hasAccess = () => access.getAcademyCourseAccess('stripe_paid_course', principal.accountUserId, principal.actor);
@@ -194,5 +194,60 @@ test('owner toggles a published paywall: free enrollment, relock, purchase upgra
     assert.equal((await f.toggle(true, 7)).status, 200);
     assert.ok(await f.hasAccess(), 'purchasers keep access when the paywall comes back on');
     assert.equal(f.raw.prepare("SELECT count(*) AS n FROM audit_events WHERE action='academy.paywall.changed'").get().n, 4);
+  } finally { f.raw.close(); }
+});
+
+
+test('CP3 delayed payment stays locked; failed and expired sessions permit a fresh checkout', async () => {
+  for (const terminal of ['failed', 'expired', 'paid']) {
+    const f = await fixture();
+    try {
+      const order = (await (await f.start(`cp3-delayed-${terminal}`)).json()).order;
+      assert.equal((await (await f.check(order.id)).json()).hasAccess, false, 'cancel/return-page polling grants nothing');
+      Object.assign(f.session, { status: 'complete', payment_status: 'unpaid', payment_intent: 'pi_delayed12345678' });
+      assert.equal((await f.notify('evt_pending12345678', 'checkout.session.completed', f.session)).status, 200);
+      assert.equal(f.raw.prepare('SELECT status FROM academy_checkout_orders WHERE id=?').get(order.id).status, 'processing');
+      assert.equal(await f.hasAccess(), null);
+      if (terminal === 'paid') {
+        f.session.payment_status = 'paid';
+        assert.equal((await f.notify('evt_delayedpaid12345678', 'checkout.session.async_payment_succeeded', f.session)).status, 200);
+        assert.ok(await f.hasAccess());
+      } else {
+        if (terminal === 'expired') f.session.status = 'expired';
+        const event = terminal === 'failed' ? 'checkout.session.async_payment_failed' : 'checkout.session.expired';
+        assert.equal((await f.notify('evt_terminal12345678', event, f.session)).status, 200);
+        assert.equal(f.raw.prepare('SELECT status FROM academy_checkout_orders WHERE id=?').get(order.id).status, terminal);
+        assert.equal(await f.hasAccess(), null);
+        assert.equal((await f.start(`cp3-retry-${terminal}`)).status, 201);
+      }
+    } finally { f.raw.close(); }
+  }
+});
+
+test('CP3 signed payment with the wrong amount cannot unlock; progress retries never lose or decrease progress', async () => {
+  const f = await fixture();
+  try {
+    await f.start('cp3-amount-check');
+    f.session.amount_total = 1;
+    assert.equal((await f.pay()).status, 200);
+    assert.equal(await f.hasAccess(), null);
+    assert.equal(f.raw.prepare('SELECT count(*) AS n FROM academy_entitlements').get().n, 0);
+    f.session.amount_total = 2500;
+    assert.equal((await f.notify('evt_correctamount12345678', 'checkout.session.completed', f.session)).status, 200);
+    assert.ok(await f.hasAccess());
+    const first = { eventId: 'cp3-progress-partial-1234', progressPercent: 40, expectedVersion: 0 };
+    assert.equal((await f.saveProgress(first)).status, 200);
+    assert.equal((await (await f.saveProgress(first)).json()).replayed, true);
+    assert.equal((await (await f.view()).json()).enrollment.progressPercent, 40);
+    assert.equal((await f.saveProgress({ ...first, progressPercent: 50 })).status, 409, 'event identity binds its payload');
+    assert.equal((await f.saveProgress({ eventId: 'cp3-stale-progress-1234', progressPercent: 60, expectedVersion: 0 })).status, 409);
+    assert.equal((await f.saveProgress({ eventId: 'cp3-backward-progress-1234', progressPercent: 30, expectedVersion: 1 })).status, 409);
+    assert.equal((await f.saveProgress({ eventId: 'cp3-invalid-progress-1234', progressPercent: 101, expectedVersion: 1 })).status, 400);
+    const done = { eventId: 'cp3-complete-progress-1234', progressPercent: 100, expectedVersion: 1 };
+    assert.equal((await f.saveProgress(done)).status, 200);
+    assert.equal((await (await f.saveProgress(done)).json()).replayed, true);
+    const view = await (await f.view()).json();
+    assert.equal(view.enrollment.progressPercent, 100);
+    assert.equal(view.enrollment.status, 'completed');
   } finally { f.raw.close(); }
 });

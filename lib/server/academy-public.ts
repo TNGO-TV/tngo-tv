@@ -160,6 +160,15 @@ const publishedCourseSelect = `
     AND course.automatic_syndication = 0
 `;
 
+// Reuse the catalogue's publication/rights/instructor gates, without its UI limit.
+export async function listPublishedAcademyCourseSlugs() {
+  const result = await getD1()
+    .prepare(`SELECT slug FROM (${publishedCourseSelect}
+      GROUP BY course.programme_id, programme.slug) ORDER BY slug`)
+    .all<{ slug: string }>();
+  return result.results;
+}
+
 export async function listPublishedAcademyCourses(channelSlug?: string) {
   const channelFilter = channelSlug ? " AND academy_channel.slug = ?" : "";
   const result = await getD1()

@@ -1,0 +1,75 @@
+{
+  "checkpoint": "CP6-C-SO4",
+  "baseline_commit": "ed12c4f10776f3dbbd5530e8b1c695d88c6f882f",
+  "site": {
+    "date": "2026-09-13",
+    "provenance": "Sites get_site read-only",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latest_version_number": 77,
+    "status": "active"
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "linux",
+    "dependencies": "Existing SO2 locked installation reused; package-lock unchanged",
+    "fixture": "Actual POST/GET handlers and crypto/Drive token helpers; all migrations in isolated SQLite with foreign keys and transactional D1 adapter; synthetic env, substituted identity/clock/HTTP; no network or production state"
+  },
+  "defects": [
+    {
+      "id": "SO4-F01",
+      "priority": "P2",
+      "status": "fixed locally; hosted acceptance pending",
+      "before": "Valid denial/error callbacks returned callback_invalid and left state pending and connection authorization_pending.",
+      "after": "Validate binding and consume state before recording sanitized denial/error; redirect not_connected, clear cookie, no provider call; replay denied."
+    }
+  ],
+  "focused": {
+    "command": "node --test tests/drive-oauth-routes.integration.test.mjs",
+    "reproduction_after_fixture_corrections": {
+      "tests": 12,
+      "passed": 10,
+      "failed": 2
+    },
+    "final": {
+      "tests": 12,
+      "passed": 12,
+      "failed": 0
+    },
+    "fixture_corrections": "Use injected clock for immutable expiry, account for migration audit seeds, synchronize concurrent SELECTs before consumption."
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "site_identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed; 0 errors, 68 warnings",
+    "production_build": "passed; existing chunk-size/deprecation warnings",
+    "tests": 292,
+    "passed": 292,
+    "failed": 0,
+    "log_sha256": "f881e1bcbccc66fc3ff396ec20864a228b735b9c5e4c19248912ff7c5035d8f3"
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/oauth/start/route.ts": "db9be237037b866b7f43e6e7d5c96ebfc6f0640a66696a7b4496dabe0756ffe0",
+    "app/api/studio/drive-migration/oauth/callback/route.ts": "1ab5c10a617adf6cd32e728f56f0bb9848c99a5fcc331079eeaa34d8f96fdce9",
+    "tests/drive-oauth-routes.integration.test.mjs": "301efa58d4f94f5cdb6b3b7b44a268910848b269709f169a1e0c455f0e9574ea"
+  },
+  "contracts": {
+    "shared_helpers_auth_schema_migrations_worker_hosting_package_changes": false,
+    "response_change": "Validated provider errors now redirect with existing not_connected status instead of callback_invalid. Persisted last_error_code DRIVE_OAUTH_DENIED added; generic DRIVE_OAUTH_FAILED retained. Mixed code/error callbacks rejected."
+  },
+  "limitations": [
+    "Identity is substituted; real account/owner enforcement not established.",
+    "Google transport is simulated; no hosted consent/session/cookie acceptance.",
+    "SQLite transaction adapter is not hosted D1.",
+    "Independent overlapping authorization attempts and existing configuration/DB exception paths outside the changed branch remain outside this checkpoint.",
+    "Prior off-host, retention, alert and hosted-media gates remain open."
+  ],
+  "references": [
+    "https://www.rfc-editor.org/rfc/rfc6749#section-4.1.2.1"
+  ],
+  "deployment": false,
+  "production_mutations": false,
+  "account_connections": false,
+  "external_messages": false
+}

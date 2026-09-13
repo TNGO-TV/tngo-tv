@@ -105,7 +105,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     if (action === "approve") {
-      return approveCourse(
+      return await approveCourse(
         request,
         auth.actor,
         auth.accountUserId,
@@ -116,7 +116,7 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
     if (action === "request_changes") {
-      return requestCourseChanges(
+      return await requestCourseChanges(
         request,
         auth.actor,
         auth.accountUserId,
@@ -126,7 +126,7 @@ export async function POST(request: Request, context: RouteContext) {
         db,
       );
     }
-    return publishCourse(
+    return await publishCourse(
       request,
       auth.actor,
       auth.accountUserId,
@@ -194,7 +194,7 @@ async function approveCourse(
   const audit = await channelAuditStatement(db, {
     actor,
     actorRole: "owner",
-    channelId: course.academyChannelId,
+    channelId: course.instructorChannelId ?? course.academyChannelId,
     action: "academy.course.approved",
     entityType: "academy_course",
     entityId: course.programmeId,
@@ -470,7 +470,7 @@ async function requestCourseChanges(
   const audit = await channelAuditStatement(db, {
     actor,
     actorRole: "owner",
-    channelId: course.academyChannelId,
+    channelId: course.instructorChannelId ?? course.academyChannelId,
     action: "academy.course.changes_requested",
     entityType: "academy_course",
     entityId: course.programmeId,
@@ -792,7 +792,7 @@ async function publishCourse(
   const audit = await channelAuditStatement(db, {
     actor,
     actorRole: "owner",
-    channelId: course.academyChannelId,
+    channelId: course.instructorChannelId ?? course.academyChannelId,
     action: "academy.course.published",
     entityType: "academy_course",
     entityId: course.programmeId,

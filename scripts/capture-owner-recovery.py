@@ -16,7 +16,8 @@ def restore_database(snapshot,target):
  if target.exists():raise RuntimeError('Restore destination exists')
  db=sqlite3.connect(target);db.execute('PRAGMA foreign_keys=OFF')
  for entry in snapshot['schema']:
-  if entry['type']=='table' and entry['name']!='sqlite_sequence' and entry['sql']:db.execute(entry['sql'])
+  if entry['type']=='table' and entry['name'] not in ('sqlite_sequence','sqlite_stat1') and entry['sql']:db.execute(entry['sql'])
+ if any(e['name']=='sqlite_stat1' for e in snapshot['schema']):db.execute('ANALYZE sqlite_schema')
  for table in snapshot['tables']:
   columns=([{'name':table['rowid'],'hidden':0}] if table['rowid'] else [])+table['columns']
   writable=[i for i,c in enumerate(columns) if not c['hidden']]

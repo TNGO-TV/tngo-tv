@@ -1,0 +1,56 @@
+{
+  "checkpoint": "CP6-A",
+  "observedAt": "2026-09-13T16:10:38.563133+00:00",
+  "baselineCommit": "a51fb3e5f149bebdc38f1ebaa36ebb4d2fa212f3",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latestVersion": 74,
+    "url": "https://tngotv.com",
+    "provenance": "Fresh read-only Sites get_site; selected non-sensitive fields only"
+  },
+  "clerk": {
+    "provenance": "Fresh host clerk doctor --json and clerk deploy status --mode agent; both exit 0",
+    "cliVersion": "3.3.0",
+    "health": "All checks pass except missing shell completion warning",
+    "application": "app_3J5FDk6kQfWbfofchl1ZticbuWz",
+    "productionInstance": "ins_3J5qUMgwc0DpFAylSOPf0YXvYw4",
+    "dns": "complete",
+    "ssl": "complete",
+    "mail": "complete",
+    "googleConfiguration": "complete",
+    "googleTesterEligibility": "unverified",
+    "actualInboxDelivery": "unverified"
+  },
+  "browserEvidence": "CP6-A-browser.json",
+  "staticInspection": {
+    "files": [
+      "app/account/account-panel.tsx",
+      "app/account/account-screen.tsx"
+    ],
+    "observations": [
+      "SignIn and SignUp delegate to Clerk React components with hash routing",
+      "Safe return destination is supplied to both components",
+      "Sign-out calls provider signOut with /sign-in redirect"
+    ],
+    "limitation": "Source inspection only, not fresh signed-in or reset acceptance"
+  },
+  "humanAcceptance": {
+    "ownerNormalLogin": "pending",
+    "externalSignupAndInboxVerification": "pending",
+    "passwordRecovery": "pending",
+    "signOutAndSessionBehavior": "pending",
+    "scopedHostedRoles": "pending",
+    "roster": "not supplied",
+    "testingLeadAndIssueRecipient": "not supplied",
+    "startTime": "unconfirmed; 14 September 08:00 SAST remains planning assumption"
+  },
+  "regression": {
+    "rerun": false,
+    "reason": "Documentation-only checkpoint; reuse unchanged CP5 full verifier with 46 passing files"
+  },
+  "productionMutations": false,
+  "deployment": false,
+  "gateClosure": [],
+  "decision": "CP1-01/02/04 and CP6-02 remain open; CP1-03 remains conditional and unverified"
+}

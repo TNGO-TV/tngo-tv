@@ -1,0 +1,42 @@
+{
+  "provenance": "Live Chromium anonymous navigation; non-GET requests blocked; no playback or provider acceptance claimed",
+  "results": [
+    {
+      "check": "Hardy hydrated anchor destinations",
+      "anchors": [
+        {
+          "id": "meet-the-line-up",
+          "exists": true
+        },
+        {
+          "id": "how-it-s-made",
+          "exists": true
+        },
+        {
+          "id": "class-hardy",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "check": "Academy no-match state",
+      "passed": true
+    },
+    {
+      "check": "Academy reset restores courses",
+      "passed": true
+    },
+    {
+      "check": "Unknown Watch channel has recovery link",
+      "passed": true
+    },
+    {
+      "check": "Mobile menu navigates and closes",
+      "passed": true
+    },
+    {
+      "check": "Course topic deep link",
+      "passed": true
+    }
+  ]
+}

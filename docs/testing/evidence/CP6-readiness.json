@@ -1,0 +1,246 @@
+{
+  "checkpoint": "CP6",
+  "observedAt": "2026-09-13T15:53:20.747700+00:00",
+  "candidateCommit": "6d4a4fea1369699a29f4da7b480416e2e0575ab7",
+  "candidateGitTree": "71acb6749830fb879e6a684addc9a781b94d721f",
+  "site": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "url": "https://tngotv.com",
+    "latestVersion": 74,
+    "status": "active",
+    "domainTls": "active",
+    "provenance": "Fresh read-only Sites get_site and list_custom_domains",
+    "alternateDomain": "tngo.tv pending; unchanged"
+  },
+  "regression": {
+    "provenance": "Reused CP5-validation.json; no fresh suite run for documentation-only CP6",
+    "testFilesPassed": 46,
+    "lintWarnings": 68,
+    "lintErrors": 0,
+    "identityTypecheckBuild": "passed in CP5",
+    "changesSinceCP5Baseline": [
+      "docs/testing/CHECKPOINTS.md",
+      "docs/testing/CP5-INFRASTRUCTURE.md",
+      "docs/testing/HANDOFF-CP5.md",
+      "docs/testing/evidence/CP5-http.json",
+      "docs/testing/evidence/CP5-restore.json",
+      "docs/testing/evidence/CP5-validation.json",
+      "scripts/acceptance/cp5-restore.py"
+    ],
+    "applicationSourceUnchanged": true
+  },
+  "sha256": {
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "liveSmoke": {
+    "provenance": "Fresh sequential anonymous urllib GET; no browser, provider login or post-deployment acceptance",
+    "results": [
+      {
+        "path": "/",
+        "status": 200,
+        "expectedVersion74Status": 200,
+        "cacheControl": "no-store, must-revalidate",
+        "seconds": 4.217,
+        "passed": true
+      },
+      {
+        "path": "/academy",
+        "status": 200,
+        "expectedVersion74Status": 200,
+        "cacheControl": "private, no-store",
+        "seconds": 0.741,
+        "passed": true
+      },
+      {
+        "path": "/sign-in",
+        "status": 200,
+        "expectedVersion74Status": 200,
+        "cacheControl": "private, no-store",
+        "seconds": 0.158,
+        "passed": true
+      },
+      {
+        "path": "/sitemap.xml",
+        "status": 404,
+        "expectedVersion74Status": 404,
+        "cacheControl": null,
+        "seconds": 0.055,
+        "passed": true
+      },
+      {
+        "path": "/robots.txt",
+        "status": 200,
+        "expectedVersion74Status": 200,
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "seconds": 0.049,
+        "passed": true
+      },
+      {
+        "path": "/api/account/access",
+        "status": 401,
+        "expectedVersion74Status": 401,
+        "cacheControl": "private, no-store",
+        "seconds": 0.078,
+        "passed": true,
+        "privateNoStore": true
+      },
+      {
+        "path": "/api/studio/account-inventory",
+        "status": 401,
+        "expectedVersion74Status": 401,
+        "cacheControl": "private, no-store",
+        "seconds": 0.043,
+        "passed": true,
+        "privateNoStore": true
+      },
+      {
+        "path": "/api/academy-studio/session",
+        "status": 401,
+        "expectedVersion74Status": 401,
+        "cacheControl": "private, no-store",
+        "seconds": 0.046,
+        "passed": true,
+        "privateNoStore": true
+      },
+      {
+        "path": "/api/brand-studio/session",
+        "status": 401,
+        "expectedVersion74Status": 401,
+        "cacheControl": "private, no-store",
+        "seconds": 0.039,
+        "passed": true,
+        "privateNoStore": true
+      }
+    ],
+    "allExpectedVersion74ChecksPassed": true,
+    "initialSandboxAttempt": "All nine requests failed with URLError before HTTP response; retry with network access.",
+    "observedAt": "2026-09-13T15:54:36.049714+00:00",
+    "homeDiagnostic": {
+      "status": 200,
+      "server": "cloudflare",
+      "cfMitigated": null,
+      "title": [
+        "TNGO TV \u2014 Independent Firearms Media"
+      ],
+      "cloudflareChallengeMarker": true
+    },
+    "defaultUserAgentResults": [
+      {
+        "path": "/",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.013,
+        "expectedVersion74Status": 200,
+        "passed": false
+      },
+      {
+        "path": "/academy",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.008,
+        "expectedVersion74Status": 200,
+        "passed": false
+      },
+      {
+        "path": "/sign-in",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.014,
+        "expectedVersion74Status": 200,
+        "passed": false
+      },
+      {
+        "path": "/sitemap.xml",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.009,
+        "expectedVersion74Status": 404,
+        "passed": false
+      },
+      {
+        "path": "/robots.txt",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.011,
+        "expectedVersion74Status": 200,
+        "passed": false,
+        "advertisesSitemap": false
+      },
+      {
+        "path": "/api/account/access",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.009,
+        "expectedVersion74Status": 401,
+        "passed": false,
+        "privateNoStore": true
+      },
+      {
+        "path": "/api/studio/account-inventory",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.009,
+        "expectedVersion74Status": 401,
+        "passed": false,
+        "privateNoStore": true
+      },
+      {
+        "path": "/api/academy-studio/session",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.01,
+        "expectedVersion74Status": 401,
+        "passed": false,
+        "privateNoStore": true
+      },
+      {
+        "path": "/api/brand-studio/session",
+        "status": 403,
+        "cacheControl": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "robotsHeader": null,
+        "seconds": 0.014,
+        "expectedVersion74Status": 401,
+        "passed": false,
+        "privateNoStore": true
+      }
+    ],
+    "userAgent": "Mozilla/5.0",
+    "limitation": "Default Python user agent returned 403 on all routes; browser-like user-agent retry retained separately. HTTP only, not browser acceptance."
+  },
+  "deployment": {
+    "performed": false,
+    "approval": "Only version 74 approval is recorded; final candidate approval pending",
+    "migrationStateCertified": false
+  },
+  "decision": "NO-GO for full internal and external invited UAT",
+  "routeInventory": {
+    "source": "docs/testing/route-coverage-20260913.csv",
+    "kindCounts": {
+      "page": 42,
+      "API": 112,
+      "metadata": 2
+    },
+    "statusCounts": {
+      "Needs coverage reconciliation": 73,
+      "Public navigation checked; deeper workflows remain CP3/CP4": 12,
+      "Partial: entry/denial verified; signed-in UAT pending": 6,
+      "Local integration passed; hosted/browser/provider acceptance pending": 15,
+      "Local cases passed; hosted UAT pending": 9,
+      "Partial: anonymous 401 verified; live roles pending": 1,
+      "Local cases covered; hosted UAT pending": 5,
+      "Partial local evidence; hosted workflow acceptance pending": 28,
+      "Local lifecycle covered; real broadcast blocked": 5,
+      "Validated locally; not deployed": 2
+    },
+    "completeRouteAcceptance": false
+  }
+}
