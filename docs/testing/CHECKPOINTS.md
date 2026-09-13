@@ -44,3 +44,9 @@ This owner-scoped entry supplements historical CP5/CP6-B statuses with the newer
 | Checkpoint | Scope | Status | Handoff |
 | --- | --- | --- | --- |
 | CP6-C-SO2 | Manual media-processing reconciliation: attempt/race guard and actual-handler regressions | Fixed and fully validated locally; hosted verification pending | [SO2 handoff](HANDOFF-CP6-C-SO2.md) |
+
+## Studios & Operations SO3
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO3 | Multipart part/detail/cancellation acceptance and finalization races | Two P1 fixes validated locally; hosted storage acceptance pending | [SO3 handoff](HANDOFF-CP6-C-SO3.md) |

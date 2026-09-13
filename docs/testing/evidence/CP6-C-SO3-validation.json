@@ -1,0 +1,84 @@
+{
+  "checkpoint": "CP6-C-SO3",
+  "baseline_commit": "0be1db355c19b881df17d178e0191ddbe60efe00",
+  "site": {
+    "date": "2026-09-13",
+    "provenance": "Sites get_site read-only",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latest_version_number": 77,
+    "status": "active"
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "linux",
+    "dependencies": "SO2 locked installation reused; no reinstall or lockfile change",
+    "fixture": "Actual PUT/GET/DELETE TypeScript handlers; all migrations; in-memory SQLite with transactional D1 adapter; substituted brand-access guard and R2 transport; no network or production state"
+  },
+  "defects": [
+    {
+      "id": "SO3-F01",
+      "priority": "P1",
+      "status": "fixed locally; hosted verification pending",
+      "before": "Lease replacement immediately before the part finalization batch still returned 201; INSERT was unconditional.",
+      "after": "Part INSERT and upload totals update both require current lease/status inside the batch; a stale request returns UPLOAD_PART_BUSY 409 without recording accepted bytes."
+    },
+    {
+      "id": "SO3-F02",
+      "priority": "P1",
+      "status": "fixed locally; hosted verification pending",
+      "before": "Cancellation batch could skip upload update but unconditionally change asset and emit cancellation records before throwing lost-claim error.",
+      "after": "Asset, event, audit and outbox writes require current cancellation lease inside the batch; lease is released by the final statement; stale requests return UPLOAD_ABORT_BUSY 409 without those writes."
+    }
+  ],
+  "focused": {
+    "new_suite": "node tests/multipart-routes.integration.test.mjs",
+    "initial_reproduction": {
+      "tests": 7,
+      "passed": 5,
+      "failed": 2
+    },
+    "final": {
+      "tests": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "existing_completion_suite": {
+      "command": "node tests/r2-multipart-completion.test.mjs",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0
+    }
+  },
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "site_identity": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "production_build": "passed",
+    "totals": [
+      "# tests 280",
+      "# pass 280",
+      "# fail 0"
+    ]
+  },
+  "source_sha256": {
+    "app/api/studio/media-uploads/[uploadId]/parts/[partNumber]/route.ts": "febd48a5828fe756da25a7166852df50f40df1c4af5925c4aa3bb571f5560352",
+    "app/api/studio/media-uploads/[uploadId]/route.ts": "8fe5351c9e9485d429195877db6df56af97dc8d86263a004d939f2431055332b",
+    "tests/multipart-routes.integration.test.mjs": "53812f8b79759c141642c0590d77dce1799016b68651bdcfecdf18b9c4e5fa51"
+  },
+  "contracts": {
+    "schema_migrations_shared_helpers_auth_worker_hosting_changes": false,
+    "response_change": "Existing UPLOAD_PART_BUSY / UPLOAD_ABORT_BUSY 409 codes also cover claim loss at finalization; normal success/replay formats retained."
+  },
+  "limitations": [
+    "Auth is substituted; real role/scope enforcement remains existing auth evidence and hosted acceptance.",
+    "R2 is a fixture; no real interrupted upload, physical device, or provider acceptance.",
+    "Provider/DB exceptions still use existing framework failure handling. Cancellation DB failure retains aborting state/lease until its existing timeout; no instant retry guarantee.",
+    "Provider I/O precedes local finalization: local transaction cannot undo bytes already transferred or an external abort.",
+    "SO1 hosted, off-host, retention and alert gates remain open."
+  ],
+  "deployment": false,
+  "production_mutations": false,
+  "external_messages": false
+}
