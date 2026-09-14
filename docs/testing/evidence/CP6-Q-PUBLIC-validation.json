@@ -1,0 +1,24 @@
+{
+  "checkpoint": "CP6-Q-PUBLIC",
+  "observedAt": "2026-09-14T00:01:28.804592+00:00",
+  "baselineCommit": "48e57af08ebdf2062b9d2dcfe08400667c5328a1",
+  "checks": 12,
+  "passed": 12,
+  "failed": 0,
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "sourceSha256": {
+    "scripts/acceptance/watch-framework.mjs": "6c65427757133f400cacd843276b9a056931eed3d10d639808b352392a1e6de7",
+    "scripts/acceptance/support/public-framework.mjs": "c09b701387db89293792338af241631b977967133a294302981dfe5f89002fc3",
+    "app/watch/page.tsx": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+    "app/home-media-player.tsx": "9e9fef5639369770afbee4a14ce0043c83413a6bf3fc0452d25be9af64c86969",
+    "app/manufacturers/official-media-library.tsx": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8"
+  },
+  "lint": "passed",
+  "applicationChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false,
+  "notes": [
+    "Initial age-gate selector and streamed-player wait were corrected before final passing run."
+  ],
+  "fullVerifier": "Not rerun: application source unchanged; previous full-verifier evidence remains historical, not new combined/deployed acceptance."
+}

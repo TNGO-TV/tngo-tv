@@ -1,0 +1,57 @@
+{
+  "name": "CP6-Q-PUBLIC",
+  "observedAt": "2026-09-14T00:00:22.953Z",
+  "sourceCommit": "48e57af08ebdf2062b9d2dcfe08400667c5328a1",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440: outage differs from unavailable selection",
+      "passed": true
+    },
+    {
+      "check": "1440: retry retains selected channel",
+      "passed": true
+    },
+    {
+      "check": "1440: retry restores channel through real navigation",
+      "passed": true
+    },
+    {
+      "check": "1440: selected empty library has honest state",
+      "passed": true
+    },
+    {
+      "check": "1440: unknown-channel recovery reaches featured Watch",
+      "passed": true
+    },
+    {
+      "check": "1440: empty channel catalogue retains explicit featured film",
+      "passed": true
+    },
+    {
+      "check": "390: outage differs from unavailable selection",
+      "passed": true
+    },
+    {
+      "check": "390: retry retains selected channel",
+      "passed": true
+    },
+    {
+      "check": "390: retry restores channel through real navigation",
+      "passed": true
+    },
+    {
+      "check": "390: selected empty library has honest state",
+      "passed": true
+    },
+    {
+      "check": "390: unknown-channel recovery reaches featured Watch",
+      "passed": true
+    },
+    {
+      "check": "390: empty channel catalogue retains explicit featured film",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

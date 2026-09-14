@@ -40,6 +40,10 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 
 | CP6-P-PUBLIC | H06 full-framework brand error/retry | 16 local HTTP/RSC checks passed for page/metadata faults and persistent/recovered keyboard retry at 1440/390px; no source fix needed | Local framework acceptance complete; Worker/hosted/device/provider limits remain |
 
+| CP6-Q-PUBLIC | Full-framework Watch recovery | 12 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
+
+Owner additionally authorized CP6-Q/R/S/T/U-PUBLIC as five consecutive checkpoints in one task, each with a separate commit/handoff.
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.
