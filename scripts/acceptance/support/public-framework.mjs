@@ -9,6 +9,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 export async function runPublicFramework(name,exercise,{transform}={}){
  const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE||'playwright');
  const runtime=resolve(root,'.sites-runtime/public-framework');await mkdir(runtime,{recursive:true});
+ // Browser scratch uses disk-backed project storage; shared /tmp can fill during parallel tasks.
+ process.env.TMPDIR=runtime;
  const results=[],errors=[];let browser;
  const fixturePlugin={name:'public-framework-fixtures',enforce:'pre',
   resolveId(id){if(id==='cloudflare:workers')return '\0public-fixture-env';},
@@ -29,7 +31,7 @@ export async function runPublicFramework(name,exercise,{transform}={}){
  const server=await createServer({configFile:false,root,envDir:runtime,cacheDir:resolve(root,'node_modules/.vite-public-framework'),plugins:[fixturePlugin,vinext()],server:{host:'127.0.0.1',port:5193,strictPort:true}});
  const check=(label,passed,details={})=>{results.push({check:label,passed,...details});if(!passed)throw Error(label);};
  try{
-  await server.listen();browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  await server.listen();browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   const contextFor=async width=>{
    const context=await browser.newContext({viewport:{width,height:900}});
    await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'&&['GET','HEAD'].includes(route.request().method())?route.continue():route.abort());

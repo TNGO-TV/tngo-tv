@@ -1,0 +1,105 @@
+{
+  "observedAt": "2026-09-14T17:16:59.401636+00:00",
+  "releasedBaseline": "49b84525c00ff458186bf6206ef0a19895511541",
+  "testedWorkingTree": true,
+  "note": "Browser reports identify baseline HEAD; application edits were uncommitted during checks. These source hashes bind final evidence to the tested files. Before reports deliberately record earlier source.",
+  "node": "v22.22.1",
+  "checks": {
+    "enquiry": {
+      "observations": 36,
+      "passed": 36,
+      "errors": 0
+    },
+    "player": {
+      "observations": 24,
+      "passed": 24,
+      "errors": 0
+    },
+    "player-before": {
+      "observations": 4,
+      "passed": 2,
+      "errors": 0
+    },
+    "journeys": {
+      "observations": 12,
+      "passed": 12,
+      "errors": 0
+    },
+    "presentation": {
+      "observations": 6,
+      "passed": 6,
+      "errors": 0
+    },
+    "presentation-before": {
+      "observations": 5,
+      "passed": 5,
+      "errors": 0
+    },
+    "recovery": {
+      "observations": 2,
+      "passed": 2,
+      "errors": 0
+    }
+  },
+  "sourceSha256": {
+    "app/home-media-player.tsx": "a5a09463208a0c3da754be8ae2f3b8159f41d97c6259d7eb52b7aad1be166bfa",
+    "app/home-media-player.css": "ccdc79951e1909dd7084f18cb3986439eec20bce562853aa3e27a8e976b7fc12",
+    "app/shooting-sports/page.tsx": "c39ba98bbb7b63dedabcbc988283966f102f1daf60486d7db952e74c27feb108",
+    "app/shooting-sports/shooting-sports.css": "1e88c8a23bceae0651329b12ab694334e546ce7d9a79cd4fb1d1e8602b283c49",
+    "scripts/acceptance/support/public-framework.mjs": "9e0eddd664348ec46cd1ce69eb027c112952c89cd2fbf21a09dcebeb252632fd",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+    "public/hardy/carbon-hunter.vtt": "130c1202f7a74d172a4297bcedf57b47c25e3a7fbf8a1f618d95adfaf4d0c913",
+    "scripts/acceptance/finish-public-journeys.mjs": "47eb123d3c419686cadeac4ba2c190150eb0719ffeeefef0aac8423ef52400d7",
+    "scripts/acceptance/finish-public-player.mjs": "9f514860a0d1b444a4ead71ef1b2e74fcf628645a26aa0237953803dde42f514",
+    "scripts/acceptance/finish-public-presentation.mjs": "6313c29c1f82d0ee9262913d719a89399a382cade1d033b7b8c1419a5d7aedd2",
+    "scripts/acceptance/finish-public-enquiry.mjs": "a84082ff0d883f1c5d296922f6b22fefec9979fc8c3390c8fe0db3959060cbbd",
+    "scripts/acceptance/finish-public-recovery.mjs": "2da4bf906976fe52c07a3cb5a05add9793eb8ee9571cca2f7c41cbbd02d5892e"
+  },
+  "historicalEvidenceComparison": {
+    "P": {
+      "changedSinceEvidence": []
+    },
+    "Q": {
+      "changedSinceEvidence": [
+        "scripts/acceptance/support/public-framework.mjs",
+        "app/home-media-player.tsx"
+      ]
+    },
+    "R": {
+      "changedSinceEvidence": [
+        "scripts/acceptance/support/public-framework.mjs"
+      ]
+    },
+    "S": {
+      "changedSinceEvidence": [
+        "scripts/acceptance/support/public-framework.mjs"
+      ]
+    },
+    "T": {
+      "changedSinceEvidence": [
+        "scripts/acceptance/support/public-framework.mjs"
+      ]
+    },
+    "U": {
+      "changedSinceEvidence": [
+        "scripts/acceptance/support/public-framework.mjs",
+        "app/shooting-sports/page.tsx"
+      ]
+    },
+    "V": {
+      "changedSinceEvidence": [
+        "scripts/acceptance/support/public-framework.mjs"
+      ]
+    }
+  },
+  "fullVerifier": "Site identity, type-check, lint, production build and all 423 tests passed",
+  "deployment": false,
+  "productionWrites": false,
+  "limitations": [
+    "Full local Vinext dev routing, synthetic catalogue and intercepted APIs; no hosted Worker or real Stream acceptance",
+    "Two initial Chromium Page crashed attempts before product assertions; disk-backed browser scratch and disable-dev-shm-usage used for passing runs; precise environmental cause not proved",
+    "Journey fixture initially expected incorrect disclosure text; corrected to actual approved wording, no product copy change",
+    "Dev timings with concurrent local verification are diagnostic samples, not production benchmarks, Web Vitals compliance or before/after performance claims",
+    "Computed 200% font/line-height simulation is not physical browser zoom or screen-reader testing"
+  ]
+}

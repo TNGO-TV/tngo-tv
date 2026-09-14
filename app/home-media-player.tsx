@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import "./home-media-player.css";
 
 type HomeMediaPlayerProps = {
   eyebrow: string;
@@ -32,6 +33,25 @@ export function HomeMediaPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
+  const [captionsEnabled, setCaptionsEnabled] = useState(true);
+
+  useEffect(() => {
+    const tracks = videoRef.current?.textTracks;
+    if (!tracks || !captions) return;
+    const sync = () => setCaptionsEnabled(Array.from(tracks).some(track => track.kind === "captions" && track.mode === "showing"));
+    tracks.addEventListener("change", sync);
+    return () => tracks.removeEventListener("change", sync);
+  }, [captions, source]);
+
+  function toggleCaptions() {
+    const tracks = videoRef.current?.textTracks;
+    if (!tracks) return;
+    const enabled = !captionsEnabled;
+    for (const track of Array.from(tracks)) {
+      if (track.kind === "captions") track.mode = enabled ? "showing" : "disabled";
+    }
+    setCaptionsEnabled(enabled);
+  }
 
   useEffect(() => {
     const syncFullscreen = () => setFullscreen(Boolean(stageRef.current) && document.fullscreenElement === stageRef.current);
@@ -122,7 +142,7 @@ export function HomeMediaPlayer({
               setStarted(false);
             }}
           >
-            {captions && <track default kind="captions" src={captions} srcLang="en" label="English" />}
+            {captions && <track default={captionsEnabled} kind="captions" src={captions} srcLang="en" label="English" />}
             Your browser does not support TNGO video playback.
           </video>
         )}
@@ -159,7 +179,7 @@ export function HomeMediaPlayer({
         )}
 
         {source && started && (
-          <div className="homePlayerControls" role="group" aria-label="TNGO player controls">
+          <div className={`homePlayerControls${captions ? " homePlayerControlsWithCaptions" : ""}`} role="group" aria-label="TNGO player controls">
             <button type="button" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>
               <i>{playing ? "Ⅱ" : "▶"}</i>
             </button>
@@ -176,6 +196,7 @@ export function HomeMediaPlayer({
             <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute video" : "Mute video"}>
               {muted ? "Muted" : "Sound"}
             </button>
+            {captions && <button className="homeCaptionToggle" type="button" onClick={toggleCaptions} aria-pressed={captionsEnabled} aria-label={captionsEnabled ? "Hide English captions" : "Show English captions"}>CC</button>}
             <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>{fullscreen ? "Exit full" : "Full"}</button>
           </div>
         )}
