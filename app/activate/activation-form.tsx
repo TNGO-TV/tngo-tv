@@ -16,12 +16,14 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
   const [code, setCode] = useState(format(initialCode));
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [approved, setApproved] = useState<{ deviceName: string; platform: string } | null>(null);
 
   const approve = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setWorking(true);
     setError("");
+    setNeedsSignIn(false);
     try {
       const response = await fetch("/api/v1/device-authorizations/approve", {
         method: "POST",
@@ -29,11 +31,18 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
         body: JSON.stringify({ userCode: code }),
       });
       const payload = (await response.json()) as {
+        status?: string;
         message?: string;
         deviceName?: string;
         platform?: string;
       };
-      if (!response.ok) throw new Error(payload.message ?? "The television could not be approved.");
+      if (!response.ok) {
+        setNeedsSignIn(response.status === 401);
+        throw new Error(typeof payload?.message === "string" ? payload.message : "The television could not be approved.");
+      }
+      if (payload?.status !== "approved" || typeof payload.deviceName !== "string" || typeof payload.platform !== "string") {
+        throw new Error("Approval could not be confirmed. Keep this code and try again.");
+      }
       setApproved({
         deviceName: payload.deviceName ?? "TNGO television",
         platform: payload.platform ?? "television",
@@ -69,6 +78,7 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
             <h1>Connect your television.</h1>
             <p className="activateIntro">
               Enter the code shown on the TNGO TV screen. Only approve a television you can see and control.
+              {" "}Television approval currently requires a platform owner account.
             </p>
             <form onSubmit={approve}>
               <label htmlFor="television-code">Television code</label>
@@ -84,8 +94,10 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
                 maxLength={9}
                 autoFocus
                 required
+                disabled={working}
               />
               {error && <div className="activateError" role="alert">{error}</div>}
+              {needsSignIn && <Link href={`/sign-in?return_to=${encodeURIComponent(`/activate?code=${normalize(code)}`)}`}>Sign in as a platform owner to continue</Link>}
               <button type="submit" disabled={normalize(code).length !== 8 || working}>
                 {working ? "Approving…" : "Approve television"}
               </button>

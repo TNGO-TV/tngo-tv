@@ -16,6 +16,8 @@ function SignedInAccount() {
   const { signOut } = useClerk();
   const [access, setAccess] = useState<{ userId: string; accountType: string; workspaces: Array<{ label: string; href: string }> } | null>(null);
   const [accessUnavailable, setAccessUnavailable] = useState<string | null>(null);
+  const [signOutError, setSignOutError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
     const controller = new AbortController();
@@ -24,7 +26,15 @@ function SignedInAccount() {
         if (!response.ok) throw new Error("access unavailable");
         return response.json() as Promise<{ accountType: string; workspaces: Array<{ label: string; href: string }> }>;
       })
-      .then((result) => setAccess({ ...result, userId: user.id }))
+      .then((result) => {
+        if (!result || typeof result.accountType !== "string" || !Array.isArray(result.workspaces)
+          || result.workspaces.some(workspace => !workspace || typeof workspace.label !== "string"
+            || typeof workspace.href !== "string" || !["/studio", "/channel-studio", "/course-studio"].includes(workspace.href))) throw new Error("access unavailable");
+        if (!controller.signal.aborted) {
+          setAccess({ ...result, userId: user.id });
+          setAccessUnavailable(null);
+        }
+      })
       .catch(() => { if (!controller.signal.aborted) setAccessUnavailable(user.id); });
     return () => controller.abort();
   }, [isLoaded, isSignedIn, user?.id]);
@@ -38,7 +48,13 @@ function SignedInAccount() {
     <p role="status">{currentAccess?.accountType ?? (accessUnavailable === user.id ? "Account permissions are temporarily unavailable." : "Checking your account permissions…")}</p>
     {currentAccess?.workspaces.length ? <div className="accountChoices">{currentAccess.workspaces.map((workspace) => <a key={workspace.href} className="accountSecondary" href={workspace.href}>{workspace.label}</a>)}</div> : null}
     {primary?.verification.status !== "verified" && <p role="status">Verify your primary email address to access your course library.</p>}
-    <div className="accountChoices"><a className="accountPrimary" href="/academy/library">My course library</a><button className="accountSecondary" onClick={() => void signOut({ redirectUrl: "/sign-in" })}>Sign out</button></div>
+    {signOutError && <p role="alert">{signOutError}</p>}
+    <div className="accountChoices"><a className="accountPrimary" href="/academy/library">My course library</a><button className="accountSecondary" disabled={signingOut} onClick={async () => {
+      setSigningOut(true); setSignOutError("");
+      try { await signOut({ redirectUrl: "/sign-in" }); }
+      catch { setSignOutError("Sign out could not be completed. Your account is still open; try again."); }
+      finally { setSigningOut(false); }
+    }}>{signingOut ? "Signing out…" : "Sign out"}</button></div>
   </div>;
 }
 
@@ -57,8 +73,13 @@ function SignedAccountNavigation() {
 
 function ClerkSwitchAccount({ className, returnTo }: { className: string; returnTo: string }) {
   const { signOut } = useClerk();
+  const [error, setError] = useState("");
   const href = `/sign-in?return_to=${encodeURIComponent(safeAccountReturnTo(returnTo))}`;
-  return <a className={className} href={href} onClick={(event) => { event.preventDefault(); void signOut({ redirectUrl: href }); }}>Switch account <b>→</b></a>;
+  return <><a className={className} href={href} onClick={async (event) => {
+    event.preventDefault(); setError("");
+    try { await signOut({ redirectUrl: href }); }
+    catch { setError("Could not switch accounts. Try again."); }
+  }}>Switch account <b>→</b></a>{error && <p role="alert">{error}</p>}</>;
 }
 
 export function SwitchAccountLink({ className, returnTo }: { className: string; returnTo: string }) {

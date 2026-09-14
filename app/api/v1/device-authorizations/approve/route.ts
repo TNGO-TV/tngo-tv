@@ -13,14 +13,17 @@ export async function POST(request: Request) {
   const auth = await requireStudioOwner(request);
   if (auth.response) return auth.response;
 
-  let payload: { userCode?: string };
+  let payload: unknown;
   try {
-    payload = (await request.json()) as { userCode?: string };
+    payload = await request.json();
   } catch {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
 
-  const normalizedCode = normalizeUserCode(payload.userCode ?? "");
+  if (!payload || typeof payload !== "object" || !("userCode" in payload) || typeof payload.userCode !== "string") {
+    return apiError("INVALID_USER_CODE", "Enter the eight-character television code.");
+  }
+  const normalizedCode = normalizeUserCode(payload.userCode);
   if (normalizedCode.length !== 8) {
     return apiError("INVALID_USER_CODE", "Enter the eight-character television code.");
   }

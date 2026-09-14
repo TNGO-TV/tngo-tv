@@ -122,6 +122,8 @@ test("redirect destinations remain on customer pages", () => {
     assert.equal(paths.safeAccountReturnTo(value), "/account");
   }
   assert.equal(paths.safeAccountReturnTo("/academy/courses/safety?lesson=1"), "/academy/courses/safety?lesson=1");
+  assert.equal(paths.customerSignInPath("/activate?code=ABCD1234"), "/sign-in?return_to=%2Factivate%3Fcode%3DABCD1234");
+  assert.equal(paths.safeAccountReturnTo("/activate/unknown"), "/account");
 });
 
 test("actual Clerk SDK verifies JWT signatures, expiry, issuer and authorised party", async () => {
