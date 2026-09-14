@@ -1,0 +1,24 @@
+{
+  "checkpoint": "CP6-S-PUBLIC",
+  "observedAt": "2026-09-14T00:04:30.470269+00:00",
+  "baselineCommit": "97025cbf573090e399af4a2aac0139cf26e7c02a",
+  "checks": 14,
+  "passed": 14,
+  "failed": 0,
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "sourceSha256": {
+    "scripts/acceptance/hardy-framework.mjs": "51c1ec3bb784433737f6b11ab07923c9d485344ee6e9b44fb94996de814a64d2",
+    "scripts/acceptance/support/public-framework.mjs": "c09b701387db89293792338af241631b977967133a294302981dfe5f89002fc3",
+    "app/manufacturers/hardy-rifles/page.tsx": "5ba85eb00034afbf0e3d04bf814caeb0459d13e9af928e43921a757cb4031b23",
+    "app/manufacturers/official-media-library.tsx": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+    "app/manufacturers/layout.tsx": "50720c2d6312cf217ae48fa6dbf1857c9c8fe1b3a67b8ca2bf6bfe36155a3d36"
+  },
+  "lint": "passed",
+  "applicationChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false,
+  "notes": [
+    "Scoped one combobox assertion to Section to avoid the real enquiry form selector; no form submission occurred."
+  ],
+  "fullVerifier": "Not rerun: application source unchanged; previous full-verifier evidence remains historical, not new combined/deployed acceptance."
+}

@@ -46,6 +46,8 @@ Owner additionally authorized CP6-Q/R/S/T/U-PUBLIC as five consecutive checkpoin
 
 | CP6-R-PUBLIC | Full-framework brand-directory recovery | 14 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
 
+| CP6-S-PUBLIC | Full-framework Hardy navigation and retry | 14 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.

@@ -1,0 +1,65 @@
+{
+  "name": "CP6-S-PUBLIC",
+  "observedAt": "2026-09-14T00:04:02.535Z",
+  "sourceCommit": "97025cbf573090e399af4a2aac0139cf26e7c02a",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440: unavailable library retains real hero/contact destinations",
+      "passed": true
+    },
+    {
+      "check": "1440: client retry restores films and all collection destinations",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard collection jump reaches a rendered section",
+      "passed": true
+    },
+    {
+      "check": "1440: filtering keeps only matching collection and contact",
+      "passed": true
+    },
+    {
+      "check": "1440: no-match state leaves no broken collection links",
+      "passed": true
+    },
+    {
+      "check": "1440: Clear filters restores the entire journey",
+      "passed": true
+    },
+    {
+      "check": "1440: malformed incoming fragment preserves hydrated library",
+      "passed": true
+    },
+    {
+      "check": "390: unavailable library retains real hero/contact destinations",
+      "passed": true
+    },
+    {
+      "check": "390: client retry restores films and all collection destinations",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard collection jump reaches a rendered section",
+      "passed": true
+    },
+    {
+      "check": "390: filtering keeps only matching collection and contact",
+      "passed": true
+    },
+    {
+      "check": "390: no-match state leaves no broken collection links",
+      "passed": true
+    },
+    {
+      "check": "390: Clear filters restores the entire journey",
+      "passed": true
+    },
+    {
+      "check": "390: malformed incoming fragment preserves hydrated library",
+      "passed": true
+    }
+  ],
+  "errors": []
+}
