@@ -44,6 +44,8 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 
 Owner additionally authorized CP6-Q/R/S/T/U-PUBLIC as five consecutive checkpoints in one task, each with a separate commit/handoff.
 
+| CP6-R-PUBLIC | Full-framework brand-directory recovery | 14 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.
