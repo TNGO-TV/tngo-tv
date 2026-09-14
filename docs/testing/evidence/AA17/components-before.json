@@ -1,0 +1,139 @@
+{
+  "provenance": "Actual Accounts inventory page/global CSS; intercepted synthetic GET counts; no Clerk/provider identity, real inventory or account reset. Direct esbuild stylesheet bundle, not full production app shell.",
+  "results": [
+    {
+      "width": 390,
+      "check": "loading disables refresh; successful eleven-count display",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "screen does not prescribe an account reset",
+      "passed": false,
+      "error": "The input was expected to not match the regular expression /before completing the account reset|replacement owner must be verified before the reset/i. Input:\n\n'← TNGO StudioACCOUNT ACCESSAccounts & accessRefresh countsReview the access grants and viewing records held by TNGO before completing the account reset.Checked 9/14/2026, 2:00:00 AM. Active sessions exclude expired or revoked access.Active organisation grants0Owner grants1Active channel grants2Pending invitations3Active TV devices4Open TV approvals5Active playback sessions6Viewing history records7Viewing progress receipts8Course enrollments9Checkout orders10What these counts meanThese are access grants and records, not a count of people. One person can have several grants. Clerk registrations are managed separately.The replacement owner must be verified before the reset. Existing TV access, playback links and viewing history need to be included in the final review.Manage channel access →'\n",
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "check": "failure 401 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "failure 403 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "failure 503 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "malformed response null",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n",
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "check": "malformed response missing counts",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n",
+      "pageErrors": [
+        "Cannot read properties of undefined (reading 'organizationAccess')"
+      ]
+    },
+    {
+      "width": 390,
+      "check": "malformed response negative count",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n",
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "check": "malformed response invalid timestamp",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n",
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "check": "refresh removes stale counts during failure",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "unmount ignores pending response",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "loading disables refresh; successful eleven-count display",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "screen does not prescribe an account reset",
+      "passed": false,
+      "error": "The input was expected to not match the regular expression /before completing the account reset|replacement owner must be verified before the reset/i. Input:\n\n'← TNGO StudioACCOUNT ACCESSAccounts & accessRefresh countsReview the access grants and viewing records held by TNGO before completing the account reset.Checked 9/14/2026, 2:00:00 AM. Active sessions exclude expired or revoked access.Active organisation grants0Owner grants1Active channel grants2Pending invitations3Active TV devices4Open TV approvals5Active playback sessions6Viewing history records7Viewing progress receipts8Course enrollments9Checkout orders10What these counts meanThese are access grants and records, not a count of people. One person can have several grants. Clerk registrations are managed separately.The replacement owner must be verified before the reset. Existing TV access, playback links and viewing history need to be included in the final review.Manage channel access →'\n",
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "check": "failure 401 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "failure 403 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "failure 503 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "malformed response null",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n",
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "check": "malformed response missing counts",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n",
+      "pageErrors": [
+        "Cannot read properties of undefined (reading 'organizationAccess')"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": "malformed response negative count",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n",
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "check": "malformed response invalid timestamp",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n",
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "check": "refresh removes stale counts during failure",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "unmount ignores pending response",
+      "passed": true
+    }
+  ]
+}

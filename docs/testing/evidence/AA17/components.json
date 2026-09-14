@@ -1,0 +1,115 @@
+{
+  "provenance": "Actual Accounts inventory page/global CSS; intercepted synthetic GET counts; no Clerk/provider identity, real inventory or account reset. Direct esbuild stylesheet bundle, not full production app shell.",
+  "results": [
+    {
+      "width": 390,
+      "check": "loading disables refresh; successful eleven-count display",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "screen does not prescribe an account reset",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "failure 401 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "failure 403 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "failure 503 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "malformed response null",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "malformed response missing counts",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "malformed response negative count",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "malformed response invalid timestamp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "refresh removes stale counts during failure",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "unmount ignores pending response",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "loading disables refresh; successful eleven-count display",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "screen does not prescribe an account reset",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "failure 401 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "failure 403 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "failure 503 keyboard refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "malformed response null",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "malformed response missing counts",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "malformed response negative count",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "malformed response invalid timestamp",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "refresh removes stale counts during failure",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "unmount ignores pending response",
+      "passed": true
+    }
+  ]
+}
