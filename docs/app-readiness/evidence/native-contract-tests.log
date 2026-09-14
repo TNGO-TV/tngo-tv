@@ -1,0 +1,56 @@
+(node:1693134) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/mobile/src/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/mobile/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: account scope, sign-out and new-session reset
+ok 1 - account scope, sign-out and new-session reset
+  ---
+  duration_ms: 1.092084
+  type: 'test'
+  ...
+# Subtest: offline save is not queued; reconnect retains last confirmed progress
+ok 2 - offline save is not queued; reconnect retains last confirmed progress
+  ---
+  duration_ms: 0.199031
+  type: 'test'
+  ...
+# Subtest: bearer request omits cookies, rejects redirects and does not retry writes
+ok 3 - bearer request omits cookies, rejects redirects and does not retry writes
+  ---
+  duration_ms: 11.434477
+  type: 'test'
+  ...
+# Subtest: no token, invalid origin/path and malformed success fail closed
+ok 4 - no token, invalid origin/path and malformed success fail closed
+  ---
+  duration_ms: 0.554261
+  type: 'test'
+  ...
+# Subtest: account switch discards a late response even when transport ignores abort
+ok 5 - account switch discards a late response even when transport ignores abort
+  ---
+  duration_ms: 2.499879
+  type: 'test'
+  ...
+# Subtest: clear during token retrieval prevents request and error body is never exposed
+ok 6 - clear during token retrieval prevents request and error body is never exposed
+  ---
+  duration_ms: 0.259361
+  type: 'test'
+  ...
+# Subtest: invalid JSON is a safe contract error and test cue boundaries are exact
+ok 7 - invalid JSON is a safe contract error and test cue boundaries are exact
+  ---
+  duration_ms: 1.864346
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.083537

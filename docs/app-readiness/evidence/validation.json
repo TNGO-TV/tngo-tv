@@ -1,0 +1,77 @@
+{
+  "baseline": "bde42766c2b89f7dfe8d825784d4ae30fe6948c5",
+  "releasePointer": "v83 (same baseline); initial v82 reconciled",
+  "sourceHashes": {
+    ".gitignore": "71fb3d541fe3ab962fedb0dfa8b5497b367717ec6281367a6886a8ccdb68a597",
+    "app/install/app-lifecycle.tsx": "c7a52c2465f53df74a3f101c1740b5c9ef81e17d6d2f6f40a710bb70de56fd57",
+    "app/install/install-client.tsx": "e20594e7c42d63e98b4b55b8fe1fcc34cd9db90be909454c43f7933497cb3674",
+    "app/install/install.css": "8f5a21c8193657665540c2055e5615f1e83477ba2f287a8901f3e994f7632ad9",
+    "app/install/page.tsx": "af3f4a530a1c663a6b7f65a1c26f199944a0be2c10ad1ee169356fac1d71d569",
+    "app/layout.tsx": "41cbd9fd57e411378b704677d1a01b47ba029666eafede30b280a5a866ad1379",
+    "docs/app-readiness/CONTRACT.md": "495a8fb2adcee6767df6966472c439f588f78f09fb38315b28575a8ec6c264bc",
+    "docs/app-readiness/DEVICE-ACCEPTANCE.md": "2b346d5ab10b47ea2fbc275f98f30169a39326357490e512a56156a035f6d484",
+    "docs/app-readiness/STORE-OPERATIONS.md": "a3c3f53f114aec01d6531ba16eb17082cb6a772dc65b876ccb454d747bccd564",
+    "docs/app-readiness/VALIDATION-NOTES.md": "b8f7ac4a289e43dc47c479714d5b837c99db1d633d4e54bf6deea5fe67d2b358",
+    "eslint.config.mjs": "7970ab83c68ddb7188a192405ee267239fff442b605ae495b31620b21dc9d2e9",
+    "mobile/.env.example": "15d7c99153307bdeee50e02e61f14496295214ed41f7f35b75199c7bc24ec98e",
+    "mobile/README.md": "28bce4371046a9636ab8f36a74c6bf8bb36324920497e670a20ff579293b5c53",
+    "mobile/app.json": "76bc045df6d04af70aca44ed63d62f2b5ceb82d30d9504a09d4704d5a7382774",
+    "mobile/assets/icon.png": "a94ddc09274b40fff873ee7e039cb148c23b913ac2f514939e165610da9ea93c",
+    "mobile/assets/system-test.mp4": "852191575825a46425b15a3a3ed24947968a640f2b4ef173df67b50a5713c678",
+    "mobile/eas.json": "4aa073063791edbd180a0563114299a19c3368358dba9d3ff167621c60aa22b5",
+    "mobile/index.ts": "e7a30a7d0ca6f8f397b430bca465368a0e55e5ce7265025875af60be28e67deb",
+    "mobile/package-lock.json": "1e031a5821ea53696e727f6644e3100b49cc110fd864dd4c162439100f4d1527",
+    "mobile/package.json": "fb570b3be2e2661fe93ac151d1b40a7b1ceb1bfbc070054956b25ee52848b269",
+    "mobile/src/App.tsx": "dc7c0ff2c07b2bdc3ae02e55ea063927f77d711ed20e12afef04b7502b6076c5",
+    "mobile/src/auth-preparation.tsx": "e3934bfff5283073395a34342c4de9581bf7bbcada552f6345ea9ce7a60d4c49",
+    "mobile/src/captions.ts": "cf064d89a243899bd28f95b484727b151c6baa47fb973a14dfc35508401ea077",
+    "mobile/src/contracts.ts": "909fd8d3ad6bb374045a851b9563c2375c59d874d2624be556aec927c9e7394a",
+    "mobile/src/fixtures.ts": "6f56eae551682cdfa2f95f1b40860837159219357281a6704e6a1b0a02f3294c",
+    "mobile/src/transport.ts": "7bf6ed79dd7dc844f29717a7211cf9525075848c8a318da0a1fff4b0bcbab235",
+    "mobile/tests/contracts.test.mjs": "0bdf8a8e22d9df745e420f32886b29c8f1473e7bf2030f61f36dfe66a2fef298",
+    "mobile/tsconfig.json": "23ab22021a52abd2b94a907b7a792f4c98e0b9ca85e27647945d692a76abc3a2",
+    "public/icons/apple-touch-icon.png": "1036060972be0369f641fd928228d11d879f0c4240b5ba09bcdae67d02d69074",
+    "public/icons/install-192.png": "5bd8597a9c93448ad97ccaf4da40df32d89aac54d19339950e8f56814d817459",
+    "public/icons/install-512.png": "9f2de0549baf60b9030c2d109b955fc6cbc82d4fcd3b9ad344dee19b57bc198c",
+    "public/icons/maskable-512.png": "9f2de0549baf60b9030c2d109b955fc6cbc82d4fcd3b9ad344dee19b57bc198c",
+    "public/manifest.webmanifest": "5be33fa85d88d02105ac0c6140bdbb2844ad24a6388790e6f824762cbcf64a29",
+    "public/offline.html": "c0537d78ef9d5c341a670e4b8f27c80b43a815e9ab885dcfdfe9b981dd799be0",
+    "public/sw.js": "2856455055798d23685355e9f93edd38453744f271d5703ab262a0b24373f09a",
+    "scripts/acceptance/app-install-built.mjs": "cc861f59337e783e890e702b26866d9491a19f93f396a4887c2c8264e3c2974c",
+    "scripts/generate-install-icons.mjs": "c48367c4cb5ff68bd6c0bb962bac8dbea6f3f3334ec0f0884641c9e754fbf390",
+    "tests/app-install-worker.test.mjs": "b8896951ae4fe6019397d13592f4bd78585da31633c0afea3ac8deccd542abb6",
+    "tests/version-29-brand-studio.test.mjs": "6275dc50ad9d8b9b11af48882009219b46d958c1827f922aac6d2bb16a4e3aa0",
+    "tsconfig.json": "9515c1b7451ef2132074be63c1e766d73027df74ac66c9b42098f13cc0b1fcb3"
+  },
+  "hermesBundleHashes": {
+    "mobile/dist/_expo/static/js/android/index-ea04f97a69461e97d4b6a492657c4bf9.hbc": "a298ba03d4574a2e3ea924e4a9cda1a33ba530b96f8c40514abb3c0ee46ba2a4",
+    "mobile/dist/_expo/static/js/ios/index-f009d387866bb3bbe120a98277522937.hbc": "bd05c00798ccfb407da72a21bb4216aaf85e3c3c772b016188f3b1aafce685e0"
+  },
+  "unchangedProtectedFiles": {
+    "worker/index.ts": "19bdcfcf377ec24641197d69d7eb88373481c6ed907292cc3819ee6b21571486",
+    "lib/server/clerk-customer.ts": "07b98544a02892d34adb024b5ad9dcdbd4c15818ed0e253a8363948d4663587d",
+    "lib/server/request.ts": "cd150bf4ee147b225889425ea9b684f29926c25a2b746890e7837f52f85e1631",
+    "package.json": "b03189b4ab71cfda6339984a031b426117dc6ac4967eb4a307752f13b1805d89",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c",
+    ".openai/hosting.json": "41e57aa11f83e4630dc925984e5fa45a4f8600717f4d5e5f82847adc13518814"
+  },
+  "web": {
+    "testsPassed": 437,
+    "testFiles": 56,
+    "builtBrowserChecks": 31
+  },
+  "native": {
+    "contractTestsPassed": 7,
+    "typecheck": "pass",
+    "compatibility": "pass",
+    "cleanInstall": "pass",
+    "platformProjectGeneration": "pass",
+    "hermesExports": [
+      "ios",
+      "android"
+    ],
+    "nativeBinary": "not built",
+    "physical": "not performed"
+  },
+  "hostedProvider": "not performed"
+}

@@ -1,1 +1,32 @@
-{"name":"TNGO TV","short_name":"TNGO","description":"Independent 2A media for the firearms community.","start_url":"/","display":"standalone","background_color":"#0b0c0d","theme_color":"#0b0c0d","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "id": "/",
+  "name": "TNGO TV",
+  "short_name": "TNGO",
+  "description": "Independent reporting and education.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0c0d",
+  "theme_color": "#0b0c0d",
+  "icons": [
+    {
+      "src": "/icons/install-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/install-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

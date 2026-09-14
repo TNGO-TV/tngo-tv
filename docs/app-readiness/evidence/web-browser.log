@@ -1,0 +1,223 @@
+(node:1702160) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✨ Parsed 1 valid header rule.
+GET /install 200 OK (33ms)
+Built /install
+GET /manifest.webmanifest 200 OK (2ms)
+Built /manifest.webmanifest
+GET /sw.js 200 OK (1ms)
+Built /sw.js
+GET /offline 200 OK (1ms)
+Built /offline
+GET /icons/install-192.png 200 OK (1ms)
+Built /icons/install-192.png
+GET /icons/install-512.png 200 OK (1ms)
+Built /icons/install-512.png
+GET /icons/maskable-512.png 200 OK (1ms)
+Built /icons/maskable-512.png
+GET /icons/apple-touch-icon.png 200 OK (1ms)
+Built /icons/apple-touch-icon.png
+GET /manifest.webmanifest 200 OK (1ms)
+Built MIME /manifest.webmanifest
+GET /sw.js 200 OK (1ms)
+Built MIME /sw.js
+GET /offline 200 OK (1ms)
+Built MIME /offline
+GET /icons/install-512.png 200 OK (1ms)
+Built MIME /icons/install-512.png
+GET /manifest.webmanifest 200 OK (2ms)
+Stable install manifest
+GET /install 200 OK (4ms)
+GET /assets/index-pbfcGGwy.css 200 OK (2ms)
+GET /assets/rolldown-runtime-S-ySWqyJ.js 200 OK (1ms)
+GET /assets/global-error-ii2pjmWO.js 200 OK (1ms)
+GET /assets/index-B8oUea7K.js 200 OK (2ms)
+GET /assets/framework-Vr--DiDG.js 200 OK (1ms)
+GET /assets/error-XrhbnQQi.js 200 OK (1ms)
+GET /assets/layout-segment-context-CaG005Ij.js 200 OK (2ms)
+GET /assets/account-panel-DlfxTMZ1.js 200 OK (2ms)
+GET /assets/link-DVf7SXhi.js 200 OK (2ms)
+GET /assets/install-client-D0_grkiL.js 200 OK (2ms)
+GET /assets/app-lifecycle-BCuQAPnC.js 200 OK (1ms)
+GET /sw.js 200 OK (1ms)
+GET /install.rsc 307 Temporary Redirect (3ms)
+GET /.rsc 307 Temporary Redirect (3ms)
+GET /install.rsc 200 OK (4ms)
+GET /offline 200 OK (5ms)
+GET /.rsc 200 OK (7ms)
+GET /icons/install-192.png 200 OK (1ms)
+GET /icons/install-512.png 200 OK (1ms)
+GET /icons/maskable-512.png 200 OK (1ms)
+GET /icons/apple-touch-icon.png 200 OK (1ms)
+SW READY http://127.0.0.1:5198/install {
+  registrations: [ { scope: 'http://127.0.0.1:5198/', active: 'activated' } ],
+  controller: undefined
+}
+GET /install 200 OK (5ms)
+SW AFTER NAV http://127.0.0.1:5198/install {
+  registrations: [ { scope: 'http://127.0.0.1:5198/', active: 'activated' } ],
+  controller: 'http://127.0.0.1:5198/sw.js'
+}
+Real worker activates and controls subsequent navigation
+Install page fits narrow width
+GET /.rsc 307 Temporary Redirect (4ms)
+GET /install.rsc 307 Temporary Redirect (2ms)
+Built install stylesheet loads
+GET /.rsc 200 OK (4ms)
+GET /install.rsc 200 OK (3ms)
+Built icons decode to required dimensions
+GET /watch 200 OK (7ms)
+GET /tngo-logo.png 200 OK (2ms)
+GET /hardy/carbon-hunter-hero.webp 200 OK (1ms)
+GET /assets/home-media-player-BddggpZF.css 200 OK (2ms)
+GET /assets/age-gate-DbkB3V83.js 200 OK (3ms)
+GET /assets/site-header-CPf4VbYj.js 200 OK (3ms)
+GET /assets/home-media-player-BXEMcNXL.js 200 OK (4ms)
+GET /hardy/carbon-hunter-poster.jpg 200 OK (3ms)
+GET /hardy/carbon-hunter.vtt 200 OK (3ms)
+GET /hardy/carbon-hunter.mp4 200 OK (4ms)
+GET /fonts/BebasNeue-Regular.ttf 200 OK (4ms)
+GET /watch.rsc 307 Temporary Redirect (6ms)
+GET /manufacturers.rsc 307 Temporary Redirect (3ms)
+GET /academy.rsc 307 Temporary Redirect (2ms)
+GET /.rsc 307 Temporary Redirect (2ms)
+GET /install.rsc 307 Temporary Redirect (3ms)
+GET /watch.rsc 200 OK (3ms)
+Built public route /watch
+GET /install.rsc 200 OK (11ms)
+GET /manufacturers.rsc 200 OK (11ms)
+GET /academy.rsc 200 OK (18ms)
+GET /.rsc 200 OK (18ms)
+GET /manufacturers 200 OK (13ms)
+GET /assets/error-BJoXXpQp.css 200 OK (2ms)
+GET /assets/error-Cs8Jfe-2.js 200 OK (2ms)
+GET /tngo-logo.png 200 OK (2ms)
+GET /assets/brand-channel-switcher-ChSu0Qag.js 200 OK (2ms)
+Built public route /manufacturers
+GET /creators 200 OK (7ms)
+GET /hardy/carbon-hunter-poster.jpg 200 OK (1ms)
+GET /tngo-logo.png 200 OK (1ms)
+Built public route /creators
+GET /shooting-sports 200 OK (9ms)
+GET /editorial/ipsc-rifle-world-shoot-2017.jpg 200 OK (1ms)
+GET /tngo-logo.png 200 OK (2ms)
+Built public route /shooting-sports
+GET /brands/grayboe/media/grayboe-phoenix-2-mountains.webp 200 OK (3ms)
+GET /install 200 OK (6ms)
+GET /.rsc 307 Temporary Redirect (2ms)
+GET /install.rsc 307 Temporary Redirect (1ms)
+Account-switch/logout probes do not enter Cache Storage
+GET /.rsc 200 OK (3ms)
+GET /install.rsc 200 OK (2ms)
+Offline navigation shows generic page
+BROWSER Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+Offline private request cannot replay prior account data
+GET / 200 OK (21ms)
+GET /tngo-logo.png 200 OK (1ms)
+GET /hardy/carbon-hunter-poster.jpg 200 OK (1ms)
+GET /assets/homepage-view-CBVxTAtz.css 200 OK (1ms)
+GET /assets/homepage-view-DdHwma1S.js 200 OK (2ms)
+GET /assets/homepage-partner-slot-BSrhd52y.js 200 OK (1ms)
+GET /hardy/carbon-hunter.mp4 200 OK (1ms)
+GET /hardy/carbon-hunter.vtt 200 OK (0ms)
+GET /editorial/rio-2016-womens-air-rifle.jpg 200 OK (2ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69750:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:58055:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69591:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69750:19)
+}
+GET /api/v1/partners/home 500 Internal Server Error (7ms)
+BROWSER Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+[vinext] Route handler error: Error: D1_ERROR: no such table: channel_social_links: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69750:19) {
+  [cause]: Error: no such table: channel_social_links: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET [as handlerFn] (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:58229:19)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69591:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69750:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69750:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:58055:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69591:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69750:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69750:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:58055:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69591:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness/dist/server/index.js:69750:19)
+}
+GET /api/v1/tngo-socials 500 Internal Server Error (7ms)
+GET /api/v1/partners/home 500 Internal Server Error (7ms)
+GET /api/v1/partners/home 500 Internal Server Error (7ms)
+Reconnect returns to network home
+BROWSER Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+BROWSER Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+BROWSER Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+BROWSER Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+Real 503 preserved, not disguised offline
+GET /install 200 OK (5ms)
+GET /tngo-system-test.mp4 200 OK (1ms)
+GET /.rsc 307 Temporary Redirect (1ms)
+GET /install.rsc 307 Temporary Redirect (4ms)
+GET /.rsc 200 OK (7ms)
+GET /install.rsc 200 OK (8ms)
+GET /install 200 OK (8ms)
+GET /sw.js 200 OK (1ms)
+GET /offline 200 OK (2ms)
+GET /icons/install-192.png 200 OK (1ms)
+GET /icons/install-512.png 200 OK (1ms)
+GET /icons/maskable-512.png 200 OK (1ms)
+Update waits with two live windows and preserves draft
+GET /icons/apple-touch-icon.png 200 OK (2ms)
+GET /.rsc 307 Temporary Redirect (2ms)
+GET /install.rsc 307 Temporary Redirect (1ms)
+GET /.rsc 200 OK (4ms)
+GET /install.rsc 200 OK (4ms)
+Waiting worker preserves real test-video playback
+Closing one window does not force activation
+GET /install 200 OK (7ms)
+Update activates after all controlled windows close; unrelated cache retained
+Upgrade retains generic offline cold navigation
+31 built worker/lifecycle checks passed
+  ➜  Tunnel closed

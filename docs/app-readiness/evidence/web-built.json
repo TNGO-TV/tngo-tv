@@ -1,0 +1,188 @@
+{
+  "environment": "Linux desktop headless Chromium; built Worker; loopback proxy; real service worker; synthetic account probes",
+  "physical": false,
+  "browser": "153.0.8010.12",
+  "recordedAt": "2026-09-14T19:21:03.784Z",
+  "checks": [
+    {
+      "name": "Built /install",
+      "pass": true,
+      "details": {
+        "mime": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "name": "Built /manifest.webmanifest",
+      "pass": true,
+      "details": {
+        "mime": "application/manifest+json"
+      }
+    },
+    {
+      "name": "Built /sw.js",
+      "pass": true,
+      "details": {
+        "mime": "text/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Built /offline",
+      "pass": true,
+      "details": {
+        "mime": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "name": "Built /icons/install-192.png",
+      "pass": true,
+      "details": {
+        "mime": "image/png"
+      }
+    },
+    {
+      "name": "Built /icons/install-512.png",
+      "pass": true,
+      "details": {
+        "mime": "image/png"
+      }
+    },
+    {
+      "name": "Built /icons/maskable-512.png",
+      "pass": true,
+      "details": {
+        "mime": "image/png"
+      }
+    },
+    {
+      "name": "Built /icons/apple-touch-icon.png",
+      "pass": true,
+      "details": {
+        "mime": "image/png"
+      }
+    },
+    {
+      "name": "Built MIME /manifest.webmanifest",
+      "pass": true
+    },
+    {
+      "name": "Built MIME /sw.js",
+      "pass": true
+    },
+    {
+      "name": "Built MIME /offline",
+      "pass": true
+    },
+    {
+      "name": "Built MIME /icons/install-512.png",
+      "pass": true
+    },
+    {
+      "name": "Stable install manifest",
+      "pass": true
+    },
+    {
+      "name": "Real worker activates and controls subsequent navigation",
+      "pass": true
+    },
+    {
+      "name": "Install page fits narrow width",
+      "pass": true
+    },
+    {
+      "name": "Built install stylesheet loads",
+      "pass": true
+    },
+    {
+      "name": "Built icons decode to required dimensions",
+      "pass": true
+    },
+    {
+      "name": "Built public route /watch",
+      "pass": true
+    },
+    {
+      "name": "Built public route /manufacturers",
+      "pass": true
+    },
+    {
+      "name": "Built public route /creators",
+      "pass": true
+    },
+    {
+      "name": "Built public route /shooting-sports",
+      "pass": true
+    },
+    {
+      "name": "Account-switch/logout probes do not enter Cache Storage",
+      "pass": true,
+      "details": {
+        "entries": {
+          "tngo-install-v1": [
+            "/offline",
+            "/icons/install-192.png",
+            "/icons/install-512.png",
+            "/icons/maskable-512.png",
+            "/icons/apple-touch-icon.png"
+          ]
+        },
+        "privateReceipts": [
+          {
+            "cache": "private, no-store",
+            "data": {
+              "account": "fixture_account=account-a"
+            }
+          },
+          {
+            "cache": "private, no-store",
+            "data": {
+              "account": "fixture_account=account-b"
+            }
+          },
+          {
+            "cache": "private, no-store",
+            "data": {
+              "account": "signed-out"
+            }
+          }
+        ],
+        "boundary": "Synthetic cookie accounts, not Clerk sign-in"
+      }
+    },
+    {
+      "name": "Offline navigation shows generic page",
+      "pass": true
+    },
+    {
+      "name": "Offline private request cannot replay prior account data",
+      "pass": true
+    },
+    {
+      "name": "Reconnect returns to network home",
+      "pass": true
+    },
+    {
+      "name": "Real 503 preserved, not disguised offline",
+      "pass": true
+    },
+    {
+      "name": "Update waits with two live windows and preserves draft",
+      "pass": true
+    },
+    {
+      "name": "Waiting worker preserves real test-video playback",
+      "pass": true
+    },
+    {
+      "name": "Closing one window does not force activation",
+      "pass": true
+    },
+    {
+      "name": "Update activates after all controlled windows close; unrelated cache retained",
+      "pass": true
+    },
+    {
+      "name": "Upgrade retains generic offline cold navigation",
+      "pass": true
+    }
+  ]
+}

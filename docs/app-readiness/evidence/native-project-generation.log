@@ -1,0 +1,10 @@
+
+> tngo-mobile@0.1.0 prebuild
+> expo prebuild --no-install --template expo-template-bare-minimum@56.0.35
+
+- Creating native directories (./ios and ./android)
+✔ Created native directories | reusing /android, /ios
+- Updating package.json
+✔ Updated package.json | no changes
+- Running prebuild
+✔ Finished prebuild

@@ -1,0 +1,19 @@
+# Validation boundaries and reusable findings
+
+Local web: complete verifier passed437 tests (56 files), identity/types/lint/build. Full lint had69 warnings including one unused new harness import; that import was removed and final focused lint is clean. Existing source warnings were not broadened into unrelated fixes. Built Chromium test owns a fresh loopback Vite preview5197 and proxy5198 and exits after browser/HTTP cleanup. Run `TNGO_PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node scripts/acceptance/app-install-built.mjs` after a build; this run uses the existing isolated browser installation, not a new website dependency.
+
+Browser evidence uses actual compiled routes and a real service worker. Only SW version substitution, an explicit503 probe and synthetic cookie-account endpoint are served by the proxy. No production DB/provider request. Local D1 is unseeded: homepage partner/social API calls log500 from missing tables; public routes render their existing empty/error handling. Reconnect asserts return to the network page, not populated catalogue/provider acceptance. Actual Clerk sign-out, HTTP/private media cache and physical installation remain pending. Screenshots/approved-logo maskable geometry were visually reviewed; no screenshot is a physical device claim.
+
+Native: clean `npm ci --offline --cache ../.sites-runtime/mobile-npm-cache --no-audit --no-fund` succeeded; typecheck,7 direct contract tests, Expo compatibility check, both Hermes exports and pinned `npm run prebuild` passed. APK/IPA not built: Android SDK/adb missing, iOS compile requires macOS. Tooling failures occur before compilation and do not establish application build failure or success. No native screen was launched on a simulator/device here. Inline fixture captions reuse the existing public system-test VTT; native fullscreen caption acceptance awaits reviewed embedded tracks and a device.
+
+Findings retained rather than hidden:
+
+- Built assets canonicalize `/offline.html` to `/offline`. An install worker fetching the former with redirect-error cannot install. Use canonical static URL; real-worker tests caught the problem. No auth redirect relaxation was introduced.
+- Worker `active` existence is earlier than completed activation. Wait for `serviceWorker.ready`/activated state before testing a subsequent controlled navigation; never add `clients.claim()` merely to pass a harness race.
+- Await Cache.match before falling back to fetch; a Promise is truthy even when the cache entry is missing. Unit checks cover evicted static entries and absent offline cache.
+- Restart the built server after a new build. A running Worker can retain an old asset manifest while files have changed. Final harness owns fresh server startup and checks computed install styles; visual review caught stale CSS.
+- Temporary quota blocked npm cache and later sandbox startup despite free host disk. Moved this task's cache/logs/TMPDIR into its ignored runtime directory; removed only its own temporary leftovers. Low-risk verification used reviewed escalation where sandbox startup still failed. No other owner's files were removed.
+- Expo auto-selected a newer native template than SDK56. Pin `expo-template-bare-minimum@56.0.35`; regenerated projects now match SDK56. React DOM auto-peer resolution selected19.3 against React19.2.3; pin19.2.3 rather than bypass peer checks. SDK recommends TypeScript6.0.3; clean install/compatibility checks verify final resolution.
+- npm audit records29 moderate dependency paths across three root advisories. No high/critical finding in this audit; no store security sign-off. See STORE-OPERATIONS for release disposition.
+
+Next evaluation is Central's integration and the finite device/provider script, not another numbered fixture checkpoint. No deployment, import, reset, content publication, real enquiry, charge or provider setting change was performed.
