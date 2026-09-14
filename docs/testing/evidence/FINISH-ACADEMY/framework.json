@@ -1,0 +1,52 @@
+{
+  "observedAt": "2026-09-14T17:13:08.168Z",
+  "sourceCommit": "49b84525c00ff458186bf6206ef0a19895511541",
+  "provenance": "Actual local Vinext HTTP/RSC routes, authorization helpers, all SQLite migrations and SQL. Synthetic trusted legacy identity headers; Stream transport substituted. No Clerk, Worker middleware, Stripe or actual media transfer acceptance. No hosted writes.",
+  "results": [
+    {
+      "check": "Activation validates malformed input and enforces session/owner policy",
+      "passed": true
+    },
+    {
+      "check": "Expired, conflicting and duplicate local approval; one device and audit",
+      "passed": true
+    },
+    {
+      "check": "Real create replay, wrong-role denial and private course boundaries",
+      "passed": true
+    },
+    {
+      "check": "Optimistic stale save rejected without overwriting curriculum",
+      "passed": true
+    },
+    {
+      "check": "Media reservation retry → quarantine → technical screening → explicit private review → attachment",
+      "passed": true
+    },
+    {
+      "check": "Private submission and approval stay unavailable until explicit local publication",
+      "passed": true
+    },
+    {
+      "check": "Enrollment retry, cross-account/course denial and progress event replay persist",
+      "passed": true
+    },
+    {
+      "check": "Actual learner and library pages reload persisted private progress",
+      "passed": true
+    },
+    {
+      "check": "Public course detail excludes protected article; Studio opens through actual session route",
+      "passed": true
+    },
+    {
+      "check": "Activation UI retains failed code and sign-in return destination",
+      "passed": true
+    },
+    {
+      "check": "Activation UI shows missing, expired and conflict errors without losing code",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

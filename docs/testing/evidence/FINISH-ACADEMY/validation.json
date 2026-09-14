@@ -1,0 +1,49 @@
+{
+  "validatedCommit": "a12df123ce224e66217b3651bdaeaeddb8d25d54",
+  "releasedBaseline": "49b84525c00ff458186bf6206ef0a19895511541",
+  "observedSite": {
+    "version": 81,
+    "status": "active",
+    "url": "https://tngotv.com"
+  },
+  "recordedAt": "2026-09-14T17:15:20.346889+00:00",
+  "routeCount": 49,
+  "familyCounts": {
+    "AA-COMMERCE": 7,
+    "AA-DISCOVERY": 5,
+    "AA-LEARNER": 5,
+    "AA-ACCOUNT": 6,
+    "AA-DEVICE": 4,
+    "AA-LAYOUT": 3,
+    "AA-MEDIA": 5,
+    "AA-AUTHORING": 11,
+    "AA-PRICING": 1,
+    "AA-MARKETING": 2
+  },
+  "sourceHashes": {
+    "app/account/account-panel.tsx": "5fb6c8d117fb27f07c369c55d96b96dad87e23f9db3e25161f118bbf3aed9f3b",
+    "app/activate/activation-form.tsx": "5967a6afc12d6ae41bddfdb70d1cd2caecde504ff14a8ee39a0eac7925eac02d",
+    "app/activate/page.tsx": "153cabca6df7571da9fefebb2d38b94a354dc285bf5d4a33b6df6c77e97744ef",
+    "app/api/v1/device-authorizations/approve/route.ts": "34a32ec1fbfafe118a3373cf2dea251f17d78ebee7a99340431b0f3be02ab939",
+    "lib/auth/customer.ts": "402182c0a80427c34a747962e2681c1588a2db3be8debe43279dcaf9faa881f9",
+    "scripts/acceptance/academy-finish-accounts.mjs": "186c43ebeb915f102dac8d0dcd18c2cd30b5a69b42fa77ae043010c81c4bf8fd",
+    "scripts/acceptance/academy-finish-framework.mjs": "1b591a52b53db6fbd2be8c66a0431ee626e83a671627adb6346d3656f80ad4fa",
+    "tests/clerk-customer.integration.test.mjs": "a3ae1f1ed80a160ad014af449b0eb8ebc8e4617d4c3d6bdf7184c3aec941e45c"
+  },
+  "validation": {
+    "frameworkScenarios": 11,
+    "accountBrowserObservations": 18,
+    "browserWidths": [
+      390,
+      1440
+    ],
+    "pageErrors": 0,
+    "focusedTestFiles": 4,
+    "fullTestFiles": 53,
+    "typecheck": "passed",
+    "lint": "passed with 68 existing warnings, zero errors",
+    "productionBuild": "passed",
+    "siteIdentity": "passed"
+  },
+  "provenance": "Reports ran against uncommitted source on released baseline; sourceHashes identify the exact subsequently committed implementation. Final script-only lint passed after fixture heading/timeout correction. No deployment/provider writes. Framework uses synthetic trusted legacy identities and Stream transport; no Worker/Clerk/Stripe/decoded-video acceptance."
+}

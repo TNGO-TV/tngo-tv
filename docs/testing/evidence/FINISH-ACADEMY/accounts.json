@@ -1,0 +1,95 @@
+{
+  "provenance": "Actual account/activation React components; fully intercepted network and synthetic Clerk hooks. SDK props verified; provider recovery, authentication and logout not claimed.",
+  "results": [
+    {
+      "width": 390,
+      "check": "Viewer has library but no Studio workspace",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Owner and instructor workspace links follow access response",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Malformed permissions recover visibly without granting workspace",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Failed logout and switch retain account and allow retry",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Session change removes previous privileged navigation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Signup/sign-in and safe return-to SDK contract",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Loading and signed-out states are actionable",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Activation rejects unconfirmed success and retains code",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Activation locks pending code and recovers from network failure",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Viewer has library but no Studio workspace",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Owner and instructor workspace links follow access response",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Malformed permissions recover visibly without granting workspace",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Failed logout and switch retain account and allow retry",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Session change removes previous privileged navigation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Signup/sign-in and safe return-to SDK contract",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Loading and signed-out states are actionable",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Activation rejects unconfirmed success and retains code",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Activation locks pending code and recovers from network failure",
+      "passed": true
+    }
+  ]
+}
