@@ -700,3 +700,41 @@ test('finalization preserves a pause issued before its terminal write',async t=>
   h.db.prepare=sql=>{if(sql.includes("SET status = 'completed',"))h.db.raw.exec("UPDATE drive_transfer_runs SET status='paused',version=version+1");return prepare(sql);};
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(h.run().status,'paused');assert.equal(h.run().completed_at,null);assert.equal(h.run().version,2);
 });
+
+async function archivedHarness(t,processingStatus='queued') {
+  const h=await identityHarness(t);assert.equal((await h.post({action:'advance'})).status,200);
+  h.db.raw.exec("UPDATE official_channel_media SET archive_asset_id='asset_fixture' WHERE id='media_fixture'");
+  insert(h.db.raw,'media_processing_jobs',{id:'processing_fixture',organization_id:'org_tngo',asset_id:'asset_fixture',job_type:'adaptive_package',status:processingStatus});return h;
+}
+test('attached archive reconciliation preserves blocked rights and private archival states',async t=>{
+  for(const processingStatus of ['blocked_rights','queued']) {
+    const h=await archivedHarness(t,processingStatus);assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(item(h).status,processingStatus==='blocked_rights'?'rights_hold':'archived_private');assert.equal(item(h).retryable,0);assert.equal(item(h).hashed_bytes,100);
+    assert.equal(mediaRow(h).release_status,'draft_only');assert.equal(mediaRow(h).automatic_publish,0);
+  }
+});
+test('attached archive reconciliation rejects missing or conflicting asset hashes',async t=>{
+  for(const digest of [null,'c'.repeat(64)]) {
+    const h=await archivedHarness(t);h.db.raw.prepare('UPDATE media_assets SET sha256=?').run(digest);
+    assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).last_error_code,'ARCHIVE_FULL_HASH_MISMATCH');
+  }
+});
+test('attached archive must be the same asset as the verified upload',async t=>{
+  const h=await archivedHarness(t);insert(h.db.raw,'media_assets',{id:'other_asset',organization_id:'org_tngo',kind:'video_master',status:'archive_validated',archive_provider:'r2_owned',sha256:'c'.repeat(64)});
+  h.db.raw.exec("UPDATE official_channel_media SET archive_asset_id='other_asset' WHERE id='media_fixture'");
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).retryable,0);
+});
+test('attached archive rechecks asset identity at checkpoint write',async t=>{
+  const h=await archivedHarness(t);const prepare=h.db.prepare.bind(h.db);
+  h.db.prepare=sql=>{if(sql.includes('hashed_parts = COALESCE'))h.db.raw.prepare('UPDATE media_assets SET sha256=?').run('c'.repeat(64));return prepare(sql);};
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');
+});
+test('attached archive losing its lease preserves the newer claim',async t=>{
+  const h=await archivedHarness(t);const prepare=h.db.prepare.bind(h.db),before=h.run();
+  h.db.prepare=sql=>{if(sql.includes('hashed_parts = COALESCE'))h.db.raw.exec("UPDATE drive_transfer_items SET lease_token='new-owner'");return prepare(sql);};
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'verifying');assert.equal(item(h).lease_token,'new-owner');assert.deepEqual(h.run(),before);
+});
+test('attached archive checkpoint write failure retains evidence for retry',async t=>{
+  const h=await archivedHarness(t);h.db.raw.exec("CREATE TRIGGER reject_archived BEFORE UPDATE ON drive_transfer_items WHEN NEW.status='archived_private' BEGIN SELECT RAISE(ABORT,'fixture write failure'); END");
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).sha256,'b'.repeat(64));assert.equal(item(h).hashed_bytes,100);
+});

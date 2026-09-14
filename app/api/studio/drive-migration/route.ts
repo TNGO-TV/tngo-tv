@@ -1285,6 +1285,8 @@ async function attachTransferItem(request: Request, item: TransferItem, lease: s
 
 async function markItemArchived(item: TransferItem, lease: string) {
   if (
+    !item.uploadAssetId ||
+    item.archiveAssetId !== item.uploadAssetId ||
     !item.assetSha256 ||
     item.assetSha256 !== item.sourceContentSha256 ||
     !item.archiveObjectVersion ||
@@ -1307,6 +1309,18 @@ async function markItemArchived(item: TransferItem, lease: string) {
         AND source_content_sha256 = ?
         AND archive_object_version IS NOT NULL
         AND archive_manifest_sha256 IS NOT NULL
+        AND EXISTS (
+          SELECT 1 FROM official_channel_media media
+          JOIN media_uploads upload
+            ON upload.id = drive_transfer_items.upload_id
+              AND upload.organization_id = drive_transfer_items.organization_id
+          JOIN media_assets asset
+            ON asset.id = upload.asset_id AND asset.organization_id = upload.organization_id
+          WHERE media.id = drive_transfer_items.media_id
+            AND media.organization_id = drive_transfer_items.organization_id
+            AND media.archive_asset_id = asset.id
+            AND asset.sha256 = drive_transfer_items.source_content_sha256
+        )
     `)
     .bind(
       item.processingStatus,

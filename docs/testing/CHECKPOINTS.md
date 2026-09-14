@@ -136,3 +136,9 @@ Owner update at SO5: SO1–SO4 integrated and live; Drive connected and transfer
 | Checkpoint | Scope | Status | Handoff |
 | --- | --- | --- | --- |
 | CP6-C-SO17 | Run finalization and stale-count protection | Validated locally; hosted acceptance and release remain with Central Command | [SO17 handoff](HANDOFF-CP6-C-SO17.md) |
+
+## Studios & Operations SO18
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO18 | Already-attached archive reconciliation | Validated locally; hosted acceptance and release remain with Central Command | [SO18 handoff](HANDOFF-CP6-C-SO18.md) |

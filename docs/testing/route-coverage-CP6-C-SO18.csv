@@ -1,0 +1,2 @@
+route,owner,scope,evidence,hosted_acceptance,next
+/api/studio/drive-migration,Studios & Operations,Already-attached archive reconciliation,Actual handler and migrated local SQLite; see validation JSON,Not established,CP6-C-SO19 — close the explicitly retained advance preflight-summary gate gap with local eligibility/race tests; validate any demonstrated fix. Then CP6-C-SO20 consolidates the finite Drive series evidence and outstanding hosted/owner gates rather than generating another open-ended sequence.
