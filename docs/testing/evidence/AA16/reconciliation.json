@@ -1,0 +1,34 @@
+{
+  "baseline": "9be99a2",
+  "site": {
+    "status": "active",
+    "latest_version_number": 79,
+    "provenance": "Fresh task-entry metadata; deployed source not compared"
+  },
+  "inventory": {
+    "routes": 49,
+    "pages": 16,
+    "apis": 33,
+    "source_and_methods_match": true,
+    "all_evidence_paths_exist": true
+  },
+  "historical_browser_observations_AA9_AA15": {
+    "AA9": 44,
+    "AA10": 21,
+    "AA11": 40,
+    "AA13": 34,
+    "AA14": 36,
+    "AA15": 56
+  },
+  "historical_AA1_AA15_browser_total": 416,
+  "limit": "Repeated viewports/fixture states included; not unique journeys, hosted acceptance or fresh browser execution",
+  "AA12_handler_cases": 7,
+  "application_changes_since_AA8": [
+    "app/academy/checkout/[orderId]/status.tsx",
+    "app/api/studio/academy-banners/route.ts"
+  ],
+  "reused_verifier": "AA15: 49 test files, identity/typecheck/lint/build passed; no docs-only rerun",
+  "matrix_sha256": "b4a210421cedcfc29fc1ccffbe76ec315d9fa7b3a2b4e526ff2516ac4c8ad09b",
+  "application_changed": false,
+  "deployed": false
+}
