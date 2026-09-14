@@ -1,0 +1,26 @@
+{
+  "baseline": "00716e4",
+  "site": {
+    "status": "active",
+    "latest_version_number": 79,
+    "provenance": "Task-entry and fresh final metadata checks active/version 79; no deployment"
+  },
+  "browser": {
+    "passed": 28,
+    "failed": 0,
+    "provenance": "Actual Course Studio and Marketing UI; synthetic session/create/open APIs with in-memory reload. All requests intercepted; no real opportunity publication, brand assignment/reservation/activation, provider or auth acceptance."
+  },
+  "cloud_verify": {
+    "passed": true,
+    "test_files_passed": 49,
+    "lint_errors": 0,
+    "lint_warnings": 68
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa18.mjs": "7dbb5187455c9d85c2f5709f2b4a82c00ef2278bf9133e3fc097cf45ecf863a2",
+    "scripts/acceptance/academy-panel-fixture.mjs": "c56cdda3c7aae5833a0e53f5616e92f72244e6debcf4b15dc5b1131dc83f83f9",
+    "app/course-studio/course-studio.tsx": "dcbec73ff50f8345aacea8edf094ca5d79f1e338aaedb2c14c78509fe7d427d5"
+  },
+  "deployed": false,
+  "application_changed": false
+}

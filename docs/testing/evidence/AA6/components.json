@@ -1,0 +1,256 @@
+{
+  "provenance": "Current CourseStudio Review component and owned CSS; synthetic session and rejected POST responses only. No publication/commerce action invoked, no provider/database/hosted authorization acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "check": "empty course selection",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "incomplete draft blocks submit: instructor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "incomplete draft blocks submit: description",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "incomplete draft blocks submit: outcomes",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "incomplete draft blocks submit: curriculum",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "incomplete draft blocks submit: lesson readiness",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "incomplete draft blocks submit: paid price",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "ready draft role: owner",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "ready draft role: brand_admin",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "ready draft role: brand_editor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "ready draft role: brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "rights confirmation required before submission",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submit 503 retains rights and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submit 409 retains rights and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submit 403 retains rights and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "pending review excludes non-owner actions: brand_admin",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "pending review excludes non-owner actions: brand_editor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "pending review excludes non-owner actions: brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "owner review 503 preserves locked snapshot and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "owner review 409 preserves locked snapshot and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "owner review 403 preserves locked snapshot and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "paid approved release held with provider disabled",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "free approved owner sees explicit publish action without activation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "approved non-owner cannot publish",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "published fixture has no repeat release action",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "empty course selection",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "incomplete draft blocks submit: instructor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "incomplete draft blocks submit: description",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "incomplete draft blocks submit: outcomes",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "incomplete draft blocks submit: curriculum",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "incomplete draft blocks submit: lesson readiness",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "incomplete draft blocks submit: paid price",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "ready draft role: owner",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "ready draft role: brand_admin",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "ready draft role: brand_editor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "ready draft role: brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "rights confirmation required before submission",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submit 503 retains rights and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submit 409 retains rights and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submit 403 retains rights and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "pending review excludes non-owner actions: brand_admin",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "pending review excludes non-owner actions: brand_editor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "pending review excludes non-owner actions: brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "owner review 503 preserves locked snapshot and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "owner review 409 preserves locked snapshot and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "owner review 403 preserves locked snapshot and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "paid approved release held with provider disabled",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "free approved owner sees explicit publish action without activation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "approved non-owner cannot publish",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "published fixture has no repeat release action",
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}

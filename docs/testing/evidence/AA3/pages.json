@@ -1,0 +1,131 @@
+{
+  "provenance": "Local Vite app with freshly migrated isolated SQLite fixture; Clerk disabled; external browser requests blocked; not real account/provider acceptance",
+  "results": [
+    {
+      "width": 390,
+      "path": "/academy",
+      "status": 200,
+      "finalPath": "/academy",
+      "headings": [
+        "KNOW MORE.BE READY."
+      ],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "check": "search no-match/reset returns seeded published course",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "path": "/academy/courses/stripe-paid-course",
+      "status": 200,
+      "finalPath": "/academy/courses/stripe-paid-course",
+      "headings": [
+        "Stripe Paid Course"
+      ],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "path": "/academy/upcoming/firearms-101",
+      "status": 200,
+      "finalPath": "/academy/upcoming/firearms-101",
+      "headings": [
+        "Firearms 101"
+      ],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "path": "/academy/course-preview",
+      "status": 404,
+      "finalPath": "/academy/course-preview",
+      "headings": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "path": "/sign-in?return_to=https%3A%2F%2Fexample.com",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "headings": [
+        "Welcome back."
+      ],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "path": "/account",
+      "status": 200,
+      "finalPath": "/account",
+      "headings": [
+        "Your account."
+      ],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "path": "/academy",
+      "status": 200,
+      "finalPath": "/academy",
+      "headings": [
+        "KNOW MORE.BE READY."
+      ],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "check": "search no-match/reset returns seeded published course",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "path": "/academy/courses/stripe-paid-course",
+      "status": 200,
+      "finalPath": "/academy/courses/stripe-paid-course",
+      "headings": [
+        "Stripe Paid Course"
+      ],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "path": "/academy/upcoming/firearms-101",
+      "status": 200,
+      "finalPath": "/academy/upcoming/firearms-101",
+      "headings": [
+        "Firearms 101"
+      ],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "path": "/academy/course-preview",
+      "status": 404,
+      "finalPath": "/academy/course-preview",
+      "headings": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "path": "/sign-in?return_to=https%3A%2F%2Fexample.com",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "headings": [
+        "Welcome back."
+      ],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "path": "/account",
+      "status": 200,
+      "finalPath": "/account",
+      "headings": [
+        "Your account."
+      ],
+      "overflow": false
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "provenance": "Actual async library page and components with injected account/library services, executed in browser bundle. No auth middleware or database/provider acceptance. 720x450 models reflow, not native zoom.",
+  "results": [
+    {
+      "width": 390,
+      "check": "empty library and discovery destination",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "service failure is distinct from empty and hides cards",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "populated page passes exact supplied account to library service",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "start/continue links encode IDs; progress is clamped to 0–100",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "course links are keyboard reachable",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "fresh account render replaces previous name/cards and uses singular count",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "supplied identity denial prevents library service call",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "empty library and discovery destination",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "service failure is distinct from empty and hides cards",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "populated page passes exact supplied account to library service",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "start/continue links encode IDs; progress is clamped to 0–100",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "course links are keyboard reachable",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "fresh account render replaces previous name/cards and uses singular count",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "supplied identity denial prevents library service call",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "check": "empty library and discovery destination",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "check": "service failure is distinct from empty and hides cards",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "check": "populated page passes exact supplied account to library service",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "check": "start/continue links encode IDs; progress is clamped to 0–100",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "check": "course links are keyboard reachable",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "check": "fresh account render replaces previous name/cards and uses singular count",
+      "passed": true
+    },
+    {
+      "width": 720,
+      "check": "supplied identity denial prevents library service call",
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}

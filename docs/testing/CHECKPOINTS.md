@@ -37,6 +37,24 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | CP6-N-PUBLIC | Brand error/not-found recovery | Scoped recovery screens, framework route registration, 26 browser checks and full verifier passed (288 tests) | Third authorized checkpoint complete; Central release/hosted acceptance pending |
 
 | CP6-O-PUBLIC | Integration readiness against Central 0b56c0b | Complete 12-commit chain reconciled; 56/56 historical hashes match; read-only merge preview clean; hosted checklist/decisions saved | Ready for Central integration review; combined and hosted acceptance pending |
+| AA1 | Academy & Accounts scoped candidate readiness | Owned route matrix, preserved live/local fixes, focused regression and central integration handoff | 49 routes reconciled; 8 focused files passed; hosted acceptance pending |
+| AA2 | Academy authoring handler acceptance | Actual opportunity/lesson/session checks and demonstrated fixes | Two local P1 fixes; 7 new cases and full 48-file verifier passed; central release pending |
+| AA3 | Academy/account UI subset | Desktop/mobile public shells and isolated Studio/learner states; demonstrated owned UI fixes | P2 progress-label contrast fixed; 14 page observations, 16 component checks and full 48-file verifier passed; hosted acceptance pending |
+| AA4 | Populated Academy authoring and learner progress UI | Failed-save retention, course selection, successful progress and keyboard/zoom-equivalent checks | P1 wrong-course brief fixed; 45 component observations and full 48-file verifier passed; hosted acceptance pending |
+| AA5 | Academy Pricing & sales UI | Populated pricing, role/lock/provider-disabled states and save/conflict retention | 38 component observations and full 48-file verifier passed; no application fix required; hosted acceptance pending |
+| AA6 | Academy review/readiness UI | Draft readiness, rights, roles and rejected/conflicting review actions | 50 component observations and full 48-file verifier passed; no application fix required; hosted acceptance pending |
+| AA7 | Academy layout/banner editor UI | Empty/populated slots, owner/approval states and save/conflict retention | 22 component observations and full 48-file verifier passed; no application fix required; hosted acceptance pending |
+| AA8 | Academy & Accounts consolidated candidate/hosted handover | Reconciled route/method inventory, evidence layers, integration notices and prioritized next package | 49 routes reconciled; AA1–AA7 evidence consolidated; AA9 checkout return UI next; hosted gates remain open |
+| AA9 | Checkout return UI | Response ordering, malformed data, status/retry/polling and navigation | Two local P2 display fixes; 44 browser observations and full 48-file verifier passed; hosted/provider acceptance pending |
+| AA10 | Learner library UI | Empty/error/populated/account-specific composition and navigation | 21 browser observations and 48 test files passed; no application fix; hosted gates open |
+| AA11 | Enrollment action UI | Free/test-paid/access/unavailable and retry/navigation controls | 40 browser observations and 48 test files passed; no application fix; hosted gates open |
+| AA12 | Academy banner admin handlers | JSON save/read/CAS/input/owner/rate/error cases | Two P2 error-handling fixes; seven direct handler cases and 49 test files passed; hosted gates open |
+| AA13 | Covers UI | AA13 cover panel role/rights/error/course-switch fixture acceptance | 34 browser observations and 49 test files passed; hosted gates remain open |
+| AA14 | Submission UI | AA14 reservation/form/retry-identity fixtures passed; no transfer | 36 browser observations and 49 test files passed; hosted gates remain open |
+| AA15 | Review-Recovery UI | AA15 review/recovery/attachment control fixtures passed; no real decision or recovery | 56 browser observations and 49 test files passed; hosted gates remain open |
+| AA16 | Candidate consolidation | AA9–AA15 evidence and integration/hosted gates reconciled | 49 routes verified against source; docs-only reuse of AA15 verifier; AA17/AA18 next |
+| AA17 | Accounts UI | AA17 22 inventory UI checks; malformed-response and stale reset-guidance fixes | 22 browser observations and 49 test files passed; hosted gates remain open |
+| AA18 | Marketing UI | AA18 28 Marketing role/lifecycle/private-create/opening-retry UI checks | 28 browser observations and 49 test files passed; hosted gates remain open |
 
 ## Rules for each task
 

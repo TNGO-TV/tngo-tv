@@ -1,0 +1,29 @@
+{
+  "baseline": "2884af7",
+  "site": {
+    "status": "active",
+    "task_entry_latest_version_number": 78,
+    "final_latest_version_number": 79,
+    "provenance": "Fresh final Sites metadata; external release during task; no deployment or source integration here"
+  },
+  "browser": {
+    "passed": 56,
+    "failed": 0,
+    "provenance": "Actual panel, keyed by course as in Course Studio, global/owned CSS bundled directly by esbuild; synthetic APIs; all external traffic blocked. No auth/provider/storage or real media acceptance."
+  },
+  "cloud_verify": {
+    "passed": true,
+    "test_files_passed": 49,
+    "lint_errors": 0,
+    "lint_warnings": 68
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa15.mjs": "5ed164a8d3a454b44e17d743e58462206f43d72b7a75bd617ee04b58f10867cc",
+    "scripts/acceptance/academy-panel-fixture.mjs": "c56cdda3c7aae5833a0e53f5616e92f72244e6debcf4b15dc5b1131dc83f83f9",
+    "app/course-studio/course-media-panel.tsx": "1c7039576490e0484b4aea53ce622f660b1171b65b10fcee1cd600d740e03e5d",
+    "app/course-studio/course-cover-panel.tsx": "da90fcc7aeaf06444727d116fefa45cede1411b265d92530034fea933925595a",
+    "app/course-studio/course-studio.tsx": "dcbec73ff50f8345aacea8edf094ca5d79f1e338aaedb2c14c78509fe7d427d5"
+  },
+  "deployed": false,
+  "application_changed": false
+}

@@ -1,0 +1,33 @@
+{
+  "baseline": "12b3ad5",
+  "site": {
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "version": 78,
+    "source": "Sites get_site before work; non-sensitive fields only"
+  },
+  "runtime": "Node.js 22.22.1 Linux",
+  "browser": {
+    "passed": 22,
+    "page_errors": 0,
+    "command": "node scripts/acceptance/academy-aa7.mjs",
+    "provenance": "Current component/CSS; synthetic API. No upload or successful publication. Draft reload uses in-memory state."
+  },
+  "cloud_verify": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "site_identity": "passed",
+    "typecheck": "passed",
+    "lint_errors": 0,
+    "lint_warnings": 68,
+    "production_build": "passed",
+    "test_files_passed": 48,
+    "test_files_failed": 0
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa7.mjs": "e21f7ff3bb6e7cadb39cd7ca5ab1e00544b997e4b44bfd04fa200b57fa07d7fd",
+    "app/studio/academy-layout/page.tsx": "72ef5dcfc8fa8fbddb37c9927c75f3f4c1e9a77f103c027535d79881ca5f3a3e"
+  },
+  "application_changed": false,
+  "deployed": false
+}

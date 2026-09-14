@@ -1,0 +1,31 @@
+{
+  "checkpoint": "AA3",
+  "baseline": "f19d3ea4e79e3285288710e173a9e9dae5c2d893",
+  "liveVersionObservedBeforeChanges": 77,
+  "deployed": false,
+  "pageObservations": 14,
+  "componentObservations": 16,
+  "defect": {
+    "id": "AA3-F01",
+    "priority": "P2",
+    "status": "fixed locally",
+    "contrastBefore": 1.014642967699576,
+    "contrastAfter": 16.333183662362142
+  },
+  "validation": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exitCode": 0,
+    "testFilesPassed": 48,
+    "lintWarnings": 68,
+    "lintErrors": 0
+  },
+  "sourceSha256": {
+    "app/academy/academy.css": "5f3c2d6199fc4702558d2911b37f27e63028573fbb84fd612e89d91de960d36d",
+    "scripts/acceptance/academy-ui.mjs": "96aa3d24b6cfb489ee13aade0ed47614ce9ebb978c3d4bbc7c697bf684ec90a6"
+  },
+  "limitations": [
+    "Provider disabled for local pages",
+    "API and navigation fixtures for component checks",
+    "No hosted, provider, physical-device or real-media acceptance"
+  ]
+}

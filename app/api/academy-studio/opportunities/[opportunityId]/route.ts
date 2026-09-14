@@ -6,8 +6,7 @@ import {
   readAcademyStudioJson,
   requireAcademyOwner,
 } from "../../../../../lib/server/academy-studio";
-import { channelAuditStatement } from "../../../../../lib/server/brand-studio";
-import { apiError } from "../../../../../lib/server/request";
+import { apiError, requestId } from "../../../../../lib/server/request";
 
 type RouteContext = { params: Promise<{ opportunityId: string }> };
 
@@ -73,7 +72,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       Number(opportunity.version) === expectedVersion + 1 &&
       opportunity.brandChannelId === null &&
       Number(opportunity.automaticActivation) === 0 &&
-      (await hasOpenAudit(db, opportunityId))
+      (await hasOpenAudit(db, opportunityId, idempotencyKey, auth.actor))
     ) {
       return opportunityResponse(opportunity, true);
     }
@@ -89,26 +88,14 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const now = new Date().toISOString();
     const nextVersion = expectedVersion + 1;
-    const audit = await channelAuditStatement(db, {
-      actor: auth.actor,
-      actorRole: "owner",
-      channelId: opportunity.academyChannelId,
-      action: openAuditAction,
-      entityType: "academy_marketing_opportunity",
-      entityId: opportunity.id,
-      request,
-      payload: {
-        idempotencyKey,
-        previousStatus: "draft",
-        status: "open",
-        expectedVersion,
-        version: nextVersion,
-        automaticActivation: false,
-        brandAssigned: false,
-        reservationCreated: false,
-      },
-      guard: {
-        clause: `
+    // Academy subjects have no channel Studio workspace; keep their audit in
+    // the platform ledger without weakening the channel ledger's tenant guard.
+    const audit = db.prepare(`
+      INSERT INTO audit_events
+        (id, organization_id, actor_email, action, entity_type, entity_id,
+         request_id, payload_json)
+      SELECT ?, 'org_tngo', ?, ?, 'academy_marketing_opportunity', ?, ?, ?
+      WHERE
           EXISTS (
             SELECT 1
             FROM academy_marketing_opportunities opportunity
@@ -128,23 +115,22 @@ export async function PATCH(request: Request, context: RouteContext) {
           )
           AND NOT EXISTS (
             SELECT 1
-            FROM channel_audit_events event
+            FROM audit_events event
             WHERE event.organization_id = 'org_tngo'
               AND event.action = 'academy.marketing_opportunity.opened'
               AND event.entity_type = 'academy_marketing_opportunity'
               AND event.entity_id = ?
           )
-        `,
-        binds: [
-          opportunity.id,
-          opportunity.academyChannelId,
-          nextVersion,
-          auth.actor,
-          now,
-          opportunity.id,
-        ],
-      },
-    });
+
+    `).bind(
+      `audit_academy_opportunity_${crypto.randomUUID()}`, auth.actor,
+      openAuditAction, opportunity.id, requestId(request),
+      JSON.stringify({ idempotencyKey, academyChannelId: opportunity.academyChannelId,
+        previousStatus: "draft", status: "open", expectedVersion, version: nextVersion,
+        automaticActivation: false, brandAssigned: false, reservationCreated: false }),
+      opportunity.id, opportunity.academyChannelId, nextVersion, auth.actor, now,
+      opportunity.id,
+    );
 
     const results = await db.batch([
       db
@@ -179,7 +165,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         Number(raced.version) === nextVersion &&
         raced.brandChannelId === null &&
         Number(raced.automaticActivation) === 0 &&
-        (await hasOpenAudit(db, opportunity.id))
+        (await hasOpenAudit(db, opportunity.id, idempotencyKey, auth.actor))
       ) {
         return opportunityResponse(raced, true);
       }
@@ -213,18 +199,24 @@ async function findOpportunity(db: D1Database, opportunityId: string) {
     .first<OpportunityRow>();
 }
 
-async function hasOpenAudit(db: D1Database, opportunityId: string) {
+async function hasOpenAudit(db: D1Database, opportunityId: string, idempotencyKey: string, actor: string) {
   const audit = await db
     .prepare(`
       SELECT 1 AS recorded
-      FROM channel_audit_events
+      FROM (
+        SELECT organization_id, action, entity_type, entity_id, actor_email, payload_json FROM audit_events
+        UNION ALL
+        SELECT organization_id, action, entity_type, entity_id, actor_email, payload_json FROM channel_audit_events
+      )
       WHERE organization_id = 'org_tngo'
         AND action = ?
         AND entity_type = 'academy_marketing_opportunity'
         AND entity_id = ?
+        AND actor_email = ?
+        AND json_extract(payload_json, '$.idempotencyKey') = ?
       LIMIT 1
     `)
-    .bind(openAuditAction, opportunityId)
+    .bind(openAuditAction, opportunityId, actor, idempotencyKey)
     .first<{ recorded: number }>();
   return Boolean(audit);
 }

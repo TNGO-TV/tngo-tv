@@ -1,0 +1,185 @@
+{
+  "provenance": "Actual panel, keyed by course as in Course Studio, global/owned CSS bundled directly by esbuild; synthetic APIs; all external traffic blocked. No auth/provider/storage or real media acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "check": "submission role owner",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submission role brand_admin",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submission role brand_editor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submission role brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submission locked in_review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submission locked approved",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "submission locked published",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "trailer/video destinations exclude article lessons",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "required file/music/rights prevent reservation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "reservation 400 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "reservation 403 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "reservation 409 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "reservation 429 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "reservation 503 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "changed destination receives a new reservation key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "recorded reservation without upload URL stays private and retryable",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "keyed course switch resets file and destination",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "list failure then refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submission role owner",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submission role brand_admin",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submission role brand_editor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submission role brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submission locked in_review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submission locked approved",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "submission locked published",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "trailer/video destinations exclude article lessons",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "required file/music/rights prevent reservation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "reservation 400 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "reservation 403 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "reservation 409 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "reservation 429 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "reservation 503 retains fields and retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "changed destination receives a new reservation key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "recorded reservation without upload URL stays private and retryable",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "keyed course switch resets file and destination",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "list failure then refresh recovers",
+      "passed": true
+    }
+  ]
+}

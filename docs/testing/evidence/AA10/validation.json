@@ -1,0 +1,26 @@
+{
+  "baseline": "9ac0d1b",
+  "site": {
+    "status": "active",
+    "latest_version_number": 78
+  },
+  "browser": {
+    "passed": 21,
+    "failed": 0,
+    "provenance": "Actual async page/components; injected account/library services; intercepted network; not hosted auth or persistence"
+  },
+  "cloud_verify": {
+    "passed": true,
+    "test_files_passed": 48,
+    "lint_errors": 0,
+    "lint_warnings": 68,
+    "final_fixture_lint": "passed"
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa10.mjs": "6892407c1682368d07547fc5b37b1323cfb2775afc52dd6ad7a0539ba696e0c3",
+    "app/academy/library/page.tsx": "c0b72a79647f057a34221498678936b504b00b90722895e8fd8500aa8c0aae0a",
+    "app/academy/academy-components.tsx": "baa6375ffab59a0e537bd13e7890d279a6a3ed11c9670d3437769de5aa925671"
+  },
+  "application_changed": false,
+  "deployed": false
+}

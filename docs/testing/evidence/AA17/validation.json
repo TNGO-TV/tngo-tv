@@ -1,0 +1,26 @@
+{
+  "baseline": "e1e832e",
+  "site": {
+    "status": "active",
+    "latest_version_number": 79,
+    "provenance": "Task-entry metadata; no deployment"
+  },
+  "browser": {
+    "passed": 22,
+    "failed": 0,
+    "provenance": "Actual Accounts inventory page/global CSS; intercepted synthetic GET counts; no Clerk/provider identity, real inventory or account reset. Direct esbuild stylesheet bundle, not full production app shell."
+  },
+  "cloud_verify": {
+    "passed": true,
+    "test_files_passed": 49,
+    "lint_errors": 0,
+    "lint_warnings": 68
+  },
+  "sha256": {
+    "scripts/acceptance/academy-aa17.mjs": "b48f48d5797762a504f584fd3281cba25e46f65b24bb844592ca86efbad95ee0",
+    "scripts/acceptance/academy-panel-fixture.mjs": "c56cdda3c7aae5833a0e53f5616e92f72244e6debcf4b15dc5b1131dc83f83f9",
+    "app/studio/accounts/page.tsx": "8768832ac4f5290c87074fa9680be525ea22a0f7a628bc67a4a64f3ad5d847e6"
+  },
+  "deployed": false,
+  "application_changed": true
+}

@@ -1,0 +1,285 @@
+{
+  "provenance": "Actual panel, keyed by course as in Course Studio, global/owned CSS bundled directly by esbuild; synthetic APIs; all external traffic blocked. No auth/provider/storage or real media acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "check": "review role owner",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "review role brand_admin",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "review role brand_editor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "review role brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "manual review requires notes and consent",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "technical state prevents approval pending",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "technical state prevents approval running",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "technical state prevents approval retry_wait",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "technical state prevents approval blocked",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "technical state prevents approval failed",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Approve for attachment rejection 403 retains review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Reject video rejection 403 retains review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Approve for attachment rejection 409 retains review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Reject video rejection 409 retains review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Approve for attachment rejection 503 retains review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Reject video rejection 503 retains review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "technical check error pending",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "technical check error retry_wait",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "connection inspection owner=true",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "connection inspection owner=false",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "attachment course state draft",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "attachment course state in_review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "attachment course state published",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "attachment rejection 403",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "attachment rejection 409",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "attachment rejection 503",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "synthetic private attachment calls parent without publication",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "processing and preview failures stay controlled",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "review role owner",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "review role brand_admin",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "review role brand_editor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "review role brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "manual review requires notes and consent",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "technical state prevents approval pending",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "technical state prevents approval running",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "technical state prevents approval retry_wait",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "technical state prevents approval blocked",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "technical state prevents approval failed",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Approve for attachment rejection 403 retains review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Reject video rejection 403 retains review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Approve for attachment rejection 409 retains review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Reject video rejection 409 retains review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Approve for attachment rejection 503 retains review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Reject video rejection 503 retains review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "technical check error pending",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "technical check error retry_wait",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "connection inspection owner=true",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "connection inspection owner=false",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "attachment course state draft",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "attachment course state in_review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "attachment course state published",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "attachment rejection 403",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "attachment rejection 409",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "attachment rejection 503",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "synthetic private attachment calls parent without publication",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "processing and preview failures stay controlled",
+      "passed": true
+    }
+  ]
+}

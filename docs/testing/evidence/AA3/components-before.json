@@ -1,0 +1,46 @@
+{
+  "provenance": "Actual React components and owned CSS; framework navigation and every API response supplied locally in browser; no backend/provider or physical-device acceptance",
+  "results": [
+    {
+      "width": 390,
+      "check": "empty Studio",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "check": "Studio marketing",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "check": "denied Studio",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "check": "denied learner",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "check": "empty learner",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "check": "article learner",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "check": "progress label contrast",
+      "foreground": "rgb(244, 243, 237)",
+      "background": "rgb(240, 242, 236)",
+      "ratio": 1.014642967699576
+    },
+    {
+      "error": "Progress label contrast must be at least 4.5:1"
+    }
+  ],
+  "pageErrors": []
+}

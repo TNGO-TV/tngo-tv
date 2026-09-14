@@ -1,0 +1,205 @@
+{
+  "provenance": "Current enrollment component, global/Academy CSS; synthetic APIs and router. All document navigation destinations fulfilled by fixture, including Stripe URL; no provider contacted or transaction created.",
+  "results": [
+    {
+      "width": 390,
+      "check": "existing access free",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "existing access paid",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "existing access invitation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "anonymous entry free",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "anonymous entry paid",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "unavailable paid",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "unavailable invitation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "free pending lock, 503 retention and keyboard retry success",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "free denial/conflict 401",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "free denial/conflict 403",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "free denial/conflict 409",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "paid retry preserves idempotency key through 503 and 409",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "existing-access API response opens learner",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "invalid checkout destination https://example.com/checkout",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "invalid checkout destination http://checkout.stripe.com/test",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "invalid checkout destination https://user:pass@checkout.stripe.com/test",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "invalid checkout destination javascript:alert(1)",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "invalid checkout destination null",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "captured valid destination {\"redirectUrl\":\"https://checkout.stripe.com/c/pay/test-fixture\"}",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "captured valid destination {\"statusUrl\":\"/academy/checkout/order_fixture\"}",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "existing access free",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "existing access paid",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "existing access invitation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "anonymous entry free",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "anonymous entry paid",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "unavailable paid",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "unavailable invitation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "free pending lock, 503 retention and keyboard retry success",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "free denial/conflict 401",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "free denial/conflict 403",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "free denial/conflict 409",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "paid retry preserves idempotency key through 503 and 409",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "existing-access API response opens learner",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "invalid checkout destination https://example.com/checkout",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "invalid checkout destination http://checkout.stripe.com/test",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "invalid checkout destination https://user:pass@checkout.stripe.com/test",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "invalid checkout destination javascript:alert(1)",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "invalid checkout destination null",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "captured valid destination {\"redirectUrl\":\"https://checkout.stripe.com/c/pay/test-fixture\"}",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "captured valid destination {\"statusUrl\":\"/academy/checkout/order_fixture\"}",
+      "passed": true
+    }
+  ]
+}
