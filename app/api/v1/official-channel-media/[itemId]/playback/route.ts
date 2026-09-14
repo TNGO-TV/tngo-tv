@@ -1,3 +1,4 @@
+import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
 import {
   createStreamPlaybackToken,
@@ -11,7 +12,7 @@ export async function GET(_request: Request, context: RouteContext) {
   const { itemId } = await context.params;
   const media = await getD1()
     .prepare(`
-      SELECT ma.provider_asset_id AS providerAssetId
+      SELECT ma.provider_asset_id AS providerAssetId, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
@@ -44,8 +45,8 @@ export async function GET(_request: Request, context: RouteContext) {
       LIMIT 1
     `)
     .bind(itemId)
-    .first<{ providerAssetId: string }>();
-  if (!media?.providerAssetId) {
+    .first<{ providerAssetId: string; id: string; sourcePath: string; sourceFilename: string; archiveFilename: string; archiveSha256: string }>();
+  if (!media?.providerAssetId || isExcludedMarketingVideo(media)) {
     return apiError("OFFICIAL_MEDIA_NOT_PLAYABLE", "This official-channel film is still being prepared.", 404);
   }
 

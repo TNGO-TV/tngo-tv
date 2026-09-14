@@ -1,3 +1,4 @@
+import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
 import { launchManufacturerChannels } from "../../../../../../lib/domain/manufacturer-channels";
@@ -23,7 +24,7 @@ export async function GET(_request: Request, context: RouteContext) {
         ) approved
           ON approved.media_id = editorial.media_id AND approved.version = editorial.version
       )
-      SELECT ocm.id, ocm.title AS sourceFilename,
+      SELECT ocm.id, ocm.title AS sourceFilename, ocm.source_path AS sourcePath, ma.sha256 AS archiveSha256,
              COALESCE(editorial.curated_title, ocm.title) AS publicTitle,
              COALESCE(editorial.curated_synopsis, ocm.description) AS publicDescription,
              editorial.version AS editorialVersion,
@@ -82,7 +83,7 @@ export async function GET(_request: Request, context: RouteContext) {
     .all<Record<string, unknown>>();
 
   const streamPlaybackAvailable = streamPlaybackConfigured();
-  const items = result.results.filter(hasConsistentDeclaredMediaType).map((item) => {
+  const items = result.results.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
     const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
     const staticReady =
       item.mediaKind === "video" &&

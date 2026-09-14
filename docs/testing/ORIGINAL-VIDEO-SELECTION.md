@@ -1,0 +1,9 @@
+# Original-only public video selection — 14 September 2026
+
+Owner requests manufacturer originals only, excluding Custom Nation and Tactical Nation marketing editions. Owner confirms existing video rights. Live pre-change catalogue:40 videos (Hardy21, Archon10, Grayboe6, POF3), all advertised ready. Therefore no duplicate upload is warranted simply to make an already transferred video available.
+
+Exclude four explicitly named marketing records and IMG_1455 (2).MOV, whose archived checksum is identical to the Custom Nation logo reveal. Public catalogue filters source names/paths, exact reviewed record identities and known original hashes; public playback refuses new grants for the same exclusions. Retain private review and all original bytes/audit records. No broad manufacturer ban or general marketing-content policy is introduced.
+
+Expected retained catalogue:35 videos (Hardy21, Archon10, Grayboe1, POF3). No other new content is published. Existing signed playback URLs may remain usable until their existing expiry; this change blocks new grants, not previously issued tokens. The transfer table rights_hold labels are stale stage history: verified backup upload/asset records and actual live catalogue show subsequent ready/public approvals. Never infer current media state from that label alone.
+
+Validation: two actual-handler regression tests cover public filtering, renamed fingerprint duplicates and token denial while allowing original video and images. Central full verifier and per-video archived/full-decode versus actual live delivery receipts are separate evidence under Central coordination/tngo-original-videos. A full archived decode proves decodability, not editorial review of every frame. A live sample proves current delivery, not a whole-film physical-browser test.
