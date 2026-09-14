@@ -148,3 +148,11 @@ Owner update at SO5: SO1–SO4 integrated and live; Drive connected and transfer
 | Checkpoint | Scope | Status | Handoff |
 | --- | --- | --- | --- |
 | CP6-C-SO19 | Advance preflight barrier consistency | Validated locally; hosted acceptance and release remain with Central Command | [SO19 handoff](HANDOFF-CP6-C-SO19.md) |
+
+## Studios & Operations Drive series closeout
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO20 | Consolidated Drive-series evidence and owner gate reconciliation | Local planned Drive sequence complete; integrated/hosted and broader owner work remain open | [SO20 closeout](HANDOFF-CP6-C-SO20.md) |
+
+SO20 ends the current Drive checkpoint chain. It does not mark CP6 production go/no-go, the broader 78-row owner register, or package-11 implementation complete.
