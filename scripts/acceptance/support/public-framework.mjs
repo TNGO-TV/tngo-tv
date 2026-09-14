@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createServer} from 'vite';
 import vinext from 'vinext';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
-export async function runPublicFramework(name,exercise){
+export async function runPublicFramework(name,exercise,{transform}={}){
  const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE||'playwright');
  const runtime=resolve(root,'.sites-runtime/public-framework');await mkdir(runtime,{recursive:true});
  const results=[],errors=[];let browser;
@@ -14,6 +14,7 @@ export async function runPublicFramework(name,exercise){
   resolveId(id){if(id==='cloudflare:workers')return '\0public-fixture-env';},
   load(id){if(id==='\0public-fixture-env')return 'export const env = {};';},
   transform(source,id){
+   const override=transform?.(source,id,root);if(override!==undefined)return override;
    if(id===resolve(root,'lib/server/founding-brand-channels.ts'))return `import {headers} from 'next/headers';import {launchManufacturerChannels} from '../domain/manufacturer-channels';export async function getVerifiedFoundingBrandChannels(){const mode=(await headers()).get('x-tngo-catalog');if(mode==='failure')throw Error('ISOLATED_CATALOGUE_FAILURE');if(mode==='empty')return [];return launchManufacturerChannels.map(c=>({...c,id:c.slug,verificationStatus:'verified',publishingStatus:'active'}));}`;
   },
   configureServer(server){server.middlewares.use((req,res,next)=>{
