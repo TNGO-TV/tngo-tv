@@ -171,7 +171,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
     assert.ok(position > previous, `${label} must appear in the required navigation order`);
     previous = position;
   }
-  assert.match(homepage, /<SiteHeader home\s*\/>/);
+  assert.match(homepage, /<SiteHeader home\s+eventsAvailable=\{enabledSectionIds\.has\("events"\)\}\s*\/>/);
   assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
   assert.match(homepage, /Watch Carbon Hunter/);

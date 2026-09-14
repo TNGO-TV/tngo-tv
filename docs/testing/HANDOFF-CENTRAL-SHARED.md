@@ -1,0 +1,11 @@
+# Central shared-page finish
+
+Baseline v82 `125d0fd06b270de3a210ce00cf2d12967ad55ec7`. Fixes: permanent homepage top target even when hero disabled; Events only rendered in the header when its homepage section is enabled (other page headers omit the optional anchor); enlarged editorial copy can shrink/wrap without hiding overflow; root/global client recovery and a Worker document-only fallback for thrown or returned 5xx errors.
+
+Worker recovery avoids exception/URL reflection, has uncached/noindex/CSP-protected static keyboard-accessible retry/home links, and preserves successful responses, redirects, authorization denials, API, RSC and non-GET requests. Server logs contain only a generic failure/status. Framework error components alone did not render a usable server fallback in the installed adapter's isolated dev layout faults, which justified the Worker boundary. Midstream failures after headers commit are not claimed covered by the response-status fallback.
+
+Evidence: navigation14, presentation6, recovery6 browser checks pass; two focused response-boundary regression tests pass. All six measured public pages fit doubled computed text at 390/1440 widths. Optional hero/events on/off and mobile menu closing pass. Root/parent faults are injected only in the disposable local framework; the exact Worker fallback function is applied to those error responses before browser delivery, with a real nonintercepted framework retry after fault removal. This is not a fault-injected deployed Worker or physical-browser zoom acceptance. Production fault injection is not authorized or performed.
+
+A harness issue initially produced Vite hot-client send errors after manually fulfilling the recovered document. Removing interception before retry restored normal Vite initialization; final run has zero page errors. One legacy version-11 source assertion required updating for the explicit Events prop; no runtime requirement was weakened. The development layout-shift signal remains a measurement issue, not a closed production performance gate.
+
+No policy text, accounts, data, media, provider configuration, permissions or billing changed. Store/native app readiness is assessed separately in Central coordination; this change does not implement or claim a native app.

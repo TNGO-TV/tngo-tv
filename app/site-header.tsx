@@ -6,9 +6,10 @@ import { AccountNavigation } from "./account/account-panel";
 
 type SiteHeaderProps = {
   home?: boolean;
+  eventsAvailable?: boolean;
 };
 
-export function SiteHeader({ home = false }: SiteHeaderProps) {
+export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
@@ -28,7 +29,7 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
           <a href="/creators" aria-current={pathname === "/creators" ? "page" : undefined}>Creators</a>
           <a href={brandsDestination} aria-current={pathname.startsWith("/manufacturers") ? "page" : undefined}>Brands</a>
           <a href="/shooting-sports" aria-current={pathname === "/shooting-sports" ? "page" : undefined}>Shooting Sports</a>
-          <a href={destination("events")}>Events</a>
+          {eventsAvailable && <a href={destination("events")}>Events</a>}
         </nav>
         <div className="headActions">
           <AccountNavigation />

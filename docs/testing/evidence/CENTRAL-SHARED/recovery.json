@@ -1,0 +1,33 @@
+{
+  "name": "CENTRAL-shared-recovery",
+  "observedAt": "2026-09-14T18:34:43.472Z",
+  "sourceCommit": "125d0fd06b270de3a210ce00cf2d12967ad55ec7",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "root: safe recovery and no private marker",
+      "passed": true
+    },
+    {
+      "check": "root: keyboard recovery reachable",
+      "passed": true
+    },
+    {
+      "check": "root: retry recovers after fault removal",
+      "passed": true
+    },
+    {
+      "check": "parent: safe recovery and no private marker",
+      "passed": true
+    },
+    {
+      "check": "parent: keyboard recovery reachable",
+      "passed": true
+    },
+    {
+      "check": "parent: retry recovers after fault removal",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

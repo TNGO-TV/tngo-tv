@@ -1,0 +1,65 @@
+{
+  "name": "CENTRAL-shared-navigation",
+  "observedAt": "2026-09-14T18:31:18.895Z",
+  "sourceCommit": "125d0fd06b270de3a210ce00cf2d12967ad55ec7",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440/false: one permanent top target",
+      "passed": true
+    },
+    {
+      "check": "1440/false: hero follows saved edition",
+      "passed": true
+    },
+    {
+      "check": "1440/false: Events only links to present section",
+      "passed": true
+    },
+    {
+      "check": "1440/true: one permanent top target",
+      "passed": true
+    },
+    {
+      "check": "1440/true: hero follows saved edition",
+      "passed": true
+    },
+    {
+      "check": "1440/true: Events only links to present section",
+      "passed": true
+    },
+    {
+      "check": "390/false: one permanent top target",
+      "passed": true
+    },
+    {
+      "check": "390/false: hero follows saved edition",
+      "passed": true
+    },
+    {
+      "check": "390/false: Events only links to present section",
+      "passed": true
+    },
+    {
+      "check": "390/false: menu closes on navigation",
+      "passed": true
+    },
+    {
+      "check": "390/true: one permanent top target",
+      "passed": true
+    },
+    {
+      "check": "390/true: hero follows saved edition",
+      "passed": true
+    },
+    {
+      "check": "390/true: Events only links to present section",
+      "passed": true
+    },
+    {
+      "check": "390/true: menu closes on navigation",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

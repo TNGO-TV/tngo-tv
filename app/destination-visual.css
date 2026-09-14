@@ -83,3 +83,9 @@
 @media(max-width:700px){.homeLiveEvents{padding:40px 22px}.homeLiveEvents>header{display:block}.homeLiveEvents>header>p{margin-top:20px}.homeEventGrid{grid-template-columns:1fr}.homeEventBody{padding:24px 22px}.homeNewsLead>.homePhotoCredit{padding-inline:22px}}
 .mediaHome .playerIntro>p:not(.eyebrow){color:#c9d2c3}
 .mediaBrandMark{text-align:center;min-width:0;width:100%}.mediaBrandMarks .mediaBrandMark img{height:68px;max-width:190px}.mediaBrandMarks .mediaBrandMark:first-child img{height:110px;max-width:110px}.mediaBrandMark .homePhotoCredit{font-size:.75rem}
+
+/* Let enlarged homepage copy wrap inside its grid rather than widen the page. */
+.mediaEditorial { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mediaEditorial > div, .mediaPrinciples details { min-width: 0; overflow-wrap: anywhere; }
+.mediaPrinciples summary::after { flex-shrink: 0; }
+@media (max-width: 700px) { .mediaEditorial { grid-template-columns: minmax(0, 1fr); } }

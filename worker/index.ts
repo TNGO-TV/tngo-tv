@@ -1,3 +1,4 @@
+import { withPageRecovery } from "./page-recovery";
 import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
@@ -58,7 +59,7 @@ const worker = {
       }, allowedWidths);
     }
 
-    const response = await handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx));
+    const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
     const headers = new Headers(response.headers);
     headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     return new Response(response.body, {
