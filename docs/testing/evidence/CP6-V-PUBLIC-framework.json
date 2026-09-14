@@ -1,0 +1,185 @@
+{
+  "name": "CP6-V-PUBLIC",
+  "observedAt": "2026-09-14T00:24:05.723Z",
+  "sourceCommit": "09e785f15397bdbeb1506844a98f9d3208c042ae",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440 cycle 1: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 1: Escape restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": true,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "1440 cycle 1: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 2: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 2: Close TNGO player restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "1440 cycle 2: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 3: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 3: Back to films restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "1440 cycle 3: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 4: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "1440: playback error/retry recovers actual MP4",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 4: Escape restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": true,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "1440 cycle 4: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 5: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 5: Close TNGO player restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "1440 cycle 5: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 6: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "1440 cycle 6: Back to films restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "1440 cycle 6: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 1: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 1: Escape restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": true,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "390 cycle 1: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 2: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 2: Close TNGO player restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "390 cycle 2: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 3: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 3: Back to films restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "390 cycle 3: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 4: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "390: playback error/retry recovers actual MP4",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 4: Escape restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "390 cycle 4: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 5: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 5: Close TNGO player restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "390 cycle 5: close removes playback and scroll lock",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 6: modal opens with real MP4 and focus inside",
+      "passed": true
+    },
+    {
+      "check": "390 cycle 6: Back to films restores original trigger focus",
+      "passed": true,
+      "immediateFocusAfterModalHidden": false,
+      "restorationTimeoutMs": 1500
+    },
+    {
+      "check": "390 cycle 6: close removes playback and scroll lock",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

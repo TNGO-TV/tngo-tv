@@ -1,0 +1,37 @@
+{
+  "checkpoint": "CP6-V-PUBLIC",
+  "observedAt": "2026-09-14T00:25:38.242206+00:00",
+  "baselineCommit": "09e785f15397bdbeb1506844a98f9d3208c042ae",
+  "checks": 38,
+  "passed": 38,
+  "browserErrors": 0,
+  "focusCycles": 12,
+  "immediateMissesAfterModalHidden": 9,
+  "eventualFocusPass": 12,
+  "focusWaitUpperBoundMs": 1500,
+  "interpretation": "Transient missing focus observed in 9/12 immediate checks; all returned to original trigger within the bounded wait. Consistent with source requestAnimationFrame restoration; not proof of historical CP6-I failure cause.",
+  "sourceSha256": {
+    "scripts/acceptance/player-focus-framework.mjs": "b2d92df7c6cff45331c647ebdf015f26fa4d1110403ebd51c32c7a44439905cd",
+    "scripts/acceptance/support/public-framework.mjs": "20e8f9cc0f408dce146b05fa2d302eade45ca5d5bf22cf270caeafd499c6e45e",
+    "app/manufacturers/official-media-library.tsx": "df536e6c915a81c06692173a29f02eda60fd4c172aceb8f1887228d021230cb8",
+    "app/watch/page.tsx": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+    "public/hardy/carbon-hunter.mp4": "cefc278d1e382328c108e5d5c3d140e05a33e9bb0fc9e7660644eac85e130038"
+  },
+  "lint": "passed; removed unused harness variable after run, without behavior change",
+  "fullVerifier": "Not rerun because application source unchanged; CP6-N full 288-test result remains historical public-source evidence",
+  "site": {
+    "status": "active",
+    "latestVersion": 79,
+    "provenance": "Fresh read-only metadata; not deployment/source mapping or hosted acceptance"
+  },
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "applicationChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false,
+  "limits": [
+    "Local Chromium only, at 1440/390px",
+    "Actual repository MP4; catalogue fixture and synthetic media error; no real Stream/provider call",
+    "No fullscreen, Safari/iOS or TV focus acceptance in this checkpoint",
+    "Historical CP6-I first failure and passing repeat preserved; cause not conclusively established"
+  ]
+}

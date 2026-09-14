@@ -52,6 +52,8 @@ Owner additionally authorized CP6-Q/R/S/T/U-PUBLIC as five consecutive checkpoin
 
 | CP6-U-PUBLIC | Full-framework public metadata responses | 20 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
 
+| CP6-V-PUBLIC | Repeated full-framework player focus | 38 checks passed; 12 close cycles restore trigger, 9 immediate samples precede restoration; original CP6-I evidence retained | Local focus acceptance complete; physical/hosted/provider limits remain |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.
