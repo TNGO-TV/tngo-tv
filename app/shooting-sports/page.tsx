@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "../site-header";
 import { AgeGateBoundary } from "../age-gate";
 import "../destination-visual.css";
+import "./shooting-sports.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/shooting-sports" },

@@ -1,0 +1,153 @@
+{
+  "name": "FINISH-PUBLIC-enquiry",
+  "observedAt": "2026-09-14T17:03:35.507Z",
+  "sourceCommit": "49b84525c00ff458186bf6206ef0a19895511541",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440: empty native validation sends nothing and identifies name",
+      "passed": true
+    },
+    {
+      "check": "1440: invalid email remains local",
+      "passed": true
+    },
+    {
+      "check": "1440: explicit consent required before any request",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard focus reaches labelled name",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard focus reaches labelled replyEmail",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard focus reaches labelled enquiryRoute",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard focus reaches labelled country",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard focus reaches labelled subject",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard focus reaches labelled message",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard focus reaches labelled consentConfirmed",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard order ends at submit and skips honeypot",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard consent is visibly checked",
+      "passed": true
+    },
+    {
+      "check": "1440: pending prevents duplicate submission",
+      "passed": true
+    },
+    {
+      "check": "1440: request retains existing consent and routing contract",
+      "passed": true
+    },
+    {
+      "check": "1440: failed submit retains values and consent",
+      "passed": true
+    },
+    {
+      "check": "1440: retry preserves the idempotency key and payload",
+      "passed": true
+    },
+    {
+      "check": "1440: success gives a receipt and clears the submitted form",
+      "passed": true
+    },
+    {
+      "check": "1440: resized form has no horizontal document overflow",
+      "passed": true
+    },
+    {
+      "check": "390: empty native validation sends nothing and identifies name",
+      "passed": true
+    },
+    {
+      "check": "390: invalid email remains local",
+      "passed": true
+    },
+    {
+      "check": "390: explicit consent required before any request",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard focus reaches labelled name",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard focus reaches labelled replyEmail",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard focus reaches labelled enquiryRoute",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard focus reaches labelled country",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard focus reaches labelled subject",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard focus reaches labelled message",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard focus reaches labelled consentConfirmed",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard order ends at submit and skips honeypot",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard consent is visibly checked",
+      "passed": true
+    },
+    {
+      "check": "390: pending prevents duplicate submission",
+      "passed": true
+    },
+    {
+      "check": "390: request retains existing consent and routing contract",
+      "passed": true
+    },
+    {
+      "check": "390: failed submit retains values and consent",
+      "passed": true
+    },
+    {
+      "check": "390: retry preserves the idempotency key and payload",
+      "passed": true
+    },
+    {
+      "check": "390: success gives a receipt and clears the submitted form",
+      "passed": true
+    },
+    {
+      "check": "390: resized form has no horizontal document overflow",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

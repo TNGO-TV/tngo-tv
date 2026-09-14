@@ -1,0 +1,57 @@
+{
+  "name": "FINISH-PUBLIC-journeys",
+  "observedAt": "2026-09-14T17:13:40.862Z",
+  "sourceCommit": "49b84525c00ff458186bf6206ef0a19895511541",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440: homepage Brands gateway reaches searchable directory",
+      "passed": true
+    },
+    {
+      "check": "1440: directory opens Hardy with official disclosure",
+      "passed": true
+    },
+    {
+      "check": "1440: brand to Watch reaches explicit featured film",
+      "passed": true
+    },
+    {
+      "check": "1440: Creators film returns directly to Watch",
+      "passed": true
+    },
+    {
+      "check": "1440: Shooting Sports return link reaches homepage",
+      "passed": true
+    },
+    {
+      "check": "1440: mobile menu closes after successful navigation",
+      "passed": true
+    },
+    {
+      "check": "390: homepage Brands gateway reaches searchable directory",
+      "passed": true
+    },
+    {
+      "check": "390: directory opens Hardy with official disclosure",
+      "passed": true
+    },
+    {
+      "check": "390: brand to Watch reaches explicit featured film",
+      "passed": true
+    },
+    {
+      "check": "390: Creators film returns directly to Watch",
+      "passed": true
+    },
+    {
+      "check": "390: Shooting Sports return link reaches homepage",
+      "passed": true
+    },
+    {
+      "check": "390: mobile menu closes after successful navigation",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

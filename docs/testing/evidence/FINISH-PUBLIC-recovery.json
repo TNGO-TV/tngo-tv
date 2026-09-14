@@ -1,0 +1,27 @@
+{
+  "name": "FINISH-PUBLIC-recovery",
+  "observedAt": "2026-09-14T17:13:46.108Z",
+  "sourceCommit": "49b84525c00ff458186bf6206ef0a19895511541",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "root: isolated layout exception recorded",
+      "passed": true,
+      "status": 500,
+      "ownedRecovery": false,
+      "hasHomeLink": false,
+      "exposesLocalMarker": true,
+      "scope": "Local dev fault only; diagnostic exposure does not establish production exposure."
+    },
+    {
+      "check": "parent: isolated layout exception recorded",
+      "passed": true,
+      "status": 500,
+      "ownedRecovery": false,
+      "hasHomeLink": false,
+      "exposesLocalMarker": true,
+      "scope": "Local dev fault only; diagnostic exposure does not establish production exposure."
+    }
+  ],
+  "errors": []
+}

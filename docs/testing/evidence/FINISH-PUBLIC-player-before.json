@@ -1,0 +1,26 @@
+{
+  "name": "FINISH-PUBLIC-player",
+  "observedAt": "2026-09-14T17:07:02.865Z",
+  "sourceCommit": "49b84525c00ff458186bf6206ef0a19895511541",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440: supplied homepage captions load as English",
+      "passed": true
+    },
+    {
+      "check": "1440: captions are the existing repository caption asset",
+      "passed": true
+    },
+    {
+      "check": "1440: homepage exposes caption visibility control",
+      "passed": false
+    },
+    {
+      "check": "Runner",
+      "passed": false,
+      "error": "1440: homepage exposes caption visibility control"
+    }
+  ],
+  "errors": []
+}

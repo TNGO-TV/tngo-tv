@@ -1,0 +1,608 @@
+{
+  "name": "FINISH-PUBLIC-presentation",
+  "observedAt": "2026-09-14T17:13:07.008Z",
+  "sourceCommit": "49b84525c00ff458186bf6206ef0a19895511541",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440: enlarged caption control keyboard focus visible and controls fit",
+      "passed": true,
+      "focus": {
+        "focused": true,
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "rect": {
+          "x": 1202.984375,
+          "y": 498.875,
+          "width": 62.59375,
+          "height": 58,
+          "top": 498.875,
+          "right": 1265.578125,
+          "bottom": 556.875,
+          "left": 1202.984375
+        }
+      },
+      "geometry": {
+        "scroll": 1270,
+        "width": 1270
+      }
+    },
+    {
+      "check": "390: enlarged caption control keyboard focus visible and controls fit",
+      "passed": true,
+      "focus": {
+        "focused": true,
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "rect": {
+          "x": 39,
+          "y": 485,
+          "width": 129.234375,
+          "height": 58,
+          "top": 485,
+          "right": 168.234375,
+          "bottom": 543,
+          "left": 39
+        }
+      },
+      "geometry": {
+        "scroll": 328,
+        "width": 328
+      }
+    },
+    {
+      "check": "Bounded local development measurements collected",
+      "passed": true,
+      "environment": "Local warmed Vinext dev, headless Chromium, cache disabled by route interception, no CPU/network throttling, two samples per route/width; not production Web Vitals or Lighthouse. Computed text and line heights doubled, not physical browser zoom.",
+      "observations": [
+        {
+          "path": "/",
+          "width": 1440,
+          "samples": [
+            {
+              "ttfbMs": 15.800000071525574,
+              "domContentLoadedMs": 52.40000009536743,
+              "lcpMs": 128,
+              "cls": 0.8328361599224913,
+              "resources": 90,
+              "transferBytes": 3842087
+            },
+            {
+              "ttfbMs": 15.699999928474426,
+              "domContentLoadedMs": 45.200000047683716,
+              "lcpMs": 100,
+              "cls": 0.8328361599224913,
+              "resources": 90,
+              "transferBytes": 3842087
+            }
+          ],
+          "normal": {
+            "scroll": 1440,
+            "width": 1440,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 1440,
+            "width": 1440,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/manufacturers",
+          "width": 1440,
+          "samples": [
+            {
+              "ttfbMs": 19,
+              "domContentLoadedMs": 48.199999928474426,
+              "lcpMs": 156,
+              "cls": 0.04538489797668038,
+              "resources": 87,
+              "transferBytes": 3583145
+            },
+            {
+              "ttfbMs": 17.299999952316284,
+              "domContentLoadedMs": 41.39999997615814,
+              "lcpMs": 148,
+              "cls": 0.04538489797668038,
+              "resources": 87,
+              "transferBytes": 3583145
+            }
+          ],
+          "normal": {
+            "scroll": 1440,
+            "width": 1440,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 1440,
+            "width": 1440,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/manufacturers/hardy-rifles",
+          "width": 1440,
+          "samples": [
+            {
+              "ttfbMs": 21.799999952316284,
+              "domContentLoadedMs": 57.89999997615814,
+              "lcpMs": 128,
+              "cls": 0,
+              "resources": 88,
+              "transferBytes": 4361943
+            },
+            {
+              "ttfbMs": 18.100000023841858,
+              "domContentLoadedMs": 44.700000047683716,
+              "lcpMs": 116,
+              "cls": 0,
+              "resources": 88,
+              "transferBytes": 4361943
+            }
+          ],
+          "normal": {
+            "scroll": 1440,
+            "width": 1440,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 1440,
+            "width": 1440,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/watch",
+          "width": 1440,
+          "samples": [
+            {
+              "ttfbMs": 15.5,
+              "domContentLoadedMs": 38.89999997615814,
+              "lcpMs": 144,
+              "cls": 0,
+              "resources": 82,
+              "transferBytes": 3607669
+            },
+            {
+              "ttfbMs": 15.399999976158142,
+              "domContentLoadedMs": 36.799999952316284,
+              "lcpMs": 144,
+              "cls": 0.031462884797775204,
+              "resources": 82,
+              "transferBytes": 3607669
+            }
+          ],
+          "normal": {
+            "scroll": 1440,
+            "width": 1440,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 1440,
+            "width": 1440,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/creators",
+          "width": 1440,
+          "samples": [
+            {
+              "ttfbMs": 13.100000023841858,
+              "domContentLoadedMs": 40.799999952316284,
+              "lcpMs": 88,
+              "cls": 0.06775917019314236,
+              "resources": 72,
+              "transferBytes": 3346061
+            },
+            {
+              "ttfbMs": 17.5,
+              "domContentLoadedMs": 45.200000047683716,
+              "lcpMs": 88,
+              "cls": 0.06775917019314236,
+              "resources": 72,
+              "transferBytes": 3346061
+            }
+          ],
+          "normal": {
+            "scroll": 1440,
+            "width": 1440,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 1440,
+            "width": 1440,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/shooting-sports",
+          "width": 1440,
+          "samples": [
+            {
+              "ttfbMs": 13.300000071525574,
+              "domContentLoadedMs": 34.09999990463257,
+              "lcpMs": 92,
+              "cls": 0,
+              "resources": 71,
+              "transferBytes": 3483571
+            },
+            {
+              "ttfbMs": 12.800000071525574,
+              "domContentLoadedMs": 41.39999997615814,
+              "lcpMs": 92,
+              "cls": 0.09856240354938271,
+              "resources": 71,
+              "transferBytes": 3483571
+            }
+          ],
+          "normal": {
+            "scroll": 1440,
+            "width": 1440,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 1440,
+            "width": 1440,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/",
+          "width": 390,
+          "samples": [
+            {
+              "ttfbMs": 17.700000047683716,
+              "domContentLoadedMs": 41.10000002384186,
+              "lcpMs": 84,
+              "cls": 0.5361003086419753,
+              "resources": 86,
+              "transferBytes": 3774031
+            },
+            {
+              "ttfbMs": 14.600000023841858,
+              "domContentLoadedMs": 42.59999990463257,
+              "lcpMs": 60,
+              "cls": 0.7161003086419753,
+              "resources": 86,
+              "transferBytes": 3774031
+            }
+          ],
+          "normal": {
+            "scroll": 390,
+            "width": 390,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 422,
+            "width": 390,
+            "overflow": [
+              {
+                "tag": "DIV",
+                "class": "",
+                "right": 421.5625
+              },
+              {
+                "tag": "P",
+                "class": "eyebrow",
+                "right": 421.5625
+              },
+              {
+                "tag": "H2",
+                "class": "",
+                "right": 421.5625
+              },
+              {
+                "tag": "P",
+                "class": "",
+                "right": 421.5625
+              },
+              {
+                "tag": "SPAN",
+                "class": "",
+                "right": 421.5625
+              },
+              {
+                "tag": "DIV",
+                "class": "mediaPrinciples",
+                "right": 421.5625
+              }
+            ]
+          }
+        },
+        {
+          "path": "/manufacturers",
+          "width": 390,
+          "samples": [
+            {
+              "ttfbMs": 15.100000023841858,
+              "domContentLoadedMs": 51.60000002384186,
+              "lcpMs": 96,
+              "cls": 0.06300347222222222,
+              "resources": 87,
+              "transferBytes": 3583145
+            },
+            {
+              "ttfbMs": 27.200000047683716,
+              "domContentLoadedMs": 78.30000007152557,
+              "lcpMs": 148,
+              "cls": 0.06300347222222222,
+              "resources": 87,
+              "transferBytes": 3583145
+            }
+          ],
+          "normal": {
+            "scroll": 390,
+            "width": 390,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 390,
+            "width": 390,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/manufacturers/hardy-rifles",
+          "width": 390,
+          "samples": [
+            {
+              "ttfbMs": 17.199999928474426,
+              "domContentLoadedMs": 54.89999997615814,
+              "lcpMs": 104,
+              "cls": 0.06300347222222222,
+              "resources": 89,
+              "transferBytes": 4391897
+            },
+            {
+              "ttfbMs": 73.10000002384186,
+              "domContentLoadedMs": 100.19999992847443,
+              "lcpMs": 144,
+              "cls": 0.06300347222222222,
+              "resources": 88,
+              "transferBytes": 4361943
+            }
+          ],
+          "normal": {
+            "scroll": 390,
+            "width": 390,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 390,
+            "width": 390,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/watch",
+          "width": 390,
+          "samples": [
+            {
+              "ttfbMs": 12.199999928474426,
+              "domContentLoadedMs": 42.60000002384186,
+              "lcpMs": 88,
+              "cls": 0.08666666666666667,
+              "resources": 82,
+              "transferBytes": 3607669
+            },
+            {
+              "ttfbMs": 12.399999976158142,
+              "domContentLoadedMs": 45.199999928474426,
+              "lcpMs": 100,
+              "cls": 0.08666666666666667,
+              "resources": 82,
+              "transferBytes": 3607669
+            }
+          ],
+          "normal": {
+            "scroll": 390,
+            "width": 390,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 390,
+            "width": 390,
+            "overflow": [
+              {
+                "tag": "A",
+                "class": "",
+                "right": 441.125
+              },
+              {
+                "tag": "A",
+                "class": "",
+                "right": 672.328125
+              },
+              {
+                "tag": "A",
+                "class": "",
+                "right": 957.375
+              }
+            ]
+          }
+        },
+        {
+          "path": "/creators",
+          "width": 390,
+          "samples": [
+            {
+              "ttfbMs": 11.799999952316284,
+              "domContentLoadedMs": 35.89999997615814,
+              "lcpMs": 56,
+              "cls": 0.06300347222222222,
+              "resources": 72,
+              "transferBytes": 3346061
+            },
+            {
+              "ttfbMs": 12.399999976158142,
+              "domContentLoadedMs": 34.39999997615814,
+              "lcpMs": 72,
+              "cls": 0.06300347222222222,
+              "resources": 72,
+              "transferBytes": 3346061
+            }
+          ],
+          "normal": {
+            "scroll": 390,
+            "width": 390,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 390,
+            "width": 390,
+            "overflow": []
+          }
+        },
+        {
+          "path": "/shooting-sports",
+          "width": 390,
+          "samples": [
+            {
+              "ttfbMs": 12.600000023841858,
+              "domContentLoadedMs": 32.60000002384186,
+              "lcpMs": 64,
+              "cls": 0.09111111111111111,
+              "resources": 71,
+              "transferBytes": 3483571
+            },
+            {
+              "ttfbMs": 12.400000095367432,
+              "domContentLoadedMs": 36.39999997615814,
+              "lcpMs": 56,
+              "cls": 0.09111111111111111,
+              "resources": 71,
+              "transferBytes": 3483571
+            }
+          ],
+          "normal": {
+            "scroll": 390,
+            "width": 390,
+            "noindex": "noindex, nofollow, nocache"
+          },
+          "enlarged": {
+            "scroll": 453,
+            "width": 390,
+            "overflow": [
+              {
+                "tag": "DIV",
+                "class": "",
+                "right": 452.765625
+              },
+              {
+                "tag": "P",
+                "class": "eyebrow red",
+                "right": 452
+              },
+              {
+                "tag": "H2",
+                "class": "",
+                "right": 452.765625
+              },
+              {
+                "tag": "P",
+                "class": "",
+                "right": 452
+              },
+              {
+                "tag": "SPAN",
+                "class": "upcomingLabel",
+                "right": 452.765625
+              },
+              {
+                "tag": "DIV",
+                "class": "programmingList",
+                "right": 452.765625
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "check": "Normal layout widths and review noindex preserved",
+      "passed": true
+    },
+    {
+      "check": "Record enlarged page overflow for closeout",
+      "passed": true,
+      "overflow": [
+        {
+          "path": "/",
+          "width": 390,
+          "scroll": 422,
+          "overflow": [
+            {
+              "tag": "DIV",
+              "class": "",
+              "right": 421.5625
+            },
+            {
+              "tag": "P",
+              "class": "eyebrow",
+              "right": 421.5625
+            },
+            {
+              "tag": "H2",
+              "class": "",
+              "right": 421.5625
+            },
+            {
+              "tag": "P",
+              "class": "",
+              "right": 421.5625
+            },
+            {
+              "tag": "SPAN",
+              "class": "",
+              "right": 421.5625
+            },
+            {
+              "tag": "DIV",
+              "class": "mediaPrinciples",
+              "right": 421.5625
+            }
+          ]
+        },
+        {
+          "path": "/shooting-sports",
+          "width": 390,
+          "scroll": 453,
+          "overflow": [
+            {
+              "tag": "DIV",
+              "class": "",
+              "right": 452.765625
+            },
+            {
+              "tag": "P",
+              "class": "eyebrow red",
+              "right": 452
+            },
+            {
+              "tag": "H2",
+              "class": "",
+              "right": 452.765625
+            },
+            {
+              "tag": "P",
+              "class": "",
+              "right": 452
+            },
+            {
+              "tag": "SPAN",
+              "class": "upcomingLabel",
+              "right": 452.765625
+            },
+            {
+              "tag": "DIV",
+              "class": "programmingList",
+              "right": 452.765625
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

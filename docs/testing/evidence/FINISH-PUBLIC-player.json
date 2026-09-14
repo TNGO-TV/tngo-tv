@@ -1,0 +1,105 @@
+{
+  "name": "FINISH-PUBLIC-player",
+  "observedAt": "2026-09-14T17:07:50.410Z",
+  "sourceCommit": "49b84525c00ff458186bf6206ef0a19895511541",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440: supplied homepage captions load as English",
+      "passed": true
+    },
+    {
+      "check": "1440: captions are the existing repository caption asset",
+      "passed": true
+    },
+    {
+      "check": "1440: homepage exposes caption visibility control",
+      "passed": true
+    },
+    {
+      "check": "1440: caption toggle disables the existing track",
+      "passed": true
+    },
+    {
+      "check": "1440: keyboard toggle restores English captions",
+      "passed": true
+    },
+    {
+      "check": "1440: homepage full-screen stage and label agree",
+      "passed": true
+    },
+    {
+      "check": "1440: unplayable item remains labelled without play control",
+      "passed": true
+    },
+    {
+      "check": "1440: loading state is busy and prevents seek",
+      "passed": true
+    },
+    {
+      "check": "1440: library truthfully supplies no caption track absent from its contract",
+      "passed": true
+    },
+    {
+      "check": "1440: reverse Tab remains inside actual fullscreen element",
+      "passed": true
+    },
+    {
+      "check": "1440: media failure provides retry and no playing video",
+      "passed": true
+    },
+    {
+      "check": "1440: exit after playback retry returns original library control",
+      "passed": true
+    },
+    {
+      "check": "390: supplied homepage captions load as English",
+      "passed": true
+    },
+    {
+      "check": "390: captions are the existing repository caption asset",
+      "passed": true
+    },
+    {
+      "check": "390: homepage exposes caption visibility control",
+      "passed": true
+    },
+    {
+      "check": "390: caption toggle disables the existing track",
+      "passed": true
+    },
+    {
+      "check": "390: keyboard toggle restores English captions",
+      "passed": true
+    },
+    {
+      "check": "390: homepage full-screen stage and label agree",
+      "passed": true
+    },
+    {
+      "check": "390: unplayable item remains labelled without play control",
+      "passed": true
+    },
+    {
+      "check": "390: loading state is busy and prevents seek",
+      "passed": true
+    },
+    {
+      "check": "390: library truthfully supplies no caption track absent from its contract",
+      "passed": true
+    },
+    {
+      "check": "390: reverse Tab remains inside actual fullscreen element",
+      "passed": true
+    },
+    {
+      "check": "390: media failure provides retry and no playing video",
+      "passed": true
+    },
+    {
+      "check": "390: exit after playback retry returns original library control",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

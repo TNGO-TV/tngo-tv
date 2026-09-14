@@ -1,0 +1,10 @@
+/* Keep enlarged text inside the sports programming grid's available width. */
+.sportsDestination .sportsProgramming > div,
+.sportsDestination .programmingList article > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sportsDestination .programmingList article > span {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
