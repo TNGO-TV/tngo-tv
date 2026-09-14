@@ -1,0 +1,24 @@
+{
+  "observed": "2026-09-14",
+  "operation": "read-only systemctl --user show",
+  "timers": [
+    {
+      "name": "tngo-media-recovery.timer",
+      "loadState": "loaded",
+      "activeState": "active",
+      "subState": "waiting",
+      "unitFileState": "enabled",
+      "lastTrigger": "2026-09-14 19:10:02 SAST"
+    },
+    {
+      "name": "tngo-media-recovery-health.timer",
+      "loadState": "loaded",
+      "activeState": "active",
+      "subState": "waiting",
+      "unitFileState": "enabled",
+      "lastTrigger": "2026-09-14 19:10:02 SAST"
+    }
+  ],
+  "installedScriptsChanged": false,
+  "note": "Active timers alone do not establish successful job processing or alert delivery."
+}

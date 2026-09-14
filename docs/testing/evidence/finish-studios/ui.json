@@ -1,0 +1,45 @@
+{
+  "provenance": "Actual local client components; homepage/enquiry/partner/editorial/private-playback handlers use migrated SQLite; navigation/auth and artwork/recovery transport are fixtures; all external delivery blocked",
+  "results": [
+    {
+      "name": "Homepage confirmations reset when a different saved edition is reloaded",
+      "passed": true
+    },
+    {
+      "name": "Enquiries can retry an initial load failure in place",
+      "passed": true
+    },
+    {
+      "name": "Partner draft survives a failed refresh without replaying creation",
+      "passed": true
+    },
+    {
+      "name": "Enquiry conflict reloads the current revision before retry",
+      "passed": true
+    },
+    {
+      "name": "Private player fails safely and restores keyboard focus on close",
+      "passed": true
+    },
+    {
+      "name": "Media review saves and reloads a private editorial draft",
+      "passed": true
+    },
+    {
+      "name": "Channel Studio switches persisted channel data and opens appearance in planning mode",
+      "passed": true
+    },
+    {
+      "name": "Owner-only Studio pages display denied access without exposing records",
+      "passed": true
+    },
+    {
+      "name": "Artwork readiness excludes hidden artwork",
+      "passed": true
+    },
+    {
+      "name": "Processing retries a load failure and handles a busy recovery pass",
+      "passed": true
+    }
+  ]
+}

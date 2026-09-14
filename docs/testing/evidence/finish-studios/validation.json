@@ -1,0 +1,48 @@
+{
+  "baseline": "49b84525c00ff458186bf6206ef0a19895511541",
+  "site": {
+    "id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "hostedVersion": 81,
+    "deployedByThisTask": false
+  },
+  "runtime": "Node v22.22.1 Linux",
+  "cloudVerifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "siteIdentity": "passed",
+    "typecheck": "passed",
+    "lint": {
+      "errors": 0,
+      "warnings": 68
+    },
+    "productionBuild": "passed",
+    "tests": 429,
+    "passed": 429,
+    "failed": 0,
+    "logSha256": "2e95606a4c0ddc02179d9c02de5f4af0408e1d835105a31ae698ae7c68e43550"
+  },
+  "browser": {
+    "scenarios": 10,
+    "passed": 10,
+    "failed": 0,
+    "evidence": "ui.json",
+    "runtime": "Playwright Chromium, disk TMPDIR; isolated local HTTP server; external delivery blocked"
+  },
+  "newTransactionCases": 6,
+  "provenance": "Real handler/component source; migrated in-memory SQLite; auth principals and provider/signing responses are test substitutes. This is not hosted OAuth, real Stream encoding/playback or production D1 acceptance.",
+  "sourceSha256": {
+    "app/api/studio/channel-workspaces/route.ts": "cd09e22c0efcfea044b869cbc005ca6e7ff15ccd920647f84ad6f773e7ce5605",
+    "app/brand-studio/channel-appearance.tsx": "f8902e973cc9677e5fe2b46380bf0e50c51f5521e95572bb879f9fc7442f9843",
+    "app/studio/enquiries/page.tsx": "68341753f76f918f866c24cbd33d3851629e6209352ee2179823031abce86fa8",
+    "app/studio/homepage/page.tsx": "47ecd2833061fec841d23bc1fe2a400a8a85b1b0d5dfe1628ddf5a168d6d73ae",
+    "app/studio/partners/page.tsx": "c9ff138970b4e570637e7f944314e7134cfb5bd3823251cf8abf929dc85bce1b",
+    "scripts/media-recovery-health.mjs": "88c26db4762bfdd741170b1f419da8effa1dd3351975d5aa358e3a591e2c6838",
+    "tests/media-recovery-health.test.mjs": "98cf9b3a5aca54692d8d582434a1067f2c4c614dc71e2a0fbb4b8dfa55195e40",
+    "scripts/verify-studios-ui.mjs": "6f636c506f6cc297dd72cb99c9a3e61e57c7d00ecbd376a31962db338cc9a7fd",
+    "tests/helpers/studios-fixture.mjs": "47765fac90789da6aa10f8edfdb8a4e19b70ac61af8624e495c4fe774a3e50e6",
+    "tests/fixtures/studios/entry.tsx": "ec6a1586ad0d07419bbabaa191d5862d877ba3815be1f1ae91b275d0ed51e15b",
+    "tests/studios-finishing.integration.test.mjs": "f92fb5e77735e7b6ca9ac19615f3cd0bc2e7a2e30d35b7037da68c876fe3c367",
+    "scripts/check-studios-operations.mjs": "db74264a047ddd455240d21d824781e07aed58415e25b7a2b9078b99e6234ea0",
+    "ops/studios-operations.json": "e87e3635ebb2c38f955cba90cfd13b60085664bf3c2d899d471e3d598f6b2398"
+  }
+}
