@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./enquiries.css";
 
 type Enquiry = {
@@ -29,23 +29,33 @@ export default function BrandEnquiriesPage() {
   const [workingId, setWorkingId] = useState("");
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
+  const loadSequence = useRef(0);
 
   const load = useCallback(async () => {
+    const sequence = ++loadSequence.current;
     const query = filter ? `?status=${encodeURIComponent(filter)}` : "";
     const response = await fetch(`/api/studio/brand-enquiries${query}`, { cache: "no-store" });
     if (!response.ok) throw new Error("Brand enquiries could not be loaded.");
     const payload = (await response.json()) as { enquiries: Enquiry[] };
-    setEnquiries(payload.enquiries);
+    if (sequence === loadSequence.current) setEnquiries(payload.enquiries);
   }, [filter]);
 
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      void load()
-        .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Brand enquiries could not be loaded."))
-        .finally(() => setLoading(false));
-    });
-    return () => window.cancelAnimationFrame(frame);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    const sequence = loadSequence.current + 1;
+    try { await load(); }
+    catch (reason) {
+      if (sequence === loadSequence.current) setError(reason instanceof Error ? reason.message : "Brand enquiries could not be loaded.");
+    } finally {
+      if (sequence === loadSequence.current) setLoading(false);
+    }
   }, [load]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => { void refresh(); });
+    return () => { window.cancelAnimationFrame(frame); loadSequence.current += 1; };
+  }, [refresh]);
 
   async function changeStatus(enquiry: Enquiry, status: string) {
     setWorkingId(enquiry.id);
@@ -58,6 +68,10 @@ export default function BrandEnquiriesPage() {
       });
       if (!response.ok) {
         const payload = (await response.json()) as { message?: string };
+        if (response.status === 409) {
+          await load();
+          throw new Error("This enquiry changed. The latest status is loaded; review it before retrying.");
+        }
         throw new Error(payload.message ?? "The enquiry could not be updated.");
       }
       await load();
@@ -86,7 +100,8 @@ export default function BrandEnquiriesPage() {
       <div className="enquiryStudioMain">
         <header className="enquiryStudioHeader">
           <div><p>OPERATIONS ROOM · OFFICIAL CHANNELS</p><h1>Brand enquiries</h1></div>
-          <label>Status<select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="">All</option><option value="new">New</option><option value="reviewed">Reviewed</option><option value="forwarded">Forwarded</option><option value="closed">Closed</option><option value="spam">Spam</option></select></label>
+          <button type="button" disabled={loading || Boolean(workingId)} onClick={() => void refresh()}>Refresh enquiries</button>
+          <label>Status<select disabled={Boolean(workingId)} value={filter} onChange={(event) => setFilter(event.target.value)}><option value="">All</option><option value="new">New</option><option value="reviewed">Reviewed</option><option value="forwarded">Forwarded</option><option value="closed">Closed</option><option value="spam">Spam</option></select></label>
         </header>
 
         {error && <div className="enquiryStudioAlert" role="alert">{error}</div>}

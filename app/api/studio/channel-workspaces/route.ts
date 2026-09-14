@@ -76,6 +76,10 @@ export async function POST(request: Request) {
     return inputError("CHANNEL_WORKSPACE_JSON_INVALID", "Send valid channel details.");
   }
 
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return inputError("CHANNEL_WORKSPACE_JSON_INVALID", "Send channel details as a JSON object.");
+  }
+
   const name = typeof payload.name === "string" ? payload.name.trim().replace(/\s+/g, " ") : "";
   const slug = normalizeSlug(payload.slug || name);
   const description = typeof payload.description === "string" ? payload.description.trim() : "";

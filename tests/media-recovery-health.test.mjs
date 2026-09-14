@@ -5,9 +5,10 @@ const token = "a".repeat(64);
 const good = { recovery: { heartbeat: "recent" }, jobs: { processing: 1, stalled: 0, failed: 0, uncertainSubmissions: 0 }, checks: [] };
 
 test("heartbeat checks detect stale runs, failures and review stops without exposing job data", async () => {
-  for (const kind of ["healthy", "stale", "never_run", "failed", "attention"]) {
+  for (const kind of ["healthy", "stale", "never_run", "failed", "stalled", "attention"]) {
     const data = structuredClone(good);
     if (kind === "stale" || kind === "never_run") data.recovery.heartbeat = kind;
+    if (kind === "stalled") data.jobs.stalled = 1;
     if (kind === "failed") data.jobs.failed = 1;
     if (kind === "attention") data.checks.push({ outcome: "attention", jobId: "private-job" });
     const result = await checkRecoveryHealth({ token, fetchImpl: async (url, init) => {

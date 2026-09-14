@@ -17,7 +17,7 @@ export async function checkRecoveryHealth({ token, fetchImpl = fetch } = {}) {
   }
   if (!Array.isArray(data.checks)) throw new Error("Invalid recovery checks.");
   summary.attention = data.checks.filter((check) => check?.outcome === "attention").length;
-  summary.healthy = summary.heartbeat === "recent" && !summary.failed && !summary.uncertainSubmissions && !summary.attention;
+  summary.healthy = summary.heartbeat === "recent" && !summary.stalled && !summary.failed && !summary.uncertainSubmissions && !summary.attention;
   return summary;
 }
 
