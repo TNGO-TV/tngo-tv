@@ -327,6 +327,7 @@ export default function BrandStudioPage() {
   const [selectedSlug, setSelectedSlug] = useState("");
   const [data, setData] = useState<ChannelPayload>(emptyChannel);
   const [loadingSession, setLoadingSession] = useState(true);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
   const [loadingChannel, setLoadingChannel] = useState(false);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -350,9 +351,10 @@ export default function BrandStudioPage() {
   const [planTitle, setPlanTitle] = useState("");
   const [planDescription, setPlanDescription] = useState("");
 
-  const loadChannel = useCallback(async (slug: string, options: { silent?: boolean } = {}) => {
+  const loadChannel = useCallback(async (slug: string, options: { silent?: boolean; reportError?: boolean } = {}) => {
     if (!slug) return;
     const silent = options.silent === true;
+    if (options.reportError) setError("");
     const sequence = ++loadSequence.current;
     if (!silent) {
       setLoadingChannel(true);
@@ -371,8 +373,8 @@ export default function BrandStudioPage() {
       });
     } catch (reason) {
       if (sequence !== loadSequence.current) return;
-      if (!silent) {
-        setData(emptyChannel);
+      if (!silent) setData(emptyChannel);
+      if (!silent || options.reportError) {
         setError(reason instanceof Error ? reason.message : "This channel could not be loaded.");
       }
     } finally {
@@ -396,9 +398,12 @@ export default function BrandStudioPage() {
       .then((payload) => {
         if (!active) return;
         const channels = Array.isArray(payload.channels) ? payload.channels : [];
-        setSession({ ...payload, channels });
         const requested = new URLSearchParams(window.location.search).get("channel");
-        const firstSlug = channels.some((channel) => channel.slug === requested) ? String(requested) : channels[0]?.slug || "";
+        if (requested && !channels.some((channel) => channel.slug === requested)) {
+          throw new Error("This channel is not available to your account. Open your channel list or ask TNGO Operations to check access.");
+        }
+        setSession({ ...payload, channels });
+        const firstSlug = requested || channels[0]?.slug || "";
         setSelectedSlug(firstSlug);
       })
       .catch((reason: unknown) => {
@@ -410,7 +415,7 @@ export default function BrandStudioPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [sessionAttempt]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -748,7 +753,7 @@ export default function BrandStudioPage() {
   }
 
   if (!session || session.channels.length === 0) {
-    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><Link href="/">Return to TNGO TV</Link></main>;
+    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><button type="button" onClick={() => { setError(""); setLoadingSession(true); setSessionAttempt((attempt) => attempt + 1); }}>Retry Channel Studio</button><Link href="/channel-studio">Open your channel list</Link><Link href="/">Return to TNGO TV</Link></main>;
   }
 
   return (
@@ -835,7 +840,7 @@ export default function BrandStudioPage() {
             <div><p>CHANNEL LIBRARY</p><h2>Know what is ready before you plan.</h2></div>
             <div className="bsLibraryHeadActions">
               <span>{data.media.length} media item{data.media.length === 1 ? "" : "s"}</span>
-              <button type="button" onClick={() => void loadChannel(selectedSlug, { silent: true })}>Refresh status</button>
+              <button type="button" onClick={() => void loadChannel(selectedSlug, { silent: true, reportError: true })}>Refresh status</button>
             </div>
           </div>
           {loadingChannel ? <div className="bsEmpty">Loading the channel library…</div> : data.media.length === 0 ? (
@@ -1042,7 +1047,8 @@ export default function BrandStudioPage() {
               <dl className="bsPermissionList">
                 <div><dt>View channel</dt><dd>Allowed</dd></div>
                 <div><dt>Upload and edit</dt><dd>{canEdit ? "Allowed" : "Read only"}</dd></div>
-                <div><dt>Connections and team</dt><dd>{canAdminister ? "Allowed" : "Restricted"}</dd></div>
+                <div><dt>Manage connections</dt><dd>{canAdminister ? "Allowed" : "Restricted"}</dd></div>
+                <div><dt>Team membership</dt><dd>{session.isOwner ? "Allowed" : "Owner only"}</dd></div>
                 <div><dt>TNGO owner approval</dt><dd>{session.isOwner ? "Allowed" : "Separate"}</dd></div>
               </dl>
             </article>
