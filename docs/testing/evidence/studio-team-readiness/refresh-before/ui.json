@@ -1,0 +1,10 @@
+{
+  "provenance": "Actual local client components; homepage/enquiry/partner/editorial/private-playback handlers use migrated SQLite; navigation/auth and artwork/recovery transport are fixtures; all external delivery blocked",
+  "results": [
+    {
+      "name": "Manual channel refresh reports failure and can retry",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 1200ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n"
+    }
+  ]
+}

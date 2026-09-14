@@ -1,0 +1,38 @@
+{
+  "baseline": "bde42766c2b89f7dfe8d825784d4ae30fe6948c5",
+  "baselineVersion": 83,
+  "baselineTargetedTests": {
+    "passed": 56,
+    "failed": 0
+  },
+  "baselineBrowser": {
+    "passed": 10,
+    "failed": 0
+  },
+  "final": {
+    "identity": "passed",
+    "typecheck": "passed",
+    "lint": {
+      "errors": 0,
+      "warnings": 68
+    },
+    "build": "passed",
+    "tests": 435,
+    "passed": 435,
+    "failed": 0,
+    "browserScenarios": 14,
+    "browserPassed": 14
+  },
+  "runtime": "Node22.22.1 Linux; fresh npm run install:ci; Playwright Chromium with disk TMPDIR",
+  "interruption": "Initial verifier output/build interrupted by shared /tmp quota; full disk-backed rerun passed.",
+  "sourceSha256": {
+    "app/brand-studio/page.tsx": "45321a4d4e9be50023fe7cda441495ac985e3d069c9c46eae719f442eb575222",
+    "scripts/verify-studios-ui.mjs": "c821838bbee6822870afcd43a120cb4a416a7cae33db9459af0ad84696469483",
+    "tests/helpers/studios-fixture.mjs": "1c3794b17409144cd65dad84f80d1f9bd416c39d3d5ff6f5d3d8ff0e8c5c3183",
+    "tests/studio-team-roles.integration.test.mjs": "48dfbf0b7a973e1a079f742a05838c015aac7717a6d7421db709920b6a085691",
+    "scripts/stage-studio-health-update.mjs": "8b639a64c8868c7808a86fbfa81256802dd0fcf4f76c55122e07f606b7d99848",
+    "tests/studio-health-update.test.mjs": "8e36023e09993b95691fb0b12269fc16d89a74ed2125fbc5254dd7913b0c7ee9"
+  },
+  "verifierLogSha256": "1081e2217af5b561ba863b2533c49f12268c87256c027933c61d596c45c076d8",
+  "provenance": "Actual source components and migrated SQLite handlers; controlled fixture identities/provider responses. Actual role helpers tested through AsyncLocalStorage fixtures. Installer --apply tested only against temporary files, never installed services."
+}

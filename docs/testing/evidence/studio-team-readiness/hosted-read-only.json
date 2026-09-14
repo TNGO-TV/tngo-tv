@@ -1,0 +1,110 @@
+{
+  "baselineVersion": 83,
+  "health": {
+    "checkedAt": "2026-09-14T19:04:52.351Z",
+    "method": "GET",
+    "dedicatedMachineCredential": true,
+    "heartbeat": "recent",
+    "processing": 0,
+    "stalled": 0,
+    "failed": 0,
+    "uncertainSubmissions": 0,
+    "attention": 0,
+    "healthy": true
+  },
+  "timers": {
+    "observedLastTrigger": "2026-09-14 21:03:42 SAST",
+    "names": [
+      "tngo-media-recovery.timer",
+      "tngo-media-recovery-health.timer"
+    ],
+    "enabled": true,
+    "active": "waiting",
+    "services": {
+      "result": "success",
+      "exitCode": 0
+    }
+  },
+  "signedOut": {
+    "checkedAt": "2026-09-14T19:04:58.803Z",
+    "credentialsUsed": false,
+    "responses": [
+      {
+        "path": "/studio",
+        "status": 307,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      },
+      {
+        "path": "/channel-studio",
+        "status": 307,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      },
+      {
+        "path": "/api/brand-studio/session",
+        "status": 401,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      },
+      {
+        "path": "/api/studio/homepage",
+        "status": 401,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      },
+      {
+        "path": "/api/studio/brand-enquiries",
+        "status": 401,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      },
+      {
+        "path": "/api/studio/partner-messages",
+        "status": 401,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      },
+      {
+        "path": "/api/studio/media-recovery",
+        "status": 401,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      },
+      {
+        "path": "/api/studio/media-review",
+        "status": 403,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      },
+      {
+        "path": "/api/brand-studio/channels/pof-usa",
+        "status": 401,
+        "cacheControl": "private, no-store",
+        "age": null,
+        "cfCacheStatus": null
+      }
+    ]
+  },
+  "hostedNotPerformed": [
+    "owner/member real save/reload",
+    "member/wrong-channel session denial",
+    "nominated clip upload/resume/encode",
+    "exact-version real review/private playback",
+    "test clip public-catalogue absence",
+    "authenticated cross-user cache isolation",
+    "OAuth acceptance"
+  ],
+  "accountsCreated": 0,
+  "rolesGranted": 0,
+  "installedScriptChanged": false,
+  "productionMutations": false
+}
