@@ -1,0 +1,2 @@
+route,owner,scope,evidence,hosted_acceptance,next
+/api/studio/drive-migration,Studios & Operations,Advance preflight barrier consistency,Actual handler and migrated local SQLite; see validation JSON,Not established,"CP6-C-SO20 — documentation-only Drive-series closeout: consolidate stage acceptance and exact source evidence, reconcile the original five missing-handler routes, retain wider owner work and hosted/provider/publication gates. Reuse unchanged SO19 validation; do not manufacture another implementation checkpoint."

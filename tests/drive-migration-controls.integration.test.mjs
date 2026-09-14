@@ -738,3 +738,25 @@ test('attached archive checkpoint write failure retains evidence for retry',asyn
   const h=await archivedHarness(t);h.db.raw.exec("CREATE TRIGGER reject_archived BEFORE UPDATE ON drive_transfer_items WHEN NEW.status='archived_private' BEGIN SELECT RAISE(ABORT,'fixture write failure'); END");
   assert.equal((await h.post({action:'advance'})).status,200);assert.equal(item(h).status,'failed');assert.equal(item(h).sha256,'b'.repeat(64));assert.equal(item(h).hashed_bytes,100);
 });
+
+test('advance preflight barrier refuses unpinned or failed-before-upload items',async t=>{
+  for(const itemStatus of ['preflighted','failed']) {
+    const h=await harness(t,{itemStatus});assert.equal((await h.post({action:'advance'})).status,200);
+    assert.equal(h.run().status,'completed_with_errors');assert.equal(h.run().version,2);assert.equal(item(h).upload_id,null);assert.equal(item(h).lease_token,null);
+    const before=h.run();assert.equal((await h.post({action:'advance'})).status,200);assert.deepEqual(h.run(),before);
+  }
+});
+test('advance preflight barrier allows pending metadata checks without initializing uploads',async t=>{
+  const h=await preflightHarness(t);assert.equal((await h.post({action:'advance'})).status,200);
+  assert.equal(h.run().status,'running');assert.equal(item(h).status,'preflighted');assert.equal(item(h).upload_id,null);
+});
+test('advance preflight barrier rechecks pending items at the terminal write',async t=>{
+  const h=await harness(t,{itemStatus:'failed'});const prepare=h.db.prepare.bind(h.db);
+  h.db.prepare=sql=>{if(sql.includes("SET status = 'completed_with_errors'"))h.db.raw.exec("UPDATE drive_transfer_items SET status='waiting'");return prepare(sql);};
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(h.run().status,'running');assert.equal(h.run().version,1);assert.equal(h.run().completed_at,null);
+});
+test('advance preflight barrier respects a concurrent pause',async t=>{
+  const h=await harness(t,{itemStatus:'failed'});const prepare=h.db.prepare.bind(h.db);
+  h.db.prepare=sql=>{if(sql.includes("SET status = 'completed_with_errors'"))h.db.raw.exec("UPDATE drive_transfer_runs SET status='paused',version=version+1");return prepare(sql);};
+  assert.equal((await h.post({action:'advance'})).status,200);assert.equal(h.run().status,'paused');assert.equal(h.run().version,2);assert.equal(h.run().completed_at,null);
+});

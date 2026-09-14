@@ -497,6 +497,24 @@ async function advanceMigration(request: Request, actor: string) {
         SET status = 'completed_with_errors', completed_at = ?,
             last_checkpoint_at = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND status = 'running'
+          AND NOT EXISTS (
+            SELECT 1 FROM drive_transfer_items
+            WHERE run_id = drive_transfer_runs.id AND status = 'waiting'
+          )
+          AND (
+            EXISTS (
+              SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id
+                AND (source_snapshot_sha256 IS NULL OR source_revision_id IS NULL OR source_content_sha256 IS NULL)
+            )
+            OR (
+              NOT EXISTS (
+                SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id AND upload_id IS NOT NULL
+              )
+              AND EXISTS (
+                SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id AND status = 'failed'
+              )
+            )
+          )
       `)
       .bind(now, now, now, FOUNDING_DRIVE_RUN_ID)
       .run();
