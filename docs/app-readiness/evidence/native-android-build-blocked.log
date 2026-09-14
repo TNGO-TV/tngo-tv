@@ -1,0 +1,7 @@
+Failed to resolve the Android SDK path. Default install location not found: /home/ammosync/Android/Sdk. Use ANDROID_HOME to set the Android SDK location.
+Failed to resolve the Android SDK path. Default install location not found: /home/ammosync/Android/Sdk. Use ANDROID_HOME to set the Android SDK location.
+Error: spawn adb ENOENT
+Error: spawn adb ENOENT
+    at ChildProcess._handle.onexit (node:internal/child_process:285:19)
+    at onErrorNT (node:internal/child_process:483:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)

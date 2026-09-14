@@ -1,0 +1,27 @@
+
+> tngo-mobile@0.1.0 export
+> expo export --platform ios --platform android
+
+Starting Metro Bundler
+
+iOS Bundled 4721ms index.ts (829 modules)
+Android Bundled 8627ms index.ts (822 modules)
+
+› Assets (25):
+assets/system-test.mp4 (67KB)
+node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.png (653B)
+node_modules/@react-navigation/elements/lib/module/assets/back-icon.png (8 variations | 359B)
+node_modules/@react-navigation/elements/lib/module/assets/clear-icon.png (4 variations | 425B)
+node_modules/@react-navigation/elements/lib/module/assets/close-icon.png (4 variations | 235B)
+node_modules/@react-navigation/elements/lib/module/assets/search-icon.png (7 variations | 592B)
+
+› ios bundles (1):
+_expo/static/js/ios/index-f009d387866bb3bbe120a98277522937.hbc (2MB)
+
+› android bundles (1):
+_expo/static/js/android/index-ea04f97a69461e97d4b6a492657c4bf9.hbc (2MB)
+
+› Files (1):
+metadata.json (2.4KB)
+
+Exported: dist

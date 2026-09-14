@@ -1,0 +1,74 @@
+{
+  "date": "2026-09-14",
+  "dependencies": [
+    {
+      "name": "@clerk/expo",
+      "version": "4.6.6"
+    },
+    {
+      "name": "@react-navigation/native",
+      "version": "7.3.18"
+    },
+    {
+      "name": "@react-navigation/native-stack",
+      "version": "7.18.10"
+    },
+    {
+      "name": "expo",
+      "version": "56.0.21"
+    },
+    {
+      "name": "expo-auth-session",
+      "version": "56.0.18"
+    },
+    {
+      "name": "expo-dev-client",
+      "version": "56.0.26"
+    },
+    {
+      "name": "expo-network",
+      "version": "56.0.5"
+    },
+    {
+      "name": "expo-secure-store",
+      "version": "56.0.4"
+    },
+    {
+      "name": "expo-system-ui",
+      "version": "56.0.5"
+    },
+    {
+      "name": "expo-video",
+      "version": "56.1.4"
+    },
+    {
+      "name": "expo-web-browser",
+      "version": "56.0.6"
+    },
+    {
+      "name": "react",
+      "version": "19.2.3"
+    },
+    {
+      "name": "react-dom",
+      "version": "19.2.3"
+    },
+    {
+      "name": "react-native",
+      "version": "0.85.3"
+    },
+    {
+      "name": "react-native-safe-area-context",
+      "version": "5.7.0"
+    },
+    {
+      "name": "react-native-screens",
+      "version": "4.26.2"
+    }
+  ],
+  "typescript": "6.0.3",
+  "mode": "fixture",
+  "nativeBinaryBuilt": false,
+  "signing": false,
+  "physical": false
+}

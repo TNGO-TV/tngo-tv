@@ -45,3 +45,9 @@ next-env.d.ts
 # Local Cloudflare authentication settings; never commit credentials.
 .dev.vars
 .dev.vars.*
+
+mobile/node_modules/
+mobile/dist/
+mobile/.expo/
+mobile/ios/
+mobile/android/
