@@ -1,0 +1,145 @@
+{
+  "provenance": "Actual Course Studio and Marketing UI; synthetic session/create/open APIs with in-memory reload. All requests intercepted; no real opportunity publication, brand assignment/reservation/activation, provider or auth acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "check": "marketing role owner",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "marketing role brand_admin",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "marketing role brand_editor",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "marketing role brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "populated lifecycle controls",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "empty and invalid create controls do not mutate",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "open rejection 403 retains draft and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "open rejection 409 retains draft and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "open rejection 503 retains draft and retry key",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "opening locks other opening controls",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "synthetic opening reloads open status without assigning a brand",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "private create success presented_by",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "private create success sponsorship",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "private create success resource_offer",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "marketing role owner",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "marketing role brand_admin",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "marketing role brand_editor",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "marketing role brand_viewer",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "populated lifecycle controls",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "empty and invalid create controls do not mutate",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "open rejection 403 retains draft and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "open rejection 409 retains draft and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "open rejection 503 retains draft and retry key",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "opening locks other opening controls",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "synthetic opening reloads open status without assigning a brand",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "private create success presented_by",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "private create success sponsorship",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "private create success resource_offer",
+      "passed": true
+    }
+  ]
+}

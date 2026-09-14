@@ -32,6 +32,7 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | AA15 | Review-Recovery UI | AA15 review/recovery/attachment control fixtures passed; no real decision or recovery | 56 browser observations and 49 test files passed; hosted gates remain open |
 | AA16 | Candidate consolidation | AA9–AA15 evidence and integration/hosted gates reconciled | 49 routes verified against source; docs-only reuse of AA15 verifier; AA17/AA18 next |
 | AA17 | Accounts UI | AA17 22 inventory UI checks; malformed-response and stale reset-guidance fixes | 22 browser observations and 49 test files passed; hosted gates remain open |
+| AA18 | Marketing UI | AA18 28 Marketing role/lifecycle/private-create/opening-retry UI checks | 28 browser observations and 49 test files passed; hosted gates remain open |
 
 ## Rules for each task
 
