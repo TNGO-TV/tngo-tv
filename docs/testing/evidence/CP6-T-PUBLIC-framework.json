@@ -1,0 +1,93 @@
+{
+  "name": "CP6-T-PUBLIC",
+  "observedAt": "2026-09-14T00:05:14.712Z",
+  "sourceCommit": "d5d17e99696b48940c73a1e59018591db56531a0",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440 unknown: not-found and outage remain distinct",
+      "passed": true
+    },
+    {
+      "check": "1440 unknown: fallback retains review noindex with recorded response status",
+      "passed": true,
+      "status": 404,
+      "robots": "noindex"
+    },
+    {
+      "check": "1440 unknown: recovery navigates directory to eligible brand without stale fallback",
+      "passed": true
+    },
+    {
+      "check": "1440 ineligible: not-found and outage remain distinct",
+      "passed": true
+    },
+    {
+      "check": "1440 ineligible: fallback retains review noindex with recorded response status",
+      "passed": true,
+      "status": 404,
+      "robots": "noindex"
+    },
+    {
+      "check": "1440 ineligible: recovery navigates directory to eligible brand without stale fallback",
+      "passed": true
+    },
+    {
+      "check": "1440 outage: not-found and outage remain distinct",
+      "passed": true
+    },
+    {
+      "check": "1440 outage: fallback retains review noindex with recorded response status",
+      "passed": true,
+      "status": 200,
+      "robots": "noindex, nofollow, nocache"
+    },
+    {
+      "check": "1440 outage: recovery navigates directory to eligible brand without stale fallback",
+      "passed": true
+    },
+    {
+      "check": "390 unknown: not-found and outage remain distinct",
+      "passed": true
+    },
+    {
+      "check": "390 unknown: fallback retains review noindex with recorded response status",
+      "passed": true,
+      "status": 404,
+      "robots": "noindex"
+    },
+    {
+      "check": "390 unknown: recovery navigates directory to eligible brand without stale fallback",
+      "passed": true
+    },
+    {
+      "check": "390 ineligible: not-found and outage remain distinct",
+      "passed": true
+    },
+    {
+      "check": "390 ineligible: fallback retains review noindex with recorded response status",
+      "passed": true,
+      "status": 404,
+      "robots": "noindex"
+    },
+    {
+      "check": "390 ineligible: recovery navigates directory to eligible brand without stale fallback",
+      "passed": true
+    },
+    {
+      "check": "390 outage: not-found and outage remain distinct",
+      "passed": true
+    },
+    {
+      "check": "390 outage: fallback retains review noindex with recorded response status",
+      "passed": true,
+      "status": 200,
+      "robots": "noindex, nofollow, nocache"
+    },
+    {
+      "check": "390 outage: recovery navigates directory to eligible brand without stale fallback",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

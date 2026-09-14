@@ -1,0 +1,22 @@
+{
+  "checkpoint": "CP6-R-PUBLIC",
+  "observedAt": "2026-09-14T00:02:37.267360+00:00",
+  "baselineCommit": "48537330f15f2d71a5f3036866e39ed90525a906",
+  "checks": 14,
+  "passed": 14,
+  "failed": 0,
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "sourceSha256": {
+    "scripts/acceptance/directory-framework.mjs": "9b76c4a36a49b5845a9c050bddde44f61eb5d2eb2742dfaea46c5a77a2be3d29",
+    "scripts/acceptance/support/public-framework.mjs": "c09b701387db89293792338af241631b977967133a294302981dfe5f89002fc3",
+    "app/manufacturers/page.tsx": "588d3c7776b8a4e42c6c1277f6b1b3d180abd69b5aaad2d8cac428cb4f63178d",
+    "app/manufacturers/layout.tsx": "50720c2d6312cf217ae48fa6dbf1857c9c8fe1b3a67b8ca2bf6bfe36155a3d36",
+    "app/discovery-filter.tsx": "76317d424761e277505af2261416bdf3c3f7878581a84f9e07532a1664bf30d9"
+  },
+  "lint": "passed",
+  "applicationChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false,
+  "notes": [],
+  "fullVerifier": "Not rerun: application source unchanged; previous full-verifier evidence remains historical, not new combined/deployed acceptance."
+}

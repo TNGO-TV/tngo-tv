@@ -56,6 +56,22 @@ Target: internal and external invited testing on 14 September 2026. 08:00 SAST i
 | AA17 | Accounts UI | AA17 22 inventory UI checks; malformed-response and stale reset-guidance fixes | 22 browser observations and 49 test files passed; hosted gates remain open |
 | AA18 | Marketing UI | AA18 28 Marketing role/lifecycle/private-create/opening-retry UI checks | 28 browser observations and 49 test files passed; hosted gates remain open |
 
+| CP6-P-PUBLIC | H06 full-framework brand error/retry | 16 local HTTP/RSC checks passed for page/metadata faults and persistent/recovered keyboard retry at 1440/390px; no source fix needed | Local framework acceptance complete; Worker/hosted/device/provider limits remain |
+
+| CP6-Q-PUBLIC | Full-framework Watch recovery | 12 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
+
+Owner additionally authorized CP6-Q/R/S/T/U-PUBLIC as five consecutive checkpoints in one task, each with a separate commit/handoff.
+
+| CP6-R-PUBLIC | Full-framework brand-directory recovery | 14 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
+
+| CP6-S-PUBLIC | Full-framework Hardy navigation and retry | 14 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
+
+| CP6-T-PUBLIC | Full-framework unavailable-brand recovery | 18 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
+
+| CP6-U-PUBLIC | Full-framework public metadata responses | 20 full-framework checks and lint passed; application source unchanged | Local acceptance complete; hosted/provider/device limits retained |
+
+| CP6-V-PUBLIC | Repeated full-framework player focus | 38 checks passed; 12 close cycles restore trigger, 9 immediate samples precede restoration; original CP6-I evidence retained | Local focus acceptance complete; physical/hosted/provider limits remain |
+
 ## Rules for each task
 
 1. Read `AGENTS.md`, this register and the immediately preceding handoff. Consult specific plan sections/files as needed; do not reread the entire task history or all old evidence.

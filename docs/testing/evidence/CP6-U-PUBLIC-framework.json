@@ -1,0 +1,149 @@
+{
+  "name": "CP6-U-PUBLIC",
+  "observedAt": "2026-09-14T00:07:22.070Z",
+  "sourceCommit": "2e2e57176f0a8e01c422a1f31be39870fcd441fd",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "/: server HTML emits one intended canonical",
+      "passed": true,
+      "status": 200,
+      "canonical": [
+        "https://tngotv.com/"
+      ]
+    },
+    {
+      "check": "/: server title/description and review noindex survive routing",
+      "passed": true,
+      "title": "TNGO TV \u2014 Independent Firearms Media",
+      "robots": "noindex, nofollow, nocache",
+      "workerRobotsHeader": null
+    },
+    {
+      "check": "/watch: server HTML emits one intended canonical",
+      "passed": true,
+      "status": 200,
+      "canonical": [
+        "https://tngotv.com/watch"
+      ]
+    },
+    {
+      "check": "/watch: server title/description and review noindex survive routing",
+      "passed": true,
+      "title": "Watch Films | TNGO TV",
+      "robots": "noindex, nofollow, nocache",
+      "workerRobotsHeader": null
+    },
+    {
+      "check": "/watch?channel=hardy-rifles&utm_source=fixture: server HTML emits one intended canonical",
+      "passed": true,
+      "status": 200,
+      "canonical": [
+        "https://tngotv.com/watch"
+      ]
+    },
+    {
+      "check": "/watch?channel=hardy-rifles&utm_source=fixture: server title/description and review noindex survive routing",
+      "passed": true,
+      "title": "Watch Films | TNGO TV",
+      "robots": "noindex, nofollow, nocache",
+      "workerRobotsHeader": null
+    },
+    {
+      "check": "/creators: server HTML emits one intended canonical",
+      "passed": true,
+      "status": 200,
+      "canonical": [
+        "https://tngotv.com/creators"
+      ]
+    },
+    {
+      "check": "/creators: server title/description and review noindex survive routing",
+      "passed": true,
+      "title": "Creators & Studio | TNGO TV",
+      "robots": "noindex, nofollow, nocache",
+      "workerRobotsHeader": null
+    },
+    {
+      "check": "/shooting-sports: server HTML emits one intended canonical",
+      "passed": true,
+      "status": 200,
+      "canonical": [
+        "https://tngotv.com/shooting-sports"
+      ]
+    },
+    {
+      "check": "/shooting-sports: server title/description and review noindex survive routing",
+      "passed": true,
+      "title": "Shooting Sports | TNGO TV",
+      "robots": "noindex, nofollow, nocache",
+      "workerRobotsHeader": null
+    },
+    {
+      "check": "/manufacturers: server HTML emits one intended canonical",
+      "passed": true,
+      "status": 200,
+      "canonical": [
+        "https://tngotv.com/manufacturers"
+      ]
+    },
+    {
+      "check": "/manufacturers: server title/description and review noindex survive routing",
+      "passed": true,
+      "title": "The Brands Channel | TNGO TV",
+      "robots": "noindex, nofollow, nocache",
+      "workerRobotsHeader": null
+    },
+    {
+      "check": "/manufacturers/archon-firearms: server HTML emits one intended canonical",
+      "passed": true,
+      "status": 200,
+      "canonical": [
+        "https://tngotv.com/manufacturers/archon-firearms"
+      ]
+    },
+    {
+      "check": "/manufacturers/archon-firearms: server title/description and review noindex survive routing",
+      "passed": true,
+      "title": "Archon Firearms Official Channel | TNGO TV",
+      "robots": "noindex, nofollow, nocache",
+      "workerRobotsHeader": null
+    },
+    {
+      "check": "/manufacturers/hardy-rifles: server HTML emits one intended canonical",
+      "passed": true,
+      "status": 200,
+      "canonical": [
+        "https://tngotv.com/manufacturers/hardy-rifles"
+      ]
+    },
+    {
+      "check": "/manufacturers/hardy-rifles: server title/description and review noindex survive routing",
+      "passed": true,
+      "title": "Hardy Rifles Official Channel | TNGO TV",
+      "robots": "noindex, nofollow, nocache",
+      "workerRobotsHeader": null
+    },
+    {
+      "check": "Sitemap HTTP returns XML with unique canonical destinations",
+      "passed": true,
+      "status": 200,
+      "urlCount": 12
+    },
+    {
+      "check": "Sitemap includes supplied public fixture and excludes private workflows",
+      "passed": true
+    },
+    {
+      "check": "Robots HTTP response retains canonical sitemap and private workflow exclusions",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "Sitemap eligibility outage is an HTTP failure, not fabricated discovery XML",
+      "passed": true,
+      "status": 500
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,65 @@
+{
+  "name": "CP6-R-PUBLIC",
+  "observedAt": "2026-09-14T00:02:12.422Z",
+  "sourceCommit": "48537330f15f2d71a5f3036866e39ed90525a906",
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "results": [
+    {
+      "check": "1440: directory outage has retry without misleading search",
+      "passed": true
+    },
+    {
+      "check": "1440: retry restores eligible directory",
+      "passed": true
+    },
+    {
+      "check": "1440: case and whitespace search finds intended brand",
+      "passed": true
+    },
+    {
+      "check": "1440: no-match state differs from empty catalogue",
+      "passed": true
+    },
+    {
+      "check": "1440: clearing search restores all eligible cards",
+      "passed": true
+    },
+    {
+      "check": "1440: empty inventory has honest state without filters",
+      "passed": true
+    },
+    {
+      "check": "1440: empty-directory recovery navigates to Watch",
+      "passed": true
+    },
+    {
+      "check": "390: directory outage has retry without misleading search",
+      "passed": true
+    },
+    {
+      "check": "390: retry restores eligible directory",
+      "passed": true
+    },
+    {
+      "check": "390: case and whitespace search finds intended brand",
+      "passed": true
+    },
+    {
+      "check": "390: no-match state differs from empty catalogue",
+      "passed": true
+    },
+    {
+      "check": "390: clearing search restores all eligible cards",
+      "passed": true
+    },
+    {
+      "check": "390: empty inventory has honest state without filters",
+      "passed": true
+    },
+    {
+      "check": "390: empty-directory recovery navigates to Watch",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

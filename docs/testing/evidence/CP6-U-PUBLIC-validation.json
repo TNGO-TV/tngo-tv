@@ -1,0 +1,49 @@
+{
+  "checkpoint": "CP6-U-PUBLIC",
+  "observedAt": "2026-09-14T00:08:37.654161+00:00",
+  "baselineCommit": "2e2e57176f0a8e01c422a1f31be39870fcd441fd",
+  "checks": 20,
+  "passed": 20,
+  "failed": 0,
+  "provenance": "Full local Vinext HTTP/RSC dev routing with actual app pages/layouts/client components; test-only catalogue and media fixtures; empty Cloudflare env; API responses stubbed; external browser requests blocked. Not hosted Worker, provider or physical-device acceptance.",
+  "sourceSha256": {
+    "scripts/acceptance/metadata-framework.mjs": "cd7058d026155aee571a202ff1884041e49ca9893d3ed28dee2167ee5eb17c18",
+    "scripts/acceptance/support/public-framework.mjs": "20e8f9cc0f408dce146b05fa2d302eade45ca5d5bf22cf270caeafd499c6e45e",
+    "app/page.tsx": "95cdff4305ff9df3710e4649abf80637bdb76ae39dc633a87ef228e5f6c9c6a1",
+    "app/watch/page.tsx": "6bc660c8d819c2701c15f7cfc5cda752a7b2407097dce1868371ed93a297ade7",
+    "app/creators/page.tsx": "2abc5b472c5a3205e31c0d4b894308e8c6c6caea75570137f05cf2343369c8e6",
+    "app/shooting-sports/page.tsx": "08401c07c86a2e4f67986727793ee8dc239086daf02026201f3cc0456eaa7e59",
+    "app/manufacturers/page.tsx": "588d3c7776b8a4e42c6c1277f6b1b3d180abd69b5aaad2d8cac428cb4f63178d",
+    "app/manufacturers/[slug]/page.tsx": "f0a6934dd25258d3dcf57ed714a626c09d95e43eb45502adb4a0d9105aea3287",
+    "app/manufacturers/hardy-rifles/layout.tsx": "6bb9fe4c0aa5c754bf49a65323e534a8cbb81a61f7b69254a4a567b784d52fd7",
+    "app/layout.tsx": "f2a753b35db243dd3e79d4cac39c2773134daf27570ccff13fcabd58c2eedd94",
+    "app/sitemap.ts": "dc8430a00aa10b2185a0a1158eecbfb437e119602132a978d61a1bf2749e8dd8",
+    "app/robots.ts": "d36e3822a1693212afee3a2215492dcc5e094f0daaac2613311671dabc994586",
+    "package-lock.json": "1b10a677408d66ed9aa52fae98bf97be48681a3962de9a5820324cf140d6de8c"
+  },
+  "lint": "passed",
+  "applicationChanges": false,
+  "deploymentPerformed": false,
+  "productionWrites": false,
+  "notes": [],
+  "fullVerifier": "Not rerun: application source unchanged; previous full-verifier evidence remains historical, not new combined/deployed acceptance.",
+  "fiveCheckpointSummary": {
+    "commitsBeforeU": [
+      "4853733",
+      "97025cb",
+      "d5d17e9",
+      "2e2e571"
+    ],
+    "checksByCheckpoint": {
+      "Q": 12,
+      "R": 14,
+      "S": 14,
+      "T": 18,
+      "U": 20
+    },
+    "totalPass": 78,
+    "browserPageErrors": 0,
+    "applicationDiffFrom48e57af": "empty for app/lib/db/drizzle/worker/package.json/package-lock.json/.openai/hosting.json",
+    "runs": "Each recorded on its checkpoint source; U only adds an optional harness transform callback, leaving older scenarios default behavior unchanged"
+  }
+}

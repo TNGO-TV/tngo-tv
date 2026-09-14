@@ -1,0 +1,115 @@
+{
+  "observedAt": "2026-09-13T23:37:35.413Z",
+  "provenance": "Actual app routes/layouts/error boundary through local Vinext HTTP/RSC dev server; page/metadata faults injected by test-only Vite transform; fixture catalogue and empty Cloudflare env; API requests stubbed; external browser requests blocked; not deployed Worker/provider/physical-device acceptance",
+  "results": [
+    {
+      "width": 1440,
+      "phase": "page",
+      "check": "Full framework renders owned error boundary",
+      "passed": true,
+      "status": 200,
+      "title": "TNGO TV — Independent Firearms Media"
+    },
+    {
+      "width": 1440,
+      "phase": "page",
+      "check": "Error is distinct and hides diagnostics",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "phase": "page",
+      "check": "Persistent fault retains usable retry on same URL",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "phase": "page",
+      "check": "Keyboard retry recovers via a fresh document preserving URL",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "width": 1440,
+      "phase": "metadata",
+      "check": "Full framework renders owned error boundary",
+      "passed": true,
+      "status": 200,
+      "title": "TNGO TV — Independent Firearms Media"
+    },
+    {
+      "width": 1440,
+      "phase": "metadata",
+      "check": "Error is distinct and hides diagnostics",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "phase": "metadata",
+      "check": "Persistent fault retains usable retry on same URL",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "phase": "metadata",
+      "check": "Keyboard retry recovers via a fresh document preserving URL",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "width": 390,
+      "phase": "page",
+      "check": "Full framework renders owned error boundary",
+      "passed": true,
+      "status": 200,
+      "title": "TNGO TV — Independent Firearms Media"
+    },
+    {
+      "width": 390,
+      "phase": "page",
+      "check": "Error is distinct and hides diagnostics",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "phase": "page",
+      "check": "Persistent fault retains usable retry on same URL",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "phase": "page",
+      "check": "Keyboard retry recovers via a fresh document preserving URL",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "width": 390,
+      "phase": "metadata",
+      "check": "Full framework renders owned error boundary",
+      "passed": true,
+      "status": 200,
+      "title": "TNGO TV — Independent Firearms Media"
+    },
+    {
+      "width": 390,
+      "phase": "metadata",
+      "check": "Error is distinct and hides diagnostics",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "phase": "metadata",
+      "check": "Persistent fault retains usable retry on same URL",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "phase": "metadata",
+      "check": "Keyboard retry recovers via a fresh document preserving URL",
+      "passed": true,
+      "status": 200
+    }
+  ],
+  "errors": []
+}
