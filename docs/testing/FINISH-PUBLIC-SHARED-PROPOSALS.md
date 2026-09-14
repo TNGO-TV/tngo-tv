@@ -18,3 +18,5 @@ These proposals do not authorize edits to shared files, production content, prov
    - Academy/course buyer/refund and account terms: Academy/legal owner, with Central integration; Public must not invent those policies or payment promises.
 
 Review noindex, canonical metadata and official/editorial disclosures remain in place. No real messages or enquiries were sent to test links. These decisions remain open until their owners supply approval or evidence; elapsed time is not approval.
+
+6. **Homepage layout-shift signal — Central.** Bounded local development observations summed 0.657–0.843 desktop / 0.716 mobile layout-shift entries on `/`. These are not session-window production CLS or a proven regression; local dev styling/hydration and concurrent verification can affect results. Inspect built-worker style delivery and media/header space reservation in a disposable or read-only bounded candidate check before public performance sign-off. Keep this separate from the reproduced 422px enlarged-text overflow. Full per-navigation data is saved in the presentation report.
