@@ -1,0 +1,2 @@
+route,owner,scope,evidence,hosted_acceptance,next
+/api/studio/drive-migration,Studios & Operations,Archive identity transaction consistency,Actual handler and migrated local SQLite; see validation JSON,Not established,"CP6-C-SO16 — attachTransferItem adapter and rights-hold checkpoint: success, errors, missing evidence, stale lease and checkpoint-write failure using synthetic attachment responses. No actual attachment or publication; validate and commit separately."

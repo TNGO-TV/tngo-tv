@@ -1,0 +1,40 @@
+{
+  "checkpoint": "CP6-C-SO9",
+  "baseline_commit": "0c09738f1c68b069b96726b9eec4036794f0d512",
+  "site": {
+    "provenance": "Read-only Sites get_site at three-checkpoint task start",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78
+  },
+  "environment": {
+    "node": "22.22.1 Linux",
+    "dependencies": "Existing locked installation; package files unchanged",
+    "provenance": "Actual POST and preflight persistence with all migrations in SQLite and serialized transactional D1 batches. Real assertDriveMetadataMatches, exclusion/video acceptance, SHA-256 source snapshot and orientation helpers. Synthetic metadata and token responses; no HTTP, Google, storage or media calls. Identity/configuration/canonical preflight remain substituted. Dimensions belong only to the synthetic fixture."
+  },
+  "findings": "Fixed SO9-F01 (P2): source preflight updated official media dimensions/orientation even when its item update was rejected because a lease had been replaced or a pinned snapshot conflicted. The media update now requires the same lease, preflighted state, no upload and matching accepted source snapshot/revision/hash. Added six actual-handler tests: valid pins/dimensions/private policy; invalid identity/checksum/excluded metadata; conflicting pins; replaced lease; audit rollback; absent dimensions preserve existing portrait labels.",
+  "focused": "Before fix 39 tests: 37 passed, 2 failed. After fix all 39 passed.",
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed with existing warnings",
+    "production_build": "passed with existing warnings",
+    "tests": 331,
+    "passed": 331,
+    "failed": 0,
+    "log_sha256": "e093adb8df5f8fcd76afda5c90a8977057b084f53b6d38114ccd51d4a122457f"
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "b7b8900d730ed668b763b996290fbfcf66d5bacddc02cfb2c9f73e7a213b8c76",
+    "tests/drive-migration-controls.integration.test.mjs": "4d081f94d2d266c919dac65bc301f423a49aacfe01d74f03d0f7f8aed355cf04"
+  },
+  "source_boundary": "preflightTransferItem official_channel_media UPDATE eligibility and bindings only; tests/drive-migration-controls.integration.test.mjs and checkpoint documents",
+  "limitations": "Hosted D1/session/provider acceptance remains open. This checkpoint verifies local metadata pinning and persistence, not real media bytes, multipart initialization/resumption, full archive hashing or publication. Existing successful transfer and finalization branches retain prior evidence. Existing SO8 limits on connection reauthorization helper and in-flight cancellation remain.",
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "imports_restarted": false,
+  "publication": false,
+  "external_messages": false
+}

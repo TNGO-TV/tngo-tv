@@ -1,0 +1,37 @@
+{
+  "checkpoint": "CP6-C-SO20",
+  "baseline_commit": "9096fe8c399e0ea03747932925cda3054b1b8bd7",
+  "documentation_only": true,
+  "validated_source_unchanged": true,
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "38810f61047a0b4990c83be080fe2203cb8bf8236c528638a0bf7602beb59af3",
+    "tests/drive-migration-controls.integration.test.mjs": "7cc4189f74ac2b1af0c838d05192f74dfc0e530851610f7058fd71ed244f94a3"
+  },
+  "reused_verifier": "CP6-C-SO19-validation.json",
+  "tests_passed": 386,
+  "control_tests_passed": 94,
+  "site_read_only": {
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "latest_version_number": 79
+  },
+  "stage_rows": 16,
+  "owner_route_rows": 78,
+  "updated_route_rows": 6,
+  "updated_routes": [
+    "/api/studio/drive-migration/oauth/callback",
+    "/api/studio/drive-migration/oauth/start",
+    "/api/studio/drive-migration",
+    "/api/studio/media-processing/[jobId]/reconcile",
+    "/api/studio/media-uploads/[uploadId]/parts/[partNumber]",
+    "/api/studio/media-uploads/[uploadId]"
+  ],
+  "unchanged_inherited_route_rows": 72,
+  "scope": "Current local Drive stage acceptance sequence; not entire owner register",
+  "hosted_acceptance_closed": false,
+  "broader_product_work_closed": false,
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "publication": false,
+  "external_messages": false
+}

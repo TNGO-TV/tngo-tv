@@ -1,0 +1,40 @@
+{
+  "checkpoint": "CP6-C-SO12",
+  "baseline_commit": "c21a2db141e27b778f954262b5e29bb25f3fdc2d",
+  "site": {
+    "provenance": "Read-only Sites get_site at three-checkpoint task start",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78
+  },
+  "environment": {
+    "node": "22.22.1 Linux",
+    "dependencies": "Existing locked installation; package files unchanged",
+    "provenance": "Actual POST/transferOnePart and migrated local SQLite; real source/hash/range-length helpers. Synthetic 100-byte buffers, metadata and acceptMediaPart responses. No Google/R2/Stream calls or real media. Existing multipart handler suites remain in full verification; this is adapter boundary evidence, not storage delivery acceptance."
+  },
+  "findings": "Fixed SO12-F01 (P2): a successful part response could report zero, fractional or coerced progress and persist an inconsistent transfer checkpoint; out-of-range values instead caused a generic SQL failure. Supplied progress must now be a safe integer equal to the accepted contiguous range end, otherwise the item receives retryable DRIVE_PIPELINE_RESPONSE_INVALID without changing its byte checkpoint. Existing absent/null progress fallback is preserved. Seven tests cover exact pinned range/binary request, next-part offset/final short range, partial progress, malformed totals, lease replacement, source drift/noncontiguous manifests and adapter rejection.",
+  "focused": "Before fix 56 controls: 55 passed, one failed. The zero-progress case demonstrated accepted inconsistent state; an earlier out-of-range first case demonstrated generic SQL-error handling. After fix all 56 passed. Full verifier passed.",
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed with existing warnings",
+    "production_build": "passed with existing warnings",
+    "tests": 348,
+    "passed": 348,
+    "failed": 0,
+    "log_sha256": "f628c099d535fa6f13ff832dffada8071955392c98c83129e37bb9a2e548ff17"
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "b0ac3973aa3ba0945d5036f15caeb3a303a2a5deca8afd67d9cc2f8c8d490bd1",
+    "tests/drive-migration-controls.integration.test.mjs": "fa7c45aec2eb37447b683cc61fc496afa5570562eab39dd620e1e5028eb5f8c2"
+  },
+  "source_boundary": "transferOnePart response-progress validation only; control integration tests and checkpoint documents. Successful valid response/request shapes unchanged; malformed or inconsistent adapter totals now fail with the existing pipeline-invalid code.",
+  "limitations": "No hosted D1/session/provider acceptance, real media hashes or real range delivery. An accepted provider part may already exist when checkpoint validation or lease ownership fails; reconciliation/retry uses existing manifest behavior. Completion, archive verification and attachment retain prior evidence and were not executed here.",
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "imports_restarted": false,
+  "publication": false,
+  "external_messages": false
+}

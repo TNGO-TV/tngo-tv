@@ -1,0 +1,2 @@
+route,owner,scope,evidence,hosted_acceptance,next
+/api/studio/drive-migration,Studios & Operations,Start-ledger initialization acceptance,Actual handler and migrated local SQLite; see validation JSON,Not established,"CP6-C-SO8 — advance lease and failure controls only: missing/non-running states, active/stale leases, claim races, failure persistence and rollback with synthetic token failures. Fix demonstrated defects, keep provider/media calls forbidden, validate and commit separately."

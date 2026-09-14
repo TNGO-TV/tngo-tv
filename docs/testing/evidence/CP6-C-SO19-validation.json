@@ -1,0 +1,40 @@
+{
+  "checkpoint": "CP6-C-SO19",
+  "baseline_commit": "30f8fd4ebc4a99381ee3d10e3d72d6dcb9823bfa",
+  "site": {
+    "provenance": "Read-only Sites get_site at multi-checkpoint task start",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 79
+  },
+  "environment": {
+    "node": "22.22.1 Linux",
+    "dependencies": "Existing locked installation; package files unchanged",
+    "provenance": "Actual POST/advance preflight barrier with all migrations in local SQLite. Failure fixtures invoke no provider; the pending case uses synthetic token/metadata and real pinning helpers. Race injected before terminal SQL preparation."
+  },
+  "findings": "Fixed SO19-F01 (P2): the early preflight-summary gate could mark a run completed-with-errors after its failed item returned to waiting. Its terminal SQL now rechecks no waiting items and the current unpinned/failed-before-first-upload condition, preserving the running-state guard. Four new tests cover barrier rejection/idempotency, pending metadata checks, changed pending items and concurrent pause.",
+  "focused": "Before fix 94 controls: 93 passed, 1 failed. Final 94 passed; full verifier passed.",
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed with existing warnings",
+    "production_build": "passed with existing warnings",
+    "tests": 386,
+    "passed": 386,
+    "failed": 0,
+    "log_sha256": "5a6501006fbf64d2453707fc87685c70edafafdcb2a84ce7d72058cebebcd61f"
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "38810f61047a0b4990c83be080fe2203cb8bf8236c528638a0bf7602beb59af3",
+    "tests/drive-migration-controls.integration.test.mjs": "7cc4189f74ac2b1af0c838d05192f74dfc0e530851610f7058fd71ed244f94a3"
+  },
+  "source_boundary": "advanceMigration early preflight-summary terminal SQL predicate only; tests and checkpoint documents",
+  "limitations": "No hosted acceptance or real full-library preflight. Changed eligibility leaves the run running for a later operation; no automatic import restart. Scope closes the local gap retained in SO17, not all broader Studios workflows.",
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "imports_restarted": false,
+  "publication": false,
+  "external_messages": false
+}

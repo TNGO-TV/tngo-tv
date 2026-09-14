@@ -1,0 +1,40 @@
+{
+  "checkpoint": "CP6-C-SO11",
+  "baseline_commit": "847c2da673d270d03802d1f8c50de0b80f62f7e3",
+  "site": {
+    "provenance": "Read-only Sites get_site at three-checkpoint task start",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latest_version_number": 78
+  },
+  "environment": {
+    "node": "22.22.1 Linux",
+    "dependencies": "Existing locked installation; package files unchanged",
+    "provenance": "Three new actual-handler tests exercise null/array/boolean/number/string response bodies, non-string error/message fields, and typed 400/403/409/429/500 errors through synthetic createMediaUpload responses. Migrated local SQLite, real source validation/hash helpers, synthetic metadata/token/identity; no provider calls."
+  },
+  "findings": "Fixed SO11-F01 (P2): non-object JSON responses produced inconsistent generic/initialization errors instead of DRIVE_PIPELINE_RESPONSE_INVALID. Fixed SO11-F02 (P2): non-string error codes could interrupt failure persistence, leaving the item initializing and returning 503. requireRouteResult now accepts only object payloads and validates error/message string types before constructing pipeline errors. Typed error codes and status-based retry policy are preserved.",
+  "focused": "Before fix 49 controls: 47 passed, 2 failed. After fix all 49 passed. Full verifier passed.",
+  "verifier": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed with existing warnings",
+    "production_build": "passed with existing warnings",
+    "tests": 341,
+    "passed": 341,
+    "failed": 0,
+    "log_sha256": "7af9c78ab673e7a7df34701fef2dc5994695e991d2e3fcaf800686265336d658"
+  },
+  "source_sha256": {
+    "app/api/studio/drive-migration/route.ts": "80656e86f9599633b262ae9fdb4dd627c98107756c1d044c6ec71ea9219e0c11",
+    "tests/drive-migration-controls.integration.test.mjs": "4b31a47fd3523acb8f78b0f06ce46a2d91f2fb409caed934b222af830f1b93c2"
+  },
+  "source_boundary": "requireRouteResult private helper in the owned Drive migration route; test suite and checkpoint documents. Helper is used by internal transfer stages, so normalization applies to those stages too; no cross-owner API implementation changed.",
+  "limitations": "No hosted/provider acceptance or real upload. Only top-level response shape and error-field types are validated; stage-specific successful fields remain each adapter caller's responsibility.",
+  "deployment": false,
+  "production_mutations": false,
+  "provider_calls": false,
+  "imports_restarted": false,
+  "publication": false,
+  "external_messages": false
+}

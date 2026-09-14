@@ -77,3 +77,103 @@ This owner-scoped entry supplements historical CP5/CP6-B statuses with the newer
 | Checkpoint | Scope | Status | Handoff |
 | --- | --- | --- | --- |
 | CP6-C-SO4 | Drive OAuth start/callback acceptance and error-state lifecycle | Error-callback fix validated locally; hosted OAuth acceptance pending | [SO4 handoff](HANDOFF-CP6-C-SO4.md) |
+
+## Studios & Operations SO5
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO5 | Drive status and pause/resume controls | Three control/input defects validated locally; Central Command retains hosted acceptance and release | [SO5 handoff](HANDOFF-CP6-C-SO5.md) |
+
+Owner update at SO5: SO1–SO4 integrated and live; Drive connected and transfer completed. Hosted consent-denial/cookie/session/replay checks remain with Central Command. This updates the release status of those earlier checkpoints without rewriting their historical evidence.
+
+## Studios & Operations SO6
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO6 | Drive retry eligibility, concurrent audits and transaction rollback | Three retry defects fixed locally; validation evidence in handoff; Central Command retains hosted acceptance and release | [SO6 handoff](HANDOFF-CP6-C-SO6.md) |
+
+## Studios & Operations SO7
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO7 | Start-ledger initialization acceptance | Validated locally; hosted acceptance and release remain with Central Command | [SO7 handoff](HANDOFF-CP6-C-SO7.md) |
+
+## Studios & Operations SO8
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO8 | Advance lease and failure ownership | Validated locally; hosted acceptance and release remain with Central Command | [SO8 handoff](HANDOFF-CP6-C-SO8.md) |
+
+## Studios & Operations SO9
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO9 | Source-preflight metadata persistence | Validated locally; hosted acceptance and release remain with Central Command | [SO9 handoff](HANDOFF-CP6-C-SO9.md) |
+
+## Studios & Operations SO10
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO10 | Upload initialization lease ownership | Validated locally; hosted acceptance and release remain with Central Command | [SO10 handoff](HANDOFF-CP6-C-SO10.md) |
+
+## Studios & Operations SO11
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO11 | Pipeline response validation | Validated locally; hosted acceptance and release remain with Central Command | [SO11 handoff](HANDOFF-CP6-C-SO11.md) |
+
+## Studios & Operations SO12
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO12 | Part-transfer adapter and progress checkpoints | Validated locally; hosted acceptance and release remain with Central Command | [SO12 handoff](HANDOFF-CP6-C-SO12.md) |
+
+## Studios & Operations SO13
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO13 | Completion adapter acceptance | Validated locally; hosted acceptance and release remain with Central Command | [SO13 handoff](HANDOFF-CP6-C-SO13.md) |
+
+## Studios & Operations SO14
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO14 | Archive verification adapter acceptance | Validated locally; hosted acceptance and release remain with Central Command | [SO14 handoff](HANDOFF-CP6-C-SO14.md) |
+
+## Studios & Operations SO15
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO15 | Archive identity transaction consistency | Validated locally; hosted acceptance and release remain with Central Command | [SO15 handoff](HANDOFF-CP6-C-SO15.md) |
+
+## Studios & Operations SO16
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO16 | Attachment adapter and rights-hold acceptance | Validated locally; hosted acceptance and release remain with Central Command | [SO16 handoff](HANDOFF-CP6-C-SO16.md) |
+
+## Studios & Operations SO17
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO17 | Run finalization and stale-count protection | Validated locally; hosted acceptance and release remain with Central Command | [SO17 handoff](HANDOFF-CP6-C-SO17.md) |
+
+## Studios & Operations SO18
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO18 | Already-attached archive reconciliation | Validated locally; hosted acceptance and release remain with Central Command | [SO18 handoff](HANDOFF-CP6-C-SO18.md) |
+
+## Studios & Operations SO19
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO19 | Advance preflight barrier consistency | Validated locally; hosted acceptance and release remain with Central Command | [SO19 handoff](HANDOFF-CP6-C-SO19.md) |
+
+## Studios & Operations Drive series closeout
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| CP6-C-SO20 | Consolidated Drive-series evidence and owner gate reconciliation | Local planned Drive sequence complete; integrated/hosted and broader owner work remain open | [SO20 closeout](HANDOFF-CP6-C-SO20.md) |
+
+SO20 ends the current Drive checkpoint chain. It does not mark CP6 production go/no-go, the broader 78-row owner register, or package-11 implementation complete.

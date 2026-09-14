@@ -1,0 +1,17 @@
+stage,checkpoint,function_boundary,acceptance,hosted_acceptance
+GET status and input handling,SO5,migrationSnapshot; GET; POST,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Start ledger,SO7,startMigration,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Pause/resume,SO5,transitionRun,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Retry,SO6,retryFailedItems,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Advance leases/failures and preflight barrier,SO8; SO19,advanceMigration,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Source metadata pinning,SO9,preflightTransferItem,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Upload initialization,SO10,initializeTransferItem,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Pipeline response normalization,SO11,requireRouteResult,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Part checkpoints,SO12,transferOnePart,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Completion adapter,SO13,completeTransferItem,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Verification adapter,SO14,verifyTransferItem,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Archive identity,SO15,recordValidatedArchiveIdentity,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Attachment adapter,SO16,attachTransferItem,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Already-attached reconciliation,SO18,markItemArchived,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+Run finalization,SO17,finalizeRunStatus,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
+OAuth start/callback,SO4,OAuth POST/GET handlers,Local actual-handler fixture acceptance; see checkpoint evidence,Not established by local tests
