@@ -22,3 +22,16 @@ html{scroll-padding-top:calc(var(--site-header-height) + 48px)}
 
 /* Existing content categories stay usable on touch screens and at larger text sizes. */
 .homeCategories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#384239;border-block:1px solid #384239;padding:0 5vw}.homeCategories a{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:104px;padding:20px 24px;background:var(--ink);text-decoration:none;transition:background .15s}.homeCategories a:hover{background:#202a22}.homeCategories a:focus-visible{outline:3px solid var(--lime);outline-offset:-4px}.homeCategories strong{font-size:1rem;color:#f1efe9}.homeCategories span{font-size:.875rem;line-height:1.5;color:#b8c1b9}.homeBrandInformation{padding:50px 5vw;background:var(--paper);color:var(--ink)}.homeBrandInformation .brandBenefits{margin-top:0}@media(max-width:700px){.homeCategories{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}.homeCategories a{padding:18px 20px}}@media(max-width:360px){.homeCategories{grid-template-columns:1fr}}
+
+/* Shared age entry: native modal, long text and narrow/short viewports. */
+dialog.age{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;color:inherit;place-items:safe center;grid-template-columns:minmax(0,1fr)}
+dialog.age:not([open]){display:none}
+dialog.age::backdrop{background:rgba(4,6,5,.96)}
+.ageCard{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ageLogo{max-width:100%}
+.ageCard button{display:flex;align-items:center;justify-content:center;gap:.6em;white-space:normal;min-width:0;font-size:1rem}
+.ageCard button b{float:none;flex-shrink:0}
+.ageCard small{display:block;font-size:.875rem;line-height:1.6;color:#b8bdb7}
+.agePolicies{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem 1rem;margin-top:1.25rem;font-size:1rem;line-height:1.5}
+.agePolicies a{color:#edf0eb;text-underline-offset:.2em}
+.ageCard :is(button,a):focus-visible{outline:3px solid var(--lime);outline-offset:3px}

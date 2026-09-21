@@ -4,30 +4,19 @@
 // supplies verified presentations/receipt persistence and immutable policy links.
 import { useRef, useState, type FormEvent } from "react";
 import "./policy-acceptance.css";
+import type { PolicyAction, PolicyIdentity, PolicyPresentationEnvelope, PolicyReceipt, PolicyReceiptEnvelope } from "../../lib/domain/policy-acceptance";
 
 type DocumentKey = "terms" | "privacy" | "community" | "copyright";
-type Action = "assent" | "acknowledge";
-export type PolicyDocument = {
-  documentKey: DocumentKey;
-  version: string;
-  sha256: string;
-  title: string;
-  action: Action;
-};
-export type PolicyPresentation = {
-  presentationId: string;
-  accountUserId: string;
-  documents: PolicyDocument[];
-};
+type Action = PolicyAction;
+export type PolicyDocument = PolicyIdentity<DocumentKey> & { title: string; action: Action };
+export type PolicyPresentation = PolicyPresentationEnvelope & { documents: PolicyDocument[] };
 export type PolicySubmission = {
   presentationId: string;
   idempotencyKey: string;
   items: Array<Pick<PolicyDocument, "documentKey" | "version" | "sha256" | "action"> & { confirmed: true }>;
 };
-type Receipt = Pick<PolicyDocument, "documentKey" | "version" | "sha256" | "action"> & { id: string; recordedAt: string };
-export type PolicySaveResult = {
-  presentationId: string;
-  accountUserId: string;
+type Receipt = PolicyReceipt<DocumentKey>;
+export type PolicySaveResult = PolicyReceiptEnvelope & {
   receipts: Receipt[];
 };
 export class PolicySaveError extends Error {
@@ -42,7 +31,8 @@ type Props = {
 };
 
 function validPresentation(p: PolicyPresentation, accountUserId: string) {
-  return Boolean(accountUserId && p && p.accountUserId === accountUserId && typeof p.presentationId === "string" && p.presentationId
+  return Boolean(accountUserId && p && p.accountUserId === accountUserId && p.published === true
+    && typeof p.templateVersion === "string" && p.templateVersion.trim().length > 0 && typeof p.presentationId === "string" && p.presentationId
     && Array.isArray(p.documents) && p.documents.length > 0 && p.documents.length <= 4
     && new Set(p.documents.map(d => d?.documentKey)).size === p.documents.length
     && p.documents.every(d => d && ["terms", "privacy", "community", "copyright"].includes(d.documentKey)
@@ -55,7 +45,7 @@ function validPresentation(p: PolicyPresentation, accountUserId: string) {
 function confirmedResult(value: unknown, p: PolicyPresentation): value is PolicySaveResult {
   if (!value || typeof value !== "object") return false;
   const result = value as Partial<PolicySaveResult>;
-  if (result.accountUserId !== p.accountUserId || result.presentationId !== p.presentationId
+  if (result.accountUserId !== p.accountUserId || result.presentationId !== p.presentationId || result.templateVersion !== p.templateVersion
     || !Array.isArray(result.receipts) || result.receipts.length !== p.documents.length) return false;
   const receipts = result.receipts;
   return new Set(receipts.map(r => r?.id)).size === receipts.length && p.documents.every(d => receipts.some(r => r

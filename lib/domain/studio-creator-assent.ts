@@ -1,12 +1,9 @@
-// Studios proposal adapter. Shared persistence and publication registry remain Central-owned.
-export type CreatorDocument = { documentKey: "creators" | "terms" | "community"; version: string; sha256: string; title: string; action: "assent" };
-export type CreatorPresentation = {
-  presentationId: string;
-  accountUserId: string;
+// Prepared Studio adapter. Shared persistence and publication registry remain Central-owned.
+import type { PolicyIdentity, PolicyPresentationEnvelope } from "./policy-acceptance";
+export type CreatorDocument = PolicyIdentity<"creators" | "terms" | "community"> & { title: string; action: "assent" };
+export type CreatorPresentation = PolicyPresentationEnvelope & {
   entityType: "channel";
   entityId: string;
-  templateVersion: string;
-  published: boolean;
   documents: CreatorDocument[];
 };
 export type RepresentedParty = { kind: "individual" | "organization"; legalName: string };

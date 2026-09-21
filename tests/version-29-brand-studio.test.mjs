@@ -975,7 +975,7 @@ test("the age gate remains usable on short screens and TNGO icon assets are wire
     stat(path.join(projectRoot, "public/favicon.svg")),
   ]);
 
-  assert.match(ageGate, /role="dialog"/);
+  assert.match(ageGate, /<dialog\b/);
   assert.match(ageGate, /aria-modal="true"/);
   assert.match(ageGate, /I am 18 or older/);
   assert.match(globalCss, /\.age\{[^}]*overflow-y:auto/);

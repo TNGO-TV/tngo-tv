@@ -1,0 +1,33 @@
+{
+  "reviewRevision": "review-20260914-v1",
+  "activePublishedRevision": null,
+  "releases": [
+    {
+      "version": "review-20260914-v1",
+      "status": "candidate",
+      "publishedAt": null,
+      "documents": [
+        {
+          "documentKey": "terms",
+          "sha256": "066faf25dced26e7c916f3f3a0adf8873667abc5495efc1921e1d0f5eb656cce"
+        },
+        {
+          "documentKey": "privacy",
+          "sha256": "54062024abc8d1feed479ad5a4b05b187b194c9a387a182b33f088196aba68b4"
+        },
+        {
+          "documentKey": "community",
+          "sha256": "c4747ab153fd6441e005362eca79a4d57471ab8b5fe4169f864ef4b0eb4e3e58"
+        },
+        {
+          "documentKey": "copyright",
+          "sha256": "88c6eb16fd56f5f1d9703f5d967a4d3788d0dedc5d4bd8308dc1902b1087cbd5"
+        },
+        {
+          "documentKey": "creators",
+          "sha256": "730f37ada68727fd51710fd7af0c36930940a090000300c5cb9d4c6a12454738"
+        }
+      ]
+    }
+  ]
+}

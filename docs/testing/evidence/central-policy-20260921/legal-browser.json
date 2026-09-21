@@ -1,0 +1,126 @@
+[
+  {
+    "policy": "terms",
+    "width": 390,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "privacy",
+    "width": 390,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "community",
+    "width": 390,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "copyright",
+    "width": 390,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "creators",
+    "width": 390,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "terms",
+    "width": 1280,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "privacy",
+    "width": 1280,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "community",
+    "width": 1280,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "copyright",
+    "width": 1280,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "policy": "creators",
+    "width": 1280,
+    "status": "pass",
+    "checks": [
+      "status",
+      "full text",
+      "source hash",
+      "enlarged text",
+      "links"
+    ]
+  },
+  {
+    "scenario": "index, keyboard navigation and unknown policy",
+    "status": "pass"
+  }
+]

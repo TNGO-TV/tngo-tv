@@ -1,0 +1,56 @@
+{
+  "recordedAt": "2026-09-21T12:19:31.765490+00:00",
+  "baseline": "2d1ed1a71446c0cd56a77a2c0498164a5dc69a8f",
+  "integrationBase": "884e31a7a4a7220b40688878b1addaf0de66ccd3",
+  "siteMetadataRead": {
+    "projectId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "latestVersion": 86,
+    "accessMode": "public",
+    "url": "https://tngotv.com",
+    "provenance": "native get_site before this checkpoint edits; no deployment"
+  },
+  "fullVerifier": {
+    "identity": "passed",
+    "types": "passed",
+    "lintErrors": 0,
+    "existingLintWarnings": 68,
+    "build": "passed",
+    "testsPassed": 452,
+    "testFiles": 62
+  },
+  "browserScenarios": {
+    "built": 18,
+    "legal": 11,
+    "account": 36,
+    "studio": 19
+  },
+  "sourceSha256": {
+    "app/age-gate.tsx": "c228d76b3e512bce3d57c870386227d6e58ff5ba954ea16afe8294585034eea6",
+    "app/globals.css": "343c0648638294b8bf8861fbb7a24d28506fe76e499563f279ac7e7fe8925f69",
+    "app/legal/[policy]/page.tsx": "780e9323f055ecf607125b7a1e195540f20771be916f9a9107b84f04f9bc476e",
+    "app/legal/policy-registry.ts": "7f9ac8eb595ee508b8036d85c26bd835c7240aa1f2f0e7053cc3305a1b04b35c",
+    "app/legal/release-manifest.json": "98821e80d1ea6d3202be75d25dbcc5d67d054913045e4401b2656b66ef7d8085",
+    "app/legal/revisions/review-20260914-v1.json": "19764169e48941f3d46c1958fcc2bf736d320711dee3227abd50288a01417e7f",
+    "lib/domain/policy-acceptance.ts": "7a7d37e2821bb201f2219831372f81b8c2e885633f07371c775e25a170ec0a76",
+    "app/account/policy-acceptance.tsx": "e79be73225fab00c45a8a161e7a4097d75afa3937d2485b1b51ab31afddb002b",
+    "lib/domain/studio-creator-assent.ts": "528a56dccd92785fd6ac252c4f402bb606d3be395114d67f81f53e3753702113",
+    "scripts/acceptance/central-policy-built.mjs": "ac028575d07bd74f048b777c331a8f5320c64ccafb58005adbf9228d7c1cb1b7",
+    "scripts/acceptance/account-policy.mjs": "a60023406f7edc434cd9e71fe85d629ea5e53a147444c8944879b27569cbc2a6",
+    "tests/policy-registry.test.mjs": "5f769f1c4d20683f433cfc7b44ac37f7cdd6398f57066d94ce542cc95e6b4b57",
+    "tests/version-29-brand-studio.test.mjs": "2698f4893e208d1d3da6caa697bff1c24513f52db9428f00ad21b42cd321eeb7",
+    "app/api/studio/media-uploads/[uploadId]/rights/route.ts": "a284374844298d9efa592d011b0280723ffc3b24ceb8633a939b37b0bdd59931",
+    "app/brand-studio/brand-media-rights-editor.tsx": "ec4ab080972208068d189a3d3f6fdc98c39ecdceedba908789935995037fa87a"
+  },
+  "limitations": [
+    "Local built Worker uses simulated bindings",
+    "Account and creator receipts synthetic, components unmounted",
+    "No durable receipt schema/API or published acceptance manifest",
+    "No actual account-holder assent or physical-device/real browser zoom acceptance",
+    "Policy date/hash release and operational conditions remain open"
+  ],
+  "failedInitialChecksResolved": [
+    "framework links required by lint",
+    "legacy age source assertion updated for native dialog"
+  ]
+}

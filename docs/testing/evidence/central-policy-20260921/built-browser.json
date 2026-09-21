@@ -1,0 +1,94 @@
+{
+  "provenance": "local built Worker, simulated bindings, Chromium; no provider acceptance",
+  "results": [
+    {
+      "scenario": "initial focus, forward/reverse containment, inert background, Escape no assent",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "scenario": "policy review before age confirmation and return to entry",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "scenario": "doubled computed text fits; entry restores header focus and session choice",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "scenario": "initial focus, forward/reverse containment, inert background, Escape no assent",
+      "width": 1280,
+      "passed": true
+    },
+    {
+      "scenario": "policy review before age confirmation and return to entry",
+      "width": 1280,
+      "passed": true
+    },
+    {
+      "scenario": "doubled computed text fits; entry restores header focus and session choice",
+      "width": 1280,
+      "passed": true
+    },
+    {
+      "scenario": "storage unavailable still permits in-memory age choice",
+      "passed": true
+    },
+    {
+      "scenario": "exact archived policy",
+      "key": "terms",
+      "passed": true
+    },
+    {
+      "scenario": "exact archived policy",
+      "key": "privacy",
+      "passed": true
+    },
+    {
+      "scenario": "exact archived policy",
+      "key": "community",
+      "passed": true
+    },
+    {
+      "scenario": "exact archived policy",
+      "key": "copyright",
+      "passed": true
+    },
+    {
+      "scenario": "exact archived policy",
+      "key": "creators",
+      "passed": true
+    },
+    {
+      "scenario": "invalid exact revision rejected",
+      "query": "version=review-20260914-v1",
+      "passed": true
+    },
+    {
+      "scenario": "invalid exact revision rejected",
+      "query": "sha256=066faf25dced26e7c916f3f3a0adf8873667abc5495efc1921e1d0f5eb656cce",
+      "passed": true
+    },
+    {
+      "scenario": "invalid exact revision rejected",
+      "query": "version=missing&sha256=066faf25dced26e7c916f3f3a0adf8873667abc5495efc1921e1d0f5eb656cce",
+      "passed": true
+    },
+    {
+      "scenario": "invalid exact revision rejected",
+      "query": "version=review-20260914-v1&sha256=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "passed": true
+    },
+    {
+      "scenario": "invalid exact revision rejected",
+      "query": "version=review-20260914-v1&version=review-20260914-v1&sha256=066faf25dced26e7c916f3f3a0adf8873667abc5495efc1921e1d0f5eb656cce",
+      "passed": true
+    },
+    {
+      "scenario": "invalid exact revision rejected",
+      "query": "version=review-20260914-v1&sha256=066faf25dced26e7c916f3f3a0adf8873667abc5495efc1921e1d0f5eb656cce&sha256=066faf25dced26e7c916f3f3a0adf8873667abc5495efc1921e1d0f5eb656cce",
+      "passed": true
+    }
+  ]
+}
