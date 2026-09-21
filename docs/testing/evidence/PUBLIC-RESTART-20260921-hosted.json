@@ -1,0 +1,541 @@
+{
+  "observedAt": "2026-09-21T11:51:45.844Z",
+  "baseline": "Central saved v86 / 85d75253c08ad557d698b3206a480f24098c9e96; not a fresh deployment receipt",
+  "browser": "153.0.8010.12",
+  "mode": "Hosted anonymous Chromium, real responses; write requests blocked; no credentials or playback URLs retained",
+  "observations": [
+    {
+      "name": "1280 /",
+      "status": 200,
+      "path": "/",
+      "robots": "noindex, nofollow, noarchive, noimageindex"
+    },
+    {
+      "name": "1280 fresh age entry",
+      "dialogVisible": true,
+      "policyLinks": 0,
+      "tabs": [
+        {
+          "tag": "BUTTON",
+          "text": "I am 18 or older →",
+          "insideAge": true,
+          "href": null
+        },
+        {
+          "tag": "A",
+          "text": "TNGO TV home",
+          "insideAge": false,
+          "href": "#top"
+        },
+        {
+          "tag": "A",
+          "text": "Watch",
+          "insideAge": false,
+          "href": "/watch"
+        },
+        {
+          "tag": "A",
+          "text": "Academy",
+          "insideAge": false,
+          "href": "/academy"
+        },
+        {
+          "tag": "A",
+          "text": "Creators",
+          "insideAge": false,
+          "href": "/creators"
+        },
+        {
+          "tag": "A",
+          "text": "Brands",
+          "insideAge": false,
+          "href": "/manufacturers"
+        }
+      ]
+    },
+    {
+      "name": "1280 homepage to Brands",
+      "path": "/manufacturers",
+      "cards": 4
+    },
+    {
+      "name": "1280 Hardy",
+      "disclosure": "✓\nTNGO VERIFIED BRAND\n\nFrom Hardy Rifles’ official channel."
+    },
+    {
+      "name": "1280 brand to Watch",
+      "path": "/watch"
+    },
+    {
+      "name": "1280 Creators film",
+      "path": "/watch"
+    },
+    {
+      "name": "1280 sports return",
+      "path": "/"
+    },
+    {
+      "name": "1280 /install",
+      "status": 200,
+      "path": "/install",
+      "robots": "noindex, nofollow, noarchive, noimageindex"
+    },
+    {
+      "name": "1280 install help",
+      "heading": "Install TNGO TV",
+      "home": "/"
+    },
+    {
+      "name": "1280 /legal",
+      "status": 404,
+      "path": "/legal",
+      "robots": "noindex, nofollow, noarchive, noimageindex"
+    },
+    {
+      "name": "policy candidate not live",
+      "heading": [],
+      "policyNavigation": 0
+    },
+    {
+      "name": "hosted originals hardy-rifles",
+      "status": 200,
+      "counts": {
+        "videos": 21,
+        "playableVideos": 21,
+        "pendingVideos": 0,
+        "images": 6
+      },
+      "items": [
+        {
+          "id": "official_media_93be5815878deaf09e3eb97a",
+          "title": "Class Hardy Why Hardy Reel",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_f98f69e15fb3bfb7b057dffa",
+          "title": "Hardy Action",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_5e56f0c624601c8fe66c7903",
+          "title": "Hybrid Bolt Head Changing",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_a986adfae8063612b406d420",
+          "title": "Left Handed Story",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_74b2cf0f0a12722b146f3517",
+          "title": "Primary Extraction",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_02d4462773fbd3e3771d436a",
+          "title": "Attaching Barrel @jaesmithy filmed by @timschulpen",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_67866457defe0e303ef80566",
+          "title": "Hybrid under logs with @jaesmithy filmed by @timschulpen",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_23e85433d986d88dac9ee186",
+          "title": "Jard Matthews @aussiedeerhunter",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_eba37d6c2618d7a8a7c6d402",
+          "title": "Barrel Extension + Butress thread machining",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_15cfb8ec09dbae38cdca52b9",
+          "title": "CCM.Hawk Eye",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_f1d146a0fb9e59884d1992eb",
+          "title": "Firing pins",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_afc85b18f7707e66ddbc6552",
+          "title": "Hybrid walk through off the shelf",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_35a35deadfe39aa7e08e33d8",
+          "title": "Journey of a receiver Part 1",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_d80b250e35167aa130561de2",
+          "title": "Journey of a receiver Part Two",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_c5b23e171b1e035b473bf173",
+          "title": "Project X Carbon Hunter 25 Seconds",
+          "playbackKind": "static_mp4",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_9ba4f05edb1f32cd9e12a624",
+          "title": "South Island Rifle Walkers Project X 300PRC",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_9f988e025f8b1d4da10a3b8c",
+          "title": "Class Hardy Project X Hunter",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_13b142a9237210201fa15479",
+          "title": "Class Hardy Project X Carbon Hunter",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_45f69c73268bc65abb064ecf",
+          "title": "Class Hardy Project X Unboxing",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_3e29e24d567c577a0214406e",
+          "title": "Hybrid Unboxing",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_fc246fcccacea51db043543a",
+          "title": "Hybrid Walk Through",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        }
+      ]
+    },
+    {
+      "name": "hosted originals archon-firearms",
+      "status": 200,
+      "counts": {
+        "videos": 10,
+        "playableVideos": 10,
+        "pendingVideos": 0,
+        "images": 6
+      },
+      "items": [
+        {
+          "id": "official_media_8e2ecabc535cd6f581506faf",
+          "title": "ARCHON HD 24P 30SEC",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_091803bdc965588b82f4c84e",
+          "title": "ARCHON HD 24P 60SEC",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_0d49f67a1b4ce5622c7cde27",
+          "title": "ARCHON INSTA 24P 60SEC",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_a58813379adedaaf544b1bf2",
+          "title": "Control portrait3",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_5ff92ea60558e1e96acd4a5d",
+          "title": "Control prechod 1",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_7a7aa7fd2943c0e7a085cbd5",
+          "title": "Control prechod 2",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_676bc2ec5992524f3fafcd9c",
+          "title": "Control Resize",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_2f01e6d8cb6171bb326f1ca2",
+          "title": "Hero 25s",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_b059e08501862ad6fa2d8d41",
+          "title": "VERSATILITY portrait",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_b7051ff07af1b6cf4afeb860",
+          "title": "VERSATILITY RESIZE",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        }
+      ]
+    },
+    {
+      "name": "hosted originals pof-usa",
+      "status": 200,
+      "counts": {
+        "videos": 3,
+        "playableVideos": 3,
+        "pendingVideos": 0,
+        "images": 5
+      },
+      "items": [
+        {
+          "id": "official_media_6024ac34408be47c4bf9206f",
+          "title": "POF USA Renegade",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_2c2bdd092e7c4f331a94d80d",
+          "title": "POF USA Revolution Di",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        },
+        {
+          "id": "official_media_ec3af987a91644f536e934b6",
+          "title": "POF USA Revolution",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        }
+      ]
+    },
+    {
+      "name": "hosted originals grayboe-rifle-stocks",
+      "status": 200,
+      "counts": {
+        "videos": 1,
+        "playableVideos": 1,
+        "pendingVideos": 0,
+        "images": 6
+      },
+      "items": [
+        {
+          "id": "official_media_3b077ccb673b6de06f4c89b7",
+          "title": "Eagle",
+          "playbackKind": "stream_hls",
+          "playbackStatus": "ready"
+        }
+      ]
+    },
+    {
+      "name": "1280 /watch?channel=hardy-rifles",
+      "status": 200,
+      "path": "/watch",
+      "robots": "noindex, nofollow, noarchive, noimageindex"
+    },
+    {
+      "name": "hosted original playback",
+      "trigger": "Play Hybrid walk through off the shelf in the TNGO player",
+      "played": true,
+      "media": {
+        "currentTime": 1.010421,
+        "readyState": 4,
+        "tracks": [],
+        "width": 240,
+        "height": 426
+      }
+    },
+    {
+      "name": "hosted library return",
+      "focusReturned": true,
+      "videoRemoved": true
+    },
+    {
+      "name": "390 /",
+      "status": 200,
+      "path": "/",
+      "robots": "noindex, nofollow, noarchive, noimageindex"
+    },
+    {
+      "name": "390 fresh age entry",
+      "dialogVisible": true,
+      "policyLinks": 0,
+      "tabs": [
+        {
+          "tag": "BUTTON",
+          "text": "I am 18 or older →",
+          "insideAge": true,
+          "href": null
+        },
+        {
+          "tag": "A",
+          "text": "TNGO TV home",
+          "insideAge": false,
+          "href": "#top"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Menu",
+          "insideAge": false,
+          "href": null
+        },
+        {
+          "tag": "A",
+          "text": "Sign in",
+          "insideAge": false,
+          "href": "/sign-in"
+        },
+        {
+          "tag": "A",
+          "text": "▶  Watch now",
+          "insideAge": false,
+          "href": "#watch"
+        },
+        {
+          "tag": "A",
+          "text": "Explore TNGO →",
+          "insideAge": false,
+          "href": "#explore"
+        }
+      ]
+    },
+    {
+      "name": "390 homepage to Brands",
+      "path": "/manufacturers",
+      "cards": 4
+    },
+    {
+      "name": "390 Hardy",
+      "disclosure": "✓\nTNGO VERIFIED BRAND\n\nFrom Hardy Rifles’ official channel."
+    },
+    {
+      "name": "390 brand to Watch",
+      "path": "/watch"
+    },
+    {
+      "name": "390 Creators film",
+      "path": "/watch"
+    },
+    {
+      "name": "390 sports return",
+      "path": "/"
+    },
+    {
+      "name": "390 /install",
+      "status": 200,
+      "path": "/install",
+      "robots": "noindex, nofollow, noarchive, noimageindex"
+    },
+    {
+      "name": "390 install help",
+      "heading": "Install TNGO TV",
+      "home": "/"
+    }
+  ],
+  "blockedWrites": [
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    },
+    {
+      "method": "POST",
+      "host": "tngotv.com"
+    }
+  ],
+  "errors": []
+}

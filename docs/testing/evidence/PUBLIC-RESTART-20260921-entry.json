@@ -1,0 +1,76 @@
+{
+  "observedAt": "2026-09-21T11:54:43.379Z",
+  "mode": "Hosted anonymous Chromium supplemental entry/geometry review, GET-only responses, simulated doubled computed text; no assent receipt or physical zoom",
+  "observations": [
+    {
+      "name": "390 doubled-text age button",
+      "geometry": {
+        "rect": {
+          "x": 49,
+          "y": 553.84375,
+          "width": 348.359375,
+          "height": 77,
+          "top": 553.84375,
+          "right": 397.359375,
+          "bottom": 630.84375,
+          "left": 49
+        },
+        "focused": true,
+        "outline": "auto",
+        "outlineWidth": "1px",
+        "inViewport": false,
+        "hit": true,
+        "documentWidth": 390
+      }
+    },
+    {
+      "name": "enlarged age button after scroll",
+      "geometry": {
+        "rect": {
+          "x": 42,
+          "y": 553.84375,
+          "width": 348.359375,
+          "height": 77,
+          "top": 553.84375,
+          "right": 390.359375,
+          "bottom": 630.84375,
+          "left": 42
+        },
+        "inViewport": true,
+        "ageScrollHeight": 1368
+      }
+    },
+    {
+      "name": "homepage support links",
+      "links": [
+        {
+          "text": "Contact TNGO",
+          "href": "mailto:hello@tngotv.com"
+        }
+      ]
+    },
+    {
+      "name": "390 doubled-text install help",
+      "geometry": {
+        "focus": true,
+        "outline": "solid",
+        "outlineWidth": "3px",
+        "documentWidth": 390,
+        "viewport": 390
+      },
+      "headings": [
+        "Install TNGO TV",
+        "iPhone and iPad",
+        "Android",
+        "Desktop",
+        "Offline and updates"
+      ]
+    },
+    {
+      "name": "help home return",
+      "path": "/",
+      "ageDialogReopened": false
+    }
+  ],
+  "errors": []
+}

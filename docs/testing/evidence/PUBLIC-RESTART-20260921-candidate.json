@@ -1,0 +1,52 @@
+{
+  "observedAt": "2026-09-21T11:52:52.328693+00:00",
+  "candidate": "2d1ed1a71446c0cd56a77a2c0498164a5dc69a8f",
+  "method": "Read-only git object review; no candidate build executed or candidate renderer copied",
+  "documents": [
+    {
+      "key": "terms",
+      "sha256": "066faf25dced26e7c916f3f3a0adf8873667abc5495efc1921e1d0f5eb656cce",
+      "contentHashMatches": true
+    },
+    {
+      "key": "privacy",
+      "sha256": "54062024abc8d1feed479ad5a4b05b187b194c9a387a182b33f088196aba68b4",
+      "contentHashMatches": true
+    },
+    {
+      "key": "community",
+      "sha256": "c4747ab153fd6441e005362eca79a4d57471ab8b5fe4169f864ef4b0eb4e3e58",
+      "contentHashMatches": true
+    },
+    {
+      "key": "copyright",
+      "sha256": "88c6eb16fd56f5f1d9703f5d967a4d3788d0dedc5d4bd8308dc1902b1087cbd5",
+      "contentHashMatches": true
+    },
+    {
+      "key": "creators",
+      "sha256": "730f37ada68727fd51710fd7af0c36930940a090000300c5cb9d4c6a12454738",
+      "contentHashMatches": true
+    }
+  ],
+  "sourceHashes": {
+    "app/age-gate.tsx": "3d85d192b30d4838a927b77fa0681a1c981f347468b13cd04f066ade506d1d50",
+    "app/layout.tsx": "5975f3295520da160d70f72a323a9117acdb3f495ba8a18a32f8e8f9aaeb47e9",
+    "app/legal/layout.tsx": "657be91e464e17647e6128311c14b896797fdf4e0407dc34c9c1bf00650b76ba",
+    "app/legal/policy-footer.tsx": "a253c294593fb547a47a7c43bc29ba0cb809d6dd2275d73b355d801576f27969",
+    "app/legal/policy-document.tsx": "3ecb2f3215bd040aee6d949e9781a72e36cdee1df03664572ffc24e2b4b87736",
+    "app/legal/legal.css": "540d8f3f1078d5ba2e4c9b173a7b8a91bdac6acf619465cd7bc7fa88a69d46f3",
+    "app/legal/page.tsx": "a69198eca872604fb035b5a1428d13c21e2e10daf7f213c2731e146f8f3b14c7",
+    "app/legal/[policy]/page.tsx": "c858c8fed7b1fb08eb319db10f1246beba4d645d3ef1086468565e9cd4ef94ba",
+    "app/install/page.tsx": "af3f4a530a1c663a6b7f65a1c26f199944a0be2c10ad1ee169356fac1d71d569",
+    "scripts/acceptance/legal-built.mjs": "c8ebbd74a0f791de78bcd7c6a3c558fc02e1bded80419a4347661f5e234e89e2"
+  },
+  "findings": [
+    "Policy footer is after route children in shared RootLayout; direct legal layout has no age gate and links Home/All policies",
+    "Age gate unchanged from v86: no policy links, no initial focus or keyboard containment/inert background handling, entry asserts agreement to standards",
+    "Candidate policy headings/lists/tables and focus-visible CSS are present; exact-text/hash and 11 built-browser scenarios credited to Central historical evidence, not rerun",
+    "Central enlarged-text harness sets main font-size to 200%; explicit rem-sized headings do not necessarily double. Physical zoom/screen reader and fresh pre-entry footer access are not established",
+    "Install help has home return, no general playback/reporting help route in candidate; existing contact hrefs are not delivery evidence",
+    "No assent receipt or new acceptance claim implemented by renderer; legal date remains proposed September 14, must be finalized by Central"
+  ]
+}
