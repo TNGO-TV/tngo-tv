@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-09-21T11:58:46.685Z",
+  "siteMetadata": {
+    "id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "active": true,
+    "version": 86
+  },
+  "installedHealthSha256": "88c26db4762bfdd741170b1f419da8effa1dd3351975d5aa358e3a591e2c6838",
+  "health": {
+    "heartbeat": "recent",
+    "processing": 0,
+    "stalled": 0,
+    "failed": 0,
+    "uncertainSubmissions": 0,
+    "attention": 0,
+    "healthy": true
+  },
+  "signedOut": [
+    {
+      "path": "/studio",
+      "status": 307,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/channel-studio",
+      "status": 307,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "status": 401,
+      "cacheControl": "private, no-store"
+    }
+  ],
+  "productionMutations": false,
+  "ownerOrMemberSessionUsed": false,
+  "oauthCallbackExercised": false,
+  "privateMediaPlayed": false
+}
