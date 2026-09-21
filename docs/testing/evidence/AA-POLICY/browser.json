@@ -1,0 +1,156 @@
+{
+  "baseline": "85d75253c08ad557d698b3206a480f24098c9e96",
+  "provenance": "Prepared unmounted account policy component. Synthetic actor/presentation and save adapter; all requests intercepted. No Clerk, HTTP acceptance handler, database persistence, immutable legal renderer, optional tracking implementation or hosted acceptance claimed.",
+  "results": [
+    {
+      "width": 390,
+      "check": "Fresh presentation has no inferred assent or tracking preference",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Exact version and hash links, separate explicit items, server-only receipt fields",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Failed save retains choices and identical retry identity",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Session expiry clears choices and offers account sign-in",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Superseded presentation clears choices and requires explicit reload",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Pending request locks input; account switch rejects late former-account result",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Same presentation ID with changed document hash resets assent",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Unconfirmed response: wrong-account",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Unconfirmed response: wrong-hash",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Unconfirmed response: missing-receipt",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Unconfirmed response: missing-time",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Unconfirmed response: empty",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Privacy acknowledgement cannot be presented as contractual assent",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Another account cannot use the supplied presentation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "check": "Keyboard review and enlarged text retain readable choices",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Fresh presentation has no inferred assent or tracking preference",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Exact version and hash links, separate explicit items, server-only receipt fields",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Failed save retains choices and identical retry identity",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Session expiry clears choices and offers account sign-in",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Superseded presentation clears choices and requires explicit reload",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Pending request locks input; account switch rejects late former-account result",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Same presentation ID with changed document hash resets assent",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Unconfirmed response: wrong-account",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Unconfirmed response: wrong-hash",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Unconfirmed response: missing-receipt",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Unconfirmed response: missing-time",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Unconfirmed response: empty",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Privacy acknowledgement cannot be presented as contractual assent",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Another account cannot use the supplied presentation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "check": "Keyboard review and enlarged text retain readable choices",
+      "passed": true
+    }
+  ]
+}

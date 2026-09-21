@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-09-21T11:58:06.877064+00:00",
+  "baseline": "85d75253c08ad557d698b3206a480f24098c9e96",
+  "policyCandidate": "2d1ed1a71446c0cd56a77a2c0498164a5dc69a8f (read-only; not merged)",
+  "observedSite": {
+    "version": 86,
+    "status": "active"
+  },
+  "sourceSha256": {
+    "app/account/policy-acceptance.tsx": "14f3d7c97475d57330b578bd0294bad557a55d90d18f68be15418194590cabdd",
+    "app/account/policy-acceptance.css": "584a20d500fb0622edd635abb711ec197de3694bdbb0bace2043f5c3d1fe712f",
+    "scripts/acceptance/account-policy.mjs": "d2ab2ad134f3d4c5f34424a8f8a6a0028314eec95bf5e85fa9b0cb040d9e16f2"
+  },
+  "browserObservations": 30,
+  "widths": [
+    390,
+    1440
+  ],
+  "fullVerifier": {
+    "identity": "passed",
+    "types": "passed",
+    "lint": "passed",
+    "existingWarnings": 68,
+    "build": "passed",
+    "testFiles": 59
+  },
+  "focusedClerkRegression": "passed (existing isolated SDK/signature fixtures)",
+  "postVerifierHarnessOnlyLint": "passed",
+  "privacy": "No provider, DB, receipt or optional tracking changes; save adapter synthetic. No hosted identity acceptance.",
+  "status": "Prepared unmounted component; contract pending Central review; no schema, migration, route, gate or deployment"
+}
