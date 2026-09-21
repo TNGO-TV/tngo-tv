@@ -3537,3 +3537,50 @@ export const homepageDocuments = sqliteTable("homepage_documents", {
  updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
  publishedBy:text("published_by"),publishedAt:text("published_at"),
 },t=>[check("homepage_draft_json",sql`json_valid(${t.draftJson})`),check("homepage_published_json",sql`${t.publishedJson} IS NULL OR json_valid(${t.publishedJson})`),check("homepage_version",sql`${t.version}>0`)]);
+
+// Central policy persistence. No release, template or active requirement is seeded.
+export const policyReleases = sqliteTable("policy_releases", {
+  id: text("id").primaryKey(),
+  documents: text("documents").notNull(), // immutable exact Markdown + SHA-256 tuples
+  publishedAt: text("published_at"),
+}, t => [check("policy_release_json", sql`json_valid(${t.documents})`)]);
+export const policyTemplates = sqliteTable("policy_templates", {
+  version: text("version").primaryKey(),
+  purpose: text("purpose").notNull(),
+  content: text("content").notNull(), // immutable wording and required document actions
+}, t => [check("policy_template_json", sql`json_valid(${t.content})`)]);
+export const policyRequirements = sqliteTable("policy_requirements", {
+  purpose: text("purpose").primaryKey(),
+  generation: integer("generation").notNull(),
+  releaseId: text("release_id").references(() => policyReleases.id),
+  templateVersion: text("template_version").references(() => policyTemplates.version),
+});
+export const policyPresentations = sqliteTable("policy_presentations", {
+  id: text("id").primaryKey(),
+  actor: text("actor").notNull(),
+  purpose: text("purpose").notNull(),
+  scope: text("scope").notNull(),
+  generation: integer("generation").notNull(),
+  releaseId: text("release_id").notNull().references(() => policyReleases.id),
+  templateVersion: text("template_version").notNull().references(() => policyTemplates.version),
+  snapshot: text("snapshot").notNull(),
+  expiresAt: text("expires_at").notNull(),
+}, t => [index("policy_presentations_actor_expiry").on(t.actor, t.expiresAt)]);
+export const policyReceiptBatches = sqliteTable("policy_receipt_batches", {
+  id: text("id").primaryKey(),
+  presentationId: text("presentation_id").notNull().references(() => policyPresentations.id),
+  actor: text("actor").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestDigest: text("request_digest").notNull(),
+  response: text("response").notNull(),
+  recordedAt: text("recorded_at").notNull(),
+}, t => [uniqueIndex("policy_batch_actor_key").on(t.actor, t.idempotencyKey), uniqueIndex("policy_batch_presentation").on(t.presentationId)]);
+export const policyDocumentReceipts = sqliteTable("policy_document_receipts", {
+  id: text("id").primaryKey(),
+  batchId: text("batch_id").notNull().references(() => policyReceiptBatches.id),
+  documentKey: text("document_key").notNull(),
+  version: text("version").notNull(),
+  sha256: text("sha256").notNull(),
+  action: text("action").notNull(),
+  recordedAt: text("recorded_at").notNull(),
+}, t => [uniqueIndex("policy_receipt_batch_document").on(t.batchId, t.documentKey)]);

@@ -1,0 +1,114 @@
+TAP version 13
+# (node:2676372) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: migration is inert; unpublished review cannot become a requirement
+ok 1 - migration is inert; unpublished review cannot become a requirement
+  ---
+  duration_ms: 128.329683
+  type: 'test'
+  ...
+# Subtest: complete durable receipts, lost response replay and separate current status after release change
+ok 2 - complete durable receipts, lost response replay and separate current status after release change
+  ---
+  duration_ms: 101.264995
+  type: 'test'
+  ...
+# Subtest: release switch at write boundary produces no partial writes
+ok 3 - release switch at write boundary produces no partial writes
+  ---
+  duration_ms: 62.648486
+  type: 'test'
+  ...
+# Subtest: competing identical requests return one original complete batch
+ok 4 - competing identical requests return one original complete batch
+  ---
+  duration_ms: 61.719203
+  type: 'test'
+  ...
+# Subtest: competing same key/different presentation cannot alter winner
+ok 5 - competing same key/different presentation cannot alter winner
+  ---
+  duration_ms: 54.002176
+  type: 'test'
+  ...
+# Subtest: distinct keys competing on one presentation cannot create duplicate batches
+ok 6 - distinct keys competing on one presentation cannot create duplicate batches
+  ---
+  duration_ms: 57.760538
+  type: 'test'
+  ...
+# Subtest: actor-bound access and authentication apply on retry, legacy headers cannot substitute
+ok 7 - actor-bound access and authentication apply on retry, legacy headers cannot substitute
+  ---
+  duration_ms: 55.908322
+  type: 'test'
+  ...
+# Subtest: origin, extra fields, missing/duplicate/unconfirmed documents are rejected
+ok 8 - origin, extra fields, missing/duplicate/unconfirmed documents are rejected
+  ---
+  duration_ms: 50.475203
+  type: 'test'
+  ...
+# Subtest: failed second document insert rolls back batch and first receipt
+ok 9 - failed second document insert rolls back batch and first receipt
+  ---
+  duration_ms: 57.890809
+  type: 'test'
+  ...
+# Subtest: creator exact scope/party/template, separate confirmations and revoked authority
+ok 10 - creator exact scope/party/template, separate confirmations and revoked authority
+  ---
+  duration_ms: 56.063443
+  type: 'test'
+  ...
+# Subtest: scope revocation concurrent with first write denies batch
+ok 11 - scope revocation concurrent with first write denies batch
+  ---
+  duration_ms: 49.963971
+  type: 'test'
+  ...
+# Subtest: history immutable and requirement generations cannot be reused
+ok 12 - history immutable and requirement generations cannot be reused
+  ---
+  duration_ms: 55.190658
+  type: 'test'
+  ...
+# Subtest: expired presentation and changed template rejected; presentation issuance bounded
+ok 13 - expired presentation and changed template rejected; presentation issuance bounded
+  ---
+  duration_ms: 62.512436
+  type: 'test'
+  ...
+# Subtest: actor-scoped keys allow independent accounts; reordered items replay canonically
+ok 14 - actor-scoped keys allow independent accounts; reordered items replay canonically
+  ---
+  duration_ms: 50.129941
+  type: 'test'
+  ...
+# Subtest: immutable releases/templates cannot be replaced using SQLite REPLACE
+ok 15 - immutable releases/templates cannot be replaced using SQLite REPLACE
+  ---
+  duration_ms: 52.850381
+  type: 'test'
+  ...
+# Subtest: scoped active brand_admin succeeds, suspended member and unbound owner are denied
+ok 16 - scoped active brand_admin succeeds, suspended member and unbound owner are denied
+  ---
+  duration_ms: 52.463639
+  type: 'test'
+  ...
+# Subtest: channel slug reassignment during submission cannot change the bound entity
+ok 17 - channel slug reassignment during submission cannot change the bound entity
+  ---
+  duration_ms: 49.022527
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1305.627232

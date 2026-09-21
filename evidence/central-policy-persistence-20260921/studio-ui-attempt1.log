@@ -1,0 +1,81 @@
+(node:2673276) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[
+  {
+    "name": "Homepage confirmations reset when a different saved edition is reloaded",
+    "passed": true
+  },
+  {
+    "name": "Enquiries can retry an initial load failure in place",
+    "passed": true
+  },
+  {
+    "name": "Partner draft survives a failed refresh without replaying creation",
+    "passed": true
+  },
+  {
+    "name": "Enquiry conflict reloads the current revision before retry",
+    "passed": true
+  },
+  {
+    "name": "Private player fails safely and restores keyboard focus on close",
+    "passed": true
+  },
+  {
+    "name": "Media review saves and reloads a private editorial draft",
+    "passed": true
+  },
+  {
+    "name": "Channel Studio switches persisted channel data and opens appearance in planning mode",
+    "passed": true
+  },
+  {
+    "name": "Owner-only Studio pages display denied access without exposing records",
+    "passed": true
+  },
+  {
+    "name": "Channel Studio retries an initial session failure",
+    "passed": true
+  },
+  {
+    "name": "Manual channel refresh reports failure and can retry",
+    "passed": false,
+    "error": "locator.waitFor: Timeout 1200ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert') to be visible\u001b[22m\n"
+  },
+  {
+    "name": "An unauthorized requested channel never silently opens another channel",
+    "passed": true
+  },
+  {
+    "name": "Channel administrator is not told they can manage team membership",
+    "passed": true
+  },
+  {
+    "name": "Creator assent retains identical retry payload and accepts only a matching receipt",
+    "passed": true
+  },
+  {
+    "name": "Creator assent clears selections on same-version hash change and blocks unpublished documents",
+    "passed": true
+  },
+  {
+    "name": "Creator assent rejects wrong-actor receipts and stale presentations",
+    "passed": true
+  },
+  {
+    "name": "Late creator receipt cannot confirm a replacement account",
+    "passed": true
+  },
+  {
+    "name": "Asset rights requires fresh review on revision/replacement and cannot replay a saved revision after refresh failure",
+    "passed": true
+  },
+  {
+    "name": "Artwork readiness excludes hidden artwork",
+    "passed": true
+  },
+  {
+    "name": "Processing retries a load failure and handles a busy recovery pass",
+    "passed": true
+  }
+]

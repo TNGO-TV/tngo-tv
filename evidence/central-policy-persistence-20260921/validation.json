@@ -1,0 +1,61 @@
+{
+  "checkpoint": "CP-CENTRAL-PERSISTENCE-20260921",
+  "baseline": "33328bb",
+  "runtime": "Node22.22.1 Linux",
+  "site": {
+    "id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "active",
+    "access": "public",
+    "version": 86,
+    "url": "https://tngotv.com",
+    "source": "native get_site read before edits"
+  },
+  "deployed": false,
+  "requirementsActivated": false,
+  "testFiles": 63,
+  "fullTests": {
+    "passed": 469,
+    "failed": 0
+  },
+  "focusedSQLTests": {
+    "passed": 17,
+    "failed": 0
+  },
+  "lint": {
+    "warnings": 68,
+    "errors": 0
+  },
+  "browser": {
+    "account": 36,
+    "studio": 19,
+    "studioFirstAttempt": {
+      "passed": 18,
+      "failed": 1,
+      "reason": "1200ms alert timeout on manual refresh; unchanged isolated rerun passed"
+    }
+  },
+  "limits": [
+    "Synthetic verified contexts; no real Clerk account-holder assent",
+    "SQLite local execution; no hosted D1 concurrency/load acceptance",
+    "Prepared browser policy responses are synthetic; assigned adapter routes remain unmounted",
+    "Policies/templates/requirements not seeded or published"
+  ],
+  "sourceSha256": {
+    "db/schema.ts": "d84e783a988147e2c947f2770f7577b293cff3a84d9e30c20dff3404893c8e61",
+    "lib/server/policy-acceptance.ts": "9b24fd3801983ff2492a55e0d3073d84092b453601f3b2232dc0c7d1af6357ae",
+    "tests/policy-persistence.integration.test.mjs": "33ae67c4a842c61904bac08d65b9ee27bf73801b9030284040ed8ed640eb2cb9",
+    "drizzle/0035_policy_receipt_persistence.sql": "240eb8692afddcdafbaeb7e3c29e5b654d37c6931dfd69a1d540b5de2cabab2a",
+    "drizzle/meta/0035_snapshot.json": "ceca9b191ad0309d1effc5e2606f907069024b031ba12885dfd8fefdd175457e",
+    "drizzle/meta/_journal.json": "3f788eb87968fc4ce6d6ae5c6e369975ecbafbae86cc94111a77c85f4cf0eaab"
+  },
+  "evidenceSha256": {
+    "account-ui.json": "5cea862b4370b733d3c612ef2f2da076c6c84c359eafb6da64381703d9be1899",
+    "cloud-verify.log": "8ae532a6f6889bb4e9344a7634532d90ae142981e30df3a5174f8b97dfe79080",
+    "focused-tests.tap": "79b7ed1e966458e30464d832ce0efd568e96d448467b0421f5c1382e9fdbceec",
+    "studio/ui.json": "f1107112d707df0bf921097ba972dfae40cc9a1b51b3efa93efa64e44188aea0",
+    "studio-attempt1/ui.json": "1dfa82eb0e348f421f7a2d014d6d1beddb0bef3efcfe87aeb2e80eb3bb128ab2",
+    "studio-ui-attempt1.log": "232b3d97c104382fa46f065ea1f96c03cdc4ec14e184d0a110d85cdd5ce6bceb",
+    "studio-ui.log": "f4a19be026ad261af7e559ec0a641d745aa297855624a35a96ef6f38cf2cb9d0"
+  },
+  "logNormalization": "Trailing whitespace removed from cloud-verify.log; content/results unchanged."
+}
