@@ -1,0 +1,39 @@
+{
+  "baseline": "85d75253c08ad557d698b3206a480f24098c9e96",
+  "version": 86,
+  "policyCandidate": "2d1ed1a71446c0cd56a77a2c0498164a5dc69a8f",
+  "policyCandidatePublished": false,
+  "identity": "passed",
+  "typecheck": "passed",
+  "lint": "passed with existing warnings",
+  "build": "passed",
+  "tests": {
+    "total": 449,
+    "passed": 449,
+    "failed": 0
+  },
+  "browser": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0
+  },
+  "browserRecheck": "Initial exact-label fixture selector failed; corrected selector and full 19-scenario rerun passed. Application source unchanged after full verifier.",
+  "newTransactionTests": 4,
+  "newPresentationReceiptTests": 2,
+  "creatorComponentMounted": false,
+  "durableCreatorReceiptServiceImplemented": false,
+  "sharedMigrations": [],
+  "sourceSha256": {
+    "app/brand-studio/creator-agreement-acceptance.tsx": "537da74cba6e2c5510b0562e9df7eea1fc160a8b10aaf725578e964a57d3e773",
+    "lib/domain/studio-creator-assent.ts": "070f134cd4ef522f698ee76c465eb87b6852dea1301ac23e1ac075484bfa0d42",
+    "app/brand-studio/brand-media-rights-editor.tsx": "ec4ab080972208068d189a3d3f6fdc98c39ecdceedba908789935995037fa87a",
+    "app/api/studio/media-uploads/[uploadId]/rights/route.ts": "a284374844298d9efa592d011b0280723ffc3b24ceb8633a939b37b0bdd59931",
+    "scripts/verify-studios-ui.mjs": "d023f5b0d03611a08230c99b4a57e3898f8d13823cd6d88bbff5d1e011d759b7",
+    "tests/fixtures/studios/entry.tsx": "7661df71f68b018de10450872bc4ac57f235519fc244ddf031e35835c8339bb2",
+    "tests/fixtures/studios/assent.tsx": "342cb373f7d684c81e9ababfd82bad86b683e40246e849308e34e4e1b45faf75",
+    "tests/studio-asset-rights.integration.test.mjs": "36dd1d61952f4ffeacf0c7dd68ad441b9abad60878f4f1f5559683f2cfb3fb98",
+    "tests/studio-creator-assent.test.mjs": "a556dfad1ecef6ee6381ea93b08a5f0e9ccc9aec2f8731445117a8167eafb8c1"
+  },
+  "verifierLogSha256": "392609940a4c6c6f6aaae3c03a172e0a33d965bbafa6759c88ae6f4da525b734",
+  "provenance": "Actual component source and migrated SQLite rights handler with controlled principal/provider fixtures; creator submit adapter is synthetic and records no durable or hosted assent. Read-only live results are separate in hosted-read-only.json."
+}

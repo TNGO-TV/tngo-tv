@@ -1,0 +1,54 @@
+TAP version 13
+# (node:2647030) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: asset rights rejects malformed JSON shapes/types without writing
+ok 1 - asset rights rejects malformed JSON shapes/types without writing
+  ---
+  duration_ms: 345.460692
+  type: 'test'
+  ...
+# Subtest: separate asset revision is immutable, stale-safe and leaves private publication untouched
+ok 2 - separate asset revision is immutable, stale-safe and leaves private publication untouched
+  ---
+  duration_ms: 146.943669
+  type: 'test'
+  ...
+# Subtest: competing asset declarations cannot mutate the winning snapshot or processing job
+not ok 3 - competing asset declarations cannot mutate the winning snapshot or processing job
+  ---
+  duration_ms: 130.035829
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-studio-team-readiness/tests/studio-asset-rights.integration.test.mjs:16:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Different rights holder'
+    - 'Fixture rights owner'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Fixture rights owner'
+  actual: 'Different rights holder'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-studio-team-readiness/tests/studio-asset-rights.integration.test.mjs:16:622)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: scope denial and audit failure leave rights and processing unchanged
+ok 4 - scope denial and audit failure leave rights and processing unchanged
+  ---
+  duration_ms: 124.962272
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1121.094475

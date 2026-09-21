@@ -51,8 +51,7 @@
     },
     {
       "name": "Creator assent retains identical retry payload and accepts only a matching receipt",
-      "passed": false,
-      "error": "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Fixture response', { exact: true })\u001b[22m\n"
+      "passed": true
     },
     {
       "name": "Creator assent clears selections on same-version hash change and blocks unpublished documents",

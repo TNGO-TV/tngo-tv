@@ -6,6 +6,8 @@
 
 Read Central's21September handover, ownership, current release pointer, prior FINISH-STUDIOS and STUDIO-TEAM-READINESS handoffs. Reused assigned readiness workspace on isolated branch `codex/studio-agreements-20260921`, based on shipped v86 `85d75253c08ad557d698b3206a480f24098c9e96`. Prior main `fdc97f8` and readiness `d802fb6` histories remain. Policy candidate `2d1ed1a` was inspected read-only and remains unpublished; it was not merged into this candidate.
 
+Implementation commit: `ed230dd`. A follow-up evidence commit corrects the browser fixture selector and saves the complete passing receipts; see `git log -1` for that checkpoint tip.
+
 ## Completed implementation
 
 1. Prepared `app/brand-studio/creator-agreement-acceptance.tsx` and `lib/domain/studio-creator-assent.ts`. Named individual/organisation, explicit capacity and authority, unchecked affirmative agreement, exact creators/terms/community identities, published-presentation requirement and response matching to verified actor identifier/channel/entity/template/document set. Same-body retry retains its key. Invalid success is not a receipt. Session/conflict failures clear assent and stop retry until refresh. Actor, entity, template or document-byte changes remount/reset the form; late old-account results do not confirm another account. No privacy/tracking consent, compensation or public licence is inferred. No API route/nav/persistence adapter was activated.
@@ -25,7 +27,7 @@ Existing rights POST response stays unchanged. Request validation adds400 for ma
 
 ## Validation and evidence
 
-`node scripts/cloud-verify.mjs` with disk TMPDIR passed Site identity, type-check, lint, production build and **449/449 tests**. Expanded browser harness passed **19/19 scenarios**. Four new real-handler/migrated-SQL cases cover malformed input, immutable/stale revisions, competing writers, scope denial and audit rollback. Two domain tests cover published exact document sets and receipt mismatches. Five new browser scenarios cover uncertain retry, same-version hash change/unpublished bundle, invalid actor/conflict, late account response, and asset revision/replacement plus saved-refresh failure.
+`node scripts/cloud-verify.mjs` with disk TMPDIR passed Site identity, type-check, lint, production build and **449/449 tests**. Expanded browser harness passed **19/19 scenarios** after correcting one fixture-only exact-label selector. The initial18/19 result was caught by the evidence validator; no application change was needed for the rerun. Four new real-handler/migrated-SQL cases cover malformed input, immutable/stale revisions, competing writers, scope denial and audit rollback. Two domain tests cover published exact document sets and receipt mismatches. Five new browser scenarios cover uncertain retry, same-version hash change/unpublished bundle, invalid actor/conflict, late account response, and asset revision/replacement plus saved-refresh failure.
 
 - [Validation/source hashes](evidence/studio-assent-20260921/validation.json)
 - [Browser outcomes](evidence/studio-assent-20260921/ui.json)
