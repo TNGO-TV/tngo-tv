@@ -1,0 +1,104 @@
+{
+  "version": 89,
+  "redirectsFollowed": false,
+  "results": [
+    {
+      "url": "https://tngo.tv/",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/academy",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/account",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/sign-in",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/sign-up",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/watch",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/creators",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/manufacturers",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/shooting-sports",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/academy/upcoming/get-prs-ready",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": true
+    },
+    {
+      "url": "https://tngo.tv/sitemap.xml",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": false
+    },
+    {
+      "url": "https://tngo.tv/robots.txt",
+      "status": "200",
+      "location": null,
+      "originForbidden": false,
+      "html": false
+    },
+    {
+      "url": "https://tngotv.com/academy",
+      "status": "308",
+      "location": "https://tngo.tv/academy",
+      "originForbidden": false,
+      "html": false
+    },
+    {
+      "url": "https://tngotv.com/watch?category=films",
+      "status": "308",
+      "location": "https://tngo.tv/watch?category=films",
+      "originForbidden": false,
+      "html": false
+    }
+  ]
+}
