@@ -134,7 +134,7 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(submit, /assertStreamProviderConfigured\(\)[\s\S]*?job\.providerAssetId/);
   assert.match(submit, /findExistingStreamVideo/);
   assert.match(submit, /createStreamSourceSignature/);
-  assert.match(submit, /"https:\/\/tngotv\.com"/);
+  assert.match(submit, /"https:\/\/tngo\.tv"/);
   assert.doesNotMatch(submit, /UPDATE official_channel_media[\s\S]{0,300}(?:release_status|automatic_publish|automatic_syndication)\s*=/);
   assert.match(webhook, /verifyStreamWebhook\(rawBody/);
   assert.match(webhook, /INSERT OR IGNORE INTO provider_webhook_receipts/);

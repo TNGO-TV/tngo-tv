@@ -12,6 +12,6 @@ export default function robots(): MetadataRoute.Robots {
         "/academy/learn/", "/academy/checkout/", "/academy/course-preview",
       ],
     },
-    sitemap: "https://tngotv.com/sitemap.xml",
+    sitemap: "https://tngo.tv/sitemap.xml",
   };
 }

@@ -3,7 +3,7 @@ import type { CustomerUser } from "../auth/customer";
 import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration";
 import { withCustomerContext } from "./customer-context";
 
-const CUSTOMER_ORIGINS = ["https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"];
+const CUSTOMER_ORIGINS = ["https://tngo.tv", "https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"];
 
 function isViewerPath(pathname: string) {
   return ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname);

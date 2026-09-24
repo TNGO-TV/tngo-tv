@@ -223,7 +223,7 @@ export async function POST(request: Request, context: RouteContext) {
     const signature = await createStreamSourceSignature(job.assetId, expiresAt);
     const sourceUrl = new URL(
       `/api/internal/stream-source/${encodeURIComponent(job.assetId)}`,
-      "https://tngotv.com",
+      "https://tngo.tv",
     );
     sourceUrl.searchParams.set("exp", String(expiresAt));
     sourceUrl.searchParams.set("sig", signature);

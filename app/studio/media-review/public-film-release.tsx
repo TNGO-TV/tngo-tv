@@ -53,7 +53,7 @@ export function PublicFilmRelease({ items, disabled, onBusy, onComplete }: {
       <details><summary>Review the exact films ({candidates.length})</summary><ul>{candidates.map((item) => <li key={item.id}>{item.channel.name} — {item.editorial.curatedTitle}</li>)}</ul></details>
     </div>
     <div className="mediaReviewBatchControls">
-      <label className="mediaReviewBatchCheck"><input type="checkbox" checked={Boolean(approval) && approval === fingerprint} disabled={disabled || running || !candidates.length} onChange={(event) => setApproval(event.target.checked ? fingerprint : "")} /><span>I confirm these exact films are approved for public playback on tngotv.com. This records public-release permission and publishes them now, without posting or broadcasting to social platforms.</span></label>
+      <label className="mediaReviewBatchCheck"><input type="checkbox" checked={Boolean(approval) && approval === fingerprint} disabled={disabled || running || !candidates.length} onChange={(event) => setApproval(event.target.checked ? fingerprint : "")} /><span>I confirm these exact films are approved for public playback on tngo.tv. This records public-release permission and publishes them now, without posting or broadcasting to social platforms.</span></label>
       <button type="button" disabled={disabled || running || !candidates.length || approval !== fingerprint} onClick={() => void publish()}>{running ? "Publishing approved films…" : `Publish ${candidates.length} cleared films`}</button>
       {running && <button type="button" className="mediaReviewBatchRefresh" onClick={() => { stopRef.current = true; setMessage("Stopping after the current film…"); }}>Stop after current film</button>}
     </div>

@@ -149,7 +149,7 @@ for(const [file,path,title] of [
  // Query values must not turn filter/tracking variants into separate canonical pages.
  const metadata=mergeMetadata([root.metadata,await resolveModuleMetadata(page,{}, {channel:'hardy-rifles',utm_source:'fixture'})].filter(Boolean));
  const html=renderToStaticMarkup(React.createElement(MetadataHead,{metadata}));
- assert.ok(html.includes(`href="https://tngotv.com${path}"`),html);
+ assert.ok(html.includes(`href="https://tngo.tv${path}"`),html);
  assert.equal((html.match(/rel="canonical"/g)||[]).length,1);
  assert.ok(html.includes(`<title>${title.replaceAll('&','&amp;')}</title>`),html);
  assert.match(html,/<meta name="description" content="[^"]+"/);

@@ -36,7 +36,7 @@ async function mockHandler(state = {}, user = profile) {
     createClerkClient: () => ({
       authenticateRequest: async (_request, options) => {
         assert.equal(options.acceptsToken, "session_token");
-        assert.deepEqual(options.authorizedParties, ["https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"]);
+        assert.deepEqual(options.authorizedParties, ["https://tngo.tv", "https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"]);
         return { status: "signed-in", isAuthenticated: true, headers: new Headers(), toAuth: () => ({ userId: profile.id, sessionStatus: "active", sessionClaims: { iss: "https://clerk.tngotv.com", azp: "https://tngotv.com" } }), ...state };
       },
       users: { getUser: async () => user },
@@ -397,4 +397,22 @@ test("enabled Clerk with broken configuration cannot fall back to legacy access"
   for (const settings of [{}, { ...env, TNGO_CLERK_ENABLED: "false" }]) {
     assert.equal(await (await handler.handleCustomerAuthentication(request("/studio"), settings, async () => new Response("legacy explicitly retained"))).text(), "legacy explicitly retained");
   }
+});
+
+
+test("new primary domain accepts customer pages directly and rejects lookalike origins", async () => {
+  const handler = await mockHandler({ isAuthenticated:false,status:'signed-out',toAuth:()=>({userId:null}) });
+  for (const path of ['/academy','/account','/sign-in','/studio','/academy/library']) {
+    const response = await handler.handleCustomerAuthentication(new Request(`https://tngo.tv${path}`),env,showContext);
+    assert.equal(response.status,200,path);
+    assert.equal(response.headers.get('location'),null,path);
+    assert.equal((await response.json()).user,null);
+  }
+  for (const origin of ['https://tngo.tv.evil.example','https://evil.tngo.tv','http://tngo.tv','https://tngo.tv:444']) {
+    const response = await handler.handleCustomerAuthentication(new Request(`${origin}/academy`),env,showContext);
+    assert.equal(response.status,403,origin);
+  }
+  const authenticated = await mockHandler({toAuth:()=>({userId:profile.id,sessionStatus:'active',sessionClaims:{iss:'https://clerk.tngotv.com',azp:'https://tngo.tv'}})});
+  const response = await authenticated.handleCustomerAuthentication(new Request('https://tngo.tv/account',{headers:{cookie:'__session=fixture'}}),env,showContext);
+  assert.equal((await response.json()).user.accountUserId,'clerk:user_customer1');
 });

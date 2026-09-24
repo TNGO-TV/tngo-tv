@@ -1027,7 +1027,7 @@ export default function MediaIntakePage() {
                       )}
                       {upload.processingStatus === "ready" && upload.streamAccessPolicy !== "signed_required" && (
                         <div className="streamRefresh">
-                          <small>The rendition is ready. Confirm signed tngotv.com playback before public use.</small>
+                          <small>The rendition is ready. Confirm signed tngo.tv playback before public use.</small>
                           <button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Secure TNGO playback</button>
                         </div>
                       )}

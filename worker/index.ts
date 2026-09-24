@@ -1,3 +1,4 @@
+import { legacyWebsiteRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
 import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
@@ -44,6 +45,8 @@ interface ExecutionContext {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const legacy = legacyWebsiteRedirect(request);
+    if (legacy) return legacy;
     const backup = await ownerBackup(request, env);
     if (backup) return backup;
     const url = new URL(request.url);

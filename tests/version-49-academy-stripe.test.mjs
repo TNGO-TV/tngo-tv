@@ -215,11 +215,11 @@ test("checkout price, currency, product and redirects are server authoritative",
   assert.equal(body.get("line_items[1][quantity]"), null);
   assert.equal(
     body.get("success_url"),
-    "https://tngotv.com/academy/checkout/academy_checkout_order_fixture?session_id={CHECKOUT_SESSION_ID}",
+    "https://tngo.tv/academy/checkout/academy_checkout_order_fixture?session_id={CHECKOUT_SESSION_ID}",
   );
   assert.equal(
     body.get("cancel_url"),
-    "https://tngotv.com/academy/courses/safe-handling",
+    "https://tngo.tv/academy/courses/safe-handling",
   );
   assert.deepEqual(
     [...body.entries()].filter(([key]) => key.startsWith("metadata[")),

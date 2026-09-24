@@ -10,8 +10,8 @@ export type CustomerUser = {
 export function safeAccountReturnTo(value: unknown): string {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u001f]/.test(value)) return "/account";
   try {
-    const url = new URL(value, "https://tngotv.com");
-    if (url.origin !== "https://tngotv.com") return "/account";
+    const url = new URL(value, "https://tngo.tv");
+    if (url.origin !== "https://tngo.tv") return "/account";
     // Return only to recognised pages; workspace routes enforce their own permissions.
     if (url.pathname !== "/account" && url.pathname !== "/activate" && url.pathname !== "/" && !/^\/(?:academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|$)/.test(url.pathname)) return "/account";
     return url.pathname + url.search + url.hash;

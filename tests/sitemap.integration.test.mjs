@@ -44,15 +44,15 @@ test('sitemap canonicalizes, deduplicates and includes only public destinations 
   });
   const entries=await sitemap();const urls=entries.map(e=>e.url);
   assert.equal(urls.length,new Set(urls).size);
-  assert.ok(urls.includes('https://tngotv.com/academy/courses/approved%20%26%20reviewed'));
-  for(const url of urls){assert.equal(new URL(url).origin,'https://tngotv.com');assert.doesNotMatch(url,/studio|account|checkout|learn\/|library|preview|upcoming|activate|\/tv$/);}
+  assert.ok(urls.includes('https://tngo.tv/academy/courses/approved%20%26%20reviewed'));
+  for(const url of urls){assert.equal(new URL(url).origin,'https://tngo.tv');assert.doesNotMatch(url,/studio|account|checkout|learn\/|library|preview|upcoming|activate|\/tv$/);}
   const failed=await load('app/sitemap.ts',{getVerifiedFoundingBrandChannels:async()=>{throw Error('Unavailable');},listPublishedAcademyCourseSlugs:async()=>[]});
   await assert.rejects(()=>failed.default(),/Unavailable/,'a failed eligibility query must not return stale or fabricated records');
 });
 
 test('robots advertises the canonical sitemap and excludes private workflows while review noindex stays enforced',async()=>{
   const {default:robots}=await load('app/robots.ts');const rules=robots();
-  assert.equal(rules.sitemap,'https://tngotv.com/sitemap.xml');
+  assert.equal(rules.sitemap,'https://tngo.tv/sitemap.xml');
   for(const path of ['/api/','/studio','/account','/sign-in','/activate','/academy/learn/','/academy/checkout/','/academy/course-preview'])assert.ok(rules.rules.disallow.includes(path));
   assert.match(await readFile(new URL('../worker/index.ts',import.meta.url),'utf8'),/headers.set\("x-robots-tag", "noindex, nofollow, noarchive, noimageindex"\)/);
 });
@@ -108,11 +108,11 @@ test('metadata route responses serialize canonical public XML and private robots
   const xml=await response.text();assert.match(xml,/<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   const owned=['/','/watch','/manufacturers','/shooting-sports','/creators',...launchManufacturerChannels.map(c=>c.channelPath)];
-  for(const path of owned)assert.ok(urls.includes(`https://tngotv.com${path}`),path);
+  for(const path of owned)assert.ok(urls.includes(`https://tngo.tv${path}`),path);
   assert.equal(urls.length,new Set(urls).size);
-  for(const url of urls){assert.equal(new URL(url).origin,'https://tngotv.com');assert.doesNotMatch(url,/studio|account|checkout|learn\/|library|preview|upcoming|activate|\/tv$/);}
+  for(const url of urls){assert.equal(new URL(url).origin,'https://tngo.tv');assert.doesNotMatch(url,/studio|account|checkout|learn\/|library|preview|upcoming|activate|\/tv$/);}
   const robots=await request('/robots.txt');assert.equal(robots.status,200);assert.match(robots.headers.get('content-type'),/^text\/plain/);
-  const text=await robots.text();assert.match(text,/User-Agent: \*/i);assert.match(text,/Sitemap: https:\/\/tngotv.com\/sitemap.xml/);
+  const text=await robots.text();assert.match(text,/User-Agent: \*/i);assert.match(text,/Sitemap: https:\/\/tngo.tv\/sitemap.xml/);
   for(const path of robotsModule.default().rules.disallow)assert.ok(text.split('\n').includes(`Disallow: ${path}`),path);
   assert.equal(await request('/not-a-metadata-route'),null);
 });
@@ -126,6 +126,6 @@ test('serialized sitemap does not fabricate catalogue entries on empty or failed
     });
     const request=()=>handleMetadataRouteRequest({metadataRoutes:[{type:'sitemap',servedUrl:'/sitemap.xml',contentType:'application/xml',isDynamic:true,module:routeModule}],cleanPathname:'/sitemap.xml',makeThenableParams:params=>Promise.resolve(params)});
     if(state!=='empty')await assert.rejects(request,/Fixture eligibility failure/);
-    else{const xml=await (await request()).text();assert.doesNotMatch(xml,/\/manufacturers\/|\/academy\/courses\//);assert.match(xml,/<loc>https:\/\/tngotv.com\/watch<\/loc>/);}
+    else{const xml=await (await request()).text();assert.doesNotMatch(xml,/\/manufacturers\/|\/academy\/courses\//);assert.match(xml,/<loc>https:\/\/tngo.tv\/watch<\/loc>/);}
   }
 });
