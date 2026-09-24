@@ -128,7 +128,7 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
 }
 
 function disclosureText(message: Pick<PublicPartnerMessage, "disclosureLabel" | "partnerName">) {
-  if (message.disclosureLabel === "tngo_house_message") return "TNGO house message";
+  if (message.disclosureLabel === "tngo_house_message") return "TNGo house message";
   if (message.disclosureLabel === "presented_by") return `Presented by ${message.partnerName}`;
   return `Partner message · ${message.partnerName}`;
 }

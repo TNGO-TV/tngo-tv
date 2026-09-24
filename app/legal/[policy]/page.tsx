@@ -6,7 +6,7 @@ type Props = { params: Promise<{ policy: string }>; searchParams: Promise<Policy
 export async function generateMetadata({ params, searchParams }: Props) {
   const { policy } = await params;
   const document = resolvePolicyRevision(policy, await searchParams);
-  return { title: document ? `${document.title} | TNGO TV` : "Policy not found | TNGO TV" };
+  return { title: document ? `${document.title} | TNGo` : "Policy not found | TNGo" };
 }
 
 export default async function PolicyPage({ params, searchParams }: Props) {

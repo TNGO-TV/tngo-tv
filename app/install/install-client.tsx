@@ -50,7 +50,7 @@ export function InstallControls() {
               const choice = await event.userChoice;
               setMessage(
                 choice.outcome === "accepted"
-                  ? "Install accepted. Open TNGO from your home screen."
+                  ? "Install accepted. Open TNGo from your home screen."
                   : "Installation cancelled. You can continue in your browser.",
               );
             } catch {
@@ -60,7 +60,7 @@ export function InstallControls() {
             }
           }}
         >
-          Install TNGO TV
+          Install TNGo
         </button>
       ) : null}
       <p role="status">{message}</p>

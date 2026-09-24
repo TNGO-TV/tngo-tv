@@ -203,7 +203,7 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
         <span>{loading ? "Checking…" : `${requiredReady}/${requiredTotal} required ready`}</span>
       </div>
       <div className="bsArtworkIntro">
-        <p>Use these exact canvases once. TNGO keeps the interface, verified badge and play icon separate from supplied artwork.</p>
+        <p>Use these exact canvases once. TNGo keeps the interface, verified badge and play icon separate from supplied artwork.</p>
         <a href={channelArtworkTemplatePath("channel_hero")} download>Download safe-zone template</a>
       </div>
       {error && <div className="bsAlert isError" role="alert"><b>Artwork</b><span>{error}</span></div>}

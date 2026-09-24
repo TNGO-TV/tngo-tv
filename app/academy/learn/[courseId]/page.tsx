@@ -15,8 +15,8 @@ type LearnerCoursePageProps = {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Course learning | TNGO Academy",
-  description: "Your protected TNGO Academy course lessons and progress.",
+  title: "Course learning | TNGo Academy",
+  description: "Your protected TNGo Academy course lessons and progress.",
 };
 
 export default async function LearnerCoursePage({
@@ -33,7 +33,7 @@ export default async function LearnerCoursePage({
     const course = await getPublishedAcademyCourse(courseId, "id");
     if (!course) notFound();
     return <main className="academyPage academyLearnPage">
-      <div className="academyLockedClass"><p className="eyebrow red">TNGO ACADEMY</p><h1>{course.title}</h1>
+      <div className="academyLockedClass"><p className="eyebrow red">TNGo ACADEMY</p><h1>{course.title}</h1>
         <AcademyCoursePaywall course={course} signedIn />
       </div><AcademyFooter />
     </main>;

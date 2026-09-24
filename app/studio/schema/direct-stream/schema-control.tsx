@@ -36,7 +36,7 @@ export default function DirectStreamSchemaControl() {
     } catch {
       setResult({
         error: "DIRECT_STREAM_MIGRATION_UNREACHABLE",
-        message: "The owner operation could not reach TNGO Studio. No success was recorded.",
+        message: "The owner operation could not reach TNGo Studio. No success was recorded.",
       });
     } finally {
       setBusy(false);

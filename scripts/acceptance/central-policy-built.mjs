@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { preview } from 'vite';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-const root=process.cwd(), evidence='docs/testing/evidence/central-policy-20260921';
+const root=process.cwd(), evidence=process.env.TNGO_EVIDENCE_DIR ?? 'docs/testing/evidence/central-policy-20260921';
 await mkdir(`${root}/.sites-runtime/team-check`,{recursive:true});
 await mkdir(evidence,{recursive:true});
 const {chromium}=await import(pathToFileURL(process.env.TNGO_PLAYWRIGHT_MODULE ?? '/tmp/tngo-browser-acceptance/node_modules/playwright/index.mjs').href);
@@ -33,7 +33,7 @@ try {
   await page.waitForURL('**/legal/terms');assert.equal(await page.getByRole('dialog').count(),0);
   assert.equal(await page.locator('article').getAttribute('data-policy-status'),'candidate');
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('tngo-age-confirmed')),null);
-  await page.getByRole('link',{name:'TNGO TV home',exact:true}).click();
+  await page.getByRole('link',{name:'TNGo home',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('dialog')?.matches(':modal'));
   results.push({scenario:'policy review before age confirmation and return to entry',width,passed:true});
   // Double every computed text size and line height, including rem headings.

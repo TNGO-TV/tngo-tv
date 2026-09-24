@@ -366,7 +366,7 @@ export default function MediaReviewPage() {
       setNotice(
         status === "approved"
           ? saved.release.releaseStatus === "public_preview"
-            ? "Curation approved. This already-public film now uses the approved TNGO presentation; no syndication was triggered."
+            ? "Curation approved. This already-public film now uses the approved TNGo presentation; no syndication was triggered."
             : "Curation approved for a later, separate release decision. The film remains private and unsyndicated."
           : "Draft curation saved. Viewers, release state and syndication were not changed.",
       );
@@ -454,8 +454,8 @@ export default function MediaReviewPage() {
   return (
     <main className="studioShell mediaReviewShell">
       <aside className="studioRail">
-        <Link className="studioBrand" href="/" aria-label="Return to TNGO TV">
-          <img src="/tngo-logo.png" alt="TNGO" />
+        <Link className="studioBrand" href="/" aria-label="Return to TNGo">
+          <img src="/tngo-logo.png" alt="TNGo" />
           <span>STUDIO</span>
         </Link>
         <nav className="studioNav" aria-label="Studio navigation">
@@ -478,7 +478,7 @@ export default function MediaReviewPage() {
       <div className="studioMain mediaReviewMain">
         <header className="studioHeader mediaReviewHeader">
           <div>
-            <p>TNGO OPERATIONS ROOM · OWNER REVIEW</p>
+            <p>TNGo OPERATIONS ROOM · OWNER REVIEW</p>
             <h1>Official Media Review</h1>
             <span>CURATION ONLY · RELEASE SEPARATE</span>
           </div>
@@ -496,12 +496,12 @@ export default function MediaReviewPage() {
             <div className="mediaReviewBatchIntro">
               <p>PRIVATE CLOUDFLARE PREPARATION</p>
               <h2 id="private-stream-heading">Prepare the verified film library in one controlled queue.</h2>
-              <span>Up to three films move at once. Originals remain in TNGO custody, and existing release decisions are not changed or syndicated.</span>
+              <span>Up to three films move at once. Originals remain in TNGo custody, and existing release decisions are not changed or syndicated.</span>
             </div>
             <div className="mediaReviewBatchControls">
               <label>Queue<select value={batchScope} disabled={batchBusy} onChange={(event) => setBatchScope(event.target.value as "visible" | "all")}><option value="all">All eligible founding-brand films ({allBatchCandidates.length})</option><option value="visible">Current filtered view ({visibleBatchCandidates.length})</option></select></label>
-              <label>Music and audio rights<select value={currentBatchMusicStatus} disabled={batchBusy || !batchNeedsMusicChoice} onChange={(event) => { setBatchMusicStatus(event.target.value); setBatchMusicSelectionKey(batchCandidateKey); }}><option value="">{batchNeedsMusicChoice ? "Choose once for unconfirmed films" : "Selected films already cleared"}</option><option value="none">No third-party music</option><option value="owned">Owned by the rights holder</option><option value="licensed">Licensed for TNGO streaming</option></select></label>
-              <label className="mediaReviewBatchCheck"><input type="checkbox" checked={currentBatchAuthorityConfirmed} disabled={batchBusy} onChange={(event) => { setBatchAuthorityConfirmed(event.target.checked); setBatchAuthorityKey(event.target.checked ? batchCandidateKey : ""); }} /><span>I confirm TNGO may host and privately transcode these exact brand-supplied masters. No release decision is changed.</span></label>
+              <label>Music and audio rights<select value={currentBatchMusicStatus} disabled={batchBusy || !batchNeedsMusicChoice} onChange={(event) => { setBatchMusicStatus(event.target.value); setBatchMusicSelectionKey(batchCandidateKey); }}><option value="">{batchNeedsMusicChoice ? "Choose once for unconfirmed films" : "Selected films already cleared"}</option><option value="none">No third-party music</option><option value="owned">Owned by the rights holder</option><option value="licensed">Licensed for TNGo streaming</option></select></label>
+              <label className="mediaReviewBatchCheck"><input type="checkbox" checked={currentBatchAuthorityConfirmed} disabled={batchBusy} onChange={(event) => { setBatchAuthorityConfirmed(event.target.checked); setBatchAuthorityKey(event.target.checked ? batchCandidateKey : ""); }} /><span>I confirm TNGo may host and privately transcode these exact brand-supplied masters. No release decision is changed.</span></label>
               <button type="button" disabled={Boolean(busyAction) || batchBusy || !currentBatchAuthorityConfirmed || (batchNeedsMusicChoice && !currentBatchMusicStatus) || !batchCandidates.length} onClick={() => void preparePrivateStream()}>{batchBusy ? `Preparing ${batchProgress?.completed ?? 0} / ${batchProgress?.total ?? 0}…` : batchCandidates.length ? `Prepare ${batchCandidates.length} private film${batchCandidates.length === 1 ? "" : "s"}` : "Private Stream queue is clear"}</button>
               <button className="mediaReviewBatchRefresh" type="button" disabled={Boolean(busyAction) || batchBusy || reloading} onClick={() => void reload()}>{reloading ? "Refreshing…" : activeStreamCount ? `Refresh ${activeStreamCount} processing film${activeStreamCount === 1 ? "" : "s"}` : "Refresh Stream status"}</button>
             </div>
@@ -519,7 +519,7 @@ export default function MediaReviewPage() {
         {payload && <PublicFilmRelease items={visibleItems} disabled={batchBusy || Boolean(busyAction) || reloading || dirty} onBusy={(busy) => setBusyAction(busy ? "release" : "")} onComplete={refreshStreamStatuses} />}
 
         {loading ? (
-          <div className="mediaReviewState" role="status"><b>Opening the owner review desk…</b><span>Reading canonical films, archive state and TNGO presentation versions.</span></div>
+          <div className="mediaReviewState" role="status"><b>Opening the owner review desk…</b><span>Reading canonical films, archive state and TNGo presentation versions.</span></div>
         ) : !payload ? (
           <div className="mediaReviewState"><b>The review desk is unavailable.</b><button type="button" disabled={reloading} onClick={() => void reload()}>{reloading ? "Retrying…" : "Retry"}</button></div>
         ) : !payload.items.length ? (
@@ -601,7 +601,7 @@ export default function MediaReviewPage() {
                   <>
                     <div className={`mediaReviewEditorBrand ${selectedChannel.logo.surface}`}>
                       <img src={selectedChannel.logo.path} alt={selectedChannel.logo.alt} />
-                      <div><b>TNGO VERIFIED BRAND</b><span>{selectedChannel.disclosure}</span></div>
+                      <div><b>TNGo VERIFIED BRAND</b><span>{selectedChannel.disclosure}</span></div>
                     </div>
                     <div className="mediaReviewEditorPoster"><img src={draft.cardArtworkPath} alt="Selected authentic brand artwork" /><i className="mediaReviewPlayCue" aria-hidden="true">▶</i></div>
                     <div className="mediaReviewEditorSource"><span>Canonical source</span><b>{selectedItem.source.filename}</b></div>
@@ -630,7 +630,7 @@ export default function MediaReviewPage() {
                         <b>Approved presentation v{selectedItem.editorial.approvedVersion} remains live while draft v{selectedItem.editorial.version} stays private. </b>
                       )}
                       {isPublic(selectedItem)
-                        ? "This film is already public. Approving will update its visible TNGO title, synopsis, section, order and artwork immediately. Release and syndication controls remain untouched."
+                        ? "This film is already public. Approving will update its visible TNGo title, synopsis, section, order and artwork immediately. Release and syndication controls remain untouched."
                         : "This film remains private. Approving prepares its presentation for a later, separate owner release decision and does not syndicate it."}
                     </div>
                     <div className="mediaReviewActions">

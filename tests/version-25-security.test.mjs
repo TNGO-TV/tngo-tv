@@ -351,8 +351,8 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(channelApi, /ocm\.release_status = 'public_preview'/);
   assert.match(uploadsApi, /ma\.stream_access_policy AS streamAccessPolicy/);
   assert.match(intake, /upload\.streamAccessPolicy !== "signed_required"/);
-  assert.match(intake, /Secure TNGO playback/);
-  assert.match(intake, /TNGO PLAYER READY · SIGNED/);
+  assert.match(intake, /Secure TNGo playback/);
+  assert.match(intake, /TNGo PLAYER READY · SIGNED/);
   assert.match(
     intake,
     /upload\.attachedInclusionStatus === "included_public"[\s\S]{0,180}upload\.attachedReleaseStatus === "public_preview"/,

@@ -122,7 +122,7 @@ export default function TelevisionPage() {
         body: JSON.stringify({
           deviceId,
           platform: "web_tv",
-          deviceName: "TNGO Living-room Test",
+          deviceName: "TNGo Living-room Test",
           deviceTokenHash: await sha256(bearer),
         }),
         signal: controller.signal,
@@ -265,8 +265,8 @@ export default function TelevisionPage() {
   return (
     <main className="tvShell" onKeyDownCapture={handleKeys}>
       <header className="tvHeader">
-        <Link href="/" className="tvBrand" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
+        <Link href="/" className="tvBrand" aria-label="TNGo home">
+          <img src="/tngo-logo.png" alt="TNGo" />
           <span>TV</span>
         </Link>
         <div className="tvStatus" aria-live="polite"><i className={phase} />{message}</div>
@@ -329,7 +329,7 @@ export default function TelevisionPage() {
       ) : phase === "ready" && catalog ? (
         <section className="tvBrowse">
           <div className="tvWelcome">
-            <p className="tvKicker">TNGO OWNED PLAYBACK SPINE</p>
+            <p className="tvKicker">TNGo OWNED PLAYBACK SPINE</p>
             <h1>Built for shooters.</h1>
             <p>One catalogue. One viewing history. Web, mobile and television clients sharing the same owned API.</p>
           </div>
@@ -355,14 +355,14 @@ export default function TelevisionPage() {
             <div className="tvEmpty">
               <p className="tvKicker">CATALOGUE CONNECTED</p>
               <h2>No playable title yet.</h2>
-              <p>New TNGO programmes will appear here as they become available.</p>
+              <p>New TNGo programmes will appear here as they become available.</p>
             </div>
           )}
         </section>
       ) : (
         <section className="tvLoading">
           <div className="loadingGlyph"><i /><i /><i /></div>
-          <p className="tvKicker">TNGO TELEVISION</p>
+          <p className="tvKicker">TNGo TELEVISION</p>
           <h1>{phase === "expired" ? "Code expired." : phase === "error" ? "Connection stopped." : "Starting securely."}</h1>
           <p>{message}</p>
           {(phase === "expired" || phase === "error") && <button onClick={() => window.location.reload()}>Create a new code</button>}

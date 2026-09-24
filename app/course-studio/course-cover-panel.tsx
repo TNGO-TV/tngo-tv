@@ -31,7 +31,7 @@ export function CourseCoverPanel({course,onChanged}:{course:{id:string;version:n
       <label>Cover image<input type="file" name="file" accept="image/jpeg,image/png,image/webp" required/></label>
       <label>Describe the image<input name="altText" maxLength={240} required placeholder="A short description for people using screen readers"/></label>
       <label>Image rights owner<input name="rightsOwner" maxLength={240} required/></label>
-      <label><input type="checkbox" name="rightsConfirmed" required/> I have permission to use this image on TNGO TV.</label>
+      <label><input type="checkbox" name="rightsConfirmed" required/> I have permission to use this image on TNGo.</label>
       <button type="submit">{busy?"Uploading cover…":cover?"Replace draft cover":"Upload cover"}</button>
     </fieldset></form> : <p>{course.status === "draft" ? "Your role can view this cover. An editor can upload it." : "The cover is locked with the course submission. Return to draft to replace it."}</p>}
     {message && <p role="status">{message}</p>}

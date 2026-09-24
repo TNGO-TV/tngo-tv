@@ -117,6 +117,7 @@ test("activation removes only old TNGO install caches without forcing live clien
         "other-app-cache",
         "tngo-install-v0",
         "tngo-install-v1",
+        "tngo-install-v2",
       ],
       delete: async (name) => {
         deleted.push(name);
@@ -129,7 +130,7 @@ test("activation removes only old TNGO install caches without forcing live clien
     },
   });
   await promise;
-  assert.deepEqual(deleted, ["tngo-install-v0"]);
+  assert.deepEqual(deleted, ["tngo-install-v0", "tngo-install-v1"]);
   assert.equal(listeners.message, undefined);
 });
 

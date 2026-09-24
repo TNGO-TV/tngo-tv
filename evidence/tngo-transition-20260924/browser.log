@@ -1,0 +1,443 @@
+(node:2924581) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✨ Parsed 1 valid header rule.
+GET /creators 200 OK (39ms)
+GET /hardy/carbon-hunter-poster.jpg 200 OK (4ms)
+GET /assets/index-CNAhpYa4.css 200 OK (3ms)
+GET /assets/global-error-C9-ZQjTi.js 200 OK (7ms)
+GET /assets/error-CeM6FScD.js 200 OK (2ms)
+GET /assets/layout-segment-context-B4XdMCTU.js 200 OK (2ms)
+GET /assets/rolldown-runtime-S-ySWqyJ.js 200 OK (7ms)
+GET /assets/account-panel-BlgkvMZK.js 200 OK (2ms)
+GET /assets/framework-Vr--DiDG.js 200 OK (7ms)
+GET /assets/link-WxfuGGzy.js 200 OK (2ms)
+GET /assets/app-lifecycle-BcBlnbEk.js 200 OK (1ms)
+GET /assets/index-Fo3OIS4N.js 200 OK (6ms)
+GET /assets/age-gate-DAkZPPWq.js 200 OK (2ms)
+GET /assets/site-header-BB0XrPNJ.js 200 OK (1ms)
+GET /tngo-logo.png 200 OK (1ms)
+GET /fonts/BebasNeue-Regular.ttf 200 OK (1ms)
+GET /legal.rsc 200 OK (6ms)
+GET /legal/terms.rsc 200 OK (5ms)
+GET /.rsc 200 OK (6ms)
+GET /legal.rsc 200 OK (3ms)
+GET /.rsc 200 OK (4ms)
+GET /assets/homepage-view-DnfrOQYf.js 200 OK (1ms)
+GET /assets/home-media-player-BddggpZF.css 200 OK (1ms)
+GET /assets/home-media-player-Db7upRAj.js 200 OK (2ms)
+GET /assets/homepage-partner-slot-DbB-S0bC.js 200 OK (2ms)
+GET /assets/homepage-view-CBVxTAtz.css 200 OK (2ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+GET /api/v1/partners/home 500 Internal Server Error (5ms)
+GET /hardy/carbon-hunter.mp4 200 OK (6ms)
+GET /editorial/rio-2016-womens-air-rifle.jpg 200 OK (6ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: channel_social_links: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: channel_social_links: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58366:19)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+GET /api/v1/partners/home 500 Internal Server Error (7ms)
+GET /api/v1/partners/home 500 Internal Server Error (7ms)
+GET /api/v1/tngo-socials 500 Internal Server Error (8ms)
+GET /hardy/carbon-hunter.vtt 200 OK (1ms)
+GET /legal.rsc 200 OK (4ms)
+GET / 200 OK (30ms)
+GET /tngo-logo.png 200 OK (2ms)
+GET /assets/index-CNAhpYa4.css 200 OK (1ms)
+GET /assets/homepage-view-CBVxTAtz.css 200 OK (1ms)
+GET /assets/home-media-player-BddggpZF.css 200 OK (1ms)
+GET /hardy/carbon-hunter-poster.jpg 200 OK (2ms)
+GET /assets/global-error-C9-ZQjTi.js 200 OK (0ms)
+GET /assets/rolldown-runtime-S-ySWqyJ.js 200 OK (1ms)
+GET /assets/framework-Vr--DiDG.js 200 OK (2ms)
+GET /assets/index-Fo3OIS4N.js 200 OK (2ms)
+GET /assets/layout-segment-context-B4XdMCTU.js 200 OK (4ms)
+GET /assets/account-panel-BlgkvMZK.js 200 OK (4ms)
+GET /assets/error-CeM6FScD.js 200 OK (4ms)
+GET /assets/app-lifecycle-BcBlnbEk.js 200 OK (5ms)
+GET /assets/homepage-view-DnfrOQYf.js 200 OK (5ms)
+GET /assets/link-WxfuGGzy.js 200 OK (5ms)
+GET /assets/home-media-player-Db7upRAj.js 200 OK (6ms)
+GET /assets/homepage-partner-slot-DbB-S0bC.js 200 OK (6ms)
+GET /assets/age-gate-DAkZPPWq.js 200 OK (7ms)
+GET /fonts/BebasNeue-Regular.ttf 200 OK (2ms)
+GET /assets/site-header-BB0XrPNJ.js 200 OK (2ms)
+GET /hardy/carbon-hunter.mp4 200 OK (1ms)
+GET /hardy/carbon-hunter.vtt 200 OK (1ms)
+GET /editorial/rio-2016-womens-air-rifle.jpg 200 OK (2ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+GET /api/v1/partners/home 500 Internal Server Error (3ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: channel_social_links: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: channel_social_links: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58366:19)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+GET /api/v1/tngo-socials 500 Internal Server Error (9ms)
+GET /api/v1/partners/home 500 Internal Server Error (9ms)
+GET /api/v1/partners/home 500 Internal Server Error (9ms)
+GET /creators 200 OK (7ms)
+GET /hardy/carbon-hunter-poster.jpg 200 OK (2ms)
+GET /assets/framework-Vr--DiDG.js 200 OK (4ms)
+GET /assets/index-Fo3OIS4N.js 200 OK (4ms)
+GET /assets/index-CNAhpYa4.css 200 OK (4ms)
+GET /assets/global-error-C9-ZQjTi.js 200 OK (4ms)
+GET /assets/rolldown-runtime-S-ySWqyJ.js 200 OK (4ms)
+GET /assets/error-CeM6FScD.js 200 OK (1ms)
+GET /assets/layout-segment-context-B4XdMCTU.js 200 OK (2ms)
+GET /assets/age-gate-DAkZPPWq.js 200 OK (4ms)
+GET /assets/site-header-BB0XrPNJ.js 200 OK (4ms)
+GET /assets/account-panel-BlgkvMZK.js 200 OK (4ms)
+GET /assets/link-WxfuGGzy.js 200 OK (5ms)
+GET /assets/app-lifecycle-BcBlnbEk.js 200 OK (5ms)
+GET /tngo-logo.png 200 OK (3ms)
+GET /fonts/BebasNeue-Regular.ttf 200 OK (1ms)
+GET /legal.rsc 200 OK (5ms)
+GET /legal/terms.rsc 200 OK (4ms)
+GET /legal.rsc 200 OK (3ms)
+GET /.rsc 200 OK (6ms)
+GET /assets/home-media-player-BddggpZF.css 200 OK (2ms)
+GET /assets/home-media-player-Db7upRAj.js 200 OK (3ms)
+GET /assets/homepage-partner-slot-DbB-S0bC.js 200 OK (3ms)
+GET /assets/homepage-view-DnfrOQYf.js 200 OK (3ms)
+GET /assets/homepage-view-CBVxTAtz.css 200 OK (3ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+GET /api/v1/partners/home 500 Internal Server Error (3ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: channel_social_links: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: channel_social_links: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58366:19)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+GET /api/v1/tngo-socials 500 Internal Server Error (7ms)
+GET /api/v1/partners/home 500 Internal Server Error (8ms)
+GET /api/v1/partners/home 500 Internal Server Error (7ms)
+GET /hardy/carbon-hunter.mp4 200 OK (10ms)
+GET /editorial/rio-2016-womens-air-rifle.jpg 200 OK (10ms)
+GET /.rsc 200 OK (9ms)
+GET /legal.rsc 200 OK (6ms)
+GET /hardy/carbon-hunter.vtt 200 OK (6ms)
+GET / 200 OK (8ms)
+GET /tngo-logo.png 200 OK (1ms)
+GET /assets/global-error-C9-ZQjTi.js 200 OK (11ms)
+GET /assets/index-CNAhpYa4.css 200 OK (13ms)
+GET /assets/homepage-view-CBVxTAtz.css 200 OK (13ms)
+GET /assets/home-media-player-BddggpZF.css 200 OK (13ms)
+GET /hardy/carbon-hunter-poster.jpg 200 OK (12ms)
+GET /assets/rolldown-runtime-S-ySWqyJ.js 200 OK (5ms)
+GET /assets/framework-Vr--DiDG.js 200 OK (2ms)
+GET /assets/account-panel-BlgkvMZK.js 200 OK (3ms)
+GET /assets/index-Fo3OIS4N.js 200 OK (4ms)
+GET /assets/error-CeM6FScD.js 200 OK (4ms)
+GET /assets/layout-segment-context-B4XdMCTU.js 200 OK (3ms)
+GET /assets/link-WxfuGGzy.js 200 OK (5ms)
+GET /assets/app-lifecycle-BcBlnbEk.js 200 OK (5ms)
+GET /assets/homepage-view-DnfrOQYf.js 200 OK (8ms)
+GET /assets/age-gate-DAkZPPWq.js 200 OK (8ms)
+GET /assets/home-media-player-Db7upRAj.js 200 OK (8ms)
+GET /assets/homepage-partner-slot-DbB-S0bC.js 200 OK (8ms)
+GET /assets/site-header-BB0XrPNJ.js 200 OK (2ms)
+GET /hardy/carbon-hunter.mp4 200 OK (2ms)
+GET /editorial/rio-2016-womens-air-rifle.jpg 200 OK (3ms)
+GET /hardy/carbon-hunter.vtt 200 OK (4ms)
+GET /fonts/BebasNeue-Regular.ttf 200 OK (5ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+GET /api/v1/partners/home 500 Internal Server Error (5ms)
+[vinext] Route handler error: Error: D1_ERROR: no such table: channel_social_links: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: channel_social_links: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58366:19)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+[vinext] Route handler error: Error: D1_ERROR: no such table: partner_messages: SQLITE_ERROR
+    at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:139:19)
+    at async cloudflare-internal:d1-api:366:41
+    ... 6 lines matching cause stack trace ...
+    at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19) {
+  [cause]: Error: no such table: partner_messages: SQLITE_ERROR
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:140:24)
+      at async cloudflare-internal:d1-api:366:41
+      at async Object.GET$1 [as handlerFn] (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58192:33)
+      at async runAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20864:19)
+      at async executeAppRouteHandler (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20873:46)
+      at async runWithPrerenderWorkUnit.route (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:20341:16)
+      at async handleRequest (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:69971:17)
+      at async withPageRecovery (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:58:14)
+      at async Object.fetch (file:///srv/ammosync/workspaces/tngo-central-so4/dist/server/index.js:70130:19)
+}
+GET /api/v1/tngo-socials 500 Internal Server Error (5ms)
+GET /api/v1/partners/home 500 Internal Server Error (5ms)
+GET /api/v1/partners/home 500 Internal Server Error (5ms)
+GET /legal.rsc 200 OK (2ms)
+GET /creators 200 OK (5ms)
+GET /hardy/carbon-hunter-poster.jpg 200 OK (1ms)
+GET /tngo-logo.png 200 OK (1ms)
+GET /assets/index-Fo3OIS4N.js 200 OK (1ms)
+GET /assets/index-CNAhpYa4.css 200 OK (1ms)
+GET /assets/global-error-C9-ZQjTi.js 200 OK (1ms)
+GET /assets/rolldown-runtime-S-ySWqyJ.js 200 OK (1ms)
+GET /assets/error-CeM6FScD.js 200 OK (1ms)
+GET /assets/framework-Vr--DiDG.js 200 OK (2ms)
+GET /assets/layout-segment-context-B4XdMCTU.js 200 OK (2ms)
+GET /assets/account-panel-BlgkvMZK.js 200 OK (4ms)
+GET /assets/link-WxfuGGzy.js 200 OK (1ms)
+GET /assets/app-lifecycle-BcBlnbEk.js 200 OK (0ms)
+GET /assets/age-gate-DAkZPPWq.js 200 OK (4ms)
+GET /assets/site-header-BB0XrPNJ.js 200 OK (4ms)
+GET /fonts/BebasNeue-Regular.ttf 200 OK (2ms)
+GET /sw.js 200 OK (1ms)
+GET /offline 200 OK (1ms)
+GET /icons/install-192.png 200 OK (0ms)
+GET /icons/install-512.png 200 OK (1ms)
+GET /legal.rsc 200 OK (2ms)
+GET /icons/maskable-512.png 200 OK (0ms)
+GET /icons/apple-touch-icon.png 200 OK (1ms)
+GET /legal/terms 200 OK (6ms)
+GET /assets/index-CNAhpYa4.css 200 OK (1ms)
+GET /assets/global-error-C9-ZQjTi.js 200 OK (1ms)
+GET /assets/rolldown-runtime-S-ySWqyJ.js 200 OK (1ms)
+GET /assets/framework-Vr--DiDG.js 200 OK (1ms)
+GET /assets/index-Fo3OIS4N.js 200 OK (1ms)
+GET /assets/error-CeM6FScD.js 200 OK (0ms)
+GET /assets/layout-segment-context-B4XdMCTU.js 200 OK (1ms)
+GET /assets/account-panel-BlgkvMZK.js 200 OK (1ms)
+GET /assets/link-WxfuGGzy.js 200 OK (1ms)
+GET /assets/app-lifecycle-BcBlnbEk.js 200 OK (1ms)
+GET /legal/privacy 200 OK (7ms)
+GET /sw.js 200 OK (1ms)
+GET /offline 200 OK (3ms)
+GET /icons/install-192.png 200 OK (1ms)
+GET /icons/install-512.png 200 OK (1ms)
+GET /icons/maskable-512.png 200 OK (1ms)
+GET /legal/community 200 OK (4ms)
+GET /icons/apple-touch-icon.png 200 OK (1ms)
+GET /.rsc 200 OK (2ms)
+GET /legal.rsc 200 OK (1ms)
+GET /legal/copyright 200 OK (3ms)
+GET /.rsc 200 OK (2ms)
+GET /legal/creators 200 OK (8ms)
+GET /legal.rsc 200 OK (3ms)
+GET /.rsc 200 OK (6ms)
+GET /legal/terms 404 Not Found (3ms)
+GET /.rsc 200 OK (5ms)
+GET /legal/terms 404 Not Found (4ms)
+GET /legal/terms 404 Not Found (2ms)
+GET /legal/terms 404 Not Found (3ms)
+GET /legal/terms 404 Not Found (2ms)
+GET /legal/terms 404 Not Found (2ms)
+{"passed":18}
+  ➜  Tunnel closed
+  ➜  Tunnel closed

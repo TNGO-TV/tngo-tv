@@ -90,21 +90,21 @@ export default function BrandInvitationAcceptancePage() {
     <main className="brandInvitePage">
       <div className="brandInviteGlow" aria-hidden="true" />
       <header className="brandInviteTopbar">
-        <Link href="/" aria-label="TNGO TV home"><img src="/tngo-logo.png" alt="TNGO" /></Link>
+        <Link href="/" aria-label="TNGo home"><img src="/tngo-logo.png" alt="TNGo" /></Link>
         <span>PRIVATE CHANNEL ACCESS</span>
       </header>
 
       <section className="brandInviteCard" aria-live="polite">
-        <div className="brandInviteEyebrow"><i /> PRIVATE TNGO CHANNEL WORKSPACE</div>
+        <div className="brandInviteEyebrow"><i /> PRIVATE TNGo CHANNEL WORKSPACE</div>
         {phase === "loading" && (
           <><h1>Opening your invitation.</h1><p>Checking the secure fragment stored in this browser…</p><div className="inviteProgress"><span /></div></>
         )}
         {phase === "ready" && (
           <>
             <h1>Your official channel starts here.</h1>
-            <p>Accept with the exact verified email address invited by TNGO. Access is limited to the authorised channel and its private workspace.</p>
+            <p>Accept with the exact verified email address invited by TNGo. Access is limited to the authorised channel and its private workspace.</p>
             <div className="brandInviteBoundaries">
-              <div><b>CHANNEL SCOPED</b><span>No access to other channels or TNGO editorial systems.</span></div>
+              <div><b>CHANNEL SCOPED</b><span>No access to other channels or TNGo editorial systems.</span></div>
               <div><b>OWNER CONTROLLED</b><span>No Site ownership or organization membership is transferred.</span></div>
               <div><b>NO AUTO PUBLISH</b><span>Content and destination plans remain behind explicit review.</span></div>
             </div>
@@ -134,7 +134,7 @@ export default function BrandInvitationAcceptancePage() {
             ) : token ? (
               <button type="button" onClick={() => void acceptInvitation()}>Try again <b>→</b></button>
             ) : (
-              <p className="brandInviteHelp">Ask the TNGO owner to issue a new invitation. Never send invitation tokens through a public post or form.</p>
+              <p className="brandInviteHelp">Ask the TNGo owner to issue a new invitation. Never send invitation tokens through a public post or form.</p>
             )}
           </>
         )}

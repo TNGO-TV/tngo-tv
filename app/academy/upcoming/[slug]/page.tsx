@@ -8,7 +8,7 @@ import { AcademyFooter } from "../../academy-components";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const course = plannedAcademyCourses.find(item => item.slug === slug);
-  return { title: `${course?.title ?? "Course unavailable"} | TNGO Academy` };
+  return { title: `${course?.title ?? "Course unavailable"} | TNGo Academy` };
 }
 
 export default async function UpcomingCoursePage({ params }: { params: Promise<{ slug: string }> }) {

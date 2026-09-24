@@ -660,7 +660,7 @@ export default function MediaIntakePage() {
 
   const approvePublicPreview = async (upload: UploadSummary) => {
     if (!upload.attachedMediaId || !upload.attachedReleaseVersion) return;
-    if (!window.confirm(`Approve “${upload.title}” for the public TNGO brand-channel preview?`)) return;
+    if (!window.confirm(`Approve “${upload.title}” for the public TNGo brand-channel preview?`)) return;
     setWorking(true);
     setError("");
     try {
@@ -678,7 +678,7 @@ export default function MediaIntakePage() {
       if (!response.ok) {
         throw new Error((await errorMessage(response, "The film could not be approved.")).message);
       }
-      setMessage(`${upload.title} is explicitly approved for the public brand-channel preview. Its signed TNGO player was verified before release.`);
+      setMessage(`${upload.title} is explicitly approved for the public brand-channel preview. Its signed TNGo player was verified before release.`);
       await loadUploads();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The film could not be approved.");
@@ -704,7 +704,7 @@ export default function MediaIntakePage() {
       const payload = (await response.json()) as { job?: { status?: string } };
       setMessage(
         payload.job?.status === "ready"
-          ? `${upload.title} is ready in the TNGO player.`
+          ? `${upload.title} is ready in the TNGo player.`
           : `${upload.title} is still being prepared by Cloudflare Stream.`,
       );
       await loadUploads();
@@ -796,8 +796,8 @@ export default function MediaIntakePage() {
   return (
     <main className="intakeShell">
       <aside className="intakeRail">
-        <Link className="studioBrand" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
+        <Link className="studioBrand" href="/" aria-label="TNGo home">
+          <img src="/tngo-logo.png" alt="TNGo" />
           <span>STUDIO</span>
         </Link>
         <nav className="intakeNav" aria-label="Studio navigation">
@@ -817,7 +817,7 @@ export default function MediaIntakePage() {
       <div className="intakeMain">
         <header className="intakeHeader">
           <div>
-            <p>TNGO OPERATIONS ROOM · OWNED MEDIA</p>
+            <p>TNGo OPERATIONS ROOM · OWNED MEDIA</p>
             <h1>Official Channel Intake</h1>
           </div>
           <Link href="/studio">Return to control room</Link>
@@ -833,7 +833,7 @@ export default function MediaIntakePage() {
           </div>
           <div className="intakePrinciples">
             <article><b>01</b><span>Original MP4, MOV, M4V, WebM or MKV masters—never social-media downloads.</span></article>
-            <article><b>02</b><span>Uploads resume in 8 MiB verified parts and remain private inside TNGO&apos;s R2 archive.</span></article>
+            <article><b>02</b><span>Uploads resume in 8 MiB verified parts and remain private inside TNGo&apos;s R2 archive.</span></article>
             <article><b>03</b><span>Upload, processing and publication are separate approval tracks.</span></article>
           </div>
         </section>
@@ -905,22 +905,22 @@ export default function MediaIntakePage() {
 
             <div className="lockedOrigin">
               <span>VIEWER IDENTITY PREVIEW</span>
-              <div className="brandIdentity"><span className={`brandIdentityLogo ${selectedChannel.logo.surface}`}><img src={selectedChannel.logo.compact} alt={selectedChannel.logo.alt} /></span><b>{selectedChannel.name}</b><em>✓ TNGO VERIFIED BRAND</em></div>
-              <p>The authentic brand mark stays separate from the TNGO Verified Brand badge. The brand name and official-channel authorship remain visible on every item.</p>
+              <div className="brandIdentity"><span className={`brandIdentityLogo ${selectedChannel.logo.surface}`}><img src={selectedChannel.logo.compact} alt={selectedChannel.logo.alt} /></span><b>{selectedChannel.name}</b><em>✓ TNGo VERIFIED BRAND</em></div>
+              <p>The authentic brand mark stays separate from the TNGo Verified Brand badge. The brand name and official-channel authorship remain visible on every item.</p>
             </div>
 
             {selectedChannel.relationshipDisclosure && (
               <div className="relationshipDisclosure">
                 <span>RELATED-PARTY DISCLOSURE</span>
                 <p>{selectedChannel.relationshipDisclosure}</p>
-                <small>Recorded separately from official-channel authorship and TNGO editorial coverage.</small>
+                <small>Recorded separately from official-channel authorship and TNGo editorial coverage.</small>
               </div>
             )}
 
             <label>Viewer-facing disclosure<textarea value={commercialDisclosure} onChange={(event) => setCommercialDisclosure(event.target.value)} rows={3} maxLength={2000} required /></label>
-            <label>Music and audio rights<select value={musicRightsStatus} onChange={(event) => setMusicRightsStatus(event.target.value)}><option value="unconfirmed">Not yet confirmed</option><option value="none">No third-party music</option><option value="owned">Owned by rights holder</option><option value="licensed">Licensed for TNGO distribution</option></select></label>
+            <label>Music and audio rights<select value={musicRightsStatus} onChange={(event) => setMusicRightsStatus(event.target.value)}><option value="unconfirmed">Not yet confirmed</option><option value="none">No third-party music</option><option value="owned">Owned by rights holder</option><option value="licensed">Licensed for TNGo distribution</option></select></label>
 
-            <label className="checkRow"><input type="checkbox" checked={rightsConfirmed} onChange={(event) => setRightsConfirmed(event.target.checked)} /><span>Written authority covers TNGO hosting, transcoding and streaming.</span></label>
+            <label className="checkRow"><input type="checkbox" checked={rightsConfirmed} onChange={(event) => setRightsConfirmed(event.target.checked)} /><span>Written authority covers TNGo hosting, transcoding and streaming.</span></label>
             <label className="checkRow"><input type="checkbox" checked={publicReleaseConfirmed} onChange={(event) => setPublicReleaseConfirmed(event.target.checked)} /><span>The rights holder confirms this version is approved for public release.</span></label>
 
             {working && <div className="uploadProgress" role="progressbar" aria-label="Master upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><span style={{ width: `${progress}%` }} /><b>{progress.toFixed(0)}%</b></div>}
@@ -928,7 +928,7 @@ export default function MediaIntakePage() {
               <button type="submit" disabled={!file || !title.trim() || working}>{working ? "Uploading verified parts…" : "Start secure upload"}</button>
               {working && canPause && <button className="pauseButton" type="button" onClick={() => { pauseRequested.current = true; setMessage("Pausing after the current verified part…"); }}>Pause safely</button>}
             </div>
-            <p className="intakeFoot">Rights selections are written to an immutable declaration. Internal provenance never replaces the viewer-facing brand name, official-channel authorship or separate TNGO Verified Brand badge.</p>
+            <p className="intakeFoot">Rights selections are written to an immutable declaration. Internal provenance never replaces the viewer-facing brand name, official-channel authorship or separate TNGo Verified Brand badge.</p>
           </form>
 
           <div className="intakePanel queuePanel">
@@ -990,8 +990,8 @@ export default function MediaIntakePage() {
                           <p>Confirm, correct or revoke these declarations while the film remains a private draft. Every save creates a new immutable revision.</p>
                           <label>Rights owner<input value={rightsDraft.rightsOwner} maxLength={160} onChange={(event) => updateRightsDraft(upload, { rightsOwner: event.target.value })} /></label>
                           <label>Canonical viewer disclosure<textarea value={rightsDraft.commercialDisclosure} maxLength={2000} rows={3} readOnly /></label>
-                          <label>Music and audio rights<select value={rightsDraft.musicRightsStatus} onChange={(event) => updateRightsDraft(upload, { musicRightsStatus: event.target.value })}><option value="unconfirmed">Not yet confirmed</option><option value="none">No third-party music</option><option value="owned">Owned by rights holder</option><option value="licensed">Licensed for TNGO distribution</option></select></label>
-                          <label className="checkRow"><input type="checkbox" checked={rightsDraft.rightsConfirmed} onChange={(event) => updateRightsDraft(upload, { rightsConfirmed: event.target.checked })} /><span>Written authority covers TNGO hosting, transcoding and streaming.</span></label>
+                          <label>Music and audio rights<select value={rightsDraft.musicRightsStatus} onChange={(event) => updateRightsDraft(upload, { musicRightsStatus: event.target.value })}><option value="unconfirmed">Not yet confirmed</option><option value="none">No third-party music</option><option value="owned">Owned by rights holder</option><option value="licensed">Licensed for TNGo distribution</option></select></label>
+                          <label className="checkRow"><input type="checkbox" checked={rightsDraft.rightsConfirmed} onChange={(event) => updateRightsDraft(upload, { rightsConfirmed: event.target.checked })} /><span>Written authority covers TNGo hosting, transcoding and streaming.</span></label>
                           <label className="checkRow"><input type="checkbox" checked={rightsDraft.publicReleaseConfirmed} onChange={(event) => updateRightsDraft(upload, { publicReleaseConfirmed: event.target.checked })} /><span>The rights holder confirms this exact version for the public founding preview.</span></label>
                           <button type="button" disabled={working || !rightsDraftValid} onClick={() => void saveRightsRevision(upload, rightsDraft)}>Save immutable declaration</button>
                         </details>
@@ -1023,15 +1023,15 @@ export default function MediaIntakePage() {
                         </button>
                       )}
                       {new Set(["submitting", "processing"]).has(upload.processingStatus ?? "") && (
-                        <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes about every 90 seconds.</small><button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Refresh Stream status</button></div>
+                        <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGo rendition."} Status refreshes about every 90 seconds.</small><button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Refresh Stream status</button></div>
                       )}
                       {upload.processingStatus === "ready" && upload.streamAccessPolicy !== "signed_required" && (
                         <div className="streamRefresh">
                           <small>The rendition is ready. Confirm signed tngotv.com playback before public use.</small>
-                          <button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Secure TNGO playback</button>
+                          <button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Secure TNGo playback</button>
                         </div>
                       )}
-                      {upload.processingStatus === "ready" && upload.streamAccessPolicy === "signed_required" && <small className="streamReady">TNGO PLAYER READY · SIGNED</small>}
+                      {upload.processingStatus === "ready" && upload.streamAccessPolicy === "signed_required" && <small className="streamReady">TNGo PLAYER READY · SIGNED</small>}
                       {upload.directStream && upload.processingStatus === "provider_error" && <small className="queueErrorCode">Cloudflare could not prepare this film. Re-upload the original to open a fresh private Stream session.</small>}
                       {canReverifyArchive && (
                         <div className="queueActions">

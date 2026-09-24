@@ -148,14 +148,14 @@ export default function BroadcastStudioPage() {
 
   return <main className="broadcastStudio">
     <header>
-      <div><p>OWNER ONLY · FIRST-PARTY CONTROL ROOM</p><h1>Broadcast Studio</h1><span>Live encoder simulcast and scheduled-screening readiness for TNGO Originals.</span></div>
+      <div><p>OWNER ONLY · FIRST-PARTY CONTROL ROOM</p><h1>Broadcast Studio</h1><span>Live encoder simulcast and scheduled-screening readiness for TNGo Originals.</span></div>
       <Link href="/studio" onClick={() => setRevealed(null)}>Back to Studio</Link>
     </header>
     {error && <div className="broadcastAlert error" role="alert">{error}</div>}
     {notice && <div className="broadcastAlert" role="status">{notice}</div>}
 
     <section aria-labelledby="profiles-heading">
-      <h2 id="profiles-heading">Official TNGO profiles</h2>
+      <h2 id="profiles-heading">Official TNGo profiles</h2>
       <p>Public profile links do not authorize livestreaming or supply stream keys.</p>
       <div className="broadcastProfiles">{data.profiles.map((profile) => <span key={profile.id}><a href={profile.profileUrl} target="_blank" rel="noreferrer">{profile.label}</a><label>Public profile URL<input value={profileDrafts[profile.id] ?? profile.profileUrl} onChange={(event) => setProfileDrafts((current) => ({ ...current, [profile.id]: event.target.value }))} /></label><button onClick={() => void updateProfile(profile, profile.visibility as "public" | "hidden")}>Save URL</button><button onClick={() => void updateProfile(profile, profile.visibility === "public" ? "hidden" : "public")}>{profile.visibility === "public" ? "Hide" : "Show"}</button></span>)}</div>
       <button disabled={busy} onClick={() => void post({ action: "initialize_profiles" })}>Initialize supplied profiles</button>

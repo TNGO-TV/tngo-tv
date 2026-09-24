@@ -18,9 +18,8 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
 
   return (
       <header className="siteHeader">
-        <a className="siteBrand" href={home ? "#top" : "/"} aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
-          <span>TV</span>
+        <a className="siteBrand" href={home ? "#top" : "/"} aria-label="TNGo home">
+          <strong className="tngoWordmark">TNGo</strong>
         </a>
         <button ref={menuToggle} className="mobileNavToggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "Close menu" : "Menu"}</button>
         <nav id="primary-navigation" className={`sitePrimaryNav ${menuOpen ? "isOpen" : ""}`} aria-label="Primary navigation" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setMenuOpen(false); }} onKeyDown={(event) => { if (event.key === "Escape") { setMenuOpen(false); menuToggle.current?.focus(); } }}>

@@ -8,7 +8,7 @@ type CheckoutReturnPageProps = { params: Promise<{ orderId: string }> };
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Test checkout status | TNGO Academy",
+  title: "Test checkout status | TNGo Academy",
   description: "Verify a Stripe test checkout and Academy course access.",
 };
 

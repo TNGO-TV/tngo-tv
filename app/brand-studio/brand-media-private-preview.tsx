@@ -162,7 +162,7 @@ export default function BrandMediaPrivatePreview({
     <div className="bsPreviewScrim" onMouseDown={(event) => event.target === event.currentTarget && close()}>
       <section className="bsPreview" role="dialog" aria-modal="true" aria-labelledby={`${mediaId}-preview-title`}>
         <header>
-          <div><b>PRIVATE TNGO PLAYER</b><span>Channel review · not published</span></div>
+          <div><b>PRIVATE TNGo PLAYER</b><span>Channel review · not published</span></div>
           <button type="button" onClick={close} aria-label="Close private player" autoFocus>Close <i>×</i></button>
         </header>
         <div className={`bsPreviewStage ${phase}`} ref={stageRef}>
@@ -183,9 +183,9 @@ export default function BrandMediaPrivatePreview({
                 onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
                 onEnded={() => setPlaying(false)}
                 onError={() => setPhase("error")}
-              >Your browser does not support TNGO video playback.</video>
+              >Your browser does not support TNGo video playback.</video>
               {(phase === "loading" || phase === "buffering") && <div className="bsPreviewPhase" role="status">{phase === "loading" ? "Loading private playback…" : "Buffering private playback…"}</div>}
-              <div className="bsPreviewControls" role="group" aria-label="Private TNGO player controls">
+              <div className="bsPreviewControls" role="group" aria-label="Private TNGo player controls">
                 <button type="button" onClick={togglePlayback} disabled={phase === "loading"}><i>{playing ? "Ⅱ" : "▶"}</i></button>
                 <time>{formatTime(currentTime)} / {formatTime(duration)}</time>
                 <input type="range" min={0} max={Math.max(duration, 0)} step={0.1} value={Math.min(currentTime, duration || 0)} onChange={(event) => { const next = Number(event.target.value); if (videoRef.current && Number.isFinite(next)) videoRef.current.currentTime = next; }} aria-label="Seek through private film" />
@@ -203,7 +203,7 @@ export default function BrandMediaPrivatePreview({
 
   return (
     <>
-      <button className="bsPrivatePlay" type="button" onClick={openPlayer} aria-label={`Play ${title} privately in TNGO`}><i aria-hidden="true">▶</i></button>
+      <button className="bsPrivatePlay" type="button" onClick={openPlayer} aria-label={`Play ${title} privately in TNGo`}><i aria-hidden="true">▶</i></button>
       {modal}
     </>
   );

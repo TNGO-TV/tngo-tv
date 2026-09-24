@@ -29,7 +29,7 @@ test("private Studio playback is channel-scoped, signed and never releases media
   assert.match(player, /createPortal/);
   assert.match(player, /Hls\.isSupported\(\)/);
   assert.match(player, /cloudflarestream\\\.com/);
-  assert.match(player, /PRIVATE TNGO PLAYER/);
+  assert.match(player, /PRIVATE TNGo PLAYER/);
   assert.match(player, /Channel review · not published/);
   assert.match(page, /privatePlaybackReady/);
   assert.match(page, /BrandMediaPrivatePreview/);

@@ -184,8 +184,8 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.doesNotMatch(homepage, /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/);
   assert.match(styles, /\.playerSection/);
   assert.match(styles, /\.brandBenefits/);
-  assert.match(homepage, /TNGO ORIGIN/);
-  assert.match(homepage, /Our exclusive TNGO produced original programming\. More information coming soon\./);
+  assert.match(homepage, /TNGo ORIGIN/);
+  assert.match(homepage, /Our exclusive TNGo produced original programming\. More information coming soon\./);
   assert.match(homepage, /Trailers coming soon/);
   assert.match(player, /poster = "\/tngo-logo\.png"/);
   assert.match(player, /poster=\{poster\}/);
@@ -194,7 +194,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(homepage, /artwork=\{s.image.src\}/);
   assert.match(homepage, /captions=\{s.captions\|\|undefined\}/);
   assert.match(player, /homePlayerPlayCue/);
-  assert.match(player, /role="group" aria-label="TNGO player controls"/);
+  assert.match(player, /role="group" aria-label="TNGo player controls"/);
   assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
@@ -388,7 +388,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(library, /Brand-supplied channel artwork/);
   assert.doesNotMatch(library, /Owner provenance note|source records|private R2 hashing|syndicated automatically/);
   assert.doesNotMatch(library, /The master remains safely archived/);
-  assert.match(library, /TNGO PLAYER/);
+  assert.match(library, /TNGo PLAYER/);
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork/);
   assert.match(library, /officialPlayCue/);
@@ -425,7 +425,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(contactForm, /name="enquiryRoute"/);
   assert.match(contactForm, /name="consentConfirmed"/);
   assert.match(contactForm, /aria-live="polite"/);
-  assert.match(contactForm, /TNGO does not publish your message or add you to a marketing list/);
+  assert.match(contactForm, /TNGo does not publish your message or add you to a marketing list/);
   assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
 });
 

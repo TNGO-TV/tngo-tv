@@ -117,7 +117,7 @@ test("Academy keeps Course Studio, marketing disclosures and imagery provenance 
   assert.match(components, /Only currently open opportunities are shown here\./);
   assert.match(publicData, /opportunity\.status = 'open'/);
   assert.match(courseStudio, /Sponsorship never purchases curriculum approval, a rating or editorial featuring\./);
-  assert.match(partnerPlacement, /return "TNGO house message"/);
+  assert.match(partnerPlacement, /return "TNGo house message"/);
   assert.match(partnerPlacement, /return `Presented by \$\{message\.partnerName\}`/);
   assert.match(partnerPlacement, /return `Partner message · \$\{message\.partnerName\}`/);
 

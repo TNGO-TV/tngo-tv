@@ -1,7 +1,7 @@
 import Link from "next/link";
 import "./install.css";
 import { InstallControls } from "./install-client";
-export const metadata = { title: "Install TNGO TV" };
+export const metadata = { title: "Install TNGo" };
 export default function InstallPage() {
   return (
     <main
@@ -13,10 +13,10 @@ export default function InstallPage() {
         lineHeight: 1.7,
       }}
     >
-      <Link href="/">TNGO TV home</Link>
-      <h1>Install TNGO TV</h1>
+      <Link href="/">TNGo home</Link>
+      <h1>Install TNGo</h1>
       <p>
-        Keep TNGO on your home screen. Video, courses and accounts still need an
+        Keep TNGo on your home screen. Video, courses and accounts still need an
         internet connection.
       </p>
       <InstallControls />
@@ -43,7 +43,7 @@ export default function InstallPage() {
       </p>
       <p>
         When an update is ready, finish playback and save your work, then close
-        every TNGO tab and installed window. Reopen TNGO to use the update. No
+        every TNGo tab and installed window. Reopen TNGo to use the update. No
         update button interrupts your current session.
       </p>
     </main>

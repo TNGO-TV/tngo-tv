@@ -338,7 +338,7 @@ export function OfficialMediaLibrary({
                 <>
                   {artwork ? <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
                   {playbackReady
-                    ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
+                    ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGo Play</em></span>
                     : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Coming soon</em></span>}
                 </>
               );
@@ -349,7 +349,7 @@ export function OfficialMediaLibrary({
                       className="officialMediaVisual"
                       type="button"
                       onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)}
-                      aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}
+                      aria-label={`Play ${cleanTitle(item.title)} in the TNGo player`}
                     >
                       {visual}
                     </button>
@@ -362,7 +362,7 @@ export function OfficialMediaLibrary({
                     <span>{item.collection}</span>
                     <h3>{cleanTitle(item.title)}</h3>
                     <p>{disclosure}</p>
-                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Coming soon"}</small>
+                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGo" : "Coming soon"}</small>
                   </div>
                 </article>
               );
@@ -407,8 +407,8 @@ export function OfficialMediaLibrary({
             aria-describedby={`${activeVideo.item.id}-player-status`}
           >
             <header className="officialPlayerHead">
-              <div><b>TNGO PLAYER</b><span>Official-channel playback</span></div>
-              <button type="button" onClick={closePlayer} aria-label="Close TNGO player" autoFocus>Close <i>×</i></button>
+              <div><b>TNGo PLAYER</b><span>Official-channel playback</span></div>
+              <button type="button" onClick={closePlayer} aria-label="Close TNGo player" autoFocus>Close <i>×</i></button>
             </header>
             <div
               ref={playerStageRef}
@@ -462,13 +462,13 @@ export function OfficialMediaLibrary({
                     playsInline
                     preload="metadata"
                   >
-                    Your browser does not support TNGO video playback.
+                    Your browser does not support TNGo video playback.
                   </video>
                   <div className={`officialPlayerPhase ${playerPhase}`} role="status" aria-live="polite">
                     <i aria-hidden="true" />
                     <span>{playerStatus}</span>
                   </div>
-                  <div className="officialPlayerControls" role="group" aria-label="TNGO player controls">
+                  <div className="officialPlayerControls" role="group" aria-label="TNGo player controls">
                     <button
                       type="button"
                       onClick={togglePlayback}
@@ -517,7 +517,7 @@ export function OfficialMediaLibrary({
               {nextFilm ? <>
                 <div><span>NEXT FILM</span><strong>{cleanTitle(nextFilm.title)}</strong></div>
                 <button type="button" onClick={() => openVideo(nextFilm, nextFilm.cardArtworkPath)}>Watch next <span aria-hidden="true">→</span></button>
-              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGO"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
+              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGo"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
             </div>
           </section>
         </div>
@@ -553,10 +553,10 @@ function isPlaybackReady(item: MediaItem) {
 }
 
 function playerPhaseLabel(phase: PlayerPhase) {
-  if (phase === "loading") return "Loading TNGO playback";
-  if (phase === "buffering") return "Buffering TNGO playback";
-  if (phase === "error") return "TNGO playback could not be loaded";
-  return "TNGO playback ready";
+  if (phase === "loading") return "Loading TNGo playback";
+  if (phase === "buffering") return "Buffering TNGo playback";
+  if (phase === "error") return "TNGo playback could not be loaded";
+  return "TNGo playback ready";
 }
 
 function formatTime(value: number) {

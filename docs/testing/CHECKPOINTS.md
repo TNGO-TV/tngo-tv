@@ -219,3 +219,5 @@ SO20 ends the current Drive checkpoint chain. It does not mark CP6 production go
 | CP-CENTRAL-POLICY-20260921 | Integrate three owner packages, shared contract, age-entry accessibility and exact review revisions | Local candidate validated:452 tests,18 built entry/revision,11 legal,36 account and19 Studio checks. No deployment; durable receipts/activation/real acceptance remain open. | [Central handoff](HANDOFF-CP-CENTRAL-POLICY-20260921.md) |
 
 | CP-CENTRAL-PERSISTENCE-20260921 | Shared immutable policy persistence and adapter service | Migration0035; actor/scope-bound presentations; atomic complete receipts and replay;17 migrated-SQL cases; full469-test verifier; tracked adapter handoff | Local checkpoint only; owner mounting, Legal activation and real hosted acceptance pending; no deployment |
+
+| CP-TNGO-TRANSITION-20260924 | TNGo display rebrand, existing tngo.tv hostname activation, Zoho inventory and Mux assessment | Local469-test/18-browser candidate; tngo.tv active on existing v86; Clerk/mail/provider cutover pending | [Handoff](HANDOFF-CP-TNGO-TRANSITION-20260924.md) |
