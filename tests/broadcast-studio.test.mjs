@@ -41,10 +41,11 @@ test("state, policy, URL, and prerecorded executor gates fail closed", () => {
   for (const value of ["rtmp://a.rtmps.youtube.com:443/live2", "rtmps://user:key@a.rtmps.youtube.com:443/live2", "rtmps://a.rtmp.youtube.com:443/live2", "rtmps://live-upload.instagram.com:443/live", "rtmps://evil.example:443/live?token=x"]) assert.throws(() => domain.validateBroadcastDestination("youtube", value), /URL_INVALID/);
 });
 
-test("social profile validation is exact and excludes Facebook", () => {
+test("social profile validation is exact and accepts the supplied Facebook profile", () => {
   assert.equal(domain.validateOfficialSocialProfile("youtube", "https://www.youtube.com/@TNGOTV"), "https://www.youtube.com/@TNGOTV");
   assert.equal(domain.validateOfficialSocialProfile("instagram", "https://www.instagram.com/tngo.tv"), "https://www.instagram.com/tngo.tv");
   assert.equal(domain.validateOfficialSocialProfile("x", "https://x.com/officialtngo"), "https://x.com/officialtngo");
+  assert.equal(domain.validateOfficialSocialProfile("facebook", "https://www.facebook.com/tngotv"), "https://www.facebook.com/tngotv");
   assert.match(domain.formatBroadcastSchedule("2026-09-05T12:30:00Z", "en-US"), /Sep 5, 2026/);
   assert.throws(() => domain.validateOfficialSocialProfile("x", "https://x.com/officialtngo?token=x"), /SOCIAL_URL_INVALID/);
   assert.throws(() => domain.validateOfficialSocialProfile("facebook", "https://facebook.com/tngo"), /SOCIAL_URL_INVALID/);

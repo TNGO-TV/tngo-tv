@@ -146,26 +146,31 @@ test("canonical profile initializer writes audited profiles, preserves edits on 
   assert.equal((await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { owner: false }))).status, 401);
   assert.equal((await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { origin: "https://example.com" }))).status, 403);
 
+  assert.deepEqual((await body(await publicProfiles.GET())).profiles.map(profile => profile.provider), ['youtube','instagram','x','facebook'], 'owner-approved links appear before Studio initialization');
   let response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { headers: { "x-request-id": "initialize-profiles-1" } }));
   assert.equal(response.status, 200);
   const profiles = (await db.prepare("SELECT provider,label,handle,profile_url AS profileUrl,visibility,sort_order AS sortOrder,version,created_by AS createdBy FROM channel_social_links ORDER BY sort_order").all()).results;
   assert.deepEqual(profiles.map((profile) => ({ ...profile })), [
-    { provider: "youtube", label: "YouTube", handle: "@TNGOTV", profileUrl: "https://www.youtube.com/@TNGOTV", visibility: "public", sortOrder: 0, version: 1, createdBy: OWNER },
+    { provider: "youtube", label: "YouTube", handle: "@tngotv", profileUrl: "https://www.youtube.com/@tngotv", visibility: "public", sortOrder: 0, version: 1, createdBy: OWNER },
     { provider: "instagram", label: "Instagram", handle: "@tngo.tv", profileUrl: "https://www.instagram.com/tngo.tv", visibility: "public", sortOrder: 1, version: 1, createdBy: OWNER },
     { provider: "x", label: "X", handle: "@officialtngo", profileUrl: "https://x.com/officialtngo", visibility: "public", sortOrder: 2, version: 1, createdBy: OWNER },
+    { provider: "facebook", label: "Facebook", handle: "@tngotv", profileUrl: "https://www.facebook.com/tngotv", visibility: "public", sortOrder: 3, version: 1, createdBy: OWNER },
   ]);
   const publicProjection = await body(await publicProfiles.GET());
-  assert.deepEqual(publicProjection.profiles.map((profile) => profile.profileUrl), ["https://www.youtube.com/@TNGOTV", "https://www.instagram.com/tngo.tv", "https://x.com/officialtngo"]);
+  assert.deepEqual(publicProjection.profiles.map((profile) => profile.profileUrl), ["https://www.youtube.com/@tngotv", "https://www.instagram.com/tngo.tv", "https://x.com/officialtngo", "https://www.facebook.com/tngotv"]);
   const firstAudit = await db.prepare("SELECT actor_email AS actorEmail,actor_role AS actorRole,action,entity_type AS entityType,entity_id AS entityId,request_id AS requestId FROM channel_audit_events WHERE action='broadcast.profiles_initialized'").first();
   assert.deepEqual({ ...firstAudit }, { actorEmail: OWNER, actorRole: "owner", action: "broadcast.profiles_initialized", entityType: "channel", entityId: "channel_tngo_originals", requestId: "initialize-profiles-1" });
 
-  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "update_profile", profileId: (await db.prepare("SELECT id FROM channel_social_links WHERE provider='youtube'").first()).id, profileUrl: "https://www.youtube.com/@TNGOTV-edited", visibility: "hidden", version: 1 }));
+  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "update_profile", profileId: (await db.prepare("SELECT id FROM channel_social_links WHERE provider='youtube'").first()).id, profileUrl: "https://www.youtube.com/@tngotv-edited", visibility: "hidden", version: 1 }));
   assert.equal(response.status, 200);
   response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { headers: { "x-request-id": "initialize-profiles-2" } }));
   assert.equal(response.status, 200);
   const preserved = await db.prepare("SELECT profile_url AS profileUrl,visibility,version FROM channel_social_links WHERE provider='youtube'").first();
-  assert.deepEqual({ ...preserved }, { profileUrl: "https://www.youtube.com/@TNGOTV-edited", visibility: "hidden", version: 2 });
+  assert.deepEqual({ ...preserved }, { profileUrl: "https://www.youtube.com/@tngotv-edited", visibility: "hidden", version: 2 });
   assert.equal((await db.prepare("SELECT COUNT(*) AS count FROM channel_audit_events WHERE action='broadcast.profiles_initialized'").first()).count, 2);
+  assert.ok(!(await body(await publicProfiles.GET())).profiles.some(profile => profile.provider === 'youtube'), 'hidden saved profile cannot reappear through defaults');
+  db.raw.exec("UPDATE channels SET publishing_status='draft' WHERE id='channel_tngo_originals'");
+  assert.deepEqual((await body(await publicProfiles.GET())).profiles, [], 'inactive platform channel does not publish defaults');
   db.raw.close();
 });
 
@@ -181,7 +186,7 @@ test("canonical audit exception stays owner-only and initializer batches roll ba
   assert.equal((await db.prepare("SELECT COUNT(*) AS count FROM channel_audit_events").first()).count, 0);
   db.raw.exec("DROP TRIGGER test_force_channel_audit_failure");
   db.raw.prepare("DELETE FROM organization_memberships WHERE user_email=?").run(OWNER);
-  assert.throws(() => db.raw.prepare("INSERT INTO channel_social_links (id,organization_id,channel_id,provider,label,handle,profile_url,visibility,sort_order,version,created_by,updated_by,created_at,updated_at) VALUES ('social_inactive_owner','org_tngo','channel_tngo_originals','youtube','YouTube','@TNGOTV','https://www.youtube.com/@TNGOTV','public',0,1,?,?, 'now','now')").run(OWNER, OWNER), /active owner/);
+  assert.throws(() => db.raw.prepare("INSERT INTO channel_social_links (id,organization_id,channel_id,provider,label,handle,profile_url,visibility,sort_order,version,created_by,updated_by,created_at,updated_at) VALUES ('social_inactive_owner','org_tngo','channel_tngo_originals','youtube','YouTube','@tngotv','https://www.youtube.com/@tngotv','public',0,1,?,?, 'now','now')").run(OWNER, OWNER), /active owner/);
   assert.throws(() => db.raw.prepare("INSERT INTO channel_audit_events (id,organization_id,channel_id,actor_email,actor_role,action,entity_type,entity_id,request_id,payload_json,payload_sha256,occurred_at,created_at) VALUES ('audit_cross_tenant','wrong_org','channel_tngo_originals',?,'owner','broadcast.profiles_initialized','channel','channel_tngo_originals','cross-tenant','{}',?,'now','now')").run(OWNER, "a".repeat(64)), /tenant or workspace mismatch/);
   db.raw.close();
 });
@@ -317,18 +322,18 @@ test("owner broadcast routes execute the lifecycle against isolated SQLite with 
   let response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }));
   assert.equal(response.status, 200);
   let profiles = (await db.prepare("SELECT id,provider,profile_url AS profileUrl,visibility,version FROM channel_social_links ORDER BY provider").all()).results;
-  assert.deepEqual(profiles.map((profile) => profile.provider), ["instagram", "x", "youtube"]);
+  assert.deepEqual(profiles.map((profile) => profile.provider), ["facebook", "instagram", "x", "youtube"]);
   const youtube = profiles.find((profile) => profile.provider === "youtube");
-  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "update_profile", profileId: youtube.id, profileUrl: "https://www.youtube.com/@TNGOTV-edited", visibility: "hidden", version: youtube.version }));
+  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "update_profile", profileId: youtube.id, profileUrl: "https://www.youtube.com/@tngotv-edited", visibility: "hidden", version: youtube.version }));
   assert.equal(response.status, 200);
   response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }));
   assert.equal(response.status, 200);
   const preserved = await db.prepare("SELECT profile_url AS profileUrl,visibility,version FROM channel_social_links WHERE id=?").bind(youtube.id).first();
-  assert.deepEqual({ ...preserved }, { profileUrl: "https://www.youtube.com/@TNGOTV-edited", visibility: "hidden", version: 2 });
-  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "update_profile", profileId: youtube.id, profileUrl: "https://www.youtube.com/@TNGOTV", visibility: "public", version: 2 }));
+  assert.deepEqual({ ...preserved }, { profileUrl: "https://www.youtube.com/@tngotv-edited", visibility: "hidden", version: 2 });
+  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "update_profile", profileId: youtube.id, profileUrl: "https://www.youtube.com/@tngotv", visibility: "public", version: 2 }));
   assert.equal(response.status, 200);
   const publicProjection = await body(await publicProfiles.GET());
-  assert.deepEqual(publicProjection.profiles.map((profile) => profile.profileUrl), ["https://www.youtube.com/@TNGOTV", "https://www.instagram.com/tngo.tv", "https://x.com/officialtngo"]);
+  assert.deepEqual(publicProjection.profiles.map((profile) => profile.profileUrl), ["https://www.youtube.com/@tngotv", "https://www.instagram.com/tngo.tv", "https://x.com/officialtngo", "https://www.facebook.com/tngotv"]);
 
   const unavailable = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "create_destination", provider: "instagram", name: "Instagram", url: "rtmps://live-upload.instagram.com:443/live2", streamKey: "private-key", policyAcknowledged: true }));
   assert.equal(unavailable.status, 400);

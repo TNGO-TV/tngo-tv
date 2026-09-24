@@ -67,13 +67,14 @@ function assertExactInput(input: Input) {
 async function initializeProfiles(request: Request, actor: string, channelId: string) {
   const db = getD1(), now = new Date().toISOString();
   const profiles = [
-    ["youtube", "YouTube", "@TNGOTV", "https://www.youtube.com/@TNGOTV", 0],
+    ["youtube", "YouTube", "@tngotv", "https://www.youtube.com/@tngotv", 0],
     ["instagram", "Instagram", "@tngo.tv", "https://www.instagram.com/tngo.tv", 1],
     ["x", "X", "@officialtngo", "https://x.com/officialtngo", 2],
+    ["facebook", "Facebook", "@tngotv", "https://www.facebook.com/tngotv", 3],
   ] as const;
   const statements = profiles.map(([provider, label, handle, url, order]) => db.prepare(`INSERT INTO channel_social_links (id,organization_id,channel_id,provider,label,handle,profile_url,visibility,sort_order,version,created_by,updated_by,created_at,updated_at) SELECT ?,'org_tngo',?,?,?,?,?,'public',?,1,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM channel_social_links WHERE organization_id='org_tngo' AND channel_id=? AND provider=?)`).bind(`channel_social_${crypto.randomUUID()}`, channelId, provider, label, handle, url, order, actor, actor, now, now, channelId, provider));
   for (const [provider, , , url] of profiles) validateOfficialSocialProfile(provider, url);
-  statements.push(await channelAuditStatement(db, { actor, actorRole: "owner", channelId, action: "broadcast.profiles_initialized", entityType: "channel", entityId: channelId, request, payload: { providers: ["youtube", "instagram", "x"], preservesExisting: true } }));
+  statements.push(await channelAuditStatement(db, { actor, actorRole: "owner", channelId, action: "broadcast.profiles_initialized", entityType: "channel", entityId: channelId, request, payload: { providers: ["youtube", "instagram", "x", "facebook"], preservesExisting: true } }));
   await db.batch(statements);
   return Response.json({ initialized: true, repeatedSafely: true }, { headers: { "cache-control": "private, no-store" } });
 }

@@ -61,6 +61,7 @@ export function validateOfficialSocialProfile(provider: string, raw: string) {
   const rules: Record<string, { host: string; path: RegExp }> = {
     youtube: { host: "www.youtube.com", path: /^\/@[A-Za-z0-9._-]{2,100}$/ },
     instagram: { host: "www.instagram.com", path: /^\/[A-Za-z0-9._]{2,100}\/?$/ },
+    facebook: { host: "www.facebook.com", path: /^\/[A-Za-z0-9.]{2,100}\/?$/ },
     x: { host: "x.com", path: /^\/[A-Za-z0-9_]{2,100}\/?$/ },
   };
   const rule = rules[provider];
