@@ -49,7 +49,7 @@ export function CourseStructurePreview() {
     </label>;
   }
   return <main className="coursePreview">
-    <header className="cpHeader"><a href="/academy">TNGo <span>ACADEMY</span></a><a href="/course-studio">Open Course Studio →</a></header>
+    <header className="cpHeader"><a href="/academy">TNGO <span>ACADEMY</span></a><a href="/course-studio">Open Course Studio →</a></header>
     <div className="cpNotice"><b>STRUCTURE PREVIEW</b><span>Sample course layout. Selected files stay in this browser session; refreshing clears the preview. Nothing is uploaded, enrolled or published.</span></div>
     <div className="cpWorkspace">
       <aside className="cpSetup"><p className="cpEyebrow">COURSE SETUP</p><h1>A clear place for every file.</h1>

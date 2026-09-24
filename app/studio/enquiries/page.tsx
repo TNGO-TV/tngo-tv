@@ -85,8 +85,8 @@ export default function BrandEnquiriesPage() {
   return (
     <main className="enquiryStudioShell">
       <aside className="enquiryStudioRail">
-        <Link className="studioBrand" href="/" aria-label="TNGo home">
-          <img src="/tngo-logo.png" alt="TNGo" /><span>OPS</span>
+        <Link className="studioBrand" href="/" aria-label="TNGO TV home">
+          <img src="/tngo-logo.png" alt="TNGO" /><span>OPS</span>
         </Link>
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>

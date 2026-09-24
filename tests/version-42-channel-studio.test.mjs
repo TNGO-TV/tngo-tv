@@ -438,9 +438,9 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   ]);
 
   assert.match(canonicalPage, /export \{ default \} from "\.\.\/brand-studio\/page"/);
-  assert.match(canonicalLayout, /Channel Studio \| TNGo/);
+  assert.match(canonicalLayout, /Channel Studio \| TNGO TV/);
   assert.match(canonicalLayout, /requireCustomerUser\("\/channel-studio"\)/);
-  assert.match(legacyLayout, /Channel Studio \| TNGo/);
+  assert.match(legacyLayout, /Channel Studio \| TNGO TV/);
   assert.match(studioPage, /type StudioArea = "overview" \| "content" \| "appearance" \| "distribution" \| "team"/);
   for (const [id, label] of [
     ["overview", "Overview"],
@@ -453,8 +453,8 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   }
   assert.match(studioPage, /<ChannelAppearance channelSlug=\{selectedSlug\} canEdit=\{canEdit\}/);
   assert.match(studioPage, /saved as a draft\. Nothing has been sent/);
-  assert.match(studioPage, /submitted for screening and TNGo owner review\. Nothing has been sent/);
-  assert.match(appearance, /TNGo keeps the interface, verified badge and play icon separate from supplied artwork/);
+  assert.match(studioPage, /submitted for screening and TNGO owner review\. Nothing has been sent/);
+  assert.match(appearance, /TNGO keeps the interface, verified badge and play icon separate from supplied artwork/);
   assert.match(appearance, /archived privately for channel review/);
 
   for (const type of ["manufacturer", "creator", "range", "instructor"]) {

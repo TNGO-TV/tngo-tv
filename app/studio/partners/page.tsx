@@ -47,7 +47,7 @@ type MessageForm = {
 };
 
 const slotLabels: Record<PublicPartnerMessage["slotKey"], string> = {
-  home_after_origin: "After TNGo Origin",
+  home_after_origin: "After TNGO Origin",
   home_after_hunting: "After Hunting the World",
   home_before_events: "Before Events",
 };
@@ -315,8 +315,8 @@ export default function PartnerMessagesStudio() {
   return (
     <main className="partnerStudioShell">
       <aside className="partnerStudioRail">
-        <Link className="studioBrand" href="/" aria-label="TNGo home">
-          <img src="/tngo-logo.png" alt="TNGo" /><span>STUDIO</span>
+        <Link className="studioBrand" href="/" aria-label="TNGO TV home">
+          <img src="/tngo-logo.png" alt="TNGO" /><span>STUDIO</span>
         </Link>
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>
@@ -356,7 +356,7 @@ export default function PartnerMessagesStudio() {
               <label>Partner name<input value={form.partnerName} onChange={(event) => setForm({ ...form, partnerName: event.target.value })} maxLength={100} required /></label>
             </div>
             <div className="partnerFieldPair three">
-              <label>Disclosure<select value={form.disclosureLabel} onChange={(event) => setForm({ ...form, disclosureLabel: event.target.value as MessageForm["disclosureLabel"] })}><option value="partner_message">Partner message</option><option value="presented_by">Presented by</option><option value="tngo_house_message">TNGo house message</option></select></label>
+              <label>Disclosure<select value={form.disclosureLabel} onChange={(event) => setForm({ ...form, disclosureLabel: event.target.value as MessageForm["disclosureLabel"] })}><option value="partner_message">Partner message</option><option value="presented_by">Presented by</option><option value="tngo_house_message">TNGO house message</option></select></label>
               <label>Placement<select value={form.slotKey} onChange={(event) => setForm({ ...form, slotKey: event.target.value as MessageForm["slotKey"] })}>{Object.entries(slotLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Theme<select value={form.presentationTheme} onChange={(event) => setForm({ ...form, presentationTheme: event.target.value as MessageForm["presentationTheme"] })}><option value="signal">Signal</option><option value="field">Field</option><option value="studio">Studio</option></select></label>
             </div>
@@ -364,13 +364,13 @@ export default function PartnerMessagesStudio() {
             <label>Supporting copy<textarea value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} maxLength={320} rows={3} /></label>
             <div className="partnerFieldPair">
               <label>CTA text<input value={form.ctaLabel} onChange={(event) => setForm({ ...form, ctaLabel: event.target.value })} maxLength={60} /></label>
-              <label>HTTPS or TNGo path<input value={form.destinationUrl} onChange={(event) => setForm({ ...form, destinationUrl: event.target.value })} placeholder="https://partner.example or /#section" /></label>
+              <label>HTTPS or TNGO path<input value={form.destinationUrl} onChange={(event) => setForm({ ...form, destinationUrl: event.target.value })} placeholder="https://partner.example or /#section" /></label>
             </div>
 
             <label className="partnerArtworkDrop">
               <input type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
               <b>{file?.name || (form.desktopAssetId ? "Replace owned artwork" : "Add owned banner artwork")}</b>
-              <span>PNG · JPEG · WEBP · 8 MiB maximum · stored in private TNGo media storage</span>
+              <span>PNG · JPEG · WEBP · 8 MiB maximum · stored in private TNGO media storage</span>
             </label>
             <label>Artwork alternative text<input value={form.altText} onChange={(event) => setForm({ ...form, altText: event.target.value })} maxLength={240} required={Boolean(file || form.desktopAssetId)} /></label>
 

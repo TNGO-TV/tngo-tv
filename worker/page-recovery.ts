@@ -1,4 +1,4 @@
-const recoveryHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TNGo — Please try again</title><style>body{margin:0;background:#101511;color:#f5f5ef;font:18px/1.6 system-ui}main{max-width:640px;margin:8vh auto;padding:24px}a{color:inherit;display:inline-block;padding:12px;border:1px solid;margin:8px 8px 8px 0}a:focus-visible{outline:3px solid #d8ff55;outline-offset:4px}h1{overflow-wrap:anywhere}</style></head><body><main aria-labelledby="recovery-title"><p>TNGo</p><h1 id="recovery-title">This page could not load.</h1><p>Please try again, or return to the homepage.</p><a href="">Try again</a><a href="/">Return to TNGo home</a></main></body></html>`;
+const recoveryHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TNGO TV — Please try again</title><style>body{margin:0;background:#101511;color:#f5f5ef;font:18px/1.6 system-ui}main{max-width:640px;margin:8vh auto;padding:24px}a{color:inherit;display:inline-block;padding:12px;border:1px solid;margin:8px 8px 8px 0}a:focus-visible{outline:3px solid #d8ff55;outline-offset:4px}h1{overflow-wrap:anywhere}</style></head><body><main aria-labelledby="recovery-title"><p>TNGO TV</p><h1 id="recovery-title">This page could not load.</h1><p>Please try again, or return to the homepage.</p><a href="">Try again</a><a href="/">Return to TNGO home</a></main></body></html>`;
 
 export async function withPageRecovery(request: Request, load: () => Promise<Response>): Promise<Response> {
   const url = new URL(request.url);
@@ -15,12 +15,12 @@ export async function withPageRecovery(request: Request, load: () => Promise<Res
   try { response = await load(); }
   catch (error) {
     if (!document) throw error;
-    console.error("TNGo document request failed");
+    console.error("TNGO document request failed");
     return fallback();
   }
   if (document && response.status >= 500 && !(response.headers.get("content-type") || "").includes("text/x-component")) {
     await response.body?.cancel().catch(() => {});
-    console.error("TNGo document returned a server error", response.status);
+    console.error("TNGO document returned a server error", response.status);
     return fallback(response.status);
   }
   return response;

@@ -8,8 +8,8 @@ import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-bran
 import "../manufacturers/official-media-library.css";
 
 export const metadata: Metadata = {
-  title: "Watch Films | TNGo",
-  description: "Watch official brand films and explore published channels on TNGo.",
+  title: "Watch Films | TNGO TV",
+  description: "Watch official brand films and explore published channels on TNGO TV.",
   alternates: { canonical: "/watch" },
 };
 
@@ -21,7 +21,7 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
   const channels = result.status === "fulfilled" ? result.value : [];
   const selected = channels.find(item => item.slug === channel);
   return <><AgeGateBoundary /><SiteHeader /><main className="watchPage">
-    <header className="watchIntro"><div><p className="eyebrow">WATCH TNGo</p><h1>{selected ? selected.name : "FIND YOUR NEXT FILM."}</h1></div>{selected ? <Link href={selected.channelPath}>Visit official channel ↗</Link> : <p>Official films. Independent voices. Built for shooters.</p>}</header>
+    <header className="watchIntro"><div><p className="eyebrow">WATCH TNGO</p><h1>{selected ? selected.name : "FIND YOUR NEXT FILM."}</h1></div>{selected ? <Link href={selected.channelPath}>Visit official channel ↗</Link> : <p>Official films. Independent voices. Built for shooters.</p>}</header>
     <nav className="watchChannels" aria-label="Choose a channel"><Link href="/watch" aria-current={!channel ? "page" : undefined}>Featured</Link>{channels.map(item => <Link key={item.slug} href={`/watch?channel=${encodeURIComponent(item.slug)}`} aria-current={selected?.slug === item.slug ? "page" : undefined}>{item.name}</Link>)}</nav>
     {failed && <p role="status">Channels could not load. <Link href={channel ? `/watch?channel=${encodeURIComponent(channel)}` : "/watch"}>Retry channels</Link></p>}
     {channel && !selected ? (!failed && <p>This channel is unavailable. <Link href="/watch">Choose another film</Link></p>) : selected ? <OfficialMediaLibrary key={selected.slug} slug={selected.slug} brandName={selected.name} disclosure={selected.officialChannelDisclosure} /> : <HomeMediaPlayer eyebrow="HARDY RIFLES · OFFICIAL CHANNEL" title="Carbon Hunter" source="/hardy/carbon-hunter.mp4" captions="/hardy/carbon-hunter.vtt" poster="/hardy/carbon-hunter-poster.jpg" artwork="/hardy/carbon-hunter-hero.webp" />}

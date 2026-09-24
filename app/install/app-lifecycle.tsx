@@ -39,12 +39,12 @@ export function AppLifecycle() {
     };
   }, []);
   return (
-    <aside aria-label="TNGo app" style={{ padding: "1rem", fontSize: "1rem" }}>
-      <Link href="/install">Install TNGo / app help</Link>
+    <aside aria-label="TNGO app" style={{ padding: "1rem", fontSize: "1rem" }}>
+      <Link href="/install">Install TNGO TV / app help</Link>
       {updateReady && (
         <p role="status">
           An update is ready. Finish playback and save your work, then close all
-          TNGo windows and reopen.
+          TNGO windows and reopen.
         </p>
       )}
     </aside>

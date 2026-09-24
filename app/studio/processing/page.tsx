@@ -52,7 +52,7 @@ export default function ProcessingPage() {
   }
 
   return <main className="processingPage">
-    <Link href="/studio">← TNGo Studio</Link>
+    <Link href="/studio">← TNGO Studio</Link>
     <header><div><p>MEDIA OPERATIONS</p><h1>Processing health</h1></div>
       <div className="processingActions"><button disabled={busy} onClick={() => void refresh()}>Refresh</button>
         <button disabled={busy} onClick={() => void refresh(true)}>{busy ? "Checking…" : "Check waiting videos"}</button></div>

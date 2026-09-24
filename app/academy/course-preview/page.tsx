@@ -6,7 +6,7 @@ import { CourseStructurePreview } from "./structure-preview";
 import "./preview.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Course structure preview | TNGo", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Course structure preview | TNGO", robots: { index: false, follow: false } };
 export default function CoursePreviewPage() {
   const config = clerkConfiguration(env as ClerkEnvironment);
   if (!config.enabled || !config.publishableKey.startsWith("pk_test_")) notFound();

@@ -27,6 +27,6 @@ export function CoursePaywallControl({ course, onChanged }: { course: Course; on
     </div>
     {busy && <p role="status">Saving paywall setting…</p>}
     {message && <p role="status">{message}</p>}
-    {course.accessModel !== "paid" ? <p>This is a free class. Set a one-time price in a draft before using a paywall.</p> : course.role !== "owner" ? <p>Only the TNGo owner can change this setting.</p> : course.status === "archived" ? <p>Archived classes cannot change access.</p> : <p>This control also works for published classes. It does not publish a draft or activate checkout. Payments remain test-only.</p>}
+    {course.accessModel !== "paid" ? <p>This is a free class. Set a one-time price in a draft before using a paywall.</p> : course.role !== "owner" ? <p>Only the TNGO owner can change this setting.</p> : course.status === "archived" ? <p>Archived classes cannot change access.</p> : <p>This control also works for published classes. It does not publish a draft or activate checkout. Payments remain test-only.</p>}
   </section>;
 }

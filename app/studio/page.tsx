@@ -61,7 +61,7 @@ type Overview = {
 };
 
 const classifications = [
-  ["tngo_original", "TNGo Original"],
+  ["tngo_original", "TNGO Original"],
   ["independent_editorial", "Independent Editorial"],
   ["creator_published", "Creator Published"],
   ["manufacturer_published", "Official Brand Channel"],
@@ -141,7 +141,7 @@ export default function StudioPage() {
       const payload = (await response.json()) as { message?: string };
       if (!response.ok) throw new Error(payload.message ?? "Studio setup failed.");
       await loadOverview();
-      setNotice("TNGo Studio foundations and official channel media are in sync.");
+      setNotice("TNGO Studio foundations and official channel media are in sync.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Studio setup failed.");
     } finally {
@@ -247,14 +247,14 @@ export default function StudioPage() {
         {!overview.initialized && !loading ? (
           <section className="studioSetup">
             <p className="studioKicker">OWNED CORE</p>
-            <h2>Start the real TNGo operating system.</h2>
+            <h2>Start the real TNGO operating system.</h2>
             <p>
-              This creates TNGo&apos;s tenant boundary, first-party channels, social destination controls,
+              This creates TNGO&apos;s tenant boundary, first-party channels, social destination controls,
               audit journal and reliable downstream-work queue. It does not connect or simulate a video,
               social or payment provider.
             </p>
             <button onClick={setup} disabled={working}>
-              {working ? "Initialising…" : "Initialise TNGo Studio"}
+              {working ? "Initialising…" : "Initialise TNGO Studio"}
             </button>
           </section>
         ) : (
@@ -303,7 +303,7 @@ export default function StudioPage() {
                 ) : (
                   <div className="studioEmpty">
                     <b>No programme records yet.</b>
-                    <span>Create the first real TNGo programme using the panel alongside.</span>
+                    <span>Create the first real TNGO programme using the panel alongside.</span>
                   </div>
                 )}
               </div>
@@ -389,7 +389,7 @@ export default function StudioPage() {
                   ))}
                 </div>
                 <p className="panelFoot">
-                  Creator, manufacturer, range and instructor tenants will receive scoped membership—not access to TNGo&apos;s newsroom or one another&apos;s audience data.
+                  Creator, manufacturer, range and instructor tenants will receive scoped membership—not access to TNGO&apos;s newsroom or one another&apos;s audience data.
                 </p>
               </div>
             </section>
@@ -418,7 +418,7 @@ export default function StudioPage() {
                       : "Install owned playback test"}
                 </button>
                 <p className="panelFoot">
-                  Copies the TNGo-owned H.264/AAC test master into the private R2 archive, records its SHA-256 digest and publishes one auditable catalogue item.
+                  Copies the TNGO-owned H.264/AAC test master into the private R2 archive, records its SHA-256 digest and publishes one auditable catalogue item.
                 </p>
               </div>
 

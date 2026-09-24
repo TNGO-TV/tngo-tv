@@ -224,8 +224,8 @@ export default function BrandAccessAdminPage() {
   return (
     <main className="brandAccessShell">
       <aside className="brandAccessRail">
-        <Link className="brandAccessLogo" href="/" aria-label="TNGo home">
-          <img src="/tngo-logo.png" alt="TNGo" /><span>ACCESS</span>
+        <Link className="brandAccessLogo" href="/" aria-label="TNGO TV home">
+          <img src="/tngo-logo.png" alt="TNGO" /><span>ACCESS</span>
         </Link>
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>
@@ -235,7 +235,7 @@ export default function BrandAccessAdminPage() {
         </nav>
         <div className="brandAccessBoundary">
           <b>OWNER CONTROLLED</b>
-          <span>Channel access never grants TNGo organization membership, Site ownership or newsroom access.</span>
+          <span>Channel access never grants TNGO organization membership, Site ownership or newsroom access.</span>
         </div>
       </aside>
 
@@ -297,7 +297,7 @@ export default function BrandAccessAdminPage() {
           <section className="brandAccessPanel assurancePanel">
             <div className="panelHeading"><div><p>HARD BOUNDARIES</p><h2>What this grants</h2></div></div>
             {["One authorised channel", "Private Channel Studio workspace", "Role-limited media and planning tools", "Audited access lifecycle"].map((item) => <div className="assuranceRow" key={item}><span>{item}</span><b>YES</b></div>)}
-            {["TNGo organization ownership", "Newsroom or editorial controls", "Automatic publishing or syndication", "Other channels’ data"].map((item) => <div className="assuranceRow denied" key={item}><span>{item}</span><b>NEVER</b></div>)}
+            {["TNGO organization ownership", "Newsroom or editorial controls", "Automatic publishing or syndication", "Other channels’ data"].map((item) => <div className="assuranceRow denied" key={item}><span>{item}</span><b>NEVER</b></div>)}
           </section>
         </section>
 

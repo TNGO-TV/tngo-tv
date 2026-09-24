@@ -11,7 +11,7 @@ export function AccountScreen({ mode, returnTo }: Props) {
   const destination = safeAccountReturnTo(returnTo);
   const title = mode === "sign-up" ? "Create your account." : mode === "sign-in" ? "Welcome back." : "Your account.";
   return <><SiteHeader /><main className="accountPage">
-    <section className="accountIntro"><p className="eyebrow red">TNGo</p><h1>{title}</h1><p>Your TNGo account, content and approved workspaces.</p><a href="/academy">Explore the Academy →</a></section>
+    <section className="accountIntro"><p className="eyebrow red">TNGO TV</p><h1>{title}</h1><p>Your TNGO account, content and approved workspaces.</p><a href="/academy">Explore the Academy →</a></section>
     <section className="accountCard" aria-label={mode === "sign-up" ? "Registration" : "Account access"}>
       {config.enabled ? <AccountPanel mode={mode} returnTo={destination} /> : <div className="accountDetails"><h2>Registration is opening soon.</h2><p>Please check back shortly.</p></div>}
     </section>

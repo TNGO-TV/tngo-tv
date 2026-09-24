@@ -7,8 +7,8 @@ import { AcademyEmptyState, AcademyFooter, LearnerCourseGrid } from "../academy-
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "My Library | TNGo Academy",
-  description: "Your signed-in TNGo Academy courses and learning progress.",
+  title: "My Library | TNGO Academy",
+  description: "Your signed-in TNGO Academy courses and learning progress.",
 };
 
 export default async function AcademyLibraryPage() {
@@ -39,7 +39,7 @@ export default async function AcademyLibraryPage() {
         ) : <LearnerCourseGrid courses={courses} />}
       </section>
       <section className="academyLibraryStudio">
-        <div><p className="eyebrow red">TEACHING ON TNGo?</p><h2>Course work lives in Course Studio.</h2></div>
+        <div><p className="eyebrow red">TEACHING ON TNGO?</p><h2>Course work lives in Course Studio.</h2></div>
         <Link href="/course-studio">Open Course Studio <b>↗</b></Link>
       </section>
       <AcademyFooter />

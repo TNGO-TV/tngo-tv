@@ -198,7 +198,7 @@ function humanize(value: string | null | undefined) {
 }
 
 function channelRoleLabel(role: StoredChannelRole) {
-  if (role === "owner") return "TNGo owner";
+  if (role === "owner") return "TNGO owner";
   if (role === "brand_admin") return "Channel administrator";
   if (role === "brand_editor") return "Channel editor";
   return "Channel viewer";
@@ -400,7 +400,7 @@ export default function BrandStudioPage() {
         const channels = Array.isArray(payload.channels) ? payload.channels : [];
         const requested = new URLSearchParams(window.location.search).get("channel");
         if (requested && !channels.some((channel) => channel.slug === requested)) {
-          throw new Error("This channel is not available to your account. Open your channel list or ask TNGo Operations to check access.");
+          throw new Error("This channel is not available to your account. Open your channel list or ask TNGO Operations to check access.");
         }
         setSession({ ...payload, channels });
         const firstSlug = requested || channels[0]?.slug || "";
@@ -422,7 +422,7 @@ export default function BrandStudioPage() {
     const outcome = url.searchParams.get("youtube");
     if (!outcome) return;
     const messages: Record<string, { kind: "notice" | "error"; text: string }> = {
-      pending_owner_review: { kind: "notice", text: "YouTube returned the selected channel. A TNGo owner must review its official identity before it becomes selectable." },
+      pending_owner_review: { kind: "notice", text: "YouTube returned the selected channel. A TNGO owner must review its official identity before it becomes selectable." },
       connection_failed: { kind: "error", text: "YouTube account linking did not complete. No destination was activated." },
       state_expired: { kind: "error", text: "The YouTube linking window expired. Start a new secure connection." },
       state_used: { kind: "error", text: "That YouTube linking request was already used. Start a new secure connection." },
@@ -574,7 +574,7 @@ export default function BrandStudioPage() {
       setSocialUrl("");
       return session?.isOwner
         ? "The profile link was saved for review. It is not public until explicitly approved."
-        : "The profile link was submitted to TNGo for review. It is not public yet.";
+        : "The profile link was submitted to TNGO for review. It is not public yet.";
     });
   };
 
@@ -724,7 +724,7 @@ export default function BrandStudioPage() {
         method: "POST",
         body: JSON.stringify({ version: plan.version }),
       });
-      return "The exact plan version was submitted for screening and TNGo owner review. Nothing has been sent.";
+      return "The exact plan version was submitted for screening and TNGO owner review. Nothing has been sent.";
     });
   };
 
@@ -744,23 +744,23 @@ export default function BrandStudioPage() {
         method: "POST",
         body: JSON.stringify({ version: plan.version }),
       });
-      return "TNGo owner approval was recorded for this exact plan version. Nothing has been sent.";
+      return "TNGO owner approval was recorded for this exact plan version. Nothing has been sent.";
     });
   };
 
   if (loadingSession) {
-    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGo" /><span>Opening private Channel Studio…</span></main>;
+    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><span>Opening private Channel Studio…</span></main>;
   }
 
   if (!session || session.channels.length === 0) {
-    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGo" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><button type="button" onClick={() => { setError(""); setLoadingSession(true); setSessionAttempt((attempt) => attempt + 1); }}>Retry Channel Studio</button><Link href="/channel-studio">Open your channel list</Link><Link href="/">Return to TNGo</Link></main>;
+    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><button type="button" onClick={() => { setError(""); setLoadingSession(true); setSessionAttempt((attempt) => attempt + 1); }}>Retry Channel Studio</button><Link href="/channel-studio">Open your channel list</Link><Link href="/">Return to TNGO TV</Link></main>;
   }
 
   return (
     <main className="bsShell">
       <aside className="bsRail">
-        <Link className="bsBrand" href="/" aria-label="TNGo home">
-          <img src="/tngo-logo.png" alt="TNGo" />
+        <Link className="bsBrand" href="/" aria-label="TNGO TV home">
+          <img src="/tngo-logo.png" alt="TNGO" />
           <span>CHANNEL STUDIO</span>
         </Link>
 
@@ -816,7 +816,7 @@ export default function BrandStudioPage() {
           </section>
 
           {readyUnsentPlans.length > 0 && (
-            <div className="bsReadyUnsent" role="status"><span>✓</span><div><strong>Screened and ready — not sent</strong><small>{readyUnsentPlans.length} fully confirmed plan{readyUnsentPlans.length === 1 ? "" : "s"} remain under TNGo control.</small></div></div>
+            <div className="bsReadyUnsent" role="status"><span>✓</span><div><strong>Screened and ready — not sent</strong><small>{readyUnsentPlans.length} fully confirmed plan{readyUnsentPlans.length === 1 ? "" : "s"} remain under TNGO control.</small></div></div>
           )}
 
           <section className="bsOverviewSteps" aria-label="Channel Studio workflow">
@@ -844,7 +844,7 @@ export default function BrandStudioPage() {
             </div>
           </div>
           {loadingChannel ? <div className="bsEmpty">Loading the channel library…</div> : data.media.length === 0 ? (
-            <div className="bsEmpty"><b>No media is available in Channel Studio yet.</b><span>TNGo Operations can add verified channel media without publishing or syndicating it.</span></div>
+            <div className="bsEmpty"><b>No media is available in Channel Studio yet.</b><span>TNGO Operations can add verified channel media without publishing or syndicating it.</span></div>
           ) : (
             <div className="bsMediaGrid">
               {data.media.map((media) => {
@@ -922,7 +922,7 @@ export default function BrandStudioPage() {
                 </div>;
               })}
             </div>
-            <p className="bsFootnote">Only a TNGo owner-approved link can appear on the public channel. Account credentials are never displayed here.</p>
+            <p className="bsFootnote">Only a TNGO owner-approved link can appear on the public channel. Account credentials are never displayed here.</p>
           </article>
 
           <form className="bsPanel bsForm" onSubmit={addSocialLink}>
@@ -946,7 +946,7 @@ export default function BrandStudioPage() {
               <div className="bsConnectionTitle"><ProviderMark provider="youtube" /><div><h3>YouTube</h3><p>Authorize the official channel through Google&apos;s secure sign-in.</p></div></div>
               {data.connections.filter((connection) => connection.provider === "youtube").map((connection) => <div className="bsConnectionState" key={connection.id}><span>{connection.displayName || connection.name || "YouTube channel"}</span><StatusPill status={connection.status} /></div>)}
               <button type="button" onClick={startYouTube} disabled={!canAdminister || !youtubeConnectionReady || Boolean(busy)}>{busy === "youtube" ? "Opening authorization…" : youtubeConnectionReady ? "Connect YouTube" : "Secure setup required"}</button>
-              <small>{youtubeConnectionReady ? "You choose the Google account and channel. TNGo never sees your password; an owner reviews the returned channel before use." : "TNGo Operations must activate both the approved OAuth application and secure credential vault before connection can begin."}</small>
+              <small>{youtubeConnectionReady ? "You choose the Google account and channel. TNGO never sees your password; an owner reviews the returned channel before use." : "TNGO Operations must activate both the approved OAuth application and secure credential vault before connection can begin."}</small>
             </article>
 
             <form className="bsConnectionCard bsManualConnection" onSubmit={addManualConnection}>
@@ -958,7 +958,7 @@ export default function BrandStudioPage() {
                 <label>Stream key or passphrase<input type="password" value={manualStreamKey} onChange={(event) => setManualStreamKey(event.target.value)} autoComplete="new-password" maxLength={1000} required /></label>
                 <button type="submit" disabled={!canAdminister || !credentialVaultConfigured || Boolean(busy) || !manualName.trim() || !manualServerUrl.trim() || !manualStreamKey}>{busy === "manual" ? "Securing destination…" : credentialVaultConfigured ? "Save secure destination" : "Secure vault setup required"}</button>
               </fieldset>
-              <small>{credentialVaultConfigured ? "Secrets are encrypted when saved, never returned by the API and never shown again." : "TNGo Operations must activate the secure credential vault before a live destination can be saved."}</small>
+              <small>{credentialVaultConfigured ? "Secrets are encrypted when saved, never returned by the API and never shown again." : "TNGO Operations must activate the secure credential vault before a live destination can be saved."}</small>
             </form>
           </div>
 
@@ -989,7 +989,7 @@ export default function BrandStudioPage() {
                 })}
               </fieldset>
 
-              <div className="bsPlanSafety"><b>No automatic posting</b><span>Saving creates a versioned plan for TNGo screening. It does not upload, schedule, stream or publish anything.</span></div>
+              <div className="bsPlanSafety"><b>No automatic posting</b><span>Saving creates a versioned plan for TNGO screening. It does not upload, schedule, stream or publish anything.</span></div>
               <button type="submit" disabled={!canEdit || Boolean(busy) || !planMediaId || planDestinationIds.length === 0 || !planTitle.trim() || !planDescription.trim() || (planMode === "live" && !planSchedule)}>{busy === "plan" ? "Saving exact plan…" : "Save distribution plan"}</button>
             </fieldset>
           </form>
@@ -1010,10 +1010,10 @@ export default function BrandStudioPage() {
                 <div className="bsPlanDescription"><small>Exact programme description</small><p>{plan.description || "No description supplied."}</p></div>
                 <div className="bsPlanStages">
                   <div className={progress.screened ? "isComplete" : ""}><b>01</b><span>Metadata screening<small>{progress.screened ? "Complete" : "Waiting"}</small></span></div>
-                  <div className={progress.approved ? "isComplete" : ""}><b>02</b><span>TNGo owner approval<small>{progress.approved ? "Recorded" : "Waiting"}</small></span></div>
+                  <div className={progress.approved ? "isComplete" : ""}><b>02</b><span>TNGO owner approval<small>{progress.approved ? "Recorded" : "Waiting"}</small></span></div>
                   <div className={progress.confirmed ? "isComplete" : ""}><b>03</b><span>Channel final confirmation<small>{progress.confirmed ? "Recorded" : "Waiting"}</small></span></div>
                 </div>
-                {plan.screeningFindings?.some((finding) => finding.code === "MANUAL_ENDPOINT_NOT_EXTERNALLY_VERIFIED") && <div className="bsPlanWarning" role="status"><b>Manual destination warning</b><span>TNGo has securely stored this endpoint, but the provider has not externally verified it. Owner approval records acceptance of this warning; it does not send or start the programme.</span></div>}
+                {plan.screeningFindings?.some((finding) => finding.code === "MANUAL_ENDPOINT_NOT_EXTERNALLY_VERIFIED") && <div className="bsPlanWarning" role="status"><b>Manual destination warning</b><span>TNGO has securely stored this endpoint, but the provider has not externally verified it. Owner approval records acceptance of this warning; it does not send or start the programme.</span></div>}
                 {!exactDestinationsReady && !new Set(["cancelled", "revoked", "rejected"]).has(plan.status.toLowerCase()) && <div className="bsPlanWarning" role="status"><b>Destination action required</b><span>One or more exact destinations is no longer securely connected. Reconnect it before this plan can advance.</span></div>}
                 {plan.status.toLowerCase() === "confirmed" && exactDestinationsReady && progress.screened && progress.approved && progress.confirmed && !dispatchEnabled && <div className="bsUnsentLabel">Screened and ready — not sent</div>}
                 {(canSubmit || canOwnerApprove || canFinalConfirm) && <footer>{canSubmit && <button type="button" onClick={() => submitPlan(plan)} disabled={Boolean(busy)}>{busy === `submit-${plan.id}` ? "Submitting…" : "Submit exact version"}</button>}{canOwnerApprove && <button type="button" onClick={() => ownerApprovePlan(plan)} disabled={Boolean(busy)}>{busy === `approve-${plan.id}` ? "Recording approval…" : plan.screeningStatus === "warning" ? "Owner-approve with warning" : "Owner-approve exact version"}</button>}{canFinalConfirm && <button type="button" onClick={() => finalConfirmPlan(plan)} disabled={Boolean(busy)}>{busy === `confirm-${plan.id}` ? "Confirming…" : "Final-confirm exact version"}</button>}<small>Approval records this exact content version only. It does not dispatch. A change requires a new distribution plan and fresh screening.</small></footer>}
@@ -1027,7 +1027,7 @@ export default function BrandStudioPage() {
           <div className="bsLiveFlow" aria-label="Live distribution flow">
             <article><b>01</b><span>OBS or playout</span><small>Your approved production system originates the programme.</small></article>
             <i aria-hidden="true">→</i>
-            <article><b>02</b><span>Cloudflare Stream</span><small>One secure RTMPS or SRT contribution feed enters TNGo&apos;s media hub.</small></article>
+            <article><b>02</b><span>Cloudflare Stream</span><small>One secure RTMPS or SRT contribution feed enters TNGO&apos;s media hub.</small></article>
             <i aria-hidden="true">→</i>
             <article><b>03</b><span>Selected destinations</span><small>Cloudflare fans out only to the destinations chosen for that live event.</small></article>
           </div>
@@ -1037,7 +1037,7 @@ export default function BrandStudioPage() {
 
         {activeArea === "team" && <div className="bsArea" id="team">
           <section className="bsTeamLead">
-            <div><p>CHANNEL-SCOPED ACCESS</p><h2>The right people. Only this channel.</h2><span>Every member signs in individually. Access to this workspace never grants TNGo ownership, newsroom access or another channel&apos;s data.</span></div>
+            <div><p>CHANNEL-SCOPED ACCESS</p><h2>The right people. Only this channel.</h2><span>Every member signs in individually. Access to this workspace never grants TNGO ownership, newsroom access or another channel&apos;s data.</span></div>
             <strong>{channelRoleLabel(role)}</strong>
           </section>
           <section className="bsTwoColumn bsTeamGrid">
@@ -1049,18 +1049,18 @@ export default function BrandStudioPage() {
                 <div><dt>Upload and edit</dt><dd>{canEdit ? "Allowed" : "Read only"}</dd></div>
                 <div><dt>Manage connections</dt><dd>{canAdminister ? "Allowed" : "Restricted"}</dd></div>
                 <div><dt>Team membership</dt><dd>{session.isOwner ? "Allowed" : "Owner only"}</dd></div>
-                <div><dt>TNGo owner approval</dt><dd>{session.isOwner ? "Allowed" : "Separate"}</dd></div>
+                <div><dt>TNGO owner approval</dt><dd>{session.isOwner ? "Allowed" : "Separate"}</dd></div>
               </dl>
             </article>
             <article className="bsPanel bsTeamAccess">
               <div className="bsPanelHead"><div><p>TEAM MANAGEMENT</p><h2>Invite without sharing passwords.</h2></div></div>
-              <p>Channel administrators can request administrator, editor or viewer access for named people. TNGo keeps every invitation channel-scoped and auditable.</p>
-              {session.isOwner ? <Link href="/studio/channel-access">Manage channel access</Link> : <div className="bsPlanSafety"><b>TNGo controlled</b><span>Ask TNGo Operations to add or change a channel member. Never share a Studio sign-in.</span></div>}
+              <p>Channel administrators can request administrator, editor or viewer access for named people. TNGO keeps every invitation channel-scoped and auditable.</p>
+              {session.isOwner ? <Link href="/studio/channel-access">Manage channel access</Link> : <div className="bsPlanSafety"><b>TNGO controlled</b><span>Ask TNGO Operations to add or change a channel member. Never share a Studio sign-in.</span></div>}
             </article>
           </section>
         </div>}
 
-        <footer className="bsFooter"><img src="/tngo-logo.png" alt="TNGo" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private {selectedIsVerified ? "verified" : "authorised"} {channelTypeLabel(selectedChannelType).toLowerCase()} workspace</span></footer>
+        <footer className="bsFooter"><img src="/tngo-logo.png" alt="TNGO" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private {selectedIsVerified ? "verified" : "authorised"} {channelTypeLabel(selectedChannelType).toLowerCase()} workspace</span></footer>
       </section>
     </main>
   );

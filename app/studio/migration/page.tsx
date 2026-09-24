@@ -310,8 +310,8 @@ export default function DriveMigrationPage() {
   return (
     <main className="studioShell migrationShell">
       <aside className="studioRail">
-        <Link className="studioBrand" href="/" aria-label="Return to TNGo">
-          <img src="/tngo-logo.png" alt="TNGo" /><span>STUDIO</span>
+        <Link className="studioBrand" href="/" aria-label="Return to TNGO TV">
+          <img src="/tngo-logo.png" alt="TNGO" /><span>STUDIO</span>
         </Link>
         <nav className="studioNav" aria-label="Studio navigation">
           <Link href="/studio">Control room</Link>
@@ -325,7 +325,7 @@ export default function DriveMigrationPage() {
 
       <div className="studioMain migrationMain">
         <header className="studioHeader migrationHeader">
-          <div><p>TNGo OPERATIONS ROOM · ONE-TIME FOUNDING LIBRARY TRANSFER</p><h1>Private Cloud Migration</h1></div>
+          <div><p>TNGO OPERATIONS ROOM · ONE-TIME FOUNDING LIBRARY TRANSFER</p><h1>Private Cloud Migration</h1></div>
           <div className="studioHeaderActions"><Link href="/studio/media-review">Open Media Review</Link></div>
         </header>
 

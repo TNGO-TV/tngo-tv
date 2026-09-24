@@ -44,7 +44,7 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
         throw new Error("Approval could not be confirmed. Keep this code and try again.");
       }
       setApproved({
-        deviceName: payload.deviceName ?? "TNGo television",
+        deviceName: payload.deviceName ?? "TNGO television",
         platform: payload.platform ?? "television",
       });
     } catch (reason) {
@@ -56,8 +56,8 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
 
   return (
     <main className="activateShell">
-      <Link className="activateBrand" href="/" aria-label="TNGo home">
-        <img src="/tngo-logo.png" alt="TNGo" />
+      <Link className="activateBrand" href="/" aria-label="TNGO TV home">
+        <img src="/tngo-logo.png" alt="TNGO" />
         <span>TV</span>
       </Link>
 
@@ -68,7 +68,7 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
             <p className="activateKicker">DEVICE CONNECTED</p>
             <h1>Your television is ready.</h1>
             <p>
-              <b>{approved.deviceName}</b> has been approved. Return to the television and TNGo will load the private catalogue.
+              <b>{approved.deviceName}</b> has been approved. Return to the television and TNGO will load the private catalogue.
             </p>
             <Link className="activateAction" href="/tv">Open living-room test</Link>
           </div>
@@ -77,7 +77,7 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
             <p className="activateKicker">SECURE TV SIGN-IN</p>
             <h1>Connect your television.</h1>
             <p className="activateIntro">
-              Enter the code shown on the TNGo screen. Only approve a television you can see and control.
+              Enter the code shown on the TNGO TV screen. Only approve a television you can see and control.
               {" "}Television approval currently requires a platform owner account.
             </p>
             <form onSubmit={approve}>

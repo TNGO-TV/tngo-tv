@@ -73,12 +73,12 @@ export function BrandContactForm({
         <p>CONTACT THE OFFICIAL CHANNEL</p>
         <h2 id={`${id}-heading`}>Interested in {brandName}?</h2>
         <p className="brandContactLead">
-          Send a secure enquiry from this channel. TNGo records the message for accountable routing to the official brand team.
+          Send a secure enquiry from this channel. TNGO records the message for accountable routing to the official brand team.
         </p>
         <div className="brandContactRoute">
-          <span>SECURE TNGo ENQUIRY</span>
+          <span>SECURE TNGO ENQUIRY</span>
           <strong>One form. One receipt. The correct official channel.</strong>
-          <small>Your contact details are visible only inside TNGo Operations and are never published.</small>
+          <small>Your contact details are visible only inside TNGO Operations and are never published.</small>
         </div>
         <a href={officialContactUrl} target="_blank" rel="noreferrer">Open {brandName}’s official contact page ↗</a>
       </div>
@@ -120,12 +120,12 @@ export function BrandContactForm({
         </label>
         <label className="brandContactConsent">
           <input name="consentConfirmed" type="checkbox" value="yes" required />
-          <span>I consent to TNGo securely storing and routing this enquiry to {brandName}’s official channel team.</span>
+          <span>I consent to TNGO securely storing and routing this enquiry to {brandName}’s official channel team.</span>
         </label>
         <button type="submit" disabled={submitting}>
           {submitting ? "Submitting securely…" : `Submit for routing to ${brandName}`} <b>→</b>
         </button>
-        <small>TNGo does not publish your message or add you to a marketing list.</small>
+        <small>TNGO does not publish your message or add you to a marketing list.</small>
         {error && <small className="brandContactError" role="alert">{error}</small>}
         {reference && (
           <div className="brandContactReceipt" role="status" aria-live="polite">

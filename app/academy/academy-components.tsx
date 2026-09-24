@@ -148,11 +148,11 @@ export function AcademyInstructorCallout() {
 export function AcademyFooter() {
   return (
     <footer className="academyFooter">
-      <Link href="/academy" aria-label="TNGo Academy home">
+      <Link href="/academy" aria-label="TNGO Academy home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/tngo-logo.png" alt="TNGo" /><span>ACADEMY</span>
+        <img src="/tngo-logo.png" alt="TNGO" /><span>ACADEMY</span>
       </Link>
-      <p>Championing the Second Amendment. Responsible ownership. Respect for lawful rights worldwide.</p><span>© 2026 TNGo · 18+ · No commerce</span>
+      <p>Championing the Second Amendment. Responsible ownership. Respect for lawful rights worldwide.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
     </footer>
   );
 }

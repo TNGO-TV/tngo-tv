@@ -43,7 +43,7 @@ function SignedInAccount() {
   const primary = user.primaryEmailAddress;
   const currentAccess = access?.userId === user.id ? access : null;
   return <div className="accountDetails">
-    <h2>{user.fullName || "Your TNGo account"}</h2>
+    <h2>{user.fullName || "Your TNGO account"}</h2>
     <p>{primary?.emailAddress}</p>
     <p role="status">{currentAccess?.accountType ?? (accessUnavailable === user.id ? "Account permissions are temporarily unavailable." : "Checking your account permissions…")}</p>
     {currentAccess?.workspaces.length ? <div className="accountChoices">{currentAccess.workspaces.map((workspace) => <a key={workspace.href} className="accountSecondary" href={workspace.href}>{workspace.label}</a>)}</div> : null}
@@ -67,8 +67,8 @@ export function CustomerSession({ publishableKey, children }: { publishableKey: 
 function SignedAccountNavigation() {
   const { isLoaded, isSignedIn, user } = useUser();
   if (!isLoaded) return <a href="/account">My account</a>;
-  if (!isSignedIn) return <><a href="/sign-in">Sign in</a><a className="join" href="/sign-up">Join TNGo</a></>;
-  return <a href="/account" aria-label="Your TNGo account"><span aria-hidden="true">● </span>{user.firstName || "My account"}</a>;
+  if (!isSignedIn) return <><a href="/sign-in">Sign in</a><a className="join" href="/sign-up">Join TNGO</a></>;
+  return <a href="/account" aria-label="Your TNGO account"><span aria-hidden="true">● </span>{user.firstName || "My account"}</a>;
 }
 
 function ClerkSwitchAccount({ className, returnTo }: { className: string; returnTo: string }) {
@@ -89,7 +89,7 @@ export function SwitchAccountLink({ className, returnTo }: { className: string; 
 
 export function AccountNavigation() {
   const enabled = useContext(CustomerSessionEnabled);
-  return enabled ? <SignedAccountNavigation /> : <><a href="/account">My account</a><a className="join" href="/sign-up">Join TNGo</a></>;
+  return enabled ? <SignedAccountNavigation /> : <><a href="/account">My account</a><a className="join" href="/sign-up">Join TNGO</a></>;
 }
 
 export function AccountPanel({ mode, returnTo }: AccountPanelProps) {

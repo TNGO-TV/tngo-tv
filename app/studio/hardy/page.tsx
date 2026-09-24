@@ -119,7 +119,7 @@ export default function HardyStudioPreview() {
 
   return <main className="hardyStudioShell">
     <aside className="hardyStudioRail">
-      <Link className="studioBrand" href="/"><img src="/tngo-logo.png" alt="TNGo"/><span>TV</span></Link>
+      <Link className="studioBrand" href="/"><img src="/tngo-logo.png" alt="TNGO"/><span>TV</span></Link>
       <div className="hardyStudioChannel"><div className="hardyStudioMark"><img src="/hardy/hardy-logo-white.png" alt="Hardy — No Compromise"/></div><div><b>HARDY RIFLES</b><small>Verified Brand</small></div></div>
       <nav><a href="/studio">Platform overview</a><a className="current" href="#overview">Channel overview</a><a href="#intake">Drive intake</a><a href="#drafts">Draft library</a><a href="#analytics">Analytics preview</a><a href="#separation">Editorial separation</a></nav>
       <div className="hardyStudioRailFoot"><span>PRIVATE DEMO</span><small>Official channel workspace</small></div>
@@ -157,7 +157,7 @@ export default function HardyStudioPreview() {
         <footer><span>Showing {visible.length} of {items.length} classified files</span><b>MIME + folder classification · exact source IDs retained</b></footer>
       </section>
 
-      <section className="hardyStudioPanel separationPanel" id="separation"><div><p>CHANNEL PROVENANCE</p><h2>Official is not editorial.</h2></div><div><b>Hardy official channel</b><span>Brand-supplied product films, owner education and field stories.</span></div><div><b>TNGo editorial</b><span>Independently commissioned reviews, reporting and field tests with separate controls.</span></div></section>
+      <section className="hardyStudioPanel separationPanel" id="separation"><div><p>CHANNEL PROVENANCE</p><h2>Official is not editorial.</h2></div><div><b>Hardy official channel</b><span>Brand-supplied product films, owner education and field stories.</span></div><div><b>TNGO editorial</b><span>Independently commissioned reviews, reporting and field tests with separate controls.</span></div></section>
     </section>
   </main>;
 }

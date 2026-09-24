@@ -16,7 +16,7 @@ export default function HardyChannel() {
         <div className="hardyHeroContent">
           <div className="hardyIdentity">
             <div className="hardyMark"><img src="/hardy/hardy-logo-white.png" alt="Hardy — No Compromise" /></div>
-            <div><span className="verifiedBrand"><b>✓</b> TNGo Verified Brand</span><p>{hardyChannel.officialChannelDisclosure}</p></div>
+            <div><span className="verifiedBrand"><b>✓</b> TNGO Verified Brand</span><p>{hardyChannel.officialChannelDisclosure}</p></div>
           </div>
           <p className="hardyKicker">THE HARDY STANDARD · NEW ZEALAND</p>
           <h1>HARDY RIFLES.</h1>
@@ -38,13 +38,13 @@ export default function HardyChannel() {
       </div>
 
       <section className="hardyEditorial">
-        <span>TNGo EDITORIAL</span>
+        <span>TNGO EDITORIAL</span>
         <h2>The official channel and independent coverage stay separate.</h2>
-        <p>This channel presents work supplied by Hardy Rifles. Any TNGo review, investigation or field test appears outside it under an independent editorial label and methods.</p>
+        <p>This channel presents work supplied by Hardy Rifles. Any TNGO review, investigation or field test appears outside it under an independent editorial label and methods.</p>
         <p className="hardyRelationshipDisclosure"><b>Material relationship</b>{hardyChannel.relationshipDisclosure}</p>
       </section>
 
-      <footer className="hardyFooter"><Link className="tngoBrand" href="/"><img src="/tngo-logo.png" alt="TNGo" /><span>TV</span></Link><p>Built for Freedom. Built for Independence. Built for Shooters.</p><small>18+ · Official brand channel · No transactions on TNGo</small></footer>
+      <footer className="hardyFooter"><Link className="tngoBrand" href="/"><img src="/tngo-logo.png" alt="TNGO" /><span>TV</span></Link><p>Built for Freedom. Built for Independence. Built for Shooters.</p><small>18+ · Official brand channel · No transactions on TNGO</small></footer>
     </main>
   );
 }

@@ -22,7 +22,7 @@ export function CoursePricingPanel({course,onChanged}:{course:Course;onChanged:(
   }
   return <section className="csPanel csForm"><header><div><p>CREATOR PRICING</p><h2>{course.title}</h2></div><span>{course.status}</span></header>
     <CoursePaywallControl course={course} onChanged={onChanged} />
-    <p>Set the course price here. TNGo approves publication and activates checkout for the approved price.</p>
+    <p>Set the course price here. TNGO approves publication and activates checkout for the approved price.</p>
     <form onSubmit={save}><fieldset disabled={!editable || busy}><div className="csFormGrid">
       <label>Course access<select value={access} onChange={event=>setAccess(event.target.value)}><option value="free">Free course</option><option value="paid">One-time course purchase</option></select></label>
       <label>Currency<input value="USD" readOnly/></label>

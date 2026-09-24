@@ -7,8 +7,8 @@ import "./brand-studio.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Channel Studio | TNGo",
-  description: "Private media, appearance, team and distribution workspace for authorised TNGo channels.",
+  title: "Channel Studio | TNGO TV",
+  description: "Private media, appearance, team and distribution workspace for authorised TNGO channels.",
 };
 
 export default async function BrandStudioLayout({ children }: { children: React.ReactNode }) {

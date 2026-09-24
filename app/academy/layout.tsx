@@ -7,9 +7,9 @@ import "./academy.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Academy | TNGo",
+  title: "Academy | TNGO TV",
   description:
-    "TNGo Academy is the learning channel for responsible firearms knowledge and owner education.",
+    "TNGO Academy is the learning channel for responsible firearms knowledge and owner education.",
 };
 
 export default function AcademyLayout({ children }: Readonly<{ children: React.ReactNode }>) {

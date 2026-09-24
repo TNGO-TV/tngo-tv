@@ -340,7 +340,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       )}
 
       {!canUpload ? (
-        <div className="bsEmpty"><b>Viewer access is read-only.</b><span>A channel editor, channel administrator or TNGo owner can add original media.</span></div>
+        <div className="bsEmpty"><b>Viewer access is read-only.</b><span>A channel editor, channel administrator or TNGO owner can add original media.</span></div>
       ) : (
         <>
           <label className="bsUploadDrop">
@@ -383,15 +383,15 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
 
           {canDeclareRights ? (
             <div className="bsRightsBox">
-              <label>Music and audio rights<select value={musicRightsStatus} onChange={(event) => setMusicRightsStatus(event.target.value as typeof musicRightsStatus)}><option value="unconfirmed">Not yet confirmed</option><option value="none">No third-party music</option><option value="owned">Owned by rights holder</option><option value="licensed">Licensed for TNGo distribution</option></select></label>
-              <label><input type="checkbox" checked={rightsConfirmed} onChange={(event) => setRightsConfirmed(event.target.checked)} /><span>Written authority covers TNGo hosting, transcoding and streaming.</span></label>
+              <label>Music and audio rights<select value={musicRightsStatus} onChange={(event) => setMusicRightsStatus(event.target.value as typeof musicRightsStatus)}><option value="unconfirmed">Not yet confirmed</option><option value="none">No third-party music</option><option value="owned">Owned by rights holder</option><option value="licensed">Licensed for TNGO distribution</option></select></label>
+              <label><input type="checkbox" checked={rightsConfirmed} onChange={(event) => setRightsConfirmed(event.target.checked)} /><span>Written authority covers TNGO hosting, transcoding and streaming.</span></label>
               <label><input type="checkbox" checked={publicReleaseConfirmed} onChange={(event) => setPublicReleaseConfirmed(event.target.checked)} /><span>The rights holder confirms these exact versions may be considered for public release.</span></label>
             </div>
           ) : (
-            <div className="bsUploaderNotice"><b>Rights review remains separate.</b><span>Your files are prepared privately in Stream. A channel administrator or TNGo owner must record the legal declarations before distribution planning.</span></div>
+            <div className="bsUploaderNotice"><b>Rights review remains separate.</b><span>Your files are prepared privately in Stream. A channel administrator or TNGO owner must record the legal declarations before distribution planning.</span></div>
           )}
 
-          <div className="bsUploaderSafety"><b>No automatic publication</b><span>{isOwner ? "Cloudflare prepares a private stream after transfer. Public release still requires a separate owner decision." : "Cloudflare prepares each film privately. TNGo review and every publishing decision remain separate."}</span></div>
+          <div className="bsUploaderSafety"><b>No automatic publication</b><span>{isOwner ? "Cloudflare prepares a private stream after transfer. Public release still requires a separate owner decision." : "Cloudflare prepares each film privately. TNGO review and every publishing decision remain separate."}</span></div>
           <button className="bsUploadStart" type="submit" disabled={working || inspectingFiles || videos.length === 0 || videos.some((video) => !video.title.trim() || !video.durationSeconds || video.durationSeconds > 14_400 || !video.orientation) || !rightsOwner.trim()}>{working ? "Transferring securely to Cloudflare…" : videos.length === 1 ? "Upload one private film" : `Upload ${videos.length} private films`}</button>
           {working && <button className="bsUploadCancel" type="button" onClick={() => uploadControllerRef.current?.abort()}>Cancel active transfers</button>}
         </>

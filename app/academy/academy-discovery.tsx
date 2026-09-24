@@ -25,12 +25,12 @@ export function AcademyDiscovery({courses,unavailable,initialSubject=""}:{course
   const reset=()=>{setQuery("");setSubject("All subjects");};
   return <div className="academyMarket">
     <div className="amSearchBar">
-      <span className="amWordmark">TNGo ACADEMY</span>
+      <span className="amWordmark">TNGO ACADEMY</span>
       <label className="amSearch"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search Academy courses and topics" placeholder="What do you want to learn?" value={query} onChange={e=>setQuery(e.target.value)}/></label>
 
     </div>
     <section className="amHero" aria-labelledby="academy-market-title">
-      <div className="amHeroCard"><p className="amEyebrow">LEARN WITH TNGo</p><h1 id="academy-market-title">KNOW MORE.<br/>BE READY.</h1><p>Build practical knowledge for the range, your home and the responsibilities of ownership.</p><a className="amButton" href="#academy-course-selection">Explore the courses <span>→</span></a></div>
+      <div className="amHeroCard"><p className="amEyebrow">LEARN WITH TNGO</p><h1 id="academy-market-title">KNOW MORE.<br/>BE READY.</h1><p>Build practical knowledge for the range, your home and the responsibilities of ownership.</p><a className="amButton" href="#academy-course-selection">Explore the courses <span>→</span></a></div>
       <AcademyBanner slot={initialSubject && academySubjects.some(s=>s.slug===initialSubject)?`${initialSubject}_feature`:"academy_feature"} feature />
     </section>
     <section className="amCatalogue" id="academy-course-selection" aria-labelledby="am-catalogue-title">
@@ -40,7 +40,7 @@ export function AcademyDiscovery({courses,unavailable,initialSubject=""}:{course
       {unavailable&&<p className="amAvailability" role="status">Available courses could not be loaded. You can still explore the upcoming course plans below.</p>}
       {published.length>0&&<section aria-labelledby="am-available-title"><h3 id="am-available-title">Available to learn</h3><div className="amCourseGrid">{published.map(c=><CourseCard key={c.id} course={c}/>)}</div></section>}
       {planned.length>0&&<section aria-labelledby="am-upcoming-title"><div className="amRowHeading"><h3 id="am-upcoming-title">COMING SOON</h3><span></span></div><div className="amCourseGrid">{planned.map(c=><article className="amPlan" key={c.slug}>
-        <Link href={`/academy/upcoming/${c.slug}`} className={`amPlanCover amCover${c.index}`} aria-label={`Explore ${c.title}`}><span>TNGo ACADEMY</span><span className="amCoverPlay" aria-hidden="true">▷</span><small className="amCoverHint">TRAILER COMING SOON</small></Link>
+        <Link href={`/academy/upcoming/${c.slug}`} className={`amPlanCover amCover${c.index}`} aria-label={`Explore ${c.title}`}><span>TNGO ACADEMY</span><span className="amCoverPlay" aria-hidden="true">▷</span><small className="amCoverHint">TRAILER COMING SOON</small></Link>
         <div className="amPlanBody"><p>{c.subject}</p><h4><Link href={`/academy/upcoming/${c.slug}`}>{c.title}</Link></h4><div>{planCopy[c.index]}</div><span className="amUpcomingBadge">Upcoming course</span><Link className="amPlanLink" href={`/academy/upcoming/${c.slug}`}>View course plan <span>→</span></Link></div>
       </article>)}</div></section>}
       {!published.length&&!planned.length&&!search&&<MediaPlaceholder label={`${subject === "All subjects" ? "Course" : subject} video`} />}

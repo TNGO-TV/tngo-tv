@@ -2,7 +2,7 @@ import Link from "next/link";
 import DirectStreamSchemaControl from "./schema-control";
 
 export const metadata = {
-  title: "Direct Stream Schema | TNGo",
+  title: "Direct Stream Schema | TNGO TV",
   robots: { index: false, follow: false },
 };
 

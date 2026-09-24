@@ -113,7 +113,7 @@ export function HomeMediaPlayer({
   return (
     <div className="homePlayer" data-player-state={failed ? "failed" : source ? "ready" : "pending"}>
       <div className="playerChrome">
-        <span><i /> TNGo PLAYER</span>
+        <span><i /> TNGO PLAYER</span>
         <b>{source ? "READY TO WATCH" : "IN PREPARATION"}</b>
       </div>
       <div className={`homePlayerStage ${started ? "started" : "waiting"}`} ref={stageRef}>
@@ -143,7 +143,7 @@ export function HomeMediaPlayer({
             }}
           >
             {captions && <track default={captionsEnabled} kind="captions" src={captions} srcLang="en" label="English" />}
-            Your browser does not support TNGo video playback.
+            Your browser does not support TNGO video playback.
           </video>
         )}
 
@@ -179,7 +179,7 @@ export function HomeMediaPlayer({
         )}
 
         {source && started && (
-          <div className={`homePlayerControls${captions ? " homePlayerControlsWithCaptions" : ""}`} role="group" aria-label="TNGo player controls">
+          <div className={`homePlayerControls${captions ? " homePlayerControlsWithCaptions" : ""}`} role="group" aria-label="TNGO player controls">
             <button type="button" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>
               <i>{playing ? "Ⅱ" : "▶"}</i>
             </button>
@@ -203,7 +203,7 @@ export function HomeMediaPlayer({
       </div>
       <div className="playerMeta">
         <div><small>{eyebrow}</small><strong>{title}</strong></div>
-        <span>{source ? sourceDisclosure ?? "Watch on TNGo" : pendingLabel}</span>
+        <span>{source ? sourceDisclosure ?? "Watch on TNGO TV" : pendingLabel}</span>
       </div>
     </div>
   );

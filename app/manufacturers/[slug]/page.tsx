@@ -17,18 +17,18 @@ export async function generateMetadata({
   const channel = channels.find((candidate) => candidate.slug === slug);
   if (!channel) return {};
   return {
-    title: `${channel.name} Official Channel | TNGo`,
+    title: `${channel.name} Official Channel | TNGO TV`,
     description: channel.description,
     alternates: { canonical: channel.channelPath },
     openGraph: {
-      title: `${channel.name} Official Channel | TNGo`,
+      title: `${channel.name} Official Channel | TNGO TV`,
       description: channel.description,
       url: channel.channelPath,
       images: [{ url: channel.hero.image, alt: channel.hero.alt }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${channel.name} Official Channel | TNGo`,
+      title: `${channel.name} Official Channel | TNGO TV`,
       description: channel.description,
       images: [channel.hero.image],
     },
@@ -55,7 +55,7 @@ export default async function OfficialBrandChannelPage({
             <div className={`officialLogoSurface officialLogoSurface-${channel.slug}`}>
               <img src={channel.logo.hero} alt={channel.logo.alt} />
             </div>
-            <div><span className="officialVerified"><b>✓</b> TNGo Verified Brand</span><p className="officialAuthorship">{channel.officialChannelDisclosure}</p></div>
+            <div><span className="officialVerified"><b>✓</b> TNGO Verified Brand</span><p className="officialAuthorship">{channel.officialChannelDisclosure}</p></div>
           </div>
           <h1>{channel.name}</h1>
           <p className="officialDescription">{channel.description}</p>
@@ -79,14 +79,14 @@ export default async function OfficialBrandChannelPage({
       </div>
 
       <section className="officialEditorialSeparation">
-        <span>TNGo EDITORIAL</span>
+        <span>TNGO EDITORIAL</span>
         <h2>Independent coverage stays independent.</h2>
-        <p>This official channel contains material supplied by {channel.name}. Any TNGo review, investigation or field test appears outside this channel with its own editorial label and methods.</p>
+        <p>This official channel contains material supplied by {channel.name}. Any TNGO review, investigation or field test appears outside this channel with its own editorial label and methods.</p>
       </section>
 
       <footer className="officialFooter">
         <p>Built for Freedom. Built for Independence. Built for Shooters.</p>
-        <small>18+ · Official brand channel · No transactions on TNGo</small>
+        <small>18+ · Official brand channel · No transactions on TNGO</small>
       </footer>
     </main>
   );

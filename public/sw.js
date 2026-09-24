@@ -1,5 +1,5 @@
 /* TNGO static-only cache. No skipWaiting, clients.claim, write replay or runtime caching. */
-const CACHE = "tngo-install-v2";
+const CACHE = "tngo-install-v1";
 const STATIC = [
   "/offline",
   "/icons/install-192.png",

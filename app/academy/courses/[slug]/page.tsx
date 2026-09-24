@@ -21,9 +21,9 @@ type CoursePageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
   const { slug } = await params;
   const course = await getPublishedAcademyCourse(slug);
-  if (!course) return { title: "Course unavailable | TNGo Academy" };
+  if (!course) return { title: "Course unavailable | TNGO Academy" };
   return {
-    title: course.title + " | TNGo Academy",
+    title: course.title + " | TNGO Academy",
     description: course.shortDescription || course.description,
   };
 }

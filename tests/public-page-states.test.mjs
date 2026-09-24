@@ -134,15 +134,15 @@ test('Shooting Sports keeps valid local destinations and accurately labels plann
  const {default:Page}=await load('app/shooting-sports/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null});
  const html=renderToStaticMarkup(Page());await checkLocalDestinations(html);
  assert.match(html,/CHANNEL IN DEVELOPMENT/);assert.match(html,/no broadcasts or event dates announced yet/);
- assert.match(html,/Channel trailer coming soon/);assert.match(html,/Historical image; no TNGo coverage or affiliation implied/);
+ assert.match(html,/Channel trailer coming soon/);assert.match(html,/Historical image; no TNGO coverage or affiliation implied/);
  assert.doesNotMatch(html,/<video|<iframe/);
 });
 
 for(const [file,path,title] of [
- ['app/page.tsx','/','TNGo — Independent Firearms Media'],
- ['app/watch/page.tsx','/watch','Watch Films | TNGo'],
- ['app/creators/page.tsx','/creators','Creators & Studio | TNGo'],
- ['app/shooting-sports/page.tsx','/shooting-sports','Shooting Sports | TNGo'],
+ ['app/page.tsx','/','TNGO TV — Independent Firearms Media'],
+ ['app/watch/page.tsx','/watch','Watch Films | TNGO TV'],
+ ['app/creators/page.tsx','/creators','Creators & Studio | TNGO TV'],
+ ['app/shooting-sports/page.tsx','/shooting-sports','Shooting Sports | TNGO TV'],
 ])test(`Public metadata serializes the canonical destination and review restrictions: ${path}`,async()=>{
  const {MetadataHead,mergeMetadata,resolveModuleMetadata}=await import('../node_modules/vinext/dist/shims/metadata.js');
  const root=await load('app/layout.tsx');const page=await load(file);

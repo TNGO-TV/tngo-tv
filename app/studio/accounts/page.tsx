@@ -43,11 +43,11 @@ export default function AccountsPage() {
     return () => controller.abort();
   }, [refresh]);
   return <main className="processingPage">
-    <Link href="/studio">← TNGo Studio</Link>
+    <Link href="/studio">← TNGO Studio</Link>
     <header><div><p>ACCOUNT ACCESS</p><h1>Accounts & access</h1></div>
       <div className="processingActions"><button disabled={busy} onClick={() => { setBusy(true); setError(""); setInventory(null); setRefresh((value) => value + 1); }}>{busy ? "Checking…" : "Refresh counts"}</button></div>
     </header>
-    <p>Review the access grants and viewing records held by TNGo.</p>
+    <p>Review the access grants and viewing records held by TNGO.</p>
     {error && <p role="alert" className="processingError">{error}</p>}
     {busy && <p role="status">Loading account access counts…</p>}
     {inventory && <>
