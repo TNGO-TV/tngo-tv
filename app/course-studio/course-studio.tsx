@@ -1,5 +1,6 @@
 "use client";
 import { plannedAcademyCourses } from "../../lib/domain/academy-planned";
+import { createStudioTemplateDraft, listStudioTemplates } from "../../lib/domain/studio-templates/index.js";
 
 import Link from "next/link";
 import { CoursePricingPanel } from "./course-pricing-panel";
@@ -171,10 +172,10 @@ async function api(path: string, init?: RequestInit) {
   return payload;
 }
 
-export default function CourseStudio({ previewAvailable = false }: { previewAvailable?: boolean }) {
+export default function CourseStudio({ previewAvailable = false, initialTemplateId = "" }: { previewAvailable?: boolean; initialTemplateId?: string }) {
   const [data, setData] = useState<Payload>(emptyPayload);
   const [areaMenuOpen, setAreaMenuOpen] = useState(false);
-  const [area, setArea] = useState<Area>("overview");
+  const [area, setArea] = useState<Area>(initialTemplateId ? "courses" : "overview");
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState("");
@@ -251,7 +252,7 @@ export default function CourseStudio({ previewAvailable = false }: { previewAvai
         {notice && <div className="csAlert success" role="status"><b>Saved</b><span>{notice}</span></div>}
 
         {area === "overview" && <Overview data={data} setArea={setArea} />}
-        {area === "courses" && <Courses data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} />}
+        {area === "courses" && <Courses data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} initialTemplateId={initialTemplateId} />}
         {area === "curriculum" && <Curriculum courses={data.courses} selected={selected} setSelected={setSelectedCourseId} modules={modules} lessons={lessons} perform={perform} working={working} />}
         {area === "uploads" && (selected ? <div key={selected.id}><CourseCoverPanel course={selected} onChanged={load} /><CourseMediaPanel key={selected.id} course={selected} lessons={lessons} isOwner={data.isOwner} onChanged={load} /></div> : <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />)}
         {area === "pricing" && <><div className="csSelectRow"><label>Course<select value={selectedCourseId} onChange={event=>setSelectedCourseId(event.target.value)}><option value="">Choose a course</option>{data.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label></div>{selected ? <CoursePricingPanel key={`${selected.id}-${selected.version}`} course={selected} onChanged={load}/> : <p>Select a course to manage its pricing.</p>}</>}
@@ -283,7 +284,9 @@ function Overview({ data, setArea }: { data: Payload; setArea: (area: Area) => v
 
 type Perform = (key: string, path: string, body: Record<string, unknown>, success: string, method?: string) => Promise<boolean>;
 
-function Courses({ data, selected, setSelected, perform, working }: { data: Payload; selected: Course | null; setSelected: (id: string) => void; perform: Perform; working: string }) {
+function Courses({ data, selected, setSelected, perform, working, initialTemplateId }: { data: Payload; selected: Course | null; setSelected: (id: string) => void; perform: Perform; working: string; initialTemplateId: string }) {
+  const [templateId, setTemplateId] = useState(initialTemplateId);
+  const template = templateId ? createStudioTemplateDraft(templateId) : null;
   const assignableInstructors = data.instructors.filter(
     (item) => item.profileStatus === "approved" && roleCanEdit(item.role),
   );
@@ -295,8 +298,9 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
       academyChannelId: form.get("academyChannelId"), instructorChannelId: form.get("instructorChannelId") || null,
       title: form.get("title"), shortDescription: form.get("shortDescription"), level: form.get("level"), accessModel: form.get("accessModel"),
       priceMinor: form.get("accessModel") === "paid" ? usdMinor(form.get("price")) : null, currency: form.get("currency"),
-    }, "A private course studio was created. Add the full course brief and curriculum next.");
-    if (succeeded) formElement.reset();
+      ...(templateId ? { templateId } : {}),
+    }, template ? "A private course and its empty outline were created. Add your teaching materials next." : "A private course studio was created. Add the full course brief and curriculum next.");
+    if (succeeded) { formElement.reset(); setTemplateId(""); }
   };
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); if (!selected) return; const form = new FormData(event.currentTarget);
@@ -313,6 +317,8 @@ function Courses({ data, selected, setSelected, perform, working }: { data: Payl
     </section>
     <div>
       {canCreate && <form className="csPanel csForm" onSubmit={submitNew}><header><div><p>NEW PRIVATE STUDIO</p><h2>Create a course</h2></div><span>Nothing public</span></header><div className="csFormGrid">
+        <label className="wide">Learning structure<select value={templateId} disabled={working === "create-course"} onChange={event => setTemplateId(event.target.value)}><option value="">Start with an empty curriculum</option>{listStudioTemplates({ audience: "academy" }).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+        {template && <div className="wide csTemplatePreview" aria-live="polite"><p>{template.guidancePrompt}</p><strong>Your starting outline</strong><ol>{template.sections.map(section => <li key={section.title}>{section.title}</li>)}</ol><p>Creating the course adds these empty modules. Add your own lessons and materials afterwards.</p></div>}
         <label className="wide">Start from an announced course (optional)<select defaultValue="" onChange={event=>{const planned=plannedAcademyCourses.find(c=>c.slug===event.target.value);const form=event.currentTarget.form;if(planned&&form){(form.elements.namedItem('title') as HTMLInputElement).value=planned.title;(form.elements.namedItem('shortDescription') as HTMLTextAreaElement).value=`${planned.title}. ${planned.topics.length?planned.topics.join(', '):'Course details and learning outcomes in preparation.'}`;const category=planned.slug==='reloading-beginner'?'reloading':planned.slug==='get-prs-ready'?'precision-rifle':planned.slug==='firearms-101'?'firearms-101':'tactical-training';const channel=data.academyChannels.find(c=>c.slug===category);if(channel)(form.elements.namedItem('academyChannelId') as unknown as {value:string}).value=channel.id;}}}><option value="">Choose a course template</option>{plannedAcademyCourses.map(c=><option value={c.slug} key={c.slug}>{c.title}</option>)}</select></label>
         <label className="wide">Course title<input name="title" required minLength={4} maxLength={140} placeholder="Real course title" /></label>
         <label className="wide">Short description<textarea name="shortDescription" required minLength={20} maxLength={240} rows={2} /></label>

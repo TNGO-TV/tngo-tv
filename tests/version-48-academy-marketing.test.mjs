@@ -74,7 +74,7 @@ test("Course Studio separates draft creation from opening and hides unsupported 
   assert.match(studio, /priorKey\?\.fingerprint === fingerprint/);
   assert.match(studio, /headers: \{ "idempotency-key": idempotencyKey \}/);
   assert.ok(
-    (studio.match(/if \(succeeded\) formElement\.reset\(\)/g) ?? []).length >= 4,
+    (studio.match(/if \(succeeded\)\s*(?:\{\s*)?formElement\.reset\(\)/g) ?? []).length >= 4,
     "failed Studio actions must preserve form data for a safe retry",
   );
 });
