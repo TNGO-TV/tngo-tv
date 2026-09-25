@@ -4,6 +4,7 @@ import {
   foreignKey,
   index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
@@ -2933,6 +2934,33 @@ export const auditEvents = sqliteTable(
   },
   (table) => [
     index("audit_events_org_occurred_idx").on(table.organizationId, table.occurredAt),
+  ],
+);
+
+export const tngoEnquiryRouting = sqliteTable(
+  "tngo_enquiry_routing",
+  {
+    organizationId: text("organization_id").notNull().references(() => organizations.id),
+    enquiryId: text("enquiry_id").notNull().references(() => brandEnquiries.id),
+    enquiryVersion: integer("enquiry_version").notNull(),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    destination: text("destination").notNull(),
+    routeId: text("route_id").notNull(),
+    consentConfirmed: integer("consent_confirmed", { mode: "boolean" }).notNull(),
+    recordedAt: text("recorded_at").notNull(),
+    sourceRequestSha256: text("source_request_sha256").notNull(),
+    auditEventId: text("audit_event_id").notNull().references(() => auditEvents.id),
+  },
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.enquiryId, table.enquiryVersion] }),
+    uniqueIndex("tngo_enquiry_routing_audit_unique").on(table.auditEventId),
+    check("tngo_enquiry_routing_org_check", sql`${table.organizationId} = 'org_tngo'`),
+    check("tngo_enquiry_routing_version_check", sql`typeof(${table.enquiryVersion}) = 'integer' AND ${table.enquiryVersion} > 0`),
+    check("tngo_enquiry_routing_schema_check", sql`${table.schemaVersion} = 1`),
+    check("tngo_enquiry_routing_destination_check", sql`${table.destination} = 'tngo'`),
+    check("tngo_enquiry_routing_route_check", sql`length(${table.routeId}) BETWEEN 1 AND 128`),
+    check("tngo_enquiry_routing_consent_check", sql`${table.consentConfirmed} = 1`),
+    check("tngo_enquiry_routing_hash_check", sql`length(${table.sourceRequestSha256}) = 64 AND ${table.sourceRequestSha256} NOT GLOB '*[^0-9a-f]*'`),
   ],
 );
 

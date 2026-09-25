@@ -31,6 +31,8 @@ instructor, role, price and access checks still run. Invalid template identifier
 are rejected. Retry hashes include the chosen structure; the same retry cannot
 create duplicate modules or silently switch templates.
 
+The subsequent [catalogue and CRM bridge build](HANDOFF-CP-TNGO-ODOO-BRIDGE-20260925.md) completes the application transport/intake wiring described as outstanding below. This document records the earlier workflow checkpoint.
+
 ## Integration packages
 
 | Package | Delivered | Remaining production work |

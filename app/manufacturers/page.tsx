@@ -42,6 +42,7 @@ export default async function BrandDirectoryPage() {
 
       <section className="destinationSection" id="distribution"><div className="destinationSectionHead"><div><p className="eyebrow red">BEYOND A SINGLE PLATFORM</p><h2>YOUR CHANNEL.<br />YOUR AUDIENCE.</h2></div><div><p>TNGO brings official films into a dedicated viewing experience with their source clearly identified. Channel Studio lets contributors prepare distribution plans and submit them for review.</p><p>Want TNGO video on your own website? Talk to us about the proposed embedded-player offering and your site’s requirements. Self-service website embedding is not available yet; availability and permissions must be agreed before integration.</p><a href="mailto:hello@tngotv.com?subject=TNGO%20website%20embedding%20enquiry">Discuss website embedding →</a></div></div></section>
 
+      <p className="destinationNote"><Link href="/advertise">Discuss advertising or sponsorship with TNGo →</Link></p>
     </main>
   );
 }
