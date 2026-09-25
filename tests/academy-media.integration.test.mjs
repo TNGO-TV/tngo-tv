@@ -28,7 +28,8 @@ async function fixture() {
   const moderation=await load("lib/server/academy-moderation.ts",{getD1:()=>db,...provider,AcademyStudioInputError:InputError});
   const limits=await load("lib/server/academy-upload-limits.ts",{getD1:()=>db,AcademyStudioInputError:InputError});
   const service=await load("lib/server/academy-media.ts",{...moderation,...limits,getD1:()=>db,...await load("lib/domain/media-intake.ts"),...provider,sha256Hex:async(value)=>createHash("sha256").update(value).digest("hex"),AcademyStudioInputError:InputError});
-  const playback=await load("lib/server/academy-playback.ts",{getD1:()=>db,...provider,apiError:(error,message,status)=>Response.json({error,message},{status})});
+  const playbackProvider=await load("lib/server/recorded-video-playback.ts",provider);
+  const playback=await load("lib/server/academy-playback.ts",{getD1:()=>db,...playbackProvider,apiError:(error,message,status)=>Response.json({error,message},{status})});
   return {raw,db,service,playback,moderation,limits,calls:()=>calls,tokens:()=>tokenCalls,changeVideo:(values)=>{providerVideo={...providerVideo,...values};}};
 }
 const input={purpose:"trailer",filename:"trailer.mp4",mimeType:"video/mp4",byteSize:1024,idempotencyKey:"request_fixture_1234",rightsOwner:"Fixture owner",rightsConfirmed:true,musicRights:"none"};
@@ -101,7 +102,8 @@ test("signed playback requires approved matching media and verified provider pri
     INSERT INTO academy_media_uploads VALUES('upload',4,'course','org_tngo','approved','owner','asset','provider','trailer',NULL);
     INSERT INTO media_assets VALUES('asset','org_tngo','ready','cloudflare_stream','signed_required','provider');`);
   const db={prepare(sql){return{bind(...args){return{async first(){return raw.prepare(sql).get(...args)??null;}};}};}};
-  const route=await load("lib/server/academy-playback.ts",{getD1:()=>db,getStreamVideo:async()=>({uid:"provider",meta:{tngoAssetId:"asset"},readyToStream:true,requireSignedURLs:signed}),createStreamPlaybackToken:async()=>{minted++;return "signed";},streamSignedHlsUrl:()=>"https://stream.example/manifest.m3u8",apiError:(error,message,status)=>Response.json({error,message},{status})});
+  const playbackProvider=await load("lib/server/recorded-video-playback.ts",{getStreamVideo:async()=>({uid:"provider",meta:{tngoAssetId:"asset"},readyToStream:true,requireSignedURLs:signed}),createStreamPlaybackToken:async()=>{minted++;return "signed";},streamSignedHlsUrl:()=>"https://stream.example/manifest.m3u8"});
+  const route=await load("lib/server/academy-playback.ts",{getD1:()=>db,...playbackProvider,apiError:(error,message,status)=>Response.json({error,message},{status})});
   try{
     assert.equal((await route.academyPlaybackResponse("course",null)).status,200);assert.equal(minted,1);
     assert.equal((await route.academyPlaybackResponse("course","other-lesson")).status,404);assert.equal(minted,1);

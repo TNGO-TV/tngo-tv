@@ -1,5 +1,5 @@
 import { getD1 } from "../../db";
-import { getStreamVideo, createStreamPlaybackToken, streamSignedHlsUrl } from "./cloudflare-stream";
+import { issueRecordedVideoPlayback } from "./recorded-video-playback";
 import { apiError } from "./request";
 
 export async function academyPlaybackResponse(courseId: string, lessonId: string | null) {
@@ -20,9 +20,7 @@ export async function academyPlaybackResponse(courseId: string, lessonId: string
   `).bind(courseId,lessonId,lessonId,lessonId).first<{ providerAssetId:string; assetId:string }>();
   if (!media) return apiError("ACADEMY_VIDEO_UNAVAILABLE","This video is not available.",404);
   try {
-    const video = await getStreamVideo(media.providerAssetId);
-    if (video.uid !== media.providerAssetId || video.meta?.tngoAssetId !== media.assetId || !video.readyToStream || video.requireSignedURLs !== true) return apiError("ACADEMY_VIDEO_UNAVAILABLE","This video is temporarily unavailable.",503);
-    const token = await createStreamPlaybackToken(media.providerAssetId);
-    return Response.json({ manifestUrl:streamSignedHlsUrl(token) },{ headers:{ "cache-control":"private, no-store", "referrer-policy":"no-referrer" } });
+    const playback = await issueRecordedVideoPlayback({ provider:"cloudflare_stream", assetId:media.assetId, providerAssetId:media.providerAssetId, accessPolicy:"signed_required" });
+    return Response.json(playback,{ headers:{ "cache-control":"private, no-store", "referrer-policy":"no-referrer" } });
   } catch { return apiError("ACADEMY_VIDEO_UNAVAILABLE","This video is temporarily unavailable.",503); }
 }

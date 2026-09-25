@@ -28,7 +28,8 @@ async function fixture() {
   const moderation=await load("lib/server/academy-moderation.ts",{getD1:()=>db,...provider,AcademyStudioInputError:InputError});
   const limits=await load("lib/server/academy-upload-limits.ts",{getD1:()=>db,AcademyStudioInputError:InputError});
   const service=await load("lib/server/academy-media.ts",{...moderation,...limits,getD1:()=>db,...await load("lib/domain/media-intake.ts"),...provider,sha256Hex:async(value)=>createHash("sha256").update(value).digest("hex"),AcademyStudioInputError:InputError});
-  const playback=await load("lib/server/academy-playback.ts",{getD1:()=>db,...provider,apiError:(error,message,status)=>Response.json({error,message},{status})});
+  const playbackProvider=await load("lib/server/recorded-video-playback.ts",provider);
+  const playback=await load("lib/server/academy-playback.ts",{getD1:()=>db,...playbackProvider,apiError:(error,message,status)=>Response.json({error,message},{status})});
   return {raw,db,service,playback,moderation,limits,calls:()=>calls,tokens:()=>tokenCalls,overrideProvider:value=>{override=value;},changeVideo:(values)=>{providerVideo={...providerVideo,...values};}};
 }
 
