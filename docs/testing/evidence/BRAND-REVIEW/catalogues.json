@@ -1,0 +1,592 @@
+[
+  {
+    "slug": "hardy-rifles",
+    "counts": {
+      "videos": 21,
+      "playableVideos": 21,
+      "pendingVideos": 0,
+      "images": 6
+    },
+    "duplicates": {
+      "id": {},
+      "title": {},
+      "previewPlaybackPath": {},
+      "playbackEndpoint": {}
+    },
+    "items": [
+      {
+        "id": "official_media_93be5815878deaf09e3eb97a",
+        "title": "Class Hardy Why Hardy Reel",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Class Hardy",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_f98f69e15fb3bfb7b057dffa",
+        "title": "Hardy Action",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "How it\u2019s made",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_5e56f0c624601c8fe66c7903",
+        "title": "Hybrid Bolt Head Changing",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Class Hardy",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_a986adfae8063612b406d420",
+        "title": "Left Handed Story",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Class Hardy",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_74b2cf0f0a12722b146f3517",
+        "title": "Primary Extraction",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Class Hardy",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_02d4462773fbd3e3771d436a",
+        "title": "Attaching Barrel @jaesmithy filmed by @timschulpen",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "How it\u2019s made",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_67866457defe0e303ef80566",
+        "title": "Hybrid under logs with @jaesmithy filmed by @timschulpen",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Class Hardy",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_23e85433d986d88dac9ee186",
+        "title": "Jard Matthews @aussiedeerhunter",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Class Hardy",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_eba37d6c2618d7a8a7c6d402",
+        "title": "Barrel Extension + Butress thread machining",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "How it\u2019s made",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_15cfb8ec09dbae38cdca52b9",
+        "title": "CCM.Hawk Eye",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "How it\u2019s made",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_f1d146a0fb9e59884d1992eb",
+        "title": "Firing pins",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "How it\u2019s made",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_afc85b18f7707e66ddbc6552",
+        "title": "Hybrid walk through off the shelf",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_35a35deadfe39aa7e08e33d8",
+        "title": "Journey of a receiver Part 1",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "How it\u2019s made",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_d80b250e35167aa130561de2",
+        "title": "Journey of a receiver Part Two",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "How it\u2019s made",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_c5b23e171b1e035b473bf173",
+        "title": "Project X Carbon Hunter 25 Seconds",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": "/hardy/carbon-hunter.mp4"
+      },
+      {
+        "id": "official_media_9ba4f05edb1f32cd9e12a624",
+        "title": "South Island Rifle Walkers Project X 300PRC",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Class Hardy",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_9f988e025f8b1d4da10a3b8c",
+        "title": "Class Hardy Project X Hunter",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_13b142a9237210201fa15479",
+        "title": "Class Hardy Project X Carbon Hunter",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_45f69c73268bc65abb064ecf",
+        "title": "Class Hardy Project X Unboxing",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_3e29e24d567c577a0214406e",
+        "title": "Hybrid Unboxing",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_fc246fcccacea51db043543a",
+        "title": "Hybrid Walk Through",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_41a2585066f8caef7eaaa204",
+        "title": "111A9409 without text use this",
+        "description": "Premium carbon receiver and scope detail",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_f8678782fdec02be6d3d2a57",
+        "title": "Hybrid Forest 1",
+        "description": "Dark studio product pairing",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_16f5a7cf64c6b287a382d991",
+        "title": "Project X 0",
+        "description": "Project X branded key art",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_f3842d02ee3a9feb0d2c9e45",
+        "title": "Dan & Kaytie Hardy Rifle Portraits CASO Creative 1",
+        "description": "Black-and-white founder portrait",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_1aa7fae48a37c4585f06dfdb",
+        "title": "Dan & Kaytie Hardy Rifle Portraits CASO Creative 29",
+        "description": "Warm founder portrait",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_8485c48959c0c547e9bafbf1",
+        "title": "DSC 6191 Tim Schulpen",
+        "description": "Forest field-use scene",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      }
+    ]
+  },
+  {
+    "slug": "archon-firearms",
+    "counts": {
+      "videos": 10,
+      "playableVideos": 10,
+      "pendingVideos": 0,
+      "images": 6
+    },
+    "duplicates": {
+      "id": {},
+      "title": {},
+      "previewPlaybackPath": {},
+      "playbackEndpoint": {}
+    },
+    "items": [
+      {
+        "id": "official_media_8e2ecabc535cd6f581506faf",
+        "title": "ARCHON HD 24P 30SEC",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Archon in motion",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_091803bdc965588b82f4c84e",
+        "title": "ARCHON HD 24P 60SEC",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Archon in motion",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_0d49f67a1b4ce5622c7cde27",
+        "title": "ARCHON INSTA 24P 60SEC",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Archon in motion",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_a58813379adedaaf544b1bf2",
+        "title": "Control portrait3",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Control",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_5ff92ea60558e1e96acd4a5d",
+        "title": "Control prechod 1",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Control",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_7a7aa7fd2943c0e7a085cbd5",
+        "title": "Control prechod 2",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Control",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_676bc2ec5992524f3fafcd9c",
+        "title": "Control Resize",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Control",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_2f01e6d8cb6171bb326f1ca2",
+        "title": "Hero 25s",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Archon in motion",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_b059e08501862ad6fa2d8d41",
+        "title": "VERSATILITY portrait",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Versatility",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_b7051ff07af1b6cf4afeb860",
+        "title": "VERSATILITY RESIZE",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Versatility",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_ab958077b4908597fe19cf21",
+        "title": "Group 11 12.07.23",
+        "description": "Four-pistol lineup hero",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_3d5fb71588264ac61d5fa99f",
+        "title": "Archon Type B south africa the tactical nation",
+        "description": "Cinematic Type B detail",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_00616a2d25503027ee02fdd8",
+        "title": "Archon Type B 01460",
+        "description": "Atmospheric handling portrait",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_26bb176ecae9c2a07244ecf3",
+        "title": "Archon Type B 01596",
+        "description": "Minimal profile with negative space",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_217e88556e2d9f042247c515",
+        "title": "1",
+        "description": "Three-pistol configuration layout",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_cfbf4455de03d0552ef7e98e",
+        "title": "archon firearms modular grip",
+        "description": "Modular grip texture detail",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      }
+    ]
+  },
+  {
+    "slug": "pof-usa",
+    "counts": {
+      "videos": 3,
+      "playableVideos": 3,
+      "pendingVideos": 0,
+      "images": 5
+    },
+    "duplicates": {
+      "id": {},
+      "title": {},
+      "previewPlaybackPath": {},
+      "playbackEndpoint": {}
+    },
+    "items": [
+      {
+        "id": "official_media_6024ac34408be47c4bf9206f",
+        "title": "POF USA Renegade",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_2c2bdd092e7c4f331a94d80d",
+        "title": "POF USA Revolution Di",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_ec3af987a91644f536e934b6",
+        "title": "POF USA Revolution",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_db19a76202fcf8a61b506733",
+        "title": "PNW 2068",
+        "description": "Lakeside product hero",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_a49fa0235d9f291851944fb6",
+        "title": "PNW 2174",
+        "description": "Mountain product landscape",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_5b02bdbf5f06960a22176fec",
+        "title": "PNW 4689",
+        "description": "Square sunset product card",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_ad79793346f760e6ee59e2c8",
+        "title": "PNW 7773",
+        "description": "Portrait sunset product image",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_5e52ade43ac46aece72958f6",
+        "title": "PNW 9466",
+        "description": "Industrial product portrait",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      }
+    ]
+  },
+  {
+    "slug": "grayboe-rifle-stocks",
+    "counts": {
+      "videos": 1,
+      "playableVideos": 1,
+      "pendingVideos": 0,
+      "images": 6
+    },
+    "duplicates": {
+      "id": {},
+      "title": {},
+      "previewPlaybackPath": {},
+      "playbackEndpoint": {}
+    },
+    "items": [
+      {
+        "id": "official_media_3b077ccb673b6de06f4c89b7",
+        "title": "Eagle",
+        "description": "",
+        "mediaKind": "video",
+        "channelSection": "Meet the line up",
+        "playbackStatus": "ready",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_32674abda8069c35a76b0a32",
+        "title": "grayboe flagstaff mountain binos custom nation",
+        "description": "Flagstaff mountain field scene",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_5a685b1f05c61047268c7484",
+        "title": "grayboe flagstaff mountain custom nation",
+        "description": "Mountain product landscape",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_a9b950837f13792727fe498e",
+        "title": "Grayboe Halo stock",
+        "description": "Halo stock product profile",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_7f88b811ead216d2ed6885e1",
+        "title": "grayboe phoenix 2 forest",
+        "description": "Phoenix 2 forest lifestyle image",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_1705e71384c775fd760e48b4",
+        "title": "grayboe phoenix 2 mountains",
+        "description": "Phoenix 2 mountain product image",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      },
+      {
+        "id": "official_media_d671bb5f17a64354eab51ad6",
+        "title": "Sand1 51",
+        "description": "Wide Eagle product profile",
+        "mediaKind": "image",
+        "channelSection": "Selected official media",
+        "playbackStatus": "preparing",
+        "previewPlaybackPath": null
+      }
+    ]
+  }
+]

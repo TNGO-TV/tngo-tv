@@ -1,0 +1,23 @@
+{
+  "scope": "Actual component, fixture catalogue and local MP4; no hosted provider or metadata writes",
+  "results": [
+    {
+      "width": 390,
+      "passed": true,
+      "cards": 4,
+      "preservedVersions": 10,
+      "alternatePlayback": true,
+      "search": true,
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "passed": true,
+      "cards": 4,
+      "preservedVersions": 10,
+      "alternatePlayback": true,
+      "search": true,
+      "focusRestored": true
+    }
+  ]
+}

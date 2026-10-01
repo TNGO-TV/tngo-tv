@@ -16,7 +16,8 @@ async function load(file,deps={}) {
 }
 const hooks={useEffect:React.useEffect,useState:React.useState,useRef:React.useRef,useCallback:React.useCallback,useMemo:React.useMemo};
 const {HomeMediaPlayer}=await load('app/home-media-player.tsx',hooks);
-const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',hooks);
+const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
+const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,groupBrandFilms});
 const domain=await load('lib/domain/homepage.ts');
 const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,HomePhotoCredit:()=>null});
 const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});

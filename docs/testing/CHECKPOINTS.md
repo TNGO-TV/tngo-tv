@@ -1,5 +1,11 @@
 # TNGO testing checkpoints
 
+## Brand channel flow
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| BRAND-FLOW | Group known Archon export variants and simplify public channel copy | Full verifier: 72 test files; mobile/desktop browser flow passes; content-based duplicate review remains | [Brand flow](HANDOFF-BRAND-FLOW.md) |
+
 ## Integrated recovery build
 
 | Checkpoint | Scope | Status | Handoff |

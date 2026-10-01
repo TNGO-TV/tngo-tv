@@ -58,7 +58,7 @@ export default async function OfficialBrandChannelPage({
             <div><span className="officialVerified"><b>✓</b> TNGO Verified Brand</span><p className="officialAuthorship">{channel.officialChannelDisclosure}</p></div>
           </div>
           <h1>{channel.name}</h1>
-          <p className="officialDescription">{channel.description}</p>
+          <p className="officialDescription">Films and photographs from {channel.name}.</p>
           <div className="officialActions">
             <a href="#official-films">▶ Watch the films</a>
             <a href="#contact-the-brand">Contact the brand</a>
@@ -80,12 +80,12 @@ export default async function OfficialBrandChannelPage({
 
       <section className="officialEditorialSeparation">
         <span>TNGO EDITORIAL</span>
-        <h2>Independent coverage stays independent.</h2>
+        <h2>About this channel</h2>
         <p>This official channel contains material supplied by {channel.name}. Any TNGO review, investigation or field test appears outside this channel with its own editorial label and methods.</p>
       </section>
 
       <footer className="officialFooter">
-        <p>Built for Freedom. Built for Independence. Built for Shooters.</p>
+
         <small>18+ · Official brand channel · No transactions on TNGO</small>
       </footer>
     </main>

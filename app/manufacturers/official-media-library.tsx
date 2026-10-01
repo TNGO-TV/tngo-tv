@@ -1,6 +1,7 @@
 "use client";
 
 import Hls from "hls.js";
+import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type PlayerPhase = "loading" | "ready" | "buffering" | "error";
@@ -269,11 +270,13 @@ export function OfficialMediaLibrary({
 
   const playerStatus = playerPhaseLabel(playerPhase);
 
-  const videos = useMemo(() => library?.items.filter((item) => item.mediaKind === "video") ?? [], [library]);
+  const filmGroups = useMemo(() => groupBrandFilms(slug, library?.items.filter((item) => item.mediaKind === "video") ?? []), [slug, library]);
+  const videos = useMemo(() => filmGroups.map(group => group.primary), [filmGroups]);
+  const groupFor = (item: MediaItem) => filmGroups.find(group => group.variants.some(variant => variant.id === item.id));
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
   const videoSections = useMemo(() => {
     const sections = new Map<string, MediaItem[]>();
-    for (const item of videos.filter(item => `${cleanTitle(item.title)} ${item.title} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter))) {
+    for (const item of videos.filter(item => (filmGroups.find(group => group.primary.id === item.id)?.variants ?? [item]).some(variant => `${cleanTitle(variant.title)} ${variant.description}`.toLowerCase().includes(query.trim().toLowerCase())) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter))) {
       const section = item.channelSection || item.collection || "Official films";
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
@@ -284,10 +287,10 @@ export function OfficialMediaLibrary({
         ? ["Archon in motion", "Control", "Versatility"]
         : [];
     return entries.sort(([left], [right]) => sectionRank(left, preferredOrder) - sectionRank(right, preferredOrder));
-  }, [slug, videos, query, sectionFilter]);
+  }, [slug, videos, filmGroups, query, sectionFilter]);
 
   const viewingQueue = videoSections.flatMap(([, items]) => items.filter(isPlaybackReady));
-  const currentIndex = activeVideo ? viewingQueue.findIndex(item => item.id === activeVideo.item.id) : -1;
+  const currentIndex = activeVideo ? viewingQueue.findIndex(item => groupFor(item)?.variants.some(variant => variant.id === activeVideo.item.id)) : -1;
   const nextFilm = currentIndex >= 0 ? viewingQueue[currentIndex + 1] : undefined;
 
   return (
@@ -305,12 +308,12 @@ export function OfficialMediaLibrary({
     <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
       <div className="officialLibraryHead">
         <div>
-          <p>THE OFFICIAL CHANNEL</p>
-          <h2 id={`${slug}-library-heading`}>WATCH THE FILMS.</h2>
+          <p>{brandName}</p>
+          <h2 id={`${slug}-library-heading`}>Films</h2>
         </div>
         <div className="officialLibraryCount" aria-label="Official channel media totals">
-          <strong>{library?.counts.playableVideos ?? "—"}</strong><span>Playable now</span>
-          {Boolean(library?.counts.pendingVideos) && <><strong>{library?.counts.pendingVideos}</strong><span>Coming soon</span></>}
+          <strong>{library ? videos.filter(isPlaybackReady).length : "—"}</strong><span>Films available</span>
+          {videos.some(item => !isPlaybackReady(item)) && <><strong>{videos.filter(item => !isPlaybackReady(item)).length}</strong><span>Coming soon</span></>}
           {Boolean(library?.counts.images) && <><strong>{library?.counts.images}</strong><span>Photographs</span></>}
         </div>
       </div>
@@ -328,10 +331,12 @@ export function OfficialMediaLibrary({
         <section className="officialFilmSection" id={sectionId(section)} key={section}>
           <header className="officialFilmSectionHead">
             <div><span>{String(sectionIndex + 1).padStart(2, "0")}</span><h2>{section}</h2></div>
-            <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"} · {disclosure}</p>
+            <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"}</p>
           </header>
           <div className="officialVideoGrid">
             {items.map((item, index) => {
+              const group = groupFor(item);
+              const displayTitle = cleanTitle(group?.title ?? item.title);
               const artwork = item.cardArtworkPath;
               const playbackReady = isPlaybackReady(item);
               const visual = (
@@ -359,9 +364,14 @@ export function OfficialMediaLibrary({
                     </div>
                   )}
                   <div className="officialMediaBody">
-                    <span>{item.collection}</span>
-                    <h3>{cleanTitle(item.title)}</h3>
-                    <p>{disclosure}</p>
+                    <h3>{displayTitle}</h3>
+                    {item.description && <p>{item.description}</p>}
+                    {group && group.variants.length > 1 && <details className="officialFilmVersions">
+                      <summary>{group.variants.length} versions</summary>
+                      <ul>{group.variants.map(variant => <li key={variant.id}>
+                        <button type="button" disabled={!isPlaybackReady(variant)} onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}{!isPlaybackReady(variant) ? " — unavailable" : ""}</button>
+                      </li>)}</ul>
+                    </details>}
                     <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Coming soon"}</small>
                   </div>
                 </article>
@@ -374,8 +384,8 @@ export function OfficialMediaLibrary({
       {images.length > 0 && (
         <section className="officialStillSection">
           <div className="officialStillIntro">
-            <p>SELECTED OFFICIAL MEDIA</p>
-            <h2>FROM THE CHANNEL.</h2>
+            <p>{brandName}</p>
+            <h2>Photographs</h2>
             <span>Authentic photography supplied by {brandName}, selected for this channel.</span>
           </div>
           <div className="officialStillGrid">
@@ -385,7 +395,6 @@ export function OfficialMediaLibrary({
                   {item.localPreviewPath && <img src={item.localPreviewPath} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} />}
                   <span>{item.description || cleanTitle(item.title)}</span>
                 </div>
-                <p>{disclosure}</p>
               </article>
             ))}
           </div>
