@@ -1,5 +1,11 @@
 # TNGO testing checkpoints
 
+## Brand profiles and permanent film pages
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| BRAND-PROFILES | Standard database-backed onboarding/publication, scalable discovery, dynamic film review and permanent watch pages | Full verifier: 78 test files; profile and watch browser checks at 390/1440px; real-brand/provider acceptance and search launch remain | [Brand profiles handoff](HANDOFF-BRAND-PROFILES.md) |
+
 ## Standard brand channel
 
 | Checkpoint | Scope | Status | Handoff |

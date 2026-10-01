@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-export function CourseVideo({ endpoint, title, manifestUrl, onReady }: { endpoint?:string; title:string; manifestUrl?:string; onReady?:()=>void }) {
+export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster }: { endpoint?:string; title:string; manifestUrl?:string; onReady?:()=>void; poster?:string }) {
   const video = useRef<HTMLVideoElement>(null);
   const resumeAt = useRef(0);
   const resumePlaying = useRef(false);
@@ -38,7 +38,7 @@ export function CourseVideo({ endpoint, title, manifestUrl, onReady }: { endpoin
     return () => { controller.abort(); destroy?.(); if(element) { element.removeAttribute("src");element.load(); } };
   },[endpoint,manifestUrl,attempt]);
   return <div className="academyCourseVideo">
-    <video ref={video} onLoadedData={() => { const element = video.current; if (element && resumeAt.current > 0) { element.currentTime = resumeAt.current; resumeAt.current = 0; if (resumePlaying.current) void element.play().catch(() => {}); } onReady?.(); }} controls playsInline preload="metadata" aria-label={title} onError={() => setError("Playback was interrupted. Reload the video to try again.")} style={{width:"100%",aspectRatio:"16 / 9",background:"#050705"}} />
+    <video ref={video} poster={poster} onLoadedData={() => { const element = video.current; if (element && resumeAt.current > 0) { element.currentTime = resumeAt.current; resumeAt.current = 0; if (resumePlaying.current) void element.play().catch(() => {}); } onReady?.(); }} controls playsInline preload="metadata" aria-label={title} onError={() => setError("Playback was interrupted. Reload the video to try again.")} style={{width:"100%",aspectRatio:"16 / 9",background:"#050705"}} />
     {loading && <p role="status">Preparing your video…</p>}
     {error && <div role="alert"><p>{error}</p><button type="button" onClick={() => { resumeAt.current = video.current?.currentTime ?? 0; resumePlaying.current = Boolean(video.current && !video.current.paused); setError("");setLoading(true);setAttempt((value) => value+1); }}>Reload video</button></div>}
   </div>;

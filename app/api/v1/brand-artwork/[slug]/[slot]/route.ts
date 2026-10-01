@@ -1,0 +1,42 @@
+import { getPublishedBrandArtwork } from "../../../../../../lib/server/brand-public-profiles";
+import { getMediaBucket } from "../../../../../../lib/server/storage";
+type Context = {
+  params: Promise<{
+    slug: string;
+    slot: string;
+  }>;
+};
+export async function GET(_request: Request, context: Context) {
+  const { slug, slot } = await context.params;
+  const asset = await getPublishedBrandArtwork(slug, slot);
+  if (!asset)
+    return Response.json({
+      error: "ARTWORK_NOT_FOUND"
+    }, {
+      status: 404, headers: {
+        "cache-control": "no-store"
+      }
+    });
+  if (!["image/png", "image/jpeg", "image/webp"].includes(asset.mimeType))
+    return Response.json({
+      error: "ARTWORK_NOT_FOUND"
+    }, {
+      status: 404, headers: {
+        "cache-control": "no-store"
+      }
+    });
+  const object = await getMediaBucket().get(asset.storageKey);
+  if (!object || object.size !== Number(asset.byteSize))
+    return Response.json({
+      error: "ARTWORK_UNAVAILABLE"
+    }, {
+      status: 503, headers: {
+        "cache-control": "no-store"
+      }
+    });
+  return new Response(object.body, {
+    headers: {
+      "cache-control": "no-store", "content-type": asset.mimeType, "content-length": String(object.size), "x-content-type-options": "nosniff", etag: object.httpEtag
+    }
+  });
+}

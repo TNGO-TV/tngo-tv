@@ -1,0 +1,143 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { CHANNEL_ARTWORK_SPECS } from "../../lib/domain/channel-studio";
+
+type Recipient = { id: string; label: string; email: string };
+type Draft = { description: string; officialContactUrl: string; recipients: Recipient[] };
+type Profile = {
+  version: number;
+  status: string;
+  draft: Draft;
+  published: boolean;
+  artwork: Array<{ slot: string; ready: boolean }>;
+};
+type Payload = { profile?: Profile; message?: string; error?: string | { message?: string } };
+const blankDraft: Draft = { description: "", officialContactUrl: "", recipients: [] };
+
+async function readProfile(path: string, init?: RequestInit) {
+  const response = await fetch(path, { ...init, cache: "no-store", headers: { accept: "application/json", ...(init?.body ? { "content-type": "application/json" } : {}) } });
+  let payload: Payload = {};
+  try { payload = await response.json() as Payload; } catch { /* Use a safe status message for non-JSON failures. */ }
+  if (!response.ok || !payload.profile) {
+    const detail = payload.message || (typeof payload.error === "object" ? payload.error.message : "");
+    throw Object.assign(new Error(detail || "The public profile could not be loaded or saved. Your changes remain in this form."), { status: response.status });
+  }
+  return payload.profile;
+}
+
+export default function BrandPublicProfile({ channelSlug, canEdit, isOwner, officialChannelDisclosure = "" }: {
+  channelSlug: string; canEdit: boolean; isOwner: boolean; officialChannelDisclosure?: string;
+}) {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [draft, setDraft] = useState<Draft>(blankDraft);
+  const [disclosure, setDisclosure] = useState(officialChannelDisclosure);
+  const [reviewed, setReviewed] = useState(false);
+  const [withdrawConfirmed, setWithdrawConfirmed] = useState(false);
+  const [busy, setBusy] = useState("loading");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [stale, setStale] = useState(false);
+  const endpoint = `/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/public-profile`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void readProfile(endpoint, { signal: controller.signal }).then(value => {
+      if (controller.signal.aborted) return;
+      setProfile(value); setDraft(value.draft); setBusy("");
+    }).catch(reason => {
+      if (controller.signal.aborted) return;
+      setError(reason instanceof Error ? reason.message : "The public profile could not be loaded."); setBusy("");
+    });
+    return () => controller.abort();
+  }, [endpoint]);
+
+  const dirty = Boolean(profile && JSON.stringify(draft) !== JSON.stringify(profile.draft));
+  const requiredArtwork = CHANNEL_ARTWORK_SPECS.filter(spec => spec.required);
+  const artworkReady = requiredArtwork.every(spec => profile?.artwork.some(item => item.slot === spec.slot && item.ready));
+
+  function change(next: Draft) { setDraft(next); setReviewed(false); setNotice(""); }
+  function recipient(index: number, field: keyof Recipient, value: string) {
+    change({ ...draft, recipients: draft.recipients.map((item, i) => i === index ? { ...item, [field]: value } : item) });
+  }
+  function failed(reason: unknown) {
+    if (reason && typeof reason === "object" && "status" in reason && reason.status === 409) {
+      setStale(true);
+      setError("The saved profile changed. Refresh the saved version below, compare it with your retained draft, then save again.");
+    } else setError(reason instanceof Error ? reason.message : "The request failed. Your draft remains in this form.");
+  }
+  async function refresh() {
+    setBusy("refresh"); setError(""); setReviewed(false);
+    try {
+      const value = await readProfile(endpoint);
+      setProfile(value);
+      if (!profile) setDraft(value.draft);
+      setStale(false);
+      setNotice(profile ? "Saved version refreshed. Your form entries were retained; compare them before saving." : "Profile loaded.");
+    } catch (reason) { failed(reason); } finally { setBusy(""); }
+  }
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!profile || busy || stale || !canEdit) return;
+    if (new Set(draft.recipients.map(item => item.id)).size !== draft.recipients.length) {
+      setError("Each contact route needs a unique identifier."); return;
+    }
+    setBusy("save"); setError(""); setNotice(""); setReviewed(false);
+    try {
+      const value = await readProfile(endpoint, { method: "POST", body: JSON.stringify({ ...draft, expectedVersion: profile.version }) });
+      setProfile(value); setDraft(value.draft); setNotice("Draft saved. The owner can review this version for publication.");
+    } catch (reason) { failed(reason); } finally { setBusy(""); }
+  }
+  async function decide(action: "publish" | "withdraw") {
+    if (!profile || busy || stale || !isOwner) return;
+    if (action === "publish" && (dirty || !reviewed || !artworkReady || !disclosure.trim())) return;
+    if (action === "withdraw" && !withdrawConfirmed) return;
+    setBusy(action); setError(""); setNotice("");
+    try {
+      const value = await readProfile(`/api/studio/brand-public-profiles/${encodeURIComponent(channelSlug)}`, {
+        method: "POST", body: JSON.stringify({ action, expectedVersion: profile.version, ...(action === "publish" ? { officialChannelDisclosure: disclosure } : {}) }),
+      });
+      setProfile(value); setReviewed(false); setWithdrawConfirmed(false);
+      setNotice(action === "publish" ? "Reviewed profile published." : "Public profile withdrawn.");
+    } catch (reason) { failed(reason); } finally { setBusy(""); }
+  }
+
+  return <section className="bsPanel bsPlanComposer bsForm" aria-labelledby="brand-public-profile-heading">
+    <div className="bsPanelHead"><div><p>PUBLIC CHANNEL PROFILE</p><h2 id="brand-public-profile-heading">Prepare the brand’s public details</h2></div><span>{profile ? `${profile.status} · version ${profile.version}` : "Loading profile"}</span></div>
+    <p>Save a description and official contact routes for owner review. Recipient email addresses stay inside Operations.</p>
+    {error && <p role="alert">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
+    <button type="button" disabled={Boolean(busy)} onClick={() => void refresh()}>{busy === "refresh" ? "Refreshing…" : "Refresh saved version and artwork"}</button>
+    {profile && <>
+      <form onSubmit={save}>
+        <fieldset disabled={!canEdit || Boolean(busy)}>
+          <label>Brand description<textarea rows={4} maxLength={600} required value={draft.description} onChange={event => change({ ...draft, description: event.target.value })} /></label>
+          <label>Official contact page<input type="url" pattern="https://.*" maxLength={2000} required value={draft.officialContactUrl} onChange={event => change({ ...draft, officialContactUrl: event.target.value })} /></label>
+          <fieldset><legend>Official contact routes</legend>
+            {draft.recipients.map((item, index) => <div className="bsFormSplit" key={index}>
+              <label>Route identifier<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={64} value={item.id} onChange={event => recipient(index, "id", event.target.value)} /></label>
+              <label>Visitor-facing label<input required maxLength={120} value={item.label} onChange={event => recipient(index, "label", event.target.value)} /></label>
+              <label>Private recipient email<input required type="email" maxLength={254} value={item.email} onChange={event => recipient(index, "email", event.target.value)} /></label>
+              <button type="button" onClick={() => change({ ...draft, recipients: draft.recipients.filter((_, i) => i !== index) })}>Remove route {index + 1}</button>
+            </div>)}
+            <button type="button" disabled={draft.recipients.length >= 10} onClick={() => change({ ...draft, recipients: [...draft.recipients, { id: "", label: "", email: "" }] })}>Add contact route</button>
+          </fieldset>
+          <button type="submit" disabled={stale || draft.recipients.length === 0}>{busy === "save" ? "Saving draft…" : "Save profile draft"}</button>
+        </fieldset>
+      </form>
+      {!canEdit && <p>Viewer access can inspect the profile but cannot change it.</p>}
+      {dirty && <details><summary>Compare with saved version {profile.version}</summary><p>{profile.draft.description}</p><p>{profile.draft.officialContactUrl}</p><ul>{profile.draft.recipients.map(item => <li key={item.id}>{item.id} · {item.label} · {item.email}</li>)}</ul></details>}
+      <h3>Required approved artwork</h3>
+      <ul>{requiredArtwork.map(spec => <li key={spec.slot}>{spec.title}: {profile.artwork.some(item => item.slot === spec.slot && item.ready) ? "Ready" : "Upload and approval needed"}</li>)}</ul>
+      <p>Use the artwork controls below, then refresh this profile’s readiness.</p>
+      {isOwner && <fieldset disabled={Boolean(busy)}>
+        <legend>Owner publication review</legend>
+        <label>Official channel authorship disclosure<textarea rows={3} maxLength={2000} value={disclosure} onChange={event => { setDisclosure(event.target.value); setReviewed(false); }} /></label>
+        <label><input type="checkbox" style={{ width: 18, height: 18, minHeight: 18, display: "inline-block", marginRight: 8, padding: 0 }} checked={reviewed} onChange={event => setReviewed(event.target.checked)} /> I reviewed the saved profile, official authorship disclosure and approved artwork for publication.</label>
+        {dirty && <p>Save your form changes before publishing.</p>}
+        <button type="button" disabled={stale || dirty || !reviewed || !artworkReady || !disclosure.trim() || profile.version < 1} onClick={() => void decide("publish")}>{busy === "publish" ? "Publishing…" : "Publish reviewed profile"}</button>
+        {profile.published && <><label><input type="checkbox" style={{ width: 18, height: 18, minHeight: 18, display: "inline-block", marginRight: 8, padding: 0 }} checked={withdrawConfirmed} onChange={event => setWithdrawConfirmed(event.target.checked)} /> Withdraw this profile from public discovery and its channel page.</label><button type="button" disabled={stale || !withdrawConfirmed} onClick={() => void decide("withdraw")}>{busy === "withdraw" ? "Withdrawing…" : "Withdraw public profile"}</button></>}
+      </fieldset>}
+    </>}
+  </section>;
+}

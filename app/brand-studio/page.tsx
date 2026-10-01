@@ -7,6 +7,7 @@ import ChannelAppearance from "./channel-appearance";
 import ChannelMediaUploader from "./brand-media-uploader";
 import BrandMediaRightsEditor from "./brand-media-rights-editor";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
+import BrandPublicProfile from "./brand-public-profile";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 type StudioArea = "overview" | "content" | "appearance" | "distribution" | "team";
@@ -905,6 +906,7 @@ export default function BrandStudioPage() {
         </div>}
 
         {activeArea === "appearance" && <div className="bsArea" id="appearance">
+        {selectedChannelType === "manufacturer" && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}
         <ChannelAppearance channelSlug={selectedSlug} canEdit={canEdit} isOwner={Boolean(session.isOwner)} />
 
         <section className="bsTwoColumn" id="profiles">

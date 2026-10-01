@@ -50,7 +50,11 @@ async function enquiryFixture(t) {
   const brands = await load('lib/domain/manufacturer-channels.ts');
   const brand = brands.launchManufacturerChannels[0];
   f.raw.prepare("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'manufacturer','verified','active')").run(brand.id, brand.slug, brand.name);
-  const create = await f.route('app/api/v1/channels/[slug]/contact-enquiries/route.ts', brands);
+  f.raw.prepare("INSERT INTO channel_relationship_disclosures(id,organization_id,channel_id,disclosure_kind,disclosure_text,status,version,recorded_by,effective_from) VALUES('enquiry_disclosure','org_tngo',?,'official_channel_authorship',?,'active',1,'owner@tngo.test','2026-10-01')").run(brand.id,brand.officialChannelDisclosure);
+  const domain = await load('lib/domain/channel-studio.ts');
+  const profiles = await load('lib/server/brand-public-profiles.ts', {...f.dependencies,...domain});
+  const publicBrands = await load('lib/server/founding-brand-channels.ts', {...f.dependencies,...brands,...profiles});
+  const create = await f.route('app/api/v1/channels/[slug]/contact-enquiries/route.ts', publicBrands);
   const update = await f.route('app/api/studio/brand-enquiries/[enquiryId]/route.ts');
   const payload = { routeId: brand.contact.recipients[0].id, name: 'Fixture visitor', replyEmail: 'visitor@tngo.test', subject: 'Fixture enquiry', message: 'Isolated enquiry test only.', consentConfirmed: true };
   const submit = body => create.POST(request('POST', body, { 'idempotency-key': 'cp4-enquiry-fixture-key' }), context({ slug: brand.slug }));

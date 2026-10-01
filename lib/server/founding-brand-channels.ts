@@ -1,5 +1,6 @@
 import { getD1 } from "../../db";
 import { launchManufacturerChannels } from "../domain/manufacturer-channels";
+import { getPublishedBrandProfile, getPublishedBrandProfiles } from "./brand-public-profiles";
 
 export type VerifiedFoundingBrandChannel = {
   id: string;
@@ -13,6 +14,7 @@ export type VerifiedFoundingBrandChannel = {
   channelPath: string;
   hero: {
     image: string;
+    mobileImage?: string;
     alt: string;
     position: string;
   };
@@ -45,7 +47,7 @@ type ChannelRow = {
   officialChannelDisclosure: string | null;
 };
 
-export async function getVerifiedFoundingBrandChannels() {
+async function getLegacyBrandChannels() {
   const slugs = launchManufacturerChannels.map((channel) => channel.slug);
   if (slugs.length === 0) return [];
   const rows = await getD1()
@@ -57,6 +59,7 @@ export async function getVerifiedFoundingBrandChannels() {
                SELECT disclosure_text
                FROM channel_relationship_disclosures crd
                WHERE crd.channel_id = c.id
+                 AND crd.organization_id = c.organization_id
                  AND crd.disclosure_kind = 'official_channel_authorship'
                  AND crd.status = 'active'
                ORDER BY crd.version DESC
@@ -67,6 +70,9 @@ export async function getVerifiedFoundingBrandChannels() {
         AND c.channel_type = 'manufacturer'
         AND c.verification_status = 'verified'
         AND c.publishing_status = 'active'
+        AND NOT EXISTS (SELECT 1 FROM channel_public_profiles p
+          WHERE p.channel_id = c.id AND p.organization_id = c.organization_id
+            AND (p.published_json IS NOT NULL OR p.status = 'withdrawn'))
         AND c.slug IN (${slugs.map(() => "?").join(", ")})
     `)
     .bind(...slugs)
@@ -95,4 +101,20 @@ export async function getVerifiedFoundingBrandChannels() {
       logo: configured.logo,
     } satisfies VerifiedFoundingBrandChannel];
   });
+}
+
+/** Approved profiles extend the original catalogue without a source change per brand. */
+export async function getVerifiedFoundingBrandChannels(): Promise<VerifiedFoundingBrandChannel[]> {
+  const [legacy, published] = await Promise.all([getLegacyBrandChannels(), getPublishedBrandProfiles()]);
+  const profiles = new Map<string, VerifiedFoundingBrandChannel>(legacy.map(channel => [channel.slug, channel]));
+  for (const channel of published) profiles.set(channel.slug, channel);
+  return [...profiles.values()];
+}
+
+/** Server-only: recipient addresses must be projected to labels before client rendering. */
+export async function getVerifiedBrandChannel(slug: string): Promise<VerifiedFoundingBrandChannel | null> {
+  const published = await getPublishedBrandProfile(slug);
+  if (published) return published;
+  if (!launchManufacturerChannels.some(channel => channel.slug === slug)) return null;
+  return (await getLegacyBrandChannels()).find(channel => channel.slug === slug) ?? null;
 }

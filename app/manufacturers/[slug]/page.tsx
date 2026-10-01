@@ -48,7 +48,10 @@ export default async function OfficialBrandChannelPage({
   return (
     <main className="officialChannelPage">
       <section className="officialHero">
-        <img className="officialHeroImage" src={channel.hero.image} alt={channel.hero.alt} style={{ objectPosition: channel.hero.position }} />
+        <picture>
+          {channel.hero.mobileImage && <source media="(max-width: 600px)" srcSet={channel.hero.mobileImage} />}
+          <img className="officialHeroImage" src={channel.hero.image} alt={channel.hero.alt} style={{ objectPosition: channel.hero.position }} />
+        </picture>
         <div className="officialHeroShade" />
         <div className="officialHeroCopy">
           <div className="officialIdentity">
@@ -88,6 +91,7 @@ export default async function OfficialBrandChannelPage({
       <section className="officialEditorialSeparation" id="about-the-brand-channel">
         <span>TNGO EDITORIAL</span>
         <h2>About this channel</h2>
+        <p>{channel.description}</p>
         <p>This official channel contains material supplied by {channel.name}. Any TNGO review, investigation or field test appears outside this channel with its own editorial label and methods.</p>
         {channel.relationshipDisclosure && <p><b>Material relationship: </b>{channel.relationshipDisclosure}</p>}
       </section>

@@ -260,6 +260,20 @@
       "when": 1790294400000,
       "tag": "0036_tngo_enquiry_routing",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1790812800000,
+      "tag": "0037_brand_public_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1790812800001,
+      "tag": "0038_dynamic_brand_media_editorial",
+      "breakpoints": true
     }
   ]
 }

@@ -61,13 +61,13 @@ test('brand sitemap eligibility excludes inactive, unverified and incorrectly di
   const {launchManufacturerChannels}=await load('lib/domain/manufacturer-channels.ts');
   const raw=new DatabaseSync(':memory:');
   try{
-    raw.exec('CREATE TABLE channels(id,slug,name,description,organization_id,channel_type,verification_status,publishing_status); CREATE TABLE channel_relationship_disclosures(channel_id,disclosure_kind,status,version,disclosure_text);');
+    raw.exec('CREATE TABLE channels(id,slug,name,description,organization_id,channel_type,verification_status,publishing_status); CREATE TABLE channel_relationship_disclosures(channel_id,disclosure_kind,status,version,disclosure_text,organization_id); CREATE TABLE channel_public_profiles(channel_id,organization_id,published_json,status);');
     for(const c of launchManufacturerChannels){
       raw.prepare('INSERT INTO channels VALUES(?,?,?,?,?,?,?,?)').run(c.slug,c.slug,c.name,'Fixture','org_tngo','manufacturer','verified','active');
-      raw.prepare('INSERT INTO channel_relationship_disclosures VALUES(?,?,?,?,?)').run(c.slug,'official_channel_authorship','active',1,c.officialChannelDisclosure);
+      raw.prepare('INSERT INTO channel_relationship_disclosures VALUES(?,?,?,?,?,?)').run(c.slug,'official_channel_authorship','active',1,c.officialChannelDisclosure,'org_tngo');
     }
     const db={prepare:sql=>({bind:(...args)=>({all:async()=>({results:raw.prepare(sql).all(...args)})})})};
-    const brands=await load('lib/server/founding-brand-channels.ts',{getD1:()=>db,launchManufacturerChannels});
+    const brands=await load('lib/server/founding-brand-channels.ts',{getD1:()=>db,launchManufacturerChannels,getPublishedBrandProfiles:async()=>[]});
     assert.equal((await brands.getVerifiedFoundingBrandChannels()).length,4);
     raw.exec("UPDATE channels SET publishing_status='paused' WHERE slug='pof-usa'; UPDATE channels SET verification_status='pending' WHERE slug='archon-firearms'; UPDATE channel_relationship_disclosures SET disclosure_text='Incorrect' WHERE channel_id='grayboe-rifle-stocks';");
     assert.deepEqual((await brands.getVerifiedFoundingBrandChannels()).map(c=>c.slug),['hardy-rifles']);

@@ -1,0 +1,27 @@
+{
+  "checkpoint": "BRAND-PROFILES",
+  "checkedAt": "2026-10-01T15:28:13.245858+00:00",
+  "baselineCommit": "2d5b4ca92da9786b03bbfa32ebeab2097eba851b",
+  "command": "node scripts/cloud-verify.mjs",
+  "siteIdentity": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+  "typecheck": "passed",
+  "lint": {
+    "errors": 0,
+    "warnings": 64
+  },
+  "productionBuild": "passed",
+  "testFiles": {
+    "passed": 78,
+    "failed": 0
+  },
+  "browserEvidence": [
+    "browser.json",
+    "watch-browser.json"
+  ],
+  "migrations": [
+    "0037_brand_public_profiles",
+    "0038_dynamic_brand_media_editorial"
+  ],
+  "productionDataUsedForTests": false,
+  "indexingPolicyChanged": false
+}

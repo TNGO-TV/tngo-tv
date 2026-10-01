@@ -1,0 +1,23 @@
+{
+  "scope": "Actual permanent page and CourseVideo; fixture eligibility, native branch forced, local MP4; no production or HLS provider access",
+  "results": [
+    {
+      "width": 390,
+      "permanentReload": true,
+      "approvedPoster": true,
+      "playbackRecovery": true,
+      "localVideoPlayed": true,
+      "channelLinks": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "permanentReload": true,
+      "approvedPoster": true,
+      "playbackRecovery": true,
+      "localVideoPlayed": true,
+      "channelLinks": true,
+      "noOverflow": true
+    }
+  ]
+}

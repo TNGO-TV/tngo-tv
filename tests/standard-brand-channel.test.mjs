@@ -16,7 +16,7 @@ const configured=Array.from({length:30},(_,i)=>({...launchManufacturerChannels[i
 test('verified catalogue binds thirty configured brands and excludes unverified/disclosure-mismatched rows',async()=>{
  let query, bindings;
  const getD1=()=>({prepare(sql){query=sql;return{bind(...values){bindings=values;return this;},async all(){return{results:configured.map((c,i)=>({...c,verificationStatus:'verified',publishingStatus:'active',officialChannelDisclosure:i===29?'unapproved disclosure':c.officialChannelDisclosure}))};}};}});
- const {getVerifiedFoundingBrandChannels}=await load('lib/server/founding-brand-channels.ts',{getD1,launchManufacturerChannels:configured});
+ const {getVerifiedFoundingBrandChannels}=await load('lib/server/founding-brand-channels.ts',{getD1,launchManufacturerChannels:configured,getPublishedBrandProfiles:async()=>[]});
  const result=await getVerifiedFoundingBrandChannels();
  assert.equal((query.match(/\?/g)||[]).length,30);assert.equal(bindings.length,30);assert.equal(result.length,29);
  assert.match(query,/verification_status = 'verified'/);assert.match(query,/publishing_status = 'active'/);

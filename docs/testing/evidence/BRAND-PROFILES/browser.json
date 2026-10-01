@@ -1,0 +1,33 @@
+{
+  "scope": "Actual brand-public-profile component and existing Studio CSS; intercepted local fixture APIs only, no production requests or publication",
+  "results": [
+    {
+      "width": 390,
+      "draftPayload": true,
+      "noAutomaticPublication": true,
+      "explicitOwnerPublication": true,
+      "requiredArtworkSlots": 3,
+      "missingMobileHeroBlocksPublication": true,
+      "conflictRetainsDraft": true,
+      "refreshRetainsDraft": true,
+      "savedVersionComparison": true,
+      "viewerReadOnly": true,
+      "noHorizontalOverflow": true,
+      "consoleErrors": []
+    },
+    {
+      "width": 1440,
+      "draftPayload": true,
+      "noAutomaticPublication": true,
+      "explicitOwnerPublication": true,
+      "requiredArtworkSlots": 3,
+      "missingMobileHeroBlocksPublication": true,
+      "conflictRetainsDraft": true,
+      "refreshRetainsDraft": true,
+      "savedVersionComparison": true,
+      "viewerReadOnly": true,
+      "noHorizontalOverflow": true,
+      "consoleErrors": []
+    }
+  ]
+}

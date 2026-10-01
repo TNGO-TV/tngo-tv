@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "The Brands Channel | TNGO TV",
-  description: "Explore the founding verified official brand channels on TNGO TV.",
+  description: "Explore verified official brand channels on TNGO TV.",
   alternates: { canonical: "/manufacturers" },
 };
 

@@ -1,0 +1,97 @@
+import { getD1 } from "../../db";
+import { isExcludedMarketingVideo } from "../domain/original-video-selection";
+import { isAllowedFoundingBrandArtwork } from "../domain/founding-brand-media-review";
+import { streamPlaybackConfigured } from "./cloudflare-stream";
+import { getVerifiedBrandChannel } from "./founding-brand-channels";
+
+export type PublicWatchFilm = {
+  id: string;
+  title: string;
+  description: string;
+  channelSlug: string;
+  channelName: string;
+  disclosure: string;
+  artworkPath: string | null;
+  durationMs?: number;
+};
+
+/** Public page metadata only. Playback credentials remain in the playback endpoint. */
+export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFilm | null> {
+  if (!itemId || itemId.length > 200 || !streamPlaybackConfigured()) return null;
+  const row = await getD1().prepare(`
+    SELECT ocm.id, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
+           ocm.mime_type AS mimeType, ocm.duration_ms AS durationMs,
+           ma.filename AS archiveFilename, ma.sha256 AS archiveSha256,
+           c.slug AS channelSlug, c.name AS channelName,
+           editorial.curated_title AS title, editorial.curated_synopsis AS description,
+           editorial.card_artwork_path AS artworkPath,
+           disclosure.disclosure_text AS disclosure
+    FROM official_channel_media ocm
+    JOIN channels c
+      ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
+     AND c.channel_type = 'manufacturer'
+     AND c.verification_status = 'verified' AND c.publishing_status = 'active'
+    JOIN channel_relationship_disclosures disclosure
+      ON disclosure.channel_id = c.id
+     AND disclosure.organization_id = c.organization_id
+     AND disclosure.disclosure_kind = 'official_channel_authorship'
+     AND disclosure.status = 'active'
+     AND disclosure.version = (
+       SELECT MAX(current.version) FROM channel_relationship_disclosures current
+       WHERE current.channel_id = c.id
+         AND current.organization_id = c.organization_id
+         AND current.disclosure_kind = 'official_channel_authorship'
+         AND current.status = 'active'
+     )
+    JOIN official_channel_media_editorial_versions editorial
+      ON editorial.media_id = ocm.id AND editorial.status = 'approved'
+     AND editorial.version = (
+       SELECT MAX(approved.version) FROM official_channel_media_editorial_versions approved
+       WHERE approved.media_id = ocm.id AND approved.status = 'approved'
+     )
+    JOIN official_channel_media_playback playback
+      ON playback.media_id = ocm.id AND playback.playback_status = 'stream_ready'
+     AND playback.source_kind = 'cloudflare_stream'
+    JOIN media_assets ma
+      ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
+     AND ma.status = 'ready' AND ma.video_provider = 'cloudflare_stream'
+     AND ma.stream_access_policy = 'signed_required' AND ma.provider_asset_id IS NOT NULL
+    JOIN media_uploads upload
+      ON upload.organization_id = ocm.organization_id AND upload.channel_id = ocm.channel_id
+     AND upload.target_media_id = ocm.id AND upload.asset_id = ocm.archive_asset_id
+     AND upload.rights_confirmed = 1 AND upload.public_release_confirmed = 1
+     AND upload.music_rights_status IN ('none', 'owned', 'licensed')
+    WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo'
+      AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
+      AND ocm.release_status = 'public_preview' AND ocm.public_approved_at IS NOT NULL
+      AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
+    LIMIT 1
+  `).bind(itemId).first<Record<string, unknown>>();
+  if (!row || isExcludedMarketingVideo(row)) return null;
+  const filename = typeof row.archiveFilename === "string" ? row.archiveFilename : row.sourceFilename;
+  if (typeof row.mimeType !== "string" || !row.mimeType.startsWith("video/") ||
+      typeof filename !== "string" || !/\.(?:m4v|mkv|mov|mp4|webm)$/i.test(filename)) return null;
+  const title = publicText(row.title, 160);
+  const disclosure = publicText(row.disclosure, 500);
+  if (!title || !disclosure) return null;
+  const channelSlug = String(row.channelSlug);
+  const channel = await getVerifiedBrandChannel(channelSlug);
+  if (!channel) return null;
+  const approvedProfileHero = channel.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(channelSlug)}/channel_hero`
+    ? channel.hero.image : null;
+  const durationMs = Number(row.durationMs);
+  return {
+    id: String(row.id), title, description: publicText(row.description, 4_000),
+    channelSlug, channelName: publicText(channel.name, 160), disclosure: channel.officialChannelDisclosure,
+    artworkPath: typeof row.artworkPath === "string" &&
+      (isAllowedFoundingBrandArtwork(channelSlug, row.artworkPath) || row.artworkPath === approvedProfileHero)
+      ? row.artworkPath : approvedProfileHero,
+    ...(Number.isSafeInteger(durationMs) && durationMs > 0 ? { durationMs } : {}),
+  };
+}
+
+function publicText(value: unknown, maximum: number) {
+  return typeof value === "string"
+    ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maximum)
+    : "";
+}

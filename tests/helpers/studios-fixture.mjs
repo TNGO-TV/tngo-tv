@@ -25,9 +25,13 @@ export async function studiosFixture(){
  const denied=options?.sameOrigin&&requests.requireSameOrigin(request);return denied?{response:denied}:auth;
  }};
  for(const file of ['lib/domain/homepage.ts','lib/domain/homepage-validation.ts','lib/server/homepage.ts','lib/domain/partner-messages.ts','lib/server/partner-messages.ts','lib/domain/manufacturer-channels.ts'])Object.assign(deps,await load(file,deps));
+ const profileStudio = await load('lib/server/brand-studio.ts',deps);
+ Object.assign(deps,await load('lib/domain/channel-studio.ts',deps));
+ Object.assign(deps,await load('lib/server/brand-public-profiles.ts',{...deps,BrandStudioInputError:profileStudio.BrandStudioInputError,channelAuditStatement:profileStudio.channelAuditStatement}));
+ Object.assign(deps,await load('lib/server/founding-brand-channels.ts',deps));
  const route=(file,extra={})=>load(file,{...deps,...extra});
  const routes={home:await route('app/api/studio/homepage/route.ts'),enquiries:await route('app/api/studio/brand-enquiries/route.ts'),enquiry:await route('app/api/studio/brand-enquiries/[enquiryId]/route.ts'),createEnquiry:await route('app/api/v1/channels/[slug]/contact-enquiries/route.ts'),partners:await route('app/api/studio/partner-messages/route.ts'),partner:await route('app/api/studio/partner-messages/[messageId]/route.ts'),workspaces:await route('app/api/studio/channel-workspaces/route.ts',await load('lib/domain/channel-studio.ts'))};
- Object.assign(deps,await load('lib/domain/founding-brand-media-review.ts',deps));Object.assign(deps,await load('lib/server/media-review.ts',deps));
+ Object.assign(deps,await load('lib/domain/founding-brand-media-review.ts',deps));Object.assign(deps,await load('lib/server/media-review-channels.ts',deps));Object.assign(deps,await load('lib/server/media-review.ts',deps));
  routes.review=await route('app/api/studio/media-review/route.ts');routes.editorial=await route('app/api/studio/media-review/[mediaId]/route.ts');
  const channel=raw.prepare("SELECT id FROM channels WHERE slug='pof-usa'").get();
  insert(raw,'official_channel_media',{id:'media_ui_fixture',organization_id:'org_tngo',channel_id:channel.id,title:'Private UI fixture film.mp4',collection:'Meet the line up',media_kind:'video',source_provider:'google_drive',source_file_id:'fixture-ui',inclusion_status:'included_private',release_status:'draft_only',automatic_publish:0,automatic_syndication:0});

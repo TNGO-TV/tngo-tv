@@ -1,14 +1,14 @@
 import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
-import { launchManufacturerChannels } from "../../../../../../lib/domain/manufacturer-channels";
+import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 import { streamPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {
   const { slug } = await context.params;
-  const configured = launchManufacturerChannels.find((channel) => channel.slug === slug);
+  const configured = await getVerifiedBrandChannel(slug);
   if (!configured) return Response.json({ error: "CHANNEL_NOT_FOUND" }, { status: 404 });
 
   const result = await getD1()
@@ -28,6 +28,15 @@ export async function GET(_request: Request, context: RouteContext) {
              COALESCE(editorial.curated_title, ocm.title) AS publicTitle,
              COALESCE(editorial.curated_synopsis, ocm.description) AS publicDescription,
              editorial.version AS editorialVersion,
+             editorial.curated_title AS approvedTitle,
+             (
+               SELECT disclosure.disclosure_text FROM channel_relationship_disclosures disclosure
+               WHERE disclosure.channel_id = c.id
+                 AND disclosure.organization_id = c.organization_id
+                 AND disclosure.disclosure_kind = 'official_channel_authorship'
+                 AND disclosure.status = 'active'
+               ORDER BY disclosure.version DESC LIMIT 1
+             ) AS officialDisclosure,
              ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
              ocm.orientation,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
@@ -83,6 +92,8 @@ export async function GET(_request: Request, context: RouteContext) {
     .all<Record<string, unknown>>();
 
   const streamPlaybackAvailable = streamPlaybackConfigured();
+  const approvedProfileHero = configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
+    ? configured.hero.image : null;
   const items = result.results.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
     const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
     const staticReady =
@@ -99,7 +110,7 @@ export async function GET(_request: Request, context: RouteContext) {
     const playbackReady = staticReady || streamReady;
     const mediaKind = item.mediaKind === "video" ? "video" : "image";
     const editorialArtwork = typeof item.editorialArtworkPath === "string" &&
-      isAllowedFoundingBrandArtwork(slug, item.editorialArtworkPath)
+      (isAllowedFoundingBrandArtwork(slug, item.editorialArtworkPath) || item.editorialArtworkPath === approvedProfileHero)
       ? item.editorialArtworkPath
       : null;
     const presentationArtwork = typeof item.presentationArtworkPath === "string" &&
@@ -116,13 +127,16 @@ export async function GET(_request: Request, context: RouteContext) {
       orientation: publicOrientation(item.orientation),
       collection: publicText(item.collection, "Official media"),
       localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
-      cardArtworkPath: editorialArtwork ?? presentationArtwork,
+      cardArtworkPath: editorialArtwork ?? presentationArtwork ?? approvedProfileHero,
       channelSection: publicText(item.channelSection, "Official films"),
       artworkDisclosure: publicText(item.artworkDisclosure, "Brand-supplied channel artwork"),
       playbackStatus: playbackReady ? "ready" : "preparing",
       playbackKind: streamReady ? "stream_hls" : staticReady ? "static_mp4" : null,
       playbackEndpoint: streamReady ? `/api/v1/official-channel-media/${encodeURIComponent(String(item.id))}/playback` : null,
       previewPlaybackPath: staticReady ? previewPlaybackPath : null,
+      watchPagePath: streamReady && Number(item.editorialVersion) > 0 &&
+        publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)
+        ? `/watch/films/${encodeURIComponent(String(item.id))}` : null,
     };
   });
 

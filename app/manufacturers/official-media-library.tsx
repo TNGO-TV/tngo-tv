@@ -21,6 +21,7 @@ type MediaItem = {
   playbackKind: "static_mp4" | "stream_hls" | null;
   playbackEndpoint: string | null;
   previewPlaybackPath: string | null;
+  watchPagePath?: string | null;
 };
 
 type LibraryResponse = {
@@ -348,6 +349,7 @@ export function OfficialMediaLibrary({
                   <div className="officialMediaBody">
                     <h3>{displayTitle}</h3>
                     {item.description && <p>{item.description}</p>}
+                    {item.watchPagePath && <a href={item.watchPagePath} aria-label={`Open the film page for ${displayTitle}`}>Film page →</a>}
                     {group && group.variants.length > 1 && <details className="officialFilmVersions">
                       <summary>{group.variants.length} versions</summary>
                       <ul>{group.variants.map(variant => <li key={variant.id}>

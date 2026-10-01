@@ -3612,3 +3612,24 @@ export const policyDocumentReceipts = sqliteTable("policy_document_receipts", {
   action: text("action").notNull(),
   recordedAt: text("recorded_at").notNull(),
 }, t => [uniqueIndex("policy_receipt_batch_document").on(t.batchId, t.documentKey)]);
+
+export const channelPublicProfiles = sqliteTable("channel_public_profiles", {
+ channelId: text("channel_id").primaryKey().references(() => channels.id, { onDelete: "restrict" }),
+ organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+ draftJson: text("draft_json").notNull(),
+ publishedJson: text("published_json"),
+ status: text("status").notNull().default("draft"),
+ version: integer("version").notNull().default(1),
+ publicationToken: text("publication_token"),
+ updatedBy: text("updated_by").notNull(),
+ publishedBy: text("published_by"),
+ publishedAt: text("published_at"),
+ createdAt: text("created_at").notNull(),
+ updatedAt: text("updated_at").notNull(),
+}, table => [
+ check("channel_public_profiles_draft_json_check", sql`json_valid(${table.draftJson})`),
+ check("channel_public_profiles_published_json_check", sql`${table.publishedJson} IS NULL OR json_valid(${table.publishedJson})`),
+ check("channel_public_profiles_status_check", sql`${table.status} IN ('draft','published','withdrawn')`),
+ check("channel_public_profiles_version_check", sql`${table.version} >= 1`),
+ check("channel_public_profiles_publication_check", sql`${table.status} <> 'published' OR (${table.publishedJson} IS NOT NULL AND ${table.publishedBy} IS NOT NULL AND ${table.publishedAt} IS NOT NULL AND ${table.publicationToken} IS NOT NULL)`),
+]);

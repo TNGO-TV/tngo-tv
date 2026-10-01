@@ -1,5 +1,5 @@
 import { getD1 } from "../../../../../../db";
-import { launchManufacturerChannels } from "../../../../../../lib/domain/manufacturer-channels";
+import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -17,7 +17,7 @@ const allowedProviders = new Set([
 
 export async function GET(_request: Request, context: RouteContext) {
   const { slug } = await context.params;
-  if (!launchManufacturerChannels.some((channel) => channel.slug === slug)) {
+  if (!await getVerifiedBrandChannel(slug)) {
     return Response.json({ error: "CHANNEL_NOT_FOUND" }, { status: 404 });
   }
 
