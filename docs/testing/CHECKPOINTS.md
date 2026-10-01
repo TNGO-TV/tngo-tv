@@ -1,5 +1,11 @@
 # TNGO testing checkpoints
 
+## Brand guide redesign
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| BRAND-GUIDE | Visual guide, required/optional asset cards; remove table | Full verifier:78 test files; four responsive browser widths passed | [Guide handoff](HANDOFF-BRAND-GUIDE.md) |
+
 ## Brand profiles and permanent film pages
 
 | Checkpoint | Scope | Status | Handoff |

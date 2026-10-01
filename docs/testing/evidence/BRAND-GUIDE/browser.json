@@ -1,0 +1,41 @@
+{
+  "scope": "Actual guide/CSS, isolated header/link; no production requests",
+  "results": [
+    {
+      "width": 320,
+      "noTables": true,
+      "requiredCards": 3,
+      "optionalCards": 6,
+      "templatesExist": true,
+      "sectionLinks": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "noTables": true,
+      "requiredCards": 3,
+      "optionalCards": 6,
+      "templatesExist": true,
+      "sectionLinks": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "noTables": true,
+      "requiredCards": 3,
+      "optionalCards": 6,
+      "templatesExist": true,
+      "sectionLinks": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "noTables": true,
+      "requiredCards": 3,
+      "optionalCards": 6,
+      "templatesExist": true,
+      "sectionLinks": true,
+      "noOverflow": true
+    }
+  ]
+}

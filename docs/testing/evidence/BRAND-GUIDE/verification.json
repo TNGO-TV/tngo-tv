@@ -1,0 +1,18 @@
+{
+  "command": "node scripts/cloud-verify.mjs",
+  "logResult": "All checks passed",
+  "typecheck": "passed",
+  "lintErrors": 0,
+  "lintWarnings": 64,
+  "productionBuild": "passed",
+  "testFilesPassed": 78,
+  "testFilesFailed": 0,
+  "browserWidths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "noTables": true,
+  "templateCount": 9
+}

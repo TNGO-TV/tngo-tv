@@ -36,4 +36,8 @@ test('guide dimensions and safe areas come from the enforced artwork specificati
  const html=renderToStaticMarkup(React.createElement(Guide));
  for(const s of domain.CHANNEL_ARTWORK_SPECS){assert.ok(html.includes(`${s.width} × ${s.height}`));assert.ok(html.includes(`${s.safeWidth} × ${s.safeHeight}`));assert.ok(html.includes(domain.channelArtworkTemplatePath(s.slot)));}
  assert.match(html,/no custom page, theme, CSS or layout option/);
+ assert.doesNotMatch(html,/<table\b/);
+ assert.equal((html.match(/class="setupAsset"/g)||[]).length,domain.CHANNEL_ARTWORK_SPECS.filter(s=>s.required).length);
+ assert.equal((html.match(/class="setupOptionalAsset"/g)||[]).length,domain.CHANNEL_ARTWORK_SPECS.filter(s=>!s.required).length);
+ assert.match(html,/<summary><span>Optional artwork/);
 });

@@ -4,36 +4,64 @@ import { SiteHeader } from "../site-header";
 import { CHANNEL_ARTWORK_SPECS, channelArtworkTemplatePath } from "../../lib/domain/channel-studio";
 import "./setup-guide.css";
 
-export const metadata: Metadata = { title: "Brand channel setup guide | TNGO TV", description: "The standard TNGO brand channel: setup, artwork dimensions, content and launch checklist." };
+export const metadata: Metadata = {
+  title: "Brand channel setup guide | TNGO TV",
+  description: "Prepare your brand profile, three required artwork files and films for your TNGO channel.",
+  alternates: { canonical: "/brand-channel-guide" },
+};
+
+const artworkNames: Record<string, string> = {
+  logo_on_light: "Your logo", channel_hero: "Desktop banner", channel_hero_mobile: "Mobile banner",
+};
 
 export default function BrandChannelGuide() {
   return <><SiteHeader /><main className="brandSetupGuide">
-    <header><p>TNGO · BRAND CHANNELS</p><h1>Set up your brand channel</h1>
-      <p>Every brand uses the same channel layout, player and publishing workflow. Supply your identity and approved content; TNGO provides the structure.</p>
-      <a href="/brand-studio">Open Brand Studio</a> <Link href="/manufacturers">View brand channels</Link>
+    <header className="setupHero">
+      <div className="setupHeroCopy">
+        <p className="setupEyebrow">THE BRAND CHANNEL HANDBOOK</p>
+        <h1>Your brand.<br />Ready to watch.</h1>
+        <p className="setupLead">One consistent channel. Your identity, your films, your audience. Here’s what to prepare before you open Studio.</p>
+        <div className="setupActions"><Link className="setupButton" href="/brand-studio">Open Brand Studio <span aria-hidden="true">↗</span></Link><a className="setupTextLink" href="#artwork">Get the artwork sizes ↓</a></div>
+        <p className="setupHeroNote">Already invited? Sign in with the email on your invitation.</p>
+      </div>
+      <div className="setupChannelPreview" role="img" aria-label="Standard channel layout: banner, logo and name, films, then about and contact. Illustrative layout only.">
+        <div className="setupPreviewTop"><span>YOUR CHANNEL</span><span>STANDARD LAYOUT / 01</span></div>
+        <div className="setupPreviewBanner"><span className="setupPreviewLabel">01 / Brand banner</span><div className="setupPreviewIdentity"><span>LOGO</span><div><b>Your brand name</b><small>Official brand channel</small></div></div></div>
+        <div className="setupPreviewFilms"><span className="setupPreviewLabel">02 / Films & photographs</span><div><i /><i /><i /></div></div>
+        <div className="setupPreviewFooter"><span>03 / About & contact</span><span aria-hidden="true">↗</span></div>
+        <p>Same structure for every brand. Built for every screen.</p>
+      </div>
     </header>
-    <section><h2>One channel structure</h2>
-      <ol><li>Brand banner, logo, name and official-channel disclosure.</li><li>Films and photographs, with search and collections.</li><li>Official social links.</li><li>Contact form with approved enquiry destinations.</li><li>About the channel, editorial separation and any material relationship.</li></ol>
-      <p>The order, typography, colours, navigation and player are fixed. There is no custom page, theme, CSS or layout option.</p>
+
+    <nav className="setupNavigation" aria-label="Setup guide sections"><a href="#profile"><b>01</b> Brand details</a><a href="#artwork"><b>02</b> Artwork</a><a href="#films"><b>03</b> Films</a><a href="#publish"><b>04</b> Review & publish</a></nav>
+
+    <section className="setupSection setupProfile" id="profile">
+      <div className="setupSectionHeading"><p className="setupEyebrow">01 / START WITH THE BASICS</p><h2>Make it unmistakably yours.</h2><p>In Brand Studio, open your channel’s Appearance area and save the Public channel profile.</p></div>
+      <div className="setupProfileList"><div><span>01</span><h3>A clear description</h3><p>What your brand makes and what viewers can expect. Keep it factual and under 600 characters.</p></div><div><span>02</span><h3>An official contact page</h3><p>Use your brand’s HTTPS website address.</p></div><div><span>03</span><h3>The right people</h3><p>Add enquiry labels and recipient emails. Visitors see the labels; the email addresses stay private.</p></div></div>
     </section>
-    <section><h2>From invitation to launch</h2><ol className="brandSetupSteps">
-      <li><h3>Accept your invitation</h3><p>Sign in with the invited account and open your assigned channel in Brand Studio. Ask the TNGO team to provision access if no channel is listed.</p></li>
-      <li><h3>Confirm your identity</h3><p>Provide the legal brand name, public name, official website, a short factual description and the person authorised to manage the channel. TNGO verifies the brand before its channel goes public.</p></li>
-      <li><h3>Prepare your artwork</h3><p>Use the exact pixel sizes below. Keep the important subject inside the centred safe area. Upload genuine brand assets in Studio’s appearance section with meaningful alternative text.</p></li>
-      <li><h3>Organise your films</h3><p>Supply a clear title, a factual synopsis, collection and thumbnail for each film. Identify shorter edits, alternate exports and language versions of the same film together. Keep separate episodes separate. Preserve the real image/video and portrait/landscape labels.</p></li>
-      <li><h3>Confirm rights and contacts</h3><p>Confirm permission for the footage, music and artwork. Save the description, official HTTPS contact page and enquiry destinations in Brand Studio’s Public channel profile. Add official social profiles separately. Imported and uploaded content stays private until reviewed.</p></li>
-      <li><h3>Review the complete channel</h3><p>Check the banner crop, logo, spelling, video versions, playback, links and enquiry routing at the preview sizes below. Uploading or completing an encode does not publish content.</p></li>
-      <li><h3>Request publication</h3><p>An owner reviews the saved profile, approves the required artwork and records the official-channel disclosure before choosing Publish channel profile in Brand Studio. The channel then uses the standard public layout without a new page build. Films and social links retain their separate approval steps; accepting an invitation does not publish them.</p></li>
-    </ol></section>
-    <section><h2>Artwork specifications</h2><p>All dimensions are width × height in pixels. Size limits are MiB. Template links show the canvas and safe area; use them as guides, not as finished artwork.</p>
-      <div className="brandSetupTable"><table><thead><tr><th>Asset</th><th>Canvas</th><th>Centred safe area</th><th>Format / limit</th><th>Required</th></tr></thead>
-        <tbody>{CHANNEL_ARTWORK_SPECS.map(spec => <tr key={spec.slot}><th scope="row"><a href={channelArtworkTemplatePath(spec.slot)}>{spec.title}</a><small>{spec.description}</small></th><td>{spec.width} × {spec.height}</td><td>{spec.safeWidth} × {spec.safeHeight}</td><td>{spec.formatLabel}<br />{spec.maxBytes / (1024 * 1024)} MiB</td><td>{spec.required ? "Yes" : "When used"}</td></tr>)}</tbody></table></div>
-      <p>Keep text, watermarks, verification badges and play buttons out of banners and thumbnails. TNGO adds its own interface. Supply mobile artwork separately; never stretch a landscape image into a portrait.</p>
+
+    <section className="setupSection" id="artwork">
+      <div className="setupSectionHeading"><p className="setupEyebrow">02 / YOUR ARTWORK KIT</p><h2>Three files. One recognisable channel.</h2><p>Start with these required assets. Upload them in Appearance with a short description of what each image shows.</p></div>
+      <div className="setupArtworkCards">{CHANNEL_ARTWORK_SPECS.filter(spec => spec.required).map(spec => <article className="setupAsset" key={spec.slot}>
+        <div className={`setupAssetCanvas setupAssetCanvas-${spec.slot}`} aria-hidden="true"><div style={{ aspectRatio: `${spec.width} / ${spec.height}` }}><span style={{ width: `${spec.safeWidth / spec.width * 100}%`, height: `${spec.safeHeight / spec.height * 100}%` }}>{spec.slot === "logo_on_light" ? "YOUR LOGO" : "SAFE AREA"}</span></div></div>
+        <div className="setupAssetBody"><p className="setupAssetTag">REQUIRED</p><h3>{artworkNames[spec.slot]}</h3><p className="setupDimensions">{spec.width} × {spec.height}<small>pixels · width × height</small></p><p className="setupAssetFormat">{spec.formatLabel} · up to {spec.maxBytes / (1024 * 1024)} MiB</p><p className="setupSafeArea">Safe area: {spec.safeWidth} × {spec.safeHeight} px</p><a href={channelArtworkTemplatePath(spec.slot)} target="_blank" rel="noopener noreferrer">Open size template <span aria-hidden="true">↗</span><span className="setupSrOnly"> for {artworkNames[spec.slot]} (new tab)</span></a></div>
+      </article>)}</div>
+      <aside className="setupArtworkNote"><b>Give your artwork room to breathe.</b><p>Keep the subject inside the dashed safe area. Use a genuine transparent logo and clean banner photographs without text or badges. Supply a separate portrait crop for mobile.</p></aside>
+      <details className="setupReference">
+        <summary><span>Optional artwork<small>Alternate logos, film covers and social images</small></span><span className="setupExpand" aria-hidden="true">+</span></summary>
+        <div className="setupOptionalAssets">{CHANNEL_ARTWORK_SPECS.filter(spec => !spec.required).map(spec => <article className="setupOptionalAsset" key={spec.slot}>
+          <div className="setupOptionalAssetHeading"><h3>{spec.title}</h3><span>Optional</span></div>
+          <p className="setupOptionalDimensions">{spec.width} × {spec.height}<small>pixels · width × height</small></p>
+          <dl className="setupOptionalFacts"><div><dt>Safe area</dt><dd>{spec.safeWidth} × {spec.safeHeight} px</dd></div><div><dt>File format</dt><dd>{spec.formatLabel}</dd></div><div><dt>Maximum size</dt><dd>{spec.maxBytes / (1024 * 1024)} MiB</dd></div></dl>
+          <a href={channelArtworkTemplatePath(spec.slot)} target="_blank" rel="noopener noreferrer">Open size template <span aria-hidden="true">↗</span><span className="setupSrOnly"> for {spec.title} (new tab)</span></a>
+        </article>)}</div>
+        <p>Each template shows the canvas and centred safe area. Add your own artwork before uploading.</p>
+      </details>
     </section>
-    <section><h2>Screen and preview sizes</h2><p>A screen has no single fixed size. The standard channel responds to the viewer’s viewport; the asset dimensions above are fixed upload requirements.</p>
-      <ul><li>Small phone: 320 × 800 CSS pixels.</li><li>Phone: 390 × 844 CSS pixels.</li><li>Tablet: 768 × 1024 CSS pixels.</li><li>Desktop: 1440 × 900 CSS pixels.</li></ul>
-      <p>Check each size and 200% browser zoom. The name, primary actions and contact controls must remain readable and operable. Preview the actual crop before publication; a safe area is not a promise that every pixel appears on every screen.</p>
-    </section>
-    <section><h2>Launch checklist</h2><ul><li>Verified brand and authorised channel administrators.</li><li>Required artwork uploaded, reviewed and legible.</li><li>One organised catalogue with explicit film versions.</li><li>Approved playback works; private drafts remain private.</li><li>Correct official profiles, contact destinations and disclosures.</li><li>Mobile and desktop review completed.</li><li>Publication confirmed by TNGO.</li></ul></section>
+
+    <section className="setupSection setupFilmSection" id="films"><div className="setupSectionHeading"><p className="setupEyebrow">03 / BUILD YOUR LIBRARY</p><h2>Give every film a reason to play.</h2><p>Bring the original files and clear information. Uploaded content stays private until reviewed.</p></div><div className="setupFilmGrid"><article><span className="setupMiniNumber">01</span><h3>Name it clearly</h3><p>Supply a useful title and a short synopsis. Explain what the viewer will see.</p></article><article><span className="setupMiniNumber">02</span><h3>Keep versions together</h3><p>Identify short edits, alternate exports and language versions. Keep separate episodes separate.</p></article><article><span className="setupMiniNumber">03</span><h3>Confirm the rights</h3><p>Confirm permission for the footage, music and artwork. Preserve the real media type and orientation.</p></article></div></section>
+
+    <section className="setupSection setupPublish" id="publish"><div className="setupSectionHeading"><p className="setupEyebrow">04 / THE FINAL REVIEW</p><h2>Check it. Approve it. Go live.</h2><p>A TNGO owner reviews your saved profile, required artwork and official-channel disclosure before publishing. Films and social links have their own approval steps.</p><Link className="setupButton" href="/brand-studio">Continue in Brand Studio <span aria-hidden="true">↗</span></Link></div><div className="setupReviewCard"><h3>Ready for review?</h3><ul><li>Brand details and enquiry destinations are correct.</li><li>All three required artwork files are approved.</li><li>Banner crops and logos work on mobile and desktop.</li><li>Film titles, versions and rights are checked.</li><li>Approved playback and contact links work.</li></ul><details><summary>Screen sizes to check</summary><p>Preview at 320 × 800, 390 × 844, 768 × 1024 and 1440 × 900 CSS pixels, plus 200% browser zoom. These are viewport checks; upload dimensions are listed above.</p></details></div></section>
+    <footer className="setupFooter"><p>One standard, across every brand.</p><p>The layout, typography and navigation are fixed. There is no custom page, theme, CSS or layout option.</p><Link href="/manufacturers">Explore the brand channels ↗</Link></footer>
   </main></>;
 }

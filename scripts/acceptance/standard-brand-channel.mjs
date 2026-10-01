@@ -38,7 +38,7 @@ try{for(const width of [320,390,768,1440]){
   results.push({width,slug,standardTemplate:true,anchors:true,noOverflow:true});
  }
  await page.getByRole('combobox',{name:'Brand',exact:true}).selectOption('/manufacturers/fixture-brand-25');await page.waitForURL('**/fixture-brand-25');await page.getByRole('heading',{level:1,name:'Fixture brand 25'}).waitFor();
- await page.goto('http://127.0.0.1:5198/brand-channel-guide');await page.getByRole('heading',{name:'Artwork specifications',exact:true}).waitFor();assert.equal(await page.locator('tbody tr').count(),9);
+ await page.goto('http://127.0.0.1:5198/brand-channel-guide');await page.locator('.setupReference summary').waitFor();assert.equal(await page.locator('.setupAsset').count(),3);await page.locator('.setupReference summary').click();assert.equal(await page.locator('.setupOptionalAsset:visible').count(),6);assert.equal(await page.locator('table').count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
  if(width===390)await page.screenshot({path:resolve(evidence,'guide-390.png'),fullPage:true});
  results.push({width,thirtiethBrandNavigation:true,guide:true,artworkSpecifications:9});await context.close();
