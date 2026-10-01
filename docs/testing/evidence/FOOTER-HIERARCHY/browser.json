@@ -1,0 +1,201 @@
+{
+  "scope": "Actual guide, global CSS, policy footer and app lifecycle; isolated header/link; no production requests",
+  "results": [
+    {
+      "width": 320,
+      "noTables": true,
+      "requiredCards": 3,
+      "optionalCards": 6,
+      "templatesExist": true,
+      "sectionLinks": true,
+      "noOverflow": true,
+      "footer": {
+        "links": [
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          }
+        ],
+        "body": 15
+      }
+    },
+    {
+      "width": 390,
+      "noTables": true,
+      "requiredCards": 3,
+      "optionalCards": 6,
+      "templatesExist": true,
+      "sectionLinks": true,
+      "noOverflow": true,
+      "footer": {
+        "links": [
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          }
+        ],
+        "body": 15
+      }
+    },
+    {
+      "width": 768,
+      "noTables": true,
+      "requiredCards": 3,
+      "optionalCards": 6,
+      "templatesExist": true,
+      "sectionLinks": true,
+      "noOverflow": true,
+      "footer": {
+        "links": [
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          }
+        ],
+        "body": 15
+      }
+    },
+    {
+      "width": 1440,
+      "noTables": true,
+      "requiredCards": 3,
+      "optionalCards": 6,
+      "templatesExist": true,
+      "sectionLinks": true,
+      "noOverflow": true,
+      "footer": {
+        "links": [
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          },
+          {
+            "font": 13,
+            "height": 32,
+            "color": "rgb(164, 175, 165)"
+          }
+        ],
+        "body": 15
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import {mkdir,readFile,writeFile,access} from 'node:fs/promises';
 import {resolve} from 'node:path';
 const root=process.cwd(),scratch=resolve(root,'.sites-runtime/brand-guide'),evidence=resolve(root,process.argv[2]||'docs/testing/evidence/BRAND-GUIDE');
 await mkdir(scratch,{recursive:true});await mkdir(evidence,{recursive:true});
-await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Guide from './app/brand-channel-guide/page';createRoot(document.getElementById('root')).render(<Guide/>);`,resolveDir:root,loader:'tsx'},bundle:true,format:'esm',jsx:'automatic',outfile:resolve(scratch,'fixture.js'),plugins:[{name:'guide-fixture',setup(b){
+await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Guide from './app/brand-channel-guide/page';import{PolicyFooter}from'./app/legal/policy-footer';import{AppLifecycle}from'./app/install/app-lifecycle';createRoot(document.getElementById('root')).render(<><Guide/><PolicyFooter/><AppLifecycle/></>);`,resolveDir:root,loader:'tsx'},bundle:true,format:'esm',jsx:'automatic',outfile:resolve(scratch,'fixture.js'),plugins:[{name:'guide-fixture',setup(b){
  b.onResolve({filter:/site-header$/},()=>({path:'header',namespace:'fixture'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'fixture'}));
  b.onLoad({filter:/.*/,namespace:'fixture'},a=>({loader:'tsx',resolveDir:root,contents:a.path==='header'?`export const SiteHeader=()=>null;`:`import React from 'react';export default function Link(p){return <a {...p}/>}`}));
 }}]});
@@ -14,7 +14,7 @@ try{for(const width of [320,390,768,1440]){
  await context.route('**/*',async route=>{
  const path=new URL(route.request().url()).pathname;
  if(path==='/fixture.js')return route.fulfill({contentType:'text/javascript',body:await readFile(resolve(scratch,'fixture.js'))});
- if(path==='/style.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:(await Promise.all(['app/v11.css','app/broadcast.css','app/brand-channel-guide/setup-guide.css','app/brand-typography.css'].map(p=>readFile(resolve(root,p),'utf8')))).join('\n')});
+ if(path==='/style.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:(await Promise.all(['app/globals.css','app/legal/legal.css','app/v11.css','app/broadcast.css','app/brand-channel-guide/setup-guide.css','app/brand-typography.css'].map(p=>readFile(resolve(root,p),'utf8')))).join('\n')});
  if(path==='/brand-channel-guide')return route.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#090c09;--display:Arial;--site-header-height:0px}</style><link rel="stylesheet" href="/style.css"><div id="root"></div><script type="module" src="/fixture.js"></script>'});
  return route.abort();});
  await page.goto('http://127.0.0.1:5197/brand-channel-guide');await page.locator('h1').waitFor();
@@ -26,6 +26,12 @@ try{for(const width of [320,390,768,1440]){
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.locator('.setupReference summary').click();
  if(width===390||width===1440)await page.screenshot({path:resolve(evidence,`guide-${width}.png`),fullPage:true});
- assert.deepEqual(errors,[]);results.push({width,noTables:true,requiredCards:3,optionalCards:6,templatesExist:true,sectionLinks:true,noOverflow:true});await context.close();
-}}finally{await browser.close();await writeFile(resolve(evidence,'browser.json'),JSON.stringify({scope:'Actual guide/CSS, isolated header/link; no production requests',results},null,2)+'\n');}
+ const footer=await page.locator('.legalFooter');
+ const sizes=await page.evaluate(()=>({links:[...document.querySelectorAll('.legalFooter a,.siteFooterHelp a')].map(a=>({font:parseFloat(getComputedStyle(a).fontSize),height:a.getBoundingClientRect().height,color:getComputedStyle(a).color})),body:parseFloat(getComputedStyle(document.querySelector('.setupSectionHeading>p:not(.setupEyebrow)')).fontSize)}));
+ assert.equal(sizes.links.length,7);assert.ok(sizes.links.every(a=>a.font===13&&a.font<sizes.body&&a.height>=32));
+ assert.equal(await footer.locator('a').count(),6);
+ await page.keyboard.press('Tab');await footer.locator('a').first().focus();assert.equal(await footer.locator('a').first().evaluate(a=>getComputedStyle(a).outlineStyle),'solid');
+ await footer.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(evidence,`footer-${width}.png`)});
+ assert.deepEqual(errors,[]);results.push({width,noTables:true,requiredCards:3,optionalCards:6,templatesExist:true,sectionLinks:true,noOverflow:true,footer:sizes});await context.close();
+}}finally{await browser.close();await writeFile(resolve(evidence,'browser.json'),JSON.stringify({scope:'Actual guide, global CSS, policy footer and app lifecycle; isolated header/link; no production requests',results},null,2)+'\n');}
 console.log(JSON.stringify({passed:true,checks:results.length}));

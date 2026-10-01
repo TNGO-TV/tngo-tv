@@ -1,0 +1,11 @@
+{
+  "command": "node scripts/cloud-verify.mjs",
+  "result": "passed",
+  "testFiles": 80,
+  "browserWidths": [
+    320,
+    390,
+    768,
+    1440
+  ]
+}

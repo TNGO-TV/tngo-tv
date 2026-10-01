@@ -39,7 +39,7 @@ export function AppLifecycle() {
     };
   }, []);
   return (
-    <aside aria-label="TNGO app" style={{ padding: "1rem", fontSize: "1rem" }}>
+    <aside aria-label="TNGO app" className="siteFooterHelp">
       <Link href="/install">Install TNGO TV / app help</Link>
       {updateReady && (
         <p role="status">

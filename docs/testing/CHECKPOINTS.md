@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Shared footer hierarchy
+
+Compact shared policy/app-help typography; four responsive browser widths passed. See [footer handoff](HANDOFF-FOOTER-HIERARCHY.md).
+
 ## Brand video library and typography
 
 | Checkpoint | Scope | Status | Handoff |
