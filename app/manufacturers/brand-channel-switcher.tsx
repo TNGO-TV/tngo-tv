@@ -14,15 +14,13 @@ export function BrandChannelSwitcher({ channels }: { channels: BrandChannelLink[
   return (
     <nav className="brandChannelSwitcher" aria-label="Verified brand channels">
       <Link href="/manufacturers" aria-current={pathname === "/manufacturers" ? "page" : undefined}>All brands</Link>
-      {channels.map((channel) => (
-        <Link
-          href={channel.channelPath}
-          aria-current={pathname === channel.channelPath ? "page" : undefined}
-          key={channel.slug}
-        >
-          {channel.name}
-        </Link>
-      ))}
+      {channels.length > 0 && <label className="brandChannelSelect">Brand
+        <select value={channels.some(channel => channel.channelPath === pathname) ? pathname : ""}
+          onChange={event => { const channel = channels.find(item => item.channelPath === event.target.value); if (channel) window.location.assign(channel.channelPath); }}>
+          <option value="" disabled>Choose a brand</option>
+          {channels.map(channel => <option key={channel.slug} value={channel.channelPath}>{channel.name}</option>)}
+        </select>
+      </label>}
     </nav>
   );
 }

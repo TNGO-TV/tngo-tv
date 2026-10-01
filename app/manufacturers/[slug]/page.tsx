@@ -52,7 +52,7 @@ export default async function OfficialBrandChannelPage({
         <div className="officialHeroShade" />
         <div className="officialHeroCopy">
           <div className="officialIdentity">
-            <div className={`officialLogoSurface officialLogoSurface-${channel.slug}`}>
+            <div className="officialLogoSurface">
               <img src={channel.logo.hero} alt={channel.logo.alt} />
             </div>
             <div><span className="officialVerified"><b>✓</b> TNGO Verified Brand</span><p className="officialAuthorship">{channel.officialChannelDisclosure}</p></div>
@@ -66,9 +66,16 @@ export default async function OfficialBrandChannelPage({
         </div>
       </section>
 
+      <nav className="officialChannelSections" aria-label={`${channel.name} channel sections`}>
+        <a href="#official-films">Films & photographs</a>
+        <a href="#about-the-brand-channel">About</a>
+        <a href="#contact-the-brand">Contact</a>
+      </nav>
+      {channel.slug === "hardy-rifles" && <span id="hardy-films" />}
       <div id="official-films"><OfficialMediaLibrary slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></div>
       <BrandSocialLinks slug={channel.slug} brandName={channel.name} />
 
+      {channel.slug === "hardy-rifles" && <span id="hardy-contact" />}
       <div id="contact-the-brand">
         <BrandContactForm
           slug={channel.slug}
@@ -78,10 +85,11 @@ export default async function OfficialBrandChannelPage({
         />
       </div>
 
-      <section className="officialEditorialSeparation">
+      <section className="officialEditorialSeparation" id="about-the-brand-channel">
         <span>TNGO EDITORIAL</span>
         <h2>About this channel</h2>
         <p>This official channel contains material supplied by {channel.name}. Any TNGO review, investigation or field test appears outside this channel with its own editorial label and methods.</p>
+        {channel.relationshipDisclosure && <p><b>Material relationship: </b>{channel.relationshipDisclosure}</p>}
       </section>
 
       <footer className="officialFooter">

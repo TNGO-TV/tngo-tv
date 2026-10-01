@@ -204,6 +204,7 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
       </div>
       <div className="bsArtworkIntro">
         <p>Use these exact canvases once. TNGO keeps the interface, verified badge and play icon separate from supplied artwork.</p>
+        <a href="/brand-channel-guide">Channel setup guide and specifications</a>
         <a href={channelArtworkTemplatePath("channel_hero")} download>Download safe-zone template</a>
       </div>
       {error && <div className="bsAlert isError" role="alert"><b>Artwork</b><span>{error}</span></div>}

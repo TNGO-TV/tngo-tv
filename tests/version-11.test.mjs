@@ -252,7 +252,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
   assert.match(genericPage, /recipients=\{channel\.contact\.recipients\.map/);
-  assert.match(hardyPage, /recipients=\{hardyChannel\.contact\.recipients\.map/);
+  assert.match(hardyPage, /return OfficialBrandChannelPage/);
   assert.doesNotMatch(genericPage, /officialTopbar|Official channel navigation/);
   assert.doesNotMatch(hardyPage, /hardyTopbar|Hardy official channel navigation/);
   assert.doesNotMatch(`${genericStyles}\n${hardyStyles}`, /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/);
@@ -263,7 +263,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(globals, /min-height:44px/);
   assert.match(libraryStyles, /\.officialFilmSectionHead[\s\S]*?position:\s*static/);
   assert.match(libraryStyles, /\.officialPlayerHead[\s\S]*?position:\s*static/);
-  assert.match(hardyPage, /Contact Hardy/);
+  assert.match(genericPage, /Contact the brand/);
   assert.match(hardyStyles, /grid-template-columns:repeat\(4,1fr\)/);
 });
 
@@ -407,12 +407,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(libraryStyles, /\.officialPlayerError/);
   assert.match(libraryStyles, /\.officialPlayerControls[\s\S]*?bottom:\s*0/);
   assert.doesNotMatch(library, /officialMediaLogo/);
-  let priorHardySection = -1;
-  for (const section of ["Meet the line up", "How it’s made", "Class Hardy"]) {
-    const position = library.indexOf(`"${section}"`);
-    assert.ok(position > priorHardySection, `${section} must appear in Hardy's requested display order`);
-    priorHardySection = position;
-  }
+  assert.doesNotMatch(library, /showHardyJourney|preferredOrder/);
   assert.match(bootstrap, /INSERT INTO official_channel_media_presentation/);
   assert.match(bootstrap, /INSERT INTO official_channel_media_playback/);
   assert.match(bootstrap, /ON CONFLICT\(media_id\) DO UPDATE/);

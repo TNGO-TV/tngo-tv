@@ -1,0 +1,141 @@
+{
+  "scope": "Actual shared page, Hardy wrapper, selector and guide; fixture service with 30 brands, read-only intercepted API, existing brand artwork; no production records or publication",
+  "results": [
+    {
+      "width": 320,
+      "slug": "hardy-rifles",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 320,
+      "slug": "pof-usa",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 320,
+      "slug": "archon-firearms",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 320,
+      "slug": "grayboe-rifle-stocks",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 320,
+      "thirtiethBrandNavigation": true,
+      "guide": true,
+      "artworkSpecifications": 9
+    },
+    {
+      "width": 390,
+      "slug": "hardy-rifles",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "slug": "pof-usa",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "slug": "archon-firearms",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "slug": "grayboe-rifle-stocks",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "thirtiethBrandNavigation": true,
+      "guide": true,
+      "artworkSpecifications": 9
+    },
+    {
+      "width": 768,
+      "slug": "hardy-rifles",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "slug": "pof-usa",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "slug": "archon-firearms",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "slug": "grayboe-rifle-stocks",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "thirtiethBrandNavigation": true,
+      "guide": true,
+      "artworkSpecifications": 9
+    },
+    {
+      "width": 1440,
+      "slug": "hardy-rifles",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "slug": "pof-usa",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "slug": "archon-firearms",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "slug": "grayboe-rifle-stocks",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "thirtiethBrandNavigation": true,
+      "guide": true,
+      "artworkSpecifications": 9
+    }
+  ]
+}

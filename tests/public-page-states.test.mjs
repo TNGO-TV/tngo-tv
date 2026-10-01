@@ -96,8 +96,9 @@ test('Brand switcher marks only the current destination and retains directory re
  for(const pathname of ['/manufacturers',...launchManufacturerChannels.map(c=>c.channelPath)]){
   const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{Link,usePathname:()=>pathname});
   const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:launchManufacturerChannels}));
-  assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
-  assert.ok(html.includes(`href="${pathname}" aria-current="page"`));
+  if(pathname==='/manufacturers') assert.ok(html.includes('href="/manufacturers" aria-current="page"'));
+  else assert.ok(html.includes(`value="${pathname}" selected=""`));
+  assert.equal((html.match(/<select/g)||[]).length,1);
   const empty=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[]}));
   assert.match(empty,/href="\/manufacturers"/);
  }

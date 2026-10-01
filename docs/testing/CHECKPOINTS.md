@@ -1,5 +1,11 @@
 # TNGO testing checkpoints
 
+## Standard brand channel
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| STANDARD-BRAND | Shared public template, scalable selector/query and setup/specification guide | Full verifier 73 test files; 20 browser observations; 30 fixture-brand rendering/query checks. Operator onboarding and approved profile projection remain separate | [Standard brand handoff](HANDOFF-STANDARD-BRAND.md) |
+
 ## Brand channel flow
 
 | Checkpoint | Scope | Status | Handoff |

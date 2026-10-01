@@ -323,7 +323,7 @@ test("brand contact forms are bounded, first-party and keep recipient emails ser
   assert.match(route, /configured\.contact\.recipients\.find/);
   assert.match(route, /verification_status = 'verified'/);
   assert.match(genericPage, /recipients=\{channel\.contact\.recipients\.map\(\(\{ id, label \}\)/);
-  assert.match(hardyPage, /recipients=\{hardyChannel\.contact\.recipients\.map\(\(\{ id, label \}\)/);
+  assert.match(hardyPage, /return OfficialBrandChannelPage/);
 });
 
 test("owner Stream submission is one explicit Studio action without a second browser dialog", async () => {

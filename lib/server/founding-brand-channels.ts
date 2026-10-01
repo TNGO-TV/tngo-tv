@@ -9,6 +9,7 @@ export type VerifiedFoundingBrandChannel = {
   verificationStatus: "verified";
   publishingStatus: "active";
   officialChannelDisclosure: string;
+  relationshipDisclosure: string;
   channelPath: string;
   hero: {
     image: string;
@@ -24,6 +25,7 @@ export type VerifiedFoundingBrandChannel = {
     }>;
   };
   logo: {
+    hero: string;
     card: string;
     compact: string;
     alt: string;
@@ -45,6 +47,7 @@ type ChannelRow = {
 
 export async function getVerifiedFoundingBrandChannels() {
   const slugs = launchManufacturerChannels.map((channel) => channel.slug);
+  if (slugs.length === 0) return [];
   const rows = await getD1()
     .prepare(`
       SELECT c.id, c.slug, c.name, c.description,
@@ -64,7 +67,7 @@ export async function getVerifiedFoundingBrandChannels() {
         AND c.channel_type = 'manufacturer'
         AND c.verification_status = 'verified'
         AND c.publishing_status = 'active'
-        AND c.slug IN (?, ?, ?, ?)
+        AND c.slug IN (${slugs.map(() => "?").join(", ")})
     `)
     .bind(...slugs)
     .all<ChannelRow>();
@@ -85,6 +88,7 @@ export async function getVerifiedFoundingBrandChannels() {
       verificationStatus: "verified" as const,
       publishingStatus: "active" as const,
       officialChannelDisclosure: row.officialChannelDisclosure,
+      relationshipDisclosure: configured.relationshipDisclosure,
       channelPath: configured.channelPath,
       hero: configured.hero,
       contact: configured.contact,
