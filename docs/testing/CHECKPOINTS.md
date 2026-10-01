@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Social infrastructure prototype
+
+Isolated Cloudflare room transport and relational feed experiment. See [infrastructure handoff](HANDOFF-SOCIAL-INFRASTRUCTURE.md). Production remains v98.
+
 ## Premium community foundation
 
 Platform audit, ten-task architecture and private member profiles. See [community foundation handoff](HANDOFF-COMMUNITY-FOUNDATION.md).

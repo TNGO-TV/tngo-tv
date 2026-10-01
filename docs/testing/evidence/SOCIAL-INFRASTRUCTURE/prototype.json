@@ -1,0 +1,87 @@
+{
+  "scope": "Local Miniflare/workerd only; synthetic records and fixture credentials; no cloud capacity or production identity claims",
+  "checks": [
+    "local guard and publisher boundary",
+    "ordered broadcast, room isolation and deduplication",
+    "socket cannot publish",
+    "removal reaches clients and redacts reconnect history",
+    "durable history survives runtime restart",
+    "local D1 feed filtering and pagination"
+  ],
+  "chat": [
+    {
+      "connections": 100,
+      "messages": 5,
+      "expectedDeliveries": 500,
+      "observedDeliveries": 500,
+      "p50AllRecipientsMs": 5.7367530000000215,
+      "p95AllRecipientsMs": 9.671234000000027
+    },
+    {
+      "connections": 1000,
+      "messages": 5,
+      "expectedDeliveries": 5000,
+      "observedDeliveries": 5000,
+      "p50AllRecipientsMs": 53.049606999999924,
+      "p95AllRecipientsMs": 80.09866299999999
+    }
+  ],
+  "database": {
+    "members": 2000,
+    "posts": 20000,
+    "follows": 20000,
+    "queries": 50,
+    "seedAndQueryMs": 58862.188581999995,
+    "p50Ms": 2.750856999999087,
+    "p95Ms": 4.353459999998449,
+    "plans": [
+      {
+        "id": 6,
+        "parent": 0,
+        "notused": 56,
+        "detail": "SEARCH f USING COVERING INDEX sqlite_autoindex_follows_1 (follower_id=?)"
+      },
+      {
+        "id": 12,
+        "parent": 0,
+        "notused": 50,
+        "detail": "SEARCH p USING INDEX posts_author_published_id (author_id=? AND published=? AND id<?)"
+      },
+      {
+        "id": 23,
+        "parent": 0,
+        "notused": 0,
+        "detail": "CORRELATED SCALAR SUBQUERY 1"
+      },
+      {
+        "id": 27,
+        "parent": 23,
+        "notused": 39,
+        "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_blocks_1 (blocker_id=? AND blocked_id=?)"
+      },
+      {
+        "id": 39,
+        "parent": 0,
+        "notused": 0,
+        "detail": "CORRELATED SCALAR SUBQUERY 2"
+      },
+      {
+        "id": 43,
+        "parent": 39,
+        "notused": 39,
+        "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_blocks_1 (blocker_id=? AND blocked_id=?)"
+      },
+      {
+        "id": 67,
+        "parent": 0,
+        "notused": 0,
+        "detail": "USE TEMP B-TREE FOR ORDER BY"
+      }
+    ],
+    "checks": [
+      "published only",
+      "blocked author excluded",
+      "keyset pagination"
+    ]
+  }
+}

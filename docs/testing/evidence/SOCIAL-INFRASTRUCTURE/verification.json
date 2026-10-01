@@ -1,0 +1,18 @@
+{
+  "baseline": "fddd185",
+  "productionVersion": 98,
+  "applicationVerification": {
+    "command": "node scripts/cloud-verify.mjs",
+    "result": "passed",
+    "testFiles": 81
+  },
+  "prototypeVerification": {
+    "command": "node scripts/acceptance/social-infrastructure.mjs",
+    "result": "passed",
+    "runtime": "local Miniflare/workerd",
+    "compatibilityDate": "2026-05-22",
+    "separateFromApplicationSuite": true
+  },
+  "publication": "not applicable: isolated prototype and documentation only; production entrypoint unchanged",
+  "hostedCapacity": "not established"
+}
