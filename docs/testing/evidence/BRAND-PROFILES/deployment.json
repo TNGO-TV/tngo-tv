@@ -1,0 +1,21 @@
+{
+  "id": "appgdep_6abe7c815fd88191b4b667f173fcd189",
+  "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+  "title": "TNGO TV",
+  "version_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_bb1d1d5dd6b08191ab0cad7e38e379f0",
+  "type": "publish",
+  "status": "succeeded",
+  "url": "https://tngo-tv.zenas-capetown.chatgpt.site",
+  "has_mcp": false,
+  "screenshot_asset_pointer": null,
+  "provider_deployment_id": "site---6a8c3d1418188191a3467d4d3b44d2b5",
+  "failure_message": null,
+  "env_set_revision": 18,
+  "updated_at": "2026-10-01T15:30:47.323732+00:00",
+  "version_number": 94,
+  "source_commit": "64910d80b27e366479eaca14aad52c7a988bbaf1",
+  "implementation_commit": "8c7dca0",
+  "verified_custom_url": "https://tngo.tv",
+  "verification": "docs/testing/evidence/BRAND-PROFILES/verification.json",
+  "note": "Workflow added only generated tsconfig.tsbuildinfo after validated implementation commit. No account-holder onboarding or real provider playback was performed."
+}
