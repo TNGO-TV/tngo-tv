@@ -1,5 +1,11 @@
 # TNGO testing checkpoints
 
+## Integrated recovery build
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| INTEGRATED-RECOVERY | Academy retry implementation on Central v90 baseline | Integrated branch; full build and 71 test files pass; 12 browser cases pass; hosted acceptance/publication pending | [Build handoff](HANDOFF-INTEGRATED-RECOVERY.md) |
+
 User instruction: finish one bounded checkpoint per task, save a handoff, then continue in a new task. For CP6-L/M/N-PUBLIC, the owner explicitly authorized three consecutive checkpoints in the same task; retain a separate commit and handoff for each.
 
 Target: internal and external invited testing on 14 September 2026. 08:00 SAST is an assumed planning target; the user did not confirm a time. Full scope and acceptance criteria are in `TNGO-TEST-READINESS-PLAN-20260914.md`.

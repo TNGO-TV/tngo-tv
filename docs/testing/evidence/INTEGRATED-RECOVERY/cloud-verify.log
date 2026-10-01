@@ -1,0 +1,796 @@
+[TNGO] Site identity verified. Runtime: v22.22.1 linux.
+
+[TNGO] Type-check
+
+[TNGO] Lint
+
+/srv/ammosync/workspaces/tngo-tv-current/app/academy/academy-banner.tsx
+  9:25  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/activate/activation-form.tsx
+  60:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/age-gate.tsx
+  79:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/brand-access/page.tsx
+  93:50  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/brand-studio/channel-appearance.tsx
+  219:28  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/brand-studio/page.tsx
+   752:40  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   756:40  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   763:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   868:32  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  1063:38  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/course-studio/course-cover-panel.tsx
+  29:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/course-studio/course-studio.tsx
+  228:51  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  233:44  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/creators/page.tsx
+  23:127  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  30:120  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  30:483  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/home-live-events.tsx
+  8:22  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/home-media-player.tsx
+  161:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/home-news.tsx
+  6:138  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  6:676  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/homepage-partner-slot.tsx
+  101:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  104:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/homepage-view.tsx
+   1:1    warning  Unused eslint-disable directive (no problems were reported from '@next/next/no-html-link-for-pages')
+  22:96   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  27:263  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  29:372  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  30:198  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  31:290  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  33:115  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/manufacturers/[slug]/page.tsx
+  51:9   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  56:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/manufacturers/hardy-rifles/page.tsx
+  14:9   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  18:40  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  47:76  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/manufacturers/official-media-library.tsx
+  339:30  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  385:45  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  497:43  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/manufacturers/page.tsx
+  28:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  31:52  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/shooting-sports/page.tsx
+  16:482  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  20:67   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/site-header.tsx
+  22:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/academy-layout/page.tsx
+  15:564  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/brand-access/page.tsx
+  228:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/enquiries/page.tsx
+  89:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/hardy/page.tsx
+  122:46  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  123:76  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/homepage/page.tsx
+  10:307  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/intake/page.tsx
+  800:11   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  858:74   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  908:116  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/media-review/page.tsx
+  458:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  553:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  578:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  603:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  606:62  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  621:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/migration/page.tsx
+  314:11   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  395:105  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  409:106  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/partners/page.tsx
+  319:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/studio/studio-navigation.tsx
+  49:55  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/tv/page.tsx
+  269:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  323:38  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  342:47  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/app/watch/page.tsx
+  28:416  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/srv/ammosync/workspaces/tngo-tv-current/scripts/acceptance/clerk-signup.mjs
+  11:9  warning  'readFile' is defined but never used  @typescript-eslint/no-unused-vars
+
+/srv/ammosync/workspaces/tngo-tv-current/tests/academy-pricing.integration.test.mjs
+  4:10  warning  'createHash' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 68 problems (0 errors, 68 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
+
+[TNGO] Production build
+
+  vinext build  (Vite 8.0.13)
+
+(node:34) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/5] analyze client references...
+[2Ktransforming...✓ 669 modules transformed.
+rendering chunks...
+✓ built in 1.26s
+[2/5] analyze server references...
+[2Ktransforming...✓ 238 modules transformed.
+rendering chunks...
+✓ built in 320ms
+[3/5] build rsc environment...
+[2Ktransforming...✓ 678 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 1.25s
+[4/5] build client environment...
+[2Ktransforming...✓ 272 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 457ms
+[5/5] build ssr environment...
+[2Ktransforming...✓ 337 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 686ms
+[0m
+  Route (app)
+  ┌ ƒ /                                                                  
+  ├ ? /academy                                                           
+  ├ ƒ /academy/checkout/:orderId                                         
+  ├ ƒ /academy/course-preview                                            
+  ├ ƒ /academy/courses/:slug                                             
+  ├ ? /academy/firearms-101                                              
+  ├ ƒ /academy/learn/:courseId                                           
+  ├ ƒ /academy/library                                                   
+  ├ ƒ /academy/upcoming/:slug                                            
+  ├ ƒ /account                                                           
+  ├ ? /activate                                                          
+  ├ ? /advertise                                                         
+  ├ λ /api/academy-studio/courses                                        
+  ├ λ /api/academy-studio/courses/:courseId                              
+  ├ λ /api/academy-studio/courses/:courseId/commerce                     
+  ├ λ /api/academy-studio/courses/:courseId/cover                        
+  ├ λ /api/academy-studio/courses/:courseId/lessons                      
+  ├ λ /api/academy-studio/courses/:courseId/media                        
+  ├ λ /api/academy-studio/courses/:courseId/media/:uploadId              
+  ├ λ /api/academy-studio/courses/:courseId/modules                      
+  ├ λ /api/academy-studio/courses/:courseId/paywall                      
+  ├ λ /api/academy-studio/courses/:courseId/pricing                      
+  ├ λ /api/academy-studio/courses/:courseId/review                       
+  ├ λ /api/academy-studio/courses/:courseId/submit                       
+  ├ λ /api/academy-studio/instructors/:channelId/review                  
+  ├ λ /api/academy-studio/lessons/:lessonId                              
+  ├ λ /api/academy-studio/opportunities                                  
+  ├ λ /api/academy-studio/opportunities/:opportunityId                   
+  ├ λ /api/academy-studio/session                                        
+  ├ λ /api/academy/banners/:slot                                         
+  ├ λ /api/academy/checkout/:orderId                                     
+  ├ λ /api/academy/courses/:courseId/checkout                            
+  ├ λ /api/academy/courses/:courseId/enroll                              
+  ├ λ /api/academy/covers/:slug                                          
+  ├ λ /api/academy/learner/courses/:courseId                             
+  ├ λ /api/academy/learner/courses/:courseId/lessons/:lessonId/playback  
+  ├ λ /api/academy/learner/courses/:courseId/progress                    
+  ├ λ /api/academy/trailers/:slug                                        
+  ├ λ /api/account/access                                                
+  ├ λ /api/brand-studio/channels/:slug                                   
+  ├ λ /api/brand-studio/channels/:slug/artwork                           
+  ├ λ /api/brand-studio/channels/:slug/artwork/:slot                     
+  ├ λ /api/brand-studio/channels/:slug/connections/:connectionId         
+  ├ λ /api/brand-studio/channels/:slug/connections/manual                
+  ├ λ /api/brand-studio/channels/:slug/destinations/:destinationId/review
+  ├ λ /api/brand-studio/channels/:slug/official-media/:mediaId/playback  
+  ├ λ /api/brand-studio/channels/:slug/plans                             
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/final-confirm       
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/owner-approve       
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/submit              
+  ├ λ /api/brand-studio/channels/:slug/social-links                      
+  ├ λ /api/brand-studio/channels/:slug/social-links/:linkId              
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads                    
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId          
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId/complete 
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId/reconcile
+  ├ λ /api/brand-studio/channels/:slug/youtube/start                     
+  ├ λ /api/brand-studio/invitations/accept                               
+  ├ λ /api/brand-studio/oauth/youtube/callback                           
+  ├ λ /api/brand-studio/session                                          
+  ├ λ /api/internal/media-recovery                                       
+  ├ λ /api/internal/odoo/catalog                                         
+  ├ λ /api/internal/odoo/enquiries                                       
+  ├ λ /api/internal/stream-source/:assetId                               
+  ├ λ /api/studio/academy-banners                                        
+  ├ λ /api/studio/account-inventory                                      
+  ├ λ /api/studio/bootstrap                                              
+  ├ λ /api/studio/brand-access                                           
+  ├ λ /api/studio/brand-access/invitations/:invitationId                 
+  ├ λ /api/studio/brand-access/memberships/:membershipId                 
+  ├ λ /api/studio/brand-enquiries                                        
+  ├ λ /api/studio/brand-enquiries/:enquiryId                             
+  ├ λ /api/studio/broadcasts                                             
+  ├ λ /api/studio/broadcasts/:eventId                                    
+  ├ λ /api/studio/broadcasts/:eventId/ingest                             
+  ├ λ /api/studio/broadcasts/destinations/:destinationId                 
+  ├ λ /api/studio/channel-workspaces                                     
+  ├ λ /api/studio/drive-migration                                        
+  ├ λ /api/studio/drive-migration/oauth/callback                         
+  ├ λ /api/studio/drive-migration/oauth/start                            
+  ├ λ /api/studio/hardy-intake                                           
+  ├ λ /api/studio/hardy-intake/items/:sourceFileId/attach-upload         
+  ├ λ /api/studio/homepage                                               
+  ├ λ /api/studio/media-processing/:jobId/reconcile                      
+  ├ λ /api/studio/media-processing/:jobId/submit                         
+  ├ λ /api/studio/media-recovery                                         
+  ├ λ /api/studio/media-review                                           
+  ├ λ /api/studio/media-review/:mediaId                                  
+  ├ λ /api/studio/media-uploads                                          
+  ├ λ /api/studio/media-uploads/:uploadId                                
+  ├ λ /api/studio/media-uploads/:uploadId/complete                       
+  ├ λ /api/studio/media-uploads/:uploadId/parts/:partNumber              
+  ├ λ /api/studio/media-uploads/:uploadId/rights                         
+  ├ λ /api/studio/media-uploads/:uploadId/verify-archive                 
+  ├ λ /api/studio/odoo-catalog                                           
+  ├ λ /api/studio/odoo-enquiries                                         
+  ├ λ /api/studio/official-channel-media/:mediaId/attach-upload          
+  ├ λ /api/studio/official-channel-media/:mediaId/release                
+  ├ λ /api/studio/overview                                               
+  ├ λ /api/studio/partner-assets                                         
+  ├ λ /api/studio/partner-assets/:assetId                                
+  ├ λ /api/studio/partner-messages                                       
+  ├ λ /api/studio/partner-messages/:messageId                            
+  ├ λ /api/studio/playback-test                                          
+  ├ λ /api/studio/programmes                                             
+  ├ λ /api/studio/schema/direct-stream                                   
+  ├ λ /api/v1/catalog/home                                               
+  ├ λ /api/v1/channels/:slug/contact-enquiries                           
+  ├ λ /api/v1/channels/:slug/official-media                              
+  ├ λ /api/v1/channels/:slug/social-links                                
+  ├ λ /api/v1/channels/founding-brands                                   
+  ├ λ /api/v1/device-authorizations                                      
+  ├ λ /api/v1/device-authorizations/:deviceCode                          
+  ├ λ /api/v1/device-authorizations/approve                              
+  ├ λ /api/v1/homepage                                                   
+  ├ λ /api/v1/homepage/assets/:assetId                                   
+  ├ λ /api/v1/official-channel-media/:itemId/playback                    
+  ├ λ /api/v1/official-channel-media/:itemId/source                      
+  ├ λ /api/v1/partners/:messageId/click                                  
+  ├ λ /api/v1/partners/:messageId/impression                             
+  ├ λ /api/v1/partners/assets/:assetId                                   
+  ├ λ /api/v1/partners/home                                              
+  ├ λ /api/v1/playback-sessions                                          
+  ├ λ /api/v1/playback/content/:episodeId                                
+  ├ λ /api/v1/progress                                                   
+  ├ λ /api/v1/tngo-enquiries                                             
+  ├ λ /api/v1/tngo-socials                                               
+  ├ λ /api/webhooks/cloudflare-stream                                    
+  ├ λ /api/webhooks/stripe-academy                                       
+  ├ ? /brand-access                                                      
+  ├ ? /brand-studio                                                      
+  ├ ? /channel-access                                                    
+  ├ ? /channel-studio                                                    
+  ├ ? /course-studio                                                     
+  ├ ƒ /creators                                                          
+  ├ ? /install                                                           
+  ├ ? /legal                                                             
+  ├ ƒ /legal/:policy                                                     
+  ├ ƒ /manufacturers                                                     
+  ├ ƒ /manufacturers/:slug                                               
+  ├ ? /manufacturers/hardy-rifles                                        
+  ├ ? /shooting-sports                                                   
+  ├ ƒ /sign-in                                                           
+  ├ ƒ /sign-up                                                           
+  ├ ? /studio                                                            
+  ├ ? /studio/academy                                                    
+  ├ ? /studio/academy-layout                                             
+  ├ ? /studio/accounts                                                   
+  ├ ? /studio/brand-access                                               
+  ├ ? /studio/brands                                                     
+  ├ ? /studio/broadcasts                                                 
+  ├ ? /studio/channel-access                                             
+  ├ ? /studio/enquiries                                                  
+  ├ ? /studio/hardy                                                      
+  ├ ? /studio/homepage                                                   
+  ├ ? /studio/intake                                                     
+  ├ ? /studio/media-review                                               
+  ├ ? /studio/migration                                                  
+  ├ ? /studio/odoo                                                       
+  ├ ? /studio/partners                                                   
+  ├ ? /studio/processing                                                 
+  ├ ? /studio/schema/direct-stream                                       
+  ├ ? /studio/templates                                                  
+  ├ ? /tv                                                                
+  └ ƒ /watch                                                             
+
+  λ API  ƒ Dynamic  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+
+
+[TNGO] Tests
+TAP version 13
+# Subtest: tests/academy-authoring.integration.test.mjs
+ok 1 - tests/academy-authoring.integration.test.mjs
+  ---
+  duration_ms: 1359.780786
+  type: 'test'
+  ...
+# Subtest: tests/academy-banner-admin.integration.test.mjs
+ok 2 - tests/academy-banner-admin.integration.test.mjs
+  ---
+  duration_ms: 1204.324533
+  type: 'test'
+  ...
+# Subtest: tests/academy-course-templates.integration.test.mjs
+ok 3 - tests/academy-course-templates.integration.test.mjs
+  ---
+  duration_ms: 1032.708296
+  type: 'test'
+  ...
+# Subtest: tests/academy-covers.integration.test.mjs
+ok 4 - tests/academy-covers.integration.test.mjs
+  ---
+  duration_ms: 868.74506
+  type: 'test'
+  ...
+# Subtest: tests/academy-layout-templates.test.mjs
+ok 5 - tests/academy-layout-templates.test.mjs
+  ---
+  duration_ms: 417.645856
+  type: 'test'
+  ...
+# Subtest: tests/academy-lifecycle.integration.test.mjs
+ok 6 - tests/academy-lifecycle.integration.test.mjs
+  ---
+  duration_ms: 1430.629351
+  type: 'test'
+  ...
+# Subtest: tests/academy-media.integration.test.mjs
+ok 7 - tests/academy-media.integration.test.mjs
+  ---
+  duration_ms: 1790.434357
+  type: 'test'
+  ...
+# Subtest: tests/academy-moderation.integration.test.mjs
+ok 8 - tests/academy-moderation.integration.test.mjs
+  ---
+  duration_ms: 2093.239304
+  type: 'test'
+  ...
+# Subtest: tests/academy-paywall.integration.test.mjs
+ok 9 - tests/academy-paywall.integration.test.mjs
+  ---
+  duration_ms: 2139.118133
+  type: 'test'
+  ...
+# Subtest: tests/academy-pricing.integration.test.mjs
+ok 10 - tests/academy-pricing.integration.test.mjs
+  ---
+  duration_ms: 650.243441
+  type: 'test'
+  ...
+# Subtest: tests/app-install-worker.test.mjs
+ok 11 - tests/app-install-worker.test.mjs
+  ---
+  duration_ms: 78.845795
+  type: 'test'
+  ...
+# Subtest: tests/brand-access.test.mjs
+ok 12 - tests/brand-access.test.mjs
+  ---
+  duration_ms: 48.619377
+  type: 'test'
+  ...
+# Subtest: tests/broadcast-routes.integration.test.mjs
+ok 13 - tests/broadcast-routes.integration.test.mjs
+  ---
+  duration_ms: 1303.5534
+  type: 'test'
+  ...
+# Subtest: tests/broadcast-studio.test.mjs
+ok 14 - tests/broadcast-studio.test.mjs
+  ---
+  duration_ms: 942.154431
+  type: 'test'
+  ...
+# Subtest: tests/clerk-browser-bundle.test.mjs
+ok 15 - tests/clerk-browser-bundle.test.mjs
+  ---
+  duration_ms: 170.241613
+  type: 'test'
+  ...
+# Subtest: tests/clerk-customer.integration.test.mjs
+ok 16 - tests/clerk-customer.integration.test.mjs
+  ---
+  duration_ms: 1032.611735
+  type: 'test'
+  ...
+# Subtest: tests/cloud-development.test.mjs
+ok 17 - tests/cloud-development.test.mjs
+  ---
+  duration_ms: 35.937813
+  type: 'test'
+  ...
+# Subtest: tests/drive-intake-policy.test.mjs
+ok 18 - tests/drive-intake-policy.test.mjs
+  ---
+  duration_ms: 192.64614
+  type: 'test'
+  ...
+# Subtest: tests/drive-migration-auto-retry.test.mjs
+ok 19 - tests/drive-migration-auto-retry.test.mjs
+  ---
+  duration_ms: 66.802734
+  type: 'test'
+  ...
+# Subtest: tests/drive-migration-controls.integration.test.mjs
+ok 20 - tests/drive-migration-controls.integration.test.mjs
+  ---
+  duration_ms: 12161.157129
+  type: 'test'
+  ...
+# Subtest: tests/drive-oauth-routes.integration.test.mjs
+ok 21 - tests/drive-oauth-routes.integration.test.mjs
+  ---
+  duration_ms: 1732.196455
+  type: 'test'
+  ...
+# Subtest: tests/hardy-channel.test.mjs
+ok 22 - tests/hardy-channel.test.mjs
+  ---
+  duration_ms: 161.329159
+  type: 'test'
+  ...
+# Subtest: tests/homepage.integration.test.mjs
+ok 23 - tests/homepage.integration.test.mjs
+  ---
+  duration_ms: 973.229591
+  type: 'test'
+  ...
+# Subtest: tests/media-card-label-cleanup.test.mjs
+ok 24 - tests/media-card-label-cleanup.test.mjs
+  ---
+  duration_ms: 37.254277
+  type: 'test'
+  ...
+# Subtest: tests/media-recovery-health.test.mjs
+ok 25 - tests/media-recovery-health.test.mjs
+  ---
+  duration_ms: 63.502285
+  type: 'test'
+  ...
+# Subtest: tests/media-recovery.integration.test.mjs
+ok 26 - tests/media-recovery.integration.test.mjs
+  ---
+  duration_ms: 2515.166602
+  type: 'test'
+  ...
+# Subtest: tests/multipart-routes.integration.test.mjs
+ok 27 - tests/multipart-routes.integration.test.mjs
+  ---
+  duration_ms: 1366.699604
+  type: 'test'
+  ...
+# Subtest: tests/odoo-catalog.integration.test.mjs
+ok 28 - tests/odoo-catalog.integration.test.mjs
+  ---
+  duration_ms: 600.553862
+  type: 'test'
+  ...
+# Subtest: tests/odoo-enquiry-delivery.integration.test.mjs
+ok 29 - tests/odoo-enquiry-delivery.integration.test.mjs
+  ---
+  duration_ms: 1341.457779
+  type: 'test'
+  ...
+# Subtest: tests/original-video-selection.test.mjs
+ok 30 - tests/original-video-selection.test.mjs
+  ---
+  duration_ms: 108.093592
+  type: 'test'
+  ...
+# Subtest: tests/owner-backup.test.mjs
+ok 31 - tests/owner-backup.test.mjs
+  ---
+  duration_ms: 96.532061
+  type: 'test'
+  ...
+# Subtest: tests/page-recovery.test.mjs
+ok 32 - tests/page-recovery.test.mjs
+  ---
+  duration_ms: 76.590139
+  type: 'test'
+  ...
+# Subtest: tests/policy-persistence.integration.test.mjs
+ok 33 - tests/policy-persistence.integration.test.mjs
+  ---
+  duration_ms: 1859.411156
+  type: 'test'
+  ...
+# Subtest: tests/policy-registry.test.mjs
+ok 34 - tests/policy-registry.test.mjs
+  ---
+  duration_ms: 366.145703
+  type: 'test'
+  ...
+# Subtest: tests/public-film-release.test.mjs
+ok 35 - tests/public-film-release.test.mjs
+  ---
+  duration_ms: 331.233771
+  type: 'test'
+  ...
+# Subtest: tests/public-page-states.test.mjs
+ok 36 - tests/public-page-states.test.mjs
+  ---
+  duration_ms: 1104.342023
+  type: 'test'
+  ...
+# Subtest: tests/r2-multipart-completion.test.mjs
+ok 37 - tests/r2-multipart-completion.test.mjs
+  ---
+  duration_ms: 496.243051
+  type: 'test'
+  ...
+# Subtest: tests/recorded-video-playback.test.mjs
+ok 38 - tests/recorded-video-playback.test.mjs
+  ---
+  duration_ms: 1042.463961
+  type: 'test'
+  ...
+# Subtest: tests/release-readiness.test.mjs
+ok 39 - tests/release-readiness.test.mjs
+  ---
+  duration_ms: 36.601635
+  type: 'test'
+  ...
+# Subtest: tests/rendered-html.test.mjs
+ok 40 - tests/rendered-html.test.mjs
+  ---
+  duration_ms: 55.924256
+  type: 'test'
+  ...
+# Subtest: tests/site-origin.test.mjs
+ok 41 - tests/site-origin.test.mjs
+  ---
+  duration_ms: 355.034143
+  type: 'test'
+  ...
+# Subtest: tests/sitemap.integration.test.mjs
+ok 42 - tests/sitemap.integration.test.mjs
+  ---
+  duration_ms: 715.707852
+  type: 'test'
+  ...
+# Subtest: tests/studio-asset-rights.integration.test.mjs
+ok 43 - tests/studio-asset-rights.integration.test.mjs
+  ---
+  duration_ms: 1739.806065
+  type: 'test'
+  ...
+# Subtest: tests/studio-creator-assent.test.mjs
+ok 44 - tests/studio-creator-assent.test.mjs
+  ---
+  duration_ms: 461.18606
+  type: 'test'
+  ...
+# Subtest: tests/studio-health-update.test.mjs
+ok 45 - tests/studio-health-update.test.mjs
+  ---
+  duration_ms: 67.761816
+  type: 'test'
+  ...
+# Subtest: tests/studio-team-roles.integration.test.mjs
+ok 46 - tests/studio-team-roles.integration.test.mjs
+  ---
+  duration_ms: 1259.709597
+  type: 'test'
+  ...
+# Subtest: tests/studio-template-library.test.mjs
+ok 47 - tests/studio-template-library.test.mjs
+  ---
+  duration_ms: 95.014897
+  type: 'test'
+  ...
+# Subtest: tests/studio-workflows.integration.test.mjs
+ok 48 - tests/studio-workflows.integration.test.mjs
+  ---
+  duration_ms: 1370.459674
+  type: 'test'
+  ...
+# Subtest: tests/studios-finishing.integration.test.mjs
+ok 49 - tests/studios-finishing.integration.test.mjs
+  ---
+  duration_ms: 1721.246117
+  type: 'test'
+  ...
+# Subtest: tests/tngo-enquiries.integration.test.mjs
+ok 50 - tests/tngo-enquiries.integration.test.mjs
+  ---
+  duration_ms: 1298.744968
+  type: 'test'
+  ...
+# Subtest: tests/version-11.test.mjs
+ok 51 - tests/version-11.test.mjs
+  ---
+  duration_ms: 124.107452
+  type: 'test'
+  ...
+# Subtest: tests/version-12-stream-state.test.mjs
+ok 52 - tests/version-12-stream-state.test.mjs
+  ---
+  duration_ms: 342.18342
+  type: 'test'
+  ...
+# Subtest: tests/version-12.test.mjs
+ok 53 - tests/version-12.test.mjs
+  ---
+  duration_ms: 80.023008
+  type: 'test'
+  ...
+# Subtest: tests/version-25-security.test.mjs
+ok 54 - tests/version-25-security.test.mjs
+  ---
+  duration_ms: 66.612543
+  type: 'test'
+  ...
+# Subtest: tests/version-29-brand-studio.test.mjs
+ok 55 - tests/version-29-brand-studio.test.mjs
+  ---
+  duration_ms: 168.916179
+  type: 'test'
+  ...
+# Subtest: tests/version-30-upload.test.mjs
+ok 56 - tests/version-30-upload.test.mjs
+  ---
+  duration_ms: 222.374458
+  type: 'test'
+  ...
+# Subtest: tests/version-34-channel-disclosures.test.mjs
+ok 57 - tests/version-34-channel-disclosures.test.mjs
+  ---
+  duration_ms: 76.731289
+  type: 'test'
+  ...
+# Subtest: tests/version-35-media-review.test.mjs
+ok 58 - tests/version-35-media-review.test.mjs
+  ---
+  duration_ms: 219.317961
+  type: 'test'
+  ...
+# Subtest: tests/version-37-drive-transfer.test.mjs
+ok 59 - tests/version-37-drive-transfer.test.mjs
+  ---
+  duration_ms: 173.597381
+  type: 'test'
+  ...
+# Subtest: tests/version-42-channel-studio.test.mjs
+ok 60 - tests/version-42-channel-studio.test.mjs
+  ---
+  duration_ms: 228.050263
+  type: 'test'
+  ...
+# Subtest: tests/version-43-stream-direct-upload.test.mjs
+ok 61 - tests/version-43-stream-direct-upload.test.mjs
+  ---
+  duration_ms: 409.324454
+  type: 'test'
+  ...
+# Subtest: tests/version-44-private-studio-playback.test.mjs
+ok 62 - tests/version-44-private-studio-playback.test.mjs
+  ---
+  duration_ms: 40.202395
+  type: 'test'
+  ...
+# Subtest: tests/version-47-private-stream-batch.test.mjs
+ok 63 - tests/version-47-private-stream-batch.test.mjs
+  ---
+  duration_ms: 46.12053
+  type: 'test'
+  ...
+# Subtest: tests/version-48-academy-cas.test.mjs
+ok 64 - tests/version-48-academy-cas.test.mjs
+  ---
+  duration_ms: 461.37075
+  type: 'test'
+  ...
+# Subtest: tests/version-48-academy-learner-ui.test.mjs
+ok 65 - tests/version-48-academy-learner-ui.test.mjs
+  ---
+  duration_ms: 36.616575
+  type: 'test'
+  ...
+# Subtest: tests/version-48-academy-learner.test.mjs
+ok 66 - tests/version-48-academy-learner.test.mjs
+  ---
+  duration_ms: 37.330407
+  type: 'test'
+  ...
+# Subtest: tests/version-48-academy-marketing.test.mjs
+ok 67 - tests/version-48-academy-marketing.test.mjs
+  ---
+  duration_ms: 46.772181
+  type: 'test'
+  ...
+# Subtest: tests/version-48-academy-schema.test.mjs
+ok 68 - tests/version-48-academy-schema.test.mjs
+  ---
+  duration_ms: 352.688648
+  type: 'test'
+  ...
+# Subtest: tests/version-48-academy-ui.test.mjs
+ok 69 - tests/version-48-academy-ui.test.mjs
+  ---
+  duration_ms: 69.635281
+  type: 'test'
+  ...
+# Subtest: tests/version-49-academy-stripe.test.mjs
+ok 70 - tests/version-49-academy-stripe.test.mjs
+  ---
+  duration_ms: 435.281802
+  type: 'test'
+  ...
+# Subtest: tests/workflow-template-hub.test.mjs
+ok 71 - tests/workflow-template-hub.test.mjs
+  ---
+  duration_ms: 360.687768
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15352.309329
+
+[TNGO] All checks passed. No deployment or production data changes were performed.

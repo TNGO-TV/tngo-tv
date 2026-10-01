@@ -1,0 +1,78 @@
+{
+  "mode": "regression",
+  "boundaries": "Intercepted playback API, native media branch selected, real local system-test MP4. No hosted auth, HLS transport, provider, payment or publication acceptance.",
+  "results": [
+    {
+      "width": 390,
+      "name": "missing manifest",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 390,
+      "name": "empty manifest",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 390,
+      "name": "blank manifest",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 390,
+      "name": "numeric manifest",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 390,
+      "name": "null response",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 390,
+      "name": "denied request",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 1440,
+      "name": "missing manifest",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 1440,
+      "name": "empty manifest",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 1440,
+      "name": "blank manifest",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 1440,
+      "name": "numeric manifest",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 1440,
+      "name": "null response",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    },
+    {
+      "width": 1440,
+      "name": "denied request",
+      "passed": true,
+      "retriedAndDecodedLocalMp4": true
+    }
+  ]
+}

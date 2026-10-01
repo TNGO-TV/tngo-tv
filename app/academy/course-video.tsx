@@ -19,7 +19,10 @@ export function CourseVideo({ endpoint, title, manifestUrl, onReady }: { endpoin
         if (!response.ok) throw new Error("Video playback is temporarily unavailable.");
         source = ((await response.json()) as {manifestUrl:string}).manifestUrl;
       }
-      if (controller.signal.aborted || !element || !source) return;
+      if (controller.signal.aborted || !element) return;
+      if (typeof source !== "string" || !source.trim()) {
+        throw new Error("Video playback is temporarily unavailable.");
+      }
       if (element.canPlayType("application/vnd.apple.mpegurl")) element.src=source;
       else {
         const Hls = (await import("hls.js")).default;
