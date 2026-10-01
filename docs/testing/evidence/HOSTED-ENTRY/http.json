@@ -1,0 +1,46 @@
+{
+  "observed_at": "2026-10-01T00:57:21.361752+00:00",
+  "mode": "Anonymous GET requests only; no login, writes or media playback",
+  "results": [
+    {
+      "path": "/academy",
+      "status": 200,
+      "final_url": "https://tngo.tv/academy",
+      "content_type": "text/html; charset=utf-8",
+      "bytes_sampled": 18553
+    },
+    {
+      "path": "/sign-in",
+      "status": 200,
+      "final_url": "https://tngo.tv/sign-in",
+      "content_type": "text/html; charset=utf-8",
+      "bytes_sampled": 9407
+    },
+    {
+      "path": "/course-studio",
+      "status": 200,
+      "final_url": "https://tngo.tv/sign-in",
+      "content_type": "text/html; charset=utf-8",
+      "bytes_sampled": 9443
+    },
+    {
+      "path": "/studio/odoo",
+      "status": 200,
+      "final_url": "https://tngo.tv/sign-in",
+      "content_type": "text/html; charset=utf-8",
+      "bytes_sampled": 9429
+    },
+    {
+      "path": "/legal",
+      "status": 200,
+      "final_url": "https://tngo.tv/legal",
+      "content_type": "text/html; charset=utf-8",
+      "bytes_sampled": 9575
+    },
+    {
+      "path": "/api/academy/learner/courses",
+      "status": 404,
+      "final_url": "https://tngo.tv/api/academy/learner/courses"
+    }
+  ]
+}
