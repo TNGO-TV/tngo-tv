@@ -3652,3 +3652,19 @@ export const officialChannelVideoDetails = sqliteTable("official_channel_video_d
   check("official_channel_video_details_version_check", sql`${table.version} >= 1`),
   check("official_channel_video_details_selected_at_check", sql`(${table.showOnChannel}=0 AND ${table.selectedAt} IS NULL) OR (${table.showOnChannel}=1 AND ${table.selectedAt} IS NOT NULL)`),
 ]);
+
+export const communityMemberProfiles = sqliteTable("community_member_profiles", {
+  accountUserId: text("account_user_id").primaryKey().notNull(),
+  displayName: text("display_name").notNull(),
+  bio: text("bio").notNull().default(""),
+  interestsJson: text("interests_json").notNull().default("[]"),
+  version: integer("version").notNull().default(1),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  check("community_member_account_check", sql`length(trim(${table.accountUserId})) > 0`),
+  check("community_member_name_check", sql`length(trim(${table.displayName})) BETWEEN 2 AND 50`),
+  check("community_member_bio_check", sql`length(${table.bio}) <= 300`),
+  check("community_member_interests_check", sql`json_valid(${table.interestsJson}) AND json_type(${table.interestsJson})='array' AND json_array_length(${table.interestsJson})<=5`),
+  check("community_member_version_check", sql`${table.version} >= 1`),
+]);

@@ -281,6 +281,13 @@
       "when": 1790812800002,
       "tag": "0039_brand_video_library",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1790812800003,
+      "tag": "0040_community_member_profiles",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "scope": "Actual community page, global styles and footer; isolated header/link and API responses; no production requests",
+  "results": [
+    {
+      "width": 390,
+      "saveReload": true,
+      "interestLimit": true,
+      "conflictRecovery": true,
+      "unavailableRecovery": true,
+      "signedOut": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "saveReload": true,
+      "interestLimit": true,
+      "conflictRecovery": true,
+      "unavailableRecovery": true,
+      "signedOut": true,
+      "noOverflow": true
+    }
+  ]
+}

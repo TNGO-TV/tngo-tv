@@ -1,0 +1,13 @@
+{
+  "command": "node scripts/cloud-verify.mjs",
+  "result": "passed",
+  "testFiles": 81,
+  "lintErrors": 0,
+  "existingLintWarnings": 65,
+  "browserWidths": [
+    390,
+    1440
+  ],
+  "databaseTests": "actual migration and SQL, simulated authenticated contexts",
+  "productionProviderAcceptance": "not tested"
+}

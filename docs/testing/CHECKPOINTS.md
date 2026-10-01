@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Premium community foundation
+
+Platform audit, ten-task architecture and private member profiles. See [community foundation handoff](HANDOFF-COMMUNITY-FOUNDATION.md).
+
 ## Shared footer hierarchy
 
 Compact shared policy/app-help typography; four responsive browser widths passed. See [footer handoff](HANDOFF-FOOTER-HIERARCHY.md).
