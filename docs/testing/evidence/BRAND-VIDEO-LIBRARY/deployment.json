@@ -1,0 +1,18 @@
+{
+  "id": "appgdep_6abe91227de0819191547a275b3823fd",
+  "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+  "title": "TNGO TV",
+  "version_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_d60272c35c98819194bdf9e4a95b3b21",
+  "type": "publish",
+  "status": "succeeded",
+  "url": "https://tngo-tv.zenas-capetown.chatgpt.site",
+  "has_mcp": false,
+  "screenshot_asset_pointer": null,
+  "provider_deployment_id": "site---6a8c3d1418188191a3467d4d3b44d2b5",
+  "failure_message": null,
+  "env_set_revision": 18,
+  "updated_at": "2026-10-01T16:58:54.026555+00:00",
+  "version_number": 96,
+  "source_commit": "0223a3ff17d79bed7d4ff8238b45042da126b5ed",
+  "verification": "docs/testing/evidence/BRAND-VIDEO-LIBRARY/verification.json"
+}
