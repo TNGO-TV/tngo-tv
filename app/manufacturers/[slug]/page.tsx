@@ -75,7 +75,7 @@ export default async function OfficialBrandChannelPage({
         <a href="#contact-the-brand">Contact</a>
       </nav>
       {channel.slug === "hardy-rifles" && <span id="hardy-films" />}
-      <div id="official-films"><OfficialMediaLibrary slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></div>
+      <div id="official-films"><OfficialMediaLibrary view="channel" slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></div>
       <BrandSocialLinks slug={channel.slug} brandName={channel.name} />
 
       {channel.slug === "hardy-rifles" && <span id="hardy-contact" />}

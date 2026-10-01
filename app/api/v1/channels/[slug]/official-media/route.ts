@@ -38,7 +38,8 @@ export async function GET(_request: Request, context: RouteContext) {
                ORDER BY disclosure.version DESC LIMIT 1
              ) AS officialDisclosure,
              ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
-             ocm.orientation,
+             ocm.orientation, video_details.show_on_channel AS showOnChannel, video_details.selected_at AS selectedAt,
+             COALESCE(video_details.category, 'general') AS videoCategory,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
              editorial.card_artwork_path AS editorialArtworkPath,
              presentation.card_artwork_path AS presentationArtworkPath,
@@ -68,6 +69,9 @@ export async function GET(_request: Request, context: RouteContext) {
                   THEN 1 ELSE 0 END AS streamAssetReady
       FROM official_channel_media ocm
       JOIN channels c ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
+      LEFT JOIN official_channel_video_details video_details
+        ON video_details.media_id = ocm.id AND video_details.organization_id = ocm.organization_id
+       AND video_details.channel_id = ocm.channel_id
       LEFT JOIN official_channel_media_presentation presentation
         ON presentation.media_id = ocm.id
       LEFT JOIN approved_editorial editorial
@@ -124,6 +128,9 @@ export async function GET(_request: Request, context: RouteContext) {
         : publicMediaTitle(item.publicTitle),
       description: publicText(item.publicDescription, "", 4_000),
       mediaKind,
+      videoCategory: ["instructional", "product", "brand_story"].includes(String(item.videoCategory)) ? String(item.videoCategory) : "general",
+      showOnChannel: playbackReady && Number(item.showOnChannel) === 1,
+      selectedAt: playbackReady && Number(item.showOnChannel) === 1 && typeof item.selectedAt === "string" ? item.selectedAt : null,
       orientation: publicOrientation(item.orientation),
       collection: publicText(item.collection, "Official media"),
       localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,

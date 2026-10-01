@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = new Set([
     "/", "/watch", "/manufacturers", "/shooting-sports", "/creators",
     "/academy", "/academy/firearms-101",
-    ...channels.map((channel) => channel.channelPath),
+    ...channels.flatMap((channel) => [channel.channelPath, `${channel.channelPath}/library`]),
     ...courses.map((course) => `/academy/courses/${encodeURIComponent(course.slug)}`),
   ]);
   return [...paths].map((path) => ({ url: `https://tngo.tv${path}` }));

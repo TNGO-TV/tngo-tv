@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {mkdir,readFile,writeFile,access} from 'node:fs/promises';
 import {resolve} from 'node:path';
-const root=process.cwd(),scratch=resolve(root,'.sites-runtime/brand-guide'),evidence=resolve(root,'docs/testing/evidence/BRAND-GUIDE');
+const root=process.cwd(),scratch=resolve(root,'.sites-runtime/brand-guide'),evidence=resolve(root,process.argv[2]||'docs/testing/evidence/BRAND-GUIDE');
 await mkdir(scratch,{recursive:true});await mkdir(evidence,{recursive:true});
 await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Guide from './app/brand-channel-guide/page';createRoot(document.getElementById('root')).render(<Guide/>);`,resolveDir:root,loader:'tsx'},bundle:true,format:'esm',jsx:'automatic',outfile:resolve(scratch,'fixture.js'),plugins:[{name:'guide-fixture',setup(b){
  b.onResolve({filter:/site-header$/},()=>({path:'header',namespace:'fixture'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'fixture'}));
@@ -14,7 +14,7 @@ try{for(const width of [320,390,768,1440]){
  await context.route('**/*',async route=>{
  const path=new URL(route.request().url()).pathname;
  if(path==='/fixture.js')return route.fulfill({contentType:'text/javascript',body:await readFile(resolve(scratch,'fixture.js'))});
- if(path==='/style.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:(await Promise.all(['app/v11.css','app/broadcast.css','app/brand-channel-guide/setup-guide.css'].map(p=>readFile(resolve(root,p),'utf8')))).join('\n')});
+ if(path==='/style.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:(await Promise.all(['app/v11.css','app/broadcast.css','app/brand-channel-guide/setup-guide.css','app/brand-typography.css'].map(p=>readFile(resolve(root,p),'utf8')))).join('\n')});
  if(path==='/brand-channel-guide')return route.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#090c09;--display:Arial;--site-header-height:0px}</style><link rel="stylesheet" href="/style.css"><div id="root"></div><script type="module" src="/fixture.js"></script>'});
  return route.abort();});
  await page.goto('http://127.0.0.1:5197/brand-channel-guide');await page.locator('h1').waitFor();

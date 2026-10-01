@@ -1,0 +1,41 @@
+{
+  "scope": "Actual library/editor/CSS; fixture APIs and local MP4. SQL cap/eviction covered separately by backend tests.",
+  "results": [
+    {
+      "width": 390,
+      "featured": 3,
+      "instructional": 3,
+      "libraryRetained": true,
+      "noDuplicates": true,
+      "emptyInstructionalHidden": true,
+      "categoryFilter": true,
+      "olderPlayback": true,
+      "studioSelection": true,
+      "privateSelectionDisabled": true,
+      "viewerReadOnly": true,
+      "conflictRetainsInput": true,
+      "unreadyResponseDoesNotLockEditor": true,
+      "consistentFont": true,
+      "consistentCardTitleSize": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "featured": 3,
+      "instructional": 3,
+      "libraryRetained": true,
+      "noDuplicates": true,
+      "emptyInstructionalHidden": true,
+      "categoryFilter": true,
+      "olderPlayback": true,
+      "studioSelection": true,
+      "privateSelectionDisabled": true,
+      "viewerReadOnly": true,
+      "conflictRetainsInput": true,
+      "unreadyResponseDoesNotLockEditor": true,
+      "consistentFont": true,
+      "consistentCardTitleSize": true,
+      "noOverflow": true
+    }
+  ]
+}

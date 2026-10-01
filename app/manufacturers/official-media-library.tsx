@@ -1,6 +1,7 @@
 "use client";
 
 import Hls from "hls.js";
+import { BRAND_VIDEO_CATEGORIES, brandVideoCategory, brandVideoShelves } from "../../lib/domain/brand-video-library";
 import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -22,6 +23,9 @@ type MediaItem = {
   playbackEndpoint: string | null;
   previewPlaybackPath: string | null;
   watchPagePath?: string | null;
+  videoCategory?: string;
+  showOnChannel?: boolean;
+  selectedAt?: string | null;
 };
 
 type LibraryResponse = {
@@ -39,14 +43,17 @@ export function OfficialMediaLibrary({
   slug,
   brandName,
   disclosure,
+  view = "library",
 }: {
   slug: string;
   brandName: string;
   disclosure: string;
+  view?: "channel" | "library";
 }) {
   const [libraryAttempt, setLibraryAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [sectionFilter, setSectionFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
   const [library, setLibrary] = useState<LibraryResponse | null>(null);
   const [failed, setFailed] = useState(false);
   const [activeVideo, setActiveVideo] = useState<{ item: MediaItem; artwork: string | null } | null>(null);
@@ -273,16 +280,27 @@ export function OfficialMediaLibrary({
   const videos = useMemo(() => filmGroups.map(group => group.primary), [filmGroups]);
   const groupFor = (item: MediaItem) => filmGroups.find(group => group.variants.some(variant => variant.id === item.id));
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
+  const shelves = useMemo(() => brandVideoShelves(filmGroups), [filmGroups]);
+  const browseAll = !query.trim() && !sectionFilter && !categoryFilter;
+
   const videoSections = useMemo(() => {
     const sections = new Map<string, MediaItem[]>();
-    for (const item of videos.filter(item => (filmGroups.find(group => group.primary.id === item.id)?.variants ?? [item]).some(variant => `${cleanTitle(variant.title)} ${variant.description}`.toLowerCase().includes(query.trim().toLowerCase())) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter))) {
+    for (const item of view === "channel" ? [] : videos) {
+      const variants = filmGroups.find(group => group.primary.id === item.id)?.variants ?? [item];
+      if (!variants.some(variant => `${cleanTitle(variant.title)} ${variant.description}`.toLowerCase().includes(query.trim().toLowerCase()))) continue;
+      if (categoryFilter && !variants.some(variant => brandVideoCategory(variant.videoCategory) === categoryFilter)) continue;
       const section = item.channelSection || item.collection || "Official films";
+      if (sectionFilter && section !== sectionFilter) continue;
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
-    return [...sections.entries()];
-  }, [videos, filmGroups, query, sectionFilter]);
+    return [
+      ...(view === "channel" && shelves.featured.length ? [{ section: "Featured Videos", items: shelves.featured, kind: "featured" }] : []),
+      ...(view === "channel" && shelves.instructional.length ? [{ section: "Instructional Videos", items: shelves.instructional, kind: "instructional" }] : []),
+      ...[...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" })),
+    ];
+  }, [videos, filmGroups, query, sectionFilter, categoryFilter, browseAll, shelves, view]);
 
-  const viewingQueue = videoSections.flatMap(([, items]) => items.filter(isPlaybackReady));
+  const viewingQueue = videoSections.flatMap(({ items }) => items.filter(isPlaybackReady));
   const currentIndex = activeVideo ? viewingQueue.findIndex(item => groupFor(item)?.variants.some(variant => variant.id === activeVideo.item.id)) : -1;
   const nextFilm = currentIndex >= 0 ? viewingQueue[currentIndex + 1] : undefined;
 
@@ -292,7 +310,7 @@ export function OfficialMediaLibrary({
       <div className="officialLibraryHead">
         <div>
           <p>{brandName}</p>
-          <h2 id={`${slug}-library-heading`}>Films</h2>
+          <h2 id={`${slug}-library-heading`}>Videos</h2>
         </div>
         <div className="officialLibraryCount" aria-label="Official channel media totals">
           <strong>{library ? videos.filter(isPlaybackReady).length : "—"}</strong><span>Films available</span>
@@ -305,19 +323,21 @@ export function OfficialMediaLibrary({
       {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable. <button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
 
       {library && videos.length === 0 && <p className="officialLibraryState" role="status">No published films are available yet.</p>}
-      {library && videos.length > 0 && <div className="discoveryFilter">
+      {view === "library" && library && videos.length > 0 && <div className="discoveryFilter">
         <label>Search films<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Film title or topic" /></label>
+        <label>Video type<select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}><option value="">All video types</option>{BRAND_VIDEO_CATEGORIES.map(category => <option key={category.value} value={category.value}>{category.label}</option>)}</select></label>
         <label>Section<select value={sectionFilter} onChange={e => setSectionFilter(e.target.value)}><option value="">All sections</option>{[...new Set(videos.map(item => item.channelSection || item.collection || "Official films"))].map(section => <option key={section}>{section}</option>)}</select></label>
-        {videoSections.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); }}>Clear filters</button></div>}
+        {videoSections.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); setCategoryFilter(""); }}>Clear filters</button></div>}
       </div>}
-      {videoSections.map(([section, items], sectionIndex) => (
-        <section className="officialFilmSection" id={sectionId(section)} key={section}>
+      {videoSections.map(({section, items, kind}, sectionIndex) => (
+        <section className="officialFilmSection" id={kind === "library" ? sectionId(section) : `${slug}-${kind}-videos`} key={`${kind}-${section}`}>
+          {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2><p>{browseAll ? "Every published video, including current channel selections and earlier releases." : "Search and filter across this brand’s published videos."}</p></div>}
           <header className="officialFilmSectionHead">
             <div><span>{String(sectionIndex + 1).padStart(2, "0")}</span><h2>{section}</h2></div>
             <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"}</p>
           </header>
           <div className="officialVideoGrid">
-            {items.map((item, index) => {
+            {items.map((item) => {
               const group = groupFor(item);
               const displayTitle = cleanTitle(group?.title ?? item.title);
               const artwork = item.cardArtworkPath;
@@ -331,7 +351,7 @@ export function OfficialMediaLibrary({
                 </>
               );
               return (
-                <article className={`${index === 0 && items.length >= 3 && items.length % 2 === 1 ? "officialFilmFeatured " : ""}${playbackReady ? "officialFilmReady" : "officialFilmPending"}`} key={item.id}>
+                <article className={playbackReady ? "officialFilmReady" : "officialFilmPending"} key={item.id}>
                   {playbackReady ? (
                     <button
                       className="officialMediaVisual"
@@ -348,6 +368,7 @@ export function OfficialMediaLibrary({
                   )}
                   <div className="officialMediaBody">
                     <h3>{displayTitle}</h3>
+                    {brandVideoCategory(item.videoCategory) !== "general" && <span className="officialVideoCategory">{BRAND_VIDEO_CATEGORIES.find(category => category.value === item.videoCategory)?.label}</span>}
                     {item.description && <p>{item.description}</p>}
                     {item.watchPagePath && <a href={item.watchPagePath} aria-label={`Open the film page for ${displayTitle}`}>Film page →</a>}
                     {group && group.variants.length > 1 && <details className="officialFilmVersions">
@@ -365,7 +386,8 @@ export function OfficialMediaLibrary({
         </section>
       ))}
 
-      {images.length > 0 && (
+      {view === "channel" && library && videos.length > 0 && <div className="officialLibraryArchiveLink"><div><h2>Video library</h2><p>All published videos from {brandName}, including earlier releases.</p></div><a href={`/manufacturers/${encodeURIComponent(slug)}/library`}>Browse all {videos.length} videos <span aria-hidden="true">→</span></a></div>}
+      {view === "channel" && images.length > 0 && (
         <section className="officialStillSection">
           <div className="officialStillIntro">
             <p>{brandName}</p>

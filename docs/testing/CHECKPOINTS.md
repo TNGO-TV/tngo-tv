@@ -1,5 +1,11 @@
 # TNGO testing checkpoints
 
+## Brand video library and typography
+
+| Checkpoint | Scope | Status | Handoff |
+| --- | --- | --- | --- |
+| BRAND-VIDEO-LIBRARY | Optional three-video sections, retained public library, Studio selection and consistent brand typography | Full verifier:80 test files; library/Studio browser checks390/1440 and guide320/390/768/1440 passed | [Video library handoff](HANDOFF-BRAND-VIDEO-LIBRARY.md) |
+
 ## Brand guide redesign
 
 | Checkpoint | Scope | Status | Handoff |

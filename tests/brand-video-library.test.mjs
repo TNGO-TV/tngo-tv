@@ -1,0 +1,206 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import { readFile, readdir } from 'node:fs/promises';
+import { load, insert } from './helpers/studios-fixture.mjs';
+
+async function fixture() {
+  const raw = new DatabaseSync(':memory:');
+  raw.exec('PRAGMA foreign_keys=ON');
+  for (const file of (await readdir('drizzle')).filter(f => /^\d.*\.sql$/.test(f)).sort()) {
+    raw.exec(await readFile('drizzle/' + file, 'utf8'));
+    if (file.startsWith('0000_')) insert(raw, 'organizations', { id: 'org_tngo', slug: 'tngo', name: 'TNGO', kind: 'platform' });
+  }
+  class Statement {
+    constructor(sql, args = []) { this.sql = sql; this.args = args; }
+    bind(...args) { return new Statement(this.sql, args); }
+    async first() { return raw.prepare(this.sql).get(...this.args) ?? null; }
+    async all() { return { results: raw.prepare(this.sql).all(...this.args) }; }
+    async run() { return { meta: { changes: Number(raw.prepare(this.sql).run(...this.args).changes) } }; }
+  }
+  let beforeBatch = null;
+  const db = { prepare: sql => new Statement(sql), async batch(statements) {
+    if (beforeBatch) { const run = beforeBatch; beforeBatch = null; run(); }
+    raw.exec('BEGIN IMMEDIATE');
+    try { const result = []; for (const s of statements) result.push(await s.run()); raw.exec('COMMIT'); return result; }
+    catch (error) { raw.exec('ROLLBACK'); throw error; }
+  } };
+  const deps = { getD1: () => db, requestId: () => crypto.randomUUID(), ...await load('lib/server/crypto.ts') };
+  Object.assign(deps, await load('lib/server/brand-studio.ts', deps));
+  const helpers = await load('lib/server/brand-video-library.ts', deps);
+  const channel = raw.prepare("SELECT id FROM channels WHERE slug='pof-usa'").get().id;
+  const other = raw.prepare("SELECT id FROM channels WHERE slug='hardy-rifles'").get().id;
+  for (const [id, channelId, kind] of [['video', channel, 'video'], ['foreign', other, 'video'], ['image', channel, 'image']]) {
+    insert(raw, 'official_channel_media', { id, organization_id: 'org_tngo', channel_id: channelId, source_file_id: id, media_kind: kind, inclusion_status: 'included_private', release_status: 'draft_only' });
+  }
+  const request = new Request('https://fixture.test/save');
+  const save = (expectedVersion, category = 'instructional', mediaId = 'video') => helpers.saveCategory(channel, mediaId, 'editor@fixture.test', request, { expectedVersion, category });
+  return { raw, db, deps, helpers, channel, other, request, save, race(fn) { beforeBatch = fn; } };
+}
+
+test('private categorisation and CAS audit leave all release fields untouched', async () => {
+  const f = await fixture();
+  try {
+    const original = f.raw.prepare("SELECT * FROM official_channel_media WHERE id='video'").get();
+    assert.deepEqual(await f.helpers.getCategoryMap(f.channel), {});
+    assert.deepEqual(await f.save(0), { mediaId: 'video', category: 'instructional', version: 1, showOnChannel: false, selectedAt: null, displacedMediaIds: [] });
+    assert.deepEqual((await f.helpers.getCategoryMap(f.channel)).video, { category: 'instructional', version: 1, showOnChannel: false, selectedAt: null });
+    await assert.rejects(f.save(0), e => e.code === 'VIDEO_VERSION_CONFLICT');
+    await f.save(1, 'product');
+    await assert.rejects(f.save(1, 'general'), e => e.code === 'VIDEO_VERSION_CONFLICT');
+    assert.equal(f.raw.prepare("SELECT count(*) AS n FROM channel_audit_events WHERE action='channel_video.category_saved'").get().n, 2);
+    assert.deepEqual(f.raw.prepare("SELECT * FROM official_channel_media WHERE id='video'").get(), original);
+    assert.deepEqual(await f.helpers.getCategoryMap(f.other), {});
+  } finally { f.raw.close(); }
+});
+
+test('invalid categories, versions and foreign/image identities are rejected', async () => {
+  const f = await fixture();
+  try {
+    for (const category of ['publish', '', null, 4]) await assert.rejects(f.save(0, category), e => e.code === 'VIDEO_CATEGORY_INVALID');
+    for (const version of [-1, 1.5, '0', null]) await assert.rejects(f.save(version), e => e.code === 'VIDEO_VERSION_REQUIRED');
+    for (const id of ['foreign', 'image', 'absent']) await assert.rejects(f.save(0, 'general', id), e => e.code === 'VIDEO_NOT_FOUND');
+    assert.equal(f.raw.prepare('SELECT count(*) AS n FROM official_channel_video_details').get().n, 0);
+    const sql = 'INSERT INTO official_channel_video_details (media_id,organization_id,channel_id,category,version,updated_by,updated_at) VALUES (?, ?, ?, ?, 1, ?, ?)';
+    assert.throws(() => f.raw.prepare(sql).run('foreign', 'org_tngo', f.channel, 'general', 'editor', 'now'), /channel video/);
+    assert.throws(() => f.raw.prepare(sql).run('image', 'org_tngo', f.channel, 'general', 'editor', 'now'), /channel video/);
+    await f.save(0);
+    assert.throws(() => f.raw.prepare("UPDATE official_channel_video_details SET channel_id=? WHERE media_id='video'").run(f.other), /identity cannot change/);
+    assert.throws(() => f.raw.prepare("UPDATE official_channel_media SET media_kind='image' WHERE id='video'").run(), /identity cannot change/);
+  } finally { f.raw.close(); }
+});
+
+test('audit failure rolls back category write', async () => {
+  const f = await fixture();
+  try {
+    f.raw.exec("CREATE TRIGGER fail_video_audit BEFORE INSERT ON channel_audit_events WHEN NEW.action='channel_video.category_saved' BEGIN SELECT RAISE(ABORT,'audit unavailable'); END");
+    await assert.rejects(f.save(0), /audit unavailable/);
+    assert.deepEqual(await f.helpers.getCategoryMap(f.channel), {});
+  } finally { f.raw.close(); }
+});
+
+test('PATCH requires scoped editor and same origin before parsing or saving', async () => {
+  let calls = 0;
+  const route = await load('app/api/brand-studio/channels/[slug]/official-media/[mediaId]/library/route.ts', {
+    requireBrandChannel: async (request, slug, role, options) => {
+      assert.equal(slug, 'brand'); assert.equal(role, 'brand_editor'); assert.equal(options.sameOrigin, true);
+      return { response: new Response('Forbidden', { status: 403 }) };
+    },
+    saveCategory: async () => { calls++; },
+  });
+  assert.equal((await route.PATCH(new Request('https://fixture.test/save', { method: 'PATCH' }), { params: Promise.resolve({ slug: 'brand', mediaId: 'video' }) })).status, 403);
+  assert.equal(calls, 0);
+});
+
+function ready(f, id) {
+  if (!f.raw.prepare('SELECT id FROM official_channel_media WHERE id=?').get(id)) {
+    insert(f.raw, 'official_channel_media', { id, organization_id: 'org_tngo', channel_id: f.channel, source_file_id: id, media_kind: 'video', inclusion_status: 'included_private', release_status: 'draft_only' });
+  }
+  f.raw.prepare("UPDATE official_channel_media SET inclusion_status='included_public',release_status='public_preview',public_approved_at='2026-10-01T00:00:00Z',public_approved_by='owner' WHERE id=?").run(id);
+  insert(f.raw, 'official_channel_media_playback', { media_id: id, playback_status: 'public_preview_ready', source_kind: 'public_site_asset', preview_path: '/brands/fixture.mp4' });
+}
+function select(f, id, version = 0, category = 'general', showOnChannel = true) {
+  return f.helpers.saveCategory(f.channel, id, 'editor@fixture.test', f.request, { expectedVersion: version, category, showOnChannel });
+}
+test('fourth selected video returns oldest selection to public library, separate instructional capacity', async () => {
+  const f = await fixture();
+  try {
+    for (const id of ['f1','f2','f3','f4','i1','i2','i3','i4']) ready(f, id);
+    for (const [index,id] of ['f1','f2','f3'].entries()) {
+      await select(f,id);
+      f.raw.prepare('UPDATE official_channel_video_details SET selected_at=? WHERE media_id=?').run(`2026-09-0${index+1}T00:00:00Z`,id);
+    }
+    for (const id of ['i1','i2','i3']) await select(f,id,0,'instructional');
+    const before = f.raw.prepare("SELECT * FROM official_channel_media WHERE id='f1'").get();
+    assert.deepEqual((await select(f,'f4')).displacedMediaIds, ['f1']);
+    const map = await f.helpers.getCategoryMap(f.channel);
+    assert.equal(map.f1.showOnChannel, false); assert.equal(map.f1.version, 2); assert.equal(map.f1.selectedAt, null);
+    assert.equal(Object.values(map).filter(r=>r.showOnChannel).length, 6);
+    assert.deepEqual(f.raw.prepare("SELECT * FROM official_channel_media WHERE id='f1'").get(), before);
+    const audit = f.raw.prepare("SELECT payload_json FROM channel_audit_events WHERE action='channel_video.returned_to_library' AND entity_id='f1'").get();
+    assert.equal(JSON.parse(audit.payload_json).selectedMediaId, 'f4');
+    const preservedAt = map.f2.selectedAt;
+    await select(f,'f2',1,'product');
+    assert.equal((await f.helpers.getCategoryMap(f.channel)).f2.selectedAt, preservedAt);
+    const moved = await select(f,'f2',2,'instructional');
+    assert.equal(moved.displacedMediaIds.length, 1);
+    assert.notEqual(moved.selectedAt, preservedAt);
+    const final = await f.helpers.getCategoryMap(f.channel);
+    assert.equal(Object.values(final).filter(r=>r.showOnChannel && r.category==='instructional').length,3);
+    assert.equal(Object.values(final).filter(r=>r.showOnChannel && r.category!=='instructional').length,2);
+  } finally { f.raw.close(); }
+});
+
+test('private and unready media cannot be selected; revoked release may be deselected', async () => {
+  const f = await fixture();
+  try {
+    await assert.rejects(select(f,'video'), e=>e.code==='VIDEO_SELECTION_NOT_READY');
+    ready(f,'video');
+    f.raw.prepare("UPDATE official_channel_media_playback SET playback_status='awaiting_private_archive' WHERE media_id='video'").run();
+    await assert.rejects(select(f,'video'), e=>e.code==='VIDEO_SELECTION_NOT_READY');
+    f.raw.prepare("UPDATE official_channel_media_playback SET playback_status='public_preview_ready' WHERE media_id='video'").run();
+    await select(f,'video');
+    f.raw.prepare("UPDATE official_channel_media SET inclusion_status='included_private' WHERE id='video'").run();
+    await select(f,'video',1,'general',false);
+    assert.equal((await f.helpers.getCategoryMap(f.channel)).video.showOnChannel,false);
+  } finally { f.raw.close(); }
+});
+
+test('stale selection and concurrent shelf changes roll back without evictions or audits', async () => {
+  const f = await fixture();
+  try {
+    for (const id of ['s1','s2','s3','s4']) { ready(f,id); if(id!=='s4') await select(f,id); }
+    const auditCount = f.raw.prepare('SELECT count(*) AS n FROM channel_audit_events').get().n;
+    f.race(()=>f.raw.prepare("UPDATE official_channel_video_details SET version=version+1 WHERE media_id='s1'").run());
+    await assert.rejects(select(f,'s4'),e=>e.code==='VIDEO_VERSION_CONFLICT');
+    const map = await f.helpers.getCategoryMap(f.channel);
+    assert.equal(map.s4, undefined);
+    assert.equal(Object.values(map).filter(r=>r.showOnChannel).length,3);
+    assert.equal(f.raw.prepare('SELECT count(*) AS n FROM channel_audit_events').get().n,auditCount);
+    await assert.rejects(select(f,'s1',1),e=>e.code==='VIDEO_VERSION_CONFLICT');
+    f.race(()=>f.raw.prepare("UPDATE official_channel_media SET inclusion_status='included_private' WHERE id='s4'").run());
+    await assert.rejects(select(f,'s4'),e=>e.code==='VIDEO_VERSION_CONFLICT');
+    assert.equal((await f.helpers.getCategoryMap(f.channel)).s4,undefined);
+  } finally { f.raw.close(); }
+});
+
+test('eviction audit failure rolls back new selection and restores displaced film', async () => {
+  const f = await fixture();
+  try {
+    for (const id of ['a1','a2','a3','a4']) { ready(f,id); if(id!=='a4') await select(f,id); }
+    const before = await f.helpers.getCategoryMap(f.channel);
+    const auditCount = f.raw.prepare('SELECT count(*) AS n FROM channel_audit_events').get().n;
+    f.raw.exec("CREATE TRIGGER fail_eviction_audit BEFORE INSERT ON channel_audit_events WHEN NEW.action='channel_video.returned_to_library' BEGIN SELECT RAISE(ABORT,'audit unavailable'); END");
+    await assert.rejects(select(f,'a4'), /audit unavailable/);
+    assert.deepEqual(await f.helpers.getCategoryMap(f.channel),before);
+    assert.equal(f.raw.prepare('SELECT count(*) AS n FROM channel_audit_events').get().n,auditCount);
+  } finally { f.raw.close(); }
+});
+
+test('fresh GET is viewer scoped, returns default own private details and exact readiness', async () => {
+  const f = await fixture();
+  try {
+    const route = await load('app/api/brand-studio/channels/[slug]/official-media/[mediaId]/library/route.ts', {
+      ...f.deps, ...f.helpers,
+      requireBrandChannel: async (_request, slug, role) => {
+        assert.equal(slug,'pof-usa'); assert.equal(role,'brand_viewer');
+        return { channel: { id: f.channel } };
+      },
+    });
+    const get = id => route.GET(f.request,{params:Promise.resolve({slug:'pof-usa',mediaId:id})});
+    const fresh = await get('video');
+    assert.equal(fresh.headers.get('cache-control'),'private, no-store');
+    assert.deepEqual((await fresh.json()).videoDetails,{mediaId:'video',category:'general',version:0,showOnChannel:false,selectedAt:null,selectionReady:false});
+    ready(f,'video'); await select(f,'video',0,'instructional');
+    const selected = (await (await get('video')).json()).videoDetails;
+    assert.equal(selected.version,1); assert.equal(selected.showOnChannel,true); assert.equal(selected.selectionReady,true);
+    for(const id of ['foreign','image','absent']) {
+      await assert.rejects(f.helpers.getVideoDetails(f.channel,id),error=>error.code==='VIDEO_NOT_FOUND');
+    }
+    const denied = await load('app/api/brand-studio/channels/[slug]/official-media/[mediaId]/library/route.ts',{
+      requireBrandChannel: async()=>({response:new Response('Forbidden',{status:403})}),
+      getVideoDetails: ()=>{throw Error('should not read');},
+    });
+    assert.equal((await denied.GET(f.request,{params:Promise.resolve({slug:'other',mediaId:'video'})})).status,403);
+  } finally { f.raw.close(); }
+});

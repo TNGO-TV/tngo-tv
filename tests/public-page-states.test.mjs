@@ -17,7 +17,8 @@ async function load(file,deps={}) {
 const hooks={useEffect:React.useEffect,useState:React.useState,useRef:React.useRef,useCallback:React.useCallback,useMemo:React.useMemo};
 const {HomeMediaPlayer}=await load('app/home-media-player.tsx',hooks);
 const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
-const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,groupBrandFilms});
+const videoLibrary=await load('lib/domain/brand-video-library.ts');
+const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,groupBrandFilms,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
 const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,HomePhotoCredit:()=>null});
 const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});
@@ -184,4 +185,18 @@ test('Brand recovery distinguishes a temporary failure from an unavailable chann
   assert.doesNotMatch(html,/private fixture detail|stack|digest/);
   await checkLocalDestinations(html);
  }
+});
+
+test('brand library page is scoped to an approved brand and renders the full-library mode',async()=>{
+ const channel={name:'Approved Brand',slug:'approved-brand',channelPath:'/manufacturers/approved-brand',officialChannelDisclosure:'Official supplied content'};
+ const props={params:Promise.resolve({slug:'approved-brand'})};
+ const page=await load('app/manufacturers/[slug]/library/page.tsx',{React,Link:({children,...p})=>React.createElement('a',p,children),getVerifiedBrandChannel:async()=>channel,notFound:()=>{throw Error('not found')},OfficialMediaLibrary:p=>{assert.equal(p.view,'library');assert.equal(p.slug,channel.slug);assert.equal(p.disclosure,channel.officialChannelDisclosure);return React.createElement('section',null,'All approved films');}});
+ const html=renderToStaticMarkup(await page.default(props));assert.match(html,/Approved Brand video library/);assert.match(html,/href="\/manufacturers\/approved-brand"/);assert.equal((await page.generateMetadata(props)).alternates.canonical,'/manufacturers/approved-brand/library');
+ const missing=await load('app/manufacturers/[slug]/library/page.tsx',{React,getVerifiedBrandChannel:async()=>null,notFound:()=>{throw Error('not found')}});await assert.rejects(()=>missing.default(props),/not found/);assert.deepEqual(await missing.generateMetadata(props),{});
+});
+
+test('brand switcher retains the selected brand on its nested public library route',async()=>{
+ const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{React,Link:({children,...props})=>React.createElement('a',props,children),usePathname:()=>'/manufacturers/example/library'});
+ const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[{slug:'example',name:'Example',channelPath:'/manufacturers/example'}]}));
+ assert.match(html,/<option value="\/manufacturers\/example" selected="">Example<\/option>/);
 });

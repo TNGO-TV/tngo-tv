@@ -7,6 +7,7 @@ import { AppLifecycle } from "./install/app-lifecycle";
 import "./globals.css";
 import "./v11.css";
 import "./broadcast.css";
+import "./brand-typography.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tngo.tv"),

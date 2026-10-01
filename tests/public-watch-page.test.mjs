@@ -57,14 +57,15 @@ test('catalogue only emits permanent page links for signed-ready approved editor
 
 test('official library exposes an accessible permalink only when the server supplies eligibility',async()=>{
  const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
+ const videoLibrary=await load('lib/domain/brand-video-library.ts');
  for(const eligible of [true,false]){
   let stateIndex=0;
   const item={id:'film',title:'Approved film',description:'Approved synopsis',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'stream_hls',playbackEndpoint:'/api/v1/official-channel-media/film/playback',previewPlaybackPath:null,cardArtworkPath:null,watchPagePath:eligible?'/watch/films/film':null};
   const library={channel:{name:'Verified brand',disclosure:'Official disclosure'},counts:{videos:1,playableVideos:1,pendingVideos:0,images:0},items:[item]};
   const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{
-   groupBrandFilms,useState:initial=>[stateIndex++===3?library:initial,()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useRef:initial=>({current:initial}),
+   groupBrandFilms,...videoLibrary,useState:initial=>[stateIndex++===4?library:initial,()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useRef:initial=>({current:initial}),
   });
-  const html=renderToStaticMarkup(React.createElement(OfficialMediaLibrary,{slug:'verified-brand',brandName:'Verified brand',disclosure:'Official disclosure'}));
+  const html=renderToStaticMarkup(React.createElement(OfficialMediaLibrary,{view:'library',slug:'verified-brand',brandName:'Verified brand',disclosure:'Official disclosure'}));
   assert.equal(html.includes('href="/watch/films/film"'),eligible);
   if(eligible)assert.match(html,/aria-label="Open the film page for Approved film"/);
  }

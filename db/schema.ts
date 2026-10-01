@@ -3633,3 +3633,22 @@ export const channelPublicProfiles = sqliteTable("channel_public_profiles", {
  check("channel_public_profiles_version_check", sql`${table.version} >= 1`),
  check("channel_public_profiles_publication_check", sql`${table.status} <> 'published' OR (${table.publishedJson} IS NOT NULL AND ${table.publishedBy} IS NOT NULL AND ${table.publishedAt} IS NOT NULL AND ${table.publicationToken} IS NOT NULL)`),
 ]);
+
+
+export const officialChannelVideoDetails = sqliteTable("official_channel_video_details", {
+  mediaId: text("media_id").primaryKey().references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  channelId: text("channel_id").notNull().references(() => channels.id),
+  category: text("category", { enum: ["instructional", "product", "brand_story", "general"] }).notNull(),
+  showOnChannel: integer("show_on_channel", { mode: "boolean" }).notNull().default(false),
+  selectedAt: text("selected_at"),
+  version: integer("version").notNull().default(1),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  index("official_channel_video_details_channel_idx").on(table.organizationId, table.channelId),
+  check("official_channel_video_details_category_check", sql`${table.category} IN ('instructional','product','brand_story','general')`),
+  check("official_channel_video_details_selected_check", sql`${table.showOnChannel} IN (0,1)`),
+  check("official_channel_video_details_version_check", sql`${table.version} >= 1`),
+  check("official_channel_video_details_selected_at_check", sql`(${table.showOnChannel}=0 AND ${table.selectedAt} IS NULL) OR (${table.showOnChannel}=1 AND ${table.selectedAt} IS NOT NULL)`),
+]);

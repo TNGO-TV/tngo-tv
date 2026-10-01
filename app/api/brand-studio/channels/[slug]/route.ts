@@ -71,8 +71,11 @@ export async function GET(request: Request, context: RouteContext) {
       db
         .prepare(`
           SELECT ocm.id, ocm.title, ocm.media_kind AS mediaKind,
+                 COALESCE(video_details.category, 'general') AS videoCategory,
+                 COALESCE(video_details.show_on_channel, 0) AS showOnChannel,
+                 COALESCE(video_details.version, 0) AS videoCategoryVersion,
                  ocm.orientation, ocm.duration_ms / 1000.0 AS durationSeconds,
-                 ocm.release_status AS releaseStatus,
+                 ocm.release_status AS releaseStatus, ocm.public_approved_at AS publicApprovedAt,
                  omp.card_artwork_path AS artworkUrl,
                  ocmp.playback_status AS playbackStatus,
                  mpj.status AS processingStatus,
@@ -191,6 +194,9 @@ export async function GET(request: Request, context: RouteContext) {
                    ELSE 'validating'
                  END AS archiveStatus
           FROM official_channel_media ocm
+          LEFT JOIN official_channel_video_details video_details
+            ON video_details.media_id = ocm.id AND video_details.organization_id = ocm.organization_id
+           AND video_details.channel_id = ocm.channel_id
           LEFT JOIN official_channel_media_presentation omp ON omp.media_id = ocm.id
           LEFT JOIN official_channel_media_playback ocmp ON ocmp.media_id = ocm.id
           LEFT JOIN media_uploads mu

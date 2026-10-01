@@ -7,6 +7,7 @@ import ChannelAppearance from "./channel-appearance";
 import ChannelMediaUploader from "./brand-media-uploader";
 import BrandMediaRightsEditor from "./brand-media-rights-editor";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
+import { BrandVideoCategoryEditor } from "./brand-video-category";
 import BrandPublicProfile from "./brand-public-profile";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
@@ -76,6 +77,10 @@ type MediaRecord = {
   rightsDeclarationVersion?: number | null;
   directStream?: boolean | number | null;
   privatePlaybackReady?: boolean | number | null;
+  videoCategory?: string;
+  videoCategoryVersion?: number;
+  showOnChannel?: boolean | number;
+  publicApprovedAt?: string | null;
 };
 
 type SocialLinkRecord = {
@@ -837,6 +842,7 @@ export default function BrandStudioPage() {
         )}
 
         <section className="bsPanel bsLibrary" id="library">
+          {selectedChannelType === "manufacturer" && <div className="bsVideoShelfGuide"><h2>Your channel’s video sections</h2><p>Choose up to three Featured Videos and three Instructional Videos. A new fourth selection returns the oldest to your public library. Empty sections are hidden.</p></div>}
           <div className="bsPanelHead">
             <div><p>CHANNEL LIBRARY</p><h2>Know what is ready before you plan.</h2></div>
             <div className="bsLibraryHeadActions">
@@ -891,6 +897,7 @@ export default function BrandStudioPage() {
                           ? "Private playback is ready. Complete the remaining rights checks before distribution planning."
                           : "Cloudflare is preparing private playback. This status refreshes automatically."}</p>
                   </div>
+                  {isVideo && selectedChannelType === "manufacturer" && <BrandVideoCategoryEditor key={`${media.id}:${media.videoCategoryVersion ?? 0}`} channelSlug={selectedSlug} mediaId={media.id} category={media.videoCategory} version={media.videoCategoryVersion} showOnChannel={media.showOnChannel} canFeature={media.releaseStatus === "public_preview" && Boolean(media.publicApprovedAt) && ["stream_ready", "public_preview_ready"].includes(media.playbackStatus ?? "")} canEdit={canEdit} onSaved={() => loadChannel(selectedSlug)} />}
                   {canAdminister && Boolean(media.uploadId) && isVideo && (
                     <BrandMediaRightsEditor
                       media={media}
