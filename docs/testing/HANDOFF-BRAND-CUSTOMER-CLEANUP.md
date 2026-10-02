@@ -8,4 +8,4 @@ Validation: full cloud verifier passed (84 test files); 16 isolated browser obse
 
 Remaining launch work: featured-video curation and real playback acceptance remain from the preceding checkpoint. Existing public videos remain in their library; this change does not silently promote unselected items or activate paid access. No infrastructure, billing or provider changes.
 
-Publication receipt will be appended after deployment.
+Published successfully as v105 on 2026-10-02, source f21676bbf20b71c1654fcda059715de0aefa907c, existing public audience and environment revision 18 retained. Receipt: evidence/BRAND-CUSTOMER-CLEANUP/publication.json.
