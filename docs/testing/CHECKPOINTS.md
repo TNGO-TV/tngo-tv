@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Brand typography, photo labels and menu overlap
+
+Locally hosted Manrope, unlabelled photographs with retained alt text and a brand selector that scrolls normally. See [handoff](HANDOFF-BRAND-TYPE-MENU.md).
+
 ## Founding-brand presentation
 
 Shared artwork and identity treatment for the original four brands, readable logos/contact forms, founding labels and matching setup guide. Full verifier: 84 test files; 16 brand and four guide browser observations. Featured content curation remains. See [handoff](HANDOFF-FOUNDING-BRAND-PRESENTATION.md).

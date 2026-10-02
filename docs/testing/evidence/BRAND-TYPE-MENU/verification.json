@@ -1,0 +1,13 @@
+{
+  "command": "node scripts/cloud-verify.mjs",
+  "identity": "passed",
+  "typecheck": "passed",
+  "lint": "passed",
+  "productionBuild": "passed",
+  "testFiles": 84,
+  "passed": 84,
+  "failed": 0,
+  "browserObservations": 16,
+  "fontSource": "https://github.com/google/fonts/tree/main/ofl/manrope",
+  "license": "SIL Open Font License 1.1"
+}

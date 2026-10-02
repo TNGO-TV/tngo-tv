@@ -371,29 +371,10 @@
   aspect-ratio: 16 / 8.2;
 }
 
-.officialStillVisual::after {
-  background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.78));
-  content: "";
-  inset: 0;
-  position: absolute;
-}
-
 .officialStillGrid img {
   height: 100%;
   object-fit: cover;
   width: 100%;
-}
-
-.officialStillVisual > span {
-  bottom: 14px;
-  color: #fff;
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
-  font-size: 15px;
-  left: 15px;
-  letter-spacing: -0.03em;
-  position: absolute;
-  text-transform: uppercase;
-  z-index: 2;
 }
 
 .officialStillGrid article > p {

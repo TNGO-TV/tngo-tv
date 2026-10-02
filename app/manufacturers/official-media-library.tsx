@@ -404,7 +404,6 @@ export function OfficialMediaLibrary({
               <article className={index === 0 ? "officialStillLead" : ""} key={item.id}>
                 <div className="officialStillVisual">
                   {item.localPreviewPath && <img src={item.localPreviewPath} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} />}
-                  <span>{item.description || cleanTitle(item.title)}</span>
                 </div>
               </article>
             ))}
