@@ -1,0 +1,29 @@
+{
+  "version": 107,
+  "source": {
+    "commit_sha": "c2c9b1a637867ce6be25eeecc0fc095ce8b3ed02"
+  },
+  "archive": {
+    "archive_format": "tar",
+    "sediment_file_id": "file_00000000e0648208922f27e187f80673",
+    "content_hash": "sha256:213c69d8dfd34b5aa8f24bc527dcd59ea905f8ad4d30793330543d9335a4ec88",
+    "size_bytes": 63539200,
+    "file_count": 317
+  },
+  "deployment": {
+    "id": "appgdep_6ac011c1f8b8819183395bf550480a04",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "title": "TNGO TV",
+    "version_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_2432d7195e2881919353d025497618fb",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://tngo-tv.zenas-capetown.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "site---6a8c3d1418188191a3467d4d3b44d2b5",
+    "failure_message": null,
+    "env_set_revision": 18,
+    "updated_at": "2026-10-02T20:19:47.644367+00:00"
+  },
+  "authorization": "Owner explicitly approved deployment in this chat on 2026-10-02."
+}

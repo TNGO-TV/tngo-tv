@@ -2,7 +2,7 @@
 
 ## Brand journeys and native playback — 2 October 2026
 
-Real four-brand journeys identified and fixed native-player CORS failure. Full verifier: 84 test files pass. Candidate native playback restored; HLS provider CORS and approved permanent-page metadata remain launch gates. See [handoff](HANDOFF-CP-BRAND-JOURNEYS.md).
+Real four-brand journeys identified and fixed native-player CORS failure. Full verifier: 84 test files pass. Published v107 after explicit owner approval. Archon desktop buffering, HLS provider CORS and approved permanent-page metadata remain launch gates. See [handoff](HANDOFF-CP-BRAND-JOURNEYS.md).
 
 ## Build-only continuation — 2 October 2026
 

@@ -25,8 +25,8 @@ Removed the unnecessary `crossOrigin="anonymous"` attribute from the public libr
 
 ## Release and next work
 
-Not published. Automatic approval review rejected the supported production publishing workflow because the trusted transcript did not establish explicit deployment/publication authorization. Do not retry via another path. The validated change and evidence are local; live Site remains v106. Owner approval is required before resuming that workflow. No source push, saved Site version or deployment was performed in this checkpoint.
+Published as v107 on 2 October 2026 after the owner explicitly approved deployment in this chat. The supported Site workflow pushed and packaged validated source `c2c9b1a637867ce6be25eeecc0fc095ce8b3ed02`; native deployment returned `succeeded`, retaining environment revision 18 and public audience. Receipt: `evidence/BRAND-JOURNEYS/publication.json`. This supersedes the earlier authorization block. Deployment confirmation does not close the playback/editorial gates above; candidate-provider evidence was collected before publication, not as a fresh live-v107 acceptance run.
 
 Git author identity was absent; checkpoint uses a per-command Codex author identity, with no global Git configuration change. The final checkpoint commit contains this handoff and all listed evidence.
 
-Next bounded work: after explicit publication approval, publish this validated native-player improvement through the supported workflow; preserve open Archon desktop and HLS provider delivery issues for required-browser acceptance. Complete approved editorial metadata/permanent-page journeys through the existing review flow. Retain the separate brand enquiry delivery checkpoint. Keep Stripe test-only and all imports private by default.
+Next bounded work: resolve open Archon desktop and HLS provider delivery issues for required-browser acceptance. Complete approved editorial metadata/permanent-page journeys through the existing review flow. Retain the separate brand enquiry delivery checkpoint. Keep Stripe test-only and all imports private by default.
