@@ -1,0 +1,34 @@
+{
+  "version": {
+    "id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_730923ee2b648191a2dc94abbe82740c",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "version_number": 102,
+    "source": {
+      "commit_sha": "548bc937f3dc35751e89de64fdd378a8b632cec5"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_000000001a9c8208bfed88999170cac8",
+      "content_hash": "sha256:3ed84c8a0a1b37994ac9a77447cbee3cd898c8a4142a2cbdc77757fbc0e0328b",
+      "size_bytes": 63344640,
+      "file_count": 315
+    },
+    "screenshot_url": null,
+    "deployment_id": null
+  },
+  "deployment": {
+    "id": "appgdep_6abf8550266881918c5018ff5d81519b",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "title": "TNGO TV",
+    "version_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_730923ee2b648191a2dc94abbe82740c",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://tngo-tv.zenas-capetown.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "site---6a8c3d1418188191a3467d4d3b44d2b5",
+    "failure_message": null,
+    "env_set_revision": 18,
+    "updated_at": "2026-10-02T10:20:39.732011+00:00"
+  }
+}

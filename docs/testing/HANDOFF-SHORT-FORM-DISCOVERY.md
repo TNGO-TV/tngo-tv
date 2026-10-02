@@ -1,6 +1,8 @@
 # Launch preparation: short-form discovery and selection readiness
 
-Continues livev101. Owner explicitly asked for production launch preparation, not a demonstration site. Two fresh helpers implemented the discovery interface and independently audited/fixed publishing readiness; Central integrated API, queries, indexes, Studio and release.
+Continues live v101. Owner explicitly asked for production launch preparation, not a demonstration site. Two fresh helpers implemented the discovery interface and independently audited/fixed publishing readiness; Central integrated API, queries, indexes, Studio and release.
+
+Publication completed: v102, source commit `548bc937f3dc35751e89de64fdd378a8b632cec5`, succeeded on 2026-10-02. Exact saved-version and deployment identifiers are recorded in `evidence/SHORT-FORM-DISCOVERY/deployment.json`. The pre-release public catalogue reported 35 published/playable videos across four brands and zero eligible short-form videos; this is catalogue readiness, not end-to-end playback acceptance.
 
 Delivered: /watch/short-form reads real approved database records across brands, with channel filtering, stable cursor pagination and a24-item page size. It uses permanent approved film links. Watch links to discovery and the portrait viewer links back. No invented films, metrics, likes or customer records. No public feature name was chosen.
 

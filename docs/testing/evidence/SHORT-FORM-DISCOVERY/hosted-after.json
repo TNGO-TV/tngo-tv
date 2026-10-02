@@ -1,0 +1,30 @@
+[
+  {
+    "url": "https://tngo.tv/watch/short-form",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://tngo.tv/api/v1/short-form-videos",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [],
+      "nextCursor": null
+    }
+  },
+  {
+    "url": "https://tngo-tv.zenas-capetown.chatgpt.site/watch/short-form",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://tngo-tv.zenas-capetown.chatgpt.site/api/v1/short-form-videos",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [],
+      "nextCursor": null
+    }
+  }
+]
