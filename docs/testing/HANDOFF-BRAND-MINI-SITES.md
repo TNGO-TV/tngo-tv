@@ -15,4 +15,4 @@ Validation: cloud-verify identity/type/lint/build and all 84 test files passed. 
 Company facts: Grayboe https://www.grayboe.com/pages/the-company and /pages/about-us; Hardy https://www.hardyrifle.com/about-us; POF https://www.pof-usa.com/ and /in-loving-memory/; Archon https://archonfirearms.com/ .
 Social sources: Grayboe and Hardy official homepage HTML; POF official publication https://www.pof-usa.com/wp-content/uploads/2023/05/OWNMAN-PSG-22.pdf lists POFUSA Instagram/Facebook/YouTube; Archon company LinkedIn https://www.linkedin.com/company/archonfireamrs links its official website. No inferred Archon Instagram handle. Original-brand social destinations are explicit source-curated config; published profiles use managed social links.
 
-Publication receipt pending.
+Published successfully as v106 on 2026-10-02, source 5b9a5a862707f555974c3c2ffebcd9af293de7fc. Existing public audience and environment revision 18 retained. Receipt: evidence/BRAND-MINI-SITES/publication.json.
