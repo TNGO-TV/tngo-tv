@@ -1,0 +1,117 @@
+{
+  "scope": "Actual shared page, Hardy wrapper, selector and CSS. Brand configuration from repository; official media from read-only public API snapshots collected 2026-10-02. Browser requests intercepted locally; no messages sent or media played or published.",
+  "results": [
+    {
+      "width": 320,
+      "slug": "hardy-rifles",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 320,
+      "slug": "pof-usa",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 320,
+      "slug": "archon-firearms",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 320,
+      "slug": "grayboe-rifle-stocks",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "slug": "hardy-rifles",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "slug": "pof-usa",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "slug": "archon-firearms",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "slug": "grayboe-rifle-stocks",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "slug": "hardy-rifles",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "slug": "pof-usa",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "slug": "archon-firearms",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "slug": "grayboe-rifle-stocks",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "slug": "hardy-rifles",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "slug": "pof-usa",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "slug": "archon-firearms",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "slug": "grayboe-rifle-stocks",
+      "standardTemplate": true,
+      "anchors": true,
+      "noOverflow": true
+    }
+  ]
+}

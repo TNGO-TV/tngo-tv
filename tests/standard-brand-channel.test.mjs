@@ -11,7 +11,7 @@ async function load(file, deps={}) {
  const js=ts.transpileModule(`const {${Object.keys(globalThis[key]).join(',')}}=globalThis[${JSON.stringify(key)}];\n${body}`,{fileName:file,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React}}).outputText;
  try { return await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64')); } finally {delete globalThis[key];}
 }
-const {launchManufacturerChannels}=await load('lib/domain/manufacturer-channels.ts');
+const {launchManufacturerChannels,launchManufacturerById}=await load('lib/domain/manufacturer-channels.ts');
 const configured=Array.from({length:30},(_,i)=>({...launchManufacturerChannels[i%4],id:`brand-${i}`,slug:`brand-${i}`,name:`Brand ${i}`,channelPath:`/manufacturers/brand-${i}`}));
 test('verified catalogue binds thirty configured brands and excludes unverified/disclosure-mismatched rows',async()=>{
  let query, bindings;
@@ -23,11 +23,11 @@ test('verified catalogue binds thirty configured brands and excludes unverified/
 });
 test('all thirty brands render one layout with safe contact projection and relationship disclosures',async()=>{
  const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{
-  getVerifiedFoundingBrandChannels:async()=>configured,notFound(){throw Error('not found');},
+  launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>[...configured,...launchManufacturerChannels],notFound(){throw Error('not found');},
   OfficialMediaLibrary:({slug})=>React.createElement('section',{'data-films':slug}),BrandSocialLinks:()=>null,
   BrandContactForm:({recipients})=>{assert.ok(recipients.every(r=>!('email'in r)));return React.createElement('form',{'data-contact':true});}
  });
- for(const brand of configured){const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));assert.match(html,/class="officialChannelPage"/);assert.ok(html.includes(brand.name));assert.match(html,/channel sections/);assert.match(html,/id="official-films"/);assert.match(html,/id="contact-the-brand"/);if(brand.relationshipDisclosure)assert.ok(html.includes('Material relationship'));assert.doesNotMatch(html,/hardyHero|officialLogoSurface-brand/);}
+ for(const brand of [...configured,...launchManufacturerChannels]){const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));assert.match(html,/class="officialChannelPage"/);assert.ok(html.includes(brand.name));assert.match(html,/channel sections/);assert.equal(html.includes('class="brandChannelFounder"'),Boolean(launchManufacturerById(brand.id)));assert.match(html,/id="official-films"/);assert.match(html,/id="contact-the-brand"/);if(brand.relationshipDisclosure)assert.ok(html.includes('Material relationship'));assert.doesNotMatch(html,/hardyHero|officialLogoSurface-brand/);}
  await assert.rejects(()=>Page({params:Promise.resolve({slug:'unknown'})}),/not found/);
 });
 test('guide dimensions and safe areas come from the enforced artwork specification',async()=>{

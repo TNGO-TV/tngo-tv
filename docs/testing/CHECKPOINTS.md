@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Founding-brand presentation
+
+Shared artwork and identity treatment for the original four brands, readable logos/contact forms, founding labels and matching setup guide. Full verifier: 84 test files; 16 brand and four guide browser observations. Featured content curation remains. See [handoff](HANDOFF-FOUNDING-BRAND-PRESENTATION.md).
+
 ## Launch short-form discovery and publishing readiness
 
 Database-backed discovery, pagination and review gates that prevent invisible replacement selections. See [discovery handoff](HANDOFF-SHORT-FORM-DISCOVERY.md).

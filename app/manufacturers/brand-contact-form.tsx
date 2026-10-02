@@ -71,16 +71,16 @@ export function BrandContactForm({
     <section className="brandContact" aria-labelledby={`${id}-heading`}>
       <div className="brandContactIntro">
         <p>CONTACT THE OFFICIAL CHANNEL</p>
-        <h2 id={`${id}-heading`}>Interested in {brandName}?</h2>
+        <h2 id={`${id}-heading`}>Contact {brandName}</h2>
         <p className="brandContactLead">
-          Send a secure enquiry from this channel. TNGO records the message for accountable routing to the official brand team.
+          Ask about products, support or working with the brand. Your enquiry is saved for the TNGO team to route.
         </p>
         <div className="brandContactRoute">
           <span>SECURE TNGO ENQUIRY</span>
-          <strong>One form. One receipt. The correct official channel.</strong>
+          <strong>Your enquiry stays private.</strong>
           <small>Your contact details are visible only inside TNGO Operations and are never published.</small>
         </div>
-        <a href={officialContactUrl} target="_blank" rel="noreferrer">Open {brandName}’s official contact page ↗</a>
+        <a href={officialContactUrl} target="_blank" rel="noreferrer">Visit {brandName}’s contact page</a>
       </div>
 
       <form className="brandContactForm" onSubmit={submitEnquiry}>

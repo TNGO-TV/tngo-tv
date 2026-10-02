@@ -26,7 +26,7 @@ export default function BrandChannelGuide() {
       </div>
       <div className="setupChannelPreview" role="img" aria-label="Standard channel layout: banner, logo and name, films, then about and contact. Illustrative layout only.">
         <div className="setupPreviewTop"><span>YOUR CHANNEL</span><span>STANDARD LAYOUT / 01</span></div>
-        <div className="setupPreviewBanner"><span className="setupPreviewLabel">01 / Brand banner</span><div className="setupPreviewIdentity"><span>LOGO</span><div><b>Your brand name</b><small>Official brand channel</small></div></div></div>
+        <div className="setupPreviewBanner"><span className="setupPreviewLabel">01 / Brand banner</span></div><div className="setupPreviewIdentity"><span>LOGO</span><div><b>Your brand name</b><small>Official brand channel</small></div></div>
         <div className="setupPreviewFilms"><span className="setupPreviewLabel">02 / Films & photographs</span><div><i /><i /><i /></div></div>
         <div className="setupPreviewFooter"><span>03 / About & contact</span><span aria-hidden="true">↗</span></div>
         <p>Same structure for every brand. Built for every screen.</p>

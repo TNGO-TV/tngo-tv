@@ -52,7 +52,7 @@ test('Homepage hero omits section links when their target is disabled and preser
 
 const Link = ({children,...props}) => React.createElement('a',props,children);
 const {DiscoveryFilter} = await load('app/discovery-filter.tsx',hooks);
-const {launchManufacturerChannels} = await load('lib/domain/manufacturer-channels.ts');
+const {launchManufacturerChannels,launchManufacturerById} = await load('lib/domain/manufacturer-channels.ts');
 async function directory(channels,failed=false) {
  const {default:Page}=await load('app/manufacturers/page.tsx',{Link,DiscoveryFilter,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
  return renderToStaticMarkup(await Page());
@@ -77,7 +77,7 @@ test('Brand directory populated catalogue retains searchable official destinatio
 });
 test('Brand channel page and metadata resolve eligible channels and preserve anchored navigation',async()=>{
  const brand=launchManufacturerChannels.find(c=>c.slug==='archon-firearms');
- const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');},OfficialMediaLibrary,BrandSocialLinks:()=>null,BrandContactForm:()=>null});
+ const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');},OfficialMediaLibrary,BrandSocialLinks:()=>null,BrandContactForm:()=>null});
  const args={params:Promise.resolve({slug:brand.slug})};
  const html=renderToStaticMarkup(await Page(args));
  assert.ok(html.includes(brand.officialChannelDisclosure));
@@ -89,7 +89,7 @@ test('Brand channel page and metadata resolve eligible channels and preserve anc
 });
 test('Brand lookup outage propagates to the error boundary instead of becoming a false not-found',async()=>{
  const failure=Error('Isolated catalogue outage');
- const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{getVerifiedFoundingBrandChannels:async()=>{throw failure;},notFound:()=>{throw Error('NOT_FOUND');}});
+ const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>{throw failure;},notFound:()=>{throw Error('NOT_FOUND');}});
  const args={params:Promise.resolve({slug:'archon-firearms'})};
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);

@@ -263,7 +263,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(globals, /min-height:44px/);
   assert.match(libraryStyles, /\.officialFilmSectionHead[\s\S]*?position:\s*static/);
   assert.match(libraryStyles, /\.officialPlayerHead[\s\S]*?position:\s*static/);
-  assert.match(genericPage, /Contact the brand/);
+  assert.match(genericPage, /href="#contact-the-brand"/);
   assert.match(hardyStyles, /grid-template-columns:repeat\(4,1fr\)/);
 });
 

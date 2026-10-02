@@ -86,7 +86,7 @@ export const launchManufacturerChannels = [
       ],
     },
     logo: {
-      card: "/brands/archon/archon-black-back-v4.png",
+      card: "/brands/archon/archon-wordmark-white-transparent.png",
       compact: "/brands/archon/archon-black-back-v3.png",
       hero: "/brands/archon/archon-wordmark-white-transparent.png",
       alt: "Archon Firearms official logo",

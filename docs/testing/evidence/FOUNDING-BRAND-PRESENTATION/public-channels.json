@@ -1,0 +1,80 @@
+{
+  "channels": [
+    {
+      "slug": "pof-usa",
+      "name": "POF USA",
+      "description": "POF USA\u2019s official channel for product education, familiarisation, maintenance and company programming.",
+      "officialChannelDisclosure": "From POF USA\u2019s official channel.",
+      "channelPath": "/manufacturers/pof-usa",
+      "hero": {
+        "image": "/brands/pof/media/pof-rifle-mountain-rock.webp",
+        "alt": "POF USA rifle displayed on mountain rock",
+        "position": "center 58%"
+      },
+      "logo": {
+        "card": "/brands/pof/pof-horizontal-black.png",
+        "compact": "/brands/pof/pof-compact.png",
+        "hero": "/brands/pof/pof-horizontal-white.png",
+        "alt": "POF USA official logo",
+        "surface": "light"
+      }
+    },
+    {
+      "slug": "hardy-rifles",
+      "name": "Hardy Rifles",
+      "description": "Hardy Rifles\u2019 official channel for product films, owner education, engineering explainers and stories from the field.",
+      "officialChannelDisclosure": "From Hardy Rifles\u2019 official channel.",
+      "channelPath": "/manufacturers/hardy-rifles",
+      "hero": {
+        "image": "/hardy/carbon-hunter-hero.webp",
+        "alt": "Hardy Carbon Hunter rifle in a dark studio setting",
+        "position": "center 52%"
+      },
+      "logo": {
+        "card": "/hardy/hardy-logo-black.png",
+        "compact": "/hardy/hardy-logo-black.png",
+        "hero": "/hardy/hardy-logo-white.png",
+        "alt": "Hardy No Compromise emblem",
+        "surface": "light"
+      }
+    },
+    {
+      "slug": "archon-firearms",
+      "name": "Archon Firearms",
+      "description": "Archon Firearms\u2019 official channel for product education, familiarisation, maintenance and company programming.",
+      "officialChannelDisclosure": "From Archon Firearms\u2019 official channel.",
+      "channelPath": "/manufacturers/archon-firearms",
+      "hero": {
+        "image": "/brands/archon/media/archon-pistol-lineup-red.webp",
+        "alt": "Archon Firearms pistol lineup on a deep red background",
+        "position": "center"
+      },
+      "logo": {
+        "card": "/brands/archon/archon-black-back-v4.png",
+        "compact": "/brands/archon/archon-black-back-v3.png",
+        "hero": "/brands/archon/archon-wordmark-white-transparent.png",
+        "alt": "Archon Firearms official logo",
+        "surface": "dark"
+      }
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "name": "Grayboe Rifle Stocks",
+      "description": "Grayboe Rifle Stocks\u2019 official channel for stock education, product journeys, fitment guidance and stories from the field.",
+      "officialChannelDisclosure": "From Grayboe Rifle Stocks\u2019 official channel.",
+      "channelPath": "/manufacturers/grayboe-rifle-stocks",
+      "hero": {
+        "image": "/brands/grayboe/media/grayboe-phoenix-2-mountains.webp",
+        "alt": "Grayboe rifle stock and rifle overlooking mountain country",
+        "position": "center 54%"
+      },
+      "logo": {
+        "card": "/brands/grayboe/grayboe-wordmark-black.png",
+        "compact": "/brands/grayboe/grayboe-wordmark-black.png",
+        "hero": "/brands/grayboe/grayboe-wordmark-white.png",
+        "alt": "Grayboe official wordmark",
+        "surface": "light"
+      }
+    }
+  ]
+}
