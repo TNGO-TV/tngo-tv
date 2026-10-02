@@ -27,7 +27,7 @@ test('all thirty brands render one layout with safe contact projection and relat
   OfficialMediaLibrary:({slug})=>React.createElement('section',{'data-films':slug}),BrandSocialLinks:()=>null,
   BrandContactForm:({recipients})=>{assert.ok(recipients.every(r=>!('email'in r)));return React.createElement('form',{'data-contact':true});}
  });
- for(const brand of [...configured,...launchManufacturerChannels]){const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));assert.match(html,/class="officialChannelPage"/);assert.ok(html.includes(brand.name));assert.match(html,/channel sections/);assert.equal(html.includes('class="brandChannelFounder"'),Boolean(launchManufacturerById(brand.id)));assert.match(html,/id="official-films"/);assert.match(html,/id="contact-the-brand"/);if(brand.relationshipDisclosure)assert.ok(html.includes('Material relationship'));assert.doesNotMatch(html,/hardyHero|officialLogoSurface-brand/);}
+ for(const brand of [...configured,...launchManufacturerChannels]){const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));assert.match(html,/class="officialChannelPage"/);assert.ok(html.includes(brand.name));assert.match(html,/channel sections/);assert.doesNotMatch(html,/brandChannelFounder|brandChannelVerified|brandChannelDescription/);assert.match(html,/id="official-films"/);assert.match(html,/id="contact-the-brand"/);if(brand.relationshipDisclosure)assert.ok(html.includes('Material relationship'));assert.doesNotMatch(html,/hardyHero|officialLogoSurface-brand/);}
  await assert.rejects(()=>Page({params:Promise.resolve({slug:'unknown'})}),/not found/);
 });
 test('guide dimensions and safe areas come from the enforced artwork specification',async()=>{

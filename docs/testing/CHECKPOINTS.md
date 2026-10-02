@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Customer-facing brand cleanup
+
+Unified banners, compact identity and contact, removed decorative badges and filler. See [handoff](HANDOFF-BRAND-CUSTOMER-CLEANUP.md).
+
 ## Brand typography, photo labels and menu overlap
 
 Locally hosted Manrope, unlabelled photographs with retained alt text and a brand selector that scrolls normally. See [handoff](HANDOFF-BRAND-TYPE-MENU.md).

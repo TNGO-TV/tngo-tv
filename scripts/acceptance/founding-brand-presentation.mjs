@@ -36,9 +36,9 @@ try{for(const width of [320,390,768,1440]){
   const missing=await page.locator('.officialChannelSections a,.brandChannelActions a[href^="#"]').evaluateAll(links=>links.filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash));assert.deepEqual(missing,[]);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.locator('.officialLibraryArchiveLink').waitFor();
-  assert.equal(await page.locator('.brandChannelFounder').innerText(),'Founding brand');
+  assert.equal(await page.locator('.brandChannelFounder,.brandChannelVerified,.brandChannelDescription,.brandContactRoute').count(),0);
   assert.equal(await page.locator('.brandChannelActions a').last().getAttribute('href'),'/manufacturers/'+slug+'/library');
-  assert.equal(await page.locator('.brandChannelArtwork img').evaluate(el=>getComputedStyle(el).objectFit),'contain');
+  assert.equal(await page.locator('.brandChannelArtwork img').evaluate(el=>getComputedStyle(el).objectFit),'cover');
   await page.waitForFunction(()=>[...document.querySelectorAll('.brandChannelMasthead img')].every(img=>img.complete&&img.naturalWidth>0));
   const overlap=await page.evaluate(()=>{const a=document.querySelector('.brandChannelArtwork').getBoundingClientRect(),b=document.querySelector('.brandChannelIdentity').getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top});assert.equal(overlap,false);
   assert.equal(await page.locator('.brandChannelTitle').evaluate(el=>getComputedStyle(el).fontFamily),'Manrope, Arial, Helvetica, sans-serif');
@@ -60,6 +60,10 @@ try{for(const width of [320,390,768,1440]){
   assert.ok(await page.locator('.brandChannelSwitcher').evaluate(el=>el.getBoundingClientRect().bottom<=0));
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.waitForFunction(()=>scrollY===0);
+  const banner=await page.locator('.brandChannelArtwork').boundingBox();assert.ok(Math.abs(banner.width/banner.height-(width<=600?16/9:3))<0.02);
+  await page.locator('.brandContactDetails summary').click();assert.ok(await page.getByRole('textbox',{name:'Your name',exact:true}).isVisible());await page.locator('.brandContactDetails summary').click();
+  await page.evaluate(()=>window.scrollTo(0,0));
+  if(width===390||width===1440)await page.locator('.brandChannelMasthead').screenshot({path:resolve(evidence,`${slug}-${width}-masthead.png`)});
   if(width===390||width===1440)await page.screenshot({path:resolve(evidence,`${slug}-${width}.png`),fullPage:true});
   results.push({width,slug,standardTemplate:true,anchors:true,noOverflow:true,fontLoaded:true,photoLabelsRemoved:true,selectorScrollsAway:true,menuEscape:true});
  }

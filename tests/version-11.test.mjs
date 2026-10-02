@@ -420,7 +420,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(contactForm, /name="enquiryRoute"/);
   assert.match(contactForm, /name="consentConfirmed"/);
   assert.match(contactForm, /aria-live="polite"/);
-  assert.match(contactForm, /TNGO does not publish your message or add you to a marketing list/);
+  assert.match(contactForm, /Allow TNGO to store this enquiry and pass it to/);
   assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
 });
 

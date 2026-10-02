@@ -4,7 +4,8 @@ await runPublicFramework('FINISH-PUBLIC-enquiry',async({contextFor,check})=>{
   const {context,page,visit}=await contextFor(width);const requests=[];let pending;
   await page.route('**/api/v1/channels/hardy-rifles/contact-enquiries',route=>{requests.push({body:route.request().postDataJSON(),key:route.request().headers()['idempotency-key']});pending=route;});
   await visit('/manufacturers/hardy-rifles#hardy-contact');
-  const form=page.locator('.brandContactForm'),submit=form.getByRole('button',{name:/Submit for routing/});
+  await page.locator('.brandContactDetails summary').click();
+  const form=page.locator('.brandContactForm'),submit=form.getByRole('button',{name:/Send enquiry/});
   await submit.click();check(`${width}: empty native validation sends nothing and identifies name`,requests.length===0&&await form.locator('[name=name]').evaluate(el=>el===document.activeElement&&!el.validity.valid));
   await form.getByLabel('Your name',{exact:true}).fill('Public fixture');await form.getByLabel('Your email',{exact:true}).fill('invalid');await submit.click();
   check(`${width}: invalid email remains local`,requests.length===0&&await form.locator('[name=replyEmail]').evaluate(el=>el.validity.typeMismatch));

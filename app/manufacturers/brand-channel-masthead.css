@@ -1,58 +1,36 @@
-/* One channel layout for founding and future brands. Artwork is never covered by copy. */
-.brandChannelMasthead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  background: #101311;
-  border-bottom: 1px solid #343a35;
-}
-.brandChannelArtwork {
-  grid-column: 2;
-  grid-row: 1;
-  display: grid;
-  align-items: center;
-  background: #080a09;
-  min-width: 0;
-}
-.brandChannelArtwork picture { display: block; width: 100%; }
-.brandChannelArtwork img {
-  display: block;
-  width: 100%;
-  height: clamp(340px, 34vw, 510px);
-  object-fit: contain;
-}
-.brandChannelIdentity {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
-  min-width: 0;
-  padding: 40px clamp(24px, 4vw, 64px);
-}
-.brandChannelLogo { display: flex; align-items: center; width: 220px; max-width: 100%; height: 80px; padding: 12px 16px; border-radius: 4px; margin-bottom: 28px; }
+/* Fixed geometry shared by every brand; identity remains outside the photograph. */
+.brandChannelMasthead { background: #101311; border-bottom: 1px solid #343a35; }
+.brandChannelArtwork { width: 100%; aspect-ratio: 3 / 1; overflow: hidden; background: #080a09; }
+.brandChannelArtwork picture { display: block; width: 100%; height: 100%; }
+.brandChannelArtwork img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
+.brandChannelIdentity { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 28px 6vw; }
+.brandChannelLogo { display: flex; align-items: center; width: 180px; height: 64px; padding: 12px 16px; border-radius: 4px; box-sizing: border-box; }
 .brandChannelLogo--light { background: #f4f3ef; }
 .brandChannelLogo--dark { background: #080a09; border: 1px solid #343a35; }
-.brandChannelLogo img { max-width: 220px; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-.brandChannelCredentials { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
-.brandChannelVerified { color: #c4cdc5; font-size: 13px; }
-.brandChannelVerified > span { color: #d8ff55; margin-right: 4px; }
-.brandChannelFounder { color: #ead6a5; font-size: 13px; border-left: 1px solid #50564e; padding-left: 16px; }
-body .officialChannelPage .brandChannelTitle { font-size: clamp(30px, 3vw, 46px); margin: 14px 0; line-height: 1.1; overflow-wrap: anywhere; }
-.brandChannelDescription { color: #bfc6bf; font-size: 16px; line-height: 1.65; margin: 0; max-width: 44ch; }
-.brandChannelActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.brandChannelLogo img { width: 100%; height: 100%; object-fit: contain; }
+body .officialChannelPage.officialChannelPage h1.brandChannelTitle { font-size: clamp(24px, 2.4vw, 36px); margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.brandChannelActions { display: flex; flex-wrap: wrap; gap: 10px; }
 .brandChannelActions a { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid #525c53; border-radius: 4px; padding: 10px 16px; color: #f4f4ef; font-size: 14px; font-weight: 600; text-decoration: none; }
 .brandChannelActions a:first-child { background: #e84c35; border-color: #e84c35; color: #fff; }
 .brandChannelActions a:hover { border-color: #eeeae1; }
 .brandChannelActions a:focus-visible { outline: 3px solid #d8ff55; outline-offset: 4px; }
-body .officialChannelPage .officialEditorialSeparation p { font-size: 16px; color: #bfc6bf; }
-.officialChannelPage .officialEditorialSeparation > span { font-size: 12px; color: #bfc6bf; letter-spacing: .08em; }
+body .officialChannelPage .officialEditorialSeparation { padding: 24px 6vw; }
+body .officialChannelPage.officialChannelPage .officialEditorialSeparation h2 { font-size: 18px; margin: 0 0 12px; }
+body .officialChannelPage .officialEditorialSeparation p { font-size: 13px; color: #bfc6bf; line-height: 1.6; }
 .officialChannelPage .officialFooter small { font-size: 12px; }
-@media (max-width: 760px) {
-  .brandChannelMasthead { grid-template-columns: minmax(0, 1fr); }
-  .brandChannelArtwork { grid-column: 1; grid-row: 1; }
-  .brandChannelArtwork img { height: clamp(230px, 65vw, 380px); }
-  .brandChannelIdentity { grid-column: 1; grid-row: 2; padding: 24px; }
-  .brandChannelLogo { height: 64px; width: 190px; margin-bottom: 18px; }
-  .brandChannelLogo img { max-width: 180px; }
-  .brandChannelActions { margin-top: 20px; }
+.officialChannelPage .officialLibraryArchiveLink { padding: 0; border: 0; background: none; margin: 0 0 32px; }
+.officialChannelPage .officialLibraryArchiveLink a { background: none; color: #eceee9; border: 1px solid #525c53; border-radius: 4px; padding: 12px 16px; font-size: 14px; }
+.brandContactDetails { align-self: start; }
+.brandContactDetails summary { cursor: pointer; padding: 16px 0; font-weight: 600; font-size: 16px; }
+.brandContactDetails .brandContactForm { margin-top: 16px; }
+@media (max-width: 1000px) {
+  .brandChannelIdentity { grid-template-columns: 160px minmax(0, 1fr); gap: 20px; }
+  .brandChannelLogo { width: 160px; }
+  .brandChannelActions { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .brandChannelArtwork { aspect-ratio: 16 / 9; }
+  .brandChannelIdentity { grid-template-columns: minmax(0, 1fr); padding: 24px; gap: 18px; }
 }
 
 /* The enquiry area follows the same readable type scale as the channel. */
@@ -64,3 +42,12 @@ body .officialChannelPage .officialEditorialSeparation p { font-size: 16px; colo
 .officialChannelPage .brandContactForm :is(input, select, textarea) { font-size: 16px; }
 .officialChannelPage .brandContactRoute :is(span, small),
 .officialChannelPage .brandContactForm small { font-size: 12px; letter-spacing: 0; }
+
+/* Photographs form a single gallery without an empty heading column. */
+.officialChannelPage .officialStillSection { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.officialChannelPage .officialStillIntro { position: static; }
+.officialChannelPage .officialStillGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.officialChannelPage .officialStillGrid article.officialStillLead { grid-column: auto; }
+.officialChannelPage .officialStillGrid article .officialStillVisual { aspect-ratio: 4 / 3; }
+@media (max-width: 1000px) { .officialChannelPage .officialStillGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .officialChannelPage .officialStillGrid { grid-template-columns: minmax(0, 1fr); } }

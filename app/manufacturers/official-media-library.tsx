@@ -313,7 +313,6 @@ export function OfficialMediaLibrary({
     <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
       <div className="officialLibraryHead">
         <div>
-          <p>{brandName}</p>
           <h2 id={`${slug}-library-heading`}>Videos</h2>
         </div>
         <div className="officialLibraryCount" aria-label="Official channel media totals">
@@ -336,7 +335,7 @@ export function OfficialMediaLibrary({
       <ShortFormRail items={view === "channel" ? shelves.shortForm : filteredShortFormVideos} brandName={brandName} />
       {videoSections.map(({section, items, kind}, sectionIndex) => (
         <section className="officialFilmSection" id={kind === "library" ? sectionId(section) : `${slug}-${kind}-videos`} key={`${kind}-${section}`}>
-          {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2><p>{browseAll ? "Every published video, including current channel selections and earlier releases." : "Search and filter across this brand’s published videos."}</p></div>}
+          {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2></div>}
           <header className="officialFilmSectionHead">
             <div><span>{String(sectionIndex + 1).padStart(2, "0")}</span><h2>{section}</h2></div>
             <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"}</p>
@@ -391,13 +390,11 @@ export function OfficialMediaLibrary({
         </section>
       ))}
 
-      {view === "channel" && library && videos.length > 0 && <div className="officialLibraryArchiveLink"><div><h2>Video library</h2><p>All published videos from {brandName}, including earlier releases.</p></div><a href={`/manufacturers/${encodeURIComponent(slug)}/library`}>Browse all {videos.length} videos <span aria-hidden="true">→</span></a></div>}
+      {view === "channel" && library && videos.length > 0 && <div className="officialLibraryArchiveLink"><a href={`/manufacturers/${encodeURIComponent(slug)}/library`}>View video library <span aria-hidden="true">→</span></a></div>}
       {view === "channel" && images.length > 0 && (
         <section className="officialStillSection">
           <div className="officialStillIntro">
-            <p>{brandName}</p>
-            <h2>Photographs</h2>
-            <span>Authentic photography supplied by {brandName}, selected for this channel.</span>
+              <h2>Photographs</h2>
           </div>
           <div className="officialStillGrid">
             {images.map((item, index) => (

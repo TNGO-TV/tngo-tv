@@ -41,6 +41,7 @@ export default function BrandChannelGuide() {
     </section>
 
     <section className="setupSection" id="artwork">
+      <p>Banners display at 3:1 on desktop and 16:9 on mobile. Images fill the frame and are cropped centrally; keep the subject inside that crop. Logos and brand names sit below the banner.</p>
       <div className="setupSectionHeading"><p className="setupEyebrow">02 / YOUR ARTWORK KIT</p><h2>Three files. One recognisable channel.</h2><p>Start with these required assets. Upload them in Appearance with a short description of what each image shows.</p></div>
       <div className="setupArtworkCards">{CHANNEL_ARTWORK_SPECS.filter(spec => spec.required).map(spec => <article className="setupAsset" key={spec.slot}>
         <div className={`setupAssetCanvas setupAssetCanvas-${spec.slot}`} aria-hidden="true"><div style={{ aspectRatio: `${spec.width} / ${spec.height}` }}><span style={{ width: `${spec.safeWidth / spec.width * 100}%`, height: `${spec.safeHeight / spec.height * 100}%` }}>{spec.slot === "logo_on_light" ? "YOUR LOGO" : "SAFE AREA"}</span></div></div>

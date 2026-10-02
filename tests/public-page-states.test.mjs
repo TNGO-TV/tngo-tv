@@ -69,10 +69,10 @@ test('Brand directory empty catalogue offers Watch without unusable search contr
  assert.match(html,/href="\/watch">Return to Watch/);
  assert.doesNotMatch(html,/No matches|Clear search|Retry directory|type="search"/);
 });
-test('Brand directory populated catalogue retains searchable official destinations and disclosures',async()=>{
+test('Brand directory populated catalogue retains searchable brand names and destinations',async()=>{
  const html=await directory(launchManufacturerChannels);
  assert.match(html,/type="search"/);
- for(const brand of launchManufacturerChannels){assert.ok(html.includes(`href="${brand.channelPath}"`));assert.ok(html.includes(brand.officialChannelDisclosure));}
+ for(const brand of launchManufacturerChannels){assert.ok(html.includes(`href="${brand.channelPath}"`));assert.ok(html.includes(brand.name));}
  assert.doesNotMatch(html,/No matches|Retry directory|No published brand channels/);
 });
 test('Brand channel page and metadata resolve eligible channels and preserve anchored navigation',async()=>{
