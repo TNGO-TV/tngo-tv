@@ -1,5 +1,7 @@
 # Brand font, photographs and navigation
 
+Published successfully as v104, source `3780aa2ab3197b31bf24f0e774ef358da68968bc`, on 2026-10-02. All 84 test files, type-check, lint, build and 16 browser observations passed. Exact publication receipt and verification summary are in `evidence/BRAND-TYPE-MENU`.
+
 Continues v103 / receipt 858eea3. Owner requested removal of photo labels and replacement of the font, then supplied a screenshot of the brand selector floating over the hero photograph. Existing public Site and clean source checked before edits.
 
 Removed visible photograph captions and their gradient overlays; descriptive alternative text is retained. Replaced the shared brand font with locally hosted Manrope (variable weight 200–800), including brand pages, directory, guide, video library, Studio, shared header links and policy footer links. Font source: https://github.com/google/fonts/tree/main/ofl/manrope ; original font and SIL Open Font License are stored in public/fonts. No Google Fonts runtime requests.
