@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Source and repair audit — 2 October 2026
+
+Owner-requested full report: [source locations, implemented work and repair backlog](../audits/2026-10-02/TNGO-STATUS-REPORT.md), with complete tracked-file and route inventories. v107 confirmed; no application changes or deployment. Latest real Archon trace confirms buffer exhaustion after startup. Playback repair remains open; this audit does not supersede that request or establish launch readiness.
+
 ## Brand journeys and native playback — 2 October 2026
 
 Real four-brand journeys identified and fixed native-player CORS failure. Full verifier: 84 test files pass. Published v107 after explicit owner approval. Archon desktop buffering, HLS provider CORS and approved permanent-page metadata remain launch gates. See [handoff](HANDOFF-CP-BRAND-JOURNEYS.md).

@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-02",
+  "siteVersion": 107,
+  "brand": "archon-firearms",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "provenance": "Real public Site Chromium session from current host, no response interception or media-support override; summarized from completed diagnostic output. Signed URLs omitted.",
+  "samples": [
+    {
+      "currentTime": 1.789286,
+      "readyState": 4,
+      "videoWidth": 426,
+      "bufferEnd": 11.999999
+    },
+    {
+      "currentTime": 6.79887,
+      "readyState": 4,
+      "videoWidth": 1920,
+      "bufferEnd": 11.999999
+    },
+    {
+      "currentTime": 11.805693,
+      "readyState": 4,
+      "videoWidth": 1920,
+      "bufferEnd": 11.999999
+    },
+    {
+      "currentTime": 11.968117,
+      "readyState": 2,
+      "videoWidth": 1920,
+      "bufferEnd": 11.999999
+    },
+    {
+      "currentTime": 11.968117,
+      "readyState": 2,
+      "videoWidth": 1920,
+      "bufferEnd": 11.999999
+    },
+    {
+      "currentTime": 15.798905,
+      "readyState": 4,
+      "videoWidth": 1920,
+      "bufferEnd": 24.063999
+    }
+  ],
+  "providerResponseOrigin": "https://videodelivery.net",
+  "assessment": "Confirmed buffer exhaustion and recovery; underlying root cause not established."
+}
