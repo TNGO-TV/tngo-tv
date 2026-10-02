@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Logo finalists handover — 2 October 2026
+
+Design references, two-concept raster preview, owner preferences and v106 continuation state saved. No logo approved or deployed. See [handover](HANDOFF-LOGO-FINALISTS.md).
+
 ## Brand mini-sites
 
 Customer content, gold bullet, social icons, real feature cards and reviewed optional stories/updates. See [handoff](HANDOFF-BRAND-MINI-SITES.md).
