@@ -10,10 +10,12 @@ Evidence: evidence/COMMUNITY-VERIFICATION. Database tests cover concurrent decis
 
 Publication receipt is deployment.json in the evidence directory. No identity provider, paid membership or public social participation is activated. A completed profile, email verification and payment remain distinct from identity assurance.
 
-Next bounded checkpoint: independent premium membership entitlements and access lifecycle, keeping Stripe test-only. Automated verification provider/assurance selection and supported hosted real-time transport remain open; do not claim bot elimination or production transport capacity.
+Next bounded checkpoint, updated by owner: standard brand Shorts (vertical upload, optional brand rail, accessible viewer and library). See ../architecture/odoo-community-and-shorts.md. Investigate actual Odoo deployment read-only for membership/verification operations; independent premium entitlements remain subsequent work, keeping Stripe test-only. Automated verification provider/assurance selection and supported hosted real-time transport remain open; do not claim bot elimination or production transport capacity.
 
 Pre-publication verification: Site identity, type-check, lint, production build and all 83 test files passed. Lint retains 65 existing warnings and no errors. Browser checks at both widths passed.
 
 Release recovery: v99 failed with `incomplete input: SQLITE_ERROR` while applying the only new migration, 0041. Trigger-based audit SQL was replaced with separately prepared statements in an atomic D1 batch; earlier migrations remain unchanged. Audit rows have no application update/delete API, but privileged raw database access can edit them. This is not a database-level tamper-proof audit. See https://developers.cloudflare.com/d1/worker-api/d1-database/#batch for transaction semantics. Final validation and publication receipt supersede the initial failed attempt.
 
 Recovery verification: complete cloud verifier passed again (83 test files). Actual local Miniflare/workerd D1 passed statement-split migration, idempotent retry, concurrent decisions, and rollback after an audit insert when the final mutation fails. Browser behavior is unchanged from the validated fixtures.
+
+Published successfully as v100 from a647aaf3d26aa9f7c59152ee2e7cee042872c9fc. Native deployment succeeded; custom domain remains https://tngo.tv. The earlier v99 failure is retained in evidence.
