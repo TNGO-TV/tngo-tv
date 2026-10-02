@@ -27,6 +27,18 @@ secrets. See `docs/cloud-development.md` for environment and acceptance checks.
 
 ## Data and publication boundaries
 
+### Owner deployment requirement — 2 October 2026
+
+When the owner says deploy, include a current VPS backup, security checks,
+deployment verification and real acceptance of the affected customer journeys.
+Do not treat a successful hosting receipt as proof that the site is secured or
+ready. Record source and live-data backup scope, restore verification, release
+identity and unresolved defects separately. The owner explicitly requested VPS
+backup only; do not introduce an off-host destination requirement or expand
+backup storage scope without instruction. If a required production backup
+operation is blocked by approval review, finish authorized local work, remove
+staged temporary authority and state the exact remaining permission needed.
+
 - Production runs on Cloudflare; keep credentials in hosted secret settings,
   never in source, Git URLs, logs, task prompts, or browser storage.
 - Build checks use local simulated bindings, not the production database.

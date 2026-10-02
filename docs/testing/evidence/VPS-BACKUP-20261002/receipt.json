@@ -1,0 +1,71 @@
+{
+  "source": {
+    "archive": "TNGO-Source-Recovery-final.tar.gpg",
+    "bytes": 652655085,
+    "sha256": "777d683f0a803edd6863b4761d6e81c0db46d929e0e77c003920f414e3487dea",
+    "decrypted_files_match": true,
+    "files": 7266,
+    "gitRestoreAndFsck": "passed",
+    "worktrees": [
+      {
+        "path": "/srv/ammosync/workspaces/tngo-tv-current",
+        "commit": "c5075d2a26e6f58bea0ba117fa2b271cf80e1ed9",
+        "workingTreeStatus": "?? scripts/__pycache__/\n"
+      },
+      {
+        "path": "/srv/ammosync/workspaces/tngo-central-so4",
+        "commit": "3e3b09c13a634619876cfced4a48ac9674f06d93",
+        "workingTreeStatus": ""
+      },
+      {
+        "path": "/srv/ammosync/workspaces/tngo-odoo-app",
+        "commit": "013c1eef27e48c3768c71afb4261955ad1e81419",
+        "workingTreeStatus": ""
+      },
+      {
+        "path": "/srv/ammosync/workspaces/tngo-public-experience",
+        "commit": "e16e570f1ca0d63371e7687c77a9ce2850053a19",
+        "workingTreeStatus": ""
+      },
+      {
+        "path": "/srv/ammosync/workspaces/tngo-studio-team-readiness",
+        "commit": "b0780edb711c5663fe39a6740b8b461053a7d72c",
+        "workingTreeStatus": ""
+      },
+      {
+        "path": "/srv/ammosync/workspaces/tngo-studios-operations",
+        "commit": "fdc97f8f6d647cb7c5e76ce6c9f4fe2b1a730682",
+        "workingTreeStatus": ""
+      }
+    ],
+    "scope": "Current TNGO source and local environment files, six worktrees, all reachable repository history and v107 deployment artifact. No fresh production database/media capture."
+  },
+  "archivePath": "/home/ammosync/.codex/visualizations/2026/10/02/01a0fe31-e80a-7083-a5d2-ebe21ae534fd/tngo-vps-backup-20261002/source/TNGO-Source-Recovery-final.tar.gpg",
+  "previousBackups": {
+    "scope": "Fresh checksum verification of existing September 14 capture; not a fresh capture or new restore",
+    "results": [
+      {
+        "file": "/home/ammosync/.codex/visualizations/2026/09/13/01a09bd1-d0db-75d2-9653-94ce20b75be0/tngo-fresh-live-20260914/capture-01/TNGO-Application-Recovery.tar.gpg",
+        "bytes": 5005784161,
+        "sha256MatchesOriginalReceipt": true
+      },
+      {
+        "file": "/home/ammosync/.codex/visualizations/2026/09/13/01a09bd1-d0db-75d2-9653-94ce20b75be0/tngo-fresh-live-20260914/TNGO-Provider-Recovery.tar.gpg",
+        "bytes": 209072,
+        "sha256MatchesOriginalReceipt": true
+      },
+      {
+        "file": "/home/ammosync/.codex/visualizations/2026/09/13/01a09bd1-d0db-75d2-9653-94ce20b75be0/tngo-fresh-live-20260914/source-save/TNGO-Central-Hard-Save.tar.gpg",
+        "bytes": 385742906,
+        "sha256MatchesOriginalReceipt": true
+      }
+    ]
+  },
+  "freshProductionDataCapture": "blocked by automatic approval review; no new capture",
+  "productionVersion": 107,
+  "activeDeploymentEnvironmentRevision": 18,
+  "storedEnvironmentRevisionAfterCleanup": 20,
+  "temporaryBackupSettingsRemoved": true,
+  "plaintextTaskStagingRemoved": true,
+  "offHostWork": "Not requested; none performed."
+}
