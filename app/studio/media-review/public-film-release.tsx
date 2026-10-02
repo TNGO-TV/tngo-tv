@@ -47,7 +47,7 @@ export function PublicFilmRelease({ items, disabled, onBusy, onComplete }: {
 
   return <section className="mediaReviewBatch publicFilmRelease" aria-labelledby="public-release-heading">
     <div className="mediaReviewBatchIntro">
-      <p>PUBLIC RELEASE · TNGOTV.COM ONLY</p>
+      <p>PUBLIC RELEASE · TNGO.TV</p>
       <h2 id="public-release-heading">Release the cleared films.</h2>
       <span>{candidates.length} archived, processed, rights-cleared films in the current filtered view await public approval. Already-released films and the existing homepage preview are left untouched.</span>
       <details><summary>Review the exact films ({candidates.length})</summary><ul>{candidates.map((item) => <li key={item.id}>{item.channel.name} — {item.editorial.curatedTitle}</li>)}</ul></details>

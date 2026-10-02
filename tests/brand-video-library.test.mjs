@@ -190,7 +190,7 @@ test('fresh GET is viewer scoped, returns default own private details and exact 
     const get = id => route.GET(f.request,{params:Promise.resolve({slug:'pof-usa',mediaId:id})});
     const fresh = await get('video');
     assert.equal(fresh.headers.get('cache-control'),'private, no-store');
-    assert.deepEqual((await fresh.json()).videoDetails,{mediaId:'video',category:'general',videoFormat:'standard',shortFormEligible:false,version:0,showOnChannel:false,selectedAt:null,selectionReady:false});
+    assert.deepEqual((await fresh.json()).videoDetails,{mediaId:'video',category:'general',videoFormat:'standard',shortFormEligible:false,version:0,showOnChannel:false,selectedAt:null,standardSelectionReady:false,shortFormSelectionReady:false,selectionReady:false});
     ready(f,'video'); await select(f,'video',0,'instructional');
     const selected = (await (await get('video')).json()).videoDetails;
     assert.equal(selected.version,1); assert.equal(selected.showOnChannel,true); assert.equal(selected.selectionReady,true);
@@ -240,6 +240,7 @@ test('fourth short-form selection displaces only its oldest short-form, leaving 
       insert(f.raw,'media_assets',{id:'asset_'+id,organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'cloudflare_stream',provider_asset_id:'provider_'+id,stream_access_policy:'signed_required',filename:id+'.mp4',mime_type:'video/mp4',created_by:'editor'});
       f.raw.prepare('UPDATE official_channel_media SET archive_asset_id=? WHERE id=?').run('asset_'+id,id);
       insert(f.raw,'media_asset_video_metadata',{asset_id:'asset_'+id,organization_id:'org_tngo',provider_asset_id:'provider_'+id,width:1080,height:1920,duration_ms:30000,verified_at:'now'});
+      shortPublication(f,id);
       const saved=await f.helpers.saveCategory(f.channel,id,'editor',f.request,{expectedVersion:0,category:'general',videoFormat:'short_form',showOnChannel:true});
       assert.deepEqual(saved.displacedMediaIds,index===3?['s1']:[]);
       f.raw.prepare('UPDATE official_channel_video_details SET selected_at=? WHERE media_id=?').run(`2026-09-0${index+1}T00:00:00Z`,id);
@@ -250,4 +251,62 @@ test('fourth short-form selection displaces only its oldest short-form, leaving 
     assert.equal(map.s1.showOnChannel,false);
     assert.equal(f.raw.prepare("SELECT inclusion_status FROM official_channel_media WHERE id='s1'").get().inclusion_status,'included_public');
   } finally {f.raw.close();}
+});
+
+function shortPublication(f,id,editorial=true) {
+  f.raw.prepare("UPDATE official_channel_media_playback SET playback_status='stream_ready',source_kind='cloudflare_stream' WHERE media_id=?").run(id);
+  insert(f.raw,'media_uploads',{id:'upload_'+id,organization_id:'org_tngo',channel_id:f.channel,target_media_id:id,asset_id:'asset_'+id,rights_confirmed:1,public_release_confirmed:1,music_rights_status:'licensed',idempotency_key:id,storage_key:id,provider_upload_id:id});
+  if(editorial) approveEditorial(f,id);
+}
+function approveEditorial(f,id,version=1,title="Approved "+id) {
+  insert(f.raw,'official_channel_media_editorial_versions',{id:'editorial_'+id+'_'+version,media_id:id,version,curated_title:title,channel_section:'Films',card_artwork_path:'/brands/pof/media/test.png',status:'approved',approved_by:'owner',approved_at:'now'});
+}
+function shortReady(f,id,editorial=true) {
+  ready(f,id);
+  insert(f.raw,'media_assets',{id:'asset_'+id,organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'cloudflare_stream',provider_asset_id:'provider_'+id,stream_access_policy:'signed_required',filename:id+'.mp4',mime_type:'video/mp4',created_by:'editor'});
+  f.raw.prepare('UPDATE official_channel_media SET archive_asset_id=? WHERE id=?').run('asset_'+id,id);
+  insert(f.raw,'media_asset_video_metadata',{asset_id:'asset_'+id,organization_id:'org_tngo',provider_asset_id:'provider_'+id,width:1080,height:1920,duration_ms:30000,verified_at:'now'});
+  shortPublication(f,id,editorial);
+}
+test('short-form without approved editorial cannot evict a visible selection; private classification remains available',async()=>{
+  const f=await fixture();
+  const choose=(id,version=0,showOnChannel=true)=>f.helpers.saveCategory(f.channel,id,'editor',f.request,{expectedVersion:version,category:'general',videoFormat:'short_form',showOnChannel});
+  try{
+    for(const id of ['s1','s2','s3']) {shortReady(f,id);await choose(id);}
+    shortReady(f,'s4',false);
+    const before=await f.helpers.getCategoryMap(f.channel);
+    const release=f.raw.prepare("SELECT * FROM official_channel_media WHERE id='s4'").get();
+    const auditCount=f.raw.prepare('SELECT COUNT(*) n FROM channel_audit_events').get().n;
+    await assert.rejects(choose('s4'),e=>e.code==='VIDEO_SELECTION_NOT_READY');
+    assert.deepEqual(await f.helpers.getCategoryMap(f.channel),before);
+    assert.equal(f.raw.prepare('SELECT COUNT(*) n FROM channel_audit_events').get().n,auditCount);
+    const standard=await f.helpers.getVideoDetails(f.channel,'s4');
+    assert.equal(standard.standardSelectionReady,true);assert.equal(standard.shortFormSelectionReady,false);
+    await choose('s4',0,false);
+    assert.equal((await f.helpers.getVideoDetails(f.channel,'s4')).selectionReady,false);
+    assert.deepEqual(f.raw.prepare("SELECT * FROM official_channel_media WHERE id='s4'").get(),release);
+    approveEditorial(f,'s4');
+    assert.equal((await f.helpers.getVideoDetails(f.channel,'s4')).shortFormSelectionReady,true);
+    f.race(()=>approveEditorial(f,'s4',2,'\t'));
+    await assert.rejects(choose('s4',1),e=>e.code==='VIDEO_VERSION_CONFLICT');
+    const after=await f.helpers.getCategoryMap(f.channel);
+    assert.equal(after.s4.showOnChannel,false);assert.equal(after.s4.version,1);
+    assert.equal(Object.values(after).filter(item=>item.showOnChannel).length,3);
+    assert.equal((await f.helpers.getVideoDetails(f.channel,'s4')).shortFormSelectionReady,false);
+    await assert.rejects(choose('s4',1),e=>e.code==='VIDEO_SELECTION_NOT_READY');
+  }finally{f.raw.close();}
+});
+
+test('latest blank authorship disclosure blocks short-form selection without changing standard readiness',async()=>{
+  const f=await fixture();
+  try{
+    shortReady(f,'s1');
+    const version=f.raw.prepare("SELECT MAX(version) AS n FROM channel_relationship_disclosures WHERE channel_id=? AND disclosure_kind='official_channel_authorship'").get(f.channel).n+1;
+    insert(f.raw,'channel_relationship_disclosures',{id:'blank_latest',organization_id:'org_tngo',channel_id:f.channel,disclosure_kind:'official_channel_authorship',disclosure_text:'\t\r\n',version,status:'active'});
+    const details=await f.helpers.getVideoDetails(f.channel,'s1');
+    assert.equal(details.standardSelectionReady,true);
+    assert.equal(details.shortFormSelectionReady,false);
+    await assert.rejects(f.helpers.saveCategory(f.channel,'s1','editor',f.request,{expectedVersion:0,category:'general',videoFormat:'short_form',showOnChannel:true}),e=>e.code==='VIDEO_SELECTION_NOT_READY');
+    assert.equal((await f.helpers.getCategoryMap(f.channel)).s1,undefined);
+  }finally{f.raw.close();}
 });

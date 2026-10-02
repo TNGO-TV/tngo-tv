@@ -80,6 +80,7 @@ type MediaRecord = {
   videoCategory?: string;
   videoFormat?: "standard" | "short_form";
   shortFormEligible?: boolean | number;
+  shortFormSelectionReady?: boolean | number;
   videoCategoryVersion?: number;
   showOnChannel?: boolean | number;
   publicApprovedAt?: string | null;
@@ -899,7 +900,7 @@ export default function BrandStudioPage() {
                           ? "Private playback is ready. Complete the remaining rights checks before distribution planning."
                           : "Cloudflare is preparing private playback. This status refreshes automatically."}</p>
                   </div>
-                  {isVideo && selectedChannelType === "manufacturer" && <BrandVideoCategoryEditor key={`${media.id}:${media.videoCategoryVersion ?? 0}`} channelSlug={selectedSlug} mediaId={media.id} category={media.videoCategory} videoFormat={media.videoFormat} shortFormEligible={Boolean(media.shortFormEligible)} reconcileUploadId={media.directStream && media.uploadId ? media.uploadId : undefined} version={media.videoCategoryVersion} showOnChannel={media.showOnChannel} canFeature={media.releaseStatus === "public_preview" && Boolean(media.publicApprovedAt) && ["stream_ready", "public_preview_ready"].includes(media.playbackStatus ?? "")} canEdit={canEdit} onSaved={() => loadChannel(selectedSlug)} />}
+                  {isVideo && selectedChannelType === "manufacturer" && <BrandVideoCategoryEditor key={`${media.id}:${media.videoCategoryVersion ?? 0}`} channelSlug={selectedSlug} mediaId={media.id} category={media.videoCategory} videoFormat={media.videoFormat} shortFormEligible={Boolean(media.shortFormEligible)} shortFormSelectionReady={Boolean(media.shortFormSelectionReady)} reconcileUploadId={media.directStream && media.uploadId ? media.uploadId : undefined} version={media.videoCategoryVersion} showOnChannel={media.showOnChannel} canFeature={media.releaseStatus === "public_preview" && Boolean(media.publicApprovedAt) && ["stream_ready", "public_preview_ready"].includes(media.playbackStatus ?? "")} canEdit={canEdit} onSaved={() => loadChannel(selectedSlug)} />}
                   {canAdminister && Boolean(media.uploadId) && isVideo && (
                     <BrandMediaRightsEditor
                       media={media}

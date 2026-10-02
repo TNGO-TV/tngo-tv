@@ -24,7 +24,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
         </a>
         <button ref={menuToggle} className="mobileNavToggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "Close menu" : "Menu"}</button>
         <nav id="primary-navigation" className={`sitePrimaryNav ${menuOpen ? "isOpen" : ""}`} aria-label="Primary navigation" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setMenuOpen(false); }} onKeyDown={(event) => { if (event.key === "Escape") { setMenuOpen(false); menuToggle.current?.focus(); } }}>
-          <a href="/watch" aria-current={pathname === "/watch" ? "page" : undefined}>Watch</a>
+          <a href="/watch" aria-current={pathname.startsWith("/watch") ? "page" : undefined}>Watch</a>
           <a href="/academy" aria-current={pathname.startsWith("/academy") ? "page" : undefined}>Academy</a>
           <a href="/creators" aria-current={pathname === "/creators" ? "page" : undefined}>Creators</a>
           <a href={brandsDestination} aria-current={pathname.startsWith("/manufacturers") ? "page" : undefined}>Brands</a>

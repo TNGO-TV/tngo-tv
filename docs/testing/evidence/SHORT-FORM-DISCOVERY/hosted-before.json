@@ -1,0 +1,27 @@
+{
+  "scope": "Unauthenticated public GET only; no login, uploads, signed playback or publication",
+  "results": [
+    {
+      "path": "/watch",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "finalPath": "/watch"
+    },
+    {
+      "path": "/brand-studio",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "finalPath": "/sign-in?return_to=%2Fbrand-studio"
+    },
+    {
+      "path": "/api/v1/channels/founding-brands",
+      "status": 200,
+      "contentType": "application/json",
+      "finalPath": "/api/v1/channels/founding-brands",
+      "topLevelKeys": [
+        "channels"
+      ],
+      "publicRecordCount": 4
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { getD1 } from "../../db";
 import { isExcludedMarketingVideo } from "../domain/original-video-selection";
 import { isAllowedFoundingBrandArtwork } from "../domain/founding-brand-media-review";
 import { streamPlaybackConfigured } from "./cloudflare-stream";
-import { getVerifiedBrandChannel } from "./founding-brand-channels";
+import { getVerifiedBrandChannel, getVerifiedFoundingBrandChannels } from "./founding-brand-channels";
 
 export type PublicWatchFilm = {
   id: string;
@@ -17,11 +17,8 @@ export type PublicWatchFilm = {
   shortForm: boolean;
 };
 
-/** Public page metadata only. Playback credentials remain in the playback endpoint. */
-export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFilm | null> {
-  if (!itemId || itemId.length > 200 || !streamPlaybackConfigured()) return null;
-  const row = await getD1().prepare(`
-    SELECT ocm.id, CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
+const publicFilmSelect = `
+    SELECT DISTINCT ocm.id, ocm.public_approved_at AS publishedAt, CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
            ocm.mime_type AS mimeType, ocm.duration_ms AS durationMs,
            (SELECT duration_ms FROM media_asset_video_metadata verified_video WHERE verified_video.asset_id=ma.id AND verified_video.organization_id=ma.organization_id AND verified_video.provider_asset_id=ma.provider_asset_id) AS trustedDurationMs,
            ma.filename AS archiveFilename, ma.sha256 AS archiveSha256,
@@ -65,12 +62,20 @@ export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFil
      AND upload.target_media_id = ocm.id AND upload.asset_id = ocm.archive_asset_id
      AND upload.rights_confirmed = 1 AND upload.public_release_confirmed = 1
      AND upload.music_rights_status IN ('none', 'owned', 'licensed')
-    WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo'
+    WHERE ocm.organization_id = 'org_tngo'
       AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
       AND ocm.release_status = 'public_preview' AND ocm.public_approved_at IS NOT NULL
       AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
-    LIMIT 1
-  `).bind(itemId).first<Record<string, unknown>>();
+  `;
+
+/** Public page metadata only. Playback credentials remain in the playback endpoint. */
+export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFilm | null> {
+  if (!itemId || itemId.length > 200 || !streamPlaybackConfigured()) return null;
+  const row = await getD1().prepare(`${publicFilmSelect} AND ocm.id=? LIMIT 1`).bind(itemId).first<Record<string, unknown>>();
+  return projectPublicWatchFilm(row, getVerifiedBrandChannel);
+}
+
+async function projectPublicWatchFilm(row: Record<string, unknown> | null, resolveChannel: typeof getVerifiedBrandChannel): Promise<PublicWatchFilm | null> {
   if (!row || isExcludedMarketingVideo(row)) return null;
   const filename = typeof row.archiveFilename === "string" ? row.archiveFilename : row.sourceFilename;
   if (typeof row.mimeType !== "string" || !row.mimeType.startsWith("video/") ||
@@ -79,7 +84,7 @@ export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFil
   const disclosure = publicText(row.disclosure, 500);
   if (!title || !disclosure) return null;
   const channelSlug = String(row.channelSlug);
-  const channel = await getVerifiedBrandChannel(channelSlug);
+  const channel = await resolveChannel(channelSlug);
   if (!channel) return null;
   const approvedProfileHero = channel.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(channelSlug)}/channel_hero`
     ? channel.hero.image : null;
@@ -98,4 +103,33 @@ function publicText(value: unknown, maximum: number) {
   return typeof value === "string"
     ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maximum)
     : "";
+}
+
+export type ShortFormCursor = { publishedAt: string; id: string };
+export async function getPublicShortFormPage(channelSlug: string | null, cursor: ShortFormCursor | null) {
+  if (!streamPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
+  const clauses = ["video_details.video_format='short_form'", shortFormEligibleSql("ma")];
+  const values: string[] = [];
+  if (channelSlug) { clauses.push("c.slug=?"); values.push(channelSlug); }
+  if (cursor) {
+    clauses.push("(ocm.public_approved_at<? OR (ocm.public_approved_at=? AND ocm.id<?))");
+    values.push(cursor.publishedAt,cursor.publishedAt,cursor.id);
+  }
+  const rows = (await getD1().prepare(`${publicFilmSelect} AND ${clauses.join(" AND ")} ORDER BY ocm.public_approved_at DESC,ocm.id DESC LIMIT 49`).bind(...values).all<Record<string, unknown>>()).results;
+  if (!rows.length) return { items: [], next: null };
+  // Resolve the approved brand catalogue in a bounded number of queries, not once per film.
+  const channels = new Map((await getVerifiedFoundingBrandChannels()).map(channel => [channel.slug, channel]));
+  const resolveChannel = async (slug: string) => channels.get(slug) ?? null;
+  const items: PublicWatchFilm[] = [];
+  let scanned = 0;
+  // A bounded scan prevents unpublished profiles or excluded sources from causing unbounded work.
+  for (const row of rows.slice(0,48)) {
+    const film = await projectPublicWatchFilm(row, resolveChannel);
+    scanned++;
+    if (film?.shortForm) items.push(film);
+    if (items.length === 24) break;
+  }
+  const last = rows[scanned-1];
+  const next = last && scanned < rows.length ? { publishedAt: String(last.publishedAt), id: String(last.id) } : null;
+  return { items, next };
 }

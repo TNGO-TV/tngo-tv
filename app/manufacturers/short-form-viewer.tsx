@@ -55,6 +55,7 @@ export function ShortFormViewer({ id, title, channelSlug, channelName, poster }:
         {next ? <a href={next.watchPagePath!} aria-label={`Next video: ${next.title}`}>Next ↓</a> : <span aria-disabled="true">Next ↓</span>}
       </div>
       {queue.length > 1 && <p>Swipe up or down on the video, or use these links. When a link is focused, ↑ and ↓ also move between videos.</p>}
+      <a href="/watch/short-form">Explore short-form videos across brands →</a>
       <a href={`/manufacturers/${encodeURIComponent(channelSlug)}/library`}>All videos from {channelName} →</a>
     </nav>
   </section>;

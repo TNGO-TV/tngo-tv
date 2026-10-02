@@ -43,6 +43,30 @@ const selectable = `EXISTS (
     )
 )`;
 
+/** Server-owned alias only; mirrors the public short-form watch prerequisites. */
+export function shortFormPublicationReadySql(mediaAlias: string) {
+  if (!/^[a-z_]+$/.test(mediaAlias)) throw new Error("Invalid internal media alias");
+  const whitespace = [...Array.from({ length: 31 }, (_, index) => `char(${index + 1})`), "char(127)", "' '"].join("||");
+  return `EXISTS (SELECT 1 FROM official_channel_media_editorial_versions editorial
+    WHERE editorial.media_id=${mediaAlias}.id AND editorial.status='approved'
+      AND editorial.version=(SELECT MAX(current.version) FROM official_channel_media_editorial_versions current
+        WHERE current.media_id=${mediaAlias}.id AND current.status='approved')
+      AND length(trim(editorial.curated_title, ${whitespace}))>0)
+    AND EXISTS (SELECT 1 FROM channel_relationship_disclosures disclosure
+      WHERE disclosure.channel_id=${mediaAlias}.channel_id AND disclosure.organization_id=${mediaAlias}.organization_id
+        AND disclosure.disclosure_kind='official_channel_authorship' AND disclosure.status='active'
+        AND disclosure.version=(SELECT MAX(current.version) FROM channel_relationship_disclosures current
+          WHERE current.channel_id=disclosure.channel_id AND current.organization_id=disclosure.organization_id
+            AND current.disclosure_kind='official_channel_authorship' AND current.status='active')
+        AND length(trim(disclosure.disclosure_text, ${whitespace}))>0)
+    AND EXISTS (SELECT 1 FROM official_channel_media_playback playback
+      WHERE playback.media_id=${mediaAlias}.id AND playback.playback_status='stream_ready'
+        AND playback.source_kind='cloudflare_stream')`;
+}
+const shortFormSelectable = `${selectable} AND EXISTS (SELECT 1 FROM official_channel_media media
+  WHERE media.id=? AND media.channel_id=? AND media.organization_id='org_tngo'
+    AND ${eligible} AND ${shortFormPublicationReadySql("media")})`;
+
 export async function getCategoryMap(channelId: string): Promise<Record<string, BrandVideoDetails>> {
   const rows = await getD1().prepare(`
     SELECT details.media_id AS mediaId, details.category, details.version, details.video_format AS videoFormat,
@@ -63,14 +87,15 @@ export async function getVideoDetails(channelId: string, mediaId: string) {
       COALESCE(details.video_format,'standard') AS videoFormat,
       CASE WHEN ${eligible} THEN 1 ELSE 0 END AS shortFormEligible,
       COALESCE(details.version,0) AS version, COALESCE(details.show_on_channel,0) AS showOnChannel,
-      details.selected_at AS selectedAt, CASE WHEN ${selectable} THEN 1 ELSE 0 END AS selectionReady
+      details.selected_at AS selectedAt, CASE WHEN ${selectable} THEN 1 ELSE 0 END AS standardSelectionReady,
+      CASE WHEN ${shortFormSelectable} THEN 1 ELSE 0 END AS shortFormSelectionReady
     FROM official_channel_media media
     LEFT JOIN official_channel_video_details details ON details.media_id=media.id
       AND details.organization_id=media.organization_id AND details.channel_id=media.channel_id
     WHERE media.id=? AND media.organization_id='org_tngo' AND media.channel_id=? AND media.media_kind='video'
-  `).bind(mediaId, channelId, mediaId, channelId).first<DetailsRow & { selectionReady: number }>();
+  `).bind(mediaId, channelId, mediaId, channelId, mediaId, channelId, mediaId, channelId).first<DetailsRow & { standardSelectionReady: number; shortFormSelectionReady: number }>();
   if (!row) throw new BrandStudioInputError("VIDEO_NOT_FOUND", "This video is outside the channel or is unavailable.", 404);
-  return { ...row, shortFormEligible: row.shortFormEligible === 1, showOnChannel: row.showOnChannel === 1, selectionReady: row.selectionReady === 1 };
+  return { ...row, shortFormEligible: row.shortFormEligible === 1, showOnChannel: row.showOnChannel === 1, standardSelectionReady: row.standardSelectionReady === 1, shortFormSelectionReady: row.shortFormSelectionReady === 1, selectionReady: (row.videoFormat === "short_form" ? row.shortFormSelectionReady : row.standardSelectionReady) === 1 };
 }
 
 export async function saveCategory(
@@ -107,8 +132,10 @@ export async function saveCategory(
   const conflict = () => new BrandStudioInputError("VIDEO_VERSION_CONFLICT", "This video or channel selection changed. Refresh before saving again.", 409);
   if ((previous?.version ?? 0) !== expectedVersion) throw conflict();
   const showOnChannel = input.showOnChannel ?? previous?.showOnChannel === 1;
-  if (showOnChannel && !(await db.prepare(`SELECT 1 AS allowed WHERE ${selectable}`).bind(mediaId, channelId).first())) {
-    throw new BrandStudioInputError("VIDEO_SELECTION_NOT_READY", "Only approved, playable public videos can appear on the channel. You can still save this video in the library.", 409);
+  const selectionGuard = videoFormat === "short_form" ? shortFormSelectable : selectable;
+  const selectionBinds = videoFormat === "short_form" ? [mediaId, channelId, mediaId, channelId] : [mediaId, channelId];
+  if (showOnChannel && !(await db.prepare(`SELECT 1 AS allowed WHERE ${selectionGuard}`).bind(...selectionBinds).first())) {
+    throw new BrandStudioInputError("VIDEO_SELECTION_NOT_READY", "Only approved, playable public videos can appear on the channel. Short-form also requires approved editorial details and official authorship disclosure. You can still save this video in the library.", 409);
   }
   const now = new Date().toISOString();
   const selectedAt = !showOnChannel ? null : previous?.showOnChannel === 1 && bucket(previous.category, previous.videoFormat) === bucket(category, videoFormat)
@@ -129,7 +156,7 @@ export async function saveCategory(
     binds.push(mediaId, channelId);
   }
   if (showOnChannel) {
-    guards.push(selectable); binds.push(mediaId, channelId);
+    guards.push(selectionGuard); binds.push(...selectionBinds);
     guards.push(`(SELECT COUNT(*) FROM official_channel_video_details WHERE organization_id='org_tngo' AND channel_id=? AND show_on_channel=1 AND ${bucketCondition})=?`);
     binds.push(channelId, selected.length);
     for (const row of selected) {

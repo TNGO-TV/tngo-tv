@@ -8,9 +8,9 @@ const helper = await build({entryPoints:['lib/server/public-watch-film.ts'],bund
   b.onResolve({filter:/\/db$/},()=>({path:'db',namespace:'fixture'}));
   b.onResolve({filter:/founding-brand-channels$/},()=>({path:'channel',namespace:'fixture'}));
   b.onResolve({filter:/cloudflare-stream$/},()=>({path:'stream',namespace:'fixture'}));
-  b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='channel'?'export const getVerifiedBrandChannel=async slug=>globalThis.__watchFixture.channel(slug);':a.path==='db'?'export const getD1=()=>globalThis.__watchFixture.db;':'export const streamPlaybackConfigured=()=>globalThis.__watchFixture.signing;',loader:'js'}));
+  b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='channel'?'export const getVerifiedBrandChannel=async slug=>globalThis.__watchFixture.channel(slug);export const getVerifiedFoundingBrandChannels=async()=>globalThis.__watchFixture.catalogue();':a.path==='db'?'export const getD1=()=>globalThis.__watchFixture.db;':'export const streamPlaybackConfigured=()=>globalThis.__watchFixture.signing;',loader:'js'}));
 }}]});
-const {getPublicWatchFilm}=await import('data:text/javascript;base64,'+Buffer.from(helper.outputFiles[0].text).toString('base64'));
+const {getPublicWatchFilm,getPublicShortFormPage}=await import('data:text/javascript;base64,'+Buffer.from(helper.outputFiles[0].text).toString('base64'));
 
 // Minimal SQL tables isolate lookup authorization from unrelated write-time triggers.
 // Columns are checked against the repository migrations below.
@@ -32,7 +32,8 @@ function fixture(changes={}) {
   raw.exec(`CREATE TABLE ${table} (${Object.keys(base).map(key=>`${key} ${typeof base[key]==='number'?'INTEGER':'TEXT'}`).join(',')})`);
   raw.prepare(`INSERT INTO ${table} VALUES(${Object.keys(base).map(()=>'?').join(',')})`).run(...Object.keys(base).map(key=>row[key]));
  }
- globalThis.__watchFixture={signing:true,channel:async slug=>({slug,name:raw.prepare('SELECT name FROM channels').get().name,officialChannelDisclosure:raw.prepare("SELECT disclosure_text FROM channel_relationship_disclosures WHERE status='active' ORDER BY version DESC LIMIT 1").get().disclosure_text}),db:{prepare(sql){return {bind(...args){return {first:async()=>raw.prepare(sql).get(...args)??null};}}}}};
+ globalThis.__watchFixture={signing:true,channel:async slug=>({slug,name:raw.prepare('SELECT name FROM channels').get().name,officialChannelDisclosure:raw.prepare("SELECT disclosure_text FROM channel_relationship_disclosures WHERE status='active' ORDER BY version DESC LIMIT 1").get().disclosure_text}),db:{prepare(sql){return {bind(...args){return {first:async()=>raw.prepare(sql).get(...args)??null,all:async()=>({results:raw.prepare(sql).all(...args)})};}}}}};
+ globalThis.__watchFixture.catalogue=async()=>{const channel=await globalThis.__watchFixture.channel(raw.prepare('SELECT slug FROM channels').get().slug);return channel?[channel]:[];};
  return raw;
 }
 
@@ -101,4 +102,42 @@ test('short-form public projection requires explicit format and current trusted 
  }
  db.exec('DELETE FROM media_asset_video_metadata');assert.equal((await getPublicWatchFilm('film')).shortForm,false);
  }finally{db.close();}
+});
+
+function addFilm(db,id,overrides={}) {
+ for(const table of ['official_channel_media','official_channel_video_details','official_channel_media_editorial_versions','official_channel_media_playback','media_assets','media_asset_video_metadata','media_uploads']){
+  const row={...rows[table]};
+  for(const key of Object.keys(row)){
+   if(['media_id','target_media_id'].includes(key))row[key]=id;
+   if(['asset_id','archive_asset_id'].includes(key))row[key]='asset_'+id;
+  }
+  if(table==='official_channel_media')row.id=id;
+  if(table==='media_assets')row.id='asset_'+id;
+  if(table==='official_channel_video_details')row.video_format='short_form';
+  Object.assign(row,overrides[table]??{});
+  db.prepare(`INSERT INTO ${table} (${Object.keys(row).join(',')}) VALUES (${Object.keys(row).map(()=>'?').join(',')})`).run(...Object.values(row));
+ }
+}
+test('short-form discovery uses stable keyset pages without duplicate or lost approved films',async()=>{
+ const db=fixture();try{
+ for(let i=0;i<60;i++)addFilm(db,'film_'+String(i).padStart(3,'0'));
+ const ids=[];let cursor=null;let pages=0;
+ do{const page=await getPublicShortFormPage(null,cursor);assert.ok(page.items.length<=24);ids.push(...page.items.map(f=>f.id));cursor=page.next;pages++;assert.ok(pages<=4);}while(cursor);
+ assert.equal(pages,3);assert.equal(ids.length,60);assert.equal(new Set(ids).size,60);
+ assert.equal((await getPublicShortFormPage('missing',null)).items.length,0);
+ const page=await getPublicShortFormPage('hardy-rifles',null);assert.equal(page.items.length,24);assert.ok(!JSON.stringify(page).includes('private-provider-id'));
+ }finally{db.close();}
+});
+test('discovery filters withheld media and profiles while allowing bounded scan continuation',async()=>{
+ const db=fixture();try{
+ for(let i=0;i<50;i++)addFilm(db,'z_'+String(i).padStart(3,'0'),{official_channel_media:{source_path:'Grayboe/Custom Nation.mp4'}});
+ addFilm(db,'a_valid');
+ const first=await getPublicShortFormPage(null,null);assert.deepEqual(first.items,[]);assert.ok(first.next);
+ const second=await getPublicShortFormPage(null,first.next);assert.deepEqual(second.items.map(f=>f.id),['a_valid']);assert.equal(second.next,null);
+ globalThis.__watchFixture.catalogue=async()=>[];assert.deepEqual((await getPublicShortFormPage(null,null)).items,[]);
+ globalThis.__watchFixture.signing=false;await assert.rejects(getPublicShortFormPage(null,null),/UNAVAILABLE/);
+ }finally{db.close();}
+});
+for(const [table,key,value] of gates)test(`discovery preserves playback exclusion ${table}.${key}`,async()=>{
+ const db=fixture({official_channel_video_details:{video_format:'short_form'},[table]:{[key]:value}});try{assert.deepEqual((await getPublicShortFormPage(null,null)).items,[]);}finally{db.close();}
 });

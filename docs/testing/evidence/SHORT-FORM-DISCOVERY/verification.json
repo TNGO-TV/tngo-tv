@@ -1,0 +1,11 @@
+{
+  "command": "node scripts/cloud-verify.mjs",
+  "passed": true,
+  "testFiles": 84,
+  "browserWidths": [
+    390,
+    1440
+  ],
+  "liveBaseline": "See hosted-before.json and public-content-inventory.json; anonymous read-only checks only",
+  "productionUploadAcceptance": false
+}

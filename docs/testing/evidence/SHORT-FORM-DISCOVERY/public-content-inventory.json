@@ -1,0 +1,33 @@
+{
+  "scope": "Live public catalogue GET only; no playback token, media upload, classification or publication writes",
+  "channels": [
+    {
+      "channel": "pof-usa",
+      "publishedVideos": 3,
+      "playableVideos": 3,
+      "eligibleShortForm": 0,
+      "selectedShortForm": 0
+    },
+    {
+      "channel": "hardy-rifles",
+      "publishedVideos": 21,
+      "playableVideos": 21,
+      "eligibleShortForm": 0,
+      "selectedShortForm": 0
+    },
+    {
+      "channel": "archon-firearms",
+      "publishedVideos": 10,
+      "playableVideos": 10,
+      "eligibleShortForm": 0,
+      "selectedShortForm": 0
+    },
+    {
+      "channel": "grayboe-rifle-stocks",
+      "publishedVideos": 1,
+      "playableVideos": 1,
+      "eligibleShortForm": 0,
+      "selectedShortForm": 0
+    }
+  ]
+}

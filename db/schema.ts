@@ -1881,6 +1881,7 @@ export const officialChannelMedia = sqliteTable(
       table.inclusionStatus,
       table.sortOrder,
     ),
+    index("official_media_public_release_page_idx").on(table.organizationId, table.inclusionStatus, table.releaseStatus, sql`${table.publicApprovedAt} DESC`, sql`${table.id} DESC`),
     index("official_channel_media_archive_asset_idx").on(table.archiveAssetId),
     uniqueIndex("official_channel_media_archive_asset_unique")
       .on(table.archiveAssetId)
@@ -3647,6 +3648,7 @@ export const officialChannelVideoDetails = sqliteTable("official_channel_video_d
   updatedBy: text("updated_by").notNull(),
   updatedAt: text("updated_at").notNull(),
 }, table => [
+  index("channel_video_format_idx").on(table.videoFormat, table.mediaId),
   index("official_channel_video_details_channel_idx").on(table.organizationId, table.channelId),
   check("official_channel_video_details_format_check", sql`${table.videoFormat} IN ('standard','short_form')`),
   check("official_channel_video_details_category_check", sql`${table.category} IN ('instructional','product','brand_story','general')`),

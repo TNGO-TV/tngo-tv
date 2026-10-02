@@ -1,0 +1,33 @@
+{
+  "scope": "Actual short-form discovery page, global styles and footer; isolated header/age/link and explicit test API fixtures; no production requests",
+  "results": [
+    {
+      "width": 390,
+      "pagination": true,
+      "dedup": true,
+      "loadMoreFailureRetainsItems": true,
+      "retry": true,
+      "empty": true,
+      "channelFilter": true,
+      "emptyBatchContinuation": true,
+      "permanentFilmLinks": true,
+      "portraitRatio": true,
+      "containedArtwork": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "pagination": true,
+      "dedup": true,
+      "loadMoreFailureRetainsItems": true,
+      "retry": true,
+      "empty": true,
+      "channelFilter": true,
+      "emptyBatchContinuation": true,
+      "permanentFilmLinks": true,
+      "portraitRatio": true,
+      "containedArtwork": true,
+      "noOverflow": true
+    }
+  ]
+}

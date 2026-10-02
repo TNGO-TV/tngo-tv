@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Launch short-form discovery and publishing readiness
+
+Database-backed discovery, pagination and review gates that prevent invisible replacement selections. See [discovery handoff](HANDOFF-SHORT-FORM-DISCOVERY.md).
+
 ## Standard short-form brand video
 
 Private upload guidance, provider-confirmed portrait eligibility, optional brand rail and accessible viewer. See [short-form handoff](HANDOFF-SHORT-FORM.md). Naming remains undecided.

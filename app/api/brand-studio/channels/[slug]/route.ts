@@ -1,3 +1,4 @@
+import { shortFormPublicationReadySql } from "../../../../../lib/server/brand-video-library";
 import { shortFormEligibleSql } from "../../../../../lib/server/short-form-video";
 import { getD1 } from "../../../../../db";
 import { requireBrandChannel } from "../../../../../lib/server/brand-studio";
@@ -75,6 +76,12 @@ export async function GET(request: Request, context: RouteContext) {
                  COALESCE(video_details.category, 'general') AS videoCategory,
                  COALESCE(video_details.video_format, 'standard') AS videoFormat,
                  CASE WHEN ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortFormEligible,
+                 CASE WHEN ${shortFormEligibleSql('ma')} AND ${shortFormPublicationReadySql('ocm')}
+                   AND ocm.inclusion_status='included_public' AND ocm.release_status='public_preview'
+                   AND ocm.public_approved_at IS NOT NULL AND ocm.automatic_publish=0 AND ocm.automatic_syndication=0
+                   AND mu.rights_confirmed=1 AND mu.public_release_confirmed=1
+                   AND mu.music_rights_status IN ('none','owned','licensed')
+                   THEN 1 ELSE 0 END AS shortFormSelectionReady,
                  COALESCE(video_details.show_on_channel, 0) AS showOnChannel,
                  COALESCE(video_details.version, 0) AS videoCategoryVersion,
                  ocm.orientation, ocm.duration_ms / 1000.0 AS durationSeconds,
