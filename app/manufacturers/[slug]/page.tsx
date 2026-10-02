@@ -56,26 +56,24 @@ export default async function OfficialBrandChannelPage({
         </div>
         <div className="brandChannelIdentity">
           <div className={`brandChannelLogo brandChannelLogo--${channel.logo.surface}`}><img src={channel.logo.card} alt={channel.logo.alt} /></div>
-          <h1 className="brandChannelTitle" id="brand-channel-title">{channel.name}</h1>
-          <div className="brandChannelActions">
-            <a href="#official-films">Watch videos</a>
-            <a href={`${channel.channelPath}/library`}>Video library</a>
-          </div>
+          <div className="brandChannelName"><h1 className="brandChannelTitle" id="brand-channel-title">{channel.name}</h1><svg className="brandVerifiedBullet" role="img" aria-label="Verified brand" width="12" height="26" viewBox="0 0 12 26"><path fill="#d5ad56" d="M6 1C4 3 2 6 2 10v10h8V10c0-4-2-7-4-9Z" /><path fill="#a47a2e" d="M1 21h10v4H1z" /><path fill="#f6dda0" d="M4 7h1v12H4z" /></svg></div>
+          <div className="brandChannelLinks"><a className="brandWebsite" href={channel.websiteUrl || new URL(channel.contact.officialUrl).origin} target="_blank" rel="noopener noreferrer">{new URL(channel.websiteUrl || channel.contact.officialUrl).hostname.replace(/^www\./, "")} <span aria-hidden="true">↗</span></a><BrandSocialLinks slug={channel.slug} brandName={channel.name} initialLinks={channel.socialLinks} /></div>
         </div>
       </section>
 
-      <nav className="officialChannelSections" aria-label={`${channel.name} channel sections`}>
-        <a href="#official-films">Videos & photographs</a>
+      <nav className="brandChannelActions" aria-label={`${channel.name} channel sections`}>
+        <a href="#official-films">Watch Videos</a>
         <a href="#about-the-brand-channel">About</a>
         <a href="#contact-the-brand">Contact</a>
+        <a href={channel.websiteUrl || new URL(channel.contact.officialUrl).origin} target="_blank" rel="noopener noreferrer">Shop Now <span aria-hidden="true">↗</span></a>
       </nav>
       {channel.slug === "hardy-rifles" && <span id="hardy-films" />}
-      <div id="official-films"><OfficialMediaLibrary view="channel" slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></div>
-      <BrandSocialLinks slug={channel.slug} brandName={channel.name} />
+      <div id="official-films"><OfficialMediaLibrary view="channel" slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} initialFeaturedIds={channel.featuredVideoIds} userExperienceIds={channel.userExperienceVideoIds} /></div>
+      {Boolean(channel.updates?.length) && <section className="brandUpdates" aria-label="Brand updates">{channel.updates?.slice(0, 3).map(update => <a key={update.url + update.title} href={update.url} target="_blank" rel="noopener noreferrer"><h2>{update.title}</h2><p>{update.description}</p><b>Read more ↗</b></a>)}</section>}
 
       <section className="officialEditorialSeparation" id="about-the-brand-channel">
-        <h2>Channel information</h2>
-        <p>{channel.officialChannelDisclosure}</p>
+        <h2>About {channel.name}</h2>
+        <p>{channel.description}</p>
         {channel.relationshipDisclosure && <p><b>Material relationship: </b>{channel.relationshipDisclosure}</p>}
       </section>
 
@@ -89,10 +87,6 @@ export default async function OfficialBrandChannelPage({
         />
       </div>
 
-      <footer className="officialFooter">
-
-        <small>18+ · Official brand channel · No transactions on TNGO</small>
-      </footer>
     </main>
   );
 }

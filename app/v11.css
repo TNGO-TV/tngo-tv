@@ -1535,3 +1535,10 @@
   .score { min-width: 0; }
 }
 .homePlayerControls button{font-size:14px}
+
+/* Compact icon control with a clear touch target. */
+@media(max-width:900px) {
+  .siteHeader .mobileNavToggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #222b24; padding: 10px; }
+  .siteHeader .mobileNavToggle:hover { background: #354438; }
+  .siteHeader .mobileNavToggle:focus-visible { outline: 2px solid #d8ff55; outline-offset: 3px; }
+}

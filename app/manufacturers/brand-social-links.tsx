@@ -10,10 +10,11 @@ type SocialLink = {
   profileUrl: string;
 };
 
-export function BrandSocialLinks({ slug, brandName }: { slug: string; brandName: string }) {
+export function BrandSocialLinks({ slug, brandName, initialLinks }: { slug: string; brandName: string; initialLinks?: ReadonlyArray<SocialLink> }) {
   const [result, setResult] = useState<{ slug: string; links: SocialLink[] }>({ slug: "", links: [] });
 
   useEffect(() => {
+    if (initialLinks) return;
     const controller = new AbortController();
     let active = true;
     void fetch(`/api/v1/channels/${encodeURIComponent(slug)}/social-links`, {
@@ -34,25 +35,17 @@ export function BrandSocialLinks({ slug, brandName }: { slug: string; brandName:
       active = false;
       controller.abort();
     };
-  }, [slug]);
+  }, [slug, initialLinks]);
 
-  const links = result.slug === slug ? result.links : [];
+  const links = initialLinks ?? (result.slug === slug ? result.links : []);
   if (links.length === 0) return null;
   return (
-    <section className={styles.socials} aria-labelledby={`${slug}-social-heading`}>
-      <div>
-        <p>OFFICIAL LINKS</p>
-        <h2 id={`${slug}-social-heading`}>Follow {brandName}</h2>
-      </div>
-      <nav aria-label={`${brandName} official social profiles`}>
-        {links.map((link) => (
-          <a href={link.profileUrl} target="_blank" rel="noopener noreferrer" key={`${link.provider}-${link.profileUrl}`}>
-            <span>{link.label}</span>
-            {link.handle && <small>{link.handle}</small>}
-            <b aria-hidden="true">↗</b>
-          </a>
-        ))}
-      </nav>
-    </section>
+    <nav className={styles.socials} aria-label={`${brandName} social profiles`}>
+      {links.map(link => <a href={link.profileUrl} target="_blank" rel="noopener noreferrer" aria-label={`${brandName} on ${link.label}`} title={link.label} key={`${link.provider}-${link.profileUrl}`}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          {link.provider.toLowerCase().includes("instagram") ? <><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></> : link.provider.toLowerCase().includes("youtube") ? <><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 6 3-6 3Z" fill="currentColor" stroke="none"/></> : link.provider.toLowerCase().includes("facebook") ? <path d="M14 22V13h3l.5-4H14V7c0-1 .3-2 2-2h2V1h-3c-4 0-5 2-5 5v3H7v4h3v9" fill="currentColor" stroke="none"/> : link.provider.toLowerCase().includes("linkedin") ? <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M11 17v-7M11 13c0-4 6-4 6 0v4"/><circle cx="7" cy="7" r="1" fill="currentColor"/></> : <path d="m5 4 14 16M19 4 5 20"/>}
+        </svg>
+      </a>)}
+    </nav>
   );
 }

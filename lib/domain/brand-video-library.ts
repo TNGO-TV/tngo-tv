@@ -10,7 +10,7 @@ export function brandVideoCategory(value: unknown): BrandVideoCategory {
   return BRAND_VIDEO_CATEGORIES.find(category => category.value === value)?.value ?? "general";
 }
 
-type ShelfFilm = { id: string; playbackStatus: string; videoCategory?: string; showOnChannel?: boolean; shortForm?: boolean; selectedAt?: string | null };
+type ShelfFilm = { selectionVersion?: number; id: string; playbackStatus: string; videoCategory?: string; showOnChannel?: boolean; shortForm?: boolean; selectedAt?: string | null };
 /** A film group appears once. Older selections remain available in the library. */
 export function brandVideoShelves<T extends ShelfFilm>(groups: { primary: T; variants: T[] }[]) {
   const featured: T[] = [], instructional: T[] = [], shortForm: T[] = [], library: T[] = [];
@@ -23,4 +23,21 @@ export function brandVideoShelves<T extends ShelfFilm>(groups: { primary: T; var
     else library.push(group.primary);
   }
   return { featured, instructional, shortForm, library };
+}
+
+/** Reviewed launch selections and customer stories are always intersected with public films. */
+export function brandPageShelves<T extends ShelfFilm>(groups: { primary: T; variants: T[] }[], featuredIds: readonly string[] = [], experienceIds: readonly string[] = []) {
+  const selected = brandVideoShelves(groups);
+  const groupFor = (item: T) => groups.find(group => group.variants.some(variant => variant.id === item.id));
+  const resolve = (ids: readonly string[]) => ids.flatMap(id => {
+    const item = groups.flatMap(group => group.variants).find(item => item.id === id && item.playbackStatus === "ready" && !item.shortForm);
+    return item ? [item] : [];
+  }).filter((item, index, all) => all.findIndex(other => groupFor(other) === groupFor(item)) === index).slice(0, 3);
+  const experiences = resolve(experienceIds);
+  const used = new Set(experiences.map(groupFor));
+  const instructional = selected.instructional.filter(item => !used.has(groupFor(item)));
+  instructional.forEach(item => used.add(groupFor(item)));
+  const managed = groups.some(group => group.variants.some(item => (item.selectionVersion ?? 0) > 0));
+  const featured = (managed || selected.featured.length ? selected.featured : resolve(featuredIds)).filter(item => !used.has(groupFor(item))).slice(0, 3);
+  return { ...selected, featured, instructional, experiences };
 }

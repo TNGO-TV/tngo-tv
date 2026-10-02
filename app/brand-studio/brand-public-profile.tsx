@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { CHANNEL_ARTWORK_SPECS } from "../../lib/domain/channel-studio";
 
 type Recipient = { id: string; label: string; email: string };
-type Draft = { description: string; officialContactUrl: string; recipients: Recipient[] };
+type Draft = { websiteUrl?: string; updates?: Array<{ title: string; description: string; url: string; kind: string }>; userExperienceVideoIds?: string[]; description: string; officialContactUrl: string; recipients: Recipient[] };
 type Profile = {
   version: number;
   status: string;
@@ -38,6 +38,8 @@ export default function BrandPublicProfile({ channelSlug, canEdit, isOwner, offi
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [stale, setStale] = useState(false);
+  const [publicVideos, setPublicVideos] = useState<Array<{id: string; title: string}>>([]);
+  const [videoError, setVideoError] = useState(false);
   const endpoint = `/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/public-profile`;
 
   useEffect(() => {
@@ -51,6 +53,15 @@ export default function BrandPublicProfile({ channelSlug, canEdit, isOwner, offi
     });
     return () => controller.abort();
   }, [endpoint]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/v1/channels/${encodeURIComponent(channelSlug)}/official-media`, { signal: controller.signal, cache: "no-store" })
+      .then(async response => { if (!response.ok) throw Error(); return response.json() as Promise<{items: Array<{id: string; title: string; mediaKind: string; playbackStatus: string; shortForm?: boolean}>}>; })
+      .then(value => { if (!controller.signal.aborted) { setVideoError(false); setPublicVideos(value.items.filter((item: {mediaKind: string; playbackStatus: string; shortForm?: boolean}) => item.mediaKind === "video" && item.playbackStatus === "ready" && !item.shortForm)); } })
+      .catch(() => { if (!controller.signal.aborted) setVideoError(true); });
+    return () => controller.abort();
+  }, [channelSlug]);
 
   const dirty = Boolean(profile && JSON.stringify(draft) !== JSON.stringify(profile.draft));
   const requiredArtwork = CHANNEL_ARTWORK_SPECS.filter(spec => spec.required);
@@ -113,6 +124,22 @@ export default function BrandPublicProfile({ channelSlug, canEdit, isOwner, offi
         <fieldset disabled={!canEdit || Boolean(busy)}>
           <label>Brand description<textarea rows={4} maxLength={600} required value={draft.description} onChange={event => change({ ...draft, description: event.target.value })} /></label>
           <label>Official contact page<input type="url" pattern="https://.*" maxLength={2000} required value={draft.officialContactUrl} onChange={event => change({ ...draft, officialContactUrl: event.target.value })} /></label>
+          <label>Shop Now destination<input type="url" pattern="https://.*" maxLength={2000} value={draft.websiteUrl ?? ""} onChange={event => change({ ...draft, websiteUrl: event.target.value })} placeholder="https://brand-website.com" /></label>
+          <fieldset><legend>User Experiences</legend>
+            <p>Select up to three approved customer videos. Confirm the contributor’s permission before publishing.</p>
+            {videoError && <p role="alert">The video list could not load. Saved selections are retained.</p>}
+            {publicVideos.map(video => <label key={video.id}><input type="checkbox" checked={Boolean(draft.userExperienceVideoIds?.includes(video.id))} disabled={!draft.userExperienceVideoIds?.includes(video.id) && (draft.userExperienceVideoIds?.length ?? 0) >= 3} onChange={event => change({ ...draft, userExperienceVideoIds: event.target.checked ? [...(draft.userExperienceVideoIds ?? []), video.id] : draft.userExperienceVideoIds?.filter(id => id !== video.id) })} />{video.title}</label>)}
+          </fieldset>
+          <fieldset><legend>News, launches and specials</legend>
+            {(draft.updates ?? []).map((update, index) => <div className="bsPanel" key={index}>
+              <label>Type<select value={update.kind} onChange={event => change({ ...draft, updates: draft.updates?.map((item, i) => i === index ? { ...item, kind: event.target.value } : item) })}>{["News", "Launch", "Special"].map(kind => <option key={kind}>{kind}</option>)}</select></label>
+              <label>Title<input required maxLength={100} value={update.title} onChange={event => change({ ...draft, updates: draft.updates?.map((item, i) => i === index ? { ...item, title: event.target.value } : item) })} /></label>
+              <label>Text<textarea required maxLength={300} value={update.description} onChange={event => change({ ...draft, updates: draft.updates?.map((item, i) => i === index ? { ...item, description: event.target.value } : item) })} /></label>
+              <label>Destination<input required type="url" pattern="https://.*" value={update.url} onChange={event => change({ ...draft, updates: draft.updates?.map((item, i) => i === index ? { ...item, url: event.target.value } : item) })} /></label>
+              <button type="button" onClick={() => change({ ...draft, updates: draft.updates?.filter((_, i) => i !== index) })}>Remove update</button>
+            </div>)}
+            <button type="button" disabled={(draft.updates?.length ?? 0) >= 3} onClick={() => change({ ...draft, updates: [...(draft.updates ?? []), { title: "", description: "", url: "", kind: "News" }] })}>Add update</button>
+          </fieldset>
           <fieldset><legend>Official contact routes</legend>
             {draft.recipients.map((item, index) => <div className="bsFormSplit" key={index}>
               <label>Route identifier<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={64} value={item.id} onChange={event => recipient(index, "id", event.target.value)} /></label>

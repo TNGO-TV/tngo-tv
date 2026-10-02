@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {build} from 'esbuild';
 const result=await build({entryPoints:['lib/domain/brand-video-library.ts'],bundle:true,platform:'node',format:'esm',write:false});
-const {brandVideoShelves}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
+const {brandVideoShelves,brandPageShelves}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
 const film=(id,category='general',selected=true,day=1)=>({id,title:id,videoCategory:category,showOnChannel:selected,selectedAt:`2026-09-${String(day).padStart(2,'0')}T12:00:00Z`,playbackStatus:'ready'});
 const group=primary=>({primary,variants:[primary]});
 test('each shelf independently holds up to three; overflow remains in the public library',()=>{
@@ -21,4 +21,19 @@ test('selected export versions appear once and play the chosen version',()=>{
 });
 test('ties are deterministic and input groups remain unchanged',()=>{
  const input=[group(film('b')),group(film('a'))],copy=structuredClone(input);assert.deepEqual(brandVideoShelves(input).featured.map(v=>v.id),['a','b']);assert.deepEqual(input,copy);
+});
+
+test('reviewed launch cards only resolve public ready films, customer stories are unique and independent',()=>{
+ const a=film('a','general',false), variant={...a,id:'a-version'}, b=film('b','general',false), pending={...film('pending'),playbackStatus:'preparing'};
+ const groups=[{primary:a,variants:[a,variant]},group(b),group(pending)];
+ const s=brandPageShelves(groups,['private','pending','a','a-version','b'],['a-version']);
+ assert.deepEqual(s.experiences.map(v=>v.id),['a-version']);
+ assert.deepEqual(s.featured.map(v=>v.id),['b']);
+ assert.equal(s.instructional.length,0);
+ assert.deepEqual(brandPageShelves(groups,[],['private']).experiences,[]);
+});
+
+test('clearing studio selections never restores the initial launch picks',()=>{
+ const managed={...film('removed','general',false),selectionVersion:2};
+ assert.deepEqual(brandPageShelves([group(managed)],['removed']).featured,[]);
 });

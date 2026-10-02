@@ -7,6 +7,11 @@ export type VerifiedFoundingBrandChannel = {
   slug: string;
   name: string;
   description: string;
+  socialLinks?: ReadonlyArray<{ provider: string; label: string; profileUrl: string; handle: string }>;
+  featuredVideoIds?: readonly string[];
+  userExperienceVideoIds?: readonly string[];
+  updates?: ReadonlyArray<{ title: string; description: string; url: string; kind: string }>;
+  websiteUrl?: string;
   verificationStatus: "verified";
   publishingStatus: "active";
   officialChannelDisclosure: string;
@@ -90,7 +95,9 @@ async function getLegacyBrandChannels() {
       id: row.id,
       slug: row.slug,
       name: row.name,
-      description: row.description,
+      description: configured.description,
+      socialLinks: "socialLinks" in configured ? configured.socialLinks : undefined,
+      featuredVideoIds: "featuredVideoIds" in configured ? configured.featuredVideoIds : undefined,
       verificationStatus: "verified" as const,
       publishingStatus: "active" as const,
       officialChannelDisclosure: row.officialChannelDisclosure,

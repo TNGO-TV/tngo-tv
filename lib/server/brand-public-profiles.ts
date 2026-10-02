@@ -10,6 +10,9 @@ type Recipient = {
 };
 type Draft = {
   description: string;
+  websiteUrl?: string;
+  updates?: Array<{ title: string; description: string; url: string; kind: string }>;
+  userExperienceVideoIds?: string[];
   officialContactUrl: string;
   recipients: Recipient[];
 };
@@ -97,8 +100,24 @@ export function validateBrandProfileDraft(input: unknown): Draft {
   });
   if (new Set(recipients.map(r => r.id)).size !== recipients.length)
     fail("PROFILE_ROUTE_DUPLICATE", "Contact route identifiers must be unique.", 400);
+  const secureUrl = (value: unknown) => {
+    const result = text(value, 1, 2000);
+    try { const url = new URL(result); if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes(".")) throw Error(); }
+    catch { fail("PROFILE_URL_INVALID", "Enter an HTTPS website URL without credentials.", 400); }
+    return result;
+  };
+  const websiteUrl = body.websiteUrl ? secureUrl(body.websiteUrl) : undefined;
+  if (body.updates !== undefined && (!Array.isArray(body.updates) || body.updates.length > 3)) fail("PROFILE_UPDATES_INVALID", "Use up to three updates.", 400);
+  const updates = (body.updates as unknown[] | undefined)?.map(item => {
+    if (!item || typeof item !== "object") fail("PROFILE_UPDATES_INVALID", "Enter valid update details.", 400);
+    const update = item as Record<string, unknown>;
+    return { title: text(update.title, 1, 100), description: text(update.description, 1, 300), url: secureUrl(update.url), kind: ["News", "Launch", "Special"].includes(String(update.kind)) ? String(update.kind) : "News" };
+  });
+  if (body.userExperienceVideoIds !== undefined && (!Array.isArray(body.userExperienceVideoIds) || body.userExperienceVideoIds.length > 3 || body.userExperienceVideoIds.some(id => typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) || new Set(body.userExperienceVideoIds).size !== body.userExperienceVideoIds.length)) fail("PROFILE_EXPERIENCES_INVALID", "Select up to three different customer videos.", 400);
   return {
-    description, officialContactUrl, recipients
+    description, officialContactUrl, recipients,
+    ...(websiteUrl ? { websiteUrl } : {}), ...(updates ? { updates } : {}),
+    ...(body.userExperienceVideoIds ? { userExperienceVideoIds: body.userExperienceVideoIds as string[] } : {}),
   };
 }
 function version(input: unknown) {
@@ -272,7 +291,7 @@ function projectPublishedBrand({ channel, snapshot }: {
   const logoSlot = (slot: string) => snapshot.artwork.some(a => a.slot === slot) ? slot : "logo_on_light";
   const url = (slot: string) => `/api/v1/brand-artwork/${encodeURIComponent(channel.slug)}/${slot}`;
   return {
-    id: channel.id, slug: channel.slug, name: snapshot.name, description: snapshot.draft.description, verificationStatus: "verified" as const, publishingStatus: "active" as const, relationshipDisclosure: snapshot.disclosures.filter(d => d.kind !== "official_channel_authorship").map(d => d.text).join(" "), officialChannelDisclosure: snapshot.disclosures.find(d => d.kind === "official_channel_authorship")!.text, channelPath: `/manufacturers/${channel.slug}`, hero: {
+    id: channel.id, slug: channel.slug, name: snapshot.name, description: snapshot.draft.description, websiteUrl: snapshot.draft.websiteUrl, updates: snapshot.draft.updates, userExperienceVideoIds: snapshot.draft.userExperienceVideoIds, verificationStatus: "verified" as const, publishingStatus: "active" as const, relationshipDisclosure: snapshot.disclosures.filter(d => d.kind !== "official_channel_authorship").map(d => d.text).join(" "), officialChannelDisclosure: snapshot.disclosures.find(d => d.kind === "official_channel_authorship")!.text, channelPath: `/manufacturers/${channel.slug}`, hero: {
       image: url("channel_hero"), mobileImage: url("channel_hero_mobile"), alt: art("channel_hero").alt, position: "center"
     }, logo: {
       hero: url("logo_on_light"), card: url("logo_on_light"), compact: url(logoSlot("compact_mark")), alt: art("logo_on_light").alt, surface: "light" as const

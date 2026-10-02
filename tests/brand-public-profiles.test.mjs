@@ -257,3 +257,30 @@ test('artwork approval identity cannot be redirected to different bytes',async()
   assert.equal(f.raw.prepare("SELECT status FROM media_assets WHERE id='asset-channel_hero'").get().status,'error');
  }finally{f.close();}
 });
+
+test('profile updates and customer stories stay bounded and destinations reject executable URLs', async()=>{
+ const f=await fixture();
+ try {
+  const valid={...f.draft,websiteUrl:'https://example.com',updates:[{title:'Brand news',description:'A reviewed announcement.',url:'https://example.com/news',kind:'News'}],userExperienceVideoIds:['public-video']};
+  const checked=f.helpers.validateBrandProfileDraft(valid);
+  assert.equal(checked.updates.length,1);assert.deepEqual(checked.userExperienceVideoIds,['public-video']);
+  assert.throws(()=>f.helpers.validateBrandProfileDraft({...valid,websiteUrl:'javascript:alert(1)'}));
+  assert.throws(()=>f.helpers.validateBrandProfileDraft({...valid,updates:Array(4).fill(valid.updates[0])}));
+  assert.throws(()=>f.helpers.validateBrandProfileDraft({...valid,userExperienceVideoIds:['same','same']}));
+ } finally { f.raw.close(); }
+});
+
+test('customer stories and updates persist privately until profile review',async()=>{
+ const f=await fixture();
+ try {
+  const fields={websiteUrl:'https://brand.example/',userExperienceVideoIds:['reviewed-story'],updates:[{kind:'News',title:'Company update',description:'Reviewed brand news.',url:'https://brand.example/news'}]};
+  await f.save(0,fields);
+  assert.equal(await f.helpers.getPublishedBrandProfile('new-manufacturer'),null);
+  for(const slot of ['logo_on_light','channel_hero','channel_hero_mobile'])f.artwork(slot);
+  await f.review(1);
+  const published=await f.helpers.getPublishedBrandProfile('new-manufacturer');
+  assert.equal(published.websiteUrl,fields.websiteUrl);assert.deepEqual(published.updates,fields.updates);assert.deepEqual(published.userExperienceVideoIds,fields.userExperienceVideoIds);
+  await f.save(2,{...fields,updates:[]});
+  assert.equal((await f.helpers.getPublishedBrandProfile('new-manufacturer')).updates.length,1);
+ }finally{f.close();}
+});

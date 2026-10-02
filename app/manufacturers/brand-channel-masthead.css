@@ -1,53 +1,75 @@
-/* Fixed geometry shared by every brand; identity remains outside the photograph. */
-.brandChannelMasthead { background: #101311; border-bottom: 1px solid #343a35; }
-.brandChannelArtwork { width: 100%; aspect-ratio: 3 / 1; overflow: hidden; background: #080a09; }
+/* Shared brand mini-site: full artwork, useful identity and one action row. */
+.brandChannelMasthead { background: #101311; border-bottom: 1px solid #303831; }
+.brandChannelArtwork { width: 100%; height: clamp(260px, 38vw, 520px); background: #080a09; }
 .brandChannelArtwork picture { display: block; width: 100%; height: 100%; }
-.brandChannelArtwork img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
-.brandChannelIdentity { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 28px 6vw; }
-.brandChannelLogo { display: flex; align-items: center; width: 180px; height: 64px; padding: 12px 16px; border-radius: 4px; box-sizing: border-box; }
+.brandChannelArtwork img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brandChannelIdentity { display: grid; grid-template-columns: 180px minmax(0, 1fr); column-gap: 28px; row-gap: 10px; align-items: center; padding: 32px 6vw; }
+.brandChannelLogo { grid-row: 1 / 3; display: flex; align-items: center; width: 180px; height: 80px; padding: 14px; border-radius: 8px; box-sizing: border-box; }
 .brandChannelLogo--light { background: #f4f3ef; }
 .brandChannelLogo--dark { background: #080a09; border: 1px solid #343a35; }
 .brandChannelLogo img { width: 100%; height: 100%; object-fit: contain; }
-body .officialChannelPage.officialChannelPage h1.brandChannelTitle { font-size: clamp(24px, 2.4vw, 36px); margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
-.brandChannelActions { display: flex; flex-wrap: wrap; gap: 10px; }
-.brandChannelActions a { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid #525c53; border-radius: 4px; padding: 10px 16px; color: #f4f4ef; font-size: 14px; font-weight: 600; text-decoration: none; }
+body .officialChannelPage.officialChannelPage h1.brandChannelTitle { font-size: clamp(26px, 2.4vw, 36px); margin: 0; line-height: 1.2; }
+.brandChannelIntro { margin: 0; color: #bbc3bb; font-size: 15px; line-height: 1.7; max-width: 80ch; }
+.brandChannelActions { display: flex; flex-wrap: wrap; gap: 12px; padding: 22px 6vw; background: #101311; }
+.brandChannelActions a { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; min-width: 118px; border: 1px solid #4a564d; border-radius: 8px; padding: 10px 22px; color: #f4f4ef; font-size: 14px; font-weight: 650; text-decoration: none; box-sizing: border-box; }
 .brandChannelActions a:first-child { background: #e84c35; border-color: #e84c35; color: #fff; }
-.brandChannelActions a:hover { border-color: #eeeae1; }
+.brandChannelActions a:hover { background: #29362d; border-color: #839186; }
 .brandChannelActions a:focus-visible { outline: 3px solid #d8ff55; outline-offset: 4px; }
-body .officialChannelPage .officialEditorialSeparation { padding: 24px 6vw; }
-body .officialChannelPage.officialChannelPage .officialEditorialSeparation h2 { font-size: 18px; margin: 0 0 12px; }
-body .officialChannelPage .officialEditorialSeparation p { font-size: 13px; color: #bfc6bf; line-height: 1.6; }
-.officialChannelPage .officialFooter small { font-size: 12px; }
+.officialChannelPage .officialLibrary { padding: 40px 6vw; }
+.officialChannelPage .officialFilmSection { margin-bottom: 36px; padding-bottom: 28px; }
+.officialChannelPage .officialVideoGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.officialChannelPage .officialVideoGrid > article { min-width: 0; border-radius: 10px; overflow: hidden; background: #151b16; }
+.officialChannelPage .officialMediaVisual { aspect-ratio: 16 / 9; }
+.officialChannelPage .officialMediaVisual img { object-fit: contain; }
+.officialChannelPage .officialMediaBody { padding: 18px; }
+.officialChannelPage .officialPlaybackState, .officialChannelPage .officialVideoCategory { display: none; }
 .officialChannelPage .officialLibraryArchiveLink { padding: 0; border: 0; background: none; margin: 0 0 32px; }
-.officialChannelPage .officialLibraryArchiveLink a { background: none; color: #eceee9; border: 1px solid #525c53; border-radius: 4px; padding: 12px 16px; font-size: 14px; }
+.officialChannelPage .officialLibraryArchiveLink a { background: none; color: #eceee9; border: 1px solid #525c53; border-radius: 8px; padding: 12px 20px; font-size: 14px; }
+.officialChannelPage .officialStillSection { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.officialChannelPage .officialStillIntro { position: static; }
+.officialChannelPage .officialStillGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 20px; }
+.officialChannelPage .officialStillGrid article.officialStillLead { grid-column: auto; }
+.officialChannelPage .officialStillGrid article .officialStillVisual { aspect-ratio: auto; background: transparent; border-radius: 8px; }
+.officialChannelPage .officialStillGrid img { display: block; width: 100%; height: auto; object-fit: contain; }
+body .officialChannelPage .officialEditorialSeparation { padding: 32px 6vw; }
+body .officialChannelPage.officialChannelPage .officialEditorialSeparation h2 { font-size: 24px; margin: 0 0 16px; }
+body .officialChannelPage .officialEditorialSeparation p { font-size: 15px; color: #bfc6bf; line-height: 1.75; max-width: 80ch; }
+.brandUpdates { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; padding: 24px 6vw; }
+.brandUpdates > a { display: block; padding: 24px; border: 1px solid #414b42; border-radius: 12px; color: #f5f4ef; text-decoration: none; background: #151b16; }
+.brandUpdates p { font-size: 15px; color: #bfc6bf; }
+.brandUpdates b { font-size: 14px; }
 .brandContactDetails { align-self: start; }
-.brandContactDetails summary { cursor: pointer; padding: 16px 0; font-weight: 600; font-size: 16px; }
-.brandContactDetails .brandContactForm { margin-top: 16px; }
-@media (max-width: 1000px) {
-  .brandChannelIdentity { grid-template-columns: 160px minmax(0, 1fr); gap: 20px; }
-  .brandChannelLogo { width: 160px; }
-  .brandChannelActions { grid-column: 1 / -1; }
-}
-@media (max-width: 600px) {
-  .brandChannelArtwork { aspect-ratio: 16 / 9; }
-  .brandChannelIdentity { grid-template-columns: minmax(0, 1fr); padding: 24px; gap: 18px; }
-}
-
-/* The enquiry area follows the same readable type scale as the channel. */
-.officialChannelPage .brandContact { padding: 48px 6vw; }
-.officialChannelPage .brandContactLead { font-size: 16px; }
+.brandContactDetails summary { cursor: pointer; padding: 14px 20px; border: 1px solid #676c62; border-radius: 8px; font-weight: 600; font-size: 15px; }
+.brandContactDetails .brandContactForm { margin-top: 20px; }
+.officialChannelPage .brandContact { padding: 36px 6vw; }
 .officialChannelPage .brandContactForm label > span,
 .officialChannelPage .brandContactForm button,
 .officialChannelPage .brandContactIntro > a { font-size: 14px; letter-spacing: 0; text-transform: none; }
 .officialChannelPage .brandContactForm :is(input, select, textarea) { font-size: 16px; }
-.officialChannelPage .brandContactRoute :is(span, small),
-.officialChannelPage .brandContactForm small { font-size: 12px; letter-spacing: 0; }
+.officialChannelPage .brandContactForm small { font-size: 12px; }
+@media (max-width: 900px) {
+  .officialChannelPage .officialVideoGrid, .officialChannelPage .officialStillGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brandChannelArtwork { height: clamp(230px, 48vw, 430px); }
+}
+@media (max-width: 600px) {
+  .brandChannelIdentity { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; gap: 16px; }
+  .brandChannelLogo { grid-row: auto; width: 160px; height: 64px; }
+  .brandChannelActions { display: grid; grid-template-columns: 1fr 1fr; padding: 0 20px 24px; gap: 10px; }
+  .brandChannelActions a { min-width: 0; padding: 12px; }
+  .officialChannelPage .officialLibrary { padding: 28px 20px; }
+  .officialChannelPage .officialVideoGrid, .officialChannelPage .officialStillGrid, .brandUpdates { grid-template-columns: minmax(0, 1fr); }
+  .brandChannelArtwork { height: auto; aspect-ratio: 4 / 3; }
+}
 
-/* Photographs form a single gallery without an empty heading column. */
-.officialChannelPage .officialStillSection { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.officialChannelPage .officialStillIntro { position: static; }
-.officialChannelPage .officialStillGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.officialChannelPage .officialStillGrid article.officialStillLead { grid-column: auto; }
-.officialChannelPage .officialStillGrid article .officialStillVisual { aspect-ratio: 4 / 3; }
-@media (max-width: 1000px) { .officialChannelPage .officialStillGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .officialChannelPage .officialStillGrid { grid-template-columns: minmax(0, 1fr); } }
+.brandChannelName { display: flex; align-items: center; gap: 14px; }
+.brandVerifiedBullet { flex: 0 0 12px; }
+.brandChannelLinks { grid-column: 2; }
+.brandWebsite { display: inline-flex; gap: 8px; color: #bdc8bf; font-size: 14px; text-decoration: none; }
+.brandWebsite:hover { color: #fff; }
+@media(max-width:600px) { .brandChannelIdentity { grid-template-columns: 96px minmax(0,1fr); column-gap: 16px; } .brandChannelLogo { width: 96px; height: 60px; padding: 8px; } .brandChannelLinks { grid-column: 1 / -1; } body .officialChannelPage.officialChannelPage h1.brandChannelTitle { font-size: 24px; } }
+
+/* Natural image proportions without empty grid rows beside portrait photographs. */
+.officialChannelPage .officialStillGrid { display: block; columns: 3; column-gap: 20px; }
+.officialChannelPage .officialStillGrid article { break-inside: avoid; margin: 0 0 20px; }
+@media(max-width:900px) { .officialChannelPage .officialStillGrid { columns: 2; } }
+@media(max-width:600px) { .officialChannelPage .officialStillGrid { columns: 1; } }

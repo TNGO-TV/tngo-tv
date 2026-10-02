@@ -20,7 +20,7 @@ try{for(const width of [320,390,768,1440]){
   const path=new URL(route.request().url()).pathname;
   if(!['GET','HEAD'].includes(route.request().method()))return route.abort();
   if(path==='/fixture.js')return route.fulfill({contentType:'text/javascript',body:await readFile(resolve(scratch,'fixture.js'))});
-  if(path==='/style.css')return route.fulfill({contentType:'text/css',body:(await Promise.all(['app/globals.css','app/v11.css','app/manufacturers/manufacturers.css','app/manufacturers/[slug]/official-channel.css','app/manufacturers/official-media-library.css','app/broadcast.css','app/brand-typography.css','app/manufacturers/brand-channel-masthead.css','app/brand-channel-guide/setup-guide.css'].map(p=>readFile(resolve(root,p),'utf8')))).join('\n')});
+  if(path==='/style.css')return route.fulfill({contentType:'text/css',body:(await Promise.all(['app/globals.css','app/v11.css','app/manufacturers/manufacturers.css','app/manufacturers/[slug]/official-channel.css','app/manufacturers/official-media-library.css','app/broadcast.css','app/brand-typography.css','app/manufacturers/brand-channel-masthead.css','app/brand-channel-guide/setup-guide.css'].map(p=>readFile(resolve(root,p),'utf8')))).join('\n')+'\n'+await readFile(resolve(scratch,'fixture.css'),'utf8')});
   if(path.startsWith('/api/')){ if(path.endsWith('/official-media'))return route.fulfill({json:JSON.parse(await readFile(resolve(catalogueEvidence,path.split('/')[4]+'-public-catalogue.json'),'utf8'))}); return route.fulfill({json:{links:[]}}); }
   if(path==='/fonts/Manrope-Variable.ttf')return route.fulfill({body:await readFile(resolve(root,'public/fonts/Manrope-Variable.ttf')),contentType:'font/ttf'});
   if(/\.(png|webp|jpg|svg)$/.test(path)){const file=resolve(root,'public','.'+path);if(!file.startsWith(resolve(root,'public')+'/'))return route.abort();try{return route.fulfill({body:await readFile(file),contentType:path.endsWith('.svg')?'image/svg+xml':path.endsWith('.png')?'image/png':path.endsWith('.webp')?'image/webp':'image/jpeg'});}catch{return route.abort();}}
@@ -37,8 +37,14 @@ try{for(const width of [320,390,768,1440]){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.locator('.officialLibraryArchiveLink').waitFor();
   assert.equal(await page.locator('.brandChannelFounder,.brandChannelVerified,.brandChannelDescription,.brandContactRoute').count(),0);
-  assert.equal(await page.locator('.brandChannelActions a').last().getAttribute('href'),'/manufacturers/'+slug+'/library');
-  assert.equal(await page.locator('.brandChannelArtwork img').evaluate(el=>getComputedStyle(el).objectFit),'cover');
+  assert.equal(await page.locator('.brandChannelActions a').count(),4);
+  assert.equal(await page.getByRole('link',{name:'Shop Now'}).getAttribute('target'),'_blank');
+  assert.equal(await page.locator('.brandVerifiedBullet').count(),1);
+  const socials=page.getByRole('navigation',{name:/social profiles/});assert.ok(await socials.isVisible());assert.ok(await socials.locator('a').evaluateAll(links=>links.every(a=>a.getBoundingClientRect().width>=40 && getComputedStyle(a).color!=='rgb(0, 0, 238)')));
+  assert.ok(await page.getByRole('heading',{name:'Feature Videos',exact:true}).isVisible());
+  assert.ok(await page.locator('.officialFilmSection .officialMediaVisual').count()>0);
+  assert.equal(await page.locator('.officialChannelPage').getByText(/18\+|Channel information|Videos & photographs/).count(),0);
+  assert.equal(await page.locator('.brandChannelArtwork img').evaluate(el=>getComputedStyle(el).objectFit),'contain');
   await page.waitForFunction(()=>[...document.querySelectorAll('.brandChannelMasthead img')].every(img=>img.complete&&img.naturalWidth>0));
   const overlap=await page.evaluate(()=>{const a=document.querySelector('.brandChannelArtwork').getBoundingClientRect(),b=document.querySelector('.brandChannelIdentity').getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top});assert.equal(overlap,false);
   assert.equal(await page.locator('.brandChannelTitle').evaluate(el=>getComputedStyle(el).fontFamily),'Manrope, Arial, Helvetica, sans-serif');
@@ -60,7 +66,7 @@ try{for(const width of [320,390,768,1440]){
   assert.ok(await page.locator('.brandChannelSwitcher').evaluate(el=>el.getBoundingClientRect().bottom<=0));
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.waitForFunction(()=>scrollY===0);
-  const banner=await page.locator('.brandChannelArtwork').boundingBox();assert.ok(Math.abs(banner.width/banner.height-(width<=600?16/9:3))<0.02);
+  assert.ok(await page.locator('.officialStillGrid img').evaluateAll(imgs=>imgs.every(img=>!img.complete||Math.abs(img.clientWidth/img.clientHeight-img.naturalWidth/img.naturalHeight)<0.03)));
   await page.locator('.brandContactDetails summary').click();assert.ok(await page.getByRole('textbox',{name:'Your name',exact:true}).isVisible());await page.locator('.brandContactDetails summary').click();
   await page.evaluate(()=>window.scrollTo(0,0));
   if(width===390||width===1440)await page.locator('.brandChannelMasthead').screenshot({path:resolve(evidence,`${slug}-${width}-masthead.png`)});

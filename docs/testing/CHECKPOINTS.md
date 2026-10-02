@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Brand mini-sites
+
+Customer content, gold bullet, social icons, real feature cards and reviewed optional stories/updates. See [handoff](HANDOFF-BRAND-MINI-SITES.md).
+
 ## Customer-facing brand cleanup
 
 Unified banners, compact identity and contact, removed decorative badges and filler. See [handoff](HANDOFF-BRAND-CUSTOMER-CLEANUP.md).

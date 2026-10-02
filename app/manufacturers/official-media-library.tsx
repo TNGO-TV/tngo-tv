@@ -2,7 +2,7 @@
 
 import Hls from "hls.js";
 import { ShortFormRail } from "./short-form-rail";
-import { BRAND_VIDEO_CATEGORIES, brandVideoCategory, brandVideoShelves } from "../../lib/domain/brand-video-library";
+import { BRAND_VIDEO_CATEGORIES, brandVideoCategory, brandPageShelves } from "../../lib/domain/brand-video-library";
 import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -27,6 +27,7 @@ type MediaItem = {
   shortForm?: boolean;
   videoCategory?: string;
   showOnChannel?: boolean;
+  selectionVersion?: number;
   selectedAt?: string | null;
 };
 
@@ -46,11 +47,15 @@ export function OfficialMediaLibrary({
   brandName,
   disclosure,
   view = "library",
+  initialFeaturedIds,
+  userExperienceIds,
 }: {
   slug: string;
   brandName: string;
   disclosure: string;
   view?: "channel" | "library";
+  initialFeaturedIds?: readonly string[];
+  userExperienceIds?: readonly string[];
 }) {
   const [libraryAttempt, setLibraryAttempt] = useState(0);
   const [query, setQuery] = useState("");
@@ -282,7 +287,7 @@ export function OfficialMediaLibrary({
   const videos = useMemo(() => filmGroups.map(group => group.primary), [filmGroups]);
   const groupFor = (item: MediaItem) => filmGroups.find(group => group.variants.some(variant => variant.id === item.id));
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
-  const shelves = useMemo(() => brandVideoShelves(filmGroups), [filmGroups]);
+  const shelves = useMemo(() => brandPageShelves(filmGroups, initialFeaturedIds, userExperienceIds), [filmGroups, initialFeaturedIds, userExperienceIds]);
   const browseAll = !query.trim() && !sectionFilter && !categoryFilter;
   const shortFormVideos = videos.filter(item => item.shortForm && isPlaybackReady(item));
   const filteredShortFormVideos = shortFormVideos.filter(item => `${cleanTitle(item.title)} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!categoryFilter || brandVideoCategory(item.videoCategory) === categoryFilter) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter));
@@ -298,8 +303,9 @@ export function OfficialMediaLibrary({
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
     return [
-      ...(view === "channel" && shelves.featured.length ? [{ section: "Featured Videos", items: shelves.featured, kind: "featured" }] : []),
+      ...(view === "channel" && shelves.featured.length ? [{ section: "Feature Videos", items: shelves.featured, kind: "featured" }] : []),
       ...(view === "channel" && shelves.instructional.length ? [{ section: "Instructional Videos", items: shelves.instructional, kind: "instructional" }] : []),
+      ...(view === "channel" && shelves.experiences.length ? [{ section: "User Experiences", items: shelves.experiences, kind: "experiences" }] : []),
       ...[...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" })),
     ];
   }, [videos, filmGroups, query, sectionFilter, categoryFilter, browseAll, shelves, view]);
@@ -310,8 +316,8 @@ export function OfficialMediaLibrary({
 
   return (
     <>
-    <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
-      <div className="officialLibraryHead">
+    <section className="officialLibrary" aria-label={`${brandName} videos`}>
+      {view === "library" && <div className="officialLibraryHead">
         <div>
           <h2 id={`${slug}-library-heading`}>Videos</h2>
         </div>
@@ -320,7 +326,7 @@ export function OfficialMediaLibrary({
           {videos.some(item => !isPlaybackReady(item)) && <><strong>{videos.filter(item => !isPlaybackReady(item)).length}</strong><span>Coming soon</span></>}
           {Boolean(library?.counts.images) && <><strong>{library?.counts.images}</strong><span>Photographs</span></>}
         </div>
-      </div>
+      </div>}
 
       {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
       {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable. <button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
@@ -337,8 +343,8 @@ export function OfficialMediaLibrary({
         <section className="officialFilmSection" id={kind === "library" ? sectionId(section) : `${slug}-${kind}-videos`} key={`${kind}-${section}`}>
           {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2></div>}
           <header className="officialFilmSectionHead">
-            <div><span>{String(sectionIndex + 1).padStart(2, "0")}</span><h2>{section}</h2></div>
-            <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"}</p>
+            <div>{view === "library" && <span>{String(sectionIndex + 1).padStart(2, "0")}</span>}<h2>{section}</h2></div>
+            {view === "library" && <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"}</p>}
           </header>
           <div className="officialVideoGrid">
             {items.map((item) => {
@@ -390,7 +396,7 @@ export function OfficialMediaLibrary({
         </section>
       ))}
 
-      {view === "channel" && library && videos.length > 0 && <div className="officialLibraryArchiveLink"><a href={`/manufacturers/${encodeURIComponent(slug)}/library`}>View video library <span aria-hidden="true">→</span></a></div>}
+      {view === "channel" && library && videos.length > 0 && <div className="officialLibraryArchiveLink"><a href={`/manufacturers/${encodeURIComponent(slug)}/library`}>All videos <span aria-hidden="true">→</span></a></div>}
       {view === "channel" && images.length > 0 && (
         <section className="officialStillSection">
           <div className="officialStillIntro">

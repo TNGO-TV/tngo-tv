@@ -80,7 +80,7 @@ test('Brand channel page and metadata resolve eligible channels and preserve anc
  const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');},OfficialMediaLibrary,BrandSocialLinks:()=>null,BrandContactForm:()=>null});
  const args={params:Promise.resolve({slug:brand.slug})};
  const html=renderToStaticMarkup(await Page(args));
- assert.ok(html.includes(brand.officialChannelDisclosure));
+ assert.ok(html.includes(brand.description));
  assert.match(html,/Loading the official channel/);
  for(const id of ['official-films','contact-the-brand']){assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));}
  assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);

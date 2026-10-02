@@ -39,7 +39,7 @@ export async function GET(_request: Request, context: RouteContext) {
                ORDER BY disclosure.version DESC LIMIT 1
              ) AS officialDisclosure,
              ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
-             ocm.orientation, video_details.show_on_channel AS showOnChannel, video_details.selected_at AS selectedAt,
+             ocm.orientation, video_details.show_on_channel AS showOnChannel, video_details.selected_at AS selectedAt, video_details.version AS selectionVersion,
              COALESCE(video_details.category, 'general') AS videoCategory, video_details.video_format AS videoFormat,
              CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
@@ -132,6 +132,7 @@ export async function GET(_request: Request, context: RouteContext) {
       mediaKind,
       shortForm: streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)),
       videoCategory: ["instructional", "product", "brand_story"].includes(String(item.videoCategory)) ? String(item.videoCategory) : "general",
+      selectionVersion: Number(item.selectionVersion) || 0,
       showOnChannel: playbackReady && Number(item.showOnChannel) === 1 && (item.videoFormat !== "short_form" || (streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)))),
       selectedAt: playbackReady && Number(item.showOnChannel) === 1 && typeof item.selectedAt === "string" ? item.selectedAt : null,
       orientation: publicOrientation(item.orientation),

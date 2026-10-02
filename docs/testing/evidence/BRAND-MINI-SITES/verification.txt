@@ -1,0 +1,1 @@
+Full cloud verifier passed: 84 test files, type-check, lint and build. Additional profile draft/publication persistence test passed. Browser: 16 brand/viewport observations, social CSS and touch targets included. No real messages or provider playback claims.
