@@ -1,0 +1,14 @@
+{
+  "command": "node scripts/cloud-verify.mjs",
+  "result": "passed",
+  "testFiles": 83,
+  "lintErrors": 0,
+  "existingLintWarnings": 65,
+  "browserWidths": [
+    390,
+    1440
+  ],
+  "databaseTests": "Real SQLite migration and SQL; lifecycle, concurrency, immutable atomic audit, pagination and revocation",
+  "browserScope": "Actual components and full profile page with isolated API fixtures",
+  "productionIdentityChecks": "No real member reviews performed; no automated identity provider activated"
+}

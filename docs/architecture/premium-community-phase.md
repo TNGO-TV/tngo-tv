@@ -55,7 +55,7 @@ Provider compatibility remains unresolved for the actual legal entity, countries
 ## Ten bounded implementation tasks
 
 1. **Private member foundation (this checkpoint):** self-service profile, interest taxonomy, stable account mapping, private API, persistence/isolation/concurrency checks.
-2. **Person verification:** choose assurance/provider, add private attestation records and signed webhook/replay handling; test revocation, retries and rejected checks. No self-issued badge.
+2. **Person verification:** assisted private request/review records, expiry, revocation and atomic audit implemented in the verification checkpoint. Automated provider/assurance selection and signed provider webhook/replay handling remain open. No self-issued badge or automated personhood claim.
 3. **Premium access:** independent membership entitlements with explicit lifecycle; evaluate billing compatibility, keep test mode until explicit launch.
 4. **Public member identities:** opt-in visibility, safe public projections, central review, export/deletion and precise badges. Confirm what browsing remains public.
 5. **Follow/block graph:** member and channel following, block behaviour, private preference controls and anti-abuse limits; chronological following feed.

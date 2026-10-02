@@ -3668,3 +3668,34 @@ export const communityMemberProfiles = sqliteTable("community_member_profiles", 
   check("community_member_interests_check", sql`json_valid(${table.interestsJson}) AND json_type(${table.interestsJson})='array' AND json_array_length(${table.interestsJson})<=5`),
   check("community_member_version_check", sql`${table.version} >= 1`),
 ]);
+
+export const communityVerifications = sqliteTable("community_verifications", {
+  accountUserId: text("account_user_id").primaryKey().notNull().references(() => communityMemberProfiles.accountUserId),
+  status: text("status", { enum: ["pending", "approved", "rejected", "revoked"] }).notNull(),
+  version: integer("version").notNull(),
+  requestedAt: text("requested_at").notNull(),
+  reviewedAt: text("reviewed_at"),
+  reviewerAccountId: text("reviewer_account_id"),
+  method: text("method"),
+  evidenceReference: text("evidence_reference"),
+  expiresAt: text("expires_at"),
+}, table => [
+  index("community_verifications_status").on(table.status, table.requestedAt, table.accountUserId),
+  check("community_verification_status_check", sql`${table.status} IN ('pending','approved','rejected','revoked')`),
+  check("community_verification_version_check", sql`${table.version} >= 1`),
+  check("community_verification_self_review_check", sql`${table.reviewerAccountId} IS NULL OR ${table.reviewerAccountId} <> ${table.accountUserId}`),
+  check("community_verification_approval_check", sql`${table.status} <> 'approved' OR (${table.reviewedAt} IS NOT NULL AND ${table.reviewerAccountId} IS NOT NULL AND ${table.method}='assisted_identity_review' AND ${table.evidenceReference} IS NOT NULL AND ${table.expiresAt} IS NOT NULL)`),
+  check("community_verification_pending_check", sql`${table.status} <> 'pending' OR (${table.reviewedAt} IS NULL AND ${table.reviewerAccountId} IS NULL AND ${table.method} IS NULL AND ${table.evidenceReference} IS NULL AND ${table.expiresAt} IS NULL)`),
+]);
+export const communityVerificationAudit = sqliteTable("community_verification_audit", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  accountUserId: text("account_user_id").notNull(),
+  version: integer("version").notNull(),
+  previousStatus: text("previous_status"),
+  status: text("status").notNull(),
+  actorAccountId: text("actor_account_id").notNull(),
+  occurredAt: text("occurred_at").notNull(),
+  method: text("method"),
+  evidenceReference: text("evidence_reference"),
+  expiresAt: text("expires_at"),
+}, table => [uniqueIndex("community_verification_audit_account_version").on(table.accountUserId, table.version)]);

@@ -1,0 +1,37 @@
+{
+  "scope": "Actual member verification panel and owner verification desk with global styles; isolated API fixtures, no live requests or identity evidence",
+  "results": [
+    {
+      "width": 390,
+      "memberRequest": true,
+      "profileRequired": true,
+      "memberSignIn": true,
+      "errorRetry": true,
+      "reRequestExpiredRevokedRejected": true,
+      "approvedPrivateWording": true,
+      "approvalRequiredInputs": true,
+      "approvalPayload": true,
+      "revocation": true,
+      "desk401And403": true,
+      "paginationAndDeduplication": true,
+      "revocationBeyondFirstPage": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "memberRequest": true,
+      "profileRequired": true,
+      "memberSignIn": true,
+      "errorRetry": true,
+      "reRequestExpiredRevokedRejected": true,
+      "approvedPrivateWording": true,
+      "approvalRequiredInputs": true,
+      "approvalPayload": true,
+      "revocation": true,
+      "desk401And403": true,
+      "paginationAndDeduplication": true,
+      "revocationBeyondFirstPage": true,
+      "noOverflow": true
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Private community verification
+
+Private member requests and central assisted review, expiry/revocation and atomic audit. See [verification handoff](HANDOFF-COMMUNITY-VERIFICATION.md).
+
 ## Social infrastructure prototype
 
 Isolated Cloudflare room transport and relational feed experiment. See [infrastructure handoff](HANDOFF-SOCIAL-INFRASTRUCTURE.md). Production remains v98.

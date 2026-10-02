@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-const root=process.cwd(),scratch=resolve(root,'.sites-runtime/community-profile'),evidence=resolve(root,'docs/testing/evidence/COMMUNITY-FOUNDATION');
+const root=process.cwd(),scratch=resolve(root,'.sites-runtime/community-profile'),evidence=resolve(root,process.argv[2]||'docs/testing/evidence/COMMUNITY-FOUNDATION');
 await mkdir(scratch,{recursive:true});await mkdir(evidence,{recursive:true});
 await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Page from './app/account/community/page';import{PolicyFooter}from'./app/legal/policy-footer';import{AppLifecycle}from'./app/install/app-lifecycle';createRoot(document.getElementById('root')).render(<><Page/><PolicyFooter/><AppLifecycle/></>);`,resolveDir:root,loader:'tsx'},bundle:true,format:'esm',jsx:'automatic',outfile:resolve(scratch,'fixture.js'),plugins:[{name:'fixture',setup(b){b.onResolve({filter:/site-header$/},()=>({path:'header',namespace:'fixture'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},a=>({loader:'tsx',resolveDir:root,contents:a.path==='header'?`export const SiteHeader=()=>null;`:`import React from 'react';export default function Link(p){return <a {...p}/>}`}));}}]});
 const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE||'playwright');const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage'],env:{...process.env,TMPDIR:scratch}}),results=[];
@@ -10,6 +10,7 @@ try{for(const width of [390,1440]){
  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  let stored={displayName:'',bio:'',interests:[],version:0},fail=false,conflict=false,signedOut=false;
  await context.route('**/*',async route=>{const path=new URL(route.request().url()).pathname;
+ if(path==='/api/account/community-verification')return route.fulfill({json:{verification:{status:'not_requested',version:0,method:null,requestedAt:null,reviewedAt:null,expiresAt:null},participationOpen:false}});
  if(path==='/api/account/community-profile'){
   if(signedOut)return route.fulfill({status:401,json:{message:'Sign in again.'}});
   if(fail)return route.fulfill({status:503,json:{message:'Please try again.'}});

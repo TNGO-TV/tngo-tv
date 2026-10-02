@@ -288,6 +288,13 @@
       "when": 1790812800003,
       "tag": "0040_community_member_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1790812800004,
+      "tag": "0041_community_verification",
+      "breakpoints": true
     }
   ]
 }
