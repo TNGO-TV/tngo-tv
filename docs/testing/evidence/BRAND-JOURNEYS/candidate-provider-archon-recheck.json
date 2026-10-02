@@ -1,0 +1,26 @@
+{
+  "provenance": "Local candidate library mounted in the real public Site; real public API and provider, existing hosted CSS and library navigation. No intercepted responses or forced media support; not a deployed candidate.",
+  "checkedAt": "2026-10-02T20:11:32.735Z",
+  "results": [
+    {
+      "width": 1440,
+      "slug": "archon-firearms",
+      "status": 200,
+      "heading": "Archon Firearms",
+      "noOverflow": true,
+      "selectedCards": 3,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 10,
+      "permanentLinks": 0,
+      "hostedPlayback": false,
+      "playerStatus": "TNGO PLAYER\nOFFICIAL-CHANNEL PLAYBACK\nCLOSE\n×\nBUFFERING TNGO PLAYBACK\nⅡ\n0:00 / 1:16\nSound\nFull\nARCHON FIREARMS · OFFICIAL FILM\nARCHON HD 24P 60SEC\n\nBuffering TNGO playback. From Archon Firearms’ official channel.\n\nNEXT FILM\nControl Resize\nWatch next →",
+      "libraryPath": "/manufacturers/archon-firearms/library",
+      "libraryCards": 4,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    }
+  ]
+}

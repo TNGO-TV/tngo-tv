@@ -1,0 +1,14 @@
+{
+  "baseline": "cc3e283d40125869ce30810568cc68039e0688b6",
+  "applicationChange": "Remove crossOrigin attribute from official library native video",
+  "command": "node scripts/cloud-verify.mjs",
+  "runtime": "Node 22.22.1 Linux",
+  "identity": "passed",
+  "typecheck": "passed",
+  "lint": "passed",
+  "productionBuild": "passed",
+  "testFilesPassed": 84,
+  "testFilesFailed": 0,
+  "acceptanceScriptsLint": "passed",
+  "provenance": "Local checks with simulated bindings; no production writes"
+}

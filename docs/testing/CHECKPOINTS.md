@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Brand journeys and native playback — 2 October 2026
+
+Real four-brand journeys identified and fixed native-player CORS failure. Full verifier: 84 test files pass. Candidate native playback restored; HLS provider CORS and approved permanent-page metadata remain launch gates. See [handoff](HANDOFF-CP-BRAND-JOURNEYS.md).
+
 ## Build-only continuation — 2 October 2026
 
 Owner requested the next task go straight to the application build, excluding logo development. Baseline, product constraints and the next bounded brand-journey/playback checkpoint are in [the build handover](HANDOFF-BUILD-CONTINUATION.md).

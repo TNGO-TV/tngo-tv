@@ -443,7 +443,6 @@ export function OfficialMediaLibrary({
                     ref={playerRef}
                     poster={activeVideo.artwork ?? undefined}
                     muted={playerMuted}
-                    crossOrigin="anonymous"
                     onLoadStart={() => {
                       if (!playerStoppingRef.current && !playerCanPlay) setPlayerPhase("loading");
                     }}

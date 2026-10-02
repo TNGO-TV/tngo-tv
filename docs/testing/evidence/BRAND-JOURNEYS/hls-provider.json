@@ -1,0 +1,9 @@
+{
+  "provenance": "Actual installed hls.js explicitly exercised against public POF playback endpoint/provider in isolated browser; no policy change.",
+  "result": {
+    "fatal": true,
+    "type": "networkError",
+    "details": "manifestLoadError",
+    "responseCode": 0
+  }
+}

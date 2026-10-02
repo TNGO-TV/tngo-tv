@@ -1,0 +1,194 @@
+{
+  "provenance": "Local candidate library mounted in the real public Site; real public API and provider, existing hosted CSS and library navigation. No intercepted responses or forced media support; not a deployed candidate.",
+  "checkedAt": "2026-10-02T20:10:05.095Z",
+  "results": [
+    {
+      "width": 390,
+      "slug": "grayboe-rifle-stocks",
+      "status": 200,
+      "heading": "Grayboe Rifle Stocks",
+      "noOverflow": true,
+      "selectedCards": 1,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 1,
+      "permanentLinks": 0,
+      "hostedPlayback": {
+        "currentTime": 1.009867,
+        "readyState": 4,
+        "width": 426,
+        "height": 240
+      },
+      "libraryPath": "/manufacturers/grayboe-rifle-stocks/library",
+      "libraryCards": 1,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "hardy-rifles",
+      "status": 200,
+      "heading": "Hardy Rifles",
+      "noOverflow": true,
+      "selectedCards": 3,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 21,
+      "permanentLinks": 0,
+      "hostedPlayback": {
+        "currentTime": 1.010288,
+        "readyState": 4,
+        "width": 676,
+        "height": 1280
+      },
+      "libraryPath": "/manufacturers/hardy-rifles/library",
+      "libraryCards": 21,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "pof-usa",
+      "status": 200,
+      "heading": "POF USA",
+      "noOverflow": true,
+      "selectedCards": 3,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 3,
+      "permanentLinks": 0,
+      "hostedPlayback": {
+        "currentTime": 1.020948,
+        "readyState": 4,
+        "width": 566,
+        "height": 240
+      },
+      "libraryPath": "/manufacturers/pof-usa/library",
+      "libraryCards": 3,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "archon-firearms",
+      "status": 200,
+      "heading": "Archon Firearms",
+      "noOverflow": true,
+      "selectedCards": 3,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 10,
+      "permanentLinks": 0,
+      "hostedPlayback": {
+        "currentTime": 1.026853,
+        "readyState": 4,
+        "width": 426,
+        "height": 240
+      },
+      "libraryPath": "/manufacturers/archon-firearms/library",
+      "libraryCards": 4,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "grayboe-rifle-stocks",
+      "status": 200,
+      "heading": "Grayboe Rifle Stocks",
+      "noOverflow": true,
+      "selectedCards": 1,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 1,
+      "permanentLinks": 0,
+      "hostedPlayback": {
+        "currentTime": 1.011241,
+        "readyState": 4,
+        "width": 426,
+        "height": 240
+      },
+      "libraryPath": "/manufacturers/grayboe-rifle-stocks/library",
+      "libraryCards": 1,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "hardy-rifles",
+      "status": 200,
+      "heading": "Hardy Rifles",
+      "noOverflow": true,
+      "selectedCards": 3,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 21,
+      "permanentLinks": 0,
+      "hostedPlayback": {
+        "currentTime": 1.007736,
+        "readyState": 4,
+        "width": 676,
+        "height": 1280
+      },
+      "libraryPath": "/manufacturers/hardy-rifles/library",
+      "libraryCards": 21,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "pof-usa",
+      "status": 200,
+      "heading": "POF USA",
+      "noOverflow": true,
+      "selectedCards": 3,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 3,
+      "permanentLinks": 0,
+      "hostedPlayback": {
+        "currentTime": 1.014881,
+        "readyState": 4,
+        "width": 566,
+        "height": 240
+      },
+      "libraryPath": "/manufacturers/pof-usa/library",
+      "libraryCards": 3,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "archon-firearms",
+      "status": 200,
+      "heading": "Archon Firearms",
+      "noOverflow": true,
+      "selectedCards": 3,
+      "optionalSections": [
+        "Feature Videos"
+      ],
+      "watchAnchor": true,
+      "publicVideos": 10,
+      "permanentLinks": 0,
+      "hostedPlayback": false,
+      "playerStatus": "TNGO PLAYER\nOFFICIAL-CHANNEL PLAYBACK\nCLOSE\n×\nBUFFERING TNGO PLAYBACK\nⅡ\n0:00 / 1:16\nSound\nFull\nARCHON FIREARMS · OFFICIAL FILM\nARCHON HD 24P 60SEC\n\nBuffering TNGO playback. From Archon Firearms’ official channel.\n\nNEXT FILM\nControl Resize\nWatch next →",
+      "libraryPath": "/manufacturers/archon-firearms/library",
+      "libraryCards": 4,
+      "titleSearchCards": 1,
+      "clearRestored": true
+    }
+  ]
+}

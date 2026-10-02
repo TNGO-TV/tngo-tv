@@ -1,0 +1,17 @@
+{
+  "provenance": "Actual local library component, intercepted two-origin fixture and real local MP4 decode; no provider or production access.",
+  "results": [
+    {
+      "width": 390,
+      "crossOriginNativePlayback": true,
+      "pauseResume": true,
+      "close": true
+    },
+    {
+      "width": 1440,
+      "crossOriginNativePlayback": true,
+      "pauseResume": true,
+      "close": true
+    }
+  ]
+}
