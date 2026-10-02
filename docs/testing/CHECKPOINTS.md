@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Brand standard corrective handover — 2 October 2026
+
+Owner-requested failure register, preserved assistant admissions and repair acceptance tasks: [corrective handover](HANDOFF-BRAND-STANDARD-RECTIFICATION.md). Supersedes conflicting brand presentation advice. Documentation only; defects remain open.
+
 ## Source and repair audit — 2 October 2026
 
 Owner-requested full report: [source locations, implemented work and repair backlog](../audits/2026-10-02/TNGO-STATUS-REPORT.md), with complete tracked-file and route inventories. v107 confirmed; no application changes or deployment. Latest real Archon trace confirms buffer exhaustion after startup. Playback repair remains open; this audit does not supersede that request or establish launch readiness.
