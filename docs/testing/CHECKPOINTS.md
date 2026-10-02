@@ -2,7 +2,7 @@
 
 ## Logo finalists handover — 2 October 2026
 
-Design references, two-concept raster preview, owner preferences and v106 continuation state saved. No logo approved or deployed. See [handover](HANDOFF-LOGO-FINALISTS.md).
+Corrected handover: eight owner-supplied references retained; all generated logo designs rejected and the generated preview removed from the current package. The owner will choose two; no finalists selected and no logo approved or deployed. See [handover](HANDOFF-LOGO-FINALISTS.md).
 
 ## Brand mini-sites
 
