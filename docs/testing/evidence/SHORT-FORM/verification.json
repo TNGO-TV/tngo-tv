@@ -1,0 +1,24 @@
+{
+  "command": "node scripts/cloud-verify.mjs",
+  "passed": true,
+  "testFiles": 83,
+  "lintErrors": 0,
+  "lintWarnings": 66,
+  "browserWidths": [
+    390,
+    1440
+  ],
+  "guideWidths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "additionalEvidence": [
+    "actual local Miniflare/workerd D1 migration and state/classification",
+    "12 native-player recovery regression cases",
+    "uploader local preflight with isolated metadata and transfer mocks"
+  ],
+  "productionMediaAcceptance": "Not performed: no real brand video uploaded or published by this task",
+  "publicNaming": "Undecided; neutral short-form video labels"
+}

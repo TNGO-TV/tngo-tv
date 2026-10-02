@@ -15,6 +15,8 @@ const {getPublicWatchFilm}=await import('data:text/javascript;base64,'+Buffer.fr
 // Minimal SQL tables isolate lookup authorization from unrelated write-time triggers.
 // Columns are checked against the repository migrations below.
 const rows={
+  official_channel_video_details:{media_id:'film',organization_id:'org_tngo',channel_id:'channel',video_format:'standard'},
+  media_asset_video_metadata:{asset_id:'asset',organization_id:'org_tngo',provider_asset_id:'private-provider-id',width:1080,height:1920,duration_ms:60000,verified_at:'2026-10-02'},
   channels:{id:'channel',organization_id:'org_tngo',slug:'hardy-rifles',name:'Hardy Rifles',channel_type:'manufacturer',verification_status:'verified',publishing_status:'active'},
   official_channel_media:{id:'film',organization_id:'org_tngo',channel_id:'channel',title:'Private filename.mp4',source_path:'private/import/original.mp4',mime_type:'video/mp4',duration_ms:123000,archive_asset_id:'asset',media_kind:'video',inclusion_status:'included_public',release_status:'public_preview',public_approved_at:'2026-09-01',automatic_publish:0,automatic_syndication:0},
   channel_relationship_disclosures:{channel_id:'channel',organization_id:'org_tngo',disclosure_kind:'official_channel_authorship',disclosure_text:'From Hardy Rifles’ official channel.',status:'active',version:1},
@@ -36,7 +38,7 @@ function fixture(changes={}) {
 
 test('public watch returns only approved metadata and no private delivery fields',async()=>{
  const db=fixture();try{
-  assert.deepEqual(await getPublicWatchFilm('film'),{id:'film',title:'Approved film',description:'Approved synopsis',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',disclosure:'From Hardy Rifles’ official channel.',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',durationMs:123000});
+  assert.deepEqual(await getPublicWatchFilm('film'),{id:'film',shortForm:false,title:'Approved film',description:'Approved synopsis',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',disclosure:'From Hardy Rifles’ official channel.',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',durationMs:123000});
   assert.equal(await getPublicWatchFilm('unknown'),null);
   assert.equal(await getPublicWatchFilm("film' OR 1=1 --"),null);
  }finally{db.close();}
@@ -84,5 +86,19 @@ test('dynamic film artwork uses only its resolved approved profile hero, never a
   const film=await getPublicWatchFilm('film');assert.equal(film.artworkPath,'/api/v1/brand-artwork/new-brand/channel_hero');assert.equal(film.disclosure,'Approved official authorship');
   globalThis.__watchFixture.channel=async()=>({name:'New brand',officialChannelDisclosure:'Approved official authorship',hero:{image:'/api/v1/brand-artwork/other-brand/channel_hero'}});
   assert.equal((await getPublicWatchFilm('film')).artworkPath,null);
+ }finally{db.close();}
+});
+
+test('short-form public projection requires explicit format and current trusted dimensions/duration',async()=>{
+ const db=fixture({official_channel_video_details:{video_format:'short_form'}});try{
+ assert.equal((await getPublicWatchFilm('film')).shortForm,true);
+ assert.equal((await getPublicWatchFilm('film')).durationMs,60000);
+ for(const [column,value] of [['width',1920],['height',1080],['duration_ms',180001],['provider_asset_id','replaced'],['organization_id','other']]){
+ const original=db.prepare(`SELECT ${column} AS value FROM media_asset_video_metadata`).get().value;
+ db.prepare(`UPDATE media_asset_video_metadata SET ${column}=?`).run(value);
+ assert.equal((await getPublicWatchFilm('film')).shortForm,false);
+ db.prepare(`UPDATE media_asset_video_metadata SET ${column}=?`).run(original);
+ }
+ db.exec('DELETE FROM media_asset_video_metadata');assert.equal((await getPublicWatchFilm('film')).shortForm,false);
  }finally{db.close();}
 });

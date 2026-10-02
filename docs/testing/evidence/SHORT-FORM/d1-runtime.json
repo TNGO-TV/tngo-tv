@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "scope": "Local Miniflare/workerd D1; synthetic records; no production access",
+  "checks": [
+    "actual 0039 and 0042 migrations apply on workerd D1",
+    "actual Stream state batch persists trusted ready metadata on D1",
+    "trusted private classification succeeds without publishing or selecting private media",
+    "stale versions and replacement-provider metadata cannot authorize selection"
+  ]
+}

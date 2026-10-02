@@ -1,4 +1,4 @@
-type Film = { id: string; title: string; playbackStatus: string };
+type Film = { id: string; title: string; playbackStatus: string; shortForm?: boolean };
 
 // Group only the named export families observed in the Archon catalogue.
 // Different titles elsewhere remain separate; originals and approval records are untouched.
@@ -13,7 +13,7 @@ export function groupBrandFilms<T extends Film>(slug: string, films: T[]) {
         : /^Control (?:portrait3|prechod [12]|Resize)$/i.test(film.title) ? "Control"
           : /^VERSATILITY (?:portrait|RESIZE)$/i.test(film.title) ? "Versatility" : null
       : null;
-    const key = family ? `family:${family}` : `id:${film.id}`;
+    const key = family ? `family:${family}:${film.shortForm ? "short_form" : "standard"}` : `id:${film.id}`;
     const group = groups.get(key) ?? { title: family ?? film.title, variants: [] };
     group.variants.push(film);
     groups.set(key, group);

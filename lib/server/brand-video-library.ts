@@ -3,10 +3,21 @@ import { BrandStudioInputError, channelAuditStatement, type BrandStudioRole } fr
 import type { BrandVideoCategory } from "../domain/brand-video-library";
 export type { BrandVideoCategory } from "../domain/brand-video-library";
 
-export type BrandVideoDetails = { category: BrandVideoCategory; version: number; showOnChannel: boolean; selectedAt: string | null };
-type DetailsRow = Omit<BrandVideoDetails, "showOnChannel"> & { mediaId: string; showOnChannel: number };
+import type { BrandVideoFormat } from "../domain/short-form-video";
+export type BrandVideoDetails = { videoFormat: BrandVideoFormat; shortFormEligible: boolean; category: BrandVideoCategory; version: number; showOnChannel: boolean; selectedAt: string | null };
+type DetailsRow = Omit<BrandVideoDetails, "showOnChannel" | "shortFormEligible"> & { mediaId: string; showOnChannel: number; shortFormEligible: number };
 const categories = new Set<string>(["instructional", "product", "brand_story", "general"]);
-const bucket = (category: BrandVideoCategory) => category === "instructional" ? "instructional" : "featured";
+const bucket = (category: BrandVideoCategory, format: BrandVideoFormat = "standard") => format === "short_form" ? "short_form" : category === "instructional" ? "instructional" : "featured";
+const eligible = `EXISTS (
+  SELECT 1 FROM media_assets asset JOIN media_asset_video_metadata metadata
+    ON metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id
+      AND metadata.provider_asset_id=asset.provider_asset_id
+  WHERE asset.id=media.archive_asset_id AND asset.organization_id=media.organization_id
+    AND asset.status='ready' AND asset.video_provider='cloudflare_stream'
+    AND asset.stream_access_policy='signed_required'
+    AND metadata.width>0 AND metadata.height>0 AND metadata.width*16=metadata.height*9
+    AND metadata.duration_ms>0 AND metadata.duration_ms<=180000
+)`;
 
 // Selecting an existing release is not permission to publish a draft or to bypass playback rights.
 const selectable = `EXISTS (
@@ -34,20 +45,23 @@ const selectable = `EXISTS (
 
 export async function getCategoryMap(channelId: string): Promise<Record<string, BrandVideoDetails>> {
   const rows = await getD1().prepare(`
-    SELECT details.media_id AS mediaId, details.category, details.version,
+    SELECT details.media_id AS mediaId, details.category, details.version, details.video_format AS videoFormat,
+      CASE WHEN ${eligible} THEN 1 ELSE 0 END AS shortFormEligible,
       details.show_on_channel AS showOnChannel, details.selected_at AS selectedAt
     FROM official_channel_video_details details
     JOIN official_channel_media media ON media.id=details.media_id
       AND media.organization_id=details.organization_id AND media.channel_id=details.channel_id
     WHERE details.organization_id='org_tngo' AND details.channel_id=? AND media.media_kind='video'
   `).bind(channelId).all<DetailsRow>();
-  return Object.fromEntries(rows.results.map(({ mediaId, category, version, showOnChannel, selectedAt }) =>
-    [mediaId, { category, version, showOnChannel: showOnChannel === 1, selectedAt }]));
+  return Object.fromEntries(rows.results.map(({ mediaId, category, version, showOnChannel, selectedAt, videoFormat, shortFormEligible }) =>
+    [mediaId, { category, version, showOnChannel: showOnChannel === 1, selectedAt, videoFormat, shortFormEligible: shortFormEligible === 1 }]));
 }
 
 export async function getVideoDetails(channelId: string, mediaId: string) {
   const row = await getD1().prepare(`
     SELECT media.id AS mediaId, COALESCE(details.category,'general') AS category,
+      COALESCE(details.video_format,'standard') AS videoFormat,
+      CASE WHEN ${eligible} THEN 1 ELSE 0 END AS shortFormEligible,
       COALESCE(details.version,0) AS version, COALESCE(details.show_on_channel,0) AS showOnChannel,
       details.selected_at AS selectedAt, CASE WHEN ${selectable} THEN 1 ELSE 0 END AS selectionReady
     FROM official_channel_media media
@@ -56,12 +70,12 @@ export async function getVideoDetails(channelId: string, mediaId: string) {
     WHERE media.id=? AND media.organization_id='org_tngo' AND media.channel_id=? AND media.media_kind='video'
   `).bind(mediaId, channelId, mediaId, channelId).first<DetailsRow & { selectionReady: number }>();
   if (!row) throw new BrandStudioInputError("VIDEO_NOT_FOUND", "This video is outside the channel or is unavailable.", 404);
-  return { ...row, showOnChannel: row.showOnChannel === 1, selectionReady: row.selectionReady === 1 };
+  return { ...row, shortFormEligible: row.shortFormEligible === 1, showOnChannel: row.showOnChannel === 1, selectionReady: row.selectionReady === 1 };
 }
 
 export async function saveCategory(
   channelId: string, mediaId: string, actor: string, request: Request,
-  input: { expectedVersion: number; category: BrandVideoCategory; showOnChannel?: boolean },
+  input: { expectedVersion: number; category: BrandVideoCategory; showOnChannel?: boolean; videoFormat?: BrandVideoFormat },
   actorRole: BrandStudioRole = "brand_editor",
 ) {
   if (!input || !categories.has(input.category)) throw new BrandStudioInputError("VIDEO_CATEGORY_INVALID", "Choose a video category.");
@@ -71,18 +85,25 @@ export async function saveCategory(
   if (input.showOnChannel !== undefined && typeof input.showOnChannel !== "boolean") {
     throw new BrandStudioInputError("VIDEO_SELECTION_INVALID", "Choose whether this video appears on the channel.");
   }
+  if (input.videoFormat !== undefined && !new Set(["standard", "short_form"]).has(input.videoFormat)) {
+    throw new BrandStudioInputError("VIDEO_FORMAT_INVALID", "Choose a valid video format.");
+  }
   const db = getD1();
   const media = await db.prepare(`SELECT id FROM official_channel_media
     WHERE id=? AND organization_id='org_tngo' AND channel_id=? AND media_kind='video' LIMIT 1
   `).bind(mediaId, channelId).first<{ id: string }>();
   if (!media) throw new BrandStudioInputError("VIDEO_NOT_FOUND", "This video is outside the channel or is unavailable.", 404);
-  const rows = (await db.prepare(`SELECT media_id AS mediaId, category, version,
+  const rows = (await db.prepare(`SELECT media_id AS mediaId, category, version, video_format AS videoFormat,
       show_on_channel AS showOnChannel, selected_at AS selectedAt
     FROM official_channel_video_details WHERE organization_id='org_tngo' AND channel_id=?
       AND (media_id=? OR show_on_channel=1)
   `).bind(channelId, mediaId).all<DetailsRow>()).results;
   const previous = rows.find(row => row.mediaId === mediaId);
   const { expectedVersion, category } = input;
+  const videoFormat = input.videoFormat ?? previous?.videoFormat ?? "standard";
+  const formatEligible = videoFormat !== "short_form" || Boolean(await db.prepare(`SELECT 1 FROM official_channel_media media
+    WHERE media.id=? AND media.organization_id='org_tngo' AND media.channel_id=? AND ${eligible}`).bind(mediaId, channelId).first());
+  if (!formatEligible) throw new BrandStudioInputError("SHORT_FORM_NOT_ELIGIBLE", "Short-form video requires provider-confirmed 9:16 dimensions and a runtime of three minutes or less. Process or reconcile this video first.", 409);
   const conflict = () => new BrandStudioInputError("VIDEO_VERSION_CONFLICT", "This video or channel selection changed. Refresh before saving again.", 409);
   if ((previous?.version ?? 0) !== expectedVersion) throw conflict();
   const showOnChannel = input.showOnChannel ?? previous?.showOnChannel === 1;
@@ -90,19 +111,23 @@ export async function saveCategory(
     throw new BrandStudioInputError("VIDEO_SELECTION_NOT_READY", "Only approved, playable public videos can appear on the channel. You can still save this video in the library.", 409);
   }
   const now = new Date().toISOString();
-  const selectedAt = !showOnChannel ? null : previous?.showOnChannel === 1 && bucket(previous.category) === bucket(category)
+  const selectedAt = !showOnChannel ? null : previous?.showOnChannel === 1 && bucket(previous.category, previous.videoFormat) === bucket(category, videoFormat)
     ? previous.selectedAt : now;
-  const selected = rows.filter(row => row.showOnChannel === 1 && bucket(row.category) === bucket(category));
+  const selected = rows.filter(row => row.showOnChannel === 1 && bucket(row.category, row.videoFormat) === bucket(category, videoFormat));
   const others = selected.filter(row => row.mediaId !== mediaId).sort((a, b) =>
     (b.selectedAt ?? "").localeCompare(a.selectedAt ?? "") || b.mediaId.localeCompare(a.mediaId));
   const displaced = showOnChannel ? others.slice(2) : [];
-  const bucketCondition = category === "instructional" ? "category='instructional'" : "category<>'instructional'";
+  const bucketCondition = videoFormat === "short_form" ? "video_format='short_form'" : `video_format='standard' AND ${category === "instructional" ? "category='instructional'" : "category<>'instructional'"}`;
   const guards = [`EXISTS(SELECT 1 FROM official_channel_media WHERE id=? AND organization_id='org_tngo' AND channel_id=? AND media_kind='video')`];
   const binds: Array<string | number> = [mediaId, channelId];
   guards.push(expectedVersion === 0
     ? `NOT EXISTS(SELECT 1 FROM official_channel_video_details WHERE media_id=?)`
     : `EXISTS(SELECT 1 FROM official_channel_video_details WHERE media_id=? AND version=?)`);
   binds.push(mediaId, ...(expectedVersion ? [expectedVersion] : []));
+  if (videoFormat === "short_form") {
+    guards.push(`EXISTS(SELECT 1 FROM official_channel_media media WHERE media.id=? AND media.channel_id=? AND media.organization_id='org_tngo' AND ${eligible})`);
+    binds.push(mediaId, channelId);
+  }
   if (showOnChannel) {
     guards.push(selectable); binds.push(mediaId, channelId);
     guards.push(`(SELECT COUNT(*) FROM official_channel_video_details WHERE organization_id='org_tngo' AND channel_id=? AND show_on_channel=1 AND ${bucketCondition})=?`);
@@ -115,17 +140,17 @@ export async function saveCategory(
   const assertions = db.prepare(`SELECT json(CASE WHEN ${guards.join(" AND ")} THEN '{}' ELSE 'video selection conflict' END)`).bind(...binds);
   const mutation = expectedVersion === 0
     ? db.prepare(`INSERT INTO official_channel_video_details
-        (media_id,organization_id,channel_id,category,show_on_channel,selected_at,version,updated_by,updated_at)
-        VALUES (?,'org_tngo',?,?,?,?,1,?,?)
-      `).bind(mediaId, channelId, category, Number(showOnChannel), selectedAt, actor, now)
+        (media_id,organization_id,channel_id,category,video_format,show_on_channel,selected_at,version,updated_by,updated_at)
+        VALUES (?,'org_tngo',?,?,?,?,?,1,?,?)
+      `).bind(mediaId, channelId, category, videoFormat, Number(showOnChannel), selectedAt, actor, now)
     : db.prepare(`UPDATE official_channel_video_details
-        SET category=?,show_on_channel=?,selected_at=?,version=version+1,updated_by=?,updated_at=?
+        SET category=?,video_format=?,show_on_channel=?,selected_at=?,version=version+1,updated_by=?,updated_at=?
         WHERE media_id=? AND organization_id='org_tngo' AND channel_id=? AND version=?
-      `).bind(category, Number(showOnChannel), selectedAt, actor, now, mediaId, channelId, expectedVersion);
+      `).bind(category, videoFormat, Number(showOnChannel), selectedAt, actor, now, mediaId, channelId, expectedVersion);
   const audit = await channelAuditStatement(db, {
     actor, actorRole, channelId, request, action: "channel_video.category_saved",
     entityType: "official_channel_video_details", entityId: mediaId,
-    payload: { category, version: expectedVersion + 1, showOnChannel, selectedAt, displacedMediaIds: displaced.map(row => row.mediaId) },
+    payload: { category, videoFormat, version: expectedVersion + 1, showOnChannel, selectedAt, displacedMediaIds: displaced.map(row => row.mediaId) },
   });
   const statements = [assertions, mutation, audit];
   for (const row of displaced) {
@@ -141,12 +166,12 @@ export async function saveCategory(
   }
   statements.push(db.prepare(`SELECT json(CASE WHEN NOT EXISTS (
     SELECT 1 FROM official_channel_video_details WHERE organization_id='org_tngo' AND channel_id=? AND show_on_channel=1
-    GROUP BY CASE WHEN category='instructional' THEN 'instructional' ELSE 'featured' END HAVING COUNT(*)>3
+    GROUP BY CASE WHEN video_format='short_form' THEN 'short_form' WHEN category='instructional' THEN 'instructional' ELSE 'featured' END HAVING COUNT(*)>3
   ) THEN '{}' ELSE 'video selection overflow' END)`).bind(channelId));
   try { await db.batch(statements); }
   catch (reason) {
     if (reason instanceof Error && /malformed JSON|video selection conflict|video selection overflow/i.test(reason.message)) throw conflict();
     throw reason;
   }
-  return { mediaId, category, version: expectedVersion + 1, showOnChannel, selectedAt, displacedMediaIds: displaced.map(row => row.mediaId) };
+  return { mediaId, category, videoFormat, version: expectedVersion + 1, showOnChannel, selectedAt, displacedMediaIds: displaced.map(row => row.mediaId) };
 }

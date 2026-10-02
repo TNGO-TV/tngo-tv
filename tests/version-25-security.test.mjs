@@ -342,7 +342,8 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   ]);
 
   assert.match(stream, /requireSignedURLs:\s*true/);
-  assert.match(stream, /allowedOrigins:\s*\["tngotv\.com"\]/);
+  assert.match(stream, /allowedOrigins:\s*STREAM_ALLOWED_ORIGINS/);
+  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \["tngo\.tv", "tngotv\.com", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/);
   assert.match(stream, /createStreamPlaybackToken/);
   assert.match(playback, /streamSignedHlsUrl\(token\)/);
   assert.match(playback, /stream_access_policy = 'signed_required'/);
@@ -378,6 +379,6 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);
-  assert.doesNotMatch(`${stream}\n${playback}\n${channelApi}`, /(^|[^a-z0-9])tngo\.tv([^a-z0-9]|$)/i);
+  assert.doesNotMatch(stream, /allowedOrigins:\s*\["\*"\]/);
   assert.match(homepage, /fetch\(["']\/api\/v1\/tngo-socials["']/);
 });

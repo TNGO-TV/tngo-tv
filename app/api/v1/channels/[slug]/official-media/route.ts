@@ -1,3 +1,4 @@
+import { shortFormEligibleSql } from "../../../../../../lib/server/short-form-video";
 import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
@@ -39,7 +40,8 @@ export async function GET(_request: Request, context: RouteContext) {
              ) AS officialDisclosure,
              ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
              ocm.orientation, video_details.show_on_channel AS showOnChannel, video_details.selected_at AS selectedAt,
-             COALESCE(video_details.category, 'general') AS videoCategory,
+             COALESCE(video_details.category, 'general') AS videoCategory, video_details.video_format AS videoFormat,
+             CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
              editorial.card_artwork_path AS editorialArtworkPath,
              presentation.card_artwork_path AS presentationArtworkPath,
@@ -128,8 +130,9 @@ export async function GET(_request: Request, context: RouteContext) {
         : publicMediaTitle(item.publicTitle),
       description: publicText(item.publicDescription, "", 4_000),
       mediaKind,
+      shortForm: streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)),
       videoCategory: ["instructional", "product", "brand_story"].includes(String(item.videoCategory)) ? String(item.videoCategory) : "general",
-      showOnChannel: playbackReady && Number(item.showOnChannel) === 1,
+      showOnChannel: playbackReady && Number(item.showOnChannel) === 1 && (item.videoFormat !== "short_form" || (streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)))),
       selectedAt: playbackReady && Number(item.showOnChannel) === 1 && typeof item.selectedAt === "string" ? item.selectedAt : null,
       orientation: publicOrientation(item.orientation),
       collection: publicText(item.collection, "Official media"),

@@ -18,7 +18,8 @@ const hooks={useEffect:React.useEffect,useState:React.useState,useRef:React.useR
 const {HomeMediaPlayer}=await load('app/home-media-player.tsx',hooks);
 const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
 const videoLibrary=await load('lib/domain/brand-video-library.ts');
-const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,groupBrandFilms,...videoLibrary});
+const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
+const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,groupBrandFilms,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
 const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,HomePhotoCredit:()=>null});
 const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});

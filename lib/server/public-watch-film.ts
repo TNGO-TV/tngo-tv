@@ -1,3 +1,4 @@
+import { shortFormEligibleSql } from "./short-form-video";
 import { getD1 } from "../../db";
 import { isExcludedMarketingVideo } from "../domain/original-video-selection";
 import { isAllowedFoundingBrandArtwork } from "../domain/founding-brand-media-review";
@@ -13,20 +14,23 @@ export type PublicWatchFilm = {
   disclosure: string;
   artworkPath: string | null;
   durationMs?: number;
+  shortForm: boolean;
 };
 
 /** Public page metadata only. Playback credentials remain in the playback endpoint. */
 export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFilm | null> {
   if (!itemId || itemId.length > 200 || !streamPlaybackConfigured()) return null;
   const row = await getD1().prepare(`
-    SELECT ocm.id, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
+    SELECT ocm.id, CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
            ocm.mime_type AS mimeType, ocm.duration_ms AS durationMs,
+           (SELECT duration_ms FROM media_asset_video_metadata verified_video WHERE verified_video.asset_id=ma.id AND verified_video.organization_id=ma.organization_id AND verified_video.provider_asset_id=ma.provider_asset_id) AS trustedDurationMs,
            ma.filename AS archiveFilename, ma.sha256 AS archiveSha256,
            c.slug AS channelSlug, c.name AS channelName,
            editorial.curated_title AS title, editorial.curated_synopsis AS description,
            editorial.card_artwork_path AS artworkPath,
            disclosure.disclosure_text AS disclosure
     FROM official_channel_media ocm
+    LEFT JOIN official_channel_video_details video_details ON video_details.media_id=ocm.id AND video_details.organization_id=ocm.organization_id AND video_details.channel_id=ocm.channel_id
     JOIN channels c
       ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
      AND c.channel_type = 'manufacturer'
@@ -79,9 +83,9 @@ export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFil
   if (!channel) return null;
   const approvedProfileHero = channel.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(channelSlug)}/channel_hero`
     ? channel.hero.image : null;
-  const durationMs = Number(row.durationMs);
+  const durationMs = Number(Number(row.shortForm) === 1 ? row.trustedDurationMs : row.durationMs);
   return {
-    id: String(row.id), title, description: publicText(row.description, 4_000),
+    id: String(row.id), shortForm: Number(row.shortForm) === 1, title, description: publicText(row.description, 4_000),
     channelSlug, channelName: publicText(channel.name, 160), disclosure: channel.officialChannelDisclosure,
     artworkPath: typeof row.artworkPath === "string" &&
       (isAllowedFoundingBrandArtwork(channelSlug, row.artworkPath) || row.artworkPath === approvedProfileHero)

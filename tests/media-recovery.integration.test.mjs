@@ -66,7 +66,7 @@ function seed(db, id = 1, direct = false) {
   if (direct) insert(db.raw, "stream_direct_uploads", { id: `direct_${id}`, organization_id: "org_tngo", channel_id: "channel_test", asset_id: assetId, media_id: mediaId, upload_id: uploadId, provider_asset_id: uid, upload_url: `https://upload.example/${id}`, upload_length: 100, reserved_duration_seconds: 60, status: "transferring", expires_at: "2026-09-09T00:00:00.000Z" });
   return { uid, assetId, mediaId, jobId, uploadId };
 }
-const readyVideo = (uid, assetId = `asset_${parseInt(uid, 16)}`) => ({ uid, creator: "tngo-org_tngo", meta: { tngoAssetId: assetId, tngoAttempt: 1, name: `tngo:${assetId}` }, requireSignedURLs: true, allowedOrigins: ["tngotv.com"], readyToStream: true, status: { state: "ready", pctComplete: 100 } });
+const readyVideo = (uid, assetId = `asset_${parseInt(uid, 16)}`) => ({ uid, creator: "tngo-org_tngo", meta: { tngoAssetId: assetId, tngoAttempt: 1, name: `tngo:${assetId}` }, requireSignedURLs: true, allowedOrigins: ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"], readyToStream: true, status: { state: "ready", pctComplete: 100 } });
 async function recovery(overrides = {}) {
   return load("lib/server/media-recovery.ts", { ...provider, ...state, getStreamVideo: async (uid) => readyVideo(uid), getDirectStreamUploadProgress: async () => ({ offset: 100, length: 100 }), ...overrides });
 }

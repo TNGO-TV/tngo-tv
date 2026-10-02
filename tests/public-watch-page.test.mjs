@@ -45,7 +45,7 @@ test('catalogue only emits permanent page links for signed-ready approved editor
   getD1:()=>({prepare:()=>{queries++;return {bind:()=>({all:async()=>({results:[row]})})};}}),
   isExcludedMarketingVideo:()=>false,isAllowedFoundingBrandArtwork:()=>false,
   getVerifiedBrandChannel:async()=>({slug:'verified-brand',name:'Verified brand',officialChannelDisclosure:'Official channel'}),
-  streamPlaybackConfigured:()=>true,
+  streamPlaybackConfigured:()=>true, shortFormEligibleSql:()=>'(1)',
  });
  const ready={id:'film',sourceFilename:'film.mp4',archiveFilename:'film.mp4',mediaKind:'video',mimeType:'video/mp4',publicTitle:'Approved title',approvedTitle:'Approved title',editorialVersion:1,officialDisclosure:'Official authorship',playbackStatus:'stream_ready',playbackSourceKind:'cloudflare_stream',streamAssetReady:1};
  for(const [changes,expected] of [[{},'/watch/films/film'],[{editorialVersion:null},null],[{officialDisclosure:null},null],[{officialDisclosure:'\n '},null],[{approvedTitle:''},null],[{streamAssetReady:0},null],[{playbackStatus:'public_preview_ready',playbackSourceKind:'public_site_asset',previewPlaybackPath:'/film.mp4'},null]]){
@@ -63,7 +63,7 @@ test('official library exposes an accessible permalink only when the server supp
   const item={id:'film',title:'Approved film',description:'Approved synopsis',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'stream_hls',playbackEndpoint:'/api/v1/official-channel-media/film/playback',previewPlaybackPath:null,cardArtworkPath:null,watchPagePath:eligible?'/watch/films/film':null};
   const library={channel:{name:'Verified brand',disclosure:'Official disclosure'},counts:{videos:1,playableVideos:1,pendingVideos:0,images:0},items:[item]};
   const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{
-   groupBrandFilms,...videoLibrary,useState:initial=>[stateIndex++===4?library:initial,()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useRef:initial=>({current:initial}),
+   ShortFormRail:()=>null,groupBrandFilms,...videoLibrary,useState:initial=>[stateIndex++===4?library:initial,()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useRef:initial=>({current:initial}),
   });
   const html=renderToStaticMarkup(React.createElement(OfficialMediaLibrary,{view:'library',slug:'verified-brand',brandName:'Verified brand',disclosure:'Official disclosure'}));
   assert.equal(html.includes('href="/watch/films/film"'),eligible);

@@ -24,7 +24,7 @@ const runnableStreamState = streamStateSource.replace(
 const streamVideoPlaybackPolicyValid = (video) =>
   video.requireSignedURLs === true &&
   Array.isArray(video.allowedOrigins) &&
-  video.allowedOrigins.includes("tngotv.com");`,
+  ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"].every(origin => video.allowedOrigins.includes(origin));`,
 );
 assert.notEqual(runnableStreamState, streamStateSource, "the runtime harness must replace only the Worker import");
 
@@ -207,7 +207,7 @@ function createStreamStateHarness({
 function providerVideo(uid, state, pctComplete, extra = {}) {
   const {
     requireSignedURLs = true,
-    allowedOrigins = ["tngotv.com"],
+    allowedOrigins = ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],
     ...statusExtra
   } = extra;
   return {
@@ -423,4 +423,32 @@ test("ambiguous copy recovery searches the exact attempt before issuing another 
     ),
     { action: "persist_existing", searchAttempt: 2, copy: false },
   );
+});
+
+test('only ready current-provider dimensions become trusted metadata; fractional runtime rounds up', async () => {
+  const harness = createStreamStateHarness();
+  harness.database.exec(`CREATE TABLE media_asset_video_metadata (
+    asset_id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, provider_asset_id TEXT NOT NULL,
+    width INTEGER, height INTEGER, duration_ms INTEGER, verified_at TEXT NOT NULL
+  )`);
+  const uid = '11111111111111111111111111111111';
+  const metadata = () => harness.database.prepare('SELECT * FROM media_asset_video_metadata').get();
+  try {
+    await persist(harness, { ...providerVideo(uid, 'inprogress', 40), input: { width:1080,height:1920 }, duration:30 });
+    assert.equal(metadata(), undefined);
+    await persist(harness, { ...providerVideo(uid, 'ready', 100), input: { width:1080,height:1920 }, duration:180.0001 });
+    assert.equal(metadata().duration_ms, 180001);
+    assert.equal(metadata().width, 1080);
+    assert.equal(metadata().height, 1920);
+    assert.equal(metadata().provider_asset_id, uid);
+    for (const input of [undefined, {width:'1080',height:1920}, {width:0,height:1920}, {width:1080.5,height:1920}]) {
+      await persist(harness, { ...providerVideo(uid, 'ready', 100), input, duration:10 });
+      assert.equal(metadata().duration_ms, 180001);
+    }
+    // An obsolete ready response cannot attach dimensions to a newer asset.
+    const stale = { ...providerVideo('22222222222222222222222222222222', 'ready', 100), input:{width:720,height:1280},duration:12 };
+    await persist(harness, stale);
+    assert.equal(metadata().provider_asset_id, uid);
+    assert.equal(metadata().width,1080);
+  } finally { harness.database.close(); }
 });

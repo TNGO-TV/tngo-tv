@@ -1,6 +1,7 @@
 "use client";
 
 import Hls from "hls.js";
+import { ShortFormRail } from "./short-form-rail";
 import { BRAND_VIDEO_CATEGORIES, brandVideoCategory, brandVideoShelves } from "../../lib/domain/brand-video-library";
 import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -23,6 +24,7 @@ type MediaItem = {
   playbackEndpoint: string | null;
   previewPlaybackPath: string | null;
   watchPagePath?: string | null;
+  shortForm?: boolean;
   videoCategory?: string;
   showOnChannel?: boolean;
   selectedAt?: string | null;
@@ -282,10 +284,12 @@ export function OfficialMediaLibrary({
   const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
   const shelves = useMemo(() => brandVideoShelves(filmGroups), [filmGroups]);
   const browseAll = !query.trim() && !sectionFilter && !categoryFilter;
+  const shortFormVideos = videos.filter(item => item.shortForm && isPlaybackReady(item));
+  const filteredShortFormVideos = shortFormVideos.filter(item => `${cleanTitle(item.title)} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!categoryFilter || brandVideoCategory(item.videoCategory) === categoryFilter) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter));
 
   const videoSections = useMemo(() => {
     const sections = new Map<string, MediaItem[]>();
-    for (const item of view === "channel" ? [] : videos) {
+    for (const item of view === "channel" ? [] : videos.filter(item => !item.shortForm)) {
       const variants = filmGroups.find(group => group.primary.id === item.id)?.variants ?? [item];
       if (!variants.some(variant => `${cleanTitle(variant.title)} ${variant.description}`.toLowerCase().includes(query.trim().toLowerCase()))) continue;
       if (categoryFilter && !variants.some(variant => brandVideoCategory(variant.videoCategory) === categoryFilter)) continue;
@@ -327,8 +331,9 @@ export function OfficialMediaLibrary({
         <label>Search films<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Film title or topic" /></label>
         <label>Video type<select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}><option value="">All video types</option>{BRAND_VIDEO_CATEGORIES.map(category => <option key={category.value} value={category.value}>{category.label}</option>)}</select></label>
         <label>Section<select value={sectionFilter} onChange={e => setSectionFilter(e.target.value)}><option value="">All sections</option>{[...new Set(videos.map(item => item.channelSection || item.collection || "Official films"))].map(section => <option key={section}>{section}</option>)}</select></label>
-        {videoSections.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); setCategoryFilter(""); }}>Clear filters</button></div>}
+        {videoSections.length === 0 && filteredShortFormVideos.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); setCategoryFilter(""); }}>Clear filters</button></div>}
       </div>}
+      <ShortFormRail items={view === "channel" ? shelves.shortForm : filteredShortFormVideos} brandName={brandName} />
       {videoSections.map(({section, items, kind}, sectionIndex) => (
         <section className="officialFilmSection" id={kind === "library" ? sectionId(section) : `${slug}-${kind}-videos`} key={`${kind}-${section}`}>
           {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2><p>{browseAll ? "Every published video, including current channel selections and earlier releases." : "Search and filter across this brand’s published videos."}</p></div>}

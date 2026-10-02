@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 
 const encoder = new TextEncoder();
+export const STREAM_ALLOWED_ORIGINS = ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"] as const;
 
 export type StreamVideo = {
   uid: string;
@@ -10,6 +11,7 @@ export type StreamVideo = {
   uploadExpiry?: string;
   size?: number;
   duration?: number;
+  input?: { width?: number; height?: number };
   status?: {
     state?: string;
     pctComplete?: string | number;
@@ -121,7 +123,7 @@ export async function createDisabledStreamLiveInput(name: string, operationKey: 
       meta: { name: name.slice(0, 120), system: "tngo-broadcast-studio", operationKey },
       defaultCreator: "tngo-org_tngo",
       enabled: false,
-      recording: { mode: "automatic", timeoutSeconds: 0, requireSignedURLs: true, allowedOrigins: ["tngotv.com"] },
+      recording: { mode: "automatic", timeoutSeconds: 0, requireSignedURLs: true, allowedOrigins: STREAM_ALLOWED_ORIGINS },
     }),
   });
   if (input.enabled !== false) throw new Error("STREAM_LIVE_INPUT_NOT_DISABLED");
@@ -247,7 +249,7 @@ export async function createDirectStreamUpload(input: {
     ["name", streamAssetName(input.assetId, 1)],
     ["filetype", input.mimeType],
     ["requiresignedurls", null],
-    ["allowedorigins", JSON.stringify(["tngotv.com"])],
+    ["allowedorigins", JSON.stringify(STREAM_ALLOWED_ORIGINS)],
     ["maxDurationSeconds", String(maximumDuration)],
     ["expiry", expiry.toISOString()],
     ["tngoAssetId", input.assetId],
@@ -332,7 +334,7 @@ export function streamVideoPlaybackPolicyValid(video: StreamVideo) {
   return (
     video.requireSignedURLs === true &&
     Array.isArray(video.allowedOrigins) &&
-    video.allowedOrigins.includes("tngotv.com")
+    STREAM_ALLOWED_ORIGINS.every(origin => video.allowedOrigins!.includes(origin))
   );
 }
 
@@ -363,7 +365,7 @@ export async function copyAssetToStream(assetId: string, sourceUrl: string, atte
       input: sourceUrl,
       creator: "tngo-org_tngo",
       meta: { name, tngoAssetId: assetId, tngoAttempt: String(attempt), system: "tngo-tv" },
-      allowedOrigins: ["tngotv.com"],
+      allowedOrigins: STREAM_ALLOWED_ORIGINS,
       requireSignedURLs: true,
     }),
   });
@@ -387,7 +389,7 @@ export async function secureStreamVideo(video: StreamVideo) {
     method: "POST",
     body: JSON.stringify({
       uid: video.uid,
-      allowedOrigins: ["tngotv.com"],
+      allowedOrigins: STREAM_ALLOWED_ORIGINS,
       requireSignedURLs: true,
     }),
   });

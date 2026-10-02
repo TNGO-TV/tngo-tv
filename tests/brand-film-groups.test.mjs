@@ -22,3 +22,10 @@ test('repeated IDs render once; an available version leads without changing vers
   assert.equal(groups[0].primary.id, 'b');
   assert.deepEqual(groups[0].variants.map(x => x.id), ['a', 'b']);
 });
+test('explicit short-form classification never disappears behind a standard export family', () => {
+  const rows = [film('wide', 'ARCHON HD 24P 30SEC'), { ...film('vertical', 'ARCHON INSTA 24P 60SEC'), shortForm: true }, { ...film('vertical2', 'ARCHON INSTA 24P 30SEC'), shortForm: true }];
+  const groups = groupBrandFilms('archon-firearms', rows);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].primary.id, 'wide');
+  assert.deepEqual(groups[1].variants.map(item => item.id), ['vertical', 'vertical2']);
+});

@@ -43,8 +43,8 @@ test('private categorisation and CAS audit leave all release fields untouched', 
   try {
     const original = f.raw.prepare("SELECT * FROM official_channel_media WHERE id='video'").get();
     assert.deepEqual(await f.helpers.getCategoryMap(f.channel), {});
-    assert.deepEqual(await f.save(0), { mediaId: 'video', category: 'instructional', version: 1, showOnChannel: false, selectedAt: null, displacedMediaIds: [] });
-    assert.deepEqual((await f.helpers.getCategoryMap(f.channel)).video, { category: 'instructional', version: 1, showOnChannel: false, selectedAt: null });
+    assert.deepEqual(await f.save(0), { mediaId: 'video', category: 'instructional', videoFormat: 'standard', version: 1, showOnChannel: false, selectedAt: null, displacedMediaIds: [] });
+    assert.deepEqual((await f.helpers.getCategoryMap(f.channel)).video, { category: 'instructional', videoFormat: 'standard', shortFormEligible: false, version: 1, showOnChannel: false, selectedAt: null });
     await assert.rejects(f.save(0), e => e.code === 'VIDEO_VERSION_CONFLICT');
     await f.save(1, 'product');
     await assert.rejects(f.save(1, 'general'), e => e.code === 'VIDEO_VERSION_CONFLICT');
@@ -190,7 +190,7 @@ test('fresh GET is viewer scoped, returns default own private details and exact 
     const get = id => route.GET(f.request,{params:Promise.resolve({slug:'pof-usa',mediaId:id})});
     const fresh = await get('video');
     assert.equal(fresh.headers.get('cache-control'),'private, no-store');
-    assert.deepEqual((await fresh.json()).videoDetails,{mediaId:'video',category:'general',version:0,showOnChannel:false,selectedAt:null,selectionReady:false});
+    assert.deepEqual((await fresh.json()).videoDetails,{mediaId:'video',category:'general',videoFormat:'standard',shortFormEligible:false,version:0,showOnChannel:false,selectedAt:null,selectionReady:false});
     ready(f,'video'); await select(f,'video',0,'instructional');
     const selected = (await (await get('video')).json()).videoDetails;
     assert.equal(selected.version,1); assert.equal(selected.showOnChannel,true); assert.equal(selected.selectionReady,true);
@@ -203,4 +203,51 @@ test('fresh GET is viewer scoped, returns default own private details and exact 
     });
     assert.equal((await denied.GET(f.request,{params:Promise.resolve({slug:'other',mediaId:'video'})})).status,403);
   } finally { f.raw.close(); }
+});
+
+test('short-form classification requires trusted current-provider metadata and never publishes private media', async () => {
+  const f=await fixture();
+  try {
+    const save = version => f.helpers.saveCategory(f.channel,'video','editor',f.request,{expectedVersion:version,category:'general',videoFormat:'short_form'});
+    f.raw.prepare("UPDATE official_channel_media SET width=1080,height=1920,duration_ms=12000,orientation='portrait' WHERE id='video'").run();
+    await assert.rejects(save(0), e=>e.code==='SHORT_FORM_NOT_ELIGIBLE');
+    insert(f.raw,'media_assets',{id:'short_asset',organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'cloudflare_stream',provider_asset_id:'current',stream_access_policy:'signed_required',filename:'video.mp4',mime_type:'video/mp4',created_by:'editor'});
+    f.raw.prepare("UPDATE official_channel_media SET archive_asset_id='short_asset' WHERE id='video'").run();
+    insert(f.raw,'media_asset_video_metadata',{asset_id:'short_asset',organization_id:'org_tngo',provider_asset_id:'obsolete',width:1080,height:1920,duration_ms:12000,verified_at:'now'});
+    await assert.rejects(save(0),e=>e.code==='SHORT_FORM_NOT_ELIGIBLE');
+    f.raw.prepare("UPDATE media_asset_video_metadata SET provider_asset_id='current'").run();
+    for (const [width,height,duration] of [[1920,1080,10000],[1080,1920,180001],[1000,1920,10000]]) {
+      f.raw.prepare('UPDATE media_asset_video_metadata SET width=?,height=?,duration_ms=?').run(width,height,duration);
+      await assert.rejects(save(0),e=>e.code==='SHORT_FORM_NOT_ELIGIBLE');
+    }
+    f.raw.prepare('UPDATE media_asset_video_metadata SET width=1080,height=1920,duration_ms=180000').run();
+    const before=f.raw.prepare("SELECT * FROM official_channel_media WHERE id='video'").get();
+    assert.equal((await save(0)).videoFormat,'short_form');
+    assert.equal((await f.helpers.getVideoDetails(f.channel,'video')).shortFormEligible,true);
+    assert.deepEqual(f.raw.prepare("SELECT * FROM official_channel_media WHERE id='video'").get(),before);
+    f.raw.prepare("UPDATE media_assets SET provider_asset_id='replacement' WHERE id='short_asset'").run();
+    assert.equal((await f.helpers.getVideoDetails(f.channel,'video')).shortFormEligible,false);
+    await f.helpers.saveCategory(f.channel,'video','editor',f.request,{expectedVersion:1,category:'general',videoFormat:'standard'});
+  } finally {f.raw.close();}
+});
+
+test('fourth short-form selection displaces only its oldest short-form, leaving long-form shelves intact', async () => {
+  const f=await fixture();
+  try {
+    for(const id of ['f1','f2','f3','i1','i2','i3']) {ready(f,id); await select(f,id,0,id.startsWith('i')?'instructional':'general');}
+    for(const [index,id] of ['s1','s2','s3','s4'].entries()) {
+      ready(f,id);
+      insert(f.raw,'media_assets',{id:'asset_'+id,organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'cloudflare_stream',provider_asset_id:'provider_'+id,stream_access_policy:'signed_required',filename:id+'.mp4',mime_type:'video/mp4',created_by:'editor'});
+      f.raw.prepare('UPDATE official_channel_media SET archive_asset_id=? WHERE id=?').run('asset_'+id,id);
+      insert(f.raw,'media_asset_video_metadata',{asset_id:'asset_'+id,organization_id:'org_tngo',provider_asset_id:'provider_'+id,width:1080,height:1920,duration_ms:30000,verified_at:'now'});
+      const saved=await f.helpers.saveCategory(f.channel,id,'editor',f.request,{expectedVersion:0,category:'general',videoFormat:'short_form',showOnChannel:true});
+      assert.deepEqual(saved.displacedMediaIds,index===3?['s1']:[]);
+      f.raw.prepare('UPDATE official_channel_video_details SET selected_at=? WHERE media_id=?').run(`2026-09-0${index+1}T00:00:00Z`,id);
+    }
+    const map=await f.helpers.getCategoryMap(f.channel);
+    assert.equal(Object.values(map).filter(v=>v.showOnChannel).length,9);
+    assert.equal(Object.values(map).filter(v=>v.showOnChannel&&v.videoFormat==='short_form').length,3);
+    assert.equal(map.s1.showOnChannel,false);
+    assert.equal(f.raw.prepare("SELECT inclusion_status FROM official_channel_media WHERE id='s1'").get().inclusion_status,'included_public');
+  } finally {f.raw.close();}
 });

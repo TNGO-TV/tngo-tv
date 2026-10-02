@@ -1,0 +1,45 @@
+{
+  "scope": "Actual public components and CSS with intercepted metadata/playback APIs and real local system-test video. Fixture is not brand media; no live identity, provider HLS or publication asserted.",
+  "results": [
+    {
+      "width": 390,
+      "emptyRailHidden": true,
+      "threeSelectedOnly": true,
+      "olderRetainedInLibrary": true,
+      "noPreloadedPlayers": true,
+      "noDuplicateCards": true,
+      "approvedArtworkContained": true,
+      "titleFallbackWithoutFakeThumbnail": true,
+      "separateLongFormShelf": true,
+      "librarySearch": true,
+      "permanentUrls": true,
+      "keyboardNavigation": true,
+      "touchNavigation": true,
+      "singlePlayer": true,
+      "nativeControls": true,
+      "portraitAspect": true,
+      "deniedPlaybackRetry": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "emptyRailHidden": true,
+      "threeSelectedOnly": true,
+      "olderRetainedInLibrary": true,
+      "noPreloadedPlayers": true,
+      "noDuplicateCards": true,
+      "approvedArtworkContained": true,
+      "titleFallbackWithoutFakeThumbnail": true,
+      "separateLongFormShelf": true,
+      "librarySearch": true,
+      "permanentUrls": true,
+      "keyboardNavigation": true,
+      "touchNavigation": true,
+      "singlePlayer": true,
+      "nativeControls": true,
+      "portraitAspect": true,
+      "deniedPlaybackRetry": true,
+      "noOverflow": true
+    }
+  ]
+}

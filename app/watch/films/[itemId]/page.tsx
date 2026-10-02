@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getPublicWatchFilm } from "../../../../lib/server/public-watch-film";
+import { ShortFormViewer } from "../../../manufacturers/short-form-viewer";
 import { CourseVideo } from "../../../academy/course-video";
 import { SiteHeader } from "../../../site-header";
 import { AgeGateBoundary } from "../../../age-gate";
@@ -32,12 +33,12 @@ export default async function PublicFilmPage({ params }: FilmPageProps) {
     <AgeGateBoundary /><SiteHeader />
     <main className="watchPage">
       <header className="watchIntro">
-        <div><p className="eyebrow">{film.channelName} · OFFICIAL FILM</p><h1>{film.title}</h1></div>
+        <div><p className="eyebrow">{film.channelName} · {film.shortForm ? "SHORT-FORM VIDEO" : "OFFICIAL FILM"}</p><h1>{film.title}</h1></div>
         <Link href={`/manufacturers/${encodeURIComponent(film.channelSlug)}`}>Visit official channel ↗</Link>
       </header>
-      <section aria-label={`Watch ${film.title}`}>
+      {film.shortForm ? <ShortFormViewer id={film.id} title={film.title} channelSlug={film.channelSlug} channelName={film.channelName} poster={film.artworkPath ?? undefined} /> : <section aria-label={`Watch ${film.title}`}>
         <CourseVideo title={film.title} poster={film.artworkPath ?? undefined} endpoint={`/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`} />
-      </section>
+      </section>}
       {film.description && <p style={{ whiteSpace: "pre-line" }}>{film.description}</p>}
       <p>{film.disclosure}</p>
       <nav className="watchReturn" aria-label="More films">

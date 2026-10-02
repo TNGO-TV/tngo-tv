@@ -1,3 +1,4 @@
+import { shortFormEligibleSql } from "../../../../../lib/server/short-form-video";
 import { getD1 } from "../../../../../db";
 import { requireBrandChannel } from "../../../../../lib/server/brand-studio";
 import {
@@ -72,6 +73,8 @@ export async function GET(request: Request, context: RouteContext) {
         .prepare(`
           SELECT ocm.id, ocm.title, ocm.media_kind AS mediaKind,
                  COALESCE(video_details.category, 'general') AS videoCategory,
+                 COALESCE(video_details.video_format, 'standard') AS videoFormat,
+                 CASE WHEN ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortFormEligible,
                  COALESCE(video_details.show_on_channel, 0) AS showOnChannel,
                  COALESCE(video_details.version, 0) AS videoCategoryVersion,
                  ocm.orientation, ocm.duration_ms / 1000.0 AS durationSeconds,

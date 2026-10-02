@@ -295,6 +295,13 @@
       "when": 1790812800004,
       "tag": "0041_community_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1790928000000,
+      "tag": "0042_short_form_video",
+      "breakpoints": true
     }
   ]
 }

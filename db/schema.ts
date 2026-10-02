@@ -3642,11 +3642,13 @@ export const officialChannelVideoDetails = sqliteTable("official_channel_video_d
   category: text("category", { enum: ["instructional", "product", "brand_story", "general"] }).notNull(),
   showOnChannel: integer("show_on_channel", { mode: "boolean" }).notNull().default(false),
   selectedAt: text("selected_at"),
+  videoFormat: text("video_format", { enum: ["standard", "short_form"] }).notNull().default("standard"),
   version: integer("version").notNull().default(1),
   updatedBy: text("updated_by").notNull(),
   updatedAt: text("updated_at").notNull(),
 }, table => [
   index("official_channel_video_details_channel_idx").on(table.organizationId, table.channelId),
+  check("official_channel_video_details_format_check", sql`${table.videoFormat} IN ('standard','short_form')`),
   check("official_channel_video_details_category_check", sql`${table.category} IN ('instructional','product','brand_story','general')`),
   check("official_channel_video_details_selected_check", sql`${table.showOnChannel} IN (0,1)`),
   check("official_channel_video_details_version_check", sql`${table.version} >= 1`),
@@ -3699,3 +3701,17 @@ export const communityVerificationAudit = sqliteTable("community_verification_au
   evidenceReference: text("evidence_reference"),
   expiresAt: text("expires_at"),
 }, table => [uniqueIndex("community_verification_audit_account_version").on(table.accountUserId, table.version)]);
+
+export const mediaAssetVideoMetadata = sqliteTable("media_asset_video_metadata", {
+  assetId: text("asset_id").primaryKey().notNull().references(() => mediaAssets.id),
+  organizationId: text("organization_id").notNull(),
+  providerAssetId: text("provider_asset_id").notNull(),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  durationMs: integer("duration_ms").notNull(),
+  verifiedAt: text("verified_at").notNull(),
+}, table => [
+  check("media_video_width_check", sql`${table.width} > 0`),
+  check("media_video_height_check", sql`${table.height} > 0`),
+  check("media_video_duration_check", sql`${table.durationMs} > 0`),
+]);

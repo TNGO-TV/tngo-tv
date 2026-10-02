@@ -7,7 +7,7 @@ export async function PATCH(request: Request, context: Context) {
   const auth = await requireBrandChannel(request, slug, "brand_editor", { sameOrigin: true });
   if (auth.response) return auth.response;
   try {
-    const input = await readBoundedJson<{ expectedVersion: number; category: BrandVideoCategory; showOnChannel?: boolean }>(request);
+    const input = await readBoundedJson<{ expectedVersion: number; category: BrandVideoCategory; showOnChannel?: boolean; videoFormat?: "standard" | "short_form" }>(request);
     const videoDetails = await saveCategory(auth.channel.id, mediaId, auth.principal.actor, request, input, auth.channel.role);
     return Response.json({ videoDetails }, { headers: { "cache-control": "private, no-store" } });
   } catch (reason) {

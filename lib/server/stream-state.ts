@@ -87,6 +87,15 @@ export async function persistStreamVideoState(
     target.jobId, target.organizationId, target.expectedAttempt, video.uid, target.mediaId,
   ];
 
+  const width = video.input?.width;
+  const height = video.input?.height;
+  const duration = video.duration;
+  const trustedMetadata = state.ready
+    && typeof width === "number" && Number.isSafeInteger(width) && width > 0
+    && typeof height === "number" && Number.isSafeInteger(height) && height > 0
+    && typeof duration === "number" && Number.isFinite(duration) && duration > 0
+    && Number.isSafeInteger(Math.ceil(duration * 1000));
+
   const results = await db.batch([
     db
       .prepare(`
@@ -304,6 +313,21 @@ export async function persistStreamVideoState(
         video.uid,
         ...recoveryBindings,
       ),
+    ...(trustedMetadata ? [db.prepare(`
+      INSERT INTO media_asset_video_metadata
+        (asset_id, organization_id, provider_asset_id, width, height, duration_ms, verified_at)
+      SELECT ?, ?, ?, ?, ?, ?, ?
+      WHERE EXISTS (SELECT 1 FROM media_assets asset
+        WHERE asset.id=? AND asset.organization_id=? AND asset.provider_asset_id=?
+          AND asset.status='ready' AND asset.video_provider='cloudflare_stream'
+          AND asset.stream_access_policy='signed_required')
+        AND (${recoveryGuard})
+      ON CONFLICT(asset_id) DO UPDATE SET
+        organization_id=excluded.organization_id, provider_asset_id=excluded.provider_asset_id,
+        width=excluded.width, height=excluded.height, duration_ms=excluded.duration_ms,
+        verified_at=excluded.verified_at
+    `).bind(target.assetId, target.organizationId, video.uid, width!, height!, Math.ceil(duration! * 1000), now,
+      target.assetId, target.organizationId, video.uid, ...recoveryBindings)] : []),
   ]);
 
   if (target.expectedAttempt !== undefined && Number(results[0]?.meta.changes ?? 0) !== 1) {

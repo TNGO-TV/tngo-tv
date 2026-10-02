@@ -1,6 +1,6 @@
 # Odoo community operations and brand Shorts
 
-Owner direction, 2 October 2026: investigate Odoo as the foundation we can customise for premium verification and membership; add a YouTube Shorts / Instagram-style vertical video experience to brand pages. This records the next implementation checkpoint; neither Odoo verification integration nor Shorts has been implemented by the verification release.
+Owner direction, 2 October 2026: investigate Odoo as the foundation we can customise for premium verification and membership; add a YouTube Shorts / Instagram-style vertical video experience to brand pages. Odoo verification integration remains unimplemented. The standard short-form brand-video checkpoint is now implemented; see ../testing/HANDOFF-SHORT-FORM.md for scope and validation. The owner postponed public naming; use neutral short-form video wording.
 
 ## Odoo recommendation
 

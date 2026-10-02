@@ -160,7 +160,7 @@ test('original inventory uses HEAD only and separates absence, size mismatch and
 });
 
 test('recovery refuses unfinished provider uploads without database mutation',async()=>{
- const service=await load('lib/server/academy-media.ts',{AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:['tngotv.com'],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>{assert.fail('unfinished upload mutated database')}});
+ const service=await load('lib/server/academy-media.ts',{AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>{assert.fail('unfinished upload mutated database')}});
  await assert.rejects(()=>service.reconcileAcademyReservation({id:'upload',asset_id:'asset',status:'failed',version:2},2),/ACADEMY_RECOVERY_NOT_PROCESSED/);
 });
 
@@ -171,7 +171,7 @@ test('only a matching ready private video is recovered into quarantine with the 
   const upload=await starter.startAcademyMedia('course','owner@example.com','clerk:owner',1,input);
   f.raw.prepare("UPDATE academy_media_uploads SET status='failed' WHERE id=?").run(upload.id);
   const row=await f.service.findAcademyMedia('course',upload.id);
-  const service=await load('lib/server/academy-media.ts',{getD1:()=>f.db,AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:row.asset_id},requireSignedURLs:true,allowedOrigins:['tngotv.com'],readyToStream:true,status:{state:'ready'}})});
+  const service=await load('lib/server/academy-media.ts',{getD1:()=>f.db,AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:row.asset_id},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:true,status:{state:'ready'}})});
   await service.reconcileAcademyReservation(row,row.version);
   const current=await f.service.findAcademyMedia('course',upload.id);assert.equal(current.status,'quarantined');assert.equal(current.reviewed_by,null);assert.equal(current.id,upload.id);assert.equal(f.calls(),0);assert.equal(f.raw.prepare('SELECT COUNT(*) n FROM academy_media_uploads').get().n,1);
  }finally{f.raw.close()}
@@ -186,7 +186,7 @@ test("direct Stream accepts the Cloudflare upload host, verifies identity and en
  const assetId='asset_aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';const uid='b'.repeat(32);const calls=[];
  const service=await load('lib/server/cloudflare-stream.ts',{env:{CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_STREAM_API_TOKEN:'fixture-provider-token-not-real'},fetch:async(url,options)=>{
   calls.push({url,options});if(url.includes('?direct_user=true'))return new Response(null,{status:201,headers:{'stream-media-id':uid,location:'https://upload.cloudflarestream.com/tus/private-fixture?token=fixture'}});
-  if(options?.method==='POST'){const body=JSON.parse(options.body);assert.equal(body.requireSignedURLs,true);assert.deepEqual(body.allowedOrigins,['tngotv.com']);return Response.json({success:true,result:{uid,requireSignedURLs:true,allowedOrigins:['tngotv.com']}});}
+  if(options?.method==='POST'){const body=JSON.parse(options.body);assert.equal(body.requireSignedURLs,true);assert.deepEqual(body.allowedOrigins,["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"]);return Response.json({success:true,result:{uid,requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"]}});}
   return Response.json({success:true,result:{uid,creator:'tngo-org_tngo',meta:{tngoAssetId:assetId},requireSignedURLs:true,allowedOrigins:['["tngotv.com"]']}});
  }});
  const result=await service.createDirectStreamUpload({assetId,filename:'test.webm',mimeType:'video/webm',byteSize:1024,expiresAt:new Date(Date.now()+60000).toISOString()});assert.equal(new URL(result.uploadUrl).hostname,'upload.cloudflarestream.com');assert.equal(result.uid,uid);assert.equal(calls.length,3);
@@ -197,4 +197,30 @@ test("direct Stream refuses untrusted upload destinations before any follow-up f
  let calls=0;const service=await load('lib/server/cloudflare-stream.ts',{env:{CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_STREAM_API_TOKEN:'fixture-provider-token-not-real'},fetch:async()=>{calls++;return new Response(null,{status:201,headers:{'stream-media-id':'b'.repeat(32),location}});}});
  await assert.rejects(()=>service.createDirectStreamUpload({assetId:'asset_aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',filename:'test.webm',mimeType:'video/webm',byteSize:1,expiresAt:new Date(Date.now()+60000).toISOString()}),/STREAM_DIRECT_INVALID_LOCATION/);assert.equal(calls,1);
  }
+});
+
+test('Stream requires signed playback on all TNGO origins and repairs legacy policy on explicit secure',async()=>{
+ const uid='c'.repeat(32),origins=['tngo.tv','tngotv.com','tngo-tv.zenas-capetown.chatgpt.site'];let edits=0;
+ const service=await load('lib/server/cloudflare-stream.ts',{env:{CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_STREAM_API_TOKEN:'fixture-provider-token-not-real'},fetch:async(url,options)=>{
+  edits++;assert.equal(options.method,'POST');const body=JSON.parse(options.body);assert.deepEqual(body.allowedOrigins,origins);assert.equal(body.requireSignedURLs,true);
+  return Response.json({success:true,result:{uid,requireSignedURLs:true,allowedOrigins:origins}});
+ }});
+ for(const allowedOrigins of [['tngotv.com'],['tngo.tv'],['*.chatgpt.site'],[]])assert.equal(service.streamVideoPlaybackPolicyValid({uid,requireSignedURLs:true,allowedOrigins}),false);
+ assert.equal(service.streamVideoPlaybackPolicyValid({uid,requireSignedURLs:false,allowedOrigins:origins}),false);
+ const current=await service.secureStreamVideo({uid,requireSignedURLs:true,allowedOrigins:['tngotv.com']});assert.equal(edits,1);assert.equal(service.streamVideoPlaybackPolicyValid(current),true);
+ await service.secureStreamVideo(current);assert.equal(edits,1);
+});
+
+test('explicit ready direct-upload reconcile obtains missing trusted metadata instead of returning early',async()=>{
+ let reads=0,persisted=0;const uid='d'.repeat(32),assetId='asset_fixture';
+ const record={uploadId:'upload',assetId,mediaId:'media',jobId:'job',providerAssetId:uid,directStatus:'ready',jobStatus:'ready',playbackStatus:'stream_ready',trustedMetadataReady:0};
+ const route=await load('app/api/brand-studio/channels/[slug]/stream-uploads/[uploadId]/reconcile/route.ts',{
+  requireBrandMediaUpload:async()=>({channel:{slug:'brand',id:'channel'},principal:{actor:'fixture'}}),
+  getD1:()=>({prepare:()=>({bind:()=>({first:async()=>record})})}),validStreamUid:()=>true,
+  getStreamVideo:async()=>{reads++;return{uid,creator:'tngo-org_tngo',meta:{tngoAssetId:assetId,tngoAttempt:1}}},secureStreamVideo:async video=>video,streamVideoPlaybackPolicyValid:()=>true,
+  persistStreamVideoState:async()=>{persisted++;return{ready:true,failed:false,jobStatus:'ready'}},requestId:()=> 'fixture',brandStudioError:error=>{throw error},
+ });
+ const request=new Request('https://tngo.tv/reconcile',{method:'POST'}),context={params:Promise.resolve({slug:'brand',uploadId:'upload'})};
+ assert.equal((await route.POST(request,context)).status,200);assert.equal(reads,1);assert.equal(persisted,1);
+ record.trustedMetadataReady=1;const response=await route.POST(request,context);assert.equal((await response.json()).replayed,true);assert.equal(reads,1);
 });

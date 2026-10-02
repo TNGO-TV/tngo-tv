@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Standard short-form brand video
+
+Private upload guidance, provider-confirmed portrait eligibility, optional brand rail and accessible viewer. See [short-form handoff](HANDOFF-SHORT-FORM.md). Naming remains undecided.
+
 ## Private community verification
 
 Private member requests and central assisted review, expiry/revocation and atomic audit. See [verification handoff](HANDOFF-COMMUNITY-VERIFICATION.md).

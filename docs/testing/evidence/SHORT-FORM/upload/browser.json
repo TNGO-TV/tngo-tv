@@ -1,0 +1,17 @@
+{
+  "scope": "Actual uploader UI with explicitly mocked local metadata and transfer function. Tests client guidance only; no upload/provider/network mutation. Server trusted-metadata validation is tested separately.",
+  "results": [
+    {
+      "width": 390,
+      "landscapeBlockedBeforeTransfer": true,
+      "over180SecondsBlockedBeforeTransfer": true,
+      "valid180SecondPortraitReachesPrivatePipeline": true
+    },
+    {
+      "width": 1440,
+      "landscapeBlockedBeforeTransfer": true,
+      "over180SecondsBlockedBeforeTransfer": true,
+      "valid180SecondPortraitReachesPrivatePipeline": true
+    }
+  ]
+}
