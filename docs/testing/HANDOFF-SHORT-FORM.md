@@ -19,3 +19,5 @@ Playback compatibility correction: new uploads/copies/recordings and the existin
 Provider schema was checked against https://developers.cloudflare.com/api/resources/stream/methods/get/ (input.width, input.height, duration). Local browser tests use explicit fixtures; no production end-to-end upload or paid provider operation was performed.
 
 Final validation: full Site identity/type-check/lint/build and all83test files passed, with zero lint errors and66warnings. Mobile/desktop public, Studio and upload checks passed; guide passed four widths; all12existing native-player recovery cases passed. Publication receipt is evidence/SHORT-FORM/deployment.json.
+
+Published successfully as v101 from a33c082af89b9063a78ec1b05e4052e4503f4952. Existing Site and bindings preserved; no real brand short-form video was selected or published by this task.
