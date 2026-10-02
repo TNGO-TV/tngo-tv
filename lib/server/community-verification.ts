@@ -19,14 +19,23 @@ export async function requestCommunityVerification(accountUserId: string, input:
   const db = getD1();
   if (!(await db.prepare(`SELECT 1 FROM community_member_profiles WHERE account_user_id=?`).bind(accountUserId).first())) throw new CommunityVerificationError("VERIFICATION_PROFILE_REQUIRED", "Save your community profile before requesting verification.", 409);
   const now = new Date().toISOString();
-  const result = version === 0
-    ? await db.prepare(`INSERT INTO community_verifications(account_user_id,status,version,requested_at)
-      VALUES (?,'pending',1,?) ON CONFLICT(account_user_id) DO NOTHING`).bind(accountUserId,now).run()
-    : await db.prepare(`UPDATE community_verifications SET status='pending',version=version+1,requested_at=?,
+  // SQLite RAISE is trigger-only. Invalid JSON deliberately fails a stale CAS
+  // inside the atomic D1 batch, so neither the audit nor mutation can commit.
+  const guard = version === 0
+    ? db.prepare(`SELECT json(CASE WHEN NOT EXISTS(SELECT 1 FROM community_verifications WHERE account_user_id=?) THEN '{}' ELSE 'verification conflict' END)`).bind(accountUserId)
+    : db.prepare(`SELECT json(CASE WHEN EXISTS(SELECT 1 FROM community_verifications WHERE account_user_id=? AND version=? AND (status IN ('rejected','revoked') OR (status='approved' AND expires_at<=?))) THEN '{}' ELSE 'verification conflict' END)`).bind(accountUserId,version,now);
+  const audit = db.prepare(`INSERT INTO community_verification_audit(account_user_id,version,previous_status,status,actor_account_id,occurred_at)
+    VALUES(?,?,(SELECT status FROM community_verifications WHERE account_user_id=?),'pending',?,?)`).bind(accountUserId,version+1,accountUserId,accountUserId,now);
+  const mutation = version === 0
+    ? db.prepare(`INSERT INTO community_verifications(account_user_id,status,version,requested_at) VALUES (?,'pending',1,?)`).bind(accountUserId,now)
+    : db.prepare(`UPDATE community_verifications SET status='pending',version=version+1,requested_at=?,
       reviewed_at=NULL,reviewer_account_id=NULL,method=NULL,evidence_reference=NULL,expires_at=NULL
-      WHERE account_user_id=? AND version=? AND (status IN ('rejected','revoked') OR (status='approved' AND expires_at<=?))`)
-      .bind(now,accountUserId,version,now).run();
-  if (result.meta.changes !== 1) throw new CommunityVerificationError("VERIFICATION_CONFLICT", "This verification request changed. Reload its status before requesting again.", 409);
+      WHERE account_user_id=? AND version=?`).bind(now,accountUserId,version);
+  try { await db.batch([guard,audit,mutation]); }
+  catch (error) {
+    if (error instanceof Error && /malformed JSON|verification conflict/i.test(error.message)) throw new CommunityVerificationError("VERIFICATION_CONFLICT", "This verification request changed. Reload its status before requesting again.", 409);
+    throw error;
+  }
   return getCommunityVerification(accountUserId);
 }
 // Owner-only route authorization is mandatory before calling either review service.
@@ -42,14 +51,29 @@ export async function reviewCommunityVerification(accountUserId: string, reviewe
   if (!reviewerAccountId || accountUserId === reviewerAccountId) throw new CommunityVerificationError("VERIFICATION_SELF_REVIEW", "Another TNGO reviewer must perform this check.", 403);
   const review = validateCommunityVerificationReview(input);
   const now = new Date().toISOString();
-  const result = await getD1().prepare(`UPDATE community_verifications SET status=?,version=version+1,
+  const db = getD1();
+  const previousStatus = review.decision === "revoked" ? "approved" : "pending";
+  // The deliberately invalid JSON branch aborts the batch on a stale review.
+  const guard = db.prepare(`SELECT json(CASE WHEN EXISTS(SELECT 1 FROM community_verifications WHERE account_user_id=? AND version=? AND status=?) THEN '{}' ELSE 'verification conflict' END)`).bind(accountUserId,review.version,previousStatus);
+  const audit = db.prepare(`INSERT INTO community_verification_audit(account_user_id,version,previous_status,status,actor_account_id,occurred_at,method,evidence_reference,expires_at)
+    SELECT account_user_id,version+1,status,?,?,?,
+      CASE WHEN ?='approved' THEN ? ELSE method END,
+      CASE WHEN ?='approved' THEN ? ELSE evidence_reference END,
+      CASE WHEN ?='approved' THEN ? ELSE expires_at END
+    FROM community_verifications WHERE account_user_id=? AND version=? AND status=?`)
+    .bind(review.decision,reviewerAccountId,now,review.decision,review.method ?? null,review.decision,review.evidenceReference ?? null,review.decision,review.expiresAt ?? null,accountUserId,review.version,previousStatus);
+  const mutation = db.prepare(`UPDATE community_verifications SET status=?,version=version+1,
     reviewed_at=?,reviewer_account_id=?,method=CASE WHEN ?='approved' THEN ? ELSE method END,
     evidence_reference=CASE WHEN ?='approved' THEN ? ELSE evidence_reference END,
     expires_at=CASE WHEN ?='approved' THEN ? ELSE expires_at END
     WHERE account_user_id=? AND version=? AND status=?`)
     .bind(review.decision, now, reviewerAccountId, review.decision, review.method ?? null,
       review.decision, review.evidenceReference ?? null, review.decision, review.expiresAt ?? null,
-      accountUserId, review.version, review.decision === "revoked" ? "approved" : "pending").run();
-  if (result.meta.changes !== 1) throw new CommunityVerificationError("VERIFICATION_CONFLICT", "This verification request changed. Reload it before reviewing.", 409);
+      accountUserId, review.version, previousStatus);
+  try { await db.batch([guard,audit,mutation]); }
+  catch (error) {
+    if (error instanceof Error && /malformed JSON|verification conflict/i.test(error.message)) throw new CommunityVerificationError("VERIFICATION_CONFLICT", "This verification request changed. Reload it before reviewing.", 409);
+    throw error;
+  }
   return getCommunityVerification(accountUserId);
 }

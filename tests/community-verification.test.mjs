@@ -6,7 +6,9 @@ import { load } from './helpers/studios-fixture.mjs';
 async function fixture(){
  const raw=new DatabaseSync(':memory:');raw.exec('PRAGMA foreign_keys=ON');
  for(const name of ['0040_community_member_profiles','0041_community_verification'])raw.exec(await readFile(`drizzle/${name}.sql`,'utf8'));
- const db={prepare(sql){return {bind(...args){return {async first(){return raw.prepare(sql).get(...args)??null;},async all(){return {results:raw.prepare(sql).all(...args)};},async run(){return {meta:{changes:Number(raw.prepare(sql).run(...args).changes)}};}};},async all(){return {results:raw.prepare(sql).all()};}};}};
+ class Statement{constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args);}async first(){return raw.prepare(this.sql).get(...this.args)??null;}async all(){return {results:raw.prepare(this.sql).all(...this.args)};}async run(){return {meta:{changes:Number(raw.prepare(this.sql).run(...this.args).changes)}};}}
+ let tail=Promise.resolve();const db={prepare:sql=>new Statement(sql),batch(statements){const task=tail.then(async()=>{raw.exec('BEGIN IMMEDIATE');try{const results=[];for(const statement of statements)results.push(await statement.run());raw.exec('COMMIT');return results;}catch(error){raw.exec('ROLLBACK');throw error;}});tail=task.catch(()=>{});return task;}};
+
  const domain=await load('lib/domain/community-verification.ts');const service=await load('lib/server/community-verification.ts',{getD1:()=>db,...domain});
  raw.prepare("INSERT INTO community_member_profiles VALUES (?,'Member','', '[]',1,?,?)").run('member','2026-01-01','2026-01-01');
  const approval=(version=1)=>({version,decision:'approved',method:'assisted_identity_review',evidenceReference:'review_opaque_123',expiresAt:new Date(Date.now()+86400000).toISOString(),confirmedCheck:true});
@@ -63,8 +65,7 @@ test('audit failure rolls back decision and version',async()=>{
  f.raw.exec("CREATE TRIGGER fail_audit BEFORE INSERT ON community_verification_audit BEGIN SELECT RAISE(ABORT,'fixture audit unavailable'); END");
  await assert.rejects(f.service.reviewCommunityVerification('member','owner',f.approval()),/fixture audit unavailable/);
  const record=await f.service.getCommunityVerification('member');assert.equal(record.version,1);assert.equal(record.status,'pending');
- assert.throws(()=>f.raw.exec("UPDATE community_verification_audit SET actor_account_id='intruder'"),/immutable/);
- assert.throws(()=>f.raw.exec('DELETE FROM community_verification_audit'),/immutable/);
+
  }finally{f.raw.close();}
 });
 
@@ -86,5 +87,23 @@ test('review pagination reaches approved members beyond 100 pending requests and
  assert.equal(revoked.status,'revoked');assert.equal(revoked.verified,false);
  assert.deepEqual(await f.service.listCommunityVerificationRequests(200),[]);
  for(const invalid of [-1,0.5,1000001,'100',NaN])await assert.rejects(f.service.listCommunityVerificationRequests(invalid),e=>e.code==='VERIFICATION_INVALID');
+ }finally{f.raw.close();}
+});
+
+test('migration is retryable and compatible with simple semicolon statement splitting',async()=>{
+ const raw=new DatabaseSync(':memory:');try{
+ raw.exec(await readFile('drizzle/0040_community_member_profiles.sql','utf8'));
+ const sql=await readFile('drizzle/0041_community_verification.sql','utf8');
+ for(let retry=0;retry<2;retry++)for(const part of sql.split(';'))if(part.trim())raw.exec(part);
+ assert.equal(raw.prepare("SELECT count(*) n FROM sqlite_master WHERE type='trigger'").get().n,0);
+ }finally{raw.close();}
+});
+test('mutation failure rolls back its preceding audit append',async()=>{
+ const f=await fixture();try{
+ await f.service.requestCommunityVerification('member',{version:0});
+ f.raw.exec("CREATE TRIGGER fail_mutation BEFORE UPDATE ON community_verifications BEGIN SELECT RAISE(ABORT,'fixture mutation unavailable'); END");
+ await assert.rejects(f.service.reviewCommunityVerification('member','owner',f.approval()),/fixture mutation unavailable/);
+ assert.equal(f.raw.prepare('SELECT count(*) n FROM community_verification_audit').get().n,1);
+ assert.equal((await f.service.getCommunityVerification('member')).status,'pending');
  }finally{f.raw.close();}
 });

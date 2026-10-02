@@ -1,0 +1,34 @@
+{
+  "version": {
+    "id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_f8a31350c79481918f312cc25a754d2d",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "version_number": 99,
+    "source": {
+      "commit_sha": "2668f5ac2205cfebaac0e82879cbd3c091d8aa3e"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_00000000af708208bed5b7cf70613794",
+      "content_hash": "sha256:30578b18b724159b4cf39929a0fa4fafd49c48a30cc6f8ed87eb126f1dd4e057",
+      "size_bytes": 63272960,
+      "file_count": 307
+    },
+    "screenshot_url": null,
+    "deployment_id": null
+  },
+  "deployment": {
+    "id": "appgdep_6abf6e1fa32481919fb296cf9deef573",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "title": "TNGO TV",
+    "version_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5~appgver_f8a31350c79481918f312cc25a754d2d",
+    "type": "publish",
+    "status": "failed",
+    "url": null,
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "site---6a8c3d1418188191a3467d4d3b44d2b5",
+    "failure_message": "incomplete input: SQLITE_ERROR",
+    "env_set_revision": 18,
+    "updated_at": "2026-10-02T08:41:19.574328+00:00"
+  }
+}

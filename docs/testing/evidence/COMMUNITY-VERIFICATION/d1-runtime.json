@@ -1,0 +1,12 @@
+{
+  "scope": "Local Miniflare/workerd D1 using actual migration and service SQL; no production data or hosted deployment proof",
+  "statementsApplied": 9,
+  "checks": [
+    "Actual migrations execute statement-by-statement in real local D1; 0041 reruns idempotently without trigger parsing",
+    "Submit records one audit and duplicate CAS submission has no effect",
+    "Real D1 mutation failure after audit insertion rolls back audit and leaves state/version unchanged",
+    "Concurrent real D1 reviews yield one approval and exactly one additional audit",
+    "Revocation immediately fails verification; new request clears previous evidence projection"
+  ],
+  "passed": true
+}
