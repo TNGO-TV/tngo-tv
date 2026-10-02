@@ -1,5 +1,9 @@
 # TNGO testing checkpoints
 
+## Build-only continuation — 2 October 2026
+
+Owner requested the next task go straight to the application build, excluding logo development. Baseline, product constraints and the next bounded brand-journey/playback checkpoint are in [the build handover](HANDOFF-BUILD-CONTINUATION.md).
+
 ## Logo finalists handover — 2 October 2026
 
 Corrected handover: eight owner-supplied references retained; all generated logo designs rejected and the generated preview removed from the current package. The owner will choose two; no finalists selected and no logo approved or deployed. See [handover](HANDOFF-LOGO-FINALISTS.md).
