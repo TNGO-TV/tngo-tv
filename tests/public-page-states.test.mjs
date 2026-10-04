@@ -54,13 +54,13 @@ const Link = ({children,...props}) => React.createElement('a',props,children);
 const {DiscoveryFilter} = await load('app/discovery-filter.tsx',hooks);
 const {launchManufacturerChannels,launchManufacturerById} = await load('lib/domain/manufacturer-channels.ts');
 async function directory(channels,failed=false) {
- const {default:Page}=await load('app/manufacturers/page.tsx',{Link,DiscoveryFilter,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
+ const {default:Page}=await load('app/brands/page.tsx',{Link,DiscoveryFilter,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
  return renderToStaticMarkup(await Page());
 }
 test('Brand directory outage offers retry without suggesting an unsuccessful search',async()=>{
  const html=await directory([],true);
  assert.match(html,/Brand channels could not load/);
- assert.match(html,/href="\/manufacturers">Retry directory/);
+ assert.match(html,/href="\/brands">Retry directory/);
  assert.doesNotMatch(html,/No matches|Clear search|No published brand channels|type="search"/);
 });
 test('Brand directory empty catalogue offers Watch without unusable search controls',async()=>{
@@ -95,14 +95,14 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
- for(const pathname of ['/manufacturers',...launchManufacturerChannels.map(c=>c.channelPath)]){
+ for(const pathname of ['/brands','/manufacturers',...launchManufacturerChannels.map(c=>c.channelPath)]){
   const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{Link,usePathname:()=>pathname});
   const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:launchManufacturerChannels}));
-  if(pathname==='/manufacturers') assert.ok(html.includes('href="/manufacturers" aria-current="page"'));
+  if(pathname==='/brands'||pathname==='/manufacturers') assert.ok(html.includes('href="/brands" aria-current="page"'));
   else assert.ok(html.includes(`value="${pathname}" selected=""`));
   assert.equal((html.match(/<select/g)||[]).length,1);
   const empty=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[]}));
-  assert.match(empty,/href="\/manufacturers"/);
+  assert.match(empty,/href="\/brands"/);
  }
 });
 

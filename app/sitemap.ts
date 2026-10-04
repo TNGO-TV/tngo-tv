@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listPublishedAcademyCourseSlugs(),
   ]);
   const paths = new Set([
-    "/", "/watch", "/manufacturers", "/shooting-sports", "/creators",
+    "/", "/watch", "/brands", "/shooting-sports", "/creators",
     "/academy", "/academy/firearms-101",
     ...channels.flatMap((channel) => [channel.channelPath, `${channel.channelPath}/library`]),
     ...courses.map((course) => `/academy/courses/${encodeURIComponent(course.slug)}`),

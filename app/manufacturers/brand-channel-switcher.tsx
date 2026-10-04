@@ -14,7 +14,7 @@ export function BrandChannelSwitcher({ channels }: { channels: BrandChannelLink[
   const currentChannel = channels.find(channel => pathname === channel.channelPath || pathname.startsWith(`${channel.channelPath}/`));
   return (
     <nav className="brandChannelSwitcher" aria-label="Brand channels">
-      <Link href="/manufacturers" aria-current={pathname === "/manufacturers" ? "page" : undefined}>All brands</Link>
+      <Link href="/brands" aria-current={pathname === "/brands" || pathname === "/manufacturers" ? "page" : undefined}>All brands</Link>
       {channels.length > 0 && <label className="brandChannelSelect">Brand
         <select value={currentChannel?.channelPath ?? ""}
           onChange={event => { const channel = channels.find(item => item.channelPath === event.target.value); if (channel) window.location.assign(channel.channelPath); }}>

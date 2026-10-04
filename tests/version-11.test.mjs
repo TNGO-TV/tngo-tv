@@ -246,7 +246,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   }
   assert.ok(siteHeader.includes('destination("events")'));
   assert.match(siteHeader, /home \? "" : "\/"/);
-  assert.match(siteHeader, /const brandsDestination = "\/manufacturers"/);
+  assert.match(siteHeader, /const brandsDestination = "\/brands"/);
   assert.match(siteHeader, /href=\{brandsDestination\}[^>]*>Brands/);
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);

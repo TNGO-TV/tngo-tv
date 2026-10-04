@@ -39,7 +39,7 @@ function SignedInAccount() {
     return () => controller.abort();
   }, [isLoaded, isSignedIn, user?.id]);
   if (!isLoaded) return <p role="status">Loading your account…</p>;
-  if (!isSignedIn) return <div className="accountChoices"><a className="accountPrimary" href="/sign-in">Sign in</a><a className="accountSecondary" href="/sign-up">Create an account</a></div>;
+  if (!isSignedIn) return <SignIn routing="hash" signUpUrl="/sign-up" forceRedirectUrl="/account" signUpForceRedirectUrl="/account" />;
   const primary = user.primaryEmailAddress;
   const currentAccess = access?.userId === user.id ? access : null;
   return <div className="accountDetails">

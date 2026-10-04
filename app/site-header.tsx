@@ -14,7 +14,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
   const menuToggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const destination = (hash: string) => `${home ? "" : "/"}#${hash}`;
-  const brandsDestination = "/manufacturers";
+  const brandsDestination = "/brands";
 
   return (
       <header className="siteHeader">
@@ -27,7 +27,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
           <a href="/watch" aria-current={pathname.startsWith("/watch") ? "page" : undefined}>Watch</a>
           <a href="/academy" aria-current={pathname.startsWith("/academy") ? "page" : undefined}>Academy</a>
           <a href="/creators" aria-current={pathname === "/creators" ? "page" : undefined}>Creators</a>
-          <a href={brandsDestination} aria-current={pathname.startsWith("/manufacturers") ? "page" : undefined}>Brands</a>
+          <a href={brandsDestination} aria-current={pathname === "/brands" || pathname.startsWith("/brands/") || pathname.startsWith("/manufacturers") ? "page" : undefined}>Brands</a>
           <a href="/shooting-sports" aria-current={pathname === "/shooting-sports" ? "page" : undefined}>Shooting Sports</a>
           {eventsAvailable && <a href={destination("events")}>Events</a>}
         </nav>

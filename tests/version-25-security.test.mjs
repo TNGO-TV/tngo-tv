@@ -362,7 +362,7 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
-  assert.match(switcher, /href="\/manufacturers"/);
+  assert.match(switcher, /href="\/brands"/);
   for (const brand of ["Hardy Rifles", "POF USA", "Archon Firearms", "Grayboe Rifle Stocks"]) {
     assert.match(switcher, /channels\.map/);
     assert.ok(brand.length > 0);

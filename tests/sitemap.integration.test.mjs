@@ -108,7 +108,7 @@ test('metadata route responses serialize canonical public XML and private robots
   assert.equal(response.headers.get('cache-control'),'public, max-age=0, must-revalidate');
   const xml=await response.text();assert.match(xml,/<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-  const owned=['/','/watch','/manufacturers','/shooting-sports','/creators',...launchManufacturerChannels.map(c=>c.channelPath)];
+  const owned=['/','/watch','/brands','/shooting-sports','/creators',...launchManufacturerChannels.map(c=>c.channelPath)];
   for(const path of owned)assert.ok(urls.includes(`https://tngo.tv${path}`),path);
   assert.equal(urls.length,new Set(urls).size);
   for(const url of urls){assert.equal(new URL(url).origin,'https://tngo.tv');assert.doesNotMatch(url,/studio|account|checkout|learn\/|academy\/library|preview|upcoming|activate|\/tv$/);}

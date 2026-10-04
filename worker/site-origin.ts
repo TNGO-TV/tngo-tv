@@ -1,11 +1,13 @@
-/** Only legacy website navigation moves hosts; application pages live on tngo.tv. */
+/** Keep the requested host. Clerk production keys load only on tngotv.com. */
+const APPLICATION_HOSTS = new Set(["tngotv.com", "tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"]);
+
 export function legacyWebsiteRedirect(request: Request): Response | null {
   const url = new URL(request.url);
-  if (url.hostname !== "tngotv.com" || !["GET", "HEAD"].includes(request.method)) return null;
-  // Preserve registered provider callbacks, APIs and machine endpoints during migration.
-  if (url.pathname.startsWith("/api/") || ["/callback", "/signin-with-chatgpt", "/signout-with-chatgpt"].includes(url.pathname)) return null;
+  if (!APPLICATION_HOSTS.has(url.hostname) || !["GET", "HEAD"].includes(request.method)) return null;
+  const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+  if (path !== "/manufacturers") return null;
   url.protocol = "https:";
-  url.hostname = "tngo.tv";
   url.port = "";
+  url.pathname = "/brands";
   return new Response(null, { status: 308, headers: { location: url.toString(), "cache-control": "no-store" } });
 }

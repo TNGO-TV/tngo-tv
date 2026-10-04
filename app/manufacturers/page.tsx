@@ -1,41 +1,8 @@
-import Link from "next/link";
-import "../destination-visual.css";
-import { DiscoveryFilter } from "../discovery-filter";
-import type { Metadata } from "next";
-import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "The Brands Channel | TNGO TV",
-  description: "Explore verified official brand channels on TNGO TV.",
-  alternates: { canonical: "/manufacturers" },
-};
-
-export default async function BrandDirectoryPage() {
-  const [result] = await Promise.allSettled([getVerifiedFoundingBrandChannels()]);
-  const channels = result.status === "fulfilled" ? result.value : [];
-  return (
-    <main className="brandDirectory">
-      <header className="brandDirectoryIntro">
-        <div><h1>Brands</h1></div>
-        <div><a href="/brand-channel-guide">Brand channel setup guide →</a></div>
-      </header>
-      {result.status === "rejected" && <p role="status">Brand channels could not load. <Link href="/manufacturers">Retry directory</Link></p>}
-      <section aria-label="Verified brand channels">
-        {channels.length > 0 && <DiscoveryFilter label="Search brands" className="brandDirectoryGrid" items={channels.map((channel) => ({ key: channel.slug, text: `${channel.name} ${channel.description}`, content: (
-          <a className="brandDirectoryCard" href={channel.channelPath} key={channel.slug}>
-            <img src={channel.hero.image} alt={channel.hero.alt} style={{ objectPosition: channel.hero.position }} />
-            <span className="brandDirectoryShade" />
-            <div className="brandDirectoryBody">
-              <span className="brandDirectoryLogo"><img src={channel.logo.hero} alt={channel.logo.alt} /></span>
-              <h2>{channel.name}</h2>
-              <em>Open official channel →</em>
-            </div>
-          </a>
-        ) }))} />}
-        {result.status === "fulfilled" && channels.length === 0 && <p>No published brand channels are available. <a href="/watch">Return to Watch</a></p>}
-      </section>
-    </main>
-  );
+/** The brand directory lives at /brands. Keep this path as an alias. */
+export default function ManufacturersDirectoryRedirect() {
+  redirect("/brands");
 }
