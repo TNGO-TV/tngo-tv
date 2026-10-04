@@ -1,0 +1,111 @@
+{
+  "scope": "Documentation consolidation; no application or hosted acceptance rerun",
+  "baseline_commit": "cc86c1cb4e13c05d1273b68a652cffd8d6ad8745",
+  "repository": "/srv/ammosync/workspaces/tngo-tv-current",
+  "source_documents": [
+    {
+      "path": "docs/architecture/premium-community-phase.md",
+      "sha256": "6b7660f8a16d3a4095363a615511906f3aa12bd736c12d72d94db274f0a93f8c",
+      "bytes": 10000
+    },
+    {
+      "path": "docs/architecture/social-infrastructure-decision.md",
+      "sha256": "ded9cf8b1dbf2269e6ab4fe9aa4a02ca2b5d004cb500ec068ff6b4ef01a46a4c",
+      "bytes": 5325
+    },
+    {
+      "path": "docs/architecture/odoo-community-and-shorts.md",
+      "sha256": "d0bce947f827f9ab8beac67507ae29ca85038f442316b73299fcf552254add60",
+      "bytes": 5710
+    },
+    {
+      "path": "docs/testing/HANDOFF-COMMUNITY-FOUNDATION.md",
+      "sha256": "8ece2dabcb3f4c6b22ebb0b4d99007eaf9bef1f57dd0d080a7474b3af2c9de67",
+      "bytes": 1338
+    },
+    {
+      "path": "docs/testing/HANDOFF-COMMUNITY-VERIFICATION.md",
+      "sha256": "0e5cb040c17b16552f6588066376c99738d0164fb0a30ba0bccb83ed560555c6",
+      "bytes": 3906
+    },
+    {
+      "path": "docs/testing/HANDOFF-SOCIAL-INFRASTRUCTURE.md",
+      "sha256": "8afed764c5dddba9a2b6d3d017cafc5f861b24d9cdf520cd41124f49d29fae4e",
+      "bytes": 1630
+    },
+    {
+      "path": "prototypes/social/README.md",
+      "sha256": "f4cca4a8bc69e270d576ad9f5d9e0edde6ccc93c580e7e29730f81a1e6c4ac9a",
+      "bytes": 2431
+    },
+    {
+      "path": "docs/testing/HANDOFF-SHORT-FORM.md",
+      "sha256": "b39c4e7763f5e7b322b4c29fd16c9bc478c5212d1128b71d716c23291a7ca56e",
+      "bytes": 4163
+    },
+    {
+      "path": "docs/testing/HANDOFF-SHORT-FORM-DISCOVERY.md",
+      "sha256": "80657aa04e178f0a186cc3fdf3fc96f7ac10155daf857cae81ed4b8c76162aab",
+      "bytes": 3799
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP-TNGO-ODOO-WORKFLOWS-20260925.md",
+      "sha256": "44155923d65118e733e8a63d6d08d8af416f6a3861d8802934b6d56e6e1a6be9",
+      "bytes": 6765
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP-TNGO-ODOO-BRIDGE-20260925.md",
+      "sha256": "d00bd4d3e2b32965ca8a9040e448734e86333fed851eefe9b9f54e44d222ba19",
+      "bytes": 3937
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP-LEARNING-RELEASE-20260925.md",
+      "sha256": "750476a2bcc683a645f4113ad1e46b2c236e79f9fcb6132a94c1ff422d6fcfb9",
+      "bytes": 2598
+    },
+    {
+      "path": "docs/testing/HANDOFF-BRAND-STANDARD-RECTIFICATION.md",
+      "sha256": "fc5a5f44d0c0bdcc4c46ad39da5666ae9176a648fe862a94937bb0de0db22924",
+      "bytes": 14969
+    },
+    {
+      "path": "docs/testing/HANDOFF-CP-BRAND-JOURNEYS.md",
+      "sha256": "a2e62144c143276043b469d2abb3d45c443f193dcdfd8f9d092c89a813a978f3",
+      "bytes": 4557
+    },
+    {
+      "path": "docs/testing/HANDOFF-VPS-BACKUP-20261002.md",
+      "sha256": "b58bcbfb0ce0b80a610ddccb888a7bf3e29420e02fbba2b63452f847a2b96af3",
+      "bytes": 2673
+    },
+    {
+      "path": "docs/audits/2026-10-02/TNGO-STATUS-REPORT.md",
+      "sha256": "4cbac007fb074951b0c32f7d43fef9b0a7c3a2684479c5cb31f9ab3594ce8ab4",
+      "bytes": 23096
+    },
+    {
+      "path": "docs/app-readiness/APP-READINESS-HANDOFF.md",
+      "sha256": "0be4f7df833a8aaff19869bce44987c1325a6aed51de4d7a7e2e79f2a2bf6945",
+      "bytes": 8979
+    },
+    {
+      "path": "mobile/README.md",
+      "sha256": "28bce4371046a9636ab8f36a74c6bf8bb36324920497e670a20ff579293b5c53",
+      "bytes": 1359
+    }
+  ],
+  "baseline_tracked_file_count": 1564,
+  "master_file": "docs/testing/HANDOFF-CP-COMPLETE-PLATFORM-20261004.md",
+  "file_inventory": "docs/testing/HANDOFF-CP-COMPLETE-PLATFORM-20261004-FILES.csv",
+  "historical_source_documents_preserved": true,
+  "production_queried": false,
+  "application_tests_rerun": false,
+  "documentation_validation": {
+    "source_sha256_matches": 18,
+    "complete_source_excerpts_verified": 18,
+    "indexed_paths_present": 1564,
+    "checkpoint_registered": true,
+    "application_tests": "not rerun; documentation only",
+    "live_state": "not reverified"
+  }
+}
