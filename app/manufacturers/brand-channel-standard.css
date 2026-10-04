@@ -1,0 +1,17 @@
+/* One brand frame. No logo work. Sizes stay in CHANNEL_ARTWORK_SPECS. */
+.brandChannelArtwork { height: auto; aspect-ratio: 16 / 9; background: #080a09; }
+.brandChannelArtwork img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.officialChannelPage .officialMediaVisual { aspect-ratio: 16 / 9; }
+.officialChannelPage .officialMediaVisual img { width: 100%; height: 100%; object-fit: cover; }
+.officialChannelPage .officialStillGrid { display: grid; columns: unset; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.officialChannelPage .officialStillGrid article { break-inside: auto; margin: 0; }
+.officialChannelPage .officialStillGrid article .officialStillVisual { aspect-ratio: 4 / 3; overflow: hidden; }
+.officialChannelPage .officialStillGrid img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 900px) {
+  .brandChannelArtwork { height: auto; aspect-ratio: 16 / 9; }
+  .officialChannelPage .officialStillGrid { display: grid; columns: unset; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .brandChannelArtwork { height: auto; aspect-ratio: 9 / 16; }
+  .officialChannelPage .officialStillGrid { display: grid; columns: unset; grid-template-columns: minmax(0, 1fr); }
+}
