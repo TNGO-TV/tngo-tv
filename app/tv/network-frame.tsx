@@ -19,6 +19,7 @@ export function NetworkFrame({ title, line, verified = false }: { title: string;
     <main className="networkBroadcast">
       <nav className="networkMove" aria-label="TNGO">{links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}</nav>
       <section className="networkFrame" aria-label={title}>
+        <div className="networkHero" data-slot="channel_hero">{hero ? `${hero.width} × ${hero.height}` : ""}</div>
         <p className="networkIdent">TNGO</p>
         <h1>{title}</h1>
         <p className="networkLine">{line}</p>
@@ -26,8 +27,8 @@ export function NetworkFrame({ title, line, verified = false }: { title: string;
           <span className="networkLogo" data-slot="logo_on_light">{logo ? `${logo.width} × ${logo.height}` : ""}</span>
           {verified ? <span className="networkBadge" data-mark="tngo-badge">TNGO verified</span> : null}
           <a href="/academy">Academy</a>
+          <span data-slot="channel_hero_mobile">{mobile ? `${mobile.width} × ${mobile.height}` : ""}</span>
         </div>
-        <p className="networkLine">{hero ? `Hero ${hero.width} × ${hero.height}` : ""}. {mobile ? `Mobile ${mobile.width} × ${mobile.height}` : ""}. Badge is not part of the logo.</p>
       </section>
     </main>
   );
