@@ -24,8 +24,8 @@ export default async function BrandChannelPage({ params }: { params: Promise<{ s
       <section aria-label={brand}>
         <p>BRAND</p>
         <h1>{brand}</h1>
-        <p className="brandLine">Official channel. Nothing listed yet.</p>
-        <span data-slot="logo_on_light" />
+        <p className="brandLine">Official channel.</p>
+        <span data-slot="logo_on_light" aria-label="Logo slot. The badge is not part of the logo." />
         <span data-mark="tngo-badge">TNGO verified</span>
         <nav aria-label="Brands">
           {Object.entries(brands).map(([key, name]) => <a key={key} href={`/brands/${key}`} aria-current={key === slug ? "page" : undefined}>{name}</a>)}

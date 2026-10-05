@@ -9,8 +9,8 @@ export default function CreatorExample() {
       <section aria-label="Creator channel">
         <p>CREATOR</p>
         <h1>Creator channel</h1>
-        <p className="creatorLine">One example. Nothing listed yet.</p>
-        <span data-slot="logo_on_light" />
+        <p className="creatorLine">Creator example.</p>
+        <span data-slot="logo_on_light" aria-label="Logo slot. The badge is not part of the logo." />
         <span data-mark="tngo-badge">TNGO verified</span>
       </section>
     </main>
