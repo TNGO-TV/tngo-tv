@@ -19,7 +19,7 @@ export function NetworkFrame({ title, line, verified = false }: { title: string;
         <h1>{title}</h1>
         <p className="networkLine">{line}</p>
         <div className="networkLower">
-          <span className="networkLogo" data-slot="logo_on_light">Logo</span>
+          <span className="networkLogo" data-slot="logo_on_light">1800 × 600</span>
           {verified ? <span className="networkBadge" data-mark="tngo-badge">TNGO Verified</span> : null}
           <a href="/academy">Academy</a>
         </div>
