@@ -10,12 +10,14 @@ const brands = {
 } as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const brand = brands[(await params).slug as keyof typeof brands];
-  return brand ? { title: `${brand} | TNGO TV` } : {};
+  const { slug } = await params;
+  const brand = brands[slug as keyof typeof brands];
+  return brand ? { title: `${brand} | TNGO TV`, alternates: { canonical: `/brands/${slug}` } } : {};
 }
 
 export default async function BrandChannelPage({ params }: { params: Promise<{ slug: string }> }) {
-  const brand = brands[(await params).slug as keyof typeof brands];
+  const { slug } = await params;
+  const brand = brands[slug as keyof typeof brands];
   if (!brand) notFound();
-  return <NetworkFrame title={brand} line="Official channel. Nothing listed yet." verified />;
+  return <NetworkFrame title={brand} line="Official channel." verified />;
 }
