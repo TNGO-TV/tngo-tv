@@ -118,7 +118,7 @@ export default function StudioPage() {
     const payload = (await response.json()) as Overview & {
       message?: string;
     };
-    if (!response.ok) throw new Error(payload.message ?? "Studio data could not be loaded.");
+    if (!response.ok) throw new Error(payload.message ?? "Operations Studio data could not be loaded.");
     setOverview(payload);
     setChannelId((current) => current || payload.channels[0]?.id || "");
   }, []);
@@ -128,7 +128,7 @@ export default function StudioPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadOverview()
       .catch((reason: unknown) =>
-        setError(reason instanceof Error ? reason.message : "Studio data could not be loaded."),
+        setError(reason instanceof Error ? reason.message : "Operations Studio data could not be loaded."),
       )
       .finally(() => setLoading(false));
   }, [loadOverview]);
@@ -139,11 +139,11 @@ export default function StudioPage() {
     try {
       const response = await fetch("/api/studio/bootstrap", { method: "POST" });
       const payload = (await response.json()) as { message?: string };
-      if (!response.ok) throw new Error(payload.message ?? "Studio setup failed.");
+      if (!response.ok) throw new Error(payload.message ?? "Operations Studio setup failed.");
       await loadOverview();
-      setNotice("TNGO Studio foundations and official channel media are in sync.");
+      setNotice("Operations Studio foundations and official channel media are in sync.");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Studio setup failed.");
+      setError(reason instanceof Error ? reason.message : "Operations Studio setup failed.");
     } finally {
       setWorking(false);
     }
@@ -215,19 +215,15 @@ export default function StudioPage() {
       <div className="studioMain">
         <header className="studioHeader">
           <div>
-            <p>PLATFORM OVERVIEW</p>
+            <p>OPERATIONS STUDIO</p>
             <h1>Operations overview</h1>
           </div>
           <div className="studioHeaderActions">
-            <Link href="/">Viewer experience</Link>
-            <Link className="livingRoomLink" href="/tv">Living-room test</Link>
-            <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
-            <Link className="livingRoomLink" href="/studio/migration">Cloud migration</Link>
-            <Link className="livingRoomLink" href="/studio/media-review">Review media</Link>
-            <Link className="livingRoomLink" href="/studio/partners">Manage placements</Link>
+            <Link href="/studio/intake">Upload media</Link>
+            <Link href="/studio/media-review">Review media</Link>
             {overview.initialized && (
               <button type="button" onClick={setup} disabled={working}>
-                {working ? "Syncing…" : "Sync official media"}
+                {working ? "Syncing\u2026" : "Sync official media"}
               </button>
             )}
             <button form="programme-form" type="submit" disabled={!overview.initialized || working}>
@@ -247,14 +243,14 @@ export default function StudioPage() {
         {!overview.initialized && !loading ? (
           <section className="studioSetup">
             <p className="studioKicker">OWNED CORE</p>
-            <h2>Start the real TNGO operating system.</h2>
+            <h2>Start Operations Studio.</h2>
             <p>
-              This creates TNGO&apos;s tenant boundary, first-party channels, social destination controls,
+              This creates TNGO's tenant boundary, first-party channels, social destination controls,
               audit journal and reliable downstream-work queue. It does not connect or simulate a video,
               social or payment provider.
             </p>
             <button onClick={setup} disabled={working}>
-              {working ? "Initialising…" : "Initialise TNGO Studio"}
+              {working ? "Initialising\u2026" : "Initialise Operations Studio"}
             </button>
           </section>
         ) : (
@@ -272,7 +268,7 @@ export default function StudioPage() {
               ].map(([label, value]) => (
                 <article key={String(label)}>
                   <span>{label}</span>
-                  <strong>{loading ? "—" : value}</strong>
+                  <strong>{loading ? "\u2014" : value}</strong>
                 </article>
               ))}
             </section>
@@ -303,7 +299,7 @@ export default function StudioPage() {
                 ) : (
                   <div className="studioEmpty">
                     <b>No programme records yet.</b>
-                    <span>Create the first real TNGO programme using the panel alongside.</span>
+                    <span>Create the first programme using the panel alongside.</span>
                   </div>
                 )}
               </div>
@@ -343,7 +339,7 @@ export default function StudioPage() {
                   Classification permissions are enforced by the server. Manufacturer channels cannot mark their own work as independent editorial.
                 </p>
                 <button type="submit" disabled={!channelId || !title.trim() || working}>
-                  {working ? "Saving…" : "Create auditable draft"}
+                  {working ? "Saving\u2026" : "Create auditable draft"}
                 </button>
               </form>
             </section>
@@ -389,7 +385,7 @@ export default function StudioPage() {
                   ))}
                 </div>
                 <p className="panelFoot">
-                  Creator, manufacturer, range and instructor tenants will receive scoped membership—not access to TNGO&apos;s newsroom or one another&apos;s audience data.
+                  Creator, manufacturer, range and instructor tenants will receive scoped membership\u2014not access to TNGO's newsroom or one another's audience data.
                 </p>
               </div>
             </section>
@@ -412,7 +408,7 @@ export default function StudioPage() {
                   disabled={working}
                 >
                   {working
-                    ? "Installing…"
+                    ? "Installing\u2026"
                     : overview.stats.systemTestReady
                       ? "Re-verify owned playback test"
                       : "Install owned playback test"}
@@ -433,7 +429,7 @@ export default function StudioPage() {
                   {overview.audit.map((event, index) => (
                     <article key={`${event.entityId}-${event.occurredAt}-${index}`}>
                       <span>{event.action}</span>
-                      <b>{event.entityType} · {event.entityId.slice(-8)}</b>
+                      <b>{event.entityType} \u00b7 {event.entityId.slice(-8)}</b>
                       <small>{formatTime(event.occurredAt)}</small>
                     </article>
                   ))}
