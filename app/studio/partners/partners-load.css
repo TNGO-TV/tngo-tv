@@ -1,0 +1,3 @@
+@import "./partners-chrome.css";
+.partnerStudioRail{display:none !important}
+.partnerStudioShell{display:block !important;grid-template-columns:1fr !important}
