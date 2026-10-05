@@ -9,6 +9,7 @@ export default function HomeScreen() {
       <section aria-label="TNGO">
         <p>TNGO</p>
         <h1>Television</h1>
+        <p className="homeLine">Open a channel or Academy.</p>
         <nav aria-label="Products">
           <a href="/brands/pof-usa">Brands</a>
           <a href="/academy">Academy</a>
