@@ -8,9 +8,9 @@ export default function CreatorExample() {
     <main className="creatorScreen">
       <p>CREATOR</p>
       <h1>Creator channel</h1>
-      <span data-slot="logo_on_light" />
+      <span data-slot="logo_on_light" aria-label="Logo slot. The badge is not part of the logo." />
       <span data-mark="tngo-badge">TNGO verified</span>
-      <p className="creatorLine">One example. Nothing listed yet.</p>
+      <p style={{ letterSpacing: 0, color: "#f4f1ea", marginTop: 16 }}>Creator example.</p>
     </main>
   );
 }
