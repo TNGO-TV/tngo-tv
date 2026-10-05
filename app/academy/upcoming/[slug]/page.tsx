@@ -1,19 +1,26 @@
 import { notFound } from "next/navigation";
 import { plannedAcademyCourses } from "../../../../lib/domain/academy-planned";
-import CourseTemplate from "../../course-template";
-import "../../course-template.css";
+import { AcademyCourseTemplate } from "../../course-template";
 
 export default async function UpcomingCourse({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const course = plannedAcademyCourses.find((item) => item.slug === slug);
   if (!course) notFound();
   return (
-    <CourseTemplate
-      title={course.title}
-      access="free"
-      milestone="In preparation"
-      units={course.topics.map((title) => ({ title, kind: "lesson" as const }))}
-      hiddenCount={0}
+    <AcademyCourseTemplate
+      course={{
+        title: course.title,
+        accessModel: "free",
+        paywallEnabled: false,
+        modules: [{ title: "In preparation", position: 1 }],
+        lessons: course.topics.map((title, index) => ({
+          title,
+          moduleTitle: "In preparation",
+          position: index + 1,
+          previewAvailable: true,
+          lessonType: "video" as const,
+        })),
+      }}
     />
   );
 }
