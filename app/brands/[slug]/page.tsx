@@ -10,20 +10,26 @@ const brands = {
 } as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const brand = brands[(await params).slug as keyof typeof brands];
-  return brand ? { title: `${brand} | TNGO TV` } : {};
+  const { slug } = await params;
+  const brand = brands[slug as keyof typeof brands];
+  return brand ? { title: `${brand} | TNGO TV`, alternates: { canonical: `/brands/${slug}` } } : {};
 }
 
 export default async function BrandChannelPage({ params }: { params: Promise<{ slug: string }> }) {
-  const brand = brands[(await params).slug as keyof typeof brands];
+  const { slug } = await params;
+  const brand = brands[slug as keyof typeof brands];
   if (!brand) notFound();
   return (
     <main className="brandScreen">
       <section aria-label={brand}>
         <p>BRAND</p>
         <h1>{brand}</h1>
+        <p className="brandLine">Official channel. Nothing listed yet.</p>
         <span data-slot="logo_on_light" />
         <span data-mark="tngo-badge">TNGO verified</span>
+        <nav aria-label="Brands">
+          {Object.entries(brands).map(([key, name]) => <a key={key} href={`/brands/${key}`} aria-current={key === slug ? "page" : undefined}>{name}</a>)}
+        </nav>
       </section>
     </main>
   );
