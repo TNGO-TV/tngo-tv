@@ -1,0 +1,5 @@
+.partnerStudioShell{display:block}
+.partnerStudioRail{display:none}
+.partnerStudioHeader a[href="/"]{display:none}
+.partnerStudioHeader p{font-size:0}
+.partnerStudioHeader p::after{content:"Operations Studio";font-size:12px;letter-spacing:.14em}
