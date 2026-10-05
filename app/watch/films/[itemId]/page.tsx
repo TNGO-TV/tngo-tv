@@ -34,7 +34,7 @@ export default async function PublicFilmPage({ params }: FilmPageProps) {
     <main className="watchPage">
       <header className="watchIntro">
         <div><p className="eyebrow">{film.channelName} · {film.shortForm ? "SHORT-FORM VIDEO" : "OFFICIAL FILM"}</p><h1>{film.title}</h1></div>
-        <Link href={`/manufacturers/${encodeURIComponent(film.channelSlug)}`}>Visit official channel ↗</Link>
+        <Link href={`/brands/${encodeURIComponent(film.channelSlug)}`}>Visit official channel ↗</Link>
       </header>
       {film.shortForm ? <ShortFormViewer id={film.id} title={film.title} channelSlug={film.channelSlug} channelName={film.channelName} poster={film.artworkPath ?? undefined} /> : <section aria-label={`Watch ${film.title}`}>
         <CourseVideo title={film.title} poster={film.artworkPath ?? undefined} endpoint={`/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`} />

@@ -10,7 +10,7 @@ export default function BrandPageError() {
       <p>Something interrupted this page. Try again, or explore another channel.</p>
       <div className="brandRecoveryActions">
         <button type="button" onClick={() => window.location.reload()}>Retry page</button>
-        <a href="/manufacturers">Browse brands</a>
+        <a href="/brands">Browse brands</a>
         <a href="/watch">Return to Watch</a>
       </div>
     </main>

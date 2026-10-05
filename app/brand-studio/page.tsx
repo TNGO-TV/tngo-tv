@@ -501,7 +501,7 @@ export default function BrandStudioPage() {
     : `${channelTypeLabel(selectedChannelType)} channel · ${humanize(selectedVerificationStatus)}`;
   const selectedPublicPath = selectedAccess?.publicPath || data.channel.publicPath || (
     selectedChannelType === "manufacturer" && selectedIsVerified && selectedPublishingStatus === "active"
-      ? `/manufacturers/${selectedSlug}`
+      ? `/brands/${selectedSlug}`
       : null
   );
   const youtubeConfigured = Boolean(session?.config?.youtubeOauth ?? session?.config?.youtubeOAuthConfigured ?? session?.config?.youtubeConfigured);

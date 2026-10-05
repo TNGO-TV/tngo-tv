@@ -11,7 +11,7 @@ export const launchManufacturerChannels = [
     officialChannelDisclosure: "From POF USA’s official channel.",
     defaultDisclosure: "From POF USA’s official channel.",
     pilotLabel: "Verified Brand",
-    channelPath: "/manufacturers/pof-usa",
+    channelPath: "/brands/pof-usa",
     hero: {
       image: "/brands/pof/media/pof-rifle-mountain-rock.webp",
       alt: "POF USA rifle displayed on mountain rock",
@@ -45,7 +45,7 @@ export const launchManufacturerChannels = [
     officialChannelDisclosure: "From Hardy Rifles’ official channel.",
     defaultDisclosure: "From Hardy Rifles’ official channel.",
     pilotLabel: "Verified Brand",
-    channelPath: "/manufacturers/hardy-rifles",
+    channelPath: "/brands/hardy-rifles",
     hero: {
       image: "/hardy/carbon-hunter-hero.webp",
       alt: "Hardy Carbon Hunter rifle in a dark studio setting",
@@ -79,7 +79,7 @@ export const launchManufacturerChannels = [
     officialChannelDisclosure: "From Archon Firearms’ official channel.",
     defaultDisclosure: "From Archon Firearms’ official channel.",
     pilotLabel: "Verified Brand",
-    channelPath: "/manufacturers/archon-firearms",
+    channelPath: "/brands/archon-firearms",
     hero: {
       image: "/brands/archon/media/archon-pistol-lineup-red.webp",
       alt: "Archon Firearms pistol lineup on a deep red background",
@@ -111,7 +111,7 @@ export const launchManufacturerChannels = [
     officialChannelDisclosure: "From Grayboe Rifle Stocks’ official channel.",
     defaultDisclosure: "From Grayboe Rifle Stocks’ official channel.",
     pilotLabel: "Verified Brand",
-    channelPath: "/manufacturers/grayboe-rifle-stocks",
+    channelPath: "/brands/grayboe-rifle-stocks",
     hero: {
       image: "/brands/grayboe/media/grayboe-phoenix-2-mountains.webp",
       alt: "Grayboe rifle stock and rifle overlooking mountain country",

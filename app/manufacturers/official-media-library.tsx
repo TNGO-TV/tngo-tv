@@ -396,7 +396,7 @@ export function OfficialMediaLibrary({
         </section>
       ))}
 
-      {view === "channel" && library && videos.length > 0 && <div className="officialLibraryArchiveLink"><a href={`/manufacturers/${encodeURIComponent(slug)}/library`}>All videos <span aria-hidden="true">→</span></a></div>}
+      {view === "channel" && library && videos.length > 0 && <div className="officialLibraryArchiveLink"><a href={`/brands/${encodeURIComponent(slug)}/library`}>All videos <span aria-hidden="true">→</span></a></div>}
       {view === "channel" && images.length > 0 && (
         <section className="officialStillSection">
           <div className="officialStillIntro">

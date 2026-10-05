@@ -126,7 +126,7 @@ export default function HardyStudioPreview() {
     </aside>
 
     <section className="hardyStudioMain">
-      <header className="hardyStudioHeader" id="overview"><div><p>MANUFACTURER STUDIO · HARDY RIFLES</p><h1>Official channel control room</h1></div><div><Link href="/manufacturers/hardy-rifles">Open channel ↗</Link><span className="verifiedPill">✓ Verified Brand</span></div></header>
+      <header className="hardyStudioHeader" id="overview"><div><p>MANUFACTURER STUDIO · HARDY RIFLES</p><h1>Official channel control room</h1></div><div><Link href="/brands/hardy-rifles">Open channel ↗</Link><span className="verifiedPill">✓ Verified Brand</span></div></header>
       <div className="hardyStudioNotice"><b>DEMO ENVIRONMENT</b><span>Analytics are clearly labelled sample data. Drive intake numbers come from the completed read-only manifest.</span></div>
 
       <section className="hardyStudioMetrics" id="analytics">{sampleAnalytics.map(([label, value, change]) => <article key={label}><span>SAMPLE ANALYTICS</span><p>{label}</p><strong>{value}</strong><small>{change} illustrative change</small></article>)}</section>

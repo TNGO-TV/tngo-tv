@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function AdvertisePage() {
   return <><AgeGateBoundary /><SiteHeader /><main className="tngoEnquiryPage">
     <header className="tngoEnquiryHeading"><p>WORK WITH TNGO</p><h1>Start a<br /><em>conversation.</em></h1><p>Tell us about your audience, campaign and timing. Our Advertising &amp; Sponsorships team will review your enquiry.</p></header>
-    <div className="tngoEnquiryLayout"><aside><h2>Your idea. Clear next steps.</h2><ol><li><strong>Tell us what you have in mind.</strong><p>Share the purpose, audience and any dates you are working towards.</p></li><li><strong>Keep your reference.</strong><p>A saved enquiry receives a reference you can use when following up.</p></li><li><strong>Agree the details together.</strong><p>An enquiry does not book a placement or commit you to a purchase.</p></li></ol><p>Your message goes to TNGo. To contact a manufacturer, use its <Link href="/manufacturers">official channel</Link>.</p></aside><TngoEnquiryForm /></div>
+    <div className="tngoEnquiryLayout"><aside><h2>Your idea. Clear next steps.</h2><ol><li><strong>Tell us what you have in mind.</strong><p>Share the purpose, audience and any dates you are working towards.</p></li><li><strong>Keep your reference.</strong><p>A saved enquiry receives a reference you can use when following up.</p></li><li><strong>Agree the details together.</strong><p>An enquiry does not book a placement or commit you to a purchase.</p></li></ol><p>Your message goes to TNGo. To contact a manufacturer, use its <Link href="/brands">official channel</Link>.</p></aside><TngoEnquiryForm /></div>
     <footer><Link href="/">TNGo TV · Home</Link><Link href="/creators">Explore creator workspaces →</Link></footer>
   </main></>;
 }

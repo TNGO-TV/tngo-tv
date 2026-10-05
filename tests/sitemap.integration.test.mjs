@@ -83,9 +83,9 @@ test('Creators links only to currently eligible example channels, including a ca
       getVerifiedFoundingBrandChannels:async()=>{if(state==='failed')throw Error('Unavailable');return state==='active'?[{slug:'pof-usa'},{slug:'archon-firearms'}]:[];},
     });
     const html=renderToStaticMarkup(await page.default());
-    for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/manufacturers/${slug}"`),state==='active');
+    for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/brands/${slug}"`),state==='active');
     assert.ok(html.includes('href="/channel-studio"'));
-    assert.ok(html.includes('href="/manufacturers"'));
+    assert.ok(html.includes('href="/brands"'));
   }
 });
 

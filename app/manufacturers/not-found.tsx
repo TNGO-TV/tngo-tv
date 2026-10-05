@@ -8,7 +8,7 @@ export default function BrandPageNotFound() {
       <h1 id="brand-recovery-heading">Channel not found.</h1>
       <p>This channel is unavailable. Browse the published brand channels or return to Watch.</p>
       <div className="brandRecoveryActions">
-        <a href="/manufacturers">Browse brands</a>
+        <a href="/brands">Browse brands</a>
         <a href="/watch">Return to Watch</a>
       </div>
     </main>

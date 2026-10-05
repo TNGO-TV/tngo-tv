@@ -24,7 +24,7 @@ test('permanent watch page renders one approved film and uses only the existing 
  const {default:Page}=await page();const html=renderToStaticMarkup(await Page(props));
  assert.equal((html.match(/<video/g)||[]).length,1);assert.match(html,/<h1>Approved film &amp; story<\/h1>/);
  assert.match(html,/data-endpoint="\/api\/v1\/official-channel-media\/official_film\/playback"/);
- assert.match(html,/Official channel disclosure/);assert.match(html,/href="\/manufacturers\/verified-brand"/);
+ assert.match(html,/Official channel disclosure/);assert.match(html,/href="\/brands\/verified-brand"/);
  assert.match(html,/&lt;script&gt;unsafe\(\)&lt;\/script&gt;/);assert.doesNotMatch(html,/application\/ld\+json|uploadDate|manifestUrl|provider_asset_id/);
 });
 test('watch metadata is unique, stable and contains no invented video dates or token URLs',async()=>{

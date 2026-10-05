@@ -129,7 +129,7 @@ test('Creators featured film reaches dedicated Watch even when the homepage Watc
 test('Creators preserves studio and anchored journeys while gating examples on catalogue eligibility',async()=>{
  for(const [channels,failed] of [[launchManufacturerChannels,false],[[],false],[[],true]]){
   const html=await creators(channels,failed);await checkLocalDestinations(html);
-  for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/manufacturers/${slug}"`),channels.some(c=>c.slug===slug));
+  for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/brands/${slug}"`),channels.some(c=>c.slug===slug));
   assert.match(html,/href="\/channel-studio"/);assert.match(html,/href="\/course-studio"/);
   assert.match(html,/Drafts stay private until approved for release/);assert.match(html,/Live payments are not open yet/);
  }
@@ -182,7 +182,7 @@ test('Brand recovery distinguishes a temporary failure from an unavailable chann
   const {default:Page}=await load(`app/manufacturers/${file}.tsx`);
   const html=renderToStaticMarkup(React.createElement(Page,{error:Error('private fixture detail'),reset:()=>{}}));
   assert.ok(html.includes(title));assert.equal(html.includes('Retry page'),retry);
-  assert.match(html,/href="\/manufacturers">Browse brands/);assert.match(html,/href="\/watch">Return to Watch/);
+  assert.match(html,/href="\/brands">Browse brands/);assert.match(html,/href="\/watch">Return to Watch/);
   assert.doesNotMatch(html,/private fixture detail|stack|digest/);
   await checkLocalDestinations(html);
  }
