@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { NetworkFrame } from "./tv/network-frame";
+import "./home-screen.css";
 
 export const metadata: Metadata = { title: "TNGO TV", description: "TNGO television.", alternates: { canonical: "/" } };
 
-const lower = [
-  ["/brands/pof-usa", "POF USA"],
-  ["/brands/hardy-rifles", "Hardy Rifles"],
-  ["/brands/archon-firearms", "Archon Firearms"],
-  ["/brands/grayboe-rifle-stocks", "Grayboe Rifle Stocks"],
-  ["/creators/example", "Creator"],
-] as const;
-
 export default function HomeScreen() {
-  return <NetworkFrame title="TNGO" line="Open a channel or Academy." current="/" lower={lower} />;
+  return (
+    <main className="homeScreen">
+      <p>TNGO</p>
+      <h1>Television</h1>
+      <nav aria-label="Products">
+        <a href="/brands/pof-usa">Brands</a>
+        <a href="/academy">Academy</a>
+        <a href="/creators/example">Creator</a>
+      </nav>
+    </main>
+  );
 }

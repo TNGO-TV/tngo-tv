@@ -1,0 +1,4 @@
+.creatorScreen{min-height:100vh;display:grid;align-content:end;gap:14px;padding:8vh 6vw;background:#140f10;color:#f4f1ea}
+.creatorScreen p{margin:0;letter-spacing:.28em;color:#d2643a}
+.creatorScreen h1{margin:0;font-size:clamp(56px,8vw,120px);line-height:.86}
+.creatorScreen [data-mark='tngo-badge']{justify-self:start;border:1px solid #d2643a;color:#d2643a;padding:6px 10px;letter-spacing:.14em;text-transform:uppercase;font-size:11px}

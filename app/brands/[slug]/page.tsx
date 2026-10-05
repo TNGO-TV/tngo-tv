@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NetworkFrame } from "../../tv/network-frame";
+import "./brand-screen.css";
 
 const brands = {
   "pof-usa": "POF USA",
@@ -10,17 +10,20 @@ const brands = {
 } as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const brand = brands[slug as keyof typeof brands];
-  return brand ? { title: `${brand} | TNGO TV`, alternates: { canonical: `/brands/${slug}` } } : {};
+  const brand = brands[(await params).slug as keyof typeof brands];
+  return brand ? { title: `${brand} | TNGO TV` } : {};
 }
 
 export default async function BrandChannelPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const brand = brands[slug as keyof typeof brands];
+  const slug = (await params).slug as keyof typeof brands;
+  const brand = brands[slug];
   if (!brand) notFound();
-  const others = (Object.entries(brands) as [keyof typeof brands, string][])
-    .filter(([key]) => key !== slug)
-    .map(([key, name]) => [`/brands/${key}`, name] as const);
-  return <NetworkFrame title={brand} line="Official channel." verified current={`/brands/${slug}`} lower={[["/", "Home"], ...others, ["/creators/example", "Creator"]]} />;
+  return (
+    <main className="brandScreen">
+      <p>BRAND</p>
+      <h1>{brand}</h1>
+      <span data-mark="tngo-badge">TNGO verified</span>
+      <span data-slot="logo_on_light" />
+    </main>
+  );
 }
