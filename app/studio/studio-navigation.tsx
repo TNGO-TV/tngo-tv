@@ -32,9 +32,11 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
     { label: "Review & release", href: "/studio/media-review" },
     { label: "Processing health", href: "/studio/processing" },
     { label: "Archive migration", href: "/studio/migration" },
+    { label: "Schema", href: "/studio/schema" },
   ],
   Access: [
     { label: "Channel permissions", href: "/studio/channel-access" },
+    { label: "Brand access", href: "/studio/brand-access" },
     { label: "Accounts", href: "/studio/accounts" },
     { label: "Member verification", href: "/studio/community-verification" },
   ],
@@ -48,7 +50,7 @@ export function StudioNavigation() {
     <header className="operationsNavigation">
       <div className="operationsIdentity">
         <a href="/studio" className="operationsBrand"><img src="/tngo-logo.png" alt="TNGO" /><span>Operations Studio</span></a>
-        <a href="/">View website ↗</a>
+        <a href="/">View website</a>
       </div>
       <nav className="operationsTabs" aria-label="Operations Studio areas">
         {areas.map(area => <a key={area.label} href={area.href} aria-current={active.label === area.label ? "page" : undefined}>{area.label}</a>)}
