@@ -29,8 +29,8 @@ export function NetworkFrame({ title, line, verified = false }: { title: string;
           <a href="/">Home</a>
           <a href="/academy">Academy</a>
           <a href="/creators/example">Creator</a>
-          <span data-slot="channel_hero_mobile">{mobile ? `${mobile.width} × ${mobile.height}` : ""}</span>
         </div>
+        <p className="networkSlots" data-slot="channel_hero_mobile">{mobile ? `Mobile ${mobile.width} × ${mobile.height}` : ""}. Badge is not part of the logo.</p>
       </section>
     </main>
   );
