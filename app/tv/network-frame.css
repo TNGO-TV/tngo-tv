@@ -3,7 +3,7 @@
 .networkMove a{color:#f4f1ea;text-decoration:none}
 .networkFrame{width:min(1440px,94vw);aspect-ratio:16/9;margin:2vh auto 8vh;display:grid;align-content:end;gap:16px;padding:7vh 6vw;background:radial-gradient(900px 420px at 12% 88%,#243026,#10140f 68%);border:1px solid #3a4634}
 .networkIdent{margin:0;letter-spacing:.42em;font-size:13px;color:#c4552a}
-.networkFrame h1{margin:0;max-width:12ch;font-size:clamp(64px,10vw,148px);line-height:.82;letter-spacing:-.04em;font-weight:520}
+.networkFrame h1{margin:0;max-width:9ch;font-size:clamp(64px,10vw,148px);line-height:.82;letter-spacing:-.04em;font-weight:520}
 .networkLine{margin:0;max-width:28ch;font-size:22px}
 .networkLower{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 .networkLogo{width:180px;height:60px;background:#f4f1ea}
