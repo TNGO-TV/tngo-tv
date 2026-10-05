@@ -1,5 +1,5 @@
 .homeScreen{min-height:100vh;display:grid;align-content:end;gap:16px;padding:8vh 6vw;background:#071018;color:#f4f1ea}
-.homeScreen p{margin:0;letter-spacing:.28em;color:#c4552a}
-.homeScreen h1{margin:0;font-size:clamp(64px,10vw,140px);line-height:.86}
-.homeScreen nav{display:flex;gap:24px}
-.homeScreen a{color:#f4f1ea;text-decoration:none}
+.homeScreen p{margin:0;letter-spacing:.28em;color:#c4552a;font-size:13px}
+.homeScreen h1{margin:0;font-size:clamp(64px,10vw,140px);line-height:.86;letter-spacing:-.04em}
+.homeScreen nav{display:flex;flex-wrap:wrap;gap:22px}
+.homeScreen a{color:#f4f1ea;text-decoration:none;font-size:18px;border-bottom:1px solid #c4552a}

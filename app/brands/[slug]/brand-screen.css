@@ -1,5 +1,6 @@
 .brandScreen{min-height:100vh;display:grid;align-content:end;gap:14px;padding:8vh 6vw;background:#10140f;color:#f4f1ea}
-.brandScreen p{margin:0;letter-spacing:.28em;color:#c4552a}
-.brandScreen h1{margin:0;font-size:clamp(56px,8vw,120px);line-height:.86}
-.brandScreen [data-mark='tngo-badge']{justify-self:start;border:1px solid #c4552a;color:#c4552a;padding:6px 10px;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.brandScreen p{margin:0;letter-spacing:.28em;color:#c4552a;font-size:13px}
+.brandScreen h1{margin:0;font-size:clamp(56px,8vw,120px);line-height:.86;letter-spacing:-.04em}
 .brandScreen [data-slot='logo_on_light']{width:180px;height:60px;background:#f4f1ea}
+.brandScreen [data-mark='tngo-badge']{justify-self:start;border:1px solid #c4552a;color:#c4552a;padding:6px 10px;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.brandLine{letter-spacing:0;font-size:22px;max-width:22ch;color:#f4f1ea}
