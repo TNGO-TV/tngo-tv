@@ -45,7 +45,7 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
 
 export function StudioNavigation() {
   const pathname = usePathname() ?? "/studio";
-  const segment = pathname.split("/")[2];
+  const segment = pathname.split("/")[2] ?? "";
   const active = areas.find(area => area.paths.includes(segment)) ?? areas[0];
   return (
     <header className="operationsNavigation">
@@ -57,7 +57,7 @@ export function StudioNavigation() {
         {areas.map(area => <a key={area.label} href={area.href} aria-current={active.label === area.label ? "page" : undefined}>{area.label}</a>)}
       </nav>
       {tools[active.label] && <nav className="operationsTools" aria-label={`${active.label} tools`}>
-        {tools[active.label].map(tool => <a key={tool.href} href={tool.href} aria-current={pathname === tool.href ? "page" : undefined}>{tool.label}</a>)}
+        {tools[active.label].map(tool => <a key={tool.href} href={tool.href} aria-current={pathname === tool.href || pathname.startsWith(`${tool.href}/`) ? "page" : undefined}>{tool.label}</a>)}
       </nav>}
     </header>
   );
