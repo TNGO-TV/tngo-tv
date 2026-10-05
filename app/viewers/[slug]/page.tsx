@@ -1,4 +1,4 @@
-import ChannelPageShell from "../../../tv/channel-page-shell";
+import ChannelPageShell from "../../tv/channel-page-shell";
 
 export const dynamic = "force-dynamic";
 

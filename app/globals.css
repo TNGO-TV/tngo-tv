@@ -35,3 +35,7 @@ dialog.age::backdrop{background:rgba(4,6,5,.96)}
 .agePolicies{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem 1rem;margin-top:1.25rem;font-size:1rem;line-height:1.5}
 .agePolicies a{color:#edf0eb;text-underline-offset:.2em}
 .ageCard :is(button,a):focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+dialog.age .ageCard h1{font-family:var(--display);font-size:clamp(32px,4.4vw,46px);font-weight:400;line-height:1.05;letter-spacing:.01em;text-transform:uppercase;margin:20px 0;max-width:none;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance}
+dialog.age .ageCard h1:focus{outline:none}
+@media(max-width:560px){dialog.age .ageCard h1{font-size:clamp(26px,8.4vw,34px)}}
+@media(max-height:640px){dialog.age .ageCard h1{font-size:30px;margin:14px 0}}
