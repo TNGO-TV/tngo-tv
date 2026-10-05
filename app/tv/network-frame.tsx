@@ -1,5 +1,6 @@
 import { channelArtworkSpec } from "../../lib/domain/channel-studio";
 import "../academy/academy-broadcast.css";
+import "./frame-slots.css";
 
 const bar = [
   ["/", "Home"],
