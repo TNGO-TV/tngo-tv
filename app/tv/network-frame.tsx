@@ -19,18 +19,16 @@ export function NetworkFrame({ title, line, verified = false }: { title: string;
     <main className="networkBroadcast">
       <nav className="networkMove" aria-label="TNGO">{links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}</nav>
       <section className="networkFrame" aria-label={title}>
-        <div className="networkHero" data-slot="channel_hero">{hero ? `${hero.width} × ${hero.height}` : ""}</div>
+        <div className="networkHero" data-slot="channel_hero" data-size={hero ? `${hero.width}x${hero.height}` : undefined} />
         <p className="networkIdent">TNGO</p>
         <h1>{title}</h1>
         <p className="networkLine">{line}</p>
         <div className="networkLower">
-          <span className="networkLogo" data-slot="logo_on_light">{logo ? `${logo.width} × ${logo.height}` : ""}</span>
+          <span className="networkLogo" data-slot="logo_on_light" data-size={logo ? `${logo.width}x${logo.height}` : undefined} />
           {verified ? <span className="networkBadge" data-mark="tngo-badge">TNGO verified</span> : null}
-          <a href="/">Home</a>
-          <a href="/academy">Academy</a>
-          <a href="/creators/example">Creator</a>
+          {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+          <span data-slot="channel_hero_mobile" data-size={mobile ? `${mobile.width}x${mobile.height}` : undefined} />
         </div>
-        <p className="networkSlots" data-slot="channel_hero_mobile">{mobile ? `Mobile ${mobile.width} × ${mobile.height}` : ""}. Badge is not part of the logo.</p>
       </section>
     </main>
   );
