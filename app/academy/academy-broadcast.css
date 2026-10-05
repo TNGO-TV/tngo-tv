@@ -1,0 +1,5 @@
+.academyBroadcast { min-height: 100vh; display: grid; place-items: center; padding: 6vh; background: #07141b; }
+.academyBroadcastFrame { width: min(960px, 100%); aspect-ratio: 16 / 9; display: grid; align-content: end; gap: 10px; padding: 6%; background: #10181d; color: #f5f1e8; border: 1px solid #243038; }
+.academyBroadcastFrame p:first-child { margin: 0; letter-spacing: 0.28em; color: #c86a3a; font-size: 12px; }
+.academyBroadcastFrame h1 { margin: 0; font-size: clamp(42px, 6vw, 84px); line-height: 0.9; }
+.academyBroadcastFrame p:last-child { margin: 0; max-width: 34ch; color: #77a7b6; }

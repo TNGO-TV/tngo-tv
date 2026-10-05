@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ChannelPageShell from "../../../tv/channel-page-shell";
+import ChannelPageShell from "../../tv/channel-page-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -17,22 +17,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const brand = BRAND_CHANNELS.find((item) => item.slug === slug);
   if (!brand) return {};
-  return {
-    title: `${brand.name} | TNGO TV`,
-    alternates: { canonical: `/brands/${brand.slug}` },
-  };
+  return { title: `${brand.name} | TNGO TV`, alternates: { canonical: `/brands/${brand.slug}` } };
 }
 
 export default async function BrandChannelPage({ params }: PageProps) {
   const { slug } = await params;
   const brand = BRAND_CHANNELS.find((item) => item.slug === slug);
   if (!brand) notFound();
-  return (
-    <ChannelPageShell
-      kind="brand"
-      name={brand.name}
-      description=""
-      assets={[]}
-    />
-  );
+  return <ChannelPageShell kind="brand" name={brand.name} description="" assets={[]} />;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./home-screen.css";
+import "./home-broadcast.css";
 
 export const metadata: Metadata = {
   title: "TNGO TV",
@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomeScreen() {
+export default function HomeBroadcast() {
   return (
-    <main className="tngoScreen">
-      <p className="tngoScreenIdent">TNGO</p>
+    <main className="homeBroadcast">
+      <p>TNGO</p>
       <h1>Television</h1>
-      <p>The screen. Nothing listed until it is ready.</p>
+      <p>The home screen. Nothing listed until it is ready.</p>
     </main>
   );
 }

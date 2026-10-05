@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import ChannelPageShell from "../../tv/channel-page-shell";
 
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Creator example | TNGO TV",
+  alternates: { canonical: "/creators/example" },
+};
 
-export default function CreatorCourseOwnerExample() {
-  return <ChannelPageShell kind="creator" name="Creator" description="" assets={[]} />;
+export default function CreatorExample() {
+  return <ChannelPageShell kind="creator" name="Creator channel" description="" assets={[]} />;
 }

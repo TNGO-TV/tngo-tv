@@ -1,0 +1,4 @@
+.homeBroadcast { min-height: 100vh; display: grid; align-content: end; gap: 12px; padding: 8vh 6vw 10vh; background: #07141b; color: #f5f1e8; }
+.homeBroadcast p:first-child { margin: 0; letter-spacing: 0.28em; color: #c86a3a; font-size: 12px; }
+.homeBroadcast h1 { margin: 0; font-size: clamp(72px, 14vw, 160px); line-height: 0.86; }
+.homeBroadcast p:last-child { margin: 0; max-width: 18ch; color: #77a7b6; font-size: clamp(22px, 3vw, 34px); }
