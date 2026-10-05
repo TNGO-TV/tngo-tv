@@ -16,9 +16,9 @@ export default function AcademyScreen() {
         <a href="/creators/example">Creator</a>
       </nav>
       <section className="tngoAcademyFrame" aria-label="Academy">
-        <p className="tngoAcademyIdent">TNGO</p>
+        <p className="tngoAcademyIdent">TNGO ACADEMY</p>
         <h1>Academy</h1>
-        <p className="tngoAcademyLine">A programme on this screen. One milestone, then the next. The record stays in Odoo.</p>
+        <p className="tngoAcademyLine">A programme on this screen. The record stays in Odoo. One milestone opens when it is ready.</p>
         <div className="tngoAcademyLower">
           {plannedAcademyCourses.map((course) => <a key={course.slug} href={`/academy/upcoming/${course.slug}`}>{course.title}</a>)}
         </div>
