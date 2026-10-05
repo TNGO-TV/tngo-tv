@@ -12,5 +12,5 @@ const lower = [
 ] as const;
 
 export default function HomeScreen() {
-  return <NetworkFrame title="TNGO" line="Open a channel or Academy." lower={lower} />;
+  return <NetworkFrame title="TNGO" line="Open a channel or Academy." current="/" lower={lower} />;
 }

@@ -11,5 +11,5 @@ const brands = [
 ] as const;
 
 export default function CreatorExample() {
-  return <NetworkFrame title="Creator channel" line="Creator example." verified lower={[["/", "Home"], ...brands]} />;
+  return <NetworkFrame title="Creator channel" line="Creator example." verified current="/creators/example" lower={[["/", "Home"], ...brands]} />;
 }

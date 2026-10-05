@@ -12,13 +12,13 @@ const bar = [
   ["/creators/example", "Creator"],
 ] as const;
 
-export function NetworkFrame({ title, line, verified = false, lower = [] }: { title: string; line: string; verified?: boolean; lower?: readonly (readonly [string, string])[] }) {
+export function NetworkFrame({ title, line, verified = false, current, lower = [] }: { title: string; line: string; verified?: boolean; current?: string; lower?: readonly (readonly [string, string])[] }) {
   const logo = channelArtworkSpec("logo_on_light");
   const hero = channelArtworkSpec("channel_hero");
   const mobile = channelArtworkSpec("channel_hero_mobile");
   return (
     <main className="tngoAcademyBroadcast">
-      <nav className="tngoAcademyMove" aria-label="TNGO">{bar.map(([href, label]) => <a key={href} href={href}>{label}</a>)}</nav>
+      <nav className="tngoAcademyMove" aria-label="TNGO">{bar.map(([href, label]) => <a key={href} href={href} aria-current={current === href ? "page" : undefined}>{label}</a>)}</nav>
       <section className="tngoAcademyFrame" aria-label={title}>
         <div data-slot="channel_hero" data-size={hero ? `${hero.width}x${hero.height}` : undefined} />
         <p className="tngoAcademyIdent">TNGO</p>
