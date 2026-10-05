@@ -1,4 +1,5 @@
-.tngo-academy-screen{min-height:70vh;background:#07141b;color:#f5f1e8;padding:12vh 8vw}
-.tngo-academy-ident{letter-spacing:.18em;text-transform:uppercase;color:#c86a3a;font-size:12px}
-.tngo-academy-screen h1{font-size:clamp(56px,8vw,120px);line-height:.9;margin:12px 0 24px}
-.tngo-academy-screen p{max-width:28ch;font-size:22px}
+.tngo-academy-screen { min-height: 100vh; display: grid; align-content: end; gap: 16px; padding: 8vh 6vw; background: #050505; color: #f4f1ea; }
+.tngo-academy-ident { letter-spacing: 0.42em; color: #d2643a; font-size: 13px; }
+.tngo-academy-screen h1 { margin: 0; font-size: clamp(72px, 11vw, 160px); line-height: 0.82; }
+.tngo-academy-programmes { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 0; }
+.tngo-academy-programmes a { color: #f4f1ea; text-decoration: none; border-bottom: 1px solid #d2643a; }
