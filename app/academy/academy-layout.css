@@ -1,0 +1,5 @@
+.academyCourse{min-height:70vh;background:#07141b;color:#f5f1e8;padding:10vh 8vw}
+.academyCourse h1{font-size:clamp(42px,6vw,84px);line-height:.92;margin:8px 0 16px}
+.academyRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0}
+.academyRow li{background:#10181d;border:1px solid #243038;padding:16px;display:grid;gap:8px}
+@media (max-width:800px){.academyRow{grid-template-columns:1fr}}
