@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { plannedAcademyCourses } from "../../lib/domain/academy-planned";
 import "./academy-broadcast.css";
 
-export const metadata: Metadata = { title: "Academy | TNGO TV", alternates: { canonical: "/academy" } };
+export const metadata: Metadata = {
+  title: "Academy | TNGO TV",
+  description: "TNGO Academy on the programme screen. Records stay in Odoo.",
+  alternates: { canonical: "/academy" },
+};
 
 export default function AcademyScreen() {
   return (
@@ -17,8 +21,8 @@ export default function AcademyScreen() {
       </nav>
       <section className="tngoAcademyFrame" aria-label="Academy">
         <p className="tngoAcademyIdent">TNGO ACADEMY</p>
-        <h1>Academy</h1>
-        <p className="tngoAcademyLine">A programme on this screen. The record stays in Odoo. One milestone opens when it is ready.</p>
+        <h1>On the programme screen.</h1>
+        <p className="tngoAcademyLine">One milestone opens when the Odoo record is ready. This is not a course shop.</p>
         <div className="tngoAcademyLower">
           {plannedAcademyCourses.map((course) => <a key={course.slug} href={`/academy/upcoming/${course.slug}`}>{course.title}</a>)}
         </div>
