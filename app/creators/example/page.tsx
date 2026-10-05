@@ -4,5 +4,5 @@ import { NetworkFrame } from "../../tv/network-frame";
 export const metadata: Metadata = { title: "Creator example | TNGO TV", alternates: { canonical: "/creators/example" } };
 
 export default function CreatorExample() {
-  return <NetworkFrame title="Creator channel" line="Creator example." verified />;
+  return <NetworkFrame title="Creator example" line="One example. Nothing listed yet." verified />;
 }
