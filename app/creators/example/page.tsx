@@ -8,7 +8,9 @@ export default function CreatorExample() {
     <main className="creatorScreen">
       <p>CREATOR</p>
       <h1>Creator channel</h1>
+      <span data-slot="logo_on_light" />
       <span data-mark="tngo-badge">TNGO verified</span>
+      <p className="creatorLine">One example. Nothing listed yet.</p>
     </main>
   );
 }

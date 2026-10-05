@@ -22,8 +22,9 @@ export default async function BrandChannelPage({ params }: { params: Promise<{ s
     <main className="brandScreen">
       <p>BRAND</p>
       <h1>{brand}</h1>
-      <span data-mark="tngo-badge">TNGO verified</span>
       <span data-slot="logo_on_light" />
+      <span data-mark="tngo-badge">TNGO verified</span>
+      <p className="brandLine">Official channel. Nothing listed yet.</p>
     </main>
   );
 }
