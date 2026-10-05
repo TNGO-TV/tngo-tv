@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import ChannelPageShell from "../../tv/channel-page-shell";
+import { NetworkFrame } from "../../tv/network-frame";
 
-export const metadata: Metadata = {
-  title: "Creator example | TNGO TV",
-  alternates: { canonical: "/creators/example" },
-};
+export const metadata: Metadata = { title: "Creator example | TNGO TV", alternates: { canonical: "/creators/example" } };
 
 export default function CreatorExample() {
-  return <ChannelPageShell kind="creator" name="Creator channel" description="" assets={[]} />;
+  return <NetworkFrame title="Creator channel" line="One example. Nothing listed yet." verified />;
 }
