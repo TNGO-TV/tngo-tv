@@ -1,0 +1,4 @@
+.migrationShell>.studioRail{display:none!important}
+.migrationShell{display:block!important;grid-template-columns:1fr!important}
+.migrationHeader p{font-size:0!important}
+.migrationHeader p::after{content:"Operations Studio";font-size:12px;letter-spacing:.14em;color:#f04a32}

@@ -1,0 +1,4 @@
+.brandAccessRail{display:none!important}
+.brandAccessShell{display:block!important;grid-template-columns:1fr!important}
+.brandAccessHeader p{font-size:0!important}
+.brandAccessHeader p::after{content:"Operations Studio";font-size:12px;letter-spacing:.14em;color:#ef4c35}
