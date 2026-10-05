@@ -8,10 +8,13 @@ export default function HomeScreen() {
     <main className="homeScreen">
       <section aria-label="TNGO">
         <p>TNGO</p>
-        <h1>Television</h1>
+        <h1>TNGO</h1>
         <p className="homeLine">Open a channel or Academy.</p>
         <nav aria-label="Products">
-          <a href="/brands/pof-usa">Brands</a>
+          <a href="/brands/pof-usa">POF USA</a>
+          <a href="/brands/hardy-rifles">Hardy Rifles</a>
+          <a href="/brands/archon-firearms">Archon Firearms</a>
+          <a href="/brands/grayboe-rifle-stocks">Grayboe Rifle Stocks</a>
           <a href="/academy">Academy</a>
           <a href="/creators/example">Creator</a>
         </nav>
