@@ -1,32 +1,17 @@
-import { CoursePlanPreview } from "../../course-plan-preview";
-import Link from "next/link";
-import AcademyCoursePage, { generateMetadata as publishedMetadata } from "../../courses/[slug]/page";
 import { notFound } from "next/navigation";
-import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
-import { plannedAcademyCourses } from "../../../../lib/domain/academy-planned";
-import { AcademyFooter } from "../../academy-components";
+import CourseTemplate, { type CourseUnit } from "../../course-template";
+import "../../course-template.css";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const course = plannedAcademyCourses.find(item => item.slug === slug);
-  try { if(await getPublishedAcademyCourse(slug))return publishedMetadata({params}); } catch { /* Keep the announced plan metadata available. */ }
-  return { title: `${course?.title ?? "Course unavailable"} | TNGO Academy` };
-}
+const courses: Record<string, { title: string; access: "free" | "free-until" | "paid"; freeUntil?: number; milestone: string; units: CourseUnit[] }> = {
+  "firearms-101": { title: "Firearms 101", access: "free", milestone: "Start", units: [{ title: "Safe Storage", kind: "lesson" }, { title: "Responsible Ownership", kind: "lesson" }, { title: "Critical Gun Care", kind: "lesson" }] },
+  "reloading-beginner": { title: "Reloading \u2013 Beginner", access: "free-until", freeUntil: 1, milestone: "First episode", units: [{ title: "Opening", kind: "lesson" }] },
+  "get-prs-ready": { title: "Get PRS Ready", access: "paid", milestone: "First episode", units: [{ title: "Opening", kind: "lesson" }] },
+  "be-prepared-protecting-your-castle": { title: "Be Prepared: Protecting Your Castle", access: "free", milestone: "Check", units: [{ title: "Check", kind: "quiz" }] },
+};
 
-export default async function UpcomingCoursePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function UpcomingCourse({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const course = plannedAcademyCourses.find(item => item.slug === slug);
+  const course = courses[slug];
   if (!course) notFound();
-  let published=false;
-  try { published=Boolean(await getPublishedAcademyCourse(slug)); } catch { /* Keep the announced plan available if catalogue access fails. */ }
-  if(published)return <AcademyCoursePage params={params} />;
-  return <main className="academyPage academyPlanPage">
-    <section className="academySection">
-      <div className="academyBreadcrumbs"><Link href="/academy">Academy</Link><span>→</span><b>{course.title}</b></div>
-      <p className="eyebrow red">COURSE IN PREPARATION</p><h1>{course.title}</h1>
-      <p>The course is being prepared. The trailer and lessons are not available to watch yet.</p>
-    </section>
-    <CoursePlanPreview title={course.title} topics={course.topics} />
-    <AcademyFooter />
-  </main>;
+  return <CourseTemplate {...course} />;
 }
