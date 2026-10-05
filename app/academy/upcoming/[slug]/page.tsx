@@ -1,18 +1,22 @@
 import { notFound } from "next/navigation";
-import { AcademyCourseTemplate } from "../../course-template";
 import { plannedAcademyCourses } from "../../../../lib/domain/academy-planned";
-import type { AcademyLayoutInput } from "../../../lib/domain/academy-course-layout";
+import "../../academy-broadcast.css";
 
 export default async function UpcomingCourse({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const course = plannedAcademyCourses.find((item) => item.slug === slug);
   if (!course) notFound();
-  const input: AcademyLayoutInput = {
-    title: course.title,
-    accessModel: "free",
-    paywallEnabled: false,
-    modules: [{ title: "In preparation", position: 1 }],
-    lessons: course.topics.map((title, index) => ({ title, moduleTitle: "In preparation", position: index + 1, previewAvailable: true, lessonType: "video" as const })),
-  };
-  return <AcademyCourseTemplate course={input} />;
+  return (
+    <main className="tngoAcademyBroadcast">
+      <section className="tngoAcademyFrame" aria-label={course.title}>
+        <p className="tngoAcademyIdent">TNGO ACADEMY</p>
+        <h1>{course.title}</h1>
+        <p className="tngoAcademyLine">In preparation. One milestone opens when the programme is ready. The record stays in Odoo.</p>
+        <div className="tngoAcademyLower">
+          {course.topics.length === 0 ? <span>No recorded lessons yet.</span> : course.topics.map((title) => <span key={title}>{title}</span>)}
+          <a href="/academy">Back to Academy</a>
+        </div>
+      </section>
+    </main>
+  );
 }
