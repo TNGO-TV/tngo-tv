@@ -1,5 +1,5 @@
-import { pageShellCanPublish, pageShellControls, type PageShellAsset, type PageShellKind } from "../../lib/domain/page-shell";
-import { channelArtworkSpec } from "../../lib/domain/channel-studio";
+import { pageShellControls, type PageShellAsset, type PageShellKind } from "../../lib/domain/page-shell";
+import "./channel-screen.css";
 
 type ChannelPageShellProps = {
   kind: PageShellKind;
@@ -8,28 +8,31 @@ type ChannelPageShellProps = {
   assets: readonly PageShellAsset[];
 };
 
-export default function ChannelPageShell({ kind, name, description, assets }: ChannelPageShellProps) {
+export default function ChannelPageShell({ kind, name, description }: ChannelPageShellProps) {
   const controls = pageShellControls(kind);
-  const publish = pageShellCanPublish({ kind, name, description, assets });
-  const logo = channelArtworkSpec("logo_on_light");
-  const hero = channelArtworkSpec("channel_hero");
-  const mobile = channelArtworkSpec("channel_hero_mobile");
   return (
-    <article className="tngoChannelShell" data-kind={kind} data-publishable={publish.ok ? "yes" : "no"}>
-      <div className="tngoChannelHero" data-fit="cover" data-slot="channel_hero">{hero ? `${hero.width} × ${hero.height}` : ""}</div>
-      <div className="tngoChannelHeroMobile" data-fit="cover" data-slot="channel_hero_mobile">{mobile ? `${mobile.width} × ${mobile.height}` : ""}</div>
-      <header>
-        <div className="tngoChannelLogo" data-slot="logo_on_light">{logo ? `${logo.width} × ${logo.height}` : ""}</div>
-        {controls.canShowVerified ? <span data-mark={controls.verifiedMark}>{controls.verifiedLabel}</span> : null}
-        <h1>{name}</h1>
-        <p>{description}</p>
-      </header>
-      <nav aria-label="Channel sections">
-        <a href="#videos">Videos</a>
-        {controls.canPublishEducation ? <a href="#education">Education</a> : null}
-        <a href="#about">About</a>
+    <article className="tngoNetwork" data-kind={kind}>
+      <nav className="tngoNetworkBar" aria-label="TNGO">
+        <a href="/">TNGO</a>
+        <a href="/brands/hardy-rifles">Hardy Rifles</a>
+        <a href="/brands/pof-usa">POF USA</a>
+        <a href="/brands/archon-firearms">Archon Firearms</a>
+        <a href="/brands/grayboe-rifle-stocks">Grayboe Rifle Stocks</a>
+        <a href="/academy">Academy</a>
+        <a href="/creators/example">Creator</a>
       </nav>
-      {!publish.ok ? <ul>{publish.rejections.map((item) => <li key={item.slot}>{item.reason}</li>)}</ul> : null}
+      <section className="tngoNetworkFrame" aria-label={name}>
+        <div className="tngoNetworkHero" data-slot="channel_hero" />
+        <header className="tngoNetworkId">
+          <span className="tngoNetworkLogo" data-slot="logo_on_light">Logo</span>
+          {controls.canShowVerified ? <span className="tngoVerified" data-mark="tngo-badge">{controls.verifiedLabel}</span> : null}
+          <h1>{name}</h1>
+          {description ? <p>{description}</p> : null}
+        </header>
+      </section>
+      <section className="tngoNetworkRail" aria-label="On this channel">
+        <p>Nothing on this screen yet.</p>
+      </section>
     </article>
   );
 }
