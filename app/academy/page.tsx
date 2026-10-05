@@ -1,27 +1,21 @@
-import { AcademyDiscovery } from "./academy-discovery";
-import { listOpenAcademyOpportunities, listPublishedAcademyCourses } from "../../lib/server/academy-public";
-import { AcademyFooter, AcademyInstructorCallout, OpportunitySection } from "./academy-components";
+import type { Metadata } from "next";
+import "./academy-screen.css";
 
-export default async function AcademyPage({searchParams}:{searchParams?:Promise<{subject?:string}>}) {
-  const subject=(await searchParams)?.subject ?? "";
-  let courses: Awaited<ReturnType<typeof listPublishedAcademyCourses>> = [];
-  let opportunities: Awaited<ReturnType<typeof listOpenAcademyOpportunities>> = [];
-  let catalogueUnavailable = false;
-  const [courseResult, opportunityResult] = await Promise.allSettled([
-    listPublishedAcademyCourses(),
-    listOpenAcademyOpportunities(),
-  ]);
-  if (courseResult.status === "fulfilled") courses = courseResult.value;
-  else catalogueUnavailable = true;
-  if (opportunityResult.status === "fulfilled") opportunities = opportunityResult.value;
+export const metadata: Metadata = {
+  title: "Academy | TNGO TV",
+  description: "Knowledge on TNGO, presented as television. Not a course catalogue.",
+  alternates: { canonical: "/academy" },
+};
 
+export default function AcademyPage() {
   return (
-    <main className="academyPage academyMarketplace">
-      <AcademyDiscovery key={subject} courses={courses} unavailable={catalogueUnavailable} initialSubject={subject} />
-
-      <OpportunitySection opportunities={opportunities} />
-      <AcademyInstructorCallout />
-      <AcademyFooter />
+    <main className="tngoScreen">
+      <section className="tngoScreenFrame" aria-label="Academy on TNGO">
+        <p className="tngoScreenKicker">TNGO</p>
+        <h1>Academy</h1>
+        <p className="tngoScreenLine">Knowledge, on the same screen as the films.</p>
+        <p className="tngoScreenQuiet">Programmes will be placed here when they are ready. Nothing is listed yet.</p>
+      </section>
     </main>
   );
 }
