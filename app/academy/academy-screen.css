@@ -1,0 +1,4 @@
+.tngoScreen { min-height: 100vh; display: grid; align-content: end; gap: 14px; padding: 8vh 6vw 10vh; background: #070707; color: #f4f1ea; }
+.tngoScreenIdent { margin: 0; letter-spacing: 0.28em; font-size: 12px; color: #c4552a; }
+.tngoScreen h1 { margin: 0; font-size: clamp(64px, 12vw, 168px); line-height: 0.86; font-weight: 560; }
+.tngoScreen p:last-child { margin: 0; max-width: 16ch; font-size: 22px; }

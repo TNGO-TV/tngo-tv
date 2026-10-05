@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { defaultHomepage } from '../lib/domain/homepage';
-import { publicHomepage } from '../lib/server/homepage';
-import { HomepageView } from './homepage-view';
+import "./home-screen.css";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = {
+  title: "TNGO TV",
+  description: "TNGO television.",
+  alternates: { canonical: "/" },
+};
 
-export const dynamic = 'force-dynamic';
-
-export default async function Home() {
-  let content = defaultHomepage;
-  try {
-    content = await publicHomepage();
-  } catch {
-    // Keep the explicitly selected public edition available during a database outage.
-  }
-  return <HomepageView content={content} />;
+export default function HomeScreen() {
+  return (
+    <main className="tngoScreen">
+      <p className="tngoScreenIdent">TNGO</p>
+      <h1>Television</h1>
+      <p>The screen. Nothing listed until it is ready.</p>
+    </main>
+  );
 }
