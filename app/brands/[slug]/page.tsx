@@ -19,5 +19,8 @@ export default async function BrandChannelPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const brand = brands[slug as keyof typeof brands];
   if (!brand) notFound();
-  return <NetworkFrame title={brand} line="Official channel." verified lower={[["/", "Home"], ["/creators/example", "Creator"]]} />;
+  const lower = (Object.entries(brands) as [keyof typeof brands, string][])
+    .filter(([key]) => key !== slug)
+    .map(([key, name]) => [`/brands/${key}`, name] as const);
+  return <NetworkFrame title={brand} line="Official channel." verified lower={lower} />;
 }
