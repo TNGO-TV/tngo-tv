@@ -33,6 +33,7 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
     { label: "Processing health", href: "/studio/processing" },
     { label: "Archive migration", href: "/studio/migration" },
     { label: "Schema", href: "/studio/schema" },
+    { label: "Direct stream", href: "/studio/schema/direct-stream" },
   ],
   Access: [
     { label: "Channel permissions", href: "/studio/channel-access" },
