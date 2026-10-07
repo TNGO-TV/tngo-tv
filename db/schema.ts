@@ -2965,6 +2965,32 @@ export const tngoEnquiryRouting = sqliteTable(
   ],
 );
 
+export const newsletterPreferences = sqliteTable(
+  "newsletter_preferences",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    externalId: text("external_id").notNull(),
+    status: text("status").notNull(),
+    version: integer("version").notNull().default(1),
+    source: text("source").notNull(),
+    consentTextVersion: text("consent_text_version").notNull(),
+    requestSha256: text("request_sha256").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("newsletter_preferences_org_email_unique").on(table.organizationId, table.email),
+    uniqueIndex("newsletter_preferences_external_id_unique").on(table.externalId),
+    index("newsletter_preferences_status_updated_idx").on(table.organizationId, table.status, table.updatedAt),
+    check("newsletter_preferences_org_check", sql`${table.organizationId} = 'org_tngo'`),
+    check("newsletter_preferences_status_check", sql`${table.status} IN ('subscribed','unsubscribed')`),
+    check("newsletter_preferences_version_check", sql`typeof(${table.version}) = 'integer' AND ${table.version} > 0`),
+    check("newsletter_preferences_hash_check", sql`length(${table.requestSha256}) = 64 AND ${table.requestSha256} NOT GLOB '*[^0-9a-f]*'`),
+  ],
+);
+
 export const providerWebhookReceipts = sqliteTable(
   "provider_webhook_receipts",
   {
