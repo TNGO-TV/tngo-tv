@@ -1,7 +1,7 @@
 import {CommerceError} from "../domain/commerce-policy";
 import {validateNativeCheckoutPreparation,type NativeCheckoutPreparation,type OdooOnlineCheckoutRpc} from "./odoo-online-merchandise-checkout";
 import {requireMerchandiseTestStripe,verifyMerchandiseStripePayment,type MerchandiseStripeRead} from "./merchandise-payment-proof";
-export const ONLINE_PROCESSING_SOURCE_SHA256={claim:"fb7b70cc4b1186911f0e5e2db0f4ec83ae14e7701a3cedc2603a8693cc3ea8d6",process:"7ae1dc9c9ec20ce8bc12138462295a6a2e05ee632d2634fcc4d9bb43172072af"} as const;
+export const ONLINE_PROCESSING_SOURCE_SHA256={claim:"8986f59a0a642eac37bfa39eedf8dcd28086ffab34bfb8d9644117e06dc0e372",process:"45ad46a43e2adeb1b5971edb590312707077426aa0ad5133733d2ca1b248e4b1"} as const;
 export type OdooOnlineProcessingDescriptor={claimActionId:number;processActionId:number;modelId:number;administratorGroupId:number};
 export type NativeCheckoutProcessing={preparation:NativeCheckoutPreparation;transactionId:number;stripeAccountId:string;stripeCustomerId:string};
 export type NativeCheckoutProcessingClaim={nativeOrderId:number;transactionId:number;preparationSha256:string;claimed:true;mode:"test"};
