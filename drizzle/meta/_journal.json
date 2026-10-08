@@ -400,6 +400,13 @@
       "when": 1791417600006,
       "tag": "0056_instructor_booking_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "6",
+      "when": 1791417600007,
+      "tag": "0057_merchandise_commerce",
+      "breakpoints": true
     }
   ]
 }

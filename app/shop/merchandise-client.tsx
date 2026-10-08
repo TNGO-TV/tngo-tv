@@ -63,7 +63,7 @@ function MerchandiseStoreWorkspace({store}:{store:Store}){
  return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>{store.title}</h1><nav aria-label="Shop"><Link href="/shop">Shop</Link><Link href="/shop/cart">Your cart</Link></nav>
  <p className="merchNotice">Checkout is being connected. Tax and delivery will be confirmed before payment.</p>
  {state.notice&&<p role="status">{state.notice}</p>}
- {!state.loading&&!state.cart&&<p><Link href={customerSignInPath("/account")}>Sign in</Link> to save your cart. <button onClick={state.reload} disabled={state.busy}>Reload cart</button></p>}
+ {!state.loading&&!state.cart&&<p><Link href={customerSignInPath(merchandiseStorefrontPath(store.storefront))}>Sign in</Link> to save your cart. <button onClick={state.reload} disabled={state.busy}>Reload cart</button></p>}
  {store.status!=="ready"?<p>The catalog is temporarily unavailable. Please check back soon.</p>:!store.products.length?<p>No products are published here yet.</p>:<ul className="merchGrid">{store.products.map(product=><li key={product.storefrontKey}><p>{product.kind.replaceAll("_"," ")}</p><h2>{product.title}</h2><p><strong>{money(product.unitPriceMinor)}</strong> USD</p><button disabled={!state.cart||state.busy} onClick={()=>add(product.storefrontKey)}>Add to cart</button></li>)}</ul>}
  </main>;
 }
@@ -76,7 +76,7 @@ function MerchandiseCartWorkspace(){
   finally{state.setBusy(false);}
  }
  return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>Your cart</h1><nav aria-label="Shop"><Link href="/shop">Continue shopping</Link><Link href="/shop/orders">Your orders</Link><Link href="/account">Your account</Link></nav>
- {state.notice&&<p role="status">{state.notice}</p>}{state.loading?<p>Loading your cart…</p>:!state.cart?<p><Link href={customerSignInPath("/account")}>Sign in</Link> to view your cart.</p>:<>
+ {state.notice&&<p role="status">{state.notice}</p>}{state.loading?<p>Loading your cart…</p>:!state.cart?<p><Link href={customerSignInPath("/shop/cart")}>Sign in</Link> to view your cart.</p>:<>
  {!state.cart.lines.length?<p>Your cart is empty.</p>:<ul className="merchCartLines">{state.cart.lines.map(line=>{
   const item=state.cart?.items.find(value=>value.storefront===line.storefront&&value.storefrontKey===line.storefrontKey);
   return <li key={line.storefront+line.storefrontKey}><div><h2>{item?.title??"Product unavailable"}</h2><Link href={merchandiseStorefrontPath(line.storefront)}>View storefront</Link><p>{item?money(item.unitPriceMinor)+" each":"Price needs confirmation"}</p></div><div className="merchCartActions"><label>Quantity <input aria-label={"Quantity for "+(item?.title??line.storefrontKey)} type="number" min={1} max={20} value={line.quantity} disabled={state.busy} onChange={event=>{const quantity=Number(event.target.value);if(Number.isInteger(quantity)&&quantity>=1&&quantity<=20)void state.save(state.cart!.lines.map(value=>value===line?{...value,quantity}:value));}}/></label><button disabled={state.busy} onClick={()=>state.save(state.cart!.lines.filter(value=>value!==line))}>Remove</button></div></li>;

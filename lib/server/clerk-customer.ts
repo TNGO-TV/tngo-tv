@@ -13,7 +13,7 @@ export function isCustomerPath(pathname: string) {
   return isViewerPath(pathname) || pathname === "/api/v1/device-authorizations/approve"
     || pathname === "/api/v1/newsletter-preferences"
     || /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(pathname)
-    || /^\/(?:sign-in|sign-up|account|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(pathname)
+    || /^\/(?:sign-in|sign-up|account|shop|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(pathname)
     || /^\/api\/(?:academy|account|studio|brand-studio|academy-studio)(?:\/|$)/.test(pathname);
 }
 

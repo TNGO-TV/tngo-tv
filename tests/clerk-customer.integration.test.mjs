@@ -444,7 +444,7 @@ test("new primary domain accepts customer pages directly and rejects lookalike o
 
 test("RSC customer page requests receive the same verified identity and owner boundary", async () => {
   const handler = await mockHandler();
-  for (const root of ["sign-in", "sign-up", "account", "academy", "studio", "brand-studio", "channel-studio", "course-studio", "brand-access", "channel-access"]) {
+  for (const root of ["sign-in", "sign-up", "account", "shop", "academy", "studio", "brand-studio", "channel-studio", "course-studio", "brand-access", "channel-access"]) {
     for (const suffix of [".rsc", "/section.rsc"]) {
       const path = "/" + root + suffix;
       assert.equal(handler.isCustomerPath(path), true, path);
@@ -474,7 +474,7 @@ test("RSC page guards retain verified users and redirect anonymous or invalid se
   });
   const authenticated = await mockHandler();
   const signedOut = await mockHandler({ status: "signed-out", isAuthenticated: false, toAuth: () => ({ userId: null }) });
-  for (const path of ["/account", "/academy/library", "/studio", "/brand-studio", "/channel-studio", "/course-studio", "/brand-access", "/channel-access"]) {
+  for (const path of ["/account", "/account/bookings", "/shop/cart", "/shop/orders", "/shop/orders/order_fixture", "/academy/library", "/studio", "/brand-studio", "/channel-studio", "/course-studio", "/brand-access", "/channel-access"]) {
     async function guardedPage() {
       try { return Response.json(await page.requireCustomerUser(path)); }
       catch (error) {
@@ -508,4 +508,11 @@ test("RSC matching does not admit lookalike paths, provider endpoints or unappro
     assert.equal(response.status, 403, origin);
     assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN", origin);
   }
+});
+
+test("merchandise and booking return paths retain known destinations without opening redirects",()=>{
+ for(const path of ["/account/bookings","/shop","/shop/books","/shop/cart","/shop/orders","/shop/orders/order_fixture","/shop/creator/reviewed-creator","/shop/instructor/reviewed-instructor"])
+  assert.equal(paths.safeAccountReturnTo(path),path);
+ for(const path of ["/shop//evil.test","/shop/../../api/private","/shop/orders/../../api/private","/shop/other","/shop/creator/../unknown","/shop/orders/a/b"])
+  assert.equal(paths.safeAccountReturnTo(path),"/account");
 });

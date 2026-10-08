@@ -31,7 +31,7 @@ export default async function CreatorPage({ params }: Props) {
       </div>
     </section>
     <nav className="brandChannelActions" aria-label="Creator page sections">
-      <a href="#creator-films">Films &amp; series</a><a href="#creator-flares">Flares</a><a href="#about-creator">About</a>
+      <a href="#creator-films">Films &amp; series</a><a href="#creator-flares">Flares</a><a href={"/shop/creator/" + encodeURIComponent(profile.slug)}>Merchandise</a><a href="#about-creator">About</a>
       {profile.updates.length > 0 && <a href="#creator-updates">Updates</a>}
       {profile.officialContactUrl && <a href={profile.officialContactUrl} target="_blank" rel="noopener noreferrer">Contact <span aria-hidden="true">↗</span></a>}
     </nav>
