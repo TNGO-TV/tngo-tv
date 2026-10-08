@@ -47,3 +47,10 @@ Earlier isolated Business editing/publication/privacy acceptance retained for pa
 No Academy category/homepage change, provider activation or next15 production deployment is included.
 
 Independent reconciliation integrated2ac5696: Business criteria1/2/3 = NO/YES/NO; Personal = YES/YES/YES. Business criterion3 fails for the same offered social-link save/public-route journey; prior publication safety passes. Count remains2/15. Evidence: docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json.
+
+
+## Current checkpoint — 2026-10-08T10:35:15.608209+00:00
+
+Technical count remains2/15 (Brand3, Personal7). Social save/review/public rendering and artwork UI recovery are corrected and combined-tested. The currently open Creator/Business overlap is a distinct, reproduced artwork backend transaction defect: stale overwrite, revoked authority and missing audit receipts (eight cases). Earlier passing publication evidence remains valid; no public snapshot corruption is inferred. Media is correcting the existing handlers.
+
+Verified sourceaf27f3c:1638 passed,10 skipped,0 failed; typecheck/lint/build pass;59 migrations preserve96 fixture tables/37 rows.30 full-shell,30 shared-template and6 Creator release browser journeys pass. Protected VPS backup and full1487-file restore verification: /home/ammosync/.tngo-odoo/backups/next15-social-advertising-reviewed-20261008T103300Z/CHECKPOINT-RECEIPT.json (receipt SHA25605ff75a6cf8a96072356a1a4dd8db632821d15033447227d6a22ecce804845f8). Prior entries are historical; this checkpoint supersedes their open-social/UI descriptions. No next15 deployment.

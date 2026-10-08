@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-10-08T10:02:13.512836+00:00",
-  "note": "Consistent technical count:2/15 accepted (Brand3, Personal7); Creator4 and Business6 reopened on the demonstrated social-link save/public-output defect. All other tasks remain open with their original functional gaps. Prior passing evidence is preserved; deployment/provider activation is separate.",
+  "updatedAt": "2026-10-08T10:35:15.608209+00:00",
+  "note": "Technical count remains2/15 (Brand3, Personal7). Creator4/Business6 social save/public rendering and artwork UI recovery defects are corrected and combined-tested. Eight distinct artwork backend transaction failures now keep the overlapping original criteria open; no additional deployment gate is being invented.",
   "migrationOwnership": {
     "owner": "Command",
     "reserved": {
@@ -13,7 +13,8 @@
       "0056": "Native booking observations and measured data",
       "0057": "Merchandise cart and native order observations (Templates lane)",
       "0058": "Channel social-link template scope (Media)",
-      "0059": "Merchandise shipping (Templates)"
+      "0059": "Merchandise shipping (Templates)",
+      "0060": "Advertising review-bound native accounting (Commerce)"
     },
     "journal": "Command integrates in sequence; no lane applies production migrations"
   },
@@ -50,16 +51,16 @@
         "Real scoped edit/save/access actions for each template; no per-user forks, fabricated content, client-selected authority or cross-account leakage.",
         "Verify signed-out/member/editor/owner boundaries, denied/revoked roles, save conflicts, loading/error/recovery and mobile/keyboard journeys."
       ],
-      "currentIncrement": "All five shared template controls plus Course Studio recovery/deep-link handling and private editor revocation fixes integrated ase44ac64/a50f18d.",
+      "currentIncrement": "Social create/review/public-render scope and exact mutation audit fixed in06333d1; artwork draft/auth/route recovery fixed inaf27f3c.",
       "evidence": "evidence/NEXT15-FIVE-TEMPLATES-20261008; NEXT15-FIVE-TEMPLATES-VERIFICATION-20261008.json",
-      "checks": "30 actual-component/handler browser journeys and5 Business regressions;106 focused tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Combined editor acceptance passes; parent Channel Studio shell revocation correction underway.",
-      "open": "Complete parent Channel Studio session/polling/private-data recovery audit and deployed Clerk/RSC acceptance.",
+      "checks": "Combined af27f3c:1638 passed,10 skipped,0 failed; typecheck/lint/build pass.59 migrations preserve96 fixture tables/37 rows.30 full-shell,30 shared-template and6 Creator release browser journeys pass.",
+      "status": "Social and appearance UI corrections verified; newly reproduced artwork backend transaction failures remain.",
+      "open": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media + Command",
-        "nextStep": "Integrate0058 social-link trigger correction, rehearse fresh/upgrade schema, and rerun Creator/Business controls with parent-shell privacy regressions.",
-        "gap": "Creator/Business social-link POST currently fails500. Parent-shell correction integrated; full-task acceptance awaits combined retest."
+        "gap": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
+        "nextStep": "Integrate actual artwork revision/authority/audit correction and retest unchanged original scope, conflict, review and revocation criteria."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -133,11 +134,11 @@
         "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
         "No automatic verification or release; public DTO excludes private emails/keys/drafts; creator/editor/owner and revocation/conflict tests plus live-like journey pass."
       ],
-      "currentIncrement": "Reviewed Creator identity/profile, films/series/Flares publication and withdrawal, public watch/captions, exact original-custody and atomic audit enforcement integrated.",
+      "currentIncrement": "Social create/review/public-render scope and exact mutation audit fixed in06333d1; artwork draft/auth/route recovery fixed inaf27f3c.",
       "evidence": "Creator exact publication/custody services; creator browserdee2926 integrated3ae96e4; evidence/NEXT15-TEMPLATES-20261008/creator-release-custody-browser.",
-      "checks": "Six actual release browser journeys with retained-original receipts, stale actions, rights/custody revocation, denied origin/owner;137 focused regressions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Reopened on a newly reproduced Creator social-link persistence/public projection gap.",
-      "open": "Creator social links cannot be saved due0024 tenant trigger and are not rendered by current public API/page. Media correction0058 and public projection is in progress.",
+      "checks": "Combined af27f3c:1638 passed,10 skipped,0 failed; typecheck/lint/build pass.59 migrations preserve96 fixture tables/37 rows.30 full-shell,30 shared-template and6 Creator release browser journeys pass.",
+      "status": "Social and appearance UI corrections verified; newly reproduced artwork backend transaction failures remain.",
+      "open": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
       "originalTaskClosed": false,
       "technicalTaskAccepted": false,
       "acceptanceDecision": {
@@ -187,28 +188,47 @@
       },
       "remainingWork": {
         "owner": "Media + Command",
-        "gap": "Creator social links cannot be saved due0024 tenant trigger and are not rendered by current public API/page. Media correction0058 and public projection is in progress.",
-        "nextStep": "Complete0058 and public projection; rerun Creator social-link and release acceptance."
+        "gap": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
+        "nextStep": "Integrate actual artwork revision/authority/audit correction and retest unchanged original scope, conflict, review and revocation criteria."
       },
       "technicalStatus": "reopened",
       "reopening": {
-        "recordedAt": "2026-10-08T10:02:13.512836+00:00",
-        "failedCriterionIndex": 1,
-        "failedCriterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+        "recordedAt": "2026-10-08T10:35:15.608209+00:00",
+        "failedCriteria": [
+          "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
+          "No automatic verification or release; public DTO excludes private emails/keys/drafts; creator/editor/owner and revocation/conflict tests plus live-like journey pass."
+        ],
         "failedFunctions": [
-          "channel_social_links insert/update tenant triggers",
-          "GET /api/v1/channels/[slug]/social-links",
-          "app/creators/[slug]/page.tsx"
+          "POST /api/brand-studio/channels/[slug]/artwork",
+          "PATCH /api/brand-studio/channels/[slug]/artwork/[slot]"
         ],
-        "evidence": [
-          "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
-          "drizzle/0024_broadcast_control_room.sql",
-          "app/api/v1/channels/[slug]/social-links/route.ts"
-        ],
-        "preservedPriorAcceptance": "Creator release/profile acceptance at468bc6f retained for passing functions; reopened only for the offered social-link path.",
+        "evidence": "Media actual migrated-SQLite reproduction:8 failing cases before correction; next checkpoint will preserve exact scripts/logs.",
+        "preservedPriorAcceptance": "Profile, public projection, release and existing successful audit paths remain accepted. No public snapshot corruption inferred.",
         "owner": "Media",
-        "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration."
-      }
+        "nextStep": "Complete existing-column atomic correction and independently rerun."
+      },
+      "resolvedFindings": [
+        {
+          "recordedAt": "2026-10-08T10:02:13.512836+00:00",
+          "failedCriterionIndex": 1,
+          "failedCriterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+          "failedFunctions": [
+            "channel_social_links insert/update tenant triggers",
+            "GET /api/v1/channels/[slug]/social-links",
+            "app/creators/[slug]/page.tsx"
+          ],
+          "evidence": [
+            "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
+            "drizzle/0024_broadcast_control_room.sql",
+            "app/api/v1/channels/[slug]/social-links/route.ts"
+          ],
+          "preservedPriorAcceptance": "Creator release/profile acceptance at468bc6f retained for passing functions; reopened only for the offered social-link path.",
+          "owner": "Media",
+          "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration.",
+          "resolvedAt": "2026-10-08T10:35:15.608209+00:00",
+          "resolution": "0058/current reviewed public social routes06333d1, lifecycleaf27f3c; combined and actual browser pass."
+        }
+      ]
     },
     {
       "id": 5,
@@ -242,46 +262,34 @@
         "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
         "Scoped access, private fields, save/recovery, mobile and public/private routing verified."
       ],
-      "currentIncrement": "Business editor, bounded services/contact links, explicit identity decision and reviewed public snapshot implemented.",
+      "currentIncrement": "Social create/review/public-render scope and exact mutation audit fixed in06333d1; artwork draft/auth/route recovery fixed inaf27f3c.",
       "evidence": "Business source c944393, audit correction e3027a4, evidence/NEXT15-20261008/business-after-audit-review and reviewed full verification.",
-      "checks": "11 Business tests and audit rollback regressions;5 actual-handler journeys after audit correction plus combined template revocation/recovery. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Reopened: social-link save/public-render defect in the offered Business page controls.",
-      "open": "Migration0024 rejects valid Business social-link saves; public social API/page do not render those links.",
+      "checks": "Combined af27f3c:1638 passed,10 skipped,0 failed; typecheck/lint/build pass.59 migrations preserve96 fixture tables/37 rows.30 full-shell,30 shared-template and6 Creator release browser journeys pass.",
+      "status": "Social and appearance UI corrections verified; newly reproduced artwork backend transaction failures remain.",
+      "open": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
       "originalTaskClosed": false,
       "isolatedAcceptanceComplete": true,
       "remainingWork": {
         "owner": "Media + Command",
-        "gap": "Migration0024 rejects valid Business social-link saves; public social API/page do not render those links.",
-        "nextStep": "Integrate0058 and current-profile-gated public social output; verify Business save/public/revoked/hidden-link flow."
+        "gap": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
+        "nextStep": "Integrate actual artwork revision/authority/audit correction and retest unchanged original scope, conflict, review and revocation criteria."
       },
       "technicalStatus": "reopened",
       "technicalTaskAccepted": false,
       "reopening": {
-        "recordedAt": "2026-10-08T10:02:13.512836+00:00",
-        "failedCriterionIndex": 1,
-        "failedCriterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
-        "failedFunctions": [
-          "channel_social_links insert/update tenant triggers",
-          "GET /api/v1/channels/[slug]/social-links",
-          "app/businesses/[slug]/page.tsx"
-        ],
-        "evidence": [
-          "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
-          "drizzle/0024_broadcast_control_room.sql",
-          "app/api/v1/channels/[slug]/social-links/route.ts",
-          "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
-        ],
-        "preservedPriorAcceptance": "Earlier isolated Business editing/publication/privacy acceptance retained for passing functions; reopened only for the offered social-link path.",
-        "owner": "Media",
-        "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration.",
-        "failedCriterionIndexes": [
-          1,
-          3
-        ],
+        "recordedAt": "2026-10-08T10:35:15.608209+00:00",
         "failedCriteria": [
-          "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+          "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
           "Scoped access, private fields, save/recovery, mobile and public/private routing verified."
-        ]
+        ],
+        "failedFunctions": [
+          "POST /api/brand-studio/channels/[slug]/artwork",
+          "PATCH /api/brand-studio/channels/[slug]/artwork/[slot]"
+        ],
+        "evidence": "Media actual migrated-SQLite reproduction:8 failing cases before correction; next checkpoint will preserve exact scripts/logs.",
+        "preservedPriorAcceptance": "Profile, public projection, release and existing successful audit paths remain accepted. No public snapshot corruption inferred.",
+        "owner": "Media",
+        "nextStep": "Complete existing-column atomic correction and independently rerun."
       },
       "criterionDecisions": [
         {
@@ -314,7 +322,38 @@
           ]
         }
       ],
-      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
+      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json",
+      "resolvedFindings": [
+        {
+          "recordedAt": "2026-10-08T10:02:13.512836+00:00",
+          "failedCriterionIndex": 1,
+          "failedCriterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+          "failedFunctions": [
+            "channel_social_links insert/update tenant triggers",
+            "GET /api/v1/channels/[slug]/social-links",
+            "app/businesses/[slug]/page.tsx"
+          ],
+          "evidence": [
+            "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
+            "drizzle/0024_broadcast_control_room.sql",
+            "app/api/v1/channels/[slug]/social-links/route.ts",
+            "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
+          ],
+          "preservedPriorAcceptance": "Earlier isolated Business editing/publication/privacy acceptance retained for passing functions; reopened only for the offered social-link path.",
+          "owner": "Media",
+          "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration.",
+          "failedCriterionIndexes": [
+            1,
+            3
+          ],
+          "failedCriteria": [
+            "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+            "Scoped access, private fields, save/recovery, mobile and public/private routing verified."
+          ],
+          "resolvedAt": "2026-10-08T10:35:15.608209+00:00",
+          "resolution": "0058/current reviewed public social routes06333d1, lifecycleaf27f3c; combined and actual browser pass."
+        }
+      ]
     },
     {
       "id": 7,
@@ -488,16 +527,16 @@
         "Only explicit reviewed campaign/media revisions can display or dispatch; sponsor disclosures and tenant permissions preserved.",
         "Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends."
       ],
-      "currentIncrement": "Reviewed Brand and Creator Flares share chronologically paginated discovery with exact publication, rights, original-custody and public-DTO gates. Existing partner advertising remains under audit.",
+      "currentIncrement": "Explicit version/hash-bound advertising rights/disclosure confirmation plus current-owner commit checks and pending artwork form protection integrated0efa4b2; cross-channel Flares retained.",
       "evidence": "c346b11 public Flares; c471582 browser; evidence/NEXT15-FLARES-20261008 and FLARES-MERCHANDISE-REVIEW-20261008.",
       "checks": "161 affected regressions,14+3 independent Flares checks and8 actual-page/API desktop/mobile browser journeys. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Cross-channel Flares increment integrated and isolated acceptance verified; advertising workflow continues.",
-      "open": "Complete explicit advertising campaign review/revision and native payment/accounting workflow; actual provider/deployed acceptance separate.",
+      "open": "Native campaign order/invoice/payment/refund/dispute linkage is in progress in0060.",
       "originalTaskClosed": false,
       "remainingWork": {
-        "owner": "Command + Commerce",
-        "nextStep": "Finish existing owner advertising explicit review/audit controls and link native campaign payment/accounting; retain accepted cross-channel Flares.",
-        "gap": "Advertising review/payment workflow remains incomplete; root review controls are currently being verified."
+        "owner": "Commerce + Command",
+        "gap": "Native campaign order/invoice/payment/refund/dispute linkage is in progress in0060.",
+        "nextStep": "Integrate review-bound native advertising accounting and test original sponsor/customer/editor/owner lifecycle."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -550,33 +589,39 @@
     }
   ],
   "verificationCheckpoint": {
-    "recordedAt": "2026-10-08T09:36:36.095284+00:00",
-    "scope": "VPS isolated combined reviewed merchandise, five-template recovery and Flares code; no next15 deployment",
-    "sourceBase": "c471582607868b3158b6f9ec8058ed41d55a37fa",
+    "recordedAt": "2026-10-08T10:35:15.608209+00:00",
+    "scope": "VPS isolated combined Studio/social/advertising/native-invoice/availability code; no feature deployment",
+    "sourceBase": "af27f3c25dbaedd5b867de32f038eb0d04f3efdb",
     "typecheck": "pass",
     "lint": "pass",
     "build": "pass",
     "tests": {
-      "total": 1549,
-      "passed": 1539,
+      "total": 1648,
+      "passed": 1638,
       "skipped": 10,
       "failed": 0
     },
+    "browser": {
+      "channelStudio": 30,
+      "creatorRelease": 6,
+      "fiveTemplates": 30
+    },
     "migrationRehearsal": {
-      "numberedMigrations": 58,
+      "numberedMigrations": 59,
       "existingTablesPreserved": 96,
       "existingRowsPreserved": 37,
       "foreignKeyViolations": 0,
       "integrity": "ok"
     },
     "productionChanged": false,
-    "latestVerifiedFeatureBackup": "/home/ammosync/.tngo-odoo/backups/next15-templates-flares-reviewed-20261008T093348Z/CHECKPOINT-RECEIPT.json",
-    "backupCoveredCombinedRevision": "c471582607868b3158b6f9ec8058ed41d55a37fa",
-    "backupReceiptSha256": "221a2890b28a4d38348e1f3fa417c967937660b909f7c51be59274ade255c0e3",
+    "latestVerifiedFeatureBackup": "/home/ammosync/.tngo-odoo/backups/next15-social-advertising-reviewed-20261008T103300Z/CHECKPOINT-RECEIPT.json",
+    "backupCoveredCombinedRevision": "af27f3c25dbaedd5b867de32f038eb0d04f3efdb",
+    "backupReceiptSha256": "05ff75a6cf8a96072356a1a4dd8db632821d15033447227d6a22ecce804845f8",
     "knownOpenReviewDefects": [
-      "Separate Channel Studio parent shell revocation/stale completion correction in progress"
+      "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes."
     ],
-    "releaseAccepted": false
+    "releaseAccepted": false,
+    "evidence": "docs/testing/evidence/SOCIAL-ADVERTISING-COMBINED-20261008"
   },
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",

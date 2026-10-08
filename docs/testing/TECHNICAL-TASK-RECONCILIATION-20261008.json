@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-08T10:02:13.512836+00:00",
+  "recordedAt": "2026-10-08T10:35:15.608209+00:00",
   "definition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
   "acceptedCount": 2,
   "total": 15,
@@ -32,8 +32,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media + Command",
-        "nextStep": "Integrate0058 social-link trigger correction, rehearse fresh/upgrade schema, and rerun Creator/Business controls with parent-shell privacy regressions.",
-        "gap": "Creator/Business social-link POST currently fails500. Parent-shell correction integrated; full-task acceptance awaits combined retest."
+        "gap": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
+        "nextStep": "Integrate actual artwork revision/authority/audit correction and retest unchanged original scope, conflict, review and revocation criteria."
       }
     },
     {
@@ -52,17 +52,16 @@
       "id": 4,
       "title": "Complete standardised Creator pages and publishing",
       "status": "reopened",
-      "failedOriginalCriterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+      "failedOriginalCriterion": "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
       "evidenceForReopening": [
-        "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
-        "drizzle/0024_broadcast_control_room.sql",
-        "app/api/v1/channels/[slug]/social-links/route.ts"
+        "New Media8-case artwork POST/PATCH actual-handler/SQLite reproduction; exact evidence incoming in artwork checkpoint"
       ],
       "remainingWork": {
         "owner": "Media + Command",
-        "gap": "Creator social links cannot be saved due0024 tenant trigger and are not rendered by current public API/page. Media correction0058 and public projection is in progress.",
-        "nextStep": "Complete0058 and public projection; rerun Creator social-link and release acceptance."
-      }
+        "gap": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
+        "nextStep": "Integrate actual artwork revision/authority/audit correction and retest unchanged original scope, conflict, review and revocation criteria."
+      },
+      "socialFindingResolvedAt": "2026-10-08T10:35:15.608209+00:00"
     },
     {
       "id": 5,
@@ -80,16 +79,14 @@
       "id": 6,
       "title": "Complete the shared Business page",
       "status": "reopened",
-      "failedOriginalCriterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+      "failedOriginalCriterion": "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
       "evidenceForReopening": [
-        "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
-        "drizzle/0024_broadcast_control_room.sql",
-        "app/api/v1/channels/[slug]/social-links/route.ts"
+        "New Media8-case artwork POST/PATCH actual-handler/SQLite reproduction; exact evidence incoming in artwork checkpoint"
       ],
       "remainingWork": {
         "owner": "Media + Command",
-        "gap": "Migration0024 rejects valid Business social-link saves; public social API/page do not render those links.",
-        "nextStep": "Integrate0058 and current-profile-gated public social output; verify Business save/public/revoked/hidden-link flow."
+        "gap": "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes.",
+        "nextStep": "Integrate actual artwork revision/authority/audit correction and retest unchanged original scope, conflict, review and revocation criteria."
       },
       "criteria": [
         {
@@ -116,7 +113,8 @@
           ]
         }
       ],
-      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
+      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json",
+      "socialFindingResolvedAt": "2026-10-08T10:35:15.608209+00:00"
     },
     {
       "id": 7,
@@ -215,9 +213,9 @@
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Command + Commerce",
-        "nextStep": "Finish existing owner advertising explicit review/audit controls and link native campaign payment/accounting; retain accepted cross-channel Flares.",
-        "gap": "Advertising review/payment workflow remains incomplete; root review controls are currently being verified."
+        "owner": "Commerce + Command",
+        "gap": "Native campaign order/invoice/payment/refund/dispute linkage is in progress in0060.",
+        "nextStep": "Integrate review-bound native advertising accounting and test original sponsor/customer/editor/owner lifecycle."
       }
     },
     {
@@ -245,5 +243,6 @@
       }
     }
   ],
-  "countHistory": "Prior isolated Business6/Personal7:2. Add Brand3/Creator4:4. Evidence-backed reopenings of Creator4/Business6 for social links:-2. Current2. Personal has not been reopened for paperwork or unavailable deployment."
+  "countHistory": "Prior isolated Business6/Personal7:2. Add Brand3/Creator4:4. Evidence-backed reopenings of Creator4/Business6 for social links:-2. Current2. Personal has not been reopened for paperwork or unavailable deployment.",
+  "latestCombinedCheckpoint": "docs/testing/evidence/SOCIAL-ADVERTISING-COMBINED-20261008/checkpoint.json"
 }
