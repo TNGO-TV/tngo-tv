@@ -225,7 +225,7 @@ export default function BrandAccessAdminPage() {
     <main className="brandAccessShell">
       <aside className="brandAccessRail">
         <Link className="brandAccessLogo" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" /><span>ACCESS</span>
+          <img src="/branding/tngo-white.png" alt="TNGO" /><span>ACCESS</span>
         </Link>
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>

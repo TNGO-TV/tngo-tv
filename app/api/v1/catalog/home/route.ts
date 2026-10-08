@@ -77,7 +77,7 @@ export async function GET(request: Request) {
     resumePositionSeconds: Math.max(0, Math.floor((row.positionMs ?? 0) / 1000)),
     completed: Boolean(row.completed),
     artwork: {
-      landscapeUrl: `${origin}/tngo-logo.png`,
+      landscapeUrl: `${origin}/branding/tngo-white.png`,
       portraitUrl: null,
     },
   }));

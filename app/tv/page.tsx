@@ -266,7 +266,7 @@ export default function TelevisionPage() {
     <main className="tvShell" onKeyDownCapture={handleKeys}>
       <header className="tvHeader">
         <Link href="/" className="tvBrand" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
+          <img src="/branding/tngo-white.png" alt="TNGO" />
           <span>TV</span>
         </Link>
         <div className="tvStatus" aria-live="polite"><i className={phase} />{message}</div>
@@ -339,7 +339,7 @@ export default function TelevisionPage() {
               <div className="tvCards">
                 {rail.items.map((item) => (
                   <button data-tv-card type="button" className="tvCard" key={`${rail.id}-${item.id}`} onClick={() => void play(item)}>
-                    <span className="cardArt"><img src="/tngo-logo.png" alt="" /><i>{label(item.classification)}</i></span>
+                    <span className="cardArt"><img src="/branding/tngo-white.png" alt="" /><i>{label(item.classification)}</i></span>
                     <span className="cardBody">
                       <b>{item.title}</b>
                       <small>{item.channelName} · {duration(item.durationSeconds)}</small>

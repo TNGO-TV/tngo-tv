@@ -455,7 +455,7 @@ export default function MediaReviewPage() {
     <main className="studioShell mediaReviewShell">
       <aside className="studioRail">
         <Link className="studioBrand" href="/" aria-label="Return to TNGO TV">
-          <img src="/tngo-logo.png" alt="TNGO" />
+          <img src="/branding/tngo-white.png" alt="TNGO" />
           <span>STUDIO</span>
         </Link>
         <nav className="studioNav" aria-label="Studio navigation">

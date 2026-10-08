@@ -50,7 +50,7 @@ export function StudioNavigation() {
   return (
     <header className="operationsNavigation">
       <div className="operationsIdentity">
-        <a href="/studio" className="operationsBrand"><img src="/tngo-logo.png" alt="TNGO" /><span>Operations Studio</span></a>
+        <a href="/studio" className="operationsBrand"><img src="/branding/tngo-white.png" alt="TNGO" /><span>Operations Studio</span></a>
         <a href="/">View website ↗</a>
       </div>
       <nav className="operationsTabs" aria-label="Operations Studio areas">

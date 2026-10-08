@@ -226,12 +226,12 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
     } finally { setWorking(""); }
   };
 
-  if (loading) return <main className="csLoading"><img src="/tngo-logo.png" alt="TNGO" /><b>Opening Course Studio…</b></main>;
+  if (loading) return <main className="csLoading"><img src="/branding/tngo-white.png" alt="TNGO" /><b>Opening Course Studio…</b></main>;
 
   return (
     <main className="csShell">
       <aside className="csRail">
-        <Link className="csBrand" href="/"><img src="/tngo-logo.png" alt="TNGO" /><span>ACADEMY</span></Link>
+        <Link className="csBrand" href="/"><img src="/branding/tngo-white.png" alt="TNGO" /><span>ACADEMY</span></Link>
         <p className="csRailLabel">COURSE STUDIO</p>
         <button type="button" className="csMenuToggle" aria-expanded={areaMenuOpen} aria-controls="course-studio-areas" onClick={() => setAreaMenuOpen(!areaMenuOpen)}>{areaMenuOpen ? "Close Studio menu" : "Studio menu"}</button>
         <nav id="course-studio-areas" className={areaMenuOpen ? "isOpen" : ""} aria-label="Course Studio areas">

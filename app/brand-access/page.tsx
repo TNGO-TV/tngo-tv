@@ -90,7 +90,7 @@ export default function BrandInvitationAcceptancePage() {
     <main className="brandInvitePage">
       <div className="brandInviteGlow" aria-hidden="true" />
       <header className="brandInviteTopbar">
-        <Link href="/" aria-label="TNGO TV home"><img src="/tngo-logo.png" alt="TNGO" /></Link>
+        <Link href="/" aria-label="TNGO TV home"><img src="/branding/tngo-white.png" alt="TNGO" /></Link>
         <span>PRIVATE CHANNEL ACCESS</span>
       </header>
 

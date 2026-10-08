@@ -57,7 +57,7 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
   return (
     <main className="activateShell">
       <Link className="activateBrand" href="/" aria-label="TNGO TV home">
-        <img src="/tngo-logo.png" alt="TNGO" />
+        <img src="/branding/tngo-white.png" alt="TNGO" />
         <span>TV</span>
       </Link>
 

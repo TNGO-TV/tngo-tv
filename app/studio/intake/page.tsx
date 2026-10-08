@@ -793,7 +793,7 @@ export default function MediaIntakePage() {
     <main className="intakeShell">
       <aside className="intakeRail">
         <Link className="studioBrand" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
+          <img src="/branding/tngo-white.png" alt="TNGO" />
           <span>STUDIO</span>
         </Link>
         <nav className="intakeNav" aria-label="Studio navigation">

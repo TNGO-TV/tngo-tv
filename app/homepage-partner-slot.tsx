@@ -101,7 +101,7 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
           <img src={message.assetUrl} alt={message.altText} onError={() => setFailedAssetUrl(message.assetUrl)} />
         ) : (
           <div className="partnerCreativeHouseArt" aria-hidden="true">
-            <img src="/tngo-logo.png" alt="" />
+            <img src="/branding/tngo-white.png" alt="" />
             <span>OWNED SIGNAL</span>
           </div>
         )}

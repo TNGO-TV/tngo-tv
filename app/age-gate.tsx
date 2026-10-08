@@ -76,7 +76,7 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
         }
       }}>
       <div className="ageCard">
-        <img className="ageLogo" src="/tngo-logo.png" alt="TNGO" />
+        <img className="ageLogo" src="/branding/tngo-white.png" alt="TNGO" />
         <p className="eyebrow">INDEPENDENT FIREARMS MEDIA</p>
         <h1 ref={headingRef} tabIndex={-1} id="tngo-age-heading">Built for Freedom.<br />Built for Independence.<br />Built for Shooters.</h1>
         <p>TNGO TV contains firearms-related media and is intended for viewers aged 18 and older. It does not facilitate firearm or ammunition sales.</p>

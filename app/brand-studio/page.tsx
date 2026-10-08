@@ -759,17 +759,17 @@ export default function BrandStudioPage() {
   };
 
   if (loadingSession) {
-    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><span>Opening private Channel Studio…</span></main>;
+    return <main className="bsLoading"><img src="/branding/tngo-white.png" alt="TNGO" /><span>Opening private Channel Studio…</span></main>;
   }
 
   if (!session || session.channels.length === 0) {
-    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><button type="button" onClick={() => { setError(""); setLoadingSession(true); setSessionAttempt((attempt) => attempt + 1); }}>Retry Channel Studio</button><Link href="/channel-studio">Open your channel list</Link><Link href="/">Return to TNGO TV</Link></main>;
+    return <main className="bsLoading"><img src="/branding/tngo-white.png" alt="TNGO" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><button type="button" onClick={() => { setError(""); setLoadingSession(true); setSessionAttempt((attempt) => attempt + 1); }}>Retry Channel Studio</button><Link href="/channel-studio">Open your channel list</Link><Link href="/">Return to TNGO TV</Link></main>;
   }
 
   return (
     <main className="bsShell">
       <header className="bsPortalHeader">
-        <Link className="bsPortalBrand" href="/" aria-label="TNGO TV home"><img src="/tngo-logo.png" alt="TNGO" /></Link>
+        <Link className="bsPortalBrand" href="/" aria-label="TNGO TV home"><img src="/branding/tngo-white.png" alt="TNGO" /></Link>
         <span className="bsPortalName">{selectedChannelType === "creator" ? "CREATOR PORTAL" : "CHANNEL STUDIO"}</span>
         <span className="bsPortalBeta">Private workspace</span>
         <label className="bsPortalSearch"><PortalIcon name="imgSearch" /><input aria-label="Search workspace" placeholder="Search workspace" value={workspaceSearch} onChange={event => { setWorkspaceSearch(event.target.value); selectArea("overview"); }} /></label>
@@ -1057,7 +1057,7 @@ export default function BrandStudioPage() {
           </section>
         </div>}
 
-        <footer className="bsFooter"><img src="/tngo-logo.png" alt="TNGO" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private {selectedIsVerified ? "verified" : "authorised"} {channelTypeLabel(selectedChannelType).toLowerCase()} workspace</span></footer>
+        <footer className="bsFooter"><img src="/branding/tngo-white.png" alt="TNGO" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private {selectedIsVerified ? "verified" : "authorised"} {channelTypeLabel(selectedChannelType).toLowerCase()} workspace</span></footer>
       </section>
       <footer className="bsPortalFooter"><span>TNGO · Private channel workspace</span><span><Link href="/legal/privacy">Privacy</Link> · <Link href="/legal">Help &amp; responsibility</Link> · <Link href="/">tngotv.com</Link></span></footer>
     </main>

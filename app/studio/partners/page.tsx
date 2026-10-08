@@ -316,7 +316,7 @@ export default function PartnerMessagesStudio() {
     <main className="partnerStudioShell">
       <aside className="partnerStudioRail">
         <Link className="studioBrand" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" /><span>STUDIO</span>
+          <img src="/branding/tngo-white.png" alt="TNGO" /><span>STUDIO</span>
         </Link>
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>
