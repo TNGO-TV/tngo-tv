@@ -117,3 +117,24 @@ test("client rejects a create disposition whose current committed source digest 
  const bad={...snapshot,currentSourceSha256:"a".repeat(64)};
  await assert.rejects(f.deps.parseCreatorPostingSnapshot(bad),{code:"CREATOR_BRIDGE_INVALID_REQUEST"});
 });
+
+test("native configuration revoked during final invoice observation prevents Worker confirmation",async t=>{
+ const f=await creatorBridgeFixture(t);let reads=0;
+ f.bridgeControl.onNative=path=>{
+  if(path==="/json/2/account.move/search_read"&&++reads===5)
+   f.metadata["res.company"][0].x_tngo_creator_test_config={...f.config,enabled:false};
+ };
+ await assert.rejects(f.bridge.run(f.invoiceId),{code:"CREATOR_POSTING_DESCRIPTOR_CHANGED"});
+ assert.equal(f.requests.filter(r=>r.operation==="confirm").length,0);
+ assert.equal(await f.mappings.get(f.invoiceId),null);assert.equal(f.control.posts,1);
+});
+test("local protected descriptor replacement during final invoice observation prevents confirmation",async t=>{
+ const f=await creatorBridgeFixture(t);let reads=0;
+ f.bridgeControl.onNative=path=>{
+  if(path==="/json/2/account.move/search_read"&&++reads===5)
+   f.bridgeControl.descriptor={...f.descriptor,actionId:425};
+ };
+ await assert.rejects(f.bridge.run(f.invoiceId),{code:"CREATOR_POSTING_DESCRIPTOR_CHANGED"});
+ assert.equal(f.requests.filter(r=>r.operation==="confirm").length,0);
+ assert.equal(await f.mappings.get(f.invoiceId),null);
+});

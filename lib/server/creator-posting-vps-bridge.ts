@@ -56,11 +56,16 @@ export function createCreatorPostingVpsBridge(options:{origin:string;client:Retu
     if(!same(await options.descriptor(),descriptor))fail("CREATOR_POSTING_DESCRIPTOR_CHANGED");
     const finalConfig=await native.verifyDescriptor(descriptor),finalNative=await native.observe(request);
     if(!finalNative.result||!same(finalNative.result,pending.result)||finalNative.evidenceSha256!==observation.evidenceSha256)fail("CREATOR_POSTING_NATIVE_CHANGED");
+    // Invoice observation awaits multiple native reads. Recheck the protected
+    // action/configuration after those reads, rather than letting an earlier
+    // descriptor proof authorize a confirmation after its revocation.
+    const finalAuthority=await native.verifyDescriptor(descriptor);
+    if(finalAuthority.evidenceSha256!==finalConfig.evidenceSha256||!same(await options.descriptor(),descriptor))fail("CREATOR_POSTING_DESCRIPTOR_CHANGED");
     // A receipt that never reached the Worker may outlive the observation window.
     // Refresh its attestation only after current native reads; exact committed
     // acknowledgements retain their original timestamp and recovery identity.
     if(!prepared.confirmation&&Math.abs(Date.now()-Date.parse(pending.observedAt))>900000){
-     pending={...pending,nativeEvidenceSha256:await sha256Hex(creatorPostingCanonical({configuration:finalConfig.evidenceSha256,invoice:finalNative.evidenceSha256})),observedAt:new Date().toISOString()};
+     pending={...pending,nativeEvidenceSha256:await sha256Hex(creatorPostingCanonical({configuration:finalAuthority.evidenceSha256,invoice:finalNative.evidenceSha256})),observedAt:new Date().toISOString()};
      await tx.write({...state,pending});
     }
     const receipt=await options.client.confirm(pending);
