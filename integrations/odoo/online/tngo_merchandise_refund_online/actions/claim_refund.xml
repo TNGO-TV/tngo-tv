@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo><record id="claim_test_refund" model="ir.actions.server">
+ <field name="name">TNGo claim reviewed test refund</field><field name="model_id" ref="sale.model_sale_order"/>
+ <field name="state">code</field><field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+ <field name="code"><![CDATA[
+# Private test-only action. Claim and dispatch must be separate committed requests.
+def integer(v):
+    return isinstance(v, int) and not isinstance(v, bool) and 0 < v <= 9007199254740991
+
+def digest(v):
+    return isinstance(v, str) and len(v) == 64 and all(c in "0123456789abcdef" for c in v)
+
+def pid(v, prefix):
+    return isinstance(v, str) and v.startswith(prefix) and 1 <= len(v[len(prefix):]) <= 180 and v[len(prefix):].isascii() and v[len(prefix):].isalnum()
+
+def minor(v):
+    n = round(v * 100)
+    if v < 0 or n > 99999999 or abs(v * 100 - n) > 0.000001:
+        raise UserError("NATIVE_REFUND_AMOUNT_INVALID")
+    return int(n)
+
+if not user.has_group("base.group_system"):
+    raise UserError("NATIVE_REFUND_ACCESS_DENIED")
+if (env.context.get("allowed_company_ids") != [1] or not all(integer(c) for c in env.context.get("allowed_company_ids", []))
+    or not integer(env.context.get("website_id")) or env.context.get("website_id") != 1):
+    raise UserError("NATIVE_REFUND_SCOPE_INVALID")
+if (not record or len(records or record) != 1 or env.context.get("active_model") != "sale.order"
+    or env.context.get("active_id") != record.id or env.context.get("active_ids") != [record.id]):
+    raise UserError("NATIVE_REFUND_REQUEST_INVALID")
+payload = env.context.get("tngo_refund")
+if not isinstance(payload, dict) or set(payload) != {"expected", "requestSha256"} or not digest(payload.get("requestSha256")) or len(str(payload)) > 18000:
+    raise UserError("NATIVE_REFUND_REQUEST_INVALID")
+e = payload["expected"]
+keys = {"nativeOrderId", "partnerId", "transactionId", "invoiceId", "providerId", "paymentIntentId", "chargeId", "stripeAccountId", "stripeCustomerId", "amountMinor", "parentAmountMinor", "parentReference", "priorRefunds", "currency", "companyId", "websiteId", "operationKey", "mode"}
+if not isinstance(e, dict) or set(e) != keys:
+    raise UserError("NATIVE_REFUND_REQUEST_INVALID")
+if (any(not integer(e[k]) for k in ("nativeOrderId", "partnerId", "transactionId", "invoiceId", "providerId", "amountMinor", "parentAmountMinor", "companyId", "websiteId"))
+    or e["companyId"] != 1 or e["websiteId"] != 1 or e["currency"] != "USD" or e["mode"] != "test"
+    or not 1 <= e["amountMinor"] <= e["parentAmountMinor"] <= 99999999
+    or not pid(e["paymentIntentId"], "pi_") or not pid(e["chargeId"], "ch_")
+    or not pid(e["stripeAccountId"], "acct_") or not pid(e["stripeCustomerId"], "cus_")):
+    raise UserError("NATIVE_REFUND_REQUEST_INVALID")
+prior = e["priorRefunds"]
+if (not isinstance(prior, list) or len(prior) > 19
+    or any(not isinstance(r, list) or len(r) != 3 or not integer(r[0]) or not pid(r[1], "re_") or not integer(r[2]) for r in prior)
+    or prior != sorted(prior) or len(set(r[0] for r in prior)) != len(prior) or len(set(r[1] for r in prior)) != len(prior)):
+    raise UserError("NATIVE_REFUND_REQUEST_INVALID")
+prior_minor = sum(r[2] for r in prior)
+if prior_minor + e["amountMinor"] > e["parentAmountMinor"]:
+    raise UserError("NATIVE_REFUND_AMOUNT_INVALID")
+order = record
+order.check_access("write")
+order.lock_for_update()
+order.invalidate_recordset()
+order.order_line.lock_for_update()
+order.partner_id.lock_for_update()
+provider = env["payment.provider"].browse(e["providerId"]).exists()
+if not provider:
+    raise UserError("NATIVE_REFUND_PROVIDER_CHANGED")
+provider.lock_for_update()
+order.transaction_ids.lock_for_update()
+parent = env["payment.transaction"].browse(e["transactionId"]).exists()
+if not parent:
+    raise UserError("NATIVE_REFUND_PARENT_CHANGED")
+parent.lock_for_update()
+children = env["payment.transaction"].search([("source_transaction_id", "=", parent.id), ("operation", "=", "refund")], order="id")
+children.lock_for_update()
+invoice = env["account.move"].browse(e["invoiceId"]).exists()
+if not invoice:
+    raise UserError("NATIVE_REFUND_INVOICE_CHANGED")
+invoice.lock_for_update()
+provider.invalidate_recordset()
+parent.invalidate_recordset()
+children.invalidate_recordset()
+invoice.invalidate_recordset()
+order.invalidate_recordset()
+identifier = (order.client_order_ref or "").removeprefix("tngo:merchandise:merch_")
+prefix = "tngo:merchandise:refund:merch_" + identifier + ":"
+if (not digest(identifier) or order.client_order_ref != "tngo:merchandise:merch_" + identifier
+    or not isinstance(e["operationKey"], str) or not e["operationKey"].startswith(prefix) or not digest(e["operationKey"][len(prefix):])
+    or e["parentReference"] != "tngo:merchandise:checkout:merch_" + identifier
+    or order.id != e["nativeOrderId"] or order.company_id.id != 1 or order.website_id.id != 1 or order.state != "sale"
+    or not order.x_tngo_merchandise_test_order or order.partner_id.id != e["partnerId"] or order.currency_id.name != "USD"
+    or minor(order.amount_total) != e["parentAmountMinor"] or order.partner_invoice_id != order.partner_id):
+    raise UserError("NATIVE_REFUND_ORDER_CHANGED")
+if (parent.company_id.id != 1 or parent.partner_id != order.partner_id or parent.sale_order_ids.ids != [order.id]
+    or parent.provider_id != provider or parent.currency_id.name != "USD" or parent.state != "done" or parent.is_live
+    or parent.operation != "online_direct" or parent.reference != e["parentReference"] or parent.provider_reference != e["paymentIntentId"]
+    or minor(parent.amount) != e["parentAmountMinor"] or not parent.is_post_processed or not parent.payment_id):
+    raise UserError("NATIVE_REFUND_PARENT_CHANGED")
+if (invoice not in parent.invoice_ids or invoice not in order.invoice_ids or invoice.company_id.id != 1
+    or invoice.partner_id != order.partner_id or invoice.currency_id.name != "USD" or invoice.move_type != "out_invoice"
+    or invoice.state != "posted" or invoice.payment_state not in ("paid", "reversed") or invoice.amount_residual != 0
+    or minor(invoice.amount_total) != e["parentAmountMinor"]):
+    raise UserError("NATIVE_REFUND_INVOICE_CHANGED")
+processing = order.x_tngo_checkout_processing
+if (not isinstance(processing, dict) or processing.get("paymentIntentId") != e["paymentIntentId"]
+    or not isinstance(processing.get("request"), dict) or processing["request"].get("transactionId") != parent.id
+    or processing["request"].get("stripeAccountId") != e["stripeAccountId"] or processing["request"].get("stripeCustomerId") != e["stripeCustomerId"]):
+    raise UserError("NATIVE_REFUND_PARENT_CHANGED")
+if (provider.company_id.id != 1 or provider.code != "stripe" or not provider.active or provider.is_live
+    or not isinstance(provider.stripe_secret_key, str) or not provider.stripe_secret_key.startswith(("sk_test_", "rk_test_"))
+    or provider.stripe_publishable_key != processing["request"].get("stripePublishableKey")
+    or not pid(provider.stripe_publishable_key, "pk_test_")):
+    raise UserError("NATIVE_REFUND_TEST_PROVIDER_REQUIRED")
+claims = order.x_tngo_refund_claims or {}
+if not isinstance(claims, dict) or len(claims) > 20:
+    raise UserError("NATIVE_REFUND_CLAIM_CHANGED")
+saved = claims.get(e["operationKey"])
+child = env["payment.transaction"]
+if saved:
+    if (not isinstance(saved, dict) or set(saved) != {"request", "transactionId", "refundId", "status"}
+        or saved["request"] != payload or not integer(saved["transactionId"])
+        or (saved["refundId"] is not None and not pid(saved["refundId"], "re_"))
+        or saved["status"] not in (None, "pending", "requires_action", "succeeded", "failed", "canceled")):
+        raise UserError("NATIVE_REFUND_CLAIM_CHANGED")
+    child = children.filtered(lambda tx: tx.id == saved["transactionId"])
+    if (not child or child.company_id.id != 1 or child.partner_id != parent.partner_id or child.provider_id != provider
+        or child.currency_id != parent.currency_id or child.amount != -e["amountMinor"] / 100.0 or child.is_live
+        or child.source_transaction_id != parent or child.operation != "refund"
+        or child.reference != e["operationKey"] or child.provider_reference not in (False, saved["refundId"])):
+        raise UserError("NATIVE_REFUND_CHILD_CHANGED")
+others = children - child
+if (any(tx.state != "done" or tx.amount >= 0 or tx.company_id.id != 1 or tx.partner_id != parent.partner_id or tx.provider_id != provider or tx.currency_id != parent.currency_id or tx.is_live for tx in others)
+    or [[tx.id, tx.provider_reference, minor(-tx.amount)] for tx in others] != prior):
+    raise UserError("NATIVE_REFUND_PRIOR_CHANGED")
+if not saved:
+    if len(claims) >= 20:
+        raise UserError("NATIVE_REFUND_CLAIM_LIMIT")
+    child = parent._create_child_transaction(e["amountMinor"] / 100.0, is_refund=True, reference=e["operationKey"])
+    saved = {"request": payload, "transactionId": child.id, "refundId": None, "status": None}
+    claims = dict(claims)
+    claims[e["operationKey"]] = saved
+    order.write({"x_tngo_refund_claims": claims})
+action = {"nativeOrderId": order.id, "parentTransactionId": parent.id, "refundTransactionId": child.id, "invoiceId": invoice.id, "requestSha256": payload["requestSha256"], "claimed": True, "mode": "test"}
+ ]]></field>
+</record></odoo>

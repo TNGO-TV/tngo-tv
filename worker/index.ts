@@ -1,3 +1,4 @@
+import { merchandiseReturnRedirect } from "./merchandise-return";
 import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
 import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
@@ -49,6 +50,8 @@ const worker = {
     if (serviceEntry) return serviceEntry;
     const legacy = legacyWebsiteRedirect(request);
     if (legacy) return legacy;
+    const paymentReturn = merchandiseReturnRedirect(request);
+    if (paymentReturn) return paymentReturn;
     const backup = await ownerBackup(request, env);
     if (backup) return backup;
     const url = new URL(request.url);
