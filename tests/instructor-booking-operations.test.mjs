@@ -172,3 +172,26 @@ test("new reservation cannot claim an expired slot",async t=>{
  const f=await fixture(t),r={...f.request,startsAt:new Date(Date.now()-7200000).toISOString(),endsAt:new Date(Date.now()-3600000).toISOString()};
  await assert.rejects(f.prepare(r),e=>e.code==="BOOKING_SLOT_EXPIRED");assert.equal(f.calls(),0);
 });
+
+test("concurrent same-claim reconciliation cannot append two completion receipts",async t=>{
+ const f=await fixture(t),operation=await f.prepare();f.state.loseAck=true;
+ await f.advance(operation.id);await f.observe();
+ let arrived=0,release;const barrier=new Promise(resolve=>release=resolve),batch=f.db.batch;
+ f.db.batch=async statements=>{
+  if(statements[0].sql.startsWith("UPDATE instructor_booking_operations")&&statements[0].args[0]==="confirmed"){
+   if(++arrived===2)release();await barrier;
+  }
+  return batch(statements);
+ };
+ const results=await Promise.allSettled([f.advance(operation.id),f.advance(operation.id)]);
+ assert.equal(results.filter(r=>r.status==="fulfilled").length,1);
+ assert.equal(results.find(r=>r.status==="rejected").reason.code,"BOOKING_OPERATION_CHANGED");
+ assert.equal(f.raw.prepare("SELECT count(*) n FROM audit_events WHERE entity_type='instructor_booking_operation' AND json_extract(payload_json,'$.status')='confirmed'").get().n,1);
+ assert.equal(f.raw.prepare("SELECT count(*) n FROM outbox_events WHERE aggregate_type='instructor_booking_operation' AND json_extract(payload_json,'$.status')='confirmed'").get().n,1);
+ assert.equal(f.calls(),1);assert.equal((await f.get(operation.id)).status,"confirmed");
+});
+test("an executing booking operation cannot omit its native execution claim",async t=>{
+ const f=await fixture(t),operation=await f.prepare();
+ assert.throws(()=>f.raw.prepare("UPDATE instructor_booking_operations SET status='executing',version=version+1 WHERE id=?").run(operation.id));
+ assert.equal((await f.get(operation.id)).status,"prepared");
+});

@@ -442,6 +442,13 @@
       "when": 1791417600012,
       "tag": "0062_broadcast_original_capture",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1791417600013,
+      "tag": "0063_instructor_booking_operations",
+      "breakpoints": true
     }
   ]
 }

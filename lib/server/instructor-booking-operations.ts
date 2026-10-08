@@ -88,7 +88,7 @@ export function createInstructorBookingOperations(options:{
      .bind(next.status,next.claim,next.outcome?JSON.stringify(next.outcome):null,next.error??null,at,row.id,row.version,row.status,row.claim_token),
     db.prepare(`INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json)
      SELECT ?,'org_tngo','native-appointment-bridge','instructor.booking.operation','instructor_booking_operation',?,?,?
-     WHERE EXISTS(SELECT 1 FROM instructor_booking_operations WHERE ${gate})`).bind(auditId,row.id,auditId,payload,...args),
+     WHERE changes()=1 AND EXISTS(SELECT 1 FROM instructor_booking_operations WHERE ${gate})`).bind(auditId,row.id,auditId,payload,...args),
     db.prepare(`INSERT INTO outbox_events(id,organization_id,topic,aggregate_type,aggregate_id,payload_json,available_at)
      SELECT ?,'org_tngo',?,'instructor_booking_operation',?,?,? WHERE EXISTS(SELECT 1 FROM instructor_booking_operations WHERE ${gate})
      AND EXISTS(SELECT 1 FROM audit_events WHERE id=? AND payload_json=?)`).bind(auditId,TOPIC,row.id,payload,at,...args,auditId,payload),
@@ -99,11 +99,13 @@ export function createInstructorBookingOperations(options:{
    ]);
   }catch{
    const saved=await read(row.id);
-   if(!saved||saved.version!==row.version+1||saved.status!==next.status||saved.claim_token!==next.claim||!await hasAudit(auditId,payload))throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
+   if(!saved||saved.version!==row.version+1||saved.status!==next.status||saved.claim_token!==next.claim||saved.outcome_json!==(next.outcome?JSON.stringify(next.outcome):null)
+    ||saved.error_code!==(next.error??null)||saved.updated_at!==at||!await hasAudit(auditId,payload))throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
    return saved;
   }
   const saved=await read(row.id);
-  if(!saved||saved.version!==row.version+1||saved.status!==next.status||saved.claim_token!==next.claim||!await hasAudit(auditId,payload))throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
+  if(!saved||saved.version!==row.version+1||saved.status!==next.status||saved.claim_token!==next.claim||saved.outcome_json!==(next.outcome?JSON.stringify(next.outcome):null)
+    ||saved.error_code!==(next.error??null)||saved.updated_at!==at||!await hasAudit(auditId,payload))throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
   return saved;
  }
  async function prepare(user:Customer,input:unknown){
