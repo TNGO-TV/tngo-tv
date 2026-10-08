@@ -1,0 +1,20 @@
+{
+  "frozenCommit": "eafa8aed5fb9ba0e7e21b01ead6cb497a95de7d6",
+  "files": {
+    "app/api/studio/advertising-accounting/route.ts": "a546e28500041ff2615713cada8b97118395efcb33673d2b2f59faa1774e7f55",
+    "app/api/internal/odoo/advertising-accounting/route.ts": "a2137cb29260cbe0b3e9dc71901cedf230c0f5b4ba272b19986b7632543d824d",
+    "app/api/account/advertising/route.ts": "c4592da29febd2859cf8c4aa138202ef2143513b3397967987d1e8172fc2d5b4",
+    "app/advertising-accounting-panel.tsx": "539dbcd26ad2a2d680bb0c0a37d85b04d99bbe612de75959fb5ab283b42df5f9",
+    "lib/server/advertising-accounting-http.ts": "7b51c7a2f81602f056643c6c014a057056250ac6f33f0b4e1a5ad2f5805a932c",
+    "lib/server/advertising-accounting.ts": "119bb8ebbdedeaab832c83441c5d56b559727ff84abc7a5fdfa407d9c20d0d0e",
+    "lib/server/advertising-accounting-requests.ts": "d77c4f66d39cfd2b20e81d8463e304b89df6d8805c2cab075f2f9ba45345af7c",
+    "lib/server/advertising-accounting-bridge.ts": "18c438844ce9c0f941d3a12a6c2d79bc6f0ff59f33242dfdbac4f1df931fc18c",
+    "lib/server/advertising-accounting-vps-bridge.ts": "14ebccde526f9a245e6f1c32742dd13200de798e22f9d2176a25f44dd2d320f8",
+    "lib/server/advertising-accounting-bridge-client.ts": "d24176165f5e63650655ae8fd2f01fd0142b0a02f7d67e6a5687388ccbc44eaf",
+    "lib/domain/advertising-accounting-bridge.ts": "27b8c6138bdfa851f4b8672a8fc6073328162e2348f7c7e2800131b8905086a3",
+    "tests/support/advertising-bridge-fixture.mjs": "5f50add9fef81e6893e3b4c68f856fbefebfce019ebfd8bd01ed39b7383b0e68",
+    "scripts/acceptance/advertising-queued-browser.mjs": "c0a00d412b3c70d679a78496e6db1daf84adf1aafe9b2a4225d220df4564833c",
+    "lib/server/public-flares.ts": "e2b69d2f5cc8ced6eb2fc62961ee89fc3c80604e655156755559ca8f48807d9a"
+  },
+  "currentSourceMatchesFrozenFiles": true
+}
