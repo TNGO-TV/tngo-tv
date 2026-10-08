@@ -2,6 +2,7 @@ import { CHANNEL_ARTWORK_SPECS } from "../domain/channel-studio";
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement, type BrandStudioRole } from "./brand-studio";
 export const PUBLIC_BRAND_ARTWORK_SLOTS = ["channel_hero", "channel_hero_mobile", "logo_on_light", "logo_on_dark", "compact_mark"] as const;
+export type PublicProfileKind = "manufacturer" | "creator";
 const requiredSlots = CHANNEL_ARTWORK_SPECS.filter(spec => spec.required).map(spec => spec.slot);
 type Recipient = {
   id: string;
@@ -67,13 +68,15 @@ function text(value: unknown, min: number, max: number) {
     fail("PROFILE_TEXT_INVALID", "Profile text has an invalid length.", 400);
   return result;
 }
-export function validateBrandProfileDraft(input: unknown): Draft {
+export function validateBrandProfileDraft(input: unknown, kind: PublicProfileKind = "manufacturer"): Draft {
   if (!input || typeof input !== "object" || Array.isArray(input))
     fail("PROFILE_INVALID", "Send profile details.", 400);
+  if (kind !== "manufacturer" && kind !== "creator") fail("PROFILE_KIND_INVALID", "Unsupported public profile.", 400);
   const body = input as Record<string, unknown>;
+  if (kind === "creator" && body.userExperienceVideoIds !== undefined && (!Array.isArray(body.userExperienceVideoIds) || body.userExperienceVideoIds.length > 0)) fail("PROFILE_EXPERIENCES_INVALID", "Customer video selections belong to Brand profiles.", 400);
   const description = text(body.description, 1, 600);
-  const officialContactUrl = text(body.officialContactUrl, 1, 2000);
-  try {
+  const officialContactUrl = text(body.officialContactUrl ?? (kind === "creator" ? "" : undefined), kind === "creator" ? 0 : 1, 2000);
+  if (officialContactUrl) try {
     const url = new URL(officialContactUrl);
     if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes("."))
       throw Error();
@@ -81,9 +84,10 @@ export function validateBrandProfileDraft(input: unknown): Draft {
   catch {
     fail("PROFILE_URL_INVALID", "Enter an HTTPS contact URL without credentials.", 400);
   }
-  if (!Array.isArray(body.recipients) || body.recipients.length < 1 || body.recipients.length > 10)
+  const recipientInput = body.recipients ?? (kind === "creator" ? [] : undefined);
+  if (!Array.isArray(recipientInput) || recipientInput.length < (kind === "creator" ? 0 : 1) || recipientInput.length > 10)
     fail("PROFILE_RECIPIENTS_INVALID", "Enter one to ten contact routes.", 400);
-  const recipients = body.recipients.map((item: unknown) => {
+  const recipients = recipientInput.map((item: unknown) => {
     if (!item || typeof item !== "object")
       fail("PROFILE_RECIPIENTS_INVALID", "Enter valid contact routes.", 400);
     const row = item as Record<string, unknown>;
@@ -125,8 +129,9 @@ function version(input: unknown) {
     fail("PROFILE_VERSION_REQUIRED", "Refresh the profile before changing it.");
   return Number(input);
 }
-async function channelBy(field: "id" | "slug", value: string) {
-  return getD1().prepare(`SELECT c.id,c.slug,c.name,c.version,c.verification_status AS verificationStatus,c.publishing_status AS publishingStatus FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.organization_id='org_tngo' AND c.channel_type='manufacturer' AND w.status='active' AND c.${field}=? LIMIT 1`).bind(value).first<Channel>();
+async function channelBy(field: "id" | "slug", value: string, kind: PublicProfileKind = "manufacturer") {
+  if (kind !== "manufacturer" && kind !== "creator") return null;
+  return getD1().prepare(`SELECT c.id,c.slug,c.name,c.version,c.verification_status AS verificationStatus,c.publishing_status AS publishingStatus FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.organization_id='org_tngo' AND c.channel_type=? AND w.status='active' AND c.${field}=? LIMIT 1`).bind(kind, value).first<Channel>();
 }
 async function profile(channelId: string) {
   return getD1().prepare("SELECT channel_id AS channelId,draft_json AS draftJson,published_json AS publishedJson,status,version FROM channel_public_profiles WHERE organization_id='org_tngo' AND channel_id=?").bind(channelId).first<ProfileRow>();
@@ -152,10 +157,10 @@ async function identities(channelId?: string, published = false) {
 function readyArtwork(artwork: Artwork[]) {
   return requiredSlots.every(slot => artwork.some(a => a.slot === slot && a.status === "approved" && a.reviewedBy && a.reviewedAt && a.alt.trim()));
 }
-export async function getBrandPublicProfile(channelId: string) {
-  const channel = await channelBy("id", channelId);
+export async function getBrandPublicProfile(channelId: string, kind: PublicProfileKind = "manufacturer") {
+  const channel = await channelBy("id", channelId, kind);
   if (!channel)
-    fail("PROFILE_CHANNEL_NOT_FOUND", "Manufacturer workspace not found.", 404);
+    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
   const [row, refs] = await Promise.all([profile(channelId), identities(channelId)]);
   return {
     channel, version: row?.version ?? 0, status: row?.status ?? "draft", draft: row ? JSON.parse(row.draftJson) as Draft : {
@@ -167,14 +172,15 @@ export async function getBrandPublicProfile(channelId: string) {
 }
 export async function saveBrandPublicProfile(channelId: string, actor: string, request: Request, input: {
   expectedVersion?: unknown;
-}, actorRole: BrandStudioRole = "brand_editor") {
+}, actorRole: BrandStudioRole = "brand_editor", kind: PublicProfileKind = "manufacturer") {
   if (!input || typeof input !== "object") fail("PROFILE_INVALID", "Send profile details.", 400);
   const expected = version(input.expectedVersion);
-  const draft = validateBrandProfileDraft(input);
-  if (!await channelBy("id", channelId))
-    fail("PROFILE_CHANNEL_NOT_FOUND", "Manufacturer workspace not found.", 404);
+  const draft = validateBrandProfileDraft(input, kind);
+  if (!await channelBy("id", channelId, kind))
+    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
   const db = getD1(), now = new Date().toISOString(), draftJson = JSON.stringify(draft);
-  const write = expected === 0 ? db.prepare(`INSERT INTO channel_public_profiles(channel_id,organization_id,draft_json,status,version,updated_by,created_at,updated_at) VALUES (?,'org_tngo',?,'draft',1,?,?,?) ON CONFLICT(channel_id) DO NOTHING`).bind(channelId, draftJson, actor, now, now) : db.prepare(`UPDATE channel_public_profiles SET draft_json=?,version=version+1,updated_by=?,updated_at=? WHERE organization_id='org_tngo' AND channel_id=? AND version=?`).bind(draftJson, actor, now, channelId, expected);
+  const activeScope = "EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.id=? AND c.organization_id='org_tngo' AND c.channel_type=? AND w.status='active')";
+  const write = expected === 0 ? db.prepare(`INSERT INTO channel_public_profiles(channel_id,organization_id,draft_json,status,version,updated_by,created_at,updated_at) SELECT ?,'org_tngo',?,'draft',1,?,?,? WHERE ${activeScope} ON CONFLICT(channel_id) DO NOTHING`).bind(channelId, draftJson, actor, now, now, channelId, kind) : db.prepare(`UPDATE channel_public_profiles SET draft_json=?,version=version+1,updated_by=?,updated_at=? WHERE organization_id='org_tngo' AND channel_id=? AND version=? AND ${activeScope}`).bind(draftJson, actor, now, channelId, expected, channelId, kind);
   const audit = await channelAuditStatement(db, {
     actor, actorRole, channelId, request, action: "channel_public_profile.saved", entityType: "channel_public_profile", entityId: channelId, payload: {
       version: expected + 1
@@ -185,25 +191,27 @@ export async function saveBrandPublicProfile(channelId: string, actor: string, r
   const result = await db.batch([write, audit]);
   if (Number(result[0].meta.changes) !== 1)
     fail("PROFILE_VERSION_CONFLICT", "The profile changed. Refresh before saving.");
-  return getBrandPublicProfile(channelId);
+  return getBrandPublicProfile(channelId, kind);
 }
 export async function reviewBrandPublicProfile(slug: string, actor: string, request: Request, input: {
   expectedVersion?: unknown;
   action?: unknown;
   officialChannelDisclosure?: unknown;
-}) {
+}, kind: PublicProfileKind = "manufacturer") {
   if (!input || typeof input !== "object") fail("PROFILE_INVALID", "Send profile details.", 400);
   const expected = version(input.expectedVersion);
   if (input.action !== "publish" && input.action !== "withdraw")
     fail("PROFILE_ACTION_INVALID", "Choose publish or withdraw.", 400);
-  const channel = await channelBy("slug", slug);
+  const channel = await channelBy("slug", slug, kind);
   if (!channel)
-    fail("PROFILE_CHANNEL_NOT_FOUND", "Manufacturer workspace not found.", 404);
+    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
   const row = await profile(channel.id);
   if (!row || row.version !== expected)
     fail("PROFILE_VERSION_CONFLICT", "The profile changed. Refresh before reviewing.");
+  if (kind === "creator" && input.action === "publish" && channel.verificationStatus !== "verified")
+    fail("PROFILE_IDENTITY_APPROVAL_REQUIRED", "Verify the Creator identity before reviewing this public profile.");
   const refs = await identities(channel.id);
-  const draft = validateBrandProfileDraft(JSON.parse(row.draftJson));
+  const draft = validateBrandProfileDraft(JSON.parse(row.draftJson), kind);
   const existingDisclosure = refs.disclosures.find(d => d.kind === "official_channel_authorship");
   const suppliedDisclosure = input.officialChannelDisclosure === undefined ? existingDisclosure?.text : text(input.officialChannelDisclosure, 1, 600);
   let newDisclosure: Disclosure | null = null;
@@ -224,6 +232,11 @@ export async function reviewBrandPublicProfile(slug: string, actor: string, requ
   const db = getD1(), now = new Date().toISOString(), token = crypto.randomUUID(), published = input.action === "publish";
   // Recheck every reviewed identity inside the same write transaction, not only at preflight.
   const guards: string[] = [], binds: Array<string | number> = [];
+  if (kind === "creator") {
+    guards.push("EXISTS(SELECT 1 FROM channels WHERE organization_id='org_tngo' AND id=? AND verification_status='verified')");
+    binds.push(channel.id);
+  }
+  const ownerGuard = kind === "creator" ? " AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))" : "";
   for (const a of refs.artwork) {
     guards.push("EXISTS(SELECT 1 FROM channel_artwork_assets a JOIN media_assets m ON m.id=a.asset_id AND m.organization_id=a.organization_id WHERE a.organization_id='org_tngo' AND a.channel_id=? AND a.id=? AND a.asset_id=? AND a.version=? AND a.status=? AND m.kind='channel_artwork' AND m.status='ready' AND m.archive_provider='r2_owned' AND m.storage_key IS NOT NULL)");
     binds.push(channel.id, a.id, a.assetId, a.version, a.status);
@@ -234,8 +247,8 @@ export async function reviewBrandPublicProfile(slug: string, actor: string, requ
   }
   guards.push("(SELECT COUNT(*) FROM channel_relationship_disclosures d WHERE organization_id='org_tngo' AND channel_id=? AND status='active' AND version=(SELECT MAX(n.version) FROM channel_relationship_disclosures n WHERE n.organization_id=d.organization_id AND n.channel_id=d.channel_id AND n.disclosure_kind=d.disclosure_kind))=?");
   binds.push(channel.id, refs.disclosures.length);
-  const write = db.prepare(`UPDATE channel_public_profiles SET status=?,published_json=?,publication_token=?,published_by=?,published_at=?,version=version+1,updated_by=?,updated_at=? WHERE organization_id='org_tngo' AND channel_id=? AND version=? AND EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.id=channel_public_profiles.channel_id AND c.organization_id='org_tngo' AND c.version=? AND c.channel_type='manufacturer' AND w.status='active') ${published ? "AND " + guards.join(" AND ") : ""}`).bind(published ? "published" : "withdrawn", published ? JSON.stringify(snapshot) : row.publishedJson, token, actor, now, actor, now, channel.id, expected, channel.version, ...(published ? binds : []));
-  const activate = db.prepare(`UPDATE channels SET verification_status=CASE WHEN ?=1 THEN 'verified' ELSE verification_status END,publishing_status=?,version=version+1,updated_at=? WHERE organization_id='org_tngo' AND id=? AND version=? AND EXISTS(SELECT 1 FROM channel_public_profiles WHERE channel_id=channels.id AND organization_id=channels.organization_id AND publication_token=? AND version=?)`).bind(published ? 1 : 0, published ? "active" : "draft", now, channel.id, channel.version, token, expected + 1);
+  const write = db.prepare(`UPDATE channel_public_profiles SET status=?,published_json=?,publication_token=?,published_by=?,published_at=?,version=version+1,updated_by=?,updated_at=? WHERE organization_id='org_tngo' AND channel_id=? AND version=? AND EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.id=channel_public_profiles.channel_id AND c.organization_id='org_tngo' AND c.version=? AND c.channel_type=? AND w.status='active') ${ownerGuard} ${published ? "AND " + guards.join(" AND ") : ""}`).bind(published ? "published" : "withdrawn", published ? JSON.stringify(snapshot) : row.publishedJson, token, actor, now, actor, now, channel.id, expected, channel.version, kind, ...(kind === "creator" ? [actor] : []), ...(published ? binds : []));
+  const activate = db.prepare(`UPDATE channels SET verification_status=CASE WHEN ?=1 THEN 'verified' ELSE verification_status END,publishing_status=?,version=version+1,updated_at=? WHERE organization_id='org_tngo' AND id=? AND version=? AND EXISTS(SELECT 1 FROM channel_public_profiles WHERE channel_id=channels.id AND organization_id=channels.organization_id AND publication_token=? AND version=?)`).bind(published && kind === "manufacturer" ? 1 : 0, published ? "active" : "draft", now, channel.id, channel.version, token, expected + 1);
   const audit = await channelAuditStatement(db, {
     actor, actorRole: "owner", channelId: channel.id, request, action: published ? "channel_public_profile.published" : "channel_public_profile.withdrawn", entityType: "channel_public_profile", entityId: channel.id, payload: {
       version: expected + 1, publicationToken: token
@@ -246,7 +259,7 @@ export async function reviewBrandPublicProfile(slug: string, actor: string, requ
   const statements: D1PreparedStatement[] = [];
   if (newDisclosure && published) {
     const artGuards = refs.artwork.map(() => "EXISTS(SELECT 1 FROM channel_artwork_assets a JOIN media_assets m ON m.id=a.asset_id AND m.organization_id=a.organization_id WHERE a.organization_id='org_tngo' AND a.channel_id=? AND a.id=? AND a.asset_id=? AND a.version=? AND a.status=? AND m.kind='channel_artwork' AND m.status='ready' AND m.archive_provider='r2_owned' AND m.storage_key IS NOT NULL)").join(" AND ");
-    statements.push(db.prepare(`INSERT INTO channel_relationship_disclosures(id,organization_id,channel_id,disclosure_kind,disclosure_text,version,status,recorded_by,effective_from,created_at) SELECT ?,'org_tngo',?,'official_channel_authorship',?,?,'active',?,?,? WHERE EXISTS(SELECT 1 FROM channel_public_profiles WHERE organization_id='org_tngo' AND channel_id=? AND version=?) AND EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.id=? AND c.organization_id='org_tngo' AND c.version=? AND c.channel_type='manufacturer' AND w.status='active') AND ${artGuards || "1=1"}`).bind(newDisclosure.id, channel.id, newDisclosure.text, newDisclosure.version, actor, now, now, channel.id, expected, channel.id, channel.version, ...refs.artwork.flatMap(a => [channel.id, a.id, a.assetId, a.version, a.status])));
+    statements.push(db.prepare(`INSERT INTO channel_relationship_disclosures(id,organization_id,channel_id,disclosure_kind,disclosure_text,version,status,recorded_by,effective_from,created_at) SELECT ?,'org_tngo',?,'official_channel_authorship',?,?,'active',?,?,? WHERE EXISTS(SELECT 1 FROM channel_public_profiles WHERE organization_id='org_tngo' AND channel_id=? AND version=?) AND EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.id=? AND c.organization_id='org_tngo' AND c.version=? AND c.channel_type=? AND w.status='active') AND ${artGuards || "1=1"}`).bind(newDisclosure.id, channel.id, newDisclosure.text, newDisclosure.version, actor, now, now, channel.id, expected, channel.id, channel.version, kind, ...refs.artwork.flatMap(a => [channel.id, a.id, a.assetId, a.version, a.status])));
   }
   statements.push(write, activate, audit);
   statements.push(db.prepare(`SELECT json(CASE WHEN EXISTS(SELECT 1 FROM channel_public_profiles p JOIN channels c ON c.id=p.channel_id AND c.organization_id=p.organization_id WHERE p.organization_id='org_tngo' AND p.channel_id=? AND p.publication_token=? AND p.version=? AND c.version=?) THEN '{}' ELSE 'publication conflict' END)`).bind(channel.id, token, expected + 1, channel.version + 1));
@@ -259,12 +272,12 @@ export async function reviewBrandPublicProfile(slug: string, actor: string, requ
   }
   if (results.slice(0, -1).some(r => Number(r.meta.changes) !== 1))
     fail("PROFILE_VERSION_CONFLICT", "The profile or approved assets changed. Refresh before publishing.");
-  return getBrandPublicProfile(channel.id);
+  return getBrandPublicProfile(channel.id, kind);
 }
 function resolveSnapshot(channel: Channel, row: ProfileRow, refs: {
   artwork: Artwork[];
   disclosures: Disclosure[];
-}) {
+}, kind: PublicProfileKind = "manufacturer") {
   if (channel.verificationStatus !== "verified" || channel.publishingStatus !== "active" || row.status !== "published" || !row.publishedJson)
     return null;
   try {
@@ -275,7 +288,7 @@ function resolveSnapshot(channel: Channel, row: ProfileRow, refs: {
     // unavailable original bytes still fail closed. No working revision is inferred here.
     if (!snapshot.artwork.every(approved => refs.artwork.some(current => JSON.stringify(approved) === JSON.stringify(current))) || JSON.stringify(snapshot.disclosures) !== JSON.stringify(refs.disclosures))
       return null;
-    validateBrandProfileDraft(snapshot.draft);
+    validateBrandProfileDraft(snapshot.draft, kind);
     return {
       channel, snapshot
     };
@@ -284,24 +297,24 @@ function resolveSnapshot(channel: Channel, row: ProfileRow, refs: {
     return null;
   }
 }
-async function publishedIdentity(slug: string) {
-  const channel = await channelBy("slug", slug);
+async function publishedIdentity(slug: string, kind: PublicProfileKind = "manufacturer") {
+  const channel = await channelBy("slug", slug, kind);
   if (!channel)
     return null;
   const row = await profile(channel.id);
   if (!row)
     return null;
-  return resolveSnapshot(channel, row, await identities(channel.id, true));
+  return resolveSnapshot(channel, row, await identities(channel.id, true), kind);
 }
 function projectPublishedBrand({ channel, snapshot }: {
   channel: Channel;
   snapshot: Snapshot;
-}) {
+}, kind: PublicProfileKind = "manufacturer") {
   const art = (slot: string) => snapshot.artwork.find(a => a.slot === slot)!;
   const logoSlot = (slot: string) => snapshot.artwork.some(a => a.slot === slot) ? slot : "logo_on_light";
-  const url = (slot: string) => `/api/v1/brand-artwork/${encodeURIComponent(channel.slug)}/${slot}`;
+  const url = (slot: string) => `/api/v1/${kind === "creator" ? "creator" : "brand"}-artwork/${encodeURIComponent(channel.slug)}/${slot}`;
   return {
-    id: channel.id, slug: channel.slug, name: snapshot.name, description: snapshot.draft.description, websiteUrl: snapshot.draft.websiteUrl, updates: snapshot.draft.updates, userExperienceVideoIds: snapshot.draft.userExperienceVideoIds, verificationStatus: "verified" as const, publishingStatus: "active" as const, relationshipDisclosure: snapshot.disclosures.filter(d => d.kind !== "official_channel_authorship").map(d => d.text).join(" "), officialChannelDisclosure: snapshot.disclosures.find(d => d.kind === "official_channel_authorship")!.text, channelPath: `/brands/${channel.slug}`, hero: {
+    id: channel.id, slug: channel.slug, name: snapshot.name, description: snapshot.draft.description, websiteUrl: snapshot.draft.websiteUrl, updates: snapshot.draft.updates, userExperienceVideoIds: snapshot.draft.userExperienceVideoIds, verificationStatus: "verified" as const, publishingStatus: "active" as const, relationshipDisclosure: snapshot.disclosures.filter(d => d.kind !== "official_channel_authorship").map(d => d.text).join(" "), officialChannelDisclosure: snapshot.disclosures.find(d => d.kind === "official_channel_authorship")!.text, channelPath: `/${kind === "creator" ? "creators" : "brands"}/${channel.slug}`, hero: {
       image: url("channel_hero"), mobileImage: url("channel_hero_mobile"), alt: art("channel_hero").alt, position: "center"
     }, logo: {
       hero: url("logo_on_light"), card: url("logo_on_light"), compact: url(logoSlot("compact_mark")), alt: art("logo_on_light").alt, surface: "light" as const
@@ -310,9 +323,9 @@ function projectPublishedBrand({ channel, snapshot }: {
     }
   };
 }
-export async function getPublishedBrandProfile(slug: string) {
-  const resolved = await publishedIdentity(slug);
-  return resolved ? projectPublishedBrand(resolved) : null;
+export async function getPublishedBrandProfile(slug: string, kind: PublicProfileKind = "manufacturer") {
+  const resolved = await publishedIdentity(slug, kind);
+  return resolved ? projectPublishedBrand(resolved, kind) : null;
 }
 export async function getPublishedBrandProfiles() {
   const [rows, refs] = await Promise.all([
@@ -330,10 +343,10 @@ export async function getPublishedBrandProfiles() {
     return resolved ? [projectPublishedBrand(resolved)] : [];
   });
 }
-export async function getPublishedBrandArtwork(slug: string, slot: string) {
+export async function getPublishedBrandArtwork(slug: string, slot: string, kind: PublicProfileKind = "manufacturer") {
   if (!PUBLIC_BRAND_ARTWORK_SLOTS.some(s => s === slot))
     return null;
-  const resolved = await publishedIdentity(slug);
+  const resolved = await publishedIdentity(slug, kind);
   if (!resolved)
     return null;
   const art = resolved.snapshot.artwork.find(a => a.slot === slot);

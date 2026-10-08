@@ -86,7 +86,7 @@ export function pageTemplateWorkspaces(access: { brand: Principal | null; academ
       ? "Your profile is private. Your email, learning history and account details are not shown on public pages."
       : template.kind === "business" ? "The business page structure is prepared. Business publication and commerce are not open yet."
       : template.kind === "instructor" ? "Manage courses in Course Studio. New workshop bookings and merchandise are not open yet."
-      : template.kind === "creator" ? "Prepare and submit your work in Channel Studio. Public creator pages and merchandise are not open yet."
+      : template.kind === "creator" ? "Prepare your profile and submit your work in Channel Studio. Public profiles require identity and owner review; submitted films stay private until separately released."
       : "Channel identity and media use the existing approval process. Selecting a template does not publish content or change your plan." };
   });
 }
