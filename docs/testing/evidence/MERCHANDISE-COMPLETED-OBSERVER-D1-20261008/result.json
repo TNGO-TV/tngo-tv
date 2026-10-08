@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "runtime": "Installed Miniflare/workerd local D1",
+  "source": {
+    "head": "6fcad55521a6e9a9df46b21ca86acb183667bff2",
+    "files": {
+      "lib/server/merchandise-refund-completed-observer.ts": "5288f14e6943f84f0c4c17cf9a8f6115aae5634fed2832b280fc84c3305a5b00",
+      "lib/server/merchandise-refund-finalized-source.ts": "cf30850ba2560904e8251088b8480be6f59bdbdae717179c6249c981cfa1f1b5",
+      "lib/server/merchandise-refund-local-source.ts": "d313f17412924c469b748de3ae9286e256fdf113c4a5ce4f7eb848ffdeac7429",
+      "lib/server/merchandise-refund-accounting-receipt.ts": "028a5c4221ca815229c8df42621dcd992cffbb7f746f893da71633a0358e61cf",
+      "scripts/acceptance/merchandise-completed-observer-d1.mjs": "8e7be5010bf959de3a2df9953e038e9c017411c844fa89d4dfdb6a0fb15c4b9f"
+    }
+  },
+  "passed": 10,
+  "checks": [
+    {
+      "id": "LOST_LEASE",
+      "passed": true,
+      "detail": "Lost local acknowledgement recovers exact paired commit with one provider observation"
+    },
+    {
+      "id": "LOST_RESULT",
+      "passed": true,
+      "detail": "Lost local acknowledgement recovers exact paired commit with one provider observation"
+    },
+    {
+      "id": "DROP_ORDER",
+      "passed": true,
+      "detail": "Omitted result receipt rolls parent/provider/dispute changes back while preserving committed lease"
+    },
+    {
+      "id": "DROP_PROVIDER_AUDIT",
+      "passed": true,
+      "detail": "Omitted result receipt rolls parent/provider/dispute changes back while preserving committed lease"
+    },
+    {
+      "id": "DROP_PROVIDER_OUTBOX",
+      "passed": true,
+      "detail": "Omitted result receipt rolls parent/provider/dispute changes back while preserving committed lease"
+    },
+    {
+      "id": "REVOKE_MAPPING",
+      "passed": true,
+      "detail": "Mapping revoked during synthetic provider observation blocks result save and disclosure"
+    },
+    {
+      "id": "SEQUENTIAL_FAILURE",
+      "passed": true,
+      "detail": "Earlier refund late failure after partial/partial/full completion preserves accounting and holds all related completions"
+    },
+    {
+      "id": "PENDING_RECOVERY",
+      "passed": true,
+      "detail": "Unknown read retains hold, active retry makes no read, explicit expired recovery observes same exact saved refund"
+    },
+    {
+      "id": "DISPUTE_HOLD",
+      "passed": true,
+      "detail": "Observed dispute creates exact order receipt without monetary changes; later false flag does not clear hold"
+    },
+    {
+      "id": "MISSING_COMPLETION",
+      "passed": true,
+      "detail": "Missing independent completion receipt blocks lease and provider observation"
+    }
+  ],
+  "provider": "synthetic facts; no provider network",
+  "native": "synthetic lifecycle fixture; no native effects",
+  "productionAccess": false
+}

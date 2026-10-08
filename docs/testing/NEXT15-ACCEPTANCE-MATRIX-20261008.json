@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T23:10:49.967840+00:00",
+  "updatedAt": "2026-10-08T23:34:50.299693+00:00",
   "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -787,16 +787,16 @@
         "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
-      "currentIncrement": "Historical completed accounting, atomic finalization, owner UI/HTTP, exact saved-refund GET-only observation, durable dispute/failed/pending holds and server-derived explicit expired-lease recovery are integrated. Actual owner browser acceptance passed12; focused corrected composition50 and latest owner contract9 pass.",
+      "currentIncrement": "Historical completed accounting, atomic finalization, owner UI/HTTP, saved-refund GET-only observation, durable dispute/failed/pending holds and explicit server-eligible lease recovery are integrated and verified in full canonical, actual D1 and isolated browser runs.",
       "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008; docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-SOURCES-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-RUNTIME-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json; docs/testing/evidence/COMMAND-CREDIT-TRANSPORT-20261008; docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json; docs/testing/evidence/COMMAND-COMPLETED-REFUNDS-20261008/STATUS.md",
-      "checks": "Latest full-green remains d015a16b:3408 pass,1 expected Linux skip,0 fail and types/lint/build pass. Later b38170e3 full run:3510 pass,3 shared-fixture duplicate-binding failures,1 expected skip; all source stages passed. Corrected focused50 pass; latest owner contract9 pass; extended actual React/protected-runtime/SQLite browser12 pass. Final canonical run and prepared actual D1 observer10 cases await shared-run release.",
+      "checks": "Canonical6fcad555:3516pass/1expectedLinuxskip/0fail; identity/types/lint/build and69isolatedmigrations pass. Actual D1 completed observer10pass, historicalD1 previously7pass, owner browser12pass; synthetic boundaries labeled. Failed attempts retained separately.",
       "status": "Reviewed checkout runtime and guarded native refund primitive integrated; original complete ecommerce acceptance remains open.",
-      "open": "Final combined verification of completed-history/observer/owner UI composition is queued after the shared QA slot. Actual D1 observer acceptance is prepared but unexecuted. Configured tenant/provider execution and complete customer acceptance remain unestablished; browser provider/native/accounting-source and Clerk boundaries are synthetic.",
+      "open": "Configured isolated tenant/provider execution and complete customer acceptance remain unestablished. Completed history, finalization, owner UI and recovery are integrated and verified; browser provider/native/accounting-source and Clerk boundaries remain synthetic.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Command + Templates + Commerce + Media",
-        "gap": "Final combined verification of completed-history/observer/owner UI composition is queued after the shared QA slot. Actual D1 observer acceptance is prepared but unexecuted. Configured tenant/provider execution and complete customer acceptance remain unestablished; browser provider/native/accounting-source and Clerk boundaries are synthetic.",
-        "nextStep": "Run the prepared actual D1 observer cases and final capped canonical check, preserve native/provider deployment boundaries, then collect configured isolated tenant/customer evidence."
+        "gap": "Configured isolated tenant/provider execution and complete customer acceptance remain unestablished. Completed history, finalization, owner UI and recovery are integrated and verified; browser provider/native/accounting-source and Clerk boundaries remain synthetic.",
+        "nextStep": "Use the verified isolated target and existing authorized access when its audit/scope is supplied to collect configured tenant/provider and full customer evidence; preserve production boundaries."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -885,7 +885,7 @@
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json",
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-COMPLETED-REFUNDS-20261008/verification.json",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."

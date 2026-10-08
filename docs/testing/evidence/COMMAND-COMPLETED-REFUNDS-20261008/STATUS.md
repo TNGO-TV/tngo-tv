@@ -36,3 +36,11 @@ The successful browser used the runtime/UI/source bytes recorded in browser-sour
 At d2ef6fd863d2194b477c156a3f72b2d3fdf24d45, Site identity and type-check passed. Lint stopped on one unescaped JSX apostrophe (80 pre-existing warnings); production build and tests did not run in this attempt. The render-identical escape correction is committed at 25c911d1 and passes scoped ESLint. This is not a canonical full pass. The failed log and exact staged outcomes are preserved in bounded-attempt.json. The bounded heavy slot is free; no second canonical invocation or D1/browser batch was launched.
 
 The Odoo test-copy account operation is paused by its owner because its no-additional-charge condition is not confirmed. No copy identity, neutralization or execution scope is assumed. Source and synthetic test plans remain prepared; no duplicate database, subscription, key, email, payment or job activation occurred.
+
+## Final verified integration
+
+Canonical verification at 6fcad55521a6e9a9df46b21ca86acb183667bff2 passed Site identity, type-check, lint and production build, with 3,516 passing tests, one expected Linux skip and zero failures. The supported two-worker suite completed in 298,606 ms. The earlier failed attempts remain archived above and are not relabeled.
+
+All ten actual Miniflare/workerd D1 completed-observer checks also passed at that exact revision: lost lease/result acknowledgements, missing order/provider receipts with full rollback, mapping revocation, sequential completed late failure, active/expired lease recovery, retained dispute hold and missing completion-pair rejection. The D1 runtime was disposed. Provider facts and native fixture setup were synthetic; no provider/native or production effects occurred.
+
+Original technical acceptance remains 8/15 and all original criteria are unchanged. The newly confirmed Enterprise copy exists; account activation/expiry, neutralization audit and supported existing access scope remain owned by the parent account task. These full source/D1 checks do not prove that Enterprise or real provider execution occurred. No deployment, credential/access changes, domain changes or production mutations were performed.

@@ -368,8 +368,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Command + Templates + Commerce + Media",
-        "gap": "Final combined verification of completed-history/observer/owner UI composition is queued after the shared QA slot. Actual D1 observer acceptance is prepared but unexecuted. Configured tenant/provider execution and complete customer acceptance remain unestablished; browser provider/native/accounting-source and Clerk boundaries are synthetic.",
-        "nextStep": "Run the prepared actual D1 observer cases and final capped canonical check, preserve native/provider deployment boundaries, then collect configured isolated tenant/customer evidence."
+        "gap": "Configured isolated tenant/provider execution and complete customer acceptance remain unestablished. Completed history, finalization, owner UI and recovery are integrated and verified; browser provider/native/accounting-source and Clerk boundaries remain synthetic.",
+        "nextStep": "Use the verified isolated target and existing authorized access when its audit/scope is supplied to collect configured tenant/provider and full customer evidence; preserve production boundaries."
       }
     },
     {
@@ -413,5 +413,5 @@
   "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json",
   "updatedAt": "2026-10-08T22:28:59.997497+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md",
-  "latestIncrementEvidence": "docs/testing/evidence/COMMAND-COMPLETED-REFUNDS-20261008/STATUS.md"
+  "latestIncrementEvidence": "docs/testing/evidence/COMMAND-COMPLETED-REFUNDS-20261008/verification.json"
 }
