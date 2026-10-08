@@ -1,5 +1,17 @@
 # TNGO TV development
 
+## Current owner direction - 8 October 2026
+
+The owner's current instruction is to complete the existing approved build, checkpoint and continue. Complete the original feature acceptance criteria; do not treat an arbitrary lane boundary or a checkpoint as a reason to stop. Routine implementation, tests, fixes and integration are already authorized. Do not ask the owner to repeat permission. Tool-enforced authorization remains in force; do not bypass an actual rejection.
+
+TNGO Command (chat 01a0d5d8-1054-7e53-aa75-11d9b2421801) owns current integration and release. Current next15 development uses the assigned isolated VPS worktrees under /srv/ammosync/workspaces/tngo-next15-*-20261008. Shared-file and migration ownership coordinates concurrent edits; it does not reduce the agreed feature scope. Implementation owners report dependencies and continue independent work, with Command integrating shared changes.
+
+Production currently runs on the existing Cloudflare Worker at https://tngo.tv. The existing owner-private testing Site is appgprj_6ac6f3364178819182c81e6acd9dc067. The legacy Site identity in this repository is preserved for source compatibility; the older tngotv.com association is not evidence of the current production origin. Never deploy generated placeholder bindings or copy production secrets into testing.
+
+Use VPS-only source, builds, tests and backups. Preserve the approved design and existing application, actual tenant isolation, review/publication controls and test-only payments. Do not invent unselected tariffs or count scaffolding as completion. Record implemented, tested, integrated and deployed states separately. No unfinished next15 change is a production release.
+
+This current direction supersedes the historical requirement below to stop after each checkpoint and move into a new chat, and supersedes its outdated task IDs/workspace assignments. Keep historical decisions for context; do not start replacement tasks or duplicate the existing build.
+
 Continue this existing application; do not scaffold a replacement Site.
 
 - Site ID: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5`.

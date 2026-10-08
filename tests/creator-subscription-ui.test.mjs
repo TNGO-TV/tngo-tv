@@ -49,7 +49,7 @@ test("billing renders actual refund and subscription values without claiming pos
  const html=renderToStaticMarkup(h.render());
  assert.match(html,/\$100\.00 USD \/ month/);assert.match(html,/Partially refunded/);assert.match(html,/Refunded: \$25\.00/);
  assert.match(html,/Instructor accounts have no monthly fee/);assert.match(html,/rates are not configured/);
- assert.match(html,/Odoo invoices and account balances are not connected/);assert.doesNotMatch(html,/No recurring subscription is active/);
+ assert.match(html,/Verified Odoo invoice observations appear below when linked/);assert.doesNotMatch(html,/No recurring subscription is active/);
  h.cleanup();
 });
 test("recurring checkout requires explicit consent and sends no caller-controlled price or account",async()=>{

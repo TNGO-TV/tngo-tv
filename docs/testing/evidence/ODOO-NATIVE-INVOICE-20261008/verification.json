@@ -1,0 +1,66 @@
+{
+  "createdAt": "2026-10-08T09:00:44.494512+00:00",
+  "sourceParent": "cc87ee4f1797b79b0b917b6632ed53c09261da8b",
+  "scope": "Exact Creator source/native invoice read linkage, immutable audit/outbox receipts, native billing history and booking adapter composition",
+  "tests": {
+    "command": "node --test tests/odoo-native-invoices.integration.test.mjs tests/odoo-native-commerce-bookings.integration.test.mjs tests/creator-subscription.integration.test.mjs tests/creator-subscription-ui.test.mjs tests/instructor-bookings.integration.test.mjs",
+    "passed": 82,
+    "failed": 0,
+    "skipped": 0
+  },
+  "typecheck": {
+    "command": "tsc --noEmit --incremental false",
+    "exitCode": 0
+  },
+  "targetedLint": {
+    "exitCode": 0
+  },
+  "productionBuild": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "host": "VPS"
+  },
+  "browser": {
+    "nativeInvoiceJourneys": 5,
+    "existingCreatorBillingJourneys": 11,
+    "failed": 0,
+    "nativeWidths": [
+      1440,
+      768,
+      390,
+      320
+    ],
+    "externalBrowserRequests": 0,
+    "overflow": false,
+    "pageErrors": 0,
+    "provenance": "Actual pages, React subscription UI, native read adapter, protected handlers and migrated SQLite; synthetic Odoo/Stripe/account/header/outage transport"
+  },
+  "nativeAudit": {
+    "readOnly": true,
+    "endpointHost": "tngo-tv.odoo.com",
+    "version": "20.0",
+    "companyId": 1,
+    "websiteId": 1,
+    "modelMetadataOnly": [
+      "account.move",
+      "account.move.line",
+      "res.currency",
+      "product.product"
+    ],
+    "schemaSha256": "7a3a7ea23c56000a21b119fc3cf2cf8098195e66d9ae0ddc79d5ab154bdd8396"
+  },
+  "newMigrations": 0,
+  "schemaJournalNavigationEdits": false,
+  "productionWrites": 0,
+  "credentialChanges": 0,
+  "notCovered": [
+    "Real native invoice records or live account browser acceptance",
+    "Native invoice/credit creation, posting or payment registration",
+    "Production transport or mapping-store activation",
+    "Invoice downloads and account balances",
+    "Generic tax, multi-line or non-USD invoice accounting",
+    "Atomic Appointment reservation and remote cancellation",
+    "Personhood verification"
+  ],
+  "fullSuite": "Root owns combined verification after integrating shared schema/journal. Targeted changed code and related financial/booking journeys verified here."
+}
