@@ -1,4 +1,5 @@
 import test from "node:test";
+import {spawnSync} from "node:child_process";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {validateAcceptance,validateCheckpointReceipt} from "../scripts/lib/checkpoint-schema.mjs";
@@ -31,4 +32,13 @@ test("receipt rejects missing restore proof, null fields, failed/incomplete test
  for(const mutate of [v=>v.source=null,v=>v.source.bareRestoreFsck="unknown",v=>v.canonical.tests.fail=1,v=>v.canonical.tests.tests=12,v=>v.canonical.tests.pass="10",v=>v.coverageExclusions=[],v=>v.dirtyInventory=null,v=>v.technicalAcceptance=null,v=>v.canonical.sourceRevision="f".repeat(40)]){
   const value=receipt();mutate(value);assert.throws(()=>validateCheckpointReceipt(value,acceptance),/CHECKPOINT_SCHEMA/);
  }
+});
+
+test("writer CLI rejects explicit null receipt and malformed root rather than returning acceptance success",()=>{
+ for(const input of [null,[],{matrix:baseline,baseline,receipt:null}]){
+  const result=spawnSync(process.execPath,["scripts/lib/checkpoint-schema.mjs"],{input:JSON.stringify(input),encoding:"utf8"});
+  assert.equal(result.status,1);assert.equal(result.stdout,"");assert.match(result.stderr,/CHECKPOINT_SCHEMA/);
+ }
+ const accepted=spawnSync(process.execPath,["scripts/lib/checkpoint-schema.mjs"],{input:JSON.stringify({matrix:baseline,baseline}),encoding:"utf8"});
+ assert.equal(accepted.status,0);assert.equal(JSON.parse(accepted.stdout).count,8);
 });
