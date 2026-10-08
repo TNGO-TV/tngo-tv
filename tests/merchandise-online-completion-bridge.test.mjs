@@ -68,3 +68,10 @@ test("ambiguous native reply is not retried and secrets cannot enter recording D
   const f=fixture();f.result=value;await assert.rejects(f.record(f.input,"pi_synthetic"));assert.equal(runs(f).length,1);
  }
 });
+
+
+test("completion rejects the integrated verifier's returned dispute flag before native recording",async()=>{
+ const variant=await load("lib/server/odoo-online-merchandise-completion.ts",{...policy,...checkout,...processing,...proof,verifyMerchandiseStripePayment:async()=>({disputed:true})});
+ const f=fixture(),record=variant.createOdooOnlineCompletionBridge(f.rpc,config,f.stripeRead,binding);
+ await assert.rejects(record(f.input,"pi_synthetic"),error=>error.code==="NATIVE_CHECKOUT_RECORDING_UNVERIFIED");assert.equal(runs(f).length,0);
+});
