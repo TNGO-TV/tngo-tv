@@ -12,14 +12,14 @@ Canonical isolated technical acceptance:7/15 (2,3,4,6,7,11,13). Original criteri
 | 6. Complete the shared Business page | accepted | None in original technical criteria. |
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
 | 8. Finish Odoo record ownership and reliable backend synchronisation | open | Remaining app-record adapters and actual configured bridge roundtrip. |
-| 9. Implement18% gross-revenue accounting across every revenue stream | open | Merchandise refresh rejects a verified disputed charge and leaves its prior paid allocation without a hold. Reproduced against267c6c5; Task9 remains open. |
+| 9. Implement18% gross-revenue accounting across every revenue stream | open | Independent review of the merchandise dispute correction and unchanged full-revenue criteria is pending;233 tests/eight browser passes do not themselves close Task9. |
 | 10. Implement Creator’s$100 monthly subscription and invoices | open | Native provisioning, invoice creation/posting and final protected route composition remain incomplete. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
 | 12. Complete merchandise ecommerce and isolated customer billing | open | Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains. |
 | 13. Complete Flares and approved advertising workflows | accepted | None in original technical criteria. |
 | 14. Enforce independent original retention on every upload path | open | Authenticated capture listener/control transport/provider adapter, historical provider-only original recovery and actual selected-provider restore remain. |
-| 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | No actual regional measurements or selected-provider activation evidence yet. |
+| 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred. |
 
-[Latest combined verification](evidence/ADVERTISING-CAPTURE-COMBINED-20261008/README.md):2105passed,9skipped,0failed;63migrations. Eight of the skipped Linux filesystem cases were subsequently exercised in trusted non-live private storage; one unsupported-platform test is inapplicable on Linux. Catalog supplement3/3 and CRM6/7 with1platformskip are preserved separately, not added as a duplicate test total.
+[Latest combined verification](evidence/MERCHANDISE-DISPUTE-FIX-20261008/README.md):2142 passed,1 unsupported-platform skip,0 failed; type/lint/build passed at4d36386. Existing63-migration preservation evidence remains unchanged. Task9 correction is verified but independent full-task acceptance is pending.
 
 Existing lanes continue. Academy homepage/category redesign remains held.

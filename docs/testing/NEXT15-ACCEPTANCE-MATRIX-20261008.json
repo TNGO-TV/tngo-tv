@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-10-08T13:31:27.235996+00:00",
-  "note": "Canonical isolated technical acceptance:6/15 (shared controls2, Brand3, Creator4, Business6, Personal7 and Instructor accounting11). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
+  "updatedAt": "2026-10-08T13:53:39.733541+00:00",
+  "note": "Canonical isolated technical acceptance:7/15 (shared controls2, Brand3, Creator4, Business6, Personal7, Instructor accounting11 and advertising13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
     "reserved": {
@@ -16,7 +16,8 @@
       "0059": "Merchandise shipping (Templates)",
       "0060": "Advertising review-bound native accounting (Commerce)",
       "0061": "Native paid booking accounting (Commerce)",
-      "0062": "Media broadcast capture sessions and immutable segment receipts (assigned; not yet integrated)"
+      "0062": "Media broadcast capture sessions and immutable segment receipts (integrated and rehearsed)",
+      "0063": "Native booking reservation/cancellation operation journal (Templates candidate; Command owns schema/journal/rehearsal)"
     },
     "journal": "Command integrates in sequence; no lane applies production migrations"
   },
@@ -627,7 +628,7 @@
       "evidence": "ODOO-LIVE-CAPABILITIES-20261008; cf23886 integrated5f8ad6d;3015d39 integrateda1e0098; evidence/ODOO-READ-TRANSPORT-20261008.",
       "checks": "CRM336pass/1platformskip and10 roundtrips; read transport10 bounded request/response tests with actual invoice/booking adapters. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; reliable CRM integration tested in isolation.",
-      "open": "Remaining record adapters, bridge transport configuration and actual production roundtrip acceptance.",
+      "open": "Remaining record adapters, protected bridge composition and complete isolated configured roundtrip acceptance. Production activation is recorded separately.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media + Commerce + Command",
@@ -646,16 +647,16 @@
         "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
         "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass."
       ],
-      "currentIncrement": "Academy cumulative partial refunds, historical source compatibility and downstream Odoo projection holds are implemented and independently verified. Five actual revenue adapters are identified; merchandise dispute hold remains incomplete.",
-      "evidence": "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008",
-      "checks": "fd663bb/5fe39c7 Academy corrections; independent actual-source after-review3/3. Combined267c6c5:2105pass9skip0fail; type/lint/build pass.",
-      "status": "Open: exact merchandise dispute function remains.",
-      "open": "Merchandise refresh rejects a verified disputed charge and leaves its prior paid allocation without a hold. Reproduced against267c6c5; Task9 remains open.",
+      "currentIncrement": "Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds and downstream Odoo holds remain verified.",
+      "evidence": "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008",
+      "checks": "4d36386:233 merchandise checks,8 actual-component/API/SQLite browser scenarios; canonical2142pass1platformskip0fail, type/lint/build pass.",
+      "status": "Correction integrated and verified; independent full original-criterion assessment pending.",
+      "open": "Independent review of the merchandise dispute correction and unchanged full-revenue criteria is pending;233 tests/eight browser passes do not themselves close Task9.",
       "originalTaskClosed": false,
       "remainingWork": {
-        "owner": "Command",
-        "nextStep": "Implement and verify merchandise dispute open/clear/reopen/partial-refund holds across native proof, durable receipts and customer projection.",
-        "gap": "Merchandise refresh rejects a verified disputed charge and leaves its prior paid allocation without a hold. Reproduced against267c6c5; Task9 remains open."
+        "owner": "Commerce independent review + Command integration",
+        "nextStep": "Rerun the frozen dispute scenario and explicitly assess the unchanged criteria across course,Creator subscription,merchandise including books,booking and advertising adapters.",
+        "gap": "Independent review of the merchandise dispute correction and unchanged full-revenue criteria is pending;233 tests/eight browser passes do not themselves close Task9."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false,
@@ -668,7 +669,7 @@
         {
           "criterion": "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
           "answer": "NO",
-          "evidence": "Academy partial-refund defect fixed; merchandise dispute refresh still rejects and leaves old paid allocation without held state."
+          "evidence": "Not yet accepted:4d36386 corrects the reproduced merchandise hold failure with233 merchandise and8 browser checks. Independent original-criterion review remains pending; this is not a claim that the old failure persists."
         },
         {
           "criterion": "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass.",
@@ -686,7 +687,7 @@
         "Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.",
         "No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile."
       ],
-      "currentIncrement": "Existing Creator subscription lifecycle and private invoice UI are retained. Actual20 binary envelope correction is being verified; Commerce owns native invoice provisioning/creation/posting next.",
+      "currentIncrement": "Creator private invoice retrieval now supports actual Odoo20 Binary envelopes (ce66832). Native provisioning/create/post action and protected transport are in the Commerce lane, with synthetic actual Odoo20 posting/concurrency acceptance reported; not integrated yet.",
       "evidence": "8405087 integratedabaa19d; evidence/ODOO-NATIVE-INVOICE-20261008; earlier subscription lifecycle evidence.",
       "checks": "82 native invoice tests,5 invoice browser journeys and11 existing billing journeys; bounded native read transport tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Synthetic lifecycle and native invoice linkage integrated; actual provider acceptance separate.",
@@ -694,7 +695,7 @@
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Complete actual20 PDF correction, then implement/test idempotent scoped native invoice create/post actions with lost-ack and concurrency recovery.",
+        "nextStep": "Complete/freeze the scoped native create/post action and protected transport, then integrate application routes and independently verify the original lifecycle criteria.",
         "gap": "Native provisioning, invoice creation/posting and final protected route composition remain incomplete."
       },
       "technicalStatus": "open",
@@ -781,8 +782,8 @@
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
       "currentIncrement": "Supported Online20 XML action and exact JSON2 adapter are integrated; isolated actual20 native import/safe_eval,18 native checks,7 authenticated JSON2 journeys and real PostgreSQL contention passed.",
-      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.",
-      "checks": "Shipping6 actual browser journeys,10 offline actual-addon-method checks,110 focused merchandise tests in lane; combined60-migration preservation rehearsal passes. No real Odoo/Postgres lock or native installation acceptance claimed.",
+      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008",
+      "checks": "Supported Online20 import/safe_eval18 native checks,7 authenticated JSON2 journeys and real PostgreSQL contention passed in the isolated pinned runtime. Integrated merchandise4d36386 passes233 service tests and8 actual browser scenarios; full ecommerce execution remains incomplete.",
       "status": "Cart and native order observation increment integrated and reviewed; complete ecommerce task continues.",
       "open": "Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains.",
       "originalTaskClosed": false,
@@ -866,19 +867,19 @@
       "currentIncrement": "Cloudflare/Mux/Bunny/AWS contracts and finite regional acceptance plan; pure non-executing Mux adapter implemented.",
       "evidence": "docs/testing/NEXT15-VIDEO-PROVIDERS-20261008.md; lib/domain/video-providers.ts; lib/server/video-provider-adapters.ts; lib/server/mux-ingest-plan.ts.",
       "checks": "Contract fixtures and researched tradeoffs only; no actual regional/provider acceptance results.",
-      "status": "Blocked on provider decisions for activation; adapter work continues.",
-      "open": "Owner provider/terms decisions and actual measured North America plus early Asia and selected-market execution.",
+      "status": "In progress; existing approved Cloudflare/R2 foundation and provider evaluation retained.",
+      "open": "Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media + Command",
         "nextStep": "Continue provider-neutral adapter/probe implementation and execute documented regional checks when a selected provider is configured.",
-        "gap": "No actual regional measurements or selected-provider activation evidence yet."
+        "gap": "Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/ADVERTISING-CAPTURE-COMBINED-20261008/README.md",
+  "verificationCheckpoint": "docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008/README.md",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."

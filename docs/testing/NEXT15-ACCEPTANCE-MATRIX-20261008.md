@@ -12,13 +12,13 @@ Canonical isolated technical acceptance:7/15 (2,3,4,6,7,11,13). Original criteri
 | 6. Complete the shared Business page | accepted | None in original technical criteria. |
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
 | 8. Finish Odoo record ownership and reliable backend synchronisation | open | Remaining app-record adapters and actual configured bridge roundtrip. |
-| 9. Implement18% gross-revenue accounting across every revenue stream | open | Merchandise refresh rejects a verified disputed charge and leaves its prior paid allocation without a hold. Reproduced against267c6c5; Task9 remains open. |
+| 9. Implement18% gross-revenue accounting across every revenue stream | open | Independent review of the merchandise dispute correction and unchanged full-revenue criteria is pending;233 tests/eight browser passes do not themselves close Task9. |
 | 10. Implement Creator’s$100 monthly subscription and invoices | open | Native provisioning, invoice creation/posting and final protected route composition remain incomplete. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
 | 12. Complete merchandise ecommerce and isolated customer billing | open | Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains. |
 | 13. Complete Flares and approved advertising workflows | accepted | None in original technical criteria. |
 | 14. Enforce independent original retention on every upload path | open | Authenticated capture listener/control transport/provider adapter, historical provider-only original recovery and actual selected-provider restore remain. |
-| 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | No actual regional measurements or selected-provider activation evidence yet. |
+| 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred. |
 
 ## Original criterion assessments
 
@@ -88,11 +88,15 @@ Private Personal editing, explicit verification/privacy controls, account-switch
 
 ### 9. Implement18% gross-revenue accounting across every revenue stream
 
-1. Integer minor-unit policy applies18% to the full approved gross basis for every revenue category without pre-deducting provider fees. **YES**
-2. Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters. **NO**
-3. Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass. **YES**
+1. Integer minor-unit policy applies18% to the full approved gross basis for every revenue category without pre-deducting provider fees.
+2. Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.
+3. Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass.
 
-Academy cumulative partial refunds, historical source compatibility and downstream Odoo projection holds are implemented and independently verified. Five actual revenue adapters are identified; merchandise dispute hold remains incomplete.
+Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds and downstream Odoo holds remain verified.
+
+- YES: Shared integer remaining-gross18% policy is exercised by course,Creator subscription,merchandise including books,booking andadvertising adapters.
+- NO: Not yet accepted:4d36386 corrects the reproduced merchandise hold failure with233 merchandise and8 browser checks. Independent original-criterion review remains pending; this is not a claim that the old failure persists.
+- YES: Current adapter tests cover conservation,replay,current account/company and explicit native currency/tax/provider proof; generic publication/other enums are not separate adapters.
 
 ### 10. Implement Creator’s$100 monthly subscription and invoices
 
@@ -100,7 +104,7 @@ Academy cumulative partial refunds, historical source compatibility and downstre
 2. Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.
 3. No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile.
 
-Existing Creator subscription lifecycle and private invoice UI are retained. Actual20 binary envelope correction is being verified; Commerce owns native invoice provisioning/creation/posting next.
+Creator private invoice retrieval now supports actual Odoo20 Binary envelopes (ce66832). Native provisioning/create/post action and protected transport are in the Commerce lane, with synthetic actual Odoo20 posting/concurrency acceptance reported; not integrated yet.
 
 ### 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed
 
@@ -120,11 +124,15 @@ Supported Online20 XML action and exact JSON2 adapter are integrated; isolated a
 
 ### 13. Complete Flares and approved advertising workflows
 
-1. Reusable approved Flares/ad placements with actual draft/edit/rights/review/release/withdraw lifecycle and bounded placements. **YES**
-2. Only explicit reviewed campaign/media revisions can display or dispatch; sponsor disclosures and tenant permissions preserved. **YES**
-3. Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends. **YES**
+1. Reusable approved Flares/ad placements with actual draft/edit/rights/review/release/withdraw lifecycle and bounded placements.
+2. Only explicit reviewed campaign/media revisions can display or dispatch; sponsor disclosures and tenant permissions preserved.
+3. Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends.
 
 Original Flares/advertising lifecycle and reviewed publication criteria plus actual owner/sponsor/internal payment routes are satisfied. Independent review answers YES to all three unchanged criteria.
+
+- YES: Reusable approved Flares/ad placements with actual draft/edit/rights/review/release/withdraw lifecycle and bounded placements.
+- YES: Only explicit reviewed campaign/media revisions can display or dispatch; sponsor disclosures and tenant permissions preserved.
+- YES: Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends.
 
 ### 14. Enforce independent original retention on every upload path
 
@@ -141,8 +149,3 @@ Original byte spool, current-event capture coordinator0062 and supervised Python
 3. Measured playback/latency/error evidence in North America plus early Asia and other chosen markets, with honest distinction between fixture tests and real regional probes; migration/fallback/recovery verified.
 
 Cloudflare/Mux/Bunny/AWS contracts and finite regional acceptance plan; pure non-executing Mux adapter implemented.
-
-
-[Latest combined verification](evidence/ADVERTISING-CAPTURE-COMBINED-20261008/README.md):2105passed,9skipped,0failed;63migrations. Eight of the skipped Linux filesystem cases were subsequently exercised in trusted non-live private storage; one unsupported-platform test is inapplicable on Linux. Catalog supplement3/3 and CRM6/7 with1platformskip are preserved separately, not added as a duplicate test total.
-
-Existing lanes continue. Academy homepage/category redesign remains held.

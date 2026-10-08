@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-08T13:31:27.235996+00:00",
+  "recordedAt": "2026-10-08T13:53:39.733541+00:00",
   "definition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
   "acceptedCount": 7,
   "total": 15,
@@ -273,10 +273,42 @@
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Command",
-        "nextStep": "Implement and verify merchandise dispute open/clear/reopen/partial-refund holds across native proof, durable receipts and customer projection.",
-        "gap": "Merchandise refresh rejects a verified disputed charge and leaves its prior paid allocation without a hold. Reproduced against267c6c5; Task9 remains open."
-      }
+        "owner": "Commerce independent review + Command integration",
+        "nextStep": "Rerun the frozen dispute scenario and explicitly assess the unchanged criteria across course,Creator subscription,merchandise including books,booking and advertising adapters.",
+        "gap": "Independent review of the merchandise dispute correction and unchanged full-revenue criteria is pending;233 tests/eight browser passes do not themselves close Task9."
+      },
+      "criteria": [
+        {
+          "criterion": "Integer minor-unit policy applies18% to the full approved gross basis for every revenue category without pre-deducting provider fees.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Shared integer remaining-gross18% policy is exercised by course,Creator subscription,merchandise including books,booking andadvertising adapters.",
+          "evidence": [
+            "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008"
+          ],
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
+          "answer": "NO",
+          "accepted": false,
+          "reason": "Not yet accepted:4d36386 corrects the reproduced merchandise hold failure with233 merchandise and8 browser checks. Independent original-criterion review remains pending; this is not a claim that the old failure persists.",
+          "evidence": [
+            "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008"
+          ],
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Current adapter tests cover conservation,replay,current account/company and explicit native currency/tax/provider proof; generic publication/other enums are not separate adapters.",
+          "evidence": [
+            "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008"
+          ],
+          "failedFunctions": []
+        }
+      ]
     },
     {
       "id": 10,
@@ -286,7 +318,7 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Complete actual20 PDF correction, then implement/test idempotent scoped native invoice create/post actions with lost-ack and concurrency recovery.",
+        "nextStep": "Complete/freeze the scoped native create/post action and protected transport, then integrate application routes and independently verify the original lifecycle criteria.",
         "gap": "Native provisioning, invoice creation/posting and final protected route composition remain incomplete."
       }
     },
@@ -371,12 +403,25 @@
       "remainingWork": {
         "owner": "Media + Command",
         "nextStep": "Continue provider-neutral adapter/probe implementation and execute documented regional checks when a selected provider is configured.",
-        "gap": "No actual regional measurements or selected-provider activation evidence yet."
+        "gap": "Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred."
       }
     }
   ],
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/ADVERTISING-CAPTURE-COMBINED-20261008/README.md",
+  "latestCombinedCheckpoint": {
+    "source": "4d36386b9c887c56aba4b7f90f1eb4df9e673803",
+    "evidence": "docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008/README.md",
+    "tests": {
+      "total": 2143,
+      "passed": 2142,
+      "skipped": 1,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "migrations": 63
+  },
   "updatedAt": "2026-10-08T13:31:27.235996+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }
