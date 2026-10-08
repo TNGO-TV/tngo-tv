@@ -19,6 +19,14 @@ def fixture():
     f.intent=next(iter(f.ledger.values()))[1]
     f.intent.update(status="succeeded",amount_received=5400,latest_charge="ch_synthetic",payment_method={"id":"pm_synthetic","type":"card","card":{"brand":"visa","last4":"4242"}})
     f.observation=dict(paymentIntentId="pi_synthetic",status="succeeded",amountReceived=5400,latestCharge="ch_synthetic",paymentMethodId="pm_synthetic")
+    f.charge=dict(object="charge",id="ch_synthetic",livemode=False,customer="cus_synthetic",payment_intent="pi_synthetic",currency="usd",amount=5400,paid=True,captured=True,status="succeeded",disputed=False,amount_refunded=0)
+    original_send=tx._send_api_request
+    def send(method,endpoint,**kwargs):
+        if (method,endpoint)==("GET","charges/ch_synthetic"):
+            f.calls.append((method,endpoint,copy.deepcopy(kwargs)))
+            return copy.deepcopy(f.charge)
+        return original_send(method,endpoint,**kwargs)
+    tx._send_api_request=send
     f.calls=[]
     return f
 
@@ -80,6 +88,14 @@ class CompletionTests(unittest.TestCase):
         f.observation.update(status="processing",amountReceived=0,latestCharge=None)
         with self.assertRaisesRegex(c.legacy.UserError,"CONFLICT"):execute(f)
         self.assertEqual(len(f.queue),2)
+
+    def test_native_dispute_refund_uncaptured_or_mismatched_charge_blocks_recording(self):
+        for field,value in (("disputed",True),("amount_refunded",100),("captured",False),("paid",False),("payment_intent","pi_foreign"),("customer","cus_foreign"),("amount",1),("livemode",True)):
+            f=fixture();f.charge[field]=value
+            with self.assertRaisesRegex(c.legacy.UserError,"CHARGE_UNVERIFIED"):
+                execute(f)
+            self.assertEqual(f.queue,[])
+            self.assertFalse(f.order.x_tngo_checkout_recording)
 
     def test_tokenization_or_missing_processing_reference_rejects(self):
         for mutate in (lambda f:setattr(f.order.transaction_ids[0],"tokenize",True),lambda f:f.order.x_tngo_checkout_processing.update(paymentIntentId=None)):
