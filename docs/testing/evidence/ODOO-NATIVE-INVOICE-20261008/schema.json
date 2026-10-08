@@ -1,0 +1,351 @@
+{
+  "account.move": {
+    "amount_residual": {
+      "readonly": true,
+      "required": false,
+      "type": "monetary"
+    },
+    "amount_tax": {
+      "readonly": true,
+      "required": false,
+      "type": "monetary"
+    },
+    "amount_total": {
+      "readonly": true,
+      "required": false,
+      "type": "monetary"
+    },
+    "company_id": {
+      "readonly": false,
+      "relation": "res.company",
+      "required": false,
+      "type": "many2one"
+    },
+    "currency_id": {
+      "readonly": false,
+      "relation": "res.currency",
+      "required": true,
+      "type": "many2one"
+    },
+    "id": {
+      "readonly": true,
+      "required": false,
+      "type": "integer"
+    },
+    "invoice_date": {
+      "readonly": false,
+      "required": false,
+      "type": "date"
+    },
+    "invoice_line_ids": {
+      "readonly": false,
+      "relation": "account.move.line",
+      "required": false,
+      "type": "one2many"
+    },
+    "invoice_origin": {
+      "readonly": true,
+      "required": false,
+      "type": "char"
+    },
+    "move_type": {
+      "readonly": false,
+      "required": true,
+      "selection": [
+        [
+          "entry",
+          "Journal Entry"
+        ],
+        [
+          "out_invoice",
+          "Customer Invoice"
+        ],
+        [
+          "out_refund",
+          "Customer Credit Note"
+        ],
+        [
+          "in_invoice",
+          "Vendor Bill"
+        ],
+        [
+          "in_refund",
+          "Vendor Credit Note"
+        ],
+        [
+          "out_receipt",
+          "Sales Receipt"
+        ],
+        [
+          "in_receipt",
+          "Purchase Receipt"
+        ]
+      ],
+      "type": "selection"
+    },
+    "name": {
+      "readonly": false,
+      "required": false,
+      "type": "char"
+    },
+    "partner_id": {
+      "readonly": false,
+      "relation": "res.partner",
+      "required": false,
+      "type": "many2one"
+    },
+    "payment_state": {
+      "readonly": true,
+      "required": false,
+      "selection": [
+        [
+          "not_paid",
+          "Not Paid"
+        ],
+        [
+          "in_payment",
+          "In Payment"
+        ],
+        [
+          "paid",
+          "Paid"
+        ],
+        [
+          "partial",
+          "Partially Paid"
+        ],
+        [
+          "reversed",
+          "Reversed"
+        ],
+        [
+          "blocked",
+          "Blocked"
+        ],
+        [
+          "invoicing_legacy",
+          "Invoicing App Legacy"
+        ]
+      ],
+      "type": "selection"
+    },
+    "ref": {
+      "readonly": false,
+      "required": false,
+      "type": "char"
+    },
+    "reversed_entry_id": {
+      "readonly": true,
+      "relation": "account.move",
+      "required": false,
+      "type": "many2one"
+    },
+    "state": {
+      "readonly": true,
+      "required": true,
+      "selection": [
+        [
+          "draft",
+          "Draft"
+        ],
+        [
+          "posted",
+          "Posted"
+        ],
+        [
+          "cancel",
+          "Cancelled"
+        ]
+      ],
+      "type": "selection"
+    },
+    "website_id": {
+      "readonly": true,
+      "relation": "website",
+      "required": false,
+      "type": "many2one"
+    },
+    "write_date": {
+      "readonly": true,
+      "required": false,
+      "type": "datetime"
+    }
+  },
+  "account.move.line": {
+    "company_id": {
+      "readonly": true,
+      "relation": "res.company",
+      "required": false,
+      "type": "many2one"
+    },
+    "currency_id": {
+      "readonly": false,
+      "relation": "res.currency",
+      "required": true,
+      "type": "many2one"
+    },
+    "display_type": {
+      "readonly": false,
+      "required": true,
+      "selection": [
+        [
+          "product",
+          "Product"
+        ],
+        [
+          "cogs",
+          "Cost of Goods Sold"
+        ],
+        [
+          "tax",
+          "Tax"
+        ],
+        [
+          "discount",
+          "Discount"
+        ],
+        [
+          "rounding",
+          "Rounding"
+        ],
+        [
+          "payment_term",
+          "Payment Term"
+        ],
+        [
+          "line_section",
+          "Section"
+        ],
+        [
+          "line_subsection",
+          "Subsection"
+        ],
+        [
+          "line_note",
+          "Note"
+        ],
+        [
+          "epd",
+          "Early Payment Discount"
+        ],
+        [
+          "non_deductible_product_total",
+          "Non Deductible Products Total"
+        ],
+        [
+          "non_deductible_product",
+          "Non Deductible Products"
+        ],
+        [
+          "non_deductible_tax",
+          "Non Deductible Tax"
+        ]
+      ],
+      "type": "selection"
+    },
+    "id": {
+      "readonly": true,
+      "required": false,
+      "type": "integer"
+    },
+    "move_id": {
+      "readonly": true,
+      "relation": "account.move",
+      "required": true,
+      "type": "many2one"
+    },
+    "partner_id": {
+      "readonly": false,
+      "relation": "res.partner",
+      "required": false,
+      "type": "many2one"
+    },
+    "price_subtotal": {
+      "readonly": true,
+      "required": false,
+      "type": "monetary"
+    },
+    "price_total": {
+      "readonly": true,
+      "required": false,
+      "type": "monetary"
+    },
+    "price_unit": {
+      "readonly": false,
+      "required": false,
+      "type": "float"
+    },
+    "product_id": {
+      "readonly": false,
+      "relation": "product.product",
+      "required": false,
+      "type": "many2one"
+    },
+    "quantity": {
+      "readonly": false,
+      "required": false,
+      "type": "float"
+    },
+    "tax_ids": {
+      "readonly": false,
+      "relation": "account.tax",
+      "required": false,
+      "type": "many2many"
+    },
+    "write_date": {
+      "readonly": true,
+      "required": false,
+      "type": "datetime"
+    }
+  },
+  "product.product": {
+    "active": {
+      "readonly": false,
+      "required": false,
+      "type": "boolean"
+    },
+    "company_id": {
+      "readonly": false,
+      "relation": "res.company",
+      "required": false,
+      "type": "many2one"
+    },
+    "id": {
+      "readonly": true,
+      "required": false,
+      "type": "integer"
+    },
+    "sale_ok": {
+      "readonly": false,
+      "required": false,
+      "type": "boolean"
+    }
+  },
+  "res.currency": {
+    "active": {
+      "readonly": false,
+      "required": false,
+      "type": "boolean"
+    },
+    "decimal_places": {
+      "readonly": true,
+      "required": false,
+      "type": "integer"
+    },
+    "id": {
+      "readonly": true,
+      "required": false,
+      "type": "integer"
+    },
+    "name": {
+      "readonly": false,
+      "required": true,
+      "type": "char"
+    },
+    "rounding": {
+      "readonly": false,
+      "required": false,
+      "type": "float"
+    }
+  }
+}

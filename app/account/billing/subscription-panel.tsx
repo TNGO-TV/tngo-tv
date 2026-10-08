@@ -111,7 +111,7 @@ export function CreatorSubscriptionWorkspace(){
     </ul>}
    </article>)}
    {data.hasMore&&<p>Showing your latest ten subscription records.</p>}
-   <p>These are verified test billing records. Odoo invoices and account balances are not connected to this page yet.</p>
+   <p>These are verified test billing records. Verified Odoo invoice observations appear below when linked. Account balances are not connected.</p>
   </>}
  </section>;
 }

@@ -10,7 +10,7 @@ TNGo Media is company 1, website 1; the observed company fiscal country/currency
 
 ## Native Odoo invoice linkage remains incomplete
 
-The current account page shows real locally persisted Stripe-test subscription observations. creator_subscription_invoices is an invoice observation ledger; it is not a native Odoo account.move record. Its odooPosting value is not_requested. customer-billing.ts still reports native invoices as not_connected. The inactive outbox topic tngo.odoo.creator.billing.inactive creates paired immutable financial evidence, not a running remote consumer.
+At the 78559f6 discovery checkpoint, the account page showed locally persisted Stripe-test subscription observations. creator_subscription_invoices is an invoice observation ledger; it is not a native Odoo account.move record. Its odooPosting value is not_requested. customer-billing.ts still reports native invoices as not_connected. The inactive outbox topic tngo.odoo.creator.billing.inactive creates paired immutable financial evidence, not a running remote consumer.
 
 Existing reusable implementation:
 
@@ -23,7 +23,7 @@ Existing reusable implementation:
 | lib/server/odoo-business.ts | Composes existing source/catalog/projection interfaces | Tenant transport; it explicitly returns tenantTransport: not_configured |
 | lib/server/odoo-bridge-auth.ts and internal Odoo routes | Dedicated machine credential, bounded payloads, fixed tenant/company/site and snapshot provenance | Permission to accept browser-supplied Odoo partner IDs or email-only account matching |
 
-Concrete missing implementation for native customer billing:
+Original native customer billing completion map (the observation/read-back increment below addresses part of steps 3, 4 and 6; live execution remains incomplete):
 
 1. Persist and verify an exact account-subject-to-native-partner mapping scoped to TNGo company 1. A matching email, Stripe customer ID or browser field cannot establish ownership.
 2. Verify the native schema and real company-owned product/account/tax/currency mappings for each source type. Preserve USD minor-unit source amounts and TNGo's fiscal configuration; neither taxes nor FX may be guessed.
@@ -32,7 +32,7 @@ Concrete missing implementation for native customer billing:
 5. Treat every recurring period as one invoice identity. The current outbox entries are cumulative snapshots/observations: never sum each retry/refund/refresh snapshot as another sale. Handle refund credit-note/reconciliation, dispute holds and native posting state separately.
 6. Prove another company/customer denial, replay after lost acknowledgement, conflicting mapping/source, cancellation after invoice outage, refund conservation and native read-back. Real native invoice acceptance is still required after isolated tests.
 
-No native invoice transport, posting, partner mapping or Odoo invoice browser acceptance is claimed by this checkpoint.
+That discovery checkpoint did not claim native invoice transport, posting, partner mapping or Odoo invoice browser acceptance. The subsequent implementation below adds synthetic native read/linkage acceptance without activating a production transport.
 
 ## Original Tasks 5 and 11: actual Appointment groundwork
 
@@ -58,3 +58,10 @@ This is an implementation map for continuing the original scope, not a new permi
 The initial gap inventory above is preserved as discovery history. Migration 0056 now adds durable, scoped native booking observations, exact-account/instructor history pages and APIs, pending local cancellation requests, and immutable versioned provider measurements with null tariffs. The actual native schema was inspected read-only and the implementation was verified with synthetic native/provider transports; see docs/testing/evidence/INSTRUCTOR-BOOKINGS-20261008/CHECKPOINT.md and docs/testing/evidence/ODOO-APPOINTMENT-SCHEMA-20261008/README.md.
 
 This closes the local history and measured-data evidence foundation gap, not native reservation execution. Website 1 currently has zero appointment types. The installed availability method is known, but an atomic reservation/idempotency contract, real availability journey and remote cancellation execution remain unverified/unimplemented. Production transport/mapping composition, native paid-booking/invoice linkage, pricing and live acceptance remain outstanding. Clerk account verification and instructor membership do not satisfy the separately clarified day-one real-person/no-bot requirement.
+
+
+## Subsequent native Creator invoice read/linkage and booking composition
+
+The native invoice increment after cc87ee4 adds an exact committed Creator-invoice source, actual-schema native read adapter, immutable idempotent audit/outbox linkage, protected account invoice API and billing-page observations. Refund credit notes, full refund/reversed state, stale provider-source holds, concurrent binding prevention and another-account denial are tested. Native invoice failure leaves test subscription cancellation available. createTngoNativeCommerceInterface composes the existing booking, measurement and invoice readers with explicit inactive native-write capabilities.
+
+Evidence and current closure gaps: docs/testing/evidence/ODOO-NATIVE-INVOICE-20261008/CHECKPOINT.md. Live native transport/mapping provisioning, invoice/credit creation and posting, account balances/downloads, multi-line/tax/non-USD handling, atomic native reservation and remote cancellation remain incomplete. No company fiscal setting, credential, access policy or live record changed. This is a tested observation/linkage increment, not full native commerce completion.

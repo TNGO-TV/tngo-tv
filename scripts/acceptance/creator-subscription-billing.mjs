@@ -22,6 +22,9 @@ const billing = await load("lib/server/customer-billing.ts", {
   ...fixture.deps,
   ...await load("lib/server/odoo-academy-order-source.ts", fixture.cryptoHelpers),
 });
+const nativeDependencies = {...fixture.deps};
+for (const file of ["lib/server/odoo-creator-invoice-source.ts","lib/server/odoo-native-invoices.ts"])
+  Object.assign(nativeDependencies, await load(file,nativeDependencies));
 let identity = fixture.user;
 let failBillingRead = false;
 let failPageRead = false;
@@ -36,6 +39,7 @@ const compiled = ts.transpileModule(pageBody, {
 const pageDependencies = {
   React,
   getD1: () => fixture.db,
+  getCustomerNativeInvoiceHistory: (...args) => fixture.as(identity, () => nativeDependencies.getCustomerNativeInvoiceHistory(...args)),
   getCustomerBillingHistory: (...args) => {
     if (failPageRead) throw Error("Synthetic local database outage");
     return billing.getCustomerBillingHistory(...args);
