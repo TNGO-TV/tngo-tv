@@ -23,7 +23,8 @@ async function fixture() {
   raw.exec("INSERT INTO organizations(id,slug,name,kind)VALUES('org_tngo','tngo','TNGO','platform'),('org_other','other','Other','platform')");
   class Statement{constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args);}async first(){return raw.prepare(this.sql).get(...this.args)??null;}async all(){return {results:raw.prepare(this.sql).all(...this.args)};}async run(){return {meta:raw.prepare(this.sql).run(...this.args)};}}
   const db={prepare:sql=>new Statement(sql),async batch(statements){raw.exec("BEGIN");try{const result=[];for(const s of statements)result.push(await s.run());raw.exec("COMMIT");return result;}catch(e){raw.exec("ROLLBACK");throw e;}}};
-  let creates=0,completes=0,providerCalls=0,sourceUrl="",corrupt=false,failProvider=false,failCreate=false,providerOverride={};
+  let creates=0,completes=0,providerCalls=0,sourceUrl="",corrupt=false,failProvider=false,failCreate=false,providerOverride={},lostAck=false,onLookup=null,onCopy=null;
+  const providerVideos=[];
   const objects=new Map(),uploads=new Map();
   const bucket={
     async createMultipartUpload(key,options){creates++;if(failCreate)throw Error("ambiguous storage failure");const id=crypto.randomUUID();uploads.set(id,{key,options,parts:new Map()});return {uploadId:id};},
@@ -35,10 +36,20 @@ async function fixture() {
     async get(key,options={}){const obj=objects.get(key);if(!obj)return null;if(options.onlyIf?.etagMatches&&options.onlyIf.etagMatches!==obj.etag)return {...obj};let bytes=options.range?obj.bytes.subarray(options.range.offset,options.range.offset+options.range.length):obj.bytes;if(corrupt)bytes=Buffer.alloc(bytes.length,9);return {...obj,body:new ReadableStream({start(controller){controller.enqueue(new Uint8Array(bytes));controller.close();}}),async arrayBuffer(){return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);}};},
   };
   const service=await load("lib/server/media-originals.ts",{getD1:()=>db,getMediaBucket:()=>bucket,sha256Hex:digest,BrandStudioInputError:InputError,...await load("lib/domain/media-intake.ts")});
+  const signer=await load("lib/server/cloudflare-stream.ts",{env:{TNGO_MEDIA_SOURCE_SIGNING_SECRET:"test-fixture-only-not-a-real-secret-0000000000",
+    CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_STREAM_API_TOKEN:"test-fixture-only-token-000000000000"},
+    fetch:async(url,options)=>{assert.equal(options?.method,undefined);const parsed=new URL(url);assert.equal(parsed.hostname,"api.cloudflare.com");
+      await onLookup?.();return Response.json({success:true,result:providerVideos.filter(v=>v.meta?.name===parsed.searchParams.get("video_name"))});}});
   const plans=await load("lib/domain/video-providers.ts");
-  const provider=await load("lib/server/video-provider-adapters.ts",{getD1:()=>db,...service,...plans,BrandStudioInputError:InputError,createStreamSourceSignature:async(id)=>{assert.match(id,/^original:original_/);return "b".repeat(64);},validStreamUid:uid=>/^[a-f0-9]{32}$/.test(uid),secureStreamVideo:async video=>video,streamVideoPlaybackPolicyValid:video=>video.requireSignedURLs===true&&video.allowedOrigins?.includes("tngo.tv"),
-    copyAssetToStream:async(asset,url)=>{providerCalls++;sourceUrl=url;if(failProvider)throw Error("ambiguous provider failure");return {uid:"c".repeat(32),creator:"tngo-org_tngo",meta:{name:"tngo:"+asset,tngoAssetId:asset,tngoAttempt:"1"},requireSignedURLs:true,allowedOrigins:["tngo.tv"],...providerOverride};}});
-  return {raw,db,bucket,objects,service,provider,plans,counts:()=>({creates,completes,providerCalls}),source:()=>sourceUrl,corrupt:()=>{corrupt=true;},failProvider:()=>{failProvider=true;},failCreate:()=>{failCreate=true;},providerOverride:value=>{providerOverride=value;}};
+  const provider=await load("lib/server/video-provider-adapters.ts",{getD1:()=>db,...service,...plans,BrandStudioInputError:InputError,createStreamSourceSignature:signer.createStreamSourceSignature,findOriginalStreamVideo:signer.findOriginalStreamVideo,validStreamUid:uid=>/^[a-f0-9]{32}$/.test(uid),secureStreamVideo:async video=>video,streamVideoPlaybackPolicyValid:video=>video.requireSignedURLs===true&&video.allowedOrigins?.includes("tngo.tv"),
+    copyAssetToStream:async(asset,url,attempt,original)=>{providerCalls++;sourceUrl=url;if(failProvider)throw Error("ambiguous provider failure");
+      assert.equal(attempt,1);assert.ok(original.deliveryId);const video={uid:providerCalls.toString(16).padStart(32,"c"),creator:"tngo-org_tngo",
+       meta:{name:"tngo:"+asset,tngoAssetId:asset,tngoAttempt:"1",tngoDeliveryId:original.deliveryId,tngoOriginalId:original.originalId,
+        tngoOriginalChecksum:original.checksum,tngoOriginalByteSize:String(original.byteSize)},requireSignedURLs:true,allowedOrigins:["tngo.tv"],...providerOverride};
+      providerVideos.push(video);await onCopy?.(url,video);
+      if(lostAck){lostAck=false;throw Error("lost provider acknowledgement after creation");}return video;}});
+
+  return {raw,db,bucket,objects,service,provider,plans,signer,providerVideos,loseAck:()=>{lostAck=true;},onLookup:fn=>{onLookup=fn;},onCopy:fn=>{onCopy=fn;},counts:()=>({creates,completes,providerCalls}),source:()=>sourceUrl,corrupt:()=>{corrupt=true;},failProvider:()=>{failProvider=true;},failCreate:()=>{failCreate=true;},providerOverride:value=>{providerOverride=value;}};
 }
 async function retained(f,{bytes=Buffer.from("original fixture"),target=scope,key=crypto.randomUUID()}={}){
   const started=await f.service.startOriginal(target,{...input,byteSize:bytes.length},key);
@@ -398,5 +409,148 @@ test("legacy archive inventory only reports verified coverage for the matching s
   object.etag="different";assert.equal((await inventory.inspectOriginals("org_tngo","")).items[0].retentionStatus,"archive_evidence_incomplete");
   object.etag="legacy-etag";object.customMetadata.organization="org_other";
   assert.equal((await inventory.inspectOriginals("org_tngo","")).items[0].retentionStatus,"archive_evidence_incomplete");
+ }finally{f.raw.close();}
+});
+
+
+test("lost Cloudflare acknowledgement reconciles the exact retained-original job without another copy",async()=>{
+ const f=await fixture();try{
+  const original=await retained(f),args={originalId:original.id,scope,assetId:"asset_recovery",filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+  f.loseAck();await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_DELIVERY_UNCONFIRMED");
+  const before=f.raw.prepare("SELECT * FROM media_original_deliveries").get();
+  assert.equal(before.status,"unconfirmed");assert.equal(f.providerVideos.length,1);
+  const [one,two]=await Promise.all([f.provider.submitOriginalToStream(args),f.provider.submitOriginalToStream(args)]);
+  assert.equal(one.uid,two.uid);assert.equal(one.replayed,true);assert.equal(two.replayed,true);
+  assert.equal(f.counts().providerCalls,1);
+  const after=f.raw.prepare("SELECT * FROM media_original_deliveries").get();
+  assert.equal(after.id,before.id);assert.equal(after.status,"accepted");assert.equal(after.provider_asset_id,one.uid);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_receipts").get().n,1);
+ }finally{f.raw.close();}
+});
+for(const field of ["tngoDeliveryId","tngoOriginalId","tngoOriginalChecksum","tngoOriginalByteSize","tngoAttempt"])
+test("Cloudflare reconciliation rejects substituted "+field+" without replacement delivery",async()=>{
+ const f=await fixture();try{
+  const original=await retained(f),args={originalId:original.id,scope,assetId:"asset_recovery",filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+  f.loseAck();await assert.rejects(()=>f.provider.submitOriginalToStream(args));
+  f.providerVideos[0].meta[field]="substituted";
+  await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_DELIVERY_UNCONFIRMED");
+  assert.equal(f.counts().providerCalls,1);assert.equal(f.raw.prepare("SELECT status FROM media_original_deliveries").get().status,"unconfirmed");
+ }finally{f.raw.close();}
+});
+test("duplicate matching provider assets and missing current originals never satisfy reconciliation",async()=>{
+ const f=await fixture();try{
+  const original=await retained(f),args={originalId:original.id,scope,assetId:"asset_recovery",filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+  f.loseAck();await assert.rejects(()=>f.provider.submitOriginalToStream(args));
+  f.providerVideos.push({...f.providerVideos[0],uid:"b".repeat(32)});
+  await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_DELIVERY_UNCONFIRMED");
+  f.providerVideos.pop();
+  f.onLookup(()=>{f.objects.clear();});
+  await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_OBJECT_MISSING");
+  assert.equal(f.counts().providerCalls,1);assert.equal(f.raw.prepare("SELECT provider_asset_id FROM media_original_deliveries").get().provider_asset_id,null);
+ }finally{f.raw.close();}
+});
+test("cross-company and changed originals cannot inspect or adopt an ambiguous provider receipt",async()=>{
+ const f=await fixture();try{
+  const original=await retained(f),args={originalId:original.id,scope,assetId:"asset_recovery",filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+  f.loseAck();await assert.rejects(()=>f.provider.submitOriginalToStream(args));let lookups=0;f.onLookup(()=>{lookups++;});
+  for(const override of [{scope:{...scope,organizationId:"org_other"}},{scope:{...scope,actor:"other@test.test"}},{byteSize:17}])
+   await assert.rejects(()=>f.provider.submitOriginalToStream({...args,...override}),e=>e.code==="ORIGINAL_REQUIRED");
+  assert.equal(lookups,0);assert.equal(f.counts().providerCalls,1);
+ }finally{f.raw.close();}
+});
+test("original changed while initial provider request completes cannot be accepted",async()=>{
+ const f=await fixture();try{
+  const original=await retained(f),args={originalId:original.id,scope,assetId:"asset_recovery",filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+  f.onCopy(()=>{f.objects.clear();});
+  await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_DELIVERY_UNCONFIRMED");
+  assert.equal(f.counts().providerCalls,1);assert.equal(f.raw.prepare("SELECT status FROM media_original_deliveries").get().status,"unconfirmed");
+ }finally{f.raw.close();}
+});
+test("retained source bytes restore and re-ingest through selected adapter with exact signed-source identity",async()=>{
+ const f=await fixture();try{
+  const bytes=Buffer.alloc(8388608+23,5);bytes.set(Buffer.from("independently retained original"));
+  const original=await retained(f,{bytes}),apiError=(error,message,status)=>Response.json({error,message},{status});
+  const ranges=await load("lib/server/r2-range.ts",{apiError});
+  const route=await load("app/api/internal/original-source/[originalId]/route.ts",{getD1:()=>f.db,getMediaBucket:()=>f.bucket,...f.signer,...ranges,apiError});
+  const received=[];
+  f.onCopy(async url=>{
+   const response=await route.GET(new Request(url),{params:Promise.resolve({originalId:original.id})});
+   assert.equal(response.status,200);const restored=Buffer.from(await response.arrayBuffer());
+   assert.deepEqual(restored,bytes);received.push(await digest(restored));
+  });
+  const args={originalId:original.id,scope,assetId:"asset_initial_delivery",filename:input.filename,byteSize:bytes.length,sourceOrigin:"https://tngo.tv"};
+  const first=await f.provider.submitOriginalToStream(args);
+  // Only the synthetic provider record is removed; the independent archive stays.
+  f.providerVideos.splice(0);
+  const second=await f.provider.submitOriginalToStream({...args,assetId:"asset_restore_delivery"});
+  assert.notEqual(first.uid,second.uid);
+  assert.deepEqual(received,[await digest(bytes),await digest(bytes)]);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_receipts").get().n,1);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_deliveries WHERE status='accepted'").get().n,2);
+  assert.equal(f.counts().creates,1);assert.equal(f.counts().providerCalls,2);
+  assert.equal(second.plan.publication,"private_review_required");
+ }finally{f.raw.close();}
+});
+test("actual Cloudflare copy contract sends only exact opaque custody metadata and private playback controls",async()=>{
+ const original={deliveryId:"delivery_"+crypto.randomUUID(),originalId:"original_"+crypto.randomUUID(),checksum:"a".repeat(64),byteSize:123};
+ let calls=0;
+ const provider=await load("lib/server/cloudflare-stream.ts",{env:{CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_STREAM_API_TOKEN:"fixture-provider-token-not-real"},
+  fetch:async(url,options)=>{calls++;assert.equal(new URL(url).pathname.endsWith("/stream/copy"),true);
+   const body=JSON.parse(options.body);assert.equal(body.meta.tngoDeliveryId,original.deliveryId);assert.equal(body.meta.tngoOriginalId,original.originalId);
+   assert.equal(body.meta.tngoOriginalChecksum,original.checksum);assert.equal(body.meta.tngoOriginalByteSize,"123");
+   assert.equal(body.requireSignedURLs,true);assert.equal(body.creator,"tngo-org_tngo");
+   assert.ok(body.allowedOrigins.includes("tngo.tv"));assert.equal(JSON.stringify(body).includes("owner@example.com"),false);
+   return Response.json({success:true,result:{uid:"c".repeat(32)}});
+  }});
+ await provider.copyAssetToStream("asset_fixture","https://tngo.tv/private-signed-fixture",1,original);
+ await assert.rejects(()=>provider.copyAssetToStream("asset_fixture","https://tngo.tv/private-signed-fixture",1,{...original,checksum:"bad"}),/STREAM_ORIGINAL_IDENTITY_INVALID/);
+ assert.equal(calls,1);
+});
+
+
+async function academyOriginalRecoveryFixture(){
+ const f=await fixture();
+ f.raw.prepare("INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('fixture-owner','org_tngo',?,'owner','active')").run(scope.actor);
+ f.raw.exec("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('academy','org_tngo','academy','Academy','academy','verified','active')");
+ f.raw.prepare("INSERT INTO programmes(id,organization_id,channel_id,slug,title,classification,rights_confirmed,created_by) VALUES('course','org_tngo','academy','course','Fixture course','education',1,?)").run(scope.actor);
+ f.raw.prepare("INSERT INTO academy_courses(programme_id,organization_id,academy_channel_id,create_idempotency_key,create_request_sha256,created_by,updated_by) VALUES('course','org_tngo','academy','fixture-key',?,?,?)").run("a".repeat(64),scope.actor,scope.actor);
+ const original=await retained(f,{target:{...scope,kind:"course",id:"course"}});
+ const service=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...f.service,...f.provider,...await load("lib/domain/media-intake.ts"),
+  sha256Hex:digest,AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{}});
+ const request={purpose:"trailer",originalId:original.id,filename:input.filename,mimeType:input.mimeType,byteSize:16,idempotencyKey:crypto.randomUUID(),rightsOwner:"Fixture owner",rightsConfirmed:true,musicRights:"none"};
+ const start=(version=1)=>service.startAcademyMedia("course",scope.actor,"clerk:user_fixture",version,request,"https://tngo.tv");
+ return {...f,academy:service,start};
+}
+test("actual Academy retry recovers its retained original and exact ambiguous provider job in the same reservation",async()=>{
+ const f=await academyOriginalRecoveryFixture();try{
+  f.loseAck();await assert.rejects(()=>f.start(),e=>e.code==="ACADEMY_STREAM_RESERVATION_UNCONFIRMED");
+  const original=f.raw.prepare("SELECT * FROM academy_media_uploads").get();assert.equal(original.status,"provisioning");
+  const restored=await f.start();
+  assert.equal(restored.id,original.id);assert.equal(restored.status,"uploading");assert.equal(restored.processingFromOriginal,true);
+  assert.equal(restored.uploadUrl,null);assert.equal(f.counts().providerCalls,1);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_media_uploads").get().n,1);
+  assert.equal(f.raw.prepare("SELECT provider_asset_id FROM media_assets WHERE id=?").get(original.asset_id).provider_asset_id,f.providerVideos[0].uid);
+  assert.equal((await f.start()).id,original.id);assert.equal(f.counts().providerCalls,1);
+ }finally{f.raw.close();}
+});
+test("Academy recovery preserves provider receipt but rolls back attachment after a draft version conflict",async()=>{
+ const f=await academyOriginalRecoveryFixture();try{
+  f.loseAck();await assert.rejects(()=>f.start());
+  f.onLookup(()=>{f.raw.exec("UPDATE academy_courses SET version=version+1");});
+  await assert.rejects(()=>f.start());
+  assert.equal(f.raw.prepare("SELECT status FROM academy_media_uploads").get().status,"provisioning");
+  assert.equal(f.raw.prepare("SELECT provider_asset_id FROM media_assets").get().provider_asset_id,null);
+  assert.equal(f.raw.prepare("SELECT status FROM media_original_deliveries").get().status,"accepted");
+  f.onLookup(null);
+  assert.equal((await f.start(2)).status,"uploading");assert.equal(f.counts().providerCalls,1);
+ }finally{f.raw.close();}
+});
+test("Academy owner recovery requires its independently retained original even when provider video exists",async()=>{
+ const f=await academyOriginalRecoveryFixture();try{
+  f.loseAck();await assert.rejects(()=>f.start());
+  const row=f.raw.prepare("SELECT * FROM academy_media_uploads").get();f.objects.clear();
+  await assert.rejects(()=>f.academy.reconcileAcademyReservation(row,row.version),e=>e.code==="ORIGINAL_OBJECT_MISSING");
+  assert.equal(f.raw.prepare("SELECT status FROM academy_media_uploads").get().status,"provisioning");
+  assert.equal(f.counts().providerCalls,1);
  }finally{f.raw.close();}
 });
