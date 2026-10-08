@@ -21,10 +21,11 @@ const FIELDS:Record<string,readonly string[]>={
  "sale.order.line":["id","order_id","product_id","product_uom_qty","price_unit","price_subtotal","price_tax","price_total","is_delivery"],
  "payment.provider":["id","company_id","active","code","is_live","stripe_publishable_key"],
  "payment.transaction":["id","company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","write_date","invoice_ids","payment_id","is_post_processed","is_live"],
- "account.move":["id","company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id","invoice_pdf_report_id","invoice_pdf_report_file","write_date"],
+ "account.payment":["id","company_id","partner_id","currency_id","payment_transaction_id","payment_type","partner_type","amount","state","move_id","reconciled_invoice_ids","write_date"],
+ "account.move":["id","company_id","partner_id","commercial_partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id","invoice_pdf_report_id","invoice_pdf_report_file","write_date"],
  "stock.picking":["id","company_id","partner_id","sale_id","state","picking_type_code"],
  "ir.attachment":["id","company_id","res_model","res_id","type","url","public","mimetype","file_size","checksum","write_date"],
- "res.partner":["id","company_id","parent_id","active","name","street","street2","city","zip","country_id","state_id","write_date"],
+ "res.partner":["id","company_id","parent_id","commercial_partner_id","active","name","street","street2","city","zip","country_id","state_id","write_date"],
  "res.country":["id","name"],
  "delivery.carrier":["id","company_id","website_id","website_published","active","name","product_id","write_date"],
  "choose.delivery.carrier":["id","order_id","partner_id","carrier_id","available_carrier_ids","company_id","currency_id","delivery_price","display_price","write_date"],
@@ -137,6 +138,7 @@ async function validate(model:string,method:string,args:Row,online?:Readonly<Odo
  }
  if(method==="read"||method==="search_read"){
   if(!exact(args,method==="read"?"ids fields context":"domain fields limit order context"))deny();
+  if(model==="account.payment"&&(method!=="read"||!refund&&!credit))deny();
   if(!Array.isArray(args.fields)||args.fields.length<1||args.fields.length>32||new Set(args.fields).size!==args.fields.length||args.fields.some(field=>typeof field!=="string"||!FIELDS[model].includes(field)))deny();
   if(method==="read"){if(!ids(args.ids))deny();}
   else{if(args.limit!==(model==="ir.model.data"?2:101)||args.order!=="id asc")deny();validateDomain(model,args.domain);}
