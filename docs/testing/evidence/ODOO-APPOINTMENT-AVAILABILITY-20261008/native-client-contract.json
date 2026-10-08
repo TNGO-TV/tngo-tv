@@ -1,0 +1,83 @@
+{
+  "inspectedAt": "2026-10-08T09:51:23.028596+00:00",
+  "origin": "https://tngo-tv.odoo.com",
+  "publicPage": "/appointment",
+  "assetUrl": "https://tngo-tv.odoo.com/web/assets/1/e5a835e/web.assets_frontend_lazy.min.js",
+  "assetSha256": "97b34ecc1884bb24a702f4254ec184c27883469686ee8aeca895121db040a7fa",
+  "observedClientModules": [
+    "appointment_select_appointment_slot",
+    "appointment_form",
+    "appointment_validation"
+  ],
+  "nativeTemplates": [
+    {
+      "id": 1447,
+      "key": "appointment.appointment_form",
+      "sourceSha256": "e0e0313f1f20daf95e2eac99952c6cc30f2e44506c78f4288cd0b5855001407b"
+    },
+    {
+      "id": 1448,
+      "key": "appointment.appointment_validated",
+      "sourceSha256": "795e7b60d08bd26d24bfc6272e290282df0de8314e97453030f5a072bce3dccd"
+    }
+  ],
+  "routes": {
+    "availability": {
+      "method": "POST",
+      "path": "/appointment/{typeId}/get_availability_data",
+      "format": "JSON-RPC 2.0",
+      "observedParameters": [
+        "asked_capacity",
+        "asked_month",
+        "timezone",
+        "filter_appointment_type_ids",
+        "filter_staff_user_ids",
+        "filter_resource_ids",
+        "staff_user_id",
+        "resource_selected_id"
+      ]
+    },
+    "reservation": {
+      "method": "POST",
+      "path": "/appointment/{typeId}/submit",
+      "format": "native form with CSRF",
+      "observedFields": [
+        "csrf_token",
+        "datetime_str",
+        "duration_str",
+        "available_resource_ids",
+        "asked_capacity",
+        "name",
+        "email",
+        "question_{id}",
+        "guest_emails_str"
+      ],
+      "atomicCapacityAndIdempotency": "unverified"
+    },
+    "cancellation": {
+      "method": "POST",
+      "path": "/calendar/{event.access_token}/cancel",
+      "observedFields": [
+        "partner_id",
+        "csrf_token"
+      ],
+      "atomicOwnershipRevisionCheck": "unverified"
+    }
+  },
+  "calendarShape": {
+    "months": "result.slots[]",
+    "weeks": "month.weeks[]",
+    "days": "week[]",
+    "slots": "day.slots[]",
+    "slotTime": "slot.url_parameters: date_time + duration; requests forced to UTC",
+    "staff": "slot.available_staff_users[].id",
+    "resources": "slot.available_resources[].id + capacity"
+  },
+  "limitations": [
+    "No actual appointment types exist on website 1 at audit time",
+    "No populated live response or native reservation was fabricated",
+    "Calendar payload tests are synthetic and follow the deployed client contract",
+    "Public page CSRF values, cookies, native event access tokens and protected API key are excluded",
+    "No enterprise server controller source or proven native booking idempotency contract was available from this audit"
+  ]
+}
