@@ -1,0 +1,67 @@
+{
+  "createdAt": "2026-10-08T08:29:58.905434+00:00",
+  "sourceParent": "78559f65f8c1c773638cd87496182cc4a1cb5390",
+  "scope": "Migration 0056: native scoped booking observations, account/instructor history, pending cancellation requests and immutable unpriced provider measurements",
+  "tests": {
+    "command": "node --test tests/instructor-bookings.integration.test.mjs tests/commerce-policy.test.mjs",
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0
+  },
+  "typecheck": {
+    "command": "tsc --noEmit --incremental false",
+    "exitCode": 0
+  },
+  "lint": {
+    "command": "eslint app/account/bookings app/course-studio/bookings app/api/account/bookings app/api/academy-studio/bookings lib/server/instructor-bookings.ts lib/server/odoo-appointment-reader.ts scripts/acceptance/instructor-bookings.mjs tests/instructor-bookings.integration.test.mjs tests/support/instructor-booking-fixture.mjs",
+    "exitCode": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "runtime": "VPS Node, private checkout TMPDIR; no production bindings"
+  },
+  "browser": {
+    "passed": 6,
+    "failed": 0,
+    "widths": [
+      1440,
+      768,
+      390,
+      320
+    ],
+    "overflow": false,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "actual": "Application pages/components, API handlers, native-schema reader, migrated SQLite and audit/outbox",
+    "synthetic": "Verified identities, native Odoo transport, provider observations, shared site header and outage"
+  },
+  "nativeAudit": {
+    "readOnly": true,
+    "companyId": 1,
+    "websiteId": 1,
+    "appointmentTypesObserved": 0,
+    "atomicReservationContract": "unverified",
+    "tenantFiscalConfiguration": "South Africa/ZAR unchanged"
+  },
+  "eligibility": "Verified exact Clerk account subject/email context. Instructor history additionally requires active verified instructor channel/workspace and current exact-subject admin/editor membership. This is not personhood verification.",
+  "pricing": {
+    "instructorMonthlyFeeMinor": 0,
+    "platformGrossBasisPoints": 1800,
+    "dataTariff": null,
+    "dataChargeMinor": null
+  },
+  "notCompleted": [
+    "Native availability/reservation journey",
+    "Remote cancellation execution",
+    "Production native observation/measurement transport and durable mapping composition",
+    "Native booking payment/invoice linkage and Odoo posting",
+    "Live provider metering",
+    "Personhood/no-bot verification",
+    "Deployed browser acceptance"
+  ],
+  "productionWrites": 0,
+  "credentialChanges": 0,
+  "sharedSchemaOrJournalEdits": false,
+  "fullSuite": "Not rerun in isolated branch; root integrates reserved 0056, schema appendix and central migration journal before combined verification."
+}

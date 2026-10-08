@@ -1,0 +1,73 @@
+// Exact 0056 schema appendix; append in root integration only.
+// Reuses existing sqliteTable/text/integer/index/check/unique/sql, organizations and channels.
+// Trigger enforcement stays in 0056_instructor_booking_usage.sql.
+
+export const instructorBookingRecords = sqliteTable("instructor_booking_records", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().default("org_tngo").references(() => organizations.id, { onDelete: "restrict" }),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  nativeEventId: integer("native_event_id").notNull(),
+  nativeTypeId: integer("native_type_id").notNull(),
+  nativePartnerId: integer("native_partner_id").notNull(),
+  customerAccountUserId: text("customer_account_user_id").notNull(),
+  instructorChannelId: text("instructor_channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  mappingRevision: integer("mapping_revision").notNull(),
+  scheduleBasedOn: text("schedule_based_on").notNull(),
+  assignmentId: integer("assignment_id").notNull(),
+  status: text("status").notNull(),
+  wasConfirmed: integer("was_confirmed").notNull().default(0),
+  startsAt: text("starts_at").notNull(),
+  endsAt: text("ends_at").notNull(),
+  sourceUpdatedAt: text("source_updated_at").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  observedAt: text("observed_at").notNull(),
+  paymentStatus: text("payment_status").notNull(),
+  sourceJson: text("source_json").notNull(),
+  version: integer("version").notNull().default(1),
+}, (table) => [
+  unique("instructor_booking_native_event_unique").on(table.nativeEventId),
+  check("instructor_booking_confirmation", sql.raw("was_confirmed IN (0,1)")),
+  check("instructor_booking_scope", sql.raw("organization_id='org_tngo' AND company_id=1 AND website_id=1")),
+  check("instructor_booking_ids", sql.raw("native_event_id>0 AND native_type_id>0 AND native_partner_id>0 AND assignment_id>0 AND mapping_revision>0")),
+  check("instructor_booking_customer", sql.raw("customer_account_user_id GLOB 'clerk:user_*' AND length(customer_account_user_id)<=200")),
+  check("instructor_booking_status", sql.raw("status IN ('request','booked','attended','no_show','cancelled')")),
+  check("instructor_booking_assignment", sql.raw("schedule_based_on IN ('users','resources')")),
+  check("instructor_booking_period", sql.raw("starts_at<ends_at AND julianday(starts_at) IS NOT NULL AND julianday(ends_at) IS NOT NULL")),
+  check("instructor_booking_source", sql.raw("length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*' AND json_valid(source_json) AND version>0")),
+  check("instructor_booking_payment", sql.raw("payment_status IN ('not_required','unverified')")),
+  index("instructor_booking_channel_index").on(table.instructorChannelId,table.startsAt),
+  index("instructor_booking_customer_index").on(table.customerAccountUserId,table.startsAt),
+]);
+
+export const instructorBookingCancellations = sqliteTable("instructor_booking_cancellations", {
+  bookingId: text("booking_id").primaryKey().notNull().references(() => instructorBookingRecords.id, { onDelete: "restrict" }),
+  accountUserId: text("account_user_id").notNull(),
+  requestedAt: text("requested_at").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+}, (table) => [
+  check("instructor_booking_cancel_hash", sql.raw("length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^a-f0-9]*'")),
+]);
+
+export const instructorBookingUsage = sqliteTable("instructor_booking_usage", {
+  id: text("id").primaryKey().notNull(),
+  bookingId: text("booking_id").notNull().references(() => instructorBookingRecords.id, { onDelete: "restrict" }),
+  provider: text("provider").notNull(),
+  measurementId: text("measurement_id").notNull(),
+  sourceVersion: integer("source_version").notNull(),
+  quantityBytes: integer("quantity_bytes").notNull(),
+  periodStart: text("period_start").notNull(),
+  periodEnd: text("period_end").notNull(),
+  observedAt: text("observed_at").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  tariffId: text("tariff_id"),
+  amountMinor: integer("amount_minor"),
+  pricingStatus: text("pricing_status").notNull().default("unpriced"),
+}, (table) => [
+  unique("instructor_booking_usage_identity").on(table.provider,table.measurementId,table.sourceVersion),
+  check("instructor_booking_usage_provider", sql.raw("provider IN ('cloudflare_stream','cloudflare_r2','mux')")),
+  check("instructor_booking_usage_quantity", sql.raw("typeof(quantity_bytes)='integer' AND quantity_bytes>=0 AND quantity_bytes<=9007199254740991 AND source_version>0 AND typeof(source_version)='integer'")),
+  check("instructor_booking_usage_period", sql.raw("period_start<period_end AND julianday(period_start) IS NOT NULL AND julianday(period_end) IS NOT NULL AND period_end<=observed_at")),
+  check("instructor_booking_usage_source", sql.raw("length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("instructor_booking_usage_unpriced", sql.raw("tariff_id IS NULL AND amount_minor IS NULL AND pricing_status='unpriced'")),
+]);
