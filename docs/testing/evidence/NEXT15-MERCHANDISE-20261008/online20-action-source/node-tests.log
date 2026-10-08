@@ -1,0 +1,228 @@
+TAP version 13
+# Subtest: Online delivery XML action preserves scoped native transaction and receipt behavior
+ok 1 - Online delivery XML action preserves scoped native transaction and receipt behavior
+  ---
+  duration_ms: 137.256884
+  type: 'test'
+  ...
+# (node:1076901) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: physical order awaits explicit native delivery; exact rate then atomic native quote unlocks test checkout
+ok 2 - physical order awaits explicit native delivery; exact rate then atomic native quote unlocks test checkout
+  ---
+  duration_ms: 453.479581
+  type: 'test'
+  ...
+# Subtest: inactive native confirmation remains explicit and cannot claim or reserve delivery
+ok 3 - inactive native confirmation remains explicit and cannot claim or reserve delivery
+  ---
+  duration_ms: 257.599949
+  type: 'test'
+  ...
+# Subtest: account switch and foreign order are rejected before native traffic
+ok 4 - account switch and foreign order are rejected before native traffic
+  ---
+  duration_ms: 232.635965
+  type: 'test'
+  ...
+# Subtest: stale shipping version and injected price cannot select a carrier
+ok 5 - stale shipping version and injected price cannot select a carrier
+  ---
+  duration_ms: 295.254567
+  type: 'test'
+  ...
+# Subtest: wizard create lost acknowledgement reconciles exact wizard without duplication
+ok 6 - wizard create lost acknowledgement reconciles exact wizard without duplication
+  ---
+  duration_ms: 286.015826
+  type: 'test'
+  ...
+# Subtest: native confirmation lost acknowledgement is lookup-only and requires its exact receipt
+ok 7 - native confirmation lost acknowledgement is lookup-only and requires its exact receipt
+  ---
+  duration_ms: 238.636106
+  type: 'test'
+  ...
+# Subtest: native receipt operationKey substitution cannot reconcile
+ok 8 - native receipt operationKey substitution cannot reconcile
+  ---
+  duration_ms: 228.208021
+  type: 'test'
+  ...
+# Subtest: native receipt requestSha256 substitution cannot reconcile
+ok 9 - native receipt requestSha256 substitution cannot reconcile
+  ---
+  duration_ms: 232.403985
+  type: 'test'
+  ...
+# Subtest: no-response confirmation that made no native change is never blindly replayed
+ok 10 - no-response confirmation that made no native change is never blindly replayed
+  ---
+  duration_ms: 239.422448
+  type: 'test'
+  ...
+# Subtest: changed native rate at locked confirmation forces a new explicit rate review
+ok 11 - changed native rate at locked confirmation forces a new explicit rate review
+  ---
+  duration_ms: 257.282678
+  type: 'test'
+  ...
+# Subtest: same-second native address changes fail the fingerprint and can be explicitly refreshed
+ok 12 - same-second native address changes fail the fingerprint and can be explicitly refreshed
+  ---
+  duration_ms: 247.110104
+  type: 'test'
+  ...
+# Subtest: native address race after application preflight is rejected by the guarded transaction
+ok 13 - native address race after application preflight is rejected by the guarded transaction
+  ---
+  duration_ms: 259.358606
+  type: 'test'
+  ...
+# Subtest: concurrent confirmations have one winning local claim and one native invocation
+ok 14 - concurrent confirmations have one winning local claim and one native invocation
+  ---
+  duration_ms: 234.842873
+  type: 'test'
+  ...
+# Subtest: ignored merchandise_shipping_events applied audit rolls back both parent and shipping transitions
+ok 15 - ignored merchandise_shipping_events applied audit rolls back both parent and shipping transitions
+  ---
+  duration_ms: 223.578575
+  type: 'test'
+  ...
+# Subtest: ignored merchandise_order_events applied audit rolls back both parent and shipping transitions
+ok 16 - ignored merchandise_order_events applied audit rolls back both parent and shipping transitions
+  ---
+  duration_ms: 219.865433
+  type: 'test'
+  ...
+# Subtest: ignored initial shipping audit creates no unaudited draft and safely registers on retry
+ok 17 - ignored initial shipping audit creates no unaudited draft and safely registers on retry
+  ---
+  duration_ms: 227.213667
+  type: 'test'
+  ...
+# Subtest: native account/address/currency scope is never assumed
+ok 18 - native account/address/currency scope is never assumed
+  ---
+  duration_ms: 233.88039
+  type: 'test'
+  ...
+# Subtest: native account/address/currency scope is never assumed
+ok 19 - native account/address/currency scope is never assumed
+  ---
+  duration_ms: 219.07343
+  type: 'test'
+  ...
+# Subtest: native account/address/currency scope is never assumed
+ok 20 - native account/address/currency scope is never assumed
+  ---
+  duration_ms: 230.644138
+  type: 'test'
+  ...
+# Subtest: native carrier withdrawal and price publication change prevent shipping confirmation
+ok 21 - native carrier withdrawal and price publication change prevent shipping confirmation
+  ---
+  duration_ms: 237.343191
+  type: 'test'
+  ...
+# Subtest: accepted payment prevents delivery modification
+ok 22 - accepted payment prevents delivery modification
+  ---
+  duration_ms: 230.99583
+  type: 'test'
+  ...
+# Subtest: native wizard currency and carrier substitution fail closed
+ok 23 - native wizard currency and carrier substitution fail closed
+  ---
+  duration_ms: 204.653751
+  type: 'test'
+  ...
+# Subtest: delivery address changed after quote must be reviewed before checkout
+ok 24 - delivery address changed after quote must be reviewed before checkout
+  ---
+  duration_ms: 200.998088
+  type: 'test'
+  ...
+# Subtest: malformed guarded bridge success stays ambiguous and cannot be automatically retried
+ok 25 - malformed guarded bridge success stays ambiguous and cannot be automatically retried
+  ---
+  duration_ms: 209.697218
+  type: 'test'
+  ...
+# Subtest: post-confirmation native mutation does not misclassify a committed result as rejected
+ok 26 - post-confirmation native mutation does not misclassify a committed result as rejected
+  ---
+  duration_ms: 209.622547
+  type: 'test'
+  ...
+# Subtest: lost native draft creation acknowledgement resumes delivery without duplicating the native order
+ok 27 - lost native draft creation acknowledgement resumes delivery without duplicating the native order
+  ---
+  duration_ms: 212.138107
+  type: 'test'
+  ...
+# Subtest: shipping audit commit with lost acknowledgement is recovered by the exact request token
+ok 28 - shipping audit commit with lost acknowledgement is recovered by the exact request token
+  ---
+  duration_ms: 203.605587
+  type: 'test'
+  ...
+# Subtest: superseded rate request cannot adopt a competing token and overwrite its reviewed carrier
+ok 29 - superseded rate request cannot adopt a competing token and overwrite its reviewed carrier
+  ---
+  duration_ms: 233.109127
+  type: 'test'
+  ...
+# Subtest: applied delivery can be explicitly re-rated after address change and preserves previous receipts
+ok 30 - applied delivery can be explicitly re-rated after address change and preserves previous receipts
+  ---
+  duration_ms: 265.430676
+  type: 'test'
+  ...
+# Subtest: reselected native confirmation lost acknowledgement remains lookup-only
+ok 31 - reselected native confirmation lost acknowledgement remains lookup-only
+  ---
+  duration_ms: 234.554242
+  type: 'test'
+  ...
+# Subtest: prior native confirmation substitution blocks delivery re-selection
+ok 32 - prior native confirmation substitution blocks delivery re-selection
+  ---
+  duration_ms: 224.9342
+  type: 'test'
+  ...
+# Subtest: native draft payment blocks delivery re-selection before any rate write
+ok 33 - native draft payment blocks delivery re-selection before any rate write
+  ---
+  duration_ms: 211.941075
+  type: 'test'
+  ...
+# Subtest: delivery re-selection claim blocks a checkout already waiting on native readiness
+ok 34 - delivery re-selection claim blocks a checkout already waiting on native readiness
+  ---
+  duration_ms: 218.97313
+  type: 'test'
+  ...
+# Subtest: local checkout claim prevents a concurrent delivery options request
+ok 35 - local checkout claim prevents a concurrent delivery options request
+  ---
+  duration_ms: 225.864782
+  type: 'test'
+  ...
+# Subtest: disabled previously applied carrier cannot reach checkout and allows a new reviewed carrier
+ok 36 - disabled previously applied carrier cannot reach checkout and allows a new reviewed carrier
+  ---
+  duration_ms: 226.429624
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8643.672891

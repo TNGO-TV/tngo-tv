@@ -1,0 +1,148 @@
+{
+  "observedAt": "2026-10-08T12:09:52.321840+00:00",
+  "modelMethods": {
+    "sale.order": {
+      "action_lock": {
+        "signature": "()",
+        "parameters": {},
+        "model": "sale.order",
+        "module": "sale"
+      },
+      "action_unlock": {
+        "signature": "()",
+        "parameters": {},
+        "model": "sale.order",
+        "module": "sale"
+      }
+    },
+    "sale.order.line": {},
+    "res.partner": {},
+    "delivery.carrier": {},
+    "payment.transaction": {},
+    "choose.delivery.carrier": {}
+  },
+  "manualFieldMetadata": {
+    "name": {
+      "required": true,
+      "type": "char"
+    },
+    "model_id": {
+      "relation": "ir.model",
+      "required": true,
+      "type": "many2one"
+    },
+    "ttype": {
+      "required": true,
+      "selection": [
+        [
+          "binary",
+          "binary"
+        ],
+        [
+          "boolean",
+          "boolean"
+        ],
+        [
+          "char",
+          "char"
+        ],
+        [
+          "date",
+          "date"
+        ],
+        [
+          "datetime",
+          "datetime"
+        ],
+        [
+          "float",
+          "float"
+        ],
+        [
+          "html",
+          "html"
+        ],
+        [
+          "integer",
+          "integer"
+        ],
+        [
+          "json",
+          "json"
+        ],
+        [
+          "many2many",
+          "many2many"
+        ],
+        [
+          "many2one",
+          "many2one"
+        ],
+        [
+          "many2one_reference",
+          "many2one_reference"
+        ],
+        [
+          "monetary",
+          "monetary"
+        ],
+        [
+          "one2many",
+          "one2many"
+        ],
+        [
+          "properties",
+          "properties"
+        ],
+        [
+          "properties_definition",
+          "properties_definition"
+        ],
+        [
+          "reference",
+          "reference"
+        ],
+        [
+          "selection",
+          "selection"
+        ],
+        [
+          "text",
+          "text"
+        ],
+        [
+          "vector",
+          "vector"
+        ]
+      ],
+      "type": "selection"
+    },
+    "readonly": {
+      "required": false,
+      "type": "boolean"
+    },
+    "state": {
+      "required": true,
+      "selection": [
+        [
+          "manual",
+          "Custom Field"
+        ],
+        [
+          "base",
+          "Base Field"
+        ]
+      ],
+      "type": "selection"
+    },
+    "groups": {
+      "relation": "res.groups",
+      "required": false,
+      "type": "many2many"
+    },
+    "store": {
+      "required": false,
+      "type": "boolean"
+    }
+  }
+}

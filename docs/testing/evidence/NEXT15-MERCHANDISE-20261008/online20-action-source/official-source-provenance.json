@@ -1,0 +1,41 @@
+{
+  "observedAt": "2026-10-08T12:30:59.982381+00:00",
+  "revision": "7ad4a6f250dff81dda0cfd37c2d77ec4b29bc2e3",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/odoo/odoo/7ad4a6f250dff81dda0cfd37c2d77ec4b29bc2e3/odoo/tools/safe_eval/__init__.py",
+      "sha256": "15d0c7844a1e55cd243036296048218da699fea8af6d81fa13ef2f1e664f019d",
+      "matchesSavedSource": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/odoo/odoo/7ad4a6f250dff81dda0cfd37c2d77ec4b29bc2e3/odoo/tools/safe_eval/evaluation.py",
+      "sha256": "5e07c2f9d3446365083ecb9aef2bda9f40e4bfcedfcfbfb972d10ae255b6c6bb",
+      "matchesSavedSource": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/odoo/odoo/7ad4a6f250dff81dda0cfd37c2d77ec4b29bc2e3/odoo/tools/safe_eval/expression.py",
+      "sha256": "a8f2852e5f3056633c5141c050e813b15f956b69b9df8895fe53cd52e8871a90",
+      "matchesSavedSource": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/odoo/odoo/7ad4a6f250dff81dda0cfd37c2d77ec4b29bc2e3/odoo/tools/safe_eval/runtime.py",
+      "sha256": "3388ad499a1d873199da086267b6cbaf4e7cd7c4519f5d8e98a82db2550b07de",
+      "matchesSavedSource": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/odoo/odoo/7ad4a6f250dff81dda0cfd37c2d77ec4b29bc2e3/odoo/orm/models.py",
+      "sha256": "e84f13aeaf02b61f69a38f4e293400279334386fd7619e64f6a21a6b5a383668",
+      "matchesSavedSource": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/odoo/odoo/7ad4a6f250dff81dda0cfd37c2d77ec4b29bc2e3/odoo/addons/base/models/ir_model.py",
+      "sha256": "8cf0f5ee2e9a537b392a6bfd80bce452e8c55a9dab8d0f89a3114a6d083cba87",
+      "matchesSavedSource": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/odoo/odoo/7ad4a6f250dff81dda0cfd37c2d77ec4b29bc2e3/odoo/addons/base/models/ir_actions.py",
+      "sha256": "b6c3993ae3ce8fbdc2329dc1e43bda1dbfb7473cea300dcecfd1bced703b94f6",
+      "matchesSavedSource": true
+    }
+  ]
+}
