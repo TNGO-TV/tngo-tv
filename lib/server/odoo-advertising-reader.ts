@@ -143,6 +143,10 @@ export function createOdooAdvertisingReader(options:{
      if(ref(refund.company_id)!==1||ref(refund.partner_id)!==m.partnerId||ref(refund.currency_id)!==m.currencyId
       ||ref(refund.source_transaction_id)!==payment.id||ref(refund.provider_id)!==provider.id||refund.operation!=="refund"
       ||!["draft","pending","authorized","done","cancel","error"].includes(String(refund.state)))fail("ADVERTISING_NATIVE_REFUND_UNVERIFIED");
+     // Odoo child refunds may leave sale_order_ids empty (copy=False); their
+     // verified source transaction supplies the order. Explicit conflicting links never do.
+     const refundOrders=ids(refund.sale_order_ids);
+     if(refundOrders.length!==0&&!same(refundOrders,[nativeOrderId]))fail("ADVERTISING_NATIVE_REFUND_UNVERIFIED");
      times.push(nativeTime(refund.write_date,now));
      if(refund.state==="done"){
       // Native Odoo refund transactions are negative; Stripe and credit-note totals are positive.

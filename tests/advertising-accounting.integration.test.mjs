@@ -138,3 +138,12 @@ test("resolved and reopened disputes append new sequences even when native times
  f.charge.disputed=true;f.control.commitThenThrow=true;await f.reconcile(linked.contractId);
  assert.equal((await f.state()).records[0].settlement,"held");assert.equal(f.counts().observations,4);
 });
+
+for(const relation of [[999],[101,999],[101,101]])test("refund cannot contradict parent order relation "+JSON.stringify(relation),async t=>{
+ const f=await advertisingFixture(t);f.refund(100);f.native.get("payment.transaction:802").sale_order_ids=relation;
+ await assert.rejects(f.link());assert.equal(f.counts().contracts,0);
+});
+test("native child refund may inherit the verified order exclusively through source_transaction_id",async t=>{
+ const f=await advertisingFixture(t);f.refund(100);f.native.get("payment.transaction:802").sale_order_ids=[];
+ await f.link();assert.equal((await f.state()).records[0].refundedMinor,100);
+});
