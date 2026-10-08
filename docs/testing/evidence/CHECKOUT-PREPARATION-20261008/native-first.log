@@ -1,0 +1,44 @@
+2026-10-08 19:04:04,700 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 19:04:04,700 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 19:04:04,700 1 INFO ? odoo: Odoo version 20.0-20260926
+2026-10-08 19:04:04,700 1 INFO ? odoo: Using configuration file at /etc/odoo/odoo.conf
+2026-10-08 19:04:04,700 1 INFO ? odoo: addons paths: _NamespacePath(['/usr/lib/python3/dist-packages/odoo/addons', '/var/lib/odoo/addons/20.0', '/candidate/integrations/odoo/online', '/usr/lib/python3/dist-packages/addons'])
+2026-10-08 19:04:04,700 1 INFO ? odoo: database: odoo@/var/run/postgresql:default
+2026-10-08 19:04:04,975 1 INFO ? odoo.service.server.ThreadedServer: Initiating shutdown
+2026-10-08 19:04:04,975 1 INFO ? odoo.service.server.ThreadedServer: Hit CTRL-C again or send a second signal to force the shutdown.
+2026-10-08 19:04:04,993 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: loading 1 modules...
+2026-10-08 19:04:04,996 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra)
+2026-10-08 19:04:05,008 1 WARNING tngo_native_checkout_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_checkout_online', defaulting to ''
+2026-10-08 19:04:05,008 1 WARNING tngo_native_checkout_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_delivery_online', defaulting to ''
+2026-10-08 19:04:05,013 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: loading 73 modules...
+2026-10-08 19:04:05,140 1 WARNING tngo_native_checkout_acceptance odoo.addons.mail.controllers.attachment: markdown2 is not installed, markdown will not be rendered
+2026-10-08 19:04:05,337 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: 73 modules loaded in 0.32s, 0 queries (+0 extra)
+2026-10-08 19:04:05,436 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: Modules loaded.
+2026-10-08 19:04:05,472 1 INFO tngo_native_checkout_acceptance odoo.registry: Registry loaded in 0.494s
+Traceback (most recent call last):
+  File "/usr/bin/odoo", line 6, in <module>
+    odoo.cli.main()
+  File "/usr/lib/python3/dist-packages/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/usr/lib/python3/dist-packages/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/usr/lib/python3/dist-packages/odoo/cli/shell.py", line 147, in shell
+    self.console(local_vars)
+  File "/usr/lib/python3/dist-packages/odoo/cli/shell.py", line 82, in console
+    exec(sys.stdin.read(), local_vars)
+  File "<string>", line 30, in <module>
+  File "/usr/lib/python3/dist-packages/odoo/orm/environments.py", line 166, in ref
+    res_model, res_id = self['ir.model.data']._xmlid_to_res_model_res_id(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/odoo/addons/base/models/ir_model.py", line 2352, in _xmlid_to_res_model_res_id
+    return self._xmlid_lookup(xmlid)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/odoo/orm/cache.py", line 86, in lookup
+    return self.lookup(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/odoo/orm/cache.py", line 145, in lookup
+    value = self.method(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/odoo/addons/base/models/ir_model.py", line 2345, in _xmlid_lookup
+    raise ValueError('External ID not found in the system: %s' % xmlid)
+ValueError: External ID not found in the system: payment_stripe.payment_provider_stripe
