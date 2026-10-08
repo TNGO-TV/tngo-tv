@@ -1,0 +1,11 @@
+ERR: 'recordPath' must contain %path
+
+file:///app/scripts/acceptance/broadcast-native-ingress.mjs:20
+const until=async(fn,milliseconds=6000)=>{const end=Date.now()+milliseconds;while(Date.now()<end){if(await fn())return;await wait(25);}throw Error("NATIVE_FIXTURE_TIMEOUT");};
+                                                                                                                                             ^
+
+Error: NATIVE_FIXTURE_TIMEOUT
+    at until (file:///app/scripts/acceptance/broadcast-native-ingress.mjs:20:142)
+    at async file:///app/scripts/acceptance/broadcast-native-ingress.mjs:65:7
+
+Node.js v24.18.1

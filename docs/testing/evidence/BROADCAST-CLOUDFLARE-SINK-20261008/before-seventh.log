@@ -1,0 +1,11 @@
+{"reader":{"success":false,"bytes":20899},"providerListener":"2026/10/08 15:11:08 INF MediaMTX v1.21.1, linux, amd64\n2026/10/08 15:11:08 INF configuration loaded from /work/tngo-capture-coordinator-LjpMOE/provider.yml\n2026/10/08 15:11:08 DEB [path live/[redacted]] created\n2026/10/08 15:11:08 DEB path manager created\n2026/10/08 15:11:08 INF [RTMPS] started with listener on 127.0.0.1:443 (TCP/RTMPS)\n2026/10/08 15:11:08 INF [RTMPS] [conn 127.0.0.1:47594] opened\n2026/10/08 15:11:08 INF [RTMPS] [conn 127.0.0.1:47594] closed: EOF\n2026/10/08 15:11:15 INF [RTMPS] [conn 127.0.0.1:47606] opened\n2026/10/08 15:11:15 INF [RTMPS] [conn 127.0.0.1:47606] closed: path 'live' is not configured\n","publisher":"","listener":"","diagnostics":"[out#0/flv @ 0x78ac782657c0] Error opening output rtmps://live.cloudflare.com:443/live/: I/O error\nError opening output file rtmps://live.cloudflare.com:443/live/.\nError opening output files: I/O error\n"}
+file:///app/scripts/lib/broadcast-capture-executor.mjs:174
+  throw Error("CAPTURE_EXECUTOR_INTERRUPTED");
+        ^
+
+Error: CAPTURE_EXECUTOR_INTERRUPTED
+    at executeSupervisedBroadcastCapture (file:///app/scripts/lib/broadcast-capture-executor.mjs:174:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///app/scripts/acceptance/broadcast-native-ingress.mjs:148:13
+
+Node.js v24.18.1

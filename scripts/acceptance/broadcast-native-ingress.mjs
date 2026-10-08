@@ -2,16 +2,19 @@ import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {connect} from "node:net";
 import {spawn,spawnSync} from "node:child_process";
-import {writeFile,readFile,readdir} from "node:fs/promises";
+import {writeFile,readFile,readdir,mkdir} from "node:fs/promises";
 import path from "node:path";
 import {randomBytes,createHash} from "node:crypto";
 import {broadcastCaptureFixture} from "../../tests/support/broadcast-capture-fixture.mjs";
 import {createBroadcastIngressAuthority,broadcastIngressConfiguration} from "../lib/broadcast-ingress-authority.mjs";
 import {createBroadcastIngressReader} from "../lib/broadcast-ingress-process.mjs";
+import {createCloudflareBroadcastSinkFactory} from "../lib/broadcast-cloudflare-sink.mjs";
 import {executeSupervisedBroadcastCapture} from "../lib/broadcast-capture-executor.mjs";
 if(process.env.TNGO_NATIVE_CAPTURE_CONTAINER!=="1")throw Error("Run only in the isolated no-network capture fixture image.");
 const cleanups=[],children=[];
 const revoke=process.argv.includes("--revoke");
+const provider=process.argv.includes("--provider");
+const badHost=process.argv.includes("--provider-bad-host");
 const t={after:fn=>cleanups.push(fn)};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const until=async(fn,milliseconds=6000)=>{const end=Date.now()+milliseconds;while(Date.now()<end){if(await fn())return;await wait(25);}throw Error("NATIVE_FIXTURE_TIMEOUT");};
@@ -20,6 +23,7 @@ function processCommand(executable,args){
  const progress={frames:0};let progressText="";
  child.stdio[3].on("data",data=>{progressText+=data.toString();if(progressText.length>8192)progressText=progressText.slice(-8192);for(const line of progressText.split("\n"))if(/^frame=\d+$/.test(line))progress.frames=Math.max(progress.frames,Number(line.slice(6)));});
  children.push(child);let stderr="";
+ child.stdout.on("data",x=>{stderr=(stderr+x.toString()).slice(-65536);});
  child.stderr.on("data",x=>{stderr+=(x.toString());if(stderr.length>65536)stderr=stderr.slice(-65536);});
  const closed=new Promise(resolve=>{child.once("close",code=>resolve(code));child.once("error",()=>resolve(-1));});
  return {child,closed,progress,error:()=>stderr};
@@ -38,11 +42,37 @@ try{
   "-days","1","-subj","/CN=localhost","-addext","subjectAltName=DNS:localhost,IP:127.0.0.1"],{stdio:"ignore"});
  assert.equal(tls.status,0);
  const config=broadcastIngressConfiguration({sessionId:claim.sessionId,authPort:18080,rtmpsPort:19360,rtspPort:18554,keyFile:key,certificateFile:cert});
+ config.logLevel="info";
  const configPath=path.join(f.directory,"mediamtx.yml");
  await writeFile(configPath,JSON.stringify(config),{mode:0o600});
  await authority.current();
  const listener=processCommand("/mediamtx",[configPath]);
  await until(()=>new Promise(resolve=>{const s=connect(19360,"127.0.0.1");s.once("connect",()=>{s.destroy();resolve(true);});s.once("error",()=>resolve(false));}));
+ let providerListener,providerFactory,providerClosed,providerRecordings;
+ const providerKey=randomBytes(32).toString("hex");
+ if(provider){
+  const providerCert=path.join(f.directory,"provider.crt"),providerKeyFile=path.join(f.directory,"provider.key");
+  assert.equal(spawnSync("openssl",["req","-new","-x509","-newkey","rsa:2048","-nodes","-keyout",providerKeyFile,"-out",providerCert,
+   "-days","1","-subj","/CN="+(badHost?"wrong.fixture.test":"live.cloudflare.com"),
+   "-addext","subjectAltName=DNS:"+(badHost?"wrong.fixture.test":"live.cloudflare.com")],{stdio:"ignore"}).status,0);
+  providerRecordings=path.join(f.directory,"provider-recordings");await mkdir(providerRecordings,{mode:0o700});
+  const providerConfig={logLevel:"debug",rtsp:false,rtmp:true,rtmpEncryption:"strict",rtmpsAddress:"127.0.0.1:443",
+   rtmpServerKey:providerKeyFile,rtmpServerCert:providerCert,hls:false,webrtc:false,srt:false,moq:false,api:false,metrics:false,pprof:false,playback:false,
+   authMethod:"internal",authInternalUsers:[{user:"any",ips:["127.0.0.1"],permissions:[{action:"publish",path:"live/"+providerKey}]}],
+   paths:{["live/"+providerKey]:{source:"publisher",overridePublisher:false,record:true,recordPath:providerRecordings+"/%path/%Y-%m-%d_%H-%M-%S-%f",
+    recordFormat:"fmp4",recordPartDuration:"100ms",recordSegmentDuration:"1s",recordDeleteAfter:"0s"}}};
+  const providerConfigPath=path.join(f.directory,"provider.yml");await writeFile(providerConfigPath,JSON.stringify(providerConfig),{mode:0o600});
+  providerListener=processCommand("/mediamtx",[providerConfigPath]);
+  try{await until(()=>new Promise(resolve=>{const socket=connect(443,"127.0.0.1");socket.once("connect",()=>{socket.destroy();resolve(true);});socket.once("error",()=>resolve(false));}));}catch(error){console.log(providerListener.error().replaceAll(providerKey,"[redacted]"));throw error;}
+  providerFactory=createCloudflareBroadcastSinkFactory({coordinator:f.coordinator,claim,caFile:providerCert,watchdogMs:20,
+   readSecret:async()=>({url:"rtmps://live.cloudflare.com:443/live/",streamKey:providerKey}),
+   spawnProcess:(command,args,options)=>{
+    assert.equal(JSON.stringify({args,options}).includes(providerKey),false,"Native arguments/environment never contain the provider credential");
+    const child=spawn(command,args,options);children.push(child);
+    child.stderr.on("data",data=>{readerDiagnostics=(readerDiagnostics+data.toString()).slice(-8192);});
+    return child;
+   }});
+ }
  const input="/app/public/tngo-system-test.mp4";
  const probe=spawnSync("ffprobe",["-v","error","-show_entries","stream=codec_name,codec_type,width,height","-of","json",input],{encoding:"utf8"});
  assert.equal(probe.status,0);
@@ -53,8 +83,9 @@ try{
  assert.notEqual(await denied.closed,0);assert.equal(authority.snapshot().publisherConnectionId,null);
  const publisher=publish(publisherPassword);
  try{await until(()=>authority.snapshot().publisherConnectionId!==null);}
- catch(error){console.log(publisher.error().replaceAll(publisherPassword,"[redacted]").replaceAll(readerPassword,"[redacted]"));throw error;}
+ catch(error){console.log(publisher.error().replaceAll(publisherPassword,"[redacted]").replaceAll(providerKey,"[redacted]").replaceAll(readerPassword,"[redacted]"));throw error;}
  await until(()=>publisher.progress.frames>=3);
+ await until(()=>listener.error().includes("is publishing to path"),10000);
  const second=publish(publisherPassword);
  assert.notEqual(await second.closed,0);
  const controller=new AbortController();
@@ -74,20 +105,32 @@ try{
   },{intervalMs:20});cleanups.push(stop);
  }
  const capture=executeSupervisedBroadcastCapture({coordinator:f.coordinator,claim,spoolRoot:f.directory,source:decoder.source,signal:controller.signal,
-  openSink:async()=>({
+  openSink:async(context,options)=>{
+   const native=provider?await providerFactory(context,options):null;
+   if(native)providerClosed=native.closed;
+   return {
    write:async bytes=>{
     const row=f.raw.prepare("SELECT * FROM broadcast_capture_receipts WHERE session_id=? ORDER BY receipt_index DESC LIMIT 1").get(claim.sessionId);
     const segment=JSON.parse(row.body_json);
     beforeEveryWrite&&=row.kind==="original_segment"&&segment.sha256===createHash("sha256").update(bytes).digest("hex");
     assert.equal(ownerRevoked,false,"No sink bytes after current owner loss");
+    if(native)await native.write(bytes);
     received.push(Buffer.from(bytes));
     if(revoke&&received.reduce((sum,x)=>sum+x.length,0)>512){
      ownerRevoked=true;forwardedAtRevocation=received.reduce((sum,x)=>sum+x.length,0);
      f.raw.exec("UPDATE organization_memberships SET status='revoked' WHERE id='capture-owner-membership'");
     }
-   },close:async()=>{},abort:async()=>{}
-  })});
- if(revoke){
+   },close:async()=>{if(native)await native.close();},abort:async()=>{if(native)await native.abort();}
+  };}});
+ if(badHost){
+  await assert.rejects(capture,/CAPTURE_EXECUTOR_INTERRUPTED/);
+  assert.equal((await providerClosed).success,false);
+  await wait(100);
+  assert.equal((await readdir(providerRecordings)).length,0);
+  await writeFile("/work/native-provider-bad-host.json",JSON.stringify({passed:true,certificateTrustedButHostnameWrong:true,
+   nativeSinkRejected:true,noRemoteRecording:true,realProviderDelivery:false,containerNetwork:"none"},null,2));
+  console.log(JSON.stringify({passed:true,scenario:"provider-certificate-hostname-rejected"}));
+ }else if(revoke){
   await assert.rejects(capture,/CAPTURE_EXECUTOR_INTERRUPTED/);
   assert.equal((await decoder.closed).success,false);
   await until(()=>authority.snapshot().closed);
@@ -100,12 +143,12 @@ try{
   const report={actualNativeRtmpsFixture:true,currentDatabaseOwnerRevoked:true,nativeListenerAndReaderStopped:true,
    executorRejected:true,noSinkWritesAfterRevocation:true,forwardedAtRevocation,recovery,
    currentOwnerRecoveryOnly:true,realProviderDelivery:false,wholeEventCoverage:false,containerNetwork:"none",noHostPorts:true};
-  await writeFile("/work/native-ingress-revocation.json",JSON.stringify(report,null,2));
+  await writeFile(provider?"/work/native-provider-revocation.json":"/work/native-ingress-revocation.json",JSON.stringify(report,null,2));
   console.log(JSON.stringify({passed:true,scenario:"current-owner-revocation",forwardedAtRevocation,recoveredBytes:recovery.retainedBytes}));
  }else{
  let result;
  try{result=await capture;}catch(error){
-  console.log(JSON.stringify({reader:await decoder.closed,diagnostics:readerDiagnostics.replaceAll(readerPassword,"[redacted]").replaceAll(publisherPassword,"[redacted]")}));
+  console.log(JSON.stringify({reader:await decoder.closed,providerListener:providerListener?.error().replaceAll(providerKey,"[redacted]"),publisher:publisher.error().replaceAll(publisherPassword,"[redacted]").replaceAll(providerKey,"[redacted]"),listener:listener.error().replaceAll(readerPassword,"[redacted]").replaceAll(publisherPassword,"[redacted]"),diagnostics:readerDiagnostics.replaceAll(readerPassword,"[redacted]").replaceAll(publisherPassword,"[redacted]").replaceAll(providerKey,"[redacted]")}));
   throw error;
  }
  assert.equal((await decoder.closed).success,true);
@@ -125,7 +168,23 @@ try{
  authority.close();
  const deniedAfter=await authority.authenticate({user:"encoder",password:publisherPassword,token:"",ip:"127.0.0.1",action:"publish",path:claim.sessionId,protocol:"rtmp",id:authority.snapshot().publisherConnectionId,query:"",userAgent:"fixture"});
  assert.equal(deniedAfter,false);
- const report={actualRtmpsListener:true,actualTlsVerifiedPublisher:true,actualMediaMtxHttpAuthentication:true,authCallbacks,
+ let remoteVideoFrames=0,remoteAudioFrames=0,nativeProviderReceipt=null;
+ if(provider){
+  nativeProviderReceipt=await providerClosed;assert.equal(nativeProviderReceipt.success,true);
+  await wait(300);providerListener.child.kill("SIGTERM");await providerListener.closed;
+  const recordingDirectory=path.join(providerRecordings,"live",providerKey);
+  const files=(await readdir(recordingDirectory)).filter(name=>name.endsWith(".mp4")).sort();assert.ok(files.length>0);
+  for(const file of files){
+   const decoded=spawnSync("ffprobe",["-v","error","-count_frames","-show_entries","stream=codec_type,nb_read_frames","-of","json",path.join(recordingDirectory,file)],{encoding:"utf8"});
+   assert.equal(decoded.status,0,decoded.stderr);
+   for(const stream of JSON.parse(decoded.stdout).streams){
+    if(stream.codec_type==="video")remoteVideoFrames+=Number(stream.nb_read_frames);
+    if(stream.codec_type==="audio")remoteAudioFrames+=Number(stream.nb_read_frames);
+   }
+  }
+  assert.ok(remoteVideoFrames>5,JSON.stringify({remoteVideoFrames,remoteAudioFrames,nativeProviderReceipt}));assert.ok(remoteAudioFrames>5);
+ }
+ const report={selectedCloudflareNativeAdapter:provider,nativeProviderReceipt,remoteVideoFrames,remoteAudioFrames,actualRtmpsListener:true,actualTlsVerifiedPublisher:true,actualMediaMtxHttpAuthentication:true,authCallbacks,
   invalidPublisherRejected:true,duplicatePublisherRejected:true,closedSessionRejected:true,
   source:"existing tngo-system-test.mp4 encoded as inert320x180 H264/AAC with one-second keyframes; synthetic3-second capture window after publisher authentication",
   originalDefinition:"retained copy-only FLV of authenticated native source; not original MP4 container bytes or RTMP wire bytes",
@@ -133,8 +192,8 @@ try{
   forwardedBytes:output.length,sha256:createHash("sha256").update(output).digest("hex"),retainedSegments:segments.length,
   decodedVideoFrames:frames.length,decodedAudioFrames:audioFrames,inputProbe:JSON.parse(probe.stdout),receipt:result,
   realProviderDelivery:false,wholeEventCoverage:false,noHostPorts:true,containerNetwork:"none"};
- await writeFile("/work/native-ingress-result.json",JSON.stringify(report,null,2)+"\n");
- console.log(JSON.stringify({passed:true,retainedBytes:output.length,segments:segments.length,decodedVideoFrames:frames.length,decodedAudioFrames:audioFrames}));
+ await writeFile(provider?"/work/native-provider-result.json":"/work/native-ingress-result.json",JSON.stringify(report,null,2)+"\n");
+ console.log(JSON.stringify({passed:true,retainedBytes:output.length,segments:segments.length,decodedVideoFrames:frames.length,decodedAudioFrames:audioFrames,remoteVideoFrames,remoteAudioFrames}));
  publisher.child.kill("SIGTERM");listener.child.kill("SIGTERM");
  }
 }finally{
