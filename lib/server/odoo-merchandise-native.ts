@@ -187,15 +187,18 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
    refundedMinor+=money(-refund.amount);
   }
   if(refundedMinor>quote.totalMinor)fail("NATIVE_REFUND_EXCEEDS_PAYMENT");
-  const invoices=await observedRead("account.move",ids(order.invoice_ids),["company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","reversed_entry_id"]);
+  const invoices=await observedRead("account.move",ids(order.invoice_ids),["company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id"]);
   for(const invoice of invoices){
    const currency=await observedRead("res.currency",[id(invoice.currency_id)],["name"]);
    if(id(invoice.company_id)!==1||id(invoice.partner_id)!==mapped.partnerId||currency.length!==1||currency[0].name!=="USD")fail("NATIVE_INVOICE_SCOPE_CHANGED");
+   const residual=money(invoice.amount_residual),total=money(invoice.amount_total);
+   if(residual>total||["paid","reversed"].includes(String(invoice.payment_state))&&residual!==0)fail("NATIVE_INVOICE_ACCOUNTING_UNVERIFIED");
   }
   const posted=invoices.filter(row=>row.move_type==="out_invoice"&&row.state==="posted");
   const paid=Boolean(payment&&posted.length&&posted.reduce((sum,row)=>sum+money(row.amount_total),0)===quote.totalMinor&&posted.every(row=>["paid","reversed"].includes(String(row.payment_state))));
   const credits=invoices.filter(row=>row.move_type==="out_refund"&&row.state==="posted");
   if(credits.some(row=>!posted.some(invoice=>id(invoice.id)===id(row.reversed_entry_id)))||credits.reduce((sum,row)=>sum+money(row.amount_total),0)!==refundedMinor)fail("NATIVE_REFUND_INVOICE_MISMATCH");
+  if(credits.some(row=>row.payment_state!=="paid"||money(row.amount_residual)!==0))fail("NATIVE_REFUND_ACCOUNTING_UNVERIFIED");
   let disputed=false;
   if(payment){
    const proof=await verifyMerchandiseStripePayment({read:transport.stripeRead,stripeAccountId:transport.stripeAccountId,stripeCustomerId:mapped.stripeCustomerId},{reference:String(payment.reference),providerReference:payment.provider_reference,totalMinor:quote.totalMinor,currency:"USD"},true,refunds.map(refund=>({providerReference:refund.provider_reference,amountMinor:money(-Number(refund.amount))})));

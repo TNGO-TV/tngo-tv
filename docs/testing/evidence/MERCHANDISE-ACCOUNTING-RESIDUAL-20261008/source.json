@@ -1,0 +1,10 @@
+{
+  "base": "e8b6c279e08f4e18a94e342f88a9e347ce3e7ce4",
+  "files": {
+    "lib/server/odoo-merchandise-native.ts": "9520340c5c78f40431173a7f81be4ee798a8ce755906a447ee0e826d57b2aaf4",
+    "lib/server/odoo-merchandise-json2.ts": "04d455ad2ac79a4253fa47842ed9d788baa3709f5d02c5d077ad52b6e9854360",
+    "tests/support/merchandise-fixture.mjs": "0154fa4fa552d021924903355c599b2986487e10ac796d518c4b6f1f06232949",
+    "tests/merchandise-resilience.test.mjs": "9fa0231e0663f7d9ebd2d780db587a27dc587f0fbb08c1cda17e63e32e7b111b",
+    "tests/merchandise-accounting-settlement.test.mjs": "83c4f8217ec6cc2a032b0eac328a9fe69b537f461b317c5de3d9ded2163e5d8b"
+  }
+}
