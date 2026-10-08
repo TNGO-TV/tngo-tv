@@ -31,14 +31,12 @@ export function createMerchandisePaymentOperations({db,adapters,now=Date.now}:{d
  function account(value:string){const c=getCustomerContext();if(!/^clerk:user_[A-Za-z0-9]{1,180}$/.test(value)||!c?.clerkSessionPresent||c.user?.provider!=="clerk"||c.user.accountUserId!==value)fail("PAYMENT_ACCOUNT_REQUIRED",403);}
  const idFor=(orderId:string)=>sha256Hex(stable(["tngo-merchandise-payment-v1","org_tngo",orderId])).then(v=>"merch_payment_"+v);
  const raw=(accountId:string,id:string)=>db.prepare("SELECT * FROM merchandise_payment_operations WHERE id=? AND account_user_id=? AND organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'").bind(id,accountId).first<Row>();
+ const receiptSql="SELECT 1 FROM audit_events a JOIN outbox_events o ON o.id=a.id AND o.organization_id=a.organization_id AND o.aggregate_type=a.entity_type AND o.aggregate_id=a.entity_id AND o.topic=? AND o.payload_json=a.payload_json WHERE a.id=? AND a.organization_id='org_tngo' AND a.entity_type='merchandise_payment_operation' AND a.entity_id=? AND a.action='merchandise.payment.operation' AND a.actor_email='merchandise-payment@tngo.internal' AND a.request_id=? AND a.payload_json=?";
  async function read(accountId:string,id:string){
   account(accountId);if(!/^merch_payment_[a-f0-9]{64}$/.test(id))fail("PAYMENT_OPERATION_NOT_FOUND",404);
   const row=await raw(accountId,id);if(!row)return null;
   const payload=stable(row),hash=await sha256Hex(payload);
-  const receipt=await db.prepare(`SELECT a.id FROM audit_events a JOIN outbox_events o ON o.id=a.id AND o.organization_id=a.organization_id AND o.aggregate_type=a.entity_type
-   AND o.aggregate_id=a.entity_id AND o.topic=? AND o.payload_json=a.payload_json WHERE a.id=? AND a.organization_id='org_tngo' AND a.entity_type='merchandise_payment_operation'
-   AND a.entity_id=? AND a.action='merchandise.payment.operation' AND a.actor_email='merchandise-payment@tngo.internal' AND a.request_id=? AND a.payload_json=?`)
-   .bind(TOPIC,id+":"+row.version,id,hash,payload).first();
+  const receipt=await db.prepare(receiptSql).bind(TOPIC,id+":"+row.version,id,hash,payload).first();
   if(!receipt||await idFor(row.order_id)!==id||await sha256Hex(row.source_json)!==row.source_sha256||await sha256Hex(row.binding_json)!==row.binding_sha256)fail("PAYMENT_OPERATION_RECEIPT_INVALID",503);
   const source=JSON.parse(row.source_json) as MerchandisePaymentSource,binding=validateMerchandisePaymentBinding(JSON.parse(row.binding_json),accountId);
   if(source.order.id!==row.order_id||source.order.account_user_id!==accountId||source.order.version!==row.source_order_version)fail("PAYMENT_OPERATION_RECEIPT_INVALID",503);
@@ -55,21 +53,24 @@ export function createMerchandisePaymentOperations({db,adapters,now=Date.now}:{d
  }
  const rowGuard=(row:Row)=>db.prepare("SELECT CASE WHEN EXISTS(SELECT 1 FROM merchandise_payment_operations WHERE id=? AND account_user_id=? AND version=? AND lease_token IS ? AND source_sha256=? AND preparation_sha256=?) THEN 1 ELSE json_extract('payment operation changed','$') END")
   .bind(row.id,row.account_user_id,row.version,row.lease_token,row.source_sha256,row.preparation_sha256);
+ async function journalGuards(row:Row){
+  const payload=stable(row),hash=await sha256Hex(payload);
+  return [rowGuard(row),db.prepare("SELECT CASE WHEN EXISTS("+receiptSql+") THEN 1 ELSE json_extract('payment predecessor receipt changed','$') END").bind(TOPIC,row.id+":"+row.version,row.id,hash,payload)];
+ }
  async function write(before:Row|null,next:Row,source:MerchandisePaymentSource){
   account(next.account_user_id);const payload=stable(next),hash=await sha256Hex(payload),event=next.id+":"+next.version;
   const columns=Object.keys(next),values=Object.values(next);
   const mutation=before?db.prepare("UPDATE merchandise_payment_operations SET version=?,phase=?,native_transaction_id=?,payment_intent_id=?,lease_token=?,lease_until=?,updated_at=? WHERE id=? AND account_user_id=? AND version=? AND lease_token IS ?")
    .bind(next.version,next.phase,next.native_transaction_id,next.payment_intent_id,next.lease_token,next.lease_until,next.updated_at,next.id,next.account_user_id,before.version,before.lease_token)
    :db.prepare(`INSERT INTO merchandise_payment_operations(${columns.join(",")}) VALUES(${columns.map(()=>"?").join(",")})`).bind(...values);
-  try{await db.batch([sources.guard(source),...(before?[rowGuard(before)]:[]),mutation,
+  try{await db.batch([sources.guard(source),...(before?await journalGuards(before):[]),mutation,
    db.prepare(`INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json)
     SELECT ?,'org_tngo','merchandise-payment@tngo.internal','merchandise.payment.operation','merchandise_payment_operation',?,?,? WHERE changes()=1`)
     .bind(event,next.id,hash,payload),
    db.prepare(`INSERT INTO outbox_events(id,organization_id,topic,aggregate_type,aggregate_id,payload_json,available_at)
     SELECT ?,'org_tngo',?,'merchandise_payment_operation',?,?,? WHERE EXISTS(SELECT 1 FROM audit_events WHERE id=? AND request_id=? AND payload_json=?)`)
     .bind(event,TOPIC,next.id,payload,next.updated_at,event,hash,payload),
-   db.prepare(`SELECT CASE WHEN EXISTS(SELECT 1 FROM audit_events a JOIN outbox_events o ON o.id=a.id AND o.organization_id=a.organization_id AND o.aggregate_type=a.entity_type
-    AND o.aggregate_id=a.entity_id AND o.payload_json=a.payload_json AND o.topic=? WHERE a.id=? AND a.request_id=? AND a.payload_json=?) THEN 1 ELSE json_extract('payment receipt incomplete','$') END`).bind(TOPIC,event,hash,payload),rowGuard(next)]);}catch{/* Read back only the exact receipt for this attempted write; never repeat a native effect here. */}
+   db.prepare("SELECT CASE WHEN EXISTS("+receiptSql+") THEN 1 ELSE json_extract('payment receipt incomplete','$') END").bind(TOPIC,event,next.id,hash,payload),rowGuard(next)]);}catch{/* Read back only the exact receipt for this attempted write; never repeat a native effect here. */}
   const saved=await read(next.account_user_id,next.id);
   if(!saved||stable(saved.row)!==payload)fail("PAYMENT_OPERATION_CHANGED");account(next.account_user_id);return saved;
  }
@@ -78,7 +79,7 @@ export function createMerchandisePaymentOperations({db,adapters,now=Date.now}:{d
   account(accountId);let captured:unknown;try{captured=structuredClone(input);}catch{fail("PAYMENT_REQUEST_INVALID",400);}
   if(!exact(captured,"orderId expectedOrderVersion")||typeof captured.orderId!=="string"||!/^merch_[a-f0-9]{64}$/.test(captured.orderId)||!positive(captured.expectedOrderVersion))fail("PAYMENT_REQUEST_INVALID",400);
   const orderId=captured.orderId,version=captured.expectedOrderVersion,id=await idFor(orderId),existing=await read(accountId,id);
-  if(existing){if(existing.row.source_order_version!==version)fail("PAYMENT_ORDER_CHANGED");await current(accountId,existing);await db.batch([sources.guard(existing.source),rowGuard(existing.row)]);account(accountId);return project(existing.row);}
+  if(existing){if(existing.row.source_order_version!==version)fail("PAYMENT_ORDER_CHANGED");await current(accountId,existing);await db.batch([sources.guard(existing.source) ,...await journalGuards(existing.row)]);account(accountId);return project(existing.row);}
   const source=await sources.get(accountId,orderId);if(source.order.version!==version)fail("PAYMENT_ORDER_CHANGED");
   const binding=validateMerchandisePaymentBinding(await adapters.binding(accountId),accountId);
   const built=await adapters.buildPreparation(accountId,structuredClone(source),structuredClone(binding));
@@ -101,7 +102,7 @@ export function createMerchandisePaymentOperations({db,adapters,now=Date.now}:{d
   const before=value.row;if(before.version!==expectedVersion)fail("PAYMENT_OPERATION_CHANGED");
   const at=tick();if(before.lease_token&&before.lease_until!==null&&before.lease_until>at)fail("PAYMENT_OPERATION_IN_PROGRESS");
   const leased=await write(before,{...before,version:before.version+1,lease_token:crypto.randomUUID(),lease_until:at+120000,updated_at:new Date(at).toISOString()},value.source);
-  await current(accountId,leased);await db.batch([sources.guard(leased.source),rowGuard(leased.row)]);account(accountId);
+  await current(accountId,leased);await db.batch([sources.guard(leased.source) ,...await journalGuards(leased.row)]);account(accountId);
   const {preparation:p,binding:b}=leased,phase=before.phase;
   let result:unknown;
   try{
@@ -126,7 +127,7 @@ export function createMerchandisePaymentOperations({db,adapters,now=Date.now}:{d
   }
   await current(accountId,leased);account(accountId);
   const saved=await write(leased.row,{...leased.row,version:leased.row.version+1,phase:nextPhase,native_transaction_id:transactionId,payment_intent_id:paymentIntentId,lease_token:null,lease_until:null,updated_at:new Date(tick()).toISOString()},leased.source);
-  await current(accountId,saved);await db.batch([sources.guard(saved.source),rowGuard(saved.row)]);account(accountId);
+  await current(accountId,saved);await db.batch([sources.guard(saved.source) ,...await journalGuards(saved.row)]);account(accountId);
   return {...project(saved.row),...(payment?{payment:{clientSecret:payment.clientSecret,publishableKey:payment.publishableKey,status:payment.status,returnUrl:payment.returnUrl}}:{})};
  }
  /** Private server composition only: never serialize this native/provider evidence to an API response. */
@@ -136,7 +137,7 @@ export function createMerchandisePaymentOperations({db,adapters,now=Date.now}:{d
   const {row}=value;
   if(row.version!==expectedVersion)fail("PAYMENT_OPERATION_CHANGED");
   if(row.phase!=="processed"||row.lease_token!==null||row.native_transaction_id===null||row.payment_intent_id===null)fail("PAYMENT_PROCESSING_REQUIRED");
-  await current(accountId,value);await db.batch([sources.guard(value.source),rowGuard(row)]);account(accountId);
+  await current(accountId,value);await db.batch([sources.guard(value.source) ,...await journalGuards(row)]);account(accountId);
   return value;
  }
  async function completion(accountId:string,id:string,expectedVersion:number):Promise<{processing:NativeCheckoutProcessing;paymentIntentId:string}>{
@@ -146,7 +147,7 @@ export function createMerchandisePaymentOperations({db,adapters,now=Date.now}:{d
  /** Prepend these assertions to the same atomic batch as the independently verified paid order transition. */
  async function completionGuards(accountId:string,id:string,expectedVersion:number){
   const value=await verifiedCompletion(accountId,id,expectedVersion);
-  return {sourceOrderVersion:value.row.source_order_version,statements:[sources.guard(value.source),rowGuard(value.row)]};
+  return {sourceOrderVersion:value.row.source_order_version,statements:[sources.guard(value.source) ,...await journalGuards(value.row)]};
  }
  return {begin,get,advance,completion,completionGuards};
 }
