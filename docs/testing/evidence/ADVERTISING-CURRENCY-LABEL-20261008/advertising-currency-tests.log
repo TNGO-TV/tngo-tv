@@ -1,0 +1,350 @@
+TAP version 13
+# (node:1001174) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: review-bound native advertising link retains one contract and 18% gross allocation on replay
+ok 1 - review-bound native advertising link retains one contract and 18% gross allocation on replay
+  ---
+  duration_ms: 444.88096
+  type: 'test'
+  ...
+# Subtest: refund partition conserves allocation, disputes hold, and historical withdrawal never republishes
+ok 2 - refund partition conserves allocation, disputes hold, and historical withdrawal never republishes
+  ---
+  duration_ms: 278.407591
+  type: 'test'
+  ...
+# Subtest: missing review, changed review content and browser money/scope injection fail before linkage
+ok 3 - missing review, changed review content and browser money/scope injection fail before linkage
+  ---
+  duration_ms: 434.517125
+  type: 'test'
+  ...
+# Subtest: link commit rechecks owner authority/source
+ok 4 - link commit rechecks owner authority/source
+  ---
+  duration_ms: 235.449995
+  type: 'test'
+  ...
+# Subtest: link commit rechecks sponsor authority/source
+ok 5 - link commit rechecks sponsor authority/source
+  ---
+  duration_ms: 244.505706
+  type: 'test'
+  ...
+# Subtest: link commit rechecks review authority/source
+ok 6 - link commit rechecks review authority/source
+  ---
+  duration_ms: 220.957425
+  type: 'test'
+  ...
+# Subtest: missing link audit/outbox rolls back all state, skipped index 1
+ok 7 - missing link audit/outbox rolls back all state, skipped index 1
+  ---
+  duration_ms: 220.849704
+  type: 'test'
+  ...
+# Subtest: missing link audit/outbox rolls back all state, skipped index 2
+ok 8 - missing link audit/outbox rolls back all state, skipped index 2
+  ---
+  duration_ms: 226.003422
+  type: 'test'
+  ...
+# Subtest: lost committed link acknowledgement recovers exactly once
+ok 9 - lost committed link acknowledgement recovers exactly once
+  ---
+  duration_ms: 286.255159
+  type: 'test'
+  ...
+# Subtest: account view exact subject isolation and HTTP owner/origin/body boundaries
+ok 10 - account view exact subject isolation and HTTP owner/origin/body boundaries
+  ---
+  duration_ms: 298.174219
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order:101.company_id
+ok 11 - native scope rejects sale.order:101.company_id
+  ---
+  duration_ms: 224.098666
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order:101.website_id
+ok 12 - native scope rejects sale.order:101.website_id
+  ---
+  duration_ms: 218.762448
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order:101.partner_id
+ok 13 - native scope rejects sale.order:101.partner_id
+  ---
+  duration_ms: 227.370847
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order:101.client_order_ref
+ok 14 - native scope rejects sale.order:101.client_order_ref
+  ---
+  duration_ms: 220.665964
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order.line:201.product_id
+ok 15 - native scope rejects sale.order.line:201.product_id
+  ---
+  duration_ms: 225.716891
+  type: 'test'
+  ...
+# Subtest: native scope rejects account.move:501.amount_total
+ok 16 - native scope rejects account.move:501.amount_total
+  ---
+  duration_ms: 252.811084
+  type: 'test'
+  ...
+# Subtest: native scope rejects account.move.line:601.sale_line_ids
+ok 17 - native scope rejects account.move.line:601.sale_line_ids
+  ---
+  duration_ms: 230.242317
+  type: 'test'
+  ...
+# Subtest: native scope rejects payment.provider:801.active
+ok 18 - native scope rejects payment.provider:801.active
+  ---
+  duration_ms: 253.990138
+  type: 'test'
+  ...
+# Subtest: native scope rejects res.currency:2.decimal_places
+ok 19 - native scope rejects res.currency:2.decimal_places
+  ---
+  duration_ms: 221.910448
+  type: 'test'
+  ...
+# Subtest: native scope rejects payment.transaction:701.sale_order_ids
+ok 20 - native scope rejects payment.transaction:701.sale_order_ids
+  ---
+  duration_ms: 253.846038
+  type: 'test'
+  ...
+# Subtest: native scope rejects payment.transaction:701.provider_reference
+ok 21 - native scope rejects payment.transaction:701.provider_reference
+  ---
+  duration_ms: 224.123746
+  type: 'test'
+  ...
+# Subtest: unproved Stripe dispute/payment/refund evidence cannot be treated as paid
+ok 22 - unproved Stripe dispute/payment/refund evidence cannot be treated as paid
+  ---
+  duration_ms: 226.847525
+  type: 'test'
+  ...
+# Subtest: native changes during sequential reads and oversized refund searches fail closed
+ok 23 - native changes during sequential reads and oversized refund searches fail closed
+  ---
+  duration_ms: 208.716113
+  type: 'test'
+  ...
+# Subtest: paid/refund evidence never regresses and immutable contracts cannot be reassigned
+ok 24 - paid/refund evidence never regresses and immutable contracts cannot be reassigned
+  ---
+  duration_ms: 222.964912
+  type: 'test'
+  ...
+# Subtest: concurrent identical links and observation retries retain one receipt each
+ok 25 - concurrent identical links and observation retries retain one receipt each
+  ---
+  duration_ms: 234.395401
+  type: 'test'
+  ...
+# Subtest: missing observation receipt rolls back financial state at 1
+ok 26 - missing observation receipt rolls back financial state at 1
+  ---
+  duration_ms: 219.805661
+  type: 'test'
+  ...
+# Subtest: missing observation receipt rolls back financial state at 2
+ok 27 - missing observation receipt rolls back financial state at 2
+  ---
+  duration_ms: 221.284756
+  type: 'test'
+  ...
+# Subtest: reconciliation current-owner revocation commits neither observation nor events
+ok 28 - reconciliation current-owner revocation commits neither observation nor events
+  ---
+  duration_ms: 252.296713
+  type: 'test'
+  ...
+# Subtest: native ZAR transaction accounting is explicit and changes no company fiscal configuration
+ok 29 - native ZAR transaction accounting is explicit and changes no company fiscal configuration
+  ---
+  duration_ms: 243.422042
+  type: 'test'
+  ...
+# Subtest: pending native payment produces pending accounting and no collected revenue
+ok 30 - pending native payment produces pending accounting and no collected revenue
+  ---
+  duration_ms: 232.128283
+  type: 'test'
+  ...
+# Subtest: server-only native mappings are rechecked across reads and cannot silently switch sponsor
+ok 31 - server-only native mappings are rechecked across reads and cannot silently switch sponsor
+  ---
+  duration_ms: 245.355699
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: 1.00
+ok 32 - native refunds require a canonical strictly negative amount: 1.00
+  ---
+  duration_ms: 223.287513
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: 0
+ok 33 - native refunds require a canonical strictly negative amount: 0
+  ---
+  duration_ms: 210.83172
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: -0.00
+ok 34 - native refunds require a canonical strictly negative amount: -0.00
+  ---
+  duration_ms: 223.965326
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: -1.001
+ok 35 - native refunds require a canonical strictly negative amount: -1.001
+  ---
+  duration_ms: 230.990639
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: -1e2
+ok 36 - native refunds require a canonical strictly negative amount: -1e2
+  ---
+  duration_ms: 215.850957
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: null
+ok 37 - native refunds require a canonical strictly negative amount: null
+  ---
+  duration_ms: 204.132368
+  type: 'test'
+  ...
+# Subtest: resolved and reopened disputes append new sequences even when native timestamps and provider snapshots repeat
+ok 38 - resolved and reopened disputes append new sequences even when native timestamps and provider snapshots repeat
+  ---
+  duration_ms: 234.597572
+  type: 'test'
+  ...
+# Subtest: refund cannot contradict parent order relation [999]
+ok 39 - refund cannot contradict parent order relation [999]
+  ---
+  duration_ms: 209.529276
+  type: 'test'
+  ...
+# Subtest: refund cannot contradict parent order relation [101,999]
+ok 40 - refund cannot contradict parent order relation [101,999]
+  ---
+  duration_ms: 216.64925
+  type: 'test'
+  ...
+# Subtest: refund cannot contradict parent order relation [101,101]
+ok 41 - refund cannot contradict parent order relation [101,101]
+  ---
+  duration_ms: 224.635478
+  type: 'test'
+  ...
+# Subtest: native child refund may inherit the verified order exclusively through source_transaction_id
+ok 42 - native child refund may inherit the verified order exclusively through source_transaction_id
+  ---
+  duration_ms: 225.35104
+  type: 'test'
+  ...
+# (node:1001175) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: closed native transport rejects native write before credential access
+ok 43 - closed native transport rejects native write before credential access
+  ---
+  duration_ms: 1.170394
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects unknown model before credential access
+ok 44 - closed native transport rejects unknown model before credential access
+  ---
+  duration_ms: 0.17356
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects unbounded search before credential access
+ok 45 - closed native transport rejects unbounded search before credential access
+  ---
+  duration_ms: 0.08625
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects wrong company before credential access
+ok 46 - closed native transport rejects wrong company before credential access
+  ---
+  duration_ms: 0.10173
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects wrong site before credential access
+ok 47 - closed native transport rejects wrong site before credential access
+  ---
+  duration_ms: 0.134981
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects wildcard order before credential access
+ok 48 - closed native transport rejects wildcard order before credential access
+  ---
+  duration_ms: 0.08976
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects unrestricted search before credential access
+ok 49 - closed native transport rejects unrestricted search before credential access
+  ---
+  duration_ms: 0.10932
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects secret field before credential access
+ok 50 - closed native transport rejects secret field before credential access
+  ---
+  duration_ms: 0.10646
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects untrusted context before credential access
+ok 51 - closed native transport rejects untrusted context before credential access
+  ---
+  duration_ms: 0.294191
+  type: 'test'
+  ...
+# Subtest: closed native transport rejects arbitrary domain before credential access
+ok 52 - closed native transport rejects arbitrary domain before credential access
+  ---
+  duration_ms: 0.301461
+  type: 'test'
+  ...
+# Subtest: bounded read retries only twice and redacts provider errors
+ok 53 - bounded read retries only twice and redacts provider errors
+  ---
+  duration_ms: 10.376606
+  type: 'test'
+  ...
+# Subtest: redirect and oversized native response fail closed
+ok 54 - redirect and oversized native response fail closed
+  ---
+  duration_ms: 0.831733
+  type: 'test'
+  ...
+# Subtest: duplicate/missing/extra fields are rejected in native read result
+ok 55 - duplicate/missing/extra fields are rejected in native read result
+  ---
+  duration_ms: 2.292048
+  type: 'test'
+  ...
+# Subtest: decimal conversion rejects silent rounding and exponent money
+ok 56 - decimal conversion rejects silent rounding and exponent money
+  ---
+  duration_ms: 9.953384
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10494.801725

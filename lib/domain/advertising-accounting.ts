@@ -21,7 +21,7 @@ export const advertisingHash = (v:unknown):v is string => typeof v==="string" &&
 export const advertisingPositive = (v:unknown):v is number => Number.isSafeInteger(v) && Number(v)>0;
 export function advertisingAllocation(observation:AdvertisingNativeObservation) {
  const allocation=allocateGrossRevenue("advertising",observation.grossMinor,observation.refundedMinor);
- return { ...allocation, settlement:observation.disputed?"held" as const
+ return { ...allocation, currency:observation.currency, settlement:observation.disputed?"held" as const
    :observation.paidMinor!==observation.grossMinor?"pending" as const
    :observation.refundedMinor===observation.grossMinor?"refunded" as const:"unreleased" as const };
 }
