@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-10-08T12:15:37.828570+00:00",
+  "recordedAt": "2026-10-08T13:31:27.235996+00:00",
   "definition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
-  "acceptedCount": 6,
+  "acceptedCount": 7,
   "total": 15,
   "accepted": [
     2,
@@ -9,7 +9,8 @@
     4,
     6,
     7,
-    11
+    11,
+    13
   ],
   "reopened": [],
   "statusList": [
@@ -160,9 +161,9 @@
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Command + Commerce",
-        "gap": "Native protected transport/account-offering composition remains unconfigured. Native atomic reservation/cancellation and actual calendar population remain unimplemented/unaccepted.",
-        "nextStep": "Connect existing read-only native availability to protected backend composition, implement and demonstrate single-transaction native reservation/cancellation using native scheduling; preserve zero monthly fee and null data tariff."
+        "owner": "Templates",
+        "nextStep": "Implement exact account/offering guarded reservation/cancellation with native availability/capacity, idempotency, lost-ack recovery and operation journal0063.",
+        "gap": "Native atomic reservation/cancellation and offering/slot composition remain incomplete; enterprise Appointment acceptance must be distinguished from synthetic fixtures."
       }
     },
     {
@@ -272,9 +273,9 @@
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Commerce",
-        "nextStep": "Implement exact Academy cumulative partial-refund evidence and allocation/reconciliation; verify all actual revenue adapters.",
-        "gap": "Academy successful partial refunds are still ignored by the actual webhook/source; full all-stream reconciliation remains incomplete. Paid-booking accounting is integrated and verified."
+        "owner": "Command",
+        "nextStep": "Implement and verify merchandise dispute open/clear/reopen/partial-refund holds across native proof, durable receipts and customer projection.",
+        "gap": "Merchandise refresh rejects a verified disputed charge and leaves its prior paid allocation without a hold. Reproduced against267c6c5; Task9 remains open."
       }
     },
     {
@@ -285,8 +286,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Complete protected native runtime composition and Creator native provisioning/posting without real charges.",
-        "gap": "Native provisioning/invoice creation/posting and actual app-route to protected native backend wiring remain incomplete."
+        "nextStep": "Complete actual20 PDF correction, then implement/test idempotent scoped native invoice create/post actions with lost-ack and concurrency recovery.",
+        "gap": "Native provisioning, invoice creation/posting and final protected route composition remain incomplete."
       }
     },
     {
@@ -332,21 +333,21 @@
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Templates + Commerce",
-        "gap": "Online-supported guarded write composition, authenticated runtime, remaining refund/fulfillment execution and concurrent native checkout acceptance remain incomplete. Custom Python addon is excluded from the current Online20 deployable path.",
-        "nextStep": "Use actual Online20 native method evidence to implement the guarded transaction through a supported mechanism; preserve isolated Odoo19 component proof without assuming hosting migration."
+        "owner": "Templates",
+        "nextStep": "Continue protected Online native checkout/refund/fulfilment composition alongside assigned booking transaction work.",
+        "gap": "Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains."
       }
     },
     {
       "id": 13,
       "title": "Complete Flares and approved advertising workflows",
-      "status": "open",
+      "status": "accepted",
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Commerce + Command",
-        "gap": "Actual application entrypoints still need protected native backend composition for link/reconcile; complete runtime wiring remains functional work.",
-        "nextStep": "Wire the existing scoped backend into approved protected runtime and demonstrate original owner/sponsor flows."
+        "owner": "Command + Media",
+        "nextStep": "Continue future integrations separately; no failed original criterion or new activation gate.",
+        "gap": "None in original technical criteria."
       }
     },
     {
@@ -357,8 +358,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media",
-        "nextStep": "Continue independent broadcast original capture and recovery; preserve the verified legacy-R2 correction.",
-        "gap": "Legacy R2 recovery correction integrated and verified; independent broadcast capture, historical provider-only recovery and real selected-provider restore/re-ingest remain."
+        "nextStep": "Complete trusted capture ingress/control/provider composition in isolated synthetic runtime; preserve existing RTMPS until replacement is verified.",
+        "gap": "Authenticated capture listener/control transport/provider adapter, historical provider-only original recovery and actual selected-provider restore remain."
       }
     },
     {
@@ -374,8 +375,8 @@
       }
     }
   ],
-  "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/BOOKING-COMBINED-20261008/README.md",
-  "updatedAt": "2026-10-08T12:15:37.828570+00:00",
+  "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
+  "latestCombinedCheckpoint": "docs/testing/evidence/ADVERTISING-CAPTURE-COMBINED-20261008/README.md",
+  "updatedAt": "2026-10-08T13:31:27.235996+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }

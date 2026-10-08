@@ -1,6 +1,6 @@
 # Current TNGo technical acceptance — 8 October 2026
 
-Canonical isolated technical acceptance:6/15 (shared controls2, Brand3, Creator4, Business6, Personal7 and Instructor accounting11). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
+Canonical isolated technical acceptance:7/15 (2,3,4,6,7,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 
 | Task | Status | Remaining original work |
 | --- | --- | --- |
@@ -8,18 +8,18 @@ Canonical isolated technical acceptance:6/15 (shared controls2, Brand3, Creator4
 | 2. Finalise controls and permissions for the five shared templates | accepted | None in original technical criteria. |
 | 3. Complete Brand’s four video sections and Premium 12+12 placements | accepted | None in original technical criteria. |
 | 4. Complete standardised Creator pages and publishing | accepted | None in original technical criteria. |
-| 5. Complete Instructor/Teacher pages, courses and bookings | open | Native protected transport/account-offering composition remains unconfigured. Native atomic reservation/cancellation and actual calendar population remain unimplemented/unaccepted. |
+| 5. Complete Instructor/Teacher pages, courses and bookings | open | Native atomic reservation/cancellation and offering/slot composition remain incomplete; enterprise Appointment acceptance must be distinguished from synthetic fixtures. |
 | 6. Complete the shared Business page | accepted | None in original technical criteria. |
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
 | 8. Finish Odoo record ownership and reliable backend synchronisation | open | Remaining app-record adapters and actual configured bridge roundtrip. |
-| 9. Implement18% gross-revenue accounting across every revenue stream | open | Academy successful partial refunds are still ignored by the actual webhook/source; full all-stream reconciliation remains incomplete. Paid-booking accounting is integrated and verified. |
-| 10. Implement Creator’s$100 monthly subscription and invoices | open | Native provisioning/invoice creation/posting and actual app-route to protected native backend wiring remain incomplete. |
+| 9. Implement18% gross-revenue accounting across every revenue stream | open | Merchandise refresh rejects a verified disputed charge and leaves its prior paid allocation without a hold. Reproduced against267c6c5; Task9 remains open. |
+| 10. Implement Creator’s$100 monthly subscription and invoices | open | Native provisioning, invoice creation/posting and final protected route composition remain incomplete. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
-| 12. Complete merchandise ecommerce and isolated customer billing | open | Online-supported guarded write composition, authenticated runtime, remaining refund/fulfillment execution and concurrent native checkout acceptance remain incomplete. Custom Python addon is excluded from the current Online20 deployable path. |
-| 13. Complete Flares and approved advertising workflows | open | Actual application entrypoints still need protected native backend composition for link/reconcile; complete runtime wiring remains functional work. |
-| 14. Enforce independent original retention on every upload path | open | Legacy R2 recovery correction integrated and verified; independent broadcast capture, historical provider-only recovery and real selected-provider restore/re-ingest remain. |
+| 12. Complete merchandise ecommerce and isolated customer billing | open | Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains. |
+| 13. Complete Flares and approved advertising workflows | accepted | None in original technical criteria. |
+| 14. Enforce independent original retention on every upload path | open | Authenticated capture listener/control transport/provider adapter, historical provider-only original recovery and actual selected-provider restore remain. |
 | 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | No actual regional measurements or selected-provider activation evidence yet. |
 
-[Latest combined verification and criteria reconciliation](evidence/BOOKING-COMBINED-20261008/README.md):1,893passed,10skipped,0failed;62migrations. [Actual Online20 deployment path](ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md) excludes unsupported Python addon installation.
+[Latest combined verification](evidence/ADVERTISING-CAPTURE-COMBINED-20261008/README.md):2105passed,9skipped,0failed;63migrations. Eight of the skipped Linux filesystem cases were subsequently exercised in trusted non-live private storage; one unsupported-platform test is inapplicable on Linux. Catalog supplement3/3 and CRM6/7 with1platformskip are preserved separately, not added as a duplicate test total.
 
-Existing lanes continue. Academy homepage/category redesign remains on hold.
+Existing lanes continue. Academy homepage/category redesign remains held.
