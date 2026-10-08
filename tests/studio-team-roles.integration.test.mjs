@@ -16,7 +16,8 @@ async function fixture(t){
   insert(f.raw,'channel_invitations',{id:'invite_'+role,organization_id:'org_tngo',channel_id:channel.id,invited_email:email,role,token_sha256:String(index+1).repeat(64),status:'accepted',accepted_by:email,accepted_at:'2026-09-14T00:00:00Z'});
   insert(f.raw,'channel_memberships',{id:'member_'+role,organization_id:'org_tngo',channel_id:channel.id,user_email:email,account_user_id:'clerk:'+role,role,status:'active',invitation_id:'invite_'+role,activated_by:email,activated_at:'2026-09-14T00:00:00Z'});
  }
- insert(f.raw,'organization_memberships',{id:'member_owner_fixture',organization_id:'org_tngo',user_email:'owner@fixture.test',role:'owner',status:'active'});
+ // studiosFixture already seeds the exact active owner; reuse it for the real context guards.
+ assert.equal(f.raw.prepare("SELECT role FROM organization_memberships WHERE id='studio-fixture-owner'").get().role,'owner');
  const run=(role,fn,extra={})=>context.withCustomerContext({user:role?{email:role+'@fixture.test',accountUserId:'clerk:'+role,provider:'clerk'}:null,clerkSessionPresent:Boolean(role),canUseOwnerMembership:role==='owner',...extra},fn);
  return {...f,brand,owner,run};
 }
