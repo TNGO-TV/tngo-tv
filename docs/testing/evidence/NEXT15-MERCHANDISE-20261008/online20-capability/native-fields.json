@@ -1,0 +1,966 @@
+{
+  "sale.order": {
+    "status": 200,
+    "fields": {
+      "company_id": {
+        "readonly": false,
+        "relation": "res.company",
+        "required": true,
+        "store": true,
+        "string": "Company",
+        "type": "many2one"
+      },
+      "partner_id": {
+        "readonly": false,
+        "relation": "res.partner",
+        "required": true,
+        "store": true,
+        "string": "Customer",
+        "type": "many2one"
+      },
+      "state": {
+        "readonly": true,
+        "required": false,
+        "selection": [
+          [
+            "draft",
+            "Quotation"
+          ],
+          [
+            "sent",
+            "Quotation Sent"
+          ],
+          [
+            "sale",
+            "Sales Order"
+          ],
+          [
+            "cancel",
+            "Cancelled"
+          ]
+        ],
+        "store": true,
+        "string": "Status",
+        "type": "selection"
+      },
+      "client_order_ref": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Customer Reference",
+        "type": "char"
+      },
+      "partner_shipping_id": {
+        "readonly": false,
+        "relation": "res.partner",
+        "required": true,
+        "store": true,
+        "string": "Delivery Address",
+        "type": "many2one"
+      },
+      "currency_id": {
+        "readonly": true,
+        "relation": "res.currency",
+        "required": false,
+        "store": true,
+        "string": "Currency",
+        "type": "many2one"
+      },
+      "order_line": {
+        "readonly": false,
+        "relation": "sale.order.line",
+        "required": false,
+        "store": true,
+        "string": "Order Lines",
+        "type": "one2many"
+      },
+      "invoice_ids": {
+        "readonly": true,
+        "relation": "account.move",
+        "required": false,
+        "store": false,
+        "string": "Invoices",
+        "type": "many2many"
+      },
+      "carrier_id": {
+        "readonly": false,
+        "relation": "delivery.carrier",
+        "required": false,
+        "store": true,
+        "string": "Delivery Method",
+        "type": "many2one"
+      },
+      "picking_ids": {
+        "readonly": false,
+        "relation": "stock.picking",
+        "required": false,
+        "store": true,
+        "string": "Transfers",
+        "type": "one2many"
+      },
+      "website_id": {
+        "readonly": true,
+        "relation": "website",
+        "required": false,
+        "store": true,
+        "string": "eCommerce Website",
+        "type": "many2one"
+      }
+    },
+    "requestedMissing": [
+      "tngo_merchandise_test_order",
+      "tngo_delivery_confirmation"
+    ]
+  },
+  "choose.delivery.carrier": {
+    "status": 200,
+    "fields": {
+      "order_id": {
+        "readonly": false,
+        "relation": "sale.order",
+        "required": true,
+        "store": true,
+        "string": "Order",
+        "type": "many2one"
+      },
+      "partner_id": {
+        "readonly": true,
+        "relation": "res.partner",
+        "required": true,
+        "store": false,
+        "string": "Customer",
+        "type": "many2one"
+      },
+      "carrier_id": {
+        "readonly": false,
+        "relation": "delivery.carrier",
+        "required": true,
+        "store": true,
+        "string": "Delivery Method",
+        "type": "many2one"
+      },
+      "delivery_price": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Delivery Price",
+        "type": "float"
+      },
+      "display_price": {
+        "readonly": true,
+        "required": false,
+        "store": true,
+        "string": "Cost",
+        "type": "float"
+      },
+      "currency_id": {
+        "readonly": true,
+        "relation": "res.currency",
+        "required": false,
+        "store": false,
+        "string": "Currency",
+        "type": "many2one"
+      },
+      "company_id": {
+        "readonly": true,
+        "relation": "res.company",
+        "required": false,
+        "store": false,
+        "string": "Company",
+        "type": "many2one"
+      },
+      "available_carrier_ids": {
+        "readonly": true,
+        "relation": "delivery.carrier",
+        "required": false,
+        "store": false,
+        "string": "Available Carriers",
+        "type": "many2many"
+      }
+    },
+    "requestedMissing": []
+  },
+  "payment.provider": {
+    "status": 200,
+    "fields": {
+      "code": {
+        "readonly": false,
+        "required": true,
+        "selection": [
+          [
+            "none",
+            "No Provider Set"
+          ],
+          [
+            "custom",
+            "Custom"
+          ]
+        ],
+        "store": true,
+        "string": "Code",
+        "type": "selection"
+      },
+      "active": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Active",
+        "type": "boolean"
+      },
+      "company_id": {
+        "readonly": false,
+        "relation": "res.company",
+        "required": true,
+        "store": true,
+        "string": "Company",
+        "type": "many2one"
+      },
+      "module_state": {
+        "readonly": true,
+        "required": false,
+        "selection": [
+          [
+            "uninstallable",
+            "Uninstallable"
+          ],
+          [
+            "uninstalled",
+            "Not Installed"
+          ],
+          [
+            "installed",
+            "Installed"
+          ],
+          [
+            "to upgrade",
+            "To be upgraded"
+          ],
+          [
+            "to remove",
+            "To be removed"
+          ],
+          [
+            "to install",
+            "To be installed"
+          ]
+        ],
+        "store": false,
+        "string": "Installation State",
+        "type": "selection"
+      }
+    },
+    "requestedMissing": [
+      "state"
+    ]
+  },
+  "payment.transaction": {
+    "status": 200,
+    "fields": {
+      "provider_id": {
+        "readonly": true,
+        "relation": "payment.provider",
+        "required": true,
+        "store": true,
+        "string": "Provider",
+        "type": "many2one"
+      },
+      "company_id": {
+        "readonly": true,
+        "relation": "res.company",
+        "required": false,
+        "store": true,
+        "string": "Company",
+        "type": "many2one"
+      },
+      "payment_method_id": {
+        "readonly": true,
+        "relation": "payment.method",
+        "required": true,
+        "store": true,
+        "string": "Payment Method",
+        "type": "many2one"
+      },
+      "reference": {
+        "readonly": true,
+        "required": true,
+        "store": true,
+        "string": "Reference",
+        "type": "char"
+      },
+      "provider_reference": {
+        "readonly": true,
+        "required": false,
+        "store": true,
+        "string": "Provider Reference",
+        "type": "char"
+      },
+      "amount": {
+        "readonly": true,
+        "required": true,
+        "store": true,
+        "string": "Amount",
+        "type": "monetary"
+      },
+      "currency_id": {
+        "readonly": true,
+        "relation": "res.currency",
+        "required": true,
+        "store": true,
+        "string": "Currency",
+        "type": "many2one"
+      },
+      "state": {
+        "readonly": true,
+        "required": true,
+        "selection": [
+          [
+            "draft",
+            "Draft"
+          ],
+          [
+            "pending",
+            "Pending"
+          ],
+          [
+            "authorized",
+            "Authorized"
+          ],
+          [
+            "done",
+            "Confirmed"
+          ],
+          [
+            "cancel",
+            "Canceled"
+          ],
+          [
+            "error",
+            "Error"
+          ]
+        ],
+        "store": true,
+        "string": "Status",
+        "type": "selection"
+      },
+      "operation": {
+        "readonly": true,
+        "required": false,
+        "selection": [
+          [
+            "online_redirect",
+            "Online payment with redirection"
+          ],
+          [
+            "online_direct",
+            "Online direct payment"
+          ],
+          [
+            "online_token",
+            "Online payment by token"
+          ],
+          [
+            "validation",
+            "Validation of the payment method"
+          ],
+          [
+            "offline",
+            "Offline payment by token"
+          ],
+          [
+            "refund",
+            "Refund"
+          ]
+        ],
+        "store": true,
+        "string": "Operation",
+        "type": "selection"
+      },
+      "is_live": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Production Environment",
+        "type": "boolean"
+      },
+      "source_transaction_id": {
+        "readonly": true,
+        "relation": "payment.transaction",
+        "required": false,
+        "store": true,
+        "string": "Source Transaction",
+        "type": "many2one"
+      },
+      "partner_id": {
+        "readonly": true,
+        "relation": "res.partner",
+        "required": true,
+        "store": true,
+        "string": "Customer",
+        "type": "many2one"
+      },
+      "sale_order_ids": {
+        "readonly": true,
+        "relation": "sale.order",
+        "required": false,
+        "store": true,
+        "string": "Sales Orders",
+        "type": "many2many"
+      }
+    },
+    "requestedMissing": []
+  },
+  "account.move": {
+    "status": 200,
+    "fields": {
+      "ref": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Reference",
+        "type": "char"
+      },
+      "move_type": {
+        "readonly": false,
+        "required": true,
+        "selection": [
+          [
+            "entry",
+            "Journal Entry"
+          ],
+          [
+            "out_invoice",
+            "Customer Invoice"
+          ],
+          [
+            "out_refund",
+            "Customer Credit Note"
+          ],
+          [
+            "in_invoice",
+            "Vendor Bill"
+          ],
+          [
+            "in_refund",
+            "Vendor Credit Note"
+          ],
+          [
+            "out_receipt",
+            "Sales Receipt"
+          ],
+          [
+            "in_receipt",
+            "Purchase Receipt"
+          ]
+        ],
+        "store": true,
+        "string": "Type",
+        "type": "selection"
+      },
+      "company_id": {
+        "readonly": false,
+        "relation": "res.company",
+        "required": false,
+        "store": true,
+        "string": "Company",
+        "type": "many2one"
+      },
+      "partner_id": {
+        "readonly": false,
+        "relation": "res.partner",
+        "required": false,
+        "store": true,
+        "string": "Partner",
+        "type": "many2one"
+      },
+      "payment_state": {
+        "readonly": true,
+        "required": false,
+        "selection": [
+          [
+            "not_paid",
+            "Not Paid"
+          ],
+          [
+            "in_payment",
+            "In Payment"
+          ],
+          [
+            "paid",
+            "Paid"
+          ],
+          [
+            "partial",
+            "Partially Paid"
+          ],
+          [
+            "reversed",
+            "Reversed"
+          ],
+          [
+            "blocked",
+            "Blocked"
+          ],
+          [
+            "invoicing_legacy",
+            "Invoicing App Legacy"
+          ]
+        ],
+        "store": true,
+        "string": "Payment Status",
+        "type": "selection"
+      },
+      "reversed_entry_id": {
+        "readonly": true,
+        "relation": "account.move",
+        "required": false,
+        "store": true,
+        "string": "Reversal of",
+        "type": "many2one"
+      },
+      "invoice_origin": {
+        "readonly": true,
+        "required": false,
+        "store": true,
+        "string": "Origin",
+        "type": "char"
+      },
+      "invoice_pdf_report_id": {
+        "readonly": true,
+        "relation": "ir.attachment",
+        "required": false,
+        "store": false,
+        "string": "PDF Attachment",
+        "type": "many2one"
+      },
+      "invoice_pdf_report_file": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "PDF File",
+        "type": "binary"
+      }
+    },
+    "requestedMissing": []
+  },
+  "stock.picking": {
+    "status": 200,
+    "fields": {
+      "state": {
+        "readonly": true,
+        "required": false,
+        "selection": [
+          [
+            "draft",
+            "Draft"
+          ],
+          [
+            "waiting",
+            "Waiting Another Operation"
+          ],
+          [
+            "confirmed",
+            "Waiting"
+          ],
+          [
+            "assigned",
+            "Ready"
+          ],
+          [
+            "done",
+            "Done"
+          ],
+          [
+            "cancel",
+            "Cancelled"
+          ]
+        ],
+        "store": true,
+        "string": "Status",
+        "type": "selection"
+      },
+      "move_ids": {
+        "readonly": false,
+        "relation": "stock.move",
+        "required": false,
+        "store": true,
+        "string": "Stock Moves",
+        "type": "one2many"
+      },
+      "picking_type_code": {
+        "readonly": true,
+        "required": false,
+        "selection": [
+          [
+            "incoming",
+            "Receipt"
+          ],
+          [
+            "outgoing",
+            "Delivery"
+          ],
+          [
+            "internal",
+            "Internal Transfer"
+          ],
+          [
+            "mrp_operation",
+            "Manufacturing"
+          ]
+        ],
+        "store": false,
+        "string": "Type of Operation",
+        "type": "selection"
+      },
+      "partner_id": {
+        "readonly": false,
+        "relation": "res.partner",
+        "required": false,
+        "store": true,
+        "string": "Contact",
+        "type": "many2one"
+      },
+      "company_id": {
+        "readonly": true,
+        "relation": "res.company",
+        "required": false,
+        "store": true,
+        "string": "Company",
+        "type": "many2one"
+      },
+      "move_line_ids": {
+        "readonly": false,
+        "relation": "stock.move.line",
+        "required": false,
+        "store": true,
+        "string": "Operations",
+        "type": "one2many"
+      },
+      "sale_id": {
+        "readonly": false,
+        "relation": "sale.order",
+        "required": false,
+        "store": true,
+        "string": "Sales Order",
+        "type": "many2one"
+      },
+      "carrier_id": {
+        "readonly": false,
+        "relation": "delivery.carrier",
+        "required": false,
+        "store": true,
+        "string": "Carrier",
+        "type": "many2one"
+      },
+      "carrier_tracking_ref": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Tracking Reference",
+        "type": "char"
+      },
+      "carrier_tracking_url": {
+        "readonly": true,
+        "required": false,
+        "store": false,
+        "string": "Tracking URL",
+        "type": "char"
+      }
+    },
+    "requestedMissing": []
+  },
+  "ir.actions.server": {
+    "status": 200,
+    "fields": {
+      "binding_model_id": {
+        "readonly": false,
+        "relation": "ir.model",
+        "required": false,
+        "store": true,
+        "string": "Binding Model",
+        "type": "many2one"
+      },
+      "state": {
+        "readonly": false,
+        "required": true,
+        "selection": [
+          [
+            "object_write",
+            "Update Record"
+          ],
+          [
+            "object_create",
+            "Create Record"
+          ],
+          [
+            "object_copy",
+            "Duplicate Record"
+          ],
+          [
+            "next_activity",
+            "Create Activity"
+          ],
+          [
+            "mail_post",
+            "Send Message"
+          ],
+          [
+            "log_note",
+            "Log Note"
+          ],
+          [
+            "whatsapp",
+            "Send WhatsApp"
+          ],
+          [
+            "followers",
+            "Add Followers"
+          ],
+          [
+            "remove_followers",
+            "Remove Followers"
+          ],
+          [
+            "code",
+            "Execute Code"
+          ],
+          [
+            "webhook",
+            "Send Webhook Notification"
+          ],
+          [
+            "multi",
+            "Multi Actions"
+          ],
+          [
+            "ai",
+            "AI"
+          ],
+          [
+            "sms",
+            "Send SMS"
+          ],
+          [
+            "sign",
+            "Request Signature"
+          ],
+          [
+            "documents_account_record_create",
+            "New Journal Entry"
+          ]
+        ],
+        "store": true,
+        "string": "Type",
+        "type": "selection"
+      },
+      "model_id": {
+        "readonly": false,
+        "relation": "ir.model",
+        "required": true,
+        "store": true,
+        "string": "Model",
+        "type": "many2one"
+      },
+      "code": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Python Code",
+        "type": "text"
+      },
+      "child_ids": {
+        "readonly": false,
+        "relation": "ir.actions.server",
+        "required": false,
+        "store": true,
+        "string": "Child Actions",
+        "type": "one2many"
+      },
+      "webhook_url": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Webhook URL",
+        "type": "char"
+      },
+      "webhook_field_ids": {
+        "readonly": false,
+        "relation": "ir.model.fields",
+        "required": false,
+        "store": true,
+        "string": "Webhook Fields",
+        "type": "many2many"
+      }
+    },
+    "requestedMissing": [
+      "groups_id"
+    ]
+  },
+  "base.automation": {
+    "status": 200,
+    "fields": {
+      "model_id": {
+        "readonly": false,
+        "relation": "ir.model",
+        "required": true,
+        "store": true,
+        "string": "Model",
+        "type": "many2one"
+      },
+      "action_server_ids": {
+        "readonly": false,
+        "relation": "ir.actions.server",
+        "required": false,
+        "store": true,
+        "string": "Actions",
+        "type": "one2many"
+      },
+      "active": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Active",
+        "type": "boolean"
+      },
+      "trigger": {
+        "readonly": false,
+        "required": true,
+        "selection": [
+          [
+            "on_stage_set",
+            "Stage is set to"
+          ],
+          [
+            "on_user_set",
+            "User is set"
+          ],
+          [
+            "on_tag_set",
+            "Tag is added"
+          ],
+          [
+            "on_state_set",
+            "State is set to"
+          ],
+          [
+            "on_priority_set",
+            "Priority is set to"
+          ],
+          [
+            "on_archive",
+            "On archived"
+          ],
+          [
+            "on_unarchive",
+            "On unarchived"
+          ],
+          [
+            "on_create",
+            "On create"
+          ],
+          [
+            "on_create_or_write",
+            "On create and edit"
+          ],
+          [
+            "on_write",
+            "On update"
+          ],
+          [
+            "on_unlink",
+            "On deletion"
+          ],
+          [
+            "on_change",
+            "On UI change"
+          ],
+          [
+            "on_time",
+            "Based on date field"
+          ],
+          [
+            "on_time_created",
+            "After creation"
+          ],
+          [
+            "on_time_updated",
+            "After last update"
+          ],
+          [
+            "on_message_received",
+            "On incoming message"
+          ],
+          [
+            "on_message_sent",
+            "On outgoing message"
+          ],
+          [
+            "on_webhook",
+            "On webhook"
+          ]
+        ],
+        "store": true,
+        "string": "Trigger",
+        "type": "selection"
+      },
+      "filter_pre_domain": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Before Update Domain",
+        "type": "char"
+      },
+      "filter_domain": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Apply on",
+        "type": "char"
+      }
+    },
+    "requestedMissing": []
+  },
+  "base.import.module": {
+    "status": 200,
+    "fields": {
+      "module_file": {
+        "readonly": false,
+        "required": true,
+        "store": true,
+        "string": "Module .ZIP file",
+        "type": "binary"
+      },
+      "state": {
+        "readonly": true,
+        "required": false,
+        "selection": [
+          [
+            "init",
+            "init"
+          ],
+          [
+            "done",
+            "done"
+          ]
+        ],
+        "store": true,
+        "string": "Status",
+        "type": "selection"
+      },
+      "force": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Force init",
+        "type": "boolean"
+      },
+      "with_demo": {
+        "readonly": false,
+        "required": false,
+        "store": true,
+        "string": "Import demo data of module",
+        "type": "boolean"
+      }
+    },
+    "requestedMissing": []
+  }
+}
