@@ -119,7 +119,8 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
    let result=await request<PaymentResponse>(path+"/payment","POST",{action,...base,...(action==="refresh"?{operationId:current!.operationId,expectedOperationVersion:current!.version}:{})});
    if(!alive.current)return;
    if(action==="begin")for(let step=0;step<3&&!result.payment&&result.operation;step++){
-    if(result.operation.pending)throw new RequestError("PAYMENT_OPERATION_IN_PROGRESS");
+    // The server rejects an active lease and safely resumes an expired one.
+    // This loop starts only after the customer explicitly retries checkout.
     result=await request<PaymentResponse>(path+"/payment","POST",{action:"advance",...base,operationId:result.operation.operationId,expectedOperationVersion:result.operation.version});
     if(!alive.current)return;
    }
