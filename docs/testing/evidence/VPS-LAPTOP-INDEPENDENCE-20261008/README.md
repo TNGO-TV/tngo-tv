@@ -24,7 +24,7 @@ No mutation is included in this report. A change request should name either (a) 
 Source: https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted
 Raw observations contain process identities/parents/roles/service state only; no arguments, environment variables or credentials.
 
-## Bounded follow-up — 2026-10-08 14:58 UTC
+## Bounded follow-up — 2026-10-08 14:55 UTC
 
 The recovery unit performs a bounded POST to https://tngotv.com/api/internal/media-recovery; its health unit performs GET on that same endpoint. Both existing scripts intentionally replace underlying errors with a generic message and exit1. No recovery POST was invoked during this diagnosis.
 
