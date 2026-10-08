@@ -44,7 +44,7 @@ export function createMerchandisePayments({commerce,operations,complete,origin}:
     if(!(error instanceof CommerceError)||error.code!=="NATIVE_CHECKOUT_RECORDING_NOT_READY")throw error;
     return {order,operation,payment:null};
    }
-   order=await commerce.refreshVerifiedPayment(account,orderId,{accountScope:order.accountScope,expectedVersion:order.version},()=>operations.completionGuards(account,operation.operationId,operation.version));
+   order=await commerce.refreshVerifiedPayment(account,orderId,{accountScope:order.accountScope,expectedVersion:order.version},async()=>({...await operations.completionGuards(account,operation.operationId,operation.version),nativeTransactionId:accepted.processing.transactionId}));
   }
   return {order,operation,payment};
  }

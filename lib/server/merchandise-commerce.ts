@@ -90,9 +90,10 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
     db.prepare("INSERT INTO merchandise_order_events(id,organization_id,order_id,account_user_id,action,order_version,receipt_sha256,payload_json,created_at) SELECT ?,'org_tngo',?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM merchandise_orders WHERE id=? AND account_user_id=? AND version=? AND operation_token=?)").bind(event,row.id,account,status,next,receipt,payload,now,row.id,account,next,token),
     db.prepare("SELECT json(CASE WHEN EXISTS(SELECT 1 FROM merchandise_orders o JOIN merchandise_order_events e ON e.order_id=o.id AND e.account_user_id=o.account_user_id AND e.order_version=o.version WHERE o.id=? AND o.organization_id='org_tngo' AND o.account_user_id=? AND o.version=? AND o.operation_token=? AND e.id=? AND e.receipt_sha256=?) THEN '{}' ELSE 'order conflict' END)").bind(row.id,account,next,token,event,receipt),
    ]);
-  }catch{throw new CommerceError("ORDER_CHANGED",409);}
+  }catch{/* A committed batch may lose its acknowledgement. Recover only this exact event below. */}
   const current=await readOrder(account,row.id);
-  if(current.version!==next||current.operation_token!==token)throw new CommerceError("ORDER_CHANGED",409);
+  const saved=await db.prepare("SELECT id FROM merchandise_order_events WHERE id=? AND order_id=? AND account_user_id=? AND order_version=? AND payload_json=? AND receipt_sha256=?").bind(event,row.id,account,next,payload,receipt).first();
+  if(!saved||current.version!==next||current.operation_token!==token||current.status!==status||current.native_json!==native||current.checkout_json!==checkout||current.settlement_json!==settlement)throw new CommerceError("ORDER_CHANGED",409);
   return current;
  }
  async function prepare(account:string,value:unknown){
@@ -178,7 +179,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   }catch(error){if(error instanceof CommerceError)throw error;throw new CommerceError("NATIVE_OUTCOME_UNKNOWN",503);}
   return getOrder(account,id);
  }
- async function reconcile(account:string,id:string,value:unknown,paymentGuards?:()=>Promise<{sourceOrderVersion:number;statements:D1PreparedStatement[]}>){
+ async function reconcile(account:string,id:string,value:unknown,paymentGuards?:()=>Promise<{sourceOrderVersion:number;nativeTransactionId:number;statements:D1PreparedStatement[]}>){
   const input=exactMerchandiseObject(value,"accountScope expectedVersion");await scope(account,input);
   if(!gateway)throw new CommerceError("NATIVE_CHECKOUT_NOT_CONFIGURED",503);
   const row=await readOrder(account,id);
@@ -196,12 +197,12 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   // Keep the accepted source intact while native accounting is pending.
   if(!evidence.paid&&row.status==="quoted")return getOrder(account,id);
   const guards=paymentGuards?await paymentGuards():null;
-  if(guards&&guards.sourceOrderVersion!==row.version)throw new CommerceError("PAYMENT_ORDER_CHANGED",409);
-  if(JSON.stringify(evidence)!==row.settlement_json)await transition(account,row,status,{settlement:evidence},crypto.randomUUID(),guards?.statements??[]);
+  if(guards&&(guards.sourceOrderVersion!==row.version||guards.nativeTransactionId!==evidence.paymentTransactionId))throw new CommerceError("PAYMENT_ORDER_CHANGED",409);
+  if(JSON.stringify(evidence)!==row.settlement_json)await transition(account,row,status,{settlement:evidence},crypto.randomUUID(),guards?.statements??(row.status==="quoted"?[noPaymentGuard(id)]:[]));
   return getOrder(account,id);
  }
  const refresh=(account:string,id:string,value:unknown)=>reconcile(account,id,value);
- const refreshVerifiedPayment=(account:string,id:string,value:unknown,guards:()=>Promise<{sourceOrderVersion:number;statements:D1PreparedStatement[]}>)=>reconcile(account,id,value,guards);
+ const refreshVerifiedPayment=(account:string,id:string,value:unknown,guards:()=>Promise<{sourceOrderVersion:number;nativeTransactionId:number;statements:D1PreparedStatement[]}>)=>reconcile(account,id,value,guards);
  async function delivery(account:string,id:string,value:unknown,action:"options"|"rate"|"confirm"){
   const input=exactMerchandiseObject(value,action==="rate"?"accountScope expectedVersion expectedShippingVersion carrierKey":"accountScope expectedVersion expectedShippingVersion");await scope(account,input);
   const row=await readOrder(account,id);
