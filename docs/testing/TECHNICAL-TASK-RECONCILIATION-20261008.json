@@ -367,9 +367,9 @@
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Templates",
-        "nextStep": "Integrate the native completion primitive and durable0066 local checkout journal, then compose ephemeral account-only payment UI and verified account polling.",
-        "gap": "Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains."
+        "owner": "Command + Templates + Commerce",
+        "gap": "Actual complete browser checkout/return/recovery acceptance, native refund initiation/replay and credit-note execution, reviewed runtime customer/provider configuration and activation remain unaccepted. Isolated native paid invoice/private PDF/physical fulfilment evidence is preserved separately; real provider execution is not claimed.",
+        "nextStep": "Complete native refund/replay and credit-note acceptance, finish protected configuration composition and actual browser return/recovery evidence under existing holds."
       }
     },
     {
@@ -410,7 +410,7 @@
     }
   ],
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-PAYMENT-MAPPINGS-20261008/verification.json",
-  "updatedAt": "2026-10-08T19:02:50.295509+00:00",
+  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json",
+  "updatedAt": "2026-10-08T20:21:05.882539+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }
