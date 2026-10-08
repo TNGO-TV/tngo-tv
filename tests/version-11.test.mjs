@@ -187,7 +187,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(homepage, /TNGO ORIGIN/);
   assert.match(homepage, /Our exclusive TNGO produced original programming\. More information coming soon\./);
   assert.match(homepage, /Trailers coming soon/);
-  assert.match(player, /poster = "\/tngo-logo\.png"/);
+  assert.match(player, /poster = "\/branding\/tngo-white\.png"/);
   assert.match(player, /poster=\{poster\}/);
   assert.match(player, /homePlayerPosterArtwork/);
   assert.match(player, /source && artwork/);
