@@ -20,6 +20,7 @@ const partSize=8388608;
 const compiled=await build({entryPoints:[resolve(root,'worker/owner-backup.ts')],bundle:true,format:'esm',platform:'node',write:false});
 const {ownerBackup}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const token='7'.repeat(64);
+const captureScript=process.env.TNGO_RECOVERY_SCRIPT||'scripts/capture-owner-recovery.py';
 const exec=async(command,args,options={})=>{
  const process=spawn(command,args,{cwd:root,stdio:['ignore','pipe','pipe'],...options});let stdout='',stderr='';
  process.stdout.on('data',b=>{stdout+=b;});process.stderr.on('data',b=>{stderr+=b;});
@@ -31,7 +32,7 @@ function binding(raw){
   withSession(){return db;}};
  return db;
 }
-async function fixture(){
+async function fixture({legacy=false}={}){
  const directory=await mkdtemp(join(tmpdir(),'tngo-original-custody-'));
  const raw=new DatabaseSync(':memory:');raw.exec('PRAGMA foreign_keys=ON');
  for(const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>/^\d.*\.sql$/.test(f)).sort())raw.exec(await readFile(new URL('../drizzle/'+file,import.meta.url),'utf8'));
@@ -60,16 +61,33 @@ async function fixture(){
  insert(raw,'media_original_deliveries',{id:'fixture_wrong_legacy_link',original_id:originalId,organization_id:'org_tngo',asset_id:'legacy_provider_only',provider:'cloudflare_stream',status:'accepted',provider_asset_id:'d'.repeat(32),created_at:timestamp,updated_at:timestamp});
  if(!raw.prepare("SELECT 1 FROM channels WHERE id='channel_tngo_originals'").get())insert(raw,'channels',{id:'channel_tngo_originals',organization_id:'org_tngo',slug:'tngo-originals',name:'TNGO Originals',channel_type:'platform'});
  insert(raw,'broadcast_events',{id:'fixture_stopped_live',organization_id:'org_tngo',channel_id:'channel_tngo_originals',title:'Uncaptured fixture event',source_type:'live_encoder',content_policy:'general',cloudflare_input_id:'e'.repeat(32),status:'stopped',create_idempotency_key:'fixture_broadcast_custody',create_request_sha256:'f'.repeat(64),created_by:'custody@fixture.test',updated_by:'custody@fixture.test',created_at:timestamp,updated_at:timestamp});
+ let legacySource=null;
+ if(legacy){
+  const assetId='legacy_owned_asset',uploadId='legacy_owned_upload',mediaId='legacy_owned_media',key='masters/org_tngo/legacy-fixture.mp4',filename='legacy-fixture.mp4';
+  const data=Buffer.alloc(partSize+31,41);data.fill(67,partSize);
+  const meta={organization:'org_tngo',channel:'channel_fixture',asset:assetId,targetMedia:mediaId};
+  const object=await bucket.put(key,data,{customMetadata:meta,httpMetadata:{contentType:'video/mp4'}});
+  const legacyParts=[1,2].map(n=>{const bytes=data.subarray((n-1)*partSize,n*partSize);return {partNumber:n,sha256:sha(bytes),byteSize:bytes.length};});
+  const legacyManifest=sha(JSON.stringify(legacyParts));
+  insert(raw,'media_assets',{id:assetId,organization_id:'org_tngo',kind:'video_master',status:'archive_validated',archive_provider:'r2_owned',storage_key:key,filename,mime_type:'video/mp4',byte_size:data.length,sha256:sha(data)});
+  insert(raw,'official_channel_media',{id:mediaId,organization_id:'org_tngo',channel_id:'channel_fixture',title:filename,source_provider:'owner_upload',source_file_id:uploadId,source_path:filename,media_kind:'video',mime_type:'video/mp4',byte_size:data.length,archive_asset_id:assetId,inclusion_status:'included_private',release_status:'draft_only'});
+  insert(raw,'media_uploads',{id:uploadId,organization_id:'org_tngo',channel_id:'channel_fixture',asset_id:assetId,target_media_id:mediaId,initiated_by:'custody@fixture.test',filename,mime_type:'video/mp4',byte_size:data.length,idempotency_key:'legacy_custody_upload',storage_key:key,provider_upload_id:'legacy-multipart-fixture',part_size:partSize,total_parts:2,status:'archive_validated',archive_verification_status:'verified',archive_verified_at:timestamp,archive_etag:object.etag,integrity_manifest_sha256:legacyManifest,client_sha256:sha(data),intake_source:'owner_assisted'});
+  for(const part of legacyParts)insert(raw,'media_upload_parts',{id:uploadId+'_'+part.partNumber,upload_id:uploadId,part_number:part.partNumber,etag:'legacy-part-'+part.partNumber,sha256:part.sha256,byte_size:part.byteSize,uploaded_by:'custody@fixture.test',archive_verified_at:timestamp});
+  legacySource={assetId,uploadId,mediaId,key,bytes:data,manifest:legacyManifest,metadata:meta};
+ }
  const env={DB:binding(raw),BUCKET:bucket,TNGO_BACKUP_ENABLED:'true',TNGO_BACKUP_SHA256:sha(token),TNGO_BACKUP_UNTIL:String(Date.now()+600000)};
  const request=body=>new Request('http://127.0.0.1/api/internal/owner-backup',{method:'POST',headers:{'x-owner-backup-token':token},body:JSON.stringify(body)});
  const captured=await ownerBackup(request({action:'database'}),env);assert.equal(captured.status,200);
  const snapshot=await captured.json(),objects=(await (await ownerBackup(request({action:'objects'}),env)).json()).objects;
  await mkdir(join(directory,'objects'));
- await writeFile(join(directory,'objects/00000000.bin'),bytes,{mode:0o600});
- const inventory=[{metadata:objects[0],file:'objects/00000000.bin',sha256:sha(bytes)}];
+ const inventory=[];
+ for(const [n,object] of objects.entries()){
+  const data=object.key===storageKey?bytes:legacySource.bytes,file='objects/'+String(n).padStart(8,'0')+'.bin';
+  await writeFile(join(directory,file),data,{mode:0o600});inventory.push({metadata:object,file,sha256:sha(data)});
+ }
  await writeFile(join(directory,'database.json'),JSON.stringify(snapshot),{mode:0o600});
  await writeFile(join(directory,'objects.json'),JSON.stringify(inventory),{mode:0o600});
- return {directory,raw,runtime,bucket,bytes,metadata,storageKey,originalId,manifest,env,snapshot,inventory,
+ return {directory,raw,runtime,bucket,bytes,metadata,storageKey,originalId,manifest,env,snapshot,inventory,legacySource,
   async close(){raw.close();await runtime.dispose();const target=resolve(directory);assert.ok(target.startsWith(resolve(tmpdir())+'/tngo-original-custody-'));await rm(target,{recursive:true,force:true});}};
 }
 const pythonLoad=`import importlib.util,json,sys,copy,hashlib
@@ -169,7 +187,7 @@ test('actual read-only exporter, Python capture and encrypted restore preserve i
   const control=join(f.directory,'control.json'),key=join(f.directory,'fixture-key.txt'),output=join(f.directory,'capture');
   await writeFile(control,JSON.stringify({token,configuration_keys:[]}),{mode:0o600});
   await writeFile(key,'inert fixture encryption passphrase only\n',{mode:0o600});
-  const run=await exec('python3',['scripts/capture-owner-recovery.py','--url',server.url,'--control',control,'--key',key,'--output',output]);
+  const run=await exec('python3',[captureScript,'--url',server.url,'--control',control,'--key',key,'--output',output]);
   assert.equal(run.code,0,run.stdout+run.stderr);
   const verification=JSON.parse(await readFile(join(output,'VERIFICATION.json'),'utf8'));
   assert.equal(verification.application_recovery_verified,true);assert.equal(verification.full_production_recovery_complete,false);
@@ -188,7 +206,7 @@ test('object replacement during capture fails conditional identity and never pro
  const f=await fixture(),server=await serve(f,{changeObject:true});try{
   const control=join(f.directory,'control.json'),key=join(f.directory,'fixture-key.txt'),output=join(f.directory,'capture');
   await writeFile(control,JSON.stringify({token,configuration_keys:[]}),{mode:0o600});await writeFile(key,'inert fixture key\n',{mode:0o600});
-  const run=await exec('python3',['scripts/capture-owner-recovery.py','--url',server.url,'--control',control,'--key',key,'--output',output]);
+  const run=await exec('python3',[captureScript,'--url',server.url,'--control',control,'--key',key,'--output',output]);
   assert.equal(run.code,1);assert.match(run.stdout,/HTTP 412/);
   await assert.rejects(readFile(join(output,'VERIFICATION.json')),{code:'ENOENT'});
   await assert.rejects(readFile(join(output,'TNGO-Application-Recovery.tar.gpg')),{code:'ENOENT'});
@@ -205,12 +223,138 @@ test('actual recovery capture rejects missing and cross-tenant originals without
    const control=join(f.directory,'control.json'),key=join(f.directory,'fixture-key.txt'),output=join(f.directory,'capture');
    await writeFile(control,JSON.stringify({token,configuration_keys:[]}),{mode:0o600});
    await writeFile(key,'inert fixture key\n',{mode:0o600});
-   const run=await exec('python3',['scripts/capture-owner-recovery.py','--url',server.url,'--control',control,'--key',key,'--output',output]);
+   const run=await exec('python3',[captureScript,'--url',server.url,'--control',control,'--key',key,'--output',output]);
    assert.equal(run.code,1,scenario);
    assert.match(run.stdout,new RegExp(scenario==='missing'?'ORIGINAL_CAPTURE_MISSING':'ORIGINAL_CAPTURE_IDENTITY_MISMATCH'));
    await assert.rejects(readFile(join(output,'VERIFICATION.json')),{code:'ENOENT'});
    await assert.rejects(readFile(join(output,'TNGO-Application-Recovery.tar.gpg')),{code:'ENOENT'});
    assert.doesNotMatch(run.stdout+run.stderr,new RegExp(token+'|inert fixture key'));
+  }finally{await server.close();await f.close();}
+ }
+});
+
+
+test('legacy independently owned originals are included in byte-verified custody and encrypted restore',async()=>{
+ const f=await fixture({legacy:true}),server=await serve(f);try{
+  const control=join(f.directory,'control.json'),key=join(f.directory,'fixture-key.txt'),output=join(f.directory,'legacy-capture');
+  await writeFile(control,JSON.stringify({token,configuration_keys:[]}),{mode:0o600});await writeFile(key,'inert fixture key only\n',{mode:0o600});
+  const run=await exec('python3',[captureScript,'--url',server.url,'--control',control,'--key',key,'--output',output]);
+  assert.equal(run.code,0,run.stdout+run.stderr);
+  const receipt=JSON.parse(await readFile(join(output,'VERIFICATION.json'),'utf8'));
+  assert.equal(receipt.legacy_originals_verified,1);assert.equal(receipt.legacy_original_bytes_verified,f.legacySource.bytes.length);
+  assert.equal(receipt.encrypted_archive.restored_legacy_originals_verified,1);
+  assert.equal(receipt.encrypted_archive.restored_legacy_original_bytes_verified,f.legacySource.bytes.length);
+  const custody=JSON.parse(await readFile(join(output,'TNGO-Application-Recovery.tar-verified/ORIGINAL-CUSTODY-VERIFICATION.json'),'utf8'));
+  assert.equal(custody.legacy_receipts[0].checksum,f.legacySource.manifest);assert.equal(custody.legacy_receipts[0].restored_file_sha256,sha(f.legacySource.bytes));
+  assert.equal(custody.legacy_receipts[0].source_provenance,'owner_assisted');assert.equal(custody.full_original_coverage,false);
+  if(process.env.TNGO_CUSTODY_EVIDENCE){
+   await mkdir(process.env.TNGO_CUSTODY_EVIDENCE,{recursive:true});
+   await writeFile(join(process.env.TNGO_CUSTODY_EVIDENCE,'legacy-restore-verification.json'),JSON.stringify(receipt,null,2)+'\n');
+   await writeFile(join(process.env.TNGO_CUSTODY_EVIDENCE,'legacy-restored-custody.json'),JSON.stringify(custody,null,2)+'\n');
+  }
+ }finally{await server.close();await f.close();}
+});
+
+test('legacy custody rejects missing, substituted, cross-tenant and corrupt originals and preserves honest historical gaps',async()=>{
+ const f=await fixture({legacy:true});try{
+ const result=await exec('python3',['-c',pythonLoad+`
+def cell(s,table,column,value,identity=None):
+ t=next(t for t in s['tables'] if t['name']==table)
+ names=([t['rowid']] if t['rowid'] else [])+[c['name'] for c in t['columns']]
+ row=next(r for r in t['rows'] if identity is None or r[names.index('id')][1]==identity)
+ row[names.index(column)]=['null',None] if value is None else ['integer',str(value)] if type(value)==int else ['text',value]
+def check(code,s=None,o=None):
+ try:m.verify_original_custody(snapshot if s is None else s,manifest if o is None else o,folder)
+ except m.OriginalCustodyError as error:assert error.code==code,(error.code,code)
+ else:raise AssertionError('accepted '+code)
+index=next(i for i,o in enumerate(manifest) if o['metadata']['key'].startswith('masters/'))
+good=m.verify_original_custody(snapshot,manifest,folder)
+assert good['legacy_verified_originals']==1 and good['legacy_verified_bytes']==8388639
+checks=0
+check('LEGACY_CAPTURE_MISSING',o=[o for i,o in enumerate(manifest) if i!=index]);checks+=1
+for field,value in [('etag','changed'),('version',''),('size',1)]:
+ bad=copy.deepcopy(manifest);bad[index]['metadata'][field]=value
+ check('LEGACY_CAPTURE_IDENTITY_MISMATCH',o=bad);checks+=1
+for field,value in [('organization','foreign'),('channel','foreign'),('asset','foreign'),('targetMedia','foreign')]:
+ bad=copy.deepcopy(manifest);bad[index]['metadata']['customMetadata'][field]=value
+ check('LEGACY_CAPTURE_IDENTITY_MISMATCH',o=bad);checks+=1
+for field,value in [('organization_id','foreign'),('channel_id','foreign'),('storage_key','foreign'),('filename','foreign.mp4'),('byte_size',1)]:
+ bad=copy.deepcopy(snapshot);cell(bad,'media_uploads',field,value,'legacy_owned_upload')
+ check('LEGACY_UPLOAD_IDENTITY_MISMATCH',s=bad);checks+=1
+bad=copy.deepcopy(snapshot);cell(bad,'media_uploads','target_media_id','foreign','legacy_owned_upload')
+check('LEGACY_TARGET_IDENTITY_MISMATCH',s=bad);checks+=1
+bad=copy.deepcopy(snapshot);cell(bad,'media_upload_parts','archive_verified_at',None)
+check('LEGACY_PART_EVIDENCE_INVALID',s=bad);checks+=1
+bad=copy.deepcopy(snapshot);cell(bad,'media_upload_parts','sha256','f'*64)
+check('LEGACY_CAPTURE_PART_CHECKSUM_MISMATCH',s=bad);checks+=1
+bad=copy.deepcopy(snapshot);cell(bad,'media_uploads','integrity_manifest_sha256','f'*64,'legacy_owned_upload')
+check('LEGACY_CAPTURE_MANIFEST_MISMATCH',s=bad);checks+=1
+bad=copy.deepcopy(snapshot);cell(bad,'media_assets','sha256','f'*64,'legacy_owned_asset')
+check('LEGACY_CAPTURE_CHECKSUM_MISMATCH',s=bad);checks+=1
+bad=copy.deepcopy(manifest);bad[index]['sha256']='f'*64
+check('LEGACY_CAPTURE_FILE_DIGEST_MISMATCH',o=bad);checks+=1
+bad=copy.deepcopy(manifest);bad[index]['file']='../outside.bin'
+check('LEGACY_CAPTURE_FILE_INVALID',o=bad);checks+=1
+link=folder/'objects/legacy-linked.bin';link.symlink_to(folder/manifest[index]['file'])
+bad=copy.deepcopy(manifest);bad[index]['file']='objects/legacy-linked.bin'
+check('LEGACY_CAPTURE_FILE_INVALID',o=bad);checks+=1
+file=folder/manifest[index]['file'];original=file.read_bytes();corrupt=b'x'+original[1:];file.write_bytes(corrupt)
+bad=copy.deepcopy(snapshot);cell(bad,'media_assets','sha256',None,'legacy_owned_asset');cell(bad,'media_uploads','client_sha256',None,'legacy_owned_upload')
+obj=copy.deepcopy(manifest);obj[index]['sha256']=hashlib.sha256(corrupt).hexdigest()
+check('LEGACY_CAPTURE_PART_CHECKSUM_MISMATCH',s=bad,o=obj);checks+=1
+file.write_bytes(original+b'x');check('LEGACY_CAPTURE_SIZE_MISMATCH');checks+=1
+file.write_bytes(original)
+bad=copy.deepcopy(snapshot);cell(bad,'media_uploads','intake_source','legacy_exact_attachment','legacy_owned_upload')
+obj=copy.deepcopy(manifest);del obj[index]['metadata']['customMetadata']['targetMedia']
+assert m.verify_original_custody(bad,obj,folder)['legacy_verified_originals']==1
+full_only=copy.deepcopy(snapshot);cell(full_only,'media_uploads','integrity_manifest_sha256',None,'legacy_owned_upload')
+next(t for t in full_only['tables'] if t['name']=='media_upload_parts')['rows']=[]
+assert m.verify_original_custody(full_only,manifest,folder)['legacy_receipts'][0]['checksum_algorithm']=='sha256'
+bad=copy.deepcopy(full_only);cell(bad,'media_assets','sha256',None,'legacy_owned_asset');cell(bad,'media_uploads','client_sha256',None,'legacy_owned_upload')
+check('LEGACY_INTEGRITY_EVIDENCE_MISSING',s=bad);checks+=1
+bad=copy.deepcopy(snapshot);cell(bad,'media_uploads','archive_verification_status','pending','legacy_owned_upload')
+gap=m.verify_original_custody(bad,manifest,folder)
+assert gap['legacy_verified_originals']==0 and any(g['reason']=='legacy_archive_evidence_incomplete' for g in gap['historical_gaps']) and not gap['full_original_coverage']
+bad=copy.deepcopy(snapshot);cell(bad,'media_assets','archive_provider','cloudflare_stream','legacy_owned_asset')
+provider=m.verify_original_custody(bad,manifest,folder)
+assert provider['legacy_verified_originals']==0 and any(g['asset_id']=='legacy_owned_asset' and g['reason']=='provider_only_original_missing' for g in provider['historical_gaps'])
+drive=copy.deepcopy(snapshot)
+cell(drive,'media_uploads','intake_source','drive_cloud_migration','legacy_owned_upload')
+cell(drive,'official_channel_media','source_provider','google_drive','legacy_owned_media')
+cell(drive,'official_channel_media','source_file_id','inert-drive-source','legacy_owned_media')
+cell(drive,'official_channel_media','source_path','Video/legacy-fixture.mp4','legacy_owned_media')
+receipt=good['legacy_receipts'][0]
+row={'id':'drive-fixture','upload_id':'legacy_owned_upload','organization_id':'org_tngo','channel_id':'channel_fixture','media_id':'legacy_owned_media','source_file_id':'inert-drive-source','source_path':'Video/legacy-fixture.mp4','source_filename':'legacy-fixture.mp4','source_revision_id':'fixture-revision-1','source_snapshot_sha256':'a'*64,'source_content_sha256':receipt['restored_file_sha256'],'sha256':receipt['restored_file_sha256'],'archive_object_version':manifest[index]['metadata']['version'],'archive_manifest_sha256':receipt['checksum'],'byte_size':8388639,'mime_type':'video/mp4','hashed_bytes':8388639,'transferred_bytes':8388639,'hashed_parts':2,'status':'archived_private'}
+table=next(t for t in drive['tables'] if t['name']=='drive_transfer_items')
+names=([table['rowid']] if table['rowid'] else [])+[c['name'] for c in table['columns']]
+table['rows']=[[['null',None] if row.get(n) is None else ['integer',str(row[n])] if type(row[n])==int else ['text',row[n]] for n in names]]
+assert m.verify_original_custody(drive,manifest,folder)['legacy_receipts'][0]['drive_source_revision']=='fixture-revision-1'
+for field,value in [('organization_id','foreign'),('media_id','foreign'),('source_file_id','foreign'),('source_revision_id',''),('source_filename','foreign.mp4'),('source_content_sha256','f'*64),('archive_object_version','foreign'),('archive_manifest_sha256','f'*64),('hashed_bytes',1)]:
+ bad=copy.deepcopy(drive);cell(bad,'drive_transfer_items',field,value)
+ check('LEGACY_DRIVE_PROVENANCE_INVALID',s=bad);checks+=1
+bad=copy.deepcopy(drive)
+cell(bad,'drive_transfer_items','source_path','01. Strategy/legacy-fixture.mp4')
+cell(bad,'official_channel_media','source_path','01. Strategy/legacy-fixture.mp4','legacy_owned_media')
+check('LEGACY_DRIVE_SOURCE_EXCLUDED',s=bad);checks+=1
+print(json.dumps({'adversarialChecks':checks,'legacyBytes':good['legacy_verified_bytes'],'historicalAndProviderGapsPreserved':True,'exactAttachmentCompatibility':True,'driveSourceEvidenceChecked':True}))
+`,f.directory]);
+ assert.equal(result.code,0,result.stdout+result.stderr);const report=JSON.parse(result.stdout);assert.equal(report.adversarialChecks,34);assert.equal(report.legacyBytes,f.legacySource.bytes.length);
+ if(process.env.TNGO_CUSTODY_EVIDENCE){await mkdir(process.env.TNGO_CUSTODY_EVIDENCE,{recursive:true});await writeFile(join(process.env.TNGO_CUSTODY_EVIDENCE,'adversarial.json'),JSON.stringify(report,null,2)+'\n');}
+ }finally{await f.close();}
+});
+
+test('actual recovery capture fails on missing or replaced verified legacy original before success receipt',async()=>{
+ for(const scenario of ['missing','substituted']){
+  const f=await fixture({legacy:true});
+  if(scenario==='missing')await f.bucket.delete(f.legacySource.key);
+  else await f.bucket.put(f.legacySource.key,Buffer.alloc(f.legacySource.bytes.length,99),{customMetadata:f.legacySource.metadata});
+  const server=await serve(f);try{
+   const control=join(f.directory,'control.json'),key=join(f.directory,'fixture-key.txt'),output=join(f.directory,'failed-legacy-capture');
+   await writeFile(control,JSON.stringify({token,configuration_keys:[]}),{mode:0o600});await writeFile(key,'inert fixture key only\n',{mode:0o600});
+   const run=await exec('python3',[captureScript,'--url',server.url,'--control',control,'--key',key,'--output',output]);
+   assert.equal(run.code,1);assert.match(run.stdout,new RegExp(scenario==='missing'?'LEGACY_CAPTURE_MISSING':'LEGACY_CAPTURE_IDENTITY_MISMATCH'));
+   await assert.rejects(readFile(join(output,'VERIFICATION.json')),{code:'ENOENT'});
+   await assert.rejects(readFile(join(output,'TNGO-Application-Recovery.tar.gpg')),{code:'ENOENT'});
   }finally{await server.close();await f.close();}
  }
 });
