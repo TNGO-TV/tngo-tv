@@ -50,17 +50,19 @@ try{
  await scenario("Initial transport failure retries into owner-scoped saved data",async()=>{
   failNext=true;await page.goto(base);await page.getByRole("alert").waitFor();await page.getByRole("button",{name:"Retry",exact:true}).click();
   await page.getByRole("combobox",{name:/Brand workspace/}).selectOption("cap-brand");
-  assert.equal(await page.getByRole("combobox",{name:/Approved plan/}).inputValue(),"standard");
+  assert.equal(await page.getByRole("combobox",{name:/Capacity setting/}).inputValue(),"standard");
+  assert.match(await page.locator(".brandCapacity").innerText(),/Unconfirmed fallback/);
+  assert.match(await page.locator(".brandCapacity").innerText(),/fallback policy is not confirmed/);
  });
  await scenario("Premium save persists one audited revision and survives reload",async()=>{
-  await page.getByRole("combobox",{name:/Approved plan/}).selectOption("premium");await page.getByRole("textbox",{name:/^Reason/}).fill("Owner browser acceptance for Premium capacity");
+  await page.getByRole("combobox",{name:/Capacity setting/}).selectOption("premium");await page.getByRole("textbox",{name:/^Reason/}).fill("Owner browser acceptance for Premium capacity");
   assert.equal(await page.getByRole("combobox",{name:/Brand workspace/}).isDisabled(),true);
   await page.getByRole("button",{name:"Save capacity",exact:true}).click();await page.getByRole("status").filter({hasText:"Brand capacity saved"}).waitFor();
   assert.deepEqual({...f.raw.prepare("SELECT plan,version FROM brand_capabilities WHERE channel_id='cap-brand'").get()},{plan:"premium",version:1});
   assert.equal(f.raw.prepare("SELECT count(*) n FROM channel_audit_events WHERE action='brand_capabilities.configured'").get().n,1);
   assert.equal(f.raw.prepare("SELECT publishing_status FROM channels WHERE id='cap-brand'").get().publishing_status,"draft");
   await page.reload();await page.getByRole("combobox",{name:/Brand workspace/}).selectOption("cap-brand");
-  assert.equal(await page.getByRole("combobox",{name:/Approved plan/}).inputValue(),"premium");
+  assert.equal(await page.getByRole("combobox",{name:/Capacity setting/}).inputValue(),"premium");
  });
  await scenario("Concurrent revision preserves draft and requires refreshed saved state",async()=>{
   await page.getByRole("textbox",{name:/^Reason/}).fill("Retain this reason through a version conflict");
@@ -68,7 +70,7 @@ try{
   await page.getByRole("button",{name:"Save capacity",exact:true}).click();await page.getByRole("alert").waitFor();
   assert.match(await page.getByRole("alert").innerText(),/changed/i);
   assert.equal(await page.getByRole("textbox",{name:/^Reason/}).inputValue(),"Retain this reason through a version conflict");
-  assert.equal(await page.getByRole("combobox",{name:/Approved plan/}).inputValue(),"premium");
+  assert.equal(await page.getByRole("combobox",{name:/Capacity setting/}).inputValue(),"premium");
   await page.getByRole("button",{name:"Refresh saved state",exact:true}).click();await page.getByRole("status").filter({hasText:"Saved state refreshed"}).waitFor();
   assert.equal(await page.getByRole("textbox",{name:/^Reason/}).inputValue(),"Retain this reason through a version conflict");
   await page.getByRole("button",{name:"Save capacity",exact:true}).click();await page.getByRole("status").filter({hasText:"Brand capacity saved"}).waitFor();
@@ -86,7 +88,7 @@ try{
   await page.setViewportSize({width:390,height:844});await page.goto(base);await page.getByRole("combobox",{name:/Brand workspace/}).selectOption("cap-brand");
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   await page.getByRole("combobox",{name:/Brand workspace/}).focus();await page.keyboard.press("Tab");
-  assert.equal(await page.getByRole("combobox",{name:/Approved plan/}).evaluate(el=>el===document.activeElement),true);
+  assert.equal(await page.getByRole("combobox",{name:/Capacity setting/}).evaluate(el=>el===document.activeElement),true);
   await page.screenshot({path:resolve(evidence,"mobile.png"),fullPage:true});
   await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:resolve(evidence,"desktop.png"),fullPage:true});
  });

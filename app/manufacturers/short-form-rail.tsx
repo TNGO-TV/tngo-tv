@@ -3,11 +3,11 @@ import "./short-form.css";
 type ShortFormCard = { id: string; title: string; cardArtworkPath: string | null; watchPagePath?: string | null };
 
 /** Public cards contain no player: only the destination requests playback. */
-export function ShortFormRail({ items, brandName }: { items: ShortFormCard[]; brandName: string }) {
+export function ShortFormRail({ items, brandName, title = "Short-form videos" }: { items: ShortFormCard[]; brandName: string; title?: string }) {
   const unique = [...new Map(items.filter(item => item.watchPagePath).map(item => [item.id, item])).values()];
   if (!unique.length) return null;
-  return <section className="shortFormSection" aria-label={`${brandName} short-form videos`}>
-    <header><h2>Short-form videos</h2><p>Quick watches from {brandName}.</p></header>
+  return <section className="shortFormSection" aria-label={`${brandName} ${title.toLowerCase()}`}>
+    <header><h2>{title}</h2><p>Quick watches from {brandName}.</p></header>
     <div className="shortFormRail">
       {unique.map(item => <a className="shortFormCard" key={item.id} href={item.watchPagePath!}>
         <div className="shortFormCardVisual">

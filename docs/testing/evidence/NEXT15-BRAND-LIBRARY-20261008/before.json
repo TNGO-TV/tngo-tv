@@ -1,0 +1,397 @@
+{
+  "scope": "Actual React, CSS, scoped request/owner guards, handlers and migrated SQLite. Synthetic identity ingress, prerequisite test-media release/artwork and provider metadata only. Existing local system-test.mp4 is the only media fixture. External network blocked. No live data, account, provider or production changes.",
+  "mode": "pre-correction reproduction",
+  "standardPolicy": "3+3 is an unconfirmed existing fallback; only Premium 12+12 is owner-approved.",
+  "results": [
+    {
+      "width": 1440,
+      "passed": [
+        "Owner saves Premium 12+12 through actual capacity panel and reload",
+        "Explicit profile review enables public projection; exact editorial routes approve synthetic titles",
+        "Scoped editor selects twelve Featured, twelve Product, Instructional and Flare through real editor",
+        "Editor experience selection stays draft until owner reviews saved profile",
+        "Reproduce Flares label and section-order defect"
+      ],
+      "mode": "pre-correction reproduction"
+    }
+  ],
+  "browserErrors": [],
+  "network": [
+    {
+      "width": 1440,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/studio/brand-capabilities",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/brand-capabilities/new-manufacturer",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/studio/brand-capabilities",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/channels/new-manufacturer/official-media",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/channels/new-manufacturer/official-media",
+          "status": 404
+        },
+        {
+          "method": "POST",
+          "path": "/api/studio/brand-public-profiles/new-manufacturer",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_01",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_02",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_03",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_04",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_05",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_06",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_07",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_08",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_09",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_10",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_11",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_12",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/featured_13",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_01",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_02",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_03",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_04",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_05",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_06",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_07",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_08",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_09",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_10",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_11",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_12",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/product_13",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/instruction_01",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/experience_01",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/flare_01",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/media-review/private_01",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/channels/new-manufacturer/official-media",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_01/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_02/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_03/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_04/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_05/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_06/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_07/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_08/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_09/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_10/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_11/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/featured_12/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_01/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_02/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_03/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_04/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_05/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_06/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_07/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_08/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_09/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_10/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_11/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/product_12/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/instruction_01/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/flare_01/library",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/brand-studio/channels/new-manufacturer/official-media/private_01/library",
+          "status": 409
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/studio/brand-capabilities/new-manufacturer",
+          "status": 403
+        },
+        {
+          "method": "GET",
+          "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/channels/new-manufacturer/official-media",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/channels/new-manufacturer/official-media",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/studio/brand-public-profiles/new-manufacturer",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/channels/new-manufacturer/official-media",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/brand-artwork/new-manufacturer/channel_hero",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "playerChecked": false
+}

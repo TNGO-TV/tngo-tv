@@ -77,10 +77,11 @@ export function BrandCapacityPanel() {
     </select></label>
     {dirty&&<p>Save or discard your changes before switching workspaces.</p>}
     {selected&&<form onSubmit={save}>
-      <p>Saved capacity: <strong>{selected.plan==="premium"?"Premium · 12 featured + 12 product":"Standard · 3 featured + 3 product"}</strong></p>
-      <label>Approved plan<select value={plan} disabled={busy} onChange={event=>setPlan(event.target.value as "standard"|"premium")}>
-        <option value="standard">Standard · 3 featured + 3 product</option><option value="premium">Premium · 12 featured + 12 product</option>
+      <p>Saved capacity: <strong>{selected.plan==="premium"?"Premium · 12 featured + 12 product":"Unconfirmed fallback · 3 featured + 3 product"}</strong></p>
+      <label>Capacity setting<select value={plan} disabled={busy} onChange={event=>setPlan(event.target.value as "standard"|"premium")}>
+        <option value="standard">Unconfirmed fallback · 3 featured + 3 product</option><option value="premium">Premium · 12 featured + 12 product</option>
       </select></label>
+      <p>Premium capacity of 12 featured and 12 product placements is owner-approved. The existing 3 + 3 fallback policy is not confirmed.</p>
       <label>Reason<textarea value={reason} disabled={busy} minLength={8} maxLength={400} required onChange={event=>setReason(event.target.value)} /></label>
       <p>Capacity applies to reviewed placements. Changing it does not publish media or create a charge.</p>
       <div className="brandCapacityActions">

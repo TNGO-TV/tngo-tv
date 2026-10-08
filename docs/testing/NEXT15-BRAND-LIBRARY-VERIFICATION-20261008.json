@@ -1,0 +1,213 @@
+{
+  "format": "tngo-next15-brand-library-acceptance-v1",
+  "recorded_at": "2026-10-08T08:49:38.105484+00:00",
+  "base_commit": "0e0638caf3d0f743741fbbf10d2d42c46b077c07",
+  "source_hashes": {
+    "app/manufacturers/official-media-library.tsx": "ea9a1ec8e47f825f7c190ddfe5f0b246fcffc73d4b0b1c02c43098c07e1b7a63",
+    "app/manufacturers/short-form-rail.tsx": "b5df9b46cf481b5fd34eb083fa0fa040cee144b2e37651942c46a7cddb2666bc",
+    "app/studio/brands/capacity/capacity-panel.tsx": "2b189a54bfe7f206fd8c2027026663c43c84f1b4f3f542839240f19f20301b70",
+    "scripts/acceptance/brand-capacity-browser.mjs": "339ea8a455f49bba97ebf7042b723c3214715eaeebf39f5c3288b2a80f0e536f",
+    "scripts/acceptance/brand-video-library.mjs": "77c7ace06bec103b2e9d091df446caf06dae56576ea9d7372ffdce59531abac6",
+    "tests/helpers/brand-library-acceptance-fixture.mjs": "fb450e776d659e40ece6d2e9bab67ab3948fab82174c99adc865eabacb517b8b",
+    "tests/brand-library-acceptance.integration.test.mjs": "d2a3cac1493965ef7ff7990ab0d2fe01eca91da3c810869fa8e111c68526907e"
+  },
+  "checks": [
+    {
+      "check": "brand-library-browser",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "scripts/acceptance/brand-video-library.mjs"
+      ]
+    },
+    {
+      "check": "brand-capacity-browser",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "scripts/acceptance/brand-capacity-browser.mjs"
+      ]
+    },
+    {
+      "check": "brand-library-regression",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "--test",
+        "tests/brand-library-acceptance.integration.test.mjs",
+        "tests/brand-video-library.test.mjs",
+        "tests/brand-video-shelves.test.mjs",
+        "tests/brand-capabilities.integration.test.mjs",
+        "tests/brand-access.test.mjs",
+        "tests/brand-public-profiles.test.mjs",
+        "tests/brand-film-groups.test.mjs",
+        "tests/short-form-discovery-api.test.mjs"
+      ]
+    },
+    {
+      "check": "brand-library-typecheck",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    },
+    {
+      "check": "brand-library-lint",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "node_modules/eslint/bin/eslint.js",
+        ".",
+        "--ignore-pattern",
+        "dist",
+        "--ignore-pattern",
+        ".next",
+        "--ignore-pattern",
+        ".sites-runtime",
+        "--ignore-pattern",
+        ".wrangler"
+      ]
+    },
+    {
+      "check": "brand-library-render-regression",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "--test",
+        "tests/public-page-states.test.mjs",
+        "tests/public-watch-page.test.mjs",
+        "tests/public-watch-film.test.mjs",
+        "tests/dynamic-media-review.test.mjs",
+        "tests/version-35-media-review.test.mjs"
+      ]
+    }
+  ],
+  "tests": {
+    "affected_backend": 67,
+    "affected_public_render_review": 139,
+    "passed": 206,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "viewports": [
+      390,
+      1440
+    ],
+    "journeys_per_viewport": 10,
+    "actual_capacity_journeys": 5,
+    "errors": 0,
+    "network": "Loopback origin only; all external browser requests aborted",
+    "media": "Existing public/tngo-system-test.mp4; actual HTMLMediaElement progress and pause observed; no canPlayType override"
+  },
+  "synthetic_boundaries": [
+    "Identity provider ingress and account IDs",
+    "Prerequisite local test-media release records",
+    "Approved placeholder artwork metadata and neutral SVG",
+    "Short-form provider metadata/configuration; no provider allocation or actual HLS delivery"
+  ],
+  "actual_components": [
+    "OfficialMediaLibrary",
+    "BrandVideoCategoryEditor",
+    "BrandPublicProfile",
+    "BrandCapacityPanel",
+    "ShortFormRail"
+  ],
+  "actual_handlers_and_guards": [
+    "Brand channel account membership and role guards",
+    "Same-origin and owner guards",
+    "Brand capabilities collection and per-channel save/read",
+    "Official-media category save/read with actual SQLite CAS and eviction",
+    "Profile draft save/read and owner publication/withdrawal",
+    "Media editorial owner review",
+    "Verified public Brand resolver and official-media projection"
+  ],
+  "source_corrections": [
+    "Channel Flares heading and order after Featured/Product, Instructional and User Experiences; library short-form behavior preserved",
+    "Owner-only Capacity setting labels existing standard=3+3 as Unconfirmed fallback; no internal policy, billing or capability changes"
+  ],
+  "premium_owner_requirement": "12 Featured plus 12 Product",
+  "standard_fallback_policy": "Unconfirmed, not owner-approved",
+  "visual_review": "Desktop four-section layout and mobile player screenshot inspected; approved CSS palette/type roles retained, no horizontal overflow at either viewport.",
+  "artifacts": [
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/before-channel-1440.png",
+      "sha256": "077362920b033447327a61cf2f03a189e7914bb7ad3c93e1d40d47414537e67f"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/before.json",
+      "sha256": "acc753e1311303d170560a6d0e404b34ab4938ac3e23eef75ed3e98be4b1e6f9"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/brand-capacity-browser.log",
+      "sha256": "618a6dc9678e623467172116ae2df39315e9bab85c1180d55cea4f4f4eb26a48"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/brand-library-before.log",
+      "sha256": "3a9068a8fa00bb0b90bb3477f8990c6e64c0ad274055dbe56f5e2b5826c0b761"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/brand-library-browser.log",
+      "sha256": "b45637f542d1963b7fefa38dad16416394c3f59f312fd1da7e0d57b14de7ec35"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/brand-library-lint.log",
+      "sha256": "0f779cfe43d64242b468c5f91f4fd95b77cd62498639e3078200c1bd2d3bd3bd"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/brand-library-regression.log",
+      "sha256": "7eb5b0f948234905678b5f332729b8753d2624fac0f5ab6ce5356e9351701fb6"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/brand-library-render-regression.log",
+      "sha256": "74a837dbcbb5a8c268b0914e89182b0601cc5244483d567ad9719d304a0950a4"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/brand-library-typecheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/browser.json",
+      "sha256": "2822bb7a440546db0dc0e593f83b9c0208ac27c9340171b077f26a221b0f2995"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/capacity-desktop.png",
+      "sha256": "f8d6836ca0b7bce974fc385076e58fe20f42684b491250c467bc4a79652a2d0b"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/capacity-mobile.png",
+      "sha256": "abe4e2b86687d789a1cf3f60b4be2d80361d52142b03c408f230b1b6110af471"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/capacity-results.json",
+      "sha256": "ab4de3143a5e10a38391cc45eb80619e2c8d867f1edc3323d5947337276a1bc0"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/channel-1440.png",
+      "sha256": "f96ea856a03ae35a212a75cef0f088ff8f38aaf279816ce8c20039770bb020f7"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/channel-390.png",
+      "sha256": "9303325ce4883d267031255d496585c9b0c8d6d4d332453a6c8e5886543a1887"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/player-1440.png",
+      "sha256": "934ad207c04d4839e6c4888342cd97a01c4b195884690ad6befe4136354d5905"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-BRAND-LIBRARY-20261008/player-390.png",
+      "sha256": "208c3801068c8a77b392774471caefeccbe3128ee47a809692e2f62d434447f8"
+    }
+  ],
+  "remaining": [
+    "Live identity-provider ingress and real provider/HLS acceptance are not tested by this synthetic fixture.",
+    "Whole deployed application and combined five-template acceptance remain separate gates.",
+    "Production deployment is not part of this checkpoint."
+  ],
+  "no_schema_changes": true,
+  "no_provider_changes": true,
+  "no_live_changes": true,
+  "log_normalization": "Trailing whitespace removed for repository checks; outcomes unchanged. Original logs remain under .sites-runtime/evidence."
+}
