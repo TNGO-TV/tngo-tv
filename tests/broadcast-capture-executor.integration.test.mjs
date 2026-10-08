@@ -159,15 +159,23 @@ test("substituted segment after ledger commit is never sent",async t=>{
  await assert.rejects(f.run(),/CAPTURE_EXECUTOR_INTERRUPTED/);
  assert.equal(f.state.opened,0);assert.equal(f.chunks.length,0);
 });
-test("late transport open after timeout is aborted and writes no bytes",async t=>{
+test("late transport open after timeout is aborted and writes no bytes",{timeout:10000},async t=>{
  const f=await setup(t);
- let aborted=0,writes=0,observedSignal;
- await assert.rejects(f.run({operationTimeoutMs:60,openSink:async(_context,{signal})=>{
-  observedSignal=signal;await new Promise(resolve=>setTimeout(resolve,110));
-  return {write:async()=>{writes++;},close:async()=>{},abort:async()=>{aborted++;}};
+ let aborted=0,writes=0,observedSignal,notifyOpen,releaseOpen,notifyAbort;
+ const opened=new Promise(resolve=>{notifyOpen=resolve;});
+ const lateOpen=new Promise(resolve=>{releaseOpen=resolve;});
+ const cleaned=new Promise(resolve=>{notifyAbort=resolve;});
+ // Keep the operation deadline paused until the actual sink-opening phase.
+ // Real filesystem/Python startup latency must not select an earlier timeout.
+ t.mock.timers.enable({apis:["setTimeout"]});
+ const rejected=assert.rejects(f.run({operationTimeoutMs:60,openSink:async(_context,{signal})=>{
+  observedSignal=signal;notifyOpen();await lateOpen;
+  return {write:async()=>{writes++;},close:async()=>{},abort:async()=>{aborted++;notifyAbort();}};
  }}),/CAPTURE_EXECUTOR_INTERRUPTED/);
- await new Promise(resolve=>setTimeout(resolve,120));
- assert.equal(observedSignal.aborted,true);assert.equal(aborted,1);assert.equal(writes,0);
+ await opened;t.mock.timers.tick(61);await rejected;
+ assert.equal(observedSignal.aborted,true);
+ releaseOpen();await cleaned;
+ assert.equal(aborted,1);assert.equal(writes,0);
 });
 test("empty input produces verified EOF without opening downstream transport",async t=>{
  const f=await setup(t),result=await f.run({source:Readable.from([]),heartbeatMs:10});
