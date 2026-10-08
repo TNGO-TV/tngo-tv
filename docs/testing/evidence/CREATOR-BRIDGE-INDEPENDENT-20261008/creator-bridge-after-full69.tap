@@ -1,0 +1,432 @@
+TAP version 13
+# (node:1367441) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: restoring exact native descriptor reconciles the retained original invoice once
+ok 1 - restoring exact native descriptor reconciles the retained original invoice once
+  ---
+  duration_ms: 956.508228
+  type: 'test'
+  ...
+# (node:1367442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: committed source posts once and creates only a paired receipt-derived exact-account mapping
+ok 2 - committed source posts once and creates only a paired receipt-derived exact-account mapping
+  ---
+  duration_ms: 888.068343
+  type: 'test'
+  ...
+# Subtest: lost native response recovers exact existing receipt without a second native action
+ok 3 - lost native response recovers exact existing receipt without a second native action
+  ---
+  duration_ms: 333.681304
+  type: 'test'
+  ...
+# Subtest: a partial refund before dispatch cannot cause a fresh full-gross native invoice
+ok 4 - a partial refund before dispatch cannot cause a fresh full-gross native invoice
+  ---
+  duration_ms: 250.039527
+  type: 'test'
+  ...
+# Subtest: an already partial-refunded source is never prepared
+ok 5 - an already partial-refunded source is never prepared
+  ---
+  duration_ms: 222.860894
+  type: 'test'
+  ...
+# Subtest: refund after native posting is recorded as source_changed without claiming native settlement
+ok 6 - refund after native posting is recorded as source_changed without claiming native settlement
+  ---
+  duration_ms: 208.176333
+  type: 'test'
+  ...
+# Subtest: current customer change after preparation prevents native writes
+ok 7 - current customer change after preparation prevents native writes
+  ---
+  duration_ms: 182.465965
+  type: 'test'
+  ...
+# Subtest: current config change after preparation prevents native writes
+ok 8 - current config change after preparation prevents native writes
+  ---
+  duration_ms: 190.498373
+  type: 'test'
+  ...
+# Subtest: immutable account ownership rejects reassignment during posting and recovers the original account
+ok 9 - immutable account ownership rejects reassignment during posting and recovers the original account
+  ---
+  duration_ms: 190.309372
+  type: 'test'
+  ...
+# Subtest: deleted paired request receipt fails closed before further native action
+ok 10 - deleted paired request receipt fails closed before further native action
+  ---
+  duration_ms: 170.906035
+  type: 'test'
+  ...
+# Subtest: current native account.move partner_id substitution rejects replay
+ok 11 - current native account.move partner_id substitution rejects replay
+  ---
+  duration_ms: 184.751503
+  type: 'test'
+  ...
+# Subtest: current native account.move journal_id substitution rejects replay
+ok 12 - current native account.move journal_id substitution rejects replay
+  ---
+  duration_ms: 180.503339
+  type: 'test'
+  ...
+# Subtest: current native account.move reversed_entry_id substitution rejects replay
+ok 13 - current native account.move reversed_entry_id substitution rejects replay
+  ---
+  duration_ms: 201.171869
+  type: 'test'
+  ...
+# Subtest: current native account.move line_ids substitution rejects replay
+ok 14 - current native account.move line_ids substitution rejects replay
+  ---
+  duration_ms: 210.006309
+  type: 'test'
+  ...
+# Subtest: current native account.move line_ids substitution rejects replay
+ok 15 - current native account.move line_ids substitution rejects replay
+  ---
+  duration_ms: 218.772959
+  type: 'test'
+  ...
+# Subtest: current native account.move.line amount_currency substitution rejects replay
+ok 16 - current native account.move.line amount_currency substitution rejects replay
+  ---
+  duration_ms: 222.393403
+  type: 'test'
+  ...
+# Subtest: current native account.move.line balance substitution rejects replay
+ok 17 - current native account.move.line balance substitution rejects replay
+  ---
+  duration_ms: 225.410192
+  type: 'test'
+  ...
+# Subtest: current native account.move state substitution rejects replay
+ok 18 - current native account.move state substitution rejects replay
+  ---
+  duration_ms: 237.819404
+  type: 'test'
+  ...
+# Subtest: current native account.move amount_total substitution rejects replay
+ok 19 - current native account.move amount_total substitution rejects replay
+  ---
+  duration_ms: 197.656187
+  type: 'test'
+  ...
+# Subtest: current native account.move.line product_id substitution rejects replay
+ok 20 - current native account.move.line product_id substitution rejects replay
+  ---
+  duration_ms: 200.930379
+  type: 'test'
+  ...
+# Subtest: current native account.move.line account_id substitution rejects replay
+ok 21 - current native account.move.line account_id substitution rejects replay
+  ---
+  duration_ms: 220.570706
+  type: 'test'
+  ...
+# Subtest: current native account.move.line tax_ids substitution rejects replay
+ok 22 - current native account.move.line tax_ids substitution rejects replay
+  ---
+  duration_ms: 208.763406
+  type: 'test'
+  ...
+# Subtest: current native res.partner x_tngo_creator_account substitution rejects replay
+ok 23 - current native res.partner x_tngo_creator_account substitution rejects replay
+  ---
+  duration_ms: 181.478102
+  type: 'test'
+  ...
+# Subtest: current native res.partner active substitution rejects replay
+ok 24 - current native res.partner active substitution rejects replay
+  ---
+  duration_ms: 183.644839
+  type: 'test'
+  ...
+# Subtest: native row change during receipt reread prevents durable mapping
+ok 25 - native row change during receipt reread prevents durable mapping
+  ---
+  duration_ms: 173.282054
+  type: 'test'
+  ...
+# Subtest: forged source hash and unconfigured action fail before native credentials are read
+ok 26 - forged source hash and unconfigured action fail before native credentials are read
+  ---
+  duration_ms: 194.305805
+  type: 'test'
+  ...
+# Subtest: native provider errors never disclose provider body or credentials
+ok 27 - native provider errors never disclose provider body or credentials
+  ---
+  duration_ms: 190.363172
+  type: 'test'
+  ...
+# Subtest: native JSONB key reordering preserves exact request/receipt identity
+ok 28 - native JSONB key reordering preserves exact request/receipt identity
+  ---
+  duration_ms: 241.263707
+  type: 'test'
+  ...
+# Subtest: provider receipt revocation at the atomic preparation boundary creates no posting request
+ok 29 - provider receipt revocation at the atomic preparation boundary creates no posting request
+  ---
+  duration_ms: 188.261295
+  type: 'test'
+  ...
+# Subtest: lost local commit acknowledgement recovers paired preparation without duplicate native posting
+ok 30 - lost local commit acknowledgement recovers paired preparation without duplicate native posting
+  ---
+  duration_ms: 196.745904
+  type: 'test'
+  ...
+# Subtest: failed local confirmation outbox rolls back its audit and recovers native outcome on retry
+ok 31 - failed local confirmation outbox rolls back its audit and recovers native outcome on retry
+  ---
+  duration_ms: 210.758302
+  type: 'test'
+  ...
+# Subtest: native receivable leg account_id mutation rejects replay
+ok 32 - native receivable leg account_id mutation rejects replay
+  ---
+  duration_ms: 230.065898
+  type: 'test'
+  ...
+# Subtest: native receivable leg partner_id mutation rejects replay
+ok 33 - native receivable leg partner_id mutation rejects replay
+  ---
+  duration_ms: 196.799784
+  type: 'test'
+  ...
+# Subtest: native receivable leg move_id mutation rejects replay
+ok 34 - native receivable leg move_id mutation rejects replay
+  ---
+  duration_ms: 190.732074
+  type: 'test'
+  ...
+# Subtest: native receivable leg balance mutation rejects replay
+ok 35 - native receivable leg balance mutation rejects replay
+  ---
+  duration_ms: 182.422435
+  type: 'test'
+  ...
+# Subtest: native receivable leg amount_currency mutation rejects replay
+ok 36 - native receivable leg amount_currency mutation rejects replay
+  ---
+  duration_ms: 189.069498
+  type: 'test'
+  ...
+# Subtest: native receivable leg display_type mutation rejects replay
+ok 37 - native receivable leg display_type mutation rejects replay
+  ---
+  duration_ms: 193.839225
+  type: 'test'
+  ...
+# (node:1367443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual bridge service/client/VPS dispatcher posts and derives a paired mapping
+ok 38 - actual bridge service/client/VPS dispatcher posts and derives a paired mapping
+  ---
+  duration_ms: 846.698811
+  type: 'test'
+  ...
+# Subtest: a lost native response recovers the same invoice through read-only native evidence
+ok 39 - a lost native response recovers the same invoice through read-only native evidence
+  ---
+  duration_ms: 400.885444
+  type: 'test'
+  ...
+# Subtest: a lost Worker confirmation acknowledgement recovers the exact durable pending receipt
+ok 40 - a lost Worker confirmation acknowledgement recovers the exact durable pending receipt
+  ---
+  duration_ms: 267.287646
+  type: 'test'
+  ...
+# Subtest: a revoked native invoice cannot be recovered from an old pending acknowledgement
+ok 41 - a revoked native invoice cannot be recovered from an old pending acknowledgement
+  ---
+  duration_ms: 223.717187
+  type: 'test'
+  ...
+# Subtest: a refund before native dispatch prevents fresh full-gross posting
+ok 42 - a refund before native dispatch prevents fresh full-gross posting
+  ---
+  duration_ms: 194.748637
+  type: 'test'
+  ...
+# Subtest: a refund after native posting is confirmed explicitly as source_changed
+ok 43 - a refund after native posting is confirmed explicitly as source_changed
+  ---
+  duration_ms: 233.862691
+  type: 'test'
+  ...
+# Subtest: native protected descriptor rejects ir.actions.server code substitution
+ok 44 - native protected descriptor rejects ir.actions.server code substitution
+  ---
+  duration_ms: 197.148286
+  type: 'test'
+  ...
+# Subtest: native protected descriptor rejects ir.actions.server model_id substitution
+ok 45 - native protected descriptor rejects ir.actions.server model_id substitution
+  ---
+  duration_ms: 192.098249
+  type: 'test'
+  ...
+# Subtest: native protected descriptor rejects ir.actions.server group_ids substitution
+ok 46 - native protected descriptor rejects ir.actions.server group_ids substitution
+  ---
+  duration_ms: 183.125677
+  type: 'test'
+  ...
+# Subtest: native protected descriptor rejects ir.actions.server state substitution
+ok 47 - native protected descriptor rejects ir.actions.server state substitution
+  ---
+  duration_ms: 181.324091
+  type: 'test'
+  ...
+# Subtest: native protected descriptor rejects website company_id substitution
+ok 48 - native protected descriptor rejects website company_id substitution
+  ---
+  duration_ms: 188.066254
+  type: 'test'
+  ...
+# Subtest: native protected descriptor rejects res.company x_tngo_creator_test_config substitution
+ok 49 - native protected descriptor rejects res.company x_tngo_creator_test_config substitution
+  ---
+  duration_ms: 197.628958
+  type: 'test'
+  ...
+# Subtest: native protected descriptor rejects ir.model.data res_id substitution
+ok 50 - native protected descriptor rejects ir.model.data res_id substitution
+  ---
+  duration_ms: 188.188895
+  type: 'test'
+  ...
+# Subtest: native descriptor mutation during double-read rejects before dispatch
+ok 51 - native descriptor mutation during double-read rejects before dispatch
+  ---
+  duration_ms: 189.495389
+  type: 'test'
+  ...
+# Subtest: descriptor replacement after preparation cannot retarget its durable operation
+ok 52 - descriptor replacement after preparation cannot retarget its durable operation
+  ---
+  duration_ms: 200.755398
+  type: 'test'
+  ...
+# Subtest: unknown browser authority and generic RPC fields are rejected before database activity
+ok 53 - unknown browser authority and generic RPC fields are rejected before database activity
+  ---
+  duration_ms: 216.653652
+  type: 'test'
+  ...
+# Subtest: confirmation with a substituted invoice/account/request proof never creates a mapping
+ok 54 - confirmation with a substituted invoice/account/request proof never creates a mapping
+  ---
+  duration_ms: 219.816824
+  type: 'test'
+  ...
+# Subtest: stale new confirmation is rejected while the exact original committed acknowledgement remains recoverable
+ok 55 - stale new confirmation is rejected while the exact original committed acknowledgement remains recoverable
+  ---
+  duration_ms: 212.549738
+  type: 'test'
+  ...
+# Subtest: source proof revocation at the receipt boundary rolls back native mapping confirmation
+ok 56 - source proof revocation at the receipt boundary rolls back native mapping confirmation
+  ---
+  duration_ms: 208.816396
+  type: 'test'
+  ...
+# Subtest: failed confirmation outbox is recovered without repeating native action
+ok 57 - failed confirmation outbox is recovered without repeating native action
+  ---
+  duration_ms: 253.572409
+  type: 'test'
+  ...
+# Subtest: journal identity cannot be reused for another native posting request
+ok 58 - journal identity cannot be reused for another native posting request
+  ---
+  duration_ms: 227.55387
+  type: 'test'
+  ...
+# Subtest: fixed-origin client rejects arbitrary destinations, redirects and sensitive provider errors
+ok 59 - fixed-origin client rejects arbitrary destinations, redirects and sensitive provider errors
+  ---
+  duration_ms: 187.216342
+  type: 'test'
+  ...
+# Subtest: native invoice mutation during final descriptor reads cannot confirm stale posting scope
+ok 60 - native invoice mutation during final descriptor reads cannot confirm stale posting scope
+  ---
+  duration_ms: 202.954196
+  type: 'test'
+  ...
+# Subtest: unconfirmed pending receipt older than freshness window re-observes native scope before retry
+ok 61 - unconfirmed pending receipt older than freshness window re-observes native scope before retry
+  ---
+  duration_ms: 226.731057
+  type: 'test'
+  ...
+# Subtest: client rejects a create disposition whose current committed source digest changed
+ok 62 - client rejects a create disposition whose current committed source digest changed
+  ---
+  duration_ms: 196.280163
+  type: 'test'
+  ...
+# Subtest: native configuration revoked during final invoice observation prevents Worker confirmation
+ok 63 - native configuration revoked during final invoice observation prevents Worker confirmation
+  ---
+  duration_ms: 249.336424
+  type: 'test'
+  ...
+# Subtest: local protected descriptor replacement during final invoice observation prevents confirmation
+ok 64 - local protected descriptor replacement during final invoice observation prevents confirmation
+  ---
+  duration_ms: 216.06784
+  type: 'test'
+  ...
+# (node:1367449) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real protected Creator descriptor reads exact approved scope without creating credentials or changing permissions
+ok 65 - real protected Creator descriptor reads exact approved scope without creating credentials or changing permissions
+  ---
+  duration_ms: 794.779244
+  type: 'test'
+  ...
+# Subtest: Creator descriptor rejects public files, symlinks, unknown keys and foreign tenancy
+ok 66 - Creator descriptor rejects public files, symlinks, unknown keys and foreign tenancy
+  ---
+  duration_ms: 351.179413
+  type: 'test'
+  ...
+# Subtest: existing private token reader gives commerce its own fixed token filename
+ok 67 - existing private token reader gives commerce its own fixed token filename
+  ---
+  duration_ms: 243.744525
+  type: 'test'
+  ...
+# Subtest: actual writable development ancestry is refused without relaxing private-file controls
+ok 68 - actual writable development ancestry is refused without relaxing private-file controls
+  ---
+  duration_ms: 182.564286
+  type: 'test'
+  ...
+# Subtest: actual durable journal recovers a committed pending acknowledgement after a new dispatcher instance
+ok 69 - actual durable journal recovers a committed pending acknowledgement after a new dispatcher instance
+  ---
+  duration_ms: 231.666634
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8393.878343
