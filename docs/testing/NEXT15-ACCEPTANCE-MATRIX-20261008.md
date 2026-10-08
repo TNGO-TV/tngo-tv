@@ -1,6 +1,6 @@
 # Current TNGo technical acceptance — 8 October 2026
 
-Current combined source check: db0cc2afd6ded4d43bbb38d3b5f197d64c39f4e0; 2,976 passed, one expected Linux skip, zero failures; type-check, lint, build and 68 isolated migrations pass. Evidence: evidence/COMMAND-REFUND-SOURCES-20261008/verification.json. Original technical acceptance remains 8/15.
+Current combined source check: e377b45041a6e2552d2eacab0d002a88a29c2dae; 3,067 passed, one expected Linux skip, zero failures; type-check, lint, build and 68 isolated migrations pass. Evidence: evidence/COMMAND-REFUND-RUNTIME-20261008/verification.json. Original technical acceptance remains 8/15.
 
 Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 
@@ -19,7 +19,7 @@ Historical full verification: `2a6d34ea2cbfae4fb9d970da2165e7867707a9cb` — 2,5
 | 9. Implement18% gross-revenue accounting across every revenue stream | accepted | None in original technical criteria. |
 | 10. Implement Creator’s$100 monthly subscription and invoices | open | Enterprise native recurring create/renew/cancel and actual configured observation roundtrip remain unestablished; provider/runtime activation and complete customer browser acceptance remain separate. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
-| 12. Complete merchandise ecommerce and isolated customer billing | open | Durable reviewed refund application orchestration and explicit native credit-note binding/reconciliation remain incomplete. Actual complete browser checkout/return/recovery and configured runtime roundtrip remain unaccepted; isolated native fixtures and simulated provider responses do not establish those outcomes. |
+| 12. Complete merchandise ecommerce and isolated customer billing | open | Explicit allocation and draft review credit journal, exact final accounting transition and completed-refund late-failure observation remain incomplete. Actual complete browser checkout/refund/recovery and configured runtime roundtrip remain unaccepted; isolated native and simulated-provider fixtures are recorded separately. |
 | 13. Complete Flares and approved advertising workflows | accepted | None in original technical criteria. |
 | 14. Enforce independent original retention on every upload path | open | Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof. |
 | 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations. |
@@ -120,7 +120,7 @@ Native paid booking/refund/dispute allocations and existing immutable measured u
 2. Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.
 3. No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance.
 
-Reviewed customer registry and exact-revision runtime guards are integrated, including mapping changes around atomic payment writes and lost replies. Provider return query data is removed at Worker entry before authentication/rendering. Private native test-refund claim/process precommits one immutable intent and child, checks exact provider history, recovers the same idempotent request and forbids new dispatch after its bounded recovery window. Isolated native concurrency, lost-response and outbound-payment evidence is preserved; application refund journal and reviewed credit-note orchestration continue. Owner-only local paid-source capture, independent complete native/provider refund-source reads and immutable journal schema0067 are now integrated; journal dispatch and exact credit composition continue.
+Owner-reviewed immutable refund operations now compose with fixed native and test-provider transports and a strict owner HTTP factory. Exact native claim identity is retained before process; lost replies preserve the same intent. Customer refresh holds unresolved refunds, including atomic begin/refresh races. Prior refunds each bind their own reconciled outbound payment and exact credit; aggregate-only proof is rejected. Native credit claim and explicitly reviewed application are integrated with isolated execution evidence, while application credit review/finalization continues.
 
 ### 13. Complete Flares and approved advertising workflows
 
