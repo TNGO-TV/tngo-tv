@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T20:36:41.246964+00:00",
+  "updatedAt": "2026-10-08T20:51:42.430153+00:00",
   "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -785,16 +785,16 @@
         "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
-      "currentIncrement": "Immutable local checkout journal0066, guarded native preparation/claim/processing/completion, exact native Charge checks, transient owning-account Payment Element source, protected POST composition and atomic verified-paid transition are integrated. Exact paid-receipt recovery and journal transaction identity are tested; physical native invoice/PDF/stock journey passes in the isolated Odoo20 fixture. Default runtime remains unconfigured. Fixed protected JSON2/Stripe runtime and exact app-origin HTTP composition are integrated. Isolated native refund/credit/private-PDF execution passes, while default refund-initiation replay after a lost response is demonstrably unsafe.",
-      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008",
-      "checks": "Combined a61e9f6d:2848 pass, one expected unsupported-platform skip, zero fail; type/lint/build pass.67 isolated migrations preserve96 tables/37 rows. New protected runtime11 and recurring runtime15 composition tests pass; native/provider responses are synthetic except separately preserved isolated Odoo fixtures.",
-      "status": "Checkout composition and isolated native accounting integrated; original complete ecommerce acceptance remains open.",
-      "open": "Actual complete browser checkout/return/recovery acceptance, safe refund initiation after uncertain replies, reviewed credit-note orchestration and customer mapping/runtime configuration remain unaccepted. Native fixture invoice, fulfilment and refund execution does not establish real provider or production acceptance.",
+      "currentIncrement": "Reviewed customer registry and exact-revision runtime guards are integrated, including mapping changes around atomic payment writes and lost replies. Provider return query data is removed at Worker entry before authentication/rendering. Private native test-refund claim/process precommits one immutable intent and child, checks exact provider history, recovers the same idempotent request and forbids new dispatch after its bounded recovery window. Isolated native concurrency, lost-response and outbound-payment evidence is preserved; application refund journal and reviewed credit-note orchestration continue.",
+      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008; docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008",
+      "checks": "Combined 63ade78da89fb9178a2015509f61ca7ea8432015: 2911 pass, 1 expected unsupported-platform skip, zero fail; type/lint/build pass. Reviewed mapping payment race cases pass with actual atomic SQLite; native refund uses pinned isolated Odoo20/PostgreSQL and a simulated provider ledger. No deployment or complete browser acceptance.",
+      "status": "Reviewed checkout runtime and guarded native refund primitive integrated; original complete ecommerce acceptance remains open.",
+      "open": "Durable reviewed refund application orchestration and explicit native credit-note binding/reconciliation remain incomplete. Actual complete browser checkout/return/recovery and configured runtime roundtrip remain unaccepted; isolated native fixtures and simulated provider responses do not establish those outcomes.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Command + Templates + Commerce",
-        "gap": "Actual complete browser checkout/return/recovery acceptance, safe refund initiation after uncertain replies, reviewed credit-note orchestration and customer mapping/runtime configuration remain unaccepted. Native fixture invoice, fulfilment and refund execution does not establish real provider or production acceptance.",
-        "nextStep": "Integrate reviewed customer mappings with atomic authority guards and guarded native refund claim/process, then complete original end-to-end browser and runtime evidence under existing holds."
+        "gap": "Durable reviewed refund application orchestration and explicit native credit-note binding/reconciliation remain incomplete. Actual complete browser checkout/return/recovery and configured runtime roundtrip remain unaccepted; isolated native fixtures and simulated provider responses do not establish those outcomes.",
+        "nextStep": "Compose the durable owner-reviewed refund journal and separate exact native credit-note steps; continue complete browser and configured runtime evidence under existing holds."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -883,7 +883,7 @@
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/COMMAND-PROTECTED-RUNTIMES-20261008/verification.json",
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."

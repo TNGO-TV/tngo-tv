@@ -368,8 +368,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Command + Templates + Commerce",
-        "gap": "Actual complete browser checkout/return/recovery acceptance, safe refund initiation after uncertain replies, reviewed credit-note orchestration and customer mapping/runtime configuration remain unaccepted. Native fixture invoice, fulfilment and refund execution does not establish real provider or production acceptance.",
-        "nextStep": "Integrate reviewed customer mappings with atomic authority guards and guarded native refund claim/process, then complete original end-to-end browser and runtime evidence under existing holds."
+        "gap": "Durable reviewed refund application orchestration and explicit native credit-note binding/reconciliation remain incomplete. Actual complete browser checkout/return/recovery and configured runtime roundtrip remain unaccepted; isolated native fixtures and simulated provider responses do not establish those outcomes.",
+        "nextStep": "Compose the durable owner-reviewed refund journal and separate exact native credit-note steps; continue complete browser and configured runtime evidence under existing holds."
       }
     },
     {
@@ -410,7 +410,7 @@
     }
   ],
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-PROTECTED-RUNTIMES-20261008/verification.json",
-  "updatedAt": "2026-10-08T20:36:41.246964+00:00",
+  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json",
+  "updatedAt": "2026-10-08T20:51:42.430153+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }
