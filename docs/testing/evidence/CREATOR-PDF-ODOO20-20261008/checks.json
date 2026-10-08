@@ -1,0 +1,33 @@
+{
+  "nativeImage": "20.0-20260926",
+  "nativeImageManifestDigest": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+  "preservedNativeSourceSha256": {
+    "fields_binary.py": "7212e2d5ed2ca86fe6950ce650fa362ed37eb538408bfd5776906ada88d0238f",
+    "binary.py": "83b99494717182f4ceee6a7a4007292c5a20243b269fb478c836147ff1194ede",
+    "ir_attachment.py": "5c65602af5d47243ec4fdb7a082bc78c7d935ebdc0ba4547a3fc4eb0f2548e33"
+  },
+  "implementationSha256": {
+    "lib/server/odoo-binary-value.ts": "685a25be280ebea67132e8bf9bc27739492ed95cde3778906d30bddebffccb3d",
+    "lib/server/creator-invoice-document-reader.ts": "74a261cc3fab2b45705756f6883eb93fedf92e1ab7762eb6e8c2fb23426aff24",
+    "tests/support/creator-invoice-document-fixture.mjs": "6ebf881724e1a50cfd9ad7a24f55bee49d6d0c36a4680b9b251d0943a0c1ae67",
+    "tests/creator-invoice-documents.test.mjs": "1c584570d398eecf03f9dcc201fc73065bb7b8fbb8c29fb63183fb0920915879"
+  },
+  "focusedTests": {
+    "passed": 49,
+    "failed": 0
+  },
+  "browserJourneys": {
+    "passed": 8,
+    "widths": [
+      390,
+      1440
+    ],
+    "externalNetwork": "blocked",
+    "identity": "synthetic verified session",
+    "data": "migrated local SQLite and synthetic native/provider/PDF fixtures"
+  },
+  "typecheck": "passed npx tsc --noEmit --incremental false",
+  "lint": "passed npx eslint lib/server/odoo-binary-value.ts lib/server/creator-invoice-document-reader.ts",
+  "build": "passed npm run build",
+  "liveNativeReadsWrites": false
+}

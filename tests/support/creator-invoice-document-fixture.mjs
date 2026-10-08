@@ -6,11 +6,11 @@ export async function creatorDocumentFixture(t){
  const f=await nativeInvoiceFixture(t),deps={...f.deps},control=Object.assign(f.control,{onDocumentRead:null,documentCalls:[],loseDocument:false});
  const bytes=Buffer.from("%PDF-1.7\\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\\ntrailer<</Root 1 0 R>>\\n%%EOF\\n".replaceAll("\\n","\n"));
  const invoice=f.native.get("account.move:501"),attachment={id:901,company_id:[1,"TNGo"],res_model:"account.move",res_id:501,type:"binary",url:false,public:false,mimetype:"application/pdf",file_size:bytes.length,checksum:createHash("sha1").update(bytes).digest("hex"),write_date:invoice.write_date};
- Object.assign(invoice,{invoice_pdf_report_id:[901,"Invoice PDF"],invoice_pdf_report_file:bytes.toString("base64")});f.native.set("ir.attachment:901",attachment);
+ Object.assign(invoice,{invoice_pdf_report_id:[901,"Invoice PDF"],invoice_pdf_report_file:{content:bytes.toString("base64"),size:bytes.length,filename:"native-invoice.pdf"}});f.native.set("ir.attachment:901",attachment);
  const prior=f.options.read;
  f.options.read=async request=>(await prior(request)).map(row=>Object.fromEntries(request.args.fields.map(key=>[key,row[key]])));
  await f.observe();
- for(const file of ["lib/server/creator-invoice-document-reader.ts","lib/server/creator-invoice-document-transport.ts","lib/server/creator-invoice-documents.ts","lib/server/creator-invoice-document-http.ts"])
+ for(const file of ["lib/server/odoo-binary-value.ts","lib/server/creator-invoice-document-reader.ts","lib/server/creator-invoice-document-transport.ts","lib/server/creator-invoice-documents.ts","lib/server/creator-invoice-document-http.ts"])
   Object.assign(deps,await load(file,deps));
  const read=deps.createCreatorInvoiceDocumentTransport({getApiKey:async()=>"synthetic_document_key",fetch:async(url,init)=>{
   assert.equal(new URL(url).origin,"https://tngo-tv.odoo.com");assert.equal(init.method,"POST");assert.equal(init.redirect,"error");assert.equal(init.credentials,"omit");

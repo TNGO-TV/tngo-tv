@@ -89,3 +89,35 @@ test("document transport bounds content before decoding and rejects redirects an
   await assert.rejects(read(request),/ODOO_READ_/);
  }
 });
+
+test("native20 binary envelope accepts omitted filename and ignores unsafe provider filename",async t=>{
+ for(const filename of [undefined,"../../foreign\\r\\nContent-Type: text/html"]){
+  const f=await creatorDocumentFixture(t);
+  f.invoice.invoice_pdf_report_file={content:f.bytes.toString("base64"),size:f.bytes.length,...(filename===undefined?{}:{filename})};
+  const result=await f.download();assert.deepEqual(Buffer.from(result.bytes),f.bytes);
+  assert.equal(result.filename,"tngo-creator-test-invoice-"+f.remote.invoice.id+".pdf");
+ }
+});
+test("verified legacy base64 response remains compatible with the exact native attachment",async t=>{
+ const f=await creatorDocumentFixture(t);f.invoice.invoice_pdf_report_file=f.bytes.toString("base64");
+ assert.deepEqual(Buffer.from((await f.download()).bytes),f.bytes);
+});
+for(const mutation of ["size","missingSize","missingContent","extra","filename","content","array","sha256"])
+ test("native20 binary envelope rejects malformed "+mutation,async t=>{
+  const f=await creatorDocumentFixture(t),value=f.invoice.invoice_pdf_report_file;
+  if(mutation==="size")value.size++;
+  if(mutation==="missingSize")delete value.size;
+  if(mutation==="missingContent")delete value.content;
+  if(mutation==="extra")value.url="https://evil.test/report";
+  if(mutation==="filename")value.filename={content:"foreign"};
+  if(mutation==="content")value.content={content:value.content};
+  if(mutation==="array")f.invoice.invoice_pdf_report_file=[value];
+  // BinaryValue's SHA256 is distinct from ir.attachment's actual SHA1 field.
+  if(mutation==="sha256")f.attachment.checksum="a".repeat(64);
+  await assert.rejects(f.download());
+ });
+test("native20 report content and metadata size drift cannot release mismatched PDF",async t=>{
+ const f=await creatorDocumentFixture(t);let seen=false;
+ f.control.onDocumentRead=request=>{if(request.args.fields.includes("invoice_pdf_report_file")&&!seen){seen=true;f.invoice.invoice_pdf_report_file.size++;}};
+ await assert.rejects(f.download(),/DOCUMENT_INVALID/);
+});

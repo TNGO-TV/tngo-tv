@@ -1,5 +1,6 @@
 import {CommerceError} from "../domain/commerce-policy";
 import {sha256Hex} from "./crypto";
+import {decodeOdooBinaryValue} from "./odoo-binary-value";
 import type {CreatorInvoiceSource} from "./odoo-creator-invoice-source";
 import type {CreatorInvoiceMapping,NativeInvoiceObservation} from "./odoo-native-invoice-reader";
 export const MAX_CREATOR_INVOICE_BYTES=4*1024*1024;
@@ -47,11 +48,11 @@ export function createCreatorInvoiceDocumentReader(options:{
   const content=await read("account.move",mapping.nativeInvoiceId,[...CREATOR_DOCUMENT_MOVE_FIELDS,"invoice_pdf_report_file"]);
   const project=(v:Row,fields:string[])=>fields.map(key=>v[key]);
   if(!same(project(content,CREATOR_DOCUMENT_MOVE_FIELDS),project(invoice,CREATOR_DOCUMENT_MOVE_FIELDS)))fail("CREATOR_DOCUMENT_CHANGED");
-  const encoded=content.invoice_pdf_report_file;
-  if(typeof encoded!=="string"||!encoded||encoded.length>Math.ceil(MAX_CREATOR_INVOICE_BYTES/3)*4||encoded.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded))fail("CREATOR_DOCUMENT_INVALID",503);
-  let decoded:string;try{decoded=atob(encoded);}catch{fail("CREATOR_DOCUMENT_INVALID",503);}
-  if(btoa(decoded)!==encoded||decoded.length!==attachment.file_size||!/^%PDF-(?:1\.[0-7]|2\.0)[\r\n]/.test(decoded)||!/[\r\n]%%EOF\s*$/.test(decoded.slice(-1024)))fail("CREATOR_DOCUMENT_INVALID",503);
-  const bytes=Uint8Array.from(decoded,char=>char.charCodeAt(0));
+  const bytes=decodeOdooBinaryValue(content.invoice_pdf_report_file,attachment.file_size,MAX_CREATOR_INVOICE_BYTES);
+  if(!bytes)fail("CREATOR_DOCUMENT_INVALID",503);
+  const decoder=new TextDecoder();
+  if(!/^%PDF-(?:1\.[0-7]|2\.0)[\r\n]/.test(decoder.decode(bytes.subarray(0,16)))
+   ||!/[\r\n]%%EOF\s*$/.test(decoder.decode(bytes.subarray(Math.max(0,bytes.length-1024)))))fail("CREATOR_DOCUMENT_INVALID",503);
   const checksum=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1",bytes)),value=>value.toString(16).padStart(2,"0")).join("");
   if(checksum!==attachment.checksum)fail("CREATOR_DOCUMENT_CHANGED");
   // Existing native SHA-1 checks content consistency; it is not a PDF signature/safety claim.
