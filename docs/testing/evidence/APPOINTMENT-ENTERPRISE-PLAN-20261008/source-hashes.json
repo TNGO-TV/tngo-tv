@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "d5295a6eec0e241b7ca9c290201e6f98ecf79119",
+  "sourceSha256": {
+    "integrations/odoo/online/tngo_booking_operations_online/__manifest__.py": "33339d7fd9ba1b4ad5b83639fdbf263a38b25650a1c3375a64b045c9826b350d",
+    "integrations/odoo/online/tngo_booking_operations_online/models/event_fields.xml": "abbb8c908ebe11302de9b9498a8885701793c734a3f91e98c60bddb2103355c8",
+    "integrations/odoo/online/tngo_booking_operations_online/actions/reserve_booking.xml": "0e71233e91cb804c8b1583f8809614efea26f20e67c0d41e11f1d69fa552b708",
+    "integrations/odoo/online/tngo_booking_operations_online/actions/cancel_booking.xml": "c91b729baf5c89c1b502dd03335faff086358af35caf3cfc791230a003aa6416",
+    "lib/server/odoo-online-booking-reservation.ts": "c393a72cb58289e7746eee988cab2a638f1ed6ccf7272226fdb4aa69d2659d9f",
+    "lib/server/odoo-online-booking-cancellation.ts": "de5cd04239100c27395acbd3858ff5246714895856f0f7fc5c66815519c7daaf",
+    "lib/server/odoo-online-booking-executor.ts": "92ce9bdcabdca9023edc3444597abd7c1083900327f9be72a82b3b825177c136",
+    "lib/server/odoo-appointment-availability-transport.ts": "f47a8fdfd7cbf69be82b85d6297c1423fbfe3948c1979d40bbdb4acc3e4f93d0",
+    "integrations/odoo-candidate/bridge-service/booking-operations-cli.ts": "c9a2870abaf1b59578c7112fc0f6586c026dcc979cece5d5c76acbb7ba0148b0",
+    "lib/server/odoo-booking-json2.ts": "34af9f2cf3c4543db3412bbb6e6671e81e306decc9228fa0d08ae95ca4c9f479"
+  },
+  "actionCodeSha256": {
+    "reserve": "ad29ce59b7cca5edf2ce08747febdfeacc89682b2e55f9fa499ee183a30a7b2d",
+    "cancel": "3a7689f77b7dba334c74d787fa3fe832f011184ec8ce204ce52e55df75b2c91d"
+  },
+  "casesSha256": "b4fee3deca3e38c8d18c9f77f907e9bcd088f0271e9e0776674cd1e5c12064e1",
+  "planSha256": "d0315fbb7749f11125d6d27db5b62e533ec5379d6b2fe20ba9c1399b7a1fc7b5"
+}

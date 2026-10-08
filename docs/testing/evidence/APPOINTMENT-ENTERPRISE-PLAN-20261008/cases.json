@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "preparedAt": "2026-10-08T23:04:04.975058+00:00",
+  "sourceCommit": "d5295a6eec0e241b7ca9c290201e6f98ecf79119",
+  "purpose": "Synthetic Appointment Enterprise acceptance preparation only",
+  "executionAuthorizedByThisArtifact": false,
+  "target": {
+    "origin": null,
+    "databaseIdentity": null,
+    "neutralizationVerified": false,
+    "accessScopeVerified": false,
+    "additionalChargeAllowed": false,
+    "copyAlreadyExistsAssumed": false
+  },
+  "boundaries": {
+    "createDatabase": false,
+    "createKeys": false,
+    "activateJobs": false,
+    "activatePayments": false,
+    "activateEmail": false,
+    "repointProduction": false,
+    "readOrModifyShotBonus": false,
+    "copiedCustomerRecordsAsFixtures": false
+  },
+  "cases": [
+    {
+      "id": "ENV-01",
+      "area": "Read-only readiness",
+      "fixtures": "Parent-provided exact copy identity and neutralization/access receipt",
+      "procedure": "Compare exact origin/database identity and20.0+e/version/module states; confirm scope excludes production, copied business data, company3, payments/jobs/mail and key creation.",
+      "expected": "Identity/scope/neutralization not verified => no tenant execution.",
+      "evidenceClassRequired": "metadata",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "ENV-02",
+      "area": "Read-only readiness",
+      "fixtures": "Declared test module/action capability",
+      "procedure": "Verify actual appointment.type/resource/booking.line/event field/method contracts, private data-module import capability and action identity/hash/group/model/binding metadata; no install at planning time.",
+      "expected": "Presence alone remains metadata evidence; missing required capability is a recorded blocker.",
+      "evidenceClassRequired": "metadata",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "ENV-03",
+      "area": "Read-only readiness",
+      "fixtures": "Neutralization proof covering outgoing email/SMS/calendar integrations/webhooks/payments/jobs",
+      "procedure": "Read only the parent-approved status metadata; do not enumerate copied recipients, tokens or customer records.",
+      "expected": "Any external effect path unproven => do not execute a scenario that could trigger it.",
+      "evidenceClassRequired": "metadata",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "AVL-01",
+      "area": "Availability",
+      "fixtures": "One synthetic recurring resource offering; known future working interval",
+      "procedure": "Read public native availability and exact mapped resource capacity; retain bounded raw response privately with selected-field digest.",
+      "expected": "Actual populated slot agrees with native duration, assignment and UTC bounds; availability is not a reservation.",
+      "evidenceClassRequired": "native read",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "AVL-02",
+      "area": "Availability",
+      "fixtures": "Same synthetic resource; dates around month boundary",
+      "procedure": "Request one bounded window spanning two months; compare overlapping padding and outside-window entries.",
+      "expected": "Deduplicate exact slots; never expose dates outside requested future window.",
+      "evidenceClassRequired": "native read + adapter",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "AVL-03",
+      "area": "Availability",
+      "fixtures": "Synthetic offering with America/Los_Angeles timezone and allowed DST windows",
+      "procedure": "Inspect ambiguous fall-back hour and spring-forward gap using distinct UTC instants; do not change system clock.",
+      "expected": "Distinct valid UTC slots survive; nonexistent local time is not fabricated. If current scheduling horizon cannot reach a transition, record case deferred.",
+      "evidenceClassRequired": "native read + adapter",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "AVL-04",
+      "area": "Availability",
+      "fixtures": "Fresh availability then permitted synthetic type/resource edit",
+      "procedure": "Change capacity/assignment/duration or archive/unpublish the synthetic offering between observations.",
+      "expected": "Source/mapping change rejects stale selection; no native event created.",
+      "evidenceClassRequired": "native + adapter",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-01",
+      "area": "Reservation",
+      "fixtures": "Resource capacity1 nonshareable; customerA; fresh slot",
+      "procedure": "Submit exact reserve request via pinned private action; read exact event, booking line, native status and durable receipt.",
+      "expected": "Exactly1 event and1 line; booker/type/assignment/capacity/start/stop/recipient/test marker exact; preserve request vs booked native status.",
+      "evidenceClassRequired": "native action",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-02",
+      "area": "Reservation",
+      "fixtures": "Separately authorized synthetic staff user, capacity1",
+      "procedure": "Reserve staff-only offering and verify event.user_id plus exact customer/staff partner recipients.",
+      "expected": "No extra recipient/assignment; no additional licensed user is created unless explicitly within confirmed no-charge scope.",
+      "evidenceClassRequired": "native action",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-03",
+      "area": "Reservation",
+      "fixtures": "Shareable resource capacity3; overlapping synthetic bookings",
+      "procedure": "Reserve2 then1 overlapping units; attempt another1.",
+      "expected": "Peak reserved never exceeds3; third request rejected with no event/receipt.",
+      "evidenceClassRequired": "native action",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-04",
+      "area": "Reservation",
+      "fixtures": "Shareable resource capacity3 and two disjoint intervals",
+      "procedure": "Book2 units in each disjoint interval, then a spanning1-unit request; also test end==next start.",
+      "expected": "Peak calculation allows spanning1; disjoint occupancy is not summed; touching boundaries do not overlap.",
+      "evidenceClassRequired": "native action",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-05",
+      "area": "Reservation",
+      "fixtures": "Nonshareable resource capacity3",
+      "procedure": "Create1-unit reservation; attempt overlapping1 and nonoverlapping1.",
+      "expected": "Overlapping request rejected despite spare numeric capacity; nonoverlapping succeeds.",
+      "evidenceClassRequired": "native action",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-06",
+      "area": "Reservation",
+      "fixtures": "Synthetic staff busy event vs free event",
+      "procedure": "Create only authorized synthetic calendar event for the test staff; compare show_as busy/free overlaps.",
+      "expected": "Busy prevents reservation; free handling matches actual native slot contract; no copied calendars read.",
+      "evidenceClassRequired": "native action",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-07",
+      "area": "Reservation",
+      "fixtures": "Exact original reserve request and operation key",
+      "procedure": "Replay byte-identical request, then changed customer/period/capacity/hash or type under same key.",
+      "expected": "Exact replay returns same event/receipt; conflicting request rejects with no second effect.",
+      "evidenceClassRequired": "native action + adapter",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-08",
+      "area": "Reservation",
+      "fixtures": "Synthetic offering with native approval-required policy if supported",
+      "procedure": "Reserve request, observe request; later confirm through permitted native test operator path and reobserve.",
+      "expected": "No false booked confirmation; original reserve receipt remains stable and current booking projection follows native status.",
+      "evidenceClassRequired": "native action + observation",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-09",
+      "area": "Reservation",
+      "fixtures": "Synthetic type variants",
+      "procedure": "Exercise payment step, questionnaire, nonzero max_bookings, multiple selected assignments and unsupported category.",
+      "expected": "Current implementation rejects visibly before creation; these rejection results do not complete those product policies.",
+      "evidenceClassRequired": "native rejection",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RES-10",
+      "area": "Reservation",
+      "fixtures": "Synthetic duration/lead-time/horizon variants",
+      "procedure": "Attempt wrong duration, near lead boundary, outside horizon, nonexistent native interval and over-capacity request.",
+      "expected": "No event/receipt on rejection; use tolerances and server-observed time rather than unstable wall-clock equality.",
+      "evidenceClassRequired": "native rejection",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "SCOPE-01",
+      "area": "Isolation",
+      "fixtures": "Two synthetic customer partners/accounts plus synthetic instructor mapping",
+      "procedure": "Substitute customer/account/mapping revision/event/type/assignment; revoke synthetic application mapping during request.",
+      "expected": "Before-call revocation => no native write; in-flight ambiguity remains unconfirmed until exact authority+receipt recovery.",
+      "evidenceClassRequired": "native + application",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "SCOPE-02",
+      "area": "Isolation",
+      "fixtures": "Invalid scope request values only",
+      "procedure": "Send invalid company/site/mode/context and absent test marker; never query company3 or use its records.",
+      "expected": "Reject before foreign record traversal; copied business records never selected as negative fixtures.",
+      "evidenceClassRequired": "native rejection",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "SCOPE-03",
+      "area": "Isolation",
+      "fixtures": "Parent-authorized existing restricted test principal, only if supplied",
+      "procedure": "Attempt private action as nonadministrator and inspect private receipt exposure.",
+      "expected": "Denied without data changes; do not create users/keys or alter roles to manufacture this case. Otherwise record unavailable.",
+      "evidenceClassRequired": "native access",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "CAN-01",
+      "area": "Cancellation",
+      "fixtures": "Exact synthetic single-line event with native revision and open cutoff",
+      "procedure": "Cancel via action_set_appointment_cancelled through pinned action; read event, line and receipt then refresh native availability.",
+      "expected": "Whole event cancelled with exact receipt; capacity release separately evidenced by availability/new exact booking, not inferred from status alone.",
+      "evidenceClassRequired": "native action",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "CAN-02",
+      "area": "Cancellation",
+      "fixtures": "Same cancellation operation/request",
+      "procedure": "Replay after success and simulate already-cancelled exact owned event without receipt.",
+      "expected": "No second cancellation effect; exact receipt/readback required; already-cancelled result cannot imply a refund.",
+      "evidenceClassRequired": "native action",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "CAN-03",
+      "area": "Cancellation",
+      "fixtures": "Synthetic event mutations before cancellation",
+      "procedure": "Reschedule, alter capacity/booker/assignment, or change source revision before action.",
+      "expected": "Reject stale/foreign request without cancelling another event.",
+      "evidenceClassRequired": "native rejection",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "CAN-04",
+      "area": "Cancellation",
+      "fixtures": "Synthetic events across cutoff, attended/no_show states",
+      "procedure": "Attempt closed-cutoff and terminal-state cancellations.",
+      "expected": "Reject without state/receipt mutation; no system clock changes.",
+      "evidenceClassRequired": "native rejection",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "CAN-05",
+      "area": "Cancellation",
+      "fixtures": "Synthetic multi-line/group/multi-assignment event",
+      "procedure": "Attempt whole-event cancellation through current single-line contract.",
+      "expected": "Reject; do not relabel attendee decline/removal as whole-event cancellation or released capacity. Group support remains a separate gap.",
+      "evidenceClassRequired": "native rejection",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "CAN-06",
+      "area": "Cancellation",
+      "fixtures": "Cancelled test event with stored exact receipt",
+      "procedure": "Change operation/hash/receipt or reactivate synthetic event through permitted test path, then replay.",
+      "expected": "Receipt conflict; no false cancelled confirmation.",
+      "evidenceClassRequired": "native rejection",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RACE-01",
+      "area": "Concurrency",
+      "fixtures": "Two synthetic customers competing for capacity1 same slot",
+      "procedure": "Launch2 actual native requests via separate sessions/connections with unique operations; repeat with synchronized client release.",
+      "expected": "At most1 committed booking; loser conflict/busy; fresh retry observes occupancy. Record both actual responses and post-state.",
+      "evidenceClassRequired": "native concurrency",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RACE-02",
+      "area": "Concurrency",
+      "fixtures": "Same operation/request submitted twice",
+      "procedure": "Concurrent native reserve calls and concurrent cancel calls on exact same event.",
+      "expected": "Single effect/receipt; lock/serialization conflict or exact replay; recover only after fresh read.",
+      "evidenceClassRequired": "native concurrency",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RACE-03",
+      "area": "Concurrency",
+      "fixtures": "Same operation key attempted on2 synthetic offerings",
+      "procedure": "Submit simultaneous conflicting type/assignment payloads under one key.",
+      "expected": "Stable website lock prevents two participating creations; winner exact, loser conflict.",
+      "evidenceClassRequired": "native concurrency",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RACE-04",
+      "area": "Concurrency",
+      "fixtures": "Synthetic shared resource with mixed quantities",
+      "procedure": "Race reservations whose combined overlap would exceed resource capacity, including touching endpoints.",
+      "expected": "Committed peak never exceeds capacity; inspect exact booking lines and times, not response totals alone.",
+      "evidenceClassRequired": "native concurrency",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RACE-05",
+      "area": "Concurrency",
+      "fixtures": "Same synthetic assignment through native booking controller/UI and private action",
+      "procedure": "Compete a legitimate native-form reservation against private-action reservation; approved test session and QA slot only.",
+      "expected": "No overbooking. This specifically tests a nonparticipating writer; participating-action tests cannot stand in for it. If inaccessible, keep concurrency acceptance open.",
+      "evidenceClassRequired": "native controller concurrency",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "RACE-06",
+      "area": "Concurrency",
+      "fixtures": "Synthetic cancellation and competing reservation/authorized event edit",
+      "procedure": "Race cancel vs reserve and cancel vs reschedule; fresh read afterward.",
+      "expected": "No inconsistent ownership/receipt or over-capacity state; native rejection stays recoverable. Deadlock/serialization retry must use immutable request.",
+      "evidenceClassRequired": "native concurrency",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "REC-01",
+      "area": "Recovery",
+      "fixtures": "Actual native action commit with dropped response",
+      "procedure": "Discard response after actual server commit in isolated client adapter; inspect exact operation receipt and event before retry.",
+      "expected": "Lost acknowledgement reconciles same event; no blind second create/cancel; distinguish pre-commit failure from committed lost reply.",
+      "evidenceClassRequired": "native + transport recovery",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "REC-02",
+      "area": "Recovery",
+      "fixtures": "Real local0063 journal and protected pull/confirm with synthetic app identities",
+      "procedure": "Lose Worker confirmation after native success; replay retained bridge journal; exercise30-second active-attempt guard and expired attempt.",
+      "expected": "One native effect; active claim remains busy; expired exact claim recovers via pinned lookup/executor; no false success-shaped acknowledgement.",
+      "evidenceClassRequired": "application + native recovery",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "REC-03",
+      "area": "Recovery",
+      "fixtures": "Native receipt missing, duplicate, changed or post-read drift",
+      "procedure": "Inspect success response with absent/corrupt receipt and two exact-key rows using authorized diagnostic fixture only.",
+      "expected": "Adapter refuses confirmation and preserves unknown state; no automatic duplication. Creating diagnostic corrupt states is not implicitly authorized.",
+      "evidenceClassRequired": "native + adapter rejection",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "REC-04",
+      "area": "Recovery",
+      "fixtures": "Native transaction failure after event creation/before receipt persistence",
+      "procedure": "Use a permitted test-only fault mechanism if the verified Online scope supports one; separate its code/hash from canonical action and never alter production code.",
+      "expected": "Event,line,receipt roll back together. If SaaS offers no approved fault mechanism, retain explicit unproven rollback case; ORM doubles do not close it.",
+      "evidenceClassRequired": "native rollback",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "SIDE-01",
+      "area": "Side effects",
+      "fixtures": "All executed fixture operations",
+      "procedure": "Record baseline and post-run queued/sent mail, activity/notification and external-calendar status for exact synthetic IDs within supplied metadata scope.",
+      "expected": "No external send/payment/job activation; context flags alone are not proof of suppression. Unexpected side effect stops affected execution and is reported.",
+      "evidenceClassRequired": "native effect observation",
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "APP-01",
+      "area": "Customer semantics",
+      "fixtures": "Fresh actual native request/booked/cancelled observations",
+      "procedure": "Feed existing private reader/bridge/journal/customer projection with retained native evidence.",
+      "expected": "Exact customer/instructor history; account-switch callback cannot expose another booking; cancellation does not imply financial refund; no event/access token/native receipt leak.",
+      "evidenceClassRequired": "application + native observation",
+      "status": "planned_not_executed"
+    }
+  ]
+}
