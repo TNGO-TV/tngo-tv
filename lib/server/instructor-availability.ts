@@ -20,7 +20,7 @@ function account() {
  return user.accountUserId;
 }
 /** Reuses the native calendar reader; this service never reserves a slot or estimates a price. */
-export function createInstructorAvailability(options: { db: Database; native: NativeReader; canReserve?: boolean; now?: () => number }) {
+export function createInstructorAvailability(options: { db: Database; native: NativeReader; canReserve?: boolean; readiness?:(account:string,channel:string)=>Promise<{reserve:boolean;cancel:boolean}>; now?: () => number }) {
  if (typeof window !== "undefined") throw new CommerceError("SERVER_ONLY", 403);
  const now = options.now ?? Date.now;
  const instructor = (slug: string) => options.db.prepare(`
@@ -65,6 +65,7 @@ export function createInstructorAvailability(options: { db: Database; native: Na
     || seen.has(slot.startsAt + ":" + slot.endsAt)) throw new CommerceError("AVAILABILITY_EVIDENCE_INVALID", 503);
    seen.add(slot.startsAt + ":" + slot.endsAt);
   }
+  const ready=options.readiness?await options.readiness(subject,before.id):{reserve:true,cancel:true};
   if (subject !== account()) throw new CommerceError("ACCOUNT_CHANGED", 401);
   const current = await instructor(slug);
   if (!current) throw new CommerceError("INSTRUCTOR_NOT_FOUND", 404);
@@ -74,6 +75,6 @@ export function createInstructorAvailability(options: { db: Database; native: Na
    observedAt: value.observedAt, capacity: Number(input.capacity),
    slots: value.slots.map(slot => ({ startsAt: slot.startsAt, endsAt: slot.endsAt, capacity: slot.capacity }))
     .sort((a,b) => a.startsAt.localeCompare(b.startsAt) || a.endsAt.localeCompare(b.endsAt)),
-   canReserve: options.canReserve === true };
+   canReserve: options.canReserve === true && ready.reserve === true };
  }};
 }

@@ -21,7 +21,8 @@ export function createTngoNativeCommerceInterface(options:{
 }){
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const requests=options.bookingRequests?createInstructorBookingRequests({...options.bookingRequests,db:options.db}):null;
- const kinds=options.bookingRequests?.native?.supportedKinds??[];
+ const queued=options.bookingRequests?.execution?.kind==="protected_vps";
+ const kinds:readonly ("reserve"|"cancel")[]=queued?["reserve","cancel"]:options.bookingRequests?.native?.supportedKinds??[];
  const reservableRequests=kinds.includes("reserve")?requests:null;
  const cancellableRequests=kinds.includes("cancel")?requests:null;
  const appointments=options.appointments?createOdooAppointmentReader(options.appointments):null;
@@ -36,6 +37,10 @@ export function createTngoNativeCommerceInterface(options:{
    providerMeasurements:options.measurements?"configured":"not_configured",reservation:"native_atomic_contract_unverified",
    bookingRequests:reservableRequests||cancellableRequests?"configured":"not_configured",bookingReservations:reservableRequests?"configured":"not_configured",bookingCancellations:cancellableRequests?"configured":"not_configured",remoteCancellation:cancellableRequests?"configured":"not_enabled",dataTariff:null}),
   bookings:{
+   async readiness(accountUserId:string,instructorChannelId:string){
+    const ready=options.bookingRequests?.mappings.readiness?await options.bookingRequests.mappings.readiness(accountUserId,instructorChannelId):{reserve:true,cancel:true};
+    return {reserve:!!reservableRequests&&ready.reserve===true,cancel:!!cancellableRequests&&ready.cancel===true};
+   },
    requests:{
     async reserve(user:Parameters<ReturnType<typeof createInstructorBookingRequests>["prepareReservation"]>[0],input:unknown){
      if(!reservableRequests)throw new CommerceError("BOOKING_REQUESTS_UNAVAILABLE",503);

@@ -72,3 +72,15 @@ test("valid calendar days with skipped midnight retain their first actual instan
  assert.equal(availabilityWindow("2027-03-28","Asia/Beirut",now).startUtc,"2027-03-27T22:00:00.000Z");
  assert.throws(()=>availabilityWindow("2026-10-01","UTC",Date.parse("2026-10-07T23:59:30Z")));
 });
+
+test("availability capability follows current per-offering readiness and rechecks account after readiness",async t=>{
+ const f=await instructorAvailabilityFixture();t.after(f.close);
+ let reserve=false;
+ const service=f.serviceModule.createInstructorAvailability({db:f.db,now:()=>f.control.now,native:(account,input)=>f.native.get(account,input),canReserve:true,
+  readiness:async(account,channel)=>{assert.equal(account,f.control.user.accountUserId);assert.equal(channel,f.channel);return {reserve,cancel:true};}});
+ assert.equal((await service.get(f.slug,f.input)).canReserve,false);reserve=true;
+ assert.equal((await service.get(f.slug,f.input)).canReserve,true);
+ const revoked=f.serviceModule.createInstructorAvailability({db:f.db,now:()=>f.control.now,native:(account,input)=>f.native.get(account,input),canReserve:true,
+  readiness:async()=>{f.control.user=null;return {reserve:true,cancel:true};}});
+ await assert.rejects(revoked.get(f.slug,f.input),{code:"ACCOUNT_REQUIRED"});
+});
