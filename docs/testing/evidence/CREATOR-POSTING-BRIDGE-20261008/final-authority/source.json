@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-08T15:47:31.209363+00:00",
+  "sourceParent": "4c2c5f88c282d25fc97376cef0e7a1cbedb12695",
+  "sourceSha256": {
+    "lib/server/creator-posting-vps-bridge.ts": "bcf3125d2640e764fc037fc214a1b5063e04e5cf34959fc93b8d4b6607cc3628",
+    "tests/creator-posting-bridge.test.mjs": "b2933bf8a8223d831e6690da82edffb9bac1aaa7f365c4dc1a470c889437e1b4"
+  },
+  "tests": {
+    "focused": 68,
+    "failed": 0,
+    "skipped": 0,
+    "typeCheck": true,
+    "focusedLint": true
+  }
+}
