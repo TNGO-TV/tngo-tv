@@ -1,0 +1,47 @@
+import {CommerceError} from "../domain/commerce-policy";
+import {createMerchandiseAccountMappings} from "./merchandise-account-mappings";
+import {createOdooMerchandiseJson2} from "./odoo-merchandise-json2";
+import {createMerchandiseStripeRead} from "./stripe-merchandise-read";
+import {createMerchandiseRefundNativeSource} from "./merchandise-refund-native-source";
+import {createMerchandiseRefundOperations} from "./merchandise-refund-operations";
+import {createOdooOnlineRefundBridge,type OdooOnlineRefundDescriptor} from "./odoo-online-merchandise-refund";
+import type {OdooOnlineDeliveryDescriptor} from "./odoo-online-merchandise-delivery";
+type Configuration={origin:string;providerId:number;stripeAccountId:string;publishableKey:string;delivery:OdooOnlineDeliveryDescriptor;refund:OdooOnlineRefundDescriptor};
+const exact=(v:unknown,keys:string):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(" ")===keys.split(" ").sort().join(" ");
+function fail(code="REFUND_RUNTIME_CONFIGURATION_INVALID",status=503):never{throw new CommerceError(code,status);}
+/** Per-request owner runtime. Captures current owner and target mapping, uses fixed
+ * test-only transports, and installs no credentials, native actions or configuration. */
+export async function createProtectedMerchandiseRefundRuntime(options:{db:D1DatabaseSession;accountUserId:string;configuration:Configuration;getOdooKey:()=>Promise<string>;getStripeTestKey:()=>Promise<string>;fetch?:typeof fetch}){
+ if(typeof window!=="undefined")fail("SERVER_ONLY",403);
+ if(!exact(options.configuration,"origin providerId stripeAccountId publishableKey delivery refund")||typeof options.getOdooKey!=="function"||typeof options.getStripeTestKey!=="function"||options.fetch!==undefined&&typeof options.fetch!=="function")fail();
+ const fixed=structuredClone(options.configuration),account=options.accountUserId,raw=options.db,odooKey=options.getOdooKey,stripeKey=options.getStripeTestKey,send=options.fetch??fetch;
+ if(typeof account!=="string"||!/^clerk:user_[A-Za-z0-9]{1,180}$/.test(account)||!Number.isSafeInteger(fixed.providerId)||fixed.providerId<1||!/^acct_[A-Za-z0-9]{1,180}$/.test(fixed.stripeAccountId)||!/^pk_test_[A-Za-z0-9]{1,180}$/.test(fixed.publishableKey))fail();
+ let url:URL;try{url=new URL(fixed.origin);}catch{fail();}
+ if(url!.protocol!=="https:"||url!.origin!==fixed.origin)fail();
+ const authority=await createMerchandiseAccountMappings({db:raw}).captureForOwner(account),approved=structuredClone(authority.approvedAccount),b=approved.binding;
+ if(b.providerId!==fixed.providerId||b.stripeAccountId!==fixed.stripeAccountId||b.publishableKey!==fixed.publishableKey)fail("REFUND_CUSTOMER_BINDING_CHANGED",409);
+ const protectedFetch:typeof fetch=async(input,init)=>{
+  await authority.assertCurrent();const response=await send(input,init);
+  try{await authority.assertCurrent();}catch(error){await response.body?.cancel().catch(()=>{});throw error;}return response;
+ };
+ const credential=(read:()=>Promise<string>)=>async()=>{await authority.assertCurrent();const key=await read();await authority.assertCurrent();return key;};
+ const rpc=createOdooMerchandiseJson2({getApiKey:credential(odooKey),fetch:protectedFetch,onlineDelivery:fixed.delivery,onlineRefund:fixed.refund});
+ const stripeRead=createMerchandiseStripeRead({getTestKey:credential(stripeKey),fetch:protectedFetch});
+ const guardedDb={prepare:raw.prepare.bind(raw),batch:async<T=unknown>(statements:D1PreparedStatement[])=>{
+  await authority.assertCurrent();
+  let result:D1Result<T>[];try{result=await raw.batch<T>([...authority.guardStatements,...statements,...authority.guardStatements]);}
+  catch(error){await authority.assertCurrent();throw error;}
+  await authority.assertCurrent();return result.slice(authority.guardStatements.length,-authority.guardStatements.length);
+ }} as D1DatabaseSession;
+ const nativeSource=createMerchandiseRefundNativeSource({rpc,checkoutOrigins:[],testProviderId:fixed.providerId,stripeAccountId:fixed.stripeAccountId,stripeRead,
+  customer:async requested=>{if(requested!==account)fail("REFUND_TARGET_ACCOUNT_CHANGED",403);await authority.assertCurrent();return {accountUserId:account,companyId:1,websiteId:1,partnerId:b.partnerId,shippingPartnerId:b.shippingPartnerId,pricelistId:approved.pricelistId,currency:"USD",stripeCustomerId:b.stripeCustomerId};}});
+ const native=createOdooOnlineRefundBridge(rpc,fixed.refund,stripeRead,{stripeAccountId:fixed.stripeAccountId});
+ const operations=createMerchandiseRefundOperations({db:guardedDb,adapters:{readSource:nativeSource.read,claim:native.claim,process:native.process}});
+ async function guarded<T>(target:string,operation:()=>Promise<T>){if(target!==account)fail("REFUND_TARGET_ACCOUNT_CHANGED",403);await authority.assertCurrent();const result=await operation();await authority.assertCurrent();return result;}
+ await authority.assertCurrent();
+ return {origin:fixed.origin,refunds:{
+  begin:(target:string,input:unknown)=>guarded(target,()=>operations.begin(target,input)),
+  get:(target:string,id:string)=>guarded(target,()=>operations.get(target,id)),
+  advance:(target:string,id:string,version:number)=>guarded(target,()=>operations.advance(target,id,version)),
+ }};
+}
