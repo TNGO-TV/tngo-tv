@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-const evidence=resolve('docs/testing/evidence/BRAND-JOURNEYS');
+const evidence=resolve(process.env.TNGO_EVIDENCE_DIR||'docs/testing/evidence/BRAND-JOURNEYS');
 await mkdir(evidence,{recursive:true});
 const bundle=await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import{OfficialMediaLibrary}from'./app/manufacturers/official-media-library';createRoot(document.getElementById('root')).render(<OfficialMediaLibrary slug="fixture" brandName="Fixture" disclosure="Fixture film"/>);`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,jsx:'automatic',outfile:'.sites-runtime/native-playback.js',write:false});
 const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE||'playwright');
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.TNGO_CHROMIUM_PATH||undefined,chromiumSandbox:true,args:['--disable-dev-shm-usage']});
 const results=[];
 try{for(const width of [390,1440]){
  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
@@ -28,5 +28,5 @@ try{for(const width of [390,1440]){
  await page.getByRole('button',{name:'Close TNGO player',exact:true}).click();
  assert.equal(await page.locator('video').count(),0);
  results.push({width,crossOriginNativePlayback:true,pauseResume:true,close:true});await context.close();
-}}finally{await browser.close();await writeFile(resolve(evidence,'native-regression.json'),JSON.stringify({provenance:'Actual local library component, intercepted two-origin fixture and real local MP4 decode; no provider or production access.',results},null,2)+'\n');}
+}}finally{await browser.close();await writeFile(resolve(evidence,'native-regression.json'),JSON.stringify({provenance:'Actual local library component, intercepted two-origin fixture and real local MP4 decode; no provider or production access.',browserVersion:browser.version(),chromiumSandbox:true,results},null,2)+'\n');}
 console.log(JSON.stringify(results));

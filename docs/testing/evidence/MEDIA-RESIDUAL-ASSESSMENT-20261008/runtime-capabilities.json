@@ -1,0 +1,118 @@
+{
+  "recordedAt": "2026-10-08T21:59:40.909382+00:00",
+  "canonicalHead": "91deed6fa41985316d22e74d2a65f4dec1dd195b",
+  "scope": "Read-only scoped TNGO source/unit/config-key inventory; no secret values, provider calls, deployment or regional probes",
+  "files": {
+    "lib/server/video-provider-adapters.ts": "e3696132f53b5f2ed957a55022ee2057b4a159a747bee40195f4e1a8ac06cc94",
+    "lib/server/media-originals.ts": "731e8a8e76327b9d101f343ba1e0f907b0889479779a6381822e9852083450de",
+    "lib/server/cloudflare-stream.ts": "b7c6dd782b80a60a75d7496f776973d492cfd71455096c28f89d9fdfe7e294aa",
+    "lib/server/google-drive-transfer.ts": "4db4b7679dbfc01105b476de51585303a4e1abb224421c160285fc70ed177b40",
+    "scripts/capture-owner-recovery.py": "c89c04a94b70bed533e498a5d475c208228c18f19b0060c188696ecce24e85a6",
+    "scripts/lib/broadcast-capture-dispatcher.mjs": "2ffb097b6958c7222f0971154e24a557b68f9dfad80de0ab3b6e5b1a7123dfd3",
+    "scripts/lib/broadcast-capture-client.mjs": "d750626c5d68be4dc634e170de5e7c025fd5286efa6819a304b46c4af963608b",
+    "scripts/acceptance/brand-native-playback.mjs": "23c79056b58ed4c74c6d64cd95748a287d19bfb675612617d3ac1f9b911deb4c",
+    "scripts/acceptance/broadcast-capture-browser.mjs": "f34ffc0ee5c621c9e2f693c9dcf7b5382275c8668d636847b94b01264416514a",
+    "docs/testing/NEXT15-REGIONAL-ACCEPTANCE-20261008.json": "6c02c2cc551f9e026697cbac336d6a108ca3b973545164e28367bd87fa37298f"
+  },
+  "userUnits": {
+    "tngo-media-recovery.service": {
+      "Id": "tngo-media-recovery.service",
+      "LoadState": "loaded",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "Result": "success",
+      "EnvironmentFiles": "/home/ammosync/.config/tngo-tv/recovery.env (ignore_errors=no)"
+    },
+    "tngo-media-recovery-health.service": {
+      "Id": "tngo-media-recovery-health.service",
+      "LoadState": "loaded",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "Result": "success",
+      "EnvironmentFiles": "/home/ammosync/.config/tngo-tv/recovery.env (ignore_errors=no)"
+    },
+    "tngo-media-recovery.timer": {
+      "Id": "tngo-media-recovery.timer",
+      "LoadState": "loaded",
+      "ActiveState": "active",
+      "SubState": "waiting",
+      "LastTriggerUSec": "Thu 2026-10-08 23:56:14 SAST",
+      "Result": "success"
+    },
+    "tngo-media-recovery-health.timer": {
+      "Id": "tngo-media-recovery-health.timer",
+      "LoadState": "loaded",
+      "ActiveState": "active",
+      "SubState": "waiting",
+      "LastTriggerUSec": "Thu 2026-10-08 23:56:14 SAST",
+      "Result": "success"
+    }
+  },
+  "matchingUserUnitNames": [
+    "tngo-media-recovery-health.service",
+    "tngo-media-recovery.service",
+    "tngo-media-recovery-health.timer",
+    "tngo-media-recovery.timer"
+  ],
+  "recoveryEnvironment": {
+    "path": "/home/ammosync/.config/tngo-tv/recovery.env",
+    "exists": true,
+    "keysOnly": [
+      {
+        "key": "TNGO_MEDIA_RECOVERY_TOKEN",
+        "nonempty": true
+      }
+    ],
+    "valuesLogged": false
+  },
+  "hostExecutables": {
+    "ffmpeg": null,
+    "ffprobe": null,
+    "chromium": null,
+    "chromium-browser": null,
+    "gpg": "/usr/bin/gpg",
+    "docker": "/usr/bin/docker",
+    "node": "/usr/local/bin/node",
+    "python3": "/usr/bin/python3"
+  },
+  "pinnedNativeImage": {
+    "id": "sha256:7c0d170205553a4f6fa92c992bbd5e7ebeb64dbf7e06d48983675053bdd490ee",
+    "present": true
+  },
+  "dispatchSourceCallers": [
+    "scripts/acceptance/broadcast-native-ingress.mjs",
+    "scripts/lib/broadcast-capture-dispatcher.mjs"
+  ],
+  "regionalEvidence": {
+    "executionStatus": "not_run",
+    "resultCount": 0,
+    "samplesPerActivatedProvider": 80,
+    "proposedCities": [
+      "New York",
+      "Los Angeles",
+      "Singapore",
+      "Tokyo"
+    ]
+  },
+  "hostedSiteConfiguration": "Site-owning Command read-only report saved in hosted-capability-report.json; no Stream/source-signing/capture keys listed in the private Site.",
+  "browserVerified": {
+    "passed": true,
+    "version": "153.0.8010.12",
+    "chromiumSandbox": true,
+    "executable": "/home/ammosync/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell",
+    "packageEntry": "/home/ammosync/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs",
+    "ownRuntime": {
+      "root": "/var/tmp/tngo-media-browser-j5txlw1d",
+      "temp": "/var/tmp/tngo-media-browser-j5txlw1d/tmp",
+      "cache": "/var/tmp/tngo-media-browser-j5txlw1d/cache",
+      "runtime": "/var/tmp/tngo-media-browser-j5txlw1d/runtime",
+      "broadcast": "/var/tmp/tngo-media-browser-j5txlw1d/broadcast"
+    },
+    "tests": [
+      "isolated no-network launch",
+      "broadcast queued Stop through actual owner route at390/1440",
+      "real local MP4 player decode, pause/resume and close at390/1440"
+    ],
+    "limits": "Linux headless Chromium with intercepted local fixtures; no real mobile, provider, geographic or deployment result."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "provenance": "Read-only Sites check reported by Site-owning Command in this chat; Media did not read credentials or modify hosted state.",
+  "projectId": "appgprj_6ac6f3364178819182c81e6acd9dc067",
+  "status": "active",
+  "currentUserRole": "owner",
+  "access": "custom owner-only; no external users or groups",
+  "accessRevision": 1,
+  "latestVersionNumber": 2,
+  "environmentRevision": 1,
+  "listedKeys": [
+    "SOCIAL_DISPATCH_ENABLED",
+    "STRIPE_TEST_CHECKOUT_ENABLED",
+    "TNGO_CLERK_ENABLED",
+    "TNGO_ODOO_INTAKE_ENABLED"
+  ],
+  "streamSourceSigningCaptureKeysListed": false,
+  "r2BindingState": "Not established by environment-variable listing",
+  "deployedCommitAndSchema": "Current development is not deployed, per Command. Latest saved version source is recorded; active deployment/schema not independently established.",
+  "productionWorkerConfiguration": "Not inspected by this report",
+  "valuesOutput": false,
+  "configurationChanged": false,
+  "latestSavedVersion": {
+    "number": 2,
+    "sourceCommit": "d96363bad5c56e5b4c7ec46ac150a4293acdadc8",
+    "deploymentId": "appgdep_6ac6fa6a85cc8191b9260ce1019481c4",
+    "archiveSha256": "41532ae7bfa42208c66872f8f11a9a34d6d9e659e19effefffcc4b4a3f867ace",
+    "limitation": "Reported version listing identifies latest publish attempt; not independent deployment-status confirmation."
+  }
+}

@@ -3,9 +3,9 @@ import {build} from "esbuild";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {captureBridgeFixture} from "../../tests/support/broadcast-capture-bridge-fixture.mjs";
-const root=process.cwd(),scratch=resolve(root,".sites-runtime/broadcast-capture-browser"),evidence=resolve(root,"docs/testing/evidence/BROADCAST-CONTROL-COMPOSITION-20261008/browser");
+const root=process.cwd(),scratch=resolve(process.env.TNGO_MEDIA_BROWSER_SCRATCH||resolve(root,".sites-runtime/broadcast-capture-browser")),evidence=resolve(root,process.env.TNGO_EVIDENCE_DIR||"docs/testing/evidence/BROADCAST-CONTROL-COMPOSITION-20261008/browser");
 await mkdir(scratch,{recursive:true});await mkdir(evidence,{recursive:true});
-await build({stdin:{contents:'import React from "react";import{createRoot}from"react-dom/client";import Page from "./app/studio/broadcasts/page";createRoot(document.getElementById("root")).render(<Page/>);',resolveDir:root,loader:"tsx"},bundle:true,format:"esm",jsx:"automatic",outfile:resolve(scratch,"fixture.js"),plugins:[{name:"local-link",setup(b){b.onResolve({filter:/^next\/link$/},()=>({path:"link",namespace:"fixture"}));b.onLoad({filter:/.*/,namespace:"fixture"},()=>({loader:"jsx",resolveDir:root,contents:'import React from "react";export default function Link({children,...props}){return <a {...props}>{children}</a>}'}));}}]});
+await build({stdin:{contents:'import React from "react";import{createRoot}from"react-dom/client";import Page from "./app/studio/broadcasts/page";import "./app/globals.css";createRoot(document.getElementById("root")).render(<Page/>);',resolveDir:root,loader:"tsx"},bundle:true,conditions:["style"],external:["/studio/portal/*"],format:"esm",jsx:"automatic",outfile:resolve(scratch,"fixture.js"),plugins:[{name:"local-link",setup(b){b.onResolve({filter:/^next\/link$/},()=>({path:"link",namespace:"fixture"}));b.onLoad({filter:/.*/,namespace:"fixture"},()=>({loader:"jsx",resolveDir:root,contents:'import React from "react";export default function Link({children,...props}){return <a {...props}>{children}</a>}'}));}}]});
 const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE||"playwright");
 const browser=await chromium.launch({headless:true,executablePath:process.env.TNGO_CHROMIUM_PATH||undefined,chromiumSandbox:true,args:["--disable-dev-shm-usage"]}),checks=[];
 try{for(const width of [390,1440]){
@@ -35,4 +35,4 @@ try{for(const width of [390,1440]){
   checks.push({width,passed:true,actualReact:true,actualOwnerRoutes:true,keyboardStopBeforeInput:true,retentionState:"interrupted",syntheticProvider:true});
  }finally{await context.close();for(const cleanup of cleanups.reverse())await cleanup();}
 }}finally{await browser.close();}
-await writeFile(resolve(evidence,"results.json"),JSON.stringify({scope:"Actual Broadcast Studio and SQLite routes; synthetic identity/provider, external traffic blocked",checks},null,2)+"\n");console.log(JSON.stringify(checks));
+await writeFile(resolve(evidence,"results.json"),JSON.stringify({scope:"Actual Broadcast Studio and SQLite routes; synthetic identity/provider, external traffic blocked",browserVersion:browser.version(),chromiumSandbox:true,checks},null,2)+"\n");console.log(JSON.stringify(checks));

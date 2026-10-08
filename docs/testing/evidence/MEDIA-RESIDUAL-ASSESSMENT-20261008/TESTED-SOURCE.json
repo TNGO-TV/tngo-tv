@@ -1,0 +1,66 @@
+{
+  "recordedAt": "2026-10-08T22:05:18.205425+00:00",
+  "mediaParent": "f7f7b96d342378395639463c501e2a79218e4bc7",
+  "files": {
+    "scripts/acceptance/broadcast-capture-browser.mjs": "e418f70c4661c41cfcd634e78f5d72ee4bd5feaef69831caeee5a393e94397c2",
+    "scripts/acceptance/brand-native-playback.mjs": "e1c8a4c82f96ed9f20a1d1f4f17bd407766cdb98ba336323e38ecf0eb8306ec3",
+    "app/studio/broadcasts/page.tsx": "80488c93ab5ca28ab6c5178cb47b6ebecfe2a66aeaf34d64dad0fae35c2fc8ce",
+    "app/manufacturers/official-media-library.tsx": "ea9a1ec8e47f825f7c190ddfe5f0b246fcffc73d4b0b1c02c43098c07e1b7a63",
+    "app/globals.css": "d35a698a642e14fa2735e909bb2fbd82083be8842d8f57dc7b826f5096bb2122",
+    "public/tngo-system-test.mp4": "852191575825a46425b15a3a3ed24947968a640f2b4ef173df67b50a5713c678",
+    "tests/support/broadcast-capture-bridge-fixture.mjs": "6f3dd48a215096b78ecb43ca7bcb218ceae136e9d8686563aebb2f87283c2a1d"
+  },
+  "verification": {
+    "scope": "Focused owned browser acceptance and read-only residual evidence assessment; no application code changed and no full suite repeated",
+    "lint": "two changed browser runners pass",
+    "sandboxLaunch": "pass",
+    "browserVersion": "153.0.8010.12",
+    "broadcast": {
+      "scope": "Actual Broadcast Studio and SQLite routes; synthetic identity/provider, external traffic blocked",
+      "browserVersion": "153.0.8010.12",
+      "chromiumSandbox": true,
+      "checks": [
+        {
+          "width": 390,
+          "passed": true,
+          "actualReact": true,
+          "actualOwnerRoutes": true,
+          "keyboardStopBeforeInput": true,
+          "retentionState": "interrupted",
+          "syntheticProvider": true
+        },
+        {
+          "width": 1440,
+          "passed": true,
+          "actualReact": true,
+          "actualOwnerRoutes": true,
+          "keyboardStopBeforeInput": true,
+          "retentionState": "interrupted",
+          "syntheticProvider": true
+        }
+      ]
+    },
+    "nativePlayback": {
+      "provenance": "Actual local library component, intercepted two-origin fixture and real local MP4 decode; no provider or production access.",
+      "browserVersion": "153.0.8010.12",
+      "chromiumSandbox": true,
+      "results": [
+        {
+          "width": 390,
+          "crossOriginNativePlayback": true,
+          "pauseResume": true,
+          "close": true
+        },
+        {
+          "width": 1440,
+          "crossOriginNativePlayback": true,
+          "pauseResume": true,
+          "close": true
+        }
+      ]
+    },
+    "regionalMeasurements": false,
+    "realProviderAcceptance": false,
+    "technicalAcceptance": "8/15 unchanged; Tasks14/15 remain open"
+  }
+}
