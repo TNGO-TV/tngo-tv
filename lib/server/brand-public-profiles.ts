@@ -339,9 +339,9 @@ export async function getPublishedBrandProfile(slug: string, kind: PublicProfile
   const resolved = await publishedIdentity(slug, kind);
   return resolved ? projectPublishedBrand(resolved, kind) : null;
 }
-export async function getPublishedBrandProfiles() {
+export async function getPublishedBrandProfiles(kind: PublicProfileKind = "manufacturer") {
   const [rows, refs] = await Promise.all([
-    getD1().prepare(`SELECT c.id,c.slug,c.name,c.version,c.verification_status AS verificationStatus,c.publishing_status AS publishingStatus,p.channel_id AS channelId,p.draft_json AS draftJson,p.published_json AS publishedJson,p.status,p.version AS profileVersion FROM channels c JOIN channel_public_profiles p ON p.channel_id=c.id AND p.organization_id=c.organization_id JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.organization_id='org_tngo' AND c.channel_type='manufacturer' AND c.verification_status='verified' AND c.publishing_status='active' AND w.status='active' AND p.status='published' ORDER BY c.name,c.id`).all<Channel & Omit<ProfileRow, "version"> & {
+    getD1().prepare(`SELECT c.id,c.slug,c.name,c.version,c.verification_status AS verificationStatus,c.publishing_status AS publishingStatus,p.channel_id AS channelId,p.draft_json AS draftJson,p.published_json AS publishedJson,p.status,p.version AS profileVersion FROM channels c JOIN channel_public_profiles p ON p.channel_id=c.id AND p.organization_id=c.organization_id JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.organization_id='org_tngo' AND c.channel_type=? AND c.verification_status='verified' AND c.publishing_status='active' AND w.status='active' AND p.status='published' ORDER BY c.name,c.id`).bind(kind).all<Channel & Omit<ProfileRow, "version"> & {
       profileVersion: number;
     }>(),
     identities(undefined, true)
@@ -351,8 +351,8 @@ export async function getPublishedBrandProfiles() {
       ...row, version: row.profileVersion
     }, {
       artwork: refs.artwork.filter(a => a.channelId === row.id), disclosures: refs.disclosures.filter(d => d.channelId === row.id)
-    });
-    return resolved ? [projectPublishedBrand(resolved)] : [];
+    }, kind);
+    return resolved ? [projectPublishedBrand(resolved, kind)] : [];
   });
 }
 export async function getPublishedBrandArtwork(slug: string, slot: string, kind: PublicProfileKind = "manufacturer") {

@@ -11,7 +11,7 @@ const helper = await build({entryPoints:['lib/server/public-watch-film.ts'],bund
   b.onResolve({filter:/cloudflare-stream$/},()=>({path:'stream',namespace:'fixture'}));
   b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='creator'?'export const getPublicCreatorFilm=async()=>null;':a.path==='channel'?'export const getVerifiedBrandChannel=async slug=>globalThis.__watchFixture.channel(slug);export const getVerifiedFoundingBrandChannels=async()=>globalThis.__watchFixture.catalogue();':a.path==='db'?'export const getD1=()=>globalThis.__watchFixture.db;':'export const streamPlaybackConfigured=()=>globalThis.__watchFixture.signing;',loader:'js'}));
 }}]});
-const {getPublicWatchFilm,getPublicShortFormPage}=await import('data:text/javascript;base64,'+Buffer.from(helper.outputFiles[0].text).toString('base64'));
+const {getPublicWatchFilm,getPublicShortFormPage,getPublicBrandShortFormCandidates}=await import('data:text/javascript;base64,'+Buffer.from(helper.outputFiles[0].text).toString('base64'));
 
 // Minimal SQL tables isolate lookup authorization from unrelated write-time triggers.
 // Columns are checked against the repository migrations below.
@@ -141,4 +141,14 @@ test('discovery filters withheld media and profiles while allowing bounded scan 
 });
 for(const [table,key,value] of gates)test(`discovery preserves playback exclusion ${table}.${key}`,async()=>{
  const db=fixture({official_channel_video_details:{video_format:'short_form'},[table]:{[key]:value}});try{assert.deepEqual((await getPublicShortFormPage(null,null)).items,[]);}finally{db.close();}
+});
+
+test('shared-feed Brand candidates normalize timestamps and retain approved profile filtering',async()=>{
+ const db=fixture({official_channel_video_details:{video_format:'short_form'},official_channel_media:{public_approved_at:'2026-10-08 12:30:00'}});
+ try{
+  const rows=await getPublicBrandShortFormCandidates(null,null);assert.equal(rows.length,1);assert.equal(rows[0].publishedAt,'2026-10-08T12:30:00.000Z');assert.equal(rows[0].film.id,'film');
+  assert.deepEqual(await getPublicBrandShortFormCandidates(null,{id:'film',publishedAt:rows[0].publishedAt}),[]);
+  globalThis.__watchFixture.catalogue=async()=>[];
+  const hidden=await getPublicBrandShortFormCandidates(null,null);assert.equal(hidden[0].film,null);
+ }finally{db.close();}
 });
