@@ -31,7 +31,7 @@ async function setup(custody){
  captions=await loadModule("app/api/v1/creator-films/[itemId]/captions/route.ts",publicData);
  const Link=({children,...props})=>React.createElement("a",props,children);
  const films=await load("app/creators/[slug]/creator-films.tsx",{Link});
- pageComponent=await load("app/creators/[slug]/page.tsx",{...publicData,...f.creators,...films,Link,notFound:()=>{throw Object.assign(Error("not found"),{status:404});}});
+ pageComponent=await load("app/creators/[slug]/page.tsx",{...await load("app/manufacturers/brand-social-links.tsx",{useEffect:React.useEffect,useState:React.useState,styles:{}}),...publicData,...f.creators,...films,Link,notFound:()=>{throw Object.assign(Error("not found"),{status:404});}});
  bundle=await build({stdin:{contents:'import React from"react";import{createRoot}from"react-dom/client";import{CreatorReleasePanel}from"./app/brand-studio/creator-release-panel";createRoot(document.getElementById("root")).render(React.createElement(CreatorReleasePanel,{submissionId:'+JSON.stringify(f.item.id)+'}));',resolveDir:root,loader:"tsx"},bundle:true,write:false,format:"iife",platform:"browser",define:{"process.env.NODE_ENV":'"production"'}});
 }
 const css=(await Promise.all(["app/globals.css","app/brand-studio/studio-portal.css","app/manufacturers/[slug]/official-channel.css","app/manufacturers/brand-channel-standard.css","app/manufacturers/brand-channel-masthead.css","app/creators/[slug]/creator-films.css"].map(p=>readFile(resolve(root,p),"utf8")))).join("\n");
