@@ -28,3 +28,10 @@ test("browser cannot substitute accepted native source, binding or paid evidence
  for(const [key,value] of Object.entries({paymentIntentId:"pi_browser",transactionId:999,preparation:{},binding:{},paid:true,clientSecret:"pi_browser_secret_forbidden",returnUrl:"https://foreign.example.test"}))await assert.rejects(f.request("refresh",r.operation,{[key]:value}),{code:"PAYMENT_REQUEST_INVALID"});
  assert.equal(f.review.completions,0);assert.equal(f.review.evidenceReads,0);assert.doesNotMatch(f.durable(),/browser|_secret_/);
 });
+
+test("legacy refresh cannot cross a journal created during independent accounting read",async t=>{
+ const f=await paymentReviewFixture(t);f.review.paid=true;f.review.afterEvidence=async()=>{await f.request("begin");};
+ await assert.rejects(f.asUser(()=>f.commerce.refresh(f.account,f.order.orderId,{accountScope:f.order.accountScope,expectedVersion:f.order.version})));
+ assert.equal(f.raw.prepare("SELECT status FROM merchandise_orders WHERE id=?").get(f.order.orderId).status,"quoted");
+ assert.equal(f.raw.prepare("SELECT phase FROM merchandise_payment_operations WHERE order_id=?").get(f.order.orderId).phase,"accepted");
+});
