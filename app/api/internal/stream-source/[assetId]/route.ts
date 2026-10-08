@@ -28,7 +28,7 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
   const media = await getD1()
     .prepare(`
       SELECT ma.storage_key AS storageKey, ma.mime_type AS mimeType,
-             mu.archive_etag AS archiveEtag
+             mu.archive_etag AS archiveEtag, ma.byte_size AS byteSize
       FROM media_assets ma
       JOIN media_uploads mu
         ON mu.asset_id = ma.id AND mu.organization_id = ma.organization_id
@@ -37,9 +37,10 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
        AND mpj.job_type = 'adaptive_package'
       JOIN official_channel_media ocm
         ON ocm.archive_asset_id = ma.id AND ocm.organization_id = ma.organization_id
-       AND mu.target_media_id = ocm.id
+       AND mu.target_media_id = ocm.id AND mu.channel_id = ocm.channel_id
       WHERE ma.id = ? AND ma.organization_id = 'org_tngo'
         AND ma.archive_provider = 'r2_owned' AND ma.storage_key IS NOT NULL
+        AND mu.storage_key = ma.storage_key AND mu.byte_size = ma.byte_size AND ma.byte_size > 0
         AND mu.status = 'archive_validated'
         AND mu.archive_verification_status = 'verified'
         AND mu.archive_verified_at IS NOT NULL
@@ -58,14 +59,23 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
       LIMIT 1
     `)
     .bind(assetId)
-    .first<{ storageKey: string; mimeType: string; archiveEtag: string }>();
+    .first<{ storageKey: string; mimeType: string; archiveEtag: string; byteSize: number }>();
   if (!media?.storageKey) {
     return apiError("STREAM_SOURCE_NOT_AVAILABLE", "The approved private source is unavailable.", 404);
   }
 
+  const bucket = getMediaBucket();
+  try {
+    const original = await bucket.head(media.storageKey);
+    if (!original || original.etag !== media.archiveEtag || original.size !== media.byteSize
+      || original.customMetadata?.organization !== "org_tngo" || original.customMetadata?.asset !== assetId)
+      return apiError("STREAM_ORIGINAL_MISSING_OR_CHANGED", "The independently retained source is missing or changed.", 409);
+  } catch {
+    return apiError("STREAM_SOURCE_UNAVAILABLE", "The retained source could not be checked.", 503);
+  }
   return serveR2Range({
     request,
-    bucket: getMediaBucket(),
+    bucket,
     storageKey: media.storageKey,
     mimeType: media.mimeType,
     includeBody,

@@ -1,0 +1,90 @@
+[
+  {
+    "path": "brand",
+    "nativeDecode": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "nb_read_frames": "300"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "nb_read_frames": "469"
+        }
+      ]
+    },
+    "containerNetwork": "none"
+  },
+  {
+    "path": "academy_trailer",
+    "nativeDecode": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "nb_read_frames": "300"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "nb_read_frames": "469"
+        }
+      ]
+    },
+    "containerNetwork": "none"
+  },
+  {
+    "path": "academy_lesson",
+    "nativeDecode": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "nb_read_frames": "300"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "nb_read_frames": "469"
+        }
+      ]
+    },
+    "containerNetwork": "none"
+  },
+  {
+    "path": "legacy-retained-reingest-20261008-v2",
+    "nativeDecode": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "nb_read_frames": "300"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "nb_read_frames": "469"
+        }
+      ]
+    },
+    "containerNetwork": "none"
+  }
+]

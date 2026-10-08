@@ -1,0 +1,14 @@
+(node:1975069) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///srv/ammosync/workspaces/tngo-next15-media-20261008/scripts/acceptance/legacy-retained-reingest.mjs:13
+ f.raw.exec("UPDATE media_uploads SET initiated_by='owner@example.com',filename='retained.mp4',mime_type='video/mp4',intake_source='owner_assisted',archive_verified_at='2026-10-08'; UPDATE official_channel_media SET source_provider='owner_upload'");
+       ^
+
+Error: canonical media source identity is immutable
+    at file:///srv/ammosync/workspaces/tngo-next15-media-20261008/scripts/acceptance/legacy-retained-reingest.mjs:13:8 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+Node.js v22.22.1
