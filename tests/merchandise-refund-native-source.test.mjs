@@ -51,3 +51,47 @@ test("fixed transports preserve complete-history failure and final native drift 
  const f=await fixedRefundNativeSourceFixture();f.provider.hasMore=true;await assert.rejects(f.read(),{code:"REFUND_SOURCE_PROVIDER_HISTORY_INCOMPLETE"});
  const g=await fixedRefundNativeSourceFixture();let reads=0;g.control.onNative=model=>{if(model==="sale.order"&&++reads===2)g.records[model][0].transaction_ids.push(999);};await assert.rejects(g.read(),{code:"REFUND_SOURCE_CHANGED"});
 });
+
+test("prior refunds reject individually wrong credits even when aggregate totals match",async()=>{
+ const f=await refundNativeSourceFixture();f.prior(100);f.prior(200);for(const id of [802,803])f.records["account.move"].find(r=>r.id===id).amount_total=1.5;
+ await assert.rejects(f.read(),{code:"REFUND_SOURCE_ACCOUNTING_UNVERIFIED"});
+});
+for(const [field,value] of [["company_id",3],["partner_id",999],["currency_id",3],["payment_transaction_id",999],["payment_type","inbound"],["partner_type","supplier"],["amount",2],["state","in_process"],["move_id",false],["reconciled_invoice_ids",[]],["reconciled_invoice_ids",[801]],["reconciled_invoice_ids",[802,803]]])test("prior refund exact outbound payment rejects substituted "+field+":"+JSON.stringify(value),async()=>{
+ const f=await refundNativeSourceFixture();f.prior();f.records["account.payment"][0][field]=value;await assert.rejects(f.read());
+});
+test("each prior refund requires its own payment and reconciled credit",async()=>{
+ for(const kind of ["payment","credit","parent-payment","payment-move"]){const f=await refundNativeSourceFixture();f.prior();f.prior();
+  if(kind==="payment")f.records["payment.transaction"][2].payment_id=902;
+  if(kind==="credit")f.records["account.payment"][1].reconciled_invoice_ids=[802];
+  if(kind==="parent-payment")f.records["payment.transaction"][1].payment_id=901;
+  if(kind==="payment-move")f.records["account.payment"][1].move_id=1002;
+  await assert.rejects(f.read());
+ }
+});
+test("prior payment journal entry must remain posted with exact company and currency",async()=>{
+ for(const [key,value] of [["state","draft"],["company_id",3],["currency_id",3],["move_type","out_invoice"]]){const f=await refundNativeSourceFixture();f.prior();f.records["account.move"].find(r=>r.id===1002)[key]=value;await assert.rejects(f.read());}
+});
+test("authoritative reconciliation accepts empty original payment selection and optional exact child credit binding",async()=>{
+ for(const linked of [false,true]){const f=await refundNativeSourceFixture();f.prior();if(linked)f.records["payment.transaction"][1].invoice_ids=[802];
+  assert.deepEqual(f.records["account.payment"][0].invoice_ids,[]);const result=await f.read();assert.deepEqual(result.evidence.creditNoteIds,[802]);}
+});
+test("foreign child invoice binding or commercial partner does not establish prior accounting",async()=>{
+ for(const kind of ["child","invoice-commercial","credit-commercial","partner-commercial"]){const f=await refundNativeSourceFixture();f.prior();
+  if(kind==="child")f.records["payment.transaction"][1].invoice_ids=[801];
+  if(kind==="invoice-commercial")f.records["account.move"].find(r=>r.id===801).commercial_partner_id=999;
+  if(kind==="credit-commercial")f.records["account.move"].find(r=>r.id===802).commercial_partner_id=999;
+  if(kind==="partner-commercial")f.records["res.partner"][0].commercial_partner_id=999;
+  await assert.rejects(f.read());}
+});
+test("prior payment reconciliation drift on repeated fixed HTTP read rejects",async()=>{
+ const f=await fixedRefundNativeSourceFixture();f.prior();let reads=0;f.control.onNative=model=>{if(model==="account.payment"&&++reads===2)f.records[model][0].reconciled_invoice_ids=[];};await assert.rejects(f.read(),{code:"REFUND_SOURCE_CHANGED"});
+});
+
+test("two distinct exactly reconciled refunds retain individual amounts",async()=>{
+ const f=await fixedRefundNativeSourceFixture();f.prior(100);f.prior(200);const result=await f.read();assert.deepEqual(result.request.expected.priorRefunds,[[702,"re_prior0",100],[703,"re_prior1",200]]);assert.deepEqual(result.evidence.creditNoteIds,[802,803]);assert.equal(result.evidence.remainingMinor,9700);
+});
+test("commercial customer contact uses its verified commercial partner for outbound accounting",async()=>{
+ const f=await refundNativeSourceFixture();f.prior();f.records["res.partner"][0].parent_id=999;f.records["res.partner"][0].commercial_partner_id=999;
+ for(const move of f.records["account.move"])move.commercial_partner_id=999;f.records["account.payment"][0].partner_id=999;
+ assert.deepEqual((await f.read()).evidence.creditNoteIds,[802]);
+});
