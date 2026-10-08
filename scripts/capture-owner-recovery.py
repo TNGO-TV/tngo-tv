@@ -51,6 +51,111 @@ def snapshot_records(snapshot):
   tables[table['name']]=[dict(zip(names,map(decode,row))) for row in table['rows']]
  return tables
 
+
+def verify_legacy_originals(tables,objects,source):
+ """Verify legacy owner-controlled archive bytes using their existing upload evidence.
+
+ This never promotes a Stream export or claims a source that has no recorded
+ provenance. Incomplete historical records remain gaps; contradictory verified
+ records fail recovery instead of yielding an authoritative success receipt.
+ """
+ def fail(code):raise OriginalCustodyError('LEGACY_'+code)
+ def sha(value):return isinstance(value,str) and re.fullmatch('[a-f0-9]{64}',value) is not None
+ checked=[];gaps=[]
+ for asset in tables.get('media_assets',[]):
+  if asset.get('archive_provider') not in ('r2_owned','r2_private_test') or asset.get('kind') not in ('video','video_master','stream_source'):continue
+  rows=[u for u in tables.get('media_uploads',[]) if u.get('asset_id')==asset['id']]
+  if len(rows)>1:fail('UPLOAD_IDENTITY_AMBIGUOUS')
+  upload=rows[0] if rows else None
+  if not upload or upload.get('status')!='archive_validated' or upload.get('archive_verification_status')!='verified':
+   gaps.append({'asset_id':asset['id'],'organization_id':asset['organization_id'],'reason':'legacy_archive_evidence_incomplete'});continue
+  identity=('organization_id','storage_key','byte_size','filename','mime_type')
+  if (any(upload.get(k)!=asset.get(k) for k in identity)
+      or not upload.get('initiated_by') or not upload.get('archive_verified_at') or not upload.get('archive_etag')
+      or not isinstance(asset.get('byte_size'),int) or isinstance(asset['byte_size'],bool) or not 1<=asset['byte_size']<=21474836480
+      or not asset.get('storage_key')
+      or not any(c.get('id')==upload.get('channel_id') and c.get('organization_id')==asset['organization_id'] for c in tables.get('channels',[]))):
+   fail('UPLOAD_IDENTITY_MISMATCH')
+  media=next((m for m in tables.get('official_channel_media',[]) if m.get('id')==upload.get('target_media_id')),None)
+  if (not media or media.get('organization_id')!=asset['organization_id'] or media.get('channel_id')!=upload['channel_id']
+      or media.get('archive_asset_id')!=asset['id'] or media.get('media_kind')!='video'):
+   fail('TARGET_IDENTITY_MISMATCH')
+  provenance=upload.get('intake_source')
+  if provenance not in ('owner_assisted','legacy_exact_attachment','tngo_portal','drive_cloud_migration'):fail('PROVENANCE_INVALID')
+  captured=objects.get(asset['storage_key'])
+  if not captured:fail('CAPTURE_MISSING')
+  metadata=captured['metadata'];custom=metadata.get('customMetadata',{})
+  if (metadata.get('etag')!=upload['archive_etag'] or metadata.get('size')!=asset['byte_size']
+      or not isinstance(metadata.get('version'),str) or not metadata['version'] or not isinstance(custom,dict)
+      or custom.get('organization')!=asset['organization_id'] or custom.get('channel')!=upload['channel_id'] or custom.get('asset')!=asset['id']
+      or (custom.get('targetMedia')!=upload['target_media_id'] and not (provenance=='legacy_exact_attachment' and not custom.get('targetMedia')))):
+   fail('CAPTURE_IDENTITY_MISMATCH')
+  relative=captured.get('file')
+  if not isinstance(relative,str):fail('CAPTURE_FILE_INVALID')
+  relative=Path(relative)
+  if relative.is_absolute() or not relative.parts or any(p in ('..','.') for p in relative.parts):fail('CAPTURE_FILE_INVALID')
+  file=source
+  for component in relative.parts:
+   file=file/component
+   if file.is_symlink():fail('CAPTURE_FILE_INVALID')
+  try:
+   if not file.resolve(strict=True).is_relative_to(source) or not file.is_file():fail('CAPTURE_FILE_INVALID')
+  except OSError:fail('CAPTURE_MISSING')
+  if file.stat().st_size!=asset['byte_size']:fail('CAPTURE_SIZE_MISMATCH')
+  full_sha=digest(file)
+  if full_sha!=captured.get('sha256'):fail('CAPTURE_FILE_DIGEST_MISMATCH')
+  full_evidence=[value for value in (asset.get('sha256'),upload.get('client_sha256')) if value is not None]
+  if any(not sha(value) or value!=full_sha for value in full_evidence):fail('CAPTURE_CHECKSUM_MISMATCH')
+  manifest_sha=upload.get('integrity_manifest_sha256')
+  parts=[p for p in tables.get('media_upload_parts',[]) if p.get('upload_id')==upload['id']]
+  if manifest_sha is not None or parts:
+   size=upload.get('part_size')
+   if not sha(manifest_sha) or type(size)!=int or not 1<=size<=8388608:fail('PART_EVIDENCE_INVALID')
+   total=(asset['byte_size']+size-1)//size
+   if any(type(p.get('part_number'))!=int for p in parts):fail('PART_EVIDENCE_INVALID')
+   parts.sort(key=lambda p:p['part_number'])
+   if (upload.get('total_parts')!=total or len(parts)!=total
+       or any(p['part_number']!=i+1 or p.get('byte_size')!=min(size,asset['byte_size']-i*size)
+        or not sha(p.get('sha256')) or not p.get('archive_verified_at') for i,p in enumerate(parts))):fail('PART_EVIDENCE_INVALID')
+   rebuilt=[]
+   with file.open('rb') as stream:
+    for part in parts:
+     data=stream.read(part['byte_size']);part_sha=hashlib.sha256(data).hexdigest()
+     if len(data)!=part['byte_size'] or part_sha!=part['sha256']:fail('CAPTURE_PART_CHECKSUM_MISMATCH')
+     # Match the existing complete route's ordered JSON representation exactly.
+     rebuilt.append({'partNumber':part['part_number'],'sha256':part_sha,'byteSize':part['byte_size']})
+    if stream.read(1):fail('CAPTURE_SIZE_MISMATCH')
+   if hashlib.sha256(json.dumps(rebuilt,separators=(',',':')).encode()).hexdigest()!=manifest_sha:fail('CAPTURE_MANIFEST_MISMATCH')
+  elif not full_evidence:fail('INTEGRITY_EVIDENCE_MISSING')
+  drive=None
+  if provenance=='drive_cloud_migration':
+   candidates=[d for d in tables.get('drive_transfer_items',[]) if d.get('upload_id')==upload['id']]
+   if len(candidates)!=1:fail('DRIVE_PROVENANCE_INVALID')
+   drive=candidates[0]
+   if (drive.get('organization_id')!=asset['organization_id'] or drive.get('channel_id')!=upload['channel_id'] or drive.get('media_id')!=media['id']
+       or media.get('source_provider')!='google_drive' or drive.get('source_file_id')!=media.get('source_file_id') or not drive.get('source_file_id')
+       or drive.get('source_path')!=media.get('source_path') or not isinstance(drive.get('source_filename'),str) or not drive['source_filename']
+       or not isinstance(drive.get('source_path'),str) or not (drive['source_path']==drive['source_filename'] or drive['source_path'].endswith('/'+drive['source_filename']))
+       or not sha(manifest_sha) or not parts
+       or not isinstance(drive.get('source_revision_id'),str) or not drive['source_revision_id']
+       or not sha(drive.get('source_snapshot_sha256')) or drive.get('source_content_sha256')!=full_sha or drive.get('sha256')!=full_sha
+       or drive.get('archive_object_version')!=metadata['version'] or drive.get('archive_manifest_sha256')!=manifest_sha
+       or drive.get('byte_size')!=asset['byte_size'] or drive.get('mime_type')!=asset['mime_type']
+       or drive.get('hashed_bytes')!=asset['byte_size'] or drive.get('transferred_bytes')!=asset['byte_size'] or drive.get('hashed_parts')!=len(parts)
+       or drive.get('status') not in ('archived_private','rights_hold')):
+    fail('DRIVE_PROVENANCE_INVALID')
+   path='/'+str(drive['source_path']).replace('\\','/').lower()+'/'
+   if ('/01. strategy/' in path or 'letter of demand edco services (pty) ltd' in str(drive['source_filename']).lower()
+       or drive['source_file_id'] in ('1lL8t21SdfkrcWqjxiF4b_uCkjvWYOnPg','1P1t548M8ASIHRFt36XA9TXbQ4MLfES-z')):
+    fail('DRIVE_SOURCE_EXCLUDED')
+  checked.append({'asset_id':asset['id'],'upload_id':upload['id'],'organization_id':asset['organization_id'],
+   'channel_id':upload['channel_id'],'target_media_id':media['id'],'actor':upload['initiated_by'],'storage_key':asset['storage_key'],
+   'source_object_etag':upload['archive_etag'],'captured_object_version':metadata['version'],'file':str(relative),'byte_size':asset['byte_size'],
+   'checksum_algorithm':'legacy_part_sha256_manifest_v1' if manifest_sha else 'sha256','checksum':manifest_sha or full_sha,
+   'restored_file_sha256':full_sha,'verified_parts':len(parts),'source_provenance':provenance,'source_verified_at':upload['archive_verified_at'],
+   **({'drive_source_revision':drive['source_revision_id'],'drive_source_snapshot_sha256':drive['source_snapshot_sha256']} if drive else {})})
+ return checked,gaps
+
 def verify_original_custody(snapshot,manifest,source):
  """Rehash owner-captured bytes against immutable original receipts, not provider exports.
 
@@ -159,14 +264,17 @@ def verify_original_custody(snapshot,manifest,source):
  gaps=[{'asset_id':a['id'],'organization_id':a['organization_id'],
         'reason':'retained_original_binding_unverified' if (a['organization_id'],a['id']) in associated else 'provider_only_original_missing'}
        for a in assets if a.get('archive_provider')=='cloudflare_stream' and (a['organization_id'],a['id']) not in matched]
+ legacy,legacy_gaps=verify_legacy_originals(tables,objects,source)
+ gaps.extend(legacy_gaps)
  broadcasts=[{'event_id':e['id'],'organization_id':e['organization_id'],'status':e['status'],
               'reason':'independent_live_capture_not_implemented'}
              for e in tables.get('broadcast_events',[]) if e.get('source_type')=='live_encoder']
  return {'format':'tngo-original-custody-v1','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
   'verified_originals':len(checked),'verified_bytes':sum(r['byte_size'] for r in checked),'receipts':checked,
+  'legacy_verified_originals':len(legacy),'legacy_verified_bytes':sum(r['byte_size'] for r in legacy),'legacy_receipts':legacy,
   'pending_originals':sum(r['status']!='verified' for r in originals),
   'historical_gaps':gaps,'live_capture_gaps':broadcasts,
-  'full_original_coverage':not gaps and not broadcasts and bool(checked) and all(r['status']=='verified' for r in originals),
+  'full_original_coverage':not gaps and not broadcasts and bool(checked or legacy) and all(r['status']=='verified' for r in originals),
   'second_cloud_replication_verified':False,
   'scope':'Offline owner-captured objects verified against the same captured database; not live provider or regional acceptance.'}
 
@@ -185,7 +293,7 @@ def seal(source,archive,key):
  if unpack.returncode or decrypt.wait()!=0:raise RuntimeError('Archive restore failed')
  if any(digest(extraction/f)!=h for f,h in hashes.items()):raise RuntimeError('Decrypted hash mismatch')
  custody=verify_original_custody(json.loads((extraction/'database.json').read_text()),json.loads((extraction/'objects.json').read_text()),extraction)
- return {'archive':archive.name,'bytes':archive.stat().st_size,'sha256':digest(archive),'decrypted_files_match':True,'files':len(hashes),'restored_original_receipts_verified':custody['verified_originals'],'restored_original_bytes_verified':custody['verified_bytes']}
+ return {'archive':archive.name,'bytes':archive.stat().st_size,'sha256':digest(archive),'decrypted_files_match':True,'files':len(hashes),'restored_original_receipts_verified':custody['verified_originals'],'restored_original_bytes_verified':custody['verified_bytes'],'restored_legacy_originals_verified':custody['legacy_verified_originals'],'restored_legacy_original_bytes_verified':custody['legacy_verified_bytes']}
 def capture(args):
  os.umask(0o077);args.output.mkdir(mode=0o700);source=args.output/'isolated-restore';source.mkdir(mode=0o700)
  control=json.loads(args.control.read_text());opener=urllib.request.build_opener(NoRedirect())
@@ -243,7 +351,7 @@ def capture(args):
  verification=restore_database(snapshot,source/'restored.sqlite')
  custody=verify_original_custody(snapshot,manifest,source)
  save('ORIGINAL-CUSTODY-VERIFICATION.json',custody)
- verification.update(original_receipts_verified=custody['verified_originals'],original_bytes_verified=custody['verified_bytes'],historical_original_gaps=len(custody['historical_gaps']),live_capture_gaps=len(custody['live_capture_gaps']),full_original_coverage=custody['full_original_coverage'],second_cloud_replication_verified=False)
+ verification.update(legacy_originals_verified=custody['legacy_verified_originals'],legacy_original_bytes_verified=custody['legacy_verified_bytes'],original_receipts_verified=custody['verified_originals'],original_bytes_verified=custody['verified_bytes'],historical_original_gaps=len(custody['historical_gaps']),live_capture_gaps=len(custody['live_capture_gaps']),full_original_coverage=custody['full_original_coverage'],second_cloud_replication_verified=False)
  by_key={o['metadata']['key']:o for o in manifest};references=[];missing=[];hash_mismatches=[]
  for table in snapshot['tables']:
   if table['name']!='media_assets':continue
