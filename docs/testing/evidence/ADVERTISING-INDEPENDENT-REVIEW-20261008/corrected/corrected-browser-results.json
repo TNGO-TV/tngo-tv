@@ -1,0 +1,195 @@
+{
+  "scope": "Actual owner React form, routes, validation, audit/outbox and migrated SQLite. Synthetic owner identity ingress; no live advertising, media upload or external requests.",
+  "checks": [
+    {
+      "width": 390,
+      "pendingControls": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "disabled": true
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "disabled": true
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "file",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "datetime-local",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "datetime-local",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "disabled": true
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "disabled": true
+        }
+      ],
+      "pendingHeadlineUserEditBlocked": true,
+      "controlsReenabledAfterSave": true,
+      "newArtworkRetainedAfterSave": true,
+      "newDraftNeedsReview": true,
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "pendingControls": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "disabled": true
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "disabled": true
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "file",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "disabled": true
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "datetime-local",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "datetime-local",
+          "disabled": true
+        },
+        {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "disabled": true
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "disabled": true
+        }
+      ],
+      "pendingHeadlineUserEditBlocked": true,
+      "controlsReenabledAfterSave": true,
+      "newArtworkRetainedAfterSave": true,
+      "newDraftNeedsReview": true,
+      "passed": true
+    }
+  ]
+}
