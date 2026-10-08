@@ -1,0 +1,55 @@
+{
+  "scope": "Actual additive advertising component, HTTP handlers, service, guarded SQLite receipts and closed native transport. Synthetic reviewed source, native records, Stripe responses and verified identity ingress; browser external traffic blocked. No live payments, publication or provider activation.",
+  "checks": [
+    {
+      "width": 390,
+      "name": "Actual owner controls prepare exact reference and link native paid order with audited accounting",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Actual reconciliation displays partial refund and dispute hold without changing publication",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Read failure clears stale financial data and explicit refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Sponsor view is read-only and isolated from another account and signed-out access",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Revoked owner cannot commit reconciliation; actual UI clears protected content",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Actual owner controls prepare exact reference and link native paid order with audited accounting",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Actual reconciliation displays partial refund and dispute hold without changing publication",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Read failure clears stale financial data and explicit refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Sponsor view is read-only and isolated from another account and signed-out access",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Revoked owner cannot commit reconciliation; actual UI clears protected content",
+      "passed": true
+    }
+  ]
+}

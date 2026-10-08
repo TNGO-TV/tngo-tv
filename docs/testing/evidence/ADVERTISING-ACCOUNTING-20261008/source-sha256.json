@@ -1,0 +1,19 @@
+{
+  "app/account/advertising/page.tsx": "84177079bc884a443da66e54260edb04b40eda85ef609de7766a0f9924e5efb8",
+  "app/advertising-accounting-panel.tsx": "6b9aae09f766a7cbc0acfd32ddd91e8c44adc0643b8104cb4c95c7d96484b936",
+  "app/advertising-accounting.css": "1e35bc60e18622f73d6e6eb221e86307e394e907a5da4e77bfe2b7166de6d7f6",
+  "app/api/account/advertising/route.ts": "c4592da29febd2859cf8c4aa138202ef2143513b3397967987d1e8172fc2d5b4",
+  "app/api/studio/advertising-accounting/route.ts": "ad4153c60e4ac0e57521d94f937aa7aeb84453523bf7d35bc22744a8715f40fb",
+  "app/studio/partners/accounting/page.tsx": "44cc9624d6858dfec934aab99c2a7e113c3c653026f5fe79f9ad2de8e10a4c17",
+  "drizzle/0060_advertising_accounting.sql": "a9c9e3ff582ecc131f188917ac938b039ccb64b152312f41f5fbc9a77ae21cc7",
+  "lib/domain/advertising-accounting.ts": "a2a0b6a63d84b7c0f078a6fce52194d769818f6474d5182fa25f5d0d5a00eaa5",
+  "lib/server/advertising-accounting-backend.ts": "7861d2350d31e0e0b06d7c0bae97fca429f0b64e54a8750fde700ddf2ffd9d5f",
+  "lib/server/advertising-accounting-http.ts": "7b51c7a2f81602f056643c6c014a057056250ac6f33f0b4e1a5ad2f5805a932c",
+  "lib/server/advertising-accounting.ts": "ce8a2c145e7bfdaf7f60c5a68f2680bdfdb388ce56c4405fe498108df96a3389",
+  "lib/server/odoo-advertising-reader.ts": "74e70198dd0ce25eba51ae3e7eee6faa012f8896b5ecd46dd2c8c90889a385a0",
+  "lib/server/odoo-advertising-transport.ts": "ebff51836ef125c8605d270836575860cc01c808ccd809d01186af2d9ab662aa",
+  "scripts/acceptance/advertising-accounting-browser.mjs": "7df6a0264b4d3ab43788501d6b4cca9c591d78170374ea02374b6ea9e41bda8e",
+  "tests/advertising-accounting.integration.test.mjs": "6f252e061023a45f2e0ef025e086bb9095e17536d3cfe1d1ac4cf99e866df070",
+  "tests/advertising-native-transport.test.mjs": "364ecb1bb4a8fbefe2c0023a9244c130bb4c5cd5a0a744718aae880f862463e0",
+  "tests/support/advertising-accounting-fixture.mjs": "a5073fb4a9c4f4cb2b9fda97004bb120ac932c2233f3663e6e01ed0b30cd5140"
+}
