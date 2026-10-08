@@ -1,0 +1,15 @@
+{
+  "path": "/home/ammosync/.tngo-odoo/backups/commerce-account-mappings-20261008T203915Z/CHECKPOINT-RECEIPT.json",
+  "sha256": "21fa312088debc3a4eaf9cc516dcb0bcf1a541e8c81644515ebc9ea009bf1df0",
+  "sourceHead": "b0a70eb8127314359ca9e40b2624734b97e8c50b",
+  "filesCompared": 2780,
+  "canonical": {
+    "types": "pass",
+    "lint": "pass",
+    "build": "pass",
+    "tests": 2870,
+    "pass": 2847,
+    "skip": 23,
+    "fail": 0
+  }
+}
