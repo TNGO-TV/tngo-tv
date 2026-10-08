@@ -16,6 +16,7 @@ from pathlib import Path
 EXPECTED_SHA = "5e07c2f9d3446365083ecb9aef2bda9f40e4bfcedfcfbfb972d10ae255b6c6bb"
 parser = argparse.ArgumentParser()
 parser.add_argument("--evaluation-source", required=True)
+parser.add_argument("--action-xml", default="integrations/odoo/online/tngo_merchandise_delivery_online/actions/confirm_delivery.xml")
 args = parser.parse_args()
 source_path = Path(args.evaluation_source)
 raw = source_path.read_bytes()
@@ -35,9 +36,11 @@ if names:
 namespace = {"dis": dis, "opmap": opcode.opmap, "opname": opcode.opname, "CodeType": types.CodeType}
 exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source_path), "exec"), namespace)
 root = Path(__file__).resolve().parents[2]
-path = root / "integrations/odoo/online/tngo_merchandise_delivery_online/actions/confirm_delivery.xml"
+path = (root / args.action_xml).resolve()
+if not path.is_relative_to(root) or path.suffix != ".xml":
+    raise SystemExit("Action must be an XML source within this checkout")
 action = ET.parse(path).find(".//field[@name='code']").text.strip()
-namespace["assert_valid_codeobj"](namespace["_SAFE_OPCODES"], compile(action, str(path), "exec"), "TNGo Online test delivery")
+namespace["assert_valid_codeobj"](namespace["_SAFE_OPCODES"], compile(action, str(path), "exec"), "TNGo Online action source")
 for forbidden in ["import os", "record.company_id = 3", "record.__class__"]:
     try:
         namespace["assert_valid_codeobj"](namespace["_SAFE_OPCODES"], compile(forbidden, "negative", "exec"), "negative")
