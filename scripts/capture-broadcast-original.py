@@ -13,6 +13,8 @@ import os
 import re
 import sys
 import stat
+import select
+import time
 from pathlib import Path
 
 SEGMENT_BYTES = 1024 * 1024
@@ -295,6 +297,35 @@ def verify_capture(destination, expected_context, *, allow_uncommitted_tail=Fals
             "secondCloudCopyVerified": False}
 
 
+class LivePipeSource:
+    """Bound latency for low-bitrate encoders without reading past byte limits."""
+    def __init__(self, descriptor, flush_seconds=0.5):
+        self.descriptor = descriptor
+        self.flush_seconds = flush_seconds
+        self.eof = False
+
+    def read(self, limit):
+        if self.eof:
+            return b""
+        data = bytearray()
+        deadline = None
+        while len(data) < limit:
+            remaining = None if deadline is None else max(0, deadline - time.monotonic())
+            if remaining == 0:
+                break
+            ready, _, _ = select.select([self.descriptor], [], [], remaining)
+            if not ready:
+                break
+            chunk = os.read(self.descriptor, min(65536, limit - len(data)))
+            if not chunk:
+                self.eof = True
+                break
+            data.extend(chunk)
+            if deadline is None:
+                deadline = time.monotonic() + self.flush_seconds
+        return bytes(data)
+
+
 class SupervisedSink:
     """Private inherited pipes, not a network listener or an ingress credential."""
     def __init__(self):
@@ -346,7 +377,7 @@ def main():
             raise CaptureError("CAPTURE_SUPERVISOR_INVALID")
         if args.action == "capture":
             supervisor = SupervisedSink() if args.supervised else None
-            result = capture_stream(sys.stdin.buffer, args.directory, context,
+            result = capture_stream(LivePipeSource(sys.stdin.fileno()) if supervisor else sys.stdin.buffer, args.directory, context,
                                     supervisor if supervisor else sys.stdout.buffer if args.forward_stdout else None,
                                     on_receipt=supervisor.receipt if supervisor else None)
         else:

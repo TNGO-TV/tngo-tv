@@ -169,6 +169,20 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
     await authorized(who);
     return { ...publicReceipt(row), context:context(row), replayed:false, forwardingAuthorized:false };
   }
+  async function validateCurrent(input: {sessionId:string;eventVersion:number}) {
+    const who=await authorized();
+    if(!UUID.test(input.sessionId)||!positive(input.eventVersion)
+      ||Object.keys(input).sort().join(",")!=="eventVersion,sessionId")fail("CAPTURE_VERSION_INVALID");
+    // Read-only authority is one guarded snapshot. Concurrent receipt/heartbeat
+    // version increments must not revoke an otherwise identical live binding.
+    const row=await db.prepare(`SELECT s.* FROM broadcast_capture_sessions s WHERE s.id=?
+      AND s.initiated_by=? AND s.status IN ('reserved','capturing') AND s.lease_until>?
+      AND ${OWNER} AND ${BINDING}`)
+      .bind(input.sessionId,who.actor,instant(),who.actor,input.eventVersion,instant()).first<CaptureSession>();
+    if(!row)fail("CAPTURE_CURRENT_BINDING_LOST");
+    await authorized(who);
+    return {...publicReceipt(row),forwardingAuthorized:false};
+  }
   async function heartbeat(input: Mutation) {
     const who = await authorized();
     await current(input,who);
@@ -297,7 +311,7 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
     await authorized(who);
     return publicReceipt(updated);
   }
-  return { claim, inspect, heartbeat, recoverAvailablePrefix, acceptReceipt:(input:Mutation&{receiptIndex:number})=>accept(input),
+  return { claim, inspect, validateCurrent, heartbeat, recoverAvailablePrefix, acceptReceipt:(input:Mutation&{receiptIndex:number})=>accept(input),
     recoverReceipt:(input:Mutation&{receiptIndex:number})=>accept(input,true), interrupt };
 }
 

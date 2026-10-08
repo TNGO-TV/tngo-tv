@@ -1,0 +1,158 @@
+{
+  "baseCommit": "f3cdb2b985ebadf276f9b2b08821e592579390c4",
+  "sourceSha256": {
+    "lib/server/broadcast-original-capture.ts": "063d3feb263e60ec3a2e08f9f4eb60a304531873f3f4d6fccc5ff87b541c8031",
+    "scripts/capture-broadcast-original.py": "d6b488a96b5b5bff28abb7cd0282ebada8d38354d01502bef9184883705b7402",
+    "scripts/lib/broadcast-ingress-authority.mjs": "686aa860c5492dc2c5040ecd15d21f6a89f7e149abf7a724cc2f9130028576f9",
+    "scripts/lib/broadcast-ingress-process.mjs": "c723c0194ac3b1458f20938bfbd5640528e98346d893026f464b0db68a3dcd5f",
+    "scripts/acceptance/broadcast-native-ingress.mjs": "fd5fa7b2358ea28b05792e87ad2def28a0cc79eeb98d1696831a80ffc7300c6b",
+    "scripts/acceptance/broadcast-ingress/Dockerfile": "dc4801142064c154ab35cc59cbad9bc591cb309966b36c857344bcd01a1302fb",
+    "tests/broadcast-ingress-authority.integration.test.mjs": "ccffff6b6792868c816b06ce2d8f13f7745dc846b5c45ac52a0c96059e1d9146",
+    "tests/broadcast-ingress-process.test.mjs": "32e7acd76757e6ce3babdf51e54f12fe1b2d4c79d397b20cd844d17525f05fa9",
+    "tests/broadcast-capture-executor.integration.test.mjs": "7f8b6fda090bfcaed5ef1b089630f14c46a8d6f2035cd453d47a9667537d4e5f"
+  },
+  "focused": {
+    "tests": 92,
+    "passed": 92,
+    "failed": 0,
+    "skipped": 0
+  },
+  "typecheck": "passed",
+  "canonicalLint": {
+    "errors": 0,
+    "existingWarnings": 78
+  },
+  "nativeRuntime": {
+    "officialMediaMtxDigest": "sha256:00ef3d1a243f3769ca36769b47df241a0c269c83a7735005b817505c49adb651",
+    "fixtureImage": "sha256:3c2dc1d0c22e18b6462f0cc25ed43f234765328109623ecf36482ad9c8e1f909",
+    "memoryMiB": 512,
+    "cpus": 1,
+    "pids": 96,
+    "network": "none",
+    "hostPorts": [],
+    "sourceMount": "read-only",
+    "activeCaptureContainersAfterTest": 0
+  },
+  "retainedWindow": {
+    "actualRtmpsListener": true,
+    "actualTlsVerifiedPublisher": true,
+    "actualMediaMtxHttpAuthentication": true,
+    "authCallbacks": 6,
+    "invalidPublisherRejected": true,
+    "duplicatePublisherRejected": true,
+    "closedSessionRejected": true,
+    "source": "existing tngo-system-test.mp4 encoded as inert320x180 H264/AAC with one-second keyframes; synthetic3-second capture window after publisher authentication",
+    "originalDefinition": "retained copy-only FLV of authenticated native source; not original MP4 container bytes or RTMP wire bytes",
+    "actualPythonSpool": true,
+    "actualSQLiteCoordinator": true,
+    "everySinkWriteAfterExactDurableReceipt": true,
+    "forwardedBytes": 21722,
+    "sha256": "3f0e724d78045e20457f6f168502bba9ffbc8f60feb5d1f0a024ac65fcc16944",
+    "retainedSegments": 4,
+    "decodedVideoFrames": 82,
+    "decodedAudioFrames": 141,
+    "inputProbe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ]
+    },
+    "receipt": {
+      "sessionId": "e2244bba-10ea-412a-9385-a2bd6f731289",
+      "eventId": "broadcast_capture_fixture",
+      "version": 17,
+      "status": "source_eof",
+      "eventVersion": 2,
+      "leaseUntil": "2026-10-08T14:11:55.973Z",
+      "receiptIndex": 10,
+      "retainedBytes": 21722,
+      "localSinkAcknowledgedBytes": 21722,
+      "receiptHeadSha256": "369c281e0ce765959475311c80f3397d2af750da6dc280e127f15fb952e00445",
+      "nextSegment": 5,
+      "broadcastCoverage": "unverified",
+      "providerDeliveryVerified": false,
+      "secondCloudCopyVerified": false,
+      "replayed": false,
+      "forwardingAuthorized": false,
+      "executor": "supervised_private_spool",
+      "sourceEofObserved": true,
+      "verificationScope": "recorded_stream_bytes"
+    },
+    "realProviderDelivery": false,
+    "wholeEventCoverage": false,
+    "noHostPorts": true,
+    "containerNetwork": "none"
+  },
+  "revocation": {
+    "actualNativeRtmpsFixture": true,
+    "currentDatabaseOwnerRevoked": true,
+    "nativeListenerAndReaderStopped": true,
+    "executorRejected": true,
+    "noSinkWritesAfterRevocation": true,
+    "forwardedAtRevocation": 14063,
+    "recovery": {
+      "sessionId": "6bb11b38-efbd-43a9-92e1-4add5e761801",
+      "eventId": "broadcast_capture_fixture",
+      "version": 7,
+      "status": "interrupted",
+      "eventVersion": 2,
+      "leaseUntil": "2026-10-08T14:11:03.936Z",
+      "receiptIndex": 3,
+      "retainedBytes": 14063,
+      "localSinkAcknowledgedBytes": 14063,
+      "receiptHeadSha256": "e38cdc0f74d2ba7f0368aad4a20f252bfb3b3dac7c626feb42364eadac2c04db",
+      "nextSegment": 2,
+      "broadcastCoverage": "unverified",
+      "providerDeliveryVerified": false,
+      "secondCloudCopyVerified": false,
+      "replayed": false,
+      "forwardingAuthorized": false,
+      "uncommittedJournalTail": false,
+      "verificationScope": "committed_prefix_only",
+      "forwardingOutcome": "local_receipts_only"
+    },
+    "currentOwnerRecoveryOnly": true,
+    "realProviderDelivery": false,
+    "wholeEventCoverage": false,
+    "containerNetwork": "none",
+    "noHostPorts": true
+  },
+  "implemented": [
+    "exact current capture/event/start-claim/provider-input/ingest-secret-version and owner authority for native authentication",
+    "single authenticated RTMPS publisher and one private local RTSP reader; native overridePublisher=false and maxReaders=1",
+    "copy-only video and optional audio source adapter with process-exit failure propagation",
+    "current authority watchdog abort and low-bitrate durable segment flush before EOF"
+  ],
+  "notClaimed": [
+    "live provider delivery",
+    "publicly reachable production RTMPS",
+    "protected Worker-to-VPS control transport",
+    "whole-event coverage",
+    "second cloud copy",
+    "provider restore or reingest",
+    "NA or Asia regional latency measurements",
+    "production deployment"
+  ],
+  "initialFailuresPreserved": [
+    "initial no-keyframe decode failed and remains in third/fourth logs",
+    "initial revocation fixture did not produce its expected rejection; after native process completion handling was added, the probe uses a first non-header segment threshold and extended bounded publisher; the earlier failing result remains evidence",
+    "native stdout EOF originally could precede process failure; new reader waits successful nonempty native exit and propagates fixed failure",
+    "first audiovisual native attempt interrupted; final fixture uses actual frame progress plus a 15-second bounded publisher, with 3-second capture; no failed attempt is reported as success"
+  ],
+  "sources": [
+    "https://mediamtx.org/docs/references/configuration-file",
+    "https://mediamtx.org/docs/features/authentication",
+    "https://github.com/bluenviron/mediamtx/releases/tag/v1.21.1",
+    "https://www.ffmpeg.org/ffmpeg-protocols.html"
+  ]
+}
