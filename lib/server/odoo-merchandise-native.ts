@@ -1,3 +1,4 @@
+import {requireMerchandiseTestStripe,verifyMerchandiseStripePayment,type MerchandiseStripeRead} from "./merchandise-payment-proof";
 import { CommerceError, assertMinorUnits } from "../domain/commerce-policy";
 import { MAX_MERCHANDISE_INVOICE_BYTES, type MerchandiseLine, type NativeMerchandiseQuote, type NativeMerchandiseCheckout, type NativeMerchandiseSettlement, type NativeMerchandiseDraft, type NativeMerchandiseCarrier, type NativeMerchandiseRate } from "../domain/merchandise";
 type Row=Record<string,unknown>;
@@ -6,13 +7,15 @@ class DeliveryRejectedBeforeMutation extends CommerceError{
  constructor(code:string){super(code,409);}
 }
 export type NativeDeliveryConfirmation={wizardId:number;nativeOrderId:number;partnerId:number;shippingPartnerId:number;carrierId:number;carrierRevision:string;orderRevision:string;addressRevision:string;wizardRevision:string;orderFingerprint:string;addressFingerprint:string;deliveryPriceMinor:number;currency:"USD";companyId:1;websiteId:1;operationKey:string;mode:"test"};
-type Customer={accountUserId:string;companyId:1;websiteId:1;partnerId:number;shippingPartnerId:number;pricelistId:number;currency:"USD"};
+type Customer={accountUserId:string;companyId:1;websiteId:1;partnerId:number;shippingPartnerId:number;pricelistId:number;currency:"USD";stripeCustomerId?:string};
 export type OdooMerchandiseTransport={
  rpc(model:string,method:"read"|"search_read"|"create"|"update_price"|"tngo_confirm_delivery",args:Record<string,unknown>):Promise<unknown>;
  customer(accountUserId:string):Promise<Customer|null>;
  /** A configured native website/test-provider bridge, never an arbitrary customer URL. */
  testProviderId?:number;
- createTestCheckout?: (input:{nativeOrderId:number;partnerId:number;reference:string;totalMinor:number;currency:"USD";mode:"test"})=>Promise<{transactionId:number;url:string;expiresAt:string}>;
+ stripeAccountId?:string;
+ stripeRead?:MerchandiseStripeRead;
+ createTestCheckout?: (input:{nativeOrderId:number;partnerId:number;reference:string;totalMinor:number;currency:"USD";mode:"test";stripeAccountId:string;stripeCustomerId:string})=>Promise<{transactionId:number;url:string;expiresAt:string}>;
  /** Installed guarded Odoo addon only; no direct button_confirm fallback. */
  confirmTestDelivery?: (input:NativeDeliveryConfirmation)=>Promise<unknown>;
  checkoutOrigins:readonly string[];
@@ -34,7 +37,11 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const context={allowed_company_ids:[1],website_id:1,mail_create_nosubscribe:true,mail_create_nolog:true,tracking_disable:true};
  const rpc=(model:string,method:"read"|"search_read"|"create"|"update_price"|"tngo_confirm_delivery",args:Record<string,unknown>)=>transport.rpc(model,method,{...args,context});
- const read=async(model:string,recordIds:number[],fields:string[])=>recordIds.length?rows(await rpc(model,"read",{ids:recordIds,fields})):[];
+ const read=async(model:string,recordIds:number[],fields:string[])=>{
+  const result=recordIds.length?rows(await rpc(model,"read",{ids:recordIds,fields})):[];
+  if(result.some(row=>!integer(row.id)||!recordIds.includes(Number(row.id)))||new Set(result.map(row=>row.id)).size!==result.length)fail("NATIVE_RESPONSE_INVALID");
+  return result;
+ };
  const search=async(model:string,domain:unknown[],fields:string[])=>{
   // One extra row proves that a bounded result is complete. Never reconcile
   // a truncated native financial history as verified evidence.
@@ -50,11 +57,12 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   const list=await read("product.pricelist",[value.pricelistId],["company_id","currency_id","active"]);
   const currencies=list.length===1?await read("res.currency",[id(list[0].currency_id)],["name"]):[];
   if(list.length!==1||list[0].active!==true||id(list[0].company_id)!==1||currencies.length!==1||currencies[0].name!=="USD")fail("NATIVE_PRICELIST_CURRENCY_MISMATCH");
-  return value;
+  return structuredClone(value);
  }
  async function requireTestProvider(providerId:number){
-  const result=await read("payment.provider",[providerId],["company_id","state"]);
-  if(result.length!==1||id(result[0].company_id)!==1||result[0].state!=="test")fail("NATIVE_TEST_PROVIDER_UNVERIFIED");
+  if(!integer(transport.testProviderId)||providerId!==transport.testProviderId)fail("NATIVE_TEST_PROVIDER_UNVERIFIED");
+  const result=await read("payment.provider",[providerId],["company_id","active","code"]);
+  if(result.length!==1||id(result[0].company_id)!==1||result[0].active!==true||result[0].code!=="stripe")fail("NATIVE_TEST_PROVIDER_UNVERIFIED");
  }
  async function quote(account:string,reference:string,basket:MerchandiseLine[],allowCreate:boolean,allowDraft=false):Promise<NativeMerchandiseQuote|NativeMerchandiseDraft|null>{
   const mapped=await customer(account);
@@ -110,70 +118,99 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
  }
  async function checkoutReady(account:string,quote:NativeMerchandiseQuote){
   const mapped=await customer(account);
-  if(mapped.partnerId!==quote.partnerId)fail("NATIVE_CUSTOMER_CHANGED");
+  if(mapped.partnerId!==quote.partnerId||mapped.shippingPartnerId!==quote.shippingPartnerId)fail("NATIVE_CUSTOMER_CHANGED");
   if(!transport.createTestCheckout||!integer(transport.testProviderId))fail("NATIVE_CHECKOUT_NOT_CONFIGURED");
   await requireTestProvider(transport.testProviderId);
+  await requireMerchandiseTestStripe({read:transport.stripeRead,stripeAccountId:transport.stripeAccountId,stripeCustomerId:mapped.stripeCustomerId});
  }
  async function checkout(account:string,quote:NativeMerchandiseQuote,reference:string,allowCreate:boolean):Promise<NativeMerchandiseCheckout|null>{
   const mapped=await customer(account);
-  if(mapped.partnerId!==quote.partnerId)fail("NATIVE_CUSTOMER_CHANGED");
+  if(mapped.partnerId!==quote.partnerId||mapped.shippingPartnerId!==quote.shippingPartnerId)fail("NATIVE_CUSTOMER_CHANGED");
   const found=await search("payment.transaction",[["company_id","=",1],["partner_id","=",mapped.partnerId],["sale_order_ids","in",[quote.nativeOrderId]],["reference","=",reference]],["id"]);
   if(found.length>1)fail("NATIVE_CHECKOUT_AMBIGUOUS");
   // A provider URL is returned only by the configured native bridge; never reconstruct tokenized URLs.
   if(found.length||!allowCreate)return null;
   if(!transport.createTestCheckout||!integer(transport.testProviderId))fail("NATIVE_CHECKOUT_NOT_CONFIGURED");
   await requireTestProvider(transport.testProviderId);
-  const result=await transport.createTestCheckout({nativeOrderId:quote.nativeOrderId,partnerId:mapped.partnerId,reference,totalMinor:quote.totalMinor,currency:"USD",mode:"test"});
-  const transaction=await read("payment.transaction",[result.transactionId],["company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","operation"]);
+  const stripe=await requireMerchandiseTestStripe({read:transport.stripeRead,stripeAccountId:transport.stripeAccountId,stripeCustomerId:mapped.stripeCustomerId});
+  const result=await transport.createTestCheckout({nativeOrderId:quote.nativeOrderId,partnerId:mapped.partnerId,reference,totalMinor:quote.totalMinor,currency:"USD",mode:"test",...stripe});
+  const checkoutFields=["company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation"];
+  const transaction=await read("payment.transaction",[result.transactionId],checkoutFields);
   if(transaction.length!==1)fail("NATIVE_CHECKOUT_UNVERIFIED");
   const tx=transaction[0],currency=await read("res.currency",[id(tx.currency_id)],["name"]);
-  if(id(tx.company_id)!==1||id(tx.partner_id)!==mapped.partnerId||!ids(tx.sale_order_ids).includes(quote.nativeOrderId)||tx.reference!==reference||money(tx.amount)!==quote.totalMinor||currency.length!==1||currency[0].name!=="USD"||!["draft","pending","authorized"].includes(String(tx.state))||!["online_redirect","online_direct"].includes(String(tx.operation)))fail("NATIVE_CHECKOUT_UNVERIFIED");
+  if(id(tx.company_id)!==1||id(tx.partner_id)!==mapped.partnerId||JSON.stringify(ids(tx.sale_order_ids))!==JSON.stringify([quote.nativeOrderId])||tx.reference!==reference||money(tx.amount)!==quote.totalMinor||currency.length!==1||currency[0].name!=="USD"||!["draft","pending","authorized"].includes(String(tx.state))||!["online_redirect","online_direct"].includes(String(tx.operation)))fail("NATIVE_CHECKOUT_UNVERIFIED");
   const providerId=id(tx.provider_id);if(providerId!==transport.testProviderId)fail("NATIVE_TEST_PROVIDER_UNVERIFIED");await requireTestProvider(providerId);
+  await verifyMerchandiseStripePayment({read:transport.stripeRead,stripeAccountId:transport.stripeAccountId,stripeCustomerId:mapped.stripeCustomerId},{reference,providerReference:tx.provider_reference,totalMinor:quote.totalMinor,currency:"USD"},false);
+  await requireTestProvider(providerId);
+  if(JSON.stringify(await customer(account))!==JSON.stringify(mapped))fail("NATIVE_CUSTOMER_CHANGED");
+  const latest=await read("payment.transaction",[result.transactionId],checkoutFields);
+  if(latest.length!==1||checkoutFields.some(field=>JSON.stringify(latest[0][field])!==JSON.stringify(tx[field])))fail("NATIVE_CHECKOUT_UNVERIFIED");
   let url:URL;try{url=new URL(result.url);}catch{fail("NATIVE_CHECKOUT_URL_INVALID");}
   const expires=typeof result.expiresAt==="string"?Date.parse(result.expiresAt):NaN;
   if(url.protocol!=="https:"||url.username||url.password||!transport.checkoutOrigins.includes(url.origin)||!Number.isFinite(expires)||expires<=Date.now()||new Date(expires).toISOString()!==result.expiresAt)fail("NATIVE_CHECKOUT_URL_INVALID");
   return {transactionId:result.transactionId,reference,url:url.toString(),expiresAt:result.expiresAt,providerId,mode:"test"};
  }
  async function settlement(account:string,quote:NativeMerchandiseQuote):Promise<NativeMerchandiseSettlement>{
+  const observed:Array<{model:string;selection:number[]|unknown[];fields:string[];search:boolean;rows:Row[]}>=[];
+  const snapshot=(values:Row[])=>JSON.stringify(values.toSorted((a,b)=>id(a.id)-id(b.id)));
+  async function observedRead(model:string,selection:number[],fields:string[]){
+   const value=await read(model,selection,fields);observed.push({model,selection,fields,search:false,rows:structuredClone(value)});return value;
+  }
+  async function observedSearch(model:string,selection:unknown[],fields:string[]){
+   const value=await search(model,selection,fields);observed.push({model,selection,fields,search:true,rows:structuredClone(value)});return value;
+  }
   const mapped=await customer(account);
   if(mapped.partnerId!==quote.partnerId||mapped.shippingPartnerId!==quote.shippingPartnerId)fail("NATIVE_CUSTOMER_CHANGED");
-  const orders=await read("sale.order",[quote.nativeOrderId],["company_id","website_id","partner_id","partner_shipping_id","client_order_ref","amount_total","currency_id","invoice_ids","picking_ids","write_date"]);
+  const orders=await observedRead("sale.order",[quote.nativeOrderId],["company_id","website_id","partner_id","partner_shipping_id","client_order_ref","amount_total","currency_id","invoice_ids","picking_ids","write_date"]);
   if(orders.length!==1)fail("NATIVE_ORDER_UNAVAILABLE");
-  const order=orders[0],currency=await read("res.currency",[id(order.currency_id)],["name"]);
+  const order=orders[0],currency=await observedRead("res.currency",[id(order.currency_id)],["name"]);
   if(id(order.company_id)!==1||id(order.website_id)!==1||id(order.partner_id)!==mapped.partnerId||id(order.partner_shipping_id)!==mapped.shippingPartnerId||order.client_order_ref!==quote.reference||money(order.amount_total)!==quote.totalMinor||currency.length!==1||currency[0].name!=="USD")fail("NATIVE_ORDER_SCOPE_CHANGED");
-  const transactions=await search("payment.transaction",[["company_id","=",1],["partner_id","=",mapped.partnerId],["sale_order_ids","in",[quote.nativeOrderId]],["state","=","done"]],["company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","operation","source_transaction_id","write_date"]);
+  const transactions=await observedSearch("payment.transaction",[["company_id","=",1],["partner_id","=",mapped.partnerId],["sale_order_ids","in",[quote.nativeOrderId]],["state","=","done"]],["company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","write_date"]);
   for(const tx of transactions){
-   const currency=await read("res.currency",[id(tx.currency_id)],["name"]);
+   const currency=await observedRead("res.currency",[id(tx.currency_id)],["name"]);
    if(id(tx.company_id)!==1||id(tx.partner_id)!==mapped.partnerId||!ids(tx.sale_order_ids).includes(quote.nativeOrderId)||tx.state!=="done"||currency.length!==1||currency[0].name!=="USD")fail("NATIVE_PAYMENT_SCOPE_CHANGED");
    await requireTestProvider(id(tx.provider_id));
   }
   const payments=transactions.filter(tx=>["online_redirect","online_direct"].includes(String(tx.operation)));
   if(payments.length>1)fail("NATIVE_PAYMENT_AMBIGUOUS");
   const payment=payments[0];
-  if(payment&&money(payment.amount)!==quote.totalMinor)fail("NATIVE_PAYMENT_AMOUNT_CHANGED");
-  const refunds=payment?await search("payment.transaction",[["company_id","=",1],["partner_id","=",mapped.partnerId],["source_transaction_id","=",id(payment.id)],["operation","=","refund"],["state","=","done"]],["company_id","partner_id","amount","currency_id","provider_id","source_transaction_id","operation","state","write_date"]):[];
+  if(payment&&(money(payment.amount)!==quote.totalMinor||JSON.stringify(ids(payment.sale_order_ids))!==JSON.stringify([quote.nativeOrderId])||payment.reference!=="tngo:merchandise:checkout:"+quote.reference.slice("tngo:merchandise:".length)))fail("NATIVE_PAYMENT_AMOUNT_CHANGED");
+  const refunds=payment?await observedSearch("payment.transaction",[["company_id","=",1],["partner_id","=",mapped.partnerId],["source_transaction_id","=",id(payment.id)],["operation","=","refund"],["state","=","done"]],["company_id","partner_id","amount","currency_id","provider_id","provider_reference","source_transaction_id","operation","state","write_date"]):[];
   let refundedMinor=0;
   for(const refund of refunds){
-   const currency=await read("res.currency",[id(refund.currency_id)],["name"]);
+   const currency=await observedRead("res.currency",[id(refund.currency_id)],["name"]);
    if(id(refund.company_id)!==1||id(refund.partner_id)!==mapped.partnerId||id(refund.source_transaction_id)!==id(payment!.id)||refund.operation!=="refund"||refund.state!=="done"||currency.length!==1||currency[0].name!=="USD")fail("NATIVE_REFUND_UNVERIFIED");
-   await requireTestProvider(id(refund.provider_id));refundedMinor+=money(refund.amount);
+   if(id(refund.provider_id)!==id(payment!.provider_id)||typeof refund.amount!=="number"||refund.amount>=0)fail("NATIVE_REFUND_UNVERIFIED");
+   refundedMinor+=money(-refund.amount);
   }
   if(refundedMinor>quote.totalMinor)fail("NATIVE_REFUND_EXCEEDS_PAYMENT");
-  const invoices=await read("account.move",ids(order.invoice_ids),["company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","reversed_entry_id"]);
+  const invoices=await observedRead("account.move",ids(order.invoice_ids),["company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","reversed_entry_id"]);
   for(const invoice of invoices){
-   const currency=await read("res.currency",[id(invoice.currency_id)],["name"]);
+   const currency=await observedRead("res.currency",[id(invoice.currency_id)],["name"]);
    if(id(invoice.company_id)!==1||id(invoice.partner_id)!==mapped.partnerId||currency.length!==1||currency[0].name!=="USD")fail("NATIVE_INVOICE_SCOPE_CHANGED");
   }
   const posted=invoices.filter(row=>row.move_type==="out_invoice"&&row.state==="posted");
   const paid=Boolean(payment&&posted.length&&posted.reduce((sum,row)=>sum+money(row.amount_total),0)===quote.totalMinor&&posted.every(row=>["paid","reversed"].includes(String(row.payment_state))));
   const credits=invoices.filter(row=>row.move_type==="out_refund"&&row.state==="posted");
   if(credits.some(row=>!posted.some(invoice=>id(invoice.id)===id(row.reversed_entry_id)))||credits.reduce((sum,row)=>sum+money(row.amount_total),0)!==refundedMinor)fail("NATIVE_REFUND_INVOICE_MISMATCH");
-  const deliveries=await read("stock.picking",ids(order.picking_ids),["company_id","partner_id","sale_id","state","picking_type_code"]);
+  if(payment){
+   await verifyMerchandiseStripePayment({read:transport.stripeRead,stripeAccountId:transport.stripeAccountId,stripeCustomerId:mapped.stripeCustomerId},{reference:String(payment.reference),providerReference:payment.provider_reference,totalMinor:quote.totalMinor,currency:"USD"},true,refunds.map(refund=>({providerReference:refund.provider_reference,amountMinor:money(-Number(refund.amount))})));
+   const identityFields=["company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","write_date"];
+   const latest=await observedRead("payment.transaction",[id(payment.id)],identityFields);
+   if(latest.length!==1||identityFields.some(field=>JSON.stringify(latest[0][field])!==JSON.stringify(payment[field])))fail("NATIVE_PAYMENT_SCOPE_CHANGED");
+   await requireTestProvider(id(payment.provider_id));
+   if(JSON.stringify(await customer(account))!==JSON.stringify(mapped))fail("NATIVE_CUSTOMER_CHANGED");
+  }
+  const deliveries=await observedRead("stock.picking",ids(order.picking_ids),["company_id","partner_id","sale_id","state","picking_type_code"]);
   const fulfilment=deliveries.map(row=>{
    if(id(row.company_id)!==1||id(row.partner_id)!==mapped.shippingPartnerId||id(row.sale_id)!==quote.nativeOrderId||row.picking_type_code!=="outgoing")fail("NATIVE_FULFILMENT_SCOPE_CHANGED");
    const state=row.state==="done"?"done" as const:row.state==="cancel"?"cancelled" as const:row.state==="assigned"?"ready" as const:"waiting" as const;
    return {id:id(row.id),state};
   });
+  for(const observedRow of observed){
+   const fresh=observedRow.search?await search(observedRow.model,observedRow.selection,observedRow.fields):await read(observedRow.model,observedRow.selection as number[],observedRow.fields);
+   if(snapshot(fresh)!==snapshot(observedRow.rows))fail("NATIVE_SETTLEMENT_SOURCE_CHANGED");
+  }
   return {nativeOrderId:quote.nativeOrderId,revision:revision(order.write_date),currency:"USD",grossMinor:quote.totalMinor,paid,refundedMinor,paymentTransactionId:payment?id(payment.id):null,invoiceIds:posted.map(row=>id(row.id)),creditNoteIds:credits.map(row=>id(row.id)),fulfilment};
  }
  async function invoiceDocument(account:string,quote:NativeMerchandiseQuote,kind:"invoice"|"credit",invoiceId:number){

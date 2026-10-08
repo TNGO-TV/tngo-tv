@@ -87,7 +87,9 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
     db.prepare("SELECT json(CASE WHEN EXISTS(SELECT 1 FROM merchandise_orders o JOIN merchandise_order_events e ON e.order_id=o.id AND e.account_user_id=o.account_user_id AND e.order_version=o.version WHERE o.id=? AND o.organization_id='org_tngo' AND o.account_user_id=? AND o.version=? AND o.operation_token=? AND e.id=? AND e.receipt_sha256=?) THEN '{}' ELSE 'order conflict' END)").bind(row.id,account,next,token,event,receipt),
    ]);
   }catch{throw new CommerceError("ORDER_CHANGED",409);}
-  return readOrder(account,row.id);
+  const current=await readOrder(account,row.id);
+  if(current.version!==next||current.operation_token!==token)throw new CommerceError("ORDER_CHANGED",409);
+  return current;
  }
  async function prepare(account:string,value:unknown){
   const input=exactMerchandiseObject(value,"accountScope expectedCartVersion idempotencyKey");await scope(account,input);

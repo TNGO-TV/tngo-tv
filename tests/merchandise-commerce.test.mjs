@@ -86,8 +86,8 @@ test("native stock, currency, prices, tax arithmetic and missing delivery fail v
  });
 });
 test("test-provider proof is required before native checkout is created",async t=>{
- for(const state of ["enabled",undefined])await t.test(String(state),async t=>{
-  const f=await fixture(t);await f.save();const order=await f.prepare();f.records["payment.provider"][0].state=state;
+ for(const active of [false,undefined])await t.test(String(active),async t=>{
+  const f=await fixture(t);await f.save();const order=await f.prepare();f.records["payment.provider"][0].active=active;
   await assert.rejects(f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version}),{code:"NATIVE_TEST_PROVIDER_UNVERIFIED"});
   assert.equal(f.control.checkoutCalls,0);
   assert.equal((await f.service.getOrder(account,order.orderId)).status,"quoted");

@@ -36,7 +36,7 @@ export function createMerchandiseShipping(db:Database,gateway?:OdooMerchandiseGa
    if(!current||current.version!==write.version||current.operation_token!==write.token)denied("DELIVERY_CHANGED");
    return current;
   }
-  const result=await read(account,parent.id);if(!result)denied("DELIVERY_CHANGED");return result;
+  const result=await read(account,parent.id);if(!result||result.version!==write.version||result.operation_token!==write.token)denied("DELIVERY_CHANGED");return result;
  }
  function publicState(row:ShippingRow|null){
   if(!row)return null;

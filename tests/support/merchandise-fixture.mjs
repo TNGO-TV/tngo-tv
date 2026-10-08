@@ -15,9 +15,14 @@ export async function merchandiseFixture(t){
   "res.currency":[{id:2,name:"USD"},{id:3,name:"ZAR"}],
   "product.product":[{id:11,company_id:1,website_id:1,website_published:true,active:true,sale_ok:true,write_date:"2026-10-08 00:00:00",free_qty:10}],
   "sale.order":[],"sale.order.line":[],
-  "payment.provider":[{id:77,company_id:1,state:"test"}],
+  "payment.provider":[{id:77,company_id:1,active:true,code:"stripe"}],
   "payment.transaction":[],"account.move":[],"stock.picking":[],"ir.attachment":[],
  };
+ const stripe={
+  "/v1/account":{id:"acct_merchFixture",object:"account"},
+  "/v1/balance":{object:"balance",livemode:false},
+ };
+ const stripeCalls=[];
  const calls=[],control={lostCreate:false,lostCheckout:false,checkoutCalls:0};
  function domainMatch(row,domain){return domain.every(([field,op,value])=>{
   const actual=row[field];
@@ -26,8 +31,8 @@ export async function merchandiseFixture(t){
   assert.fail("Unexpected native search operation");
  });}
  const transport={
-  testProviderId:77,checkoutOrigins:["https://checkout.fixture.test"],
-  customer:async value=>value===account?{accountUserId:account,companyId:1,websiteId:1,partnerId:101,shippingPartnerId:102,pricelistId:9,currency:"USD"}:null,
+  testProviderId:77,stripeAccountId:"acct_merchFixture",stripeRead:async path=>{stripeCalls.push(path);assert.ok(stripe[path],"Unexpected Stripe fixture path "+path);return structuredClone(stripe[path]);},checkoutOrigins:["https://checkout.fixture.test"],
+  customer:async value=>value===account?{accountUserId:account,companyId:1,websiteId:1,partnerId:101,shippingPartnerId:102,pricelistId:9,currency:"USD",stripeCustomerId:"cus_merchFixture"}:null,
   rpc:async(model,method,args)=>{
    calls.push({model,method,args:structuredClone(args)});
    assert.deepEqual(args.context,{allowed_company_ids:[1],website_id:1,mail_create_nosubscribe:true,mail_create_nolog:true,tracking_disable:true});
@@ -49,12 +54,15 @@ export async function merchandiseFixture(t){
   },
   createTestCheckout:async input=>{
    assert.equal(input.mode,"test");assert.equal(input.totalMinor,5940);assert.equal(input.currency,"USD");control.checkoutCalls++;
-   records["payment.transaction"].push({id:300,company_id:1,partner_id:101,sale_order_ids:[200],reference:input.reference,amount:59.4,currency_id:2,state:"pending",provider_id:77,operation:"online_redirect",source_transaction_id:false,write_date:"2026-10-08 00:00:00"});
+   records["payment.transaction"].push({id:300,company_id:1,partner_id:101,sale_order_ids:[200],reference:input.reference,amount:59.4,currency_id:2,state:"pending",provider_id:77,provider_reference:"pi_merchFixture",operation:"online_redirect",source_transaction_id:false,write_date:"2026-10-08 00:00:00"});
+   assert.equal(input.stripeAccountId,"acct_merchFixture");assert.equal(input.stripeCustomerId,"cus_merchFixture");
+   stripe["/v1/payment_intents/pi_merchFixture"]={id:"pi_merchFixture",object:"payment_intent",livemode:false,customer:"cus_merchFixture",currency:"usd",amount:5940,amount_received:0,status:"requires_payment_method",latest_charge:null,description:input.reference,client_secret:"synthetic-never-public"};
    if(control.lostCheckout)throw Error("lost checkout response");
    return {transactionId:300,url:"https://checkout.fixture.test/test-order",expiresAt:new Date(Date.now()+3600000).toISOString()};
   },
  };
- const native=await load("lib/server/odoo-merchandise-native.ts",{...policy,...domain});
+ const proof=await load("lib/server/merchandise-payment-proof.ts",policy);
+ const native=await load("lib/server/odoo-merchandise-native.ts",{...policy,...domain,...proof});
  const gateway=native.createOdooMerchandiseGateway(transport);
  const shipping=await load("lib/server/merchandise-shipping.ts",{...policy,...domain,...crypto});
  const api=await load("lib/server/merchandise-commerce.ts",{...policy,...domain,...crypto,...shipping,resolveMerchandiseLines:resolve});
@@ -70,14 +78,18 @@ export async function merchandiseFixture(t){
  }
  async function paid(){
   records["payment.transaction"][0].state="done";
+  Object.assign(stripe["/v1/payment_intents/pi_merchFixture"],{status:"succeeded",amount_received:5940,latest_charge:"ch_merchFixture"});
+  stripe["/v1/charges/ch_merchFixture"]={id:"ch_merchFixture",object:"charge",livemode:false,customer:"cus_merchFixture",payment_intent:"pi_merchFixture",currency:"usd",amount:5940,paid:true,captured:true,status:"succeeded",amount_refunded:0,disputed:false};
   records["sale.order"][0].state="sale";records["sale.order"][0].invoice_ids=[400];records["sale.order"][0].picking_ids=[500];
   records["account.move"].push({id:400,company_id:1,partner_id:101,currency_id:2,move_type:"out_invoice",state:"posted",payment_state:"paid",amount_total:59.4,reversed_entry_id:false});
   records["stock.picking"].push({id:500,company_id:1,partner_id:102,sale_id:200,state:"assigned",picking_type_code:"outgoing"});
  }
  async function refund(amount=10){
-  records["payment.transaction"].push({id:301,company_id:1,partner_id:101,sale_order_ids:[200],reference:"refund-fixture",amount,currency_id:2,state:"done",provider_id:77,operation:"refund",source_transaction_id:300,write_date:"2026-10-08 00:01:00"});
+  records["payment.transaction"].push({id:301,company_id:1,partner_id:101,sale_order_ids:[200],reference:"refund-fixture",amount:-amount,currency_id:2,state:"done",provider_id:77,provider_reference:"re_merchFixture",operation:"refund",source_transaction_id:300,write_date:"2026-10-08 00:01:00"});
   records["account.move"].push({id:401,company_id:1,partner_id:101,currency_id:2,move_type:"out_refund",state:"posted",payment_state:"paid",amount_total:amount,reversed_entry_id:400});
   records["sale.order"][0].invoice_ids.push(401);
+  stripe["/v1/charges/ch_merchFixture"].amount_refunded=Math.round(amount*100);
+  stripe["/v1/refunds/re_merchFixture"]={id:"re_merchFixture",object:"refund",charge:"ch_merchFixture",payment_intent:"pi_merchFixture",currency:"usd",amount:Math.round(amount*100),status:"succeeded"};
  }
  function attachInvoice(invoiceId=400){
   const invoice=records["account.move"].find(row=>row.id===invoiceId);assert.ok(invoice);
@@ -87,5 +99,5 @@ export async function merchandiseFixture(t){
   Object.assign(invoice,{invoice_pdf_report_id:attachment.id,invoice_pdf_report_file:bytes.toString("base64"),write_date:"2026-10-08 00:01:00"});
   return {invoice,attachment,bytes};
  }
- return {...f,policy,domain,native,api,service,gateway,transport,records,calls,control,source,basket,save,prepare,paid,refund,attachInvoice,setSource:v=>current=v};
+ return {...f,policy,domain,native,proof,stripe,stripeCalls,api,service,gateway,transport,records,calls,control,source,basket,save,prepare,paid,refund,attachInvoice,setSource:v=>current=v};
 }

@@ -93,9 +93,11 @@ test("malformed or noncanonical checkout expiry never becomes payment_pending or
 async function refundsFixture(t,count,credit){
  const f=await fixture(t);await f.save();let order=await f.prepare();
  order=await f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version});await f.paid();
- for(let i=0;i<count;i++)f.records["payment.transaction"].push({id:1000+i,company_id:1,partner_id:101,sale_order_ids:[],reference:"refund-"+i,amount:.01,currency_id:2,state:"done",provider_id:77,operation:"refund",source_transaction_id:300,write_date:"2026-10-08 00:01:00"});
+ for(let i=0;i<count;i++)f.records["payment.transaction"].push({id:1000+i,company_id:1,partner_id:101,sale_order_ids:[],reference:"refund-"+i,amount:-.01,currency_id:2,state:"done",provider_id:77,provider_reference:"re_refund"+i,operation:"refund",source_transaction_id:300,write_date:"2026-10-08 00:01:00"});
  f.records["account.move"].push({id:401,company_id:1,partner_id:101,currency_id:2,move_type:"out_refund",state:"posted",payment_state:"paid",amount_total:credit,reversed_entry_id:400});
  f.records["sale.order"][0].invoice_ids.push(401);
+ f.stripe["/v1/charges/ch_merchFixture"].amount_refunded=count;
+ for(let i=0;i<count;i++)f.stripe["/v1/refunds/re_refund"+i]={id:"re_refund"+i,object:"refund",charge:"ch_merchFixture",payment_intent:"pi_merchFixture",currency:"usd",amount:1,status:"succeeded"};
  return {f,order,input:{accountScope:order.accountScope,expectedVersion:order.version}};
 }
 

@@ -49,6 +49,28 @@ async function scenario(name,fn){try{await fn();results.push({name,passed:true})
 try{
  if(shippingMode){
   const initial=await f.start(),orderUrl=base+"/shop/orders/"+initial.orderId;
+  await scenario("Initial order read outage offers an explicit working reload control",async()=>{
+   let fail=true;const api=base+"/api/account/merchandise/orders/"+initial.orderId;
+   const outage=route=>{if(fail&&route.request().method()==="GET"){fail=false;return route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({code:"UNAVAILABLE"})});}return route.continue();};
+   await page.route(api,outage);await page.goto(orderUrl);
+   await page.getByRole("button",{name:"Reload order",exact:true}).click();
+   await page.getByRole("heading",{name:"Choose delivery",exact:true}).waitFor();
+   await page.unroute(api,outage);
+  });
+  await scenario("Delivery mutation and recovery-read outage clears private state and can reload",async()=>{
+   const api=base+"/api/account/merchandise/orders/"+initial.orderId;let post=true,get=false;
+   const outage=route=>{
+    if(post&&route.request().method()==="POST"){post=false;get=true;return route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({code:"UNAVAILABLE"})});}
+    if(get&&route.request().method()==="GET"){get=false;return route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({code:"UNAVAILABLE"})});}
+    return route.continue();
+   };
+   await page.route(api,outage);await page.getByRole("button",{name:"Load delivery methods"}).click();
+   await page.getByRole("button",{name:"Reload order",exact:true}).waitFor();
+   assert.equal(await page.getByText("12 Test Way",{exact:false}).count(),0);
+   await page.getByRole("button",{name:"Reload order",exact:true}).click();
+   await page.getByRole("heading",{name:"Choose delivery",exact:true}).waitFor();
+   await page.unroute(api,outage);assert.equal(f.control.wizardCreates,0);
+  });
   await scenario("Physical order exposes explicit delivery address with no invented totals or checkout",async()=>{
    await page.goto(orderUrl);await page.getByRole("heading",{name:"Choose delivery",exact:true}).waitFor();
    assert.equal(await page.getByRole("button",{name:"Continue to test checkout"}).count(),0);

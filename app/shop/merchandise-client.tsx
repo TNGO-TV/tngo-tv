@@ -41,7 +41,7 @@ function message(error:unknown){
  :code==="NATIVE_DELIVERY_CONFIRM_NOT_CONFIGURED"?"Delivery selection is not connected yet. No delivery method was applied."
  :code.startsWith("DELIVERY_")||code.startsWith("NATIVE_DELIVERY_")||code==="NATIVE_CARRIER_CHANGED"?"Delivery details changed or could not be confirmed. Review the latest order and delivery method."
  :code==="INVOICE_DOCUMENT_NOT_FOUND"||code.startsWith("NATIVE_INVOICE_")?"This invoice PDF is unavailable or changed. Refresh the order and try again."
- :code==="NATIVE_EVIDENCE_INCOMPLETE"?"The native order history is incomplete. Payment and refund status could not be refreshed."
+ :code.startsWith("MERCHANDISE_")?"Payment evidence could not be verified. Order status has not been updated.":code==="NATIVE_EVIDENCE_INCOMPLETE"?"The native order history is incomplete. Payment and refund status could not be refreshed."
  :"This could not be completed. Reload and try again.";
 }
 function useCart(){
@@ -98,6 +98,12 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  const [carriers,setCarriers]=useState<Array<{key:string;name:string}>>([]),[carrierKey,setCarrierKey]=useState(""),[rateSelectionKey,setRateSelectionKey]=useState(""),[deliveryReviewed,setDeliveryReviewed]=useState(false);
  const path="/api/account/merchandise/orders/"+encodeURIComponent(orderId),alive=useRef(true),downloadAbort=useRef<AbortController|null>(null);
  useEffect(()=>{alive.current=true;const controller=new AbortController();request<Order>(path,"GET",undefined,controller.signal).then(setOrder).catch(error=>{if(!controller.signal.aborted)setNotice(message(error));});return()=>{alive.current=false;controller.abort();downloadAbort.current?.abort();downloadAbort.current=null;};},[path]);
+ async function reloadOrder(){
+  if(busy)return;setBusy(true);setNotice("");setOrder(null);setCarriers([]);setCarrierKey("");setRateSelectionKey("");setDeliveryReviewed(false);
+  try{const latest=await request<Order>(path);if(alive.current)setOrder(latest);}
+  catch(error){if(alive.current)setNotice(message(error));}
+  finally{if(alive.current)setBusy(false);}
+ }
  async function download(documentKey:string){
   if(!order||busy)return;setBusy(true);setNotice("");
   const controller=new AbortController();downloadAbort.current=controller;
@@ -132,6 +138,7 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  }
  return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP · TEST ORDER</p><h1>{order?orderLabels[order.status]??"Order status":"Your order"}</h1><Link href="/shop/cart">Your cart</Link>
  {notice&&<p role="alert">{notice}</p>}
+ {!order&&notice&&<p><button disabled={busy} onClick={reloadOrder}>Reload order</button></p>}
  {order&&<><ul className="merchCartLines">{order.items.map((item,index)=><li key={index}>{item.title} × {item.quantity}<strong>{money(item.unitPriceMinor*item.quantity)}</strong></li>)}</ul>
  {order.totals&&<section className="merchSummary"><dl><dt>Products</dt><dd>{money(order.totals.subtotalMinor)}</dd><dt>Tax</dt><dd>{money(order.totals.taxMinor)}</dd><dt>Delivery</dt><dd>{money(order.totals.shippingMinor)}</dd><dt>Total USD</dt><dd>{money(order.totals.totalMinor)}</dd></dl></section>}
  {order.delivery&&order.delivery.state!=="applied"&&<section className="merchSummary" aria-label="Delivery selection">

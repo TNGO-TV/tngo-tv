@@ -165,3 +165,24 @@ test("shipping audit commit with lost acknowledgement is recovered by the exact 
  const order=await f.start();assert.equal(order.status,"awaiting_delivery");
  assert.equal(f.raw.prepare("SELECT COUNT(*) n FROM merchandise_shipping_events").get().n,1);
 });
+
+test("superseded rate request cannot adopt a competing token and overwrite its reviewed carrier",async t=>{
+ const f=await shippingFixture(t);
+ f.records["delivery.carrier"].push({...f.records["delivery.carrier"][0],id:89,name:"Fixture second delivery",product_id:100});
+ const rpc=f.transport.rpc;
+ f.transport.rpc=async(model,method,args)=>{const result=await rpc(model,method,args);if(model==="choose.delivery.carrier"&&method==="create")for(const wizard of f.records[model])wizard.available_carrier_ids=[88,89];return result;};
+ const initial=await f.start(),options=await f.options(initial),a=options.choices[0],b=options.choices[1];
+ const batch=f.db.batch;let inject=true,winner;
+ f.db.batch=async statements=>{
+  const result=await batch(statements);
+  if(inject&&statements.some(statement=>statement.sql.startsWith("UPDATE merchandise_shipping SET"))){
+   inject=false;const current=await f.service.getOrder(account,initial.orderId);
+   winner=await f.service.delivery(account,initial.orderId,f.body(current,{carrierKey:b.key}),"rate");
+  }
+  return result;
+ };
+ await rejects(f.service.delivery(account,initial.orderId,f.body(options.order,{carrierKey:a.key}),"rate"),"DELIVERY_CHANGED");
+ const final=await f.service.getOrder(account,initial.orderId);
+ assert.equal(final.delivery.rate.carrier,"Fixture second delivery");assert.equal(final.delivery.version,winner.delivery.version);
+ assert.equal(f.control.wizardCreates,1);assert.equal(f.control.guardCalls,0);
+});
