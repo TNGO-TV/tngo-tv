@@ -14,18 +14,16 @@ Isolated technical acceptance of every original task criterion; production deplo
 | 6. Complete the shared Business page | accepted | None; preserve accepted behavior. |
 | 7. Complete the shared Personal page and privacy controls | accepted | None; preserve accepted behavior. |
 | 8. Finish Odoo record ownership and reliable backend synchronisation | open | Remaining app-record adapters and actual configured bridge roundtrip. |
-| 9. Implement18% gross-revenue accounting across every revenue stream | open | Every-revenue-stream coverage remains incomplete. |
-| 10. Implement Creator’s$100 monthly subscription and invoices | open | Actual provider acceptance and native invoice creation/posting/PDF beyond current linkage. |
+| 9. Implement18% gross-revenue accounting across every revenue stream | open | Paid-booking revenue/refund/dispute evidence and final all-stream reconciliation remain incomplete. |
+| 10. Implement Creator’s$100 monthly subscription and invoices | open | Native provisioning/invoice creation/posting and actual app-route to protected native backend wiring remain incomplete. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | open | Paid booking source/reconciliation incomplete; tariff intentionally null. |
-| 12. Complete merchandise ecommerce and isolated customer billing | open | Current Odoo20 provider lacks legacy payment.provider.state. Exact provider test-mode/payment/refund corroboration correction is in progress. Native addon installation/real execution, configured checkout, shipping reselection recovery and remaining fulfillment/refund execution are not accepted. |
-| 13. Complete Flares and approved advertising workflows | open | Native campaign order/invoice/payment/refund/dispute linkage is in progress in0060. |
-| 14. Enforce independent original retention on every upload path | open | Legacy provider-only gaps, broadcast capture, second copy and actual object/provider acceptance. |
+| 12. Complete merchandise ecommerce and isolated customer billing | open | Authenticated runtime/native composition, installedSaaS20module compatibility, remaining refund/fulfillment execution and native checkout-sharing-lock acceptance remain incomplete. |
+| 13. Complete Flares and approved advertising workflows | open | Actual application entrypoints still need protected native backend composition for link/reconcile; complete runtime wiring remains functional work. |
+| 14. Enforce independent original retention on every upload path | open | LegacyR2recovery correction in progress; independent broadcast capture,historicalprovider-onlyrecovery and real selected-provider restore/re-ingest remain. |
 | 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | No actual regional measurements or selected-provider activation evidence yet. |
 
-Creator and Business are explicitly reaccepted, and shared template controls are accepted. Their social and artwork defects were corrected; no failed function remains in those original criteria. Evidence: TECHNICAL-ACCEPTANCE-TEMPLATES-CREATOR-BUSINESS-20261008.json. Brand and Personal prior acceptance remains valid.
+Creator and Business remain explicitly accepted, along with shared controls,Brand andPersonal. The specific social and artwork failures are resolved; original criteria are unchanged.
 
-Advertising current-owner and pending-artwork races are repaired and verified. Native campaign accounting0060 remains in progress. Instructor availability is implemented and reviewed; reservations/cancellation, paid booking settlement and configured native transport remain separate unfinished work.
+[Current combined checkpoint](evidence/INVOICE-ADVERTISING-RESELECTION-COMBINED-20261008/README.md):1,840passed,10skipped,0failed;61migrations;1,707restoredfiles. Actual isolatedOdoo19shipping:8native tests and separate real PostgreSQL concurrency pass. Production/provider activation andSaaS20compatibility remain separate.
 
-All work uses existing VPS lanes. Academy homepage/category redesign remains on hold. No next15 production deployment, real payment/provider activation or credential/access change is included.
-
-Latest restore-verified combined checkpoint: [Shipping/availability checkpoint](evidence/SHIPPING-AVAILABILITY-COMBINED-20261008/README.md). Source c9a6ca9; 1,698 passed, 10 skipped, zero failed; 60 migrations; 1,552 restored files. Shipping retry/rate-claim corrections and current native provider proof are explicitly unfinished.
+The existing lanes continue. Academy homepage/category redesign remains on hold.

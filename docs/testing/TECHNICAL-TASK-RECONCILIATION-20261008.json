@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-08T11:18:16.207592+00:00",
+  "recordedAt": "2026-10-08T11:49:30.631556+00:00",
   "definition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
   "acceptedCount": 5,
   "total": 15,
@@ -272,8 +272,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Extend authoritative18% gross allocation/refund/dispute evidence to native paid bookings and advertising.",
-        "gap": "Every-revenue-stream coverage remains incomplete."
+        "nextStep": "Integrate0061verified native booking allocations with unchanged18%gross policy.",
+        "gap": "Paid-booking revenue/refund/dispute evidence and final all-stream reconciliation remain incomplete."
       }
     },
     {
@@ -284,8 +284,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Verify native Creator subscription/invoice lifecycle against configured test provider and complete invoice document/posting contracts.",
-        "gap": "Actual provider acceptance and native invoice creation/posting/PDF beyond current linkage."
+        "nextStep": "Complete protected native runtime composition and Creator native provisioning/posting without real charges.",
+        "gap": "Native provisioning/invoice creation/posting and actual app-route to protected native backend wiring remain incomplete."
       }
     },
     {
@@ -308,8 +308,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Templates + Commerce",
-        "gap": "Native invoice download integrated. Current-provider proof, exact checkout transaction scope, shipping in-page retry/rate-claim race/reselection, protected native configuration, refund/fulfillment execution and actual Odoo addon execution remain unfinished.",
-        "nextStep": "Integrate current-provider and native-negative-refund evidence correction, retain0059 shipping/invoice acceptance, then complete native provisioning and actual full purchase/fulfillment/refund journeys."
+        "gap": "Authenticated runtime/native composition, installedSaaS20module compatibility, remaining refund/fulfillment execution and native checkout-sharing-lock acceptance remain incomplete.",
+        "nextStep": "Complete authenticated native composition and refund/fulfillment execution; preserve realOdoo19proof and provider/test-only boundaries."
       }
     },
     {
@@ -320,8 +320,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce + Command",
-        "gap": "Native campaign order/invoice/payment/refund/dispute linkage is in progress in0060.",
-        "nextStep": "Integrate review-bound native advertising accounting and test original sponsor/customer/editor/owner lifecycle."
+        "gap": "Actual application entrypoints still need protected native backend composition for link/reconcile; complete runtime wiring remains functional work.",
+        "nextStep": "Wire the existing scoped backend into approved protected runtime and demonstrate original owner/sponsor flows."
       }
     },
     {
@@ -332,8 +332,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media",
-        "nextStep": "Extend independent-original enforcement to broadcast capture and legacy recovery; verify actual retained-object restore/re-ingest.",
-        "gap": "Legacy provider-only gaps, broadcast capture, second copy and actual object/provider acceptance."
+        "nextStep": "Integrate legacycustodycorrection then continue originalretention across remaining capture/recovery paths.",
+        "gap": "LegacyR2recovery correction in progress; independent broadcast capture,historicalprovider-onlyrecovery and real selected-provider restore/re-ingest remain."
       }
     },
     {
@@ -350,5 +350,5 @@
     }
   ],
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/SHIPPING-AVAILABILITY-COMBINED-20261008/checkpoint.json"
+  "latestCombinedCheckpoint": "docs/testing/evidence/INVOICE-ADVERTISING-RESELECTION-COMBINED-20261008/checkpoint.json"
 }
