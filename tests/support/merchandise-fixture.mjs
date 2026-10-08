@@ -63,7 +63,8 @@ export async function merchandiseFixture(t){
  };
  const proof=await load("lib/server/merchandise-payment-proof.ts",policy);
  const binary=await load("lib/server/odoo-binary-value.ts");
- const native=await load("lib/server/odoo-merchandise-native.ts",{...policy,...domain,...proof,...binary});
+ const checkoutPreparation=await load("lib/server/odoo-online-merchandise-checkout.ts",policy);
+ const native=await load("lib/server/odoo-merchandise-native.ts",{...policy,...domain,...proof,...binary,...checkoutPreparation});
  const gateway=native.createOdooMerchandiseGateway(transport);
  const shipping=await load("lib/server/merchandise-shipping.ts",{...policy,...domain,...crypto});
  const api=await load("lib/server/merchandise-commerce.ts",{...policy,...domain,...crypto,...shipping,resolveMerchandiseLines:resolve});
