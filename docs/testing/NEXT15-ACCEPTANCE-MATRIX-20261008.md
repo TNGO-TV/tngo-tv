@@ -1,6 +1,6 @@
 # Current TNGo technical acceptance — 8 October 2026
 
-Current combined source check: `0ad0ea37e1d931578b961260c2a37c78ffbe4838`; 2,820 passed, one expected Linux skip, zero failures; type-check, lint, build and 67 isolated migrations pass. Evidence: `evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json`. Original technical acceptance remains 8/15.
+Current combined source check: `a61e9f6da93406f87fd1df1efe65ebf8fb847c04`; 2,848 passed, one expected Linux skip, zero failures; type-check, lint, build and 67 isolated migrations pass. Evidence: `evidence/COMMAND-PROTECTED-RUNTIMES-20261008/verification.json`. Original technical acceptance remains 8/15.
 
 Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 
@@ -17,9 +17,9 @@ Historical full verification: `2a6d34ea2cbfae4fb9d970da2165e7867707a9cb` — 2,5
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
 | 8. Finish Odoo record ownership and reliable backend synchronisation | open | Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof. |
 | 9. Implement18% gross-revenue accounting across every revenue stream | accepted | None in original technical criteria. |
-| 10. Implement Creator’s$100 monthly subscription and invoices | open | Protected native observation transport composition and actual Enterprise recurring create/renew/cancel execution plus all original lifecycle criteria remain incomplete. |
+| 10. Implement Creator’s$100 monthly subscription and invoices | open | Enterprise native recurring create/renew/cancel and actual configured observation roundtrip remain unestablished; provider/runtime activation and complete customer browser acceptance remain separate. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
-| 12. Complete merchandise ecommerce and isolated customer billing | open | Actual complete browser checkout/return/recovery acceptance, native refund initiation/replay and credit-note execution, reviewed runtime customer/provider configuration and activation remain unaccepted. Isolated native paid invoice/private PDF/physical fulfilment evidence is preserved separately; real provider execution is not claimed. |
+| 12. Complete merchandise ecommerce and isolated customer billing | open | Actual complete browser checkout/return/recovery acceptance, safe refund initiation after uncertain replies, reviewed credit-note orchestration and customer mapping/runtime configuration remain unaccepted. Native fixture invoice, fulfilment and refund execution does not establish real provider or production acceptance. |
 | 13. Complete Flares and approved advertising workflows | accepted | None in original technical criteria. |
 | 14. Enforce independent original retention on every upload path | open | Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof. |
 | 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations. |
