@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "./creator-films.css";
 import { AgeGateBoundary } from "../../age-gate";
 import { SiteHeader } from "../../site-header";
 import "../../manufacturers/[slug]/official-channel.css";

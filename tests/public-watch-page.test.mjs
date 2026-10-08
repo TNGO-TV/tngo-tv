@@ -18,7 +18,7 @@ const props={params:Promise.resolve({itemId:film.id})};
 async function page(record=film){return load('app/watch/films/[itemId]/page.tsx',{
  getPublicWatchFilm:async id=>{assert.equal(id,film.id);return record;},notFound:()=>{throw Error('NOT_FOUND');},
  Link:({children,...attributes})=>React.createElement('a',attributes,children),SiteHeader:()=>null,AgeGateBoundary:()=>null,
- CourseVideo:({endpoint,title,manifestUrl})=>{assert.equal(manifestUrl,undefined);return React.createElement('video',{'data-endpoint':endpoint,'aria-label':title});},
+ CourseVideo:({endpoint,title,manifestUrl,captionsEndpoint})=>{assert.equal(manifestUrl,undefined);return React.createElement('video',{'data-endpoint':endpoint,'data-captions':captionsEndpoint,'aria-label':title});},
 });}
 test('permanent watch page renders one approved film and uses only the existing playback endpoint',async()=>{
  const {default:Page}=await page();const html=renderToStaticMarkup(await Page(props));
@@ -129,4 +129,14 @@ test('Brand Product videos share the existing Featured primary section with dist
  assert.match(html,/id="verified-brand-featured-videos"/);assert.match(html,/id="verified-brand-product-videos"/);
  assert.match(html,/<h2>Product Videos<\/h2>/);
  assert.match(html,/data-video-section="instructional"/);assert.match(html,/data-video-section="experiences"/);
+});
+
+test("Creator watch page uses its own public channel, scoped playback and reviewed caption endpoints",async()=>{
+ const creator={...film,channelSlug:"creator",channelName:"Reviewed Creator",channelPath:"/creators/creator",playbackEndpoint:"/api/v1/creator-films/official_film/playback",captionsEndpoint:"/api/v1/creator-films/official_film/captions"};
+ const {default:Page}=await page(creator);
+ const html=renderToStaticMarkup(await Page(props));
+ assert.match(html,/href="\/creators\/creator"/);
+ assert.match(html,/data-endpoint="\/api\/v1\/creator-films\/official_film\/playback"/);
+ assert.match(html,/data-captions="\/api\/v1\/creator-films\/official_film\/captions"/);
+ assert.doesNotMatch(html,/\/brands\/creator|\/official-channel-media\//);
 });

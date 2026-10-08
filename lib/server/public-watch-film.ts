@@ -1,3 +1,4 @@
+import { getPublicCreatorFilm } from "./public-creator-film";
 import { shortFormEligibleSql } from "./short-form-video";
 import { getD1 } from "../../db";
 import { isExcludedMarketingVideo } from "../domain/original-video-selection";
@@ -15,6 +16,7 @@ export type PublicWatchFilm = {
   artworkPath: string | null;
   durationMs?: number;
   shortForm: boolean;
+  channelPath?: string; playbackEndpoint?: string; captionsEndpoint?: string; catalogueEndpoint?: string;
 };
 
 const publicFilmSelect = `
@@ -72,7 +74,7 @@ const publicFilmSelect = `
 export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFilm | null> {
   if (!itemId || itemId.length > 200 || !streamPlaybackConfigured()) return null;
   const row = await getD1().prepare(`${publicFilmSelect} AND ocm.id=? LIMIT 1`).bind(itemId).first<Record<string, unknown>>();
-  return projectPublicWatchFilm(row, getVerifiedBrandChannel);
+  return row ? projectPublicWatchFilm(row, getVerifiedBrandChannel) : getPublicCreatorFilm(itemId);
 }
 
 async function projectPublicWatchFilm(row: Record<string, unknown> | null, resolveChannel: typeof getVerifiedBrandChannel): Promise<PublicWatchFilm | null> {

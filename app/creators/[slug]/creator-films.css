@@ -1,0 +1,12 @@
+.creatorFilmLibrary { padding: 32px var(--page-gutter); border-bottom: 1px solid var(--border); }
+.creatorFilmLibrary > h2 { font-size: 30px; margin-top: 0; }
+.creatorFilmLibrary p { color: var(--muted); line-height: 1.7; }
+.creatorFilmGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+.creatorFilmCard { min-width: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); overflow: hidden; }
+.creatorFilmCard a { color: var(--text); text-decoration: none; }
+.creatorFilmCard img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.creatorFilmCard h3,.creatorFilmCard p { padding: 0 18px; overflow-wrap: anywhere; }
+.creatorFilmCard p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.creatorFlaresGrid img { aspect-ratio: 9/16; }
+@media(max-width:900px){.creatorFilmGrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.creatorFilmGrid{grid-template-columns:1fr;}}

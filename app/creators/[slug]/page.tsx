@@ -1,3 +1,5 @@
+import { getPublicCreatorFilms } from "../../../lib/server/public-creator-film";
+import { CreatorFilms } from "./creator-films";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedCreatorProfile } from "../../../lib/server/creator-public-profiles";
@@ -15,6 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CreatorPage({ params }: Props) {
   const profile = await getPublishedCreatorProfile((await params).slug);
   if (!profile) notFound();
+  const films = await getPublicCreatorFilms(profile.slug);
   return <main className="officialChannelPage">
     <section className="brandChannelMasthead" aria-labelledby="creator-title">
       <div className="brandChannelArtwork"><picture>
@@ -28,11 +31,11 @@ export default async function CreatorPage({ params }: Props) {
       </div>
     </section>
     <nav className="brandChannelActions" aria-label="Creator page sections">
-      <a href="#creator-films">Films &amp; series</a><a href="#about-creator">About</a>
+      <a href="#creator-films">Films &amp; series</a><a href="#creator-flares">Flares</a><a href="#about-creator">About</a>
       {profile.updates.length > 0 && <a href="#creator-updates">Updates</a>}
       {profile.officialContactUrl && <a href={profile.officialContactUrl} target="_blank" rel="noopener noreferrer">Contact <span aria-hidden="true">↗</span></a>}
     </nav>
-    <section className="officialEditorialSeparation" id="creator-films"><h2>Films &amp; series</h2><p>No films have been published on this channel yet.</p></section>
+    <CreatorFilms films={films} />
     {profile.updates.length > 0 && <section className="brandUpdates" id="creator-updates" aria-label="Creator updates">
       {profile.updates.map(update => <a key={update.url + update.title} href={update.url} target="_blank" rel="noopener noreferrer"><h2>{update.title}</h2><p>{update.description}</p><b>Read more <span aria-hidden="true">↗</span></b></a>)}
     </section>}

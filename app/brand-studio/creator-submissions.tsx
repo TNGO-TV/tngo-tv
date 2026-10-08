@@ -1,4 +1,5 @@
 "use client";
+import { CreatorReleasePanel } from "./creator-release-panel";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
@@ -30,7 +31,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return result as T;
 }
 
-export default function CreatorSubmissions({ channelSlug, media, canEdit, isOwner, openContent }: { channelSlug: string; media: MediaRecord[]; canEdit: boolean; isOwner: boolean; openContent: () => void }) {
+export default function CreatorSubmissions({ channelSlug, media, canEdit, isOwner, creatorChannel = false, openContent }: { channelSlug: string; media: MediaRecord[]; canEdit: boolean; isOwner: boolean; creatorChannel?: boolean; openContent: () => void }) {
   const endpoint = `/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/submissions`;
   const [items, setItems] = useState<Submission[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -159,6 +160,7 @@ export default function CreatorSubmissions({ channelSlug, media, canEdit, isOwne
           {dirty && <p role="status">Save or discard your changes before selecting another submission or submitting this revision.</p>}
         </section>
         <aside className="bsPortalStack">
+          {isOwner && creatorChannel && <CreatorReleasePanel key={selected.id + ":" + selected.version} submissionId={selected.id} blocked={dirty || Boolean(busy)} />}
           <section className="bsPortalPanel"><h2>Submission readiness</h2><ul className="bsReadinessList"><li>Private playback <strong>{selected.readiness.playbackReady ? "Ready" : "Action required"}</strong></li><li>Rights declaration <strong>{selected.readiness.rightsReady ? "Ready" : "Action required"}</strong></li><li>Public release permission <strong>{selected.readiness.releaseConsentReady ? "Recorded" : "Required before release approval"}</strong></li><li>Saved captions <strong>{selected.readiness.captionsReady ? "Ready" : "Action required"}</strong></li></ul>
             {selected.submittedSnapshot && selected.readiness.submittedMediaMatches === false && <p role="status">Media or rights changed after this revision was submitted. Studio must request a new revision before release approval.</p>}
             {selected.readiness.blockers.length > 0 && <ul>{selected.readiness.blockers.map(blocker => <li key={blocker}>{blocker}</li>)}</ul>}

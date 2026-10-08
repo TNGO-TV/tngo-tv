@@ -34,15 +34,15 @@ export default async function PublicFilmPage({ params }: FilmPageProps) {
     <main className="watchPage">
       <header className="watchIntro">
         <div><p className="eyebrow">{film.channelName} · {film.shortForm ? "SHORT-FORM VIDEO" : "OFFICIAL FILM"}</p><h1>{film.title}</h1></div>
-        <Link href={`/brands/${encodeURIComponent(film.channelSlug)}`}>Visit official channel ↗</Link>
+        <Link href={film.channelPath ?? `/brands/${encodeURIComponent(film.channelSlug)}`}>Visit official channel ↗</Link>
       </header>
-      {film.shortForm ? <ShortFormViewer id={film.id} title={film.title} channelSlug={film.channelSlug} channelName={film.channelName} poster={film.artworkPath ?? undefined} /> : <section aria-label={`Watch ${film.title}`}>
-        <CourseVideo title={film.title} poster={film.artworkPath ?? undefined} endpoint={`/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`} />
+      {film.shortForm ? <ShortFormViewer id={film.id} title={film.title} channelSlug={film.channelSlug} channelName={film.channelName} poster={film.artworkPath ?? undefined} playbackEndpoint={film.playbackEndpoint} captionsEndpoint={film.captionsEndpoint} catalogueEndpoint={film.catalogueEndpoint} channelPath={film.channelPath} /> : <section aria-label={`Watch ${film.title}`}>
+        <CourseVideo title={film.title} poster={film.artworkPath ?? undefined} endpoint={film.playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`} captionsEndpoint={film.captionsEndpoint} />
       </section>}
       {film.description && <p style={{ whiteSpace: "pre-line" }}>{film.description}</p>}
       <p>{film.disclosure}</p>
       <nav className="watchReturn" aria-label="More films">
-        <Link href={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}>More from {film.channelName} →</Link>
+        <Link href={film.channelPath ?? `/watch?channel=${encodeURIComponent(film.channelSlug)}`}>More from {film.channelName} →</Link>
         <Link href="/watch">Browse films →</Link>
       </nav>
     </main>

@@ -263,3 +263,10 @@ export async function mutateCreatorSubmission(scope: Scope, request: Request, id
   if (results.some(result => Number(result.meta.changes) !== 1)) throw new BrandStudioInputError("SUBMISSION_VERSION_CONFLICT", "The submission, channel access or media readiness changed. Refresh before trying again.", 409);
   return { item: (await itemsWithHistory(db, scope.channel.id, [await readRow(db, scope.channel.id, id)]))[0] };
 }
+
+// Internal release adapter; private storage/rights fingerprints never enter a public DTO.
+export const creatorPublicationMedia = { joins: mediaJoins, rightsSql, playbackSql, fingerprintSql };
+export async function getCreatorReleaseCandidate(channelId: string, submissionId: string) {
+ const row = await readRow(getD1(), channelId, submissionId);
+ return { row, ready: item(row).readiness.readyForRelease };
+}

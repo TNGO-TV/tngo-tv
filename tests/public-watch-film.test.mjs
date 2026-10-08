@@ -6,9 +6,10 @@ import { build } from 'esbuild';
 
 const helper = await build({entryPoints:['lib/server/public-watch-film.ts'],bundle:true,platform:'node',format:'esm',write:false,plugins:[{name:'watch-fixture',setup(b){
   b.onResolve({filter:/\/db$/},()=>({path:'db',namespace:'fixture'}));
+  b.onResolve({filter:/public-creator-film$/},()=>({path:'creator',namespace:'fixture'}));
   b.onResolve({filter:/founding-brand-channels$/},()=>({path:'channel',namespace:'fixture'}));
   b.onResolve({filter:/cloudflare-stream$/},()=>({path:'stream',namespace:'fixture'}));
-  b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='channel'?'export const getVerifiedBrandChannel=async slug=>globalThis.__watchFixture.channel(slug);export const getVerifiedFoundingBrandChannels=async()=>globalThis.__watchFixture.catalogue();':a.path==='db'?'export const getD1=()=>globalThis.__watchFixture.db;':'export const streamPlaybackConfigured=()=>globalThis.__watchFixture.signing;',loader:'js'}));
+  b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='creator'?'export const getPublicCreatorFilm=async()=>null;':a.path==='channel'?'export const getVerifiedBrandChannel=async slug=>globalThis.__watchFixture.channel(slug);export const getVerifiedFoundingBrandChannels=async()=>globalThis.__watchFixture.catalogue();':a.path==='db'?'export const getD1=()=>globalThis.__watchFixture.db;':'export const streamPlaybackConfigured=()=>globalThis.__watchFixture.signing;',loader:'js'}));
 }}]});
 const {getPublicWatchFilm,getPublicShortFormPage}=await import('data:text/javascript;base64,'+Buffer.from(helper.outputFiles[0].text).toString('base64'));
 
