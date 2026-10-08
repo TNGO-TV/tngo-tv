@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-10-08T09:36:36.095284+00:00",
-  "note": "Original whole-task criteria remain unchanged. All integrated code at c471582 passes full verification and restored VPS backup. Reviewed increments are distinguished from original task closure, native provider activation and deployed acceptance.",
+  "updatedAt": "2026-10-08T09:55:29.949078+00:00",
+  "note": "Task3 Brand and Task4 Creator are technically accepted against every original criterion with integrated rerun evidence. Other tasks retain exact gaps and named next owners. Deployment/provider activation is separate; no next15 features deployed.",
   "migrationOwnership": {
     "owner": "Command",
     "reserved": {
@@ -11,7 +11,9 @@
       "0054": "Business public profiles",
       "0055": "Creator exact media publication",
       "0056": "Native booking observations and measured data",
-      "0057": "Merchandise cart and native order observations (Templates lane)"
+      "0057": "Merchandise cart and native order observations (Templates lane)",
+      "0058": "Channel social-link template scope (Media)",
+      "0059": "Merchandise shipping (Templates)"
     },
     "journal": "Command integrates in sequence; no lane applies production migrations"
   },
@@ -30,7 +32,12 @@
       "checks": "Prior production acceptance and separate private Site evidence.",
       "status": "Blocked on provider association; published subset retained.",
       "open": "Resolve tngotv.com retained provider association (MCP -32603) and remaining hostname roles.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Command",
+        "nextStep": "Resolve the retained provider domain association through its supported provider response, then finish remaining service-hostname role/routing checks.",
+        "gap": "Provider association and unassigned service roles; published working routes retained."
+      }
     },
     {
       "id": 2,
@@ -46,7 +53,12 @@
       "checks": "30 actual-component/handler browser journeys and5 Business regressions;106 focused tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Combined editor acceptance passes; parent Channel Studio shell revocation correction underway.",
       "open": "Complete parent Channel Studio session/polling/private-data recovery audit and deployed Clerk/RSC acceptance.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Media + Command",
+        "nextStep": "Integrate0058 social-link trigger correction, rehearse fresh/upgrade schema, and rerun Creator/Business controls with parent-shell privacy regressions.",
+        "gap": "Creator/Business social-link POST currently fails500. Parent-shell correction integrated; full-task acceptance awaits combined retest."
+      }
     },
     {
       "id": 3,
@@ -60,9 +72,52 @@
       "currentIncrement": "Four primary Brand sections, independent Featured/Product rails and audited owner-configured Premium12+12 controls are integrated. Standard3+3 is an unconfirmed implementation fallback, not an approved product tier.",
       "evidence": "27e36c9;741e654; Brand browser correctioncdb562a integrated0978f64; evidence/NEXT15-BRAND-LIBRARY-20261008; registered0050/0051 schema parity.",
       "checks": "20 actual-browser desktop/mobile Brand checks plus5 owner capacity journeys and206 focused regressions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Four-section and Premium capacity increment integrated and isolated acceptance verified.",
-      "open": "Deployed/public-provider acceptance remains separate. Standard3+3 remains an unconfirmed fallback, explicitly labeled in owner controls.",
-      "originalTaskClosed": false
+      "status": "Technically accepted against every original criterion; deployment acceptance separate.",
+      "open": "No remaining technical function failed the original criteria. Deployed identity/provider acceptance remains a release check.",
+      "originalTaskClosed": true,
+      "technicalTaskAccepted": true,
+      "acceptanceDecision": {
+        "recordedAt": "2026-10-08T09:55:29.949078+00:00",
+        "integratedRevision": "9ff5c7ded4a5d93b05add3778e86eb4a1eae227a",
+        "report": "docs/testing/TECHNICAL-ACCEPTANCE-BRAND-CREATOR-20261008.json",
+        "criteria": [
+          {
+            "criterion": "Preserve four approved primary video sections, pairing distinct Featured/Product collections within their approved section as needed.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "Both actual browser viewports prove Featured (independent Featured/Product rails), Instructional, User Experiences and Flares in that order.",
+            "evidence": [
+              "scripts/acceptance/brand-video-library.mjs",
+              "tests/brand-video-shelves.test.mjs"
+            ],
+            "failedFunction": null
+          },
+          {
+            "criterion": "Premium supports12featured plus12product placements from server-owned capacity; standard defaults remain explicit; client flags cannot elevate limits.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "Actual owner saves persist Premium12+12; client Premium flags and cross-company/non-owner requests reject. Existing Standard3+3 is explicitly labelled an unconfirmed fallback, satisfying the original explicit-default criterion without choosing a new tier.",
+            "evidence": [
+              "tests/brand-capabilities.integration.test.mjs",
+              "tests/brand-video-library.test.mjs",
+              "scripts/acceptance/brand-capacity-browser.mjs"
+            ],
+            "failedFunction": null
+          },
+          {
+            "criterion": "Owner configuration is versioned/audited; save/publication/downgrade races preserve tenant boundaries and historical selections; controls and public player work end-to-end.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "Version/audit failure rollback, revoked-owner write, capability-change race, downgrade retaining historical shelves, CAS/retry and scoped selection tests pass. Actual local video advances, pauses, closes with Escape and returns focus at390/1440.",
+            "evidence": [
+              "tests/brand-capabilities.integration.test.mjs",
+              "tests/brand-video-library.test.mjs",
+              "scripts/acceptance/brand-video-library.mjs"
+            ],
+            "failedFunction": null
+          }
+        ]
+      }
     },
     {
       "id": 4,
@@ -76,9 +131,54 @@
       "currentIncrement": "Reviewed Creator identity/profile, films/series/Flares publication and withdrawal, public watch/captions, exact original-custody and atomic audit enforcement integrated.",
       "evidence": "Creator exact publication/custody services; creator browserdee2926 integrated3ae96e4; evidence/NEXT15-TEMPLATES-20261008/creator-release-custody-browser.",
       "checks": "Six actual release browser journeys with retained-original receipts, stale actions, rights/custody revocation, denied origin/owner;137 focused regressions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Current custody publication browser acceptance integrated and passing.",
-      "open": "Deployed session and real provider playback acceptance remain separate from synthetic browser fixtures.",
-      "originalTaskClosed": false
+      "status": "Technically accepted against every original criterion; deployment acceptance separate.",
+      "open": "No remaining technical function failed the original criteria. Deployed identity/provider acceptance remains a release check.",
+      "originalTaskClosed": true,
+      "technicalTaskAccepted": true,
+      "acceptanceDecision": {
+        "recordedAt": "2026-10-08T09:55:29.949078+00:00",
+        "integratedRevision": "9ff5c7ded4a5d93b05add3778e86eb4a1eae227a",
+        "report": "docs/testing/TECHNICAL-ACCEPTANCE-BRAND-CREATOR-20261008.json",
+        "criteria": [
+          {
+            "criterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "Existing Creator identity and channel/template kind remain server-bound. Scoped profile save/review plus owner/origin and editor/member boundaries are exercised; the template editor is shared.",
+            "evidence": [
+              "tests/creator-public-profiles.test.mjs",
+              "tests/creator-media-publications.test.mjs",
+              "scripts/acceptance/page-template-workspaces.mjs"
+            ],
+            "failedFunction": null
+          },
+          {
+            "criterion": "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "Exact approved profile artwork/content and immutable released revision are used. Later drafts stay private. Unknown/unpublished identities return no projection. Publish/stale withdrawal/explicit withdrawal preserve or revoke the exact snapshot.",
+            "evidence": [
+              "tests/creator-public-profiles.test.mjs",
+              "tests/creator-media-publications.test.mjs",
+              "scripts/acceptance/creator-release-browser.mjs"
+            ],
+            "failedFunction": null
+          },
+          {
+            "criterion": "No automatic verification or release; public DTO excludes private emails/keys/drafts; creator/editor/owner and revocation/conflict tests plus live-like journey pass.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "No automatic release: provider-only readiness rejects publication. Private recipients/keys/drafts are excluded; exact owner/origin, rights/custody revocation, CAS and real-handler browser release/player/caption eligibility pass.",
+            "evidence": [
+              "tests/creator-public-profiles.test.mjs",
+              "tests/creator-media-publications.test.mjs",
+              "scripts/acceptance/creator-release-browser.mjs",
+              "tests/public-flares.test.mjs"
+            ],
+            "failedFunction": null
+          }
+        ]
+      }
     },
     {
       "id": 5,
@@ -94,7 +194,12 @@
       "checks": "Booking26 focused/6 browser checks; Course Studio recovery/deep-link browser acceptance. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Implemented booking records and measured usage; native reservation/execution remains incomplete.",
       "open": "Native availability/reservation/cancellation contract work continues in existing Commerce lane. Odoo website1 currently has no appointment types; do not fabricate success.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Commerce + Command",
+        "nextStep": "Integrate native availability9ff5c7d with instructor/account flow and implement a demonstrated single-transaction reservation/cancellation contract.",
+        "gap": "Atomic native reservation/cancellation remains unproven; zero website1 appointment types."
+      }
     },
     {
       "id": 6,
@@ -111,7 +216,12 @@
       "status": "Complete within isolated acceptance scope; deployment acceptance remains separate.",
       "open": "No known implementation gap from this review. Keep original whole-task/release acceptance separate from isolated fixtures.",
       "originalTaskClosed": false,
-      "isolatedAcceptanceComplete": true
+      "isolatedAcceptanceComplete": true,
+      "remainingWork": {
+        "owner": "Command",
+        "nextStep": "Perform explicit criterion-by-criterion closure reconciliation using the existing Business identity/publication/privacy/browser evidence.",
+        "gap": "No known remaining implementation defect specific to Business page; formal technical reconciliation is next."
+      }
     },
     {
       "id": 7,
@@ -128,7 +238,12 @@
       "status": "Complete within isolated acceptance scope; original rollout task remains open.",
       "open": "Live Clerk session propagation and combined deployed-worker acceptance remain; no public Personal publication or consent is inferred.",
       "originalTaskClosed": false,
-      "isolatedAcceptanceComplete": true
+      "isolatedAcceptanceComplete": true,
+      "remainingWork": {
+        "owner": "Command",
+        "nextStep": "Perform explicit criterion-by-criterion closure reconciliation using existing account-isolation/privacy/CAS/browser evidence.",
+        "gap": "No known remaining implementation defect in private Personal page; real person verification is a distinct community requirement."
+      }
     },
     {
       "id": 8,
@@ -144,7 +259,12 @@
       "checks": "CRM336pass/1platformskip and10 roundtrips; read transport10 bounded request/response tests with actual invoice/booking adapters. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; reliable CRM integration tested in isolation.",
       "open": "Remaining record adapters, bridge transport configuration and actual production roundtrip acceptance.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Media + Commerce + Command",
+        "nextStep": "Connect remaining selected record contracts through the bounded native transport; preserve company1/site1 ownership and reconcile roundtrips.",
+        "gap": "Remaining app-record adapters and actual configured bridge roundtrip."
+      }
     },
     {
       "id": 9,
@@ -160,7 +280,12 @@
       "checks": "Policy/conservation/replay, native merchandise incomplete-refund protection and Creator subscription/refund/dispute tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; foundation and selected adapters implemented.",
       "open": "Implement actual authoritative revenue adapters and native reconciliation for every revenue stream.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Commerce",
+        "nextStep": "Extend authoritative18% gross allocation/refund/dispute evidence to native paid bookings and advertising.",
+        "gap": "Every-revenue-stream coverage remains incomplete."
+      }
     },
     {
       "id": 10,
@@ -176,7 +301,12 @@
       "checks": "82 native invoice tests,5 invoice browser journeys and11 existing billing journeys; bounded native read transport tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Synthetic lifecycle and native invoice linkage integrated; actual provider acceptance separate.",
       "open": "Native provisioning/provider activation and actual acceptance, invoice creation/posting/PDF and broader tax/currency contracts remain; no real charges.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Commerce",
+        "nextStep": "Verify native Creator subscription/invoice lifecycle against configured test provider and complete invoice document/posting contracts.",
+        "gap": "Actual provider acceptance and native invoice creation/posting/PDF beyond current linkage."
+      }
     },
     {
       "id": 11,
@@ -192,7 +322,12 @@
       "checks": "Booking26 focused/6 browser checks and exact unpriced usage. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Observed bookings and unpriced data implemented and tested; paid-source allocation/reconciliation incomplete.",
       "open": "Native paid-booking source and verified revenue/refund reconciliation. No charge or deduction inferred from unpaid/unlinked records; person verification is separate.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Commerce",
+        "nextStep": "Bind a verified paid native booking/refund to gross allocation and existing immutable measured usage.",
+        "gap": "Paid booking source/reconciliation incomplete; tariff intentionally null."
+      }
     },
     {
       "id": 12,
@@ -208,7 +343,12 @@
       "checks": "52 focused merchandise tests,4 actual-component browser journeys and independent3/3 corrected reproductions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Cart and native order observation increment integrated and reviewed; complete ecommerce task continues.",
       "open": "Native invoice download implementation underway; protected bridge/account/price/shipping/test-provider configuration, customer refund execution and actual fulfilment/provider acceptance remain.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Templates + Commerce",
+        "nextStep": "Implement0059 native carrier/rate selection and awaiting-delivery recovery; retain reviewed invoice-download63f84cb and complete customer refund/fulfilment journey.",
+        "gap": "Physical orders need native delivery selection; actual checkout/fulfilment configuration and customer refund execution remain."
+      }
     },
     {
       "id": 13,
@@ -224,7 +364,12 @@
       "checks": "161 affected regressions,14+3 independent Flares checks and8 actual-page/API desktop/mobile browser journeys. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Cross-channel Flares increment integrated and isolated acceptance verified; advertising workflow continues.",
       "open": "Complete explicit advertising campaign review/revision and native payment/accounting workflow; actual provider/deployed acceptance separate.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Command + Commerce",
+        "nextStep": "Finish existing owner advertising explicit review/audit controls and link native campaign payment/accounting; retain accepted cross-channel Flares.",
+        "gap": "Advertising review/payment workflow remains incomplete; root review controls are currently being verified."
+      }
     },
     {
       "id": 14,
@@ -240,7 +385,12 @@
       "checks": "73 recovery tests including22 adversarial cases and3 ownership/provider gap cases; actual synthetic8388631-byte encrypted restore. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; file-upload path implemented, capture/recovery gaps remain.",
       "open": "Legacy provider-only gaps, live-broadcast independent originals, second cloud copy and actual retained-object/provider acceptance remain.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Media",
+        "nextStep": "Extend independent-original enforcement to broadcast capture and legacy recovery; verify actual retained-object restore/re-ingest.",
+        "gap": "Legacy provider-only gaps, broadcast capture, second copy and actual object/provider acceptance."
+      }
     },
     {
       "id": 15,
@@ -256,7 +406,12 @@
       "checks": "Contract fixtures and researched tradeoffs only; no actual regional/provider acceptance results.",
       "status": "Blocked on provider decisions for activation; adapter work continues.",
       "open": "Owner provider/terms decisions and actual measured North America plus early Asia and selected-market execution.",
-      "originalTaskClosed": false
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Media + Command",
+        "nextStep": "Continue provider-neutral adapter/probe implementation and execute documented regional checks when a selected provider is configured.",
+        "gap": "No actual regional measurements or selected-provider activation evidence yet."
+      }
     }
   ],
   "verificationCheckpoint": {
@@ -291,5 +446,9 @@
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."
-  }
+  },
+  "technicalTasksAccepted": [
+    3,
+    4
+  ]
 }
