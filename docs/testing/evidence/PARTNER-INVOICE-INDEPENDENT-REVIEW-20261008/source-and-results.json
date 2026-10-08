@@ -1,0 +1,55 @@
+{
+  "reviewedAt": "2026-10-08T09:57:18.983875+00:00",
+  "targets": {
+    "partner": {
+      "baseCommit": "468bc6f5ee4d3128fa8627c1f433de6c197379da",
+      "files": {
+        "app/api/studio/partner-messages/[messageId]/route.ts": {
+          "blob": "9c454196462e83dbf598eed19f1297d569267110",
+          "sha256": "e0a41129228122bb6137cc3c54c1f3bdf5ee2e78dbbe84c39da4f18629a6ba67",
+          "workingTreeDiffersFromHead": true
+        },
+        "tests/partner-mutation-integrity.test.mjs": {
+          "blob": "a4d6bb2366aae307354cdcd79cec6d76727782f4",
+          "sha256": "4a0a194d0e8ce560fc6218530e81e21f13ad3c3575d024440b76eb2cda5f84d1",
+          "workingTreeDiffersFromHead": true
+        }
+      }
+    },
+    "invoice": {
+      "baseCommit": "2a8f7ca68d8ef1dda9306b605a14e308f752f047",
+      "files": {
+        "lib/server/odoo-merchandise-native.ts": {
+          "blob": "94235bbaeb53057b1dcdf934e001ecfc060df365",
+          "sha256": "9ab5f9b910d416ef7c6ab89127156e2b28e84eaae6dcdfdf51e3a0f3dd6301d2",
+          "workingTreeDiffersFromHead": false
+        },
+        "lib/server/merchandise-commerce.ts": {
+          "blob": "5dd7fb107c6d2a3347712e38d436c6729f7e4159",
+          "sha256": "3e0eff367dcd5edf124706c1bbcb8349f7589b7d6edcbafae6acdcc249aa5a48",
+          "workingTreeDiffersFromHead": false
+        },
+        "app/api/account/merchandise/orders/[orderId]/invoice/route.ts": {
+          "blob": "391c63631de059975a7419acb7f93fd8e9a722d4",
+          "sha256": "e4305ce02ad9d35021752cdfcc563bc5fde4def5f752f7396479447fadac3ec4",
+          "workingTreeDiffersFromHead": false
+        },
+        "tests/merchandise-invoice.test.mjs": {
+          "blob": "e5fc809fb661bead7c01ceaf8e1e143f8e6f91f3",
+          "sha256": "1ac662334011007f2b2d53a50aae05bae77cfb1eeca7d517a9c34fc75a697dbd",
+          "workingTreeDiffersFromHead": false
+        }
+      }
+    }
+  },
+  "results": {
+    "partner": {
+      "passed": 16,
+      "failed": 0
+    },
+    "invoice": {
+      "passed": 31,
+      "failed": 0
+    }
+  }
+}
