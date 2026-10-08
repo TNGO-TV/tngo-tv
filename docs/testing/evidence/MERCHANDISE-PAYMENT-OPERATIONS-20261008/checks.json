@@ -1,0 +1,21 @@
+{
+  "focused": {
+    "pass": 17,
+    "fail": 0
+  },
+  "localD1Checks": 8,
+  "finalTypes": "pass",
+  "finalFocusedLint": "pass",
+  "canonicalBeforeFinalAccessors": {
+    "types": "pass",
+    "lint": "pass",
+    "build": "pass",
+    "pass": 2723,
+    "skip": 23,
+    "fail": 1,
+    "failure": "combined-beta-migrations: migration index 66 registration pending Command-owned metadata"
+  },
+  "finalCanonical": "running; report separately",
+  "scope": "Synthetic native/provider effects; actual installed local D1; no production, native tenant or Stripe network access",
+  "integration": "Command owns migration registration/schema/rehearsal, shared order transitions, HTTP/UI and acceptance"
+}
