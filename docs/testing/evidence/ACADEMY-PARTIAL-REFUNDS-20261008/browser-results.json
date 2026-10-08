@@ -1,0 +1,35 @@
+{
+  "scope": "Actual billing server component, actual migrated database, actual Academy webhook/source/billing projection. Synthetic verified account and Stripe responses; unrelated header/subscription/invoice components omitted. External browser traffic blocked. No live writes.",
+  "checks": [
+    {
+      "width": 390,
+      "name": "partial",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "full",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "other-account",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "partial",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "full",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "other-account",
+      "passed": true
+    }
+  ]
+}

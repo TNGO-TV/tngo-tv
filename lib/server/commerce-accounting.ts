@@ -40,7 +40,7 @@ function parseInput(value: unknown): PrepareInput {
 }
 function financialState(source: NativeAcademyOrderSource) {
   return {
-    allocation: allocateGrossRevenue("course", source.amountMinor, source.nativePaymentStatus === "refunded" ? source.amountMinor : 0),
+    allocation: allocateGrossRevenue("course", source.amountMinor, source.refundedMinor ?? (source.nativePaymentStatus === "refunded" ? source.amountMinor : 0)),
     settlement: source.nativePaymentStatus === "disputed" ? "held" as const
       : source.nativePaymentStatus === "refunded" ? "refunded" as const : "unreleased" as const,
   };
@@ -109,6 +109,11 @@ export async function prepareCommerceAccounting(db: Database, value: unknown, ac
     return { receipt, replayed: true };
   };
   const previous = await replay(); if (previous) return previous;
+  const refundProof=await db.prepare(NATIVE_ACADEMY_ORDER_SOURCE_QUERY).bind(source.orderId)
+    .first<{refundEvidence:string;partialRefundCount:number}>();
+  if(!refundProof||(source.refundEvidenceSha256!==undefined
+      ?await sha256Hex(refundProof.refundEvidence)!==source.refundEvidenceSha256
+      :refundProof.partialRefundCount!==0))throw new CommerceError("ORDER_CHANGED",409);
   const receipt: AccountingPreparation = {
     schemaVersion: 1, id, organizationId: "org_tngo", companyId: 1, websiteId: 1,
     policyId: COMMERCIAL_POLICY_ID, source, ...financialState(source),
@@ -119,14 +124,14 @@ export async function prepareCommerceAccounting(db: Database, value: unknown, ac
   // payment/refund/dispute proof again in the same atomic batch as the receipt.
   const guard = `${ownerSql} AND EXISTS (SELECT 1 FROM (${NATIVE_ACADEMY_ORDER_SOURCE_QUERY}) current_source
     WHERE sourceVersion=? AND amountMinor=? AND accountUserId=? AND courseId=? AND createRequestSha256=?
-      AND nativePaymentStatus=? AND paidProof=1
+      AND nativePaymentStatus=? AND paidProof=1 AND refundEvidence=?
       AND strftime('%Y-%m-%dT%H:%M:%fZ',paidAt)=?
       AND strftime('%Y-%m-%dT%H:%M:%fZ',updatedAt)=?
       AND ((nativePaymentStatus='paid' AND refundedAt IS NULL AND disputedAt IS NULL)
         OR (nativePaymentStatus='refunded' AND refundProof=1 AND strftime('%Y-%m-%dT%H:%M:%fZ',refundedAt)=?)
         OR (nativePaymentStatus='disputed' AND disputeProof=1 AND refundedAt IS NULL AND strftime('%Y-%m-%dT%H:%M:%fZ',disputedAt)=?)))`;
   const args = [actor, source.orderId, source.sourceVersion, source.amountMinor, source.accountUserId, source.courseId,
-    source.createRequestSha256, source.nativePaymentStatus, source.paidAt, source.updatedAt, source.refundedAt, source.disputedAt];
+    source.createRequestSha256, source.nativePaymentStatus, refundProof.refundEvidence, source.paidAt, source.updatedAt, source.refundedAt, source.disputedAt];
   try {
     await db.batch([
       db.prepare(`INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json)

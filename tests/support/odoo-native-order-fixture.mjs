@@ -39,7 +39,7 @@ export async function createNativeOrderFixture(t) {
   const cryptoHelpers = await load('lib/server/crypto.ts');
   const sourceModule = await load('lib/server/odoo-academy-order-source.ts', cryptoHelpers);
   const source = sourceModule.createCommittedAcademyOrderSource({ db });
-  let object;
+  const objects = new Map();
   let sequence = 0;
   const webhook = await load('app/api/webhooks/stripe-academy/route.ts', {
     ...cryptoHelpers,
@@ -49,8 +49,9 @@ export async function createNativeOrderFixture(t) {
     requireStripeTestWebhookSecret: () => 'local-only',
     verifyStripeTestWebhook: async () => true,
     retrieveStripeTestObject: async path => {
-      assert.equal(path.split('/').at(-1), object.id);
-      return object;
+      const object = objects.get(path.split('/').at(-1));
+      assert.ok(object, 'Unknown provider object');
+      return structuredClone(object);
     },
     StripeAcademyError: class StripeAcademyError extends Error {},
   });
@@ -79,17 +80,17 @@ export async function createNativeOrderFixture(t) {
     }
     return order(id);
   }
-  async function dispatch(type, providerObject) {
-    object = providerObject;
+  async function dispatch(type, providerObject, expectedStatus = 'applied') {
+    objects.set(providerObject.id, structuredClone(providerObject));
     const eventId = `evt_fixture${++sequence}`;
     const response = await webhook.POST(new Request('https://fixture.test/api/webhooks/stripe-academy', {
       method: 'POST', headers: { 'stripe-signature': 'fixture', 'content-type': 'application/json' },
       body: JSON.stringify({ object: 'event', id: eventId, type, livemode: false,
-        created: Math.floor(Date.now() / 1000), data: { object: { id: object.id } } }),
+        created: Math.floor(Date.now() / 1000), data: { object: { id: providerObject.id } } }),
     }));
     const receipt = await response.json();
     assert.equal(response.status, 200, JSON.stringify(receipt));
-    assert.equal(receipt.status, 'applied', JSON.stringify(receipt));
+    assert.equal(receipt.status, expectedStatus, JSON.stringify(receipt));
     return receipt;
   }
   async function pay(id) {
@@ -101,12 +102,12 @@ export async function createNativeOrderFixture(t) {
       amount_total: row.price_minor, currency: 'usd', payment_intent: `pi_fixture${++sequence}`,
     });
   }
-  async function refund(id) {
+  async function refund(id, amount, refundId, expectedStatus = 'applied') {
     const row = order(id);
     return dispatch('refund.created', {
-      id: `re_fixture${++sequence}`, object: 'refund', livemode: false, status: 'succeeded',
-      amount: row.price_minor, currency: 'usd', payment_intent: row.stripe_payment_intent_id,
-    });
+      id: refundId ?? `re_fixture${++sequence}`, object: 'refund', status: 'succeeded',
+      amount: amount ?? row.price_minor, currency: 'usd', payment_intent: row.stripe_payment_intent_id,
+    }, expectedStatus);
   }
   async function dispute(id, status = 'needs_response') {
     const row = order(id);
