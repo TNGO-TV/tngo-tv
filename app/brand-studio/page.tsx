@@ -900,7 +900,7 @@ export default function BrandStudioPage() {
         {activeArea === "submissions" && selectedSlug && <CreatorSubmissions key={selectedSlug} channelSlug={selectedSlug} media={data.media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} openContent={() => selectArea("content")} />}
 
         {activeArea === "appearance" && <div className="bsArea" id="appearance">
-        {(selectedChannelType === "manufacturer" || selectedChannelType === "creator") && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} profileKind={selectedChannelType === "creator" ? "creator" : "brand"} identityVerified={selectedIsVerified} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}
+        {(selectedChannelType === "manufacturer" || selectedChannelType === "creator" || selectedChannelType === "business") && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} profileKind={selectedChannelType === "business" ? "business" : selectedChannelType === "creator" ? "creator" : "brand"} identityVerified={selectedIsVerified} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}
         <ChannelAppearance channelSlug={selectedSlug} canEdit={canEdit} isOwner={Boolean(session.isOwner)} />
 
         <section className="bsTwoColumn" id="profiles">

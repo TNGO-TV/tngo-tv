@@ -15,6 +15,7 @@ const additions = [
   '0046_creator_submissions', '0047_academy_lesson_notes',
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
   '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
+  '0053_creator_subscription_lifecycle', '0054_business_public_profiles',
 ];
 const newTables = [
   'newsletterPreferences', 'newsletterPreferenceReceipts',
@@ -22,6 +23,7 @@ const newTables = [
   'creatorSubmissions', 'creatorSubmissionRevisions', 'creatorSubmissionEvents',
   'academyLessonNotes', 'academyLessonResume', 'academyOdooLinks',
   'mediaOriginalUploads', 'mediaOriginalParts', 'mediaOriginalReceipts', 'mediaOriginalDeliveries', 'brandCapabilities',
+  'creatorSubscriptions', 'creatorSubscriptionInvoices', 'creatorSubscriptionEvents', 'creatorSubscriptionCommands',
 ];
 const canonical = value => value.toLowerCase().replace(/["`]/g, '')
   .replace(/\b[a-z_][a-z_0-9]*\.(?=[a-z_])/g, '').replace(/\s+/g, '');
@@ -219,7 +221,7 @@ export async function rehearseCombinedBetaMigrations() {
   assert.deepEqual(journal.entries.map(entry => entry.idx), numbered.map((_, index) => index), 'Migration indexes must be unique and contiguous');
   assert.deepEqual(journal.entries.map(entry => `${entry.tag}.sql`), numbered, 'Journal order must match numbered files exactly');
   assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
-  assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers the combined Beta migrations through 0049');
+  assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers every registered combined Beta migration');
   const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));
   const fresh = new DatabaseSync(':memory:'), upgrade = new DatabaseSync(':memory:');
   try {
@@ -235,7 +237,8 @@ export async function rehearseCombinedBetaMigrations() {
     assert.deepEqual(definitions(upgrade), definitions(fresh), 'Fresh and populated upgrade definitions must match');
     for (const name of ['newsletter_preferences', 'newsletter_preference_receipts', 'creator_submissions', 'creator_submission_revisions',
       'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations',
-      'media_original_uploads', 'media_original_parts', 'media_original_receipts', 'media_original_deliveries', 'brand_capabilities']) {
+      'media_original_uploads', 'media_original_parts', 'media_original_receipts', 'media_original_deliveries', 'brand_capabilities',
+      'creator_subscriptions', 'creator_subscription_invoices', 'creator_subscription_events', 'creator_subscription_commands']) {
       assert.equal(upgrade.prepare(`SELECT count(*) AS n FROM ${name}`).get().n, 0, `${name}: migration must not fabricate subscriptions, attachments, notes or review receipts`);
     }
     assert.equal(upgrade.prepare("SELECT count(*) AS n FROM tngo_enquiry_routing WHERE enquiry_id='migration_manufacturer_enquiry'").get().n, 0,

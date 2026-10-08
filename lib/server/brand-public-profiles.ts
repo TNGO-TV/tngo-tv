@@ -2,7 +2,7 @@ import { CHANNEL_ARTWORK_SPECS } from "../domain/channel-studio";
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement, type BrandStudioRole } from "./brand-studio";
 export const PUBLIC_BRAND_ARTWORK_SLOTS = ["channel_hero", "channel_hero_mobile", "logo_on_light", "logo_on_dark", "compact_mark"] as const;
-export type PublicProfileKind = "manufacturer" | "creator";
+export type PublicProfileKind = "manufacturer" | "creator" | "business";
 const requiredSlots = CHANNEL_ARTWORK_SPECS.filter(spec => spec.required).map(spec => spec.slot);
 type Recipient = {
   id: string;
@@ -14,6 +14,7 @@ type Draft = {
   websiteUrl?: string;
   updates?: Array<{ title: string; description: string; url: string; kind: string }>;
   userExperienceVideoIds?: string[];
+  services?: Array<{ title: string; description: string; url: string }>;
   officialContactUrl: string;
   recipients: Recipient[];
 };
@@ -71,11 +72,11 @@ function text(value: unknown, min: number, max: number) {
 export function validateBrandProfileDraft(input: unknown, kind: PublicProfileKind = "manufacturer"): Draft {
   if (!input || typeof input !== "object" || Array.isArray(input))
     fail("PROFILE_INVALID", "Send profile details.", 400);
-  if (kind !== "manufacturer" && kind !== "creator") fail("PROFILE_KIND_INVALID", "Unsupported public profile.", 400);
+  if (kind !== "manufacturer" && kind !== "creator" && kind !== "business") fail("PROFILE_KIND_INVALID", "Unsupported public profile.", 400);
   const body = input as Record<string, unknown>;
-  if (kind === "creator" && body.userExperienceVideoIds !== undefined && (!Array.isArray(body.userExperienceVideoIds) || body.userExperienceVideoIds.length > 0)) fail("PROFILE_EXPERIENCES_INVALID", "Customer video selections belong to Brand profiles.", 400);
+  if (kind !== "manufacturer" && body.userExperienceVideoIds !== undefined && (!Array.isArray(body.userExperienceVideoIds) || body.userExperienceVideoIds.length > 0)) fail("PROFILE_EXPERIENCES_INVALID", "Customer video selections belong to Brand profiles.", 400);
   const description = text(body.description, 1, 600);
-  const officialContactUrl = text(body.officialContactUrl ?? (kind === "creator" ? "" : undefined), kind === "creator" ? 0 : 1, 2000);
+  const officialContactUrl = text(body.officialContactUrl ?? (kind !== "manufacturer" ? "" : undefined), kind !== "manufacturer" ? 0 : 1, 2000);
   if (officialContactUrl) try {
     const url = new URL(officialContactUrl);
     if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes("."))
@@ -84,8 +85,8 @@ export function validateBrandProfileDraft(input: unknown, kind: PublicProfileKin
   catch {
     fail("PROFILE_URL_INVALID", "Enter an HTTPS contact URL without credentials.", 400);
   }
-  const recipientInput = body.recipients ?? (kind === "creator" ? [] : undefined);
-  if (!Array.isArray(recipientInput) || recipientInput.length < (kind === "creator" ? 0 : 1) || recipientInput.length > 10)
+  const recipientInput = body.recipients ?? (kind !== "manufacturer" ? [] : undefined);
+  if (!Array.isArray(recipientInput) || recipientInput.length < (kind !== "manufacturer" ? 0 : 1) || recipientInput.length > 10)
     fail("PROFILE_RECIPIENTS_INVALID", "Enter one to ten contact routes.", 400);
   const recipients = recipientInput.map((item: unknown) => {
     if (!item || typeof item !== "object")
@@ -111,6 +112,17 @@ export function validateBrandProfileDraft(input: unknown, kind: PublicProfileKin
     return result;
   };
   const websiteUrl = body.websiteUrl ? secureUrl(body.websiteUrl) : undefined;
+  if (body.services !== undefined && (kind !== "business" || !Array.isArray(body.services) || body.services.length > 12))
+    fail("PROFILE_SERVICES_INVALID", "Use up to twelve products or services on a Business profile.", 400);
+  const services = (body.services as unknown[] | undefined)?.map(item => {
+    if (!item || typeof item !== "object" || Array.isArray(item))
+      fail("PROFILE_SERVICES_INVALID", "Enter valid product or service details.", 400);
+    const service = item as Record<string, unknown>;
+    if (Object.keys(service).some(key => !["title", "description", "url"].includes(key)))
+      fail("PROFILE_SERVICES_INVALID", "Use the product or service title, description and destination.", 400);
+    return { title: text(service.title, 1, 100), description: text(service.description, 1, 600), url: secureUrl(service.url) };
+  });
+
   if (body.updates !== undefined && (!Array.isArray(body.updates) || body.updates.length > 3)) fail("PROFILE_UPDATES_INVALID", "Use up to three updates.", 400);
   const updates = (body.updates as unknown[] | undefined)?.map(item => {
     if (!item || typeof item !== "object") fail("PROFILE_UPDATES_INVALID", "Enter valid update details.", 400);
@@ -120,7 +132,7 @@ export function validateBrandProfileDraft(input: unknown, kind: PublicProfileKin
   if (body.userExperienceVideoIds !== undefined && (!Array.isArray(body.userExperienceVideoIds) || body.userExperienceVideoIds.length > 3 || body.userExperienceVideoIds.some(id => typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) || new Set(body.userExperienceVideoIds).size !== body.userExperienceVideoIds.length)) fail("PROFILE_EXPERIENCES_INVALID", "Select up to three different customer videos.", 400);
   return {
     description, officialContactUrl, recipients,
-    ...(websiteUrl ? { websiteUrl } : {}), ...(updates ? { updates } : {}),
+    ...(websiteUrl ? { websiteUrl } : {}), ...(updates ? { updates } : {}), ...(services ? { services } : {}),
     ...(body.userExperienceVideoIds ? { userExperienceVideoIds: body.userExperienceVideoIds as string[] } : {}),
   };
 }
@@ -130,7 +142,7 @@ function version(input: unknown) {
   return Number(input);
 }
 async function channelBy(field: "id" | "slug", value: string, kind: PublicProfileKind = "manufacturer") {
-  if (kind !== "manufacturer" && kind !== "creator") return null;
+  if (kind !== "manufacturer" && kind !== "creator" && kind !== "business") return null;
   return getD1().prepare(`SELECT c.id,c.slug,c.name,c.version,c.verification_status AS verificationStatus,c.publishing_status AS publishingStatus FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.organization_id='org_tngo' AND c.channel_type=? AND w.status='active' AND c.${field}=? LIMIT 1`).bind(kind, value).first<Channel>();
 }
 async function profile(channelId: string) {
@@ -160,7 +172,7 @@ function readyArtwork(artwork: Artwork[]) {
 export async function getBrandPublicProfile(channelId: string, kind: PublicProfileKind = "manufacturer") {
   const channel = await channelBy("id", channelId, kind);
   if (!channel)
-    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
+    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "business" ? "Business workspace not found." : kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
   const [row, refs] = await Promise.all([profile(channelId), identities(channelId)]);
   return {
     channel, version: row?.version ?? 0, status: row?.status ?? "draft", draft: row ? JSON.parse(row.draftJson) as Draft : {
@@ -177,7 +189,7 @@ export async function saveBrandPublicProfile(channelId: string, actor: string, r
   const expected = version(input.expectedVersion);
   const draft = validateBrandProfileDraft(input, kind);
   if (!await channelBy("id", channelId, kind))
-    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
+    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "business" ? "Business workspace not found." : kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
   const db = getD1(), now = new Date().toISOString(), draftJson = JSON.stringify(draft);
   const activeScope = "EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.id=? AND c.organization_id='org_tngo' AND c.channel_type=? AND w.status='active')";
   const write = expected === 0 ? db.prepare(`INSERT INTO channel_public_profiles(channel_id,organization_id,draft_json,status,version,updated_by,created_at,updated_at) SELECT ?,'org_tngo',?,'draft',1,?,?,? WHERE ${activeScope} ON CONFLICT(channel_id) DO NOTHING`).bind(channelId, draftJson, actor, now, now, channelId, kind) : db.prepare(`UPDATE channel_public_profiles SET draft_json=?,version=version+1,updated_by=?,updated_at=? WHERE organization_id='org_tngo' AND channel_id=? AND version=? AND ${activeScope}`).bind(draftJson, actor, now, channelId, expected, channelId, kind);
@@ -204,12 +216,12 @@ export async function reviewBrandPublicProfile(slug: string, actor: string, requ
     fail("PROFILE_ACTION_INVALID", "Choose publish or withdraw.", 400);
   const channel = await channelBy("slug", slug, kind);
   if (!channel)
-    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
+    fail("PROFILE_CHANNEL_NOT_FOUND", kind === "business" ? "Business workspace not found." : kind === "creator" ? "Creator workspace not found." : "Manufacturer workspace not found.", 404);
   const row = await profile(channel.id);
   if (!row || row.version !== expected)
     fail("PROFILE_VERSION_CONFLICT", "The profile changed. Refresh before reviewing.");
-  if (kind === "creator" && input.action === "publish" && channel.verificationStatus !== "verified")
-    fail("PROFILE_IDENTITY_APPROVAL_REQUIRED", "Verify the Creator identity before reviewing this public profile.");
+  if (kind !== "manufacturer" && input.action === "publish" && channel.verificationStatus !== "verified")
+    fail("PROFILE_IDENTITY_APPROVAL_REQUIRED", "Complete identity review before reviewing this public profile.");
   const refs = await identities(channel.id);
   const draft = validateBrandProfileDraft(JSON.parse(row.draftJson), kind);
   const existingDisclosure = refs.disclosures.find(d => d.kind === "official_channel_authorship");
@@ -232,11 +244,11 @@ export async function reviewBrandPublicProfile(slug: string, actor: string, requ
   const db = getD1(), now = new Date().toISOString(), token = crypto.randomUUID(), published = input.action === "publish";
   // Recheck every reviewed identity inside the same write transaction, not only at preflight.
   const guards: string[] = [], binds: Array<string | number> = [];
-  if (kind === "creator") {
+  if (kind !== "manufacturer") {
     guards.push("EXISTS(SELECT 1 FROM channels WHERE organization_id='org_tngo' AND id=? AND verification_status='verified')");
     binds.push(channel.id);
   }
-  const ownerGuard = kind === "creator" ? " AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))" : "";
+  const ownerGuard = kind !== "manufacturer" ? " AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))" : "";
   for (const a of refs.artwork) {
     guards.push("EXISTS(SELECT 1 FROM channel_artwork_assets a JOIN media_assets m ON m.id=a.asset_id AND m.organization_id=a.organization_id WHERE a.organization_id='org_tngo' AND a.channel_id=? AND a.id=? AND a.asset_id=? AND a.version=? AND a.status=? AND m.kind='channel_artwork' AND m.status='ready' AND m.archive_provider='r2_owned' AND m.storage_key IS NOT NULL)");
     binds.push(channel.id, a.id, a.assetId, a.version, a.status);
@@ -247,7 +259,7 @@ export async function reviewBrandPublicProfile(slug: string, actor: string, requ
   }
   guards.push("(SELECT COUNT(*) FROM channel_relationship_disclosures d WHERE organization_id='org_tngo' AND channel_id=? AND status='active' AND version=(SELECT MAX(n.version) FROM channel_relationship_disclosures n WHERE n.organization_id=d.organization_id AND n.channel_id=d.channel_id AND n.disclosure_kind=d.disclosure_kind))=?");
   binds.push(channel.id, refs.disclosures.length);
-  const write = db.prepare(`UPDATE channel_public_profiles SET status=?,published_json=?,publication_token=?,published_by=?,published_at=?,version=version+1,updated_by=?,updated_at=? WHERE organization_id='org_tngo' AND channel_id=? AND version=? AND EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.id=channel_public_profiles.channel_id AND c.organization_id='org_tngo' AND c.version=? AND c.channel_type=? AND w.status='active') ${ownerGuard} ${published ? "AND " + guards.join(" AND ") : ""}`).bind(published ? "published" : "withdrawn", published ? JSON.stringify(snapshot) : row.publishedJson, token, actor, now, actor, now, channel.id, expected, channel.version, kind, ...(kind === "creator" ? [actor] : []), ...(published ? binds : []));
+  const write = db.prepare(`UPDATE channel_public_profiles SET status=?,published_json=?,publication_token=?,published_by=?,published_at=?,version=version+1,updated_by=?,updated_at=? WHERE organization_id='org_tngo' AND channel_id=? AND version=? AND EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id WHERE c.id=channel_public_profiles.channel_id AND c.organization_id='org_tngo' AND c.version=? AND c.channel_type=? AND w.status='active') ${ownerGuard} ${published ? "AND " + guards.join(" AND ") : ""}`).bind(published ? "published" : "withdrawn", published ? JSON.stringify(snapshot) : row.publishedJson, token, actor, now, actor, now, channel.id, expected, channel.version, kind, ...(kind !== "manufacturer" ? [actor] : []), ...(published ? binds : []));
   const activate = db.prepare(`UPDATE channels SET verification_status=CASE WHEN ?=1 THEN 'verified' ELSE verification_status END,publishing_status=?,version=version+1,updated_at=? WHERE organization_id='org_tngo' AND id=? AND version=? AND EXISTS(SELECT 1 FROM channel_public_profiles WHERE channel_id=channels.id AND organization_id=channels.organization_id AND publication_token=? AND version=?)`).bind(published && kind === "manufacturer" ? 1 : 0, published ? "active" : "draft", now, channel.id, channel.version, token, expected + 1);
   const audit = await channelAuditStatement(db, {
     actor, actorRole: "owner", channelId: channel.id, request, action: published ? "channel_public_profile.published" : "channel_public_profile.withdrawn", entityType: "channel_public_profile", entityId: channel.id, payload: {
@@ -312,9 +324,9 @@ function projectPublishedBrand({ channel, snapshot }: {
 }, kind: PublicProfileKind = "manufacturer") {
   const art = (slot: string) => snapshot.artwork.find(a => a.slot === slot)!;
   const logoSlot = (slot: string) => snapshot.artwork.some(a => a.slot === slot) ? slot : "logo_on_light";
-  const url = (slot: string) => `/api/v1/${kind === "creator" ? "creator" : "brand"}-artwork/${encodeURIComponent(channel.slug)}/${slot}`;
+  const url = (slot: string) => `/api/v1/${kind === "business" ? "business" : kind === "creator" ? "creator" : "brand"}-artwork/${encodeURIComponent(channel.slug)}/${slot}`;
   return {
-    id: channel.id, slug: channel.slug, name: snapshot.name, description: snapshot.draft.description, websiteUrl: snapshot.draft.websiteUrl, updates: snapshot.draft.updates, userExperienceVideoIds: snapshot.draft.userExperienceVideoIds, verificationStatus: "verified" as const, publishingStatus: "active" as const, relationshipDisclosure: snapshot.disclosures.filter(d => d.kind !== "official_channel_authorship").map(d => d.text).join(" "), officialChannelDisclosure: snapshot.disclosures.find(d => d.kind === "official_channel_authorship")!.text, channelPath: `/${kind === "creator" ? "creators" : "brands"}/${channel.slug}`, hero: {
+    id: channel.id, slug: channel.slug, name: snapshot.name, description: snapshot.draft.description, websiteUrl: snapshot.draft.websiteUrl, updates: snapshot.draft.updates, ...(kind === "business" ? { services: snapshot.draft.services ?? [] } : {}), userExperienceVideoIds: snapshot.draft.userExperienceVideoIds, verificationStatus: "verified" as const, publishingStatus: "active" as const, relationshipDisclosure: snapshot.disclosures.filter(d => d.kind !== "official_channel_authorship").map(d => d.text).join(" "), officialChannelDisclosure: snapshot.disclosures.find(d => d.kind === "official_channel_authorship")!.text, channelPath: `/${kind === "business" ? "businesses" : kind === "creator" ? "creators" : "brands"}/${channel.slug}`, hero: {
       image: url("channel_hero"), mobileImage: url("channel_hero_mobile"), alt: art("channel_hero").alt, position: "center"
     }, logo: {
       hero: url("logo_on_light"), card: url("logo_on_light"), compact: url(logoSlot("compact_mark")), alt: art("logo_on_light").alt, surface: "light" as const

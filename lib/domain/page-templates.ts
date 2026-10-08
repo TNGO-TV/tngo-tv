@@ -67,6 +67,7 @@ export function pageTemplateWorkspaces(access: { brand: Principal | null; academ
   return PAGE_TEMPLATES.map(template => {
     const channels = (template.kind === "brand" ? brand.filter(c => c.channelType === "manufacturer")
       : template.kind === "creator" ? brand.filter(c => c.channelType === "creator")
+      : template.kind === "business" ? brand.filter(c => c.channelType === "business")
       : template.kind === "instructor" ? academy.filter(c => c.channelType === "instructor" || c.channelType === "platform")
       : []).map(channel => {
       const instructor = template.kind === "instructor";
@@ -84,7 +85,7 @@ export function pageTemplateWorkspaces(access: { brand: Principal | null; academ
       : [{ label: template.kind === "instructor" ? "Discuss teaching" : template.kind === "creator" ? "Discuss a creator channel" : "Discuss your business", href: `/enquire?intent=${template.kind === "instructor" ? "teaching" : template.kind === "creator" ? "creator" : "brand"}`, mode: "enquiry" }];
     return { template, channels, actions, note: template.kind === "personal"
       ? "Your profile is private. Your email, learning history and account details are not shown on public pages."
-      : template.kind === "business" ? "The business page structure is prepared. Business publication and commerce are not open yet."
+      : template.kind === "business" ? "Prepare your business details, products and service links in Channel Studio. Public pages require identity, artwork and owner review; commerce is separate."
       : template.kind === "instructor" ? "Manage courses in Course Studio. New workshop bookings and merchandise are not open yet."
       : template.kind === "creator" ? "Prepare your profile and submit your work in Channel Studio. Public profiles require identity and owner review; submitted films stay private until separately released."
       : "Channel identity and media use the existing approval process. Selecting a template does not publish content or change your plan." };

@@ -1,0 +1,26 @@
+{
+  "provenance": "VPS Chromium; actual Business editor and public component, APIs, membership guards, publication/identity services, migrated SQLite. Verified sign-in ingress and approved artwork pixels are synthetic fixtures. All external delivery blocked; no live identities or publication.",
+  "results": [
+    {
+      "name": "Business draft saves real services and keeps its public page unavailable",
+      "passed": true
+    },
+    {
+      "name": "Owner explicitly verifies identity then reviews and publishes the saved Business page",
+      "passed": true
+    },
+    {
+      "name": "Public Business components fit desktop and mobile without private identity evidence",
+      "passed": true
+    },
+    {
+      "name": "Revoked identity removes the public page and re-verification alone cannot republish it",
+      "passed": true
+    },
+    {
+      "name": "Revoked account cannot read the Business draft through actual workspace authorization",
+      "passed": true
+    }
+  ],
+  "browserErrors": []
+}

@@ -95,7 +95,7 @@ export async function POST(request: Request) {
     return inputError("CHANNEL_DESCRIPTION_INVALID", "Keep the channel description under 600 characters.");
   }
   if (!channelTypes.has(channelType)) {
-    return inputError("CHANNEL_TYPE_INVALID", "Choose Brand, Creator, Range or Instructor.");
+    return inputError("CHANNEL_TYPE_INVALID", "Choose Brand, Creator, Range, Instructor or Business.");
   }
 
   const db = getD1();
