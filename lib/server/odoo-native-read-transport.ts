@@ -5,11 +5,11 @@ const ORIGIN="https://tngo-tv.odoo.com";
 const MAX_BYTES=262144;
 const FIELDS:Record<string,readonly string[]>={
  website:["id","company_id"],
- "appointment.type":["id","active","website_id","schedule_based_on","staff_user_ids","resource_ids","has_payment_step","write_date"],
+ "appointment.type":["id","active","website_id","schedule_based_on","staff_user_ids","resource_ids","has_payment_step","write_date","website_published","manage_capacity"],
  "calendar.event":["id","active","appointment_type_id","appointment_booker_id","appointment_status","start","stop","booking_line_ids","write_date"],
  "appointment.booking.line":["id","calendar_event_id","appointment_type_id","appointment_user_id","appointment_resource_id","capacity_reserved"],
  "res.users":["id","active","company_id"],
- "appointment.resource":["id","active","company_id"],
+ "appointment.resource":["id","active","company_id","capacity"],
  "res.partner":["id","active","company_id"],
  "product.product":["id","company_id"],
  "res.currency":["id","name","rounding","decimal_places"],

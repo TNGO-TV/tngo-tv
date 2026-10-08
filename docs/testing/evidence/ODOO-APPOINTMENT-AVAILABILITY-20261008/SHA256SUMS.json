@@ -1,0 +1,11 @@
+{
+  "CHECKPOINT.md": "5a9ae041e949b7d1c0b88459400de777fc0e8432050152b6cacd883720c0ff35",
+  "build.log.gz": "2d2e05668960d0405364b6a4867e7ee9c78999582c1e6fb2894d309dfd8dc1f6",
+  "focused-tests.log.gz": "4028802432bb662edaefc516e1f9b1e94b32661eeedf25b4b1b83e173d7b6595",
+  "lint.log.gz": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+  "native-cancellation-field-contracts.json": "c393f5f1982479adad7a0d429b3bde0e44a9d085fcf7ff66b6a54da6c8c6f5d3",
+  "native-client-contract.json": "9098cc8ee2807bd647ca1a0c76f7b6585969b0b8919a82645a30f67848c8b7dc",
+  "native-method-audit.json": "68bf7ce2141307d89c9d0e8f683d02905ec49d0c7c806f76ff294ac2a7830bd8",
+  "typecheck.log.gz": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+  "verification.json": "5a729b5e57d2937269d3487ea99ab5825477ee20badbb3201ce5e1f8e4ff4c3d"
+}
