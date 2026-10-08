@@ -1,0 +1,15 @@
+{
+  "path": "/home/ammosync/.tngo-odoo/backups/commerce-recurring-runtime-20261008T202643Z/CHECKPOINT-RECEIPT.json",
+  "sha256": "595f31bd199896474707223fc3a2ceef53108c8edd4df8876a0f9a4e158fe975",
+  "sourceHead": "08f26f33208e241272149e97a734a8bb83a50007",
+  "filesCompared": 2737,
+  "canonical": {
+    "types": "pass",
+    "lint": "pass",
+    "build": "pass",
+    "tests": 2836,
+    "pass": 2813,
+    "skip": 23,
+    "fail": 0
+  }
+}
