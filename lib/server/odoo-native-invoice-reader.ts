@@ -51,7 +51,7 @@ export function createNativeCreatorInvoiceReader(options:{
    ||m.schemaVersion!==1||m.organizationId!=="org_tngo"||m.companyId!==1||m.websiteId!==1||m.mode!=="test"||m.currency!=="USD"
    ||m.invoiceId!==source.invoiceId||m.accountUserId!==source.accountUserId||m.subscriptionId!==source.subscriptionId
    ||![m.nativeInvoiceId,m.partnerId,m.productId,m.currencyId,m.revision].every(positive)
-   ||!Array.isArray(m.creditNoteIds)||m.creditNoteIds.length>20||m.creditNoteIds.some(id=>!positive(id)||id===m.nativeInvoiceId)
+   ||!Array.isArray(m.creditNoteIds)||m.creditNoteIds.length>64||m.creditNoteIds.some(id=>!positive(id)||id===m.nativeInvoiceId)
    ||new Set(m.creditNoteIds).size!==m.creditNoteIds.length)throw new CommerceError("NATIVE_INVOICE_MAPPING_INVALID",503);
   const reads:{request:NativeInvoiceRead;value:unknown}[]=[];
   async function read(model:NativeInvoiceRead["model"],id:number,fields:string[]){

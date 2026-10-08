@@ -16,3 +16,5 @@ npx eslint lib/server/odoo-binary-value.ts lib/server/creator-invoice-document-r
 npm run build
 
 The first helper extraction test attempt exposed a missing fixture dependency injection; after loading the actual helper, all tests passed. The first typecheck exposed a widened Uint8Array generic; the explicit ArrayBuffer return type corrected the response/checksum contract. Final evidence is from the corrected source hashes in checks.json.
+
+The historical generated browser bundle is preserved as `browser/fixture.js.snapshot.txt` (SHA256 `93cfe00b3876dbf55995bf7fde27d6bd4fde5da11c39a5cdcbbe4df0fa93913a`). The acceptance runner rebuilds `fixture.js` from application source before serving it; it does not use this archived bundle as an input. The extension change preserves exact evidence bytes and prevents archived bundled React internals entering repository lint. Existing screenshots/results and original run command remain unchanged.
