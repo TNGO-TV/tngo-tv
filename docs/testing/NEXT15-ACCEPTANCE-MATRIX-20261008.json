@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-10-08T12:04:16.620994+00:00",
-  "note": "Canonical isolated technical acceptance:5/15 (shared template controls2, Brand3, Creator4, Business6, Personal7). All original criteria are retained; social/UI/artwork reopenings are resolved by implemented and verified corrections. Production/provider activation remains separate.",
+  "updatedAt": "2026-10-08T12:15:37.828570+00:00",
+  "note": "Canonical isolated technical acceptance:6/15 (shared controls2, Brand3, Creator4, Business6, Personal7 and Instructor accounting11). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
     "reserved": {
@@ -646,16 +646,16 @@
         "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
         "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass."
       ],
-      "currentIncrement": "Authoritative Academy, Creator subscription, merchandise and advertising18%gross accounting integrated. Native paid-booking allocation remains in0061.",
+      "currentIncrement": "Academy, Creator subscription, merchandise, advertising and native paid-booking18% gross accounting integrated; actual Academy partial-refund gap remains.",
       "evidence": "lib/domain/commerce-policy.ts; owner commerce API/service candidate. Commerce0d3ac731 integrated as00765da; combined verification receipt in evidence/NEXT15-20261008.",
       "checks": "Policy/conservation/replay, native merchandise incomplete-refund protection and Creator subscription/refund/dispute tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; foundation and selected adapters implemented.",
-      "open": "Paid-booking revenue/refund/dispute evidence and final all-stream reconciliation remain incomplete.",
+      "open": "Academy successful partial refunds are still ignored by the actual webhook/source; full all-stream reconciliation remains incomplete. Paid-booking accounting is integrated and verified.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Integrate0061verified native booking allocations with unchanged18%gross policy.",
-        "gap": "Paid-booking revenue/refund/dispute evidence and final all-stream reconciliation remain incomplete."
+        "nextStep": "Implement exact Academy cumulative partial-refund evidence and allocation/reconciliation; verify all actual revenue adapters.",
+        "gap": "Academy successful partial refunds are still ignored by the actual webhook/source; full all-stream reconciliation remains incomplete. Paid-booking accounting is integrated and verified."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -692,19 +692,67 @@
         "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
         "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested."
       ],
-      "currentIncrement": "0056 native booking observations and immutable provider-measured quantities integrated; corrections preserve evidence and replace current totals; zero monthly fee and null data tariff retained.",
-      "evidence": "commerce-policy.ts and accounting candidate. Commerce0d3ac731 integrated as00765da; combined verification receipt in evidence/NEXT15-20261008.",
-      "checks": "Booking26 focused/6 browser checks and exact unpriced usage. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Observed bookings and unpriced data implemented and tested; paid-source allocation/reconciliation incomplete.",
-      "open": "Native paid-booking source and verified revenue/refund reconciliation. No charge or deduction inferred from unpaid/unlinked records; person verification is separate.",
-      "originalTaskClosed": false,
+      "currentIncrement": "Native paid booking/refund/dispute allocations and existing immutable measured usage integrated; zero monthly fee and explicit null data tariff verified.",
+      "evidence": "docs/testing/evidence/BOOKING-PAYMENT-INDEPENDENT-20261008/frozen-acceptance.json; docs/testing/evidence/BOOKING-PAYMENTS-20261008/README.md",
+      "checks": "Combined bda1095:1893 passed,10 skipped,0 failed; typecheck/lint/build pass;62 migrations preserve96 tables/37 fixture rows. Independent73 focused,12 additional probes and11 actual component/API browser journeys pass.",
+      "status": "Accepted against every unchanged original technical criterion.",
+      "open": "No remaining original technical criterion failure; preserve zero monthly fee and unset data tariff.",
+      "originalTaskClosed": true,
       "remainingWork": {
-        "owner": "Commerce",
-        "nextStep": "Bind a verified paid native booking/refund to gross allocation and existing immutable measured usage.",
-        "gap": "Paid booking source/reconciliation incomplete; tariff intentionally null."
+        "owner": "Commerce + Command",
+        "gap": "None in original technical criteria.",
+        "nextStep": "Preserve accepted accounting/data behavior while continuing separate native booking and runtime tasks."
       },
-      "technicalStatus": "open",
-      "technicalTaskAccepted": false
+      "technicalStatus": "accepted",
+      "technicalTaskAccepted": true,
+      "criterionDecisions": [
+        {
+          "criterion": "Instructor has zero monthly fee;18%gross deduction applies under the approved policy.",
+          "answer": "YES",
+          "reason": "The existing policy retains zero Instructor monthly fee and applies integer minor-unit 18% to verified full native gross before provider fees. Exact native booking/order/invoice/payment and independent Stripe test proof now feed immutable scoped financial allocations. Paid/refunded/disputed UI projection matches the ledger.",
+          "failedFunctions": [],
+          "accepted": true
+        },
+        {
+          "criterion": "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
+          "answer": "YES",
+          "reason": "Existing 0056 booking-linked measured data revisions retain source identity, byte counts and exact current booking/account/instructor scope. 0061 pairs durable financial observations with immutable identity and atomic audit/outbox; duplicate/concurrent/lost-acknowledgement retries converge. Independent retarget/revocation/missing-receipt probes reject without financial effects.",
+          "failedFunctions": [],
+          "accepted": true
+        },
+        {
+          "criterion": "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested.",
+          "answer": "YES",
+          "reason": "Null tariff and null amount remain explicit unpriced usage, including paid and cancelled bookings; no fabricated data charge appears. Partial/full refunds, dispute open/clear/reopen, native/Stripe reconciliation and cancellation without inferred refund pass actual-handler and browser checks.",
+          "failedFunctions": [],
+          "accepted": true
+        }
+      ],
+      "acceptanceDecision": {
+        "recordedAt": "2026-10-08T12:15:37.828570+00:00",
+        "integratedRevision": "bda10951ef03888f97ca155a1956394c4d491b23",
+        "report": "docs/testing/evidence/BOOKING-PAYMENT-INDEPENDENT-20261008/frozen-acceptance.json",
+        "criteria": [
+          {
+            "criterion": "Instructor has zero monthly fee;18%gross deduction applies under the approved policy.",
+            "answer": "YES",
+            "reason": "The existing policy retains zero Instructor monthly fee and applies integer minor-unit 18% to verified full native gross before provider fees. Exact native booking/order/invoice/payment and independent Stripe test proof now feed immutable scoped financial allocations. Paid/refunded/disputed UI projection matches the ledger.",
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
+            "answer": "YES",
+            "reason": "Existing 0056 booking-linked measured data revisions retain source identity, byte counts and exact current booking/account/instructor scope. 0061 pairs durable financial observations with immutable identity and atomic audit/outbox; duplicate/concurrent/lost-acknowledgement retries converge. Independent retarget/revocation/missing-receipt probes reject without financial effects.",
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested.",
+            "answer": "YES",
+            "reason": "Null tariff and null amount remain explicit unpriced usage, including paid and cancelled bookings; no fabricated data charge appears. Partial/full refunds, dispute open/clear/reopen, native/Stripe reconciliation and cancellation without inferred refund pass actual-handler and browser checks.",
+            "failedFunctions": []
+          }
+        ]
+      }
     },
     {
       "id": 12,
@@ -845,7 +893,15 @@
       "Tasks1/9/11/14/15 remaining original feature criteria remain open"
     ],
     "releaseAccepted": false,
-    "evidence": "docs/testing/evidence/INVOICE-ADVERTISING-RESELECTION-COMBINED-20261008"
+    "evidence": "docs/testing/evidence/INVOICE-ADVERTISING-RESELECTION-COMBINED-20261008",
+    "bookingPayments": {
+      "source": "bda10951ef03888f97ca155a1956394c4d491b23",
+      "passed": 1893,
+      "skipped": 10,
+      "failed": 0,
+      "migrations": 62,
+      "report": "docs/testing/evidence/BOOKING-COMBINED-20261008/README.md"
+    }
   },
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
@@ -856,10 +912,11 @@
     3,
     4,
     6,
-    7
+    7,
+    11
   ],
   "technicalAcceptanceDefinition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
   "technicalTasksReopened": [],
-  "technicalAcceptedCount": 5,
+  "technicalAcceptedCount": 6,
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }

@@ -33,7 +33,7 @@ Continue native read adapters, protected bridge composition, customer journeys, 
 - Retain Online and explicitly assess a native checkout transaction owner against the same customer experience and ownership requirements.
 - Separately assess a compatible Odoo 20 development host for the custom Python addon, with licensing/version/hosting implications established before any migration or purchase.
 
-No plan, host, access, credential, live financial action or production deployment was changed. No new permission request is needed for the ongoing independent build. Original technical acceptance remains 5/15; Academy homepage/category redesign remains on hold.
+No plan, host, access, credential, live financial action or production deployment was changed. No new permission request is needed for the ongoing independent build. At this correction, original technical acceptance was 5/15. The later integrated booking review accepts Task11 and raises it to6/15; see evidence/BOOKING-COMBINED-20261008/README.md. Academy homepage/category redesign remains on hold.
 
 ## Latest independent integration check
 
@@ -43,3 +43,5 @@ Latest restore-verified full source backup remains the 11:44 receipt:
 `/home/ammosync/.tngo-odoo/backups/next15-invoice-advertising-reselection-20261008T114440Z/CHECKPOINT-RECEIPT.json`
 SHA-256: `419e7af992ff65e5e408c3b263a391ef1b807df64a76923b28488dfbeaec94fe`.
 The real Odoo 19 acceptance supplement remains preserved alongside it; its limitations above apply.
+
+Fresh native method/field/action metadata is now integrated in [the actual-tenant capability receipt](evidence/NEXT15-MERCHANDISE-20261008/online20-capability/CHECKPOINT.md). A bounded search for visible TNGo-named server actions on the two delivery models returned zero matches; differently named/inaccessible actions were not ruled out.

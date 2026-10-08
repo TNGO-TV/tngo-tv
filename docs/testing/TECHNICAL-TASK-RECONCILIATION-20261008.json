@@ -1,14 +1,15 @@
 {
-  "recordedAt": "2026-10-08T11:49:30.631556+00:00",
+  "recordedAt": "2026-10-08T12:15:37.828570+00:00",
   "definition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
-  "acceptedCount": 5,
+  "acceptedCount": 6,
   "total": 15,
   "accepted": [
     2,
     3,
     4,
     6,
-    7
+    7,
+    11
   ],
   "reopened": [],
   "statusList": [
@@ -272,8 +273,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Integrate0061verified native booking allocations with unchanged18%gross policy.",
-        "gap": "Paid-booking revenue/refund/dispute evidence and final all-stream reconciliation remain incomplete."
+        "nextStep": "Implement exact Academy cumulative partial-refund evidence and allocation/reconciliation; verify all actual revenue adapters.",
+        "gap": "Academy successful partial refunds are still ignored by the actual webhook/source; full all-stream reconciliation remains incomplete. Paid-booking accounting is integrated and verified."
       }
     },
     {
@@ -291,14 +292,38 @@
     {
       "id": 11,
       "title": "Implement Instructor deductions and per-booking data accounting, with rates unset until agreed",
-      "status": "open",
+      "status": "accepted",
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Commerce",
-        "nextStep": "Bind a verified paid native booking/refund to gross allocation and existing immutable measured usage.",
-        "gap": "Paid booking source/reconciliation incomplete; tariff intentionally null."
-      }
+        "owner": "Commerce + Command",
+        "gap": "None in original technical criteria.",
+        "nextStep": "Preserve accepted accounting/data behavior while continuing separate native booking and runtime tasks."
+      },
+      "criteria": [
+        {
+          "criterion": "Instructor has zero monthly fee;18%gross deduction applies under the approved policy.",
+          "answer": "YES",
+          "reason": "The existing policy retains zero Instructor monthly fee and applies integer minor-unit 18% to verified full native gross before provider fees. Exact native booking/order/invoice/payment and independent Stripe test proof now feed immutable scoped financial allocations. Paid/refunded/disputed UI projection matches the ledger.",
+          "failedFunctions": [],
+          "accepted": true
+        },
+        {
+          "criterion": "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
+          "answer": "YES",
+          "reason": "Existing 0056 booking-linked measured data revisions retain source identity, byte counts and exact current booking/account/instructor scope. 0061 pairs durable financial observations with immutable identity and atomic audit/outbox; duplicate/concurrent/lost-acknowledgement retries converge. Independent retarget/revocation/missing-receipt probes reject without financial effects.",
+          "failedFunctions": [],
+          "accepted": true
+        },
+        {
+          "criterion": "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested.",
+          "answer": "YES",
+          "reason": "Null tariff and null amount remain explicit unpriced usage, including paid and cancelled bookings; no fabricated data charge appears. Partial/full refunds, dispute open/clear/reopen, native/Stripe reconciliation and cancellation without inferred refund pass actual-handler and browser checks.",
+          "failedFunctions": [],
+          "accepted": true
+        }
+      ],
+      "independentReconciliation": "docs/testing/evidence/BOOKING-PAYMENT-INDEPENDENT-20261008/frozen-acceptance.json; docs/testing/evidence/BOOKING-PAYMENTS-20261008/README.md"
     },
     {
       "id": 12,
@@ -308,8 +333,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Templates + Commerce",
-        "gap": "Authenticated runtime/native composition, installedSaaS20module compatibility, remaining refund/fulfillment execution and native checkout-sharing-lock acceptance remain incomplete.",
-        "nextStep": "Complete authenticated native composition and refund/fulfillment execution; preserve realOdoo19proof and provider/test-only boundaries."
+        "gap": "Online-supported guarded write composition, authenticated runtime, remaining refund/fulfillment execution and concurrent native checkout acceptance remain incomplete. Custom Python addon is excluded from the current Online20 deployable path.",
+        "nextStep": "Use actual Online20 native method evidence to implement the guarded transaction through a supported mechanism; preserve isolated Odoo19 component proof without assuming hosting migration."
       }
     },
     {
@@ -332,8 +357,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media",
-        "nextStep": "Integrate legacycustodycorrection then continue originalretention across remaining capture/recovery paths.",
-        "gap": "LegacyR2recovery correction in progress; independent broadcast capture,historicalprovider-onlyrecovery and real selected-provider restore/re-ingest remain."
+        "nextStep": "Continue independent broadcast original capture and recovery; preserve the verified legacy-R2 correction.",
+        "gap": "Legacy R2 recovery correction integrated and verified; independent broadcast capture, historical provider-only recovery and real selected-provider restore/re-ingest remain."
       }
     },
     {
@@ -349,8 +374,8 @@
       }
     }
   ],
-  "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/INVOICE-ADVERTISING-RESELECTION-COMBINED-20261008/checkpoint.json",
-  "updatedAt": "2026-10-08T12:04:16.621522+00:00",
+  "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6.",
+  "latestCombinedCheckpoint": "docs/testing/evidence/BOOKING-COMBINED-20261008/README.md",
+  "updatedAt": "2026-10-08T12:15:37.828570+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }
