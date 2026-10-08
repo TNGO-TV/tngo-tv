@@ -241,6 +241,7 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
             </button>
           ))}
         </nav>
+        <Link href="/course-studio/bookings">Booking history &amp; data usage ↗</Link>
         <Link href="/studio/academy-layout">Academy banners & media templates ↗</Link><div className="csRailFoot"><i /> Private workspace<br /><small>Nothing publishes automatically.</small></div>
       </aside>
 
