@@ -236,3 +236,36 @@ test('native identities up to 200 characters remain hash-keyed and unrelated des
   assert.deepEqual(f.source(), native); assert.equal(f.puts.every(put => !put.key.includes('é')), true);
   assert.throws(() => createOdooOrderProjection({ ...f.options, transport: { execute: () => assert.fail('no RPC allowed') } }), { code: 'CONFIGURATION_ERROR' });
 });
+
+test("paired partial-refund source is accepted as a hold without authorizing full-gross draft creation",async()=>{
+ const f=await fixture();await f.changeSource({refundedMinor:501,refundEvidenceSha256:"e".repeat(64)});f.repin();
+ const p=await f.service.prepare(f.source().orderId);
+ assert.equal(p.record.state,"held");assert.equal(p.record.holdCode,"NATIVE_PARTIALLY_REFUNDED");
+ assert.equal((await f.service.begin(beginInput(p.record))).createPlan,null);
+ assert.equal((await f.service.get(p.record.orderId)).source.refundedMinor,501);
+});
+test("legacy prepared records retain their original source while recording partial then cumulative full refund holds",async()=>{
+ const f=await fixture(),p=await f.service.prepare(f.source().orderId),original=p.record.source;
+ await f.changeSource({refundedMinor:501,refundEvidenceSha256:"e".repeat(64),sourceVersion:4});
+ const held=await f.service.prepare(p.record.orderId);
+ assert.equal(held.record.holdCode,"NATIVE_PARTIALLY_REFUNDED");assert.deepEqual(held.record.source,original);
+ assert.equal(held.record.observedSource.refundedMinor,501);assert.equal((await f.service.begin(beginInput(held.record))).createPlan,null);
+ await f.changeSource({nativePaymentStatus:"refunded",refundedMinor:12345,refundEvidenceSha256:"f".repeat(64),sourceVersion:5,refundedAt:AT});
+ const full=await f.service.prepare(p.record.orderId);
+ assert.equal(full.record.holdCode,"NATIVE_NOT_PAID");assert.equal(full.record.observedSource.refundedMinor,12345);
+ assert.deepEqual(full.record.source,original);assert.equal((await f.service.get(p.record.orderId)).state,"held");
+});
+test("unpaired, invalid, excessive or status-inconsistent refund fields cannot become projection evidence",async()=>{
+ for(const patch of [
+  {refundedMinor:501},{refundEvidenceSha256:"e".repeat(64)},
+  {refundedMinor:0,refundEvidenceSha256:"e".repeat(64)},
+  {refundedMinor:1.5,refundEvidenceSha256:"e".repeat(64)},
+  {refundedMinor:12346,refundEvidenceSha256:"e".repeat(64)},
+  {refundedMinor:12345,refundEvidenceSha256:"e".repeat(64)},
+  {refundedMinor:501,refundEvidenceSha256:"bad"},
+  {nativePaymentStatus:"refunded",refundedAt:AT,refundedMinor:501,refundEvidenceSha256:"e".repeat(64)}
+ ]){
+  const f=await fixture();await f.changeSource(patch);f.repin();
+  await assert.rejects(f.service.prepare(f.source().orderId),/SOURCE_INVALID/);assert.equal(f.puts.length,0);
+ }
+});
