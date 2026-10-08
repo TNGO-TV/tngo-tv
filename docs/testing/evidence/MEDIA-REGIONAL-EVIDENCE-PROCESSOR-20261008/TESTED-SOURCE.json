@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-10-08T23:53:28.915559+00:00",
+  "sourceCommit": "8fb25ddc21f336ec55e71b5a2642dfe8720015dd",
+  "sourceSha256": {
+    "scripts/lib/regional-playback-evidence.mjs": "e7a2354a87908a2aec26297246d8b308fd5e8b9d4c9695e53d1afe1062e82970",
+    "scripts/acceptance/summarize-regional-playback.mjs": "ce62b36d018176e4c891b2b654b117180b28cafb35e06c7587839949e3d8eaae",
+    "tests/regional-playback-evidence.test.mjs": "ee019f06236de2f3f5b070aa0aa8e40183fa22661ffc1c8ee940cd3936d8e7d2"
+  },
+  "node": "v22.22.1",
+  "verification": {
+    "focusedCommand": "node --test --test-concurrency=1 tests/regional-playback-evidence.test.mjs",
+    "focusedPassed": 6,
+    "focusedFailed": 0,
+    "lintCommand": "node node_modules/eslint/bin/eslint.js scripts/lib/regional-playback-evidence.mjs scripts/acceptance/summarize-regional-playback.mjs tests/regional-playback-evidence.test.mjs",
+    "lintPassed": true,
+    "broaderBuildBrowserProviderCalls": false
+  },
+  "logsSha256": {
+    "focused.log": "12dbadf527b75fa0bf028c7cd41eb50c2ff685c3224e809b611471ca6a06364a",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "evidenceBoundary": "Synthetic offline evidence validation only. No actual regional/provider samples collected, no independent location/device provenance verified, no acceptance flags changed."
+}
