@@ -1,0 +1,206 @@
+TAP version 13
+# (node:2179732) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: isolated session read preserves closed validation and records the actual destination without forwarding a bearer
+ok 1 - isolated session read preserves closed validation and records the actual destination without forwarding a bearer
+  ---
+  duration_ms: 26.776662
+  type: 'test'
+  ...
+# Subtest: public availability uses exact copy endpoint and native JSON-RPC envelope
+ok 2 - public availability uses exact copy endpoint and native JSON-RPC envelope
+  ---
+  duration_ms: 1.66367
+  type: 'test'
+  ...
+# Subtest: raw call_kw action result survives without UI action cleaning
+ok 3 - raw call_kw action result survives without UI action cleaning
+  ---
+  duration_ms: 2.190651
+  type: 'test'
+  ...
+# Subtest: production origin, unverified/expired binding and unexpected credential options cannot configure
+    # Subtest: production
+    ok 1 - production
+      ---
+      duration_ms: 0.24478
+      type: 'test'
+      ...
+    # Subtest: lookalike
+    ok 2 - lookalike
+      ---
+      duration_ms: 0.09394
+      type: 'test'
+      ...
+    # Subtest: missing scope
+    ok 3 - missing scope
+      ---
+      duration_ms: 0.10355
+      type: 'test'
+      ...
+    # Subtest: missing neutralization
+    ok 4 - missing neutralization
+      ---
+      duration_ms: 0.08304
+      type: 'test'
+      ...
+    # Subtest: missing database
+    ok 5 - missing database
+      ---
+      duration_ms: 0.08723
+      type: 'test'
+      ...
+    # Subtest: expired
+    ok 6 - expired
+      ---
+      duration_ms: 0.10108
+      type: 'test'
+      ...
+    # Subtest: normalized invalid calendar date
+    ok 7 - normalized invalid calendar date
+      ---
+      duration_ms: 0.13172
+      type: 'test'
+      ...
+    # Subtest: new key loader
+    ok 8 - new key loader
+      ---
+      duration_ms: 0.10965
+      type: 'test'
+      ...
+    # Subtest: missing session executor
+    ok 9 - missing session executor
+      ---
+      duration_ms: 0.10499
+      type: 'test'
+      ...
+    # Subtest: missing authority
+    ok 10 - missing authority
+      ---
+      duration_ms: 0.06493
+      type: 'test'
+      ...
+    # Subtest: missing actual destination recorder
+    ok 11 - missing actual destination recorder
+      ---
+      duration_ms: 0.04911
+      type: 'test'
+      ...
+    1..11
+ok 4 - production origin, unverified/expired binding and unexpected credential options cannot configure
+  ---
+  duration_ms: 1.969791
+  type: 'test'
+  ...
+# Subtest: generic writes, foreign scope, arbitrary action and broad searches reject before session access
+ok 5 - generic writes, foreign scope, arbitrary action and broad searches reject before session access
+  ---
+  duration_ms: 0.591881
+  type: 'test'
+  ...
+# Subtest: per-call fixture authority denial and post-call revocation withhold results
+ok 6 - per-call fixture authority denial and post-call revocation withhold results
+  ---
+  duration_ms: 1.04336
+  type: 'test'
+  ...
+# Subtest: wrong origin/database, redirects, errors, malformed and oversized responses fail closed
+    # Subtest: production destination
+    ok 1 - production destination
+      ---
+      duration_ms: 0.38711
+      type: 'test'
+      ...
+    # Subtest: wrong database
+    ok 2 - wrong database
+      ---
+      duration_ms: 0.438571
+      type: 'test'
+      ...
+    # Subtest: redirect
+    ok 3 - redirect
+      ---
+      duration_ms: 0.30299
+      type: 'test'
+      ...
+    # Subtest: unauthorized
+    ok 4 - unauthorized
+      ---
+      duration_ms: 0.3926
+      type: 'test'
+      ...
+    # Subtest: HTML
+    ok 5 - HTML
+      ---
+      duration_ms: 0.41536
+      type: 'test'
+      ...
+    # Subtest: oversize
+    ok 6 - oversize
+      ---
+      duration_ms: 0.49638
+      type: 'test'
+      ...
+    # Subtest: bad JSON
+    ok 7 - bad JSON
+      ---
+      duration_ms: 0.399511
+      type: 'test'
+      ...
+    # Subtest: wrong RPC ID
+    ok 8 - wrong RPC ID
+      ---
+      duration_ms: 0.27385
+      type: 'test'
+      ...
+    # Subtest: RPC error
+    ok 9 - RPC error
+      ---
+      duration_ms: 0.25722
+      type: 'test'
+      ...
+    # Subtest: extra envelope
+    ok 10 - extra envelope
+      ---
+      duration_ms: 0.2529
+      type: 'test'
+      ...
+    1..10
+ok 7 - wrong origin/database, redirects, errors, malformed and oversized responses fail closed
+  ---
+  duration_ms: 4.165522
+  type: 'test'
+  ...
+# Subtest: expiry before dispatch, after native response and during evidence persistence blocks return
+ok 8 - expiry before dispatch, after native response and during evidence persistence blocks return
+  ---
+  duration_ms: 8.450084
+  type: 'test'
+  ...
+# Subtest: stalled session, authority and evidence callbacks are bounded by adapter timeout
+ok 9 - stalled session, authority and evidence callbacks are bounded by adapter timeout
+  ---
+  duration_ms: 303.547184
+  type: 'test'
+  ...
+# Subtest: lost reply or missing evidence is surfaced without automatic native retry
+ok 10 - lost reply or missing evidence is surfaced without automatic native retry
+  ---
+  duration_ms: 2.791892
+  type: 'test'
+  ...
+# Subtest: constructor snapshots target and dependencies; callback argument mutation cannot rewrite dispatch
+ok 11 - constructor snapshots target and dependencies; callback argument mutation cannot rewrite dispatch
+  ---
+  duration_ms: 1.23876
+  type: 'test'
+  ...
+1..11
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 760.323511
