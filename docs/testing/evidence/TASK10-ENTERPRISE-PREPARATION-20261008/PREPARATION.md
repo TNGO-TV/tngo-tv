@@ -5,7 +5,7 @@ Preparation only. No native database was accessed, created or assumed to exist. 
 The parent reports owner approval for a temporary neutralized Odoo Online test copy only if it adds no charge, with disclosure that customer/business records are copied inside the same Odoo account. A separate operator owns that account action. Exact database identity, neutralization and permitted access scope have not yet been supplied. This document does not expand that authorization or request it again.
 
 
-Current parent update: test-copy creation is paused because the no-additional-charge condition remains unconfirmed. No database identity or access scope has been supplied. Preparation remains source-only; do not create a duplicate database or subscription, keys or activations. Command owns the current single canonical verification slot; no competing test, build, browser or D1 acceptance run is authorized during that batch.
+Current parent update supersedes the earlier cost-confirmation pause: the owner approved a standard test copy while rejecting displayed charges or subscriptions. The parent-owned creation task is running; this is not proof that the copy exists or is neutralized. Exact copy identity, neutralization and permitted access scope remain unverified. Preparation remains source-only; do not duplicate creation, create keys, repoint production or activate integrations. Command owns the corrected canonical verification run through a full pass or substantive failure, including routine fixes; no competing test, build, browser or D1 acceptance run is authorized during that batch.
 
 ## Current implementation and gaps
 
