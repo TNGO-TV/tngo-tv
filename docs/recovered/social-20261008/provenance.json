@@ -1,0 +1,16 @@
+[
+  {
+    "path": "/home/ammosync/.codex/worktrees/2400/tngo-tv-current/docs/architecture/premium-community-phase.md",
+    "historicalCommit": "2668f5ac2205cfebaac0e82879cbd3c091d8aa3e",
+    "bytes": 10000,
+    "sha256": "6b7660f8a16d3a4095363a615511906f3aa12bd736c12d72d94db274f0a93f8c",
+    "historicalBlobMatchesPreservedFile": true
+  },
+  {
+    "path": "/home/ammosync/.codex/worktrees/2400/tngo-tv-current/docs/testing/HANDOFF-CP-COMPLETE-PLATFORM-20261004.md",
+    "historicalCommit": "968a594e9efe6455b03d5264de29d6a5cf61059c",
+    "bytes": 137166,
+    "sha256": "13df01aa67b7e23f5fc27323f1754fcc974942faed2af44a0d91c7b3402ab91b",
+    "historicalBlobMatchesPreservedFile": true
+  }
+]
