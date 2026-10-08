@@ -1,0 +1,26 @@
+    convertAvailableSlotsToEvents(slots) {
+        if (!slots.length) {
+            return [
+                {
+                    // To make sure the whole calendar is painted as unavailable when there is no slot
+                    classNames: ["o_appointment_unavailable_slot"],
+                    display: "background",
+                    end: this.props.model.data.range.end.toFormat("yyyy-MM-dd HH:mm:ss"),
+                    id: "slot_0",
+                    isUnavailableSlot: true,
+                    start: this.props.model.data.range.start.toFormat("yyyy-MM-dd HH:mm:ss"),
+                },
+            ];
+        }
+        return slots.map((slot, idx) => ({
+            allDay: slot.allday,
+            classNames: ["o_appointment_unavailable_slot"],
+            // inverse-background paints the region unoccupied by the events with same groupId
+            display: "inverse-background",
+            end: slot.end,
+            groupId: "available-slot",
+            id: `slot_${idx}`,
+            isUnavailableSlot: true,
+            start: slot.start,
+        }));
+    }
