@@ -32,7 +32,7 @@ async function fixture() {
       async complete(parts){completes++;const bytes=Buffer.concat(parts.map(p=>u.parts.get(p.partNumber)));const obj={key,size:bytes.length,etag:createHash("md5").update(bytes).digest("hex"),customMetadata:u.options.customMetadata,bytes};objects.set(key,obj);return obj;},
     };},
     async head(key){return objects.get(key)??null;},
-    async get(key,options={}){const obj=objects.get(key);if(!obj)return null;if(options.onlyIf?.etagMatches&&options.onlyIf.etagMatches!==obj.etag)return {...obj};let bytes=options.range?obj.bytes.subarray(options.range.offset,options.range.offset+options.range.length):obj.bytes;if(corrupt)bytes=Buffer.alloc(bytes.length,9);return {...obj,body:new ReadableStream(),async arrayBuffer(){return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);}};},
+    async get(key,options={}){const obj=objects.get(key);if(!obj)return null;if(options.onlyIf?.etagMatches&&options.onlyIf.etagMatches!==obj.etag)return {...obj};let bytes=options.range?obj.bytes.subarray(options.range.offset,options.range.offset+options.range.length):obj.bytes;if(corrupt)bytes=Buffer.alloc(bytes.length,9);return {...obj,body:new ReadableStream({start(controller){controller.enqueue(new Uint8Array(bytes));controller.close();}}),async arrayBuffer(){return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);}};},
   };
   const service=await load("lib/server/media-originals.ts",{getD1:()=>db,getMediaBucket:()=>bucket,sha256Hex:digest,BrandStudioInputError:InputError,...await load("lib/domain/media-intake.ts")});
   const plans=await load("lib/domain/video-providers.ts");
@@ -361,4 +361,42 @@ test("Brand processing never emits completed while its provider acknowledgement 
   onProgress:p=>stages.push(p.stage),fetcher:async()=>{assert.ok(!stages.includes("complete"));throw Error("processing request interrupted");},
  }),/processing request interrupted/);
  assert.ok(stages.includes("verifying"));assert.ok(!stages.includes("complete"));
+});
+
+test("private source restores exact original bytes and ranges with real HMAC validation after encoding is unavailable",async()=>{
+ const f=await fixture();try{
+  const bytes=Buffer.from("synthetic-original-restore-fixture"),original=await retained(f,{bytes});
+  const signer=await load("lib/server/cloudflare-stream.ts",{env:{TNGO_MEDIA_SOURCE_SIGNING_SECRET:"test-fixture-only-not-a-real-secret-0000000000"}});
+  const apiError=(error,message,status)=>Response.json({error,message},{status});
+  const ranges=await load("lib/server/r2-range.ts",{apiError});
+  const route=await load("app/api/internal/original-source/[originalId]/route.ts",{getD1:()=>f.db,getMediaBucket:()=>f.bucket,...signer,...ranges,apiError});
+  const expiry=Math.floor(Date.now()/1000)+3600;
+  const sig=await signer.createStreamSourceSignature("original:"+original.id,expiry);
+  const url="https://tngo.tv/api/internal/original-source/"+original.id+"?exp="+expiry+"&sig="+sig;
+  const ctx={params:Promise.resolve({originalId:original.id})};
+  const response=await route.GET(new Request(url),ctx);assert.equal(response.status,200);assert.equal(response.headers.get("cache-control"),"private, no-store");
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),bytes);
+  const selected=await route.GET(new Request(url,{headers:{range:"bytes=3-14"}}),ctx);assert.equal(selected.status,206);
+  assert.deepEqual(Buffer.from(await selected.arrayBuffer()),bytes.subarray(3,15));
+  const head=await route.HEAD(new Request(url,{method:"HEAD"}),ctx);assert.equal(head.status,200);assert.equal(Number(head.headers.get("content-length")),bytes.length);assert.equal(await head.text(),"");
+  assert.equal((await route.GET(new Request(url.replace(sig,"0".repeat(64))),ctx)).status,401);
+  assert.equal((await route.GET(new Request(url.replace("exp="+expiry,"exp=1")),ctx)).status,401);
+  const wrong=await retained(f,{bytes});assert.equal((await route.GET(new Request(url),{params:Promise.resolve({originalId:wrong.id})})).status,401);
+  assert.equal(f.counts().providerCalls,0);
+ }finally{f.raw.close();}
+});
+test("legacy archive inventory only reports verified coverage for the matching stored ETag and tenant metadata",async()=>{
+ const f=await fixture();try{
+  function insert(table,values){const data={...values};for(const col of f.raw.prepare("PRAGMA table_info("+table+")").all())if(col.notnull&&col.dflt_value===null&&!(col.name in data))data[col.name]=col.type.toLowerCase()==="integer"?0:"";f.raw.prepare("INSERT INTO "+table+" ("+Object.keys(data).join(",")+") VALUES ("+Object.keys(data).map(()=>"?").join(",")+")").run(...Object.values(data));}
+  insert("channels",{id:scope.id,organization_id:"org_tngo",slug:"fixture",name:"Fixture",channel_type:"manufacturer"});
+  insert("media_assets",{id:"legacy_fixture",organization_id:"org_tngo",kind:"video_master",status:"processing",archive_provider:"r2_owned",storage_key:"archive/legacy",byte_size:16,filename:"original.mp4",created_by:scope.actor});
+  insert("media_uploads",{id:"legacy_upload",organization_id:"org_tngo",channel_id:scope.id,asset_id:"legacy_fixture",storage_key:"archive/legacy",byte_size:16,status:"archive_validated",archive_verification_status:"verified",archive_verified_at:new Date().toISOString(),archive_etag:"legacy-etag",integrity_manifest_sha256:"a".repeat(64),idempotency_key:crypto.randomUUID()});
+  const object={size:16,etag:"legacy-etag",customMetadata:{organization:"org_tngo",asset:"legacy_fixture"}};
+  f.objects.set("archive/legacy",object);
+  const inventory=await load("lib/server/media-original-inventory.ts",{getD1:()=>f.db,getMediaBucket:()=>f.bucket});
+  assert.equal((await inventory.inspectOriginals("org_tngo","")).items[0].retentionStatus,"legacy_verified_archive");
+  object.etag="different";assert.equal((await inventory.inspectOriginals("org_tngo","")).items[0].retentionStatus,"archive_evidence_incomplete");
+  object.etag="legacy-etag";object.customMetadata.organization="org_other";
+  assert.equal((await inventory.inspectOriginals("org_tngo","")).items[0].retentionStatus,"archive_evidence_incomplete");
+ }finally{f.raw.close();}
 });

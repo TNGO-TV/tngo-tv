@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-10-08T03:52:44.424347+00:00",
+  "baseCheckpoint": "f3f96a4",
+  "typecheck": "pass",
+  "lint": "pass",
+  "focusedTests": {
+    "tests": 174,
+    "passed": 174,
+    "failed": 0
+  },
+  "changes": [
+    "Preserved R2 pipeline checks current archive ETag, size, tenant, asset and storage-key identity before new provider allocation.",
+    "Current-source claim repeats archived storage identity to reject concurrent replacement.",
+    "Existing encoding reconciliation remains available when archive storage is temporarily unavailable.",
+    "Legacy original inventory requires actual ETag and tenant identity before verified coverage."
+  ],
+  "fixtures": [
+    "Missing, changed ETag/size, foreign tenant/asset, unavailable original and concurrent replacement reject new encode without incrementing attempts.",
+    "Existing private playback/reconciliation survives temporary original-store unavailability.",
+    "Signed source restores exact bytes and ranges using real HMAC and HTTP logic; wrong/expired/cross-original signatures fail."
+  ],
+  "liveProviderExecuted": false,
+  "geographicPlaybackMeasured": false,
+  "logs": {
+    "typecheck": {
+      "path": "/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/evidence/original-typecheck-legacy-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "lint": {
+      "path": "/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/evidence/original-lint-legacy-final.log",
+      "sha256": "018b50de06ddd810734aa9dc657340d35799092631c52a0cdb223feeeb2c80db",
+      "bytes": 23344
+    },
+    "focused": {
+      "path": "/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/evidence/original-focused-legacy-final.log",
+      "sha256": "45f6e418452a10a605d341ee88b791987dda5ce73e22b6a01cf9cbdccf3316b4",
+      "bytes": 43271
+    }
+  }
+}
