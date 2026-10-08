@@ -1,0 +1,1 @@
+{"name":"TNGo Reviewed Test Credit Notes","version":"20.0.1.0.0","author":"TNGo","license":"LGPL-3","depends":["tngo_merchandise_refund_online"],"data":["models/order_fields.xml","actions/claim_credit.xml","actions/apply_credit.xml"],"application":False}
