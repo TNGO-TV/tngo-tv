@@ -1,6 +1,6 @@
 # TNGo Online reviewed test delivery — source candidate
 
-This separately named module preserves the existing Python addon's identity and evidence. It is an XML/data-module candidate for the existing Odoo Online20.0+e tenant. It contains two manual sale.order fields and one restricted server action; its empty initializer and manifest contain no Python model implementation. Nothing has been imported, installed, executed or activated on the tenant. The existing bespoke TNGo storefront/cart/order pages remain the customer interface.
+This separately named module preserves the existing Python addon's identity and evidence. It is an XML/data-module candidate for the existing Odoo Online20.0+e tenant. It contains two manual sale.order fields and one restricted server action; its empty initializer and manifest contain no Python model implementation. Nothing has been imported, installed, executed or activated on the tenant. Actual import and execution have now passed in a separately isolated official Odoo20 runtime, as documented below. The existing bespoke TNGo storefront/cart/order pages remain the customer interface.
 
 ## Transaction and data
 
@@ -31,9 +31,11 @@ The source composition enforces the following contract; actual installed/native 
 
 ## What has been tested
 
-The actual XML action code passes 12 isolated behavioral/rollback tests using the existing synthetic shipping fixture. These cover full-content drift within one native timestamp, ownership/scope/marker, rate change, order-first lock contention, pending native payments, post-confirm rollback, exact replay and re-selection/history. The fixture emulates native locking and outer transaction rollback; it does not prove PostgreSQL or tenant behavior.
+The actual XML action code passes 13 isolated behavioral/rollback tests using the existing synthetic shipping fixture. These cover full-content drift within one native timestamp, ownership/scope/marker, rate change, order-first lock contention, pending native payments, post-confirm rollback, exact replay and re-selection/history. The fixture emulates native locking and outer transaction rollback; it does not prove PostgreSQL or tenant behavior.
 
 The source also passes the exact official Odoo20 bytecode/name validator, loaded from the saved hash-checked upstream source, plus three forbidden-operation negative controls. This is opcode/name acceptance on Python3.14.4, not full safe_eval runtime policy, current Online execution, import entitlement or native concurrency acceptance. A synthetic harness initially lacked Odoo's standard-library import shim used by datetime.strftime; correcting the harness to match upstream restored all 12 passes without weakening action source.
+
+The corrected source additionally passed actual XML import via base.import.module.import_module, full native safe_eval, 18 native/savepoint cases, real two-transaction PostgreSQL lock contention and seven authenticated JSON2 journeys in official Odoo20.0-20260926. The TypeScript transport/bridge were unchanged; a test-only fetch adapter routed requests into the internal executor. Lost-response reconciliation, exact replay, native wrong-bearer rejection and foreign-account denial passed. All test containers, exclusive volumes (including the one-hour synthetic credential) and the internal network were removed and verified absent. See docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance. This does not claim installation or execution on the actual Online20.0+e tenant.
 
 Existing 14 Python-addon harness tests still pass; the separately saved eight real Odoo19 tests and real PostgreSQL concurrency case remain distinct evidence.
 
@@ -45,7 +47,7 @@ Commands:
 
 Current tenant metadata is saved in docs/testing/evidence/NEXT15-MERCHANDISE-20261008/online20-capability. No TNGo-named shipping action was visible in the narrowly scoped query. The candidate therefore defines a new concrete Online contract; it does not claim an already available endpoint.
 
-Official source confirms that the ORM lock helpers are private to remote RPC but available for internal native logic; their absence from the tenant's public method documentation is expected. The actual tenant's field metadata confirms manual JSON types. Import and full action execution must still be validated in a suitable isolated Odoo20/data-module environment, including real concurrent calls and the protected authenticated JSON2 request/reconciliation path, before current-tenant use.
+Official source confirms that the ORM lock helpers are private to remote RPC but available for internal native logic; their absence from the tenant's public method documentation is expected. The actual tenant's field metadata confirms manual JSON types. Isolated Odoo20/data-module import, full action execution, real concurrent calls and protected authenticated JSON2 reconciliation have passed. Current-tenant import entitlement, exact reviewed installed identities and protected runtime composition remain unverified and unconfigured.
 
 Sources: [official importable module tutorial](https://www.odoo.com/documentation/master/developer/tutorials/importable_modules.html), [Odoo20 native ORM](https://github.com/odoo/odoo/blob/20.0/odoo/orm/models.py), [Odoo20 server action execution](https://github.com/odoo/odoo/blob/20.0/odoo/addons/base/models/ir_actions.py), [Odoo20 manual fields](https://github.com/odoo/odoo/blob/20.0/odoo/addons/base/models/ir_model.py), [Odoo20 safe evaluation](https://github.com/odoo/odoo/tree/20.0/odoo/tools/safe_eval).
 

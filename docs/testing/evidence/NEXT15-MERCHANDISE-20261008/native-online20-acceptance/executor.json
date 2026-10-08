@@ -1,0 +1,313 @@
+{
+  "image": "docker.io/library/odoo@sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+  "version": "20.0-20260926",
+  "python": "3.12.3",
+  "database": "tngo_online20_delivery_acceptance",
+  "network": {
+    "name": "tngo-online20-20261008-net",
+    "internal": true
+  },
+  "containers": [
+    {
+      "name": "tngo-online20-20261008-db",
+      "imageId": "sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+      "status": "running",
+      "exitCode": 0,
+      "memoryBytes": 536870912,
+      "nanoCpus": 500000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-dbdata",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-dbdata/_data",
+          "destination": "/var/lib/postgresql/data",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "name": "tngo-online20-20261008-init",
+      "imageId": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "status": "exited",
+      "exitCode": 0,
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "521e5bc6d072f4cd74b20e4e157ec13f21c268f3205c97ab478a38a3345b4fe9",
+          "source": "/var/lib/docker/volumes/521e5bc6d072f4cd74b20e4e157ec13f21c268f3205c97ab478a38a3345b4fe9/_data",
+          "destination": "/mnt/extra-addons",
+          "writable": true
+        },
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-data",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-data/_data",
+          "destination": "/var/lib/odoo",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "name": "tngo-online20-20261008-native",
+      "imageId": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "status": "exited",
+      "exitCode": 1,
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/integrations/odoo/online",
+          "destination": "/tngo-source",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "54296cf45bcdd532ab0b6f761082c0fa490b7fb7e3f1341dc8eaaec22f5fe2de",
+          "source": "/var/lib/docker/volumes/54296cf45bcdd532ab0b6f761082c0fa490b7fb7e3f1341dc8eaaec22f5fe2de/_data",
+          "destination": "/mnt/extra-addons",
+          "writable": true
+        },
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-data",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-data/_data",
+          "destination": "/var/lib/odoo",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "name": "tngo-online20-20261008-native2",
+      "imageId": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "status": "exited",
+      "exitCode": 0,
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/integrations/odoo/online",
+          "destination": "/tngo-source",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "08521bd0c4ba38ebfc87be171827a512c02bca7ff04c8cef6034ad5d5c1c8eb6",
+          "source": "/var/lib/docker/volumes/08521bd0c4ba38ebfc87be171827a512c02bca7ff04c8cef6034ad5d5c1c8eb6/_data",
+          "destination": "/mnt/extra-addons",
+          "writable": true
+        },
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-data",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-data/_data",
+          "destination": "/var/lib/odoo",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "name": "tngo-online20-20261008-native3",
+      "imageId": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "status": "exited",
+      "exitCode": 0,
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/integrations/odoo/online",
+          "destination": "/tngo-source",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "cb33ca443c180491cba4463f112e9ce5f5cbb10fb0c8ca3860864b18bc57b653",
+          "source": "/var/lib/docker/volumes/cb33ca443c180491cba4463f112e9ce5f5cbb10fb0c8ca3860864b18bc57b653/_data",
+          "destination": "/mnt/extra-addons",
+          "writable": true
+        },
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-data",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-data/_data",
+          "destination": "/var/lib/odoo",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "name": "tngo-online20-20261008-concurrency",
+      "imageId": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "status": "exited",
+      "exitCode": 0,
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/integrations/odoo/online",
+          "destination": "/tngo-source",
+          "writable": false
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/scripts/acceptance",
+          "destination": "/tngo-tests",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "850b372a4edb49d6ae3f1939c9dc2bf9778fb1fd6f7c7518ab409c191adba7e2",
+          "source": "/var/lib/docker/volumes/850b372a4edb49d6ae3f1939c9dc2bf9778fb1fd6f7c7518ab409c191adba7e2/_data",
+          "destination": "/mnt/extra-addons",
+          "writable": true
+        },
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-data",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-data/_data",
+          "destination": "/var/lib/odoo",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "name": "tngo-online20-20261008-http-fixture",
+      "imageId": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "status": "exited",
+      "exitCode": 0,
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/integrations/odoo/online",
+          "destination": "/tngo-source",
+          "writable": false
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/scripts/acceptance",
+          "destination": "/tngo-tests",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "e4853f4242618c4ab76dad9c0df44b8c34bda1f1cba1b9ca0143c709b3741411",
+          "source": "/var/lib/docker/volumes/e4853f4242618c4ab76dad9c0df44b8c34bda1f1cba1b9ca0143c709b3741411/_data",
+          "destination": "/mnt/extra-addons",
+          "writable": true
+        },
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-data",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-data/_data",
+          "destination": "/var/lib/odoo",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "name": "tngo-online20-20261008-runtime",
+      "imageId": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "status": "exited",
+      "exitCode": 0,
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/scripts/acceptance",
+          "destination": "/tngo-tests",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "2375889971a6b810956c733248a627fcdf14110b78367e1a12b8f028c9dc0bd9",
+          "source": "/var/lib/docker/volumes/2375889971a6b810956c733248a627fcdf14110b78367e1a12b8f028c9dc0bd9/_data",
+          "destination": "/mnt/extra-addons",
+          "writable": true
+        },
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-data",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-data/_data",
+          "destination": "/var/lib/odoo",
+          "writable": true
+        }
+      ]
+    },
+    {
+      "name": "tngo-online20-20261008-native-final",
+      "imageId": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "status": "exited",
+      "exitCode": 0,
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/integrations/odoo/online",
+          "destination": "/tngo-source",
+          "writable": false
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/scripts/acceptance",
+          "destination": "/tngo-tests",
+          "writable": false
+        },
+        {
+          "type": "volume",
+          "name": "1671f2c0fad9830250c41841b3cb9a4824893177dcbacb3e963836b67a5cd367",
+          "source": "/var/lib/docker/volumes/1671f2c0fad9830250c41841b3cb9a4824893177dcbacb3e963836b67a5cd367/_data",
+          "destination": "/mnt/extra-addons",
+          "writable": true
+        },
+        {
+          "type": "volume",
+          "name": "tngo-online20-20261008-data",
+          "source": "/var/lib/docker/volumes/tngo-online20-20261008-data/_data",
+          "destination": "/var/lib/odoo",
+          "writable": true
+        }
+      ]
+    }
+  ],
+  "volumes": [
+    "08521bd0c4ba38ebfc87be171827a512c02bca7ff04c8cef6034ad5d5c1c8eb6",
+    "1671f2c0fad9830250c41841b3cb9a4824893177dcbacb3e963836b67a5cd367",
+    "2375889971a6b810956c733248a627fcdf14110b78367e1a12b8f028c9dc0bd9",
+    "521e5bc6d072f4cd74b20e4e157ec13f21c268f3205c97ab478a38a3345b4fe9",
+    "54296cf45bcdd532ab0b6f761082c0fa490b7fb7e3f1341dc8eaaec22f5fe2de",
+    "850b372a4edb49d6ae3f1939c9dc2bf9778fb1fd6f7c7518ab409c191adba7e2",
+    "cb33ca443c180491cba4463f112e9ce5f5cbb10fb0c8ca3860864b18bc57b653",
+    "e4853f4242618c4ab76dad9c0df44b8c34bda1f1cba1b9ca0143c709b3741411",
+    "tngo-online20-20261008-data",
+    "tngo-online20-20261008-dbdata"
+  ],
+  "saasCredentialsUsed": false
+}
