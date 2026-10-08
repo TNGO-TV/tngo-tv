@@ -54,6 +54,10 @@ export async function POST(request: Request) {
   const validated = validatePartnerMessageInput(payload);
   if (!validated.value) return apiError("INVALID_PARTNER_MESSAGE", validated.error);
   const input = validated.value;
+  const releaseReview = input.status === "active" || input.status === "scheduled";
+  if (releaseReview && payload.publicationConfirmed !== true) {
+    return apiError("PUBLICATION_REVIEW_REQUIRED", "Review the exact copy, artwork, destination, disclosure and rights before activating or scheduling this revision.");
+  }
   const requestSha256 = await sha256Hex(JSON.stringify(input));
   const db = getD1();
   const replay = await db
@@ -156,6 +160,7 @@ export async function POST(request: Request) {
         JSON.stringify({
           slotKey: input.slotKey,
           status: input.status,
+          publicationReview: releaseReview ? { version: 1, contentSha256: requestSha256, rightsConfirmed: true, disclosureConfirmed: true } : null,
           destinationHost: input.destinationHost,
           assetId: input.desktopAssetId,
         }),

@@ -1,4 +1,5 @@
 import { getD1 } from "../../../../../db";
+import { sha256Hex } from "../../../../../lib/server/crypto";
 import { validatePartnerMessageInput } from "../../../../../lib/domain/partner-messages";
 import {
   type OwnerPartnerMessageRow,
@@ -92,6 +93,10 @@ export async function PATCH(request: Request, context: RouteContext) {
   const validated = validatePartnerMessageInput(candidate);
   if (!validated.value) return apiError("INVALID_PARTNER_MESSAGE", validated.error);
   const input = validated.value;
+  const releaseReview = input.status === "active" || input.status === "scheduled";
+  if (releaseReview && payload.publicationConfirmed !== true) {
+    return apiError("PUBLICATION_REVIEW_REQUIRED", "Review the exact copy, artwork, destination, disclosure and rights before activating or scheduling this revision.");
+  }
 
   if (input.desktopAssetId) {
     const asset = await db
@@ -108,6 +113,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const now = new Date().toISOString();
   const nextVersion = expectedVersion + 1;
+  const reviewedContentSha256 = releaseReview ? await sha256Hex(JSON.stringify(input)) : null;
   const action = lifecycleAction(current.status, input.status);
   const archivedAt = input.status === "archived" ? now : null;
   const rid = requestId(request);
@@ -172,6 +178,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           destinationHost: input.destinationHost,
           assetId: input.desktopAssetId,
           version: nextVersion,
+          publicationReview: releaseReview ? { version: nextVersion, contentSha256: reviewedContentSha256, rightsConfirmed: true, disclosureConfirmed: true } : null,
         }),
         now,
         messageId,

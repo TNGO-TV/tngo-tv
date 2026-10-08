@@ -20,7 +20,7 @@ for (const method of ["PATCH","DELETE"]) {
         .run(fixedNow,method==="DELETE"?fixedNow:null,method==="DELETE"?"deleted":"active","partner_house_origin_v11");
       return batch(statements);
     };
-    const response=await route[method](request(method,{version:1,headline:"Losing content"}),context);
+    const response=await route[method](request(method,{version:1,publicationConfirmed:true,headline:"Losing content"}),context);
     assert.equal(response.status,409);
     assert.equal(f.raw.prepare("SELECT count(*) n FROM audit_events").get().n,before.audit);
     assert.equal(f.raw.prepare("SELECT count(*) n FROM outbox_events").get().n,before.outbox);
@@ -29,13 +29,13 @@ for (const method of ["PATCH","DELETE"]) {
   test("partner "+method+" success emits exactly one matching audit/outbox and audit failure rolls back",async t=>{
     const f=await studiosFixture();t.after(f.close);
     const before=f.raw.prepare("SELECT count(*) n FROM audit_events WHERE entity_type='partner_message'").get().n;
-    const response=await f.routes.partner[method](request(method,{version:1,headline:"Reviewed owner content"}),context);
+    const response=await f.routes.partner[method](request(method,{version:1,publicationConfirmed:true,headline:"Reviewed owner content"}),context);
     assert.equal(response.status,method==="DELETE"?204:200);
     assert.equal(f.raw.prepare("SELECT count(*) n FROM audit_events WHERE entity_type='partner_message'").get().n,before+1);
     assert.equal(f.raw.prepare("SELECT count(*) n FROM outbox_events WHERE aggregate_id='partner_house_origin_v11'").get().n,1);
     const other=await studiosFixture();t.after(other.close);
     other.raw.exec("CREATE TRIGGER reject_partner_audit BEFORE INSERT ON audit_events WHEN NEW.entity_type='partner_message' BEGIN SELECT RAISE(ABORT,'audit unavailable'); END");
-    await assert.rejects(()=>other.routes.partner[method](request(method,{version:1,headline:"Never committed"}),context),/audit unavailable/);
+    await assert.rejects(()=>other.routes.partner[method](request(method,{version:1,publicationConfirmed:true,headline:"Never committed"}),context),/audit unavailable/);
     assert.equal(other.raw.prepare("SELECT version FROM partner_messages WHERE id='partner_house_origin_v11'").get().version,1);
     assert.equal(other.raw.prepare("SELECT count(*) n FROM outbox_events WHERE aggregate_id='partner_house_origin_v11'").get().n,0);
   });
