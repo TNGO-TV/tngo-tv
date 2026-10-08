@@ -23,8 +23,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Command",
-        "nextStep": "Resolve the retained provider domain association through its supported provider response, then finish remaining service-hostname role/routing checks.",
-        "gap": "Provider association and unassigned service roles; published working routes retained."
+        "nextStep": "Retain exact association/DNS proposal until its separate hold is lifted; continue authorized source work.",
+        "gap": "Private testing-domain association and unresolved service-hostname roles remain held."
       }
     },
     {
@@ -163,8 +163,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Templates",
-        "nextStep": "Implement exact account/offering guarded reservation/cancellation with native availability/capacity, idempotency, lost-ack recovery and operation journal0063.",
-        "gap": "Native atomic reservation/cancellation and offering/slot composition remain incomplete; enterprise Appointment acceptance must be distinguished from synthetic fixtures."
+        "nextStep": "Integrate scoped booking-operation transport and public composition; preserve real Enterprise acceptance limitation.",
+        "gap": "Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain."
       }
     },
     {
@@ -263,8 +263,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media + Commerce + Command",
-        "nextStep": "Connect remaining selected record contracts through the bounded native transport; preserve company1/site1 ownership and reconcile roundtrips.",
-        "gap": "Remaining app-record adapters and actual configured bridge roundtrip."
+        "nextStep": "Integrate remaining protected runtime compositions and assess original scoped roundtrip criteria.",
+        "gap": "Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate."
       }
     },
     {
@@ -320,8 +320,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Complete/freeze the scoped native create/post action and protected transport, then integrate application routes and independently verify the original lifecycle criteria.",
-        "gap": "Native provisioning, invoice creation/posting and final protected route composition remain incomplete."
+        "nextStep": "Integrate frozen settlement service and Command HTTP route, verify lost-confirmation recovery and assess native subscription lifecycle separately.",
+        "gap": "Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage."
       }
     },
     {
@@ -392,8 +392,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media",
-        "nextStep": "Complete trusted capture ingress/control/provider composition in isolated synthetic runtime; preserve existing RTMPS until replacement is verified.",
-        "gap": "Authenticated capture listener/control transport/provider adapter, historical provider-only original recovery and actual selected-provider restore remain."
+        "nextStep": "Integrate Media capture-control composition and reserved0065; verify original custody and actual route/native boundaries.",
+        "gap": "Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred."
       }
     },
     {
@@ -404,26 +404,27 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media + Command",
-        "nextStep": "Continue provider-neutral adapter/probe implementation and execute documented regional checks when a selected provider is configured.",
-        "gap": "Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred."
+        "nextStep": "Continue selected-provider runtime and measured priority-market acceptance when available without inferred paid provisioning.",
+        "gap": "Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations."
       }
     }
   ],
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
   "latestCombinedCheckpoint": {
-    "source": "4d36386b9c887c56aba4b7f90f1eb4df9e673803",
-    "evidence": "docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008/README.md",
+    "source": "2a6d34ea2cbfae4fb9d970da2165e7867707a9cb",
+    "evidence": "docs/testing/evidence/COMMAND-RESUMED-20261008/receipt.json",
     "tests": {
-      "total": 2143,
-      "passed": 2142,
-      "skipped": 1,
-      "failed": 0
+      "total": 2526,
+      "passed": 2525,
+      "failed": 0,
+      "skipped": 1
     },
     "typecheck": "passed",
     "lint": "passed",
     "build": "passed",
-    "migrations": 63
+    "migrations": 65,
+    "deployed": false
   },
-  "updatedAt": "2026-10-08T13:31:27.235996+00:00",
+  "updatedAt": "2026-10-08T18:36:45.534022+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }

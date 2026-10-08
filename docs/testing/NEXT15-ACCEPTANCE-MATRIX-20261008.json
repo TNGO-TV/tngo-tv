@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T14:08:26.711695+00:00",
+  "updatedAt": "2026-10-08T18:36:45.534022+00:00",
   "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -17,7 +17,9 @@
       "0060": "Advertising review-bound native accounting (Commerce)",
       "0061": "Native paid booking accounting (Commerce)",
       "0062": "Media broadcast capture sessions and immutable segment receipts (integrated and rehearsed)",
-      "0063": "Native booking reservation/cancellation operation journal (Templates candidate; Command owns schema/journal/rehearsal)"
+      "0063": "Native booking operation journal; integrated/rehearsed",
+      "0064": "Reviewed Instructor booking mappings; integrated/rehearsed",
+      "0065": "Media capture control attempt candidate; not integrated/applied"
     },
     "journal": "Command integrates in sequence; no lane applies production migrations"
   },
@@ -31,16 +33,16 @@
         "Verify authenticated and anonymous routing, method handling, exact role boundaries, rollback and retained ownership.",
         "Resolve the tngotv.com provider association; finalise unresolved auth/billing and ads/cloud/operations/manage roles before activating them."
       ],
-      "currentIncrement": "Production aliases and isolated private testing are published; authenticated/anonymous routing and method checks passed.",
+      "currentIncrement": "Production Worker and private testing Site retained; routing diagnosis and exact held association proposal preserved. Production source URLs now align with tngo.tv.",
       "evidence": "worker/site-origin.ts; tests/site-origin.test.mjs; routing fix fa140b55 preserved by branding-only live source c4ffae02 / Worker78b20f84; production and isolated Site receipts.",
       "checks": "Prior production acceptance and separate private Site evidence.",
-      "status": "Blocked on provider association; published subset retained.",
-      "open": "Resolve tngotv.com retained provider association (MCP -32603) and remaining hostname roles.",
+      "status": "Open; domain association and DNS phase remain explicitly held.",
+      "open": "Private testing-domain association and unresolved service-hostname roles remain held.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Command",
-        "nextStep": "Resolve the retained provider domain association through its supported provider response, then finish remaining service-hostname role/routing checks.",
-        "gap": "Provider association and unassigned service roles; published working routes retained."
+        "nextStep": "Retain exact association/DNS proposal until its separate hold is lifted; continue authorized source work.",
+        "gap": "Private testing-domain association and unresolved service-hostname roles remain held."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -387,16 +389,16 @@
         "Actual booking availability/reservation/cancellation and account-isolated records; no fake availability or success.",
         "No instructor monthly fee; booking data usage recorded with unset tariff clearly pending, never guessed; end-to-end author/instructor/learner tests."
       ],
-      "currentIncrement": "Existing Instructor pages, availability/account mapping and paid booking evidence are retained; Templates now owns the substantive Online native reservation/cancellation transaction.",
+      "currentIncrement": "Fixed native reservation/cancellation adapters, immutable journal recovery and public UI/API are integrated; approved/pending status remains distinct. Reviewed0064 mappings/management routes are now integrated and rehearsed.",
       "evidence": "Template45a775b; existing app/course-studio and Academy services; commerce policy candidate. Candidatecc87ee4 integrated ase2728e0; central schema/navigationff609ed; evidence/INSTRUCTOR-BOOKINGS-20261008.",
       "checks": "29 availability/native/DST tests and16 mobile/desktop actual browser journeys pass; independent malformed gateway and date-boundary findings corrected.",
       "status": "Implemented booking records and measured usage; native reservation/execution remains incomplete.",
-      "open": "Native atomic reservation/cancellation and offering/slot composition remain incomplete; enterprise Appointment acceptance must be distinguished from synthetic fixtures.",
+      "open": "Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Templates",
-        "nextStep": "Implement exact account/offering guarded reservation/cancellation with native availability/capacity, idempotency, lost-ack recovery and operation journal0063.",
-        "gap": "Native atomic reservation/cancellation and offering/slot composition remain incomplete; enterprise Appointment acceptance must be distinguished from synthetic fixtures."
+        "nextStep": "Integrate scoped booking-operation transport and public composition; preserve real Enterprise acceptance limitation.",
+        "gap": "Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -624,16 +626,16 @@
         "Native installed apps are mapped to actual integration contracts; stable external IDs, idempotency, retries, reconciliation, conflict handling and visible failures across selected records.",
         "Demonstrate a complete safely scoped test sync/roundtrip without granting learning/media access from unverified business data; record transport activation separately."
       ],
-      "currentIncrement": "36 installed apps mapped; exact company1/website1 CRM reconciliation and bounded native read transport integrated. Native Creator invoices and merchandise/order observations now extend the adapters.",
+      "currentIncrement": "Existing36-app map, CRM and protected posting/booking/advertising/catalogue adapters retained. Actual posting route and isolated native Odoo20 evidence integrated.",
       "evidence": "ODOO-LIVE-CAPABILITIES-20261008; cf23886 integrated5f8ad6d;3015d39 integrateda1e0098; evidence/ODOO-READ-TRANSPORT-20261008.",
       "checks": "CRM336pass/1platformskip and10 roundtrips; read transport10 bounded request/response tests with actual invoice/booking adapters. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; reliable CRM integration tested in isolation.",
-      "open": "Remaining record adapters, protected bridge composition and complete isolated configured roundtrip acceptance. Production activation is recorded separately.",
+      "open": "Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media + Commerce + Command",
-        "nextStep": "Connect remaining selected record contracts through the bounded native transport; preserve company1/site1 ownership and reconcile roundtrips.",
-        "gap": "Remaining app-record adapters and actual configured bridge roundtrip."
+        "nextStep": "Integrate remaining protected runtime compositions and assess original scoped roundtrip criteria.",
+        "gap": "Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -688,16 +690,16 @@
         "Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.",
         "No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile."
       ],
-      "currentIncrement": "Creator private invoice retrieval now supports actual Odoo20 Binary envelopes (ce66832). Native provisioning/create/post action and protected transport are in the Commerce lane, with synthetic actual Odoo20 posting/concurrency acceptance reported; not integrated yet.",
+      "currentIncrement": "USD100 test lifecycle, native invoice posting, protected route and final-authority correction are integrated. Native settlement action has actual isolated Odoo20 evidence; protected settlement composition is in Commerce.",
       "evidence": "8405087 integratedabaa19d; evidence/ODOO-NATIVE-INVOICE-20261008; earlier subscription lifecycle evidence.",
       "checks": "82 native invoice tests,5 invoice browser journeys and11 existing billing journeys; bounded native read transport tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Synthetic lifecycle and native invoice linkage integrated; actual provider acceptance separate.",
-      "open": "Native provisioning, invoice creation/posting and final protected route composition remain incomplete.",
+      "open": "Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Complete/freeze the scoped native create/post action and protected transport, then integrate application routes and independently verify the original lifecycle criteria.",
-        "gap": "Native provisioning, invoice creation/posting and final protected route composition remain incomplete."
+        "nextStep": "Integrate frozen settlement service and Command HTTP route, verify lost-confirmation recovery and assess native subscription lifecycle separately.",
+        "gap": "Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -842,16 +844,16 @@
         "Resumes, cancellation, retries, duplicate submissions, corruption and changed/missing/cross-company originals fail safely; provider-only copies never satisfy retention.",
         "Existing playback preserved; historical gaps visible; actual retained-object restore/re-ingest acceptance separately evidenced."
       ],
-      "currentIncrement": "Original byte spool, current-event capture coordinator0062 and supervised Python executor are integrated. Private segment/hash/lease checks precede downstream writes; interrupted-prefix recovery is explicit.",
+      "currentIncrement": "File/import original retention, exact Cloudflare lost-ack reconciliation, authenticated ingress and custody-bound native sink integrated. Production-origin recovery defect fixed.",
       "evidence": "drizzle/0050_media_original_receipts.sql; lib/server/media-originals.ts; lib/client/original-upload-pipeline.ts; tests/media-originals.integration.test.mjs; NEXT15-MEDIA-VERIFICATION-20261008.json.",
       "checks": "73 recovery tests including22 adversarial cases and3 ownership/provider gap cases; actual synthetic8388631-byte encrypted restore. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; file-upload path implemented, capture/recovery gaps remain.",
-      "open": "Authenticated capture listener/control transport/provider adapter, historical provider-only original recovery and actual selected-provider restore remain.",
+      "open": "Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media",
-        "nextStep": "Complete trusted capture ingress/control/provider composition in isolated synthetic runtime; preserve existing RTMPS until replacement is verified.",
-        "gap": "Authenticated capture listener/control transport/provider adapter, historical provider-only original recovery and actual selected-provider restore remain."
+        "nextStep": "Integrate Media capture-control composition and reserved0065; verify original custody and actual route/native boundaries.",
+        "gap": "Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -865,22 +867,22 @@
         "Provider-neutral job/receipt/playback adapter with verified original prerequisite, failures/retries and owner-selected provider configuration; no new paid resources/accounts inferred.",
         "Measured playback/latency/error evidence in North America plus early Asia and other chosen markets, with honest distinction between fixture tests and real regional probes; migration/fallback/recovery verified."
       ],
-      "currentIncrement": "Cloudflare/Mux/Bunny/AWS contracts and finite regional acceptance plan; pure non-executing Mux adapter implemented.",
+      "currentIncrement": "Existing Cloudflare/Mux/Bunny/AWS evaluation, provider-neutral contracts, retained-byte recovery and isolated sink preserved.",
       "evidence": "docs/testing/NEXT15-VIDEO-PROVIDERS-20261008.md; lib/domain/video-providers.ts; lib/server/video-provider-adapters.ts; lib/server/mux-ingest-plan.ts.",
       "checks": "Contract fixtures and researched tradeoffs only; no actual regional/provider acceptance results.",
       "status": "In progress; existing approved Cloudflare/R2 foundation and provider evaluation retained.",
-      "open": "Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred.",
+      "open": "Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media + Command",
-        "nextStep": "Continue provider-neutral adapter/probe implementation and execute documented regional checks when a selected provider is configured.",
-        "gap": "Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred."
+        "nextStep": "Continue selected-provider runtime and measured priority-market acceptance when available without inferred paid provisioning.",
+        "gap": "Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008/README.md",
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-RESUMED-20261008/receipt.json",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."

@@ -2,23 +2,25 @@
 
 Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 
+Latest full verification: `2a6d34ea2cbfae4fb9d970da2165e7867707a9cb` — 2,525 passed, one expected Linux skip, zero failures; typecheck/lint/build pass. 65 isolated migrations rehearsed. Nothing deployed.
+
 | Task | Status | Remaining original work |
 | --- | --- | --- |
-| 1. Finish production/testing domain separation and service routing | open | Provider association and unassigned service roles; published working routes retained. |
+| 1. Finish production/testing domain separation and service routing | open | Private testing-domain association and unresolved service-hostname roles remain held. |
 | 2. Finalise controls and permissions for the five shared templates | accepted | None in original technical criteria. |
-| 3. Complete Brand’s four video sections and Premium 12+12 placements | accepted | None in original technical criteria. |
+| 3. Complete Brand’s four video sections and Premium 12+12 placements | accepted | No remaining technical function failed the original criteria. Deployed identity/provider acceptance remains a release check. |
 | 4. Complete standardised Creator pages and publishing | accepted | None in original technical criteria. |
-| 5. Complete Instructor/Teacher pages, courses and bookings | open | Native atomic reservation/cancellation and offering/slot composition remain incomplete; enterprise Appointment acceptance must be distinguished from synthetic fixtures. |
+| 5. Complete Instructor/Teacher pages, courses and bookings | open | Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain. |
 | 6. Complete the shared Business page | accepted | None in original technical criteria. |
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
-| 8. Finish Odoo record ownership and reliable backend synchronisation | open | Remaining app-record adapters and actual configured bridge roundtrip. |
+| 8. Finish Odoo record ownership and reliable backend synchronisation | open | Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate. |
 | 9. Implement18% gross-revenue accounting across every revenue stream | accepted | None in original technical criteria. |
-| 10. Implement Creator’s$100 monthly subscription and invoices | open | Native provisioning, invoice creation/posting and final protected route composition remain incomplete. |
+| 10. Implement Creator’s$100 monthly subscription and invoices | open | Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
 | 12. Complete merchandise ecommerce and isolated customer billing | open | Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains. |
 | 13. Complete Flares and approved advertising workflows | accepted | None in original technical criteria. |
-| 14. Enforce independent original retention on every upload path | open | Authenticated capture listener/control transport/provider adapter, historical provider-only original recovery and actual selected-provider restore remain. |
-| 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | Provider-neutral job/receipt/restore composition and actual measured North America plus early Asia evidence remain incomplete; no new provider decision is inferred. |
+| 14. Enforce independent original retention on every upload path | open | Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred. |
+| 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations. |
 
 ## Original criterion assessments
 
@@ -28,7 +30,7 @@ Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original crite
 2. Verify authenticated and anonymous routing, method handling, exact role boundaries, rollback and retained ownership.
 3. Resolve the tngotv.com provider association; finalise unresolved auth/billing and ads/cloud/operations/manage roles before activating them.
 
-Production aliases and isolated private testing are published; authenticated/anonymous routing and method checks passed.
+Production Worker and private testing Site retained; routing diagnosis and exact held association proposal preserved. Production source URLs now align with tngo.tv.
 
 ### 2. Finalise controls and permissions for the five shared templates
 
@@ -60,7 +62,7 @@ Social creation/review/public output, private draft/session recovery and artwork
 2. Actual booking availability/reservation/cancellation and account-isolated records; no fake availability or success.
 3. No instructor monthly fee; booking data usage recorded with unset tariff clearly pending, never guessed; end-to-end author/instructor/learner tests.
 
-Existing Instructor pages, availability/account mapping and paid booking evidence are retained; Templates now owns the substantive Online native reservation/cancellation transaction.
+Fixed native reservation/cancellation adapters, immutable journal recovery and public UI/API are integrated; approved/pending status remains distinct. Reviewed0064 mappings/management routes are now integrated and rehearsed.
 
 ### 6. Complete the shared Business page
 
@@ -84,7 +86,7 @@ Private Personal editing, explicit verification/privacy controls, account-switch
 2. Native installed apps are mapped to actual integration contracts; stable external IDs, idempotency, retries, reconciliation, conflict handling and visible failures across selected records.
 3. Demonstrate a complete safely scoped test sync/roundtrip without granting learning/media access from unverified business data; record transport activation separately.
 
-36 installed apps mapped; exact company1/website1 CRM reconciliation and bounded native read transport integrated. Native Creator invoices and merchandise/order observations now extend the adapters.
+Existing36-app map, CRM and protected posting/booking/advertising/catalogue adapters retained. Actual posting route and isolated native Odoo20 evidence integrated.
 
 ### 9. Implement18% gross-revenue accounting across every revenue stream
 
@@ -94,17 +96,13 @@ Private Personal editing, explicit verification/privacy controls, account-switch
 
 Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds and downstream Odoo holds remain verified.
 
-- YES: YES: Integer full-gross18% accounting and deterministic cumulative refund allocation are exercised across the actual course,Creator subscription,merchandise including books,booking and advertising adapters. Provider fees are not deducted first.
-- YES: YES: Verified source/paired receipts, idempotency, partial/full refunds, dispute holds and reconciliation pass across all five adapters. The original merchandise scenario now records an immutable held receipt; the original failure probe is retained. Native posting and workflow execution remain separately tracked in their own tasks.
-- YES: YES: Exact native tax/shipping/currency or explicit fixed-USD policy is preserved; no conversion or fee is guessed. Conservation, replay and account/company isolation pass. Unselected Instructor data tariff remains null.
-
 ### 10. Implement Creator’s$100 monthly subscription and invoices
 
 1. Creator subscription isUSD100/month in approved terms and account-isolated native subscription/invoice records.
 2. Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.
 3. No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile.
 
-Creator private invoice retrieval now supports actual Odoo20 Binary envelopes (ce66832). Native provisioning/create/post action and protected transport are in the Commerce lane, with synthetic actual Odoo20 posting/concurrency acceptance reported; not integrated yet.
+USD100 test lifecycle, native invoice posting, protected route and final-authority correction are integrated. Native settlement action has actual isolated Odoo20 evidence; protected settlement composition is in Commerce.
 
 ### 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed
 
@@ -130,17 +128,13 @@ Supported Online20 XML action and exact JSON2 adapter are integrated; isolated a
 
 Original Flares/advertising lifecycle and reviewed publication criteria plus actual owner/sponsor/internal payment routes are satisfied. Independent review answers YES to all three unchanged criteria.
 
-- YES: Reusable approved Flares/ad placements with actual draft/edit/rights/review/release/withdraw lifecycle and bounded placements.
-- YES: Only explicit reviewed campaign/media revisions can display or dispatch; sponsor disclosures and tenant permissions preserved.
-- YES: Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends.
-
 ### 14. Enforce independent original retention on every upload path
 
 1. Every new Brand, Academy and other upload/import path stores an independently controlled original with exact identity, ownership, byte size, integrity/provenance and a durable receipt before provider delivery.
 2. Resumes, cancellation, retries, duplicate submissions, corruption and changed/missing/cross-company originals fail safely; provider-only copies never satisfy retention.
 3. Existing playback preserved; historical gaps visible; actual retained-object restore/re-ingest acceptance separately evidenced.
 
-Original byte spool, current-event capture coordinator0062 and supervised Python executor are integrated. Private segment/hash/lease checks precede downstream writes; interrupted-prefix recovery is explicit.
+File/import original retention, exact Cloudflare lost-ack reconciliation, authenticated ingress and custody-bound native sink integrated. Production-origin recovery defect fixed.
 
 ### 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests
 
@@ -148,4 +142,4 @@ Original byte spool, current-event capture coordinator0062 and supervised Python
 2. Provider-neutral job/receipt/playback adapter with verified original prerequisite, failures/retries and owner-selected provider configuration; no new paid resources/accounts inferred.
 3. Measured playback/latency/error evidence in North America plus early Asia and other chosen markets, with honest distinction between fixture tests and real regional probes; migration/fallback/recovery verified.
 
-Cloudflare/Mux/Bunny/AWS contracts and finite regional acceptance plan; pure non-executing Mux adapter implemented.
+Existing Cloudflare/Mux/Bunny/AWS evaluation, provider-neutral contracts, retained-byte recovery and isolated sink preserved.
