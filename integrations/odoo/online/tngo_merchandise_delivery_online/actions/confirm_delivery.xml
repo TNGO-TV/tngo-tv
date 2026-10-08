@@ -55,6 +55,29 @@ def assert_applied(order, expected, address_snapshot):
         or address_values(order.partner_shipping_id) != address_snapshot):
         raise UserError("NATIVE_DELIVERY_SELECTION_CHANGED")
 
+def assert_scope(order, wizard, carrier, expected):
+    reference = order.client_order_ref or ""
+    identifier = reference.removeprefix("tngo:merchandise:merch_")
+    prefix = "tngo:merchandise:shipping:merch_" + identifier
+    if (not reference.startswith("tngo:merchandise:merch_") or not digest(identifier)
+        or not operation(expected["operationKey"], prefix)
+        or not order.x_tngo_merchandise_test_order
+        or order.company_id.id != 1 or order.website_id.id != 1
+        or order.partner_id.id != expected["partnerId"] or order.partner_shipping_id.id != expected["shippingPartnerId"]
+        or order.currency_id.name != "USD" or order.state not in ("draft", "sent")
+        or wizard.order_id != order or wizard.partner_id != order.partner_id
+        or wizard.carrier_id != carrier or wizard.company_id != order.company_id
+        or wizard.currency_id != order.currency_id):
+        raise UserError("NATIVE_DELIVERY_ORDER_CHANGED")
+    if order.transaction_ids.filtered(lambda tx: tx.state not in ("cancel", "error")):
+        raise UserError("NATIVE_DELIVERY_PAYMENT_STARTED")
+    if (not carrier.active or not carrier.website_published or carrier.company_id.id != 1
+        or carrier.website_id.id != 1 or carrier not in wizard.available_carrier_ids
+        or not order.partner_shipping_id.active or order.partner_shipping_id.company_id.id not in (False, 1)
+        or (order.partner_shipping_id != order.partner_id and order.partner_shipping_id.parent_id != order.partner_id)):
+        raise UserError("NATIVE_DELIVERY_RATE_CHANGED")
+    return prefix
+
 if not user.has_group("base.group_system"):
     raise UserError("NATIVE_DELIVERY_ACCESS_DENIED")
 if (env.context.get("allowed_company_ids") != [1] or not all(integer(company) for company in env.context.get("allowed_company_ids", []))
@@ -113,26 +136,7 @@ carrier.invalidate_recordset()
 order.transaction_ids.invalidate_recordset()
 order.invalidate_recordset()
 wizard.invalidate_recordset()
-reference = order.client_order_ref or ""
-identifier = reference.removeprefix("tngo:merchandise:merch_")
-prefix = "tngo:merchandise:shipping:merch_" + identifier
-if (not reference.startswith("tngo:merchandise:merch_") or not digest(identifier)
-    or not operation(expected["operationKey"], prefix)
-    or not order.x_tngo_merchandise_test_order
-    or order.company_id.id != 1 or order.website_id.id != 1
-    or order.partner_id.id != expected["partnerId"] or order.partner_shipping_id.id != expected["shippingPartnerId"]
-    or order.currency_id.name != "USD" or order.state not in ("draft", "sent")
-    or wizard.order_id != order or wizard.partner_id != order.partner_id
-    or wizard.carrier_id != carrier or wizard.company_id != order.company_id
-    or wizard.currency_id != order.currency_id):
-    raise UserError("NATIVE_DELIVERY_ORDER_CHANGED")
-if order.transaction_ids.filtered(lambda tx: tx.state not in ("cancel", "error")):
-    raise UserError("NATIVE_DELIVERY_PAYMENT_STARTED")
-if (not carrier.active or not carrier.website_published or carrier.company_id.id != 1
-    or carrier.website_id.id != 1 or carrier not in wizard.available_carrier_ids
-    or not order.partner_shipping_id.active or order.partner_shipping_id.company_id.id not in (False, 1)
-    or (order.partner_shipping_id != order.partner_id and order.partner_shipping_id.parent_id != order.partner_id)):
-    raise UserError("NATIVE_DELIVERY_RATE_CHANGED")
+prefix = assert_scope(order, wizard, carrier, expected)
 receipt = order.x_tngo_delivery_confirmation
 history = []
 replayed = False
@@ -184,6 +188,13 @@ if not replayed:
         raise UserError("NATIVE_DELIVERY_RATE_CHANGED")
     wizard.button_confirm()
     order.invalidate_recordset()
+    wizard.invalidate_recordset()
+    partners.invalidate_recordset()
+    carrier.invalidate_recordset()
+    order.transaction_ids.invalidate_recordset()
+    assert_scope(order, wizard, carrier, expected)
+    if order.state != payload["orderSnapshot"][6]:
+        raise UserError("NATIVE_DELIVERY_ORDER_CHANGED")
     assert_applied(order, expected, payload["addressSnapshot"])
     result = {"operationKey": expected["operationKey"], "nativeOrderId": order.id, "applied": True, "mode": "test"}
     saved = {"operationKey": expected["operationKey"], "requestSha256": payload["requestSha256"], "request": payload, "result": result}

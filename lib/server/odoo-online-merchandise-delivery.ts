@@ -1,6 +1,6 @@
 import {CommerceError} from "../domain/commerce-policy";
 import type {NativeDeliveryConfirmation} from "./odoo-merchandise-native";
-export const ONLINE_DELIVERY_SOURCE_SHA256="a7f9db1d7d64bb3a87ddc7121b54e1b9be1263e43d395b14bb66c8ba728a715e";
+export const ONLINE_DELIVERY_SOURCE_SHA256="7ae3eaecd30002638edc7b92a084a3974e47735be9be4e6bd90c7c0371edef2e";
 export type OdooOnlineDeliveryDescriptor={actionId:number;modelId:number;administratorGroupId:number};
 export type OdooOnlineDeliveryRpc=(model:string,method:"read"|"search_read"|"run",args:Record<string,unknown>)=>Promise<unknown>;
 const CONTEXT={allowed_company_ids:[1],website_id:1,mail_create_nosubscribe:true,mail_create_nolog:true,tracking_disable:true};

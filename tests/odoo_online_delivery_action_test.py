@@ -261,5 +261,42 @@ class OnlineActionTests(unittest.TestCase):
         self.assertEqual(len(f.order.order_line), 1)
         self.assertEqual(f.order.write_date, f.now)
 
+
+    def test_native_confirmation_scope_drift_rolls_back_before_receipt(self):
+        changes = {
+            "partner": lambda f: setattr(f.order, "partner_id", legacy.Record(555)),
+            "shipping": lambda f: setattr(f.order, "partner_shipping_id", legacy.Record(555)),
+            "company": lambda f: setattr(f.order, "company_id", legacy.Record(3)),
+            "website": lambda f: setattr(f.order, "website_id", legacy.Record(3)),
+            "currency": lambda f: setattr(f.order, "currency_id", legacy.Record(4, name="ZAR")),
+            "state": lambda f: setattr(f.order, "state", "sale"),
+            "draft_to_sent": lambda f: setattr(f.order, "state", "sent"),
+            "marker": lambda f: setattr(f.order, "x_tngo_merchandise_test_order", False),
+            "reference": lambda f: setattr(f.order, "client_order_ref", "unapproved"),
+            "payment": lambda f: setattr(f.order, "transaction_ids", legacy.Records([legacy.Record(333, state="draft")])),
+            "wizard_order": lambda f: setattr(f.wizard, "order_id", legacy.Record(444)),
+            "wizard_partner": lambda f: setattr(f.wizard, "partner_id", legacy.Record(555)),
+            "wizard_company": lambda f: setattr(f.wizard, "company_id", legacy.Record(3)),
+            "wizard_carrier": lambda f: setattr(f.wizard, "carrier_id", legacy.Record(99)),
+            "wizard_currency": lambda f: setattr(f.wizard, "currency_id", legacy.Record(9)),
+            "carrier_available": lambda f: setattr(f.wizard, "available_carrier_ids", legacy.Records()),
+        }
+        for label, change in changes.items():
+            with self.subTest(label=label):
+                f = self.fixture()
+                request = payload(f)
+                before = (f.order.partner_id, f.order.company_id, f.order.website_id, f.order.currency_id, f.order.state)
+                original = f.wizard.button_confirm
+                def changed():
+                    original()
+                    change(f)
+                f.wizard.button_confirm = changed
+                with self.assertRaises(legacy.UserError):
+                    execute(f, request)
+                self.assertFalse(f.order.x_tngo_delivery_confirmation)
+                self.assertEqual(len(f.order.order_line), 1)
+                self.assertEqual(f.order.write_date, f.now)
+                self.assertEqual((f.order.partner_id, f.order.company_id, f.order.website_id, f.order.currency_id, f.order.state), before)
+
 if __name__ == "__main__":
     unittest.main()
