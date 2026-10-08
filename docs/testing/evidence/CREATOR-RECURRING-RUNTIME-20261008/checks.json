@@ -1,0 +1,15 @@
+{
+  "focused": {
+    "tests": 61,
+    "pass": 61,
+    "fail": 0
+  },
+  "newRuntimeTests": 15,
+  "localD1Checks": 5,
+  "types": "pass",
+  "lint": "pass",
+  "canonical": "running",
+  "nativeResponses": "synthetic",
+  "enterpriseExecution": false,
+  "deployed": false
+}
