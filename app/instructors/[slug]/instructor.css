@@ -7,3 +7,17 @@
 .instructorCourses { padding: 40px var(--page-gutter); }
 .instructorPage a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 600px) { .instructorMasthead nav { align-items: stretch; flex-direction: column; } .instructorMasthead nav > a { text-align: center; } }
+
+.instructorAvailability { max-width: 960px; }
+.instructorAvailability > p { color: var(--muted); line-height: 1.6; }
+.instructorAvailability fieldset { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr) minmax(80px,.6fr) auto; gap: 16px; align-items: end; margin: 24px 0; padding: 0; border: 0; min-width: 0; }
+.instructorAvailability label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; min-width: 0; }
+.instructorAvailability input,.instructorAvailability select { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--border); border-radius: 4px; padding: 10px; background: var(--panel); color: var(--text); color-scheme: dark; font: inherit; }
+.instructorAvailability button { min-height: 46px; border: 0; border-radius: 4px; padding: 12px 18px; background: var(--accent); color: var(--deep); font: inherit; font-weight: 700; cursor: pointer; }
+.instructorAvailability :disabled { opacity: .65; cursor: wait; }
+.instructorAvailability :is(input,select,button):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.instructorSlots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; list-style: none; padding: 0; }
+.instructorSlots li { padding: 18px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); display: grid; gap: 6px; overflow-wrap: anywhere; }
+.instructorSlots time { font-weight: 700; }
+.instructorSlots span,.instructorAvailabilityNote { color: var(--muted); font-size: 14px; }
+@media(max-width:760px) { .instructorAvailability fieldset,.instructorSlots { grid-template-columns: 1fr; } }

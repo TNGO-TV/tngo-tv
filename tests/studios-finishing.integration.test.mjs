@@ -29,7 +29,7 @@ test('artwork review binds tenant and version and rolls back on audit failure',a
  insert(f.raw,'media_assets',{id:'asset_fixture',organization_id:'org_tngo',kind:'channel_artwork',storage_key:'fixture/artwork',archive_provider:'r2_owned',status:'ready'});
  insert(f.raw,'channel_artwork_assets',{id:'art_fixture',organization_id:'org_tngo',channel_id:channel.id,asset_id:'asset_fixture',slot:'channel_hero',width:2560,height:1440,status:'pending_review',version:1});
  const helpers=await load('lib/server/brand-studio.ts',f.deps);const domain=await load('lib/domain/channel-studio.ts');let organizationId='org_tngo';
- const route=await f.route('app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts',{...helpers,...domain,requireBrandChannel:async()=>({principal:{organizationId,actor:f.auth.actor},channel})});
+ const route=await f.route('app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts',{...await load('lib/server/channel-artwork-mutations.ts'),...helpers,...domain,requireBrandChannel:async()=>({principal:{organizationId,actor:f.auth.actor},channel})});
  const call=(v,status='approved')=>route.PATCH(req({expectedVersion:v,status},'PATCH'),{params:Promise.resolve({slug:'pof-usa',slot:'channel_hero'})});
  organizationId='other';assert.equal((await call(1)).status,404);organizationId='org_tngo';
  assert.equal((await call(1)).status,200);assert.equal((await call(1,'hidden')).status,409);
