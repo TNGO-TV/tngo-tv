@@ -43,3 +43,12 @@ test("refund list transport permits only bounded exact charge query and GET",asy
   await assert.rejects(read(path),{code:"MERCHANDISE_STRIPE_PATH_INVALID"});
  assert.equal(keys,1);assert.equal(calls.length,1);
 });
+
+test("prior-refund accounting reads only exact payment IDs and bounded native fields",async()=>{
+ const f=native(),fields=["company_id","partner_id","currency_id","payment_transaction_id","payment_type","partner_type","amount","state","move_id","reconciled_invoice_ids","write_date"];
+ await f.rpc("account.payment","read",{ids:[901],fields,context});assert.deepEqual(f.calls[0].args.fields,fields);
+ const closed=native(false);await assert.rejects(closed.rpc("account.payment","read",{ids:[901],fields,context}),{code:"ODOO_MERCHANDISE_OPERATION_NOT_ALLOWED"});assert.equal(closed.keys(),0);
+ for(const field of ["invoice_ids","partner_bank_id","qr_code","communication"])await assert.rejects(f.rpc("account.payment","read",{ids:[901],fields:[field],context}),{code:"ODOO_MERCHANDISE_OPERATION_NOT_ALLOWED"});
+ await assert.rejects(f.rpc("account.payment","search_read",{domain:[["company_id","=",1],["partner_id","=",101],["state","=","done"]],fields,limit:101,order:"id asc",context}),{code:"ODOO_MERCHANDISE_OPERATION_NOT_ALLOWED"});
+ assert.equal(f.keys(),1);
+});
