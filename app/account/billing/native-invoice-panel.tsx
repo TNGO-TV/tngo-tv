@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {useAuth} from "@clerk/react";
 import {useCustomerSessionEnabled} from "../account-panel";
+import {validCreatorInvoiceHistory} from "../../../lib/domain/creator-invoice-history";
 import type {CustomerNativeInvoiceHistory} from "../../../lib/server/odoo-native-invoices";
 const money=(minor:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(minor/100);
 const MAX_BYTES=4*1024*1024;
@@ -21,7 +22,7 @@ export function NativeInvoiceWorkspace(){
   active.current?.abort();const controller=new AbortController();active.current=controller;setData(null);
   const timer=setTimeout(()=>controller.abort(),15000);
   try{const response=await fetch("/api/account/invoices",{cache:"no-store",signal:controller.signal});if(!response.ok)throw Error();
-   const value=await response.json() as CustomerNativeInvoiceHistory;if(alive.current&&active.current===controller&&!controller.signal.aborted)setData(value);
+   const value:unknown=await response.json();if(!validCreatorInvoiceHistory(value))throw Error();if(alive.current&&active.current===controller&&!controller.signal.aborted)setData(value);
   }catch{if(alive.current&&active.current===controller)setError("Invoice records could not load. Refresh to try again.");}
   finally{clearTimeout(timer);}
  },[]);
@@ -40,9 +41,9 @@ export function NativeInvoiceWorkspace(){
     const code=String(result.code);
     if(response.status===401||response.status===403||response.status===404)setData(null);
     throw Error(code==="CREATOR_DOCUMENTS_NOT_CONFIGURED"?"Invoice downloads are not connected yet."
-     :code==="CREATOR_DOCUMENT_UNAVAILABLE"?"The issuer has not supplied an invoice PDF yet."
+     :code==="CREATOR_DOCUMENT_UNAVAILABLE"?"The invoice PDF is not available right now. Refresh and try again."
      :code==="CREATOR_DOCUMENT_NOT_POSTED"?"A posted invoice is required before a PDF can be downloaded."
-     :code==="CREATOR_DOCUMENT_RECONCILIATION_REQUIRED"||code==="CREATOR_DOCUMENT_CHANGED"?"The invoice changed. Refresh invoice records before trying again."
+     :code==="CREATOR_DOCUMENT_RECONCILIATION_REQUIRED"||code==="CREATOR_DOCUMENT_CHANGED"?"The invoice changed. Refresh invoices before trying again."
      :"The invoice PDF could not be verified. Refresh and try again.");
    }
    if(response.headers.get("content-type")!=="application/pdf"||!response.body)throw Error("The invoice PDF could not be verified.");
@@ -60,18 +61,18 @@ export function NativeInvoiceWorkspace(){
   finally{clearTimeout(timer);if(alive.current&&download.current===controller){download.current=null;setBusy(false);}}
  }
  return <section className="creatorBilling" aria-labelledby="billing-native-invoices"><div className="creatorBillingHeading">
-  <h2 id="billing-native-invoices">Odoo invoice records</h2><button type="button" disabled={busy} onClick={()=>{setError("");setNotice("");void load();}}>Refresh invoice records</button></div>
-  <p>Verified observations for your Creator subscription. Available PDFs are checked with the invoice issuer before download.</p>
+  <h2 id="billing-native-invoices">Creator invoices</h2><button type="button" disabled={busy} onClick={()=>{setError("");setNotice("");void load();}}>Refresh invoices</button></div>
+  <p>Download your Creator subscription invoices and check their payment status.</p>
   {error&&<p role="alert" className="billingNotice">{error}</p>}{notice&&<p role="status">{notice}</p>}
   {!data&&!error&&<p role="status">Loading invoice records…</p>}
   {data&&(!data.records.length?<p>No Creator invoice records are available yet.</p>:<ul>{data.records.map(record=><li key={record.invoiceId}>
    {record.native?<><div><h3>{record.native.number??"Invoice awaiting a number"}</h3>
-    <p>{record.native.state==="posted"?"Posted in Odoo":record.native.state==="cancel"?"Canceled in Odoo":"Draft in Odoo"}</p>
-    <p>{record.native.reconciliation==="matched"?"Payment records match this observation.":record.native.reconciliation==="held"?"Payment reconciliation is on hold.":"Payment reconciliation is pending."}</p>
-    {record.status==="source_changed"&&<p>A newer payment update needs invoice reconciliation.</p>}<small>Observed {record.native.observedAt}</small></div>
-    <div><strong>{money(record.native.totalMinor)}</strong><span>USD · test-source invoice</span><span>Remaining on invoice: {money(record.native.residualMinor)}</span><span>Posted credit notes: {money(record.native.refundedMinor)}</span>
+    <p>{record.native.state==="posted"?"Invoice issued":record.native.state==="cancel"?"Invoice canceled":"Draft invoice"}</p>
+    <p>{record.native.reconciliation==="matched"?"Payment records verified.":record.native.reconciliation==="held"?"Payment status needs review.":"Payment status is being checked."}</p>
+    {record.status==="source_changed"&&<p>A newer payment update is being checked.</p>}<small>Last checked <time dateTime={record.native.observedAt}>{new Date(record.native.observedAt).toLocaleString()}</time></small></div>
+    <div><strong>{money(record.native.totalMinor)}</strong><span>USD · test invoice</span><span>Amount due: {money(record.native.residualMinor)}</span><span>Credit notes: {money(record.native.refundedMinor)}</span>
      {record.status==="observed"&&record.native.state==="posted"&&<button type="button" disabled={busy} onClick={()=>void getDocument(record.invoiceId)}>Download invoice PDF</button>}</div></>
-    :<div><h3>Invoice not linked</h3><p>A verified Odoo invoice has not been linked to this subscription period.</p></div>}
+    :<div><h3>Invoice not linked</h3><p>A confirmed invoice is not available for this subscription period yet.</p></div>}
   </li>)}</ul>)}
   {data?.hasMore&&<p>Showing your latest 50 invoice records.</p>}
  </section>;

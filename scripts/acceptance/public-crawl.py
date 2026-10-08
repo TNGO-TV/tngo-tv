@@ -6,8 +6,8 @@ class Links(HTMLParser):
   a=dict(attrs)
   if 'id' in a:self.ids.add(a['id'])
   if tag=='a' and a.get('href'):self.links.append(a['href'])
-origin=sys.argv[1] if len(sys.argv)>1 else 'https://tngotv.com'
-assert origin == 'https://tngotv.com' or urllib.parse.urlsplit(origin).hostname in ('127.0.0.1','localhost')
+origin=sys.argv[1] if len(sys.argv)>1 else 'https://tngo.tv'
+assert origin == 'https://tngo.tv' or urllib.parse.urlsplit(origin).hostname in ('127.0.0.1','localhost')
 output=sys.argv[2] if len(sys.argv)>2 else '/tmp/tngo-public-crawl.json'
 paths=['/','/watch','/tv','/manufacturers','/academy','/academy/firearms-101','/creators','/shooting-sports','/robots.txt','/sitemap.xml','/cp2-missing-page','/manufacturers/cp2-missing','/academy/courses/cp2-missing','/academy/upcoming/cp2-missing']
 seen={}; excluded=('/api/','/studio','/account','/sign-','/activate','/brand-access','/channel-access','/brand-studio','/channel-studio','/course-studio','/academy/learn','/academy/library','/academy/checkout','/academy/course-preview')

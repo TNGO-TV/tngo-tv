@@ -1,0 +1,83 @@
+(node:965684) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "competingWinner": {
+    "version": 4,
+    "state": "rate_ready",
+    "address": {
+      "name": "Fixture recipient",
+      "street": "12 Test Way",
+      "street2": "",
+      "city": "Test City",
+      "postalCode": "10001",
+      "country": "United States"
+    },
+    "confirmationConfigured": true,
+    "rate": {
+      "carrier": "Fixture second delivery",
+      "amountMinor": 500,
+      "currency": "USD"
+    }
+  },
+  "originalOutcome": {
+    "status": "fulfilled",
+    "delivery": {
+      "version": 5,
+      "state": "rate_ready",
+      "address": {
+        "name": "Fixture recipient",
+        "street": "12 Test Way",
+        "street2": "",
+        "city": "Test City",
+        "postalCode": "10001",
+        "country": "United States"
+      },
+      "confirmationConfigured": true,
+      "rate": {
+        "carrier": "Fixture ground delivery",
+        "amountMinor": 500,
+        "currency": "USD"
+      }
+    }
+  },
+  "finalDelivery": {
+    "version": 5,
+    "state": "rate_ready",
+    "address": {
+      "name": "Fixture recipient",
+      "street": "12 Test Way",
+      "street2": "",
+      "city": "Test City",
+      "postalCode": "10001",
+      "country": "United States"
+    },
+    "confirmationConfigured": true,
+    "rate": {
+      "carrier": "Fixture ground delivery",
+      "amountMinor": 500,
+      "currency": "USD"
+    }
+  },
+  "wizardCreates": 2,
+  "guardCalls": 0
+}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Superseded rate request must not adopt the competing request token and overwrite its reviewed rate
++ actual - expected
+
++ 'fulfilled'
+- 'rejected'
+
+    at file:///srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/tmp/shipping-rate-race-review.mjs:24:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'fulfilled',
+  expected: 'rejected',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.1

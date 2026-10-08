@@ -3,7 +3,7 @@ export function assessReleaseReadiness({ production, hostedKeys = [], hostedCler
   const keys = new Set(hostedKeys);
   const checks = {
     productionInstance: Boolean(production?.productionInstanceId),
-    productionDomain: production?.domain === "tngotv.com" && production?.complete === true,
+    productionDomain: production?.domain === "tngo.tv" && production?.complete === true,
     hostedClerkKeys: keys.has("CLERK_PUBLISHABLE_KEY") && keys.has("CLERK_SECRET_KEY") && hostedClerkMode === "live" && hostedInstanceMatches,
     explicitOwnerBinding: productionOwnerBound,
     developmentBrowserAcceptance: browserChecksPassed,

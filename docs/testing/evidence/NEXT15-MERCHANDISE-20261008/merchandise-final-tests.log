@@ -1,0 +1,291 @@
+TAP version 13
+# (node:782647) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: public merchandise uses exact reviewed channel and Odoo publication mapping with a strict DTO
+ok 1 - public merchandise uses exact reviewed channel and Odoo publication mapping with a strict DTO
+  ---
+  duration_ms: 488.110349
+  type: 'test'
+  ...
+# Subtest: actual customer merchandise HTTP rejects anonymous, foreign-origin, oversized, client identity and switched-account requests
+ok 2 - actual customer merchandise HTTP rejects anonymous, foreign-origin, oversized, client identity and switched-account requests
+  ---
+  duration_ms: 316.190302
+  type: 'test'
+  ...
+# (node:782648) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: exact-account cart uses only trusted catalog values, CAS and stale-tab scope
+ok 3 - exact-account cart uses only trusted catalog values, CAS and stale-tab scope
+  ---
+  duration_ms: 799.986854
+  type: 'test'
+  ...
+# Subtest: native quote, explicit test checkout, invoice payment, refund and fulfilment stay scoped
+ok 4 - native quote, explicit test checkout, invoice payment, refund and fulfilment stay scoped
+  ---
+  duration_ms: 223.200945
+  type: 'test'
+  ...
+# Subtest: lost native create is lookup-only on exact retry and never creates a duplicate order
+ok 5 - lost native create is lookup-only on exact retry and never creates a duplicate order
+  ---
+  duration_ms: 203.310594
+  type: 'test'
+  ...
+# Subtest: concurrent prepares and changed idempotency payload cannot reserve multiple native orders
+ok 6 - concurrent prepares and changed idempotency payload cannot reserve multiple native orders
+  ---
+  duration_ms: 203.490195
+  type: 'test'
+  ...
+# Subtest: inactive runtime preserves cart but never claims native order or payment
+ok 7 - inactive runtime preserves cart but never claims native order or payment
+  ---
+  duration_ms: 205.011081
+  type: 'test'
+  ...
+# Subtest: catalog withdrawal, price change and switched account block checkout before a provider call
+    # Subtest: withdraw
+    ok 1 - withdraw
+      ---
+      duration_ms: 224.089249
+      type: 'test'
+      ...
+    # Subtest: price
+    ok 2 - price
+      ---
+      duration_ms: 190.454083
+      type: 'test'
+      ...
+    # Subtest: account
+    ok 3 - account
+      ---
+      duration_ms: 189.721829
+      type: 'test'
+      ...
+    1..3
+ok 8 - catalog withdrawal, price change and switched account block checkout before a provider call
+  ---
+  duration_ms: 605.037794
+  type: 'test'
+  ...
+# Subtest: native stock, currency, prices, tax arithmetic and missing delivery fail visibly
+    # Subtest: stock
+    ok 1 - stock
+      ---
+      duration_ms: 186.343805
+      type: 'test'
+      ...
+    # Subtest: currency
+    ok 2 - currency
+      ---
+      duration_ms: 204.124798
+      type: 'test'
+      ...
+    # Subtest: foreign company
+    ok 3 - foreign company
+      ---
+      duration_ms: 216.258367
+      type: 'test'
+      ...
+    # Subtest: revision
+    ok 4 - revision
+      ---
+      duration_ms: 210.258823
+      type: 'test'
+      ...
+    # Subtest: price
+    ok 5 - price
+      ---
+      duration_ms: 188.772935
+      type: 'test'
+      ...
+    # Subtest: tax
+    ok 6 - tax
+      ---
+      duration_ms: 228.088035
+      type: 'test'
+      ...
+    # Subtest: shipping
+    ok 7 - shipping
+      ---
+      duration_ms: 222.152661
+      type: 'test'
+      ...
+    1..7
+ok 9 - native stock, currency, prices, tax arithmetic and missing delivery fail visibly
+  ---
+  duration_ms: 1457.088678
+  type: 'test'
+  ...
+# Subtest: test-provider proof is required before native checkout is created
+    # Subtest: enabled
+    ok 1 - enabled
+      ---
+      duration_ms: 206.251186
+      type: 'test'
+      ...
+    # Subtest: undefined
+    ok 2 - undefined
+      ---
+      duration_ms: 202.881912
+      type: 'test'
+      ...
+    1..2
+ok 10 - test-provider proof is required before native checkout is created
+  ---
+  duration_ms: 409.498401
+  type: 'test'
+  ...
+# Subtest: unknown checkout is never recreated; native verified evidence can reconcile it
+ok 11 - unknown checkout is never recreated; native verified evidence can reconcile it
+  ---
+  duration_ms: 192.42044
+  type: 'test'
+  ...
+# Subtest: payment, invoice, refund and fulfilment substitutions cannot become verified order status
+    # Subtest: payment company
+    ok 1 - payment company
+      ---
+      duration_ms: 193.897626
+      type: 'test'
+      ...
+    # Subtest: payment total
+    ok 2 - payment total
+      ---
+      duration_ms: 181.082684
+      type: 'test'
+      ...
+    # Subtest: invoice company
+    ok 3 - invoice company
+      ---
+      duration_ms: 181.180915
+      type: 'test'
+      ...
+    # Subtest: invoice amount
+    ok 4 - invoice amount
+      ---
+      duration_ms: 209.241469
+      type: 'test'
+      ...
+    # Subtest: fulfilment order
+    ok 5 - fulfilment order
+      ---
+      duration_ms: 178.434364
+      type: 'test'
+      ...
+    1..5
+ok 12 - payment, invoice, refund and fulfilment substitutions cannot become verified order status
+  ---
+  duration_ms: 944.61683
+  type: 'test'
+  ...
+# Subtest: ignored event insertion rolls back checkout claim before external calls
+ok 13 - ignored event insertion rolls back checkout claim before external calls
+  ---
+  duration_ms: 170.996884
+  type: 'test'
+  ...
+# Subtest: native publication and stock are checked again before test checkout
+    # Subtest: unpublished
+    ok 1 - unpublished
+      ---
+      duration_ms: 182.821691
+      type: 'test'
+      ...
+    # Subtest: sold_out
+    ok 2 - sold_out
+      ---
+      duration_ms: 182.288479
+      type: 'test'
+      ...
+    1..2
+ok 14 - native publication and stock are checked again before test checkout
+  ---
+  duration_ms: 365.604532
+  type: 'test'
+  ...
+# Subtest: an order cannot claim verified payment after its committed evidence is altered
+ok 15 - an order cannot claim verified payment after its committed evidence is altered
+  ---
+  duration_ms: 178.899876
+  type: 'test'
+  ...
+# Subtest: merchandise resets its entire workspace when Clerk account or session changes
+ok 16 - merchandise resets its entire workspace when Clerk account or session changes
+  ---
+  duration_ms: 294.553574
+  type: 'test'
+  ...
+# (node:782655) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: strict scoped native book snapshot accepts explicit formats and unavailable prices without inventing values
+ok 17 - strict scoped native book snapshot accepts explicit formats and unavailable prices without inventing values
+  ---
+  duration_ms: 1.622727
+  type: 'test'
+  ...
+# Subtest: foreign scope, guessed classification, unsafe prices, mappings and unknown data fail before persistence
+ok 18 - foreign scope, guessed classification, unsafe prices, mappings and unknown data fail before persistence
+  ---
+  duration_ms: 4.78195
+  type: 'test'
+  ...
+# Subtest: payload, list and stored-object bounds fail closed
+ok 19 - payload, list and stored-object bounds fail closed
+  ---
+  duration_ms: 4.95023
+  type: 'test'
+  ...
+# Subtest: conditional persistence supports exact canonical replay, higher mappings and conflicting sequence detection
+ok 20 - conditional persistence supports exact canonical replay, higher mappings and conflicting sequence detection
+  ---
+  duration_ms: 19.142438
+  type: 'test'
+  ...
+# Subtest: source revisions cannot regress or change content silently under a higher sequence
+ok 21 - source revisions cannot regress or change content silently under a higher sequence
+  ---
+  duration_ms: 1.038794
+  type: 'test'
+  ...
+# Subtest: concurrent first and update writers cannot overwrite the winner
+ok 22 - concurrent first and update writers cannot overwrite the winner
+  ---
+  duration_ms: 0.545172
+  type: 'test'
+  ...
+# Subtest: lost write receipt reconciles by exact replay without a second write
+ok 23 - lost write receipt reconciles by exact replay without a second write
+  ---
+  duration_ms: 0.276381
+  type: 'test'
+  ...
+# Subtest: missing, unavailable, invalid, stale and refresh failures withhold data and unknown counts
+ok 24 - missing, unavailable, invalid, stale and refresh failures withhold data and unknown counts
+  ---
+  duration_ms: 2.664291
+  type: 'test'
+  ...
+# Subtest: only explicit exact mappings expose published available products; unavailable prices and stock remain withheld
+ok 25 - only explicit exact mappings expose published available products; unavailable prices and stock remain withheld
+  ---
+  duration_ms: 0.792673
+  type: 'test'
+  ...
+# Subtest: server-only guard and invalid read options prevent storage access
+ok 26 - server-only guard and invalid read options prevent storage access
+  ---
+  duration_ms: 0.496252
+  type: 'test'
+  ...
+1..26
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6806.100766

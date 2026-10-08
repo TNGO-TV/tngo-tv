@@ -18,13 +18,14 @@ export function createBookingPaymentBridgeService({db,stripeRead=retrieveStripeT
   await assertBookingPaymentContractReceipt(db,c);
   if(c.mapping_json!==stable(input.mapping)||c.mapping_sha256!==input.observation.mappingSha256)fail("BOOKING_PAYMENT_CONTRACT_CHANGED");
   // Receipt recovery is historical acknowledgement, never a rollback of the latest payment state.
-  const rows=await db.prepare("SELECT * FROM instructor_booking_payment_observations WHERE contract_id=? AND sequence IN (?,?) ORDER BY sequence DESC")
-   .bind(c.id,input.expectedFinancialSequence,input.expectedFinancialSequence+1).all<BookingPaymentObservationRow>();
+  const rows=await db.prepare("SELECT * FROM instructor_booking_payment_observations WHERE contract_id=? AND sequence=?")
+   .bind(c.id,input.expectedFinancialSequence+1).all<BookingPaymentObservationRow>();
   for(const r of rows.results??[]){
    if(r.booking_version!==input.bookingVersion||r.booking_source_sha256!==input.bookingSourceSha256||r.native_source_sha256!==input.observation.sourceSha256)continue;
    const o=await assertBookingPaymentObservationReceipt(db,c,r);
-   const {observedAt:_previous,...previous}=o,{observedAt:_incoming,...incoming}=input.observation;void _previous;void _incoming;
-   if(stable(previous)!==stable(incoming))fail("BOOKING_PAYMENT_RECEIPT_CONFLICT");
+   // Only the exact observation that advanced this sequence can recover an
+   // acknowledgement. A new pass at the current sequence must refresh proof.
+   if(stable(o)!==stable(input.observation))continue;
    return {accepted:true,bookingId:input.bookingId,observationId:r.id,replayed:true};
   }
   return null;

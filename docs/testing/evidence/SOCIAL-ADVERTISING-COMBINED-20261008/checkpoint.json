@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-08T10:35:15.608209+00:00",
+  "scope": "VPS isolated combined Studio/social/advertising/native-invoice/availability code; no feature deployment",
+  "sourceBase": "af27f3c25dbaedd5b867de32f038eb0d04f3efdb",
+  "typecheck": "pass",
+  "lint": "pass",
+  "build": "pass",
+  "tests": {
+    "total": 1648,
+    "passed": 1638,
+    "skipped": 10,
+    "failed": 0
+  },
+  "browser": {
+    "channelStudio": 30,
+    "creatorRelease": 6,
+    "fiveTemplates": 30
+  },
+  "migrationRehearsal": {
+    "numberedMigrations": 59,
+    "existingTablesPreserved": 96,
+    "existingRowsPreserved": 37,
+    "foreignKeyViolations": 0,
+    "integrity": "ok"
+  },
+  "productionChanged": false,
+  "latestVerifiedFeatureBackup": "/home/ammosync/.tngo-odoo/backups/next15-social-advertising-reviewed-20261008T103300Z/CHECKPOINT-RECEIPT.json",
+  "backupCoveredCombinedRevision": "af27f3c25dbaedd5b867de32f038eb0d04f3efdb",
+  "backupReceiptSha256": "05ff75a6cf8a96072356a1a4dd8db632821d15033447227d6a22ecce804845f8",
+  "knownOpenReviewDefects": [
+    "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes."
+  ],
+  "releaseAccepted": false,
+  "evidence": "docs/testing/evidence/SOCIAL-ADVERTISING-COMBINED-20261008"
+}

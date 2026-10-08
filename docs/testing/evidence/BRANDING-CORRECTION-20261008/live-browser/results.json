@@ -1,0 +1,174 @@
+{
+  "scope": "Live anonymous read-only browser verification; owner previously confirmed18+; no form submission/sign-in/permission/provider change",
+  "results": [
+    {
+      "path": "/",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "favicon": "https://tngo.tv/favicon.svg?v=20261008",
+      "logos": [
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 120,
+          "height": 46.890625,
+          "objectFit": "contain"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 180,
+          "height": 70.34375,
+          "objectFit": "fill"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 190,
+          "height": 74.25,
+          "objectFit": "fill"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 117.578125,
+          "height": 45.9375,
+          "objectFit": "fill"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 117.578125,
+          "height": 45.9375,
+          "objectFit": "fill"
+        },
+        {
+          "src": "/tngo-logo.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 102.34375,
+          "height": 40,
+          "objectFit": "contain"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "path": "/academy",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "favicon": "https://tngo.tv/favicon.svg?v=20261008",
+      "logos": [
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 120,
+          "height": 46.890625,
+          "objectFit": "contain"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 105,
+          "height": 41.03125,
+          "objectFit": "fill"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "favicon": "https://tngo.tv/favicon.svg?v=20261008",
+      "logos": [
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 90,
+          "height": 35.171875,
+          "objectFit": "contain"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 108,
+          "height": 42.203125,
+          "objectFit": "fill"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 190,
+          "height": 74.25,
+          "objectFit": "fill"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 190,
+          "height": 74.25,
+          "objectFit": "fill"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 190,
+          "height": 74.25,
+          "objectFit": "fill"
+        },
+        {
+          "src": "/tngo-logo.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 120,
+          "height": 40,
+          "objectFit": "contain"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "path": "/academy",
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "favicon": "https://tngo.tv/favicon.svg?v=20261008",
+      "logos": [
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 90,
+          "height": 35.171875,
+          "objectFit": "contain"
+        },
+        {
+          "src": "/branding/tngo-white.png",
+          "naturalWidth": 1264,
+          "naturalHeight": 494,
+          "width": 105,
+          "height": 41.03125,
+          "objectFit": "fill"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}

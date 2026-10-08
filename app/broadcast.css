@@ -1,7 +1,7 @@
 /* Shared public shell; account actions retain the existing session component. */
 :root{--official-display:var(--display);--official-body:var(--body)}
 .siteHeader.siteHeader{height:auto;min-height:var(--site-header-height);padding:12px var(--page-gutter);gap:12px clamp(24px,3.75vw,54px);background:var(--page);border-color:var(--border);backdrop-filter:none;flex-wrap:wrap}
-.siteHeader .siteBrand{min-width:120px;width:120px;flex-shrink:0}.siteHeader .siteBrand img{width:120px;height:40px;object-fit:contain}
+.siteHeader .siteBrand{min-width:120px;width:120px;flex-shrink:0}.siteHeader .siteBrand img{width:120px;height:auto;object-fit:contain}
 .siteHeader .sitePrimaryNav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 32px;flex:1;min-width:0;margin:0;height:auto;overflow:visible}
 .siteHeader .sitePrimaryNav a,.siteHeader .siteDiscover summary,.siteHeader .headActions>a,.siteHeader .siteSearch{font-family:var(--body);font-size:14px;font-weight:400;text-decoration:none;white-space:nowrap;letter-spacing:0;color:var(--muted)}
 .siteHeader .sitePrimaryNav>a{font-size:15px}.siteHeader .sitePrimaryNav a[aria-current=page],.siteHeader .sitePrimaryNav>a.isFeaturedDestination,.siteHeader .sitePrimaryNav a:hover{color:var(--accent)}

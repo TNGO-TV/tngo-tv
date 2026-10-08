@@ -8,6 +8,7 @@ const areas = [
   { label: "Overview", href: "/studio", paths: [] },
   { label: "Templates", href: "/studio/templates", paths: ["templates"] },
   { label: "Odoo", href: "/studio/odoo", paths: ["odoo"] },
+  { label: "Commerce", href: "/studio/commerce", paths: ["commerce"] },
   { label: "Homepage", href: "/studio/homepage", paths: ["homepage"] },
   { label: "Brands", href: "/studio/brands", paths: ["brands", "hardy", "enquiries"] },
   { label: "Academy", href: "/studio/academy", paths: ["academy", "academy-layout"] },
@@ -49,7 +50,7 @@ export function StudioNavigation() {
   return (
     <header className="operationsNavigation">
       <div className="operationsIdentity">
-        <a href="/studio" className="operationsBrand"><img src="/tngo-logo.png" alt="TNGO" /><span>Operations Studio</span></a>
+        <a href="/studio" className="operationsBrand"><img src="/branding/tngo-white.png" alt="TNGO" /><span>Operations Studio</span></a>
         <a href="/">View website ↗</a>
       </div>
       <nav className="operationsTabs" aria-label="Operations Studio areas">

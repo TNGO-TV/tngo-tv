@@ -19,6 +19,8 @@ export async function studiosFixture(){
  class Statement{constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args);}async first(){return raw.prepare(this.sql).get(...this.args)??null;}async all(){return {results:raw.prepare(this.sql).all(...this.args)};}async run(){return {success:true,meta:{changes:Number(raw.prepare(this.sql).run(...this.args).changes)}};}}
  let tail=Promise.resolve();const db={withSession(hint){if(hint!=='first-primary')throw Error('Primary read required');return db;},prepare:sql=>new Statement(sql),batch(statements){const task=tail.then(async()=>{raw.exec('BEGIN IMMEDIATE');try{const results=[];for(const s of statements)results.push(await s.run());raw.exec('COMMIT');return results;}catch(e){raw.exec('ROLLBACK');throw e;}});tail=task.catch(()=>{});return task;}};
  const auth={actor:'owner@fixture.test',organizationId:'org_tngo',role:'owner'};
+ insert(raw,'organization_memberships',{id:'studio-fixture-owner',organization_id:auth.organizationId,user_email:auth.actor,role:'owner',status:'active'});
+
  const cryptoHelpers=await load('lib/server/crypto.ts');const requests=await load('lib/server/request.ts',{getD1:()=>db,getCustomerContext:()=>null,...cryptoHelpers});
  const deps={getD1:()=>db,...cryptoHelpers,...requests,requireStudioOwner:async(request,options)=>{
  if(auth.role!=='owner')return {response:requests.apiError('FORBIDDEN','Owner access required.',403)};
@@ -26,6 +28,7 @@ export async function studiosFixture(){
  }};
  for(const file of ['lib/domain/homepage.ts','lib/domain/homepage-validation.ts','lib/server/homepage.ts','lib/domain/partner-messages.ts','lib/server/partner-messages.ts','lib/domain/manufacturer-channels.ts'])Object.assign(deps,await load(file,deps));
  const profileStudio = await load('lib/server/brand-studio.ts',deps);
+ Object.assign(deps,await load('lib/server/brand-capabilities.ts',{...deps,...profileStudio}));
  Object.assign(deps,await load('lib/domain/channel-studio.ts',deps));
  Object.assign(deps,await load('lib/server/brand-public-profiles.ts',{...deps,BrandStudioInputError:profileStudio.BrandStudioInputError,channelAuditStatement:profileStudio.channelAuditStatement}));
  Object.assign(deps,await load('lib/server/founding-brand-channels.ts',deps));

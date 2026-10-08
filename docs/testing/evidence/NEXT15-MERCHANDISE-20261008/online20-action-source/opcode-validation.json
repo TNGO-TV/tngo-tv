@@ -1,0 +1,9 @@
+{
+  "python": "3.14.4",
+  "upstreamValidatorSha256": "5e07c2f9d3446365083ecb9aef2bda9f40e4bfcedfcfbfb972d10ae255b6c6bb",
+  "actionXmlSha256": "fbb0f55ab0d0ccffb4fe2ee44576b9dbca5a6540e33498e0bf344504cab848dc",
+  "opcodeAndNameValidation": "passed",
+  "negativeControlsRejected": 3,
+  "onlineRuntimeAcceptance": false,
+  "actionsExecuted": false
+}

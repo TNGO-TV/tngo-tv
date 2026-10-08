@@ -1,0 +1,24 @@
+{
+  "fixedCandidate": "7a854b7adf6b7c534ad4038d5fed5cde0b4b617f",
+  "files": {
+    "integrations/odoo/online/tngo_merchandise_delivery_online/actions/confirm_delivery.xml": "54fd7706637acb2464aba82f3258d70c0ae7190628bf31b84d6ba8841a7aaaeb",
+    "tests/odoo_online_delivery_action_test.py": "781b956a584fdde1f132568a17443b1866b4b9515396f0f276951f88c47944c0"
+  },
+  "runs": [
+    {
+      "evidence": "five-probes-after.json",
+      "exitCode": 0
+    },
+    {
+      "evidence": "canonical13-after.log",
+      "exitCode": 0
+    },
+    {
+      "evidence": "opcode-after.json",
+      "exitCode": 0
+    }
+  ],
+  "unchangedProbeEmbeddedCandidateIsOriginalBeforeRevision": true,
+  "fiveOriginalProbesRejectWithoutReceipt": true,
+  "actualOnlineExecution": false
+}

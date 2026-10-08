@@ -12,7 +12,7 @@ export type OdooOrderMapping = {
   sourceVersion: number; sourceSha256: string; amountMinor: number;
   currency: "USD"; mode: "test"; productId: number; partnerId: number; revision: number;
 };
-type HoldCode = "SOURCE_CHANGED" | "SOURCE_UNAVAILABLE" | "MAPPING_CHANGED" | "NATIVE_NOT_PAID" | "DESTINATION_NOT_DRAFT";
+type HoldCode = "SOURCE_CHANGED" | "SOURCE_UNAVAILABLE" | "MAPPING_CHANGED" | "NATIVE_NOT_PAID" | "NATIVE_PARTIALLY_REFUNDED" | "DESTINATION_NOT_DRAFT";
 type ObservationScope = {
   companyId: 1; websiteId: 1; mode: "test"; externalReference: string;
   sourceSha256: string; mappingSha256: string;
@@ -81,7 +81,14 @@ function sameNativeIdentity(a: NativeAcademyOrderSource, b: NativeAcademyOrderSo
     && a.amountMinor === b.amountMinor && a.createRequestSha256 === b.createRequestSha256 && a.createdAt === b.createdAt;
 }
 async function validateSource(input: unknown): Promise<NativeAcademyOrderSource> {
-  exact(input, SOURCE_KEYS, "SOURCE_INVALID");
+  const hasRefund=Boolean(input&&typeof input==="object"&&!Array.isArray(input)
+    &&("refundedMinor" in input||"refundEvidenceSha256" in input));
+  exact(input, SOURCE_KEYS+(hasRefund?" refundedMinor refundEvidenceSha256":""), "SOURCE_INVALID");
+  if(hasRefund&&(!positive(input.refundedMinor)||!digest(input.refundEvidenceSha256)
+    ||Number(input.refundedMinor)>Number(input.amountMinor)
+    ||(input.nativePaymentStatus==="refunded"?input.refundedMinor!==input.amountMinor:input.refundedMinor===input.amountMinor))){
+    throw new OdooOrderProjectionError("SOURCE_INVALID");
+  }
   if (!scope(input) || input.schemaVersion !== 1 || input.organizationId !== "org_tngo"
     || !nativeIdentity(input.orderId) || !nativeIdentity(input.courseId) || !nativeIdentity(input.accountUserId)
     || !positive(input.sourceVersion) || !positive(input.amountMinor) || input.currency !== "USD" || input.provider !== "stripe"
@@ -183,9 +190,9 @@ export function createOdooOrderProjection(options: {
       }
       if (record.destination) validateObservation(record.destination, record);
       if ((record.state === "held") !== (record.holdCode !== null)
-        || (record.holdCode !== null && !["SOURCE_CHANGED", "SOURCE_UNAVAILABLE", "MAPPING_CHANGED", "NATIVE_NOT_PAID", "DESTINATION_NOT_DRAFT"].includes(record.holdCode))
+        || (record.holdCode !== null && !["SOURCE_CHANGED", "SOURCE_UNAVAILABLE", "MAPPING_CHANGED", "NATIVE_NOT_PAID", "NATIVE_PARTIALLY_REFUNDED", "DESTINATION_NOT_DRAFT"].includes(record.holdCode))
         || (record.state === "prepared" && (record.version !== 1 || record.begunAt !== null || record.destination !== null
-          || record.reconciledAt !== null || record.source.nativePaymentStatus !== "paid" || !same(record.source, record.observedSource)))
+          || record.reconciledAt !== null || record.source.nativePaymentStatus !== "paid" || (record.source.refundedMinor??0)>0 || !same(record.source, record.observedSource)))
         || (["outcome_unknown", "reconciled"].includes(record.state) && (!record.begunAt || record.version < 2))
         || (record.state === "outcome_unknown" && (record.reconciledAt !== null || record.destination?.result === "found"))
         || (record.state === "reconciled" && (!record.reconciledAt || record.destination?.result !== "found"
@@ -244,6 +251,7 @@ export function createOdooOrderProjection(options: {
       return { holdCode: "SOURCE_CHANGED" as HoldCode, observedSource: record.observedSource };
     }
     if (source.nativePaymentStatus !== "paid") return { holdCode: "NATIVE_NOT_PAID" as HoldCode, observedSource: source };
+    if ((source.refundedMinor??0)>0) return { holdCode: "NATIVE_PARTIALLY_REFUNDED" as HoldCode, observedSource: source };
     if (source.sourceSha256 !== record.source.sourceSha256 || source.sourceVersion !== record.source.sourceVersion) {
       return { holdCode: "SOURCE_CHANGED" as HoldCode, observedSource: source };
     }
@@ -280,11 +288,12 @@ export function createOdooOrderProjection(options: {
     if (!source) throw new OdooOrderProjectionError("SOURCE_UNAVAILABLE");
     const mapping = await mappingFor(source);
     const at = now();
+    const holdCode:HoldCode|null=source.nativePaymentStatus!=="paid"?"NATIVE_NOT_PAID":(source.refundedMinor??0)>0?"NATIVE_PARTIALLY_REFUNDED":null;
     const record: OdooOrderProjectionRecord = {
       schemaVersion: 1, orderId, version: 1, attemptId: crypto.randomUUID(), externalReference: await referenceFor(orderId),
-      state: source.nativePaymentStatus === "paid" ? "prepared" : "held", source, mapping,
+      state: holdCode===null ? "prepared" : "held", source, mapping,
       mappingSha256: await sha256Hex(canonical(mapping)), observedSource: source,
-      holdCode: source.nativePaymentStatus === "paid" ? null : "NATIVE_NOT_PAID", destination: null,
+      holdCode, destination: null,
       createdAt: at, updatedAt: at, begunAt: null, reconciledAt: null,
     };
     await write(record, null);

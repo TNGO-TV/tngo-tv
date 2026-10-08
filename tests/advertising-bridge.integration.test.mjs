@@ -1,29 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {advertisingFixture} from "./support/advertising-accounting-fixture.mjs";
-import {load} from "./helpers/studios-fixture.mjs";
-async function fixture(t){
- const f=await advertisingFixture(t),deps={...f.deps,retrieveStripeTestObject:()=>{throw Error("No live provider");}};
- for(const file of ["lib/server/booking-payment-proof.ts","lib/server/advertising-accounting-bridge.ts","lib/server/advertising-accounting-bridge-client.ts","lib/server/advertising-accounting-vps-bridge.ts"])
-  Object.assign(deps,await load(file,deps));
- const controls={beforeProof:null,afterObserve:null,observations:[],requests:[],state:null},token="f".repeat(64);
- const bridge=deps.createAdvertisingBridgeService({db:f.db,stripeRead:async path=>{const hook=controls.beforeProof;controls.beforeProof=null;if(hook)await hook(path);assert.ok(f.stripe.has(path));return structuredClone(f.stripe.get(path));}});
- const queue=deps.createAdvertisingAccountingService({db:f.db,queueEnabled:true});
- const http=deps.createAdvertisingAccountingHttp({db:f.db,queueEnabled:true});
- const client=deps.createAdvertisingBridgeClient({origin:"https://tngo.tv",token,fetch:async(url,init)=>{
-  assert.equal(url,"https://tngo.tv/api/internal/odoo/advertising-accounting");assert.equal(init.headers.authorization,"Bearer "+token);assert.equal(init.redirect,"error");assert.equal(init.credentials,"omit");
-  assert.doesNotMatch(init.body,/fixture_odoo_key|MUST_NOT_LEAK/);
-  const body=JSON.parse(init.body);controls.requests.push(body);if(body.operation==="observe")controls.observations.push(body);
-  try{const result=await bridge.handle(body);if(body.operation==="observe"&&controls.afterObserve)await controls.afterObserve();return Response.json(result);}
-  catch(e){if(e.code)return Response.json({code:e.code},{status:e.status??503});throw e;}
- }});
- let tail=Promise.resolve();
- const journal={transaction(fn){const task=tail.then(()=>fn({read:async()=>structuredClone(controls.state),write:async value=>{controls.state=structuredClone(value);}}));tail=task.catch(()=>{});return task;}};
- const vps=deps.createAdvertisingVpsBridge({origin:"https://tngo.tv",client,mappings:{get:async()=>f.control.mapping},journal,getApiKey:async()=>"fixture_odoo_key",nativeFetch:f.nativeFetch});
- const enqueue=()=>f.asOwner(()=>queue.link(f.owner,f.input));
- const state=()=>f.asOwner(()=>queue.ownerDashboard(f.owner));
- return {...f,deps,bridge,queue,http,client,vps,controls,enqueue,queueState:state,journal};
-}
+import {advertisingBridgeFixture as fixture} from "./support/advertising-bridge-fixture.mjs";
+
 test("actual owner HTTP queues then VPS native reads/Worker proof commit exact accounting receipt",async t=>{
  const f=await fixture(t);
  const response=await f.asOwner(()=>f.http.ownerPost(new Request("https://tngo.tv/api/studio/advertising-accounting",{method:"POST",headers:{origin:"https://tngo.tv","content-type":"application/json"},body:JSON.stringify({action:"link",...f.input})})));
@@ -187,4 +165,29 @@ test("duplicate refund IDs and expired uncommitted observation cannot become acc
 test("native payment reference must match independent Stripe intent description",async t=>{
  const f=await fixture(t);f.intent.description="another transaction";
  await assert.rejects(f.link(),/STRIPE_PAYMENT_UNVERIFIED/);assert.equal(f.counts().contracts,0);
+});
+
+test("actual public route exposes queued operations only with a distinct configured commerce capability",async t=>{
+ const f=await fixture(t),saved=f.env.TNGO_ODOO_COMMERCE_TOKEN;
+ for(const value of [undefined,"invalid",f.env.TNGO_ODOO_CRM_TOKEN,f.env.TNGO_ODOO_CATALOG_TOKEN]){
+  f.env.TNGO_ODOO_COMMERCE_TOKEN=value;
+  const read=await f.asOwner(()=>f.http.ownerGet(new Request("https://tngo.tv/api/studio/advertising-accounting")));
+  assert.equal(read.status,200);assert.equal((await read.json()).canReconcile,false);
+  const write=await f.asOwner(()=>f.http.ownerPost(new Request("https://tngo.tv/api/studio/advertising-accounting",{
+   method:"POST",headers:{origin:"https://tngo.tv","content-type":"application/json"},body:JSON.stringify({action:"link",...f.input}),
+  })));
+  assert.equal(write.status,503);assert.equal((await f.queueState()).requests.records.length,0);
+ }
+ f.env.TNGO_ODOO_COMMERCE_TOKEN=saved;
+ const read=await f.asOwner(()=>f.http.ownerGet(new Request("https://tngo.tv/api/studio/advertising-accounting")));
+ assert.equal((await read.json()).canReconcile,true);
+});
+test("actual sponsor route excludes owner request history and same-email foreign accounts",async t=>{
+ const f=await fixture(t),job=await f.enqueue();await f.vps.run(job.requestId);
+ const request=new Request("https://tngo.tv/api/account/advertising");
+ const own=await f.as(f.sponsor,()=>f.http.sponsorGet(request)),data=await own.json();
+ assert.equal(data.records.length,1);assert.equal(Object.hasOwn(data,"requests"),false);
+ const other={...f.sponsor,accountUserId:f.other.accountUserId};
+ const forbidden=await f.as(other,()=>f.http.sponsorGet(request));
+ assert.equal(forbidden.status,200);assert.deepEqual((await forbidden.json()).records,[]);
 });

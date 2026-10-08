@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Keep the selected RTMP playpath out of argv, environment and regular files.
+
+Node's inherited descriptor is a socket; FFmpeg's preset fopen needs a real
+readable pipe. Convert the bounded private descriptor to an anonymous pipe, then
+exec the native process in place. No reconnect or general command interpreter.
+"""
+import os
+import re
+import sys
+
+def main():
+    if len(sys.argv) < 3 or not sys.argv[1] or "\x00" in sys.argv[1]:
+        raise ValueError()
+    args = sys.argv[2:]
+    index = args.index("-fpre")
+    if args[index + 1] != "/proc/self/fd/3":
+        raise ValueError()
+    key = bytearray()
+    while True:
+        part = os.read(3, 513 - len(key))
+        if not part:
+            break
+        key.extend(part)
+        if len(key) > 512:
+            raise ValueError()
+    if re.fullmatch(rb"[A-Za-z0-9_-]{16,512}", key) is None:
+        raise ValueError()
+    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    preset = b"rtmp_playpath=" + key + b"\n"
+    if os.write(write_fd, preset) != len(preset):
+        raise ValueError()
+    os.close(write_fd)
+    key[:] = b"\0" * len(key)
+    del preset
+    os.dup2(read_fd, 3, inheritable=True)
+    os.close(read_fd)
+    os.execvpe(sys.argv[1], [sys.argv[1], *args], {"PATH": os.environ.get("PATH", ""), "LANG": "C.UTF-8"})
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BaseException:
+        os.write(2, b"CAPTURE_PRIVATE_NATIVE_EXEC_FAILED\n")
+        os._exit(70)

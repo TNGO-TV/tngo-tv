@@ -100,7 +100,7 @@ const queueCandidates = (allowedRouteIds: readonly string[]) => `WITH candidates
   SELECT *, row_number() OVER (PARTITION BY aggregateId ORDER BY eligible DESC, createdAt, id) AS candidateRank FROM candidates
 )`;
 
-export type OdooEnquiryQueueHealth = { pendingEligible: number; held: number };
+export type OdooEnquiryQueueHealth = { pendingEligible: number; held: number; deliveryFailure?: {attempts:number;retryable:boolean;nextRetryAt:string|null;code:string;recordedAt:string} };
 
 /** Counts only due, unprocessed TNGo export jobs; holds are never marked delivered. */
 export async function getOdooEnquiryQueueHealth(db: Database, allowedRouteIds: readonly string[] = []): Promise<OdooEnquiryQueueHealth> {
@@ -109,7 +109,19 @@ export async function getOdooEnquiryQueueHealth(db: Database, allowedRouteIds: r
     COALESCE(SUM(CASE WHEN eligible=1 AND candidateRank=1 THEN 0 ELSE 1 END),0) AS held
     FROM ranked`).bind(ORG, TOPIC, new Date().toISOString()).first<OdooEnquiryQueueHealth>();
   if (!counts) throw new OdooEnquiryDeliveryError('DELIVERY_UNAVAILABLE', 503);
-  return { pendingEligible: counts.pendingEligible, held: counts.held };
+  const failure=await db.prepare(`SELECT a.payload_json AS payload FROM audit_events a JOIN outbox_events e
+    ON e.id=json_extract(CASE WHEN json_valid(a.payload_json) THEN a.payload_json ELSE '{}' END,'$.eventId') AND e.organization_id=a.organization_id
+    WHERE a.organization_id=? AND a.action='odoo.enquiry.delivery_failed' AND e.topic=? AND e.processed_at IS NULL
+    ORDER BY a.created_at DESC,a.id DESC LIMIT 1`).bind(ORG,TOPIC).first<{payload:string}>();
+  let deliveryFailure:OdooEnquiryQueueHealth["deliveryFailure"];
+  if(failure){try{
+    const value=JSON.parse(failure.payload);
+    if(Number.isSafeInteger(value.attempts)&&value.attempts>0&&DELIVERY_FAILURE_CODES.has(value.code)&&typeof value.retryable==="boolean"
+      &&typeof value.recordedAt==="string"&&Number.isFinite(Date.parse(value.recordedAt))
+      &&(value.nextRetryAt===null||typeof value.nextRetryAt==="string"&&Number.isFinite(Date.parse(value.nextRetryAt))))
+      deliveryFailure={attempts:value.attempts,retryable:value.retryable,nextRetryAt:value.nextRetryAt,code:value.code,recordedAt:value.recordedAt};
+  }catch{/* Invalid diagnostic payloads never expose raw values. */}}
+  return { pendingEligible: counts.pendingEligible, held: counts.held, ...(deliveryFailure?{deliveryFailure}:{}) };
 }
 
 export async function nextOdooEnquiries(db: Database, allowedRouteIds: readonly string[] = []) {
@@ -177,4 +189,65 @@ export async function acknowledgeOdooEnquiry(db: Database, input: Ack, allowedRo
     return { acknowledged: true, replayed: true };
   }
   return { acknowledged: true, replayed: false };
+}
+
+
+const DELIVERY_FAILURE_CODES = new Set(["NETWORK_ERROR","TIMEOUT","SOURCE_FAILED","ODOO_FAILED","ACK_FAILED","DELIVERY_UNAVAILABLE","STORE_FAILED","WRITER_BUSY","RECONCILIATION_REQUIRED","ENQUIRY_CHANGED","DUPLICATE_LEAD","LEAD_MISMATCH","ACK_CONFLICT","INVALID_RESPONSE"]);
+const RETRYABLE_FAILURE_CODES = new Set(["NETWORK_ERROR","TIMEOUT","SOURCE_FAILED","ODOO_FAILED","ACK_FAILED","DELIVERY_UNAVAILABLE","STORE_FAILED","WRITER_BUSY"]);
+type DeliveryFailure = {eventId:string;expectedVersion:number;attemptId:string;phase:"export"|"acknowledgement";code:string};
+type FailureReceipt = DeliveryFailure & {attempts:number;retryable:boolean;nextRetryAt:string|null;recordedAt:string};
+
+/** Dedicated bridge reports only a bounded static code, never an Odoo response or private enquiry. */
+export async function reportOdooEnquiryFailure(db: Database,input:DeliveryFailure,allowedRouteIds:readonly string[]=[]){
+  if(!identity(input.eventId)||!positive(input.expectedVersion)||!identity(input.attemptId)
+    ||!["export","acknowledgement"].includes(input.phase)||!DELIVERY_FAILURE_CODES.has(input.code))
+    throw new OdooEnquiryDeliveryError("INVALID_REQUEST",400);
+  const auditId="audit_odoo_failure_"+await sha256Hex(input.attemptId);
+  const readPrior=()=>db.prepare("SELECT payload_json AS payload FROM audit_events WHERE id=? AND organization_id=? AND action='odoo.enquiry.delivery_failed'").bind(auditId,ORG).first<{payload:string}>();
+  function replay(row:{payload:string}){
+    let receipt:FailureReceipt;try{receipt=JSON.parse(row.payload);}catch{throw new OdooEnquiryDeliveryError("DELIVERY_UNAVAILABLE",503);}
+    if(Object.keys(input).some(key=>receipt[key as keyof DeliveryFailure]!==input[key as keyof DeliveryFailure]))
+      throw new OdooEnquiryDeliveryError("ACK_CONFLICT");
+    return {recorded:true,alreadyAcknowledged:false,replayed:true,...receipt};
+  }
+  const prior=await readPrior();if(prior)return replay(prior);
+  const row=await db.prepare(`SELECT id,aggregate_id AS aggregateId,payload_json AS payloadJson,processed_at AS processedAt,attempts
+    FROM outbox_events WHERE id=? AND organization_id=? AND topic=? AND aggregate_type='brand_enquiry'`)
+    .bind(input.eventId,ORG,TOPIC).first<EventRow&{attempts:number}>();
+  if(!row)throw new OdooEnquiryDeliveryError("EVENT_UNAVAILABLE");
+  const event=eventMetadata(row);if(event.version!==input.expectedVersion)throw new OdooEnquiryDeliveryError("ACK_CONFLICT");
+  if(row.processedAt){
+    const delivered=await db.prepare("SELECT payload_json AS payload FROM audit_events WHERE id=? AND organization_id=? AND action='odoo.enquiry.delivered' AND entity_id=?")
+      .bind("audit_odoo_"+await sha256Hex(event.id),ORG,event.enquiryId).first<{payload:string}>();
+    let proof;try{proof=JSON.parse(delivered?.payload??"null");}catch{/* Reject malformed durable acknowledgements. */}
+    if(!proof||proof.eventId!==event.id||proof.enquiryVersion!==event.version||!positive(proof.leadId)||!/^[a-f0-9]{64}$/.test(proof.sourceSha256))
+      throw new OdooEnquiryDeliveryError("ACK_CONFLICT");
+    return {recorded:false,alreadyAcknowledged:true,replayed:false};
+  }
+  await sourceFor(db,event,allowedRouteIds);
+  const recordedAt=new Date().toISOString(),retryable=RETRYABLE_FAILURE_CODES.has(input.code);
+  const attempts=Number(row.attempts)+1;
+  if(!Number.isSafeInteger(attempts)||attempts<1)throw new OdooEnquiryDeliveryError("DELIVERY_UNAVAILABLE",503);
+  const nextRetryAt=retryable?new Date(Date.now()+Math.min(900,30*2**Math.min(attempts-1,5))*1000).toISOString():null;
+  const receipt:FailureReceipt={...input,attempts,retryable,nextRetryAt,recordedAt};const payload=JSON.stringify(receipt);
+  const receiptExists="EXISTS(SELECT 1 FROM audit_events WHERE id=? AND organization_id='org_tngo' AND action='odoo.enquiry.delivery_failed' AND payload_json=?)";
+  try{
+    await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json,created_at)
+        SELECT ?,'org_tngo','odoo-bridge@system.tngo.tv','odoo.enquiry.delivery_failed','brand_enquiry',?,?,?,?
+        ${QUEUE_FROM} WHERE event.id=? AND event.organization_id=? AND event.topic=? AND event.aggregate_type='brand_enquiry'
+        AND event.processed_at IS NULL AND event.payload_json=? AND event.attempts=? AND ${queueEligible(allowedRouteIds)}`)
+        .bind(auditId,event.enquiryId,input.attemptId,payload,recordedAt,event.id,ORG,TOPIC,row.payloadJson,row.attempts),
+      db.prepare(`UPDATE outbox_events SET attempts=?,available_at=CASE WHEN ? IS NOT NULL THEN ? ELSE available_at END
+        WHERE id=? AND organization_id=? AND topic=? AND processed_at IS NULL AND payload_json=? AND attempts=? AND ${receiptExists}`)
+        .bind(attempts,nextRetryAt,nextRetryAt,event.id,ORG,TOPIC,row.payloadJson,row.attempts,auditId,payload),
+      db.prepare(`SELECT CASE WHEN NOT ${receiptExists} OR EXISTS(SELECT 1 FROM outbox_events WHERE id=? AND organization_id=? AND attempts=? AND processed_at IS NULL)
+        THEN 1 ELSE json('') END AS complete`).bind(auditId,payload,event.id,ORG,attempts),
+    ]);
+  }catch{
+    const raced=await readPrior();if(raced)return replay(raced);
+    throw new OdooEnquiryDeliveryError("DELIVERY_UNAVAILABLE",503);
+  }
+  const saved=await readPrior();if(!saved)throw new OdooEnquiryDeliveryError("ACK_CONFLICT");
+  return {...replay(saved),replayed:false};
 }

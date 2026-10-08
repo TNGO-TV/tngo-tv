@@ -351,6 +351,118 @@
       "when": 1791331200005,
       "tag": "0049_academy_odoo_links",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "6",
+      "when": 1791417600000,
+      "tag": "0050_media_original_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "6",
+      "when": 1791417600001,
+      "tag": "0051_brand_capabilities",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "6",
+      "when": 1791417600002,
+      "tag": "0052_creator_public_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "6",
+      "when": 1791417600003,
+      "tag": "0053_creator_subscription_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "6",
+      "when": 1791417600004,
+      "tag": "0054_business_public_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "6",
+      "when": 1791417600005,
+      "tag": "0055_creator_media_publications",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "6",
+      "when": 1791417600006,
+      "tag": "0056_instructor_booking_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "6",
+      "when": 1791417600007,
+      "tag": "0057_merchandise_commerce",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "6",
+      "when": 1791417600008,
+      "tag": "0058_channel_social_template_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1791417600009,
+      "tag": "0059_merchandise_shipping",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "6",
+      "when": 1791417600010,
+      "tag": "0060_advertising_accounting",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "6",
+      "when": 1791417600011,
+      "tag": "0061_instructor_booking_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "6",
+      "when": 1791417600012,
+      "tag": "0062_broadcast_original_capture",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1791417600013,
+      "tag": "0063_instructor_booking_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1791417600014,
+      "tag": "0064_instructor_booking_mappings",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "6",
+      "when": 1791417600015,
+      "tag": "0065_broadcast_capture_control_attempts",
+      "breakpoints": true
     }
   ]
 }

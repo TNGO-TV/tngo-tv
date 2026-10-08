@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 // The host is fixed so redirects or configuration cannot send the credential elsewhere.
 export async function runMediaRecovery({ token, fetchImpl = fetch } = {}) {
   if (!/^[a-f0-9]{64}$/.test(token ?? "")) throw new Error("TNGO recovery credential is not configured.");
-  const response = await fetchImpl("https://tngotv.com/api/internal/media-recovery", {
+  const response = await fetchImpl("https://tngo.tv/api/internal/media-recovery", {
     method: "POST", redirect: "error", signal: AbortSignal.timeout(240_000),
     headers: { authorization: `Bearer ${token}`, accept: "application/json" },
   });

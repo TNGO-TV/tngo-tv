@@ -34,6 +34,7 @@ type MediaItem = {
 
 type LibraryResponse = {
   channel: { name: string; disclosure: string };
+  capabilities?: { plan: "standard" | "premium"; featuredLimit: number; productLimit: number };
   counts: {
     videos: number;
     playableVideos: number;
@@ -290,7 +291,7 @@ export function OfficialMediaLibrary({
   const videos = useMemo(() => filmGroups.map(group => group.primary), [filmGroups]);
   const groupFor = (item: MediaItem) => filmGroups.find(group => group.variants.some(variant => variant.id === item.id));
   const images = useMemo(() => selectPublicGalleryImages(library?.items ?? [], { view, excludeImagePaths }), [library, view, excludeImagePaths]);
-  const shelves = useMemo(() => brandPageShelves(filmGroups, initialFeaturedIds, userExperienceIds), [filmGroups, initialFeaturedIds, userExperienceIds]);
+  const shelves = useMemo(() => brandPageShelves(filmGroups, initialFeaturedIds, userExperienceIds, library?.capabilities), [filmGroups, initialFeaturedIds, userExperienceIds, library?.capabilities]);
   const browseAll = !query.trim() && !sectionFilter && !categoryFilter;
   const shortFormVideos = videos.filter(item => item.shortForm && isPlaybackReady(item));
   const filteredShortFormVideos = shortFormVideos.filter(item => `${cleanTitle(item.title)} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!categoryFilter || brandVideoCategory(item.videoCategory) === categoryFilter) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter));
@@ -306,7 +307,8 @@ export function OfficialMediaLibrary({
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
     return [
-      ...(view === "channel" && shelves.featured.length ? [{ section: "Feature Videos", items: shelves.featured, kind: "featured" }] : []),
+      ...(view === "channel" && (shelves.featured.length || shelves.product.length) ? [{ section: "Feature Videos", items: shelves.featured, kind: "featured" }] : []),
+      ...(view === "channel" && shelves.product.length ? [{ section: "Product Videos", items: shelves.product, kind: "product" }] : []),
       ...(view === "channel" && shelves.instructional.length ? [{ section: "Instructional Videos", items: shelves.instructional, kind: "instructional" }] : []),
       ...(view === "channel" && shelves.experiences.length ? [{ section: "User Experiences", items: shelves.experiences, kind: "experiences" }] : []),
       ...[...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" })),
@@ -341,8 +343,10 @@ export function OfficialMediaLibrary({
         <label>Section<select value={sectionFilter} onChange={e => setSectionFilter(e.target.value)}><option value="">All sections</option>{[...new Set(videos.map(item => item.channelSection || item.collection || "Official films"))].map(section => <option key={section}>{section}</option>)}</select></label>
         {videoSections.length === 0 && filteredShortFormVideos.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); setCategoryFilter(""); }}>Clear filters</button></div>}
       </div>}
-      <ShortFormRail items={view === "channel" ? shelves.shortForm : filteredShortFormVideos} brandName={brandName} />
-      {videoSections.map(({section, items, kind}, sectionIndex) => (
+      {view === "library" && <ShortFormRail items={filteredShortFormVideos} brandName={brandName} />}
+      {videoSections.filter(section => section.kind !== "product").map((primary, sectionIndex) => (
+        <div key={primary.kind + primary.section} data-video-section={primary.kind} role={primary.kind === "featured" ? "group" : undefined} aria-label={primary.kind === "featured" ? "Featured and Product videos" : undefined}>
+        {(primary.kind === "featured" ? videoSections.filter(section => section.kind === "featured" || section.kind === "product") : [primary]).filter(section => section.items.length > 0).map(({section, items, kind}) => (
         <section className="officialFilmSection" id={kind === "library" ? sectionId(section) : `${slug}-${kind}-videos`} key={`${kind}-${section}`}>
           {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2></div>}
           <header className="officialFilmSectionHead">
@@ -397,7 +401,11 @@ export function OfficialMediaLibrary({
             })}
           </div>
         </section>
+        ))}
+        </div>
       ))}
+
+      {view === "channel" && <ShortFormRail items={shelves.shortForm} brandName={brandName} title="Flares" />}
 
       {view === "channel" && library && (videos.length > 0 || library.counts.images > 0) && <div className="officialLibraryArchiveLink"><a href={`/brands/${encodeURIComponent(slug)}/library`}>Full media library <span aria-hidden="true">→</span></a></div>}
       {images.length > 0 && (

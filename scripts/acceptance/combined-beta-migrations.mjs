@@ -14,12 +14,19 @@ const additions = [
   '0044_newsletter_preferences', '0045_channel_artwork_revisions',
   '0046_creator_submissions', '0047_academy_lesson_notes',
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
+  '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
+  '0053_creator_subscription_lifecycle', '0054_business_public_profiles', '0055_creator_media_publications',
+  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting', '0061_instructor_booking_payments', '0062_broadcast_original_capture', '0063_instructor_booking_operations', '0064_instructor_booking_mappings', '0065_broadcast_capture_control_attempts',
 ];
 const newTables = [
   'newsletterPreferences', 'newsletterPreferenceReceipts',
   'channelArtworkApprovedVersions', 'channelArtworkRevocations',
   'creatorSubmissions', 'creatorSubmissionRevisions', 'creatorSubmissionEvents',
   'academyLessonNotes', 'academyLessonResume', 'academyOdooLinks',
+  'mediaOriginalUploads', 'mediaOriginalParts', 'mediaOriginalReceipts', 'mediaOriginalDeliveries', 'brandCapabilities',
+  'creatorSubscriptions', 'creatorSubscriptionInvoices', 'creatorSubscriptionEvents', 'creatorSubscriptionCommands', 'creatorMediaPublications',
+  'instructorBookingRecords', 'instructorBookingCancellations', 'instructorBookingUsage',
+  'merchandiseCarts', 'merchandiseOrders', 'merchandiseOrderEvents', 'merchandiseShipping', 'merchandiseShippingEvents', 'advertisingAccountingContracts', 'advertisingAccountingObservations', 'instructorBookingPaymentContracts', 'instructorBookingPaymentObservations', 'broadcastCaptureSessions', 'broadcastCaptureReceipts', 'instructorBookingOperations', 'instructorBookingMappings', 'broadcastCaptureControlAttempts',
 ];
 const canonical = value => value.toLowerCase().replace(/["`]/g, '')
   .replace(/\b[a-z_][a-z_0-9]*\.(?=[a-z_])/g, '').replace(/\s+/g, '');
@@ -72,29 +79,35 @@ async function compareSchema(db) {
     const foreignKeys = db.prepare(`PRAGMA foreign_key_list(${config.name})`).all().map(key => ({
       from: key.from, to: key.to, table: key.table,
       onDelete: key.on_delete.toLowerCase(), onUpdate: key.on_update.toLowerCase(),
-    })).sort((a, b) => a.from.localeCompare(b.from));
+    })).sort((a, b) => a.from.localeCompare(b.from) || a.table.localeCompare(b.table) || a.to.localeCompare(b.to));
     const expectedForeignKeys = config.foreignKeys.flatMap(key => {
       const reference = key.reference();
       return reference.columns.map((column, i) => ({ from: column.name, to: reference.foreignColumns[i].name,
         table: getTableName(reference.foreignTable), onDelete: key.onDelete ?? 'no action', onUpdate: key.onUpdate ?? 'no action' }));
-    }).sort((a, b) => a.from.localeCompare(b.from));
+    }).sort((a, b) => a.from.localeCompare(b.from) || a.table.localeCompare(b.table) || a.to.localeCompare(b.to));
     assert.deepEqual(foreignKeys, expectedForeignKeys, `${config.name}: foreign keys`);
     const indexes = db.prepare(`PRAGMA index_list(${config.name})`).all();
     const indexColumns = name => db.prepare(`PRAGMA index_xinfo(${name})`).all().filter(column => column.key)
       .map(column => canonical(column.name + (column.desc ? ' DESC' : '')));
     assert.deepEqual(indexes.filter(index => index.origin === 'c').map(index => ({ name: index.name,
-      unique: Boolean(index.unique), columns: indexColumns(index.name) })).sort((a, b) => a.name.localeCompare(b.name)),
+      unique: Boolean(index.unique), columns: indexColumns(index.name),
+      where: canonical(db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name=?").get(index.name).sql.match(/\bWHERE\s+(.+)$/is)?.[1]??"") })).sort((a, b) => a.name.localeCompare(b.name)),
     config.indexes.map(index => ({ name: index.config.name, unique: index.config.unique,
-      columns: index.config.columns.map(column => canonical(column.name ?? dialect.sqlToQuery(column).sql))
+      columns: index.config.columns.map(column => canonical(column.name ?? dialect.sqlToQuery(column).sql)),
+      where: index.config.where ? canonical(dialect.sqlToQuery(index.config.where).sql) : ""
     })).sort((a, b) => a.name.localeCompare(b.name)), `${config.name}: indexes`);
+    // Drizzle retains column-level .unique() on columns rather than uniqueConstraints.
+    const expectedUniqueConstraints = [
+      ...config.uniqueConstraints.map(unique => unique.columns.map(column => canonical(column.name)).join(',')),
+      ...config.columns.filter(column => column.isUnique).map(column => canonical(column.name)),
+    ].sort();
     assert.deepEqual(indexes.filter(index => index.origin === 'u').map(index => indexColumns(index.name).join(',')).sort(),
-      config.uniqueConstraints.map(unique => unique.columns.map(column => canonical(column.name)).join(',')).sort(),
-      `${config.name}: unique constraints`);
+      expectedUniqueConstraints, `${config.name}: unique constraints`);
     const statement = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name=?").get(config.name).sql;
     assert.deepEqual(checkExpressions(statement), config.checks.map(check => canonical(dialect.sqlToQuery(check.value).sql)).sort(),
       `${config.name}: CHECK expressions`);
     comparison.push({ table: config.name, columns: actualColumns.length, foreignKeys: foreignKeys.length,
-      indexes: config.indexes.length, uniqueConstraints: config.uniqueConstraints.length, checks: config.checks.length });
+      indexes: config.indexes.length, uniqueConstraints: expectedUniqueConstraints.length, checks: config.checks.length });
   }
   assert.ok(schema.channelArtworkPublicVersions, 'Schema must retain the public artwork view declaration');
   assert.equal(db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type='view' AND name='channel_artwork_public_versions'").get().n, 1);
@@ -217,7 +230,7 @@ export async function rehearseCombinedBetaMigrations() {
   assert.deepEqual(journal.entries.map(entry => entry.idx), numbered.map((_, index) => index), 'Migration indexes must be unique and contiguous');
   assert.deepEqual(journal.entries.map(entry => `${entry.tag}.sql`), numbered, 'Journal order must match numbered files exactly');
   assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
-  assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers the combined Beta migrations through 0049');
+  assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers every registered combined Beta migration');
   const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));
   const fresh = new DatabaseSync(':memory:'), upgrade = new DatabaseSync(':memory:');
   try {
@@ -232,7 +245,11 @@ export async function rehearseCombinedBetaMigrations() {
     assert.deepEqual(rowSnapshot(upgrade, existingTables), before, 'Every existing table and row must be preserved by upgrade');
     assert.deepEqual(definitions(upgrade), definitions(fresh), 'Fresh and populated upgrade definitions must match');
     for (const name of ['newsletter_preferences', 'newsletter_preference_receipts', 'creator_submissions', 'creator_submission_revisions',
-      'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations']) {
+      'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations',
+      'media_original_uploads', 'media_original_parts', 'media_original_receipts', 'media_original_deliveries', 'brand_capabilities',
+      'creator_subscriptions', 'creator_subscription_invoices', 'creator_subscription_events', 'creator_subscription_commands', 'creator_media_publications',
+      'instructor_booking_records', 'instructor_booking_cancellations', 'instructor_booking_usage',
+      'merchandise_carts', 'merchandise_orders', 'merchandise_order_events', 'merchandise_shipping', 'merchandise_shipping_events', 'advertising_accounting_contracts', 'advertising_accounting_observations', 'instructor_booking_payment_contracts', 'instructor_booking_payment_observations', 'broadcast_capture_sessions', 'broadcast_capture_receipts', 'instructor_booking_operations']) {
       assert.equal(upgrade.prepare(`SELECT count(*) AS n FROM ${name}`).get().n, 0, `${name}: migration must not fabricate subscriptions, attachments, notes or review receipts`);
     }
     assert.equal(upgrade.prepare("SELECT count(*) AS n FROM tngo_enquiry_routing WHERE enquiry_id='migration_manufacturer_enquiry'").get().n, 0,

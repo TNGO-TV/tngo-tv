@@ -1,0 +1,54 @@
+{
+  "at": "2026-10-08T14:31:45.463597+00:00",
+  "commands": [
+    {
+      "name": "focused-tests",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=2",
+        "tests/instructor-booking-requests.test.mjs",
+        "tests/instructor-booking-operations.test.mjs",
+        "tests/instructor-availability.integration.test.mjs",
+        "tests/booking-online-cancellation.test.mjs",
+        "tests/booking-online-action.test.mjs",
+        "tests/instructor-bookings.integration.test.mjs",
+        "tests/odoo-appointment-availability.test.mjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "lint",
+      "command": [
+        "node",
+        "node_modules/eslint/bin/eslint.js",
+        "lib/server/instructor-booking-requests.ts",
+        "tests/instructor-booking-requests.test.mjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "nativeMutation": "isolated synthetic executor",
+  "nativeReads": "actual existing reader modules over scoped synthetic native rows",
+  "liveExecution": false
+}

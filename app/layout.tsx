@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/favicon.svg?v=20261007", apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: "/favicon.svg?v=20261008", apple: "/icons/apple-touch-icon.png?v=20261008" },
   robots: {
     index: false,
     follow: false,

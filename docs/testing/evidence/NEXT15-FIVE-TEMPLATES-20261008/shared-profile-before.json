@@ -1,0 +1,64 @@
+{
+  "provenance": "VPS Chromium. Actual server hub JSX, shared profile editor, CourseStudio and Personal form; actual API handlers/guards on one fully migrated SQLite. Verified identity/provider/artwork prerequisites are synthetic. Native HTTP fixture replaces Next hosting; SiteHeader omitted; Next Link uses native anchors. All external network blocked. No live data or provider changes.",
+  "results": [
+    {
+      "width": 390,
+      "name": "brand revoked membership clears loaded private form on save",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+      "body": "PUBLIC CHANNEL PROFILE\n\nPrepare the brand’s public details\nDRAFT · VERSION 1\n\nSave a description and official contact routes for owner review. Recipient email addresses stay inside Operations.\n\nThis channel is outside your access scope.\n\nRefresh saved version and artwork\nBRAND DESCRIPTION\nOFFICIAL CONTACT PAGE\nSHOP NOW DESTINATION\nUser Experiences\n\nSelect up to three approved customer videos. Confirm the contributor’s permission before publishing.\n\nThe video list could not load. Saved selections are retained.\n\nNews, launches and specials\nAdd update\nOfficial contact routes\nROUTE IDENTIFIER\nVISITOR-FACING LABEL\nPRIVATE RECIPIENT EMAIL\nRemove route 1\nAdd contact route\nSave profile draft\nCompare with saved version 1\nRequired approved artwork\nLogo for light surfaces: Ready\nChannel hero photograph: Ready\nMobile channel hero photograph: Ready\n\nUse the artwork controls below, then refresh this profile’s readiness."
+    },
+    {
+      "width": 390,
+      "name": "creator revoked membership clears loaded private form on save",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+      "body": "PUBLIC CHANNEL PROFILE\n\nPrepare the creator’s public details\nDRAFT · VERSION 0\n\nSave your introduction, public links and updates for owner review. Identity verification and approved artwork are required before publication.\n\nThis channel is outside your access scope.\n\nRefresh saved version and artwork\nCREATOR INTRODUCTION\nPUBLIC CONTACT PAGE (OPTIONAL)\nWEBSITE (OPTIONAL)\nCreator updates\nAdd update\nPrivate contact routes (optional)\n\nThese email addresses remain private and are not displayed on your public profile.\n\nAdd contact route\nSave profile draft\nCompare with saved version 0\nRequired approved artwork\nLogo for light surfaces: Upload and approval needed\nChannel hero photograph: Upload and approval needed\nMobile channel hero photograph: Upload and approval needed\n\nUse the artwork controls below, then refresh this profile’s readiness."
+    },
+    {
+      "width": 390,
+      "name": "business revoked membership clears loaded private form on save",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+      "body": "PUBLIC CHANNEL PROFILE\n\nPrepare the business’s public details\nDRAFT · VERSION 0\n\nSave your introduction, public links and updates for owner review. Identity verification and approved artwork are required before publication.\n\nThis channel is outside your access scope.\n\nRefresh saved version and artwork\nBUSINESS INTRODUCTION\nPUBLIC CONTACT PAGE (OPTIONAL)\nWEBSITE (OPTIONAL)\nProducts & services\nAdd product or service\nBusiness stories and updates\nAdd update\nPrivate contact routes (optional)\n\nThese email addresses remain private and are not displayed on your public profile.\n\nAdd contact route\nSave profile draft\nCompare with saved version 0\nRequired approved artwork\nLogo for light surfaces: Upload and approval needed\nChannel hero photograph: Upload and approval needed\nMobile channel hero photograph: Upload and approval needed\n\nUse the artwork controls below, then refresh this profile’s readiness."
+    }
+  ],
+  "browserErrors": [],
+  "telemetry": [
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 403
+    }
+  ]
+}

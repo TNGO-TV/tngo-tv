@@ -357,14 +357,41 @@ export async function findExistingStreamVideo(assetId: string, attempt = 1) {
   );
 }
 
-export async function copyAssetToStream(assetId: string, sourceUrl: string, attempt = 1) {
+export type StreamOriginalDelivery = {deliveryId:string;originalId:string;checksum:string;byteSize:number};
+function originalDeliveryMetadata(original:StreamOriginalDelivery) {
+  if(!/^delivery_[a-f0-9-]{36}$/.test(original.deliveryId)||!/^original_[a-f0-9-]{36}$/.test(original.originalId)
+    ||!/^[a-f0-9]{64}$/.test(original.checksum)||!Number.isSafeInteger(original.byteSize)||original.byteSize<1||original.byteSize>21474836480)
+    throw new Error("STREAM_ORIGINAL_IDENTITY_INVALID");
+  return {tngoDeliveryId:original.deliveryId,tngoOriginalId:original.originalId,
+    tngoOriginalChecksum:original.checksum,tngoOriginalByteSize:String(original.byteSize)};
+}
+
+/** A lost acknowledgement can only adopt one exact retained-original job.
+ * No match is ambiguous, not permission to send another copy request. */
+export async function findOriginalStreamVideo(assetId:string,original:StreamOriginalDelivery) {
+  const metadata=originalDeliveryMetadata(original),name=streamAssetName(assetId,1);
+  const query=new URLSearchParams({video_name:name,creator:"tngo-org_tngo"});
+  const videos=await streamRequest<StreamVideo[]>("LIST",`?${query.toString()}`);
+  if(!Array.isArray(videos))throw new Error("STREAM_ORIGINAL_LOOKUP_INVALID");
+  const candidates=videos.filter(video=>video&&video.creator==="tngo-org_tngo"&&video.meta?.tngoAssetId===assetId);
+  if(candidates.length>1)throw new Error("STREAM_ORIGINAL_LOOKUP_AMBIGUOUS");
+  const video=candidates[0];
+  if(!video)return null;
+  if(!validStreamUid(video.uid)||video.meta?.name!==name||video.meta?.tngoAttempt!=="1"
+    ||Object.entries(metadata).some(([key,value])=>video.meta?.[key]!==value))
+    throw new Error("STREAM_ORIGINAL_IDENTITY_MISMATCH");
+  return video;
+}
+
+export async function copyAssetToStream(assetId: string, sourceUrl: string, attempt = 1, original?:StreamOriginalDelivery) {
   const name = streamAssetName(assetId, attempt);
   const video = await streamRequest<StreamVideo>("COPY", "/copy", {
     method: "POST",
     body: JSON.stringify({
       input: sourceUrl,
       creator: "tngo-org_tngo",
-      meta: { name, tngoAssetId: assetId, tngoAttempt: String(attempt), system: "tngo-tv" },
+      meta: { name, tngoAssetId: assetId, tngoAttempt: String(attempt), system: "tngo-tv",
+        ...(original?originalDeliveryMetadata(original):{}) },
       allowedOrigins: STREAM_ALLOWED_ORIGINS,
       requireSignedURLs: true,
     }),

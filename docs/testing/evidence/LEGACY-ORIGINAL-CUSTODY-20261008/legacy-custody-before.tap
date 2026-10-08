@@ -1,0 +1,33 @@
+TAP version 13
+# (node:1015698) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: legacy independently owned originals are included in byte-verified custody and encrypted restore
+not ok 1 - legacy independently owned originals are included in byte-verified custody and encrypted restore
+  ---
+  duration_ms: 2313.606774
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/original-custody-recovery.test.mjs:237:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    undefined !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/original-custody-recovery.test.mjs:244:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2744.212288

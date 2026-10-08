@@ -1,0 +1,52 @@
+{
+  "recordedAt": "2026-10-08T18:30:20.248710+00:00",
+  "status": "queued_after_current_checkpoint",
+  "owner": "Command; existing lanes only",
+  "ownerDirection": [
+    "Develop Odoo correctly to be independent",
+    "Automate as much as possible"
+  ],
+  "objective": "Odoo-first TNGO support and onboarding automation; reuse existing Odoo and TNGO capabilities without buying or depending on Intercom.",
+  "scope": {
+    "organization": "org_tngo",
+    "companyId": 1,
+    "websiteId": 1,
+    "excluded": "Shot Bonus/company3 and unrelated projects"
+  },
+  "firstStep": "Read-only inventory/planning through existing authorized access, after current checkpoint. Reuse current evidence and inspect actual configuration before proposing modules or adapters. Unknown facts stay unknown; do not expand access.",
+  "inventory": [
+    "Actual Odoo version, hosting and plan",
+    "Installed Helpdesk, Live Chat, Knowledge, CRM and Studio capabilities",
+    "Existing teams, aliases, workflows and schedulers",
+    "Company-scoped portal rights",
+    "Approved templates",
+    "Payment-status authority"
+  ],
+  "opportunities": [
+    "Onboarding",
+    "Routine questions and status lookups",
+    "Ticket routing",
+    "Reminders",
+    "Approved invoice/status follow-ups",
+    "Failure monitoring"
+  ],
+  "requiredPlanningFields": [
+    "trigger",
+    "authoritative records",
+    "tenant boundary",
+    "exception handling",
+    "human intervention for exceptions"
+  ],
+  "holds": [
+    "No new credentials or access/security changes",
+    "No plan purchases or hosting migration",
+    "No live messages, financial actions or workflow activation",
+    "No next15 production deployment or DNS/domain transfer",
+    "No remote-control action2 expansion",
+    "No Academy redesign, Tervory or unrelated-project work",
+    "No backup purge/alternate destination",
+    "No further Shot Bonus investigation or operations"
+  ],
+  "acceptanceEffect": "Preserve all original 15 criteria and current 8/15 acceptance; this follow-on track neither replaces criteria nor creates an implementation lane.",
+  "evidence": []
+}

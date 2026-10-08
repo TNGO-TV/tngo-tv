@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="field_sale_order_test" model="ir.model.fields">
+    <field name="model_id" ref="sale.model_sale_order"/>
+    <field name="name">x_tngo_merchandise_test_order</field>
+    <field name="field_description">TNGo merchandise test order</field>
+    <field name="ttype">boolean</field><field name="state">manual</field>
+    <field name="copied" eval="False"/><field name="store" eval="True"/>
+    <field name="groups" eval="[(6, 0, [ref('base.group_system')])]"/>
+  </record>
+  <record id="field_sale_order_receipt" model="ir.model.fields">
+    <field name="model_id" ref="sale.model_sale_order"/>
+    <field name="name">x_tngo_delivery_confirmation</field>
+    <field name="field_description">TNGo delivery confirmation receipt</field>
+    <field name="ttype">json</field><field name="state">manual</field>
+    <field name="copied" eval="False"/><field name="store" eval="True"/><field name="readonly" eval="True"/>
+    <field name="groups" eval="[(6, 0, [ref('base.group_system')])]"/>
+  </record>
+</odoo>

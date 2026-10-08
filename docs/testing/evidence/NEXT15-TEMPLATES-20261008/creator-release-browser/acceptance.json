@@ -1,0 +1,63 @@
+{
+  "checks": [
+    "Owner release panel published the exact approved revision using real API and transaction",
+    "Released public series links, signed-playback handler and reviewed caption handler available",
+    "Stale owner action retained public snapshot, refresh and withdrawal removed playback/captions before signing"
+  ],
+  "requests": [
+    {
+      "path": "/api/studio/creator-submissions/submission_3a687b17-8196-4326-ac64-6c0c3961b678/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_3a687b17-8196-4326-ac64-6c0c3961b678/release",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/playback",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/captions",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_3a687b17-8196-4326-ac64-6c0c3961b678/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_3a687b17-8196-4326-ac64-6c0c3961b678/release",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_3a687b17-8196-4326-ac64-6c0c3961b678/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_3a687b17-8196-4326-ac64-6c0c3961b678/release",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/playback",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-films/film/captions",
+      "method": "GET",
+      "status": 404
+    }
+  ],
+  "pageErrors": [],
+  "provider": "Signing boundary fixture; no provider calls or real media upload",
+  "rendering": "Actual Creator public components with neutral fixture artwork",
+  "productionChanged": false
+}

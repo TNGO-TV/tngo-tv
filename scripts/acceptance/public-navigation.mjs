@@ -1,6 +1,6 @@
 const { chromium } = await import(process.env.TNGO_PLAYWRIGHT_MODULE || 'playwright');
-const origin=process.argv[2] || 'https://tngotv.com';
-if(origin!=='https://tngotv.com' && !['localhost','127.0.0.1'].includes(new URL(origin).hostname))throw Error('Use TNGO live or an isolated loopback preview.');
+const origin=process.argv[2] || 'https://tngo.tv';
+if(origin!=='https://tngo.tv' && !['localhost','127.0.0.1'].includes(new URL(origin).hostname))throw Error('Use TNGO live or an isolated loopback preview.');
 const output=process.argv[3] || '/tmp/tngo-public-navigation.json';
 import {writeFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});

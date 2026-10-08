@@ -1,0 +1,97 @@
+(node:1657483) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+Chromium sandboxing failed!
+================================
+To avoid the sandboxing issue, do either of the following:
+  - (preferred): Configure your environment to support sandboxing
+  - (alternative): Launch Chromium without sandbox using 'chromiumSandbox: false' option
+================================
+
+Call log:
+  - <launching> /home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --disable-dev-shm-usage --user-data-dir=/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/media-test-tmp/playwright_chromiumdev_profile-A9EQ6N --remote-debugging-pipe --no-startup-window
+  - <launched> pid=1657515
+  - [pid=1657515][err] [1657515:1657515:1008/204440.503537:FATAL:content/browser/zygote_host/zygote_host_impl_linux.cc:129] No usable sandbox! If you are running on Ubuntu 23.10+ or another Linux distro that has disabled unprivileged user namespaces with AppArmor, see https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md. Otherwise see https://chromium.googlesource.com/chromium/src/+/main/docs/linux/suid_sandbox_development.md for more information on developing with the (older) SUID sandbox. If you want to live dangerously and need an immediate workaround, you can try using --no-sandbox.
+  - [pid=1657515][err] [1008/204440.506035:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  - [pid=1657515][err] [1008/204440.506069:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  - [pid=1657515][err] Received signal 6
+  - [pid=1657515][err] #0 0x6420de75cbc3 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x6a9abc2)
+  - [pid=1657515][err] #1 0x6420e3422494 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xb760493)
+  - [pid=1657515][err] #2 0x75bfcde45cb0 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45caf)
+  - [pid=1657515][err] #3 0x75bfcde45b7e (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45b7d)
+  - [pid=1657515][err] #4 0x75bfcde288ec (/usr/lib/x86_64-linux-gnu/libc.so.6+0x288eb)
+  - [pid=1657515][err] #5 0x6420e3419385 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xb757384)
+  - [pid=1657515][err] #6 0x6420e33d914d (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xb71714c)
+  - [pid=1657515][err] #7 0x6420e33d90de (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xb7170dd)
+  - [pid=1657515][err] #8 0x6420de523603 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x6861602)
+  - [pid=1657515][err] #9 0x6420dd1bc1f9 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x54fa1f8)
+  - [pid=1657515][err] #10 0x6420de59f28b (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x68dd28a)
+  - [pid=1657515][err] #11 0x6420e2677d01 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xa9b5d00)
+  - [pid=1657515][err] #12 0x6420ddc90687 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x5fce686)
+  - [pid=1657515][err] #13 0x6420ddc8fb00 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x5fcdaff)
+  - [pid=1657515][err] #14 0x75bfcde2a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a600)
+  - [pid=1657515][err] #15 0x75bfcde2a718 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a717)
+  - [pid=1657515][err] #16 0x6420dea1f35a (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x6d5d359)
+  - [pid=1657515][err]   r8: 0000000000000016  r9: 0000000000000001 r10: 00001be0000d4269 r11: 0000000000000246
+  - [pid=1657515][err]  r12: 0000000000000006 r13: 00001be0000d4000 r14: 0000000000000269 r15: 00007ffcf2fcba38
+  - [pid=1657515][err]   di: 0000000000194aab  si: 0000000000194aab  bp: 00007ffcf2fcb3a0  bx: 0000000000194aab
+  - [pid=1657515][err]   dx: 0000000000000006  ax: 0000000000000000  cx: 000075bfcdea642c  sp: 00007ffcf2fcb360
+  - [pid=1657515][err]   ip: 000075bfcdea642c efl: 0000000000000246 cgf: 002b000000000033 erf: 0000000000000000
+  - [pid=1657515][err]  trp: 0000000000000000 msk: 0000000000000000 cr2: 0000000000000000
+  - [pid=1657515][err] [end of stack trace]
+  - [pid=1657515] <gracefully close start>
+  - [pid=1657515] <kill>
+  - [pid=1657515] <will force kill>
+  - [pid=1657515] <process did exit: exitCode=null, signal=SIGABRT>
+  - [pid=1657515] starting temporary directories cleanup
+  - [pid=1657515] finished temporary directories cleanup
+  - [pid=1657515] <gracefully close end>
+
+    at /srv/ammosync/workspaces/tngo-next15-media-20261008/scripts/acceptance/broadcast-capture-browser.mjs:10:30 {
+  log: [
+    '  - <launching> /home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --disable-dev-shm-usage --user-data-dir=/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/media-test-tmp/playwright_chromiumdev_profile-A9EQ6N --remote-debugging-pipe --no-startup-window',
+    '  - <launched> pid=1657515',
+    '  - [pid=1657515][err] [1657515:1657515:1008/204440.503537:FATAL:content/browser/zygote_host/zygote_host_impl_linux.cc:129] No usable sandbox! If you are running on Ubuntu 23.10+ or another Linux distro that has disabled unprivileged user namespaces with AppArmor, see https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md. Otherwise see https://chromium.googlesource.com/chromium/src/+/main/docs/linux/suid_sandbox_development.md for more information on developing with the (older) SUID sandbox. If you want to live dangerously and need an immediate workaround, you can try using --no-sandbox.',
+    '  - [pid=1657515][err] [1008/204440.506035:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)',
+    '  - [pid=1657515][err] [1008/204440.506069:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)',
+    '  - [pid=1657515][err] Received signal 6',
+    '  - [pid=1657515][err] #0 0x6420de75cbc3 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x6a9abc2)',
+    '  - [pid=1657515][err] #1 0x6420e3422494 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xb760493)',
+    '  - [pid=1657515][err] #2 0x75bfcde45cb0 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45caf)',
+    '  - [pid=1657515][err] #3 0x75bfcde45b7e (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45b7d)',
+    '  - [pid=1657515][err] #4 0x75bfcde288ec (/usr/lib/x86_64-linux-gnu/libc.so.6+0x288eb)',
+    '  - [pid=1657515][err] #5 0x6420e3419385 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xb757384)',
+    '  - [pid=1657515][err] #6 0x6420e33d914d (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xb71714c)',
+    '  - [pid=1657515][err] #7 0x6420e33d90de (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xb7170dd)',
+    '  - [pid=1657515][err] #8 0x6420de523603 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x6861602)',
+    '  - [pid=1657515][err] #9 0x6420dd1bc1f9 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x54fa1f8)',
+    '  - [pid=1657515][err] #10 0x6420de59f28b (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x68dd28a)',
+    '  - [pid=1657515][err] #11 0x6420e2677d01 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0xa9b5d00)',
+    '  - [pid=1657515][err] #12 0x6420ddc90687 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x5fce686)',
+    '  - [pid=1657515][err] #13 0x6420ddc8fb00 (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x5fcdaff)',
+    '  - [pid=1657515][err] #14 0x75bfcde2a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a600)',
+    '  - [pid=1657515][err] #15 0x75bfcde2a718 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a717)',
+    '  - [pid=1657515][err] #16 0x6420dea1f35a (/home/ammosync/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome+0x6d5d359)',
+    '  - [pid=1657515][err]   r8: 0000000000000016  r9: 0000000000000001 r10: 00001be0000d4269 r11: 0000000000000246',
+    '  - [pid=1657515][err]  r12: 0000000000000006 r13: 00001be0000d4000 r14: 0000000000000269 r15: 00007ffcf2fcba38',
+    '  - [pid=1657515][err]   di: 0000000000194aab  si: 0000000000194aab  bp: 00007ffcf2fcb3a0  bx: 0000000000194aab',
+    '  - [pid=1657515][err]   dx: 0000000000000006  ax: 0000000000000000  cx: 000075bfcdea642c  sp: 00007ffcf2fcb360',
+    '  - [pid=1657515][err]   ip: 000075bfcdea642c efl: 0000000000000246 cgf: 002b000000000033 erf: 0000000000000000',
+    '  - [pid=1657515][err]  trp: 0000000000000000 msk: 0000000000000000 cr2: 0000000000000000',
+    '  - [pid=1657515][err] [end of stack trace]',
+    '  - [pid=1657515] <gracefully close start>',
+    '  - [pid=1657515] <kill>',
+    '  - [pid=1657515] <will force kill>',
+    '  - [pid=1657515] <process did exit: exitCode=null, signal=SIGABRT>',
+    '  - [pid=1657515] starting temporary directories cleanup',
+    '  - [pid=1657515] finished temporary directories cleanup',
+    '  - [pid=1657515] <gracefully close end>'
+  ]
+}
+
+Node.js v22.22.1

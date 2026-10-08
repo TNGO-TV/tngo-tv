@@ -1,3 +1,5 @@
+import { requireOriginalReceipt } from "../../../../../../lib/server/media-originals";
+import { submitOriginalToStream } from "../../../../../../lib/server/video-provider-adapters";
 import { getD1 } from "../../../../../../db";
 import {
   MEDIA_UPLOAD_MAX_BYTES,
@@ -15,9 +17,7 @@ import {
   requireBrandChannel,
 } from "../../../../../../lib/server/brand-studio";
 import {
-  assertStreamProviderConfigured,
-  createDirectStreamUpload,
-  deleteStreamVideo,
+  assertStreamProviderConfigured, STREAM_ALLOWED_ORIGINS,
 } from "../../../../../../lib/server/cloudflare-stream";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
@@ -25,6 +25,7 @@ import { apiError, requestId } from "../../../../../../lib/server/request";
 type RouteContext = { params: Promise<{ slug: string }> };
 
 type DirectUploadInput = {
+  originalId?: string;
   channelId?: string;
   title?: string;
   synopsis?: string;
@@ -412,8 +413,11 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    const original = await requireOriginalReceipt(payload.originalId, {organizationId, kind:"channel", id:auth.channel.id, actor}, {filename, byteSize, fingerprint:clientFingerprintSha256});
+
     const initiationRequestSha256 = await sha256Hex(JSON.stringify({
-      uploadTransport: "cloudflare_stream_tus",
+      originalId: original.original_id,
+      uploadTransport: "verified_original_copy",
       channelId: auth.channel.id,
       title,
       synopsis,
@@ -437,12 +441,24 @@ export async function POST(request: Request, context: RouteContext) {
       orientation,
     }));
 
+    const retainedChannelId = auth.channel.id;
+    async function retainedReplayMatches(assetId: string) {
+      const linked = await db.prepare("SELECT original_id FROM media_original_deliveries WHERE asset_id=? AND organization_id=? AND provider='cloudflare_stream'")
+        .bind(assetId,organizationId).first<{original_id:string}>();
+      // Existing legacy TUS sessions remain resumable and are still listed as original-retention gaps.
+      if (!linked) return true;
+      const saved = await requireOriginalReceipt(linked.original_id,{organizationId,kind:"channel",id:retainedChannelId,actor},
+        {filename,byteSize,fingerprint:clientFingerprintSha256});
+      return saved.checksum_algorithm===original.checksum_algorithm && saved.checksum===original.checksum;
+    }
+
     const existing = await findExisting(db, actor, auth.channel.id, idempotencyKey);
     if (existing) {
       if (
         existing.clientFingerprintSha256 !== clientFingerprintSha256 ||
         existing.filename !== filename ||
-        Number(existing.byteSize) !== byteSize
+        Number(existing.byteSize) !== byteSize ||
+        !await retainedReplayMatches(existing.assetId)
       ) {
         throw new BrandStudioInputError(
           "IDEMPOTENCY_CONFLICT",
@@ -489,7 +505,7 @@ export async function POST(request: Request, context: RouteContext) {
       filename,
       byteSize,
     );
-    if (recoverable) {
+    if (recoverable && await retainedReplayMatches(recoverable.assetId)) {
       return Response.json(
         {
           upload: publicUpload(
@@ -534,32 +550,32 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const uploadId = `upload_${crypto.randomUUID()}`;
-    const assetId = `asset_${crypto.randomUUID()}`;
+    let assetId = `asset_${await sha256Hex(JSON.stringify({organizationId,actor,channelId:auth.channel.id,idempotencyKey}))}`;
     const mediaId = `official_media_${crypto.randomUUID().replaceAll("-", "")}`;
-    const jobId = `processing_${assetId}_adaptive_package`;
+
     const directId = `stream_direct_${crypto.randomUUID()}`;
     const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
     let provisioned;
     try {
-      provisioned = await createDirectStreamUpload({
-        assetId,
-        filename,
-        mimeType,
-        byteSize,
-        expiresAt,
-        maxDurationSeconds: reservedDurationSeconds,
+      const accepted = await submitOriginalToStream({
+        originalId: original.original_id, scope: {organizationId, kind:"channel", id:auth.channel.id, actor},
+        assetId, filename, byteSize, fingerprint:clientFingerprintSha256, sourceOrigin:new URL(request.url).origin,
       });
+      assetId = accepted.assetId;
+      provisioned = {uid:accepted.uid, expiresAt, uploadUrl:new URL(`/api/internal/original-source/${original.original_id}`,request.url).toString()};
     } catch (reason) {
+      if (reason instanceof BrandStudioInputError) return brandStudioError(reason);
       const code = reason instanceof Error && /^STREAM_[A-Z0-9_]{3,80}$/.test(reason.message)
         ? reason.message
         : "STREAM_DIRECT_REQUEST_FAILED";
       return apiError(
         code,
-        "Cloudflare Stream could not open the private resumable transfer. No media was published; retry shortly.",
+        "Cloudflare Stream could not open the private resumable transfer. Your original is retained; inspect the saved reservation before retrying.",
         503,
       );
     }
 
+    const jobId = `processing_${assetId}_adaptive_package`;
     const timestamp = now.toISOString();
     const sourceKey = `stream-direct/${organizationId}/${assetId}`;
     const rightsDeclaration = JSON.stringify({
@@ -584,7 +600,7 @@ export async function POST(request: Request, context: RouteContext) {
       publicReleaseConfirmed,
       territory,
       commercialDisclosure,
-      uploadTransport: "cloudflare_stream_tus",
+      uploadTransport: "verified_original_copy",
       automaticPublish: false,
       automaticSyndication: false,
       declaredBy: actor,
@@ -605,7 +621,7 @@ export async function POST(request: Request, context: RouteContext) {
         providerAssetId: provisioned.uid,
         filename,
         byteSize,
-        uploadTransport: "cloudflare_stream_tus",
+        uploadTransport: "verified_original_copy",
         rightsConfirmed,
         publicReleaseConfirmed,
         automaticPublish: false,
@@ -730,7 +746,7 @@ export async function POST(request: Request, context: RouteContext) {
                provider, provider_asset_id, upload_url, upload_length,
                 reserved_duration_seconds, status, expires_at, version, created_at, updated_at)
             VALUES (?, 'org_tngo', ?, ?, ?, ?, 'cloudflare_stream', ?, ?, ?,
-                    ?, 'provisioned', ?, 1, ?, ?)
+                    ?, 'processing', ?, 1, ?, ?)
           `)
           .bind(
             directId,
@@ -762,10 +778,13 @@ export async function POST(request: Request, context: RouteContext) {
             `cloudflare-stream/${provisioned.uid}`,
             JSON.stringify({
               schemaVersion: 1,
-              transport: "cloudflare_stream_tus",
+              transport: "verified_original_copy",
+              originalId: original.original_id,
+              originalChecksum: original.checksum,
+              originalChecksumAlgorithm: original.checksum_algorithm,
               providerAssetId: provisioned.uid,
               privatePlayback: true,
-              allowedOrigins: ["tngotv.com"],
+              allowedOrigins: STREAM_ALLOWED_ORIGINS,
               measuredDurationSeconds: durationSeconds,
               maxDurationSeconds: reservedDurationSeconds,
               automaticPublish: false,
@@ -841,11 +860,8 @@ export async function POST(request: Request, context: RouteContext) {
         channelAudit,
       ]);
     } catch (reason) {
-      try {
-        await deleteStreamVideo(provisioned.uid);
-      } catch {
-        // The provider reservation will expire even if best-effort cleanup is unavailable.
-      }
+      // Retain the accepted provider receipt and original on a database failure.
+      // A retry reconciles this exact reservation; it must not create or delete another provider asset.
       const raced = await findExisting(db, actor, auth.channel.id, idempotencyKey);
       if (raced?.initiationRequestSha256 === initiationRequestSha256) {
         return Response.json(
@@ -874,7 +890,7 @@ export async function POST(request: Request, context: RouteContext) {
           clientFingerprintSha256,
           initiationRequestSha256,
           uploadStatus: "uploading",
-          directStatus: "provisioned",
+          directStatus: "processing",
           providerAssetId: provisioned.uid,
           uploadUrl: provisioned.uploadUrl,
           expiresAt: provisioned.expiresAt,

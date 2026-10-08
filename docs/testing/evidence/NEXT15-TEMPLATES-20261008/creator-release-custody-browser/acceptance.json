@@ -1,0 +1,173 @@
+{
+  "provenance": "Preserved Creator browser harness updated for integrated immutable-original custody. Actual release component, Creator page components, APIs, owner/origin guard, publication/custody/read services and migrated SQLite. Auth identity ingress, neutral artwork and token signer are explicit fixtures; no live provider/video upload. Watch route probes the real public read eligibility; video decoding is not claimed.",
+  "checks": [
+    {
+      "name": "Provider-only private playback remains ready but public release is disabled and rejected server-side",
+      "passed": true
+    },
+    {
+      "name": "Exact immutable original receipt allows explicit owner release and public series/player/captions",
+      "passed": true
+    },
+    {
+      "name": "Stale owner withdrawal preserves published snapshot; refreshed withdrawal revokes before signing",
+      "passed": true
+    },
+    {
+      "name": "Current rights revocation removes published film, playback and captions",
+      "passed": true
+    },
+    {
+      "name": "Current custody revocation removes playback/captions and still permits owner withdrawal",
+      "passed": true
+    },
+    {
+      "name": "Actual same-origin and active owner guards reject foreign-origin or revoked-owner publication",
+      "passed": true
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/studio/creator-submissions/submission_90303910-2345-4e4f-9d85-7e45288aa779/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_90303910-2345-4e4f-9d85-7e45288aa779/release",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/v1/creator-films/film/playback",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-films/film/captions",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_345101fd-34ed-4d1e-b4d5-61f9018ef9de/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_345101fd-34ed-4d1e-b4d5-61f9018ef9de/release",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/playback",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/captions",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_345101fd-34ed-4d1e-b4d5-61f9018ef9de/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_345101fd-34ed-4d1e-b4d5-61f9018ef9de/release",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_345101fd-34ed-4d1e-b4d5-61f9018ef9de/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_345101fd-34ed-4d1e-b4d5-61f9018ef9de/release",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/playback",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-films/film/captions",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_4344f7ea-90e9-4105-9eaa-22752793caf0/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_4344f7ea-90e9-4105-9eaa-22752793caf0/release",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/playback",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-films/film/captions",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_87bf1541-9dc6-468a-a87d-191b76037192/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_87bf1541-9dc6-468a-a87d-191b76037192/release",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/playback",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-films/film/captions",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_87bf1541-9dc6-468a-a87d-191b76037192/release",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_87bf1541-9dc6-468a-a87d-191b76037192/release",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-films/film/playback",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-films/film/captions",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_dc3d60e2-4e6e-4ea7-a831-51c54d6c7394/release",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/studio/creator-submissions/submission_dc3d60e2-4e6e-4ea7-a831-51c54d6c7394/release",
+      "method": "POST",
+      "status": 403
+    }
+  ],
+  "pageErrors": [],
+  "productionChanged": false
+}

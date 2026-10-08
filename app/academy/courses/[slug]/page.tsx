@@ -71,7 +71,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
               {duration && <span><small>Estimated time</small>{duration}</span>}
               <span><small>Access</small>{accessLabel(course)}</span>
             </div>
-            {course.instructorName && <p className="academyCourseInstructor"><small>Instructor</small>{course.instructorName}</p>}
+            {course.instructorName && <p className="academyCourseInstructor"><small>Instructor</small>{course.instructorPath ? <Link href={course.instructorPath}>{course.instructorName}</Link> : course.instructorName}</p>}
             <a className="academyJoinButton" href="#course-access">{access ? "Continue learning" : course.accessModel === "free" ? "Join this class" : "Unlock this class"}</a>
           </div>
         </div>

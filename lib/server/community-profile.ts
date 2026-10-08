@@ -1,5 +1,12 @@
 import { getD1 } from "../../db";
+import { sha256Hex } from "./crypto";
 import { CommunityProfileError, validateCommunityProfile, type CommunityProfile } from "../domain/community-profile";
+
+// The scope binds an open edit to the account that loaded it. It is not an
+// authentication credential; every request still requires the verified session.
+export function communityProfileScope(accountUserId: string): Promise<string> {
+  return sha256Hex(JSON.stringify(["tngo-private-community-profile-v1", accountUserId]));
+}
 
 // Private preferences only. Email verification does not establish personhood,
 // paid membership, public visibility or permission to participate.

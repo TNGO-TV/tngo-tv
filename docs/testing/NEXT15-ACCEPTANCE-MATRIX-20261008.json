@@ -1,0 +1,904 @@
+{
+  "updatedAt": "2026-10-08T18:36:45.534022+00:00",
+  "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
+  "migrationOwnership": {
+    "owner": "Command",
+    "reserved": {
+      "0050": "Media originals",
+      "0051": "Brand capacities",
+      "0052": "Creator profile scope",
+      "0053": "Creator test subscription lifecycle",
+      "0054": "Business public profiles",
+      "0055": "Creator exact media publication",
+      "0056": "Native booking observations and measured data",
+      "0057": "Merchandise cart and native order observations (Templates lane)",
+      "0058": "Channel social-link template scope (Media)",
+      "0059": "Merchandise shipping (Templates)",
+      "0060": "Advertising review-bound native accounting (Commerce)",
+      "0061": "Native paid booking accounting (Commerce)",
+      "0062": "Media broadcast capture sessions and immutable segment receipts (integrated and rehearsed)",
+      "0063": "Native booking operation journal; integrated/rehearsed",
+      "0064": "Reviewed Instructor booking mappings; integrated/rehearsed",
+      "0065": "Media capture control attempt candidate; not integrated/applied"
+    },
+    "journal": "Command integrates in sequence; no lane applies production migrations"
+  },
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Finish production/testing domain separation and service routing",
+      "owner": "Command",
+      "closureCriteria": [
+        "Production, isolated testing and each approved service hostname resolve to the intended environment with valid TLS and no cross-environment secrets/data.",
+        "Verify authenticated and anonymous routing, method handling, exact role boundaries, rollback and retained ownership.",
+        "Resolve the tngotv.com provider association; finalise unresolved auth/billing and ads/cloud/operations/manage roles before activating them."
+      ],
+      "currentIncrement": "Production Worker and private testing Site retained; routing diagnosis and exact held association proposal preserved. Production source URLs now align with tngo.tv.",
+      "evidence": "worker/site-origin.ts; tests/site-origin.test.mjs; routing fix fa140b55 preserved by branding-only live source c4ffae02 / Worker78b20f84; production and isolated Site receipts.",
+      "checks": "Prior production acceptance and separate private Site evidence.",
+      "status": "Open; domain association and DNS phase remain explicitly held.",
+      "open": "Private testing-domain association and unresolved service-hostname roles remain held.",
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Command",
+        "nextStep": "Retain exact association/DNS proposal until its separate hold is lifted; continue authorized source work.",
+        "gap": "Private testing-domain association and unresolved service-hostname roles remain held."
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
+    },
+    {
+      "id": 2,
+      "title": "Finalise controls and permissions for the five shared templates",
+      "owner": "Templates + Command",
+      "closureCriteria": [
+        "One reusable Brand, Creator, Instructor/Teacher, Business and Personal structure with approved colours, layout and responsive behavior.",
+        "Real scoped edit/save/access actions for each template; no per-user forks, fabricated content, client-selected authority or cross-account leakage.",
+        "Verify signed-out/member/editor/owner boundaries, denied/revoked roles, save conflicts, loading/error/recovery and mobile/keyboard journeys."
+      ],
+      "currentIncrement": "Social creation/review/public output, private draft/session recovery and artwork exact-version/current-authority/atomic-audit corrections integrated and reviewed.",
+      "evidence": "evidence/NEXT15-FIVE-TEMPLATES-20261008; NEXT15-FIVE-TEMPLATES-VERIFICATION-20261008.json",
+      "checks": "Combined af27f3c:1638 passed,10 skipped,0 failed; typecheck/lint/build pass.59 migrations preserve96 fixture tables/37 rows.30 full-shell,30 shared-template and6 Creator release browser journeys pass.",
+      "status": "Accepted against every unchanged original technical criterion.",
+      "open": "No demonstrated remaining failure of these original technical criteria. Native booking, billing, provider and release work is tracked in its original separate tasks.",
+      "originalTaskClosed": true,
+      "remainingWork": {
+        "owner": "Media + Command",
+        "gap": "None in original technical criteria.",
+        "nextStep": "Preserve accepted behavior; deployment/provider acceptance remains separately recorded."
+      },
+      "technicalStatus": "accepted",
+      "technicalTaskAccepted": true,
+      "criterionDecisions": [
+        {
+          "criterion": "One reusable Brand, Creator, Instructor/Teacher, Business and Personal structure with approved colours, layout and responsive behavior.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "The existing registry and account hub resolve Brand, Creator, Instructor/Teacher, Business and private Personal workspaces into their existing shared components. Actual hub/editor/full-shell browser evidence at 390 and 1440 preserves approved palette/layout, keyboard use and responsive behavior; no per-user template fork was introduced.",
+          "evidence": [
+            "docs/testing/NEXT15-FIVE-TEMPLATES-VERIFICATION-20261008.json",
+            "docs/testing/evidence/NEXT15-FIVE-TEMPLATES-20261008/combined-browser.json",
+            "docs/testing/NEXT15-FULL-CHANNEL-VERIFICATION-20261008.json",
+            "scripts/acceptance/page-template-workspaces.mjs"
+          ],
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Real scoped edit/save/access actions for each template; no per-user forks, fabricated content, client-selected authority or cross-account leakage.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Actual scoped profile/course/Personal handlers persist and reload data using server-owned identity and permissions. The confirmed Creator/Business social trigger/public rendering gap and atomic artwork authority/revision/audit failures are corrected. Public DTO, tenant/account, forged-authority, revoked membership and private-default tests pass.",
+          "evidence": [
+            "tests/page-template-permissions.integration.test.mjs",
+            "tests/channel-social-template-scope.integration.test.mjs",
+            "tests/channel-artwork-mutations.integration.test.mjs",
+            "tests/personal-profile-acceptance.integration.test.mjs",
+            "docs/testing/NEXT15-SOCIAL-TEMPLATE-VERIFICATION-20261008.json",
+            "docs/testing/NEXT15-ARTWORK-ATOMIC-VERIFICATION-20261008.json"
+          ],
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Verify signed-out/member/editor/owner boundaries, denied/revoked roles, save conflicts, loading/error/recovery and mobile/keyboard journeys.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Thirty shared-template journeys and thirty full-shell/social/appearance journeys cover the actual required roles, persisted revocation, save/reload, stale writes, loading, outages, recovery, keyboard and mobile behavior. Course/profile/shell/artwork corrections preserve valid drafts on transient failures and clear protected state on actual authorization loss. Root reports the integrated full-shell rerun passed all thirty after artwork integration.",
+          "evidence": [
+            "docs/testing/evidence/NEXT15-FIVE-TEMPLATES-20261008/combined-browser.json",
+            "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/browser30.json",
+            "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/final-artwork-browser10.json",
+            "docs/testing/HANDOFF-NEXT15-APPEARANCE-CONTROLS-20261008.md",
+            "scripts/acceptance/channel-portal-browser.mjs"
+          ],
+          "failedFunctions": []
+        }
+      ],
+      "acceptanceDecision": {
+        "recordedAt": "2026-10-08T11:06:39.354542+00:00",
+        "integratedRevision": "81bfef3",
+        "report": "docs/testing/TECHNICAL-ACCEPTANCE-TEMPLATES-CREATOR-BUSINESS-20261008.json",
+        "criteria": [
+          {
+            "criterion": "One reusable Brand, Creator, Instructor/Teacher, Business and Personal structure with approved colours, layout and responsive behavior.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "The existing registry and account hub resolve Brand, Creator, Instructor/Teacher, Business and private Personal workspaces into their existing shared components. Actual hub/editor/full-shell browser evidence at 390 and 1440 preserves approved palette/layout, keyboard use and responsive behavior; no per-user template fork was introduced.",
+            "evidence": [
+              "docs/testing/NEXT15-FIVE-TEMPLATES-VERIFICATION-20261008.json",
+              "docs/testing/evidence/NEXT15-FIVE-TEMPLATES-20261008/combined-browser.json",
+              "docs/testing/NEXT15-FULL-CHANNEL-VERIFICATION-20261008.json",
+              "scripts/acceptance/page-template-workspaces.mjs"
+            ],
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Real scoped edit/save/access actions for each template; no per-user forks, fabricated content, client-selected authority or cross-account leakage.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "Actual scoped profile/course/Personal handlers persist and reload data using server-owned identity and permissions. The confirmed Creator/Business social trigger/public rendering gap and atomic artwork authority/revision/audit failures are corrected. Public DTO, tenant/account, forged-authority, revoked membership and private-default tests pass.",
+            "evidence": [
+              "tests/page-template-permissions.integration.test.mjs",
+              "tests/channel-social-template-scope.integration.test.mjs",
+              "tests/channel-artwork-mutations.integration.test.mjs",
+              "tests/personal-profile-acceptance.integration.test.mjs",
+              "docs/testing/NEXT15-SOCIAL-TEMPLATE-VERIFICATION-20261008.json",
+              "docs/testing/NEXT15-ARTWORK-ATOMIC-VERIFICATION-20261008.json"
+            ],
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Verify signed-out/member/editor/owner boundaries, denied/revoked roles, save conflicts, loading/error/recovery and mobile/keyboard journeys.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "Thirty shared-template journeys and thirty full-shell/social/appearance journeys cover the actual required roles, persisted revocation, save/reload, stale writes, loading, outages, recovery, keyboard and mobile behavior. Course/profile/shell/artwork corrections preserve valid drafts on transient failures and clear protected state on actual authorization loss. Root reports the integrated full-shell rerun passed all thirty after artwork integration.",
+            "evidence": [
+              "docs/testing/evidence/NEXT15-FIVE-TEMPLATES-20261008/combined-browser.json",
+              "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/browser30.json",
+              "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/final-artwork-browser10.json",
+              "docs/testing/HANDOFF-NEXT15-APPEARANCE-CONTROLS-20261008.md",
+              "scripts/acceptance/channel-portal-browser.mjs"
+            ],
+            "failedFunctions": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "title": "Complete Brand\u2019s four video sections and Premium 12+12 placements",
+      "owner": "Templates + Command",
+      "closureCriteria": [
+        "Preserve four approved primary video sections, pairing distinct Featured/Product collections within their approved section as needed.",
+        "Premium supports12featured plus12product placements from server-owned capacity; standard defaults remain explicit; client flags cannot elevate limits.",
+        "Owner configuration is versioned/audited; save/publication/downgrade races preserve tenant boundaries and historical selections; controls and public player work end-to-end."
+      ],
+      "currentIncrement": "Four primary Brand sections, independent Featured/Product rails and audited owner-configured Premium12+12 controls are integrated. Standard3+3 is an unconfirmed implementation fallback, not an approved product tier.",
+      "evidence": "27e36c9;741e654; Brand browser correctioncdb562a integrated0978f64; evidence/NEXT15-BRAND-LIBRARY-20261008; registered0050/0051 schema parity.",
+      "checks": "20 actual-browser desktop/mobile Brand checks plus5 owner capacity journeys and206 focused regressions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "Technically accepted against every original criterion; deployment acceptance separate.",
+      "open": "No remaining technical function failed the original criteria. Deployed identity/provider acceptance remains a release check.",
+      "originalTaskClosed": true,
+      "technicalTaskAccepted": true,
+      "acceptanceDecision": {
+        "recordedAt": "2026-10-08T09:55:29.949078+00:00",
+        "integratedRevision": "9ff5c7ded4a5d93b05add3778e86eb4a1eae227a",
+        "report": "docs/testing/TECHNICAL-ACCEPTANCE-BRAND-CREATOR-20261008.json",
+        "criteria": [
+          {
+            "criterion": "Preserve four approved primary video sections, pairing distinct Featured/Product collections within their approved section as needed.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "Both actual browser viewports prove Featured (independent Featured/Product rails), Instructional, User Experiences and Flares in that order.",
+            "evidence": [
+              "scripts/acceptance/brand-video-library.mjs",
+              "tests/brand-video-shelves.test.mjs"
+            ],
+            "failedFunction": null
+          },
+          {
+            "criterion": "Premium supports12featured plus12product placements from server-owned capacity; standard defaults remain explicit; client flags cannot elevate limits.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "Actual owner saves persist Premium12+12; client Premium flags and cross-company/non-owner requests reject. Existing Standard3+3 is explicitly labelled an unconfirmed fallback, satisfying the original explicit-default criterion without choosing a new tier.",
+            "evidence": [
+              "tests/brand-capabilities.integration.test.mjs",
+              "tests/brand-video-library.test.mjs",
+              "scripts/acceptance/brand-capacity-browser.mjs"
+            ],
+            "failedFunction": null
+          },
+          {
+            "criterion": "Owner configuration is versioned/audited; save/publication/downgrade races preserve tenant boundaries and historical selections; controls and public player work end-to-end.",
+            "accepted": true,
+            "answer": "yes",
+            "reason": "Version/audit failure rollback, revoked-owner write, capability-change race, downgrade retaining historical shelves, CAS/retry and scoped selection tests pass. Actual local video advances, pauses, closes with Escape and returns focus at390/1440.",
+            "evidence": [
+              "tests/brand-capabilities.integration.test.mjs",
+              "tests/brand-video-library.test.mjs",
+              "scripts/acceptance/brand-video-library.mjs"
+            ],
+            "failedFunction": null
+          }
+        ]
+      },
+      "technicalStatus": "accepted"
+    },
+    {
+      "id": 4,
+      "title": "Complete standardised Creator pages and publishing",
+      "owner": "Templates",
+      "closureCriteria": [
+        "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+        "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
+        "No automatic verification or release; public DTO excludes private emails/keys/drafts; creator/editor/owner and revocation/conflict tests plus live-like journey pass."
+      ],
+      "currentIncrement": "Social creation/review/public output, private draft/session recovery and artwork exact-version/current-authority/atomic-audit corrections integrated and reviewed.",
+      "evidence": "Creator exact publication/custody services; creator browserdee2926 integrated3ae96e4; evidence/NEXT15-TEMPLATES-20261008/creator-release-custody-browser.",
+      "checks": "Combined af27f3c:1638 passed,10 skipped,0 failed; typecheck/lint/build pass.59 migrations preserve96 fixture tables/37 rows.30 full-shell,30 shared-template and6 Creator release browser journeys pass.",
+      "status": "Accepted against every unchanged original technical criterion.",
+      "open": "No demonstrated remaining failure of these original technical criteria. Native booking, billing, provider and release work is tracked in its original separate tasks.",
+      "originalTaskClosed": true,
+      "technicalTaskAccepted": true,
+      "acceptanceDecision": {
+        "recordedAt": "2026-10-08T11:06:39.354542+00:00",
+        "integratedRevision": "81bfef3",
+        "report": "docs/testing/TECHNICAL-ACCEPTANCE-TEMPLATES-CREATOR-BUSINESS-20261008.json",
+        "criteria": [
+          {
+            "criterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "Existing Creator identity/profile and media scope remain server-owned. Creator social links now save under the exact current workspace and render through the reviewed public allowlist. Draft/hidden links and unknown, unpublished or revoked Creator projections are rejected or omitted as required.",
+            "evidence": [
+              "tests/creator-public-profiles.test.mjs",
+              "tests/creator-media-publications.test.mjs",
+              "tests/channel-social-template-scope.integration.test.mjs",
+              "docs/testing/NEXT15-SOCIAL-TEMPLATE-20261008/browser.json"
+            ],
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "Explicit profile/media draft, review, publication and withdrawal continue to use exact approved revisions. Atomic artwork replacement now requires the observed revision and current authority, with audited transaction rollback. Existing publication tests preserve the prior approved artwork until explicit publication; hiding/reapproval cannot resurrect a revoked snapshot. Unknown/unpublished slugs remain unavailable.",
+            "evidence": [
+              "tests/creator-media-publications.test.mjs",
+              "tests/creator-public-profiles.test.mjs",
+              "tests/brand-public-profiles.test.mjs",
+              "tests/channel-artwork-mutations.integration.test.mjs",
+              "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/final42.log",
+              "scripts/acceptance/creator-release-browser.mjs"
+            ],
+            "failedFunctions": []
+          },
+          {
+            "criterion": "No automatic verification or release; public DTO excludes private emails/keys/drafts; creator/editor/owner and revocation/conflict tests plus live-like journey pass.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "Creator verification/release remains explicit; reviewed public DTOs exclude private fields, keys and drafts. Current editor/owner checks, lost-authority clearing, CAS/replay rejection, exact original custody and actual release/player journey evidence pass. The specific social and artwork reopenings are resolved; an unreproduced suspicion is not recorded as a finding.",
+            "evidence": [
+              "tests/creator-media-publications.test.mjs",
+              "tests/creator-public-profiles.test.mjs",
+              "tests/channel-artwork-mutations.integration.test.mjs",
+              "tests/channel-social-template-scope.integration.test.mjs",
+              "scripts/acceptance/creator-release-browser.mjs",
+              "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/final-artwork-browser10.json"
+            ],
+            "failedFunctions": []
+          }
+        ]
+      },
+      "remainingWork": {
+        "owner": "Media + Command",
+        "gap": "None in original technical criteria.",
+        "nextStep": "Preserve accepted behavior; deployment/provider acceptance remains separately recorded."
+      },
+      "technicalStatus": "accepted",
+      "resolvedFindings": [
+        {
+          "recordedAt": "2026-10-08T10:02:13.512836+00:00",
+          "failedCriterionIndex": 1,
+          "failedCriterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+          "failedFunctions": [
+            "channel_social_links insert/update tenant triggers",
+            "GET /api/v1/channels/[slug]/social-links",
+            "app/creators/[slug]/page.tsx"
+          ],
+          "evidence": [
+            "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
+            "drizzle/0024_broadcast_control_room.sql",
+            "app/api/v1/channels/[slug]/social-links/route.ts"
+          ],
+          "preservedPriorAcceptance": "Creator release/profile acceptance at468bc6f retained for passing functions; reopened only for the offered social-link path.",
+          "owner": "Media",
+          "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration.",
+          "resolvedAt": "2026-10-08T10:35:15.608209+00:00",
+          "resolution": "0058/current reviewed public social routes06333d1, lifecycleaf27f3c; combined and actual browser pass."
+        },
+        {
+          "recordedAt": "2026-10-08T10:35:15.608209+00:00",
+          "failedCriteria": [
+            "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
+            "No automatic verification or release; public DTO excludes private emails/keys/drafts; creator/editor/owner and revocation/conflict tests plus live-like journey pass."
+          ],
+          "failedFunctions": [
+            "POST /api/brand-studio/channels/[slug]/artwork",
+            "PATCH /api/brand-studio/channels/[slug]/artwork/[slot]"
+          ],
+          "evidence": "Media actual migrated-SQLite reproduction:8 failing cases before correction; next checkpoint will preserve exact scripts/logs.",
+          "preservedPriorAcceptance": "Profile, public projection, release and existing successful audit paths remain accepted. No public snapshot corruption inferred.",
+          "owner": "Media",
+          "nextStep": "Complete existing-column atomic correction and independently rerun.",
+          "resolvedAt": "2026-10-08T11:06:39.354542+00:00",
+          "resolution": "Atomic observed-revision/current-authority/audit correction81bfef3; actual-handler regressions and30 integrated full-shell journeys pass."
+        }
+      ],
+      "criterionDecisions": [
+        {
+          "criterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Existing Creator identity/profile and media scope remain server-owned. Creator social links now save under the exact current workspace and render through the reviewed public allowlist. Draft/hidden links and unknown, unpublished or revoked Creator projections are rejected or omitted as required.",
+          "evidence": [
+            "tests/creator-public-profiles.test.mjs",
+            "tests/creator-media-publications.test.mjs",
+            "tests/channel-social-template-scope.integration.test.mjs",
+            "docs/testing/NEXT15-SOCIAL-TEMPLATE-20261008/browser.json"
+          ],
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Explicit profile/media draft, review, publication and withdrawal continue to use exact approved revisions. Atomic artwork replacement now requires the observed revision and current authority, with audited transaction rollback. Existing publication tests preserve the prior approved artwork until explicit publication; hiding/reapproval cannot resurrect a revoked snapshot. Unknown/unpublished slugs remain unavailable.",
+          "evidence": [
+            "tests/creator-media-publications.test.mjs",
+            "tests/creator-public-profiles.test.mjs",
+            "tests/brand-public-profiles.test.mjs",
+            "tests/channel-artwork-mutations.integration.test.mjs",
+            "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/final42.log",
+            "scripts/acceptance/creator-release-browser.mjs"
+          ],
+          "failedFunctions": []
+        },
+        {
+          "criterion": "No automatic verification or release; public DTO excludes private emails/keys/drafts; creator/editor/owner and revocation/conflict tests plus live-like journey pass.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Creator verification/release remains explicit; reviewed public DTOs exclude private fields, keys and drafts. Current editor/owner checks, lost-authority clearing, CAS/replay rejection, exact original custody and actual release/player journey evidence pass. The specific social and artwork reopenings are resolved; an unreproduced suspicion is not recorded as a finding.",
+          "evidence": [
+            "tests/creator-media-publications.test.mjs",
+            "tests/creator-public-profiles.test.mjs",
+            "tests/channel-artwork-mutations.integration.test.mjs",
+            "tests/channel-social-template-scope.integration.test.mjs",
+            "scripts/acceptance/creator-release-browser.mjs",
+            "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/final-artwork-browser10.json"
+          ],
+          "failedFunctions": []
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Complete Instructor/Teacher pages, courses and bookings",
+      "owner": "Templates + Commerce",
+      "closureCriteria": [
+        "Shared instructor identity/profile and verified scoped course authoring; lessons, upload, review/release, learner enrolment/progress and recovery remain functional.",
+        "Actual booking availability/reservation/cancellation and account-isolated records; no fake availability or success.",
+        "No instructor monthly fee; booking data usage recorded with unset tariff clearly pending, never guessed; end-to-end author/instructor/learner tests."
+      ],
+      "currentIncrement": "Fixed native reservation/cancellation adapters, immutable journal recovery and public UI/API are integrated; approved/pending status remains distinct. Reviewed0064 mappings/management routes are now integrated and rehearsed.",
+      "evidence": "Template45a775b; existing app/course-studio and Academy services; commerce policy candidate. Candidatecc87ee4 integrated ase2728e0; central schema/navigationff609ed; evidence/INSTRUCTOR-BOOKINGS-20261008.",
+      "checks": "29 availability/native/DST tests and16 mobile/desktop actual browser journeys pass; independent malformed gateway and date-boundary findings corrected.",
+      "status": "Implemented booking records and measured usage; native reservation/execution remains incomplete.",
+      "open": "Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain.",
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Templates",
+        "nextStep": "Integrate scoped booking-operation transport and public composition; preserve real Enterprise acceptance limitation.",
+        "gap": "Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain."
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
+    },
+    {
+      "id": 6,
+      "title": "Complete the shared Business page",
+      "owner": "Command + independent review",
+      "closureCriteria": [
+        "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+        "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
+        "Scoped access, private fields, save/recovery, mobile and public/private routing verified."
+      ],
+      "currentIncrement": "Social creation/review/public output, private draft/session recovery and artwork exact-version/current-authority/atomic-audit corrections integrated and reviewed.",
+      "evidence": "Business source c944393, audit correction e3027a4, evidence/NEXT15-20261008/business-after-audit-review and reviewed full verification.",
+      "checks": "Combined af27f3c:1638 passed,10 skipped,0 failed; typecheck/lint/build pass.59 migrations preserve96 fixture tables/37 rows.30 full-shell,30 shared-template and6 Creator release browser journeys pass.",
+      "status": "Accepted against every unchanged original technical criterion.",
+      "open": "No demonstrated remaining failure of these original technical criteria. Native booking, billing, provider and release work is tracked in its original separate tasks.",
+      "originalTaskClosed": true,
+      "isolatedAcceptanceComplete": true,
+      "remainingWork": {
+        "owner": "Media + Command",
+        "gap": "None in original technical criteria.",
+        "nextStep": "Preserve accepted behavior; deployment/provider acceptance remains separately recorded."
+      },
+      "technicalStatus": "accepted",
+      "technicalTaskAccepted": true,
+      "criterionDecisions": [
+        {
+          "criterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "The existing shared Business structure uses real organisation/channel ownership and persisted details. Existing safe HTTPS service/product/contact behavior retains acceptance. Corrected social-link persistence and reviewed public rendering complete the offered link path; no per-business design fork or fabricated live identity was added.",
+          "evidence": [
+            "tests/business-public-profiles.test.mjs",
+            "tests/business-public-boundaries.test.mjs",
+            "tests/channel-social-template-scope.integration.test.mjs",
+            "docs/testing/evidence/NEXT15-FIVE-TEMPLATES-20261008/business-regression.json",
+            "docs/testing/NEXT15-SOCIAL-TEMPLATE-20261008/browser.json"
+          ],
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Business identity review alone cannot publish; current reviewed profile/artwork revisions determine public projection. Identity revocation hides the projection and reverification does not resurrect it. Profile/publication audit rollback and corrected artwork exact-revision/current-authority/audit guards pass.",
+          "evidence": [
+            "tests/business-public-profiles.test.mjs",
+            "tests/channel-artwork-mutations.integration.test.mjs",
+            "tests/brand-public-profiles.test.mjs",
+            "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/final42.log",
+            "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
+          ],
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Scoped access, private fields, save/recovery, mobile and public/private routing verified.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "Existing profile scope/private DTO/service recovery and public/private routes retain passing evidence. Social save/review/public/hidden/revoked checks now pass; full-shell/appearance corrections prevent stale channel data or authorization failures from retaining protected content. Actual desktop/mobile, keyboard, save conflict, outage and retry journeys pass.",
+          "evidence": [
+            "tests/page-template-permissions.integration.test.mjs",
+            "tests/business-public-boundaries.test.mjs",
+            "tests/channel-social-template-scope.integration.test.mjs",
+            "docs/testing/evidence/NEXT15-FIVE-TEMPLATES-20261008/business-regression.json",
+            "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/browser30.json"
+          ],
+          "failedFunctions": []
+        }
+      ],
+      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json",
+      "resolvedFindings": [
+        {
+          "recordedAt": "2026-10-08T10:02:13.512836+00:00",
+          "failedCriterionIndex": 1,
+          "failedCriterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+          "failedFunctions": [
+            "channel_social_links insert/update tenant triggers",
+            "GET /api/v1/channels/[slug]/social-links",
+            "app/businesses/[slug]/page.tsx"
+          ],
+          "evidence": [
+            "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
+            "drizzle/0024_broadcast_control_room.sql",
+            "app/api/v1/channels/[slug]/social-links/route.ts",
+            "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
+          ],
+          "preservedPriorAcceptance": "Earlier isolated Business editing/publication/privacy acceptance retained for passing functions; reopened only for the offered social-link path.",
+          "owner": "Media",
+          "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration.",
+          "failedCriterionIndexes": [
+            1,
+            3
+          ],
+          "failedCriteria": [
+            "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+            "Scoped access, private fields, save/recovery, mobile and public/private routing verified."
+          ],
+          "resolvedAt": "2026-10-08T10:35:15.608209+00:00",
+          "resolution": "0058/current reviewed public social routes06333d1, lifecycleaf27f3c; combined and actual browser pass."
+        },
+        {
+          "recordedAt": "2026-10-08T10:35:15.608209+00:00",
+          "failedCriteria": [
+            "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
+            "Scoped access, private fields, save/recovery, mobile and public/private routing verified."
+          ],
+          "failedFunctions": [
+            "POST /api/brand-studio/channels/[slug]/artwork",
+            "PATCH /api/brand-studio/channels/[slug]/artwork/[slot]"
+          ],
+          "evidence": "Media actual migrated-SQLite reproduction:8 failing cases before correction; next checkpoint will preserve exact scripts/logs.",
+          "preservedPriorAcceptance": "Profile, public projection, release and existing successful audit paths remain accepted. No public snapshot corruption inferred.",
+          "owner": "Media",
+          "nextStep": "Complete existing-column atomic correction and independently rerun.",
+          "resolvedAt": "2026-10-08T11:06:39.354542+00:00",
+          "resolution": "Atomic observed-revision/current-authority/audit correction81bfef3; actual-handler regressions and30 integrated full-shell journeys pass."
+        }
+      ],
+      "acceptanceDecision": {
+        "recordedAt": "2026-10-08T11:06:39.354542+00:00",
+        "integratedRevision": "81bfef3",
+        "report": "docs/testing/TECHNICAL-ACCEPTANCE-TEMPLATES-CREATOR-BUSINESS-20261008.json",
+        "criteria": [
+          {
+            "criterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "The existing shared Business structure uses real organisation/channel ownership and persisted details. Existing safe HTTPS service/product/contact behavior retains acceptance. Corrected social-link persistence and reviewed public rendering complete the offered link path; no per-business design fork or fabricated live identity was added.",
+            "evidence": [
+              "tests/business-public-profiles.test.mjs",
+              "tests/business-public-boundaries.test.mjs",
+              "tests/channel-social-template-scope.integration.test.mjs",
+              "docs/testing/evidence/NEXT15-FIVE-TEMPLATES-20261008/business-regression.json",
+              "docs/testing/NEXT15-SOCIAL-TEMPLATE-20261008/browser.json"
+            ],
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "Business identity review alone cannot publish; current reviewed profile/artwork revisions determine public projection. Identity revocation hides the projection and reverification does not resurrect it. Profile/publication audit rollback and corrected artwork exact-revision/current-authority/audit guards pass.",
+            "evidence": [
+              "tests/business-public-profiles.test.mjs",
+              "tests/channel-artwork-mutations.integration.test.mjs",
+              "tests/brand-public-profiles.test.mjs",
+              "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/final42.log",
+              "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
+            ],
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Scoped access, private fields, save/recovery, mobile and public/private routing verified.",
+            "answer": "YES",
+            "accepted": true,
+            "reason": "Existing profile scope/private DTO/service recovery and public/private routes retain passing evidence. Social save/review/public/hidden/revoked checks now pass; full-shell/appearance corrections prevent stale channel data or authorization failures from retaining protected content. Actual desktop/mobile, keyboard, save conflict, outage and retry journeys pass.",
+            "evidence": [
+              "tests/page-template-permissions.integration.test.mjs",
+              "tests/business-public-boundaries.test.mjs",
+              "tests/channel-social-template-scope.integration.test.mjs",
+              "docs/testing/evidence/NEXT15-FIVE-TEMPLATES-20261008/business-regression.json",
+              "docs/testing/NEXT15-ARTWORK-ATOMIC-20261008/browser30.json"
+            ],
+            "failedFunctions": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "title": "Complete the shared Personal page and privacy controls",
+      "owner": "Media + Command",
+      "closureCriteria": [
+        "Real verified-account profile editing, persisted preferences, visible privacy choices and explicit opt-in publication only if designed/approved.",
+        "Private by default; exact account isolation, no arbitrary public slug exposure, no accidental identity/email disclosure.",
+        "Verify save/reload, stale writes, access revocation, privacy changes and mobile/error recovery."
+      ],
+      "currentIncrement": "Private Personal editing, explicit verification/privacy controls, account-switch binding and unknown-slug404 integrated as6623724.",
+      "evidence": "45a775b; candidate84292f1; existing community-profile services/UI.",
+      "checks": "92 focused tests, typecheck/lint and actual-handler migrated-SQLite journeys at390/1440 cover save/CAS/errors/lost replies/revocation/account isolation.",
+      "status": "Accepted: prior isolated Personal technical acceptance retained.",
+      "open": "No failed original technical criterion. Real person verification and deployed Clerk acceptance are separate requirements.",
+      "originalTaskClosed": true,
+      "isolatedAcceptanceComplete": true,
+      "remainingWork": {
+        "owner": "Media + Command",
+        "gap": "No evidence-backed failed original technical criterion.",
+        "nextStep": "Retain accepted private-account scope; deployment and real person-verification work are separately tracked."
+      },
+      "technicalStatus": "accepted",
+      "technicalTaskAccepted": true,
+      "criterionDecisions": [
+        {
+          "criterion": "Real verified-account profile editing, persisted preferences, visible privacy choices and explicit opt-in publication only if designed/approved.",
+          "accepted": true,
+          "answer": "yes",
+          "evidence": "Actual verified-session profile handlers persist display name, private biography and up to five selected interests. Visible privacy/review choices and private default are explicit. No public Personal publication design is approved; the conditional publication clause does not require adding public publication.",
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Private by default; exact account isolation, no arbitrary public slug exposure, no accidental identity/email disclosure.",
+          "accepted": true,
+          "answer": "yes",
+          "evidence": "Empty defaults do not autofill legal name or email. Exact session account is authoritative; profileScope rejects stale loaded-account drafts and review requests, CAS prevents silent overwrites. Personal public slugs unconditionally return notFound without profile reads. Saving changes no consent, verification or membership grants.",
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Verify save/reload, stale writes, access revocation, privacy changes and mobile/error recovery.",
+          "accepted": true,
+          "answer": "yes",
+          "evidence": "The preserved 92-test acceptance and actual-handler migrated-SQLite Chromium results at 390 and 1440 verify save/reload, concurrent/stale/lost replies, revoked sessions, account switching, explicit identity-review revocation, signed-out privacy, draft retention, failed read retry and mobile overflow. Current matching source and the separately inspected unchanged fail-closed public-route behavior support retaining acceptance.",
+          "failedFunctions": []
+        }
+      ],
+      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
+    },
+    {
+      "id": 8,
+      "title": "Finish Odoo record ownership and reliable backend synchronisation",
+      "owner": "Media + Command",
+      "closureCriteria": [
+        "Company1/website1/TNGo identity is pinned; Shot Bonus stays isolated in the shared Odoo database.",
+        "Native installed apps are mapped to actual integration contracts; stable external IDs, idempotency, retries, reconciliation, conflict handling and visible failures across selected records.",
+        "Demonstrate a complete safely scoped test sync/roundtrip without granting learning/media access from unverified business data; record transport activation separately."
+      ],
+      "currentIncrement": "Existing36-app map, CRM and protected posting/booking/advertising/catalogue adapters retained. Actual posting route and isolated native Odoo20 evidence integrated.",
+      "evidence": "ODOO-LIVE-CAPABILITIES-20261008; cf23886 integrated5f8ad6d;3015d39 integrateda1e0098; evidence/ODOO-READ-TRANSPORT-20261008.",
+      "checks": "CRM336pass/1platformskip and10 roundtrips; read transport10 bounded request/response tests with actual invoice/booking adapters. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "In progress; reliable CRM integration tested in isolation.",
+      "open": "Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate.",
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Media + Commerce + Command",
+        "nextStep": "Integrate remaining protected runtime compositions and assess original scoped roundtrip criteria.",
+        "gap": "Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate."
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
+    },
+    {
+      "id": 9,
+      "title": "Implement18% gross-revenue accounting across every revenue stream",
+      "owner": "Commerce",
+      "closureCriteria": [
+        "Integer minor-unit policy applies18% to the full approved gross basis for every revenue category without pre-deducting provider fees.",
+        "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
+        "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass."
+      ],
+      "currentIncrement": "Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds and downstream Odoo holds remain verified.",
+      "evidence": "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008",
+      "checks": "Independent25f2784 integrateda5e2e39:200 focused adapter tests and corrected original journey1/1 pass; source hashes match4d36386. Root233 merchandise/eight browser checks and canonical2142pass1platformskip0fail are separately retained.",
+      "status": "Accepted against all three unchanged technical accounting criteria.",
+      "open": "None in original technical accounting criteria.",
+      "originalTaskClosed": true,
+      "remainingWork": {
+        "owner": "Commerce + Command",
+        "gap": "None in original technical criteria.",
+        "nextStep": "Preserve the accepted accounting behavior while completing native workflow and protected composition work under their existing tasks."
+      },
+      "technicalStatus": "accepted",
+      "technicalTaskAccepted": true,
+      "criterionAssessment": [
+        {
+          "criterion": "Integer minor-unit policy applies18% to the full approved gross basis for every revenue category without pre-deducting provider fees.",
+          "answer": "YES",
+          "evidence": "YES: Integer full-gross18% accounting and deterministic cumulative refund allocation are exercised across the actual course,Creator subscription,merchandise including books,booking and advertising adapters. Provider fees are not deducted first."
+        },
+        {
+          "criterion": "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
+          "answer": "YES",
+          "evidence": "YES: Verified source/paired receipts, idempotency, partial/full refunds, dispute holds and reconciliation pass across all five adapters. The original merchandise scenario now records an immutable held receipt; the original failure probe is retained. Native posting and workflow execution remain separately tracked in their own tasks."
+        },
+        {
+          "criterion": "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass.",
+          "answer": "YES",
+          "evidence": "YES: Exact native tax/shipping/currency or explicit fixed-USD policy is preserved; no conversion or fee is guessed. Conservation, replay and account/company isolation pass. Unselected Instructor data tariff remains null."
+        }
+      ],
+      "independentReconciliation": "docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008/AFTER-REVIEW.md"
+    },
+    {
+      "id": 10,
+      "title": "Implement Creator\u2019s$100 monthly subscription and invoices",
+      "owner": "Commerce",
+      "closureCriteria": [
+        "Creator subscription isUSD100/month in approved terms and account-isolated native subscription/invoice records.",
+        "Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.",
+        "No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile."
+      ],
+      "currentIncrement": "USD100 test lifecycle, native invoice posting, protected route and final-authority correction are integrated. Native settlement action has actual isolated Odoo20 evidence; protected settlement composition is in Commerce.",
+      "evidence": "8405087 integratedabaa19d; evidence/ODOO-NATIVE-INVOICE-20261008; earlier subscription lifecycle evidence.",
+      "checks": "82 native invoice tests,5 invoice browser journeys and11 existing billing journeys; bounded native read transport tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "Synthetic lifecycle and native invoice linkage integrated; actual provider acceptance separate.",
+      "open": "Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage.",
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Commerce",
+        "nextStep": "Integrate frozen settlement service and Command HTTP route, verify lost-confirmation recovery and assess native subscription lifecycle separately.",
+        "gap": "Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage."
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
+    },
+    {
+      "id": 11,
+      "title": "Implement Instructor deductions and per-booking data accounting, with rates unset until agreed",
+      "owner": "Commerce",
+      "closureCriteria": [
+        "Instructor has zero monthly fee;18%gross deduction applies under the approved policy.",
+        "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
+        "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested."
+      ],
+      "currentIncrement": "Native paid booking/refund/dispute allocations and existing immutable measured usage integrated; zero monthly fee and explicit null data tariff verified.",
+      "evidence": "docs/testing/evidence/BOOKING-PAYMENT-INDEPENDENT-20261008/frozen-acceptance.json; docs/testing/evidence/BOOKING-PAYMENTS-20261008/README.md",
+      "checks": "Combined bda1095:1893 passed,10 skipped,0 failed; typecheck/lint/build pass;62 migrations preserve96 tables/37 fixture rows. Independent73 focused,12 additional probes and11 actual component/API browser journeys pass.",
+      "status": "Accepted against every unchanged original technical criterion.",
+      "open": "No remaining original technical criterion failure; preserve zero monthly fee and unset data tariff.",
+      "originalTaskClosed": true,
+      "remainingWork": {
+        "owner": "Commerce + Command",
+        "gap": "None in original technical criteria.",
+        "nextStep": "Preserve accepted accounting/data behavior while continuing separate native booking and runtime tasks."
+      },
+      "technicalStatus": "accepted",
+      "technicalTaskAccepted": true,
+      "criterionDecisions": [
+        {
+          "criterion": "Instructor has zero monthly fee;18%gross deduction applies under the approved policy.",
+          "answer": "YES",
+          "reason": "The existing policy retains zero Instructor monthly fee and applies integer minor-unit 18% to verified full native gross before provider fees. Exact native booking/order/invoice/payment and independent Stripe test proof now feed immutable scoped financial allocations. Paid/refunded/disputed UI projection matches the ledger.",
+          "failedFunctions": [],
+          "accepted": true
+        },
+        {
+          "criterion": "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
+          "answer": "YES",
+          "reason": "Existing 0056 booking-linked measured data revisions retain source identity, byte counts and exact current booking/account/instructor scope. 0061 pairs durable financial observations with immutable identity and atomic audit/outbox; duplicate/concurrent/lost-acknowledgement retries converge. Independent retarget/revocation/missing-receipt probes reject without financial effects.",
+          "failedFunctions": [],
+          "accepted": true
+        },
+        {
+          "criterion": "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested.",
+          "answer": "YES",
+          "reason": "Null tariff and null amount remain explicit unpriced usage, including paid and cancelled bookings; no fabricated data charge appears. Partial/full refunds, dispute open/clear/reopen, native/Stripe reconciliation and cancellation without inferred refund pass actual-handler and browser checks.",
+          "failedFunctions": [],
+          "accepted": true
+        }
+      ],
+      "acceptanceDecision": {
+        "recordedAt": "2026-10-08T12:15:37.828570+00:00",
+        "integratedRevision": "bda10951ef03888f97ca155a1956394c4d491b23",
+        "report": "docs/testing/evidence/BOOKING-PAYMENT-INDEPENDENT-20261008/frozen-acceptance.json",
+        "criteria": [
+          {
+            "criterion": "Instructor has zero monthly fee;18%gross deduction applies under the approved policy.",
+            "answer": "YES",
+            "reason": "The existing policy retains zero Instructor monthly fee and applies integer minor-unit 18% to verified full native gross before provider fees. Exact native booking/order/invoice/payment and independent Stripe test proof now feed immutable scoped financial allocations. Paid/refunded/disputed UI projection matches the ledger.",
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
+            "answer": "YES",
+            "reason": "Existing 0056 booking-linked measured data revisions retain source identity, byte counts and exact current booking/account/instructor scope. 0061 pairs durable financial observations with immutable identity and atomic audit/outbox; duplicate/concurrent/lost-acknowledgement retries converge. Independent retarget/revocation/missing-receipt probes reject without financial effects.",
+            "failedFunctions": []
+          },
+          {
+            "criterion": "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested.",
+            "answer": "YES",
+            "reason": "Null tariff and null amount remain explicit unpriced usage, including paid and cancelled bookings; no fabricated data charge appears. Partial/full refunds, dispute open/clear/reopen, native/Stripe reconciliation and cancellation without inferred refund pass actual-handler and browser checks.",
+            "failedFunctions": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "title": "Complete merchandise ecommerce and isolated customer billing",
+      "owner": "Templates + Commerce",
+      "closureCriteria": [
+        "Approved Creator/Instructor merchandise and books have native Odoo SKU/product/price/stock/order ownership and reviewed public/catalogue projection.",
+        "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
+        "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
+      ],
+      "currentIncrement": "Supported Online20 XML action and exact JSON2 adapter are integrated; isolated actual20 native import/safe_eval,18 native checks,7 authenticated JSON2 journeys and real PostgreSQL contention passed.",
+      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008",
+      "checks": "Supported Online20 import/safe_eval18 native checks,7 authenticated JSON2 journeys and real PostgreSQL contention passed in the isolated pinned runtime. Integrated merchandise4d36386 passes233 service tests and8 actual browser scenarios; full ecommerce execution remains incomplete.",
+      "status": "Cart and native order observation increment integrated and reviewed; complete ecommerce task continues.",
+      "open": "Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains.",
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Templates",
+        "nextStep": "Continue protected Online native checkout/refund/fulfilment composition alongside assigned booking transaction work.",
+        "gap": "Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains."
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
+    },
+    {
+      "id": 13,
+      "title": "Complete Flares and approved advertising workflows",
+      "owner": "Templates + Commerce",
+      "closureCriteria": [
+        "Reusable approved Flares/ad placements with actual draft/edit/rights/review/release/withdraw lifecycle and bounded placements.",
+        "Only explicit reviewed campaign/media revisions can display or dispatch; sponsor disclosures and tenant permissions preserved.",
+        "Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends."
+      ],
+      "currentIncrement": "Original Flares/advertising lifecycle and reviewed publication criteria plus actual owner/sponsor/internal payment routes are satisfied. Independent review answers YES to all three unchanged criteria.",
+      "evidence": "docs/testing/evidence/TASK13-INDEPENDENT-20261008/acceptance.json; docs/testing/evidence/ADVERTISING-BRIDGE-20261008/actual-application-routes",
+      "checks": "47 actual-route focused checks;12 queued owner/sponsor browser journeys;7 additional independent actual-route probes;combined267c6c5 type/lint/build and2105pass9skip0fail.",
+      "status": "Accepted against all original isolated technical criteria.",
+      "open": "None in original technical criteria.",
+      "originalTaskClosed": true,
+      "remainingWork": {
+        "owner": "Command + Media",
+        "nextStep": "Continue future integrations separately; no failed original criterion or new activation gate.",
+        "gap": "None in original technical criteria."
+      },
+      "technicalStatus": "accepted",
+      "technicalTaskAccepted": true,
+      "criterionAssessment": [
+        {
+          "criterion": "Reusable approved Flares/ad placements with actual draft/edit/rights/review/release/withdraw lifecycle and bounded placements.",
+          "answer": "YES"
+        },
+        {
+          "criterion": "Only explicit reviewed campaign/media revisions can display or dispatch; sponsor disclosures and tenant permissions preserved.",
+          "answer": "YES"
+        },
+        {
+          "criterion": "Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends.",
+          "answer": "YES"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Enforce independent original retention on every upload path",
+      "owner": "Media",
+      "closureCriteria": [
+        "Every new Brand, Academy and other upload/import path stores an independently controlled original with exact identity, ownership, byte size, integrity/provenance and a durable receipt before provider delivery.",
+        "Resumes, cancellation, retries, duplicate submissions, corruption and changed/missing/cross-company originals fail safely; provider-only copies never satisfy retention.",
+        "Existing playback preserved; historical gaps visible; actual retained-object restore/re-ingest acceptance separately evidenced."
+      ],
+      "currentIncrement": "File/import original retention, exact Cloudflare lost-ack reconciliation, authenticated ingress and custody-bound native sink integrated. Production-origin recovery defect fixed.",
+      "evidence": "drizzle/0050_media_original_receipts.sql; lib/server/media-originals.ts; lib/client/original-upload-pipeline.ts; tests/media-originals.integration.test.mjs; NEXT15-MEDIA-VERIFICATION-20261008.json.",
+      "checks": "73 recovery tests including22 adversarial cases and3 ownership/provider gap cases; actual synthetic8388631-byte encrypted restore. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "In progress; file-upload path implemented, capture/recovery gaps remain.",
+      "open": "Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred.",
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Media",
+        "nextStep": "Integrate Media capture-control composition and reserved0065; verify original custody and actual route/native boundaries.",
+        "gap": "Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred."
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
+    },
+    {
+      "id": 15,
+      "title": "Implement and test the agreed3\u20134-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests",
+      "owner": "Media + Command",
+      "closureCriteria": [
+        "Official current evaluation of3\u20134 cloud-leading provider options includingMux, cost/encoding/storage/delivery/security/retention and operational tradeoffs.",
+        "Provider-neutral job/receipt/playback adapter with verified original prerequisite, failures/retries and owner-selected provider configuration; no new paid resources/accounts inferred.",
+        "Measured playback/latency/error evidence in North America plus early Asia and other chosen markets, with honest distinction between fixture tests and real regional probes; migration/fallback/recovery verified."
+      ],
+      "currentIncrement": "Existing Cloudflare/Mux/Bunny/AWS evaluation, provider-neutral contracts, retained-byte recovery and isolated sink preserved.",
+      "evidence": "docs/testing/NEXT15-VIDEO-PROVIDERS-20261008.md; lib/domain/video-providers.ts; lib/server/video-provider-adapters.ts; lib/server/mux-ingest-plan.ts.",
+      "checks": "Contract fixtures and researched tradeoffs only; no actual regional/provider acceptance results.",
+      "status": "In progress; existing approved Cloudflare/R2 foundation and provider evaluation retained.",
+      "open": "Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations.",
+      "originalTaskClosed": false,
+      "remainingWork": {
+        "owner": "Media + Command",
+        "nextStep": "Continue selected-provider runtime and measured priority-market acceptance when available without inferred paid provisioning.",
+        "gap": "Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations."
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
+    }
+  ],
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-RESUMED-20261008/receipt.json",
+  "productPolicyCorrections": {
+    "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
+    "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."
+  },
+  "technicalTasksAccepted": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    11,
+    13
+  ],
+  "technicalAcceptanceDefinition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
+  "technicalTasksReopened": [],
+  "technicalAcceptedCount": 8,
+  "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
+}

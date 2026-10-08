@@ -1,0 +1,8 @@
+{
+  "image": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+  "files": {
+    "fields_binary.py": "7212e2d5ed2ca86fe6950ce650fa362ed37eb538408bfd5776906ada88d0238f",
+    "binary.py": "83b99494717182f4ceee6a7a4007292c5a20243b269fb478c836147ff1194ede",
+    "ir_attachment.py": "5c65602af5d47243ec4fdb7a082bc78c7d935ebdc0ba4547a3fc4eb0f2548e33"
+  }
+}

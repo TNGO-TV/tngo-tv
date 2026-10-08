@@ -1,0 +1,273 @@
+TAP version 13
+# (node:867177) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: brand actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 1 - brand actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 491.904418
+  type: 'test'
+  ...
+# Subtest: creator actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 2 - creator actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 283.052335
+  type: 'test'
+  ...
+# Subtest: business actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 3 - business actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 270.949701
+  type: 'test'
+  ...
+# Subtest: 0058 expands only active same-company Creator/Business workspaces and preserves unknown/inactive/tenant denials
+ok 4 - 0058 expands only active same-company Creator/Business workspaces and preserves unknown/inactive/tenant denials
+  ---
+  duration_ms: 267.912399
+  type: 'test'
+  ...
+# Subtest: 0024 to 0058 upgrade preserves existing Brand/Originals rows and independent publication guards
+ok 5 - 0024 to 0058 upgrade preserves existing Brand/Originals rows and independent publication guards
+  ---
+  duration_ms: 49.09642
+  type: 'test'
+  ...
+# Subtest: creator public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+ok 6 - creator public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+  ---
+  duration_ms: 288.045073
+  type: 'test'
+  ...
+# Subtest: business public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+ok 7 - business public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+  ---
+  duration_ms: 269.325625
+  type: 'test'
+  ...
+# Subtest: public social API rejects unknown, unsupported, cross-company, suspended and withdrawn profiles
+ok 8 - public social API rejects unknown, unsupported, cross-company, suspended and withdrawn profiles
+  ---
+  duration_ms: 272.195525
+  type: 'test'
+  ...
+# Subtest: submit social mutation rolls back completely on ignored-audit
+not ok 9 - submit social mutation rolls back completely on ignored-audit
+  ---
+  duration_ms: 260.01001
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:137:114'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"socialLink":{"id":"channel_social_f120a1a4-971c-412e-b870-199e3705a102","provider":"youtube","label":"Reviewed synthetic social profile","handle":"@synthetic","profileUrl":"https://example.test/synthetic","visibility":"pending_review","version":1}}
+
+    201 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:150:70)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: submit social mutation rolls back completely on revoked-actor
+not ok 10 - submit social mutation rolls back completely on revoked-actor
+  ---
+  duration_ms: 246.672402
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:137:114'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"socialLink":{"id":"channel_social_742b7b7e-6e78-4f1f-9a49-161bb57e6ed1","provider":"youtube","label":"Reviewed synthetic social profile","handle":"@synthetic","profileUrl":"https://example.test/synthetic","visibility":"pending_review","version":1}}
+
+    201 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:150:70)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: submit social mutation rolls back completely on inactive-workspace
+not ok 11 - submit social mutation rolls back completely on inactive-workspace
+  ---
+  duration_ms: 250.947137
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:137:114'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":"CHANNEL_STUDIO_REQUEST_FAILED","message":"Channel Studio could not complete the request."}
+
+    500 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 500
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:150:70)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: review social mutation rolls back completely on ignored-audit
+not ok 12 - review social mutation rolls back completely on ignored-audit
+  ---
+  duration_ms: 241.439672
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:137:114'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+
+      {
+        audit: [
+          [Object: null prototype] {
+            action: 'channel_social_link.submitted',
+            actor_email: 'editor@fixture.test',
+    ...
+            sort_order: 0,
+    +       updated_at: '2026-10-08T10:04:41.733Z',
+    +       updated_by: 'owner@fixture.test',
+    +       version: 2,
+    +       visibility: 'public'
+    -       updated_at: '2026-10-08T10:04:41.732Z',
+    -       updated_by: 'editor@fixture.test',
+    -       version: 1,
+    -       visibility: 'pending_review'
+          }
+        ]
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    links:
+      0:
+        id: 'channel_social_a82c2652-5577-4189-a670-1e175ed60ed5'
+        organization_id: 'org_tngo'
+        channel_id: 'template-creator'
+        provider: 'youtube'
+        label: 'Reviewed synthetic social profile'
+        handle: '@synthetic'
+        profile_url: 'https://example.test/synthetic'
+        visibility: 'pending_review'
+        sort_order: 0
+        version: 1
+        created_by: 'editor@fixture.test'
+        updated_by: 'editor@fixture.test'
+        created_at: '2026-10-08T10:04:41.732Z'
+        updated_at: '2026-10-08T10:04:41.732Z'
+    audit:
+      0:
+        id: 'channel_audit_c03cf120-8fc1-422d-809d-7e3818617e02'
+        organization_id: 'org_tngo'
+        channel_id: 'template-creator'
+        actor_email: 'editor@fixture.test'
+        actor_role: 'brand_editor'
+        action: 'channel_social_link.submitted'
+        entity_type: 'channel_social_link'
+        entity_id: 'channel_social_a82c2652-5577-4189-a670-1e175ed60ed5'
+        request_id: 'a169515c-cf1d-4b4c-91af-6213af571f4b'
+        payload_json: '{"provider":"youtube","visibility":"pending_review"}'
+        payload_sha256: '80a1e4e8a4e763f37deeb48ca61ddb070c028a9b1e92d577846cef50137cd0e3'
+        occurred_at: '2026-10-08T10:04:41.732Z'
+        created_at: '2026-10-08T10:04:41.732Z'
+  actual:
+    links:
+      0:
+        id: 'channel_social_a82c2652-5577-4189-a670-1e175ed60ed5'
+        organization_id: 'org_tngo'
+        channel_id: 'template-creator'
+        provider: 'youtube'
+        label: 'Reviewed synthetic social profile'
+        handle: '@synthetic'
+        profile_url: 'https://example.test/synthetic'
+        visibility: 'public'
+        sort_order: 0
+        version: 2
+        created_by: 'editor@fixture.test'
+        updated_by: 'owner@fixture.test'
+        created_at: '2026-10-08T10:04:41.732Z'
+        updated_at: '2026-10-08T10:04:41.733Z'
+    audit:
+      0:
+        id: 'channel_audit_c03cf120-8fc1-422d-809d-7e3818617e02'
+        organization_id: 'org_tngo'
+        channel_id: 'template-creator'
+        actor_email: 'editor@fixture.test'
+        actor_role: 'brand_editor'
+        action: 'channel_social_link.submitted'
+        entity_type: 'channel_social_link'
+        entity_id: 'channel_social_a82c2652-5577-4189-a670-1e175ed60ed5'
+        request_id: 'a169515c-cf1d-4b4c-91af-6213af571f4b'
+        payload_json: '{"provider":"youtube","visibility":"pending_review"}'
+        payload_sha256: '80a1e4e8a4e763f37deeb48ca61ddb070c028a9b1e92d577846cef50137cd0e3'
+        occurred_at: '2026-10-08T10:04:41.732Z'
+        created_at: '2026-10-08T10:04:41.732Z'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:151:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: review social mutation rolls back completely on revoked-actor
+not ok 13 - review social mutation rolls back completely on revoked-actor
+  ---
+  duration_ms: 263.923695
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:137:114'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"socialLink":{"id":"channel_social_e8d70c87-01ce-494b-8f25-d56cc06afa77","visibility":"public","version":2}}
+
+    200 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:150:70)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: review social mutation rolls back completely on inactive-workspace
+not ok 14 - review social mutation rolls back completely on inactive-workspace
+  ---
+  duration_ms: 253.635638
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:137:114'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":"CHANNEL_STUDIO_REQUEST_FAILED","message":"Channel Studio could not complete the request."}
+
+    500 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 500
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-social-template-scope.integration.test.mjs:150:70)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 8
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3989.423443

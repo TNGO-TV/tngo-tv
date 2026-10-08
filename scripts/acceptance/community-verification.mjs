@@ -24,7 +24,7 @@ try {
      if(memberPostHttp!==200)return route.fulfill({status:memberPostHttp,json:{code:'PROFILE_REQUIRED',message:'Save your private profile before requesting a review.'}});
      verification={...verification,status:'pending',version:verification.version+1};
     }
-    return route.fulfill({json:{verification,participationOpen:false}});
+    return route.fulfill({json:{verification,profileScope:'a'.repeat(64),participationOpen:false}});
    }
    if(path==='/api/studio/community-verification'){
     if(deskHttp!==200)return route.fulfill({status:deskHttp,json:{message:'Unavailable.'}});

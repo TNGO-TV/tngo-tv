@@ -1,0 +1,19 @@
+{
+  "databaseContainer": "b12c3bad35e434b934b68543532bce7ffbddb5f4ecdd082abe47d266501fbc34",
+  "odooContainer": "f281776e7cbc71df3e7bb2f119e0e4c3df489cc5ce396840a2ea698fd3ab71c5",
+  "names": [
+    "tngo-merch-native-20261008-db",
+    "tngo-merch-native-20261008-odoo"
+  ],
+  "network": "tngo-merch-native-20261008-net",
+  "syntheticDatabase": "tngo_native_delivery_acceptance",
+  "startedAt": "2026-10-08T11:35:59Z",
+  "nativeTenantUsed": false,
+  "portsPublished": false,
+  "networkInternal": true,
+  "firstOdooContainer": "3aebbf05aff932c29e07b902ef96daa8f974748fd1d5e64d62a8d47d61c6ba6c",
+  "secondOdooContainer": "abed762c08f1aa1f8b45f014b7f4422a230aba702484435e62db9a7d852e0419",
+  "concurrencyContainer": "db20e4b0a8fe37a6279439b67cb0bb07e66806f4e0964f6d0a0e227c71e7d1d9",
+  "concurrencyName": "tngo-merch-native-20261008-concurrency",
+  "concurrencyExitCode": 0
+}

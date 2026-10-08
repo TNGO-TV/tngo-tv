@@ -1,0 +1,24 @@
+{
+  "recordedAt": "2026-10-08T10:05:14.233212+00:00",
+  "sourceBase": "9da7606374f1458b87289f81b19d25e991048578",
+  "checks": {
+    "tests": 69,
+    "failed": 0,
+    "browserJourneys": 6,
+    "typecheck": "pass",
+    "lint": "pass, one existing img warning",
+    "diff": "pass"
+  },
+  "sourceHashes": {
+    "app/api/studio/partner-messages/route.ts": "5aa4f3321eba711f15c7c8a0f28a5d6c05401061c07d434d0837ed21540f2290",
+    "app/api/studio/partner-messages/[messageId]/route.ts": "e0a41129228122bb6137cc3c54c1f3bdf5ee2e78dbbe84c39da4f18629a6ba67",
+    "app/studio/partners/page.tsx": "f0876d32a6c9c6e6ab7634358d5fbdc054aec668f7a5f5305b8d050c2907b529",
+    "app/studio/partners/partners.css": "548b9b59f276c84bbacc039027c6dcb1a6ac876436d51ca05bd08d8e43f3eed0",
+    "tests/partner-publication-review.test.mjs": "97f8980d886894b239d3df0fda014c09f02dcd5406e4bc39248664ab8f19194e",
+    "tests/partner-mutation-integrity.test.mjs": "4a0a194d0e8ce560fc6218530e81e21f13ad3c3575d024440b76eb2cda5f84d1",
+    "scripts/acceptance/partner-review-browser.mjs": "bb4549f69fe2f1f6b1719e1a85eac0ca6d77be601a39239571d792b9650641fa"
+  },
+  "visualReview": "390 and1440 screenshots inspected; existing palette/form/preview preserved, keyboard focus and no overflow verified.",
+  "scope": "Existing owner-only advertising form now requires explicit exact-copy/artwork/destination/disclosure/rights confirmation for active or scheduled revisions; structured audit stores normalized content hash/version/actor. Drafts, pause, archive, delete and prior saved placements preserved. No campaign payment adapter or immutable historical creative snapshot is claimed.",
+  "productionChanged": false
+}

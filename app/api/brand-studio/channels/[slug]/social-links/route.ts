@@ -1,3 +1,5 @@
+import { actorUserId } from "../../../../../../lib/server/request";
+import { socialMutationAuthority, socialMutationAssertion } from "../../../../../../lib/server/channel-social-mutations";
 import { getD1 } from "../../../../../../db";
 import {
   BrandStudioInputError,
@@ -26,6 +28,7 @@ export async function POST(request: Request, context: RouteContext) {
   const { slug } = await context.params;
   const auth = await requireBrandChannel(request, slug, "brand_editor", { sameOrigin: true });
   if (auth.response) return auth.response;
+  const accountUserId = actorUserId(request);
 
   try {
     const payload = await readBoundedJson<SocialInput>(request);
@@ -46,15 +49,22 @@ export async function POST(request: Request, context: RouteContext) {
     const id = `channel_social_${crypto.randomUUID()}`;
     const now = new Date().toISOString();
     const db = getD1();
+    const mutationToken = crypto.randomUUID();
+    const authority = socialMutationAuthority(auth.channel.id, auth.principal.actor, auth.channel.role, accountUserId);
+    const action = "channel_social_link.submitted";
     const audit = await channelAuditStatement(db, {
       actor: auth.principal.actor,
       actorRole: auth.channel.role,
       channelId: auth.channel.id,
-      action: "channel_social_link.submitted",
+      action,
       entityType: "channel_social_link",
       entityId: id,
       request,
-      payload: { provider, visibility: "pending_review" },
+      payload: { provider, visibility: "pending_review", mutationToken },
+      guard: {
+        clause: "changes()=1 AND EXISTS(SELECT 1 FROM channel_social_links WHERE organization_id='org_tngo' AND channel_id=? AND id=? AND version=1 AND visibility='pending_review' AND created_by=? AND created_at=?)",
+        binds: [auth.channel.id, id, auth.principal.actor, now],
+      },
     });
     try {
       await db.batch([
@@ -63,7 +73,7 @@ export async function POST(request: Request, context: RouteContext) {
             (id, organization_id, channel_id, provider, label, handle,
              profile_url, visibility, sort_order, version, created_by,
              updated_by, created_at, updated_at)
-          VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, 'pending_review', 0, 1, ?, ?, ?, ?)
+          SELECT ?, 'org_tngo', ?, ?, ?, ?, ?, 'pending_review', 0, 1, ?, ?, ?, ? WHERE ${authority.clause}
         `)
         .bind(
           id,
@@ -76,8 +86,10 @@ export async function POST(request: Request, context: RouteContext) {
           auth.principal.actor,
           now,
           now,
+          ...authority.binds,
         ),
         audit,
+        socialMutationAssertion(db, { channelId: auth.channel.id, actor: auth.principal.actor, linkId: id, version: 1, visibility: "pending_review", at: now, action, mutationToken, authority }),
       ]);
     } catch (reason) {
       if (String(reason).toLowerCase().includes("unique")) {
@@ -86,6 +98,9 @@ export async function POST(request: Request, context: RouteContext) {
           "That public profile is already registered for this channel.",
           409,
         );
+      }
+      if (reason instanceof Error && /malformed JSON|social mutation conflict/i.test(reason.message)) {
+        throw new BrandStudioInputError("SOCIAL_VERSION_CONFLICT", "Channel access or the saved link changed. Refresh before submitting.", 409);
       }
       throw reason;
     }

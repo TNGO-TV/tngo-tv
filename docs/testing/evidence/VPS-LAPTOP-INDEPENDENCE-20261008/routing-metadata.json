@@ -1,0 +1,143 @@
+{
+  "recordedAt": "2026-10-08T15:19:53.537518+00:00",
+  "production": {
+    "host": "tngo.tv",
+    "worker": "tngo-tv",
+    "workerVersion": "78b20f84-b8d8-4b07-bfa4-5137356633c1",
+    "percentage": 100,
+    "sourceCommit": "c4ffae02ffa03cc4480dc286f6061ff323d05d10",
+    "accountId": "d7000a5708fdeb67be6e21ee40e9105e",
+    "zoneId": "48fc6e57f45d7638ee916f687a065b93",
+    "route": {
+      "id": "50cad37b49a44f2ea01809b909b66d13",
+      "pattern": "tngo.tv/*",
+      "script": "tngo-tv"
+    },
+    "bindings": {
+      "DB": {
+        "type": "d1",
+        "id": "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5"
+      },
+      "BUCKET": {
+        "type": "r2_bucket",
+        "bucket": "tngo-tv"
+      }
+    },
+    "browserWorkerDns": [
+      "tngo.tv",
+      "brands.tngo.tv",
+      "creators.tngo.tv",
+      "studio.tngo.tv"
+    ],
+    "publicRecoveryGet": {
+      "credentialSent": false,
+      "status": 401,
+      "error": "MEDIA_RECOVERY_UNAUTHORIZED"
+    }
+  },
+  "legacyTesting": {
+    "host": "tngotv.com",
+    "zoneId": "7537a8d3c9ce09b879b6a8c36c533617",
+    "workerRoutes": [],
+    "visibleDnsRecordCount": 8,
+    "visibleApexAddressRecord": false,
+    "www": {
+      "type": "CNAME",
+      "content": "tngotv.com",
+      "proxy": "DNS only"
+    },
+    "existingCloudflareHostnameProof": "83bc76ea-d6d5-4745-87b8-bf0c7f7d213d",
+    "edgeHttpStatus": 403,
+    "edgeCode": 1034,
+    "resolution": [
+      "162.159.143.30",
+      "172.66.3.26"
+    ],
+    "hostsOverride": false
+  },
+  "apiDnsRead": {
+    "status": 403,
+    "code": 10000,
+    "message": "Authentication error; token scope was not expanded"
+  },
+  "sites": [
+    {
+      "id": "appgprj_6ac6f3364178819182c81e6acd9dc067",
+      "title": "TNGo \u2014 isolated testing",
+      "slug": "tngo-tv-testing",
+      "status": "active",
+      "current_live_url": "https://tngo-tv-testing.zenas-capetown.chatgpt.site",
+      "access_mode": "custom",
+      "current_user_role": "owner",
+      "latest_version_number": 2,
+      "domains": []
+    },
+    {
+      "id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+      "title": "TNGO TV",
+      "slug": "tngo-tv",
+      "status": "active",
+      "current_live_url": "https://tngo.tv",
+      "access_mode": "public",
+      "current_user_role": "owner",
+      "latest_version_number": 109,
+      "domains": [
+        {
+          "id": "appgdom_6a9204014b7c8191a9c864bfac757942",
+          "hostname": "tngo.tv",
+          "status": "active",
+          "worker": "site---6a8c3d1418188191a3467d4d3b44d2b5"
+        },
+        {
+          "id": "appgdom_6a9219373d148191a16602d29a0f4a49",
+          "hostname": "tngotv.com",
+          "status": "active",
+          "worker": "site---6a8c3d1418188191a3467d4d3b44d2b5"
+        }
+      ]
+    }
+  ],
+  "providerValidationRefresh": {
+    "id": "appgdom_6a9219373d148191a16602d29a0f4a49",
+    "project_id": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+    "hostname": "tngotv.com",
+    "worker_name": "site---6a8c3d1418188191a3467d4d3b44d2b5",
+    "status": "pending",
+    "provider_status": "pending",
+    "ssl_status": "active",
+    "cname_target": "custom-domains.chatgpt.site.",
+    "apex_proxy_ipv4_targets": [
+      "162.159.143.30",
+      "172.66.3.26"
+    ],
+    "validation_records": [
+      {
+        "record_type": "TXT",
+        "name": "_openai-site-verification.tngotv.com",
+        "value": "openai-site-verification=LI7gLB_3TbfyCyu4Csxh--7s-DH5UB1TwtjhO_b4Zvo"
+      },
+      {
+        "record_type": "TXT",
+        "name": "_cf-custom-hostname.tngotv.com",
+        "value": "24e67c2f-698a-456d-8f0f-1fdf78891a03"
+      }
+    ],
+    "last_error": null,
+    "created_at": "2026-08-28T23:26:47.238928+00:00",
+    "updated_at": "2026-10-08T15:19:53.537518+00:00"
+  },
+  "checkpoint": {
+    "receipt": "/home/ammosync/.tngo-odoo/backups/next15-booking-creator-custody-verified-20261008T151807Z/CHECKPOINT-RECEIPT.json",
+    "sha256": "605d114c4caace35afb275a484fe65f547cc2296871c78d162d7c2161da1a545",
+    "source": "b65ec20251c41f20f0aa284cf92635fce6d60a04",
+    "trackedFilesVerified": 2224,
+    "tests": {
+      "passed": 2357,
+      "skipped": 1,
+      "failed": 0
+    },
+    "migrations": 64,
+    "accepted": 8,
+    "totalTasks": 15
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "recordedAt": "2026-10-08T18:36:05.632421+00:00",
+  "verifiedCodeRevision": "2a6d34ea2cbfae4fb9d970da2165e7867707a9cb",
+  "implemented": [
+    "Production recovery/check URLs and Studio label corrected",
+    "Academy production-origin recovery defect reproduced/fixed; exact private asset remains required",
+    "Brand original-copy job metadata shares existing playback origins",
+    "Reviewed health installer source hashes match retained authorized repair; no live invocation",
+    "Templates reviewed booking mapping increment8832646 integrated179c99d; schema/journal/rehearsal d7d3e7d"
+  ],
+  "canonical": {
+    "sourceRevision": "2a6d34ea2cbfae4fb9d970da2165e7867707a9cb",
+    "typecheck": "pass",
+    "lint": "pass",
+    "build": "pass",
+    "tests": {
+      "total": 2526,
+      "passed": 2525,
+      "failed": 0,
+      "skipped": 1
+    },
+    "skip": "Linux unsupported-platform-only case",
+    "log": "command-mapping65-canonical-complete.log.gz"
+  },
+  "focused": {
+    "initialRecoveryReadiness": 34,
+    "mediaRecoveryHealthStudio": 60,
+    "creatorFixtureVerifier": 33,
+    "templatesMappingVerifierJson2": 79
+  },
+  "migrations": {
+    "numbered": 65,
+    "existingTablesPreserved": 96,
+    "existingRowsPreserved": 37,
+    "foreignKeyViolations": 0,
+    "integrity": "ok",
+    "liveApplied": false
+  },
+  "failedAttempts": [
+    "1532998 canonical: typecheck/lint/build passed;2449 pass3 fail19skip; installer hashes and stale domain assertion fixed, fixture roots restored",
+    "d7d3e7d canonical: stopped at120-second suite timeout; one missing isolated Creator fixture import corrected",
+    "Before Academy fix:2/2 production-origin regressions failed, then passed unchanged",
+    "Unconfigured /tmp focused run:58pass2 filesystem EDQUOT failures; unchanged tests60/60 passed using existing safe fixture root"
+  ],
+  "browserLimit": "Metadata browser runner failed: Playwright cached executable version mismatch; explicit cached Chromium sandbox unavailable; existing system Chrome attempt crashed. No successful current browser acceptance or host security changes claimed.",
+  "environment": {
+    "node": "v22.22.1",
+    "fixtureRoot": "/home/ammosync/.tngo-next15-sync-fixtures-3kfrcxpi",
+    "fixtureVariables": [
+      "TMPDIR",
+      "TNGO_BRIDGE_TOKEN_TEST_ROOT",
+      "TNGO_CRM_TEST_ROOT",
+      "TNGO_PRIVATE_FS_TEST_ROOT"
+    ],
+    "testTimeoutSeconds": 300,
+    "observedTestDurationMs": 209681.546256
+  },
+  "technicalAcceptance": {
+    "accepted": [
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      11,
+      13
+    ],
+    "count": 8,
+    "total": 15,
+    "originalCriteriaUnchanged": true
+  },
+  "deployed": false,
+  "holdsUnchanged": true,
+  "artifacts": {
+    "command-url-cleanup-focused.log.gz": {
+      "sha256": "6526beb4cbb57c48502b01f44954ee74125f355aaa10d1d7c1ac97e33ccb9938",
+      "uncompressedSha256": "7d08991a256efeb23ddead0511e9144bc503362408b45ee6d5951585caf1d99b"
+    },
+    "command-resumed-canonical.log.gz": {
+      "sha256": "c7d36ffd8f4c4bfc6a2cfb037cb66abf947daf3774e0a6771d2d878bf27a003d",
+      "uncompressedSha256": "9699923a640341ef6a22e56219cdf792d9c81304a3a71a5c942239e51574a79b"
+    },
+    "academy-production-origin-before.log.gz": {
+      "sha256": "5eeaf12608c0ab3b96c430aab461fa7f5a528fedb1f42cab3ab3b573815c3068",
+      "uncompressedSha256": "ea20456355905386cc2fc35a5c4a41b6b535ba8ec23ffa185221a25e5f66e125"
+    },
+    "command-url-cleanup-regressions.log.gz": {
+      "sha256": "d47322cdaa27c0e5b8acaa90900301e2d8eb56fe5729a441ede5dc712c671dcb",
+      "uncompressedSha256": "025aa536cea44e881747dca570e394db8f2c611b5147e797eb8d3e5abe4878c2"
+    },
+    "command-url-cleanup-regressions-safe-tmp.log.gz": {
+      "sha256": "318ac84ac218bef1cd7854b9c6db7e2f154033dea9109d5811bd3ca5de3fb9ab",
+      "uncompressedSha256": "ae27ffa89bd8cea45eddee5c0072bc59ffa8bb77f16f5b9c1ba7d60ca00136ec"
+    },
+    "command-canonical-runner-fix.log.gz": {
+      "sha256": "8f456d832c7f45e49a1fc90d530537bbf8cf73975b901f624c7bb034dfd69b39",
+      "uncompressedSha256": "7ba6310119b5677671819f238fb46f3c3f12ae7f87a3a7c111c25a46b5022555"
+    },
+    "command-mapping65-canonical.log.gz": {
+      "sha256": "78080277a409b82e4267254135ca067a4cfe096466db6a439b5dedfa278f88f6",
+      "uncompressedSha256": "f23b1d9f4699bc7c2c6dda7a5a86c1aa7413fdf5d9a7fb3eedd4264e481b6ecb"
+    },
+    "command-mapping65-canonical-complete.log.gz": {
+      "sha256": "8612f74d1cf31653a8726edae9b87a3ddd5812c36a04b14f3a1fc78c3af74074",
+      "uncompressedSha256": "d7a87f76a77ff513d38a1ff8301925601be01a0cb22310b8893d4fb2c9ddddfd"
+    },
+    "command-metadata-browser.log.gz": {
+      "sha256": "751160dedf9d5b087607c0632e2982ca95c6d6d26213537a916d43f4ddc3fbf6",
+      "uncompressedSha256": "a501b00f89d1db0b7b359fc83b30733ae8e180e924403ce0f367ddf9becc8e8a"
+    },
+    "command-metadata-browser-current.log.gz": {
+      "sha256": "fcbe00d01521172b151addf93766d29973692eef66d2e7b2ca4a8d02f02198b4",
+      "uncompressedSha256": "f1cb0bb203dcd5b0848d3ede6f64e1dff7cbb8de66492fcd6cc009225c1e4033"
+    },
+    "command-metadata-browser-installed.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

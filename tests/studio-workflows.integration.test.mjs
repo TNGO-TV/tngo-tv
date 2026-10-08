@@ -123,6 +123,7 @@ test('TV activation hashes codes, throttles polls, approves once and denies expi
 
 test('partner draft, explicit placement, pause and delete keep public projection and atomic audit consistent', async t => {
   const f = await fixture(t);
+  f.raw.prepare("INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('partner_owner','org_tngo',?,'owner','active')").run(f.auth.actor);
   const domain = await load('lib/domain/partner-messages.ts');
   const service = await load('lib/server/partner-messages.ts');
   const create = await f.route('app/api/studio/partner-messages/route.ts', { ...domain, ...service });
@@ -136,7 +137,7 @@ test('partner draft, explicit placement, pause and delete keep public projection
   assert.equal((await submit({ ...payload, headline: 'Conflicting retry' })).status, 409);
   const publicMessages = async () => (await (await publicRoute.GET(request('GET'))).json()).messages;
   assert.equal((await publicMessages()).length, 0);
-  assert.equal((await update.PATCH(request('PATCH', { version: 1, status: 'active' }), ctx)).status, 200);
+  assert.equal((await update.PATCH(request('PATCH', { version: 1, status: 'active', publicationConfirmed: true }), ctx)).status, 200);
   assert.equal((await publicMessages())[0].id, message.id);
   assert.equal((await update.PATCH(request('PATCH', { version: 1, status: 'paused' }), ctx)).status, 409);
   f.raw.exec("CREATE TRIGGER cp4_fail_audit BEFORE INSERT ON audit_events BEGIN SELECT RAISE(ABORT,'fixture audit failure'); END");

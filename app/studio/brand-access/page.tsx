@@ -31,7 +31,7 @@ type Membership = {
   version: number;
 };
 type BrandRole = "brand_admin" | "brand_editor" | "brand_viewer";
-type ChannelStudioType = "manufacturer" | "creator" | "range" | "instructor";
+type ChannelStudioType = "manufacturer" | "creator" | "range" | "instructor" | "business";
 type AccessResponse = { channels: Channel[]; invitations: Invitation[]; memberships: Membership[] };
 
 const roleCopy: Record<BrandRole, { label: string; description: string }> = {
@@ -225,7 +225,7 @@ export default function BrandAccessAdminPage() {
     <main className="brandAccessShell">
       <aside className="brandAccessRail">
         <Link className="brandAccessLogo" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" /><span>ACCESS</span>
+          <img src="/branding/tngo-white.png" alt="TNGO" /><span>ACCESS</span>
         </Link>
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>
@@ -259,7 +259,7 @@ export default function BrandAccessAdminPage() {
           <div className="panelHeading"><div><p>STANDARD CHANNEL TEMPLATE</p><h2>Create a Channel Studio workspace</h2></div><span>Owner only</span></div>
           <div className="workspaceCreateGrid">
             <label>Channel name<input value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value)} minLength={2} maxLength={100} placeholder="Channel or creator name" required /></label>
-            <label>Channel type<select value={workspaceType} onChange={(event) => setWorkspaceType(event.target.value as ChannelStudioType)}><option value="manufacturer">Brand</option><option value="creator">Creator</option><option value="range">Range</option><option value="instructor">Instructor</option></select></label>
+            <label>Channel type<select value={workspaceType} onChange={(event) => setWorkspaceType(event.target.value as ChannelStudioType)}><option value="manufacturer">Brand</option><option value="creator">Creator</option><option value="range">Range</option><option value="instructor">Instructor</option><option value="business">Business</option></select></label>
             <label>URL slug <small>Optional — generated from the name</small><input value={workspaceSlug} onChange={(event) => setWorkspaceSlug(event.target.value)} maxLength={80} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="honest-outlaw" /></label>
             <label className="workspaceDescription">Description <small>Optional · 600 characters</small><textarea value={workspaceDescription} onChange={(event) => setWorkspaceDescription(event.target.value)} maxLength={600} rows={2} placeholder="What viewers should expect from this channel" /></label>
           </div>

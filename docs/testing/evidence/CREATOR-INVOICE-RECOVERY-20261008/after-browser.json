@@ -1,0 +1,55 @@
+{
+  "scope": "Actual Creator invoice component and API/service/native transport with migrated SQLite and synthetic verified Clerk session, existing Creator provider receipts, Odoo records and PDF. External traffic blocked. No live provider/account/native invoice mutation.",
+  "checks": [
+    {
+      "width": 390,
+      "name": "Actual Creator invoice UI downloads exact verified private PDF through actual handlers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Missing native report returns no bytes; explicit refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Read failure clears protected invoice state; responsive recovery has no overflow",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Malformed successful history responses clear private data without crashing and refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Account/session switch aborts held PDF response and removes the former account's invoice",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Actual Creator invoice UI downloads exact verified private PDF through actual handlers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Missing native report returns no bytes; explicit refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Read failure clears protected invoice state; responsive recovery has no overflow",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Malformed successful history responses clear private data without crashing and refresh recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Account/session switch aborts held PDF response and removes the former account's invoice",
+      "passed": true
+    }
+  ]
+}

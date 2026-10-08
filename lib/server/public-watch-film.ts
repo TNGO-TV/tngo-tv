@@ -1,3 +1,4 @@
+import { getPublicCreatorFilm } from "./public-creator-film";
 import { shortFormEligibleSql } from "./short-form-video";
 import { getD1 } from "../../db";
 import { isExcludedMarketingVideo } from "../domain/original-video-selection";
@@ -15,6 +16,7 @@ export type PublicWatchFilm = {
   artworkPath: string | null;
   durationMs?: number;
   shortForm: boolean;
+  channelPath?: string; playbackEndpoint?: string; captionsEndpoint?: string; catalogueEndpoint?: string;
 };
 
 const publicFilmSelect = `
@@ -72,7 +74,7 @@ const publicFilmSelect = `
 export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFilm | null> {
   if (!itemId || itemId.length > 200 || !streamPlaybackConfigured()) return null;
   const row = await getD1().prepare(`${publicFilmSelect} AND ocm.id=? LIMIT 1`).bind(itemId).first<Record<string, unknown>>();
-  return projectPublicWatchFilm(row, getVerifiedBrandChannel);
+  return row ? projectPublicWatchFilm(row, getVerifiedBrandChannel) : getPublicCreatorFilm(itemId);
 }
 
 async function projectPublicWatchFilm(row: Record<string, unknown> | null, resolveChannel: typeof getVerifiedBrandChannel): Promise<PublicWatchFilm | null> {
@@ -132,4 +134,26 @@ export async function getPublicShortFormPage(channelSlug: string | null, cursor:
   const last = rows[scanned-1];
   const next = last && scanned < rows.length ? { publishedAt: String(last.publishedAt), id: String(last.id) } : null;
   return { items, next };
+}
+
+/** Internal bounded candidates for the shared Flares feed. Null films keep scan cursors honest. */
+export async function getPublicBrandShortFormCandidates(channelSlug: string | null, cursor: ShortFormCursor | null) {
+  if (!streamPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
+  const published = "strftime('%Y-%m-%dT%H:%M:%fZ',ocm.public_approved_at)";
+  const clauses = ["video_details.video_format='short_form'", shortFormEligibleSql("ma"), published + " IS NOT NULL"];
+  const values: string[] = [];
+  if (channelSlug) { clauses.push("c.slug=?"); values.push(channelSlug); }
+  if (cursor) {
+    clauses.push(`(${published}<? OR (${published}=? AND ocm.id<?))`);
+    values.push(cursor.publishedAt, cursor.publishedAt, cursor.id);
+  }
+  const query = publicFilmSelect.replace("ocm.public_approved_at AS publishedAt", published + " AS publishedAt");
+  const rows = (await getD1().prepare(`${query} AND ${clauses.join(" AND ")} ORDER BY ${published} DESC,ocm.id DESC LIMIT 49`)
+    .bind(...values).all<Record<string, unknown>>()).results;
+  if (!rows.length) return [];
+  const channels = new Map((await getVerifiedFoundingBrandChannels()).map(channel => [channel.slug, channel]));
+  return Promise.all(rows.map(async row => ({
+    id: String(row.id), publishedAt: String(row.publishedAt),
+    film: await projectPublicWatchFilm(row, async slug => channels.get(slug) ?? null),
+  })));
 }

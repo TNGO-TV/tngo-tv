@@ -85,7 +85,7 @@ export function ShortFormDiscovery({ channel }: { channel?: string }) {
     </li>)}</ul>}
     {loading && <p role="status">{items.length ? "Loading more videos…" : "Loading videos…"}</p>}
     {error && <div className="shortDiscoveryState" role="alert"><p>{error}</p><button type="button" disabled={loading} onClick={() => { if (loaded) void loadMore(); else { setLoading(true); setError(""); setAttempt(value => value + 1); } }}>Try again</button></div>}
-    {!loading && !error && loaded && items.length === 0 && !nextCursor && <div className="shortDiscoveryState"><h2>No published short-form videos yet</h2><p>{channel ? "This channel has not published any short-form videos yet." : "Videos will appear here when brand channels publish them."}</p><Link href="/watch">Explore available films →</Link></div>}
+    {!loading && !error && loaded && items.length === 0 && !nextCursor && <div className="shortDiscoveryState"><h2>No published short-form videos yet</h2><p>{channel ? "This channel has not published any short-form videos yet." : "Videos will appear here when creators and brand channels publish them."}</p><Link href="/watch">Explore available films →</Link></div>}
     {!loading && !error && loaded && items.length === 0 && nextCursor && <p role="status">No videos in this batch. Continue browsing.</p>}
     {!loading && !error && nextCursor && <button className="shortDiscoveryMore" type="button" onClick={() => void loadMore()}>Load more videos</button>}
   </section>;

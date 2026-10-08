@@ -1,0 +1,638 @@
+TAP version 13
+# Subtest: Online booking cancellation XML preserves scoped receipt and rollback contracts
+ok 1 - Online booking cancellation XML preserves scoped receipt and rollback contracts
+  ---
+  duration_ms: 129.502291
+  type: 'test'
+  ...
+# (node:1226096) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: frozen actual XML source and exact private cancellation request are required
+ok 2 - frozen actual XML source and exact private cancellation request are required
+  ---
+  duration_ms: 34.753738
+  type: 'test'
+  ...
+# Subtest: lost native acknowledgement reconciles only the exact stored receipt without another write
+ok 3 - lost native acknowledgement reconciles only the exact stored receipt without another write
+  ---
+  duration_ms: 2.024929
+  type: 'test'
+  ...
+# Subtest: success-shaped response without persisted receipt remains unconfirmed
+ok 4 - success-shaped response without persisted receipt remains unconfirmed
+  ---
+  duration_ms: 2.919751
+  type: 'test'
+  ...
+# Subtest: native source/mapping/account and test marker changes reject before mutation
+    # Subtest: nativeEventId
+    ok 1 - nativeEventId
+      ---
+      duration_ms: 0.821624
+      type: 'test'
+      ...
+    # Subtest: nativeTypeId
+    ok 2 - nativeTypeId
+      ---
+      duration_ms: 0.652332
+      type: 'test'
+      ...
+    # Subtest: nativePartnerId
+    ok 3 - nativePartnerId
+      ---
+      duration_ms: 0.566372
+      type: 'test'
+      ...
+    # Subtest: customerAccountUserId
+    ok 4 - customerAccountUserId
+      ---
+      duration_ms: 0.573953
+      type: 'test'
+      ...
+    # Subtest: instructorChannelId
+    ok 5 - instructorChannelId
+      ---
+      duration_ms: 1.401015
+      type: 'test'
+      ...
+    # Subtest: assignmentId
+    ok 6 - assignmentId
+      ---
+      duration_ms: 2.474769
+      type: 'test'
+      ...
+    # Subtest: mappingRevision
+    ok 7 - mappingRevision
+      ---
+      duration_ms: 0.751703
+      type: 'test'
+      ...
+    # Subtest: companyId
+    ok 8 - companyId
+      ---
+      duration_ms: 0.460731
+      type: 'test'
+      ...
+    # Subtest: websiteId
+    ok 9 - websiteId
+      ---
+      duration_ms: 0.676722
+      type: 'test'
+      ...
+    # Subtest: startsAt
+    ok 10 - startsAt
+      ---
+      duration_ms: 0.533722
+      type: 'test'
+      ...
+    # Subtest: status
+    ok 11 - status
+      ---
+      duration_ms: 0.510682
+      type: 'test'
+      ...
+    # Subtest: sourceSha256
+    ok 12 - sourceSha256
+      ---
+      duration_ms: 3.537034
+      type: 'test'
+      ...
+    1..12
+ok 5 - native source/mapping/account and test marker changes reject before mutation
+  ---
+  duration_ms: 14.628238
+  type: 'test'
+  ...
+# Subtest: action source/model/public binding/groups are pinned before mutation
+    # Subtest: code
+    ok 1 - code
+      ---
+      duration_ms: 0.523582
+      type: 'test'
+      ...
+    # Subtest: model_id
+    ok 2 - model_id
+      ---
+      duration_ms: 0.475982
+      type: 'test'
+      ...
+    # Subtest: state
+    ok 3 - state
+      ---
+      duration_ms: 0.373561
+      type: 'test'
+      ...
+    # Subtest: website_published
+    ok 4 - website_published
+      ---
+      duration_ms: 4.764389
+      type: 'test'
+      ...
+    # Subtest: binding_model_id
+    ok 5 - binding_model_id
+      ---
+      duration_ms: 2.227479
+      type: 'test'
+      ...
+    # Subtest: group_ids
+    ok 6 - group_ids
+      ---
+      duration_ms: 0.704063
+      type: 'test'
+      ...
+    1..6
+ok 6 - action source/model/public binding/groups are pinned before mutation
+  ---
+  duration_ms: 9.571078
+  type: 'test'
+  ...
+# Subtest: evidence changes during private reads reject and never execute
+ok 7 - evidence changes during private reads reject and never execute
+  ---
+  duration_ms: 3.063672
+  type: 'test'
+  ...
+# Subtest: reconciliation rejects corrupted request, result, test marker or reactivated source
+    # Subtest: 0
+    ok 1 - 0
+      ---
+      duration_ms: 1.891518
+      type: 'test'
+      ...
+    # Subtest: 1
+    ok 2 - 1
+      ---
+      duration_ms: 2.169699
+      type: 'test'
+      ...
+    # Subtest: 2
+    ok 3 - 2
+      ---
+      duration_ms: 10.1368
+      type: 'test'
+      ...
+    # Subtest: 3
+    ok 4 - 3
+      ---
+      duration_ms: 3.158093
+      type: 'test'
+      ...
+    # Subtest: 4
+    ok 5 - 4
+      ---
+      duration_ms: 2.372379
+      type: 'test'
+      ...
+    # Subtest: 5
+    ok 6 - 5
+      ---
+      duration_ms: 4.523098
+      type: 'test'
+      ...
+    1..6
+ok 8 - reconciliation rejects corrupted request, result, test marker or reactivated source
+  ---
+  duration_ms: 24.786618
+  type: 'test'
+  ...
+# Subtest: private source changes during receipt lookup never verify stale cancellation
+ok 9 - private source changes during receipt lookup never verify stale cancellation
+  ---
+  duration_ms: 1.128524
+  type: 'test'
+  ...
+# Subtest: bad digest, reserve request and caller mutation cannot retarget captured cancellation
+ok 10 - bad digest, reserve request and caller mutation cannot retarget captured cancellation
+  ---
+  duration_ms: 1.236635
+  type: 'test'
+  ...
+# Subtest: native JSONB key ordering preserves exact receipt reconciliation
+ok 11 - native JSONB key ordering preserves exact receipt reconciliation
+  ---
+  duration_ms: 3.638235
+  type: 'test'
+  ...
+# (node:1226136) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: scoped reservation records native evidence and requires exact audited current completion
+ok 12 - scoped reservation records native evidence and requires exact audited current completion
+  ---
+  duration_ms: 385.551843
+  type: 'test'
+  ...
+# Subtest: lost initial insert acknowledgement remains prepared and later executes once
+ok 13 - lost initial insert acknowledgement remains prepared and later executes once
+  ---
+  duration_ms: 233.357122
+  type: 'test'
+  ...
+# Subtest: lost atomic claim acknowledgement reconciles the exact claim and executes once
+ok 14 - lost atomic claim acknowledgement reconciles the exact claim and executes once
+  ---
+  duration_ms: 210.518361
+  type: 'test'
+  ...
+# Subtest: lost native acknowledgement reconciles stored receipt without repeating native mutation
+ok 15 - lost native acknowledgement reconciles stored receipt without repeating native mutation
+  ---
+  duration_ms: 200.927313
+  type: 'test'
+  ...
+# Subtest: missing native receipt remains ambiguous, never shows reserved or repeats mutation
+ok 16 - missing native receipt remains ambiguous, never shows reserved or repeats mutation
+  ---
+  duration_ms: 196.388726
+  type: 'test'
+  ...
+# Subtest: post-native observation outage can reconcile against the exact receipt
+ok 17 - post-native observation outage can reconcile against the exact receipt
+  ---
+  duration_ms: 204.531768
+  type: 'test'
+  ...
+# Subtest: wrong account, stale account scope, payload substitution and unavailable authority never mutate natively
+ok 18 - wrong account, stale account scope, payload substitution and unavailable authority never mutate natively
+  ---
+  duration_ms: 188.790525
+  type: 'test'
+  ...
+# Subtest: workspace withdrawal blocks a reservation claim before native execution
+ok 19 - workspace withdrawal blocks a reservation claim before native execution
+  ---
+  duration_ms: 210.15142
+  type: 'test'
+  ...
+# Subtest: ignored outbox or audit rows roll back claims without native execution
+    # Subtest: audit_events
+    ok 1 - audit_events
+      ---
+      duration_ms: 201.424336
+      type: 'test'
+      ...
+    # Subtest: outbox_events
+    ok 2 - outbox_events
+      ---
+      duration_ms: 177.918843
+      type: 'test'
+      ...
+    1..2
+ok 20 - ignored outbox or audit rows roll back claims without native execution
+  ---
+  duration_ms: 380.059282
+  type: 'test'
+  ...
+# Subtest: terminal result refuses missing or substituted paired audit evidence
+ok 21 - terminal result refuses missing or substituted paired audit evidence
+  ---
+  duration_ms: 177.591732
+  type: 'test'
+  ...
+# Subtest: a claimed competing operation is not adopted after normal batch return
+ok 22 - a claimed competing operation is not adopted after normal batch return
+  ---
+  duration_ms: 189.962981
+  type: 'test'
+  ...
+# Subtest: fabricated observer completion cannot replace actual committed native evidence
+ok 23 - fabricated observer completion cannot replace actual committed native evidence
+  ---
+  duration_ms: 178.599386
+  type: 'test'
+  ...
+# Subtest: native receipt scope and action substitution never complete the operation
+ok 24 - native receipt scope and action substitution never complete the operation
+  ---
+  duration_ms: 170.876045
+  type: 'test'
+  ...
+# Subtest: owned cancellation reconciles native cancelled evidence and replays, even after public withdrawal
+ok 25 - owned cancellation reconciles native cancelled evidence and replays, even after public withdrawal
+  ---
+  duration_ms: 189.470979
+  type: 'test'
+  ...
+# Subtest: journal migration prevents scope rewrites, deletion, terminal regression and dishonest outcomes
+ok 26 - journal migration prevents scope rewrites, deletion, terminal regression and dishonest outcomes
+  ---
+  duration_ms: 190.547553
+  type: 'test'
+  ...
+# Subtest: cancellation native identity, mapping, period and source are bound to the audited owned booking
+    # Subtest: event
+    ok 1 - event
+      ---
+      duration_ms: 200.982803
+      type: 'test'
+      ...
+    # Subtest: type
+    ok 2 - type
+      ---
+      duration_ms: 193.307784
+      type: 'test'
+      ...
+    # Subtest: partner
+    ok 3 - partner
+      ---
+      duration_ms: 177.899953
+      type: 'test'
+      ...
+    # Subtest: assignment
+    ok 4 - assignment
+      ---
+      duration_ms: 186.086705
+      type: 'test'
+      ...
+    # Subtest: revision
+    ok 5 - revision
+      ---
+      duration_ms: 225.838502
+      type: 'test'
+      ...
+    # Subtest: source
+    ok 6 - source
+      ---
+      duration_ms: 182.25926
+      type: 'test'
+      ...
+    # Subtest: period
+    ok 7 - period
+      ---
+      duration_ms: 208.341423
+      type: 'test'
+      ...
+    1..7
+ok 27 - cancellation native identity, mapping, period and source are bound to the audited owned booking
+  ---
+  duration_ms: 1376.549979
+  type: 'test'
+  ...
+# Subtest: new reservation cannot claim an expired slot
+ok 28 - new reservation cannot claim an expired slot
+  ---
+  duration_ms: 180.571594
+  type: 'test'
+  ...
+# Subtest: concurrent same-claim reconciliation cannot append two completion receipts
+ok 29 - concurrent same-claim reconciliation cannot append two completion receipts
+  ---
+  duration_ms: 183.026413
+  type: 'test'
+  ...
+# Subtest: an executing booking operation cannot omit its native execution claim
+ok 30 - an executing booking operation cannot omit its native execution claim
+  ---
+  duration_ms: 197.588411
+  type: 'test'
+  ...
+# (node:1226161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native Appointment observation uses actual website/staff/booker relationships and exact-account history
+ok 31 - native Appointment observation uses actual website/staff/booker relationships and exact-account history
+  ---
+  duration_ms: 430.156239
+  type: 'test'
+  ...
+# Subtest: another subject sharing email cannot see or cancel bookings; headers cannot impersonate a verified user
+ok 32 - another subject sharing email cannot see or cancel bookings; headers cannot impersonate a verified user
+  ---
+  duration_ms: 230.831742
+  type: 'test'
+  ...
+# Subtest: native company, website, booker and assignment mismatches cannot create financial or booking evidence
+    # Subtest: website company
+    ok 1 - website company
+      ---
+      duration_ms: 191.988639
+      type: 'test'
+      ...
+    # Subtest: type website
+    ok 2 - type website
+      ---
+      duration_ms: 169.515539
+      type: 'test'
+      ...
+    # Subtest: staff company
+    ok 3 - staff company
+      ---
+      duration_ms: 173.485375
+      type: 'test'
+      ...
+    # Subtest: booker
+    ok 4 - booker
+      ---
+      duration_ms: 163.515956
+      type: 'test'
+      ...
+    # Subtest: booking line
+    ok 5 - booking line
+      ---
+      duration_ms: 176.674338
+      type: 'test'
+      ...
+    # Subtest: unmapped
+    ok 6 - unmapped
+      ---
+      duration_ms: 180.822075
+      type: 'test'
+      ...
+    # Subtest: invalid date
+    ok 7 - invalid date
+      ---
+      duration_ms: 164.384129
+      type: 'test'
+      ...
+    # Subtest: payment ambiguity
+    ok 8 - payment ambiguity
+      ---
+      duration_ms: 159.785951
+      type: 'test'
+      ...
+    1..8
+ok 33 - native company, website, booker and assignment mismatches cannot create financial or booking evidence
+  ---
+  duration_ms: 1381.88999
+  type: 'test'
+  ...
+# Subtest: source changes during native read and archived instructor workspaces fail closed
+ok 34 - source changes during native read and archived instructor workspaces fail closed
+  ---
+  duration_ms: 168.966528
+  type: 'test'
+  ...
+# Subtest: provider quantities are durable, replay-safe and unpriced; revisions replace totals without deleting evidence
+ok 35 - provider quantities are durable, replay-safe and unpriced; revisions replace totals without deleting evidence
+  ---
+  duration_ms: 164.745251
+  type: 'test'
+  ...
+# Subtest: unverified/request-only bookings, changed periods, forged quantities and reused measurements are rejected
+ok 36 - unverified/request-only bookings, changed periods, forged quantities and reused measurements are rejected
+  ---
+  duration_ms: 166.139667
+  type: 'test'
+  ...
+# Subtest: cancellation remains pending until current native confirmation, retains usage and cannot revive canceled bookings
+ok 37 - cancellation remains pending until current native confirmation, retains usage and cannot revive canceled bookings
+  ---
+  duration_ms: 172.303001
+  type: 'test'
+  ...
+# Subtest: missing outbox rolls back native observations and post-commit acknowledgement loss reconciles safely
+ok 38 - missing outbox rolls back native observations and post-commit acknowledgement loss reconciles safely
+  ---
+  duration_ms: 170.200712
+  type: 'test'
+  ...
+# Subtest: instructor revocation removes instructor history without taking the customer's own booking record
+ok 39 - instructor revocation removes instructor history without taking the customer's own booking record
+  ---
+  duration_ms: 164.938441
+  type: 'test'
+  ...
+# Subtest: database guards retain account ownership, measurement history and null tariffs
+ok 40 - database guards retain account ownership, measurement history and null tariffs
+  ---
+  duration_ms: 183.829796
+  type: 'test'
+  ...
+# Subtest: concurrent observation and cancellation retries converge on one paired receipt per operation
+ok 41 - concurrent observation and cancellation retries converge on one paired receipt per operation
+  ---
+  duration_ms: 186.096376
+  type: 'test'
+  ...
+# Subtest: confirmed native cancellation can reconcile after instructor suspension without regranting access
+ok 42 - confirmed native cancellation can reconcile after instructor suspension without regranting access
+  ---
+  duration_ms: 161.690229
+  type: 'test'
+  ...
+# Subtest: altered outbox evidence is rejected and the matching audit proof stays append-only
+ok 43 - altered outbox evidence is rejected and the matching audit proof stays append-only
+  ---
+  duration_ms: 170.961895
+  type: 'test'
+  ...
+# Subtest: resource appointments use resource company and booking-line ownership instead of a staff shortcut
+ok 44 - resource appointments use resource company and booking-line ownership instead of a staff shortcut
+  ---
+  duration_ms: 190.922354
+  type: 'test'
+  ...
+# (node:1226183) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual native client-shaped availability becomes scoped UTC observations, never reservation or pricing
+ok 45 - actual native client-shaped availability becomes scoped UTC observations, never reservation or pricing
+  ---
+  duration_ms: 15.539581
+  type: 'test'
+  ...
+# Subtest: current resource capacity and individual slot remaining capacity both constrain availability
+ok 46 - current resource capacity and individual slot remaining capacity both constrain availability
+  ---
+  duration_ms: 2.093798
+  type: 'test'
+  ...
+# Subtest: another account, tenant, site, instructor or mapping revision cannot supply offering authority
+ok 47 - another account, tenant, site, instructor or mapping revision cannot supply offering authority
+  ---
+  duration_ms: 0.920404
+  type: 'test'
+  ...
+# Subtest: unpublished inactive foreign or detached native authority is rejected before public availability
+ok 48 - unpublished inactive foreign or detached native authority is rejected before public availability
+  ---
+  duration_ms: 1.514956
+  type: 'test'
+  ...
+# Subtest: source or mapping revocation during calendar retrieval invalidates the entire observation
+ok 49 - source or mapping revocation during calendar retrieval invalidates the entire observation
+  ---
+  duration_ms: 1.760577
+  type: 'test'
+  ...
+# Subtest: date windows timezone capacity and unknown client fields are bounded before native reads
+ok 50 - date windows timezone capacity and unknown client fields are bounded before native reads
+  ---
+  duration_ms: 0.935144
+  type: 'test'
+  ...
+# Subtest: UTC retrieval preserves both repeated local times over daylight-saving fall back
+ok 51 - UTC retrieval preserves both repeated local times over daylight-saving fall back
+  ---
+  duration_ms: 2.796441
+  type: 'test'
+  ...
+# Subtest: cross-month responses deduplicate native calendar padding and exclude out-of-window slots
+ok 52 - cross-month responses deduplicate native calendar padding and exclude out-of-window slots
+  ---
+  duration_ms: 0.930954
+  type: 'test'
+  ...
+# Subtest: empty native eligibility response is none, and conflicting native slot parameters fail closed
+ok 53 - empty native eligibility response is none, and conflicting native slot parameters fail closed
+  ---
+  duration_ms: 3.137813
+  type: 'test'
+  ...
+# Subtest: malformed or excessive native slot responses never produce partial accepted calendars
+ok 54 - malformed or excessive native slot responses never produce partial accepted calendars
+  ---
+  duration_ms: 1.318485
+  type: 'test'
+  ...
+# Subtest: actual bounded private read transport composes with exact inspected availability fields
+ok 55 - actual bounded private read transport composes with exact inspected availability fields
+  ---
+  duration_ms: 17.74158
+  type: 'test'
+  ...
+# Subtest: public transport calls only observed native availability route with fixed UTC and owned filters
+ok 56 - public transport calls only observed native availability route with fixed UTC and owned filters
+  ---
+  duration_ms: 1.070825
+  type: 'test'
+  ...
+# Subtest: public transport rejects arbitrary routes, invalid scope and unexpected configuration before fetch
+ok 57 - public transport rejects arbitrary routes, invalid scope and unexpected configuration before fetch
+  ---
+  duration_ms: 0.356001
+  type: 'test'
+  ...
+# Subtest: public provider errors redirects wrong RPC identities and oversize bodies are scrubbed without retry
+ok 58 - public provider errors redirects wrong RPC identities and oversize bodies are scrubbed without retry
+  ---
+  duration_ms: 1.847717
+  type: 'test'
+  ...
+# Subtest: public availability timeout cancels an unreadable provider response
+ok 59 - public availability timeout cancels an unreadable provider response
+  ---
+  duration_ms: 100.149915
+  type: 'test'
+  ...
+# Subtest: native commerce composition exposes observed availability only when explicitly configured
+ok 60 - native commerce composition exposes observed availability only when explicitly configured
+  ---
+  duration_ms: 12.226648
+  type: 'test'
+  ...
+# (node:1226213) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: server composition runs actual native booking and measured-usage adapters without enabling reservations
+ok 61 - server composition runs actual native booking and measured-usage adapters without enabling reservations
+  ---
+  duration_ms: 352.662503
+  type: 'test'
+  ...
+1..61
+# tests 102
+# suites 0
+# pass 102
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5832.463343

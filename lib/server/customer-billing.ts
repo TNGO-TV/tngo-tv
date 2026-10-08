@@ -26,6 +26,7 @@ export async function getCustomerBillingHistory(db: Database, accountUserId: str
       orderId: row.orderId, courseId: row.courseId, title: row.title,
       amountMinor: row.amountMinor, currency: "USD" as const, mode: "test" as const,
       status: terminal ? proof?.nativePaymentStatus ?? "verification_pending" : row.status,
+      refundedMinor: proof ? proof.refundedMinor ?? (proof.nativePaymentStatus === "refunded" ? row.amountMinor : 0) : null,
       paymentVerified: Boolean(proof), createdAt: row.createdAt, updatedAt: row.updatedAt,
       statusHref: "/academy/checkout/" + encodeURIComponent(row.orderId),
     });

@@ -1,0 +1,25 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: [vf#0:0 @ 0x7228dec31580] Cannot determine format of input 0:0 after EOF
+[vf#0:0 @ 0x7228dec31580] Task finished with error code: -1094995529 (Invalid data found when processing input)
+[vf#0:0 @ 0x7228dec31580] Terminating thread with return code -1094995529 (Invalid data found when processing input)
+[vost#0:0/rawvideo @ 0x7228e049fb40] [enc:rawvideo @ 0x7228e4537ec0] Could not open encoder before EOF
+[vost#0:0/rawvideo @ 0x7228e049fb40] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/rawvideo @ 0x7228e049fb40] Terminating thread with return code -22 (Invalid argument)
+[out#0/framemd5 @ 0x7228e4c2c7c0] Nothing was written into output file, because at least one of its streams received no packets.
+
+
+183 !== 0
+
+    at file:///app/scripts/acceptance/broadcast-native-ingress.mjs:78:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 183,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.18.1

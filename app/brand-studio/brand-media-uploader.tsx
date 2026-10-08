@@ -325,10 +325,9 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         <span>Cloudflare Stream · Resumable</span>
       </div>
       <p className="bsUploaderIntro">
-        Files transfer once, directly to private Cloudflare Stream. Keep Studio open only until a
-        transfer reaches 100%; encoding then continues in the background. Nothing is published,
-        scheduled or syndicated automatically. Retain the source master in your approved archive;
-        Stream provides private playback custody, not a downloadable exact-original archive.
+        Files transfer once to your private original archive. TNGO verifies the retained original,
+        then prepares private playback. Keep Studio open until the upload is acknowledged;
+        encoding continues in the background. Nothing is published, scheduled or syndicated automatically.
       </p>
 
       {activeUploads.length > 0 && (

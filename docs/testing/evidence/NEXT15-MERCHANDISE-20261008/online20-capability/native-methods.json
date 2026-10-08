@@ -1,0 +1,1264 @@
+{
+  "sale.order": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 167,
+    "customTngoMethods": [],
+    "methods": {
+      "action_cancel": {
+        "signature": "()",
+        "parameters": {},
+        "model": "sale.order",
+        "module": "sale"
+      },
+      "action_confirm": {
+        "signature": "() -> bool",
+        "parameters": {},
+        "return": {
+          "annotation": "bool",
+          "doc": "<p>True</p>"
+        },
+        "model": "sale.order",
+        "module": "sale"
+      },
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "set_delivery_line": {
+        "signature": "(carrier, amount)",
+        "parameters": {
+          "carrier": {},
+          "amount": {}
+        },
+        "model": "sale.order",
+        "module": "delivery"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "choose.delivery.carrier": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 71,
+    "customTngoMethods": [],
+    "methods": {
+      "button_confirm": {
+        "signature": "()",
+        "parameters": {},
+        "model": "choose.delivery.carrier",
+        "module": "delivery"
+      },
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "update_price": {
+        "signature": "()",
+        "parameters": {},
+        "model": "choose.delivery.carrier",
+        "module": "delivery"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "payment.transaction": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 77,
+    "customTngoMethods": [],
+    "methods": {
+      "action_confirm": {
+        "signature": "() -> None",
+        "parameters": {},
+        "return": {
+          "annotation": "None"
+        },
+        "model": "payment.transaction",
+        "module": "payment"
+      },
+      "action_refund": {
+        "signature": "(amount_to_refund=None)",
+        "parameters": {
+          "amount_to_refund": {
+            "default": null,
+            "annotation": "float",
+            "doc": "<p>The amount to be refunded.</p>"
+          }
+        },
+        "return": {
+          "doc": "<p>None</p>"
+        },
+        "model": "payment.transaction",
+        "module": "payment"
+      },
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "payment.provider": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 74,
+    "customTngoMethods": [],
+    "methods": {
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "account.move": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 195,
+    "customTngoMethods": [],
+    "methods": {
+      "action_post": {
+        "signature": "()",
+        "parameters": {},
+        "model": "account.move",
+        "module": "account"
+      },
+      "action_reverse": {
+        "signature": "()",
+        "parameters": {},
+        "model": "account.move",
+        "module": "account"
+      },
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "account.move.reversal": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 70,
+    "customTngoMethods": [],
+    "methods": {
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "reverse_moves": {
+        "signature": "(is_modify=False)",
+        "parameters": {
+          "is_modify": {
+            "default": false
+          }
+        },
+        "model": "account.move.reversal",
+        "module": "account"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "stock.picking": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 149,
+    "customTngoMethods": [],
+    "methods": {
+      "action_assign": {
+        "signature": "()",
+        "parameters": {},
+        "model": "stock.picking",
+        "module": "stock"
+      },
+      "action_cancel": {
+        "signature": "()",
+        "parameters": {},
+        "model": "stock.picking",
+        "module": "stock"
+      },
+      "action_confirm": {
+        "signature": "()",
+        "parameters": {},
+        "model": "stock.picking",
+        "module": "stock"
+      },
+      "button_validate": {
+        "signature": "()",
+        "parameters": {},
+        "model": "stock.picking",
+        "module": "stock"
+      },
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "ir.actions.server": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 104,
+    "customTngoMethods": [],
+    "methods": {
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "run": {
+        "signature": "()",
+        "parameters": {},
+        "return": {
+          "doc": "<p>an <tt class=\"docutils literal\">action_id</tt> to be executed, or <tt class=\"docutils literal\">False</tt> is finished\ncorrectly without return action</p>"
+        },
+        "model": "ir.actions.server",
+        "module": "base"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "base.automation": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 98,
+    "customTngoMethods": [],
+    "methods": {
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  },
+  "base.import.module": {
+    "status": 200,
+    "topLevelKeys": [
+      "model",
+      "name",
+      "doc",
+      "fields",
+      "methods"
+    ],
+    "methodCount": 70,
+    "customTngoMethods": [],
+    "methods": {
+      "create": {
+        "signature": "(vals_list) -> list[int]",
+        "parameters": {
+          "vals_list": {
+            "annotation": "list[ValuesType]",
+            "doc": "<p>values for the model's fields, as a list of dictionaries:</p><pre class=\"literal-block\">\n[{'field_name': field_value, ...}, ...]\n</pre><p>For backward compatibility, <tt class=\"docutils literal\">vals_list</tt> may be a dictionary.\nIt is treated as a singleton list <tt class=\"docutils literal\">[vals]</tt>, and a single record\nis returned.</p><p>see <tt class=\"docutils literal\">~.write</tt> for details</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[int]",
+          "doc": "<p>the created records</p>"
+        },
+        "api": [
+          "model"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "import_module": {
+        "signature": "()",
+        "parameters": {},
+        "model": "base.import.module",
+        "module": "base_import_module"
+      },
+      "read": {
+        "signature": "(fields=None, load='_classic_read') -> list[ValuesType]",
+        "parameters": {
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>field names to return (default is all fields)</p>"
+          },
+          "load": {
+            "default": "_classic_read",
+            "annotation": "str",
+            "doc": "<p>loading mode, currently the only option is to set to\n<tt class=\"docutils literal\">None</tt> to avoid loading the <cite>display_name</cite> of m2o fields</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>a list of dictionaries mapping field names to their values,\nwith one dictionary per record</p>"
+        },
+        "api": [
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "search_read": {
+        "signature": "(domain=None, fields=None, offset=0, limit=None, order=None, read_kwargs) -> list[ValuesType]",
+        "parameters": {
+          "domain": {
+            "default": null,
+            "annotation": "DomainType | None",
+            "doc": "<p>Search domain, see <tt class=\"docutils literal\">args</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to an empty domain that will match all records.</p>"
+          },
+          "fields": {
+            "default": null,
+            "annotation": "Sequence[str] | None",
+            "doc": "<p>List of fields to read, see <tt class=\"docutils literal\">fields</tt> parameter in <tt class=\"docutils literal\">read</tt>.\nDefaults to all fields.</p>"
+          },
+          "offset": {
+            "default": 0,
+            "annotation": "int",
+            "doc": "<p>Number of records to skip, see <tt class=\"docutils literal\">offset</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to 0.</p>"
+          },
+          "limit": {
+            "default": null,
+            "annotation": "int | None",
+            "doc": "<p>Maximum number of records to return, see <tt class=\"docutils literal\">limit</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no limit.</p>"
+          },
+          "order": {
+            "default": null,
+            "annotation": "str | None",
+            "doc": "<p>Columns to sort result, see <tt class=\"docutils literal\">order</tt> parameter in <tt class=\"docutils literal\">search</tt>.\nDefaults to no sort.</p>"
+          },
+          "read_kwargs": {
+            "kind": "VAR_KEYWORD",
+            "doc": "<p>All read keywords arguments used to call\n<tt class=\"docutils literal\"><span class=\"pre\">read(...,</span> **read_kwargs)</tt> method e.g. you can use\n<tt class=\"docutils literal\"><span class=\"pre\">search_read(...,</span> <span class=\"pre\">load='')</span></tt> in order to avoid computing display_name</p>"
+          }
+        },
+        "return": {
+          "annotation": "list[ValuesType]",
+          "doc": "<p>List of dictionaries containing the asked fields.</p>"
+        },
+        "api": [
+          "model",
+          "readonly"
+        ],
+        "model": "core",
+        "module": "core"
+      },
+      "write": {
+        "signature": "(vals) -> typing.Literal[True]",
+        "parameters": {
+          "vals": {
+            "annotation": "ValuesType",
+            "doc": "<p>fields to update and the value to set on them</p>"
+          }
+        },
+        "return": {
+          "annotation": "typing.Literal[True]"
+        },
+        "model": "core",
+        "module": "core"
+      }
+    }
+  }
+}

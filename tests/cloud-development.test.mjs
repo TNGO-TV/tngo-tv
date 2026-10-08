@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
 import { assertSiteIdentity, executionOptions, runSteps, siteId, validationSteps } from "../scripts/cloud-verify.mjs";
 
 test("cloud validation accepts only the existing TNGO Site and bindings", () => {
@@ -13,7 +15,8 @@ test("cloud checks run build before tests, without deploying or migrating", () =
   const steps = validationSteps(["tests/example.test.mjs"]);
   assert.deepEqual(steps.map((step) => step.name), ["Type-check", "Lint", "Production build", "Tests"]);
   assert.deepEqual(steps.at(-1).args, ["--test", "tests/example.test.mjs"]);
-  assert.ok(steps.every((step) => step.timeout > 0 && step.timeout <= 180_000));
+  assert.ok(steps.every((step) => step.timeout > 0 && step.timeout <= 300_000));
+  assert.equal(steps.at(-1).timeout, 300_000);
   assert.doesNotMatch(JSON.stringify(steps), /deploy|migrat|https?:|powershell/i);
   assert.throws(() => validationSteps([]), /empty test run/);
 });
@@ -40,4 +43,14 @@ test("cloud stages enforce a hard timeout without shell or visible windows", () 
   assert.equal(options.killSignal, "SIGKILL");
   assert.equal(options.shell, false);
   assert.equal(options.windowsHide, true);
+});
+
+test("cloud child processes use the workspace temporary directory unless explicitly configured", () => {
+  const options = executionOptions({ timeout: 5000 }, {});
+  const expected = join(options.cwd, ".sites-runtime", "tmp");
+  const child = spawnSync(process.execPath, ["-e", "process.stdout.write(require('node:os').tmpdir())"],
+    { ...options, stdio: "pipe", encoding: "utf8" });
+  assert.equal(child.status, 0, child.stderr);
+  assert.equal(child.stdout, expected);
+  assert.equal(executionOptions({ timeout: 5000 }, { TMPDIR: expected + "-explicit" }).env.TMPDIR, expected + "-explicit");
 });

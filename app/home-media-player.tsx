@@ -19,7 +19,7 @@ export function HomeMediaPlayer({
   title,
   source,
   captions,
-  poster = "/tngo-logo.png",
+  poster = "/branding/tngo-white.png",
   artwork,
   sourceDisclosure,
   pendingLabel = "Trailers coming soon",
@@ -174,7 +174,7 @@ export function HomeMediaPlayer({
             )}
             <span className="homePlayerGrid" aria-hidden="true" />
             <div className="homePlayerPosterIdentity">
-              <img src="/tngo-logo.png" alt="" />
+              <img src="/branding/tngo-white.png" alt="" />
               <span>INDEPENDENT SIGNAL</span>
             </div>
             <div className="homePlayerPosterCopy">

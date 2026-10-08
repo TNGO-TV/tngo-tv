@@ -1,0 +1,6 @@
+2026-10-08 13:09:27,991 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 13:09:27,991 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 13:09:28,366 1 WARNING tngo_online20_delivery_acceptance odoo.addons.mail.controllers.attachment: markdown2 is not installed, markdown will not be rendered
+2026-10-08 13:09:28,708 1 WARNING tngo_online20_delivery_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_delivery_online', defaulting to ''
+2026-10-08 13:09:28,718 1 WARNING tngo_online20_delivery_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_delivery_online', defaulting to ''
+TNGO_ONLINE20_NATIVE_RESULT={"actionId": 424, "actualSafeEval": true, "administratorGroupId": 5, "apply": {"applied": true, "mode": "test", "nativeOrderId": 1, "operationKey": "tngo:merchandise:shipping:merch_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:3"}, "deliveryLineCount": 1, "exactReplay": true, "importResult": {"target": "self", "type": "ir.actions.act_url", "url": "/odoo"}, "importedUsing": "base.import.module.import_module", "modelId": 1800, "sourceSha256": "7ae3eaecd30002638edc7b92a084a3974e47735be9be4e6bd90c7c0371edef2e", "totalMinor": 5500}

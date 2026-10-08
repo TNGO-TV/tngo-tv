@@ -1,0 +1,115 @@
+{
+  "executor": "VPS headless Chromium",
+  "pixels": [
+    {
+      "path": "/icon.png",
+      "width": 261,
+      "height": 493,
+      "alpha": {
+        "transparent": 28958,
+        "partial": 1510,
+        "opaque": 98205
+      },
+      "dominantOpaqueColours": [
+        [
+          "#c6d92c",
+          79889
+        ],
+        [
+          "#333333",
+          17652
+        ],
+        [
+          "#7c8630",
+          185
+        ],
+        [
+          "#575c31",
+          172
+        ],
+        [
+          "#3c3d33",
+          43
+        ],
+        [
+          "#a1af2e",
+          39
+        ]
+      ]
+    },
+    {
+      "path": "/white.png",
+      "width": 1264,
+      "height": 494,
+      "alpha": {
+        "transparent": 354319,
+        "partial": 5009,
+        "opaque": 265088
+      },
+      "dominantOpaqueColours": [
+        [
+          "#ffffff",
+          166883
+        ],
+        [
+          "#c6d92c",
+          79889
+        ],
+        [
+          "#1a1a1a",
+          17652
+        ],
+        [
+          "#707923",
+          185
+        ],
+        [
+          "#44491e",
+          172
+        ],
+        [
+          "#24251b",
+          43
+        ]
+      ]
+    },
+    {
+      "path": "/charcoal.png",
+      "width": 1259,
+      "height": 493,
+      "alpha": {
+        "transparent": 346564,
+        "partial": 5271,
+        "opaque": 268852
+      },
+      "dominantOpaqueColours": [
+        [
+          "#333333",
+          188299
+        ],
+        [
+          "#c6d92c",
+          79889
+        ],
+        [
+          "#7c8630",
+          185
+        ],
+        [
+          "#575c31",
+          172
+        ],
+        [
+          "#3c3d33",
+          43
+        ],
+        [
+          "#a1af2e",
+          39
+        ]
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "transforms": "None; raw PNGs rendered preserving aspect ratio; favicon embeds exact source PNG with transparent square padding"
+}

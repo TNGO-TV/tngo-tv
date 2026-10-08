@@ -126,7 +126,7 @@ test("Academy keeps Course Studio, marketing disclosures and imagery provenance 
     /googleusercontent|drive\.google|\/brands\/|\/hardy\/|carbon-hunter|tngo-system-test|\/studio\/artwork-templates|\.sites-runtime/i,
   );
   const literalSources = [...academySource.matchAll(/\bsrc=["']([^"']+)["']/g)].map((match) => match[1]);
-  assert.deepEqual([...new Set(literalSources)], ["/tngo-logo.png"]);
+  assert.deepEqual([...new Set(literalSources)], ["/branding/tngo-white.png"]);
   assert.match(components, /src=\{course\.coverUrl\}/);
 });
 

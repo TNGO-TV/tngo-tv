@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 export async function checkRecoveryHealth({ token, fetchImpl = fetch } = {}) {
   if (!/^[a-f0-9]{64}$/.test(token ?? "")) throw new Error("Recovery credential unavailable.");
-  const response = await fetchImpl("https://tngotv.com/api/internal/media-recovery", {
+  const response = await fetchImpl("https://tngo.tv/api/internal/media-recovery", {
     redirect: "error", signal: AbortSignal.timeout(30_000),
     headers: { authorization: `Bearer ${token}`, accept: "application/json" },
   });

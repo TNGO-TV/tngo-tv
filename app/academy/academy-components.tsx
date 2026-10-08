@@ -65,7 +65,7 @@ export function CourseCard({ course }: { course: PublishedAcademyCourse }) {
         <h3>{course.title}</h3>
         {summary && <div className="academyCourseSummary">{summary}</div>}
         {facts.length > 0 && <div className="academyCourseFacts">{facts.map((fact) => <span key={fact}>{fact}</span>)}</div>}
-        {course.instructorName && <small className="academyInstructor">Instructor · {course.instructorName}</small>}
+        {course.instructorName && <small className="academyInstructor">Instructor · {course.instructorPath ? <Link href={course.instructorPath}>{course.instructorName}</Link> : course.instructorName}</small>}
         <Link className="academyTextLink" href={coursePath(course.slug)}>View course <b>→</b></Link>
       </div>
     </article>
@@ -150,7 +150,7 @@ export function AcademyFooter() {
     <footer className="academyFooter">
       <Link href="/academy" aria-label="TNGO Academy home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/tngo-logo.png" alt="TNGO" /><span>ACADEMY</span>
+        <img src="/branding/tngo-white.png" alt="TNGO" /><span>ACADEMY</span>
       </Link>
       <p>Championing the Second Amendment. Responsible ownership. Respect for lawful rights worldwide.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
     </footer>

@@ -18,7 +18,7 @@ const props={params:Promise.resolve({itemId:film.id})};
 async function page(record=film){return load('app/watch/films/[itemId]/page.tsx',{
  getPublicWatchFilm:async id=>{assert.equal(id,film.id);return record;},notFound:()=>{throw Error('NOT_FOUND');},
  Link:({children,...attributes})=>React.createElement('a',attributes,children),SiteHeader:()=>null,AgeGateBoundary:()=>null,
- CourseVideo:({endpoint,title,manifestUrl})=>{assert.equal(manifestUrl,undefined);return React.createElement('video',{'data-endpoint':endpoint,'aria-label':title});},
+ CourseVideo:({endpoint,title,manifestUrl,captionsEndpoint})=>{assert.equal(manifestUrl,undefined);return React.createElement('video',{'data-endpoint':endpoint,'data-captions':captionsEndpoint,'aria-label':title});},
 });}
 test('permanent watch page renders one approved film and uses only the existing playback endpoint',async()=>{
  const {default:Page}=await page();const html=renderToStaticMarkup(await Page(props));
@@ -46,6 +46,7 @@ test('catalogue only emits permanent page links for signed-ready approved editor
   isExcludedMarketingVideo:()=>false,isAllowedFoundingBrandArtwork:()=>false,
   getVerifiedBrandChannel:async()=>({slug:'verified-brand',name:'Verified brand',officialChannelDisclosure:'Official channel'}),
   streamPlaybackConfigured:()=>true, shortFormEligibleSql:()=>'(1)',
+  getBrandCapabilities:async()=>({plan:'standard',featuredLimit:3,productLimit:3}),
  });
  const ready={id:'film',sourceFilename:'film.mp4',archiveFilename:'film.mp4',mediaKind:'video',mimeType:'video/mp4',publicTitle:'Approved title',approvedTitle:'Approved title',editorialVersion:1,officialDisclosure:'Official authorship',playbackStatus:'stream_ready',playbackSourceKind:'cloudflare_stream',streamAssetReady:1};
  for(const [changes,expected] of [[{},'/watch/films/film'],[{editorialVersion:null},null],[{officialDisclosure:null},null],[{officialDisclosure:'\n '},null],[{approvedTitle:''},null],[{streamAssetReady:0},null],[{playbackStatus:'public_preview_ready',playbackSourceKind:'public_site_asset',previewPlaybackPath:'/film.mp4'},null]]){
@@ -117,4 +118,25 @@ test('an empty channel gallery disappears when every available photograph is its
  const html=await renderGallery([photograph('hero','/fixture/hero.webp')],{excludeImagePaths:['/fixture/hero.webp']});
  assert.doesNotMatch(html,/class="officialStillSection"|class="officialStillVisual"|<h2>Photographs<\/h2>/);
  assert.match(html,/href="\/brands\/verified-brand\/library">Full media library/);
+});
+
+test('Brand Product videos share the existing Featured primary section with distinct accessible rails',async()=>{
+ const item=(id,category)=>({id,title:id,description:'',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'static_mp4',previewPlaybackPath:'/fixture.mp4',cardArtworkPath:null,showOnChannel:true,selectionVersion:1,videoCategory:category});
+ const html=await renderGallery([item('feature','general'),item('product','product'),item('lesson','instructional'),item('experience','general')],{userExperienceIds:['experience']});
+ assert.equal((html.match(/data-video-section=/g)||[]).length,3);
+ assert.match(html,/data-video-section="featured" role="group" aria-label="Featured and Product videos"/);
+ assert.doesNotMatch(html,/data-video-section="product"/);
+ assert.match(html,/id="verified-brand-featured-videos"/);assert.match(html,/id="verified-brand-product-videos"/);
+ assert.match(html,/<h2>Product Videos<\/h2>/);
+ assert.match(html,/data-video-section="instructional"/);assert.match(html,/data-video-section="experiences"/);
+});
+
+test("Creator watch page uses its own public channel, scoped playback and reviewed caption endpoints",async()=>{
+ const creator={...film,channelSlug:"creator",channelName:"Reviewed Creator",channelPath:"/creators/creator",playbackEndpoint:"/api/v1/creator-films/official_film/playback",captionsEndpoint:"/api/v1/creator-films/official_film/captions"};
+ const {default:Page}=await page(creator);
+ const html=renderToStaticMarkup(await Page(props));
+ assert.match(html,/href="\/creators\/creator"/);
+ assert.match(html,/data-endpoint="\/api\/v1\/creator-films\/official_film\/playback"/);
+ assert.match(html,/data-captions="\/api\/v1\/creator-films\/official_film\/captions"/);
+ assert.doesNotMatch(html,/\/brands\/creator|\/official-channel-media\//);
 });

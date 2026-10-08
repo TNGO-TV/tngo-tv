@@ -85,6 +85,11 @@ function OdooCatalogWorkspace() {
         if (!response.ok) throw new Error('unavailable');
         const payload: unknown = await response.json();
         if (!record(payload) || !count(payload.pendingEligible) || !count(payload.held)) throw new Error('Invalid delivery status');
+        if(payload.deliveryFailure!==undefined){
+          const failure=payload.deliveryFailure;
+          if(!record(failure)||!count(failure.attempts)||typeof failure.retryable!=="boolean"||!optionalTime(failure.nextRetryAt)
+            ||!optionalTime(failure.recordedAt)||typeof failure.code!=="string"||!/^[A-Z_]{3,64}$/.test(failure.code))throw new Error('Invalid delivery failure');
+        }
         return payload as OdooEnquiryQueueHealth;
       }),
     ]);
@@ -140,6 +145,7 @@ function OdooCatalogWorkspace() {
       <h2 id="enquiry-health">Enquiry delivery</h2>
       {queueError && <p role="alert" className="odooCatalogNotice">{queueError}</p>}
       {queue && <><dl><div><dt>Eligible pending</dt><dd>{queue.pendingEligible}</dd></div><div><dt>Held for review</dt><dd>{queue.held}</dd></div></dl>
+        {queue.deliveryFailure && <p className="odooCatalogNotice" role="status">Latest delivery issue: {queue.deliveryFailure.code}. Attempt {queue.deliveryFailure.attempts}. {queue.deliveryFailure.retryable ? "Retry available after "+time(queue.deliveryFailure.nextRetryAt)+"." : 'Needs reconciliation before delivery can complete.'} Existing CRM records are preserved.</p>}
         {queue.held > 0 && <p className="odooCatalogNotice">Held enquiries are not confirmed delivered. Check consent, routing configuration and moderation history. If a delivery may already have started, reconcile its existing CRM lead before any retry; review alone does not release a held enquiry.</p>}
         <p>Each eligible enquiry is checked again before delivery.</p></>}
       {loading && !queue && <p role="status">Loading enquiry delivery status…</p>}

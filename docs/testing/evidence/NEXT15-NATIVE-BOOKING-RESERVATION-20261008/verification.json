@@ -1,0 +1,89 @@
+{
+  "at": "2026-10-08T15:00:07.184769+00:00",
+  "commands": [
+    {
+      "name": "focused-tests",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=2",
+        "tests/booking-online-reservation.test.mjs",
+        "tests/booking-json2.test.mjs",
+        "tests/instructor-booking-requests.test.mjs",
+        "tests/instructor-booking-operations.test.mjs",
+        "tests/instructor-availability.integration.test.mjs",
+        "tests/booking-online-cancellation.test.mjs",
+        "tests/booking-online-action.test.mjs",
+        "tests/instructor-bookings.integration.test.mjs",
+        "tests/odoo-appointment-availability.test.mjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "reservation-action",
+      "command": [
+        "python3",
+        "tests/odoo_online_booking_reservation_test.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "cancellation-action",
+      "command": [
+        "python3",
+        "tests/odoo_online_booking_action_test.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "official-opcode",
+      "command": [
+        "python3",
+        "scripts/acceptance/check-odoo20-action-source.py",
+        "--evaluation-source",
+        "work/odoo-online20-capability/source/evaluation.py",
+        "--action-xml",
+        "integrations/odoo/online/tngo_booking_operations_online/actions/reserve_booking.xml"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "lint",
+      "command": [
+        "node",
+        "node_modules/eslint/bin/eslint.js",
+        "lib/server/odoo-online-booking-reservation.ts",
+        "lib/server/odoo-booking-json2.ts",
+        "tests/booking-online-reservation.test.mjs",
+        "tests/booking-json2.test.mjs",
+        "lib/server/odoo-online-booking-cancellation.ts",
+        "tests/booking-online-cancellation.test.mjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "nativeActionExecution": "actual XML over explicit isolated ORM contract double",
+  "transportExecution": "actual closed JSON2 transport with synthetic HTTP responses",
+  "enterpriseNativeExecution": false,
+  "saasConfigurationChanged": false
+}

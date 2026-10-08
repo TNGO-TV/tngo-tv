@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { createAcademyResume, type ResumeStatus } from "../../lib/client/academy-resume";
 
-type Props = { endpoint?: string; title: string; manifestUrl?: string; onReady?: () => void; poster?: string; aspectRatio?: "landscape" | "portrait"; resumeEndpoint?: string };
+type Props = { endpoint?: string; title: string; manifestUrl?: string; onReady?: () => void; poster?: string; aspectRatio?: "landscape" | "portrait"; resumeEndpoint?: string; captionsEndpoint?: string };
 
-export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, aspectRatio = "landscape", resumeEndpoint }: Props) {
+export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, aspectRatio = "landscape", resumeEndpoint, captionsEndpoint }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const savedPosition = useRef(0);
   const retryPosition = useRef<{ seconds: number; playing: boolean; revision: string | null } | null>(null);
@@ -119,7 +119,9 @@ export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, asp
       onTimeUpdate={() => { if (Date.now() - lastSaveAt.current >= 15000) record(); }}
       onPause={record} onSeeked={record} onEnded={record}
       onError={() => setError("Playback was interrupted. Reload the video to try again.")}
-      style={{ width: "100%", aspectRatio: aspectRatio === "portrait" ? "9 / 16" : "16 / 9", background: "#050605" }} />
+      style={{ width: "100%", aspectRatio: aspectRatio === "portrait" ? "9 / 16" : "16 / 9", background: "#050605" }}>
+      {captionsEndpoint && <track kind="captions" src={captionsEndpoint} srcLang="und" label="Captions" default />}
+    </video>
     {loading && <p role="status">Preparing your video…</p>}
     {error && <div role="alert"><p>{error}</p><button type="button" onClick={() => reload(true)}>Reload video</button></div>}
     {resumeEndpoint && resumeStatus === "error" && <div role="status"><p>Your place could not be saved. You can keep watching.</p><button type="button" onClick={() => void session.current?.retry()}>Retry saving your place</button></div>}

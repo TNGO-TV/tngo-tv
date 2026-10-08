@@ -59,9 +59,9 @@ function insert(raw, table, values) {
 function seed(db, id = 1, direct = false) {
   const uid = id.toString(16).padStart(32, "0");
   const assetId = `asset_${id}`, mediaId = `media_${id}`, jobId = `job_${id}`, uploadId = `upload_${id}`;
-  insert(db.raw, "media_assets", { id: assetId, organization_id: "org_tngo", kind: direct ? "stream_source" : "video_master", status: "processing", archive_provider: direct ? "cloudflare_stream" : "r2_owned", video_provider: "cloudflare_stream", provider_asset_id: uid, stream_access_policy: "signed_required", updated_at: OLD });
+  insert(db.raw, "media_assets", { id: assetId, organization_id: "org_tngo", kind: direct ? "stream_source" : "video_master", status: "processing", archive_provider: direct ? "cloudflare_stream" : "r2_owned", storage_key: "archive/"+id, byte_size:100, video_provider: "cloudflare_stream", provider_asset_id: uid, stream_access_policy: "signed_required", updated_at: OLD });
   insert(db.raw, "official_channel_media", { id: mediaId, organization_id: "org_tngo", channel_id: "channel_test", media_kind: "video", source_provider: "google_drive", source_file_id: `source_${id}`, inclusion_status: "included_private", release_status: "draft_only", archive_asset_id: assetId, automatic_publish: 0, automatic_syndication: 0 });
-  insert(db.raw, "media_uploads", { id: uploadId, organization_id: "org_tngo", channel_id: "channel_test", asset_id: assetId, target_media_id: mediaId, status: direct ? "uploading" : "archive_validated", provider_upload_id: direct ? `stream-tus:${uid}` : `r2_${id}`, byte_size: 100, storage_key: `archive/${id}`, archive_verification_status: "verified", archive_verified_at: OLD, idempotency_key: `upload_${id}` });
+  insert(db.raw, "media_uploads", { id: uploadId, organization_id: "org_tngo", channel_id: "channel_test", asset_id: assetId, target_media_id: mediaId, status: direct ? "uploading" : "archive_validated", provider_upload_id: direct ? `stream-tus:${uid}` : `r2_${id}`, byte_size: 100, storage_key: `archive/${id}`, archive_verification_status: "verified", archive_verified_at: OLD, archive_etag:"archive-etag-"+id, idempotency_key: `upload_${id}` });
   insert(db.raw, "media_processing_jobs", { id: jobId, organization_id: "org_tngo", asset_id: assetId, job_type: "adaptive_package", provider: "cloudflare_stream", status: "processing", attempts: 1, updated_at: OLD, created_at: OLD });
   if (direct) insert(db.raw, "stream_direct_uploads", { id: `direct_${id}`, organization_id: "org_tngo", channel_id: "channel_test", asset_id: assetId, media_id: mediaId, upload_id: uploadId, provider_asset_id: uid, upload_url: `https://upload.example/${id}`, upload_length: 100, reserved_duration_seconds: 60, status: "transferring", expires_at: "2026-09-09T00:00:00.000Z" });
   return { uid, assetId, mediaId, jobId, uploadId };
@@ -169,7 +169,7 @@ test("machine credential validation fails closed and runner never follows redire
   assert.equal(validRecoveryAuthorization(req, token), true);
   await assert.rejects(runMediaRecovery({ token: "short" }), /not configured/);
   const result = await runMediaRecovery({ token, fetchImpl: async (url, init) => {
-    assert.equal(url, "https://tngotv.com/api/internal/media-recovery"); assert.equal(init.redirect, "error");
+    assert.equal(url, "https://tngo.tv/api/internal/media-recovery"); assert.equal(init.redirect, "error");
     return Response.json({ checked: 1, ready: 1, processing: 0, deferred: 0, attention: 0, private: "do-not-return" });
   } });
   assert.doesNotMatch(JSON.stringify(result), /do-not-return/);
@@ -336,6 +336,8 @@ test("manual reconcile records provider errors without allowing delayed processi
 async function manualSubmit(db, overrides = {}) {
   const route = await load("app/api/studio/media-processing/[jobId]/submit/route.ts", {
     ...provider, ...state, getD1: () => db,
+    ...await load("lib/server/r2-multipart.ts",{}),
+    getMediaBucket:()=>({head:async key=>{const id=key.split("/").at(-1);return {size:100,etag:"archive-etag-"+id,customMetadata:{organization:"org_tngo",asset:"asset_"+id}};}}),
     assertStreamProviderConfigured: () => {},
     getStreamVideo: async uid => readyVideo(uid), secureStreamVideo: async video => video,
     createStreamSourceSignature: async () => "local-fixture-signature",
@@ -608,4 +610,31 @@ test("new-attempt playback and metadata writes share the atomic attachment guard
   assert.equal(db.raw.prepare("SELECT playback_status FROM official_channel_media_playback").get().playback_status, "stream_ready");
   assert.equal(db.raw.prepare("SELECT provider_asset_id FROM media_asset_video_metadata").get().provider_asset_id, uid);
   privateMaster(db);
+});
+
+test("new legacy R2 encoding refuses missing, changed or foreign original objects before claim or provider creation",async t=>{
+ for(const variant of ["missing","etag","size","tenant","asset","unavailable","source_changed"]){
+  const db=await database();t.after(()=>db.raw.close());retryMaster(db);const before=retrySnapshot(db);let copies=0;
+  const submit=await manualSubmit(db,{
+   getStreamVideo:async uid=>attemptVideo(uid,1,"error"),
+   findExistingStreamVideo:async()=>null,
+   copyAssetToStream:async()=>{copies++;throw Error("No new encode permitted");},
+   getMediaBucket:()=>({head:async()=>{
+    if(variant==="missing")return null;
+    if(variant==="unavailable")throw Error("storage temporarily unavailable");
+    if(variant==="source_changed")db.raw.exec("UPDATE media_assets SET storage_key='replaced/source'");
+    return {size:variant==="size"?101:100,etag:variant==="etag"?"different":"archive-etag-1",
+     customMetadata:{organization:variant==="tenant"?"org_other":"org_tngo",asset:variant==="asset"?"asset_other":"asset_1"}};
+   }}),
+  });
+  const response=await submit();assert.equal(response.status,variant==="unavailable"?503:409,variant);assert.equal(copies,0);
+  assert.equal(db.raw.prepare("SELECT attempts FROM media_processing_jobs").get().attempts,1);
+  if(variant!=="source_changed")assert.deepEqual(retrySnapshot(db),before);
+ }
+});
+test("existing private encode reconciliation remains readable when original storage is temporarily unavailable",async t=>{
+ const db=await database();t.after(()=>db.raw.close());retryMaster(db);let heads=0;
+ const submit=await manualSubmit(db,{getStreamVideo:async uid=>attemptVideo(uid),getMediaBucket:()=>({head:async()=>{heads++;throw Error("No storage read for reconciliation");}})});
+ assert.equal((await submit()).status,200);assert.equal(heads,0);assert.equal(db.raw.prepare("SELECT status FROM media_processing_jobs").get().status,"ready");
+ privateMaster(db);
 });

@@ -1,4 +1,6 @@
 import { getD1 } from "../../../../../../db";
+import { getMediaBucket } from "../../../../../../lib/server/storage";
+import { archiveIdentityFailure } from "../../../../../../lib/server/r2-multipart";
 import {
   copyAssetToStream,
   createStreamSourceSignature,
@@ -30,6 +32,7 @@ type ProcessingRecord = {
   rightsConfirmed: number;
   musicRightsStatus: string;
   mediaId: string;
+  storageKey: string | null; uploadStorageKey: string; archiveEtag: string | null; byteSize: number | null; uploadByteSize: number;
 };
 
 function matchesAttempt(video: StreamVideo, assetId: string, attempt: number, expectedUid?: string) {
@@ -54,6 +57,8 @@ export async function POST(request: Request, context: RouteContext) {
              mu.archive_verification_status AS archiveVerificationStatus,
              mu.archive_verified_at AS archiveVerifiedAt,
              mu.music_rights_status AS musicRightsStatus,
+             ma.storage_key AS storageKey, ma.byte_size AS byteSize, mu.byte_size AS uploadByteSize,
+             mu.storage_key AS uploadStorageKey, mu.archive_etag AS archiveEtag,
              ocm.id AS mediaId
       FROM media_processing_jobs mpj
       JOIN media_assets ma
@@ -115,6 +120,7 @@ export async function POST(request: Request, context: RouteContext) {
             AND asset.archive_provider='r2_owned' AND asset.status<>'upload_aborted'
             AND asset.provider_asset_id IS ? AND media.id=? AND media.media_kind='video'
             AND upload.status='archive_validated' AND upload.archive_verification_status='verified'
+            AND asset.storage_key=? AND asset.byte_size=? AND upload.storage_key=asset.storage_key AND upload.byte_size=asset.byte_size AND upload.archive_etag=?
             AND upload.archive_verified_at IS NOT NULL AND upload.rights_confirmed=1
             AND upload.music_rights_status IN ('none','owned','licensed')
             AND media.automatic_publish=0 AND media.automatic_syndication=0
@@ -226,6 +232,22 @@ export async function POST(request: Request, context: RouteContext) {
     }
   }
 
+  // Reconciliation above remains available for existing encodes. New allocation
+  // requires the independently retained source to still match its verified identity.
+  try {
+    if (!job.storageKey || job.uploadStorageKey !== job.storageKey || !job.archiveEtag ||
+        !Number.isSafeInteger(job.byteSize) || Number(job.byteSize) < 1 || Number(job.uploadByteSize) !== Number(job.byteSize)) {
+      return apiError("STREAM_ORIGINAL_UNVERIFIED", "The archived original needs a complete matching identity before another encode.", 409);
+    }
+    const original = await getMediaBucket().head(job.storageKey);
+    if (!original || original.etag !== job.archiveEtag ||
+        archiveIdentityFailure(original,{organizationId:auth.organizationId,assetId:job.assetId,byteSize:Number(job.byteSize)})) {
+      return apiError("STREAM_ORIGINAL_MISSING_OR_CHANGED", "The retained original is missing or changed. Restore its verified bytes before another encode.", 409);
+    }
+  } catch {
+    return apiError("STREAM_ORIGINAL_CHECK_UNAVAILABLE", "The original archive could not be checked. No new encode was requested.", 503);
+  }
+
   const claimedAt = new Date().toISOString();
   const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const reuseStaleAttempt = job.jobStatus === "submitting" && !confirmedAttemptFailed;
@@ -241,7 +263,7 @@ export async function POST(request: Request, context: RouteContext) {
         AND attempts = ? AND updated_at = ? AND ${currentSourceGuard}
     `)
     .bind(claimedAt, jobId, auth.organizationId, staleBefore, Number(job.attempts),
-      job.updatedAt, job.providerAssetId, job.mediaId)
+      job.updatedAt, job.providerAssetId, job.mediaId, job.storageKey, job.byteSize, job.archiveEtag)
     .run();
   const claim = await db
     .prepare(`
@@ -256,7 +278,7 @@ export async function POST(request: Request, context: RouteContext) {
     `)
     .bind(reuseStaleAttempt ? 1 : 0, claimedAt, jobId, auth.organizationId,
       Number(job.attempts), job.jobStatus === "submitting" ? claimedAt : job.updatedAt,
-      job.providerAssetId, job.mediaId)
+      job.providerAssetId, job.mediaId, job.storageKey, job.byteSize, job.archiveEtag)
     .run();
   if (Number(claim.meta.changes ?? 0) !== 1) {
     return apiError("STREAM_JOB_BUSY", "This processing job is already being submitted or processed.", 409);

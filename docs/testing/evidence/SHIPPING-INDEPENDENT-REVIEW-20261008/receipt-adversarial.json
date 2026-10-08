@@ -1,0 +1,29 @@
+{
+  "scope": "Actual shipping service/adapter and migrated SQLite; synthetic native records; no provider calls.",
+  "results": [
+    {
+      "name": "Shipping missing event corruption rejects before native traffic",
+      "passed": true
+    },
+    {
+      "name": "Shipping row selection corruption rejects before native traffic",
+      "passed": true
+    },
+    {
+      "name": "Shipping event payload corruption rejects before native traffic",
+      "passed": true
+    },
+    {
+      "name": "Ignored rate_pending audit rolls back before native mutation",
+      "passed": true
+    },
+    {
+      "name": "Ignored confirmation_pending audit rolls back before native mutation",
+      "passed": true
+    },
+    {
+      "name": "Ignored ready-rate audit preserves pending receipt and reuses exact native wizard on recovery",
+      "passed": true
+    }
+  ]
+}

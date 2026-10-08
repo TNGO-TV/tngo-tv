@@ -1,10 +1,11 @@
 "use client";
+import { retainOriginal } from "../../lib/client/original-upload-pipeline";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CourseVideo } from "../academy/course-video";
 
 type Inspection = {uploadId:string;assetId:string;mediaVersion:number;checkedAt:string;state:string;providerState?:string;recordedFailure?:string|null;recoverable?:boolean;uploadExpiry?:string|null;providerReference:string|null;code?:string;message:string};
 type Screening = {status:string;revision:number;mediaVersion:number;provider:string;jobId:string;providerReference:string;attempts:number;maxAttempts:number;nextAttemptAt:string;findings:Array<{code:string;detail:string}>;lastError:string|null;decision:string|null};
-type MediaRow = { rightsOwner:string;musicRights:string; screening?:Screening|null; id:string; purpose:string; lessonId:string|null; filename:string; byteSize:number; status:string; version:number; reviewNotes:string|null; uploadUrl?:string };
+type MediaRow = { rightsOwner:string;musicRights:string; screening?:Screening|null; id:string; purpose:string; lessonId:string|null; filename:string; byteSize:number; status:string; version:number; reviewNotes:string|null; uploadUrl?:string; processingFromOriginal?:boolean };
 type Lesson = { id:string; title:string; lessonType:string; version:number };
 async function request(path:string, body?:Record<string,unknown>) {
   const response=await fetch(path,{method:body ? "POST":"GET",cache:"no-store",headers:body ? {"content-type":"application/json"}:undefined,body:body ? JSON.stringify(body):undefined});
@@ -36,8 +37,14 @@ export function CourseMediaPanel({ course,lessons,isOwner,onChanged }: {course:{
     const fingerprint=JSON.stringify({...body,lastModified:file.lastModified});
     if(retry.current?.fingerprint!==fingerprint)retry.current={key:crypto.randomUUID(),fingerprint};
     try {
-      const result=await request(base,{...body,idempotencyKey:retry.current.key}) as {upload:MediaRow};
+      const controller = new AbortController();
+      upload.current = {abort:async()=>{controller.abort();}};
+      const retained=await retainOriginal(file,{kind:"course",id:course.id},{storage:sessionStorage,signal:controller.signal,
+        onProgress:value=>{if(alive.current){setProgress(Math.round(value.percent));setNotice(value.message);}}});
       if(!alive.current)return;
+      const result=await request(base,{...body,...retained,idempotencyKey:retry.current.key}) as {upload:MediaRow};
+      if(!alive.current)return;
+      if(!result.upload.processingFromOriginal) {
       if(!result.upload.uploadUrl)throw new Error("This request is already recorded. Check its status below; do not start another upload while provisioning is unresolved.");
       const {Upload}=await import("tus-js-client");
       if(!alive.current)return;
@@ -46,9 +53,10 @@ export function CourseMediaPanel({ course,lessons,isOwner,onChanged }: {course:{
           onProgress:(sent,total)=>{if(alive.current)setProgress(Math.round(sent/total*100));},onError:()=>reject(new Error("The transfer was interrupted. Keep this page open and retry with the same file.")),onSuccess:()=>resolve()});
         upload.current=transfer;transfer.start();
       });
+      }
       if(!alive.current)return;
       await request(`${base}/${encodeURIComponent(result.upload.id)}`,{action:"refresh"});
-      setNotice("Transfer complete. Check processing below; publication still requires review.");
+      setNotice("Original retained and verified. Check processing below; publication still requires review.");
       await load();
     }catch(reason){if(alive.current){setError(reason instanceof Error?reason.message:"Upload failed.");await load().catch(()=>{});}}
     finally{if(alive.current)setBusy(false);}

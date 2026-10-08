@@ -37,3 +37,17 @@ test('clearing studio selections never restores the initial launch picks',()=>{
  const managed={...film('removed','general',false),selectionVersion:2};
  assert.deepEqual(brandPageShelves([group(managed)],['removed']).featured,[]);
 });
+
+test('Product placements are independent and Premium supports twelve of each',()=>{
+ const items=[...Array.from({length:13},(_,i)=>film('feature'+i,'general',true,i+1)),...Array.from({length:13},(_,i)=>film('product'+i,'product',true,i+1)),...Array.from({length:4},(_,i)=>film('lesson'+i,'instructional',true,i+1))];
+ const before=structuredClone(items),standard=brandVideoShelves(items.map(group));
+ assert.equal(standard.featured.length,3);assert.equal(standard.product.length,3);
+ const premium=brandPageShelves(items.map(group),[],[],{featuredLimit:12,productLimit:12});
+ assert.equal(premium.featured.length,12);assert.equal(premium.product.length,12);assert.equal(premium.instructional.length,3);assert.equal(premium.library.length,3);assert.deepEqual(items,before);
+ for(const invalid of [0,-1,13,100,'12',NaN])assert.equal(brandVideoShelves(items.map(group),{featuredLimit:invalid,productLimit:invalid}).product.length,3);
+});
+test('customer stories do not duplicate Product selections and unready films cannot take Premium places',()=>{
+ const selected={...film('product','product'),selectionVersion:1},pending={...film('pending','product'),playbackStatus:'preparing'};
+ const result=brandPageShelves([group(selected),group(pending)],[],['product'],{featuredLimit:12,productLimit:12});
+ assert.deepEqual(result.experiences.map(item=>item.id),['product']);assert.deepEqual(result.product,[]);assert.deepEqual(result.library.map(item=>item.id),['pending']);
+});

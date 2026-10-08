@@ -311,7 +311,7 @@ export default function DriveMigrationPage() {
     <main className="studioShell migrationShell">
       <aside className="studioRail">
         <Link className="studioBrand" href="/" aria-label="Return to TNGO TV">
-          <img src="/tngo-logo.png" alt="TNGO" /><span>STUDIO</span>
+          <img src="/branding/tngo-white.png" alt="TNGO" /><span>STUDIO</span>
         </Link>
         <nav className="studioNav" aria-label="Studio navigation">
           <Link href="/studio">Control room</Link>

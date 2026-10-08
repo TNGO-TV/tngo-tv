@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const siteId = "appgprj_6a8c3d1418188191a3467d4d3b44d2b5";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const runtimeTemporaryDirectory = join(projectRoot, ".sites-runtime", "tmp");
 
 export function assertSiteIdentity(hosting) {
   if (hosting?.project_id !== siteId || hosting?.d1 !== "DB" || hosting?.r2 !== "BUCKET") {
@@ -18,7 +19,7 @@ export function validationSteps(testFiles) {
     { name: "Type-check", args: ["node_modules/typescript/bin/tsc", "--noEmit", "--incremental", "false"], timeout: 120_000 },
     { name: "Lint", args: ["node_modules/eslint/bin/eslint.js", ".", "--ignore-pattern", "dist", "--ignore-pattern", ".next", "--ignore-pattern", ".sites-runtime", "--ignore-pattern", ".wrangler"], timeout: 120_000 },
     { name: "Production build", args: ["node_modules/vinext/dist/cli.js", "build"], timeout: 180_000 },
-    { name: "Tests", args: ["--test", ...testFiles], timeout: 120_000 },
+    { name: "Tests", args: ["--test", ...testFiles], timeout: 300_000 },
   ];
 }
 
@@ -33,7 +34,7 @@ export function runSteps(steps, execute) {
   }
 }
 
-export function executionOptions(step) {
+export function executionOptions(step, environment = process.env) {
   return {
     cwd: projectRoot,
     stdio: "inherit",
@@ -41,7 +42,7 @@ export function executionOptions(step) {
     windowsHide: true,
     timeout: step.timeout,
     killSignal: "SIGKILL",
-    env: { ...process.env, WRANGLER_WRITE_LOGS: "false", WRANGLER_LOG_PATH: join(projectRoot, ".sites-runtime", "wrangler", "logs") },
+    env: { ...environment, TMPDIR: environment.TMPDIR || runtimeTemporaryDirectory, WRANGLER_WRITE_LOGS: "false", WRANGLER_LOG_PATH: join(projectRoot, ".sites-runtime", "wrangler", "logs") },
   };
 }
 
@@ -55,6 +56,7 @@ function main() {
     .map((name) => `tests/${name}`);
   const logRoot = join(projectRoot, ".sites-runtime", "wrangler", "logs");
   mkdirSync(logRoot, { recursive: true });
+  mkdirSync(runtimeTemporaryDirectory, { recursive: true, mode: 0o700 });
   console.log(`[TNGO] Site identity verified. Runtime: ${process.version} ${process.platform}.`);
   runSteps(validationSteps(testFiles), (step) => spawnSync(process.execPath, step.args, executionOptions(step)));
   console.log("\n[TNGO] All checks passed. No deployment or production data changes were performed.");

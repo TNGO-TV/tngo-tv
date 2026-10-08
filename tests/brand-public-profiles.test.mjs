@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFile, readdir } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 import { load, insert } from './helpers/studios-fixture.mjs';
-async function fixture(existingSlug, { beforeArtworkRevisions = false } = {}) {
+async function fixture(existingSlug, { beforeArtworkRevisions = false, channelKind = "manufacturer" } = {}) {
     const raw = new DatabaseSync(':memory:');
     raw.exec('PRAGMA foreign_keys=ON');
     for (const file of (await readdir('drizzle')).filter(f => /^\d.*\.sql$/.test(f)).sort()) {
@@ -45,17 +45,18 @@ async function fixture(existingSlug, { beforeArtworkRevisions = false } = {}) {
     const channelId = existing?.id ?? 'new-manufacturer';
     const slug = existing?.slug ?? 'new-manufacturer';
     if (!existing)
-        insert(raw, 'channels', { id: channelId, organization_id: 'org_tngo', slug: 'new-manufacturer', name: 'New Manufacturer', channel_type: 'manufacturer', verification_status: 'pending', publishing_status: 'draft', version: 1 });
+        insert(raw, 'channels', { id: channelId, organization_id: 'org_tngo', slug: 'new-manufacturer', name: 'New Manufacturer', channel_type: channelKind, verification_status: 'pending', publishing_status: 'draft', version: 1 });
     if (!existing)
         insert(raw, 'channel_studio_workspaces', { channel_id: channelId, organization_id: 'org_tngo', status: 'active', template_key: 'standard_channel_v1', template_version: 1, terms_version: 'manufacturer_media_terms_v1', created_by: 'owner@fixture.test', updated_by: 'owner@fixture.test', version: 1 });
+    if(channelKind==='creator')insert(raw,'organization_memberships',{id:'creator-owner',organization_id:'org_tngo',user_email:'owner@fixture.test',role:'owner',status:'active'});
     function artwork(slot, status = 'approved') {
         const spec = deps.CHANNEL_ARTWORK_SPECS.find(s => s.slot === slot);
         insert(raw, 'media_assets', { id: 'asset-' + slot, organization_id: 'org_tngo', kind: 'channel_artwork', storage_key: 'private/' + slot, status: 'ready', archive_provider: 'r2_owned', mime_type: 'image/png', byte_size: 16 });
         insert(raw, 'channel_artwork_assets', { id: 'art-' + slot, organization_id: 'org_tngo', channel_id: channelId, slot, asset_id: 'asset-' + slot, width: spec.width, height: spec.height, alt_text: 'Authentic ' + slot, status, submitted_by: 'editor@fixture.test', reviewed_by: status === 'approved' ? 'owner@fixture.test' : null, reviewed_at: status === 'approved' ? '2026-10-01T00:00:00Z' : null, version: 1 });
     }
     const draft = { description: 'An authentic manufacturer channel.', officialContactUrl: 'https://brand.example/contact', recipients: [{ id: 'sales', label: 'Sales', email: 'sales@brand.example' }] };
-    const save = (expectedVersion, fields = {}) => helpers.saveBrandPublicProfile(channelId, 'editor@fixture.test', request, { expectedVersion, ...draft, ...fields });
-    const review = (expectedVersion, action = 'publish', fields = {}) => helpers.reviewBrandPublicProfile(slug, 'owner@fixture.test', request, { expectedVersion, action, officialChannelDisclosure: 'From New Manufacturer’s official channel.', ...fields });
+    const save = (expectedVersion, fields = {}) => helpers.saveBrandPublicProfile(channelId, 'editor@fixture.test', request, { expectedVersion, ...draft, ...fields }, "brand_editor", channelKind);
+    const review = (expectedVersion, action = 'publish', fields = {}) => helpers.reviewBrandPublicProfile(slug, 'owner@fixture.test', request, { expectedVersion, action, officialChannelDisclosure: 'From New Manufacturer’s official channel.', ...fields }, channelKind);
     return { raw, db, deps, helpers, resolver, request, channelId, artwork, draft, save, review, setRace(fn) { beforeBatch = fn; }, resetCount() { queryCount = 0; }, count: () => queryCount, close: () => raw.close() };
 }
 test('new brand publishes approved exact assets, keeps later profile drafts private, and withdraws', async () => {
@@ -309,8 +310,9 @@ function neutralHeroPng() {
 
 async function artworkRoutes(f) {
     const bytes = neutralHeroPng(), objects = new Map();
+    insert(f.raw,'organization_memberships',{id:'artwork-route-owner',organization_id:'org_tngo',user_email:'replacement-editor@fixture.test',role:'owner',status:'active'});
     const deps = {
-        ...f.deps, ...await load('lib/server/channel-artwork.ts'),
+        ...f.deps, ...await load('lib/server/channel-artwork.ts'), ...await load('lib/server/channel-artwork-mutations.ts'), actorUserId:()=> 'fixture-artwork-owner',
         apiError: (error, message, status = 400) => Response.json({ error, message }, { status }),
         requireBrandChannel: async () => ({
             channel: { id: f.channelId, slug: 'new-manufacturer', name: 'New Manufacturer', role: 'owner' },
@@ -330,6 +332,7 @@ async function artworkRoutes(f) {
         upload: () => {
             const form = new FormData();
             form.set('slot', 'channel_hero'); form.set('altText', 'Replacement private hero');
+            form.set('expectedVersion', String(f.raw.prepare("SELECT version FROM channel_artwork_assets WHERE channel_id=? AND slot='channel_hero'").get(f.channelId)?.version ?? 0));
             form.set('file', new File([bytes], 'neutral-hero.png', { type: 'image/png' }));
             return uploads.POST(new Request('https://fixture.test/upload', { method: 'POST', body: form }), context);
         },
@@ -419,4 +422,53 @@ test('failed owner review rolls back slot revocation with its audit', async t =>
     assert.equal(f.raw.prepare("SELECT status FROM channel_artwork_assets WHERE id='art-channel_hero'").get().status, 'pending_review');
     assert.equal(f.raw.prepare('SELECT COUNT(*) AS n FROM channel_artwork_revocations').get().n, 0);
     assert.equal((await f.helpers.getPublishedBrandArtwork('new-manufacturer', 'channel_hero')).storageKey, 'private/channel_hero');
+});
+
+test('Creator profile drafts require a separately verified identity and exact approved artwork before public projection',async()=>{
+ const f=await fixture(undefined,{channelKind:'creator'});try{
+  await f.save(0,{description:'Creator public introduction.',officialContactUrl:'',recipients:[]});
+  assert.equal(await f.helpers.getPublishedBrandProfile(f.channelId,'creator'),null);
+  await assert.rejects(f.review(1),error=>error.code==='PROFILE_IDENTITY_APPROVAL_REQUIRED');
+  assert.equal(f.raw.prepare('SELECT verification_status FROM channels WHERE id=?').get(f.channelId).verification_status,'pending');
+  f.raw.prepare("UPDATE channels SET verification_status='verified' WHERE id=?").run(f.channelId);
+  await assert.rejects(f.review(1),error=>error.code==='PROFILE_APPROVAL_REQUIRED');
+  for(const slot of ['logo_on_light','channel_hero','channel_hero_mobile'])f.artwork(slot);
+  await f.review(1);
+  const creator=await f.helpers.getPublishedBrandProfile(f.channelId,'creator');
+  assert.equal(creator.description,'Creator public introduction.');assert.equal(creator.channelPath,'/creators/'+f.channelId);
+  assert.ok(creator.hero.image.startsWith('/api/v1/creator-artwork/'));
+  assert.equal(await f.helpers.getPublishedBrandProfile(f.channelId),null,'Creator never enters Brand projection');
+  await f.save(2,{description:'New private draft.',officialContactUrl:'',recipients:[]});
+  assert.equal((await f.helpers.getPublishedBrandProfile(f.channelId,'creator')).description,'Creator public introduction.');
+  await f.review(3,'withdraw');assert.equal(await f.helpers.getPublishedBrandProfile(f.channelId,'creator'),null);
+ }finally{f.close();}
+});
+test('Creator publication rechecks identity verification and owner membership at transaction entry',async()=>{
+ for(const scenario of ['identity','owner']){
+  const f=await fixture(undefined,{channelKind:'creator'});try{
+   await f.save(0);for(const slot of ['logo_on_light','channel_hero','channel_hero_mobile'])f.artwork(slot);
+   f.raw.prepare("UPDATE channels SET verification_status='verified' WHERE id=?").run(f.channelId);
+   f.setRace(()=>scenario==='identity'?f.raw.prepare("UPDATE channels SET verification_status='pending' WHERE id=?").run(f.channelId):f.raw.exec("UPDATE organization_memberships SET status='revoked' WHERE id='creator-owner'"));
+   await assert.rejects(f.review(1),error=>error.code==='PROFILE_VERSION_CONFLICT');
+   assert.equal(await f.helpers.getPublishedBrandProfile(f.channelId,'creator'),null);
+   assert.equal(f.raw.prepare("SELECT count(*) n FROM channel_audit_events WHERE action='channel_public_profile.published'").get().n,0);
+   assert.equal(f.raw.prepare("SELECT count(*) n FROM channel_relationship_disclosures WHERE channel_id=?").get(f.channelId).n,0);
+  }finally{f.close();}
+ }
+});
+test('Creator contact defaults do not relax Brand validation or enable Brand customer-video fields',async()=>{
+ const f=await fixture(undefined,{channelKind:'creator'});try{
+  assert.deepEqual(f.helpers.validateBrandProfileDraft({description:'A Creator introduction.'},'creator'),{description:'A Creator introduction.',officialContactUrl:'',recipients:[]});
+  assert.throws(()=>f.helpers.validateBrandProfileDraft({description:'A Brand introduction.'}));
+  assert.throws(()=>f.helpers.validateBrandProfileDraft({description:'A Creator introduction.',userExperienceVideoIds:['foreign']},'creator'),error=>error.code==='PROFILE_EXPERIENCES_INVALID');
+  assert.throws(()=>f.helpers.validateBrandProfileDraft({description:'A Creator introduction.'},'administrator'),error=>error.code==='PROFILE_KIND_INVALID');
+ }finally{f.close();}
+});
+test('suspending a Creator workspace during draft save prevents the draft and its audit',async()=>{
+ const f=await fixture(undefined,{channelKind:'creator'});try{
+  f.setRace(()=>f.raw.prepare("UPDATE channel_studio_workspaces SET status='suspended',version=version+1 WHERE channel_id=?").run(f.channelId));
+  await assert.rejects(f.save(0),error=>error.code==='PROFILE_VERSION_CONFLICT');
+  assert.equal(f.raw.prepare('SELECT count(*) n FROM channel_public_profiles WHERE channel_id=?').get(f.channelId).n,0);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM channel_audit_events WHERE action='channel_public_profile.saved'").get().n,0);
+ }finally{f.close();}
 });

@@ -1,0 +1,32 @@
+{
+  "recordedAt": "2026-10-08T03:45:09.247628+00:00",
+  "scope": "Isolated VPS integration; no production deployment or data migration",
+  "sourceBase": "c00d861f0ae8b295cc35c4a98602aa765981f7eb",
+  "typecheck": "pass",
+  "lint": "pass",
+  "build": "pass",
+  "tests": {
+    "total": 1287,
+    "passed": 1277,
+    "skipped": 10,
+    "failed": 0
+  },
+  "migrationsRegistered": [
+    "0050_media_original_receipts",
+    "0051_brand_capabilities"
+  ],
+  "creator0052": "Unfinished lane; not included",
+  "subscription0053": "Unfinished lane; not included",
+  "logs": {
+    "combined": {
+      "path": "combined-verify.log.gz",
+      "sha256": "b9ad2f1c1b61dd7541c90d9b8719785ccdb79b4e82ee955d24216f0586494132",
+      "uncompressedSha256": "126ae622f69760c857cd767bc55ecbc27c136cd7ae6f7290a74cc7eabc5874b8"
+    },
+    "migration": {
+      "path": "migration-rehearsal.json",
+      "sha256": "39f8944c52f9c7735d5c01430bb9396bffab3439d14d4be53d6687dd602f930b"
+    }
+  },
+  "productionChanged": false
+}

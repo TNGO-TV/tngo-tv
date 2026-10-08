@@ -1,0 +1,19 @@
+test_canonical_cross_language_fingerprints (__main__.GuardTests.test_canonical_cross_language_fingerprints) ... ok
+test_conflicting_operation_never_repeats (__main__.GuardTests.test_conflicting_operation_never_repeats) ... ok
+test_draft_payment_also_blocks_delivery_change (__main__.GuardTests.test_draft_payment_also_blocks_delivery_change) ... ok
+test_exact_payload_rejects_unknown_keys_types_and_scope (__main__.GuardTests.test_exact_payload_rejects_unknown_keys_types_and_scope) ... ok
+test_marker_scope_and_operation_reference (__main__.GuardTests.test_marker_scope_and_operation_reference) ... ok
+test_non_admin_rejected (__main__.GuardTests.test_non_admin_rejected) ... ok
+test_payment_under_lock_rejected (__main__.GuardTests.test_payment_under_lock_rejected) ... ok
+test_post_button_rejection_rolls_back_all_changes (__main__.GuardTests.test_post_button_rejection_rolls_back_all_changes) ... ok
+test_rate_changed_native_update_is_rolled_back (__main__.GuardTests.test_rate_changed_native_update_is_rolled_back) ... ok
+test_reselection_native_rollback_preserves_prior_receipt (__main__.GuardTests.test_reselection_native_rollback_preserves_prior_receipt) ... ok
+test_reselection_preserves_previous_receipt_and_rejects_old_replay (__main__.GuardTests.test_reselection_preserves_previous_receipt_and_rejects_old_replay) ... ok
+test_reselection_requires_exact_latest_receipt (__main__.GuardTests.test_reselection_requires_exact_latest_receipt) ... ok
+test_same_second_order_and_address_fingerprints (__main__.GuardTests.test_same_second_order_and_address_fingerprints) ... ok
+test_success_and_exact_replay (__main__.GuardTests.test_success_and_exact_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.006s
+
+OK

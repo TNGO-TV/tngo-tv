@@ -1,0 +1,724 @@
+TAP version 13
+# Subtest: profile conflict retains local edits and requires explicit refresh before another save
+ok 1 - profile conflict retains local edits and requires explicit refresh before another save
+  ---
+  duration_ms: 141.034312
+  type: 'test'
+  ...
+# Subtest: viewer has no owner controls; shared required artwork and saved review gate publishing
+ok 2 - viewer has no owner controls; shared required artwork and saved review gate publishing
+  ---
+  duration_ms: 149.541049
+  type: 'test'
+  ...
+# Subtest: duplicate contact routes are rejected locally without a request
+ok 3 - duplicate contact routes are rejected locally without a request
+  ---
+  duration_ms: 159.404332
+  type: 'test'
+  ...
+# Subtest: non-JSON server failure keeps draft and offers a usable error
+ok 4 - non-JSON server failure keeps draft and offers a usable error
+  ---
+  duration_ms: 27.981492
+  type: 'test'
+  ...
+# (node:917142) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: new brand publishes approved exact assets, keeps later profile drafts private, and withdraws
+ok 5 - new brand publishes approved exact assets, keeps later profile drafts private, and withdraws
+  ---
+  duration_ms: 482.366249
+  type: 'test'
+  ...
+# Subtest: stale publication is rejected and asset changes revoke exact public projection
+ok 6 - stale publication is rejected and asset changes revoke exact public projection
+  ---
+  duration_ms: 348.538611
+  type: 'test'
+  ...
+# Subtest: publication race rolls back new disclosure, channel activation and audit
+ok 7 - publication race rolls back new disclosure, channel activation and audit
+  ---
+  duration_ms: 432.348335
+  type: 'test'
+  ...
+# Subtest: safe input and draft CAS reject invalid URLs, duplicate routes and stale writers
+ok 8 - safe input and draft CAS reject invalid URLs, duplicate routes and stale writers
+  ---
+  duration_ms: 241.594071
+  type: 'test'
+  ...
+# Subtest: founding brand never falls back to old static presentation after withdrawal
+ok 9 - founding brand never falls back to old static presentation after withdrawal
+  ---
+  duration_ms: 399.210357
+  type: 'test'
+  ...
+# Subtest: asset readiness race cannot commit profile approval or its new disclosure
+ok 10 - asset readiness race cannot commit profile approval or its new disclosure
+  ---
+  duration_ms: 319.803467
+  type: 'test'
+  ...
+# Subtest: thirty approved profiles use a bounded directory query count
+ok 11 - thirty approved profiles use a bounded directory query count
+  ---
+  duration_ms: 236.830455
+  type: 'test'
+  ...
+# Subtest: explicit owner disclosure edits append versions and suspended workspaces fail closed
+ok 12 - explicit owner disclosure edits append versions and suspended workspaces fail closed
+  ---
+  duration_ms: 114.933406
+  type: 'test'
+  ...
+# Subtest: profile HTTP routes require scoped editor or same-origin owner authorization before writes
+ok 13 - profile HTTP routes require scoped editor or same-origin owner authorization before writes
+  ---
+  duration_ms: 206.683066
+  type: 'test'
+  ...
+# Subtest: anonymous artwork delivers only approved snapshot bytes and never exposes private storage keys
+ok 14 - anonymous artwork delivers only approved snapshot bytes and never exposes private storage keys
+  ---
+  duration_ms: 353.199785
+  type: 'test'
+  ...
+# Subtest: artwork approval identity cannot be redirected to different bytes
+ok 15 - artwork approval identity cannot be redirected to different bytes
+  ---
+  duration_ms: 182.910908
+  type: 'test'
+  ...
+# Subtest: profile updates and customer stories stay bounded and destinations reject executable URLs
+ok 16 - profile updates and customer stories stay bounded and destinations reject executable URLs
+  ---
+  duration_ms: 219.135417
+  type: 'test'
+  ...
+# Subtest: customer stories and updates persist privately until profile review
+ok 17 - customer stories and updates persist privately until profile review
+  ---
+  duration_ms: 289.216447
+  type: 'test'
+  ...
+# Subtest: real replacement upload and approval preserve live artwork until explicit profile publication
+ok 18 - real replacement upload and approval preserve live artwork until explicit profile publication
+  ---
+  duration_ms: 417.232245
+  type: 'test'
+  ...
+# Subtest: hiding a replacement revokes live revisions; reapproval cannot revive an old snapshot
+ok 19 - hiding a replacement revokes live revisions; reapproval cannot revive an old snapshot
+  ---
+  duration_ms: 503.689669
+  type: 'test'
+  ...
+# Subtest: historical live bytes remain immutable and readiness failures still remove the profile
+ok 20 - historical live bytes remain immutable and readiness failures still remove the profile
+  ---
+  duration_ms: 223.684782
+  type: 'test'
+  ...
+# Subtest: revision migration backfills only existing exact approvals and retains live profile
+ok 21 - revision migration backfills only existing exact approvals and retains live profile
+  ---
+  duration_ms: 122.633741
+  type: 'test'
+  ...
+# Subtest: failed owner review rolls back slot revocation with its audit
+ok 22 - failed owner review rolls back slot revocation with its audit
+  ---
+  duration_ms: 151.473585
+  type: 'test'
+  ...
+# Subtest: Creator profile drafts require a separately verified identity and exact approved artwork before public projection
+ok 23 - Creator profile drafts require a separately verified identity and exact approved artwork before public projection
+  ---
+  duration_ms: 108.325035
+  type: 'test'
+  ...
+# Subtest: Creator publication rechecks identity verification and owner membership at transaction entry
+ok 24 - Creator publication rechecks identity verification and owner membership at transaction entry
+  ---
+  duration_ms: 220.396911
+  type: 'test'
+  ...
+# Subtest: Creator contact defaults do not relax Brand validation or enable Brand customer-video fields
+ok 25 - Creator contact defaults do not relax Brand validation or enable Brand customer-video fields
+  ---
+  duration_ms: 95.227551
+  type: 'test'
+  ...
+# Subtest: suspending a Creator workspace during draft save prevents the draft and its audit
+ok 26 - suspending a Creator workspace during draft save prevents the draft and its audit
+  ---
+  duration_ms: 156.673403
+  type: 'test'
+  ...
+# (node:917143) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Business public DTO explicitly excludes private recipients, source keys and unverified status badges
+ok 27 - Business public DTO explicitly excludes private recipients, source keys and unverified status badges
+  ---
+  duration_ms: 72.653338
+  type: 'test'
+  ...
+# Subtest: unknown and unpublished Business identities have no public projection
+ok 28 - unknown and unpublished Business identities have no public projection
+  ---
+  duration_ms: 10.870505
+  type: 'test'
+  ...
+# Subtest: Business wrapper fixes kind on private save, owner review and public artwork calls
+ok 29 - Business wrapper fixes kind on private save, owner review and public artwork calls
+  ---
+  duration_ms: 44.008124
+  type: 'test'
+  ...
+# Subtest: Business HTTP routes enforce scoped editor and same-origin owner checks before reading or writing
+ok 30 - Business HTTP routes enforce scoped editor and same-origin owner checks before reading or writing
+  ---
+  duration_ms: 38.171065
+  type: 'test'
+  ...
+# Subtest: Business artwork serves only projected exact approved bytes and keeps storage keys private
+ok 31 - Business artwork serves only projected exact approved bytes and keeps storage keys private
+  ---
+  duration_ms: 15.072019
+  type: 'test'
+  ...
+# (node:917149) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Business workflow persists services, explicitly reviews identity and publishes only the exact approved snapshot
+ok 32 - Business workflow persists services, explicitly reviews identity and publishes only the exact approved snapshot
+  ---
+  duration_ms: 609.336784
+  type: 'test'
+  ...
+# Subtest: Business service fields are bounded and cannot inject URLs, private metadata or Brand/Creator services
+ok 33 - Business service fields are bounded and cannot inject URLs, private metadata or Brand/Creator services
+  ---
+  duration_ms: 363.67954
+  type: 'test'
+  ...
+# Subtest: Business publication loses its entire transaction when owner, workspace or identity changes
+ok 34 - Business publication loses its entire transaction when owner, workspace or identity changes
+  ---
+  duration_ms: 439.489278
+  type: 'test'
+  ...
+# Subtest: Identity decisions reject stale revisions and cross-company scope and cannot fabricate audit evidence after revocation
+ok 35 - Identity decisions reject stale revisions and cross-company scope and cannot fabricate audit evidence after revocation
+  ---
+  duration_ms: 181.089133
+  type: 'test'
+  ...
+# Subtest: Identity audit failure atomically rolls back verification and never enables publication
+ok 36 - Identity audit failure atomically rolls back verification and never enables publication
+  ---
+  duration_ms: 197.212325
+  type: 'test'
+  ...
+# Subtest: Identity HTTP entry checks same-origin owner before reading untrusted review input
+ok 37 - Identity HTTP entry checks same-origin owner before reading untrusted review input
+  ---
+  duration_ms: 313.710856
+  type: 'test'
+  ...
+# Subtest: ignored Creator and Business identity audit rolls back verification and revocation completely
+    # Subtest: creator verify
+    ok 1 - creator verify
+      ---
+      duration_ms: 278.404841
+      type: 'test'
+      ...
+    # Subtest: creator revoke
+    ok 2 - creator revoke
+      ---
+      duration_ms: 438.516115
+      type: 'test'
+      ...
+    # Subtest: business verify
+    ok 3 - business verify
+      ---
+      duration_ms: 350.636067
+      type: 'test'
+      ...
+    # Subtest: business revoke
+    ok 4 - business revoke
+      ---
+      duration_ms: 288.037773
+      type: 'test'
+      ...
+    1..4
+ok 38 - ignored Creator and Business identity audit rolls back verification and revocation completely
+  ---
+  duration_ms: 1359.82694
+  type: 'test'
+  ...
+# Subtest: ignored Business publication audit rolls back publish and withdrawal including disclosures
+    # Subtest: publish
+    ok 1 - publish
+      ---
+      duration_ms: 263.249632
+      type: 'test'
+      ...
+    # Subtest: withdraw
+    ok 2 - withdraw
+      ---
+      duration_ms: 154.336585
+      type: 'test'
+      ...
+    1..2
+ok 39 - ignored Business publication audit rolls back publish and withdrawal including disclosures
+  ---
+  duration_ms: 417.989417
+  type: 'test'
+  ...
+# (node:917150) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: creator artwork upload is atomic when ignored-audit
+ok 40 - creator artwork upload is atomic when ignored-audit
+  ---
+  duration_ms: 1581.719227
+  type: 'test'
+  ...
+# Subtest: creator artwork upload is atomic when revoked-actor
+ok 41 - creator artwork upload is atomic when revoked-actor
+  ---
+  duration_ms: 881.995727
+  type: 'test'
+  ...
+# Subtest: creator artwork upload is atomic when inactive-workspace
+ok 42 - creator artwork upload is atomic when inactive-workspace
+  ---
+  duration_ms: 592.228988
+  type: 'test'
+  ...
+# Subtest: creator artwork review is atomic when ignored-audit
+ok 43 - creator artwork review is atomic when ignored-audit
+  ---
+  duration_ms: 848.598627
+  type: 'test'
+  ...
+# Subtest: creator artwork review is atomic when revoked-actor
+ok 44 - creator artwork review is atomic when revoked-actor
+  ---
+  duration_ms: 810.802774
+  type: 'test'
+  ...
+# Subtest: creator artwork review is atomic when inactive-workspace
+ok 45 - creator artwork review is atomic when inactive-workspace
+  ---
+  duration_ms: 396.047136
+  type: 'test'
+  ...
+# Subtest: business artwork upload is atomic when ignored-audit
+ok 46 - business artwork upload is atomic when ignored-audit
+  ---
+  duration_ms: 493.446725
+  type: 'test'
+  ...
+# Subtest: business artwork upload is atomic when revoked-actor
+ok 47 - business artwork upload is atomic when revoked-actor
+  ---
+  duration_ms: 535.905674
+  type: 'test'
+  ...
+# Subtest: business artwork upload is atomic when inactive-workspace
+ok 48 - business artwork upload is atomic when inactive-workspace
+  ---
+  duration_ms: 365.324226
+  type: 'test'
+  ...
+# Subtest: business artwork review is atomic when ignored-audit
+ok 49 - business artwork review is atomic when ignored-audit
+  ---
+  duration_ms: 367.898274
+  type: 'test'
+  ...
+# Subtest: business artwork review is atomic when revoked-actor
+ok 50 - business artwork review is atomic when revoked-actor
+  ---
+  duration_ms: 345.008539
+  type: 'test'
+  ...
+# Subtest: business artwork review is atomic when inactive-workspace
+ok 51 - business artwork review is atomic when inactive-workspace
+  ---
+  duration_ms: 308.79761
+  type: 'test'
+  ...
+# Subtest: artwork replacement preserves a concurrent winning revision instead of blind upsert
+ok 52 - artwork replacement preserves a concurrent winning revision instead of blind upsert
+  ---
+  duration_ms: 402.315797
+  type: 'test'
+  ...
+# Subtest: artwork upload needs an observed revision and exact pending retry stays idempotent
+ok 53 - artwork upload needs an observed revision and exact pending retry stays idempotent
+  ---
+  duration_ms: 308.341319
+  type: 'test'
+  ...
+# Subtest: brand artwork actual role boundaries preserve independent private custody and explicit review
+ok 54 - brand artwork actual role boundaries preserve independent private custody and explicit review
+  ---
+  duration_ms: 287.761032
+  type: 'test'
+  ...
+# Subtest: creator artwork actual role boundaries preserve independent private custody and explicit review
+ok 55 - creator artwork actual role boundaries preserve independent private custody and explicit review
+  ---
+  duration_ms: 312.753894
+  type: 'test'
+  ...
+# Subtest: business artwork actual role boundaries preserve independent private custody and explicit review
+ok 56 - business artwork actual role boundaries preserve independent private custody and explicit review
+  ---
+  duration_ms: 310.336415
+  type: 'test'
+  ...
+# Subtest: instructor artwork actual role boundaries preserve independent private custody and explicit review
+ok 57 - instructor artwork actual role boundaries preserve independent private custody and explicit review
+  ---
+  duration_ms: 274.349467
+  type: 'test'
+  ...
+# Subtest: exact pending artwork retry rechecks revoked stable identity without a fresh row or event
+ok 58 - exact pending artwork retry rechecks revoked stable identity without a fresh row or event
+  ---
+  duration_ms: 271.731879
+  type: 'test'
+  ...
+# Subtest: ignored replacement write rolls back new asset metadata and cannot produce an audit-only success
+ok 59 - ignored replacement write rolls back new asset metadata and cannot produce an audit-only success
+  ---
+  duration_ms: 286.610638
+  type: 'test'
+  ...
+# (node:917203) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every linked artwork download preserves the enforced upload canvas and centred composition guide
+ok 60 - every linked artwork download preserves the enforced upload canvas and centred composition guide
+  ---
+  duration_ms: 35.435836
+  type: 'test'
+  ...
+# Subtest: downloaded banner crop outlines show the centred cover geometry used by the shared page frames
+ok 61 - downloaded banner crop outlines show the centred cover geometry used by the shared page frames
+  ---
+  duration_ms: 7.018433
+  type: 'test'
+  ...
+# Subtest: banner downloads distinguish composition guides from visible crops and keep channel copy outside the image
+ok 62 - banner downloads distinguish composition guides from visible crops and keep channel copy outside the image
+  ---
+  duration_ms: 3.988263
+  type: 'test'
+  ...
+# (node:917215) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: brand actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 63 - brand actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 1569.635626
+  type: 'test'
+  ...
+# Subtest: creator actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 64 - creator actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 1156.754656
+  type: 'test'
+  ...
+# Subtest: business actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 65 - business actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 555.679088
+  type: 'test'
+  ...
+# Subtest: 0058 expands only active same-company Creator/Business workspaces and preserves unknown/inactive/tenant denials
+ok 66 - 0058 expands only active same-company Creator/Business workspaces and preserves unknown/inactive/tenant denials
+  ---
+  duration_ms: 650.795689
+  type: 'test'
+  ...
+# Subtest: 0024 to 0058 upgrade preserves existing Brand/Originals rows and independent publication guards
+ok 67 - 0024 to 0058 upgrade preserves existing Brand/Originals rows and independent publication guards
+  ---
+  duration_ms: 77.194923
+  type: 'test'
+  ...
+# Subtest: creator public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+ok 68 - creator public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+  ---
+  duration_ms: 353.618898
+  type: 'test'
+  ...
+# Subtest: business public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+ok 69 - business public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+  ---
+  duration_ms: 372.86896
+  type: 'test'
+  ...
+# Subtest: public social API rejects unknown, unsupported, cross-company, suspended and withdrawn profiles
+ok 70 - public social API rejects unknown, unsupported, cross-company, suspended and withdrawn profiles
+  ---
+  duration_ms: 418.863331
+  type: 'test'
+  ...
+# Subtest: submit social mutation rolls back completely on ignored-audit
+ok 71 - submit social mutation rolls back completely on ignored-audit
+  ---
+  duration_ms: 333.416431
+  type: 'test'
+  ...
+# Subtest: submit social mutation rolls back completely on revoked-actor
+ok 72 - submit social mutation rolls back completely on revoked-actor
+  ---
+  duration_ms: 366.114188
+  type: 'test'
+  ...
+# Subtest: submit social mutation rolls back completely on inactive-workspace
+ok 73 - submit social mutation rolls back completely on inactive-workspace
+  ---
+  duration_ms: 272.259841
+  type: 'test'
+  ...
+# Subtest: review social mutation rolls back completely on ignored-audit
+ok 74 - review social mutation rolls back completely on ignored-audit
+  ---
+  duration_ms: 259.026528
+  type: 'test'
+  ...
+# Subtest: review social mutation rolls back completely on revoked-actor
+ok 75 - review social mutation rolls back completely on revoked-actor
+  ---
+  duration_ms: 246.469777
+  type: 'test'
+  ...
+# Subtest: review social mutation rolls back completely on inactive-workspace
+ok 76 - review social mutation rolls back completely on inactive-workspace
+  ---
+  duration_ms: 351.949442
+  type: 'test'
+  ...
+# Subtest: social losing rebound-account race produces no additional durable row or audit
+ok 77 - social losing rebound-account race produces no additional durable row or audit
+  ---
+  duration_ms: 303.603323
+  type: 'test'
+  ...
+# Subtest: social losing demoted-member race produces no additional durable row or audit
+ok 78 - social losing demoted-member race produces no additional durable row or audit
+  ---
+  duration_ms: 288.688194
+  type: 'test'
+  ...
+# Subtest: social losing stale-review race produces no additional durable row or audit
+ok 79 - social losing stale-review race produces no additional durable row or audit
+  ---
+  duration_ms: 274.184618
+  type: 'test'
+  ...
+# Subtest: social losing same-timestamp-stale-review race produces no additional durable row or audit
+ok 80 - social losing same-timestamp-stale-review race produces no additional durable row or audit
+  ---
+  duration_ms: 279.658465
+  type: 'test'
+  ...
+# (node:917224) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: channel API separates a newer working draft from approved editorial and public projection
+ok 81 - channel API separates a newer working draft from approved editorial and public projection
+  ---
+  duration_ms: 736.63501
+  type: 'test'
+  ...
+# Subtest: missing or draft-only editorial never gains an approved version or public release
+ok 82 - missing or draft-only editorial never gains an approved version or public release
+  ---
+  duration_ms: 334.404834
+  type: 'test'
+  ...
+# Subtest: upload custody stays separate from provider processing receipts and channel scope
+ok 83 - upload custody stays separate from provider processing receipts and channel scope
+  ---
+  duration_ms: 215.948076
+  type: 'test'
+  ...
+# Subtest: channel authorization denies before any media queries
+ok 84 - channel authorization denies before any media queries
+  ---
+  duration_ms: 22.760974
+  type: 'test'
+  ...
+# (node:917289) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Creator public DTO explicitly excludes private recipients, source keys and unverified status badges
+ok 85 - Creator public DTO explicitly excludes private recipients, source keys and unverified status badges
+  ---
+  duration_ms: 36.67645
+  type: 'test'
+  ...
+# Subtest: unknown and unpublished Creator identities have no public projection
+ok 86 - unknown and unpublished Creator identities have no public projection
+  ---
+  duration_ms: 42.131058
+  type: 'test'
+  ...
+# Subtest: Creator wrapper fixes kind on private save, owner review and public artwork calls
+ok 87 - Creator wrapper fixes kind on private save, owner review and public artwork calls
+  ---
+  duration_ms: 77.515703
+  type: 'test'
+  ...
+# Subtest: Creator HTTP routes enforce scoped editor and same-origin owner checks before reading or writing
+ok 88 - Creator HTTP routes enforce scoped editor and same-origin owner checks before reading or writing
+  ---
+  duration_ms: 112.722639
+  type: 'test'
+  ...
+# Subtest: Creator artwork serves only projected exact approved bytes and keeps storage keys private
+ok 89 - Creator artwork serves only projected exact approved bytes and keeps storage keys private
+  ---
+  duration_ms: 17.364887
+  type: 'test'
+  ...
+# (node:917323) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: five-template hub resolves actual persisted roles and stable identities without granting authority
+ok 90 - five-template hub resolves actual persisted roles and stable identities without granting authority
+  ---
+  duration_ms: 1105.434828
+  type: 'test'
+  ...
+# Subtest: brand actual scoped profile routes save/reload/CAS and reject viewer/member/forged/revoked writes
+ok 91 - brand actual scoped profile routes save/reload/CAS and reject viewer/member/forged/revoked writes
+  ---
+  duration_ms: 517.561113
+  type: 'test'
+  ...
+# Subtest: creator actual scoped profile routes save/reload/CAS and reject viewer/member/forged/revoked writes
+ok 92 - creator actual scoped profile routes save/reload/CAS and reject viewer/member/forged/revoked writes
+  ---
+  duration_ms: 358.172242
+  type: 'test'
+  ...
+# Subtest: business actual scoped profile routes save/reload/CAS and reject viewer/member/forged/revoked writes
+ok 93 - business actual scoped profile routes save/reload/CAS and reject viewer/member/forged/revoked writes
+  ---
+  duration_ms: 301.132745
+  type: 'test'
+  ...
+# Subtest: Instructor actual course handlers preserve scoped private draft and reject replay conflicts, stale and revoked changes
+ok 94 - Instructor actual course handlers preserve scoped private draft and reject replay conflicts, stale and revoked changes
+  ---
+  duration_ms: 249.278765
+  type: 'test'
+  ...
+# Subtest: Personal actual account scope stays private across workspace roles, stale edits and account changes
+ok 95 - Personal actual account scope stays private across workspace roles, stale edits and account changes
+  ---
+  duration_ms: 259.659309
+  type: 'test'
+  ...
+# (node:917349) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: five immutable shared structures include four Brand sections and private Personal controls
+ok 96 - five immutable shared structures include four Brand sections and private Personal controls
+  ---
+  duration_ms: 1.005713
+  type: 'test'
+  ...
+# Subtest: ordinary account gets only its private profile, learning and enquiry controls
+ok 97 - ordinary account gets only its private profile, learning and enquiry controls
+  ---
+  duration_ms: 0.308261
+  type: 'test'
+  ...
+# Subtest: Brand and Creator memberships do not grant teaching or another channel's editing
+ok 98 - Brand and Creator memberships do not grant teaching or another channel's editing
+  ---
+  duration_ms: 0.315341
+  type: 'test'
+  ...
+# Subtest: instructor actions require Academy scope and viewers cannot start a course
+ok 99 - instructor actions require Academy scope and viewers cannot start a course
+  ---
+  duration_ms: 0.143041
+  type: 'test'
+  ...
+# Subtest: foreign organisation, invalid role and malformed slug are rejected without a permission fallback
+ok 100 - foreign organisation, invalid role and malformed slug are rejected without a permission fallback
+  ---
+  duration_ms: 0.16669
+  type: 'test'
+  ...
+# Subtest: server resolves both scopes with the authenticated stable subject, not an email-only grant
+ok 101 - server resolves both scopes with the authenticated stable subject, not an email-only grant
+  ---
+  duration_ms: 6.550362
+  type: 'test'
+  ...
+# Subtest: template sign-in return preserves the exact private route but does not allow sibling or external paths
+ok 102 - template sign-in return preserves the exact private route but does not allow sibling or external paths
+  ---
+  duration_ms: 11.526828
+  type: 'test'
+  ...
+# (node:917378) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Version 29 applies the fresh migration chain, replays safely, and installs every guarded table
+ok 103 - Version 29 applies the fresh migration chain, replays safely, and installs every guarded table
+  ---
+  duration_ms: 96.076365
+  type: 'test'
+  ...
+# Subtest: invitation activation is hashed, exact-email, single-use, channel-only, and cross-channel writes are rejected
+ok 104 - invitation activation is hashed, exact-email, single-use, channel-only, and cross-channel writes are rejected
+  ---
+  duration_ms: 60.486998
+  type: 'test'
+  ...
+# Subtest: sealed destination credentials and exact distribution decisions stay non-dispatching and immutable
+ok 105 - sealed destination credentials and exact distribution decisions stay non-dispatching and immutable
+  ---
+  duration_ms: 86.715134
+  type: 'test'
+  ...
+# Subtest: owner Studio and public profile boundaries stay separate from invited Brand Studio access
+ok 106 - owner Studio and public profile boundaries stay separate from invited Brand Studio access
+  ---
+  duration_ms: 1.220324
+  type: 'test'
+  ...
+# Subtest: secret envelopes, VOD-only YouTube OAuth, owner review, and manual live inputs never expose credentials
+ok 107 - secret envelopes, VOD-only YouTube OAuth, owner review, and manual live inputs never expose credentials
+  ---
+  duration_ms: 8.433428
+  type: 'test'
+  ...
+# Subtest: exact plan approval remains owner-screened, brand-admin-confirmed, and visibly not sent
+ok 108 - exact plan approval remains owner-screened, brand-admin-confirmed, and visibly not sent
+  ---
+  duration_ms: 2.023377
+  type: 'test'
+  ...
+# Subtest: the age gate remains usable on short screens and TNGO icon assets are wired
+ok 109 - the age gate remains usable on short screens and TNGO icon assets are wired
+  ---
+  duration_ms: 1.565025
+  type: 'test'
+  ...
+1..109
+# tests 115
+# suites 0
+# pass 115
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10486.577437

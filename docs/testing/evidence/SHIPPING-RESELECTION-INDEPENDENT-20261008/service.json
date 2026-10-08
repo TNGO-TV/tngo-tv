@@ -1,0 +1,29 @@
+{
+  "scope": "Actual shipping and checkout services, native adapter, migrated SQLite; synthetic native and payment ingress. No real Odoo/Postgres or provider execution.",
+  "results": [
+    {
+      "name": "Another account and stale account scope cannot reselect an applied order",
+      "passed": true
+    },
+    {
+      "name": "Three exact reviewed reselections preserve receipt history and strip authority from public state",
+      "passed": true
+    },
+    {
+      "name": "Native prior receipt substitution after options prevents confirmation before native mutation",
+      "passed": true
+    },
+    {
+      "name": "A lost reselection claim acknowledgement recovers only its audited revision",
+      "passed": true
+    },
+    {
+      "name": "Native payment inserted after reviewed rate blocks re-selection before guard mutation",
+      "passed": true
+    },
+    {
+      "name": "Competing checkout readiness loses to reselection without creating payment",
+      "passed": true
+    }
+  ]
+}

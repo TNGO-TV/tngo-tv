@@ -15,6 +15,8 @@ export type NativeAcademyOrderSource = {
   sourceSha256: string;
   createRequestSha256: string;
   amountMinor: number;
+  refundedMinor?: number;
+  refundEvidenceSha256?: string;
   currency: "USD";
   provider: "stripe";
   mode: "test";
@@ -50,6 +52,7 @@ export function canonicalNativeAcademyOrderSource(source: NativeSourceFields): s
     disputedAt: source.disputedAt,
     createdAt: source.createdAt,
     updatedAt: source.updatedAt,
+    ...(source.refundedMinor===undefined?{}:{refundedMinor:source.refundedMinor,refundEvidenceSha256:source.refundEvidenceSha256}),
   });
 }
 
@@ -67,6 +70,19 @@ const appliedProof = `
   AND julianday(e.received_at) IS NOT NULL
   AND julianday(e.processed_at) >= julianday(e.received_at)`;
 
+
+const academyRefundEvidenceQuery = `SELECT e.object_id AS refundId,e.payload_sha256 AS payloadSha256,a.payload_json AS payload
+ FROM academy_payment_events e LEFT JOIN audit_events a
+ ON a.id='audit_stripe_'||e.event_id AND a.organization_id=e.organization_id
+ AND a.entity_id=e.checkout_order_id AND a.entity_type='academy_checkout_order'
+ AND a.request_id='stripe:'||e.event_id AND a.actor_email='stripe:test'
+ AND a.action IN ('academy.checkout.partially_refunded','academy.checkout.refunded')
+ WHERE e.organization_id=o.organization_id AND e.checkout_order_id=o.id
+ AND e.provider='stripe' AND e.mode='test' AND e.livemode=0 AND e.status='applied' AND e.version=2
+ AND e.event_type IN ('refund.created','refund.updated')
+ AND e.outcome_code IN ('partial_refund_recorded','full_refund_revoked')
+ ORDER BY e.event_id LIMIT 1001`;
+
 export const NATIVE_ACADEMY_ORDER_SOURCE_QUERY = `SELECT
   o.id AS orderId, o.organization_id AS organizationId, o.course_id AS courseId,
   o.account_user_id AS accountUserId, o.version AS sourceVersion,
@@ -74,6 +90,11 @@ export const NATIVE_ACADEMY_ORDER_SOURCE_QUERY = `SELECT
   o.currency, o.provider, o.mode, o.status AS nativePaymentStatus,
   o.paid_at AS paidAt, o.refunded_at AS refundedAt, o.disputed_at AS disputedAt,
   o.created_at AS createdAt, o.updated_at AS updatedAt,
+  (SELECT count(*) FROM academy_payment_events e WHERE e.organization_id=o.organization_id AND e.checkout_order_id=o.id
+    AND e.provider='stripe' AND e.mode='test' AND e.livemode=0 AND e.status='applied' AND e.version=2
+    AND e.event_type IN ('refund.created','refund.updated') AND e.outcome_code='partial_refund_recorded') AS partialRefundCount,
+  (SELECT json_group_array(json_object('refundId',refundId,'payloadSha256',payloadSha256,'payload',payload))
+    FROM (${academyRefundEvidenceQuery})) AS refundEvidence,
   o.stripe_checkout_session_id AS sessionId, o.stripe_payment_intent_id AS paymentIntentId,
   EXISTS (SELECT 1 FROM academy_payment_events e WHERE ${appliedProof}
     AND e.event_type IN ('checkout.session.completed', 'checkout.session.async_payment_succeeded')
@@ -109,6 +130,31 @@ function timestamp(value: unknown): value is string {
 
 function millis(value: string): number {
   return Date.parse(value.replace(" ", "T").replace(/Z?$/, "Z"));
+}
+
+
+async function refundSourceFields(row:Record<string,unknown>):Promise<{refundedMinor?:number;refundEvidenceSha256?:string}|null>{
+  if(row.partialRefundCount===0)return {};
+  if(!Number.isSafeInteger(row.partialRefundCount)||Number(row.partialRefundCount)<1
+    ||typeof row.refundEvidence!=="string"||row.refundEvidence.length>1048576)return null;
+  let records:unknown;
+  try{records=JSON.parse(row.refundEvidence);}catch{return null;}
+  if(!Array.isArray(records)||records.length>1000||records.length<Number(row.partialRefundCount))return null;
+  const seen=new Set<string>();let refundedMinor=0;
+  for(const item of records){
+    if(!item||typeof item!=="object"||typeof item.payload!=="string"
+      ||typeof item.refundId!=="string"||!/^re_[A-Za-z0-9]+$/.test(item.refundId)||seen.has(item.refundId)
+      ||typeof item.payloadSha256!=="string"||!/^[a-f0-9]{64}$/.test(item.payloadSha256))return null;
+    let p;
+    try{p=JSON.parse(item.payload);}catch{return null;}
+    if(!p||typeof p!=="object"||Array.isArray(p)||p.refundId!==item.refundId
+      ||p.orderId!==row.orderId||p.courseId!==row.courseId||p.paymentIntentId!==row.paymentIntentId
+      ||p.currency!==row.currency||p.payloadSha256!==item.payloadSha256
+      ||!Number.isSafeInteger(p.amountMinor)||p.amountMinor<=0||p.amountMinor>Number(row.amountMinor)-refundedMinor)return null;
+    refundedMinor+=p.amountMinor;seen.add(item.refundId);
+  }
+  if(refundedMinor<=0||(row.nativePaymentStatus==="refunded"?refundedMinor!==row.amountMinor:refundedMinor>=Number(row.amountMinor)))return null;
+  return {refundedMinor,refundEvidenceSha256:await sha256Hex(row.refundEvidence)};
 }
 
 function validRow(row: Record<string, unknown>, orderId: string): boolean {
@@ -154,11 +200,12 @@ export function createCommittedAcademyOrderSource(options: { db: Pick<D1Database
       try {
         const row = await db.prepare(NATIVE_ACADEMY_ORDER_SOURCE_QUERY).bind(orderId).first<Record<string, unknown>>();
         if (!row || !validRow(row, orderId)) return null;
+        const refunds=await refundSourceFields(row);if(refunds===null)return null;
         const fields: NativeSourceFields = {
           schemaVersion: 1, organizationId: "org_tngo", companyId: 1, websiteId: 1,
           orderId, courseId: row.courseId as string, accountUserId: row.accountUserId as string,
           sourceVersion: row.sourceVersion as number, createRequestSha256: row.createRequestSha256 as string,
-          amountMinor: row.amountMinor as number, currency: "USD", provider: "stripe", mode: "test",
+          ...refunds,amountMinor: row.amountMinor as number, currency: "USD", provider: "stripe", mode: "test",
           nativePaymentStatus: row.nativePaymentStatus as NativeAcademyPaymentStatus,
           paidAt: new Date(millis(row.paidAt as string)).toISOString(),
           refundedAt: row.refundedAt === null ? null : new Date(millis(row.refundedAt as string)).toISOString(),

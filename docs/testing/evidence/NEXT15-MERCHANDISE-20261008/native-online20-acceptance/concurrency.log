@@ -1,0 +1,6 @@
+2026-10-08 13:14:11,876 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 13:14:11,876 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 13:14:12,186 1 WARNING tngo_online20_delivery_acceptance odoo.addons.mail.controllers.attachment: markdown2 is not installed, markdown will not be rendered
+2026-10-08 13:14:12,499 1 WARNING tngo_online20_delivery_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_delivery_online', defaulting to ''
+2026-10-08 13:14:12,508 1 WARNING tngo_online20_delivery_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_delivery_online', defaulting to ''
+TNGO_ONLINE20_CONCURRENCY={"afterCommit": {"competingRejected": true, "deliveryLines": 1, "originalReplay": true, "totalMinor": 5500}, "contenderError": {"message": "Cannot grab a lock on records", "type": "LockError"}, "first": {"applied": true, "mode": "test", "nativeOrderId": 4, "operationKey": "tngo:merchandise:shipping:merch_cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc:3"}, "firstBackend": 97, "secondBackend": 98}

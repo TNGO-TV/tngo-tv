@@ -1,0 +1,30 @@
+{
+  "parentSource": "ce66832024f5df93d9c7154a04a6550113dff3e6",
+  "files": {
+    "lib/server/merchandise-payment-proof.ts": "d7f089ea4571724309f9007e6e06f2dfe74bed5ffaeef43a8728b600fb2f0c76",
+    "lib/server/merchandise-commerce.ts": "60dbb327d357b8e9071bdde9fc48009d947b2d00708abdcdfaef51e84969bdf3",
+    "lib/server/odoo-merchandise-native.ts": "12465e553235c2071b085884f7a79695819012b2c8cf029a0cd0fcd4cf64e4a3",
+    "lib/domain/merchandise.ts": "49d4cf2707eae5d19ac3757fc25409d60f5b1ec68806d9b98c905914ff4cc275",
+    "app/shop/merchandise-client.tsx": "82705d2455967d06bf0e226402da969db09e04151397eecc7f39d6a68a2e3a5e",
+    "tests/merchandise-dispute.test.mjs": "9b090f1e27096189991cfd1a37da42d5ce5587022a2f73f50e0b979cb7f34aad",
+    "tests/merchandise-invoice.test.mjs": "0c50e2b68e0d556121cb60e222a905a8bf11339b0b9bb8ac9ee2c738e9e8960e",
+    "tests/merchandise-payment-proof.test.mjs": "1f549093600052c1addf998d3850aaec1b59736d3f8c7d7919464e8080f79180",
+    "tests/support/merchandise-fixture.mjs": "007ce0f9d258704749fea682f681ca72f4f22b04bea39a56c58f71f50e6b75e7",
+    "scripts/acceptance/merchandise-browser.mjs": "cd383b1365d3386e1de8507bb842dd7b72758c9043274e5bdec615b25e911094"
+  },
+  "checks": {
+    "focused": {
+      "passed": 88,
+      "failed": 0
+    },
+    "allMerchandise": {
+      "passed": 233,
+      "failed": 0
+    },
+    "browser": {
+      "passed": 8,
+      "failed": 0
+    },
+    "typecheck": "passed"
+  }
+}

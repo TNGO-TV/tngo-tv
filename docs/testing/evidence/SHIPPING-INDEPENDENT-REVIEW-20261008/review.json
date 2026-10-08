@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-10-08T11:13:25.171940+00:00",
+  "sourceRevision": "c9a6ca9b4aa07cffa7c62578e43a6e248034bcdc",
+  "sourceSha256": {
+    "lib/server/merchandise-shipping.ts": "6e224a3c9ac0293b3524b8291f0108a9a086f7431e069bf839534ad1c077cd80",
+    "app/shop/merchandise-client.tsx": "2220062573a70e4ab323317f1f1596c2ae9ec741d9c4bc95ed2732215f39be3e",
+    "integrations/odoo/addons/tngo_merchandise_delivery/models/delivery_guard.py": "22d23373747e5d4677c013f23a4974308b71d08980bdc3de7715936c413626c5"
+  },
+  "existingChecks": {
+    "shippingNodePassed": 27,
+    "nativePythonPassed": 10,
+    "existingBrowserJourneysPassed": 6
+  },
+  "independentNativeAdversarialPassed": 7,
+  "findings": [
+    {
+      "id": "shipping-outage-retry",
+      "status": "corrected candidate independently retested; root integration tracked separately",
+      "severity": "P2",
+      "failedFunctions": [
+        "MerchandiseOrderWorkspace initial GET recovery",
+        "MerchandiseOrderWorkspace update error/recovery-read failure"
+      ],
+      "reproduction": "Initial order GET503 or delivery_options POST503 followed by recovery GET503 leaves only a generic error and cart link; zero in-page retry/reload buttons. Private address clears.",
+      "evidence": [
+        "results.json",
+        "initial-outage.json",
+        "action-outage.json"
+      ]
+    },
+    {
+      "id": "shipping-rate-claim-adoption",
+      "status": "corrected candidate independently retested; root integration tracked separately",
+      "severity": "P2",
+      "failedFunctions": [
+        "createMerchandiseShipping.change normal success return"
+      ],
+      "reproduction": "A commits rate_pendingv2; B observes v2 and saves its different carrier as rate_readyv4; A normal post-batch read adopts B token/revision and overwrites it with A atv5. Both requests succeed, two wizard creates, no confirmation/payment.",
+      "correction": "Require exact current operation_token and version against this write before returning on normal success, matching existing acknowledgement-loss guard.",
+      "evidence": [
+        "rate-race.log",
+        "shipping-rate-race-review.mjs"
+      ]
+    }
+  ],
+  "limitations": [
+    "Native Python probes execute actual addon methods against explicit ORM-shaped records only; no real Odoo/PostgreSQL lock acceptance.",
+    "Browser/API/SQLite are actual source with synthetic verified identity, catalog and native transport.",
+    "Real payment-provider compatibility and Templates provider/refund/reselection corrections are outside this review.",
+    "No live account, provider, order, payment or dispatch changed."
+  ],
+  "independentReceiptAdversarialPassed": 6,
+  "after": {
+    "recordedAtUtc": "2026-10-08T11:20:01.397207+00:00",
+    "candidateCheckout": "/srv/ammosync/workspaces/tngo-next15-templates-20261008",
+    "candidateHead": "197450ba235bcd956b33bd9f0f16f0501e9ff9f8",
+    "candidateSourceHadUncommittedCorrections": true,
+    "sourceSha256": {
+      "lib/server/merchandise-shipping.ts": "5808878d0b3332f80cd228cb20a91bda2f53b7990bf33a8e15e5257c1600eddb",
+      "lib/server/merchandise-commerce.ts": "d00767330286fb2c9931054e3359a6f885b22cb8c9119c3c47e574de166f5592",
+      "lib/server/odoo-merchandise-native.ts": "8744f7329264336ec2174fcafe7e64eeea7314d7016d0d0230f215ac7aff2ab4",
+      "app/shop/merchandise-client.tsx": "39bed46569ce40c6c1dec513eade9d306bf7d688bd7cd92cb4823eae7ef43b42",
+      "integrations/odoo/addons/tngo_merchandise_delivery/models/delivery_guard.py": "22d23373747e5d4677c013f23a4974308b71d08980bdc3de7715936c413626c5"
+    },
+    "unchangedBrowserScenariosPassed": 8,
+    "keyboardBrowserScenariosPassedByWidth": {
+      "390": 8,
+      "1440": 8
+    },
+    "receiptAdversarialPassed": 6,
+    "rateRace": {
+      "result": "losing request rejects DELIVERY_CHANGED",
+      "winnerVersion": 4,
+      "winnerCarrier": "Fixture second delivery",
+      "wizardCreates": 1,
+      "nativeConfirmationCalls": 0
+    },
+    "remainingReproducedFailures": [],
+    "implementationEditedByReviewer": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "recordedAt": "2026-10-08T09:31:10.981766+00:00",
+  "sourceBase": "a50f18dae13e02df7fb48c17bdeea80ecda5c5b7",
+  "featureCommit": "c346b1108449b9e10e29b2aaed4c3a6d3eba0d72",
+  "browserJourneys": 8,
+  "viewports": [
+    390,
+    1440
+  ],
+  "lint": "pass, zero errors",
+  "visualInspection": "Both actual page renders inspected: approved dark palette, two mobile/four desktop columns, visible keyboard focus, no horizontal overflow. Artwork is clearly labeled synthetic.",
+  "scope": "Actual page, components, API, publication/custody/profile services and migrated SQLite. Synthetic identity, provider capability and approved artwork; no external traffic. This is not live provider decoding or deployed routing acceptance.",
+  "sourceHashes": {
+    "scripts/acceptance/flares-browser.mjs": "0ae7c27f2121dccb17dd3b59a56a9dc9bfcd3a43cae2483399f80ce4b56fb17d",
+    "tests/helpers/flares-acceptance-fixture.mjs": "f412c3cb694a35f98eb861a47979bdbd0d45622b9f54792c5a849b758df0bf9d",
+    "lib/server/public-flares.ts": "e2b69d2f5cc8ced6eb2fc62961ee89fc3c80604e655156755559ca8f48807d9a",
+    "lib/server/public-creator-film.ts": "c138789a4921b191805da8c13e3add7b3cba5e0692b73445c9f5de3bdf80ee14",
+    "lib/server/public-watch-film.ts": "fe5afcd143e822aced4348b4822faebe6ea8478aa646d64fe33a876b994c40b8",
+    "app/api/v1/short-form-videos/route.ts": "bab88f26415f75ed654f1a197ebc35c5aec6cc17e48e0b7246aad717862801a7",
+    "app/watch/short-form/page.tsx": "ddbdd1d9be6b485d4f99ebd0223ed80a904e789752e6c31650cec4ff2c5b6eed"
+  }
+}

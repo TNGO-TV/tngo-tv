@@ -7,6 +7,7 @@ import ts from "typescript";
 const read = (relative) => readFile(new URL(`../${relative}`, import.meta.url), "utf8");
 const streamPipelineSource = await read("lib/client/stream-upload-pipeline.ts");
 const runnableStreamPipeline = streamPipelineSource
+  .replace('import { retainOriginal } from "./original-upload-pipeline";', 'const retainOriginal = async () => ({originalId:"original_00000000-0000-0000-0000-000000000001",clientFingerprintSha256:"d".repeat(64)});')
   .replace(
     'import { Upload } from "tus-js-client";',
     "class Upload { constructor() { throw new Error('TUS should be injected in this test'); } }",
@@ -439,7 +440,8 @@ test("brand upload route keeps Cloudflare processing private and webhook-driven"
     read("lib/server/stream-state.ts"),
   ]);
   assert.match(route, /requireBrandChannel\(request, slug, "brand_editor", \{ sameOrigin: true \}\)/);
-  assert.match(route, /createDirectStreamUpload/);
+  assert.match(route, /requireOriginalReceipt/);
+  assert.match(route, /submitOriginalToStream/);
   assert.match(route, /'included_private', 'draft_only', 0, 0/);
   assert.match(route, /automaticPublish: false/);
   assert.match(route, /automaticSyndication: false/);

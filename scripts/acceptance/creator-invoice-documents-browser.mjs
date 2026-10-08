@@ -15,7 +15,7 @@ const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE||"playwright");
 const browser=await chromium.launch({headless:true,executablePath:process.env.TNGO_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-dev-shm-usage"]}),checks=[];
 try{for(const width of [390,1440]){
  const cleanups=[],f=await creatorDocumentFixture({after:fn=>cleanups.push(fn),mock}),context=await browser.newContext({viewport:{width,height:1000},acceptDownloads:true}),page=await context.newPage();
- let identity=f.user,failHistory=false,hold=false,release,held,downloads=0;const errors=[];
+ let identity=f.user,failHistory=false,malformedHistory=null,hold=false,release,held,downloads=0;const errors=[];
  page.on("download",()=>downloads++);page.on("pageerror",error=>errors.push(error.message));
  await context.route("**/*",async route=>{
   const request=route.request(),url=new URL(request.url());if(url.origin!=="http://127.0.0.1:5200")return route.abort();
@@ -23,6 +23,7 @@ try{for(const width of [390,1440]){
   if(["/fixture.js","/fixture.css"].includes(url.pathname))return route.fulfill({contentType:url.pathname.endsWith(".js")?"text/javascript":"text/css",body:await readFile(resolve(output,url.pathname.slice(1)))});
   if(url.pathname.startsWith("/studio/portal/"))return route.fulfill({body:await readFile(resolve(root,"public"+url.pathname))});
   if(url.pathname==="/api/account/invoices"){
+   if(malformedHistory!==null){const body=JSON.stringify(malformedHistory);malformedHistory=null;return route.fulfill({status:200,contentType:"application/json",body});}
    if(failHistory){failHistory=false;return route.fulfill({status:503,contentType:"application/json",body:'{"code":"INVOICE_HISTORY_UNAVAILABLE"}'});}
    const data=await f.as(identity,()=>f.deps.getCustomerNativeInvoiceHistory(f.db,identity.accountUserId));
    return route.fulfill({contentType:"application/json",body:JSON.stringify(data)});
@@ -45,12 +46,23 @@ try{for(const width of [390,1440]){
   f.invoice.invoice_pdf_report_id=false;
   await page.getByRole("button",{name:"Download invoice PDF",exact:true}).click();await page.getByRole("alert").waitFor();assert.equal(downloads,1);
   f.invoice.invoice_pdf_report_id=[901,"Invoice PDF"];
-  await page.getByRole("button",{name:"Refresh invoice records",exact:true}).click();await page.getByRole("button",{name:"Download invoice PDF",exact:true}).waitFor();
+  await page.getByRole("button",{name:"Refresh invoices",exact:true}).click();await page.getByRole("button",{name:"Download invoice PDF",exact:true}).waitFor();
   checks.push({width,name:"Missing native report returns no bytes; explicit refresh recovers",passed:true});
-  failHistory=true;await page.getByRole("button",{name:"Refresh invoice records",exact:true}).click();await page.getByRole("alert").waitFor();assert.equal(await page.getByText("TEST/2026/001",{exact:true}).count(),0);
-  await page.getByRole("button",{name:"Refresh invoice records",exact:true}).click();await page.getByText("TEST/2026/001",{exact:true}).waitFor();
+  failHistory=true;await page.getByRole("button",{name:"Refresh invoices",exact:true}).click();await page.getByRole("alert").waitFor();assert.equal(await page.getByText("TEST/2026/001",{exact:true}).count(),0);
+  await page.getByRole("button",{name:"Refresh invoices",exact:true}).click();await page.getByText("TEST/2026/001",{exact:true}).waitFor();
   await page.screenshot({path:resolve(output,"creator-invoice-"+width+".png"),fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   checks.push({width,name:"Read failure clears protected invoice state; responsive recovery has no overflow",passed:true});
+  const validHistory=await f.as(identity,()=>f.deps.getCustomerNativeInvoiceHistory(f.db,identity.accountUserId));
+  for(const invalid of [{},{...validHistory,records:[{invoiceId:"in_invalid",status:"observed",native:{}}]},
+   {...validHistory,records:[...validHistory.records,...validHistory.records]},
+   {...validHistory,records:validHistory.records.map(r=>({...r,native:{...r.native,totalMinor:"10000"}}))}]){
+   malformedHistory=invalid;await page.getByRole("button",{name:"Refresh invoices",exact:true}).click();
+   await page.getByRole("alert").waitFor();assert.equal(await page.getByText("TEST/2026/001",{exact:true}).count(),0);
+   assert.equal(await page.getByRole("button",{name:"Download invoice PDF",exact:true}).count(),0);
+   await page.getByRole("button",{name:"Refresh invoices",exact:true}).click();
+   await page.getByText("TEST/2026/001",{exact:true}).waitFor();
+  }
+  checks.push({width,name:"Malformed successful history responses clear private data without crashing and refresh recovers",passed:true});
   hold=true;const waiting=new Promise(resolve=>{held=resolve;});
   await page.getByRole("button",{name:"Download invoice PDF",exact:true}).click();await waiting;
   identity={...f.user,accountUserId:"clerk:user_otherdocument"};

@@ -1,4 +1,5 @@
 import { getD1 } from "../../../../../db";
+import { sha256Hex } from "../../../../../lib/server/crypto";
 import { validatePartnerMessageInput } from "../../../../../lib/domain/partner-messages";
 import {
   type OwnerPartnerMessageRow,
@@ -48,6 +49,9 @@ export async function PATCH(request: Request, context: RouteContext) {
   } catch {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return apiError("INVALID_JSON", "The request body must be a JSON object.");
+  }
   const expectedVersion = Number(payload.version);
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
     return apiError("VERSION_REQUIRED", "The current partner-message version is required.");
@@ -89,6 +93,10 @@ export async function PATCH(request: Request, context: RouteContext) {
   const validated = validatePartnerMessageInput(candidate);
   if (!validated.value) return apiError("INVALID_PARTNER_MESSAGE", validated.error);
   const input = validated.value;
+  const releaseReview = input.status === "active" || input.status === "scheduled";
+  if (releaseReview && payload.publicationConfirmed !== true) {
+    return apiError("PUBLICATION_REVIEW_REQUIRED", "Review the exact copy, artwork, destination, disclosure and rights before activating or scheduling this revision.");
+  }
 
   if (input.desktopAssetId) {
     const asset = await db
@@ -105,6 +113,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const now = new Date().toISOString();
   const nextVersion = expectedVersion + 1;
+  const reviewedContentSha256 = releaseReview ? await sha256Hex(JSON.stringify(input)) : null;
   const action = lifecycleAction(current.status, input.status);
   const archivedAt = input.status === "archived" ? now : null;
   const rid = requestId(request);
@@ -118,6 +127,11 @@ export async function PATCH(request: Request, context: RouteContext) {
           presentation_theme = ?, status = ?, starts_at = ?, ends_at = ?,
           version = ?, updated_by = ?, updated_at = ?, archived_at = ?
         WHERE id = ? AND organization_id = ? AND version = ? AND status != 'deleted'
+          AND EXISTS (
+            SELECT 1 FROM organization_memberships om
+            WHERE om.organization_id = partner_messages.organization_id AND om.user_email = ?
+              AND om.status = 'active' AND om.role IN ('owner', 'platform_owner')
+          )
       `)
       .bind(
         input.internalName,
@@ -143,6 +157,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         messageId,
         auth.organizationId,
         expectedVersion,
+        auth.actor,
       ),
     db
       .prepare(`
@@ -150,7 +165,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         SELECT ?, ?, ?, ?, 'partner_message', ?, ?, ?, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND updated_at = ?
         )
@@ -169,6 +184,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           destinationHost: input.destinationHost,
           assetId: input.desktopAssetId,
           version: nextVersion,
+          publicationReview: releaseReview ? { version: nextVersion, contentSha256: reviewedContentSha256, rightsConfirmed: true, disclosureConfirmed: true } : null,
         }),
         now,
         messageId,
@@ -182,7 +198,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           (id, organization_id, topic, aggregate_type, aggregate_id,
            payload_json, available_at, attempts, created_at)
         SELECT ?, ?, 'homepage.partner_message.changed', 'partner_message', ?, ?, ?, 0, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND updated_at = ?
         )
@@ -201,6 +217,8 @@ export async function PATCH(request: Request, context: RouteContext) {
       ),
   ]);
   if (Number(results[0].meta.changes ?? 0) !== 1) {
+    const currentAuth = await requireStudioOwner(request);
+    if (currentAuth.response) return currentAuth.response;
     return apiError(
       "VERSION_CONFLICT",
       "This partner message changed in another session. Reload before saving again.",
@@ -233,6 +251,9 @@ export async function DELETE(request: Request, context: RouteContext) {
   } catch {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return apiError("INVALID_JSON", "The request body must be a JSON object.");
+  }
   const expectedVersion = Number(payload.version);
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
     return apiError("VERSION_REQUIRED", "The current partner-message version is required.");
@@ -248,6 +269,11 @@ export async function DELETE(request: Request, context: RouteContext) {
         UPDATE partner_messages SET
           status = 'deleted', version = ?, updated_by = ?, updated_at = ?, deleted_at = ?
         WHERE id = ? AND organization_id = ? AND version = ? AND status != 'deleted'
+          AND EXISTS (
+            SELECT 1 FROM organization_memberships om
+            WHERE om.organization_id = partner_messages.organization_id AND om.user_email = ?
+              AND om.status = 'active' AND om.role IN ('owner', 'platform_owner')
+          )
       `)
       .bind(
         nextVersion,
@@ -257,6 +283,7 @@ export async function DELETE(request: Request, context: RouteContext) {
         messageId,
         auth.organizationId,
         expectedVersion,
+        auth.actor,
       ),
     db
       .prepare(`
@@ -264,7 +291,7 @@ export async function DELETE(request: Request, context: RouteContext) {
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         SELECT ?, ?, ?, 'partner_message.deleted', 'partner_message', ?, ?, ?, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND deleted_at = ?
         )
@@ -288,7 +315,7 @@ export async function DELETE(request: Request, context: RouteContext) {
           (id, organization_id, topic, aggregate_type, aggregate_id,
            payload_json, available_at, attempts, created_at)
         SELECT ?, ?, 'homepage.partner_message.changed', 'partner_message', ?, ?, ?, 0, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND deleted_at = ?
         )
@@ -307,6 +334,8 @@ export async function DELETE(request: Request, context: RouteContext) {
       ),
   ]);
   if (Number(results[0].meta.changes ?? 0) !== 1) {
+    const currentAuth = await requireStudioOwner(request);
+    if (currentAuth.response) return currentAuth.response;
     return apiError(
       "VERSION_CONFLICT",
       "This partner message changed or was already deleted. Reload before trying again.",

@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-10-08T10:54:54.783364+00:00",
+  "scope": "Independent synthetic review of actual Instructor page/component/endpoint, migrated SQLite and native calendar parser. Verified-session ingress and native records are fixtures. No real login, native provider activation, reservation, pricing decision or production mutation.",
+  "sourceSha256": {
+    "lib/server/instructor-availability.ts": "f75aed1f8cc567fb4467d830c6c77177552fa07042b90cf797f8b8077b9c0f04",
+    "lib/domain/instructor-availability.ts": "2c8c4665ff7750ef5cf147b2390d412faff9bed5d1471ffad8ebb7bd57e2de16",
+    "app/api/account/instructors/[slug]/availability/route.ts": "f2934c34b18389f276d01af8950c59041c92769135d7e15fcc5df38eac25b90b",
+    "app/instructors/[slug]/availability-panel.tsx": "48bad0d4df465aa9f7bfc80c2a7498dc96b7c55beaf9f6276d191087a6f5f2ed",
+    "app/instructors/[slug]/page.tsx": "402b9d39269ac51612db3c28649643578dc92826d82487771dcdf08505593a0a",
+    "app/instructors/[slug]/instructor.css": "70d840c7d00d420acd87795a14c0ba1b033c96b9cc713001a72b64e08afe6b00"
+  },
+  "canonicalTestResult": {
+    "files": [
+      "tests/instructor-availability.integration.test.mjs",
+      "tests/odoo-appointment-availability.test.mjs"
+    ],
+    "afterPass": 29,
+    "afterFail": 0,
+    "beforePass": 28,
+    "beforeFail": 0
+  },
+  "browser": {
+    "mobileBefore": {
+      "scope": "Actual Instructor page function and React panel, endpoint and native calendar parser, migrated SQLite. Synthetic verified-session ingress and native records/calendar. Courses/footer excluded. No provider activation, native booking mutation or real login.",
+      "results": [
+        {
+          "width": 390,
+          "name": "Actual Instructor page and keyboard availability check show only scoped times, no reservation or price",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "Timezone change clears stale slots and renders the exact UTC observation after daylight-saving change",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "An empty calendar remains distinct from an unconfigured offering",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "Native outage hides prior slots and retry recovers without exposing provider detail",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "Independent non-JSON 401 gateway response",
+          "alert": "Unexpected token '<', \"<html>Auth\"... is not valid JSON",
+          "signInLinks": 0,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 390,
+          "name": "Independent non-JSON 403 gateway response",
+          "alert": "Unexpected token '<', \"<html>Auth\"... is not valid JSON",
+          "signInLinks": 0,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 390,
+          "name": "Independent non-JSON 503 gateway response",
+          "alert": "Unexpected token '<', \"<html>Auth\"... is not valid JSON",
+          "signInLinks": 0,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 390,
+          "name": "Current controls lock during a request and a late old-account reply cannot restore prior availability",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "Signed-out session removes the protected availability controls",
+          "passed": true
+        }
+      ]
+    },
+    "desktopBefore": {
+      "scope": "Actual Instructor page function and React panel, endpoint and native calendar parser, migrated SQLite. Synthetic verified-session ingress and native records/calendar. Courses/footer excluded. No provider activation, native booking mutation or real login.",
+      "results": [
+        {
+          "width": 1440,
+          "name": "Actual Instructor page and keyboard availability check show only scoped times, no reservation or price",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "Timezone change clears stale slots and renders the exact UTC observation after daylight-saving change",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "An empty calendar remains distinct from an unconfigured offering",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "Native outage hides prior slots and retry recovers without exposing provider detail",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "Independent non-JSON 401 gateway response",
+          "alert": "Unexpected token '<', \"<html>Auth\"... is not valid JSON",
+          "signInLinks": 0,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 1440,
+          "name": "Independent non-JSON 403 gateway response",
+          "alert": "Unexpected token '<', \"<html>Auth\"... is not valid JSON",
+          "signInLinks": 0,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 1440,
+          "name": "Independent non-JSON 503 gateway response",
+          "alert": "Unexpected token '<', \"<html>Auth\"... is not valid JSON",
+          "signInLinks": 0,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 1440,
+          "name": "Current controls lock during a request and a late old-account reply cannot restore prior availability",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "Signed-out session removes the protected availability controls",
+          "passed": true
+        }
+      ]
+    },
+    "mobileAfter": {
+      "scope": "Actual Instructor page function and React panel, endpoint and native calendar parser, migrated SQLite. Synthetic verified-session ingress and native records/calendar. Courses/footer excluded. No provider activation, native booking mutation or real login.",
+      "results": [
+        {
+          "width": 390,
+          "name": "Actual Instructor page and keyboard availability check show only scoped times, no reservation or price",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "Timezone change clears stale slots and renders the exact UTC observation after daylight-saving change",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "An empty calendar remains distinct from an unconfigured offering",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "Native outage hides prior slots and retry recovers without exposing provider detail",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "Independent non-JSON 401 gateway response",
+          "alert": "Sign in again to check available times.",
+          "signInLinks": 1,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 390,
+          "name": "Independent non-JSON 403 gateway response",
+          "alert": "Sign in again to check available times.",
+          "signInLinks": 1,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 390,
+          "name": "Independent non-JSON 503 gateway response",
+          "alert": "Available times could not load. Please try again.",
+          "signInLinks": 0,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 390,
+          "name": "Current controls lock during a request and a late old-account reply cannot restore prior availability",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "name": "Signed-out session removes the protected availability controls",
+          "passed": true
+        }
+      ]
+    },
+    "desktopAfter": {
+      "scope": "Actual Instructor page function and React panel, endpoint and native calendar parser, migrated SQLite. Synthetic verified-session ingress and native records/calendar. Courses/footer excluded. No provider activation, native booking mutation or real login.",
+      "results": [
+        {
+          "width": 1440,
+          "name": "Actual Instructor page and keyboard availability check show only scoped times, no reservation or price",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "Timezone change clears stale slots and renders the exact UTC observation after daylight-saving change",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "An empty calendar remains distinct from an unconfigured offering",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "Native outage hides prior slots and retry recovers without exposing provider detail",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "Independent non-JSON 401 gateway response",
+          "alert": "Sign in again to check available times.",
+          "signInLinks": 1,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 1440,
+          "name": "Independent non-JSON 403 gateway response",
+          "alert": "Sign in again to check available times.",
+          "signInLinks": 1,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 1440,
+          "name": "Independent non-JSON 503 gateway response",
+          "alert": "Available times could not load. Please try again.",
+          "signInLinks": 0,
+          "slotCount": 0,
+          "buttonEnabled": true
+        },
+        {
+          "width": 1440,
+          "name": "Current controls lock during a request and a late old-account reply cannot restore prior availability",
+          "passed": true
+        },
+        {
+          "width": 1440,
+          "name": "Signed-out session removes the protected availability controls",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "dateBefore": {
+    "validDatesRejected": [
+      {
+        "date": "2027-09-05",
+        "zone": "America/Santiago"
+      },
+      {
+        "date": "2027-08-29",
+        "zone": "America/Santiago"
+      },
+      {
+        "date": "2027-04-30",
+        "zone": "Africa/Cairo"
+      },
+      {
+        "date": "2027-03-28",
+        "zone": "Asia/Beirut"
+      }
+    ],
+    "error": "That date is unavailable in this time zone. Choose another date.",
+    "exhaustedWindow": {
+      "date": "2026-10-01",
+      "zone": "UTC",
+      "now": "2026-10-07T23:59:30Z",
+      "startUtc": "2026-10-08T00:00:30.000Z",
+      "endUtc": "2026-10-08T00:00:00.000Z"
+    }
+  },
+  "dateAfter": [
+    {
+      "date": "2027-03-14",
+      "zone": "America/New_York",
+      "startUtc": "2027-03-14T05:00:00.000Z",
+      "endUtc": "2027-03-21T04:00:00.000Z",
+      "hours": 167
+    },
+    {
+      "date": "2026-11-01",
+      "zone": "America/New_York",
+      "startUtc": "2026-11-01T04:00:00.000Z",
+      "endUtc": "2026-11-08T05:00:00.000Z",
+      "hours": 169
+    },
+    {
+      "date": "2027-04-04",
+      "zone": "Australia/Lord_Howe",
+      "startUtc": "2027-04-03T13:00:00.000Z",
+      "endUtc": "2027-04-10T13:30:00.000Z",
+      "hours": 168.5
+    },
+    {
+      "date": "2026-10-25",
+      "zone": "Europe/London",
+      "startUtc": "2026-10-24T23:00:00.000Z",
+      "endUtc": "2026-11-01T00:00:00.000Z",
+      "hours": 169
+    },
+    {
+      "date": "2027-03-28",
+      "zone": "Europe/London",
+      "startUtc": "2027-03-28T00:00:00.000Z",
+      "endUtc": "2027-04-03T23:00:00.000Z",
+      "hours": 167
+    },
+    {
+      "date": "2026-11-01",
+      "zone": "Asia/Kathmandu",
+      "startUtc": "2026-10-31T18:15:00.000Z",
+      "endUtc": "2026-11-07T18:15:00.000Z",
+      "hours": 168
+    },
+    {
+      "date": "2026-11-01",
+      "zone": "Pacific/Chatham",
+      "startUtc": "2026-10-31T10:15:00.000Z",
+      "endUtc": "2026-11-07T10:15:00.000Z",
+      "hours": 168
+    },
+    {
+      "date": "2027-09-05",
+      "zone": "America/Santiago",
+      "startUtc": "2027-09-05T04:00:00.000Z",
+      "endUtc": "2027-09-12T03:00:00.000Z",
+      "hours": 167
+    },
+    {
+      "date": "2027-08-29",
+      "zone": "America/Santiago",
+      "startUtc": "2027-08-29T04:00:00.000Z",
+      "endUtc": "2027-09-05T04:00:00.000Z",
+      "hours": 168
+    },
+    {
+      "date": "2027-04-30",
+      "zone": "Africa/Cairo",
+      "startUtc": "2027-04-29T22:00:00.000Z",
+      "endUtc": "2027-05-06T21:00:00.000Z",
+      "hours": 167
+    },
+    {
+      "date": "2027-03-28",
+      "zone": "Asia/Beirut",
+      "startUtc": "2027-03-27T22:00:00.000Z",
+      "endUtc": "2027-04-03T21:00:00.000Z",
+      "hours": 167
+    },
+    {
+      "name": "last 30 seconds before selected window ends",
+      "rejected": true
+    },
+    {
+      "name": "entire skipped local date in Pacific Apia",
+      "rejected": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "availability-error-recovery",
+      "status": "corrected and independently retested",
+      "before": "Non-JSON401/403 skipped sign-in action and exposed parser/body fragments;503 exposed parser/body fragments.",
+      "after": "401/403 provide sign-in regardless of body; malformed503 is a fixed friendly error with retry."
+    },
+    {
+      "id": "availability-local-calendar-boundary",
+      "status": "corrected and independently retested",
+      "before": "A skipped local midnight rejected a real calendar date and windows ending on it; last30seconds generated reversed bounds.",
+      "after": "First actual local-day instant resolves valid DST boundary; no remaining future minute and entirely skipped dates reject."
+    }
+  ],
+  "remainingLimits": [
+    "Runtime composition is intentionally unconfigured until trusted provider/account/offering mapping is installed.",
+    "Synthetic component/page harness is not a real Clerk/Vinext/RSC navigation or live native-provider acceptance.",
+    "No claim of reservable capacity or approved pricing."
+  ]
+}

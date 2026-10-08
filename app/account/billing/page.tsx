@@ -24,7 +24,7 @@ export default async function BillingPage() {
     <section aria-labelledby="billing-orders"><h2 id="billing-orders">Course orders</h2>
       {billing.orders.length ? <ul>{billing.orders.map(order => <li key={order.orderId}>
         <div><h3>{order.title}</h3><p>{labels[order.status] ?? "Status unavailable"}</p><small>{order.createdAt}</small></div>
-        <div><strong>{money(order.amountMinor)}</strong><span>USD · test order</span><a href={order.statusHref}>View order →</a></div>
+        <div><strong>{money(order.amountMinor)}</strong><span>USD · test order</span>{order.refundedMinor !== null && order.refundedMinor > 0 && <span>{money(order.refundedMinor)} refunded</span>}<a href={order.statusHref}>View order →</a></div>
       </li>)}</ul> : <p>You have no course orders yet.</p>}
       {billing.hasMore && <p>Showing your latest 50 orders.</p>}
     </section>

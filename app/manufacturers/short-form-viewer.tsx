@@ -5,14 +5,14 @@ import { CourseVideo } from "../academy/course-video";
 import "./short-form.css";
 
 type QueueItem = { id: string; title: string; shortForm?: boolean; playbackStatus: string; watchPagePath?: string | null };
-type Props = { id: string; title: string; channelSlug: string; channelName: string; poster?: string };
+type Props = { id: string; title: string; channelSlug: string; channelName: string; poster?: string; playbackEndpoint?: string; captionsEndpoint?: string; catalogueEndpoint?: string; channelPath?: string };
 
-export function ShortFormViewer({ id, title, channelSlug, channelName, poster }: Props) {
+export function ShortFormViewer({ id, title, channelSlug, channelName, poster, playbackEndpoint, captionsEndpoint, catalogueEndpoint, channelPath }: Props) {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const touch = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    void fetch(`/api/v1/channels/${encodeURIComponent(channelSlug)}/official-media`, { cache: "no-store", signal: controller.signal })
+    void fetch(catalogueEndpoint ?? `/api/v1/channels/${encodeURIComponent(channelSlug)}/official-media`, { cache: "no-store", signal: controller.signal })
       .then(async response => {
         if (!response.ok) return;
         const data = await response.json() as { items?: QueueItem[] };
@@ -21,7 +21,7 @@ export function ShortFormViewer({ id, title, channelSlug, channelName, poster }:
         }
       }).catch(() => { /* The current video remains usable when discovery is unavailable. */ });
     return () => controller.abort();
-  }, [channelSlug]);
+  }, [channelSlug, catalogueEndpoint]);
   const index = queue.findIndex(item => item.id === id);
   const previous = index > 0 ? queue[index - 1] : undefined;
   const next = index >= 0 ? queue[index + 1] : undefined;
@@ -46,7 +46,7 @@ export function ShortFormViewer({ id, title, channelSlug, channelName, poster }:
       const end = event.changedTouches[0], dy = end.clientY - start.y, dx = end.clientX - start.x;
       if (Math.abs(dy) >= 70 && Math.abs(dy) > Math.abs(dx) * 1.5) navigate(dy < 0 ? next : previous);
     }} onTouchCancel={() => { touch.current = null; }}>
-      <CourseVideo key={id} title={title} poster={poster} aspectRatio="portrait" endpoint={`/api/v1/official-channel-media/${encodeURIComponent(id)}/playback`} />
+      <CourseVideo key={id} title={title} poster={poster} aspectRatio="portrait" endpoint={playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(id)}/playback`} captionsEndpoint={captionsEndpoint} />
     </div>
     <nav className="shortFormNavigation" aria-label="Short-form video navigation">
       <p>{index >= 0 ? `${index + 1} of ${queue.length}` : channelName}</p>
@@ -56,7 +56,7 @@ export function ShortFormViewer({ id, title, channelSlug, channelName, poster }:
       </div>
       {queue.length > 1 && <p>Swipe up or down on the video, or use these links. When a link is focused, ↑ and ↓ also move between videos.</p>}
       <a href="/watch/short-form">Explore short-form videos across brands →</a>
-      <a href={`/brands/${encodeURIComponent(channelSlug)}/library`}>All videos from {channelName} →</a>
+      <a href={channelPath ?? `/brands/${encodeURIComponent(channelSlug)}/library`}>All videos from {channelName} →</a>
     </nav>
   </section>;
 }
