@@ -16,7 +16,7 @@ export type OdooMerchandiseTransport={
  stripeAccountId?:string;
  stripeRead?:MerchandiseStripeRead;
  createTestCheckout?: (input:{nativeOrderId:number;partnerId:number;reference:string;totalMinor:number;currency:"USD";mode:"test";stripeAccountId:string;stripeCustomerId:string})=>Promise<{transactionId:number;url:string;expiresAt:string}>;
- /** Installed guarded Odoo addon only; no direct button_confirm fallback. */
+ /** Explicit accepted native transaction (Online action or separately installed addon); no direct button_confirm fallback. */
  confirmTestDelivery?: (input:NativeDeliveryConfirmation)=>Promise<unknown>;
  checkoutOrigins:readonly string[];
 };

@@ -18,11 +18,11 @@ Inside one native action transaction, order.lock_for_update executes first. The 
 
 An exact current receipt replays without applying twice. An explicit new selection must bind the exact prior operation key/digest. Prior entries are preserved in bounded history (100 entries). The JSON field is not tamper-proof against privileged native administrators. A concurrent native checkout implementation must use the same order lock and recheck its accepted delivery evidence; this candidate does not claim to guard an unrelated checkout writer.
 
-## Protected adapter still required
+## Protected adapter and remaining runtime integration
 
-The current deployed request handler has no native merchandise transport. The preserved JSON2 transport candidate must be reconciled with this fixed action and x_ field mapping before activation; it must not call the Python addon's absent method on Online.
+The current deployed request handler has no native merchandise transport. The protected source adapter is implemented in lib/server/odoo-online-merchandise-delivery.ts and its closed HTTP transport in lib/server/odoo-merchandise-json2.ts. They verify the exact external action/group identities, native model, source hash, unbound/private state and canonical snapshots; only an explicit server-owned descriptor allows fixed action dispatch and x_ aliases. The absent Python-addon endpoint is rejected. Complete receipt request/history hashes and identity are verified before private snapshots are discarded from the existing reconciliation DTO. No actual installed descriptor, key loader or runtime activation has been supplied.
 
-The accepted protected composition must:
+The source composition enforces the following contract; actual installed/native execution must still be accepted:
 1. Reuse existing exact account/customer/company/site binding and immutable local request identity.
 2. Read the exact native order/address snapshots through the closed merchandise reader; compare their hashes to the reviewed expected payload before action invocation.
 3. Resolve only the accepted installed action ID, verify its reviewed model/state/group/source revision, and send no automatic mutation retries.
