@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T22:28:59.997497+00:00",
+  "updatedAt": "2026-10-08T23:10:49.967840+00:00",
   "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -168,7 +168,7 @@
     },
     {
       "id": 3,
-      "title": "Complete Brand\u2019s four video sections and Premium 12+12 placements",
+      "title": "Complete Brand’s four video sections and Premium 12+12 placements",
       "owner": "Templates + Command",
       "closureCriteria": [
         "Preserve four approved primary video sections, pairing distinct Featured/Product collections within their approved section as needed.",
@@ -686,7 +686,7 @@
     },
     {
       "id": 10,
-      "title": "Implement Creator\u2019s$100 monthly subscription and invoices",
+      "title": "Implement Creator’s$100 monthly subscription and invoices",
       "owner": "Commerce",
       "closureCriteria": [
         "Creator subscription isUSD100/month in approved terms and account-isolated native subscription/invoice records.",
@@ -787,16 +787,16 @@
         "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
-      "currentIncrement": "Protected owner credit allocation/draft review runtime and HTTP workflow integrated; native post-apply accounting source proves each exact payment/credit/reconciliation and complete provider history. Atomic local finalizer records order, parent refund and paired completion evidence together. Expired checkout lease retry fixed with sandboxed browser regression. Historical composition and late-failure observer continue.",
-      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008; docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-SOURCES-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-RUNTIME-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json; docs/testing/evidence/COMMAND-CREDIT-TRANSPORT-20261008; docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json",
-      "checks": "Combined d015a16bf1c2786cdbd7f332c20b44b977d2c9cc: 3408 pass,1 expected Linux skip,0 fail; type/lint/build pass. Sandbox browser counts{'merchandise-sandboxed-20261008': 8, 'merchandise-shipping-sandboxed-20261008': 10, 'payment-browser-lease-green': 4}.19 atomic accounting tests pass with actualSQLite and explicitly substituted History/native proof boundaries; standalone native accounting reader has139 new checks.",
+      "currentIncrement": "Historical completed accounting, atomic finalization, owner UI/HTTP, exact saved-refund GET-only observation, durable dispute/failed/pending holds and server-derived explicit expired-lease recovery are integrated. Actual owner browser acceptance passed12; focused corrected composition50 and latest owner contract9 pass.",
+      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008; docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-SOURCES-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-RUNTIME-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json; docs/testing/evidence/COMMAND-CREDIT-TRANSPORT-20261008; docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json; docs/testing/evidence/COMMAND-COMPLETED-REFUNDS-20261008/STATUS.md",
+      "checks": "Latest full-green remains d015a16b:3408 pass,1 expected Linux skip,0 fail and types/lint/build pass. Later b38170e3 full run:3510 pass,3 shared-fixture duplicate-binding failures,1 expected skip; all source stages passed. Corrected focused50 pass; latest owner contract9 pass; extended actual React/protected-runtime/SQLite browser12 pass. Final canonical run and prepared actual D1 observer10 cases await shared-run release.",
       "status": "Reviewed checkout runtime and guarded native refund primitive integrated; original complete ecommerce acceptance remains open.",
-      "open": "Production historical/finalized capture, completed-refund late-failure observation and owner review UI integration continue. Configured tenant/provider runtime and complete customer acceptance remain unestablished; sandbox browser uses explicit synthetic identities, SDK and native/provider boundaries.",
+      "open": "Final combined verification of completed-history/observer/owner UI composition is queued after the shared QA slot. Actual D1 observer acceptance is prepared but unexecuted. Configured tenant/provider execution and complete customer acceptance remain unestablished; browser provider/native/accounting-source and Clerk boundaries are synthetic.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Command + Templates + Commerce + Media",
-        "gap": "Production historical/finalized capture, completed-refund late-failure observation and owner review UI integration continue. Configured tenant/provider runtime and complete customer acceptance remain unestablished; sandbox browser uses explicit synthetic identities, SDK and native/provider boundaries.",
-        "nextStep": "Integrate actual historical capture and guarded completed observation, owner review UI and full runtime/browser flow; preserve configured/live execution as separate evidence."
+        "gap": "Final combined verification of completed-history/observer/owner UI composition is queued after the shared QA slot. Actual D1 observer acceptance is prepared but unexecuted. Configured tenant/provider execution and complete customer acceptance remain unestablished; browser provider/native/accounting-source and Clerk boundaries are synthetic.",
+        "nextStep": "Run the prepared actual D1 observer cases and final capped canonical check, preserve native/provider deployment boundaries, then collect configured isolated tenant/customer evidence."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -863,10 +863,10 @@
     },
     {
       "id": 15,
-      "title": "Implement and test the agreed3\u20134-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests",
+      "title": "Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests",
       "owner": "Media + Command",
       "closureCriteria": [
-        "Official current evaluation of3\u20134 cloud-leading provider options includingMux, cost/encoding/storage/delivery/security/retention and operational tradeoffs.",
+        "Official current evaluation of3–4 cloud-leading provider options includingMux, cost/encoding/storage/delivery/security/retention and operational tradeoffs.",
         "Provider-neutral job/receipt/playback adapter with verified original prerequisite, failures/retries and owner-selected provider configuration; no new paid resources/accounts inferred.",
         "Measured playback/latency/error evidence in North America plus early Asia and other chosen markets, with honest distinction between fixture tests and real regional probes; migration/fallback/recovery verified."
       ],
@@ -903,5 +903,6 @@
   "technicalAcceptanceDefinition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
   "technicalTasksReopened": [],
   "technicalAcceptedCount": 8,
-  "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
+  "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md",
+  "latestIncrementEvidence": "docs/testing/evidence/COMMAND-COMPLETED-REFUNDS-20261008/STATUS.md"
 }

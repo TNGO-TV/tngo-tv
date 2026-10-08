@@ -86,7 +86,7 @@
     },
     {
       "id": 3,
-      "title": "Complete Brand\u2019s four video sections and Premium 12+12 placements",
+      "title": "Complete Brand’s four video sections and Premium 12+12 placements",
       "status": "accepted",
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
@@ -314,7 +314,7 @@
     },
     {
       "id": 10,
-      "title": "Implement Creator\u2019s$100 monthly subscription and invoices",
+      "title": "Implement Creator’s$100 monthly subscription and invoices",
       "status": "open",
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
@@ -368,8 +368,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Command + Templates + Commerce + Media",
-        "gap": "Production historical/finalized capture, completed-refund late-failure observation and owner review UI integration continue. Configured tenant/provider runtime and complete customer acceptance remain unestablished; sandbox browser uses explicit synthetic identities, SDK and native/provider boundaries.",
-        "nextStep": "Integrate actual historical capture and guarded completed observation, owner review UI and full runtime/browser flow; preserve configured/live execution as separate evidence."
+        "gap": "Final combined verification of completed-history/observer/owner UI composition is queued after the shared QA slot. Actual D1 observer acceptance is prepared but unexecuted. Configured tenant/provider execution and complete customer acceptance remain unestablished; browser provider/native/accounting-source and Clerk boundaries are synthetic.",
+        "nextStep": "Run the prepared actual D1 observer cases and final capped canonical check, preserve native/provider deployment boundaries, then collect configured isolated tenant/customer evidence."
       }
     },
     {
@@ -398,7 +398,7 @@
     },
     {
       "id": 15,
-      "title": "Implement and test the agreed3\u20134-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests",
+      "title": "Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests",
       "status": "open",
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
@@ -412,5 +412,6 @@
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
   "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json",
   "updatedAt": "2026-10-08T22:28:59.997497+00:00",
-  "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
+  "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md",
+  "latestIncrementEvidence": "docs/testing/evidence/COMMAND-COMPLETED-REFUNDS-20261008/STATUS.md"
 }
