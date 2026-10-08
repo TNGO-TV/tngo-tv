@@ -1,0 +1,16 @@
+{
+  "path": "/home/ammosync/.tngo-odoo/backups/commerce-payment-operations-20261008T200331Z/CHECKPOINT-RECEIPT.json",
+  "sha256": "b69cf947af77e12b6195056e88000866abe2504fb48af0f6c4943fb3524035bb",
+  "sourceHead": "2d9bed0998d62a383f669b787ae863ca66da0534",
+  "filesCompared": 2660,
+  "canonical": {
+    "types": "pass",
+    "lint": "pass",
+    "build": "pass",
+    "tests": 2748,
+    "pass": 2724,
+    "skip": 23,
+    "fail": 1,
+    "failure": "combined-beta-migrations: index 66 registration pending Command-owned metadata"
+  }
+}
