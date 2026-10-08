@@ -16,7 +16,7 @@
   "findings": [
     {
       "id": "shipping-outage-retry",
-      "status": "open - implementation owner notified",
+      "status": "corrected candidate independently retested; root integration tracked separately",
       "severity": "P2",
       "failedFunctions": [
         "MerchandiseOrderWorkspace initial GET recovery",
@@ -31,7 +31,7 @@
     },
     {
       "id": "shipping-rate-claim-adoption",
-      "status": "open - implementation owner notified",
+      "status": "corrected candidate independently retested; root integration tracked separately",
       "severity": "P2",
       "failedFunctions": [
         "createMerchandiseShipping.change normal success return"
@@ -49,5 +49,34 @@
     "Browser/API/SQLite are actual source with synthetic verified identity, catalog and native transport.",
     "Real payment-provider compatibility and Templates provider/refund/reselection corrections are outside this review.",
     "No live account, provider, order, payment or dispatch changed."
-  ]
+  ],
+  "independentReceiptAdversarialPassed": 6,
+  "after": {
+    "recordedAtUtc": "2026-10-08T11:20:01.397207+00:00",
+    "candidateCheckout": "/srv/ammosync/workspaces/tngo-next15-templates-20261008",
+    "candidateHead": "197450ba235bcd956b33bd9f0f16f0501e9ff9f8",
+    "candidateSourceHadUncommittedCorrections": true,
+    "sourceSha256": {
+      "lib/server/merchandise-shipping.ts": "5808878d0b3332f80cd228cb20a91bda2f53b7990bf33a8e15e5257c1600eddb",
+      "lib/server/merchandise-commerce.ts": "d00767330286fb2c9931054e3359a6f885b22cb8c9119c3c47e574de166f5592",
+      "lib/server/odoo-merchandise-native.ts": "8744f7329264336ec2174fcafe7e64eeea7314d7016d0d0230f215ac7aff2ab4",
+      "app/shop/merchandise-client.tsx": "39bed46569ce40c6c1dec513eade9d306bf7d688bd7cd92cb4823eae7ef43b42",
+      "integrations/odoo/addons/tngo_merchandise_delivery/models/delivery_guard.py": "22d23373747e5d4677c013f23a4974308b71d08980bdc3de7715936c413626c5"
+    },
+    "unchangedBrowserScenariosPassed": 8,
+    "keyboardBrowserScenariosPassedByWidth": {
+      "390": 8,
+      "1440": 8
+    },
+    "receiptAdversarialPassed": 6,
+    "rateRace": {
+      "result": "losing request rejects DELIVERY_CHANGED",
+      "winnerVersion": 4,
+      "winnerCarrier": "Fixture second delivery",
+      "wizardCreates": 1,
+      "nativeConfirmationCalls": 0
+    },
+    "remainingReproducedFailures": [],
+    "implementationEditedByReviewer": false
+  }
 }
