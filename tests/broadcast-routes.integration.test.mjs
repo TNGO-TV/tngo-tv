@@ -317,7 +317,7 @@ for (const captureEnabled of [false,true]) for (const destinationCount of [1, 2]
     const coordinator=await load("lib/server/broadcast-original-capture.ts",cryptoHelpers);
     const storage=await load("lib/server/broadcast-capture-storage.ts",cryptoHelpers);
     const bridge=await load("lib/server/broadcast-capture-bridge.ts",{...coordinator,...storage,...cryptoHelpers});
-    control=await load("lib/server/broadcast-capture-control.ts",{...bridge,startBroadcast:dependencies.startBroadcast,stopAndVerifyBroadcast:dependencies.stopAndVerifyBroadcast});
+    control=await load("lib/server/broadcast-capture-control.ts",{...bridge,...cryptoHelpers,startBroadcast:dependencies.startBroadcast,stopAndVerifyBroadcast:dependencies.stopAndVerifyBroadcast});
     Object.assign(dependencies,control);
     captureRoute=await load("app/api/internal/broadcast-capture/route.ts",{...dependencies,...bridge,...control,...await load("lib/server/odoo-bridge-body.ts"),...await load("lib/server/media-recovery-auth.ts",{timingSafeEqual})});
     spoolRoot=await mkdtemp(path.join(tmpdir(),"tngo-route-capture-"));t.after(()=>rm(spoolRoot,{recursive:true,force:true}));

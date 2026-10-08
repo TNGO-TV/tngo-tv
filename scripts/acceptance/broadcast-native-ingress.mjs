@@ -5,6 +5,7 @@ import {spawn,spawnSync} from "node:child_process";
 import {writeFile,readFile,readdir,mkdir} from "node:fs/promises";
 import path from "node:path";
 import {randomBytes,createHash} from "node:crypto";
+import {dispatchNextBroadcastCapture} from "../lib/broadcast-capture-dispatcher.mjs";
 import {createBroadcastCaptureRuntime} from "../lib/broadcast-capture-runtime.mjs";
 import {captureBridgeFixture} from "../../tests/support/broadcast-capture-bridge-fixture.mjs";
 import {broadcastCaptureFixture} from "../../tests/support/broadcast-capture-fixture.mjs";
@@ -18,7 +19,8 @@ const ownerStop=process.argv.includes("--owner-stop");
 const revoke=process.argv.includes("--revoke")||ownerStop;
 const provider=process.argv.includes("--provider");
 const badHost=process.argv.includes("--provider-bad-host");
-const bridgeMode=process.argv.includes("--bridge");
+const dispatchMode=process.argv.includes("--dispatch");
+const bridgeMode=process.argv.includes("--bridge")||dispatchMode;
 const t={after:fn=>cleanups.push(fn)};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const until=async(fn,milliseconds=6000)=>{const end=Date.now()+milliseconds;while(Date.now()<end){if(await fn())return;await wait(25);}throw Error("NATIVE_FIXTURE_TIMEOUT");};
@@ -112,7 +114,7 @@ try{
    controller.abort();decoder.stop();publisher.child.kill("SIGTERM");listener.child.kill("SIGTERM");
   },{intervalMs:20});cleanups.push(stop);
  }
- const capture=(runtime?options=>runtime.run(options):executeSupervisedBroadcastCapture)({coordinator:f.coordinator,claim,spoolRoot:f.directory,source:decoder.source,signal:controller.signal,
+ const captureOptions={coordinator:f.coordinator,claim,spoolRoot:f.directory,source:decoder.source,signal:controller.signal,
   openSink:async(context,options)=>{
    const native=provider?await providerFactory(context,options):null;
    if(native)providerClosed=native.closed;
@@ -133,9 +135,12 @@ try{
      }else f.raw.exec("UPDATE organization_memberships SET status='revoked' WHERE id='capture-owner-membership'");
     }
    },close:async()=>{if(native)await native.close();},abort:async()=>{if(native)await native.abort();}
-  };}});
+  };}};
+ const capture=dispatchMode?dispatchNextBroadcastCapture({token:f.env.TNGO_BROADCAST_CAPTURE_TOKEN,spoolRoot:f.directory,signal:controller.signal,
+  fetcher:(url,init)=>f.route.POST(new Request(url,init)),openIngress:async({claim:pending})=>{assert.equal(pending.sessionId,claim.sessionId);return {source:decoder.source,close:async()=>decoder.stop()};},
+  createSinkFactory:()=>captureOptions.openSink}):(runtime?options=>runtime.run(options):executeSupervisedBroadcastCapture)(captureOptions);
  if(badHost){
-  await assert.rejects(capture,/CAPTURE_EXECUTOR_INTERRUPTED/);
+  await assert.rejects(capture,/CAPTURE_(?:EXECUTOR_INTERRUPTED|DISPATCH_INTERRUPTED_CLEANUP_UNCONFIRMED)/);
   assert.equal((await providerClosed).success,false);
   await wait(100);
   assert.equal((await readdir(providerRecordings)).length,0);
@@ -143,7 +148,7 @@ try{
    nativeSinkRejected:true,noRemoteRecording:true,realProviderDelivery:false,containerNetwork:"none"},null,2));
   console.log(JSON.stringify({passed:true,scenario:"provider-certificate-hostname-rejected"}));
  }else if(revoke){
-  await assert.rejects(capture,/CAPTURE_EXECUTOR_INTERRUPTED/);
+  await assert.rejects(capture,/CAPTURE_(?:EXECUTOR_INTERRUPTED|DISPATCH_INTERRUPTED_CLEANUP_UNCONFIRMED)/);
   assert.equal((await decoder.closed).success,false);
   await until(()=>authority.snapshot().closed);
   assert.equal(ownerRevoked,true);assert.equal(controller.signal.aborted,true);
@@ -152,7 +157,7 @@ try{
   const state=await f.coordinator.inspect(claim.sessionId);
   const recovery=await f.coordinator.recoverAvailablePrefix({sessionId:state.sessionId,version:state.version,eventVersion:state.eventVersion});
   assert.equal(recovery.forwardingAuthorized,false);
-  const report={protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,actualNativeRtmpsFixture:true,currentDatabaseOwnerRevoked:!ownerStop,actualOwnerStopRoute:ownerStop,nativeListenerAndReaderStopped:true,
+  const report={outboundPendingDispatcher:dispatchMode,protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,actualNativeRtmpsFixture:true,currentDatabaseOwnerRevoked:!ownerStop,actualOwnerStopRoute:ownerStop,nativeListenerAndReaderStopped:true,
    executorRejected:true,noSinkWritesAfterRevocation:true,forwardedAtRevocation,recovery,
    currentOwnerRecoveryOnly:true,realProviderDelivery:false,wholeEventCoverage:false,containerNetwork:"none",noHostPorts:true};
   await writeFile(ownerStop?"/work/native-owner-stop.json":provider?"/work/native-provider-revocation.json":"/work/native-ingress-revocation.json",JSON.stringify(report,null,2));
@@ -196,7 +201,7 @@ try{
   }
   assert.ok(remoteVideoFrames>5,JSON.stringify({remoteVideoFrames,remoteAudioFrames,nativeProviderReceipt}));assert.ok(remoteAudioFrames>5);
  }
- const report={protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,selectedCloudflareNativeAdapter:provider,nativeProviderReceipt,remoteVideoFrames,remoteAudioFrames,actualRtmpsListener:true,actualTlsVerifiedPublisher:true,actualMediaMtxHttpAuthentication:true,authCallbacks,
+ const report={outboundPendingDispatcher:dispatchMode,protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,selectedCloudflareNativeAdapter:provider,nativeProviderReceipt,remoteVideoFrames,remoteAudioFrames,actualRtmpsListener:true,actualTlsVerifiedPublisher:true,actualMediaMtxHttpAuthentication:true,authCallbacks,
   invalidPublisherRejected:true,duplicatePublisherRejected:true,closedSessionRejected:true,
   source:"existing tngo-system-test.mp4 encoded as inert320x180 H264/AAC with one-second keyframes; synthetic3-second capture window after publisher authentication",
   originalDefinition:"retained copy-only FLV of authenticated native source; not original MP4 container bytes or RTMP wire bytes",

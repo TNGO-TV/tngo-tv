@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { pendingBroadcastCapture, completeBroadcastCaptureStart } from "../../../../lib/server/broadcast-capture-control";
+import { pendingBroadcastCapture, completeBroadcastCaptureStart, stopDispatchedBroadcastCapture } from "../../../../lib/server/broadcast-capture-control";
 import { readChannelSecret } from "../../../../lib/server/channel-secret-store";
 import { getD1 } from "../../../../db";
 import { createBroadcastCaptureBridge } from "../../../../lib/server/broadcast-capture-bridge";
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("CAPTURE_BODY_INVALID");
     const input = value as Record<string, unknown>;
     const shapes: Record<string, string> = {
-      pending: "action", ready: "action,eventVersion,sessionId", secret: "action,eventVersion,sessionId",
+      pending: "action", stop: "action,sessionId", ready: "action,eventVersion,sessionId", secret: "action,eventVersion,sessionId",
       claim: "action,container,eventId,eventVersion,idempotencyKey,startClaimId",
       inspect: "action,sessionId", validateCurrent: "action,eventVersion,sessionId", executionBinding: "action,eventVersion,sessionId",
       heartbeat: "action,eventVersion,sessionId,version", interrupt: "action,eventVersion,sessionId,version",
@@ -37,6 +37,7 @@ export async function POST(request: Request) {
     const mutation = { sessionId: input.sessionId as string, version: input.version as number, eventVersion: input.eventVersion as number };
     let result;
     if (action === "pending") result = await pendingBroadcastCapture({db:getD1(),bucket:env.BUCKET,actor:env.TNGO_BROADCAST_CAPTURE_OWNER_EMAIL});
+    else if (action === "stop") result = await stopDispatchedBroadcastCapture({db:getD1(),bucket:env.BUCKET,actor:env.TNGO_BROADCAST_CAPTURE_OWNER_EMAIL},mutation.sessionId);
     else if (action === "ready") result = await completeBroadcastCaptureStart({db:getD1(),bucket:env.BUCKET,actor:env.TNGO_BROADCAST_CAPTURE_OWNER_EMAIL},{sessionId:mutation.sessionId,eventVersion:mutation.eventVersion});
     else if (action === "secret") {
       const binding=await bridge.executionBinding({sessionId:mutation.sessionId,eventVersion:mutation.eventVersion});
