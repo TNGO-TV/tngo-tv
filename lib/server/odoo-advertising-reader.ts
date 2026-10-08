@@ -107,7 +107,7 @@ export function createOdooAdvertisingReader(options:{
    }
   }
   if(creditMinor>grossMinor)fail("ADVERTISING_NATIVE_REFUND_EXCEEDS_GROSS");
-  const txFields=["company_id","partner_id","currency_id","sale_order_ids","state","amount","provider_id","provider_reference","operation","source_transaction_id","write_date"];
+  const txFields=["company_id","partner_id","currency_id","sale_order_ids","state","amount","provider_id","provider_reference","reference","operation","source_transaction_id","write_date"];
   const transactions=await search("payment.transaction",txFields,[["company_id","=",1],["partner_id","=",m.partnerId],["sale_order_ids","in",[nativeOrderId]]]);
   const payments:Row[]=[];
   for(const tx of transactions) {
@@ -128,16 +128,17 @@ export function createOdooAdvertisingReader(options:{
     if(typeof payment.provider_reference!=="string"||!/^pi_[A-Za-z0-9]{1,180}$/.test(payment.provider_reference))fail("ADVERTISING_PAYMENT_PROOF_REQUIRED");
     const intent=row(await options.stripeRead("/v1/payment_intents/"+payment.provider_reference));
     if(intent.id!==payment.provider_reference||intent.object!=="payment_intent"||intent.livemode!==false||intent.customer!==m.stripeCustomerId
-     ||intent.currency!==m.currency.toLowerCase()||intent.amount!==grossMinor||intent.amount_received!==grossMinor||intent.status!=="succeeded"
+     ||typeof payment.reference!=="string"||!payment.reference||intent.description!==payment.reference||intent.currency!==m.currency.toLowerCase()||intent.amount!==grossMinor||intent.amount_received!==grossMinor||intent.status!=="succeeded"
      ||typeof intent.latest_charge!=="string"||!/^ch_[A-Za-z0-9]{1,180}$/.test(intent.latest_charge))fail("ADVERTISING_STRIPE_PAYMENT_UNVERIFIED");
     const charge=row(await options.stripeRead("/v1/charges/"+intent.latest_charge));
     if(charge.id!==intent.latest_charge||charge.object!=="charge"||charge.livemode!==false||charge.customer!==m.stripeCustomerId||charge.payment_intent!==intent.id
      ||charge.currency!==m.currency.toLowerCase()||charge.amount!==grossMinor||charge.paid!==true||charge.captured!==true||charge.status!=="succeeded"
      ||!Number.isSafeInteger(charge.amount_refunded)||Number(charge.amount_refunded)<0||Number(charge.amount_refunded)>grossMinor||typeof charge.disputed!=="boolean")
      fail("ADVERTISING_STRIPE_PAYMENT_UNVERIFIED");
-    const projectIntent=(v:Row)=>({id:v.id,object:v.object,livemode:v.livemode,customer:v.customer,currency:v.currency,amount:v.amount,amount_received:v.amount_received,status:v.status,latest_charge:v.latest_charge});
+    const projectIntent=(v:Row)=>({id:v.id,object:v.object,livemode:v.livemode,customer:v.customer,currency:v.currency,amount:v.amount,amount_received:v.amount_received,status:v.status,latest_charge:v.latest_charge,description:v.description});
     const projectCharge=(v:Row)=>({id:v.id,object:v.object,livemode:v.livemode,customer:v.customer,payment_intent:v.payment_intent,currency:v.currency,amount:v.amount,paid:v.paid,captured:v.captured,status:v.status,amount_refunded:v.amount_refunded,disputed:v.disputed});
     stripeEvidence.push(projectIntent(intent),projectCharge(charge));
+    const refundProofs:{path:string;value:Row}[]=[];
     const refunds=await search("payment.transaction",txFields,[["company_id","=",1],["partner_id","=",m.partnerId],["source_transaction_id","=",payment.id],["operation","=","refund"]]);
     for(const refund of refunds) {
      if(ref(refund.company_id)!==1||ref(refund.partner_id)!==m.partnerId||ref(refund.currency_id)!==m.currencyId
@@ -155,6 +156,13 @@ export function createOdooAdvertisingReader(options:{
       const refunded=money(amount.slice(1));
       if(refunded===0)fail("ADVERTISING_NATIVE_REFUND_UNVERIFIED");
       refundedMinor+=refunded;
+      if(typeof refund.provider_reference!=="string"||!/^re_[A-Za-z0-9]{1,180}$/.test(refund.provider_reference)
+       ||refundProofs.some(p=>p.path==="/v1/refunds/"+refund.provider_reference))fail("ADVERTISING_NATIVE_REFUND_UNVERIFIED");
+      const path="/v1/refunds/"+refund.provider_reference,proof=row(await options.stripeRead(path));
+      if(proof.id!==refund.provider_reference||proof.object!=="refund"||proof.payment_intent!==intent.id||proof.charge!==charge.id
+       ||proof.currency!==m.currency.toLowerCase()||proof.amount!==refunded||proof.status!=="succeeded")fail("ADVERTISING_STRIPE_REFUND_UNVERIFIED");
+      const value={id:proof.id,object:proof.object,payment_intent:proof.payment_intent,charge:proof.charge,currency:proof.currency,amount:proof.amount,status:proof.status};
+      refundProofs.push({path,value});stripeEvidence.push(value);
      }
     }
     if(refundedMinor!==charge.amount_refunded||refundedMinor!==creditMinor||refundedMinor>grossMinor)fail("ADVERTISING_REFUND_RECONCILIATION_REQUIRED");
@@ -164,6 +172,10 @@ export function createOdooAdvertisingReader(options:{
     // Verify provider observations again; never persist a PaymentIntent client secret or raw provider response.
     if(!same(projectIntent(row(await options.stripeRead("/v1/payment_intents/"+intent.id))),stripeEvidence[0])
      ||!same(projectCharge(row(await options.stripeRead("/v1/charges/"+charge.id))),stripeEvidence[1]))fail("ADVERTISING_PAYMENT_CHANGED");
+    for(const proof of refundProofs){
+     const current=row(await options.stripeRead(proof.path));
+     if(!same(Object.fromEntries(Object.keys(proof.value).map(k=>[k,current[k]])),proof.value))fail("ADVERTISING_PAYMENT_CHANGED");
+    }
    }
   }
   if(paidMinor===0&&creditMinor!==0)fail("ADVERTISING_REFUND_RECONCILIATION_REQUIRED");

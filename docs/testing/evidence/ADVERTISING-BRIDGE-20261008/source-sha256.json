@@ -1,0 +1,17 @@
+{
+  "lib/domain/advertising-accounting-bridge.ts": "27b8c6138bdfa851f4b8672a8fc6073328162e2348f7c7e2800131b8905086a3",
+  "lib/server/advertising-accounting-requests.ts": "d77c4f66d39cfd2b20e81d8463e304b89df6d8805c2cab075f2f9ba45345af7c",
+  "lib/server/advertising-accounting-bridge.ts": "18c438844ce9c0f941d3a12a6c2d79bc6f0ff59f33242dfdbac4f1df931fc18c",
+  "lib/server/advertising-accounting-bridge-client.ts": "d24176165f5e63650655ae8fd2f01fd0142b0a02f7d67e6a5687388ccbc44eaf",
+  "lib/server/advertising-accounting-vps-bridge.ts": "14ebccde526f9a245e6f1c32742dd13200de798e22f9d2176a25f44dd2d320f8",
+  "lib/server/advertising-accounting.ts": "119bb8ebbdedeaab832c83441c5d56b559727ff84abc7a5fdfa407d9c20d0d0e",
+  "lib/server/booking-payment-proof.ts": "3f5e78a67f559cad393cb47938041391733b3fa87b5258bc7f6ef32439b930fa",
+  "lib/server/odoo-advertising-reader.ts": "4fa3c125ba5e0cee145ba94cceed66a784d4034e5020ae8966c77bdf242eedcf",
+  "lib/server/odoo-advertising-transport.ts": "10deba3469edcce9df6db1a5426a191dabab44a8535fa3e7dbbe54505b319f7d",
+  "integrations/odoo-candidate/bridge-service/advertising-mappings.js": "f2d7450bd3286fce184f16477bf5df7ade76928b2cf92de22ef74861f2b8fa74",
+  "integrations/odoo-candidate/bridge-service/advertising-accounting-cli.ts": "aac0bb6a375bc62e46a59bd6ef120790907472dbf49ce0e04b6c1bab7ea68aec",
+  "scripts/build-advertising-accounting-bridge.mjs": "990acd97503173f1b139215893d576b31312e7d9866c62d88cf58f546360e34b",
+  "tests/support/advertising-accounting-fixture.mjs": "b70b083eff0668d398f859b00346b99f8c156a9ec6c6e72a2369d8bca6d9ec96",
+  "tests/advertising-bridge.integration.test.mjs": "40793d44dbc97ed518ff26f4b3b30fc55e1e0c65e9134743024bb35917113755",
+  "tests/advertising-private-storage.test.mjs": "0f65e49916b01cb95c1dc47d7df195a1be219129e0487d8fa01cd8894de7d41a"
+}

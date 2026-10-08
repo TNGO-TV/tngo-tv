@@ -8,7 +8,7 @@ const fields:Record<string,string[]>={
  "sale.order.line":["id","order_id","company_id","product_id","product_uom_qty","price_total","price_subtotal","display_type"],
  "account.move":["id","company_id","website_id","partner_id","currency_id","move_type","state","payment_state","amount_total","amount_tax","amount_residual","reversed_entry_id","invoice_line_ids","write_date"],
  "account.move.line":["id","move_id","company_id","partner_id","currency_id","product_id","quantity","price_total","price_subtotal","display_type","sale_line_ids"],
- "payment.transaction":["id","company_id","partner_id","currency_id","sale_order_ids","state","amount","provider_id","provider_reference","operation","source_transaction_id","write_date"],
+ "payment.transaction":["id","company_id","partner_id","currency_id","sale_order_ids","state","amount","provider_id","provider_reference","reference","operation","source_transaction_id","write_date"],
  "payment.provider":["id","company_id","active","code"],
 };
 const positive=(v:unknown)=>Number.isSafeInteger(v)&&Number(v)>0;
