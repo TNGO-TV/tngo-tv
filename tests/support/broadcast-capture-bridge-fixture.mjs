@@ -4,11 +4,11 @@ import {load} from "../helpers/studios-fixture.mjs";
 import {broadcastCaptureFixture} from "./broadcast-capture-fixture.mjs";
 import {createBroadcastCaptureClient} from "../../scripts/lib/broadcast-capture-client.mjs";
 export async function captureBridgeFixture(t,{control=false}={}){
- const f=await broadcastCaptureFixture(t,{controlDestination:control}),objects=new Map(),controls={lostPut:false,failPut:false,onGet:null};
+ const f=await broadcastCaptureFixture(t,{controlDestination:control}),objects=new Map(),objectMetadata=new Map(),controls={lostPut:false,failPut:false,onGet:null};
  const bucket={async put(key,bytes,options){
   assert.deepEqual(options.onlyIf,{etagDoesNotMatch:"*"});
   if(controls.failPut)throw Error("offline");
-  if(!objects.has(key))objects.set(key,Buffer.from(bytes));
+  if(!objects.has(key)){objects.set(key,Buffer.from(bytes));objectMetadata.set(key,{key,size:bytes.length,version:"synthetic-object-version",etag:"synthetic-object-etag",customMetadata:{...options.customMetadata}});}
   if(controls.lostPut){controls.lostPut=false;throw Error("lost put response");}
   return {key};
  },async get(key){const b=objects.get(key);if(controls.onGet){const fn=controls.onGet;controls.onGet=null;fn();}return b?{size:b.length,arrayBuffer:async()=>Uint8Array.from(b).buffer}:null;}};
@@ -31,5 +31,5 @@ export async function captureBridgeFixture(t,{control=false}={}){
  const collection=await load("app/api/studio/broadcasts/route.ts",{getD1:()=>f.db,requireStudioOwner:async()=>({actor:f.owner}),apiError:(code,message,status)=>Response.json({code,message},{status})});
  const claim=await f.claim();
  const client=createBroadcastCaptureClient({token:env.TNGO_BROADCAST_CAPTURE_TOKEN,claim,startOnFirstSegment:control,spoolRoot:f.directory,fetcher:(url,init)=>route.POST(new Request(url,init))});
- return {...f,objects,controls,env,route,post,claim,client,providerCalls,provider,controlHelpers,ownerRoute,collection};
+ return {...f,objects,objectMetadata,controls,env,route,post,claim,client,providerCalls,provider,controlHelpers,ownerRoute,collection};
 }
