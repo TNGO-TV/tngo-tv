@@ -1,0 +1,17 @@
+{
+  "correctedIntegration": "0ad0ea37e1d931578b961260c2a37c78ffbe4838",
+  "commerceMerge": "03f658fa06710e2d66a5e21cd5053de9e883019f",
+  "tests": 13,
+  "pass": 13,
+  "fail": 0,
+  "originalFailuresPreserved": true,
+  "verified": [
+    "Exact paid receipt recovered after commit acknowledgement loss",
+    "Accounting transaction must match processed journal",
+    "Legacy refresh cannot bypass journal created during independent accounting",
+    "Binding changes after proof reject",
+    "Shipping/journal races at final batch reject",
+    "Browser native evidence substitution rejects"
+  ],
+  "scope": "Targeted synthetic integration verification; full canonical owned by Command; no live/native provider configuration or browser acceptance"
+}
