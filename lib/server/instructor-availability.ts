@@ -9,7 +9,7 @@ export type InstructorAvailability = {
  instructor: { slug: string; name: string }; accountScope: string;
  status: "available" | "none"; timezone: string; startUtc: string; endUtc: string;
  observedAt: string; capacity: number; slots: Array<{ startsAt: string; endsAt: string; capacity: number }>;
- canReserve: false;
+ canReserve: boolean;
 };
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const instant = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
@@ -20,7 +20,7 @@ function account() {
  return user.accountUserId;
 }
 /** Reuses the native calendar reader; this service never reserves a slot or estimates a price. */
-export function createInstructorAvailability(options: { db: Database; native: NativeReader; now?: () => number }) {
+export function createInstructorAvailability(options: { db: Database; native: NativeReader; canReserve?: boolean; now?: () => number }) {
  if (typeof window !== "undefined") throw new CommerceError("SERVER_ONLY", 403);
  const now = options.now ?? Date.now;
  const instructor = (slug: string) => options.db.prepare(`
@@ -74,6 +74,6 @@ export function createInstructorAvailability(options: { db: Database; native: Na
    observedAt: value.observedAt, capacity: Number(input.capacity),
    slots: value.slots.map(slot => ({ startsAt: slot.startsAt, endsAt: slot.endsAt, capacity: slot.capacity }))
     .sort((a,b) => a.startsAt.localeCompare(b.startsAt) || a.endsAt.localeCompare(b.endsAt)),
-   canReserve: false };
+   canReserve: options.canReserve === true };
  }};
 }
