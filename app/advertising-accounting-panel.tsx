@@ -4,10 +4,19 @@ import { useAuth } from "@clerk/react";
 import { useCustomerSessionEnabled } from "./account/account-panel";
 import type { AdvertisingAccountingDashboard } from "../lib/server/advertising-accounting";
 import "./advertising-accounting.css";
-type Data=Partial<Pick<AdvertisingAccountingDashboard,"reviewed"|"sponsors"|"canReconcile">>&Pick<AdvertisingAccountingDashboard,"records"|"hasMore"|"mode"|"accountingAuthority">;
+type Data=Partial<Pick<AdvertisingAccountingDashboard,"reviewed"|"sponsors"|"canReconcile"|"requests">>&Pick<AdvertisingAccountingDashboard,"records"|"hasMore"|"mode"|"accountingAuthority">;
 function valid(value:unknown):value is Data{
  if(!value||typeof value!=="object"||Array.isArray(value))return false;
  const v=value as Data;
+ if(v.requests!==undefined){
+  if(!v.requests||typeof v.requests!=="object"||!Array.isArray(v.requests.records)||v.requests.records.length>50
+   ||typeof v.requests.hasMore!=="boolean"||new Set(v.requests.records.map(r=>r?.requestId)).size!==v.requests.records.length
+   ||!v.requests.records.every(r=>r&&typeof r.requestId==="string"&&/^ad_request_[a-f0-9]{64}$/.test(r.requestId)
+    &&typeof r.headline==="string"&&r.headline.length<=255&&Number.isSafeInteger(r.messageVersion)&&r.messageVersion>0
+    &&["link","reconcile"].includes(r.action)&&["pending","completed"].includes(r.status)
+    &&typeof r.requestedAt==="string"&&Number.isFinite(Date.parse(r.requestedAt))
+    &&(r.status==="pending"?r.observationId===null:typeof r.observationId==="string"&&/^ad_observation_[a-f0-9]{64}$/.test(r.observationId))))return false;
+ }
  return v.mode==="test"&&v.accountingAuthority==="odoo"&&Array.isArray(v.records)&&v.records.every(r=>typeof r.contractId==="string"&&typeof r.headline==="string"
   &&/^[A-Z]{3}$/.test(r.currency)&&Number.isSafeInteger(r.grossMinor)&&Number.isSafeInteger(r.paidMinor)&&Number.isSafeInteger(r.refundedMinor));
 }
@@ -58,7 +67,16 @@ function Workspace({owner}:{owner:boolean}){
    if(!response.ok)throw new Error();
    const result=await response.json() as Record<string,unknown>;if(writing.current!==controller||controller.signal.aborted)return;
    if(action==="prepare"){if(typeof result.reference!=="string"||!/^tngo:advertising:test:[a-f0-9]{64}$/.test(result.reference))throw new Error();setReference(result.reference);}
-   else {setReference("");setNotice("Accounting evidence saved. This does not publish the placement or release a payout.");await load();}
+   else {
+    if(result.status==="pending"){
+     if(typeof result.requestId!=="string"||!/^ad_request_[a-f0-9]{64}$/.test(result.requestId))throw new Error();
+     setNotice("Reconciliation queued. Refresh to see the confirmed result.");
+    }else{
+     if(typeof result.contractId!=="string"||typeof result.observationId!=="string")throw new Error();
+     setNotice("Accounting evidence saved. This does not publish the placement or release a payout.");
+    }
+    setReference("");await load();
+   }
   }catch{
    if(writing.current===controller){setData(null);setReference("");setError("The request could not be confirmed. Refresh the records before retrying.");}
   }finally{clearTimeout(timer);if(writing.current===controller){writing.current=null;setWorking(false);}}
@@ -81,6 +99,14 @@ function Workspace({owner}:{owner:boolean}){
      <label>Odoo order ID<input type="number" min={1} step={1} value={order} onChange={e=>setOrder(e.target.value)}/></label>
      <button type="button" disabled={!reference||!Number.isSafeInteger(Number(order))||Number(order)<1} onClick={()=>void send("link")}>Link and reconcile</button>
     </fieldset>
+   </section>}
+   {owner&&data.requests&&<section aria-labelledby="ad-reconciliation-requests">
+    <h2 id="ad-reconciliation-requests">Reconciliation requests</h2>
+    {!data.requests.records.length?<p>No reconciliation requests yet.</p>:<ul>{data.requests.records.map(r=><li key={r.requestId}>
+     <strong>{r.headline}</strong><p>Revision {r.messageVersion} · {r.action==="link"?"Link order":"Reconcile payment"} · {r.status==="completed"?"Completed":"Queued"}</p>
+     <small>Requested {new Date(r.requestedAt).toLocaleString()}</small>
+    </li>)}</ul>}
+    {data.requests.hasMore&&<p>Showing the latest 50 requests.</p>}
    </section>}
    <section><h2>Placement records</h2>
     {!data.records.length?<p>No advertising accounting records are available for this account.</p>:<div className="adAccountingRecords">{data.records.map(r=><article key={r.contractId}>

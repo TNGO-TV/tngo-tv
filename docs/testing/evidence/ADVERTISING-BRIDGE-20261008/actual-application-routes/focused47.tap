@@ -1,0 +1,298 @@
+TAP version 13
+# (node:1131657) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: dedicated commerce capability rejects catalog, CRM, browser and malformed credentials before database access
+ok 1 - dedicated commerce capability rejects catalog, CRM, browser and malformed credentials before database access
+  ---
+  duration_ms: 71.669447
+  type: 'test'
+  ...
+# Subtest: unconfigured or reused bridge capability fails closed without creating a credential
+ok 2 - unconfigured or reused bridge capability fails closed without creating a credential
+  ---
+  duration_ms: 118.602073
+  type: 'test'
+  ...
+# Subtest: browser origins, query authority and content encoding never reach the service
+ok 3 - browser origins, query authority and content encoding never reach the service
+  ---
+  duration_ms: 48.018699
+  type: 'test'
+  ...
+# Subtest: declared and streamed body limits, invalid JSON and media types fail before database access
+ok 4 - declared and streamed body limits, invalid JSON and media types fail before database access
+  ---
+  duration_ms: 19.967657
+  type: 'test'
+  ...
+# Subtest: authorized fixed route dispatches to the primary-session service and returns private receipt
+ok 5 - authorized fixed route dispatches to the primary-session service and returns private receipt
+  ---
+  duration_ms: 15.407631
+  type: 'test'
+  ...
+# Subtest: contract errors preserve recoverable status and unexpected diagnostics never escape
+ok 6 - contract errors preserve recoverable status and unexpected diagnostics never escape
+  ---
+  duration_ms: 23.241237
+  type: 'test'
+  ...
+# (node:1131658) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual owner HTTP queues then VPS native reads/Worker proof commit exact accounting receipt
+ok 7 - actual owner HTTP queues then VPS native reads/Worker proof commit exact accounting receipt
+  ---
+  duration_ms: 593.549058
+  type: 'test'
+  ...
+# Subtest: duplicate concurrent owner requests share pending job; completed unchanged reconciliation can run again
+ok 8 - duplicate concurrent owner requests share pending job; completed unchanged reconciliation can run again
+  ---
+  duration_ms: 363.379175
+  type: 'test'
+  ...
+# Subtest: refund/dispute/cleared/reopened states retain exact proof and 18 percent conservation
+ok 9 - refund/dispute/cleared/reopened states retain exact proof and 18 percent conservation
+  ---
+  duration_ms: 384.166744
+  type: 'test'
+  ...
+# Subtest: pending order requires no provider calls and no fake collected revenue
+ok 10 - pending order requires no provider calls and no fake collected revenue
+  ---
+  duration_ms: 280.835601
+  type: 'test'
+  ...
+# Subtest: lost observe acknowledgement retries durable envelope without native reread or a second ledger event
+ok 11 - lost observe acknowledgement retries durable envelope without native reread or a second ledger event
+  ---
+  duration_ms: 300.290745
+  type: 'test'
+  ...
+# Subtest: current owner revocation after queue blocks native read/commit
+ok 12 - current owner revocation after queue blocks native read/commit
+  ---
+  duration_ms: 248.676134
+  type: 'test'
+  ...
+# Subtest: current review revocation after queue blocks native read/commit
+ok 13 - current review revocation after queue blocks native read/commit
+  ---
+  duration_ms: 246.766178
+  type: 'test'
+  ...
+# Subtest: current sponsor revocation after queue blocks native read/commit
+ok 14 - current sponsor revocation after queue blocks native read/commit
+  ---
+  duration_ms: 261.893419
+  type: 'test'
+  ...
+# Subtest: owner revocation during provider proof returns no proof and commits no accounting
+ok 15 - owner revocation during provider proof returns no proof and commits no accounting
+  ---
+  duration_ms: 261.443017
+  type: 'test'
+  ...
+# Subtest: review changes during native reads cannot complete first link
+ok 16 - review changes during native reads cannot complete first link
+  ---
+  duration_ms: 249.736479
+  type: 'test'
+  ...
+# Subtest: historical accounting reconciliation continues after creative withdrawal without publishing
+ok 17 - historical accounting reconciliation continues after creative withdrawal without publishing
+  ---
+  duration_ms: 301.388119
+  type: 'test'
+  ...
+# Subtest: immutable protected sponsor mapping cannot be replaced after proof or across pending journal retry
+ok 18 - immutable protected sponsor mapping cannot be replaced after proof or across pending journal retry
+  ---
+  duration_ms: 273.446377
+  type: 'test'
+  ...
+# Subtest: forged RPC and account/native/provider fields are rejected before evidence reads
+ok 19 - forged RPC and account/native/provider fields are rejected before evidence reads
+  ---
+  duration_ms: 248.196223
+  type: 'test'
+  ...
+# Subtest: minimal proof excludes client secret and rejects foreign Stripe customer
+ok 20 - minimal proof excludes client secret and rejects foreign Stripe customer
+  ---
+  duration_ms: 272.886915
+  type: 'test'
+  ...
+# Subtest: observe independently refreshes provider proof and rejects stale dispute claim
+ok 21 - observe independently refreshes provider proof and rejects stale dispute claim
+  ---
+  duration_ms: 322.56236
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe amount
+ok 22 - individual native refund requires exact Stripe amount
+  ---
+  duration_ms: 290.004341
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe payment_intent
+ok 23 - individual native refund requires exact Stripe payment_intent
+  ---
+  duration_ms: 316.924611
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe charge
+ok 24 - individual native refund requires exact Stripe charge
+  ---
+  duration_ms: 299.323523
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe status
+ok 25 - individual native refund requires exact Stripe status
+  ---
+  duration_ms: 285.356196
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe currency
+ok 26 - individual native refund requires exact Stripe currency
+  ---
+  duration_ms: 272.938925
+  type: 'test'
+  ...
+# Subtest: duplicate native refund provider identity rejects before saved accounting
+ok 27 - duplicate native refund provider identity rejects before saved accounting
+  ---
+  duration_ms: 282.479766
+  type: 'test'
+  ...
+# Subtest: partial request receipt rolls back, skipped batch index 0
+ok 28 - partial request receipt rolls back, skipped batch index 0
+  ---
+  duration_ms: 260.283853
+  type: 'test'
+  ...
+# Subtest: partial request receipt rolls back, skipped batch index 1
+ok 29 - partial request receipt rolls back, skipped batch index 1
+  ---
+  duration_ms: 272.106962
+  type: 'test'
+  ...
+# Subtest: unconfigured public composition stays unavailable and never claims queued success
+ok 30 - unconfigured public composition stays unavailable and never claims queued success
+  ---
+  duration_ms: 258.158266
+  type: 'test'
+  ...
+# Subtest: new reconciliation cannot mistake the previous accepted snapshot for a fresh provider observation
+ok 31 - new reconciliation cannot mistake the previous accepted snapshot for a fresh provider observation
+  ---
+  duration_ms: 299.984355
+  type: 'test'
+  ...
+# Subtest: old completed job acknowledgement never rolls a newer dispute state back
+ok 32 - old completed job acknowledgement never rolls a newer dispute state back
+  ---
+  duration_ms: 328.334809
+  type: 'test'
+  ...
+# Subtest: queue SQL guards reject owner changes before commit
+ok 33 - queue SQL guards reject owner changes before commit
+  ---
+  duration_ms: 262.772291
+  type: 'test'
+  ...
+# Subtest: queue SQL guards reject source changes before commit
+ok 34 - queue SQL guards reject source changes before commit
+  ---
+  duration_ms: 266.004582
+  type: 'test'
+  ...
+# Subtest: lost request acknowledgement recovers exactly one paired pending request
+ok 35 - lost request acknowledgement recovers exactly one paired pending request
+  ---
+  duration_ms: 272.160043
+  type: 'test'
+  ...
+# Subtest: partial first-use mapping receipt rolls back and never authorizes provider proof 0
+ok 36 - partial first-use mapping receipt rolls back and never authorizes provider proof 0
+  ---
+  duration_ms: 295.69844
+  type: 'test'
+  ...
+# Subtest: partial first-use mapping receipt rolls back and never authorizes provider proof 1
+ok 37 - partial first-use mapping receipt rolls back and never authorizes provider proof 1
+  ---
+  duration_ms: 273.589587
+  type: 'test'
+  ...
+# Subtest: missing original request receipt rejects before native reads
+ok 38 - missing original request receipt rejects before native reads
+  ---
+  duration_ms: 262.767682
+  type: 'test'
+  ...
+# Subtest: invalid and oversized closed client responses fail without response-body passthrough
+ok 39 - invalid and oversized closed client responses fail without response-body passthrough
+  ---
+  duration_ms: 269.110732
+  type: 'test'
+  ...
+# Subtest: corrupt journal fails closed instead of discarding unconfirmed work
+ok 40 - corrupt journal fails closed instead of discarding unconfirmed work
+  ---
+  duration_ms: 253.15696
+  type: 'test'
+  ...
+# Subtest: duplicate refund IDs and expired uncommitted observation cannot become accounting evidence
+ok 41 - duplicate refund IDs and expired uncommitted observation cannot become accounting evidence
+  ---
+  duration_ms: 262.31818
+  type: 'test'
+  ...
+# Subtest: native payment reference must match independent Stripe intent description
+ok 42 - native payment reference must match independent Stripe intent description
+  ---
+  duration_ms: 255.488357
+  type: 'test'
+  ...
+# Subtest: actual public route exposes queued operations only with a distinct configured commerce capability
+ok 43 - actual public route exposes queued operations only with a distinct configured commerce capability
+  ---
+  duration_ms: 263.225993
+  type: 'test'
+  ...
+# Subtest: actual sponsor route excludes owner request history and same-email foreign accounts
+ok 44 - actual sponsor route excludes owner request history and same-email foreign accounts
+  ---
+  duration_ms: 286.385709
+  type: 'test'
+  ...
+# (node:1131698) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real protected mapping file reads exact subjects without creating credentials or changing permissions
+ok 45 - real protected mapping file reads exact subjects without creating credentials or changing permissions
+  ---
+  duration_ms: 87.52852
+  type: 'test'
+  ...
+# Subtest: mapping loader rejects public files, symlinks, duplicate identities and malformed tenancy
+ok 46 - mapping loader rejects public files, symlinks, duplicate identities and malformed tenancy
+  ---
+  duration_ms: 48.869592
+  type: 'test'
+  ...
+# Subtest: actual writable development ancestry is refused without relaxing private-file controls
+ok 47 - actual writable development ancestry is refused without relaxing private-file controls
+  ---
+  duration_ms: 39.25539
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11290.346149
