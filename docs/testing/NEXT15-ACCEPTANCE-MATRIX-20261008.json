@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-10-08T08:49:21.428750+00:00",
-  "note": "Original whole-task closure criteria preserved. No next15 features deployed. Business and Personal isolated acceptance complete; all integrated code through booking revision ff609ed passes full verification. Do not equate tested increments with the entire launch.",
+  "updatedAt": "2026-10-08T09:36:36.095284+00:00",
+  "note": "Original whole-task criteria remain unchanged. All integrated code at c471582 passes full verification and restored VPS backup. Reviewed increments are distinguished from original task closure, native provider activation and deployed acceptance.",
   "migrationOwnership": {
     "owner": "Command",
     "reserved": {
@@ -41,16 +41,16 @@
         "Real scoped edit/save/access actions for each template; no per-user forks, fabricated content, client-selected authority or cross-account leakage.",
         "Verify signed-out/member/editor/owner boundaries, denied/revoked roles, save conflicts, loading/error/recovery and mobile/keyboard journeys."
       ],
-      "currentIncrement": "All five shared template entries and real scoped workspace controls are integrated; Business/Personal/Instructor/Creator implementations now extend them.",
-      "evidence": "45a775b (integrated as7469903): app/account/templates, lib/domain/page-templates.ts, lib/server/page-template-workspaces.ts, tests/page-templates.test.mjs.",
-      "checks": "Full combined ff609ed:1426passed/10skipped/0failed, typecheck/lint/build pass. Business and Personal isolated actual-handler journeys pass; cross-template acceptance lane continues.",
-      "status": "In progress; implemented increments isolated.",
-      "open": "Complete combined five-template control/permission acceptance on integrated reviewed code.",
+      "currentIncrement": "All five shared template controls plus Course Studio recovery/deep-link handling and private editor revocation fixes integrated ase44ac64/a50f18d.",
+      "evidence": "evidence/NEXT15-FIVE-TEMPLATES-20261008; NEXT15-FIVE-TEMPLATES-VERIFICATION-20261008.json",
+      "checks": "30 actual-component/handler browser journeys and5 Business regressions;106 focused tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "Combined editor acceptance passes; parent Channel Studio shell revocation correction underway.",
+      "open": "Complete parent Channel Studio session/polling/private-data recovery audit and deployed Clerk/RSC acceptance.",
       "originalTaskClosed": false
     },
     {
       "id": 3,
-      "title": "Complete Brand’s four video sections and Premium 12+12 placements",
+      "title": "Complete Brand\u2019s four video sections and Premium 12+12 placements",
       "owner": "Templates + Command",
       "closureCriteria": [
         "Preserve four approved primary video sections, pairing distinct Featured/Product collections within their approved section as needed.",
@@ -58,10 +58,10 @@
         "Owner configuration is versioned/audited; save/publication/downgrade races preserve tenant boundaries and historical selections; controls and public player work end-to-end."
       ],
       "currentIncrement": "Four primary Brand sections, independent Featured/Product rails and audited owner-configured Premium12+12 controls are integrated. Standard3+3 is an unconfirmed implementation fallback, not an approved product tier.",
-      "evidence": "27e36c9;741e654; candidate84292f1 held for correction. drizzle0051, lib/server/brand-capabilities.ts, app/api/studio/brand-capabilities, app/studio/brands/capacity. Central media c00d861 plus registered0050/0051 and exact schema parity.",
-      "checks": "48 Brand/template cases,7 capacity cases and5 actual-handler desktop/mobile/keyboard browser journeys; central migrations pass. New candidate actual-handler/migrated-SQLite browser reports10 journeys at390/1440; awaiting committed handoff/integration.",
-      "status": "In progress; implemented and tested in isolation.",
-      "open": "Integrate and verify actual-browser Brand handoff, including Flares final-section/label correction and explicit unconfirmed Standard3+3 copy. No unapproved tier policy is inferred.",
+      "evidence": "27e36c9;741e654; Brand browser correctioncdb562a integrated0978f64; evidence/NEXT15-BRAND-LIBRARY-20261008; registered0050/0051 schema parity.",
+      "checks": "20 actual-browser desktop/mobile Brand checks plus5 owner capacity journeys and206 focused regressions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "Four-section and Premium capacity increment integrated and isolated acceptance verified.",
+      "open": "Deployed/public-provider acceptance remains separate. Standard3+3 remains an unconfirmed fallback, explicitly labeled in owner controls.",
       "originalTaskClosed": false
     },
     {
@@ -74,10 +74,10 @@
         "No automatic verification or release; public DTO excludes private emails/keys/drafts; creator/editor/owner and revocation/conflict tests plus live-like journey pass."
       ],
       "currentIncrement": "Reviewed Creator identity/profile, films/series/Flares publication and withdrawal, public watch/captions, exact original-custody and atomic audit enforcement integrated.",
-      "evidence": "app/api/brand-studio/channels/[slug]/creator-profile; app/api/studio/creator-public-profiles/[slug]; app/creators/[slug]; lib/server/creator-public-profiles.ts;0052_creator_public_profiles.sql; Creator checkpoint/review audit.",
-      "checks": "162 focused/regression tests plus actual release browser publish/conflict/withdraw and player200-to404 journeys.",
-      "status": "Implemented; combined regressions pass; refreshed exact-custody browser acceptance pending.",
-      "open": "Refresh the saved release browser fixture with actual retained-original receipts and demonstrate current custody/public-player behavior.",
+      "evidence": "Creator exact publication/custody services; creator browserdee2926 integrated3ae96e4; evidence/NEXT15-TEMPLATES-20261008/creator-release-custody-browser.",
+      "checks": "Six actual release browser journeys with retained-original receipts, stale actions, rights/custody revocation, denied origin/owner;137 focused regressions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "Current custody publication browser acceptance integrated and passing.",
+      "open": "Deployed session and real provider playback acceptance remain separate from synthetic browser fixtures.",
       "originalTaskClosed": false
     },
     {
@@ -91,9 +91,9 @@
       ],
       "currentIncrement": "Instructor public profile/reviewed courses plus native booking observations, customer/instructor history, pending cancellation requests and immutable measured usage integrated through0056.",
       "evidence": "Template45a775b; existing app/course-studio and Academy services; commerce policy candidate. Candidatecc87ee4 integrated ase2728e0; central schema/navigationff609ed; evidence/INSTRUCTOR-BOOKINGS-20261008.",
-      "checks": "Booking candidate26 focused/6 browser checks; combined integration ff609ed1426pass10skip0fail plus full type/lint/build. All57 ordered migrations preserve96 original fixture tables/37rows; FK0/integrityok.",
+      "checks": "Booking26 focused/6 browser checks; Course Studio recovery/deep-link browser acceptance. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Implemented booking records and measured usage; native reservation/execution remains incomplete.",
-      "open": "Native booking workflow. Odoo website1 currently has no appointment.type records; no documented atomic reservation API contract found. Do not fabricate booking success.",
+      "open": "Native availability/reservation/cancellation contract work continues in existing Commerce lane. Odoo website1 currently has no appointment types; do not fabricate success.",
       "originalTaskClosed": false
     },
     {
@@ -107,7 +107,7 @@
       ],
       "currentIncrement": "Business editor, bounded services/contact links, explicit identity decision and reviewed public snapshot implemented.",
       "evidence": "Business source c944393, audit correction e3027a4, evidence/NEXT15-20261008/business-after-audit-review and reviewed full verification.",
-      "checks": "11 Business tests and focused audit rollback regressions; current5 actual-handler browser journeys rerun after audit correction; combined ff609ed1426pass10skip0fail.",
+      "checks": "11 Business tests and audit rollback regressions;5 actual-handler journeys after audit correction plus combined template revocation/recovery. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Complete within isolated acceptance scope; deployment acceptance remains separate.",
       "open": "No known implementation gap from this review. Keep original whole-task/release acceptance separate from isolated fixtures.",
       "originalTaskClosed": false,
@@ -139,9 +139,9 @@
         "Native installed apps are mapped to actual integration contracts; stable external IDs, idempotency, retries, reconciliation, conflict handling and visible failures across selected records.",
         "Demonstrate a complete safely scoped test sync/roundtrip without granting learning/media access from unverified business data; record transport activation separately."
       ],
-      "currentIncrement": "36 installed Odoo apps mapped; company1/website1 ownership, CRM export/ack reconciliation, atomic failures and bounded retry handling integrated as5f8ad6d.",
-      "evidence": "741e654 Odoo inventory and coverage; commerce candidate; existing Odoo source/bridge modules.",
-      "checks": "337 targeted checks:336pass/1platformskip;10 fake-Odoo full roundtrips using real handlers/exporter/bridge and migrated SQLite.",
+      "currentIncrement": "36 installed apps mapped; exact company1/website1 CRM reconciliation and bounded native read transport integrated. Native Creator invoices and merchandise/order observations now extend the adapters.",
+      "evidence": "ODOO-LIVE-CAPABILITIES-20261008; cf23886 integrated5f8ad6d;3015d39 integrateda1e0098; evidence/ODOO-READ-TRANSPORT-20261008.",
+      "checks": "CRM336pass/1platformskip and10 roundtrips; read transport10 bounded request/response tests with actual invoice/booking adapters. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; reliable CRM integration tested in isolation.",
       "open": "Remaining record adapters, bridge transport configuration and actual production roundtrip acceptance.",
       "originalTaskClosed": false
@@ -155,27 +155,27 @@
         "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
         "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass."
       ],
-      "currentIncrement": "Integer18%gross policy plus authoritative Academy and Creator-subscription allocation/refund/dispute evidence integrated.",
+      "currentIncrement": "18% gross policy and authoritative Academy, Creator subscription and native merchandise settlement/refund allocations integrated.",
       "evidence": "lib/domain/commerce-policy.ts; owner commerce API/service candidate. Commerce0d3ac731 integrated as00765da; combined verification receipt in evidence/NEXT15-20261008.",
-      "checks": "Policy/conservation/replay tests, subscription renewal/refund/dispute browser checks and current ff609ed full combined pass.",
+      "checks": "Policy/conservation/replay, native merchandise incomplete-refund protection and Creator subscription/refund/dispute tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; foundation and selected adapters implemented.",
       "open": "Implement actual authoritative revenue adapters and native reconciliation for every revenue stream.",
       "originalTaskClosed": false
     },
     {
       "id": 10,
-      "title": "Implement Creator’s$100 monthly subscription and invoices",
+      "title": "Implement Creator\u2019s$100 monthly subscription and invoices",
       "owner": "Commerce",
       "closureCriteria": [
         "Creator subscription isUSD100/month in approved terms and account-isolated native subscription/invoice records.",
         "Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.",
         "No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile."
       ],
-      "currentIncrement": "USD100/month Creator Stripe-test subscription, renewal/failure/recovery/refund/dispute/cancellation and invoice history integrated as ee9edc4/068b3c2.",
-      "evidence": "commerce-policy.ts; app/account/billing and /api/account/billing candidate. Commerce0d3ac731 integrated as00765da; combined verification receipt in evidence/NEXT15-20261008.",
-      "checks": "69 lifecycle tests and11 actual-component/handler billing browser checks; exact-subject isolation and320/390/768/1440 layout pass.",
-      "status": "In progress; complete synthetic lifecycle tested, invoicing linkage remains.",
-      "open": "Native Odoo invoice linkage in progress in existing Commerce lane; actual provider acceptance remains separate. No real charges or live enablement.",
+      "currentIncrement": "USD100 monthly Creator Stripe-test lifecycle and exact native Odoo invoice/credit reconciliation with private account history integrated.",
+      "evidence": "8405087 integratedabaa19d; evidence/ODOO-NATIVE-INVOICE-20261008; earlier subscription lifecycle evidence.",
+      "checks": "82 native invoice tests,5 invoice browser journeys and11 existing billing journeys; bounded native read transport tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "Synthetic lifecycle and native invoice linkage integrated; actual provider acceptance separate.",
+      "open": "Native provisioning/provider activation and actual acceptance, invoice creation/posting/PDF and broader tax/currency contracts remain; no real charges.",
       "originalTaskClosed": false
     },
     {
@@ -189,7 +189,7 @@
       ],
       "currentIncrement": "0056 native booking observations and immutable provider-measured quantities integrated; corrections preserve evidence and replace current totals; zero monthly fee and null data tariff retained.",
       "evidence": "commerce-policy.ts and accounting candidate. Commerce0d3ac731 integrated as00765da; combined verification receipt in evidence/NEXT15-20261008.",
-      "checks": "Booking candidate26 focused/6 browser checks; combined integration ff609ed1426pass10skip0fail plus full type/lint/build. All57 ordered migrations preserve96 original fixture tables/37rows; FK0/integrityok.",
+      "checks": "Booking26 focused/6 browser checks and exact unpriced usage. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Observed bookings and unpriced data implemented and tested; paid-source allocation/reconciliation incomplete.",
       "open": "Native paid-booking source and verified revenue/refund reconciliation. No charge or deduction inferred from unpaid/unlinked records; person verification is separate.",
       "originalTaskClosed": false
@@ -203,11 +203,11 @@
         "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
-      "currentIncrement": "Existing Odoo catalogue/billing retained; Templates lane implements scoped storefront, persisted cart, native quote/test-checkout/order/invoice/refund/fulfilment with0057 reserved.",
-      "evidence": "Commerce Odoo catalog modules; app/account/billing; existing validated catalogue contract. Commerce0d3ac731 integrated as00765da; combined verification receipt in evidence/NEXT15-20261008.",
-      "checks": "40 focused commerce/catalog/SQL cases and expanded billing browser evidence.",
-      "status": "In progress; candidate tests passing, browser acceptance and integration pending.",
-      "open": "Complete cart, native orders/test checkout, invoice/refund and fulfilment journey without invented prices/stock.",
+      "currentIncrement": "Scoped Creator/Instructor storefront, persisted cart, native quote/test-checkout/order/invoice/refund/fulfilment observations integrated through0057. Three independently reproduced recovery/refund defects corrected.",
+      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.",
+      "checks": "52 focused merchandise tests,4 actual-component browser journeys and independent3/3 corrected reproductions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "Cart and native order observation increment integrated and reviewed; complete ecommerce task continues.",
+      "open": "Native invoice download implementation underway; protected bridge/account/price/shipping/test-provider configuration, customer refund execution and actual fulfilment/provider acceptance remain.",
       "originalTaskClosed": false
     },
     {
@@ -219,11 +219,11 @@
         "Only explicit reviewed campaign/media revisions can display or dispatch; sponsor disclosures and tenant permissions preserved.",
         "Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends."
       ],
-      "currentIncrement": "Creator-local reviewed Flares publication/watch and withdrawal now implemented; existing Brand/ad approval controls preserved.",
-      "evidence": "Existing Brand/advertising/partner services; shared template/capacity prerequisites in progress.",
-      "checks": "Creator release/public-route tests and browser200-to404 withdrawal proof.",
-      "status": "In progress; Creator-local Flares complete increment.",
-      "open": "Complete cross-channel Flares and approved advertising campaign/payment/accounting workflow; external dispatch remains off.",
+      "currentIncrement": "Reviewed Brand and Creator Flares share chronologically paginated discovery with exact publication, rights, original-custody and public-DTO gates. Existing partner advertising remains under audit.",
+      "evidence": "c346b11 public Flares; c471582 browser; evidence/NEXT15-FLARES-20261008 and FLARES-MERCHANDISE-REVIEW-20261008.",
+      "checks": "161 affected regressions,14+3 independent Flares checks and8 actual-page/API desktop/mobile browser journeys. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
+      "status": "Cross-channel Flares increment integrated and isolated acceptance verified; advertising workflow continues.",
+      "open": "Complete explicit advertising campaign review/revision and native payment/accounting workflow; actual provider/deployed acceptance separate.",
       "originalTaskClosed": false
     },
     {
@@ -237,17 +237,17 @@
       ],
       "currentIncrement": "Independent originals precede new file delivery; exact publication custody and recovery export/capture/encrypted restore verifier integrated.",
       "evidence": "drizzle/0050_media_original_receipts.sql; lib/server/media-originals.ts; lib/client/original-upload-pipeline.ts; tests/media-originals.integration.test.mjs; NEXT15-MEDIA-VERIFICATION-20261008.json.",
-      "checks": "Media regressions plus73 recovery tests;22 adversarial cases and3 ownership/provider gap cases; actual synthetic8388631-byte encrypted restore. Full combined ff609ed passes.",
+      "checks": "73 recovery tests including22 adversarial cases and3 ownership/provider gap cases; actual synthetic8388631-byte encrypted restore. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "In progress; file-upload path implemented, capture/recovery gaps remain.",
       "open": "Legacy provider-only gaps, live-broadcast independent originals, second cloud copy and actual retained-object/provider acceptance remain.",
       "originalTaskClosed": false
     },
     {
       "id": 15,
-      "title": "Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests",
+      "title": "Implement and test the agreed3\u20134-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests",
       "owner": "Media + Command",
       "closureCriteria": [
-        "Official current evaluation of3–4 cloud-leading provider options includingMux, cost/encoding/storage/delivery/security/retention and operational tradeoffs.",
+        "Official current evaluation of3\u20134 cloud-leading provider options includingMux, cost/encoding/storage/delivery/security/retention and operational tradeoffs.",
         "Provider-neutral job/receipt/playback adapter with verified original prerequisite, failures/retries and owner-selected provider configuration; no new paid resources/accounts inferred.",
         "Measured playback/latency/error evidence in North America plus early Asia and other chosen markets, with honest distinction between fixture tests and real regional probes; migration/fallback/recovery verified."
       ],
@@ -260,31 +260,33 @@
     }
   ],
   "verificationCheckpoint": {
-    "recordedAt": "2026-10-08T08:49:21.428750+00:00",
-    "scope": "Isolated VPS combined code including audit/custody corrections and0056 booking integration; no next15 deployment",
-    "sourceBase": "ff609edeea5efff28d14624055f51aefb72f971e",
+    "recordedAt": "2026-10-08T09:36:36.095284+00:00",
+    "scope": "VPS isolated combined reviewed merchandise, five-template recovery and Flares code; no next15 deployment",
+    "sourceBase": "c471582607868b3158b6f9ec8058ed41d55a37fa",
     "typecheck": "pass",
     "lint": "pass",
     "build": "pass",
     "tests": {
-      "total": 1436,
-      "passed": 1426,
+      "total": 1549,
+      "passed": 1539,
       "skipped": 10,
       "failed": 0
     },
     "migrationRehearsal": {
-      "numberedMigrations": 57,
+      "numberedMigrations": 58,
       "existingTablesPreserved": 96,
       "existingRowsPreserved": 37,
       "foreignKeyViolations": 0,
       "integrity": "ok"
     },
     "productionChanged": false,
-    "latestVerifiedFeatureBackup": "/home/ammosync/.tngo-odoo/backups/next15-reviewed-checkpoint-20261008T084027Z/CHECKPOINT-RECEIPT.json",
-    "backupCoveredCombinedRevision": "7a0bea2b9cb7e34e0f0de9aa66b5fe303e57940b",
-    "backupCoveredSeparateBookingCandidate": "cc87ee4f1797b79b0b917b6632ed53c09261da8b",
-    "backupReceiptSha256": "aa6ca3823ab56243c71be170547d5c581d91544cfb13943f71447aeda3b1531c",
-    "newerIntegratedRevisionBackup": "Pending next verified checkpoint; do not claim ff609ed in084027 source archive."
+    "latestVerifiedFeatureBackup": "/home/ammosync/.tngo-odoo/backups/next15-templates-flares-reviewed-20261008T093348Z/CHECKPOINT-RECEIPT.json",
+    "backupCoveredCombinedRevision": "c471582607868b3158b6f9ec8058ed41d55a37fa",
+    "backupReceiptSha256": "221a2890b28a4d38348e1f3fa417c967937660b909f7c51be59274ade255c0e3",
+    "knownOpenReviewDefects": [
+      "Separate Channel Studio parent shell revocation/stale completion correction in progress"
+    ],
+    "releaseAccepted": false
   },
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
