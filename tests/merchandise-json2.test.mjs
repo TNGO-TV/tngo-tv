@@ -103,3 +103,19 @@ test("installed action metadata is limited to exact descriptor and two fixed ext
 test("native invoice attachment reads do not require Online shipping configuration",async()=>{
  const f=fixture([{id:11,public:false}],null);assert.deepEqual(await f.rpc("ir.attachment","read",{ids:[11],fields:["public"],context}),[{id:11,public:false}]);
 });
+
+
+test("Odoo20 private invoice Binary envelope normalizes to canonical base64 only for the permitted invoice field",async()=>{
+ const content=Buffer.from("%PDF-1.7\nsynthetic invoice only").toString("base64"),size=Buffer.from(content,"base64").length;
+ for(const value of [{content,size},{filename:"Synthetic invoice.pdf",content,size},content,false]){
+  const f=fixture([{id:321,invoice_pdf_report_file:value}]);
+  const rows=await f.rpc("account.move","read",{ids:[321],fields:["invoice_pdf_report_file"],context});
+  assert.equal(rows[0].invoice_pdf_report_file,value===false?false:content);
+ }
+});
+test("malformed binary envelope sizes, content and extra metadata reject",async t=>{
+ const content=Buffer.from("%PDF-synthetic").toString("base64"),size=Buffer.from(content,"base64").length;
+ for(const [name,value] of [["mismatch",{content,size:size+1}],["bool size",{content,size:true}],["null",null],["raw object",{content}],["extra",{content,size,url:"https://foreign.test/"}],["invalid base64",{content:"!!!!",size:3}],["control name",{content,size,filename:"file\n.pdf"}],["negative",{content,size:-1}]]){
+  await t.test(name,async()=>{const f=fixture([{id:321,invoice_pdf_report_file:value}]);await rejects(f.rpc("account.move","read",{ids:[321],fields:["invoice_pdf_report_file"],context}),"ODOO_MERCHANDISE_RESPONSE_INVALID");});
+ }
+});
