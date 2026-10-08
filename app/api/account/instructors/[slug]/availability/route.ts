@@ -18,7 +18,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
   // The native factory exposes its existing availability capability. A provider and
   // server-owned account/offering mappings must be installed before it returns slots.
   const native = createTngoNativeCommerceInterface({ db });
-  const service = createInstructorAvailability({ db, native: native.bookings.availability, canReserve: native.capabilities?.bookingRequests === "configured" });
+  const service = createInstructorAvailability({ db, native: native.bookings.availability, canReserve: native.capabilities?.bookingReservations === "configured" });
   return Response.json(await service.get((await context.params).slug, input), { headers });
  } catch (error) {
   return Response.json({ code: error instanceof CommerceError || error instanceof OdooBridgeBodyError ? error.code : "AVAILABILITY_UNAVAILABLE" },

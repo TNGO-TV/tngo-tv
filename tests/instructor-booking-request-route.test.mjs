@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {load} from "./helpers/studios-fixture.mjs";
 import {instructorBookingRouteFixture as fixture} from "./helpers/instructor-booking-route-fixture.mjs";
 test("actual public route composes real native interface, journal and observed booking with private projection",async t=>{
  const f=await fixture(t),response=await f.dispatch();assert.equal(response.status,200);
@@ -51,4 +52,19 @@ test("cross-account and changed account scope cannot read or reconcile a durable
   assert.equal((await f.dispatch(f.request({action,operationId:value.id,accountScope:"f".repeat(64)}))).status,409);
  }
  assert.equal(f.controls.nativeCalls,1);
+});
+
+test("cancellation-only native executor cannot advertise or execute reservations",async t=>{
+ const f=await fixture(t);
+ f.requestOptions.native.supportedKinds=["cancel"];
+ const native=await load("lib/server/odoo-native-commerce.ts",{...f.deps,createInstructorBookingRequests:f.serviceModule.createInstructorBookingRequests});
+ const composed=native.createTngoNativeCommerceInterface({db:f.db,bookingRequests:f.requestOptions});
+ assert.equal(composed.capabilities.bookingReservations,"not_configured");
+ assert.equal(composed.capabilities.bookingCancellations,"configured");
+ assert.equal((await f.dispatch()).status,503);assert.equal(f.controls.nativeCalls,0);
+ assert.equal(f.raw.prepare("SELECT count(*) n FROM instructor_booking_operations").get().n,0);
+ const input=await f.cancellation();
+ assert.equal((await(await f.dispatch(f.request({action:"cancel",...input}))).json()).status,"confirmed");
+ delete f.requestOptions.native.supportedKinds;
+ assert.equal(native.createTngoNativeCommerceInterface({db:f.db,bookingRequests:f.requestOptions}).capabilities.bookingRequests,"not_configured");
 });
