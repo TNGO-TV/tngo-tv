@@ -24,7 +24,7 @@ function ClerkMerchandiseReview() {
 }
 function MerchandiseTargets() {
  const [account,setAccount] = useState(""), [kind,setKind] = useState<Target>("order"), [target,setTarget] = useState("");
- return <main className="merchReview"><header><p className="merchKicker">Operations Studio · Owner only</p><h1>Merchandise refunds &amp; credits</h1><p>Review a test refund, choose its invoice allocation, and approve the exact accounting draft. Each action is submitted separately.</p><span className="merchBadge">Test payments</span></header>
+ return <main className="merchReview"><header><p className="merchKicker">Operations Studio · Owner only</p><h1>Merchandise refunds &amp; credits</h1><p>Review a test refund, choose its invoice allocation, and approve the exact accounting draft, and verify the completed accounting. Each action is submitted separately.</p><span className="merchBadge">Test payments</span></header>
   <section className="merchCard" aria-labelledby="merch-target-heading"><h2 id="merch-target-heading">Choose a review</h2><p>Use the application account and operation references. Changing the target clears the current review.</p><div className="merchFields">
    <label>Account user ID<input autoComplete="off" spellCheck={false} value={account} onChange={e=>setAccount(e.target.value)} placeholder="clerk:user_…" maxLength={191}/></label>
    <label>Review task<select aria-label="Review task" value={kind} onChange={e=>{setKind(e.target.value as Target);setTarget("");}}><option value="order">Start an order refund</option><option value="refund">Recover a refund</option><option value="credit">Recover a credit</option></select></label>
@@ -78,15 +78,16 @@ function ReviewWorkspace({account,kind,target}: {account:string;kind:Target;targ
     setRefund(data);setRefundId(data.operationId);setCredit(null);setPreview(null);setAllocationReviewed(false);setHold(data.pending);
     setNotice(data.pending ? "An operation is in progress or its outcome is uncertain. Only saved-status checks are available." : phaseLabels[data.phase]);
    }else{
-    const data=creditResponse(value);
+    const data=creditResponse(value,credit);
     if(!data || data.creditOperationId!==expectedId || refund && (data.refundOperationId!==refund.operationId || data.orderId!==refund.orderId) || credit && (data.refundOperationId!==credit.refundOperationId || data.orderId!==credit.orderId || data.version<credit.version))throw Error("The saved credit identity could not be verified. Check saved status again.");
     if(data.draftReview){
      const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(data.draftReview.snapshot)));
      if(!current())return;
      if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("")!==data.draftReview.snapshotSha256)throw Error("The accounting snapshot could not be verified. Check saved status again.");
     }
-    setCredit(data);setCreditId(data.creditOperationId);setDraftReason("");setHold(data.pending);
-    setNotice(data.pending ? "An operation is in progress or its outcome is uncertain. Only saved-status checks are available." : phaseLabels[data.phase]);
+    setCredit(data);setCreditId(data.creditOperationId);setDraftReason("");setHold(data.pending || Boolean(data.accounting?.held));
+    if(data.phase === "accounting_verified")setRefund(null);
+    setNotice(data.pending ? "An operation is in progress or its outcome is uncertain. Only saved-status checks are available." : data.accounting?.held ? "Accounting was verified, but the current provider or settlement status needs attention. Check saved status before continuing." : phaseLabels[data.phase]);
    }
   }catch(reason){if(current()){setError(reason instanceof Error ? reason.message : "This review is unavailable.");setHold(true);setPreview(null);setAllocationReviewed(false);setDraftReviewed(false);}}
   finally{clearTimeout(op.timer);if(active.current===op){active.current=null;setBusy(false);}}
@@ -129,7 +130,10 @@ function ReviewWorkspace({account,kind,target}: {account:string;kind:Target;targ
    {credit.draftReview && <DraftReview snapshot={credit.draftReview.snapshot} hash={credit.draftReview.snapshotSha256}/>}
    {credit.phase === "draft_claimed" && credit.draftReview && <><label>Draft approval reason<textarea value={draftReason} maxLength={500} disabled={blocked} onChange={e=>{setDraftReason(e.target.value);setDraftReviewed(false);}}/></label><label className="merchCheck"><input type="checkbox" disabled={blocked} checked={draftReviewed} onChange={e=>setDraftReviewed(e.target.checked)}/>I reviewed this exact draft, its lines, taxes and journal entries.</label><button disabled={blocked || !draftReviewed || !reasonValid(draftReason)} onClick={()=>void perform("credit","reviewDraft",{creditOperationId:credit.creditOperationId,expectedVersion:credit.version,snapshotSha256:credit.draftReview!.snapshotSha256,requestId:crypto.randomUUID(),reason:draftReason.trim(),reviewed:true})}>Approve exact draft</button></>}
    {credit.phase === "review_approved" && <><p>The exact saved draft has been approved. Apply it only when ready.</p><button disabled={blocked} onClick={()=>void perform("credit","advance",{creditOperationId:credit.creditOperationId,expectedVersion:credit.version})}>Apply approved credit</button></>}
-   {credit.phase === "applied" && <p>The credit was applied. Independent accounting verification and the final order update are still pending.</p>}
+   {credit.phase === "applied" && <><p>The credit was applied. Verify the accounting and update the order with a separate action.</p><button disabled={blocked} onClick={()=>void perform("credit","finalize",{creditOperationId:credit.creditOperationId,expectedVersion:credit.version})}>Verify accounting</button></>}
+   {credit.phase === "accounting_verified" && credit.accounting && <section aria-labelledby="merch-accounting-heading"><h3 id="merch-accounting-heading">Verified accounting result</h3><dl className="merchFacts">
+    <div><dt>Order status</dt><dd>{credit.accounting.status === "refunded" ? "Refunded" : "Partially refunded"}</dd></div><div><dt>Order version</dt><dd>{credit.accounting.orderVersion}</dd></div><div><dt>Total refunded</dt><dd>{money(credit.accounting.refundedMinor)}</dd></div><div><dt>Current provider outcome</dt><dd>{credit.providerStatus.replaceAll("_"," ")}</dd></div><div><dt>Review hold</dt><dd>{credit.accounting.held ? "Needs attention" : "No hold reported"}</dd></div>
+   </dl><p>The accounting verification is saved. Check saved credit status to recover or refresh this result.</p>{credit.accounting.held && <p role="alert">The current provider or settlement status requires attention. Saved accounting verification does not clear this hold.</p>}</section>}
   </section>}
  </div>;
 }

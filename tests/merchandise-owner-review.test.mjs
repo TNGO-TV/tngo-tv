@@ -23,3 +23,27 @@ test('read-only recovery IDs match server journal canonical hashing and stay sco
  assert.notEqual(await api.recoveryId('refund','merch_example','request-one'),await api.recoveryId('refund','merch_example','request-two'));
  assert.equal(await api.recoveryId('credit','merch_refund_example'),'merch_credit_'+h(['tngo-merchandise-credit-v1','org_tngo','merch_refund_example']));
 });
+
+const completed=()=>({creditOperationId:'merch_credit_'+'a'.repeat(64),refundOperationId:'merch_refund_'+'b'.repeat(64),orderId:'merch_'+'c'.repeat(64),version:4,phase:'accounting_verified',pending:false,providerStatus:'succeeded',requiresDraftReview:false,mode:'test',draftReview:{snapshotSha256:'d'.repeat(64),snapshot:snapshot()},accounting:{accountingVerified:true,orderVersion:7,status:'partially_refunded',refundedMinor:123,currency:'USD',held:false,mode:'test'}});
+test('completed credits preserve credit version and require verified bounded accounting and retained review',()=>{
+ const done=completed();const {accounting,...applied}=done;applied.phase='applied';
+ assert.ok(api.creditResponse(done,applied));assert.ok(api.creditResponse(done,done));
+ assert.equal(api.creditResponse(applied,done),null);
+ assert.equal(api.creditResponse({...done,version:3},done),null);
+ assert.equal(api.creditResponse({...done,orderId:'merch_'+'e'.repeat(64)},done),null);
+ for(const patch of [{accounting:undefined},{draftReview:undefined},{requiresDraftReview:true},{providerStatus:'unknown'},...[
+  {accountingVerified:false},{orderVersion:0},{status:'paid'},{refundedMinor:-1},{refundedMinor:1.5},{refundedMinor:100000000},{currency:'ZAR'},{held:'false'},{mode:'live'}
+ ].map(change=>({accounting:{...accounting,...change}}))])assert.equal(api.creditResponse({...done,...patch}),null);
+ assert.ok(api.creditResponse({...done,accounting:{...accounting,status:'refunded'}}));
+ assert.equal(api.creditResponse({...applied,accounting}),null);
+});
+test('completed provider outcomes and observation leases remain visible only with a held projection',()=>{
+ const done=completed();
+ for(const status of ['pending','requires_action','failed','canceled']){
+  assert.equal(api.creditResponse({...done,providerStatus:status}),null);
+  assert.ok(api.creditResponse({...done,providerStatus:status,accounting:{...done.accounting,held:true}}));
+ }
+ assert.equal(api.creditResponse({...done,pending:true}),null);
+ assert.ok(api.creditResponse({...done,pending:true,accounting:{...done.accounting,held:true}}));
+ assert.ok(api.creditResponse({...done,accounting:{...done.accounting,held:true}}));
+});
