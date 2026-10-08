@@ -1,0 +1,311 @@
+{
+  "provenance": "Actual complete Channel Studio page and actual channel/legacy server-layout functions, actual membership/session/channel/artwork/social handlers on migrated SQLite. Only identity/provider capability ingress synthetic. Native HTTP and native-anchor Next Link shim replace hosted Next/RSC runtime. All external requests blocked; no provider or live mutations.",
+  "results": [
+    {
+      "width": 390,
+      "name": "Actual server layouts reject signed-out/member and preserve owner/editor/viewer scoping",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Full shell edits save to real SQLite, preserve 503/409 drafts, and reload pending review",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\nfalse !== true\n",
+      "body": "CHANNEL STUDIO\n⌕\n•\neditor@fixture.test\nYOUR CHANNEL\nNew Manufacturer\nSynthetic business\nSynthetic creator\nSynthetic instructor\n▦\nOverview\n↑\nContent\n✓\nSubmission review\n▤\nAppearance\n✓\nDistribution\n◇\nTeam\n↗\nAnalytics\nACTION NEEDED\nThat public profile is already registered for this channel.\n\nPUBLIC CHANNEL PROFILE\n\nPrepare the brand’s public details\nDRAFT · VERSION 1\n\nSave a description and official contact routes for owner review. Recipient email addresses stay inside Operations.\n\nRefresh saved version and artwork\nBRAND DESCRIPTION\nOFFICIAL CONTACT PAGE\nSHOP NOW DESTINATION\nUser Experiences\n\nSelect up to three approved customer videos. Confirm the contributor’s permission before publishing.\n\nThe video list could not load. Saved selections are retained.\n\nNews, launches and specials\nAdd update\nOfficial contact routes\nROUTE IDENTIFIER\nVISITOR-FACING LABEL\nPRIVATE RECIPIENT EMAIL\nRemove route 1\nAdd contact route\nSave profile draft\nRequired approved artwork\nLogo for light surfaces: Ready\nChannel hero photograph: Ready\nMobile channel hero photograph: Ready\n\nUse the artwork controls below, then refresh this profile’s readiness.\n\nSTANDARD CHANNEL KIT\n\nArtwork that fits everywhere.\nRefresh artwork\n3/3 REQUIRED READY\n\nUse these exact canvases once. TNGO keeps the interface, verified badge and play icon separate from supplied artwork.\n\nChannel setup guide and specifications\nDownload safe-zone template\nSUPPLIED\nLogo for light surfaces\nAPPROVED\n\nThe authentic dark or full-colour horizontal logo. No badge or background baked in.\n\nCanvas\n1800 × 600px\nSafe area\n1620 × 420px\nFile\nTransparent "
+    },
+    {
+      "width": 390,
+      "name": "Late channel response cannot replace the newly selected authorized channel",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Persisted revoked mutation clears whole shell and protected draft controls",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 6000ms exceeded.\nCall log:\n  - waiting for getByRole('heading', { name: 'Channel Studio is not available', exact: true }) to be visible\n",
+      "body": "CHANNEL STUDIO\n⌕\n•\nrevocable390@fixture.test\nYOUR CHANNEL\nNew Manufacturer\nSynthetic business\nSynthetic creator\nSynthetic instructor\n▦\nOverview\n↑\nContent\n✓\nSubmission review\n▤\nAppearance\n✓\nDistribution\n◇\nTeam\n↗\nAnalytics\nACTION NEEDED\nThis channel is outside your access scope.\n\nPUBLIC CHANNEL PROFILE\n\nPrepare the business’s public details\nDRAFT · VERSION 0\n\nSave your introduction, public links and updates for owner review. Identity verification and approved artwork are required before publication.\n\nRefresh saved version and artwork\nBUSINESS INTRODUCTION\nPUBLIC CONTACT PAGE (OPTIONAL)\nWEBSITE (OPTIONAL)\nProducts & services\nAdd product or service\nBusiness stories and updates\nAdd update\nPrivate contact routes (optional)\n\nThese email addresses remain private and are not displayed on your public profile.\n\nAdd contact route\nSave profile draft\nRequired approved artwork\nLogo for light surfaces: Upload and approval needed\nChannel hero photograph: Upload and approval needed\nMobile channel hero photograph: Upload and approval needed\n\nUse the artwork controls below, then refresh this profile’s readiness.\n\nSTANDARD CHANNEL KIT\n\nArtwork that fits everywhere.\nRefresh artwork\n0/3 REQUIRED READY\n\nUse these exact canvases once. TNGO keeps the interface, verified badge and play icon separate from supplied artwork.\n\nChannel setup guide and specifications\nDownload safe-zone template\n1800 × 600\nREQUIRED\nLogo for light surfaces\n\nThe authentic dark or full-colour horizontal logo. No badge or background baked in.\n\nCanvas\n1800 × 600px\nSafe area\n1620 × 420px\nFile\nTransparent PNG · ≤ 4 MiB\nACCESSIBLE "
+    },
+    {
+      "width": 390,
+      "name": "Actual background poll clears revoked channel and rejects an older authorized response",
+      "passed": false,
+      "error": "locator.waitFor: Timeout 6000ms exceeded.\nCall log:\n  - waiting for getByRole('heading', { name: 'Channel Studio is not available', exact: true }) to be visible\n",
+      "body": "CHANNEL STUDIO\n⌕\n•\nrevocable390@fixture.test\nYOUR CHANNEL\nNew Manufacturer\nSynthetic creator\nSynthetic instructor\n▦\nOverview\n↑\nContent\n✓\nSubmission review\n▤\nAppearance\n✓\nDistribution\n◇\nTeam\n↗\nAnalytics\nFrom private media to Studio review\nOpen submission review\n\nCreate a working revision, attach captions and submit it when playback and rights are ready.\n\nPRIVATE MEDIA INTAKE\n\nUpload one film—or a complete batch.\nCLOUDFLARE STREAM · RESUMABLE\n\nFiles transfer once to your private original archive. TNGO verifies the retained original, then prepares private playback. Keep Studio open until the upload is acknowledged; encoding continues in the background. Nothing is published, scheduled or syndicated automatically.\n\nUPLOAD FORMAT\nStandard video\nShort-form video · 9:16 portrait\nChoose original video files\nMP4 · MOV · WEBM · MKV · maximum 20 GiB each\nCATEGORY\nFeature / product overview\nSetup / familiarisation\nCleaning / care\nMaintenance / how it works\nEducation / safety\nTrailer / promotion\nEvent\nBehind the scenes\nTOPICS / PRODUCTS / PEOPLE\nSHARED SYNOPSIS\nRIGHTS OWNER\nRIGHTS REVIEW REMAINS SEPARATE.\nYour files are prepared privately in Stream. A channel administrator or TNGO owner must record the legal declarations before distribution planning.\nNO AUTOMATIC PUBLICATION\nCloudflare prepares each film privately. TNGO review and every publishing decision remain separate.\nUpload 0 private films\nYour channel’s video sections\n\nChoose up to three videos per section: Featured Videos, Instructional Videos and Short-form videos. A fourth selection moves the oldest in that section to your publ"
+    },
+    {
+      "width": 390,
+      "name": "Authoritative refreshed viewer role disables parent shell edit controls",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\nfalse !== true\n",
+      "body": "CREATOR PORTAL\n⌕\n•\neditor@fixture.test\nYOUR CHANNEL\nNew Manufacturer\nSynthetic business\nSynthetic creator\nSynthetic instructor\n▦\nOverview\n↑\nUpload & submit\n✓\nSubmission review\n▤\nAppearance\n✓\nDistribution\n◇\nTeam\n↗\nAnalytics\n\nPUBLIC CHANNEL PROFILE\n\nPrepare the creator’s public details\nDRAFT · VERSION 0\n\nSave your introduction, public links and updates for owner review. Identity verification and approved artwork are required before publication.\n\nRefresh saved version and artwork\nCREATOR INTRODUCTION\nPUBLIC CONTACT PAGE (OPTIONAL)\nWEBSITE (OPTIONAL)\nCreator updates\nAdd update\nPrivate contact routes (optional)\n\nThese email addresses remain private and are not displayed on your public profile.\n\nAdd contact route\nSave profile draft\nRequired approved artwork\nLogo for light surfaces: Upload and approval needed\nChannel hero photograph: Upload and approval needed\nMobile channel hero photograph: Upload and approval needed\n\nUse the artwork controls below, then refresh this profile’s readiness.\n\nSTANDARD CHANNEL KIT\n\nArtwork that fits everywhere.\nRefresh artwork\n0/3 REQUIRED READY\n\nUse these exact canvases once. TNGO keeps the interface, verified badge and play icon separate from supplied artwork.\n\nChannel setup guide and specifications\nDownload safe-zone template\n1800 × 600\nREQUIRED\nLogo for light surfaces\n\nThe authentic dark or full-colour horizontal logo. No badge or background baked in.\n\nCanvas\n1800 × 600px\nSafe area\n1620 × 420px\nFile\nTransparent PNG · ≤ 4 MiB\nACCESSIBLE DESCRIPTION\nCHOOSE EXACT ARTWORK\nSafe-zone template\n1800 × 600\nOPTIONAL\nLogo for dark surfaces\n\nThe authentic lig"
+    }
+  ],
+  "browserErrors": [],
+  "telemetry": [
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    }
+  ]
+}

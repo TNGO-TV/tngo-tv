@@ -307,6 +307,11 @@ function planProgress(plan: PlanRecord) {
   return { screened, approved, confirmed };
 }
 
+class ChannelStudioRequestError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+const authorizationLost = (reason: unknown) => reason instanceof ChannelStudioRequestError && (reason.status === 401 || reason.status === 403);
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
@@ -324,7 +329,7 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     // A failed upstream may not return JSON. The status-safe message below is still used.
   }
   if (!response.ok) {
-    throw new Error(payload.message || payload.error?.message || "Channel Studio could not complete that request.");
+    throw new ChannelStudioRequestError(payload.message || payload.error?.message || "Channel Studio could not complete that request.", response.status);
   }
   return payload as T;
 }
@@ -344,6 +349,7 @@ function StatusPill({ status }: { status: string }) {
 
 export default function BrandStudioPage() {
   const loadSequence = useRef(0);
+  const authoritySequence = useRef(0);
   const [workspaceSearch, setWorkspaceSearch] = useState("");
   const [activeArea, setActiveArea] = useState<StudioArea>("overview");
   const [session, setSession] = useState<SessionPayload | null>(null);
@@ -374,6 +380,15 @@ export default function BrandStudioPage() {
   const [planTitle, setPlanTitle] = useState("");
   const [planDescription, setPlanDescription] = useState("");
 
+  const clearProtectedWorkspace = useCallback(() => {
+    authoritySequence.current += 1;
+    loadSequence.current += 1;
+    setSession(null);setSelectedSlug("");setData(emptyChannel);setLoadingChannel(false);setBusy("");setNotice("");
+    setWorkspaceSearch("");setSocialProvider("youtube");setSocialLabel("");setSocialUrl("");
+    setManualProvider("facebook");setManualName("");setManualProtocol("rtmps");setManualServerUrl("");setManualStreamKey("");
+    setPlanDestinationIds([]);setPlanMediaId("");setPlanMode("vod");setPlanPrivacy("private");setPlanSchedule("");setPlanTitle("");setPlanDescription("");
+  }, []);
+
   const loadChannel = useCallback(async (slug: string, options: { silent?: boolean; reportError?: boolean } = {}) => {
     if (!slug) return;
     const silent = options.silent === true;
@@ -386,6 +401,11 @@ export default function BrandStudioPage() {
     try {
       const payload = await requestJson<ChannelPayload>(`/api/brand-studio/channels/${encodeURIComponent(slug)}`);
       if (sequence !== loadSequence.current) return;
+      setSession(current => current ? {
+        ...current,
+        isOwner: payload.channel.role === "owner",
+        channels: current.channels.map(channel => channel.slug === slug ? { ...channel, ...payload.channel, role: payload.channel.role ?? channel.role } : channel),
+      } : current);
       setData({
         channel: payload.channel,
         media: Array.isArray(payload.media) ? payload.media : [],
@@ -396,14 +416,14 @@ export default function BrandStudioPage() {
       });
     } catch (reason) {
       if (sequence !== loadSequence.current) return;
-      if (!silent) setData(emptyChannel);
-      if (!silent || options.reportError) {
+      if (authorizationLost(reason)) clearProtectedWorkspace();
+      if (authorizationLost(reason) || !silent || options.reportError) {
         setError(reason instanceof Error ? reason.message : "This channel could not be loaded.");
       }
     } finally {
       if (sequence === loadSequence.current && !silent) setLoadingChannel(false);
     }
-  }, []);
+  }, [clearProtectedWorkspace]);
 
   useEffect(() => {
     const syncAreaFromHash = () => {
@@ -417,9 +437,10 @@ export default function BrandStudioPage() {
 
   useEffect(() => {
     let active = true;
+    const authority = authoritySequence.current;
     void requestJson<SessionPayload>("/api/brand-studio/session")
       .then((payload) => {
-        if (!active) return;
+        if (!active || authority !== authoritySequence.current) return;
         const channels = Array.isArray(payload.channels) ? payload.channels : [];
         const requested = new URLSearchParams(window.location.search).get("channel");
         if (requested && !channels.some((channel) => channel.slug === requested)) {
@@ -431,7 +452,10 @@ export default function BrandStudioPage() {
         setSelectedSlug(firstSlug);
       })
       .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : "Channel Studio could not be opened.");
+        if (active && authority === authoritySequence.current) {
+          if (authorizationLost(reason)) clearProtectedWorkspace();
+          setError(reason instanceof Error ? reason.message : "Channel Studio could not be opened.");
+        }
       })
       .finally(() => {
         if (active) setLoadingSession(false);
@@ -439,7 +463,7 @@ export default function BrandStudioPage() {
     return () => {
       active = false;
     };
-  }, [sessionAttempt]);
+  }, [sessionAttempt, clearProtectedWorkspace]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -526,6 +550,7 @@ export default function BrandStudioPage() {
 
   const changeChannel = (slug: string) => {
     if (!slug || slug === selectedSlug || busy) return;
+    authoritySequence.current += 1;
     loadSequence.current += 1;
     setNotice("");
     setError("");
@@ -559,17 +584,23 @@ export default function BrandStudioPage() {
   };
 
   const runMutation = async (key: string, action: () => Promise<string | void>) => {
+    if (busy) return;
+    const authority = authoritySequence.current;
+    const mutationSlug = selectedSlug;
     setBusy(key);
     setError("");
     setNotice("");
     try {
       const message = await action();
-      await loadChannel(selectedSlug);
-      if (message) setNotice(message);
+      if (authority !== authoritySequence.current) return;
+      await loadChannel(mutationSlug);
+      if (authority === authoritySequence.current && message) setNotice(message);
     } catch (reason) {
+      if (authority !== authoritySequence.current) return;
+      if (authorizationLost(reason)) clearProtectedWorkspace();
       setError(reason instanceof Error ? reason.message : "Channel Studio could not complete that request.");
     } finally {
-      setBusy("");
+      if (authority === authoritySequence.current) setBusy("");
     }
   };
 
