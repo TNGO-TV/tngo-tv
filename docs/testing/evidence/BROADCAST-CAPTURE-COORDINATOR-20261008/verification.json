@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-10-08T12:55:06.450507+00:00",
+  "migration": "0062_broadcast_original_capture.sql",
+  "sourceSha256": {
+    "drizzle/0062_broadcast_original_capture.sql": "a8a0c1870bfd13f6926b2d725ee9cccac723727ef34db1624c1cc53da1fb8d29",
+    "lib/server/broadcast-original-capture.ts": "d7457cf9022abd26437610a04f04f6b495a46a3b406dfa115bf5f02daec344c1",
+    "scripts/lib/broadcast-capture-spool.mjs": "45feaef99af3c1f0fd97513358649ac3274dcb9b2cd62f50666e4cbf2e5c1592",
+    "scripts/capture-broadcast-original.py": "341900e64317e9e52ab65792b48e020a7cf11ed1fe14f2f6a76e54a358274462",
+    "tests/broadcast-capture-coordinator.integration.test.mjs": "34e33b83443da829d3785adc8fb3d8767d651ee554d8aab796a620f7c26371ce",
+    "tests/support/broadcast-capture-fixture.mjs": "9330faab995f661e97f4a9113b80e5b7ac4b72683cc50c4a1e3de049b3674b20",
+    "tests/support/broadcast-original-capture.py": "dce6417707e31fa472451a98bb22f0890d3de01a4fb1f8abd7b2d630bd8fd60e"
+  },
+  "canonicalFocused": {
+    "passed": 55,
+    "failed": 0,
+    "skipped": 0
+  },
+  "coordinatorCases": 29,
+  "pythonCases": 22,
+  "typecheck": "pass",
+  "eslint": "pass",
+  "pythonSyntax": "pass",
+  "actualPrivateSpoolComposition": true,
+  "rtmpsIngressConnected": false,
+  "providerDeliveryConnected": false,
+  "productionChanged": false,
+  "task14Closed": false,
+  "task15Closed": false,
+  "schemaJournalOwner": "Command",
+  "directRtmpsFlowChanged": false
+}
