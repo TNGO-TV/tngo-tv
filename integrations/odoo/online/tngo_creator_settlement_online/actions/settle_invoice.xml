@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo><record id="settle_test_creator_invoice" model="ir.actions.server">
+ <field name="name">TNGo reconcile verified test Creator invoice</field>
+ <field name="model_id" ref="base.model_res_company"/><field name="state">code</field>
+ <field name="group_ids" eval="[(6,0,[ref('base.group_system')])]"/>
+ <field name="code"><![CDATA[
+# Test-only accounting mirror of committed provider results. No provider transaction,
+# credentials, bank transfer, payment-token use, email dispatch or new invoice creation.
+def integer(v):
+    return isinstance(v, int) and not isinstance(v, bool) and 0 < v <= 9007199254740991
+
+def digest(v):
+    return isinstance(v, str) and len(v) == 64 and all(c in "0123456789abcdef" for c in v)
+
+def minor(v):
+    scaled = v * 100
+    rounded = round(scaled)
+    if abs(scaled - rounded) > 0.000001 or rounded < 0 or rounded > 10000:
+        raise UserError("CREATOR_SETTLEMENT_AMOUNT_INVALID")
+    return int(rounded)
+
+def payment_scope(payment, target, amount, method, memo):
+    if len(payment) != 1 or len(target) != 1:
+        raise UserError("CREATOR_SETTLEMENT_PAYMENT_CHANGED")
+    for item in (payment, payment.move_id, payment.move_id.line_ids, target, target.line_ids):
+        item.check_access("read")
+        item.lock_for_update()
+        item.invalidate_recordset()
+    if (len(payment) != 1 or payment.company_id.id != 1 or payment.partner_id != invoice.partner_id
+        or payment.currency_id != invoice.currency_id or payment.journal_id != bank
+        or payment.payment_method_line_id != method or payment.payment_method_id.code != "manual"
+        or payment.outstanding_account_id != cash or payment.destination_account_id.id != posting["config"]["receivableAccountId"]
+        or payment.payment_type != method.payment_type or payment.partner_type != "customer"
+        or payment.memo != memo or minor(payment.amount) != amount
+        or payment.state not in ("paid", "reconciled") or payment.move_id.state != "posted"
+        or not payment.is_reconciled or not payment.is_matched or payment.reconciled_invoice_ids != target
+        or payment.reconciled_bill_ids or target.reconciled_payment_ids != payment
+        or minor(target.amount_residual) != 0 or target.payment_state != "paid"):
+        raise UserError("CREATOR_SETTLEMENT_PAYMENT_CHANGED")
+    lines = payment.move_id.line_ids
+    liquid = lines.filtered(lambda line: line.account_id == cash)
+    terms = lines.filtered(lambda line: line.account_id.id == posting["config"]["receivableAccountId"])
+    sign = 1 if method.payment_type == "inbound" else -1
+    if (len(lines) != 2 or len(liquid) != 1 or len(terms) != 1
+        or lines.company_id.id != 1 or lines.partner_id != invoice.partner_id
+        or lines.currency_id != invoice.currency_id
+        or liquid.amount_currency != sign * amount / 100
+        or terms.amount_currency != -sign * amount / 100
+        or liquid.balance != -terms.balance or not terms.reconciled):
+        raise UserError("CREATOR_SETTLEMENT_PAYMENT_CHANGED")
+
+def register(target, amount, method, memo):
+    wizard = env["account.payment.register"].with_context(
+        active_model="account.move", active_id=target.id, active_ids=[target.id],
+        skip_sale_auto_invoice_send=True).create({
+            "journal_id": bank.id, "payment_method_line_id": method.id, "amount": amount / 100,
+            "currency_id": invoice.currency_id.id, "group_payment": False,
+            "payment_difference_handling": "open", "communication": memo})
+    if (len(wizard.line_ids) != 1 or wizard.line_ids.move_id != target
+        or wizard.require_partner_bank_account or wizard.payment_method_line_id != method
+        or wizard.journal_id != bank or wizard.currency_id != invoice.currency_id
+        or minor(wizard.amount) != amount or minor(wizard.payment_difference) != 0):
+        raise UserError("CREATOR_SETTLEMENT_WIZARD_CHANGED")
+    result = wizard.action_create_payments()
+    if not isinstance(result, dict) or result.get("res_model") != "account.payment" or not integer(result.get("res_id")):
+        raise UserError("CREATOR_SETTLEMENT_PAYMENT_UNCONFIRMED")
+    payment = env["account.payment"].browse(result["res_id"]).exists()
+    payment_scope(payment, target, amount, method, memo)
+    return payment
+
+def credit_scope(credit, amount):
+    if len(credit) != 1:
+        raise UserError("CREATOR_SETTLEMENT_CREDIT_CHANGED")
+    for item in (credit, credit.line_ids):
+        item.check_access("read")
+        item.lock_for_update()
+        item.invalidate_recordset()
+    product = credit.invoice_line_ids.filtered(lambda line: line.display_type == "product")
+    terms = credit.line_ids.filtered(lambda line: line.display_type == "payment_term")
+    if (len(credit) != 1 or credit.company_id.id != 1 or credit.website_id.id != 1
+        or credit.move_type != "out_refund" or credit.state != "posted" or credit.reversed_entry_id != invoice
+        or credit.partner_id != invoice.partner_id or credit.currency_id != invoice.currency_id
+        or credit.journal_id != invoice.journal_id or credit.ref != posting["reference"]
+        or credit.x_tngo_creator_invoice_id or credit.x_tngo_creator_posting_receipt or credit.x_tngo_creator_settlement_receipt
+        or len(credit.invoice_line_ids) != 1 or len(credit.line_ids) != 2 or len(product) != 1 or len(terms) != 1
+        or product.product_id.id != posting["config"]["productId"] or product.quantity != 1 or product.tax_ids
+        or product.account_id.id != posting["config"]["incomeAccountId"]
+        or terms.account_id.id != posting["config"]["receivableAccountId"]
+        or product.partner_id != invoice.partner_id or terms.partner_id != invoice.partner_id
+        or product.currency_id != invoice.currency_id or terms.currency_id != invoice.currency_id
+        or minor(product.price_unit) != amount or minor(product.price_total) != amount
+        or minor(product.price_subtotal) != amount or minor(credit.amount_total) != amount or minor(credit.amount_tax) != 0
+        or product.amount_currency != amount / 100 or terms.amount_currency != -amount / 100
+        or product.balance <= 0 or terms.balance != -product.balance):
+        raise UserError("CREATOR_SETTLEMENT_CREDIT_CHANGED")
+
+if not user.has_group("base.group_system"):
+    raise UserError("CREATOR_SETTLEMENT_ACCESS_DENIED")
+if (env.context.get("allowed_company_ids") != [1] or env.context.get("website_id") != 1
+    or not integer(env.context.get("website_id")) or any(not integer(v) for v in env.context.get("allowed_company_ids", []))
+    or env.context.get("active_model") != "res.company" or env.context.get("active_id") != 1
+    or env.context.get("active_ids") != [1] or not record or record.id != 1 or len(records or record) != 1):
+    raise UserError("CREATOR_SETTLEMENT_SCOPE_INVALID")
+incoming = env.context.get("tngo_creator_settlement")
+if (not isinstance(incoming, dict) or set(incoming) != {"schemaVersion", "source", "postingRequestSha256", "nativeInvoiceId", "config", "requestSha256"}
+    or incoming["schemaVersion"] != 1 or not integer(incoming["schemaVersion"])
+    or not integer(incoming["nativeInvoiceId"]) or not digest(incoming["postingRequestSha256"])
+    or not digest(incoming["requestSha256"]) or len(str(incoming)) > 16000):
+    raise UserError("CREATOR_SETTLEMENT_REQUEST_INVALID")
+current = incoming["source"]
+keys = {"schemaVersion", "organizationId", "companyId", "websiteId", "mode", "currency", "invoiceId",
+    "subscriptionId", "accountUserId", "sourceVersion", "sourceSha256", "providerSha256", "periodStart",
+    "periodEnd", "totalMinor", "paidMinor", "refundedMinor", "disputed", "status"}
+if (not isinstance(current, dict) or set(current) != keys or current["schemaVersion"] != 1
+    or any(not integer(current[k]) for k in ("schemaVersion", "companyId", "websiteId", "sourceVersion", "totalMinor", "paidMinor"))
+    or current["organizationId"] != "org_tngo" or current["companyId"] != 1 or current["websiteId"] != 1
+    or current["mode"] != "test" or current["currency"] != "USD" or current["totalMinor"] != 10000
+    or current["paidMinor"] != 10000 or current["status"] != "paid" or current["disputed"] is not False
+    or not isinstance(current["refundedMinor"], int) or isinstance(current["refundedMinor"], bool)
+    or not 0 <= current["refundedMinor"] <= 10000 or not digest(current["sourceSha256"]) or not digest(current["providerSha256"])):
+    raise UserError("CREATOR_SETTLEMENT_SOURCE_INVALID")
+company = record
+company.check_access("write")
+company.lock_for_update()
+company.invalidate_recordset()
+sequence = company.x_tngo_creator_lock_revision
+if not isinstance(sequence, int) or isinstance(sequence, bool) or not 0 <= sequence < 2147483646:
+    raise UserError("CREATOR_SETTLEMENT_LOCK_INVALID")
+company.write({"x_tngo_creator_lock_revision": sequence + 1})
+invoice = env["account.move"].browse(incoming["nativeInvoiceId"]).exists()
+if len(invoice) != 1 or invoice.company_id.id != 1 or invoice.website_id.id != 1:
+    raise UserError("CREATOR_SETTLEMENT_INVOICE_REQUIRED")
+invoice.check_access("write")
+invoice.lock_for_update()
+invoice.invalidate_recordset()
+original = invoice.x_tngo_creator_posting_receipt
+if (not isinstance(original, dict) or set(original) != {"request", "result"}
+    or not isinstance(original["request"], dict) or not isinstance(original["result"], dict)):
+    raise UserError("CREATOR_SETTLEMENT_POSTING_REQUIRED")
+posting = original["request"]
+if (posting.get("requestSha256") != incoming["postingRequestSha256"]
+    or original["result"].get("nativeInvoiceId") != invoice.id):
+    raise UserError("CREATOR_SETTLEMENT_POSTING_CHANGED")
+old_source = posting.get("source", {})
+if any(current[k] != old_source.get(k) for k in ("invoiceId", "subscriptionId", "accountUserId", "periodStart", "periodEnd", "totalMinor")):
+    raise UserError("CREATOR_SETTLEMENT_SOURCE_CHANGED")
+if not integer(old_source.get("sourceVersion")) or current["sourceVersion"] < old_source["sourceVersion"]:
+    raise UserError("CREATOR_SETTLEMENT_SOURCE_CHANGED")
+# Reuse the exact installed native posting scope and company transaction guard.
+# The invoice must already exist above, so this operation never provisions a new one.
+checked = env.ref("tngo_creator_billing_online.post_test_creator_invoice").with_context(tngo_creator_invoice=posting).run()
+if checked != original["result"]:
+    raise UserError("CREATOR_SETTLEMENT_POSTING_CHANGED")
+config = company.x_tngo_creator_settlement_config
+config_keys = {"schemaVersion", "revision", "enabled", "mode", "companyId", "websiteId", "journalId", "inboundMethodId", "outboundMethodId", "bankAccountId"}
+if (not isinstance(config, dict) or set(config) != config_keys or config != incoming["config"]
+    or config["schemaVersion"] != 1 or config["enabled"] is not True or config["mode"] != "test"
+    or config["companyId"] != 1 or config["websiteId"] != 1
+    or any(not integer(config[k]) for k in ("schemaVersion", "revision", "companyId", "websiteId", "journalId", "inboundMethodId", "outboundMethodId", "bankAccountId"))):
+    raise UserError("CREATOR_SETTLEMENT_CONFIG_INVALID")
+bank = env["account.journal"].browse(config["journalId"]).exists()
+cash = env["account.account"].browse(config["bankAccountId"]).exists()
+inbound = env["account.payment.method.line"].browse(config["inboundMethodId"]).exists()
+outbound = env["account.payment.method.line"].browse(config["outboundMethodId"]).exists()
+for target in (bank, cash, inbound, outbound):
+    if len(target) != 1:
+        raise UserError("CREATOR_SETTLEMENT_CONFIG_CHANGED")
+    target.check_access("read")
+    target.lock_for_update()
+    target.invalidate_recordset()
+if (not bank.active or bank.company_id.id != 1 or bank.type != "bank" or bank.currency_id != invoice.currency_id
+    or bank.default_account_id != cash or (cash.currency_id and cash.currency_id != invoice.currency_id) or not cash.active or cash.account_type != "asset_cash" or 1 not in cash.company_ids.ids
+    or inbound.journal_id != bank or outbound.journal_id != bank or inbound.code != "manual" or outbound.code != "manual"
+    or inbound.payment_type != "inbound" or outbound.payment_type != "outbound"
+    or inbound.payment_account_id != cash or outbound.payment_account_id != cash):
+    raise UserError("CREATOR_SETTLEMENT_CONFIG_CHANGED")
+saved = invoice.x_tngo_creator_settlement_receipt
+if saved:
+    state_keys = {"schemaVersion", "postingRequestSha256", "config", "paymentId", "credits", "refundedMinor", "sourceVersion", "sourceSha256", "requestSha256", "result"}
+    if (not isinstance(saved, dict) or set(saved) != state_keys or saved["schemaVersion"] != 1
+        or saved["postingRequestSha256"] != incoming["postingRequestSha256"] or saved["config"] != config
+        or not integer(saved["paymentId"]) or not isinstance(saved["credits"], list) or len(saved["credits"]) > 64
+        or not integer(saved["sourceVersion"]) or current["sourceVersion"] < saved["sourceVersion"]
+        or (current["sourceVersion"] == saved["sourceVersion"] and current["sourceSha256"] != saved["sourceSha256"])
+        or current["refundedMinor"] < saved["refundedMinor"]):
+        raise UserError("CREATOR_SETTLEMENT_RECEIPT_CHANGED")
+    payment = env["account.payment"].browse(saved["paymentId"]).exists()
+    payment_scope(payment, invoice, 10000, inbound, posting["reference"] + ":payment")
+    credits = []
+    total = 0
+    for entry in saved["credits"]:
+        if (not isinstance(entry, dict) or set(entry) != {"invoiceId", "paymentId", "amountMinor", "sourceSha256", "requestSha256"}
+            or not all(integer(entry[k]) for k in ("invoiceId", "paymentId", "amountMinor"))
+            or not digest(entry["sourceSha256"]) or not digest(entry["requestSha256"])):
+            raise UserError("CREATOR_SETTLEMENT_RECEIPT_CHANGED")
+        total += entry["amountMinor"]
+        credit = env["account.move"].browse(entry["invoiceId"]).exists()
+        refund = env["account.payment"].browse(entry["paymentId"]).exists()
+        credit_scope(credit, entry["amountMinor"])
+        payment_scope(refund, credit, entry["amountMinor"], outbound, posting["reference"] + ":refund:" + str(total))
+        credits.append(dict(entry))
+    if total != saved["refundedMinor"] or sorted(invoice.reversal_move_ids.ids) != sorted(c["invoiceId"] for c in credits):
+        raise UserError("CREATOR_SETTLEMENT_CREDIT_CHANGED")
+else:
+    if invoice.reversal_move_ids or invoice.reconciled_payment_ids or invoice.matched_payment_ids or minor(invoice.amount_residual) != 10000:
+        raise UserError("CREATOR_SETTLEMENT_UNMANAGED_PAYMENT")
+    payment = register(invoice, 10000, inbound, posting["reference"] + ":payment")
+    credits = []
+    total = 0
+delta = current["refundedMinor"] - total
+if delta:
+    if len(credits) >= 64:
+        raise UserError("CREATOR_SETTLEMENT_RECEIPT_LIMIT")
+    reversal = env["account.move.reversal"].with_context(active_model="account.move", active_ids=[invoice.id]).create({
+        "move_ids": [(6, 0, [invoice.id])], "journal_id": invoice.journal_id.id, "reason": "Verified test Creator refund"})
+    result = reversal.refund_moves()
+    credit = reversal.new_move_ids
+    if (not isinstance(result, dict) or result.get("res_id") != credit.id or len(credit) != 1 or credit.state != "draft"
+        or credit.reversed_entry_id != invoice or len(credit.invoice_line_ids) != 1):
+        raise UserError("CREATOR_SETTLEMENT_CREDIT_UNCONFIRMED")
+    credit.write({"website_id": 1, "ref": posting["reference"],
+        "invoice_line_ids": [(1, credit.invoice_line_ids.id, {"price_unit": delta / 100})]})
+    credit.action_post()
+    credit_scope(credit, delta)
+    refund = register(credit, delta, outbound, posting["reference"] + ":refund:" + str(current["refundedMinor"]))
+    credits.append({"invoiceId": credit.id, "paymentId": refund.id, "amountMinor": delta,
+        "sourceSha256": current["sourceSha256"], "requestSha256": incoming["requestSha256"]})
+result = {"schemaVersion": 1, "mode": "test", "invoiceId": current["invoiceId"], "accountUserId": current["accountUserId"],
+    "nativeInvoiceId": invoice.id, "requestSha256": incoming["requestSha256"], "sourceSha256": current["sourceSha256"],
+    "paymentId": payment.id, "creditNoteIds": [c["invoiceId"] for c in credits], "refundPaymentIds": [c["paymentId"] for c in credits],
+    "paidMinor": 10000, "refundedMinor": current["refundedMinor"]}
+invoice.write({"x_tngo_creator_settlement_receipt": {"schemaVersion": 1, "postingRequestSha256": incoming["postingRequestSha256"],
+    "config": config, "paymentId": payment.id, "credits": credits, "refundedMinor": current["refundedMinor"],
+    "sourceVersion": current["sourceVersion"], "sourceSha256": current["sourceSha256"], "requestSha256": incoming["requestSha256"], "result": result}})
+action = result
+]]></field>
+</record></odoo>
