@@ -162,7 +162,7 @@ test('original inventory uses HEAD only and separates absence, size mismatch and
 });
 
 test('recovery refuses unfinished provider uploads without database mutation',async()=>{
- const service=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>{assert.fail('unfinished upload mutated database')}});
+ const service=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})}),batch:()=>assert.fail('unfinished upload mutated database')})});
  await assert.rejects(()=>service.reconcileAcademyReservation({id:'upload',asset_id:'asset',status:'failed',version:2},2),/ACADEMY_RECOVERY_NOT_PROCESSED/);
 });
 
