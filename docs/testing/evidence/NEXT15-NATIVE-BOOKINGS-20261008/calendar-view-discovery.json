@@ -1,0 +1,13 @@
+[
+  {
+    "path": "/appointment/static/src/views/appointment_calendar/appointment_calendar_view.js",
+    "status": 200,
+    "sha256": "ac8c137dfd3ef34735f55ce1342667d876f0453fc849b45d3ee3a79e1865e0e5",
+    "bytes": 904,
+    "excerpt": "import { AppointmentAttendeeCalendarModel } from \"@appointment/views/appointment_calendar/appointment_calendar_model\";\nimport { AppointmentAttendeeCalendarCommonRenderer } from \"@appointment/views/appointment_calendar/common/appointment_calendar_common_renderer\";\nimport { attendeeCalendarView } from \"@calendar/views/attendee_calendar/attendee_calendar_view\";\nimport { registry } from \"@web/core/registry\";\n\nclass AppointmentAttendeeRenderer extends attendeeCalendarView.Renderer {\n    static components = {\n        ...super.components,\n        day: AppointmentAttendeeCalendarCommonRenderer,\n        week: AppointmentAttendeeCalendarCommonRenderer,\n    };\n}\n\nexport const appointmentCalendarView = {\n    ...attendeeCalendarView,\n    Model: AppointmentAttendeeCalendarModel,\n    Renderer: AppointmentAttendeeRenderer,\n};\n\nregistry.category(\"views\").add(\"appointment_calendar\", appointmentCalendarView);\n"
+  },
+  {
+    "path": "/appointment/static/src/views/appointment_calendar/appointment_calendar_common_renderer.js",
+    "status": 404
+  }
+]

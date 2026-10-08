@@ -1,0 +1,177 @@
+import {CommerceError} from "../domain/commerce-policy";
+import {parseBookingOperationRequest,parseNativeBookingOperationReceipt,type BookingOperationRequest,type NativeBookingOperationReceipt} from "../domain/booking-operations";
+import {getCustomerContext} from "./customer-context";
+import {sha256Hex} from "./crypto";
+import {getCommittedInstructorBooking} from "./instructor-bookings";
+type Database=D1Database|D1DatabaseSession;
+type Customer={accountUserId:string;email:string};
+type Row={id:string;account_user_id:string;instructor_channel_id:string;request_key:string;operation_kind:"reserve"|"cancel";booking_id:string|null;
+ request_sha256:string;request_json:string;status:"prepared"|"executing"|"outcome_unknown"|"confirmed"|"rejected";claim_token:string|null;
+ outcome_json:string|null;error_code:string|null;version:number;created_at:string;updated_at:string};
+export type NativeBookingExecutor={
+ /** A lookup must verify the exact stored native request/receipt; null is not proof of failed execution. */
+ lookup(request:BookingOperationRequest,requestSha256:string):Promise<NativeBookingOperationReceipt|null>;
+ /** Only a configured fixed native action with atomic exact-operation replay may implement this. */
+ execute(request:BookingOperationRequest,requestSha256:string):Promise<NativeBookingOperationReceipt>;
+};
+const TOPIC="tngo.odoo.instructor.booking.operation.inactive";
+const channelGuard=`EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id
+ WHERE c.id=instructor_booking_operations.instructor_channel_id AND c.organization_id='org_tngo'
+ AND c.channel_type='instructor' AND c.verification_status='verified' AND c.publishing_status='active' AND w.status='active')`;
+function customer(user:Customer){
+ if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
+ const actual=getCustomerContext()?.user;
+ if(!actual||actual.accountUserId!==user.accountUserId||actual.email!==user.email||!/^clerk:user_[A-Za-z0-9]{1,180}$/.test(user.accountUserId))throw new CommerceError("ACCOUNT_REQUIRED",401);
+}
+export async function bookingOperationIdentity(account:string,requestId:string){return "tngo:booking:operation:"+await sha256Hex(JSON.stringify(["tngo-native-booking-operation-v1",account,requestId]));}
+export async function instructorBookingAccountScope(account:string,channel:string,mappingRevision:number){return sha256Hex(JSON.stringify(["tngo-appointment-availability-v1",account,channel,mappingRevision]));}
+/** Native actions and their trusted source verifier are composed on the server.
+ * This journal never treats transport acknowledgement as current booking/payment evidence. */
+export function createInstructorBookingOperations(options:{
+ db:Database;native?:NativeBookingExecutor;
+ assertCurrentAuthority:(request:BookingOperationRequest)=>Promise<void>;
+ observeReceipt:(request:BookingOperationRequest,receipt:NativeBookingOperationReceipt)=>Promise<{bookingId:string}>;
+ now?:()=>number;
+}){
+ const {db}=options,now=options.now??Date.now;
+ const read=(id:string)=>db.prepare("SELECT * FROM instructor_booking_operations WHERE id=? AND organization_id='org_tngo'").bind(id).first<Row>();
+ const readKey=(account:string,key:string)=>db.prepare("SELECT * FROM instructor_booking_operations WHERE account_user_id=? AND request_key=?").bind(account,key).first<Row>();
+ async function request(row:Row){
+  let value:unknown;try{value=JSON.parse(row.request_json);}catch{throw new CommerceError("BOOKING_OPERATION_CORRUPT",503);}
+  const r=parseBookingOperationRequest(value);
+  if(await sha256Hex(JSON.stringify(r))!==row.request_sha256||r.accountUserId!==row.account_user_id||r.mapping.instructorChannelId!==row.instructor_channel_id
+   ||r.kind!==row.operation_kind||r.requestId!==row.request_key||r.bookingId!==row.booking_id)throw new CommerceError("BOOKING_OPERATION_CORRUPT",503);
+  return r;
+ }
+ function project(row:Row){
+  let bookingId=row.booking_id;
+  if(row.status==="confirmed"){
+   try{const value=JSON.parse(row.outcome_json!);if(typeof value.bookingId!=="string"||!/^instructor_[a-f0-9]{64}$/.test(value.bookingId))throw Error();bookingId=value.bookingId;}
+   catch{throw new CommerceError("BOOKING_OPERATION_CORRUPT",503);}
+  }
+  return {id:row.id,kind:row.operation_kind,status:row.status,version:row.version,bookingId,errorCode:row.error_code,canReconcile:["executing","outcome_unknown"].includes(row.status)};
+ }
+ async function access(user:Customer,row:Row|null,scope:string){
+  customer(user);if(!row||row.account_user_id!==user.accountUserId)throw new CommerceError("BOOKING_OPERATION_NOT_FOUND",404);
+  const r=await request(row);
+  if(scope!==r.accountScope||scope!==await instructorBookingAccountScope(user.accountUserId,r.mapping.instructorChannelId,r.mapping.mappingRevision))throw new CommerceError("BOOKING_ACCOUNT_CHANGED",409);
+  if(row.status!=="prepared"){
+   const evidence=JSON.stringify({operationId:row.id,requestSha256:row.request_sha256,version:row.version,status:row.status,claim:row.claim_token,
+    outcome:row.outcome_json?JSON.parse(row.outcome_json):null,error:row.error_code,at:row.updated_at,remoteNotification:"not_requested"});
+   const found=await db.prepare(`SELECT a.id FROM audit_events a JOIN outbox_events o ON a.id=o.id AND a.payload_json=o.payload_json
+    AND a.organization_id=o.organization_id AND a.entity_id=o.aggregate_id WHERE a.organization_id='org_tngo'
+    AND a.entity_type='instructor_booking_operation' AND a.action='instructor.booking.operation'
+    AND o.topic=? AND o.aggregate_type='instructor_booking_operation' AND a.entity_id=? AND a.payload_json=? LIMIT 1`)
+    .bind(TOPIC,row.id,evidence).first();
+   if(!found)throw new CommerceError("BOOKING_OPERATION_RECEIPT_MISSING",503);
+  }
+  customer(user);return r;
+ }
+ async function hasAudit(id:string,payload:string){
+  const value=await db.prepare(`SELECT a.payload_json AS payload FROM audit_events a JOIN outbox_events o ON a.id=o.id
+   AND a.organization_id=o.organization_id AND a.payload_json=o.payload_json AND a.entity_id=o.aggregate_id
+   WHERE a.id=? AND a.organization_id='org_tngo' AND a.entity_type='instructor_booking_operation'
+   AND a.action='instructor.booking.operation' AND o.topic=? AND o.aggregate_type='instructor_booking_operation'`).bind(id,TOPIC).first<{payload:string}>();
+  return value?.payload===payload;
+ }
+ async function mutate(row:Row,next:{status:Row["status"];claim:string;outcome?:object;error?:string|null}){
+  const auditId="booking_operation_event_"+crypto.randomUUID();
+  const at=new Date(Math.max(now(),Date.parse(row.updated_at))).toISOString();
+  const payload=JSON.stringify({operationId:row.id,requestSha256:row.request_sha256,version:row.version+1,status:next.status,claim:next.claim,
+   outcome:next.outcome??null,error:next.error??null,at,remoteNotification:"not_requested"});
+  const gate="id=? AND version=? AND status=? AND claim_token=?";
+  const args=[row.id,row.version+1,next.status,next.claim];
+  try{
+   await db.batch([
+    db.prepare(`UPDATE instructor_booking_operations SET status=?,claim_token=?,outcome_json=?,error_code=?,version=version+1,updated_at=?
+     WHERE id=? AND version=? AND status=? AND claim_token IS ? AND (operation_kind='cancel' OR ${channelGuard})`)
+     .bind(next.status,next.claim,next.outcome?JSON.stringify(next.outcome):null,next.error??null,at,row.id,row.version,row.status,row.claim_token),
+    db.prepare(`INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json)
+     SELECT ?,'org_tngo','native-appointment-bridge','instructor.booking.operation','instructor_booking_operation',?,?,?
+     WHERE EXISTS(SELECT 1 FROM instructor_booking_operations WHERE ${gate})`).bind(auditId,row.id,auditId,payload,...args),
+    db.prepare(`INSERT INTO outbox_events(id,organization_id,topic,aggregate_type,aggregate_id,payload_json,available_at)
+     SELECT ?,'org_tngo',?,'instructor_booking_operation',?,?,? WHERE EXISTS(SELECT 1 FROM instructor_booking_operations WHERE ${gate})
+     AND EXISTS(SELECT 1 FROM audit_events WHERE id=? AND payload_json=?)`).bind(auditId,TOPIC,row.id,payload,at,...args,auditId,payload),
+    db.prepare(`SELECT CASE WHEN EXISTS(SELECT 1 FROM instructor_booking_operations WHERE ${gate})
+     AND EXISTS(SELECT 1 FROM audit_events a JOIN outbox_events o ON a.id=o.id AND a.payload_json=o.payload_json
+     WHERE a.id=? AND a.entity_id=? AND a.payload_json=? AND o.topic=?) THEN 1 ELSE json_extract('missing booking operation receipt','$') END`)
+     .bind(...args,auditId,row.id,payload,TOPIC)
+   ]);
+  }catch{
+   const saved=await read(row.id);
+   if(!saved||saved.version!==row.version+1||saved.status!==next.status||saved.claim_token!==next.claim||!await hasAudit(auditId,payload))throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
+   return saved;
+  }
+  const saved=await read(row.id);
+  if(!saved||saved.version!==row.version+1||saved.status!==next.status||saved.claim_token!==next.claim||!await hasAudit(auditId,payload))throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
+  return saved;
+ }
+ async function prepare(user:Customer,input:unknown){
+  customer(user);const r=parseBookingOperationRequest(input);
+  if(r.accountUserId!==user.accountUserId||r.operationKey!==await bookingOperationIdentity(user.accountUserId,r.requestId)
+   ||r.accountScope!==await instructorBookingAccountScope(user.accountUserId,r.mapping.instructorChannelId,r.mapping.mappingRevision))throw new CommerceError("BOOKING_ACCOUNT_CHANGED",409);
+  const encoded=JSON.stringify(r),sha=await sha256Hex(encoded),id="booking_op_"+r.operationKey.split(":").at(-1);
+  const previous=await readKey(user.accountUserId,r.requestId);
+  if(previous){if(previous.request_sha256!==sha||previous.request_json!==encoded)throw new CommerceError("BOOKING_OPERATION_CONFLICT",409);await access(user,previous,r.accountScope);return project(previous);}
+  if(r.kind==="reserve"&&Date.parse(r.startsAt)<=now())throw new CommerceError("BOOKING_SLOT_EXPIRED",409);
+  if(r.kind==="cancel"){
+   const current=await getCommittedInstructorBooking(db,r.bookingId!),source=current?.source,m=r.mapping;
+   if(!source||source.customerAccountUserId!==user.accountUserId||source.nativeEventId!==r.nativeEventId
+    ||source.nativeTypeId!==m.appointmentTypeId||source.nativePartnerId!==m.customerPartnerId
+    ||source.instructorChannelId!==m.instructorChannelId||source.mappingRevision!==m.mappingRevision
+    ||source.scheduleBasedOn!==m.scheduleBasedOn||source.assignmentId!==m.assignmentId
+    ||source.startsAt!==r.startsAt||source.endsAt!==r.endsAt||source.sourceSha256!==r.nativeSourceSha256
+    ||source.sourceUpdatedAt!==r.nativeRevision||!["request","booked","cancelled"].includes(source.status))
+    throw new CommerceError("BOOKING_CANCELLATION_SCOPE_CHANGED",409);
+  }
+  await options.assertCurrentAuthority(structuredClone(r));customer(user);
+  const at=new Date(now()).toISOString();
+  try{await db.prepare(`INSERT INTO instructor_booking_operations(id,account_user_id,instructor_channel_id,request_key,operation_kind,booking_id,
+    request_sha256,request_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)`)
+    .bind(id,user.accountUserId,r.mapping.instructorChannelId,r.requestId,r.kind,r.bookingId,sha,encoded,at,at).run();}
+  catch{
+   const saved=await readKey(user.accountUserId,r.requestId);
+   if(!saved||saved.id!==id||saved.request_sha256!==sha||saved.request_json!==encoded)throw new CommerceError("BOOKING_OPERATION_UNAVAILABLE",503);
+  }
+  const saved=await read(id);await access(user,saved,r.accountScope);return project(saved!);
+ }
+ async function get(user:Customer,id:string,scope:string){const row=await read(id);await access(user,row,scope);return project(row!);}
+ async function advance(user:Customer,id:string,scope:string){
+  let row=await read(id);const r=await access(user,row,scope);row=row!;
+  if(["confirmed","rejected"].includes(row.status)||!options.native)return project(row);
+  await options.assertCurrentAuthority(structuredClone(r));customer(user);
+  let receipt:NativeBookingOperationReceipt|null=null;
+  if(row.status!=="prepared"){
+   try{const found=await options.native.lookup(structuredClone(r),row.request_sha256);if(found)receipt=parseNativeBookingOperationReceipt(found,r,row.request_sha256);}
+   catch{throw new CommerceError("BOOKING_RECONCILIATION_UNAVAILABLE",503);}
+   // Missing receipt after a claimed operation is ambiguous. A later explicit
+   // reconciliation may complete it; this journal never blindly repeats mutation.
+   if(!receipt)return project(row);
+  }else{
+   row=await mutate(row,{status:"executing",claim:crypto.randomUUID()});
+   await options.assertCurrentAuthority(structuredClone(r));customer(user);
+   try{receipt=parseNativeBookingOperationReceipt(await options.native.execute(structuredClone(r),row.request_sha256),r,row.request_sha256);}
+   catch{
+    customer(user);
+    return project(await mutate(row,{status:"outcome_unknown",claim:row.claim_token!,error:"NATIVE_BOOKING_OUTCOME_UNKNOWN"}));
+   }
+  }
+  customer(user);
+  await options.assertCurrentAuthority(structuredClone(r));
+  const observed=await options.observeReceipt(structuredClone(r),receipt!);
+  if(typeof observed?.bookingId!=="string"||!/^instructor_[a-f0-9]{64}$/.test(observed.bookingId)||r.kind==="cancel"&&observed.bookingId!==r.bookingId)
+   throw new CommerceError("BOOKING_OBSERVATION_INVALID",503);
+  const committed=await getCommittedInstructorBooking(db,observed.bookingId);
+  const source=committed?.source,m=r.mapping;
+  if(!source||source.nativeEventId!==receipt!.nativeEventId||source.nativeTypeId!==m.appointmentTypeId
+   ||source.nativePartnerId!==m.customerPartnerId||source.customerAccountUserId!==r.accountUserId
+   ||source.instructorChannelId!==m.instructorChannelId||source.mappingRevision!==m.mappingRevision
+   ||source.scheduleBasedOn!==m.scheduleBasedOn||source.assignmentId!==m.assignmentId
+   ||source.startsAt!==r.startsAt||source.endsAt!==r.endsAt
+   ||r.kind==="cancel"&&source.status!=="cancelled")throw new CommerceError("BOOKING_OBSERVATION_INVALID",503);
+  customer(user);
+  row=await mutate(row,{status:"confirmed",claim:row.claim_token!,outcome:{receipt,bookingId:observed.bookingId}});
+  return project(row);
+ }
+ return {prepare,get,advance};
+}
