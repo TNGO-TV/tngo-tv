@@ -7,7 +7,9 @@ type Bucket = Pick<R2Bucket, 'get' | 'put'>;
 type Scope = { organizationId: 'org_tngo'; companyId: 1; websiteId: 1 };
 export type OdooBookProduct = {
   productId: number; templateId: number; companyId: 1; websiteId: 1;
-  kind: 'physical_book' | 'digital_book'; title: string;
+  kind: 'physical_book' | 'digital_book' | 'creator_merchandise' | 'instructor_merchandise'; title: string;
+  /** Required for merchandise and supplied by the trusted Odoo mapping exporter. */
+  channelId?: string;
   /** Canonical UTC Odoo write_date, supplied by the trusted source exporter. */
   sourceRevision: string; active: boolean; websitePublished: boolean;
   price: { status: 'available'; amountMinor: number; currency: 'USD' } | { status: 'unavailable' };
@@ -76,9 +78,11 @@ function rows(value: unknown): unknown[] {
   return value;
 }
 function product(value: unknown): OdooBookProduct {
+  const merchandise = Boolean(value && typeof value === 'object' && 'kind' in value
+    && ['creator_merchandise', 'instructor_merchandise'].includes(String(value.kind)));
   const row = record(value, ['productId', 'templateId', 'companyId', 'websiteId', 'kind', 'title',
-    'sourceRevision', 'active', 'websitePublished', 'price', 'availability']);
-  if (row.companyId !== 1 || row.websiteId !== 1 || !['physical_book', 'digital_book'].includes(String(row.kind))
+    'sourceRevision', 'active', 'websitePublished', 'price', 'availability', ...(merchandise ? ['channelId'] : [])]);
+  if (row.companyId !== 1 || row.websiteId !== 1 || !['physical_book', 'digital_book', 'creator_merchandise', 'instructor_merchandise'].includes(String(row.kind))
     || typeof row.kind !== 'string' || typeof row.active !== 'boolean' || typeof row.websitePublished !== 'boolean'
     || typeof row.availability !== 'string' || !['available', 'unavailable', 'unknown'].includes(row.availability)) fail();
   let price: OdooBookProduct['price'];
@@ -92,7 +96,8 @@ function product(value: unknown): OdooBookProduct {
     if (rawPrice.status !== 'unavailable') fail();
     price = { status: 'unavailable' };
   }
-  return { productId: positive(row.productId), templateId: positive(row.templateId), companyId: 1, websiteId: 1,
+  if (merchandise && (typeof row.channelId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$/.test(row.channelId))) fail();
+  return { ...(merchandise ? { channelId: row.channelId as string } : {}), productId: positive(row.productId), templateId: positive(row.templateId), companyId: 1, websiteId: 1,
     kind: row.kind as OdooBookProduct['kind'], title: text(row.title, 500), sourceRevision: timestamp(row.sourceRevision),
     active: row.active, websitePublished: row.websitePublished, price, availability: row.availability as OdooBookProduct['availability'] };
 }
@@ -208,8 +213,9 @@ function join(mapping: OdooBookMapping, products: Map<number, OdooBookProduct>):
   return { storefrontKey: mapping.storefrontKey, status, product: status === 'ready' && item ? item : null };
 }
 
-/** Public consumers receive only current explicitly mapped, published and available books. */
-export async function getOdooBookCatalog(bucket: Bucket, options: ReadOptions = {}): Promise<OdooBookCatalog> {
+/** The internal selector runs before joining mappings, including unavailable products. */
+async function getOdooProductCatalog(bucket: Bucket, options: ReadOptions,
+  select: { include: (product: OdooBookProduct) => boolean; allowMissingMappings: boolean }): Promise<OdooBookCatalog> {
   serverOnly();
   if (!options || typeof options !== 'object' || Array.isArray(options)
     || Reflect.ownKeys(options).some(key => !['now', 'maxAgeMs'].includes(String(key)))) fail('INVALID_ARGUMENT');
@@ -229,9 +235,30 @@ export async function getOdooBookCatalog(bucket: Bucket, options: ReadOptions = 
   if (!catalog) return withheld('missing', sequence);
   const age = now - Date.parse(catalog.updatedAt);
   if (age < 0 || age > maxAgeMs) return withheld('stale', sequence, catalog.updatedAt);
-  const products = new Map(catalog.products.map(item => [item.productId, item]));
+  const allProducts = new Map(catalog.products.map(item => [item.productId, item]));
+  const products = new Map(catalog.products.filter(select.include).map(item => [item.productId, item]));
+  const selectedMappings = mappings.filter(mapping => {
+    const product = allProducts.get(mapping.productId);
+    return product ? select.include(product) : select.allowMissingMappings;
+  });
   return { status: 'ready', sequence, updatedAt: catalog.updatedAt, productCount: products.size,
-    mappingCount: mappings.length, items: mappings.map(mapping => join(mapping, products)) };
+    mappingCount: selectedMappings.length, items: selectedMappings.map(mapping => join(mapping, products)) };
+}
+
+export async function getOdooBookCatalog(bucket: Bucket, options: ReadOptions = {}): Promise<OdooBookCatalog> {
+  return getOdooProductCatalog(bucket, options, {
+    include: product => ['physical_book', 'digital_book'].includes(product.kind), allowMissingMappings: true,
+  });
+}
+
+/** Caller supplies the server-authorized channel, never a client-selected company. */
+export async function getOdooMerchandiseCatalog(bucket: Bucket, channelId: string, options: ReadOptions = {}): Promise<OdooBookCatalog> {
+  serverOnly();
+  if (typeof channelId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$/.test(channelId)) fail('INVALID_ARGUMENT');
+  return getOdooProductCatalog(bucket, options, {
+    include: product => product.channelId === channelId
+      && ['creator_merchandise', 'instructor_merchandise'].includes(product.kind), allowMissingMappings: false,
+  });
 }
 
 export async function getOdooBookByStorefrontKey(bucket: Bucket, storefrontKey: string, options: ReadOptions = {}): Promise<OdooBookResult> {

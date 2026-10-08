@@ -1,0 +1,73 @@
+{
+  "recordedAt": "2026-10-08T03:29:28.200892+00:00",
+  "baseCommit": "40c7e76",
+  "branch": "codex/tngo-next15-commerce-odoo-20261008",
+  "workspace": "/srv/ammosync/workspaces/tngo-next15-commerce-odoo-20261008",
+  "validation": {
+    "installCi": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "focused": {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "skipped": 0
+    },
+    "cloudVerify": {
+      "command": "TMPDIR=$PWD/.sites-runtime/tmp node scripts/cloud-verify.mjs",
+      "exitCode": 0,
+      "tests": 1247,
+      "pass": 1237,
+      "skipped": 10,
+      "fail": 0,
+      "logSha256": "f220735fa1d38d8c67bfe54fa2f571c10aa602345a0a2e55ddfdce0f80a98619",
+      "archive": "cloud-verify.log.gz",
+      "archiveSha256": "7570b08b0647605b1c88847b438df80c3d65d0044a874a5790facf567014a4aa"
+    }
+  },
+  "sourceSha256": {
+    "lib/domain/commerce-policy.ts": "0c30367a0fc3dc1f41d5300307a092d89830e0c6ccb5b1fac35b5faa954ed8c0",
+    "lib/server/commerce-accounting.ts": "6ce699d394160cc350898cc4961a89a381f5e2fececdf0972ed4378c5df4c4e5",
+    "lib/server/customer-billing.ts": "3864c9e5981480562455df9d1ed8115477d8176b9dc1b88c21cbd027fae1137e",
+    "lib/server/odoo-academy-order-source.ts": "a6fe4c62fa38e5ec6bf9bbd78d52146f87983a0d878ee9f072077a6cf4daac08",
+    "lib/server/odoo-business-catalog.ts": "da02ed81223c932c7fb929cf27917e0fd460a9361ea009c41af04000f146b299",
+    "app/api/account/billing/route.ts": "3698ad463492102384af1ce128344c708506f691f47211a4e8f2cf04dd67a85a",
+    "app/account/billing/page.tsx": "000cf3e99f9cdeb767691cf176480202998058aeb5a6f445e86ace75bd16cc8f",
+    "app/account/billing/billing.css": "d66508d4c1d9ad8d640f8753c59ec7a0d438ef1e108d8d943ebe10a32706c3a9",
+    "app/api/studio/commerce/route.ts": "58bde1c981539d1dd86cade654370ecbe7132afe56861ce545d65e3066d7412d",
+    "app/studio/commerce/page.tsx": "500c1f4a777d0528a87be62d4fa1542a0af66a60c892cf27ee391997d9bede1d",
+    "app/studio/commerce/commerce.css": "dc68be8aed8e234cb07b5ebe31f9730a912cefb7e36975492381f0be59225b84",
+    "app/api/internal/odoo/business-catalog/route.ts": "2e44958bcc7724edf4bf9e71c67c51512d0df4c5703025371fc8d8eba7a92edb",
+    "app/api/brand-studio/channels/[slug]/merchandise/route.ts": "f89c3b219b78f7e6c000eb5847bc047702f2e320c479d7d85e851b808885064e",
+    "tests/commerce-policy.test.mjs": "c6e3b4c510eb602841a6f82413d80d80dd959a6cc6c16b3dc65a5b2f04d3f5ab",
+    "tests/commerce-accounting.integration.test.mjs": "92b0413147c4180fc006426f1c45e763dc0a56c9839485b336900990c71d1d0b",
+    "tests/commerce-merchandise.integration.test.mjs": "2fd764355bda919a7109189c3a99e29547a2b3a5ce82604c4d6525d059de152f"
+  },
+  "odooReadOnlyInventory": {
+    "evidenceCommit": "741e654",
+    "evidence": "docs/testing/evidence/NEXT15-20261008/odoo-app-inventory.json",
+    "sha256": "9d712640d7be8acd5567d2d8f9b7285bb69b523993557c6a843a9ff6266d5715",
+    "applications": 80,
+    "installed": 36,
+    "version": "20.0",
+    "companyId": 1,
+    "websiteId": 1,
+    "country": "South Africa",
+    "companyCurrency": "ZAR"
+  },
+  "changesToProduction": false,
+  "databaseMigrationsAdded": false,
+  "paymentActivation": false,
+  "tenantWrites": false,
+  "limits": [
+    "Browser acceptance pending integration",
+    "No Odoo external transport or journal posting activated",
+    "No invoices, subscriptions, live checkout or merchandise orders created",
+    "Instructor per-booking data rate remains unset",
+    "Native paid/refunded/disputed accounting receipts cover committed Stripe-test course orders only",
+    "Other revenue categories have common allocation policy but require their authoritative order adapters",
+    "Partial-refund allocation is tested as a domain rule; existing native payment ingestion supports full-refund proof",
+    "Root owns Studio navigation and integrated migration verification; template lane owns billing account navigation"
+  ]
+}
