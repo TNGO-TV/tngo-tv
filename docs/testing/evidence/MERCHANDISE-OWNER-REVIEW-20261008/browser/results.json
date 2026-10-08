@@ -1,0 +1,64 @@
+{
+  "passed": true,
+  "browserVersion": "153.0.8010.12",
+  "chromiumSandbox": true,
+  "sourceRoot": "/srv/ammosync/workspaces/tngo-next15-integration-20261008",
+  "scope": "Actual new React component, canonical refund/credit HTTP factories and SQLite journals. Clerk hook, request identity and native/provider adapters explicitly synthetic; all external browser traffic blocked. No actual payment, provider or deployment.",
+  "checks": [
+    {
+      "case": "refund_explicit_steps",
+      "width": 390,
+      "passed": true,
+      "claims": 1,
+      "processes": 1
+    },
+    {
+      "case": "allocation_exact_draft_apply",
+      "width": 390,
+      "passed": true,
+      "explicitMutations": 4,
+      "applications": 1,
+      "finalized": false
+    },
+    {
+      "case": "refund_explicit_steps",
+      "width": 1440,
+      "passed": true,
+      "claims": 1,
+      "processes": 1
+    },
+    {
+      "case": "allocation_exact_draft_apply",
+      "width": 1440,
+      "passed": true,
+      "explicitMutations": 4,
+      "applications": 1,
+      "finalized": false
+    },
+    {
+      "case": "lost_native_reply_and_pending_lease_hold",
+      "passed": true
+    },
+    {
+      "case": "lost_begin_reply_recovers_exact_id_without_repeat",
+      "passed": true
+    },
+    {
+      "case": "unconfigured_503_no_automatic_retry",
+      "passed": true
+    },
+    {
+      "case": "changed_snapshot_hash_holds_approval",
+      "passed": true
+    },
+    {
+      "case": "target_change_late_reply_and_real_session_key_clear",
+      "passed": true,
+      "ignoredAbortSignal": true
+    },
+    {
+      "case": "owner_revocation_clears_snapshot",
+      "passed": true
+    }
+  ]
+}
