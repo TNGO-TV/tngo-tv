@@ -1,0 +1,30 @@
+{
+  "createdAt": "2026-10-08T20:08:03.932733+00:00",
+  "parentCommit": "5e96229376ae5d396d5d34e62cddb9ce5771de95",
+  "implemented": true,
+  "integrated": false,
+  "deployed": false,
+  "actualProviderRequests": false,
+  "productionConfigChanged": false,
+  "browserAccepted": false,
+  "syntheticNativeAccountingAndPhysicalFulfilmentPassed": true,
+  "sourceSha256": {
+    "integrations/odoo/online/tngo_merchandise_checkout_online/README.md": "a9d6830fda2ea93fa839aa55214b25894ce917d62283dedd6f2d3aadfe6d085c",
+    "integrations/odoo/online/tngo_merchandise_checkout_online/__manifest__.py": "13ddd8c341ac0dac99ae4bee8025b99076553b29947f3543fe2a51cc656ea0c2",
+    "lib/server/odoo-merchandise-json2.ts": "4df80de73a76c3b86edd44f8fb8aa14a00f9b63642733d6ad78c51f9aa1d4da7",
+    "tests/merchandise-json2.test.mjs": "6d564e75f14f0aa7b70fd1b8d186f5a31bc719514e16f463ebc2b983566bdff3",
+    "scripts/acceptance/odoo-checkout-accounting.py": "0590548be6be12ec84841433479567e2c388d639c332bcf47bd532f41b5bf41c",
+    "scripts/acceptance/odoo-merchandise-physical-journey.py": "1313e8d84af04390d018f2fbdb2933f2ce6d4980231d0c2cd489cb391d36d71e"
+  },
+  "evidenceSha256": {
+    "CONTRACT.md": "30051898bc87785a2456e123e3e9d18c8230373ea6a766382f9b9ee3c67d2bf6",
+    "invoice-adapter-tests.log": "e50e185ed28eb371ec4a709651814a19bc4c97d2c8609392dec97c7787e1120b",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-first.log": "0ca65404f00cf4f368b423e79f689bd96a53bcf0d5d0cbcc7a61f9be84a813f0",
+    "physical-first.log": "47f0329a6caf43969235d489963cf118b33430d73f5c968f563fc42abc223719",
+    "physical-fourth.log": "87ef3c2d68cf7eeb8ccd49f23a82ddd50de7749ec49bfa2264252b453f9cf229",
+    "physical-second.log": "3a9dccfe2aaa33864014b94aedcc995c4592b402b0aabe5a32a1258b43c25624",
+    "physical-third.log": "e57d594df0be6fc967836e6f746a22dcb69f7aa3ce12f08dfb9daeb11909b974",
+    "typecheck.log": "9f5e17d722e0281677461543a9cba7d4ef0f2069c3bc7b3ce8c3eec2c768acf8"
+  }
+}

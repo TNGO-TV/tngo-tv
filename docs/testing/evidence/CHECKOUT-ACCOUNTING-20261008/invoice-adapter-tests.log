@@ -1,0 +1,441 @@
+TAP version 13
+# (node:1794863) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: verified invoice and credit-note PDFs use exact private account documents without native writes
+ok 1 - verified invoice and credit-note PDFs use exact private account documents without native writes
+  ---
+  duration_ms: 1874.650519
+  type: 'test'
+  ...
+# Subtest: account switch, foreign order, stale version and arbitrary selectors reject before native reads
+ok 2 - account switch, foreign order, stale version and arbitrary selectors reject before native reads
+  ---
+  duration_ms: 710.775544
+  type: 'test'
+  ...
+# Subtest: invoice payment, scope and exact attachment boundaries cannot be substituted
+    # Subtest: invoice company
+    ok 1 - invoice company
+      ---
+      duration_ms: 737.475997
+      type: 'test'
+      ...
+    # Subtest: invoice partner
+    ok 2 - invoice partner
+      ---
+      duration_ms: 1292.171635
+      type: 'test'
+      ...
+    # Subtest: unposted invoice
+    ok 3 - unposted invoice
+      ---
+      duration_ms: 397.538479
+      type: 'test'
+      ...
+    # Subtest: unpaid invoice
+    ok 4 - unpaid invoice
+      ---
+      duration_ms: 284.484594
+      type: 'test'
+      ...
+    # Subtest: unlinked order
+    ok 5 - unlinked order
+      ---
+      duration_ms: 291.381308
+      type: 'test'
+      ...
+    # Subtest: missing dedicated PDF
+    ok 6 - missing dedicated PDF
+      ---
+      duration_ms: 302.083286
+      type: 'test'
+      ...
+    # Subtest: attachment company
+    ok 7 - attachment company
+      ---
+      duration_ms: 285.972199
+      type: 'test'
+      ...
+    # Subtest: attachment invoice
+    ok 8 - attachment invoice
+      ---
+      duration_ms: 308.151457
+      type: 'test'
+      ...
+    # Subtest: attachment model
+    ok 9 - attachment model
+      ---
+      duration_ms: 301.590814
+      type: 'test'
+      ...
+    # Subtest: public attachment
+    ok 10 - public attachment
+      ---
+      duration_ms: 297.357808
+      type: 'test'
+      ...
+    # Subtest: URL attachment
+    ok 11 - URL attachment
+      ---
+      duration_ms: 265.027246
+      type: 'test'
+      ...
+    # Subtest: attachment URL
+    ok 12 - attachment URL
+      ---
+      duration_ms: 244.794166
+      type: 'test'
+      ...
+    # Subtest: HTML mimetype
+    ok 13 - HTML mimetype
+      ---
+      duration_ms: 271.174928
+      type: 'test'
+      ...
+    # Subtest: oversize document
+    ok 14 - oversize document
+      ---
+      duration_ms: 256.798487
+      type: 'test'
+      ...
+    1..14
+ok 3 - invoice payment, scope and exact attachment boundaries cannot be substituted
+  ---
+  duration_ms: 5538.49086
+  type: 'test'
+  ...
+# Subtest: PDF bytes require canonical base64, exact size, signature and recorded checksum
+    # Subtest: bad base64
+    ok 1 - bad base64
+      ---
+      duration_ms: 312.523242
+      type: 'test'
+      ...
+    # Subtest: size mismatch
+    ok 2 - size mismatch
+      ---
+      duration_ms: 322.770478
+      type: 'test'
+      ...
+    # Subtest: checksum mismatch
+    ok 3 - checksum mismatch
+      ---
+      duration_ms: 227.449285
+      type: 'test'
+      ...
+    # Subtest: invalid signature
+    ok 4 - invalid signature
+      ---
+      duration_ms: 258.825855
+      type: 'test'
+      ...
+    # Subtest: missing EOF
+    ok 5 - missing EOF
+      ---
+      duration_ms: 404.779864
+      type: 'test'
+      ...
+    1..5
+ok 4 - PDF bytes require canonical base64, exact size, signature and recorded checksum
+  ---
+  duration_ms: 1537.712692
+  type: 'test'
+  ...
+# Subtest: native changes during download cannot release previously read PDF bytes
+    # Subtest: invoice revision
+    ok 1 - invoice revision
+      ---
+      duration_ms: 389.047699
+      type: 'test'
+      ...
+    # Subtest: attachment revision
+    ok 2 - attachment revision
+      ---
+      duration_ms: 349.12611
+      type: 'test'
+      ...
+    # Subtest: attachment ownership
+    ok 3 - attachment ownership
+      ---
+      duration_ms: 268.133056
+      type: 'test'
+      ...
+    # Subtest: order linkage
+    ok 4 - order linkage
+      ---
+      duration_ms: 231.233018
+      type: 'test'
+      ...
+    # Subtest: customer mapping
+    ok 5 - customer mapping
+      ---
+      duration_ms: 262.666798
+      type: 'test'
+      ...
+    1..5
+ok 5 - native changes during download cannot release previously read PDF bytes
+  ---
+  duration_ms: 1501.163165
+  type: 'test'
+  ...
+# Subtest: local order version changed during native download rejects the stale document
+ok 6 - local order version changed during native download rejects the stale document
+  ---
+  duration_ms: 333.209285
+  type: 'test'
+  ...
+# Subtest: invoice HTTP returns a private attachment and rejects anonymous, origin, query and account substitutions
+ok 7 - invoice HTTP returns a private attachment and rejects anonymous, origin, query and account substitutions
+  ---
+  duration_ms: 332.276771
+  type: 'test'
+  ...
+# (node:1794864) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: closed native reader uses fixed HTTPS origin, protected bearer and exact company context
+ok 8 - closed native reader uses fixed HTTPS origin, protected bearer and exact company context
+  ---
+  duration_ms: 23.499392
+  type: 'test'
+  ...
+# Subtest: native order and guarded wizard creation cannot accept a client price
+ok 9 - native order and guarded wizard creation cannot accept a client price
+  ---
+  duration_ms: 11.116609
+  type: 'test'
+  ...
+# Subtest: missing tenant/domain, arbitrary model/method/field/context and unscoped search reject before key retrieval
+    # Subtest: arbitrary model
+    ok 1 - arbitrary model
+      ---
+      duration_ms: 0.242001
+      type: 'test'
+      ...
+    # Subtest: arbitrary write
+    ok 2 - arbitrary write
+      ---
+      duration_ms: 0.181721
+      type: 'test'
+      ...
+    # Subtest: credential field
+    ok 3 - credential field
+      ---
+      duration_ms: 0.10706
+      type: 'test'
+      ...
+    # Subtest: foreign company
+    ok 4 - foreign company
+      ---
+      duration_ms: 0.377891
+      type: 'test'
+      ...
+    # Subtest: extra context
+    ok 5 - extra context
+      ---
+      duration_ms: 0.163781
+      type: 'test'
+      ...
+    # Subtest: empty ids
+    ok 6 - empty ids
+      ---
+      duration_ms: 0.17448
+      type: 'test'
+      ...
+    # Subtest: foreign order domain
+    ok 7 - foreign order domain
+      ---
+      duration_ms: 0.368091
+      type: 'test'
+      ...
+    # Subtest: unbounded history
+    ok 8 - unbounded history
+      ---
+      duration_ms: 0.24878
+      type: 'test'
+      ...
+    # Subtest: unscoped search
+    ok 9 - unscoped search
+      ---
+      duration_ms: 0.162
+      type: 'test'
+      ...
+    # Subtest: foreign invoice partner
+    ok 10 - foreign invoice partner
+      ---
+      duration_ms: 0.107231
+      type: 'test'
+      ...
+    # Subtest: unsafe marker
+    ok 11 - unsafe marker
+      ---
+      duration_ms: 0.08268
+      type: 'test'
+      ...
+    1..11
+ok 10 - missing tenant/domain, arbitrary model/method/field/context and unscoped search reject before key retrieval
+  ---
+  duration_ms: 3.028581
+  type: 'test'
+  ...
+# Subtest: bounded complete native history includes the sentinel row
+ok 11 - bounded complete native history includes the sentinel row
+  ---
+  duration_ms: 0.522602
+  type: 'test'
+  ...
+# Subtest: unexpected identities, missing fields, extra fields and duplicate rows fail closed
+    # Subtest: [{"id":12,"company_id":1,"active":true}]
+    ok 1 - [{"id":12,"company_id":1,"active":true}]
+      ---
+      duration_ms: 0.381432
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1}]
+    ok 2 - [{"id":11,"company_id":1}]
+      ---
+      duration_ms: 0.286361
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1,"active":true,"password":"private"}]
+    ok 3 - [{"id":11,"company_id":1,"active":true,"password":"private"}]
+      ---
+      duration_ms: 0.228491
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1,"active":true},{"id":11,"company_id":1,"active":true}]
+    ok 4 - [{"id":11,"company_id":1,"active":true},{"id":11,"company_id":1,"active":true}]
+      ---
+      duration_ms: 0.186281
+      type: 'test'
+      ...
+    1..4
+ok 12 - unexpected identities, missing fields, extra fields and duplicate rows fail closed
+  ---
+  duration_ms: 1.331755
+  type: 'test'
+  ...
+# Subtest: native failures, redirects and malformed bodies never repeat an order mutation or expose response/key text
+    # Subtest: 503 null
+    ok 1 - 503 null
+      ---
+      duration_ms: 0.427072
+      type: 'test'
+      ...
+    # Subtest: 401 null
+    ok 2 - 401 null
+      ---
+      duration_ms: 0.20698
+      type: 'test'
+      ...
+    # Subtest: 200 null
+    ok 3 - 200 null
+      ---
+      duration_ms: 0.336162
+      type: 'test'
+      ...
+    # Subtest: 200 99999999
+    ok 4 - 200 99999999
+      ---
+      duration_ms: 5.419279
+      type: 'test'
+      ...
+    1..4
+ok 13 - native failures, redirects and malformed bodies never repeat an order mutation or expose response/key text
+  ---
+  duration_ms: 7.730837
+  type: 'test'
+  ...
+# Subtest: Online dispatch is restricted to the configured action and absent Python-addon method is rejected
+ok 14 - Online dispatch is restricted to the configured action and absent Python-addon method is rejected
+  ---
+  duration_ms: 1.002163
+  type: 'test'
+  ...
+# Subtest: only explicit Online configuration maps marker and receipt aliases, never arbitrary custom fields
+ok 15 - only explicit Online configuration maps marker and receipt aliases, never arbitrary custom fields
+  ---
+  duration_ms: 2.255168
+  type: 'test'
+  ...
+# Subtest: installed action metadata is limited to exact descriptor and two fixed external identities
+ok 16 - installed action metadata is limited to exact descriptor and two fixed external identities
+  ---
+  duration_ms: 0.754923
+  type: 'test'
+  ...
+# Subtest: native invoice attachment reads do not require Online shipping configuration
+ok 17 - native invoice attachment reads do not require Online shipping configuration
+  ---
+  duration_ms: 0.300281
+  type: 'test'
+  ...
+# Subtest: Odoo20 private invoice Binary envelope normalizes to canonical base64 only for the permitted invoice field
+ok 18 - Odoo20 private invoice Binary envelope normalizes to canonical base64 only for the permitted invoice field
+  ---
+  duration_ms: 0.930924
+  type: 'test'
+  ...
+# Subtest: malformed binary envelope sizes, content and extra metadata reject
+    # Subtest: mismatch
+    ok 1 - mismatch
+      ---
+      duration_ms: 0.775732
+      type: 'test'
+      ...
+    # Subtest: bool size
+    ok 2 - bool size
+      ---
+      duration_ms: 0.330281
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 3 - null
+      ---
+      duration_ms: 0.248861
+      type: 'test'
+      ...
+    # Subtest: raw object
+    ok 4 - raw object
+      ---
+      duration_ms: 0.235531
+      type: 'test'
+      ...
+    # Subtest: extra
+    ok 5 - extra
+      ---
+      duration_ms: 0.217391
+      type: 'test'
+      ...
+    # Subtest: invalid base64
+    ok 6 - invalid base64
+      ---
+      duration_ms: 0.18418
+      type: 'test'
+      ...
+    # Subtest: control name
+    ok 7 - control name
+      ---
+      duration_ms: 2.314339
+      type: 'test'
+      ...
+    # Subtest: negative
+    ok 8 - negative
+      ---
+      duration_ms: 0.473662
+      type: 'test'
+      ...
+    1..8
+ok 19 - malformed binary envelope sizes, content and extra metadata reject
+  ---
+  duration_ms: 6.925354
+  type: 'test'
+  ...
+1..19
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12318.237738

@@ -163,6 +163,17 @@ async function validate(model:string,method:string,args:Row,online?:Readonly<Odo
  }
  return copy;
 }
+/** Odoo20 Binary.convert_to_read returns {content,size,filename?}; older values
+ * remain strings. Preserve the gateway's bounded base64 contract for this field only. */
+function invoiceBinary(value:unknown):unknown{
+ if(value===false||typeof value==="string")return value;
+ if(!exact(value,"content size")&&!exact(value,"content size filename"))throw new CommerceError("ODOO_MERCHANDISE_RESPONSE_INVALID",503);
+ const v=value as Row;
+ if(typeof v.content!=="string"||v.content.length===0||v.content.length>Math.ceil(MAX_MERCHANDISE_INVOICE_BYTES/3)*4||v.content.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(v.content)||!Number.isSafeInteger(v.size)||Number(v.size)<1||Number(v.size)>MAX_MERCHANDISE_INVOICE_BYTES||("filename" in v&&(typeof v.filename!=="string"||v.filename.length>240||/[\x00-\x1f\x7f]/.test(v.filename))))throw new CommerceError("ODOO_MERCHANDISE_RESPONSE_INVALID",503);
+ const padding=v.content.endsWith("==")?2:v.content.endsWith("=")?1:0;
+ if(v.content.length/4*3-padding!==v.size)throw new CommerceError("ODOO_MERCHANDISE_RESPONSE_INVALID",503);
+ return v.content;
+}
 /** Fixed merchandise JSON-2 contracts, supplied only by protected server composition.
  * No runtime credential loader, arbitrary endpoint/model/method, automatic retry or activation. */
 export function createOdooMerchandiseJson2(options:{getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number;onlineDelivery?:OdooOnlineDeliveryDescriptor;onlineCheckout?:OdooOnlineCheckoutDescriptor;onlineProcessing?:OdooOnlineProcessingDescriptor;onlineCompletion?:OdooOnlineCheckoutDescriptor}):OdooMerchandiseJson2Rpc{
@@ -211,6 +222,7 @@ export function createOdooMerchandiseJson2(options:{getApiKey:()=>Promise<string
      return mapped;
     }));
    }
+   if(model==="account.move"&&Array.isArray(value)&&(method==="read"||method==="search_read"))return value.map(row=>Object.hasOwn(row,"invoice_pdf_report_file")?{...row,invoice_pdf_report_file:invoiceBinary(row.invoice_pdf_report_file)}:row);
    return value;
   }catch(error){if(error instanceof CommerceError)throw error;throw new CommerceError(controller.signal.aborted?"ODOO_MERCHANDISE_TIMEOUT":"ODOO_MERCHANDISE_NATIVE_UNAVAILABLE",503);}
   finally{clearTimeout(timer);controller.abort();}

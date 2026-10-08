@@ -1,0 +1,19 @@
+2026-10-08 19:49:58,413 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 19:49:58,413 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 19:49:58,414 1 INFO ? odoo: Odoo version 20.0-20260926
+2026-10-08 19:49:58,414 1 INFO ? odoo: Using configuration file at /etc/odoo/odoo.conf
+2026-10-08 19:49:58,414 1 INFO ? odoo: addons paths: _NamespacePath(['/usr/lib/python3/dist-packages/odoo/addons', '/var/lib/odoo/addons/20.0', '/candidate/integrations/odoo/online', '/usr/lib/python3/dist-packages/addons'])
+2026-10-08 19:49:58,414 1 INFO ? odoo: database: odoo@/var/run/postgresql:default
+2026-10-08 19:49:58,620 1 INFO ? odoo.service.server.ThreadedServer: Initiating shutdown
+2026-10-08 19:49:58,620 1 INFO ? odoo.service.server.ThreadedServer: Hit CTRL-C again or send a second signal to force the shutdown.
+2026-10-08 19:49:58,630 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: loading 1 modules...
+2026-10-08 19:49:58,633 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra)
+2026-10-08 19:49:58,639 1 WARNING tngo_native_checkout_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_checkout_online', defaulting to ''
+2026-10-08 19:49:58,641 1 WARNING tngo_native_checkout_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_delivery_online', defaulting to ''
+2026-10-08 19:49:58,642 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: loading 75 modules...
+2026-10-08 19:49:58,712 1 WARNING tngo_native_checkout_acceptance odoo.addons.mail.controllers.attachment: markdown2 is not installed, markdown will not be rendered
+2026-10-08 19:49:58,845 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: 75 modules loaded in 0.20s, 0 queries (+0 extra)
+2026-10-08 19:49:58,943 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: Modules loaded.
+2026-10-08 19:49:58,977 1 INFO tngo_native_checkout_acceptance odoo.registry: Registry loaded in 0.355s
+2026-10-08 19:49:59,200 1 INFO tngo_native_checkout_acceptance odoo.registry: Caches invalidated, signaling through the database: ['default', 'stable', 'templates']
+TNGO_ACCOUNTING_NATIVE_RESULT={"actualProviderRequests": false, "defaultSyntheticAutoInvoice": false, "nativeInvoicePaymentState": "paid", "nativeInvoicePosted": true, "nativeInvoiceResidualMinor": 0, "nativeOrderConfirmed": true, "nativePaymentCreated": true, "nativePaymentState": "reconciled", "nativePostprocessingIdempotent": true, "outboundEmailSent": false, "productionConfigChanged": false, "provenance": "Actual pinned Odoo20 transaction-scoped order/invoice/payment post-processing in synthetic PostgreSQL16; Stripe and outbound confirmation mail mocked, network disabled", "syntheticAutoInvoiceEnabledForTest": true}
