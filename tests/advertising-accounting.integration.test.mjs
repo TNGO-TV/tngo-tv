@@ -107,6 +107,7 @@ test("reconciliation current-owner revocation commits neither observation nor ev
 test("native ZAR transaction accounting is explicit and changes no company fiscal configuration",async t=>{
  const f=await advertisingFixture(t);f.mapping.currency="ZAR";f.native.get("res.currency:2").name="ZAR";f.intent.currency="zar";f.charge.currency="zar";
  await f.link();const state=(await f.state()).records[0];assert.equal(state.currency,"ZAR");assert.equal(state.platformMinor,2222);
+ assert.equal(JSON.parse(f.raw.prepare("SELECT allocation_json FROM advertising_accounting_observations").get().allocation_json).currency,"ZAR");
  assert.ok(f.calls.every(call=>["read","search_read"].includes(call.method)));
 });
 test("pending native payment produces pending accounting and no collected revenue",async t=>{
