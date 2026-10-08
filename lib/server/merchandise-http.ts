@@ -5,7 +5,7 @@ import { OdooBridgeBodyError, readOdooBridgeJson } from "./odoo-bridge-body";
 import { CommerceError } from "../domain/commerce-policy";
 import { createMerchandiseCommerce } from "./merchandise-commerce";
 export const merchandiseHeaders={"cache-control":"private, no-store","referrer-policy":"no-referrer"};
-export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:string)=>{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}){
+export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:string)=>{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}|Promise<{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}>){
  return async function merchandiseRequest(request:Request,callback:(service:ReturnType<typeof createMerchandiseCommerce>,account:string,input:unknown)=>Promise<unknown>){
  const user=getCustomerContext()?.user;
  if(!user)return Response.json({code:"ACCOUNT_REQUIRED"},{status:401,headers:merchandiseHeaders});
@@ -18,7 +18,7 @@ export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:stri
    input=await readOdooBridgeJson(request,16384);
   }
   const db=getD1().withSession("first-primary"),origin=new URL(request.url).origin;
-  const runtime=compose?.(db,origin);
+  const runtime=await compose?.(db,origin);
   if(runtime&&runtime.origin!==origin)throw new CommerceError("PAYMENT_ORIGIN_INVALID",400);
   const result=await callback(runtime?.commerce??createMerchandiseCommerce({db}),user.accountUserId,input);
   if(result instanceof Response){for(const [name,value] of Object.entries(merchandiseHeaders))result.headers.set(name,value);return result;}
