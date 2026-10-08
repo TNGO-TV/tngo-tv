@@ -1,0 +1,124 @@
+{
+  "reviewedCommit": "f0f9c099bf0ca22459edcfe7ab23f73cbc122c57",
+  "savedAt": "2026-10-08T10:12:34.837108+00:00",
+  "scope": "Independent source, fixture and browser review; no implementation/source modifications or live requests.",
+  "existingFocused": {
+    "tests": 25,
+    "passed": 25,
+    "failed": 0,
+    "log": "existing-focused.log.gz"
+  },
+  "findings": [
+    {
+      "id": "AD-1",
+      "priority": "P1",
+      "title": "Advertising publication writes retain authority after owner membership revocation",
+      "functions": [
+        "POST app/api/studio/partner-messages/route.ts",
+        "PATCH app/api/studio/partner-messages/[messageId]/route.ts"
+      ],
+      "reproduction": "Actual requireStudioOwner validates the real active membership. Before the first db.batch, the fixture revokes that membership. POST returns201 and PATCH returns200, and both persist active Publication after owner revoked content.",
+      "expected": "Current owner authority participates in the mutation transaction so revocation before commit leaves content/audit/outbox unchanged and returns a scope error.",
+      "actual": {
+        "POST": 201,
+        "PATCH": 200,
+        "unauthorizedRecordsEach": 1
+      },
+      "test": "authority.test.mjs",
+      "log": "authority-before.log.gz",
+      "suggestion": "Reuse the current active organization owner predicate in the conditional INSERT/UPDATE and reconcile no-write failures. Preserve CAS and no false audit/outbox. Include lost acknowledgement, membership downgrade and owner removal negatives."
+    },
+    {
+      "id": "AD-2",
+      "priority": "P2",
+      "title": "Late save reply discards newly selected artwork while input still shows the filename",
+      "functions": [
+        "app/studio/partners/page.tsx saveMessage",
+        "partnerArtworkDrop file input"
+      ],
+      "reproduction": "Actual390px React form starts an active PATCH. Fixture holds its successful reply after the actual handler. User selects new-artwork-selected-while-saving.png. Releasing reply invokes unconditional setFile(null): label becomes Add owned banner artwork, saved asset remains null, and native file input still displays the selected filename.",
+      "expected": "Disable draft edits during the in-flight save/upload, or retain a newer file revision and distinguish it from saved content.",
+      "test": "pending-file-browser.mjs",
+      "log": "pending-file-before.log.gz",
+      "screenshot": "pending-file-after.png",
+      "suggestion": "Use a disabled fieldset for the mutable form while working, or bind all reply state updates to a form/file revision. Extend the actual browser harness with a delayed response rather than only immediate responses."
+    }
+  ],
+  "checkedWithoutAdditionalFinding": [
+    "Literal true review confirmation required for active/scheduled requests; normalized content hash and new version recorded.",
+    "POST idempotency retains one record/audit on same content and rejects changed retry content.",
+    "Existing PATCH/DELETE CAS race tests reject same-time losers without false audit/outbox.",
+    "Draft cannot become public solely because confirmation=true; pause/archive remain direct; reactivation opens review; synchronous edits clear confirmation.",
+    "Owner guard checks same-origin, owner identity allowlist and actual active same-organization membership at ingress; the separate commit-time race is recorded."
+  ],
+  "originalTask13NextStep": {
+    "criterion": "Verify customer/brand/editor/owner views, payment/accounting linkage where applicable and rejection/recovery; no automatic external sends.",
+    "step": "After correcting the two regressions, add a trusted sponsor-account/native Odoo sale-order/invoice observation bound to the exact reviewed advertising message version/hash. Feed native paid/refund/dispute observations to the existing18% advertising allocation, then expose the scoped read-only campaign accounting state.",
+    "reuse": [
+      "lib/domain/commerce-policy.ts allocateGrossRevenue / allocateRevenueRefund",
+      "lib/server/odoo-native-invoice-reader.ts exact native invoice/account/company/website/currency checks",
+      "lib/server/odoo-merchandise-native.ts bounded payment/refund/native-order observation pattern",
+      "lib/server/commerce-accounting.ts guarded idempotent receipt pattern"
+    ],
+    "gap": "commerce-accounting.ts currently prepares course-order receipts only. odoo-operations.ts partner_message source creates inactive marketing.campaign preparation and has no sponsor account, order/invoice payment or campaign financial link.",
+    "boundaries": "No invented advertising tariff, no real charges/native invoice posting, no provider activation or external dispatch. Odoo remains accounting authority. TNGo company1/website1 fiscal currency remains unchanged; explicit transaction currency must be verified."
+  },
+  "limitations": [
+    "Synthetic identity ingress/native data only; no live authorization changes.",
+    "Browser review runs actual form and handlers with migrated SQLite and loopback interception, not deployed Worker/RSC.",
+    "No immutable historical creative snapshot or campaign billing completion is claimed.",
+    "Two new expected-correctness regressions fail on f0f9c09; 25 existing tests passing does not close those defects."
+  ],
+  "source": [
+    {
+      "path": "app/api/studio/partner-messages/route.ts",
+      "candidateSha256": "5aa4f3321eba711f15c7c8a0f28a5d6c05401061c07d434d0837ed21540f2290",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "app/api/studio/partner-messages/[messageId]/route.ts",
+      "candidateSha256": "e0a41129228122bb6137cc3c54c1f3bdf5ee2e78dbbe84c39da4f18629a6ba67",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "app/studio/partners/page.tsx",
+      "candidateSha256": "f0876d32a6c9c6e6ab7634358d5fbdc054aec668f7a5f5305b8d050c2907b529",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "tests/partner-publication-review.test.mjs",
+      "candidateSha256": "97f8980d886894b239d3df0fda014c09f02dcd5406e4bc39248664ab8f19194e",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "tests/partner-mutation-integrity.test.mjs",
+      "candidateSha256": "4a0a194d0e8ce560fc6218530e81e21f13ad3c3575d024440b76eb2cda5f84d1",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "scripts/acceptance/partner-review-browser.mjs",
+      "candidateSha256": "bb4549f69fe2f1f6b1719e1a85eac0ca6d77be601a39239571d792b9650641fa",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "lib/server/studio.ts",
+      "candidateSha256": "f6f9b56020fb3636a08894d1c4f0f559b1da1c2f0e1d19858879f2a271a22e3c",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "lib/server/commerce-accounting.ts",
+      "candidateSha256": "6ce699d394160cc350898cc4961a89a381f5e2fececdf0972ed4378c5df4c4e5",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "lib/server/odoo-operations.ts",
+      "candidateSha256": "7ae63544cf75cd533cfc9372dc5bf379c73ebab9420acb86f1311e0b37fed96c",
+      "currentMatchesCandidate": true
+    },
+    {
+      "path": "lib/domain/commerce-policy.ts",
+      "candidateSha256": "0c30367a0fc3dc1f41d5300307a092d89830e0c6ccb5b1fac35b5faa954ed8c0",
+      "currentMatchesCandidate": true
+    }
+  ]
+}
