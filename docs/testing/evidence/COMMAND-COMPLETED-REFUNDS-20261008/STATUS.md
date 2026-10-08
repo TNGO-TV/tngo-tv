@@ -30,3 +30,9 @@ The subsequently expanded actual React browser acceptance passed 12/12 cases wit
 A first browser launch failed before execution because its task-specific temporary directory did not exist. Creating that directory resolved launch; both logs are preserved. Browser execution used chromiumSandbox:true, and all external browser traffic was blocked.
 
 The successful browser used the runtime/UI/source bytes recorded in browser-source-hashes.json. Additional server retryAvailable assertions were added to existing lease tests afterward. The final complete canonical check is still queued while the parent reserves a separate QA retest slot. No new TNGO heavy batch remains active. The previous full-green checkpoint remains authoritative until this final run passes.
+
+## Bounded canonical attempt after the next slot release
+
+At d2ef6fd863d2194b477c156a3f72b2d3fdf24d45, Site identity and type-check passed. Lint stopped on one unescaped JSX apostrophe (80 pre-existing warnings); production build and tests did not run in this attempt. The render-identical escape correction is committed at 25c911d1 and passes scoped ESLint. This is not a canonical full pass. The failed log and exact staged outcomes are preserved in bounded-attempt.json. The bounded heavy slot is free; no second canonical invocation or D1/browser batch was launched.
+
+The Odoo test-copy account operation is paused by its owner because its no-additional-charge condition is not confirmed. No copy identity, neutralization or execution scope is assumed. Source and synthetic test plans remain prepared; no duplicate database, subscription, key, email, payment or job activation occurred.
