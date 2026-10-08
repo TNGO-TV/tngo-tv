@@ -1,0 +1,37 @@
+{
+  "revision": "4d36386b9c887c56aba4b7f90f1eb4df9e673803",
+  "files": {
+    "lib/server/merchandise-payment-proof.ts": {
+      "frozenSha256": "d7f089ea4571724309f9007e6e06f2dfe74bed5ffaeef43a8728b600fb2f0c76",
+      "currentMatchesFrozen": true
+    },
+    "lib/server/odoo-merchandise-native.ts": {
+      "frozenSha256": "12465e553235c2071b085884f7a79695819012b2c8cf029a0cd0fcd4cf64e4a3",
+      "currentMatchesFrozen": true
+    },
+    "lib/server/merchandise-commerce.ts": {
+      "frozenSha256": "60dbb327d357b8e9071bdde9fc48009d947b2d00708abdcdfaef51e84969bdf3",
+      "currentMatchesFrozen": true
+    },
+    "lib/domain/merchandise.ts": {
+      "frozenSha256": "49d4cf2707eae5d19ac3757fc25409d60f5b1ec68806d9b98c905914ff4cc275",
+      "currentMatchesFrozen": true
+    },
+    "lib/server/commerce-accounting.ts": {
+      "frozenSha256": "8082e70664ba8d9d1625c6a4c30dbcd414bc6de67c46b0bea2021bfd15f57fa7",
+      "currentMatchesFrozen": true
+    },
+    "lib/server/creator-subscriptions.ts": {
+      "frozenSha256": "d73b6bd4e65cb31949c5e21c8ca27600c5de8e624bab6e6e5b612d56d9db45d3",
+      "currentMatchesFrozen": true
+    },
+    "lib/server/instructor-booking-payments.ts": {
+      "frozenSha256": "4617e8d9155006464ef0566c400570c17630a330631c605d6d238ea93cf13ccc",
+      "currentMatchesFrozen": true
+    },
+    "lib/server/advertising-accounting.ts": {
+      "frozenSha256": "119bb8ebbdedeaab832c83441c5d56b559727ff84abc7a5fdfa407d9c20d0d0e",
+      "currentMatchesFrozen": true
+    }
+  }
+}

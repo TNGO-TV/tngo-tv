@@ -1,0 +1,1339 @@
+TAP version 13
+# (node:1190325) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual partial-refund webhook retains access and durable18%remaining-gross allocation
+ok 1 - actual partial-refund webhook retains access and durable18%remaining-gross allocation
+  ---
+  duration_ms: 680.980982
+  type: 'test'
+  ...
+# Subtest: multiple exact partial refunds revoke only when cumulative verified amount reaches full gross
+ok 2 - multiple exact partial refunds revoke only when cumulative verified amount reaches full gross
+  ---
+  duration_ms: 459.022856
+  type: 'test'
+  ...
+# Subtest: different delivery events for the same immutable refund do not double deduct
+ok 3 - different delivery events for the same immutable refund do not double deduct
+  ---
+  duration_ms: 354.158988
+  type: 'test'
+  ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_fixture5',
+#   eventType: 'refund.created',
+#   errorType: 'WebhookTransientError'
+# }
+# Subtest: changed successful refund identity and cumulative over-refund cannot change money
+ok 4 - changed successful refund identity and cumulative over-refund cannot change money
+  ---
+  duration_ms: 314.124401
+  type: 'test'
+  ...
+# Subtest: partial refund keeps a dispute hold and eventual full refund still clears allocation
+ok 5 - partial refund keeps a dispute hold and eventual full refund still clears allocation
+  ---
+  duration_ms: 370.515353
+  type: 'test'
+  ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_fixture4',
+#   eventType: 'refund.created',
+#   errorType: 'Error'
+# }
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_fixture4',
+#   eventType: 'refund.created',
+#   errorType: 'Error'
+# }
+# Subtest: refund transaction failure and missing paired audit roll back all partial effects
+ok 6 - refund transaction failure and missing paired audit roll back all partial effects
+  ---
+  duration_ms: 656.032017
+  type: 'test'
+  ...
+# Subtest: lost acknowledgement converges to one applied refund and one financial snapshot
+ok 7 - lost acknowledgement converges to one applied refund and one financial snapshot
+  ---
+  duration_ms: 140.469349
+  type: 'test'
+  ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_fixture5',
+#   eventType: 'refund.created',
+#   errorType: 'WebhookTransientError'
+# }
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_fixture5',
+#   eventType: 'refund.created',
+#   errorType: 'WebhookTransientError'
+# }
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_fixture5',
+#   eventType: 'refund.created',
+#   errorType: 'WebhookTransientError'
+# }
+# Subtest: missing or mismatched partial audit evidence never supplies an authoritative source
+ok 8 - missing or mismatched partial audit evidence never supplies an authoritative source
+  ---
+  duration_ms: 496.264442
+  type: 'test'
+  ...
+# Subtest: refund evidence changed between source read and accounting batch cannot be allocated
+ok 9 - refund evidence changed between source read and accounting batch cannot be allocated
+  ---
+  duration_ms: 141.168311
+  type: 'test'
+  ...
+# Subtest: legacy full-refund source retains its original canonical shape and allocation
+ok 10 - legacy full-refund source retains its original canonical shape and allocation
+  ---
+  duration_ms: 123.071009
+  type: 'test'
+  ...
+# Subtest: concurrent distinct partial refunds retry against the new version without losing or doubling money
+ok 11 - concurrent distinct partial refunds retry against the new version without losing or doubling money
+  ---
+  duration_ms: 137.82602
+  type: 'test'
+  ...
+# Subtest: concurrent delivery of the same refund converges to one amount and one applied receipt
+ok 12 - concurrent delivery of the same refund converges to one amount and one applied receipt
+  ---
+  duration_ms: 141.526443
+  type: 'test'
+  ...
+# Subtest: full refund preserves an existing owner revocation and cannot revive access
+ok 13 - full refund preserves an existing owner revocation and cannot revive access
+  ---
+  duration_ms: 114.675471
+  type: 'test'
+  ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_fixture4',
+#   eventType: 'refund.created',
+#   errorType: 'Error'
+# }
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_fixture4',
+#   eventType: 'refund.created',
+#   errorType: 'Error'
+# }
+# Subtest: skipped order compare-and-swap cannot commit either partial or full refund evidence
+ok 14 - skipped order compare-and-swap cannot commit either partial or full refund evidence
+  ---
+  duration_ms: 315.799407
+  type: 'test'
+  ...
+# Subtest: customer billing exposes only this account's independently verified cumulative refund
+ok 15 - customer billing exposes only this account's independently verified cumulative refund
+  ---
+  duration_ms: 138.633643
+  type: 'test'
+  ...
+# (node:1190326) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: review-bound native advertising link retains one contract and 18% gross allocation on replay
+ok 16 - review-bound native advertising link retains one contract and 18% gross allocation on replay
+  ---
+  duration_ms: 1397.470565
+  type: 'test'
+  ...
+# Subtest: refund partition conserves allocation, disputes hold, and historical withdrawal never republishes
+ok 17 - refund partition conserves allocation, disputes hold, and historical withdrawal never republishes
+  ---
+  duration_ms: 1031.110726
+  type: 'test'
+  ...
+# Subtest: missing review, changed review content and browser money/scope injection fail before linkage
+ok 18 - missing review, changed review content and browser money/scope injection fail before linkage
+  ---
+  duration_ms: 1034.180097
+  type: 'test'
+  ...
+# Subtest: link commit rechecks owner authority/source
+ok 19 - link commit rechecks owner authority/source
+  ---
+  duration_ms: 667.429046
+  type: 'test'
+  ...
+# Subtest: link commit rechecks sponsor authority/source
+ok 20 - link commit rechecks sponsor authority/source
+  ---
+  duration_ms: 539.65589
+  type: 'test'
+  ...
+# Subtest: link commit rechecks review authority/source
+ok 21 - link commit rechecks review authority/source
+  ---
+  duration_ms: 376.650274
+  type: 'test'
+  ...
+# Subtest: missing link audit/outbox rolls back all state, skipped index 1
+ok 22 - missing link audit/outbox rolls back all state, skipped index 1
+  ---
+  duration_ms: 577.870021
+  type: 'test'
+  ...
+# Subtest: missing link audit/outbox rolls back all state, skipped index 2
+ok 23 - missing link audit/outbox rolls back all state, skipped index 2
+  ---
+  duration_ms: 482.611756
+  type: 'test'
+  ...
+# Subtest: lost committed link acknowledgement recovers exactly once
+ok 24 - lost committed link acknowledgement recovers exactly once
+  ---
+  duration_ms: 438.115304
+  type: 'test'
+  ...
+# Subtest: account view exact subject isolation and HTTP owner/origin/body boundaries
+ok 25 - account view exact subject isolation and HTTP owner/origin/body boundaries
+  ---
+  duration_ms: 371.627257
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order:101.company_id
+ok 26 - native scope rejects sale.order:101.company_id
+  ---
+  duration_ms: 392.250947
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order:101.website_id
+ok 27 - native scope rejects sale.order:101.website_id
+  ---
+  duration_ms: 348.815729
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order:101.partner_id
+ok 28 - native scope rejects sale.order:101.partner_id
+  ---
+  duration_ms: 387.561032
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order:101.client_order_ref
+ok 29 - native scope rejects sale.order:101.client_order_ref
+  ---
+  duration_ms: 338.048753
+  type: 'test'
+  ...
+# Subtest: native scope rejects sale.order.line:201.product_id
+ok 30 - native scope rejects sale.order.line:201.product_id
+  ---
+  duration_ms: 328.837807
+  type: 'test'
+  ...
+# Subtest: native scope rejects account.move:501.amount_total
+ok 31 - native scope rejects account.move:501.amount_total
+  ---
+  duration_ms: 436.839814
+  type: 'test'
+  ...
+# Subtest: native scope rejects account.move.line:601.sale_line_ids
+ok 32 - native scope rejects account.move.line:601.sale_line_ids
+  ---
+  duration_ms: 323.909555
+  type: 'test'
+  ...
+# Subtest: native scope rejects payment.provider:801.active
+ok 33 - native scope rejects payment.provider:801.active
+  ---
+  duration_ms: 303.626775
+  type: 'test'
+  ...
+# Subtest: native scope rejects res.currency:2.decimal_places
+ok 34 - native scope rejects res.currency:2.decimal_places
+  ---
+  duration_ms: 351.40583
+  type: 'test'
+  ...
+# Subtest: native scope rejects payment.transaction:701.sale_order_ids
+ok 35 - native scope rejects payment.transaction:701.sale_order_ids
+  ---
+  duration_ms: 278.216078
+  type: 'test'
+  ...
+# Subtest: native scope rejects payment.transaction:701.provider_reference
+ok 36 - native scope rejects payment.transaction:701.provider_reference
+  ---
+  duration_ms: 326.830055
+  type: 'test'
+  ...
+# Subtest: unproved Stripe dispute/payment/refund evidence cannot be treated as paid
+ok 37 - unproved Stripe dispute/payment/refund evidence cannot be treated as paid
+  ---
+  duration_ms: 311.976744
+  type: 'test'
+  ...
+# Subtest: native changes during sequential reads and oversized refund searches fail closed
+ok 38 - native changes during sequential reads and oversized refund searches fail closed
+  ---
+  duration_ms: 323.632074
+  type: 'test'
+  ...
+# Subtest: paid/refund evidence never regresses and immutable contracts cannot be reassigned
+ok 39 - paid/refund evidence never regresses and immutable contracts cannot be reassigned
+  ---
+  duration_ms: 343.586503
+  type: 'test'
+  ...
+# Subtest: concurrent identical links and observation retries retain one receipt each
+ok 40 - concurrent identical links and observation retries retain one receipt each
+  ---
+  duration_ms: 421.33914
+  type: 'test'
+  ...
+# Subtest: missing observation receipt rolls back financial state at 1
+ok 41 - missing observation receipt rolls back financial state at 1
+  ---
+  duration_ms: 300.929586
+  type: 'test'
+  ...
+# Subtest: missing observation receipt rolls back financial state at 2
+ok 42 - missing observation receipt rolls back financial state at 2
+  ---
+  duration_ms: 270.857663
+  type: 'test'
+  ...
+# Subtest: reconciliation current-owner revocation commits neither observation nor events
+ok 43 - reconciliation current-owner revocation commits neither observation nor events
+  ---
+  duration_ms: 297.642035
+  type: 'test'
+  ...
+# Subtest: native ZAR transaction accounting is explicit and changes no company fiscal configuration
+ok 44 - native ZAR transaction accounting is explicit and changes no company fiscal configuration
+  ---
+  duration_ms: 321.605288
+  type: 'test'
+  ...
+# Subtest: pending native payment produces pending accounting and no collected revenue
+ok 45 - pending native payment produces pending accounting and no collected revenue
+  ---
+  duration_ms: 249.997131
+  type: 'test'
+  ...
+# Subtest: server-only native mappings are rechecked across reads and cannot silently switch sponsor
+ok 46 - server-only native mappings are rechecked across reads and cannot silently switch sponsor
+  ---
+  duration_ms: 253.531083
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: 1.00
+ok 47 - native refunds require a canonical strictly negative amount: 1.00
+  ---
+  duration_ms: 383.066699
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: 0
+ok 48 - native refunds require a canonical strictly negative amount: 0
+  ---
+  duration_ms: 258.3672
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: -0.00
+ok 49 - native refunds require a canonical strictly negative amount: -0.00
+  ---
+  duration_ms: 264.01749
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: -1.001
+ok 50 - native refunds require a canonical strictly negative amount: -1.001
+  ---
+  duration_ms: 307.602489
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: -1e2
+ok 51 - native refunds require a canonical strictly negative amount: -1e2
+  ---
+  duration_ms: 270.827603
+  type: 'test'
+  ...
+# Subtest: native refunds require a canonical strictly negative amount: null
+ok 52 - native refunds require a canonical strictly negative amount: null
+  ---
+  duration_ms: 238.457851
+  type: 'test'
+  ...
+# Subtest: resolved and reopened disputes append new sequences even when native timestamps and provider snapshots repeat
+ok 53 - resolved and reopened disputes append new sequences even when native timestamps and provider snapshots repeat
+  ---
+  duration_ms: 301.090537
+  type: 'test'
+  ...
+# Subtest: refund cannot contradict parent order relation [999]
+ok 54 - refund cannot contradict parent order relation [999]
+  ---
+  duration_ms: 254.709787
+  type: 'test'
+  ...
+# Subtest: refund cannot contradict parent order relation [101,999]
+ok 55 - refund cannot contradict parent order relation [101,999]
+  ---
+  duration_ms: 265.117743
+  type: 'test'
+  ...
+# Subtest: refund cannot contradict parent order relation [101,101]
+ok 56 - refund cannot contradict parent order relation [101,101]
+  ---
+  duration_ms: 239.789846
+  type: 'test'
+  ...
+# Subtest: native child refund may inherit the verified order exclusively through source_transaction_id
+ok 57 - native child refund may inherit the verified order exclusively through source_transaction_id
+  ---
+  duration_ms: 258.199289
+  type: 'test'
+  ...
+# (node:1190327) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual installed native chain records payment and integer18% gross allocation through closed transport
+ok 58 - actual installed native chain records payment and integer18% gross allocation through closed transport
+  ---
+  duration_ms: 1405.093651
+  type: 'test'
+  ...
+# Subtest: exact retry and lost acknowledgement persist one paired observation
+ok 59 - exact retry and lost acknowledgement persist one paired observation
+  ---
+  duration_ms: 747.81226
+  type: 'test'
+  ...
+# Subtest: atomic batches rollback partial evidence and permit recovery
+ok 60 - atomic batches rollback partial evidence and permit recovery
+  ---
+  duration_ms: 619.671103
+  type: 'test'
+  ...
+# Subtest: concurrent identical reconciliations converge to a single payment observation
+ok 61 - concurrent identical reconciliations converge to a single payment observation
+  ---
+  duration_ms: 423.442084
+  type: 'test'
+  ...
+# Subtest: current-booking CAS rejects changed state during commit without financial events
+ok 62 - current-booking CAS rejects changed state during commit without financial events
+  ---
+  duration_ms: 542.53705
+  type: 'test'
+  ...
+# Subtest: refund partitions conserve the same gross allocation as a single full refund
+ok 63 - refund partitions conserve the same gross allocation as a single full refund
+  ---
+  duration_ms: 349.956123
+  type: 'test'
+  ...
+# Subtest: dispute clear and reopen append observations even when old snapshot recurs
+ok 64 - dispute clear and reopen append observations even when old snapshot recurs
+  ---
+  duration_ms: 327.808428
+  type: 'test'
+  ...
+# Subtest: booking cancellation retains paid revenue and unpriced immutable data without inferring refund
+ok 65 - booking cancellation retains paid revenue and unpriced immutable data without inferring refund
+  ---
+  duration_ms: 476.377644
+  type: 'test'
+  ...
+# Subtest: native state without independent payment proof remains pending
+ok 66 - native state without independent payment proof remains pending
+  ---
+  duration_ms: 635.136065
+  type: 'test'
+  ...
+# Subtest: verified native ZAR remains ZAR in financial projection and stored allocation
+ok 67 - verified native ZAR remains ZAR in financial projection and stored allocation
+  ---
+  duration_ms: 331.046789
+  type: 'test'
+  ...
+# Subtest: existing native commerce composition runs the concrete closed payment reader and ledger
+ok 68 - existing native commerce composition runs the concrete closed payment reader and ledger
+  ---
+  duration_ms: 306.666966
+  type: 'test'
+  ...
+# Subtest: customer isolation and current instructor revocation protect financial projections
+ok 69 - customer isolation and current instructor revocation protect financial projections
+  ---
+  duration_ms: 267.02375
+  type: 'test'
+  ...
+# Subtest: rejects mapping account without persisting financial evidence
+ok 70 - rejects mapping account without persisting financial evidence
+  ---
+  duration_ms: 266.672969
+  type: 'test'
+  ...
+# Subtest: rejects mapping instructor without persisting financial evidence
+ok 71 - rejects mapping instructor without persisting financial evidence
+  ---
+  duration_ms: 496.101722
+  type: 'test'
+  ...
+# Subtest: rejects mapping site without persisting financial evidence
+ok 72 - rejects mapping site without persisting financial evidence
+  ---
+  duration_ms: 340.16276
+  type: 'test'
+  ...
+# Subtest: rejects native calendar booking event without persisting financial evidence
+ok 73 - rejects native calendar booking event without persisting financial evidence
+  ---
+  duration_ms: 273.417143
+  type: 'test'
+  ...
+# Subtest: rejects native calendar booking customer without persisting financial evidence
+ok 74 - rejects native calendar booking customer without persisting financial evidence
+  ---
+  duration_ms: 312.658826
+  type: 'test'
+  ...
+# Subtest: rejects native event mixed sale lines without persisting financial evidence
+ok 75 - rejects native event mixed sale lines without persisting financial evidence
+  ---
+  duration_ms: 395.493039
+  type: 'test'
+  ...
+# Subtest: rejects order line mixed native bookings without persisting financial evidence
+ok 76 - rejects order line mixed native bookings without persisting financial evidence
+  ---
+  duration_ms: 258.866821
+  type: 'test'
+  ...
+# Subtest: rejects appointment product without persisting financial evidence
+ok 77 - rejects appointment product without persisting financial evidence
+  ---
+  duration_ms: 219.851517
+  type: 'test'
+  ...
+# Subtest: rejects order tenant without persisting financial evidence
+ok 78 - rejects order tenant without persisting financial evidence
+  ---
+  duration_ms: 215.687903
+  type: 'test'
+  ...
+# Subtest: rejects order site without persisting financial evidence
+ok 79 - rejects order site without persisting financial evidence
+  ---
+  duration_ms: 231.785338
+  type: 'test'
+  ...
+# Subtest: rejects invoice booking link without persisting financial evidence
+ok 80 - rejects invoice booking link without persisting financial evidence
+  ---
+  duration_ms: 219.721747
+  type: 'test'
+  ...
+# Subtest: rejects invoice account without persisting financial evidence
+ok 81 - rejects invoice account without persisting financial evidence
+  ---
+  duration_ms: 255.725541
+  type: 'test'
+  ...
+# Subtest: rejects invoice line sale relation without persisting financial evidence
+ok 82 - rejects invoice line sale relation without persisting financial evidence
+  ---
+  duration_ms: 308.856164
+  type: 'test'
+  ...
+# Subtest: rejects payment order relation without persisting financial evidence
+ok 83 - rejects payment order relation without persisting financial evidence
+  ---
+  duration_ms: 234.477837
+  type: 'test'
+  ...
+# Subtest: rejects Stripe live mode without persisting financial evidence
+ok 84 - rejects Stripe live mode without persisting financial evidence
+  ---
+  duration_ms: 250.175422
+  type: 'test'
+  ...
+# Subtest: rejects Stripe customer without persisting financial evidence
+ok 85 - rejects Stripe customer without persisting financial evidence
+  ---
+  duration_ms: 239.269814
+  type: 'test'
+  ...
+# Subtest: rejects Stripe native reference without persisting financial evidence
+ok 86 - rejects Stripe native reference without persisting financial evidence
+  ---
+  duration_ms: 213.208835
+  type: 'test'
+  ...
+# Subtest: rejects incomplete native search without persisting financial evidence
+ok 87 - rejects incomplete native search without persisting financial evidence
+  ---
+  duration_ms: 240.639968
+  type: 'test'
+  ...
+# Subtest: rejects unverified provider without persisting financial evidence
+ok 88 - rejects unverified provider without persisting financial evidence
+  ---
+  duration_ms: 292.770418
+  type: 'test'
+  ...
+# Subtest: rejects unposted invoice without persisting financial evidence
+ok 89 - rejects unposted invoice without persisting financial evidence
+  ---
+  duration_ms: 290.185019
+  type: 'test'
+  ...
+# Subtest: rejects noncanonical money without persisting financial evidence
+ok 90 - rejects noncanonical money without persisting financial evidence
+  ---
+  duration_ms: 241.934773
+  type: 'test'
+  ...
+# Subtest: native cancellation does not prove refund while exact full refund permits a canceled order
+ok 91 - native cancellation does not prove refund while exact full refund permits a canceled order
+  ---
+  duration_ms: 277.559616
+  type: 'test'
+  ...
+# Subtest: rejects explicit contradictory native refund order [999]
+ok 92 - rejects explicit contradictory native refund order [999]
+  ---
+  duration_ms: 216.921327
+  type: 'test'
+  ...
+# Subtest: rejects explicit contradictory native refund order [101,999]
+ok 93 - rejects explicit contradictory native refund order [101,999]
+  ---
+  duration_ms: 217.232198
+  type: 'test'
+  ...
+# Subtest: accepts exact child refund and rejects positive native refund amounts
+ok 94 - accepts exact child refund and rejects positive native refund amounts
+  ---
+  duration_ms: 251.809827
+  type: 'test'
+  ...
+# Subtest: native and Stripe refunds must reconcile exactly without monetary regression
+ok 95 - native and Stripe refunds must reconcile exactly without monetary regression
+  ---
+  duration_ms: 295.270537
+  type: 'test'
+  ...
+# Subtest: native data retargeted during Stripe proof fails closed
+ok 96 - native data retargeted during Stripe proof fails closed
+  ---
+  duration_ms: 269.207877
+  type: 'test'
+  ...
+# Subtest: mapping revision changed during evidence retrieval fails closed
+ok 97 - mapping revision changed during evidence retrieval fails closed
+  ---
+  duration_ms: 247.960524
+  type: 'test'
+  ...
+# Subtest: missing paired financial receipt hides records until evidence is restored
+ok 98 - missing paired financial receipt hides records until evidence is restored
+  ---
+  duration_ms: 226.962972
+  type: 'test'
+  ...
+# Subtest: individual Stripe refund charge must match the native child and exact original charge
+ok 99 - individual Stripe refund charge must match the native child and exact original charge
+  ---
+  duration_ms: 198.233413
+  type: 'test'
+  ...
+# Subtest: individual Stripe refund payment_intent must match the native child and exact original charge
+ok 100 - individual Stripe refund payment_intent must match the native child and exact original charge
+  ---
+  duration_ms: 194.881951
+  type: 'test'
+  ...
+# Subtest: individual Stripe refund status must match the native child and exact original charge
+ok 101 - individual Stripe refund status must match the native child and exact original charge
+  ---
+  duration_ms: 203.437531
+  type: 'test'
+  ...
+# Subtest: individual Stripe refund amount must match the native child and exact original charge
+ok 102 - individual Stripe refund amount must match the native child and exact original charge
+  ---
+  duration_ms: 216.271135
+  type: 'test'
+  ...
+# Subtest: individual Stripe refund currency must match the native child and exact original charge
+ok 103 - individual Stripe refund currency must match the native child and exact original charge
+  ---
+  duration_ms: 205.448047
+  type: 'test'
+  ...
+# Subtest: financial identity and observations remain immutable at the database boundary
+ok 104 - financial identity and observations remain immutable at the database boundary
+  ---
+  duration_ms: 205.739458
+  type: 'test'
+  ...
+# Subtest: native payment transport rejects arbitrary writes, fields and cross-company scopes before credentials
+ok 105 - native payment transport rejects arbitrary writes, fields and cross-company scopes before credentials
+  ---
+  duration_ms: 202.972729
+  type: 'test'
+  ...
+# Subtest: closed transport rejects a response with unrequested native fields
+ok 106 - closed transport rejects a response with unrequested native fields
+  ---
+  duration_ms: 212.908583
+  type: 'test'
+  ...
+# Subtest: future appointment schedule can carry payment proof without treating future schedule as a future observation
+ok 107 - future appointment schedule can carry payment proof without treating future schedule as a future observation
+  ---
+  duration_ms: 204.733105
+  type: 'test'
+  ...
+# (node:1190333) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: committed order produces one idempotent 18% receipt with matched audit/outbox and no payment mutations
+ok 108 - committed order produces one idempotent 18% receipt with matched audit/outbox and no payment mutations
+  ---
+  duration_ms: 883.650963
+  type: 'test'
+  ...
+# Subtest: full refund and disputes append new snapshots without posting or reviving access
+    # Subtest: refund
+    ok 1 - refund
+      ---
+      duration_ms: 408.009331
+      type: 'test'
+      ...
+    # Subtest: dispute
+    ok 2 - dispute
+      ---
+      duration_ms: 626.625116
+      type: 'test'
+      ...
+    1..2
+ok 109 - full refund and disputes append new snapshots without posting or reviving access
+  ---
+  duration_ms: 1035.774892
+  type: 'test'
+  ...
+# Subtest: caller cannot alter money, company, policy, source digest or owner preparation scope
+ok 110 - caller cannot alter money, company, policy, source digest or owner preparation scope
+  ---
+  duration_ms: 391.779276
+  type: 'test'
+  ...
+# Subtest: missing outbox and failed atomic batches cannot leave orphan accounting receipts
+    # Subtest: failAt
+    ok 1 - failAt
+      ---
+      duration_ms: 299.543081
+      type: 'test'
+      ...
+    # Subtest: skipAt
+    ok 2 - skipAt
+      ---
+      duration_ms: 234.402619
+      type: 'test'
+      ...
+    1..2
+ok 111 - missing outbox and failed atomic batches cannot leave orphan accounting receipts
+  ---
+  duration_ms: 534.583493
+  type: 'test'
+  ...
+# Subtest: uncertain post-commit acknowledgement reconciles to the existing receipt
+ok 112 - uncertain post-commit acknowledgement reconciles to the existing receipt
+  ---
+  duration_ms: 204.010136
+  type: 'test'
+  ...
+# Subtest: refund or owner revocation between read and write aborts the entire preparation
+    # Subtest: refund
+    ok 1 - refund
+      ---
+      duration_ms: 304.84797
+      type: 'test'
+      ...
+    # Subtest: revoke
+    ok 2 - revoke
+      ---
+      duration_ms: 212.165914
+      type: 'test'
+      ...
+    1..2
+ok 113 - refund or owner revocation between read and write aborts the entire preparation
+  ---
+  duration_ms: 517.672535
+  type: 'test'
+  ...
+# Subtest: billing only returns the exact account subject and never provider secrets or another customer's order
+ok 114 - billing only returns the exact account subject and never provider secrets or another customer's order
+  ---
+  duration_ms: 280.898237
+  type: 'test'
+  ...
+# Subtest: HTTP routes enforce verified identity, cross-origin denial, body limits and private responses
+ok 115 - HTTP routes enforce verified identity, cross-origin denial, body limits and private responses
+  ---
+  duration_ms: 345.252587
+  type: 'test'
+  ...
+# (node:1190334) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all revenue categories use 18% of gross before costs and preserve exact minor-unit conservation
+ok 116 - all revenue categories use 18% of gross before costs and preserve exact minor-unit conservation
+  ---
+  duration_ms: 4.338815
+  type: 'test'
+  ...
+# Subtest: partial refunds reconcile cumulatively without partition rounding profit and full refunds leave zero
+ok 117 - partial refunds reconcile cumulatively without partition rounding profit and full refunds leave zero
+  ---
+  duration_ms: 55.45053
+  type: 'test'
+  ...
+# Subtest: creator and instructor terms preserve approved pricing without inventing data rates or other subscriptions
+ok 118 - creator and instructor terms preserve approved pricing without inventing data rates or other subscriptions
+  ---
+  duration_ms: 0.276781
+  type: 'test'
+  ...
+# Subtest: money, category and refund inputs reject ambiguity, floating amounts and overflow
+ok 119 - money, category and refund inputs reject ambiguity, floating amounts and overflow
+  ---
+  duration_ms: 0.520512
+  type: 'test'
+  ...
+# (node:1190424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Creator checkout is fixed at USD100 monthly, isolated by verified subject and idempotent across concurrent request keys
+ok 120 - Creator checkout is fixed at USD100 monthly, isolated by verified subject and idempotent across concurrent request keys
+  ---
+  duration_ms: 1038.789803
+  type: 'test'
+  ...
+# Subtest: disabled or live configuration and non-Creator membership cannot create recurring charges
+ok 121 - disabled or live configuration and non-Creator membership cannot create recurring charges
+  ---
+  duration_ms: 265.384815
+  type: 'test'
+  ...
+# Subtest: request and account boundaries reject browser identity spoofing, plan manipulation, cross-origin actions and oversized JSON
+ok 122 - request and account boundaries reject browser identity spoofing, plan manipulation, cross-origin actions and oversized JSON
+  ---
+  duration_ms: 299.36022
+  type: 'test'
+  ...
+# Subtest: uncertain checkout creation reuses the exact provider key and holds attempts past the provider retention window
+    # Subtest: old uncertain attempt cannot issue a second create
+    ok 1 - old uncertain attempt cannot issue a second create
+      ---
+      duration_ms: 278.964891
+      type: 'test'
+      ...
+    1..1
+ok 123 - uncertain checkout creation reuses the exact provider key and holds attempts past the provider retention window
+  ---
+  duration_ms: 581.333272
+  type: 'test'
+  ...
+# Subtest: signed checkout completion verifies subscription, invoice, payment and charge before billing is active
+ok 124 - signed checkout completion verifies subscription, invoice, payment and charge before billing is active
+  ---
+  duration_ms: 233.768387
+  type: 'test'
+  ...
+# Subtest: signature and test-mode validation happen before subscription provider reads or writes
+ok 125 - signature and test-mode validation happen before subscription provider reads or writes
+  ---
+  duration_ms: 185.785263
+  type: 'test'
+  ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+# Subtest: foreign metadata, wrong invoice money and mismatched payment evidence fail without activation
+    # Subtest: foreign company
+    ok 1 - foreign company
+      ---
+      duration_ms: 240.53128
+      type: 'test'
+      ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+    # Subtest: foreign account
+    ok 2 - foreign account
+      ---
+      duration_ms: 369.54562
+      type: 'test'
+      ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+    # Subtest: wrong recurrence
+    ok 3 - wrong recurrence
+      ---
+      duration_ms: 335.818805
+      type: 'test'
+      ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+    # Subtest: invoice currency
+    ok 4 - invoice currency
+      ---
+      duration_ms: 299.530851
+      type: 'test'
+      ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+    # Subtest: invoice price
+    ok 5 - invoice price
+      ---
+      duration_ms: 316.723089
+      type: 'test'
+      ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+    # Subtest: wrong service period
+    ok 6 - wrong service period
+      ---
+      duration_ms: 411.797634
+      type: 'test'
+      ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+    # Subtest: foreign customer
+    ok 7 - foreign customer
+      ---
+      duration_ms: 347.890946
+      type: 'test'
+      ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+    # Subtest: wrong charge
+    ok 8 - wrong charge
+      ---
+      duration_ms: 228.147298
+      type: 'test'
+      ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creator1',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+    # Subtest: live provider
+    ok 9 - live provider
+      ---
+      duration_ms: 178.513758
+      type: 'test'
+      ...
+    1..9
+ok 126 - foreign metadata, wrong invoice money and mismatched payment evidence fail without activation
+  ---
+  duration_ms: 2732.578298
+  type: 'test'
+  ...
+# Subtest: failed invoice then recovery updates the same invoice, and delayed failure cannot undo current paid proof
+ok 127 - failed invoice then recovery updates the same invoice, and delayed failure cannot undo current paid proof
+  ---
+  duration_ms: 282.719634
+  type: 'test'
+  ...
+# Subtest: partial and full refunds reconcile cumulatively and delayed paid events cannot revive refunded value
+ok 128 - partial and full refunds reconcile cumulatively and delayed paid events cannot revive refunded value
+  ---
+  duration_ms: 292.426717
+  type: 'test'
+  ...
+# Subtest: cancellation survives an uncertain acknowledgement and remains bound to the owning account
+ok 129 - cancellation survives an uncertain acknowledgement and remains bound to the owning account
+  ---
+  duration_ms: 233.769167
+  type: 'test'
+  ...
+# Subtest: canceled subscriptions cannot be revived by stale events and preserve previous invoice history
+ok 130 - canceled subscriptions cannot be revived by stale events and preserve previous invoice history
+  ---
+  duration_ms: 255.681932
+  type: 'test'
+  ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creatorAtomic',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+# Subtest: missing outbox and lost post-commit acknowledgements preserve atomic invoice and subscription evidence
+ok 131 - missing outbox and lost post-commit acknowledgements preserve atomic invoice and subscription evidence
+  ---
+  duration_ms: 275.6743
+  type: 'test'
+  ...
+# Subtest: SQL constraints retain fixed price, company, subject, invoice identity and append-only evidence
+ok 132 - SQL constraints retain fixed price, company, subject, invoice identity and append-only evidence
+  ---
+  duration_ms: 326.237212
+  type: 'test'
+  ...
+# Subtest: existing Creator editor memberships can subscribe, while viewers cannot
+    # Subtest: viewer
+    ok 1 - viewer
+      ---
+      duration_ms: 213.063601
+      type: 'test'
+      ...
+    1..1
+ok 133 - existing Creator editor memberships can subscribe, while viewers cannot
+  ---
+  duration_ms: 574.958515
+  type: 'test'
+  ...
+# Subtest: signed checkout expiry permits a new attempt without erasing the original receipt
+ok 134 - signed checkout expiry permits a new attempt without erasing the original receipt
+  ---
+  duration_ms: 188.472429
+  type: 'test'
+  ...
+# Subtest: monthly renewal creates a distinct invoice and preserves the original paid period
+ok 135 - monthly renewal creates a distinct invoice and preserves the original paid period
+  ---
+  duration_ms: 383.54834
+  type: 'test'
+  ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creatorIntegrity',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+# Subtest: disputed recurring payments remain held and forged replays cannot alter committed receipts
+ok 136 - disputed recurring payments remain held and forged replays cannot alter committed receipts
+  ---
+  duration_ms: 237.566318
+  type: 'test'
+  ...
+# Stripe Academy webhook processing failed {
+#   eventId: 'evt_creatorMissingReceipt',
+#   eventType: 'invoice.paid',
+#   errorType: 'Error'
+# }
+# Subtest: lost cancellation evidence never replays as a confirmed paired accounting receipt
+ok 137 - lost cancellation evidence never replays as a confirmed paired accounting receipt
+  ---
+  duration_ms: 228.159136
+  type: 'test'
+  ...
+# Subtest: preview and unrelated invoice events cannot trigger recurring provider operations
+ok 138 - preview and unrelated invoice events cannot trigger recurring provider operations
+  ---
+  duration_ms: 190.834807
+  type: 'test'
+  ...
+# Subtest: invoice lookup outages cannot prevent confirmation of a valid account-owned cancellation
+ok 139 - invoice lookup outages cannot prevent confirmation of a valid account-owned cancellation
+  ---
+  duration_ms: 214.90422
+  type: 'test'
+  ...
+# (node:1190612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: exact-account cart uses only trusted catalog values, CAS and stale-tab scope
+ok 140 - exact-account cart uses only trusted catalog values, CAS and stale-tab scope
+  ---
+  duration_ms: 998.249244
+  type: 'test'
+  ...
+# Subtest: native quote, explicit test checkout, invoice payment, refund and fulfilment stay scoped
+ok 141 - native quote, explicit test checkout, invoice payment, refund and fulfilment stay scoped
+  ---
+  duration_ms: 402.798754
+  type: 'test'
+  ...
+# Subtest: lost native create is lookup-only on exact retry and never creates a duplicate order
+ok 142 - lost native create is lookup-only on exact retry and never creates a duplicate order
+  ---
+  duration_ms: 447.790077
+  type: 'test'
+  ...
+# Subtest: concurrent prepares and changed idempotency payload cannot reserve multiple native orders
+ok 143 - concurrent prepares and changed idempotency payload cannot reserve multiple native orders
+  ---
+  duration_ms: 503.918238
+  type: 'test'
+  ...
+# Subtest: inactive runtime preserves cart but never claims native order or payment
+ok 144 - inactive runtime preserves cart but never claims native order or payment
+  ---
+  duration_ms: 364.181742
+  type: 'test'
+  ...
+# Subtest: catalog withdrawal, price change and switched account block checkout before a provider call
+    # Subtest: withdraw
+    ok 1 - withdraw
+      ---
+      duration_ms: 328.829311
+      type: 'test'
+      ...
+    # Subtest: price
+    ok 2 - price
+      ---
+      duration_ms: 368.032825
+      type: 'test'
+      ...
+    # Subtest: account
+    ok 3 - account
+      ---
+      duration_ms: 337.743902
+      type: 'test'
+      ...
+    1..3
+ok 145 - catalog withdrawal, price change and switched account block checkout before a provider call
+  ---
+  duration_ms: 1035.447071
+  type: 'test'
+  ...
+# Subtest: native stock, currency, prices, tax arithmetic and missing delivery fail visibly
+    # Subtest: stock
+    ok 1 - stock
+      ---
+      duration_ms: 317.446579
+      type: 'test'
+      ...
+    # Subtest: currency
+    ok 2 - currency
+      ---
+      duration_ms: 436.402842
+      type: 'test'
+      ...
+    # Subtest: foreign company
+    ok 3 - foreign company
+      ---
+      duration_ms: 382.108656
+      type: 'test'
+      ...
+    # Subtest: revision
+    ok 4 - revision
+      ---
+      duration_ms: 268.960496
+      type: 'test'
+      ...
+    # Subtest: price
+    ok 5 - price
+      ---
+      duration_ms: 308.471052
+      type: 'test'
+      ...
+    # Subtest: tax
+    ok 6 - tax
+      ---
+      duration_ms: 224.085432
+      type: 'test'
+      ...
+    # Subtest: shipping
+    ok 7 - shipping
+      ---
+      duration_ms: 268.809476
+      type: 'test'
+      ...
+    1..7
+ok 146 - native stock, currency, prices, tax arithmetic and missing delivery fail visibly
+  ---
+  duration_ms: 2207.466328
+  type: 'test'
+  ...
+# Subtest: test-provider proof is required before native checkout is created
+    # Subtest: false
+    ok 1 - false
+      ---
+      duration_ms: 286.585827
+      type: 'test'
+      ...
+    # Subtest: undefined
+    ok 2 - undefined
+      ---
+      duration_ms: 227.197143
+      type: 'test'
+      ...
+    1..2
+ok 147 - test-provider proof is required before native checkout is created
+  ---
+  duration_ms: 514.14404
+  type: 'test'
+  ...
+# Subtest: unknown checkout is never recreated; native verified evidence can reconcile it
+ok 148 - unknown checkout is never recreated; native verified evidence can reconcile it
+  ---
+  duration_ms: 414.128066
+  type: 'test'
+  ...
+# Subtest: payment, invoice, refund and fulfilment substitutions cannot become verified order status
+    # Subtest: payment company
+    ok 1 - payment company
+      ---
+      duration_ms: 363.517902
+      type: 'test'
+      ...
+    # Subtest: payment total
+    ok 2 - payment total
+      ---
+      duration_ms: 296.912673
+      type: 'test'
+      ...
+    # Subtest: invoice company
+    ok 3 - invoice company
+      ---
+      duration_ms: 263.682458
+      type: 'test'
+      ...
+    # Subtest: invoice amount
+    ok 4 - invoice amount
+      ---
+      duration_ms: 284.142748
+      type: 'test'
+      ...
+    # Subtest: fulfilment order
+    ok 5 - fulfilment order
+      ---
+      duration_ms: 279.062901
+      type: 'test'
+      ...
+    1..5
+ok 149 - payment, invoice, refund and fulfilment substitutions cannot become verified order status
+  ---
+  duration_ms: 1488.175875
+  type: 'test'
+  ...
+# Subtest: ignored event insertion rolls back checkout claim before external calls
+ok 150 - ignored event insertion rolls back checkout claim before external calls
+  ---
+  duration_ms: 262.375483
+  type: 'test'
+  ...
+# Subtest: native publication and stock are checked again before test checkout
+    # Subtest: unpublished
+    ok 1 - unpublished
+      ---
+      duration_ms: 223.69684
+      type: 'test'
+      ...
+    # Subtest: sold_out
+    ok 2 - sold_out
+      ---
+      duration_ms: 254.981348
+      type: 'test'
+      ...
+    1..2
+ok 151 - native publication and stock are checked again before test checkout
+  ---
+  duration_ms: 479.094349
+  type: 'test'
+  ...
+# Subtest: an order cannot claim verified payment after its committed evidence is altered
+ok 152 - an order cannot claim verified payment after its committed evidence is altered
+  ---
+  duration_ms: 272.646029
+  type: 'test'
+  ...
+# (node:1190621) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a verified merchandise dispute creates an immutable held receipt and an honest order/list state
+ok 153 - a verified merchandise dispute creates an immutable held receipt and an honest order/list state
+  ---
+  duration_ms: 679.195936
+  type: 'test'
+  ...
+# Subtest: partial and full refunds retain conservation while a dispute holds settlement
+    # Subtest: 10
+    ok 1 - 10
+      ---
+      duration_ms: 424.592447
+      type: 'test'
+      ...
+    # Subtest: 59.4
+    ok 2 - 59.4
+      ---
+      duration_ms: 348.93484
+      type: 'test'
+      ...
+    1..2
+ok 154 - partial and full refunds retain conservation while a dispute holds settlement
+  ---
+  duration_ms: 774.059219
+  type: 'test'
+  ...
+# Subtest: cleared and reopened disputes create separate receipts and unchanged refresh is idempotent
+ok 155 - cleared and reopened disputes create separate receipts and unchanged refresh is idempotent
+  ---
+  duration_ms: 393.970553
+  type: 'test'
+  ...
+# Subtest: malformed or drifting provider proof cannot clear an existing held receipt
+    # Subtest: undefined
+    ok 1 - undefined
+      ---
+      duration_ms: 357.024008
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 2 - null
+      ---
+      duration_ms: 334.584261
+      type: 'test'
+      ...
+    # Subtest: false
+    ok 3 - false
+      ---
+      duration_ms: 302.466481
+      type: 'test'
+      ...
+    # Subtest: 0
+    ok 4 - 0
+      ---
+      duration_ms: 281.969961
+      type: 'test'
+      ...
+    1..4
+ok 156 - malformed or drifting provider proof cannot clear an existing held receipt
+  ---
+  duration_ms: 1573.045844
+  type: 'test'
+  ...
+# Subtest: a stale non-disputed refresh cannot overwrite the competing committed hold
+ok 157 - a stale non-disputed refresh cannot overwrite the competing committed hold
+  ---
+  duration_ms: 478.874876
+  type: 'test'
+  ...
+# Subtest: a failed atomic receipt batch rolls back the hold and retries once with a complete receipt
+ok 158 - a failed atomic receipt batch rolls back the hold and retries once with a complete receipt
+  ---
+  duration_ms: 493.037548
+  type: 'test'
+  ...
+1..158
+# tests 200
+# suites 0
+# pass 200
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17295.011024
