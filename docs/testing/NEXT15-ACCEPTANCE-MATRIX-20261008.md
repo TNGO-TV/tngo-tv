@@ -1,10 +1,10 @@
 # Current TNGo technical acceptance — 8 October 2026
 
-Current combined source check: `007a2aafc06f5ed1361458c3e7874faabb51a8f9`; 2,746 passed, one expected Linux skip, zero failures; type-check, lint, build and the existing 66 isolated migrations pass. Evidence: `evidence/COMMAND-PAYMENT-MAPPINGS-20261008/verification.json`. Original technical acceptance remains 8/15.
+Current combined source check: `0ad0ea37e1d931578b961260c2a37c78ffbe4838`; 2,820 passed, one expected Linux skip, zero failures; type-check, lint, build and 67 isolated migrations pass. Evidence: `evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json`. Original technical acceptance remains 8/15.
 
 Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 
-Latest full verification: `2a6d34ea2cbfae4fb9d970da2165e7867707a9cb` — 2,525 passed, one expected Linux skip, zero failures; typecheck/lint/build pass. 65 isolated migrations rehearsed. Nothing deployed.
+Historical full verification: `2a6d34ea2cbfae4fb9d970da2165e7867707a9cb` — 2,525 passed, one expected Linux skip, zero failures; typecheck/lint/build pass. 65 isolated migrations rehearsed. Nothing deployed.
 
 | Task | Status | Remaining original work |
 | --- | --- | --- |
@@ -17,9 +17,9 @@ Latest full verification: `2a6d34ea2cbfae4fb9d970da2165e7867707a9cb` — 2,525 p
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
 | 8. Finish Odoo record ownership and reliable backend synchronisation | open | Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof. |
 | 9. Implement18% gross-revenue accounting across every revenue stream | accepted | None in original technical criteria. |
-| 10. Implement Creator’s$100 monthly subscription and invoices | open | Protected recurring mapping provisioning/route plus actual native recurring create/renew/cancel execution and all original lifecycle criteria remain incomplete. |
+| 10. Implement Creator’s$100 monthly subscription and invoices | open | Protected native observation transport composition and actual Enterprise recurring create/renew/cancel execution plus all original lifecycle criteria remain incomplete. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
-| 12. Complete merchandise ecommerce and isolated customer billing | open | Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains. |
+| 12. Complete merchandise ecommerce and isolated customer billing | open | Actual complete browser checkout/return/recovery acceptance, native refund initiation/replay and credit-note execution, reviewed runtime customer/provider configuration and activation remain unaccepted. Isolated native paid invoice/private PDF/physical fulfilment evidence is preserved separately; real provider execution is not claimed. |
 | 13. Complete Flares and approved advertising workflows | accepted | None in original technical criteria. |
 | 14. Enforce independent original retention on every upload path | open | Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof. |
 | 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations. |
@@ -120,7 +120,7 @@ Native paid booking/refund/dispute allocations and existing immutable measured u
 2. Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.
 3. No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance.
 
-Supported Online20 XML action and exact JSON2 adapter are integrated; isolated actual20 native import/safe_eval,18 native checks,7 authenticated JSON2 journeys and real PostgreSQL contention passed.
+Immutable local checkout journal0066, guarded native preparation/claim/processing/completion, exact native Charge checks, transient owning-account Payment Element source, protected POST composition and atomic verified-paid transition are integrated. Exact paid-receipt recovery and journal transaction identity are tested; physical native invoice/PDF/stock journey passes in the isolated Odoo20 fixture. Default runtime remains unconfigured.
 
 ### 13. Complete Flares and approved advertising workflows
 

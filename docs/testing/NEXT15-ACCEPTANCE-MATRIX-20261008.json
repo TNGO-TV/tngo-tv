@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T19:02:50.295509+00:00",
+  "updatedAt": "2026-10-08T20:21:05.882539+00:00",
   "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -20,7 +20,7 @@
       "0063": "Native booking operation journal; integrated/rehearsed",
       "0064": "Reviewed Instructor booking mappings; integrated/rehearsed",
       "0065": "Capture control attempts integrated and rehearsed in isolated full66 migration chain; no production migration",
-      "0066": "Merchandise payment operations reserved for Commerce candidate; not integrated/applied"
+      "0066": "Merchandise payment journal integrated and rehearsed in isolated 67-migration chain; no production migration"
     },
     "journal": "Command integrates in sequence; no lane applies production migrations"
   },
@@ -785,16 +785,16 @@
         "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
-      "currentIncrement": "Native checkout preparation and claimed PaymentIntent processing, exact reviewed-quote snapshot builder, and settled refund accounting are integrated. Direct browser flow, durable local payment composition and native final-accounting/invoice/refund/fulfilment acceptance remain unfinished.",
-      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008",
-      "checks": "Supported Online20 import/safe_eval18 native checks,7 authenticated JSON2 journeys and real PostgreSQL contention passed in the isolated pinned runtime. Integrated merchandise4d36386 passes233 service tests and8 actual browser scenarios; full ecommerce execution remains incomplete.",
-      "status": "Cart and native order observation increment integrated and reviewed; complete ecommerce task continues.",
-      "open": "Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains.",
+      "currentIncrement": "Immutable local checkout journal0066, guarded native preparation/claim/processing/completion, exact native Charge checks, transient owning-account Payment Element source, protected POST composition and atomic verified-paid transition are integrated. Exact paid-receipt recovery and journal transaction identity are tested; physical native invoice/PDF/stock journey passes in the isolated Odoo20 fixture. Default runtime remains unconfigured.",
+      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008",
+      "checks": "Combined 0ad0ea37e1d931578b961260c2a37c78ffbe4838: 2820 pass, 1 expected unsupported-platform skip, zero fail; type/lint/build pass. 67 isolated migrations preserve96 tables/37 rows. Native accounting/physical journey and13 corrected composition race checks are separate evidence; no live or complete browser acceptance.",
+      "status": "Checkout composition and isolated native accounting integrated; original complete ecommerce acceptance remains open.",
+      "open": "Actual complete browser checkout/return/recovery acceptance, native refund initiation/replay and credit-note execution, reviewed runtime customer/provider configuration and activation remain unaccepted. Isolated native paid invoice/private PDF/physical fulfilment evidence is preserved separately; real provider execution is not claimed.",
       "originalTaskClosed": false,
       "remainingWork": {
-        "owner": "Templates",
-        "nextStep": "Integrate the native completion primitive and durable0066 local checkout journal, then compose ephemeral account-only payment UI and verified account polling.",
-        "gap": "Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains."
+        "owner": "Command + Templates + Commerce",
+        "gap": "Actual complete browser checkout/return/recovery acceptance, native refund initiation/replay and credit-note execution, reviewed runtime customer/provider configuration and activation remain unaccepted. Isolated native paid invoice/private PDF/physical fulfilment evidence is preserved separately; real provider execution is not claimed.",
+        "nextStep": "Complete native refund/replay and credit-note acceptance, finish protected configuration composition and actual browser return/recovery evidence under existing holds."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -883,7 +883,7 @@
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/COMMAND-PAYMENT-MAPPINGS-20261008/verification.json",
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."
