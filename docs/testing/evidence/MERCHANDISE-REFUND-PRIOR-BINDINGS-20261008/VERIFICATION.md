@@ -1,0 +1,7 @@
+# Prior-refund binding correction verification
+
+Source22340299b076d45d4d417be26385d4ae727ed1c4.64 focused reader/transport tests passed; types/lint/diffcheck passed. Canonical rerun passed identity/types/lint/build and3051tests:3028passed,23skipped,0failed. The first canonical run had one unrelated broadcast late-open timeout fixture failure (undefined observedSignal); its22-test isolated rerun passed. Both full logs and isolated results are preserved in the backup. No broadcast code or test changed in this source checkpoint.
+
+VPS source/cache restore verification passed2850files at `/home/ammosync/.tngo-odoo/backups/commerce-refund-prior-bindings-20261008T212419Z/CHECKPOINT-RECEIPT.json`, SHA256 `4331756405b91b9da7b511fb6b387711c7f577187fedca115a5f33b1bc30f217`. The archive and restored Git bundle were compared byte-for-byte and generated Python cache preserved separately. This backup does not cover production data or credentials. Evidence follow-up is separate from the backed-up source head.
+
+Templates subsequently confirmed the exact requested account.payment/res.partner/account.move fields through actual pinned Odoo20 reads: partner_type=customer; unconsumed native payment state=paid; reconciled state=reconciled; commercial partner fields available. TypeScript reader checks themselves use synthetic responses through fixed transports and do not establish live tenant/provider acceptance. No deployment or activation.
