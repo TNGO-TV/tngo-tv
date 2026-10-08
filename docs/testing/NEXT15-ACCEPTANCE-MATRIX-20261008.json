@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-10-08T09:55:29.949078+00:00",
-  "note": "Task3 Brand and Task4 Creator are technically accepted against every original criterion with integrated rerun evidence. Other tasks retain exact gaps and named next owners. Deployment/provider activation is separate; no next15 features deployed.",
+  "updatedAt": "2026-10-08T10:02:13.512836+00:00",
+  "note": "Consistent technical count:2/15 accepted (Brand3, Personal7); Creator4 and Business6 reopened on the demonstrated social-link save/public-output defect. All other tasks remain open with their original functional gaps. Prior passing evidence is preserved; deployment/provider activation is separate.",
   "migrationOwnership": {
     "owner": "Command",
     "reserved": {
@@ -37,7 +37,9 @@
         "owner": "Command",
         "nextStep": "Resolve the retained provider domain association through its supported provider response, then finish remaining service-hostname role/routing checks.",
         "gap": "Provider association and unassigned service roles; published working routes retained."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 2,
@@ -58,7 +60,9 @@
         "owner": "Media + Command",
         "nextStep": "Integrate0058 social-link trigger correction, rehearse fresh/upgrade schema, and rerun Creator/Business controls with parent-shell privacy regressions.",
         "gap": "Creator/Business social-link POST currently fails500. Parent-shell correction integrated; full-task acceptance awaits combined retest."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 3,
@@ -117,7 +121,8 @@
             "failedFunction": null
           }
         ]
-      }
+      },
+      "technicalStatus": "accepted"
     },
     {
       "id": 4,
@@ -131,10 +136,10 @@
       "currentIncrement": "Reviewed Creator identity/profile, films/series/Flares publication and withdrawal, public watch/captions, exact original-custody and atomic audit enforcement integrated.",
       "evidence": "Creator exact publication/custody services; creator browserdee2926 integrated3ae96e4; evidence/NEXT15-TEMPLATES-20261008/creator-release-custody-browser.",
       "checks": "Six actual release browser journeys with retained-original receipts, stale actions, rights/custody revocation, denied origin/owner;137 focused regressions. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Technically accepted against every original criterion; deployment acceptance separate.",
-      "open": "No remaining technical function failed the original criteria. Deployed identity/provider acceptance remains a release check.",
-      "originalTaskClosed": true,
-      "technicalTaskAccepted": true,
+      "status": "Reopened on a newly reproduced Creator social-link persistence/public projection gap.",
+      "open": "Creator social links cannot be saved due0024 tenant trigger and are not rendered by current public API/page. Media correction0058 and public projection is in progress.",
+      "originalTaskClosed": false,
+      "technicalTaskAccepted": false,
       "acceptanceDecision": {
         "recordedAt": "2026-10-08T09:55:29.949078+00:00",
         "integratedRevision": "9ff5c7ded4a5d93b05add3778e86eb4a1eae227a",
@@ -142,15 +147,15 @@
         "criteria": [
           {
             "criterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
-            "accepted": true,
-            "answer": "yes",
-            "reason": "Existing Creator identity and channel/template kind remain server-bound. Scoped profile save/review plus owner/origin and editor/member boundaries are exercised; the template editor is shared.",
+            "accepted": false,
+            "answer": "no",
+            "reason": "Existing identity/profile and release functions pass. New full-control audit proves offered Creator social links fail persistence and are absent from the public page; that functional path remains incomplete.",
             "evidence": [
               "tests/creator-public-profiles.test.mjs",
               "tests/creator-media-publications.test.mjs",
               "scripts/acceptance/page-template-workspaces.mjs"
             ],
-            "failedFunction": null
+            "failedFunction": "channel_social_links tenant trigger; GET/api/v1/channels/[slug]/social-links; app/creators/[slug]/page.tsx"
           },
           {
             "criterion": "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
@@ -177,7 +182,32 @@
             ],
             "failedFunction": null
           }
-        ]
+        ],
+        "supersededByFindingAt": "2026-10-08T09:59:13.701230+00:00"
+      },
+      "remainingWork": {
+        "owner": "Media + Command",
+        "gap": "Creator social links cannot be saved due0024 tenant trigger and are not rendered by current public API/page. Media correction0058 and public projection is in progress.",
+        "nextStep": "Complete0058 and public projection; rerun Creator social-link and release acceptance."
+      },
+      "technicalStatus": "reopened",
+      "reopening": {
+        "recordedAt": "2026-10-08T10:02:13.512836+00:00",
+        "failedCriterionIndex": 1,
+        "failedCriterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
+        "failedFunctions": [
+          "channel_social_links insert/update tenant triggers",
+          "GET /api/v1/channels/[slug]/social-links",
+          "app/creators/[slug]/page.tsx"
+        ],
+        "evidence": [
+          "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
+          "drizzle/0024_broadcast_control_room.sql",
+          "app/api/v1/channels/[slug]/social-links/route.ts"
+        ],
+        "preservedPriorAcceptance": "Creator release/profile acceptance at468bc6f retained for passing functions; reopened only for the offered social-link path.",
+        "owner": "Media",
+        "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration."
       }
     },
     {
@@ -199,7 +229,9 @@
         "owner": "Commerce + Command",
         "nextStep": "Integrate native availability9ff5c7d with instructor/account flow and implement a demonstrated single-transaction reservation/cancellation contract.",
         "gap": "Atomic native reservation/cancellation remains unproven; zero website1 appointment types."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 6,
@@ -213,14 +245,34 @@
       "currentIncrement": "Business editor, bounded services/contact links, explicit identity decision and reviewed public snapshot implemented.",
       "evidence": "Business source c944393, audit correction e3027a4, evidence/NEXT15-20261008/business-after-audit-review and reviewed full verification.",
       "checks": "11 Business tests and audit rollback regressions;5 actual-handler journeys after audit correction plus combined template revocation/recovery. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Complete within isolated acceptance scope; deployment acceptance remains separate.",
-      "open": "No known implementation gap from this review. Keep original whole-task/release acceptance separate from isolated fixtures.",
+      "status": "Reopened: social-link save/public-render defect in the offered Business page controls.",
+      "open": "Migration0024 rejects valid Business social-link saves; public social API/page do not render those links.",
       "originalTaskClosed": false,
       "isolatedAcceptanceComplete": true,
       "remainingWork": {
-        "owner": "Command",
-        "nextStep": "Perform explicit criterion-by-criterion closure reconciliation using the existing Business identity/publication/privacy/browser evidence.",
-        "gap": "No known remaining implementation defect specific to Business page; formal technical reconciliation is next."
+        "owner": "Media + Command",
+        "gap": "Migration0024 rejects valid Business social-link saves; public social API/page do not render those links.",
+        "nextStep": "Integrate0058 and current-profile-gated public social output; verify Business save/public/revoked/hidden-link flow."
+      },
+      "technicalStatus": "reopened",
+      "technicalTaskAccepted": false,
+      "reopening": {
+        "recordedAt": "2026-10-08T10:02:13.512836+00:00",
+        "failedCriterionIndex": 1,
+        "failedCriterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+        "failedFunctions": [
+          "channel_social_links insert/update tenant triggers",
+          "GET /api/v1/channels/[slug]/social-links",
+          "app/businesses/[slug]/page.tsx"
+        ],
+        "evidence": [
+          "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
+          "drizzle/0024_broadcast_control_room.sql",
+          "app/api/v1/channels/[slug]/social-links/route.ts"
+        ],
+        "preservedPriorAcceptance": "Earlier isolated Business editing/publication/privacy acceptance retained for passing functions; reopened only for the offered social-link path.",
+        "owner": "Media",
+        "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration."
       }
     },
     {
@@ -235,15 +287,17 @@
       "currentIncrement": "Private Personal editing, explicit verification/privacy controls, account-switch binding and unknown-slug404 integrated as6623724.",
       "evidence": "45a775b; candidate84292f1; existing community-profile services/UI.",
       "checks": "92 focused tests, typecheck/lint and actual-handler migrated-SQLite journeys at390/1440 cover save/CAS/errors/lost replies/revocation/account isolation.",
-      "status": "Complete within isolated acceptance scope; original rollout task remains open.",
-      "open": "Live Clerk session propagation and combined deployed-worker acceptance remain; no public Personal publication or consent is inferred.",
-      "originalTaskClosed": false,
+      "status": "Accepted: prior isolated Personal technical acceptance retained.",
+      "open": "No failed original technical criterion. Real person verification and deployed Clerk acceptance are separate requirements.",
+      "originalTaskClosed": true,
       "isolatedAcceptanceComplete": true,
       "remainingWork": {
-        "owner": "Command",
-        "nextStep": "Perform explicit criterion-by-criterion closure reconciliation using existing account-isolation/privacy/CAS/browser evidence.",
-        "gap": "No known remaining implementation defect in private Personal page; real person verification is a distinct community requirement."
-      }
+        "owner": "Media + Command",
+        "gap": "No evidence-backed failed original technical criterion.",
+        "nextStep": "Retain accepted private-account scope; deployment and real person-verification work are separately tracked."
+      },
+      "technicalStatus": "accepted",
+      "technicalTaskAccepted": true
     },
     {
       "id": 8,
@@ -264,7 +318,9 @@
         "owner": "Media + Commerce + Command",
         "nextStep": "Connect remaining selected record contracts through the bounded native transport; preserve company1/site1 ownership and reconcile roundtrips.",
         "gap": "Remaining app-record adapters and actual configured bridge roundtrip."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 9,
@@ -285,7 +341,9 @@
         "owner": "Commerce",
         "nextStep": "Extend authoritative18% gross allocation/refund/dispute evidence to native paid bookings and advertising.",
         "gap": "Every-revenue-stream coverage remains incomplete."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 10,
@@ -306,7 +364,9 @@
         "owner": "Commerce",
         "nextStep": "Verify native Creator subscription/invoice lifecycle against configured test provider and complete invoice document/posting contracts.",
         "gap": "Actual provider acceptance and native invoice creation/posting/PDF beyond current linkage."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 11,
@@ -327,7 +387,9 @@
         "owner": "Commerce",
         "nextStep": "Bind a verified paid native booking/refund to gross allocation and existing immutable measured usage.",
         "gap": "Paid booking source/reconciliation incomplete; tariff intentionally null."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 12,
@@ -348,7 +410,9 @@
         "owner": "Templates + Commerce",
         "nextStep": "Implement0059 native carrier/rate selection and awaiting-delivery recovery; retain reviewed invoice-download63f84cb and complete customer refund/fulfilment journey.",
         "gap": "Physical orders need native delivery selection; actual checkout/fulfilment configuration and customer refund execution remain."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 13,
@@ -369,7 +433,9 @@
         "owner": "Command + Commerce",
         "nextStep": "Finish existing owner advertising explicit review/audit controls and link native campaign payment/accounting; retain accepted cross-channel Flares.",
         "gap": "Advertising review/payment workflow remains incomplete; root review controls are currently being verified."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 14,
@@ -390,7 +456,9 @@
         "owner": "Media",
         "nextStep": "Extend independent-original enforcement to broadcast capture and legacy recovery; verify actual retained-object restore/re-ingest.",
         "gap": "Legacy provider-only gaps, broadcast capture, second copy and actual object/provider acceptance."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     },
     {
       "id": 15,
@@ -411,7 +479,9 @@
         "owner": "Media + Command",
         "nextStep": "Continue provider-neutral adapter/probe implementation and execute documented regional checks when a selected provider is configured.",
         "gap": "No actual regional measurements or selected-provider activation evidence yet."
-      }
+      },
+      "technicalStatus": "open",
+      "technicalTaskAccepted": false
     }
   ],
   "verificationCheckpoint": {
@@ -449,6 +519,12 @@
   },
   "technicalTasksAccepted": [
     3,
-    4
-  ]
+    7
+  ],
+  "technicalAcceptanceDefinition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
+  "technicalTasksReopened": [
+    4,
+    6
+  ],
+  "technicalAcceptedCount": 2
 }

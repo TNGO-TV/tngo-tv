@@ -62,19 +62,19 @@
     {
       "taskId": 4,
       "title": "Complete standardised Creator pages and publishing",
-      "technicalTaskAccepted": true,
+      "technicalTaskAccepted": false,
       "criteria": [
         {
           "criterion": "Existing approved Creator identity, channel scope and shared template determine editable and public data.",
-          "accepted": true,
-          "answer": "yes",
-          "reason": "Existing Creator identity and channel/template kind remain server-bound. Scoped profile save/review plus owner/origin and editor/member boundaries are exercised; the template editor is shared.",
+          "accepted": false,
+          "answer": "no",
+          "reason": "Existing identity/profile and release functions pass. New full-control audit proves offered Creator social links fail persistence and are absent from the public page; that functional path remains incomplete.",
           "evidence": [
             "tests/creator-public-profiles.test.mjs",
             "tests/creator-media-publications.test.mjs",
             "scripts/acceptance/page-template-workspaces.mjs"
           ],
-          "failedFunction": null
+          "failedFunction": "channel_social_links tenant trigger; GET/api/v1/channels/[slug]/social-links; app/creators/[slug]/page.tsx"
         },
         {
           "criterion": "Draft/save/review/publish/withdraw use exact approved artwork/content revisions; unknown or unpublished slugs404; example structure preserved.",
@@ -102,7 +102,9 @@
           "failedFunction": null
         }
       ],
-      "remainingTechnicalFunctions": [],
+      "remainingTechnicalFunctions": [
+        "Creator social links cannot be saved due0024 tenant trigger and are not rendered by current public API/page. Media correction0058 and public projection is in progress."
+      ],
       "deploymentAcceptance": "Separate and not claimed. No next15 production deployment. Identity-provider ingress is synthetic; real provider/CDN playback and deployed session acceptance remain release checks, not new implementation criteria."
     }
   ],
@@ -126,5 +128,13 @@
     "lib/server/creator-media-publications.ts": "fdaf0d75c9c09e6c6e9b8e50ba85c6c31d9e834f2940a8560f731910b86311f5",
     "app/manufacturers/official-media-library.tsx": "ea9a1ec8e47f825f7c190ddfe5f0b246fcffc73d4b0b1c02c43098c07e1b7a63",
     "app/brand-studio/brand-public-profile.tsx": "2d22200261034572af501489a2261ced5567753e49ff307830fdc4cec37e2dd9"
+  },
+  "supersedingFinding": {
+    "recordedAt": "2026-10-08T09:59:13.701230+00:00",
+    "previousDecisionCommit": "468bc6f",
+    "taskId": 4,
+    "reason": "Creator social links cannot be saved due0024 tenant trigger and are not rendered by current public API/page. Media correction0058 and public projection is in progress.",
+    "owner": "Media",
+    "nextStep": "Integrate0058 and exact reviewed public social projection, then retest before reaccepting."
   }
 }
