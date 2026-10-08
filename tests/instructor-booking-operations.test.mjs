@@ -195,3 +195,13 @@ test("an executing booking operation cannot omit its native execution claim",asy
  assert.throws(()=>f.raw.prepare("UPDATE instructor_booking_operations SET status='executing',version=version+1 WHERE id=?").run(operation.id));
  assert.equal((await f.get(operation.id)).status,"prepared");
 });
+
+test("authority lost during native observation cannot commit a completion receipt and later recovery does not execute twice",async t=>{
+ const f=await fixture(t),operation=await f.prepare();
+ f.controls.onRead=input=>{if(input.model==="calendar.event")f.state.authority=false;};
+ await assert.rejects(f.advance(operation.id),{code:"BOOKING_AUTHORITY_CHANGED"});
+ assert.equal((await f.get(operation.id)).status,"executing");assert.equal(f.calls(),1);
+ assert.equal(f.raw.prepare("SELECT count(*) n FROM audit_events WHERE entity_type='instructor_booking_operation' AND json_extract(payload_json,'$.status')='confirmed'").get().n,0);
+ f.controls.onRead=null;f.state.authority=true;
+ assert.equal((await f.advance(operation.id)).status,"confirmed");assert.equal(f.calls(),1);assert.equal(f.lookups(),1);
+});
