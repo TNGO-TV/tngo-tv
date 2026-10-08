@@ -4,8 +4,8 @@ import {homedir} from 'node:os';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const approvedOld='b6187dd1f6bda05553a5cdc5aeefb903ff5558dbaae48b4088dd2503ad902146';
-const approvedNew='88c26db4762bfdd741170b1f419da8effa1dd3351975d5aa358e3a591e2c6838';
+const approvedOld='88c26db4762bfdd741170b1f419da8effa1dd3351975d5aa358e3a591e2c6838';
+const approvedNew='c2dfac411376ee9e9034b4bd4342b65a13075133608e3237485c032e3786de83';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 
 // Central's reviewed installer. Default is read-only; never reads credentials or restarts services.

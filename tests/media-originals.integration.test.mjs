@@ -197,6 +197,7 @@ test("real Brand create handler requires retained original and creates private l
     getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),...f.provider,...f.service,
     BrandStudioInputError:InputError,brandStudioError:e=>Response.json({error:e.code,message:e.message},{status:e.status??500}),
     requireBrandChannel:async()=>({principal:{actor:scope.actor,organizationId:scope.organizationId},channel:{id:scope.id,slug:"fixture",name:"Fixture",role:"owner"}}),
+    STREAM_ALLOWED_ORIGINS:(await load("lib/server/cloudflare-stream.ts")).STREAM_ALLOWED_ORIGINS,
     assertStreamProviderConfigured:()=>{},readBoundedJson:r=>r.json(),sha256Hex:digest,requestId:()=>crypto.randomUUID(),
     apiError:(error,message,status)=>Response.json({error,message},{status}),channelAuditStatement:async()=>f.db.prepare("SELECT 1"),
   });
@@ -207,6 +208,7 @@ test("real Brand create handler requires retained original and creates private l
   const retainedRow=await retained(f);
   const response=await route.POST(request({...body,originalId:retainedRow.id}),ctx);const payload=await response.json();
   assert.equal(response.status,201,JSON.stringify(payload));assert.equal(payload.upload.transferComplete,true);assert.equal(payload.upload.status,"processing");
+  assert.deepEqual(JSON.parse(f.raw.prepare("SELECT profile_json FROM media_processing_jobs").get().profile_json).allowedOrigins,(await load("lib/server/cloudflare-stream.ts")).STREAM_ALLOWED_ORIGINS);
   const saved=f.raw.prepare("SELECT inclusion_status,release_status,automatic_publish,automatic_syndication FROM official_channel_media").get();
   assert.deepEqual({...saved},{inclusion_status:"included_private",release_status:"draft_only",automatic_publish:0,automatic_syndication:0});
   assert.equal(f.raw.prepare("SELECT status FROM stream_direct_uploads").get().status,"processing");assert.equal(f.counts().providerCalls,1);

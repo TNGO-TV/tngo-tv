@@ -17,7 +17,7 @@ import {
   requireBrandChannel,
 } from "../../../../../../lib/server/brand-studio";
 import {
-  assertStreamProviderConfigured,
+  assertStreamProviderConfigured, STREAM_ALLOWED_ORIGINS,
 } from "../../../../../../lib/server/cloudflare-stream";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
@@ -784,7 +784,7 @@ export async function POST(request: Request, context: RouteContext) {
               originalChecksumAlgorithm: original.checksum_algorithm,
               providerAssetId: provisioned.uid,
               privatePlayback: true,
-              allowedOrigins: ["tngotv.com"],
+              allowedOrigins: STREAM_ALLOWED_ORIGINS,
               measuredDurationSeconds: durationSeconds,
               maxDurationSeconds: reservedDurationSeconds,
               automaticPublish: false,

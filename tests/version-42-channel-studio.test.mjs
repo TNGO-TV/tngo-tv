@@ -507,5 +507,5 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   assert.doesNotMatch(protectedStudioSource, /Manufacturer Published/i);
   assert.doesNotMatch(protectedStudioSource, /automaticPublish\s*:\s*true|automaticSyndication\s*:\s*true/i);
   assert.doesNotMatch(protectedStudioSource, /automatic_publish\s*=\s*1|automatic_syndication\s*=\s*1/i);
-  assert.doesNotMatch(protectedStudioSource, /tngo\.tv/i);
+  assert.match(studioPage, /<Link href="\/">tngo\.tv<\/Link>/);
 });

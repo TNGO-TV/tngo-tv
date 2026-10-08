@@ -125,7 +125,7 @@ export async function inspectAcademyReservation(row: AcademyMedia) {
     const providerState = ["pendingupload","downloading","queued","inprogress","ready","error"].includes(video.status?.state ?? "") ? video.status!.state : "unknown";
     return { ...reference, providerState, readyToStream: video.readyToStream === true,
       uploadExpiry: typeof video.uploadExpiry === "string" && Number.isFinite(Date.parse(video.uploadExpiry)) ? video.uploadExpiry : null,
-      recoverable: privateMatch && video.readyToStream === true && providerState === "ready" && video.allowedOrigins?.includes("tngotv.com") === true,
+      recoverable: privateMatch && video.readyToStream === true && providerState === "ready" && video.allowedOrigins?.includes("tngo.tv") === true,
       state: privateMatch ? "found" : "needs_review", providerReference: video.uid,
       message: privateMatch ? "The provider has a matching private video. The upload connection still needs owner recovery; no new upload was created." : "The provider record needs identity or privacy review. Do not attach or publish it." };
   } catch (reason) {
@@ -151,7 +151,7 @@ export async function reconcileAcademyReservation(row: AcademyMedia, expectedVer
     // explicitly listed as historical original-custody gaps by the inventory.
     video=await findExistingStreamVideo(row.asset_id);
   }
-  if (!video || video.meta?.tngoAssetId !== row.asset_id || video.requireSignedURLs !== true || !video.allowedOrigins?.includes("tngotv.com"))
+  if (!video || video.meta?.tngoAssetId !== row.asset_id || video.requireSignedURLs !== true || !video.allowedOrigins?.includes("tngo.tv"))
     fail("ACADEMY_RECOVERY_IDENTITY", "Recovery requires the matching private provider video and TNGO playback restriction.");
   if (!video.readyToStream || video.status?.state !== "ready")
     fail("ACADEMY_RECOVERY_NOT_PROCESSED", "The original provider video has not finished uploading and processing. Its expired upload address cannot be recreated from the video ID. No replacement was created.");
