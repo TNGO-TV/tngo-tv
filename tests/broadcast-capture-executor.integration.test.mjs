@@ -209,3 +209,15 @@ test("actual loopback TCP sink receives the exact retained stream through superv
  assert.deepEqual(Buffer.concat(received),bytes);assert.equal(result.retainedBytes,bytes.length);
  assert.equal(result.providerDeliveryVerified,false);
 });
+
+test("low-bitrate live input is retained and forwarded before source EOF",async t=>{
+ const f=await setup(t),source=new PassThrough();
+ const pending=f.run({source});
+ source.write(Buffer.alloc(512,0x2a));
+ const limit=Date.now()+3000;
+ while(f.chunks.length===0&&Date.now()<limit)await new Promise(resolve=>setTimeout(resolve,25));
+ assert.equal(f.chunks.length,1);assert.equal(source.writableEnded,false);
+ assert.equal(f.chunks[0].length,512);
+ source.end();const final=await pending;
+ assert.equal(final.retainedBytes,512);assert.equal(final.status,"source_eof");
+});

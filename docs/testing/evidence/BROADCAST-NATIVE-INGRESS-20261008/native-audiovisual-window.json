@@ -1,0 +1,60 @@
+{
+  "actualRtmpsListener": true,
+  "actualTlsVerifiedPublisher": true,
+  "actualMediaMtxHttpAuthentication": true,
+  "authCallbacks": 6,
+  "invalidPublisherRejected": true,
+  "duplicatePublisherRejected": true,
+  "closedSessionRejected": true,
+  "source": "existing tngo-system-test.mp4 encoded as inert320x180 H264/AAC with one-second keyframes; synthetic3-second capture window after publisher authentication",
+  "originalDefinition": "retained copy-only FLV of authenticated native source; not original MP4 container bytes or RTMP wire bytes",
+  "actualPythonSpool": true,
+  "actualSQLiteCoordinator": true,
+  "everySinkWriteAfterExactDurableReceipt": true,
+  "forwardedBytes": 21722,
+  "sha256": "3f0e724d78045e20457f6f168502bba9ffbc8f60feb5d1f0a024ac65fcc16944",
+  "retainedSegments": 4,
+  "decodedVideoFrames": 82,
+  "decodedAudioFrames": 141,
+  "inputProbe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio"
+      }
+    ]
+  },
+  "receipt": {
+    "sessionId": "e2244bba-10ea-412a-9385-a2bd6f731289",
+    "eventId": "broadcast_capture_fixture",
+    "version": 17,
+    "status": "source_eof",
+    "eventVersion": 2,
+    "leaseUntil": "2026-10-08T14:11:55.973Z",
+    "receiptIndex": 10,
+    "retainedBytes": 21722,
+    "localSinkAcknowledgedBytes": 21722,
+    "receiptHeadSha256": "369c281e0ce765959475311c80f3397d2af750da6dc280e127f15fb952e00445",
+    "nextSegment": 5,
+    "broadcastCoverage": "unverified",
+    "providerDeliveryVerified": false,
+    "secondCloudCopyVerified": false,
+    "replayed": false,
+    "forwardingAuthorized": false,
+    "executor": "supervised_private_spool",
+    "sourceEofObserved": true,
+    "verificationScope": "recorded_stream_bytes"
+  },
+  "realProviderDelivery": false,
+  "wholeEventCoverage": false,
+  "noHostPorts": true,
+  "containerNetwork": "none"
+}
