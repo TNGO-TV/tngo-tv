@@ -1,6 +1,6 @@
 {
   "runtime": "Installed Miniflare/workerd local D1",
-  "passed": 10,
+  "passed": 11,
   "checks": [
     "Actual D1 owner preview returns allocation choices without writes or native claims",
     "Actual D1 final statement failure rolls back retained request and both receipt halves",
@@ -10,8 +10,9 @@
     "Actual D1 draft cannot apply until separate exact snapshot approval commits; approval replay is stable",
     "Actual D1 uncertain application retains reviewed snapshot and recovers same native credit after lease expiry",
     "Actual D1 applied credit remains separate from refund accounting completion and paid order transition",
+    "Actual D1 private applied capture retains exact request/result/review/parent bundle and guards both journals",
     "Actual D1 persists paired request/draft/approval/result receipts with no provider secrets",
-    "Actual D1 owner mapping revocation blocks retained draft/result disclosure"
+    "Actual D1 owner mapping revocation blocks retained draft/result disclosure and captured atomic caller writes"
   ],
   "nativeProviderRecords": "synthetic",
   "nativeProviderExecution": false,
