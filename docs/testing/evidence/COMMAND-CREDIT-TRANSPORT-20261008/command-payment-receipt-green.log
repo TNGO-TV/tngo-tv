@@ -1,0 +1,146 @@
+TAP version 13
+# (node:2002284) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: accepted local evidence precedes native prepare, claim and processing; secrets stay transient
+ok 1 - accepted local evidence precedes native prepare, claim and processing; secrets stay transient
+  ---
+  duration_ms: 766.004171
+  type: 'test'
+  ...
+# Subtest: lost prepare reply recovers original request without duplicate native effects
+ok 2 - lost prepare reply recovers original request without duplicate native effects
+  ---
+  duration_ms: 364.081237
+  type: 'test'
+  ...
+# Subtest: lost claim reply recovers original request without duplicate native effects
+ok 3 - lost claim reply recovers original request without duplicate native effects
+  ---
+  duration_ms: 304.994998
+  type: 'test'
+  ...
+# Subtest: lost process reply recovers original request without duplicate native effects
+ok 4 - lost process reply recovers original request without duplicate native effects
+  ---
+  duration_ms: 298.566836
+  type: 'test'
+  ...
+# Subtest: different Clerk account and absent context cannot operate or recover another payment
+ok 5 - different Clerk account and absent context cannot operate or recover another payment
+  ---
+  duration_ms: 274.590686
+  type: 'test'
+  ...
+# Subtest: order or applied delivery changes before journal creation leave no native effects
+ok 6 - order or applied delivery changes before journal creation leave no native effects
+  ---
+  duration_ms: 546.05998
+  type: 'test'
+  ...
+# Subtest: missing outbox rolls back journal and lost local acknowledgement reads exact persisted receipt
+ok 7 - missing outbox rolls back journal and lost local acknowledgement reads exact persisted receipt
+  ---
+  duration_ms: 286.199185
+  type: 'test'
+  ...
+# Subtest: concurrent attempts share one native attempt and cannot accept stale operation version
+ok 8 - concurrent attempts share one native attempt and cannot accept stale operation version
+  ---
+  duration_ms: 299.511559
+  type: 'test'
+  ...
+# Subtest: binding change after provider processing suppresses secret and never persists it
+ok 9 - binding change after provider processing suppresses secret and never persists it
+  ---
+  duration_ms: 294.320881
+  type: 'test'
+  ...
+# Subtest: changed source after native prepare holds immutable unknown operation instead of recomputing
+ok 10 - changed source after native prepare holds immutable unknown operation instead of recomputing
+  ---
+  duration_ms: 270.570282
+  type: 'test'
+  ...
+# Subtest: malformed or additional native processing data is never serialized to receipts
+ok 11 - malformed or additional native processing data is never serialized to receipts
+  ---
+  duration_ms: 296.85279
+  type: 'test'
+  ...
+# Subtest: database rejects partial leases, identity changes, phase skips and deletion
+ok 12 - database rejects partial leases, identity changes, phase skips and deletion
+  ---
+  duration_ms: 269.428978
+  type: 'test'
+  ...
+# Subtest: expired lease takeover recovers the same native operation while stale worker cannot finish
+ok 13 - expired lease takeover recovers the same native operation while stale worker cannot finish
+  ---
+  duration_ms: 304.018395
+  type: 'test'
+  ...
+# Subtest: receipt mismatch blocks reads and native retries
+ok 14 - receipt mismatch blocks reads and native retries
+  ---
+  duration_ms: 308.097298
+  type: 'test'
+  ...
+# Subtest: source change during final receipt write prevents secret release
+ok 15 - source change during final receipt write prevents secret release
+  ---
+  duration_ms: 307.347075
+  type: 'test'
+  ...
+# Subtest: completion lookup is scoped, current, versioned and available only after persisted processing
+ok 16 - completion lookup is scoped, current, versioned and available only after persisted processing
+  ---
+  duration_ms: 313.368435
+  type: 'test'
+  ...
+# Subtest: completion transition guards reject operation or source changes in the caller atomic batch
+ok 17 - completion transition guards reject operation or source changes in the caller atomic batch
+  ---
+  duration_ms: 607.290466
+  type: 'test'
+  ...
+# (node:2002285) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: removing predecessor receipt just before lease prevents native dispatch
+ok 18 - removing predecessor receipt just before lease prevents native dispatch
+  ---
+  duration_ms: 660.453715
+  type: 'test'
+  ...
+# Subtest: removing leased receipt before effect dispatch prevents native preparation
+ok 19 - removing leased receipt before effect dispatch prevents native preparation
+  ---
+  duration_ms: 377.076531
+  type: 'test'
+  ...
+# Subtest: removing leased receipt before native result save preserves uncertain lease
+ok 20 - removing leased receipt before native result save preserves uncertain lease
+  ---
+  duration_ms: 328.250586
+  type: 'test'
+  ...
+# Subtest: replay and completion cannot cross a missing predecessor receipt
+ok 21 - replay and completion cannot cross a missing predecessor receipt
+  ---
+  duration_ms: 584.90287
+  type: 'test'
+  ...
+# Subtest: receipt removal after completion capture rolls back the caller paid transition
+ok 22 - receipt removal after completion capture rolls back the caller paid transition
+  ---
+  duration_ms: 293.041507
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6430.99831
