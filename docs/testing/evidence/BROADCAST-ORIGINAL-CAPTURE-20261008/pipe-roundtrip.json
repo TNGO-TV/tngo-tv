@@ -1,0 +1,34 @@
+{
+  "syntheticFixture": true,
+  "inputBytes": 3145738,
+  "inputSha256": "0415d92f188fb4190944e233892e61f0b19a1c29fce7dc07029bec8906104fe5",
+  "stdoutSha256": "0415d92f188fb4190944e233892e61f0b19a1c29fce7dc07029bec8906104fe5",
+  "verifyMatchesCapture": true,
+  "retryExitCode": 1,
+  "retryForwardedBytes": 0,
+  "receipt": {
+    "format": "tngo-encoder-original-capture-v1",
+    "context": {
+      "channelId": "channel_tngo_originals",
+      "container": "video/x-flv",
+      "eventId": "broadcast_fixture_001",
+      "eventVersion": 3,
+      "organizationId": "org_tngo",
+      "providerInputId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sourceKind": "encoder_ingress",
+      "sourceSessionId": "efb02dd5-982f-4fc6-bbe6-b524a7056c69"
+    },
+    "receiptHeadSha256": "65511d805fe23c1f0bbf2ec95873a8153578f2b728d38a32b48900483a68b722",
+    "state": "source_eof",
+    "retainedBytes": 3145738,
+    "forwardAcknowledgedBytes": 3145738,
+    "segments": 4,
+    "orphanedFiles": [],
+    "retainedBytesVerified": true,
+    "sourceEofObserved": true,
+    "forwardingOutcome": "local_sink_acknowledged",
+    "broadcastCoverage": "unverified",
+    "providerDeliveryVerified": false,
+    "secondCloudCopyVerified": false
+  }
+}
