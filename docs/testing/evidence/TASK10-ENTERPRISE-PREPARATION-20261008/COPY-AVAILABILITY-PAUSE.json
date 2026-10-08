@@ -1,0 +1,29 @@
+{
+  "recordedAt": "2026-10-08T23:51:38.267292+00:00",
+  "status": "copy-dependent actions paused",
+  "source": "Parent coordinator handoff",
+  "reportedAvailability": "Copy became unavailable and disappeared from manager during parent browser preview",
+  "cause": "unknown; parent read-only account audit owns investigation",
+  "parentBrowserExecution": {
+    "preview": "attempted",
+    "bookingSubmitted": false,
+    "subscriptionChecksStarted": false
+  },
+  "commerceLane": {
+    "copyCallsMade": 0,
+    "nativeSubscriptionActionsMade": 0,
+    "credentialCreated": false,
+    "productionSubstitution": false
+  },
+  "isolatedValidation": {
+    "sourceRevision": "84a29c75d997566f52d9aaf79107991d66ce65a1",
+    "evidenceRevision": "8e5347dbf0b2eaf39303e0eb519f1b628255733c",
+    "syntheticTestsPassed": 18,
+    "syntheticTestsFailed": 0,
+    "scopedLint": "pass",
+    "nonincrementalTypecheck": "pass",
+    "nativeExecutionProof": false
+  },
+  "acceptance": "8/15 per parent; unchanged",
+  "nextBoundary": "No copy-dependent actions, replacement database, restoration, alternative setup or production substitution. Preserve evidence; parent owns read-only audit."
+}
