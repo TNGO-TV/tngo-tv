@@ -8,7 +8,7 @@ import {merchandiseFixture,account,other} from "../../tests/support/merchandise-
 import {shippingFixture} from "../../tests/support/merchandise-shipping-fixture.mjs";
 import {load} from "../../tests/helpers/studios-fixture.mjs";
 const shippingMode=process.env.TNGO_MERCHANDISE_SHIPPING==="1";
-const root=fileURLToPath(new URL("../../",import.meta.url)),out=resolve(root,".sites-runtime/merchandise-browser"),evidence=resolve(root,process.env.TNGO_EVIDENCE_DIR||".sites-runtime/evidence/merchandise-browser");
+const root=fileURLToPath(new URL("../../",import.meta.url)),out=resolve(process.env.TNGO_BROWSER_RUNTIME_DIR||resolve(root,".sites-runtime/merchandise-browser")),evidence=resolve(root,process.env.TNGO_EVIDENCE_DIR||".sites-runtime/evidence/merchandise-browser");
 await mkdir(out,{recursive:true});await mkdir(evidence,{recursive:true});
 const cleanups=[];const fixtureContext={after:fn=>cleanups.push(fn)};const f=shippingMode?await shippingFixture(fixtureContext,{configured:false}):await merchandiseFixture(fixtureContext);let current=account,configured=shippingMode,holdInvoice=false,invoiceHeld=null,releaseInvoice=null,holdDelivery=false,deliveryHeld=null,releaseDelivery=null;
 const publicStore={storefront:f.source.storefront,title:"Fixture Creator",status:"ready",products:[{storefrontKey:f.source.storefrontKey,title:f.source.title,kind:f.source.kind,unitPriceMinor:2500,currency:"USD"}],checkout:"not_configured",inventoryAuthority:"odoo"};
@@ -41,7 +41,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(done=>server.listen(0,"127.0.0.1",done));const base="http://127.0.0.1:"+server.address().port;
 const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE||"playwright");
-const browser=await chromium.launch({headless:true,...(process.env.TNGO_CHROMIUM_PATH?{executablePath:process.env.TNGO_CHROMIUM_PATH}:{}),args:["--no-sandbox","--disable-dev-shm-usage"]});
+const browser=await chromium.launch({headless:true,chromiumSandbox:true,...(process.env.TNGO_CHROMIUM_PATH?{executablePath:process.env.TNGO_CHROMIUM_PATH}:{}),args:["--disable-dev-shm-usage"]});
 const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(6000);
 await page.route("**/*",route=>route.request().url().startsWith(base)?route.continue():route.abort());
 const results=[],errors=[],downloads=[];page.on("pageerror",error=>errors.push(error.message));page.on("download",download=>downloads.push(download));

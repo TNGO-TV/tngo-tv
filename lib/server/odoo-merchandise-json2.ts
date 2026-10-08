@@ -23,7 +23,7 @@ const FIELDS:Record<string,readonly string[]>={
  "payment.provider":["id","company_id","active","code","is_live","stripe_publishable_key"],
  "payment.transaction":["id","company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","write_date","invoice_ids","payment_id","is_post_processed","is_live"],
  "account.payment":["id","company_id","partner_id","currency_id","payment_transaction_id","payment_type","partner_type","amount","state","move_id","reconciled_invoice_ids","write_date","destination_account_id","invoice_ids"],
- "account.move":["id","company_id","partner_id","commercial_partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id","invoice_pdf_report_id","invoice_pdf_report_file","write_date","invoice_line_ids","line_ids","journal_id","invoice_date","date","ref","name","reconciled_payment_ids"],
+ "account.move":["id","company_id","partner_id","commercial_partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id","invoice_pdf_report_id","invoice_pdf_report_file","write_date","invoice_line_ids","line_ids","journal_id","invoice_date","date","ref","name","reconciled_payment_ids","amount_untaxed","amount_tax"],
  "stock.picking":["id","company_id","partner_id","sale_id","state","picking_type_code"],
  "ir.attachment":["id","company_id","res_model","res_id","type","url","public","mimetype","file_size","checksum","write_date"],
  "res.partner":["id","company_id","parent_id","commercial_partner_id","active","name","street","street2","city","zip","country_id","state_id","write_date"],
@@ -32,6 +32,7 @@ const FIELDS:Record<string,readonly string[]>={
  "choose.delivery.carrier":["id","order_id","partner_id","carrier_id","available_carrier_ids","company_id","currency_id","delivery_price","display_price","write_date"],
  "account.move.line":["id","move_id","company_id","partner_id","currency_id","display_type","product_id","account_id","name","quantity","price_unit","discount","tax_ids","sale_line_ids","price_subtotal","price_total","balance","amount_currency","amount_residual","amount_residual_currency","reconciled","matched_debit_ids","matched_credit_ids","full_reconcile_id","tax_line_id","tax_repartition_line_id","write_date"],
  "account.account":["id","account_type","reconcile","company_ids"],
+ "account.full.reconcile":["id","reconciled_line_ids","partial_reconcile_ids"],
  "account.partial.reconcile":["id","debit_move_id","credit_move_id","amount","debit_amount_currency","credit_amount_currency","company_id","write_date"],
 };
 type Row=Record<string,unknown>;
@@ -60,13 +61,14 @@ function validateDomain(model:string,input:unknown){
   else if(field==="reference"){if(operator!=="="||!reference(value,true))deny();}
   else if(field==="ref"){if(operator!=="="||typeof value!=="string"||!/^tngo:merchandise:credit:merch_[a-f0-9]{64}:[a-f0-9]{64}$/.test(value))deny();}
   else if(field==="state"){if(operator!=="="||value!=="done")deny();}
+  else if(field==="move_type"){if(operator!=="="||value!=="out_refund")deny();}
   else if(field==="operation"){if(operator!=="="||value!=="refund")deny();}
   else if(["website_published","active"].includes(field)){if(operator!=="="||value!==true)deny();}
   else deny();
  }
  const keys=fields.sort().join(" "),allowed:Record<string,string[]>={
   "sale.order":["client_order_ref company_id partner_id website_id"],
-  "account.move":["company_id ref reversed_entry_id"],
+  "account.move":["company_id ref reversed_entry_id","company_id move_type reversed_entry_id"],
   "delivery.carrier":["active company_id website_id website_published"],
   "choose.delivery.carrier":["carrier_id company_id order_id partner_id"],
   "payment.transaction":["company_id partner_id reference sale_order_ids","company_id partner_id sale_order_ids","company_id partner_id sale_order_ids state","company_id operation partner_id source_transaction_id state","company_id operation source_transaction_id"],
@@ -155,11 +157,20 @@ async function validate(model:string,method:string,args:Row,online?:Readonly<Odo
  if(method==="read"||method==="search_read"){
   if(!exact(args,method==="read"?"ids fields context":"domain fields limit order context"))deny();
   if(model==="account.payment"&&(method!=="read"||!refund&&!credit))deny();
-  if(["account.move.line","account.account","account.partial.reconcile"].includes(model)&&(method!=="read"||!credit))deny();
+  if(["account.move.line","account.account","account.partial.reconcile","account.full.reconcile"].includes(model)&&(method!=="read"||!credit))deny();
   if(model==="account.move"&&method==="search_read"&&!credit)deny();
   if(!Array.isArray(args.fields)||args.fields.length<1||args.fields.length>32||new Set(args.fields).size!==args.fields.length||args.fields.some(field=>typeof field!=="string"||!FIELDS[model].includes(field)))deny();
   if(method==="read"){if(!ids(args.ids))deny();}
-  else{if(args.limit!==(model==="ir.model.data"||model==="account.move"?2:101)||args.order!=="id asc")deny();validateDomain(model,args.domain);}
+  else{
+   const accountingSearch=args.limit===21&&(model==="account.move"||model==="payment.transaction");
+   if(accountingSearch){
+    if(!credit||(args.fields as string[]).length!==1||(args.fields as string[])[0]!=="id"||!Array.isArray(args.domain))deny();
+    const keys=(args.domain as unknown[][]).map(v=>Array.isArray(v)?v[0]:null).sort().join(" ");
+    if(keys!==(model==="account.move"?"company_id move_type reversed_entry_id":"company_id operation source_transaction_id"))deny();
+   }else if(args.limit!==(model==="ir.model.data"||model==="account.move"?2:101))deny();
+   if(args.order!=="id asc")deny();validateDomain(model,args.domain);
+   if(model==="account.move"&&!accountingSearch&&(args.domain as unknown[][]).some(v=>v[0]==="move_type"))deny();
+  }
   if(model==="sale.order"&&(args.fields as string[]).some(field=>Object.hasOwn(ALIASES,field))&&!online)deny();
   if(model==="sale.order"&&(args.fields as string[]).includes("x_tngo_checkout_processing")&&!processing&&!completion&&!refund)deny();
   if(model==="sale.order"&&(args.fields as string[]).some(f=>["x_tngo_refund_claims","x_tngo_credit_claims"].includes(f))&&!credit)deny();
