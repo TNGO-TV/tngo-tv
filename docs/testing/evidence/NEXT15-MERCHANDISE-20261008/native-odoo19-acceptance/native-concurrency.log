@@ -1,0 +1,17 @@
+TNGO_NATIVE_CONCURRENCY_RESULT={"afterRetry": {"competingOperationRejected": true, "deliveryLineCount": 1, "originalReplayIdempotent": true, "totalMinor": 5500}, "first": {"applied": true, "mode": "test", "nativeOrderId": 24, "operationKey": "tngo:merchandise:shipping:merch_cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc:3"}, "observedWait": {"event": "transactionid", "type": "Lock"}, "provenance": "Actual Odoo19 model methods and two PostgreSQL transactions; synthetic disposable database, no provider or dispatch", "secondBackend": 134, "secondError": {"message": "could not serialize access due to concurrent update\n", "sqlstate": "40001", "type": "SerializationFailure"}}
+2026-10-08 11:43:33,044 1 INFO ? odoo: Odoo version 19.0-20260908
+2026-10-08 11:43:33,044 1 INFO ? odoo: Using configuration file at /etc/odoo/odoo.conf
+2026-10-08 11:43:33,044 1 INFO ? odoo: addons paths: _NamespacePath(['/usr/lib/python3/dist-packages/odoo/addons', '/var/lib/odoo/addons/19.0', '/mnt/extra-addons', '/usr/lib/python3/dist-packages/addons'])
+2026-10-08 11:43:33,044 1 INFO ? odoo: database: odoo@tngo-native-db:default
+2026-10-08 11:43:33,256 1 INFO ? odoo.service.server: Initiating shutdown
+2026-10-08 11:43:33,256 1 INFO ? odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown.
+2026-10-08 11:43:33,273 1 INFO tngo_native_delivery_acceptance odoo.modules.loading: loading 1 modules...
+2026-10-08 11:43:33,275 1 INFO tngo_native_delivery_acceptance odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra)
+2026-10-08 11:43:33,279 1 WARNING tngo_native_delivery_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_delivery', defaulting to ''
+2026-10-08 11:43:33,287 1 INFO tngo_native_delivery_acceptance odoo.modules.loading: loading 71 modules...
+2026-10-08 11:43:33,621 1 INFO tngo_native_delivery_acceptance odoo.modules.loading: 71 modules loaded in 0.33s, 0 queries (+0 extra)
+2026-10-08 11:43:33,715 1 INFO tngo_native_delivery_acceptance odoo.modules.loading: Modules loaded.
+2026-10-08 11:43:33,756 1 INFO tngo_native_delivery_acceptance odoo.registry: Registry loaded in 0.500s
+2026-10-08 11:43:34,016 1 ERROR ? odoo.sql_db: bad query: b'SELECT id FROM sale_order WHERE id=24 FOR UPDATE'
+ERROR: could not serialize access due to concurrent update
+

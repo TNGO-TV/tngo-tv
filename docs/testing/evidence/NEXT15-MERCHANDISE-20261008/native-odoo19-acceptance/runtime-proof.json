@@ -1,0 +1,145 @@
+{
+  "executor": {
+    "databaseContainer": "b12c3bad35e434b934b68543532bce7ffbddb5f4ecdd082abe47d266501fbc34",
+    "odooContainer": "f281776e7cbc71df3e7bb2f119e0e4c3df489cc5ce396840a2ea698fd3ab71c5",
+    "names": [
+      "tngo-merch-native-20261008-db",
+      "tngo-merch-native-20261008-odoo"
+    ],
+    "network": "tngo-merch-native-20261008-net",
+    "syntheticDatabase": "tngo_native_delivery_acceptance",
+    "startedAt": "2026-10-08T11:35:59Z",
+    "nativeTenantUsed": false,
+    "portsPublished": false,
+    "networkInternal": true,
+    "firstOdooContainer": "3aebbf05aff932c29e07b902ef96daa8f974748fd1d5e64d62a8d47d61c6ba6c",
+    "secondOdooContainer": "abed762c08f1aa1f8b45f014b7f4422a230aba702484435e62db9a7d852e0419",
+    "concurrencyContainer": "db20e4b0a8fe37a6279439b67cb0bb07e66806f4e0964f6d0a0e227c71e7d1d9",
+    "concurrencyName": "tngo-merch-native-20261008-concurrency",
+    "concurrencyExitCode": 0
+  },
+  "containers": [
+    {
+      "name": "tngo-merch-native-20261008-odoo",
+      "id": "f281776e7cbc71df3e7bb2f119e0e4c3df489cc5ce396840a2ea698fd3ab71c5",
+      "image": "sha256:144175ec0039d52daff1d79f7e51c9281ca3c98b96c830feb49d09764a9f5d7c",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-10-08T11:39:49.19665192Z",
+        "FinishedAt": "2026-10-08T11:39:52.395547427Z"
+      },
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "portBindings": {},
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/integrations/odoo/addons",
+          "Destination": "/mnt/extra-addons",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "volume",
+          "Name": "b6778610171259c744f1c6028bc99937256a7414b8768e316f83b5435abb7e8e",
+          "Source": "/var/lib/docker/volumes/b6778610171259c744f1c6028bc99937256a7414b8768e316f83b5435abb7e8e/_data",
+          "Destination": "/var/lib/odoo",
+          "Driver": "local",
+          "Mode": "",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "name": "tngo-merch-native-20261008-concurrency",
+      "id": "db20e4b0a8fe37a6279439b67cb0bb07e66806f4e0964f6d0a0e227c71e7d1d9",
+      "image": "sha256:144175ec0039d52daff1d79f7e51c9281ca3c98b96c830feb49d09764a9f5d7c",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-10-08T11:43:32.747944266Z",
+        "FinishedAt": "2026-10-08T11:43:34.297753146Z"
+      },
+      "memoryBytes": 2147483648,
+      "nanoCpus": 2000000000,
+      "portBindings": {},
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/integrations/odoo/addons",
+          "Destination": "/mnt/extra-addons",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "volume",
+          "Name": "ac85703b709c23dc2d8edd27afcd6295a71ba337aa549a5bc213be483d05a9ab",
+          "Source": "/var/lib/docker/volumes/ac85703b709c23dc2d8edd27afcd6295a71ba337aa549a5bc213be483d05a9ab/_data",
+          "Destination": "/var/lib/odoo",
+          "Driver": "local",
+          "Mode": "",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "name": "tngo-merch-native-20261008-db",
+      "id": "b12c3bad35e434b934b68543532bce7ffbddb5f4ecdd082abe47d266501fbc34",
+      "image": "sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+      "state": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 1003374,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-10-08T11:35:57.073865864Z",
+        "FinishedAt": "0001-01-01T00:00:00Z"
+      },
+      "memoryBytes": 536870912,
+      "nanoCpus": 500000000,
+      "portBindings": {},
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "521ccd713de0b70e22fdec5f3f77ada7439b42ae0c9ebf2fe169ca1f8e1d5c5d",
+          "Source": "/var/lib/docker/volumes/521ccd713de0b70e22fdec5f3f77ada7439b42ae0c9ebf2fe169ca1f8e1d5c5d/_data",
+          "Destination": "/var/lib/postgresql/data",
+          "Driver": "local",
+          "Mode": "",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    }
+  ],
+  "network": {
+    "id": "359f9720cfc4e9eea20c6441ce0765471dc9a01ca4c3e4ba7f6db8913f248447",
+    "name": "tngo-merch-native-20261008-net",
+    "internal": true,
+    "driver": "bridge"
+  },
+  "verifiedAt": "2026-10-08T11:44:21Z"
+}

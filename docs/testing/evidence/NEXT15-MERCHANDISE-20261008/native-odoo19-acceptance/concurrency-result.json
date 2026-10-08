@@ -1,0 +1,25 @@
+{
+  "afterRetry": {
+    "competingOperationRejected": true,
+    "deliveryLineCount": 1,
+    "originalReplayIdempotent": true,
+    "totalMinor": 5500
+  },
+  "first": {
+    "applied": true,
+    "mode": "test",
+    "nativeOrderId": 24,
+    "operationKey": "tngo:merchandise:shipping:merch_cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc:3"
+  },
+  "observedWait": {
+    "event": "transactionid",
+    "type": "Lock"
+  },
+  "provenance": "Actual Odoo19 model methods and two PostgreSQL transactions; synthetic disposable database, no provider or dispatch",
+  "secondBackend": 134,
+  "secondError": {
+    "message": "could not serialize access due to concurrent update\n",
+    "sqlstate": "40001",
+    "type": "SerializationFailure"
+  }
+}

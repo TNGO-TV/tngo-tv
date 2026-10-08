@@ -1,6 +1,6 @@
 # TNGo guarded merchandise delivery
 
-This additive Odoo 19 addon supplies one native confirmation transaction for the TNGo test-order shipping workflow. Source is implemented and tested offline; it has **not** been installed or executed in a real Odoo/PostgreSQL environment. No live database, carrier, payment provider, order, or dispatch was changed.
+This additive Odoo 19 addon supplies one native confirmation transaction for the TNGo test-order shipping workflow. Source has been installed and tested in an isolated Odoo19.0-20260908/PostgreSQL16 executor with synthetic data: eight native ORM/savepoint journeys and a real two-transaction lock/replay test passed. It has not been installed in the current SaaS tenant or activated in production. No live database, carrier, payment provider, order, or dispatch was changed.
 
 ## Native contract
 
@@ -55,3 +55,9 @@ Metadata-only fields_get evidence is saved with the merchandise shipping checkpo
 - [Odoo Online hosting limits](https://www.odoo.com/documentation/19.0/administration/odoo_online.html)
 - [Odoo.sh module development and staging](https://www.odoo.com/documentation/19.0/administration/odoo_sh/first_module.html)
 - [Odoo.sh version compatibility and module support](https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/create.html)
+
+
+## Actual native acceptance
+The saved receipt is docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-odoo19-acceptance/CHECKPOINT.md. Native model tests are under this addon's tests/ directory and run with --test-enable --test-tags /tngo_merchandise_delivery. The separate scripts/acceptance/odoo-delivery-concurrency.py runs through Odoo shell only in the explicitly named disposable database and verifies two real PostgreSQL transactions.
+
+All temporary acceptance containers, their anonymous volumes and the internal-only network were removed after evidence capture. The current SaaS20 schema and an authenticated JSON-2 bridge have not been accepted by these tests.
