@@ -25,7 +25,7 @@ export function createMerchandiseRefundCompletedObserver({db,history,provider,no
   if(!credit)fail("REFUND_ACCOUNTING_COMPLETION_REQUIRED");
   return history.capture(account,credit.id,version===undefined?{}:{expectedRefundVersion:version});
  }
- const project=(c:Capture)=>({operationId:c.refundOperationId,orderId:String(c.order.id),version:c.refundVersion,phase:"accounting_verified" as const,providerStatus:c.latestObservation.status,pending:c.pending,mode:"test" as const});
+ const project=(c:Capture)=>({operationId:c.refundOperationId,orderId:String(c.order.id),version:c.refundVersion,phase:"accounting_verified" as const,providerStatus:c.latestObservation.status,pending:c.pending,retryAvailable:c.pending&&c.leaseUntil!==null&&c.leaseUntil<=tick(),mode:"test" as const});
  async function pair(id:string,entity:string,entityId:string,action:string,topic:string,payload:string,actor:string,stamp:string){
   const digest=await sha256Hex(payload);
   const guard=db.prepare("SELECT CASE WHEN EXISTS(SELECT 1 FROM audit_events a JOIN outbox_events o ON o.id=a.id AND o.organization_id=a.organization_id AND o.aggregate_type=a.entity_type AND o.aggregate_id=a.entity_id AND o.payload_json=a.payload_json WHERE a.id=? AND a.organization_id='org_tngo' AND a.entity_type=? AND a.entity_id=? AND a.action=? AND a.actor_email=? AND a.request_id=? AND a.payload_json=? AND o.topic=?) THEN 1 ELSE json_extract('completed observation receipt missing','$') END").bind(id,entity,entityId,action,actor,digest,payload,topic);

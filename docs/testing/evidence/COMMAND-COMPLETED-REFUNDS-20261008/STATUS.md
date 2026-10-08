@@ -20,3 +20,13 @@ At this source checkpoint no TNGO tests, builds, browser acceptance or container
 The prior full verified revision remains d015a16bf1c2786cdbd7f332c20b44b977d2c9cc: 3408 passed, one expected Linux skip, zero failed, with identity/types/lint/build passing. Its independently restored VPS checkpoint receipt is copied under COMMAND-ACCOUNTING-BROWSER-20261008.
 
 Remaining acceptance boundaries include real configured tenant/provider execution, native synchronization/reconciliation of late provider changes, and actual isolated Enterprise booking/subscription lifecycle execution. Synthetic provider/Clerk boundaries are not counted as those proofs.
+
+## Completed verification since the first source checkpoint
+
+The first capped canonical run at b38170e3 passed Site identity, type-check, lint and production build; tests finished in 294,714 ms with 3,510 passed, three failed and one expected Linux skip. All three failures were the shared test helper declaring an already-loaded accounting factory twice; source logs are retained. Loading each fixture dependency once corrected them. A focused rerun then passed all 50 accounting/runtime/history/observer/UI cases.
+
+The subsequently expanded actual React browser acceptance passed 12/12 cases with no page errors, at 390px and 1440px where applicable. It exercised explicit allocation, exact draft approval, application, real protected finalization composition, immutable completed GET recovery, lost finalization response, active lease rejection, server-eligible expired native claim recovery (two calls, one draft), completed GET-only provider failure/expiry recovery and late failed status with retained accounting. Provider/native/accounting-source and Clerk boundaries remain explicitly synthetic. Current screenshots were visually inspected for mobile overflow.
+
+A first browser launch failed before execution because its task-specific temporary directory did not exist. Creating that directory resolved launch; both logs are preserved. Browser execution used chromiumSandbox:true, and all external browser traffic was blocked.
+
+The successful browser used the runtime/UI/source bytes recorded in browser-source-hashes.json. Additional server retryAvailable assertions were added to existing lease tests afterward. The final complete canonical check is still queued while the parent reserves a separate QA retest slot. No new TNGO heavy batch remains active. The previous full-green checkpoint remains authoritative until this final run passes.

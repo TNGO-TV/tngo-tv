@@ -1,8 +1,16 @@
 {
-  "recordedAt": "2026-10-08T22:46:15.130979+00:00",
-  "commandHeavyRun": null,
-  "commandFocusedRun": null,
-  "status": "reserved_for_parent_QA",
-  "testWorkersNextFullRun": 2,
-  "sourceWorkContinues": true
+  "recordedAt": "2026-10-08T23:01:46Z",
+  "taskOwnedProcesses": [],
+  "browserChecks": 12,
+  "browserPassed": true,
+  "lastFullRun": {
+    "revision": "b38170e3",
+    "total": 3514,
+    "pass": 3510,
+    "fail": 3,
+    "skip": 1,
+    "failure": "duplicate shared test fixture binding; subsequent focused50 passed"
+  },
+  "nextFullRun": "queued_after_parent_QA_retest",
+  "changesPerformed": false
 }

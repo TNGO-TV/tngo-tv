@@ -64,7 +64,7 @@ export function createMerchandiseRefundOperations({db,adapters,now=Date.now}:{db
    db.prepare("SELECT CASE WHEN EXISTS("+receiptSql+") THEN 1 ELSE json_extract('refund receipt incomplete','$') END").bind(TOPIC,event,next.id,next.updated_by_email,hash,payload),rowGuard(next)]);}catch{/* Recover only the exact attempted receipt, without repeating a native effect. */}
   const saved=await read(next.account_user_id,next.id);if(!saved||stable(saved.row)!==payload)fail("REFUND_OPERATION_CHANGED");await captured.assertCurrent();return saved;
  }
- function project(row:Row){return {operationId:row.id,orderId:row.order_id,version:row.version,phase:row.phase,providerStatus:row.provider_status,pending:row.lease_token!==null,mode:"test" as const};}
+ function project(row:Row){return {operationId:row.id,orderId:row.order_id,version:row.version,phase:row.phase,providerStatus:row.provider_status,pending:row.lease_token!==null,retryAvailable:row.lease_token!==null&&row.lease_until!==null&&row.lease_until<=tick(),mode:"test" as const};}
  async function begin(account:string,input:unknown){
   await mappings.captureForOwner(account);
   let v:unknown;try{v=structuredClone(input);}catch{fail("REFUND_REQUEST_INVALID",400);}

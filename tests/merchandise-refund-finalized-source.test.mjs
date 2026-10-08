@@ -59,8 +59,8 @@ test("customer reads and refresh keep confirmed amounts while completed observat
   const f=await refundFinalizedFixture(t);await f.finalize();
   if(kind==="failed")await f.lateStatus(f,"failed");
   else{const row=f.refundRow();f.raw.prepare("UPDATE merchandise_refund_operations SET version=version+1,lease_token='00000000-0000-4000-8000-000000000001',lease_until=? WHERE id=?").run(f.control.now+120000,row.id);await f.journal(f.refundRow(),"refund");}
-  const api=f.api.createMerchandiseCommerce({db:f.db,gateway:f.gateway,resolve:async()=>[]});
+  const api=f.api.createMerchandiseCommerce({db:f.db,gateway:{...f.gateway,settlement:async()=>{throw Error("Held refresh must not read new evidence");}},resolve:async()=>[]});
   const order=await f.asUser(()=>api.getOrder(f.account,f.order.orderId));
-  assert.equal(order.refundPending,true);assert.equal(order.refund.amountMinor,123);
+  assert.equal(order.refundPending,true);assert.equal(order.refund.amountMinor,123);assert.deepEqual(await f.asUser(()=>api.refresh(f.account,f.order.orderId,{accountScope:order.accountScope,expectedVersion:order.version})),order);
  });
 });

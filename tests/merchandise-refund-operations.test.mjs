@@ -19,8 +19,8 @@ test("customer, client-native selector and stale paid order cannot create owner 
 });
 for(const phase of ["claim","process"])test("unknown "+phase+" retries retained request and child only after lease expiry",async t=>{
  const f=await refundOperationFixture(t);let op=await f.beginRefund();if(phase==="process")op=await f.advanceRefund(op);f.refundControl.lose=phase;
- await assert.rejects(f.advanceRefund(op),{code:"REFUND_NATIVE_OUTCOME_UNKNOWN"});op=await f.getRefund(op.operationId);assert.equal(op.pending,true);
- await assert.rejects(f.advanceRefund(op),{code:"REFUND_OPERATION_IN_PROGRESS"});f.expire();op=await f.advanceRefund(op);assert.equal(op.pending,false);assert.equal(f.refundControl.children,1);assert.equal(f.refundControl.reads,1);assert.equal(f.refundControl.refunds,phase==="process"?1:0);assert.doesNotMatch(f.durableRefund(),/sk_test_secret/);
+ await assert.rejects(f.advanceRefund(op),{code:"REFUND_NATIVE_OUTCOME_UNKNOWN"});op=await f.getRefund(op.operationId);assert.equal(op.pending,true);assert.equal(op.retryAvailable,false);
+ await assert.rejects(f.advanceRefund(op),{code:"REFUND_OPERATION_IN_PROGRESS"});f.expire();op=await f.getRefund(op.operationId);assert.equal(op.pending,true);assert.equal(op.retryAvailable,true);op=await f.advanceRefund(op);assert.equal(op.pending,false);assert.equal(f.refundControl.children,1);assert.equal(f.refundControl.reads,1);assert.equal(f.refundControl.refunds,phase==="process"?1:0);assert.doesNotMatch(f.durableRefund(),/sk_test_secret/);
 });
 test("lost local commit acknowledgement recovers exact durable receipt",async t=>{
  const f=await refundOperationFixture(t);f.refundControl.loseWrite=true;let op=await f.beginRefund();f.refundControl.loseWrite=true;op=await f.advanceRefund(op);assert.equal(op.phase,"native_claimed");assert.equal(f.refundControl.children,1);

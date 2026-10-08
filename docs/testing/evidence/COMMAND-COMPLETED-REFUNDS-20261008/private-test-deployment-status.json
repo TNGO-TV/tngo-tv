@@ -1,0 +1,15 @@
+{
+  "scope": "existing owner-private test Site only",
+  "observedStatus": "succeeded",
+  "deploymentUpdatedAt": "2026-10-08T02:06:40.281506+00:00",
+  "environmentRevision": 1,
+  "versionNumber": 2,
+  "providerDeploymentReferencePresent": true,
+  "failure": null,
+  "workerResourceMapping": "not exposed by this response",
+  "storageResourceMapping": "not exposed by this response",
+  "streamResourceMapping": "not exposed by this response",
+  "testIsolation": "not established by deployment status",
+  "mutationPerformed": false,
+  "newIntegrationDeployed": false
+}
