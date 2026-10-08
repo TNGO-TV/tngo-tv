@@ -73,11 +73,13 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
    createdAt:row.created_at,updatedAt:row.updated_at};
  }
  const paymentRow=(account:string,id:string)=>db.prepare("SELECT id,version,phase,lease_token FROM merchandise_payment_operations WHERE order_id=? AND account_user_id=? AND organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'").bind(id,account).first<{id:string;version:number;phase:string;lease_token:string|null}>();
+ const refundPending=(account:string,id:string)=>db.prepare("SELECT id FROM merchandise_refund_operations WHERE order_id=? AND account_user_id=? AND organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test' AND phase<>'accounting_verified' LIMIT 1").bind(id,account).first<{id:string}>();
+ const noRefundGuard=(id:string)=>db.prepare("SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM merchandise_refund_operations WHERE order_id=? AND phase<>'accounting_verified') THEN 1 ELSE json_extract('refund already started','$') END").bind(id);
  const noPaymentGuard=(id:string)=>db.prepare("SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM merchandise_payment_operations WHERE order_id=?) THEN 1 ELSE json_extract('payment already started','$') END").bind(id);
  async function getOrder(account:string,id:string){
   const row=await readOrder(account,id),delivery=shipping.publicState(await shipping.read(account,id));
   const projected=project(row),payment=await paymentRow(account,id);
-  return {...projected,paymentConfigured:options.paymentConfigured===true,paymentOperation:payment?{operationId:payment.id,version:payment.version,phase:payment.phase,pending:payment.lease_token!==null}:null,...(delivery&&delivery.state!=="applied"?{totals:null}:{}),status:delivery&&delivery.state!=="applied"?delivery.state:projected.status,delivery,accountScope:await merchandiseAccountScope(account)};
+  return {...projected,refundPending:Boolean(await refundPending(account,id)),paymentConfigured:options.paymentConfigured===true,paymentOperation:payment?{operationId:payment.id,version:payment.version,phase:payment.phase,pending:payment.lease_token!==null}:null,...(delivery&&delivery.state!=="applied"?{totals:null}:{}),status:delivery&&delivery.state!=="applied"?delivery.state:projected.status,delivery,accountScope:await merchandiseAccountScope(account)};
  }
  async function transition(account:string,row:Order,status:string,fields:{native?:NativeMerchandiseQuote;checkout?:NativeMerchandiseCheckout;settlement?:NativeMerchandiseSettlement},token=crypto.randomUUID(),additional:D1PreparedStatement[]=[]){
   const now=new Date().toISOString(),next=row.version+1;
@@ -185,6 +187,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   const row=await readOrder(account,id);
   if(row.version!==version(input.expectedVersion))throw new CommerceError("ORDER_CHANGED",409);
   if(!row.native_json)throw new CommerceError("NATIVE_ORDER_NOT_CONFIRMED",409);
+  if(await refundPending(account,id))return getOrder(account,id);
   const operation=await paymentRow(account,id);
   if(operation&&row.status==="quoted"&&!paymentGuards)throw new CommerceError("PAYMENT_CONFIRMATION_REQUIRED",409);
   if(paymentGuards&&(!operation||row.status!=="quoted"))throw new CommerceError("PAYMENT_ORDER_CHANGED",409);
@@ -198,7 +201,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   if(!evidence.paid&&row.status==="quoted")return getOrder(account,id);
   const guards=paymentGuards?await paymentGuards():null;
   if(guards&&(guards.sourceOrderVersion!==row.version||guards.nativeTransactionId!==evidence.paymentTransactionId))throw new CommerceError("PAYMENT_ORDER_CHANGED",409);
-  if(JSON.stringify(evidence)!==row.settlement_json)await transition(account,row,status,{settlement:evidence},crypto.randomUUID(),guards?.statements??(row.status==="quoted"?[noPaymentGuard(id)]:[]));
+  if(JSON.stringify(evidence)!==row.settlement_json)await transition(account,row,status,{settlement:evidence},crypto.randomUUID(),[noRefundGuard(id),...(guards?.statements??(row.status==="quoted"?[noPaymentGuard(id)]:[]))]);
   return getOrder(account,id);
  }
  const refresh=(account:string,id:string,value:unknown)=>reconcile(account,id,value);
