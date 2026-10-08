@@ -1,0 +1,16 @@
+{
+  "baseCommit": "271e00fc130e51972e6636cc03b4219fc53d61e0",
+  "files": {
+    "lib/server/creator-native-subscription-observation.ts": "379b130ce87bfe272e8660b2874699561ebdfb66d678b313b2dae5a756d55f6c",
+    "lib/server/creator-native-subscription-reader.ts": "ea4db5a5cfd3dead76b29c9b2402ff9dbb7641a7621478680e55ffc79f8d3008",
+    "lib/server/creator-native-subscription-source.ts": "a5857b73095e2b11e4b7eea1e708437c93f337682cda6ca1e35afd3257b86f71",
+    "lib/server/creator-native-subscription-transport.ts": "cd0827fdbb640b0d23bf6063e1791fae951bcd2303bb25e4cb4a8c52570d294d",
+    "tests/creator-native-subscription.test.mjs": "c66558f3b7d69bdb38cb9e3ac25ae24d027844e7854566b53c365480ff7c72c0",
+    "docs/testing/evidence/CREATOR-NATIVE-SUBSCRIPTION-CONTRACT-20261008/product-template-doc.json": "fbc6440e242dc0499c9248215c5e79c8f7b363facf94a03a8b5c613edac40750",
+    "docs/testing/evidence/CREATOR-NATIVE-SUBSCRIPTION-CONTRACT-20261008/sale-order-doc.json": "92e93a53b152c48c8c981e0b64e18368cbd7fd3c5a3c88180c22b8cb53e127bf",
+    "docs/testing/evidence/CREATOR-NATIVE-SUBSCRIPTION-CONTRACT-20261008/sale-order-line-doc.json": "a7bb69a1993abac09dc56a985c7a6515319051d51dbf673cc2fd9566f314394a",
+    "docs/testing/evidence/CREATOR-NATIVE-SUBSCRIPTION-CONTRACT-20261008/sale-subscription-plan-doc.json": "63299d0004eafc8b53a14b1e5bd2d58fe7c95b001681ff4450b489e2bf0384d8"
+  },
+  "testEvidence": "Synthetic native records through fixed JSON2 transport and real SQLite transactions; metadata artifacts are actual native metadata only.",
+  "deployed": false
+}
