@@ -1,0 +1,7 @@
+Run on the assigned commerce VPS checkout with TMPDIR=$PWD/.sites-runtime/tmp:
+node --test tests/creator-invoice-documents.test.mjs tests/odoo-native-invoices.integration.test.mjs tests/creator-subscriptions.integration.test.mjs
+npx tsc --noEmit --incremental false
+npx eslint app/account/billing/native-invoice-panel.tsx app/account/billing/page.tsx app/api/account/invoices/[invoiceId]/document/route.ts lib/server/creator-invoice-document-reader.ts lib/server/creator-invoice-document-transport.ts lib/server/creator-invoice-document-backend.ts lib/server/creator-invoice-document-http.ts lib/server/creator-invoice-documents.ts lib/server/odoo-native-invoices.ts tests/creator-invoice-documents.test.mjs tests/support/creator-invoice-document-fixture.mjs scripts/acceptance/creator-invoice-documents-browser.mjs scripts/acceptance/creator-subscription-billing.mjs
+npm run build
+TNGO_PLAYWRIGHT_MODULE=/srv/ammosync/workspaces/tngo-next15-integration-20261008/.sites-runtime/browser-tools/node_modules/playwright/index.mjs TNGO_CHROMIUM_PATH=/home/ammosync/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell node scripts/acceptance/creator-invoice-documents-browser.mjs
+TNGO_PLAYWRIGHT_MODULE=/srv/ammosync/workspaces/tngo-next15-integration-20261008/.sites-runtime/browser-tools/node_modules/playwright/index.mjs TNGO_CHROMIUM_EXECUTABLE=/home/ammosync/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell node scripts/acceptance/creator-subscription-billing.mjs

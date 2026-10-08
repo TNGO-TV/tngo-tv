@@ -1,0 +1,247 @@
+{
+  "sourceCommit": "15c06286c4c8f9620a2b258019768bcaff7a56f0",
+  "generatedAt": "2026-10-08T11:21:21.530Z",
+  "browser": "153.0.8010.12",
+  "checks": [
+    {
+      "name": "Real page course-order proof and explicit USD100 monthly consent; one idempotent synthetic checkout",
+      "passed": true
+    },
+    {
+      "name": "Signed payment failure produces actual persisted overdue subscription and unpaid invoice",
+      "passed": true
+    },
+    {
+      "name": "Same invoice recovers to verified paid state; approved CSS/fonts at 1440,768,390,320 without overflow",
+      "passed": true
+    },
+    {
+      "name": "Server fixture clock advanced one month; renewal adds separate paid invoice and preserves first period",
+      "passed": true
+    },
+    {
+      "name": "Cumulative partial and full refunds are displayed from persisted verified invoice amounts",
+      "passed": true
+    },
+    {
+      "name": "Charge dispute produces held billing state; no Odoo posting or automatic entitlement claim",
+      "passed": true
+    },
+    {
+      "name": "Lost cancellation acknowledgement is shown as pending; retry confirms one provider operation despite invoice outage",
+      "passed": true
+    },
+    {
+      "name": "Real API database failure returns 503, clears stale state, and Refresh billing recovers",
+      "passed": true
+    },
+    {
+      "name": "Provider refresh outage preserves saved billing facts and recovers through the real refresh action",
+      "passed": true
+    },
+    {
+      "name": "Different verified subject with same email sees neither invoices nor orders; forged cancellation is 404 before provider access",
+      "passed": true
+    },
+    {
+      "name": "Anonymous API is 401; real server-rendered billing error link recovers both order and subscription state",
+      "passed": true
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "POST",
+      "status": 200,
+      "identity": "owner",
+      "action": "start",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "POST",
+      "status": 503,
+      "identity": "owner",
+      "action": "cancel",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "POST",
+      "status": 200,
+      "identity": "owner",
+      "action": "cancel",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 503,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "POST",
+      "status": 503,
+      "identity": "owner",
+      "action": "refresh",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "POST",
+      "status": 200,
+      "identity": "owner",
+      "action": "refresh",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "other-subject-same-email",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "POST",
+      "status": 404,
+      "identity": "other-subject-same-email",
+      "action": "cancel",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 401,
+      "identity": "anonymous",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "identity": "owner",
+      "action": "read",
+      "cacheControl": "private, no-store"
+    }
+  ],
+  "providerOperations": {
+    "creates": 1,
+    "cancels": 1
+  },
+  "databaseCounts": {
+    "subscriptions": 1,
+    "invoices": 2,
+    "events": 8,
+    "receipts": 10
+  },
+  "provenance": {
+    "actual": [
+      "BillingPage server render",
+      "CreatorSubscriptionWorkspace client React component",
+      "billing.css and globals.css with bundled Inter/Barlow",
+      "protected account API",
+      "signed Stripe webhook dispatcher",
+      "local SQLite using all checkout SQL migrations",
+      "paired audit/outbox persistence"
+    ],
+    "synthetic": [
+      "verified account context",
+      "Stripe test transport and HMAC fixture secret",
+      "shared site header",
+      "30-day provider/server clock advance",
+      "controlled database/provider acknowledgement faults",
+      "loopback canonical-origin transport"
+    ],
+    "excluded": [
+      "real Clerk sign-in",
+      "Stripe-hosted page/payment acceptance",
+      "native Odoo invoice creation/posting",
+      "deployed Worker acceptance",
+      "production data writes"
+    ]
+  },
+  "pageErrors": [],
+  "routeErrors": [],
+  "blockedExternalRequests": [],
+  "actualExternalNetworkRequests": 0
+}

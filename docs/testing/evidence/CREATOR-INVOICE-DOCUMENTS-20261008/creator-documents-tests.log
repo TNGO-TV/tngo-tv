@@ -1,0 +1,381 @@
+TAP version 13
+# (node:979908) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: current Creator invoice downloads only its exact private posted native report
+ok 1 - current Creator invoice downloads only its exact private posted native report
+  ---
+  duration_ms: 778.708401
+  type: 'test'
+  ...
+# Subtest: another exact account and signed-out requests receive no bytes or native reads
+ok 2 - another exact account and signed-out requests receive no bytes or native reads
+  ---
+  duration_ms: 328.865149
+  type: 'test'
+  ...
+# Subtest: document API rejects browser scope/body/origin injection {"origin":"https://evil.test"}
+ok 3 - document API rejects browser scope/body/origin injection {"origin":"https://evil.test"}
+  ---
+  duration_ms: 230.073344
+  type: 'test'
+  ...
+# Subtest: document API rejects browser scope/body/origin injection {"query":"?model=ir.attachment"}
+ok 4 - document API rejects browser scope/body/origin injection {"query":"?model=ir.attachment"}
+  ---
+  duration_ms: 182.356887
+  type: 'test'
+  ...
+# Subtest: document API rejects browser scope/body/origin injection {"body":"{\\"nativeInvoiceId\\":999}"}
+ok 5 - document API rejects browser scope/body/origin injection {"body":"{\\"nativeInvoiceId\\":999}"}
+  ---
+  duration_ms: 202.840308
+  type: 'test'
+  ...
+# Subtest: document API rejects browser scope/body/origin injection {"method":"GET"}
+ok 6 - document API rejects browser scope/body/origin injection {"method":"GET"}
+  ---
+  duration_ms: 220.55581
+  type: 'test'
+  ...
+# Subtest: unconfigured native document transport fails closed after exact ownership and receipt checks
+ok 7 - unconfigured native document transport fails closed after exact ownership and receipt checks
+  ---
+  duration_ms: 232.295401
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects company_id
+ok 8 - attachment metadata rejects company_id
+  ---
+  duration_ms: 191.85046
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects res_model
+ok 9 - attachment metadata rejects res_model
+  ---
+  duration_ms: 195.347153
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects res_id
+ok 10 - attachment metadata rejects res_id
+  ---
+  duration_ms: 362.840328
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects type
+ok 11 - attachment metadata rejects type
+  ---
+  duration_ms: 253.053544
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects url
+ok 12 - attachment metadata rejects url
+  ---
+  duration_ms: 267.917226
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects public
+ok 13 - attachment metadata rejects public
+  ---
+  duration_ms: 226.672372
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects mimetype
+ok 14 - attachment metadata rejects mimetype
+  ---
+  duration_ms: 268.312937
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects file_size
+ok 15 - attachment metadata rejects file_size
+  ---
+  duration_ms: 196.342486
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects file_size
+ok 16 - attachment metadata rejects file_size
+  ---
+  duration_ms: 207.417924
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects checksum
+ok 17 - attachment metadata rejects checksum
+  ---
+  duration_ms: 195.761014
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects write_date
+ok 18 - attachment metadata rejects write_date
+  ---
+  duration_ms: 303.645531
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current state="draft"
+ok 19 - native invoice rejects current state="draft"
+  ---
+  duration_ms: 282.363877
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current state="cancel"
+ok 20 - native invoice rejects current state="cancel"
+  ---
+  duration_ms: 307.945366
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current company_id=[2,"Other"]
+ok 21 - native invoice rejects current company_id=[2,"Other"]
+  ---
+  duration_ms: 223.471021
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current website_id=[2,"Other"]
+ok 22 - native invoice rejects current website_id=[2,"Other"]
+  ---
+  duration_ms: 172.530083
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current partner_id=[402,"Other"]
+ok 23 - native invoice rejects current partner_id=[402,"Other"]
+  ---
+  duration_ms: 203.291661
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current amount_total=101
+ok 24 - native invoice rejects current amount_total=101
+  ---
+  duration_ms: 187.744896
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current invoice_pdf_report_id=false
+ok 25 - native invoice rejects current invoice_pdf_report_id=false
+  ---
+  duration_ms: 182.971159
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected data:application/pdf;base64,AAAA
+ok 26 - invalid PDF report encoding/content rejected data:application/pdf;base64,AAAA
+  ---
+  duration_ms: 175.434813
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected AAAA
+ok 27 - invalid PDF report encoding/content rejected AAAA
+  ---
+  duration_ms: 176.566987
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected %%%%
+ok 28 - invalid PDF report encoding/content rejected %%%%
+  ---
+  duration_ms: 174.024668
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected JVBERi0xLjcK
+ok 29 - invalid PDF report encoding/content rejected JVBERi0xLjcK
+  ---
+  duration_ms: 173.301666
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected SGVsbG8=
+ok 30 - invalid PDF report encoding/content rejected SGVsbG8=
+  ---
+  duration_ms: 172.119152
+  type: 'test'
+  ...
+# Subtest: attachment substitution after content read cannot release stale or foreign bytes
+ok 31 - attachment substitution after content read cannot release stale or foreign bytes
+  ---
+  duration_ms: 184.312564
+  type: 'test'
+  ...
+# Subtest: native document reassignment during content retrieval is rejected
+ok 32 - native document reassignment during content retrieval is rejected
+  ---
+  duration_ms: 193.812897
+  type: 'test'
+  ...
+# Subtest: mapping revision change during download cannot release bytes
+ok 33 - mapping revision change during download cannot release bytes
+  ---
+  duration_ms: 174.376189
+  type: 'test'
+  ...
+# Subtest: committed provider invoice change during download cannot release bytes
+ok 34 - committed provider invoice change during download cannot release bytes
+  ---
+  duration_ms: 169.961704
+  type: 'test'
+  ...
+# Subtest: missing paired native receipt or current provider receipt fails before native document access
+ok 35 - missing paired native receipt or current provider receipt fails before native document access
+  ---
+  duration_ms: 170.078425
+  type: 'test'
+  ...
+# Subtest: native outage is sanitized and a later retry returns the exact same document
+ok 36 - native outage is sanitized and a later retry returns the exact same document
+  ---
+  duration_ms: 175.152482
+  type: 'test'
+  ...
+# Subtest: document transport rejects generic attachment contents, multiple IDs and foreign scope before credentials
+ok 37 - document transport rejects generic attachment contents, multiple IDs and foreign scope before credentials
+  ---
+  duration_ms: 169.120621
+  type: 'test'
+  ...
+# Subtest: document transport bounds content before decoding and rejects redirects and extra response fields
+ok 38 - document transport bounds content before decoding and rejects redirects and extra response fields
+  ---
+  duration_ms: 170.529276
+  type: 'test'
+  ...
+# (node:979909) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native Creator invoice is linked to exact committed account/provider evidence with durable replay
+ok 39 - native Creator invoice is linked to exact committed account/provider evidence with durable replay
+  ---
+  duration_ms: 444.714353
+  type: 'test'
+  ...
+# Subtest: company, website, customer, product, currency and source reference mismatches cannot link invoices
+    # Subtest: invoice company
+    ok 1 - invoice company
+      ---
+      duration_ms: 323.150549
+      type: 'test'
+      ...
+    # Subtest: invoice website
+    ok 2 - invoice website
+      ---
+      duration_ms: 260.683061
+      type: 'test'
+      ...
+    # Subtest: invoice customer
+    ok 3 - invoice customer
+      ---
+      duration_ms: 298.901995
+      type: 'test'
+      ...
+    # Subtest: line product
+    ok 4 - line product
+      ---
+      duration_ms: 194.118869
+      type: 'test'
+      ...
+    # Subtest: currency
+    ok 5 - currency
+      ---
+      duration_ms: 178.198213
+      type: 'test'
+      ...
+    # Subtest: source reference
+    ok 6 - source reference
+      ---
+      duration_ms: 158.986075
+      type: 'test'
+      ...
+    # Subtest: mapping subject
+    ok 7 - mapping subject
+      ---
+      duration_ms: 172.833704
+      type: 'test'
+      ...
+    # Subtest: mapping company
+    ok 8 - mapping company
+      ---
+      duration_ms: 224.893186
+      type: 'test'
+      ...
+    # Subtest: unexpected tax
+    ok 9 - unexpected tax
+      ---
+      duration_ms: 195.198982
+      type: 'test'
+      ...
+    # Subtest: fractional minor unit
+    ok 10 - fractional minor unit
+      ---
+      duration_ms: 189.299361
+      type: 'test'
+      ...
+    1..10
+ok 40 - company, website, customer, product, currency and source reference mismatches cannot link invoices
+  ---
+  duration_ms: 2198.853053
+  type: 'test'
+  ...
+# Subtest: same-email other subject and anonymous identity cannot read linked invoices
+ok 41 - same-email other subject and anonymous identity cannot read linked invoices
+  ---
+  duration_ms: 195.010382
+  type: 'test'
+  ...
+# Subtest: refunds require scoped posted credit evidence and stale observations do not imply reconciliation
+ok 42 - refunds require scoped posted credit evidence and stale observations do not imply reconciliation
+  ---
+  duration_ms: 188.125847
+  type: 'test'
+  ...
+# Subtest: unpaid native invoice and dispute observations stay pending or held without changing provider money
+ok 43 - unpaid native invoice and dispute observations stay pending or held without changing provider money
+  ---
+  duration_ms: 211.158888
+  type: 'test'
+  ...
+# Subtest: native reads changed mid-observation, unknown mappings and missing committed source receipts are held
+ok 44 - native reads changed mid-observation, unknown mappings and missing committed source receipts are held
+  ---
+  duration_ms: 210.810376
+  type: 'test'
+  ...
+# Subtest: receipt loss rolls back, lost acknowledgement and concurrency converge without duplicate native writes
+ok 45 - receipt loss rolls back, lost acknowledgement and concurrency converge without duplicate native writes
+  ---
+  duration_ms: 218.620254
+  type: 'test'
+  ...
+# Subtest: source changes during native reads prevent linking an outdated provider period
+ok 46 - source changes during native reads prevent linking an outdated provider period
+  ---
+  duration_ms: 443.359459
+  type: 'test'
+  ...
+# Subtest: native identity change and rollback are rejected; tampered outbox suppresses display
+ok 47 - native identity change and rollback are rejected; tampered outbox suppresses display
+  ---
+  duration_ms: 236.949768
+  type: 'test'
+  ...
+# Subtest: decimal conversion is exact and native composition is inactive unless adapters are installed
+ok 48 - decimal conversion is exact and native composition is inactive unless adapters are installed
+  ---
+  duration_ms: 256.941388
+  type: 'test'
+  ...
+# Subtest: full refund reconciles a reversed invoice only with exact posted paid credits
+ok 49 - full refund reconciles a reversed invoice only with exact posted paid credits
+  ---
+  duration_ms: 363.995672
+  type: 'test'
+  ...
+# Subtest: protected invoice API denies anonymous and query-based account spoofing
+ok 50 - protected invoice API denies anonymous and query-based account spoofing
+  ---
+  duration_ms: 271.205378
+  type: 'test'
+  ...
+# Subtest: a concurrent conflicting native identity cannot create a second authoritative binding
+ok 51 - a concurrent conflicting native identity cannot create a second authoritative binding
+  ---
+  duration_ms: 202.412067
+  type: 'test'
+  ...
+1..51
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9026.138938
