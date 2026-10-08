@@ -1,0 +1,911 @@
+{
+  "actualProviderRequests": false,
+  "provenance": "Actual pinned Odoo20 read fields and receipt/accounting relationships from synthetic native refund acceptance; provider responses simulated, network disabled",
+  "provider": {
+    "/v1/account": {
+      "id": "acct_synthetic",
+      "object": "account"
+    },
+    "/v1/balance": {
+      "livemode": false,
+      "object": "balance"
+    },
+    "/v1/charges/ch_synthetic": {
+      "amount": 5000,
+      "amount_refunded": 2000,
+      "captured": true,
+      "currency": "usd",
+      "customer": "cus_synthetic",
+      "disputed": false,
+      "id": "ch_synthetic",
+      "livemode": false,
+      "object": "charge",
+      "paid": true,
+      "payment_intent": "pi_synthetic",
+      "status": "succeeded"
+    },
+    "/v1/payment_intents/pi_synthetic": {
+      "amount": 5000,
+      "amount_received": 5000,
+      "capture_method": "automatic",
+      "currency": "usd",
+      "customer": "cus_synthetic",
+      "description": "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+      "id": "pi_synthetic",
+      "latest_charge": "ch_synthetic",
+      "livemode": false,
+      "object": "payment_intent",
+      "payment_method": {
+        "card": {
+          "brand": "visa"
+        },
+        "id": "pm_synthetic",
+        "type": "card"
+      },
+      "payment_method_types": [
+        "card"
+      ],
+      "status": "succeeded"
+    },
+    "/v1/refunds/re_synthetic1": {
+      "amount": 1000,
+      "charge": "ch_synthetic",
+      "currency": "usd",
+      "id": "re_synthetic1",
+      "metadata": {
+        "tngo_request_sha256": "4e1f3abfae114a5884e20cbd147dc0d892380db1205e8bf0eabc49ae8a802cb7"
+      },
+      "object": "refund",
+      "payment_intent": "pi_synthetic",
+      "status": "succeeded"
+    },
+    "/v1/refunds/re_synthetic2": {
+      "amount": 1000,
+      "charge": "ch_synthetic",
+      "currency": "usd",
+      "id": "re_synthetic2",
+      "metadata": {
+        "tngo_request_sha256": "1dfaba114d635beb47071e1aa03fe913915e2b5512fd9d1ab3ab52446eab97d1"
+      },
+      "object": "refund",
+      "payment_intent": "pi_synthetic",
+      "status": "succeeded"
+    }
+  },
+  "records": {
+    "account.account": [
+      {
+        "account_type": "asset_receivable",
+        "company_ids": [
+          1
+        ],
+        "id": 5,
+        "reconcile": true
+      },
+      {
+        "account_type": "income",
+        "company_ids": [
+          1
+        ],
+        "id": 25,
+        "reconcile": false
+      },
+      {
+        "account_type": "asset_current",
+        "company_ids": [
+          1
+        ],
+        "id": 49,
+        "reconcile": true
+      }
+    ],
+    "account.move": [
+      {
+        "amount_residual": 0.0,
+        "amount_total": 50.0,
+        "commercial_partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "date": "2026-10-08",
+        "id": 83,
+        "invoice_date": "2026-10-08",
+        "invoice_line_ids": [
+          168
+        ],
+        "journal_id": [
+          1,
+          "Sales"
+        ],
+        "line_ids": [
+          168,
+          169
+        ],
+        "move_type": "out_invoice",
+        "name": "INV/2026/00013",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "payment_state": "paid",
+        "reconciled_payment_ids": [
+          42
+        ],
+        "ref": "tngo:merchandise:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+        "reversed_entry_id": false,
+        "state": "posted",
+        "write_date": "2026-10-08 21:25:18.155804"
+      },
+      {
+        "amount_residual": 0.0,
+        "amount_total": 50.0,
+        "commercial_partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "date": "2026-10-08",
+        "id": 84,
+        "invoice_date": false,
+        "invoice_line_ids": [
+          170,
+          171
+        ],
+        "journal_id": [
+          6,
+          "Bank"
+        ],
+        "line_ids": [
+          170,
+          171
+        ],
+        "move_type": "entry",
+        "name": "PBNK1/2026/00033",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "payment_state": "not_paid",
+        "reconciled_payment_ids": [],
+        "ref": "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+        "reversed_entry_id": false,
+        "state": "posted",
+        "write_date": "2026-10-08 21:25:18.155804"
+      },
+      {
+        "amount_residual": 0.0,
+        "amount_total": 10.0,
+        "commercial_partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "date": "2026-10-08",
+        "id": 85,
+        "invoice_date": false,
+        "invoice_line_ids": [
+          172,
+          173
+        ],
+        "journal_id": [
+          6,
+          "Bank"
+        ],
+        "line_ids": [
+          172,
+          173
+        ],
+        "move_type": "entry",
+        "name": "PBNK1/2026/00034",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "payment_state": "not_paid",
+        "reconciled_payment_ids": [],
+        "ref": "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:bb8a8d9e3a321ec16c5e74b784a23464f31341fae2cb951f7df62c87315eb27c",
+        "reversed_entry_id": false,
+        "state": "posted",
+        "write_date": "2026-10-08 21:25:19.336456"
+      }
+    ],
+    "account.move.line": [
+      {
+        "account_id": [
+          25,
+          "Product Sales"
+        ],
+        "amount_currency": -50.0,
+        "amount_residual": -50.0,
+        "amount_residual_currency": -50.0,
+        "balance": -50.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "discount": 0.0,
+        "display_type": "product",
+        "full_reconcile_id": false,
+        "id": 168,
+        "matched_credit_ids": [],
+        "matched_debit_ids": [],
+        "move_id": [
+          83,
+          "INV/2026/00013 ([...])"
+        ],
+        "name": "",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "price_subtotal": 50.0,
+        "price_total": 50.0,
+        "price_unit": 25.0,
+        "product_id": [
+          35,
+          "Synthetic service product"
+        ],
+        "quantity": 2.0,
+        "reconciled": false,
+        "sale_line_ids": [
+          35
+        ],
+        "tax_ids": [],
+        "tax_line_id": false,
+        "tax_repartition_line_id": false,
+        "write_date": "2026-10-08 21:25:18.155804"
+      },
+      {
+        "account_id": [
+          5,
+          "Accounts Receivable"
+        ],
+        "amount_currency": 50.0,
+        "amount_residual": 0.0,
+        "amount_residual_currency": 0.0,
+        "balance": 50.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "discount": 0.0,
+        "display_type": "payment_term",
+        "full_reconcile_id": [
+          34,
+          "account.full.reconcile,34"
+        ],
+        "id": 169,
+        "matched_credit_ids": [
+          34
+        ],
+        "matched_debit_ids": [],
+        "move_id": [
+          83,
+          "INV/2026/00013 ([...])"
+        ],
+        "name": "tngo:merchandise:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894 - INV/2026/00013",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "price_subtotal": 0.0,
+        "price_total": 0.0,
+        "price_unit": 0.0,
+        "product_id": false,
+        "quantity": 0.0,
+        "reconciled": true,
+        "sale_line_ids": [],
+        "tax_ids": [],
+        "tax_line_id": false,
+        "tax_repartition_line_id": false,
+        "write_date": "2026-10-08 21:25:18.155804"
+      },
+      {
+        "account_id": [
+          49,
+          "Outstanding Receipts"
+        ],
+        "amount_currency": 50.0,
+        "amount_residual": 50.0,
+        "amount_residual_currency": 50.0,
+        "balance": 50.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "discount": 0.0,
+        "display_type": "product",
+        "full_reconcile_id": false,
+        "id": 170,
+        "matched_credit_ids": [],
+        "matched_debit_ids": [],
+        "move_id": [
+          84,
+          "PBNK1/2026/00033 ([...])"
+        ],
+        "name": "Stripe: tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "price_subtotal": 50.0,
+        "price_total": 50.0,
+        "price_unit": 0.0,
+        "product_id": false,
+        "quantity": 1.0,
+        "reconciled": false,
+        "sale_line_ids": [],
+        "tax_ids": [],
+        "tax_line_id": false,
+        "tax_repartition_line_id": false,
+        "write_date": "2026-10-08 21:25:18.155804"
+      },
+      {
+        "account_id": [
+          5,
+          "Accounts Receivable"
+        ],
+        "amount_currency": -50.0,
+        "amount_residual": 0.0,
+        "amount_residual_currency": 0.0,
+        "balance": -50.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "discount": 0.0,
+        "display_type": "product",
+        "full_reconcile_id": [
+          34,
+          "account.full.reconcile,34"
+        ],
+        "id": 171,
+        "matched_credit_ids": [],
+        "matched_debit_ids": [
+          34
+        ],
+        "move_id": [
+          84,
+          "PBNK1/2026/00033 ([...])"
+        ],
+        "name": "Stripe: tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "price_subtotal": -50.0,
+        "price_total": -50.0,
+        "price_unit": 0.0,
+        "product_id": false,
+        "quantity": 1.0,
+        "reconciled": true,
+        "sale_line_ids": [],
+        "tax_ids": [],
+        "tax_line_id": false,
+        "tax_repartition_line_id": false,
+        "write_date": "2026-10-08 21:25:18.155804"
+      },
+      {
+        "account_id": [
+          49,
+          "Outstanding Receipts"
+        ],
+        "amount_currency": -10.0,
+        "amount_residual": -10.0,
+        "amount_residual_currency": -10.0,
+        "balance": -10.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "discount": 0.0,
+        "display_type": "product",
+        "full_reconcile_id": false,
+        "id": 172,
+        "matched_credit_ids": [],
+        "matched_debit_ids": [],
+        "move_id": [
+          85,
+          "PBNK1/2026/00034 ([...])"
+        ],
+        "name": "Stripe: tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:bb8a8d9e3a321ec16c5e74b784a23464f31341fae2cb951f7df62c87315eb27c",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "price_subtotal": -10.0,
+        "price_total": -10.0,
+        "price_unit": 0.0,
+        "product_id": false,
+        "quantity": 1.0,
+        "reconciled": false,
+        "sale_line_ids": [],
+        "tax_ids": [],
+        "tax_line_id": false,
+        "tax_repartition_line_id": false,
+        "write_date": "2026-10-08 21:25:19.336456"
+      },
+      {
+        "account_id": [
+          5,
+          "Accounts Receivable"
+        ],
+        "amount_currency": 10.0,
+        "amount_residual": 10.0,
+        "amount_residual_currency": 10.0,
+        "balance": 10.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "discount": 0.0,
+        "display_type": "product",
+        "full_reconcile_id": false,
+        "id": 173,
+        "matched_credit_ids": [],
+        "matched_debit_ids": [],
+        "move_id": [
+          85,
+          "PBNK1/2026/00034 ([...])"
+        ],
+        "name": "Stripe: tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:bb8a8d9e3a321ec16c5e74b784a23464f31341fae2cb951f7df62c87315eb27c",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "price_subtotal": 10.0,
+        "price_total": 10.0,
+        "price_unit": 0.0,
+        "product_id": false,
+        "quantity": 1.0,
+        "reconciled": false,
+        "sale_line_ids": [],
+        "tax_ids": [],
+        "tax_line_id": false,
+        "tax_repartition_line_id": false,
+        "write_date": "2026-10-08 21:25:19.336456"
+      }
+    ],
+    "account.partial.reconcile": [
+      {
+        "amount": 50.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "credit_amount_currency": 50.0,
+        "credit_move_id": [
+          171,
+          "PBNK1/2026/00033 (tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894) Stripe: tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894"
+        ],
+        "debit_amount_currency": 50.0,
+        "debit_move_id": [
+          169,
+          "INV/2026/00013 (tngo:merchandise:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894)"
+        ],
+        "id": 34,
+        "write_date": "2026-10-08 21:25:18.155804"
+      }
+    ],
+    "account.payment": [
+      {
+        "amount": 50.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "destination_account_id": [
+          5,
+          "Accounts Receivable"
+        ],
+        "id": 42,
+        "invoice_ids": [
+          83
+        ],
+        "move_id": [
+          84,
+          "PBNK1/2026/00033 ([...])"
+        ],
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "partner_type": "customer",
+        "payment_transaction_id": [
+          67,
+          "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894"
+        ],
+        "payment_type": "inbound",
+        "reconciled_invoice_ids": [
+          83
+        ],
+        "state": "reconciled",
+        "write_date": "2026-10-08 21:25:18.155804"
+      },
+      {
+        "amount": 10.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "destination_account_id": [
+          5,
+          "Accounts Receivable"
+        ],
+        "id": 43,
+        "invoice_ids": [],
+        "move_id": [
+          85,
+          "PBNK1/2026/00034 ([...])"
+        ],
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "partner_type": "customer",
+        "payment_transaction_id": [
+          68,
+          "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:bb8a8d9e3a321ec16c5e74b784a23464f31341fae2cb951f7df62c87315eb27c"
+        ],
+        "payment_type": "outbound",
+        "reconciled_invoice_ids": [],
+        "state": "paid",
+        "write_date": "2026-10-08 21:25:19.336456"
+      }
+    ],
+    "payment.provider": [
+      {
+        "active": true,
+        "code": "stripe",
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "id": 21,
+        "is_live": false
+      }
+    ],
+    "payment.transaction": [
+      {
+        "amount": 50.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "id": 67,
+        "invoice_ids": [
+          83
+        ],
+        "is_live": false,
+        "is_post_processed": true,
+        "operation": "online_direct",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "payment_id": [
+          42,
+          "PBNK1/2026/00033"
+        ],
+        "provider_id": [
+          21,
+          "Stripe"
+        ],
+        "provider_reference": "pi_synthetic",
+        "reference": "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+        "sale_order_ids": [
+          31
+        ],
+        "source_transaction_id": false,
+        "state": "done",
+        "write_date": "2026-10-08 21:25:18.155804"
+      },
+      {
+        "amount": -10.0,
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "id": 68,
+        "invoice_ids": [],
+        "is_live": false,
+        "is_post_processed": true,
+        "operation": "refund",
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "payment_id": [
+          43,
+          "PBNK1/2026/00034"
+        ],
+        "provider_id": [
+          21,
+          "Stripe"
+        ],
+        "provider_reference": "re_synthetic1",
+        "reference": "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:bb8a8d9e3a321ec16c5e74b784a23464f31341fae2cb951f7df62c87315eb27c",
+        "sale_order_ids": [],
+        "source_transaction_id": [
+          67,
+          "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894"
+        ],
+        "state": "done",
+        "write_date": "2026-10-08 21:25:19.336456"
+      }
+    ],
+    "res.currency": [
+      {
+        "decimal_places": 2,
+        "id": 1,
+        "name": "USD"
+      }
+    ],
+    "res.partner": [
+      {
+        "active": true,
+        "commercial_partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "id": 60
+      }
+    ],
+    "sale.order": [
+      {
+        "amount_total": 50.0,
+        "client_order_ref": "tngo:merchandise:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+        "company_id": [
+          1,
+          "My Company"
+        ],
+        "currency_id": [
+          1,
+          "USD"
+        ],
+        "id": 31,
+        "invoice_ids": [
+          83
+        ],
+        "partner_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "partner_invoice_id": [
+          60,
+          "Synthetic checkout account"
+        ],
+        "state": "sale",
+        "tngo_merchandise_test_order": true,
+        "transaction_ids": [
+          67
+        ],
+        "website_id": [
+          1,
+          "My Website"
+        ],
+        "write_date": "2026-10-08 21:25:20.033560",
+        "x_tngo_credit_claims": false,
+        "x_tngo_refund_claims": {
+          "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:bb8a8d9e3a321ec16c5e74b784a23464f31341fae2cb951f7df62c87315eb27c": {
+            "refundId": "re_synthetic1",
+            "request": {
+              "expected": {
+                "amountMinor": 1000,
+                "chargeId": "ch_synthetic",
+                "companyId": 1,
+                "currency": "USD",
+                "invoiceId": 83,
+                "mode": "test",
+                "nativeOrderId": 31,
+                "operationKey": "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:bb8a8d9e3a321ec16c5e74b784a23464f31341fae2cb951f7df62c87315eb27c",
+                "parentAmountMinor": 5000,
+                "parentReference": "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+                "partnerId": 60,
+                "paymentIntentId": "pi_synthetic",
+                "priorRefunds": [],
+                "providerId": 21,
+                "stripeAccountId": "acct_synthetic",
+                "stripeCustomerId": "cus_synthetic",
+                "transactionId": 67,
+                "websiteId": 1
+              },
+              "requestSha256": "4e1f3abfae114a5884e20cbd147dc0d892380db1205e8bf0eabc49ae8a802cb7"
+            },
+            "status": "succeeded",
+            "transactionId": 68
+          },
+          "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:c8e06847f9968edbdae984562f4e0043a258b361a06b7379649fb46720fb9e37": {
+            "refundId": null,
+            "request": {
+              "expected": {
+                "amountMinor": 1000,
+                "chargeId": "ch_synthetic",
+                "companyId": 1,
+                "currency": "USD",
+                "invoiceId": 83,
+                "mode": "test",
+                "nativeOrderId": 31,
+                "operationKey": "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:c8e06847f9968edbdae984562f4e0043a258b361a06b7379649fb46720fb9e37",
+                "parentAmountMinor": 5000,
+                "parentReference": "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+                "partnerId": 60,
+                "paymentIntentId": "pi_synthetic",
+                "priorRefunds": [
+                  [
+                    68,
+                    "re_synthetic1",
+                    1000
+                  ],
+                  [
+                    69,
+                    "re_synthetic2",
+                    1000
+                  ]
+                ],
+                "providerId": 21,
+                "stripeAccountId": "acct_synthetic",
+                "stripeCustomerId": "cus_synthetic",
+                "transactionId": 67,
+                "websiteId": 1
+              },
+              "requestSha256": "d526635fdb3bb0308a41190148468da1c9a8eaa671c8dea70bfea34ebf4bc0d6"
+            },
+            "status": null,
+            "transactionId": 70
+          },
+          "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:ec1c6bde3fd633465b3ec9e3c43690e8cb0522ce6389536fdf22d5b15ec7e540": {
+            "refundId": "re_synthetic2",
+            "request": {
+              "expected": {
+                "amountMinor": 1000,
+                "chargeId": "ch_synthetic",
+                "companyId": 1,
+                "currency": "USD",
+                "invoiceId": 83,
+                "mode": "test",
+                "nativeOrderId": 31,
+                "operationKey": "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:ec1c6bde3fd633465b3ec9e3c43690e8cb0522ce6389536fdf22d5b15ec7e540",
+                "parentAmountMinor": 5000,
+                "parentReference": "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+                "partnerId": 60,
+                "paymentIntentId": "pi_synthetic",
+                "priorRefunds": [
+                  [
+                    68,
+                    "re_synthetic1",
+                    1000
+                  ]
+                ],
+                "providerId": 21,
+                "stripeAccountId": "acct_synthetic",
+                "stripeCustomerId": "cus_synthetic",
+                "transactionId": 67,
+                "websiteId": 1
+              },
+              "requestSha256": "1dfaba114d635beb47071e1aa03fe913915e2b5512fd9d1ab3ab52446eab97d1"
+            },
+            "status": "succeeded",
+            "transactionId": 69
+          }
+        }
+      }
+    ],
+    "sale.order.line": [
+      {
+        "id": 35,
+        "order_id": [
+          31,
+          "S00031 (tngo:merchandise:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894)"
+        ],
+        "product_id": [
+          35,
+          "Synthetic service product"
+        ],
+        "write_date": "2026-10-08 21:25:18.155804"
+      }
+    ]
+  },
+  "retained": {
+    "request": {
+      "expected": {
+        "amountMinor": 1000,
+        "chargeId": "ch_synthetic",
+        "companyId": 1,
+        "currency": "USD",
+        "invoiceId": 83,
+        "mode": "test",
+        "nativeOrderId": 31,
+        "operationKey": "tngo:merchandise:refund:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894:bb8a8d9e3a321ec16c5e74b784a23464f31341fae2cb951f7df62c87315eb27c",
+        "parentAmountMinor": 5000,
+        "parentReference": "tngo:merchandise:checkout:merch_4e9b6520f7d9b771d4a492a7e45619a2ff99746fc1d308adc582460b6524b894",
+        "partnerId": 60,
+        "paymentIntentId": "pi_synthetic",
+        "priorRefunds": [],
+        "providerId": 21,
+        "stripeAccountId": "acct_synthetic",
+        "stripeCustomerId": "cus_synthetic",
+        "transactionId": 67,
+        "websiteId": 1
+      },
+      "requestSha256": "4e1f3abfae114a5884e20cbd147dc0d892380db1205e8bf0eabc49ae8a802cb7"
+    },
+    "result": {
+      "invoiceId": 83,
+      "mode": "test",
+      "nativeOrderId": 31,
+      "nativeState": "pending",
+      "parentTransactionId": 67,
+      "refundId": "re_synthetic1",
+      "refundTransactionId": 68,
+      "requestSha256": "4e1f3abfae114a5884e20cbd147dc0d892380db1205e8bf0eabc49ae8a802cb7",
+      "status": "succeeded"
+    }
+  }
+}
