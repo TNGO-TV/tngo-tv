@@ -98,7 +98,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
     await db.batch([
      db.prepare("INSERT INTO merchandise_orders(id,organization_id,company_id,website_id,account_user_id,idempotency_key,request_sha256,cart_version,version,status,basket_json,operation_token,created_at,updated_at) SELECT ?,'org_tngo',1,1,?,?,?,?,1,'preparing',?,?,?,? WHERE EXISTS(SELECT 1 FROM merchandise_carts WHERE organization_id='org_tngo' AND account_user_id=? AND version=? AND lines_json=?)").bind(id,account,idempotencyKey,hash,expected,encoded,token,stamp,stamp,account,expected,current.lines_json),
      db.prepare("SELECT json(CASE WHEN EXISTS(SELECT 1 FROM merchandise_orders WHERE id=? AND account_user_id=? AND operation_token=?) THEN '{}' ELSE 'order conflict' END)").bind(id,account,token),
-    ]);allowCreate=true;
+    ]);
    }catch{
     row=await db.prepare("SELECT * FROM merchandise_orders WHERE organization_id='org_tngo' AND account_user_id=? AND id=?").bind(account,id).first<Order>();
     if(!row||row.request_sha256!==hash)throw new CommerceError("ORDER_CHANGED",409);
@@ -107,8 +107,21 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   }
   if(!["preparing","outcome_unknown"].includes(row.status)||row.native_json)return getOrder(account,id);
   const basket=JSON.parse(row.basket_json) as MerchandiseLine[];
-  // Claim before external calls. Unknown outcomes are lookup-only on every retry.
-  if(allowCreate)row=await transition(account,row,"outcome_unknown",{});
+  // A persisted preparing row has never been authorized to call the native writer.
+  // Claim it with CAS even when the initial INSERT acknowledgement was lost.
+  // Once claimed, all other requests remain lookup-only for unknown outcomes.
+  if(row.status==="preparing"){
+   const claimToken=crypto.randomUUID(),claimVersion=row.version+1;
+   try{row=await transition(account,row,"outcome_unknown",{},claimToken);}
+   catch(error){
+    // A lost acknowledgement of our exact audited claim may be recovered by
+    // this request only. A competing or later request cannot reuse this token.
+    const claimed=await readOrder(account,id);
+    if(claimed.status!=="outcome_unknown"||claimed.version!==claimVersion||claimed.operation_token!==claimToken||claimed.native_json)throw error;
+    row=claimed;
+   }
+   allowCreate=true;
+  }
   try{
    const current=await resolve(basket.map(({storefront,storefrontKey,quantity})=>({storefront,storefrontKey,quantity})));
    if(JSON.stringify(current)!==row.basket_json)throw new CommerceError("CART_PRODUCT_CHANGED",409);

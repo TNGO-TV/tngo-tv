@@ -13,7 +13,7 @@ export type OdooMerchandiseTransport={
 function fail(code:string):never{throw new CommerceError(code,409);}
 const integer=(value:unknown):value is number=>Number.isSafeInteger(value)&&Number(value)>0;
 function id(value:unknown){const result=Array.isArray(value)?value[0]:value;if(!integer(result))fail("NATIVE_ID_INVALID");return result;}
-function rows(value:unknown):Row[]{if(!Array.isArray(value)||value.length>100||value.some(row=>!row||typeof row!=="object"||Array.isArray(row)))fail("NATIVE_RESPONSE_INVALID");return value as Row[];}
+function rows(value:unknown,maximum=100):Row[]{if(!Array.isArray(value)||value.length>maximum||value.some(row=>!row||typeof row!=="object"||Array.isArray(row)))fail("NATIVE_RESPONSE_INVALID");return value as Row[];}
 function money(value:unknown):number{
  if(typeof value!=="number"||!Number.isFinite(value)||value<0)fail("NATIVE_AMOUNT_INVALID");
  const minor=Math.round(value*100);
@@ -28,7 +28,15 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
  const context={allowed_company_ids:[1],website_id:1,mail_create_nosubscribe:true,mail_create_nolog:true,tracking_disable:true};
  const rpc=(model:string,method:"read"|"search_read"|"create",args:Record<string,unknown>)=>transport.rpc(model,method,{...args,context});
  const read=async(model:string,recordIds:number[],fields:string[])=>recordIds.length?rows(await rpc(model,"read",{ids:recordIds,fields})):[];
- const search=async(model:string,domain:unknown[],fields:string[])=>rows(await rpc(model,"search_read",{domain,fields,limit:100}));
+ const search=async(model:string,domain:unknown[],fields:string[])=>{
+  // One extra row proves that a bounded result is complete. Never reconcile
+  // a truncated native financial history as verified evidence.
+  const result=rows(await rpc(model,"search_read",{domain,fields,limit:101,order:"id asc"}),101);
+  if(result.length>100)fail("NATIVE_EVIDENCE_INCOMPLETE");
+  const identities=result.map(row=>id(row.id));
+  if(new Set(identities).size!==identities.length)fail("NATIVE_RESPONSE_INVALID");
+  return result;
+ };
  async function customer(account:string){
   const value=await transport.customer(account);
   if(!value||value.accountUserId!==account||value.companyId!==1||value.websiteId!==1||value.currency!=="USD"||![value.partnerId,value.shippingPartnerId,value.pricelistId].every(integer))fail("NATIVE_CUSTOMER_MAPPING_REQUIRED");
@@ -108,7 +116,8 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   if(id(tx.company_id)!==1||id(tx.partner_id)!==mapped.partnerId||!ids(tx.sale_order_ids).includes(quote.nativeOrderId)||tx.reference!==reference||money(tx.amount)!==quote.totalMinor||currency.length!==1||currency[0].name!=="USD"||!["draft","pending","authorized"].includes(String(tx.state))||!["online_redirect","online_direct"].includes(String(tx.operation)))fail("NATIVE_CHECKOUT_UNVERIFIED");
   const providerId=id(tx.provider_id);if(providerId!==transport.testProviderId)fail("NATIVE_TEST_PROVIDER_UNVERIFIED");await requireTestProvider(providerId);
   let url:URL;try{url=new URL(result.url);}catch{fail("NATIVE_CHECKOUT_URL_INVALID");}
-  if(url.protocol!=="https:"||url.username||url.password||!transport.checkoutOrigins.includes(url.origin)||typeof result.expiresAt!=="string"||Date.parse(result.expiresAt)<=Date.now())fail("NATIVE_CHECKOUT_URL_INVALID");
+  const expires=typeof result.expiresAt==="string"?Date.parse(result.expiresAt):NaN;
+  if(url.protocol!=="https:"||url.username||url.password||!transport.checkoutOrigins.includes(url.origin)||!Number.isFinite(expires)||expires<=Date.now()||new Date(expires).toISOString()!==result.expiresAt)fail("NATIVE_CHECKOUT_URL_INVALID");
   return {transactionId:result.transactionId,reference,url:url.toString(),expiresAt:result.expiresAt,providerId,mode:"test"};
  }
  async function settlement(account:string,quote:NativeMerchandiseQuote):Promise<NativeMerchandiseSettlement>{

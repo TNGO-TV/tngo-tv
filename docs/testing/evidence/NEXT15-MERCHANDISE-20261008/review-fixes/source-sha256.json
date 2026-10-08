@@ -1,0 +1,6 @@
+{
+  "lib/server/merchandise-commerce.ts": "56d1172df23d237ab4fd5977cfbfbb88728e385bc5a9d4b216994d8360931096",
+  "lib/server/odoo-merchandise-native.ts": "beedade3d19aaa818f2a02bdfc9f2691cd2a2a688e4c4d3caf532a912d61497c",
+  "tests/support/merchandise-fixture.mjs": "e9b498c9e016b0482f0beeb94dc5e16e413d2c08936e2cdfe6afcaf0659b650a",
+  "tests/merchandise-resilience.test.mjs": "60b66b0a445dc615ec755dd5a82c1df3f7d9497530be858977e6f532191748c7"
+}

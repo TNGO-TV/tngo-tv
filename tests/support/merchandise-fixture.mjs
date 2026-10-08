@@ -38,7 +38,12 @@ export async function merchandiseFixture(t){
     records["sale.order.line"].push({id:201,order_id:200,product_id:11,product_uom_qty:value.order_line[0][2].product_uom_qty,price_unit:25,price_subtotal:50,price_tax:4,price_total:54,is_delivery:false},{id:202,order_id:200,product_id:99,product_uom_qty:1,price_unit:5,price_subtotal:5,price_tax:.4,price_total:5.4,is_delivery:true});
     if(control.lostCreate){control.lostCreate=false;throw Error("lost native response");}return [200];
    }
-   const selected=method==="read"?records[model].filter(row=>args.ids.includes(row.id)):records[model].filter(row=>domainMatch(row,args.domain));
+   let selected=method==="read"?records[model].filter(row=>args.ids.includes(row.id)):records[model].filter(row=>domainMatch(row,args.domain));
+   if(method==="search_read"){
+    assert.equal(args.order,"id asc");
+    assert.ok(Number.isSafeInteger(args.limit)&&args.limit>0);
+    selected=selected.toSorted((a,b)=>a.id-b.id).slice(0,args.limit);
+   }
    return selected.map(row=>Object.fromEntries(["id",...args.fields].filter(key=>key in row).map(key=>[key,structuredClone(row[key])])));
   },
   createTestCheckout:async input=>{
