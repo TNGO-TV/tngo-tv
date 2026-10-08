@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Capture TNGO's read-only backup API; verify SQLite and every R2 byte offline."""
-import argparse,collections,hashlib,json,os,sqlite3,subprocess,time,urllib.request,urllib.error
+import argparse,collections,datetime,hashlib,json,os,re,sqlite3,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
 
 def digest(path):
@@ -39,6 +39,137 @@ def restore_database(snapshot,target):
  integrity=db.execute('PRAGMA integrity_check').fetchall();foreign_keys=db.execute('PRAGMA foreign_key_check').fetchall();db.close()
  if integrity!=[('ok',)] or foreign_keys:raise RuntimeError('Restored database integrity failed')
  return {'tables':len(snapshot['tables']),'rows':sum(len(t['rows']) for t in snapshot['tables']),'schema_match':True,'cells_match':True,'storage_classes_match':True,'integrity':'ok','foreign_keys':'ok'}
+
+class OriginalCustodyError(RuntimeError):
+ """A captured recovery artifact cannot prove an independently retained original."""
+ def __init__(self,code):self.code=code;super().__init__(code)
+
+def snapshot_records(snapshot):
+ tables={}
+ for table in snapshot['tables']:
+  names=([table['rowid']] if table['rowid'] else [])+[c['name'] for c in table['columns']]
+  tables[table['name']]=[dict(zip(names,map(decode,row))) for row in table['rows']]
+ return tables
+
+def verify_original_custody(snapshot,manifest,source):
+ """Rehash owner-captured bytes against immutable original receipts, not provider exports.
+
+ ETags and object versions identify the captured object. They are never treated as
+ a content checksum. The saved SHA256 part manifest is separate from whole-file SHA256.
+ No network request, provider allocation or source object mutation occurs here.
+ """
+ def fail(code):raise OriginalCustodyError(code)
+ tables=snapshot_records(snapshot)
+ objects={}
+ for item in manifest:
+  key=item.get('metadata',{}).get('key')
+  if not isinstance(key,str) or key in objects:fail('ORIGINAL_CAPTURE_OBJECT_DUPLICATE')
+  objects[key]=item
+ originals=tables.get('media_original_uploads',[])
+ receipts=tables.get('media_original_receipts',[])
+ parts=tables.get('media_original_parts',[])
+ deliveries=tables.get('media_original_deliveries',[])
+ uploads={row['id']:row for row in originals}
+ if len(uploads)!=len(originals):fail('ORIGINAL_UPLOAD_ID_DUPLICATE')
+ receipt_ids={row['original_id'] for row in receipts}
+ if len(receipt_ids)!=len(receipts):fail('ORIGINAL_RECEIPT_DUPLICATE')
+ if any(row['status']=='verified' and row['id'] not in receipt_ids for row in originals):
+  fail('ORIGINAL_RECEIPT_MISSING')
+ checked=[]
+ source=source.resolve(strict=True)
+ for receipt in receipts:
+  original=uploads.get(receipt['original_id'])
+  identity=['organization_id','scope_kind','scope_id','actor','storage_key','object_etag','byte_size','filename','mime_type','verified_at']
+  if not original or original['status']!='verified' or any(original.get(k)!=receipt.get(k) for k in identity):
+   fail('ORIGINAL_RECEIPT_IDENTITY_MISMATCH')
+  if (receipt.get('checksum_algorithm')!='sha256_part_manifest_v1'
+      or receipt.get('provenance')!='authenticated_browser_original'
+      or not isinstance(receipt.get('checksum'),str) or not re.fullmatch('[a-f0-9]{64}',receipt['checksum'])
+      or receipt['checksum']!=original.get('manifest_sha256')
+      or original.get('part_size')!=8388608
+      or not isinstance(receipt['byte_size'],int) or isinstance(receipt['byte_size'],bool)
+      or not 1<=receipt['byte_size']<=21474836480):
+   fail('ORIGINAL_RECEIPT_INTEGRITY_INVALID')
+  captured=objects.get(receipt['storage_key'])
+  if not captured:fail('ORIGINAL_CAPTURE_MISSING')
+  metadata=captured['metadata'];custom=metadata.get('customMetadata',{})
+  expected={'organization':receipt['organization_id'],'original':receipt['original_id'],'scopeKind':receipt['scope_kind'],'scopeId':receipt['scope_id']}
+  if (metadata.get('etag')!=receipt['object_etag'] or metadata.get('size')!=receipt['byte_size']
+      or not isinstance(metadata.get('version'),str) or not metadata['version']
+      or not isinstance(custom,dict) or any(custom.get(k)!=v for k,v in expected.items())):
+   fail('ORIGINAL_CAPTURE_IDENTITY_MISMATCH')
+  relative=captured.get('file')
+  if not isinstance(relative,str):fail('ORIGINAL_CAPTURE_FILE_INVALID')
+  relative=Path(relative)
+  if relative.is_absolute() or not relative.parts or any(p in ('..','.') for p in relative.parts):
+   fail('ORIGINAL_CAPTURE_FILE_INVALID')
+  file=source
+  for component in relative.parts:
+   file=file/component
+   if file.is_symlink():fail('ORIGINAL_CAPTURE_FILE_INVALID')
+  try:
+   if not file.resolve(strict=True).is_relative_to(source) or not file.is_file():fail('ORIGINAL_CAPTURE_FILE_INVALID')
+  except OSError:fail('ORIGINAL_CAPTURE_MISSING')
+  expected_parts=sorted((p for p in parts if p['original_id']==receipt['original_id']),key=lambda p:p['part_number'])
+  total=(receipt['byte_size']+original['part_size']-1)//original['part_size']
+  if (original.get('total_parts')!=total or len(expected_parts)!=total
+      or any(p['part_number']!=i+1 or p['byte_size']!=min(original['part_size'],receipt['byte_size']-i*original['part_size'])
+             or not p.get('verified_at') or not isinstance(p.get('sha256'),str) or not re.fullmatch('[a-f0-9]{64}',p['sha256'])
+             for i,p in enumerate(expected_parts))):
+   fail('ORIGINAL_PART_EVIDENCE_INVALID')
+  full=hashlib.sha256();verified_parts=[]
+  with file.open('rb') as stream:
+   for part in expected_parts:
+    data=stream.read(part['byte_size'])
+    part_sha=hashlib.sha256(data).hexdigest()
+    if len(data)!=part['byte_size'] or part_sha!=part['sha256']:fail('ORIGINAL_CAPTURE_CHECKSUM_MISMATCH')
+    full.update(data)
+    verified_parts.append({'partNumber':part['part_number'],'byteSize':part['byte_size'],'sha256':part_sha})
+   if stream.read(1):fail('ORIGINAL_CAPTURE_SIZE_MISMATCH')
+  whole_sha=full.hexdigest()
+  if whole_sha!=captured.get('sha256'):fail('ORIGINAL_CAPTURE_FILE_DIGEST_MISMATCH')
+  rebuilt={'algorithm':'sha256_part_manifest_v1','byteSize':receipt['byte_size'],'partSize':original['part_size'],'parts':verified_parts}
+  manifest_sha=hashlib.sha256(json.dumps(rebuilt,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+  if manifest_sha!=receipt['checksum']:fail('ORIGINAL_CAPTURE_MANIFEST_MISMATCH')
+  checked.append({'original_id':receipt['original_id'],'organization_id':receipt['organization_id'],
+   'scope_kind':receipt['scope_kind'],'scope_id':receipt['scope_id'],'actor':receipt['actor'],
+   'storage_key':receipt['storage_key'],'source_object_etag':receipt['object_etag'],'captured_object_version':metadata['version'],
+   'file':str(relative),'byte_size':receipt['byte_size'],'checksum_algorithm':receipt['checksum_algorithm'],
+   'checksum':manifest_sha,'restored_file_sha256':whole_sha,'verified_parts':len(verified_parts),
+   'source_provenance':receipt['provenance'],'source_verified_at':receipt['verified_at']})
+ assets=tables.get('media_assets',[])
+ asset_index={(a['organization_id'],a['id']):a for a in assets}
+ receipt_index={r['original_id']:r for r in receipts}
+ matched=set();associated=set()
+ for delivery in deliveries:
+  key=(delivery['organization_id'],delivery['asset_id']);associated.add(key)
+  asset=asset_index.get(key);receipt=receipt_index.get(delivery['original_id'])
+  if not asset or not receipt or receipt['organization_id']!=delivery['organization_id']:continue
+  if (delivery.get('provider')!='cloudflare_stream' or delivery.get('status')!='accepted'
+      or not asset.get('provider_asset_id') or delivery.get('provider_asset_id')!=asset['provider_asset_id']):continue
+  if any(asset.get(k)!=receipt[k] for k in ('filename','mime_type','byte_size')):continue
+  if receipt['scope_kind']=='channel':
+   linked=any(u.get('asset_id')==asset['id'] and u.get('organization_id')==receipt['organization_id']
+    and u.get('channel_id')==receipt['scope_id'] and u.get('initiated_by')==receipt['actor'] for u in tables.get('media_uploads',[]))
+  elif receipt['scope_kind']=='course':
+   linked=any(u.get('asset_id')==asset['id'] and u.get('organization_id')==receipt['organization_id']
+    and u.get('course_id')==receipt['scope_id'] and u.get('created_by')==receipt['actor'] for u in tables.get('academy_media_uploads',[]))
+  else:linked=False
+  if linked:matched.add(key)
+ gaps=[{'asset_id':a['id'],'organization_id':a['organization_id'],
+        'reason':'retained_original_binding_unverified' if (a['organization_id'],a['id']) in associated else 'provider_only_original_missing'}
+       for a in assets if a.get('archive_provider')=='cloudflare_stream' and (a['organization_id'],a['id']) not in matched]
+ broadcasts=[{'event_id':e['id'],'organization_id':e['organization_id'],'status':e['status'],
+              'reason':'independent_live_capture_not_implemented'}
+             for e in tables.get('broadcast_events',[]) if e.get('source_type')=='live_encoder']
+ return {'format':'tngo-original-custody-v1','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+  'verified_originals':len(checked),'verified_bytes':sum(r['byte_size'] for r in checked),'receipts':checked,
+  'pending_originals':sum(r['status']!='verified' for r in originals),
+  'historical_gaps':gaps,'live_capture_gaps':broadcasts,
+  'full_original_coverage':not gaps and not broadcasts and bool(checked) and all(r['status']=='verified' for r in originals),
+  'second_cloud_replication_verified':False,
+  'scope':'Offline owner-captured objects verified against the same captured database; not live provider or regional acceptance.'}
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):raise RuntimeError('Redirect not permitted')
 def seal(source,archive,key):
@@ -53,7 +184,8 @@ def seal(source,archive,key):
  unpack=subprocess.run(['tar','-xf','-','-C',str(extraction)],stdin=decrypt.stdout,stderr=subprocess.PIPE);decrypt.stdout.close()
  if unpack.returncode or decrypt.wait()!=0:raise RuntimeError('Archive restore failed')
  if any(digest(extraction/f)!=h for f,h in hashes.items()):raise RuntimeError('Decrypted hash mismatch')
- return {'archive':archive.name,'bytes':archive.stat().st_size,'sha256':digest(archive),'decrypted_files_match':True,'files':len(hashes)}
+ custody=verify_original_custody(json.loads((extraction/'database.json').read_text()),json.loads((extraction/'objects.json').read_text()),extraction)
+ return {'archive':archive.name,'bytes':archive.stat().st_size,'sha256':digest(archive),'decrypted_files_match':True,'files':len(hashes),'restored_original_receipts_verified':custody['verified_originals'],'restored_original_bytes_verified':custody['verified_bytes']}
 def capture(args):
  os.umask(0o077);args.output.mkdir(mode=0o700);source=args.output/'isolated-restore';source.mkdir(mode=0o700)
  control=json.loads(args.control.read_text());opener=urllib.request.build_opener(NoRedirect())
@@ -93,8 +225,14 @@ def capture(args):
    for offset in range(0,obj['size'],16777216):
     length=min(16777216,obj['size']-offset);received=0
     with call('object',key=obj['key'],etag=obj['etag'],version=obj['version'],offset=offset,length=length) as response:
-     if response.headers.get('x-backup-version')!=obj['version'] or int(response.headers.get('x-backup-offset','-1'))!=offset:raise RuntimeError('Object version or range changed')
-     for block in iter(lambda:response.read(1048576),b''):output.write(block);received+=len(block)
+     if (response.headers.get('x-backup-version')!=obj['version'] or response.headers.get('x-backup-etag')!=obj['etag']
+         or int(response.headers.get('x-backup-offset','-1'))!=offset
+         or int(response.headers.get('Content-Length','-1'))!=length
+         or 'no-store' not in response.headers.get('Cache-Control','')):
+      raise RuntimeError('Object identity or range changed')
+     for block in iter(lambda:response.read(1048576),b''):
+      if received+len(block)>length:raise RuntimeError('Object byte range exceeded bound')
+      output.write(block);received+=len(block)
     if received!=length:raise RuntimeError('Incomplete object byte range')
   if file.stat().st_size!=obj['size']:raise RuntimeError('Object size mismatch')
   manifest.append({'metadata':obj,'file':str(file.relative_to(source)),'sha256':digest(file)})
@@ -103,6 +241,9 @@ def capture(args):
  snapshot=read('database');save('database.json',snapshot);print('Database snapshot captured',flush=True)
  if inventory()!=objects:raise RuntimeError('Inventory changed during capture')
  verification=restore_database(snapshot,source/'restored.sqlite')
+ custody=verify_original_custody(snapshot,manifest,source)
+ save('ORIGINAL-CUSTODY-VERIFICATION.json',custody)
+ verification.update(original_receipts_verified=custody['verified_originals'],original_bytes_verified=custody['verified_bytes'],historical_original_gaps=len(custody['historical_gaps']),live_capture_gaps=len(custody['live_capture_gaps']),full_original_coverage=custody['full_original_coverage'],second_cloud_replication_verified=False)
  by_key={o['metadata']['key']:o for o in manifest};references=[];missing=[];hash_mismatches=[]
  for table in snapshot['tables']:
   if table['name']!='media_assets':continue

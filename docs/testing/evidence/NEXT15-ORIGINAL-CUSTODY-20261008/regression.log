@@ -1,0 +1,460 @@
+TAP version 13
+# (node:716673) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: released initializer failure is reproduced through migration 0024 with the real audit statement
+ok 1 - released initializer failure is reproduced through migration 0024 with the real audit statement
+  ---
+  duration_ms: 209.913808
+  type: 'test'
+  ...
+# Subtest: canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+ok 2 - canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+  ---
+  duration_ms: 227.864125
+  type: 'test'
+  ...
+# Subtest: canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+ok 3 - canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+  ---
+  duration_ms: 120.394567
+  type: 'test'
+  ...
+# Subtest: audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+ok 4 - audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+  ---
+  duration_ms: 72.69494
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute the lifecycle against isolated SQLite with provider and secret fakes
+ok 5 - owner broadcast routes execute the lifecycle against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 123.579218
+  type: 'test'
+  ...
+# (node:716674) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: state, policy, URL, and prerecorded executor gates fail closed
+ok 6 - state, policy, URL, and prerecorded executor gates fail closed
+  ---
+  duration_ms: 1.557376
+  type: 'test'
+  ...
+# Subtest: social profile validation is exact and accepts the supplied Facebook profile
+ok 7 - social profile validation is exact and accepts the supplied Facebook profile
+  ---
+  duration_ms: 8.914493
+  type: 'test'
+  ...
+# Subtest: provisioning durably reports each provider id and rolls back without swallowing failures
+ok 8 - provisioning durably reports each provider id and rolls back without swallowing failures
+  ---
+  duration_ms: 1.167564
+  type: 'test'
+  ...
+# Subtest: start rollback includes the ambiguous failed target and stop verifies disabled state
+ok 9 - start rollback includes the ambiguous failed target and stop verifies disabled state
+  ---
+  duration_ms: 0.405042
+  type: 'test'
+  ...
+# Subtest: Cloudflare live-input evidence uses the documented list envelope and input resource
+ok 10 - Cloudflare live-input evidence uses the documented list envelope and input resource
+  ---
+  duration_ms: 48.043508
+  type: 'test'
+  ...
+# Subtest: full migration chain enforces tenant, secret ownership, immutable snapshots, and CAS locks
+ok 11 - full migration chain enforces tenant, secret ownership, immutable snapshots, and CAS locks
+  ---
+  duration_ms: 58.339807
+  type: 'test'
+  ...
+# Subtest: routes retain retry keys, hide secrets, serialize operations, and expose ingest only by confirmed owner POST
+ok 12 - routes retain retry keys, hide secrets, serialize operations, and expose ingest only by confirmed owner POST
+  ---
+  duration_ms: 1.074494
+  type: 'test'
+  ...
+# (node:716680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: original bytes are retained, ranged-rehashed and immutably receipted; replay does not create another object
+ok 13 - original bytes are retained, ranged-rehashed and immutably receipted; replay does not create another object
+  ---
+  duration_ms: 317.767348
+  type: 'test'
+  ...
+# Subtest: missing, unverified, changed, foreign-tenant, foreign-uploader and wrong destination receipts cannot reach a provider
+ok 14 - missing, unverified, changed, foreign-tenant, foreign-uploader and wrong destination receipts cannot reach a provider
+  ---
+  duration_ms: 155.846768
+  type: 'test'
+  ...
+# Subtest: incomplete and corrupt originals cannot become verified receipts
+ok 15 - incomplete and corrupt originals cannot become verified receipts
+  ---
+  duration_ms: 118.092887
+  type: 'test'
+  ...
+# Subtest: verification spans bounded range batches and validates actual full length
+ok 16 - verification spans bounded range batches and validates actual full length
+  ---
+  duration_ms: 212.263856
+  type: 'test'
+  ...
+# Subtest: oversized, truncated, late and concurrent archive part requests fail closed
+ok 17 - oversized, truncated, late and concurrent archive part requests fail closed
+  ---
+  duration_ms: 73.063651
+  type: 'test'
+  ...
+# Subtest: provider receives only a signed exact-original source and repeated acceptance creates one job
+ok 18 - provider receives only a signed exact-original source and repeated acceptance creates one job
+  ---
+  duration_ms: 78.709692
+  type: 'test'
+  ...
+# Subtest: ambiguous provider or R2 creation never causes automatic duplicate creation
+ok 19 - ambiguous provider or R2 creation never causes automatic duplicate creation
+  ---
+  duration_ms: 66.434626
+  type: 'test'
+  ...
+# Subtest: four provider plans preserve signed access, archive identity and North America plus early Asia priority
+ok 20 - four provider plans preserve signed access, archive identity and North America plus early Asia priority
+  ---
+  duration_ms: 110.062459
+  type: 'test'
+  ...
+# Subtest: original API cannot bypass existing channel or course editor scope and uploader ownership
+ok 21 - original API cannot bypass existing channel or course editor scope and uploader ownership
+  ---
+  duration_ms: 96.501418
+  type: 'test'
+  ...
+# Subtest: signed original source verifies domain-separated signature, range, and archive identity before bytes
+ok 22 - signed original source verifies domain-separated signature, range, and archive identity before bytes
+  ---
+  duration_ms: 76.827095
+  type: 'test'
+  ...
+# Subtest: real Brand create handler requires retained original and creates private legacy-compatible processing state
+ok 23 - real Brand create handler requires retained original and creates private legacy-compatible processing state
+  ---
+  duration_ms: 112.331757
+  type: 'test'
+  ...
+# Subtest: real Academy reservation binds independent original to exact course before the provider can copy it
+ok 24 - real Academy reservation binds independent original to exact course before the provider can copy it
+  ---
+  duration_ms: 109.875547
+  type: 'test'
+  ...
+# Subtest: owner inventory shows provider-only gaps without pretending Stream keys are original storage
+ok 25 - owner inventory shows provider-only gaps without pretending Stream keys are original storage
+  ---
+  duration_ms: 73.750553
+  type: 'test'
+  ...
+# Subtest: browser retention pipeline verifies bytes before success and resumes without uploading parts twice
+ok 26 - browser retention pipeline verifies bytes before success and resumes without uploading parts twice
+  ---
+  duration_ms: 149.395074
+  type: 'test'
+  ...
+# Subtest: browser retention cannot proceed on forged receipt, cancellation or expired session; expiry changes only its own retry key
+ok 27 - browser retention cannot proceed on forged receipt, cancellation or expired session; expiry changes only its own retry key
+  ---
+  duration_ms: 37.914271
+  type: 'test'
+  ...
+# Subtest: concurrent requests with the same original key allocate at most one multipart upload
+ok 28 - concurrent requests with the same original key allocate at most one multipart upload
+  ---
+  duration_ms: 90.744117
+  type: 'test'
+  ...
+# Subtest: Mux adapter plan preserves the exact retained input and signed policy without executing or exposing account identity
+ok 29 - Mux adapter plan preserves the exact retained input and signed policy without executing or exposing account identity
+  ---
+  duration_ms: 94.4343
+  type: 'test'
+  ...
+# Subtest: Stream response identity and signed policy must be verified before accepting a retained-original delivery
+ok 30 - Stream response identity and signed policy must be verified before accepting a retained-original delivery
+  ---
+  duration_ms: 399.784712
+  type: 'test'
+  ...
+# Subtest: browser abort or lost part acknowledgement resumes exact stored parts, then retained source supports a distinct encoding without reupload
+ok 31 - browser abort or lost part acknowledgement resumes exact stored parts, then retained source supports a distinct encoding without reupload
+  ---
+  duration_ms: 353.660011
+  type: 'test'
+  ...
+# Subtest: Brand processing never emits completed while its provider acknowledgement is pending
+ok 32 - Brand processing never emits completed while its provider acknowledgement is pending
+  ---
+  duration_ms: 44.349134
+  type: 'test'
+  ...
+# Subtest: private source restores exact original bytes and ranges with real HMAC validation after encoding is unavailable
+ok 33 - private source restores exact original bytes and ranges with real HMAC validation after encoding is unavailable
+  ---
+  duration_ms: 106.717645
+  type: 'test'
+  ...
+# Subtest: legacy archive inventory only reports verified coverage for the matching stored ETag and tenant metadata
+ok 34 - legacy archive inventory only reports verified coverage for the matching stored ETag and tenant metadata
+  ---
+  duration_ms: 70.704412
+  type: 'test'
+  ...
+# Subtest: heartbeat checks detect stale runs, failures and review stops without exposing job data
+ok 35 - heartbeat checks detect stale runs, failures and review stops without exposing job data
+  ---
+  duration_ms: 17.805436
+  type: 'test'
+  ...
+# Subtest: unreachable or malformed health is never reported healthy
+ok 36 - unreachable or malformed health is never reported healthy
+  ---
+  duration_ms: 0.715573
+  type: 'test'
+  ...
+# Subtest: intake reports the provider receipt rather than inferring readiness from a successful request
+ok 37 - intake reports the provider receipt rather than inferring readiness from a successful request
+  ---
+  duration_ms: 37.036958
+  type: 'test'
+  ...
+# (node:716687) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: missed webhooks recover real migrated R2 and direct uploads without publication
+ok 38 - missed webhooks recover real migrated R2 and direct uploads without publication
+  ---
+  duration_ms: 107.352888
+  type: 'test'
+  ...
+# Subtest: incomplete direct transfers stay incomplete, back off, and stop for review
+ok 39 - incomplete direct transfers stay incomplete, back off, and stop for review
+  ---
+  duration_ms: 71.409124
+  type: 'test'
+  ...
+# Subtest: concurrent passes use one durable lease and stale leases can be reclaimed
+ok 40 - concurrent passes use one durable lease and stale leases can be reclaimed
+  ---
+  duration_ms: 100.742103
+  type: 'test'
+  ...
+# Subtest: late provider response cannot mark a replacement attempt ready
+ok 41 - late provider response cannot mark a replacement attempt ready
+  ---
+  duration_ms: 64.860861
+  type: 'test'
+  ...
+# Subtest: identity and playback policy mismatches stop safely and redact provider exceptions
+ok 42 - identity and playback policy mismatches stop safely and redact provider exceptions
+  ---
+  duration_ms: 225.462506
+  type: 'test'
+  ...
+# Subtest: batch size is bounded and next pass advances to remaining jobs
+ok 43 - batch size is bounded and next pass advances to remaining jobs
+  ---
+  duration_ms: 55.518316
+  type: 'test'
+  ...
+# Subtest: aborted, unverified, unpublished-excluded and unsubmitted jobs are not checked
+ok 44 - aborted, unverified, unpublished-excluded and unsubmitted jobs are not checked
+  ---
+  duration_ms: 53.089487
+  type: 'test'
+  ...
+# Subtest: machine credential validation fails closed and runner never follows redirects or exposes payloads
+ok 45 - machine credential validation fails closed and runner never follows redirects or exposes payloads
+  ---
+  duration_ms: 29.808321
+  type: 'test'
+  ...
+# Subtest: withdrawal or cancellation during a provider read prevents all recovery writes
+ok 46 - withdrawal or cancellation during a provider read prevents all recovery writes
+  ---
+  duration_ms: 167.15258
+  type: 'test'
+  ...
+# Subtest: an interrupted pass leaves its heartbeat incomplete and releases its lease
+ok 47 - an interrupted pass leaves its heartbeat incomplete and releases its lease
+  ---
+  duration_ms: 63.953448
+  type: 'test'
+  ...
+# Subtest: machine and owner routes deny unauthorized work before touching jobs
+ok 48 - machine and owner routes deny unauthorized work before touching jobs
+  ---
+  duration_ms: 20.709297
+  type: 'test'
+  ...
+# Subtest: manual reconcile denies role/origin and ineligible jobs before provider reads
+ok 49 - manual reconcile denies role/origin and ineligible jobs before provider reads
+  ---
+  duration_ms: 75.144759
+  type: 'test'
+  ...
+# Subtest: manual reconcile provider failure is redacted and retry/replay stays private
+ok 50 - manual reconcile provider failure is redacted and retry/replay stays private
+  ---
+  duration_ms: 76.479343
+  type: 'test'
+  ...
+# Subtest: manual reconcile rejects provider identity and playback policy mismatches
+ok 51 - manual reconcile rejects provider identity and playback policy mismatches
+  ---
+  duration_ms: 242.478079
+  type: 'test'
+  ...
+# Subtest: manual reconcile cannot apply late results after replacement or withdrawal
+ok 52 - manual reconcile cannot apply late results after replacement or withdrawal
+  ---
+  duration_ms: 213.31861
+  type: 'test'
+  ...
+# Subtest: manual reconcile records provider errors without allowing delayed processing to clear them
+ok 53 - manual reconcile records provider errors without allowing delayed processing to clear them
+  ---
+  duration_ms: 49.934295
+  type: 'test'
+  ...
+# Subtest: known-attempt read or security failures preserve the complete retry receipt without allocating
+ok 54 - known-attempt read or security failures preserve the complete retry receipt without allocating
+  ---
+  duration_ms: 395.473726
+  type: 'test'
+  ...
+# Subtest: a later successful known-attempt read reconciles and replays without another encode
+ok 55 - a later successful known-attempt read reconciles and replays without another encode
+  ---
+  duration_ms: 124.348961
+  type: 'test'
+  ...
+# Subtest: owner retry rejects wrong UID, asset, attempt, creator and name before securing or allocating
+ok 56 - owner retry rejects wrong UID, asset, attempt, creator and name before securing or allocating
+  ---
+  duration_ms: 297.920044
+  type: 'test'
+  ...
+# Subtest: confirmed provider failure allocates one next attempt and later verifies signed private playback
+ok 57 - confirmed provider failure allocates one next attempt and later verifies signed private playback
+  ---
+  duration_ms: 58.356977
+  type: 'test'
+  ...
+# Subtest: concurrent retries claim only one new encode after verifying the same failed attempt
+ok 58 - concurrent retries claim only one new encode after verifying the same failed attempt
+  ---
+  duration_ms: 73.649273
+  type: 'test'
+  ...
+# Subtest: retry claim rechecks changed attempts, source identity, rights and withdrawal after provider reads
+ok 59 - retry claim rechecks changed attempts, source identity, rights and withdrawal after provider reads
+  ---
+  duration_ms: 324.717204
+  type: 'test'
+  ...
+# Subtest: older retry failure cleanup cannot overwrite a newer processing lease
+ok 60 - older retry failure cleanup cannot overwrite a newer processing lease
+  ---
+  duration_ms: 66.634147
+  type: 'test'
+  ...
+# Subtest: retry denies non-owner, cross-origin and rights-blocked requests before provider transport
+ok 61 - retry denies non-owner, cross-origin and rights-blocked requests before provider transport
+  ---
+  duration_ms: 53.880679
+  type: 'test'
+  ...
+# Subtest: accepted copy with lost confirmation is discovered exactly without another allocation
+ok 62 - accepted copy with lost confirmation is discovered exactly without another allocation
+  ---
+  duration_ms: 124.846592
+  type: 'test'
+  ...
+# Subtest: late discovery and copy results cannot rebind changed claims or withdrawn sources
+ok 63 - late discovery and copy results cannot rebind changed claims or withdrawn sources
+  ---
+  duration_ms: 1058.072592
+  type: 'test'
+  ...
+# Subtest: new-attempt playback and metadata writes share the atomic attachment guard
+ok 64 - new-attempt playback and metadata writes share the atomic attachment guard
+  ---
+  duration_ms: 65.496253
+  type: 'test'
+  ...
+# Subtest: new legacy R2 encoding refuses missing, changed or foreign original objects before claim or provider creation
+ok 65 - new legacy R2 encoding refuses missing, changed or foreign original objects before claim or provider creation
+  ---
+  duration_ms: 444.322278
+  type: 'test'
+  ...
+# Subtest: existing private encode reconciliation remains readable when original storage is temporarily unavailable
+ok 66 - existing private encode reconciliation remains readable when original storage is temporarily unavailable
+  ---
+  duration_ms: 70.809912
+  type: 'test'
+  ...
+# (node:716730) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: offline custody verifier rehashes exact captured source bytes and rejects missing, forged and corrupt evidence
+ok 67 - offline custody verifier rehashes exact captured source bytes and rejects missing, forged and corrupt evidence
+  ---
+  duration_ms: 763.29141
+  type: 'test'
+  ...
+# Subtest: actual read-only exporter, Python capture and encrypted restore preserve independent original custody
+ok 68 - actual read-only exporter, Python capture and encrypted restore preserve independent original custody
+  ---
+  duration_ms: 2027.852478
+  type: 'test'
+  ...
+# Subtest: object replacement during capture fails conditional identity and never produces a success receipt
+ok 69 - object replacement during capture fails conditional identity and never produces a success receipt
+  ---
+  duration_ms: 712.12295
+  type: 'test'
+  ...
+# Subtest: actual recovery capture rejects missing and cross-tenant originals without a success receipt
+ok 70 - actual recovery capture rejects missing and cross-tenant originals without a success receipt
+  ---
+  duration_ms: 1563.007804
+  type: 'test'
+  ...
+# (node:716738) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: TNGO backup is disabled, expiring and rejects browser or wrong credentials
+ok 71 - TNGO backup is disabled, expiring and rejects browser or wrong credentials
+  ---
+  duration_ms: 23.320056
+  type: 'test'
+  ...
+# Subtest: TNGO snapshot preserves wide-schema typed values and row identifiers
+ok 72 - TNGO snapshot preserves wide-schema typed values and row identifiers
+  ---
+  duration_ms: 30.728134
+  type: 'test'
+  ...
+# Subtest: TNGO runtime allowlist excludes platform values and object version changes fail
+ok 73 - TNGO runtime allowlist excludes platform values and object version changes fail
+  ---
+  duration_ms: 3.830564
+  type: 'test'
+  ...
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6106.013885
