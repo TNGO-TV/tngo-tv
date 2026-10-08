@@ -6,7 +6,15 @@
   "localD1Checks": 7,
   "types": "pass",
   "lint": "pass",
-  "canonical": "running",
+  "canonical": {
+    "types": "pass",
+    "lint": "pass",
+    "build": "pass",
+    "tests": 2870,
+    "pass": 2847,
+    "skip": 23,
+    "fail": 0
+  },
   "nativeProviderProof": false,
   "configurationChanged": false,
   "deployed": false
