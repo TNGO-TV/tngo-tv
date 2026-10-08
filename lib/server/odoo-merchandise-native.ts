@@ -1,4 +1,5 @@
 import {requireMerchandiseTestStripe,verifyMerchandiseStripePayment,type MerchandiseStripeRead} from "./merchandise-payment-proof";
+import {decodeOdooBinaryValue} from "./odoo-binary-value";
 import { CommerceError, assertMinorUnits } from "../domain/commerce-policy";
 import { MAX_MERCHANDISE_INVOICE_BYTES, type MerchandiseLine, type NativeMerchandiseQuote, type NativeMerchandiseCheckout, type NativeMerchandiseSettlement, type NativeMerchandiseDraft, type NativeMerchandiseCarrier, type NativeMerchandiseRate, type NativeDeliveryReceipt } from "../domain/merchandise";
 type Row=Record<string,unknown>;
@@ -195,8 +196,10 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   const paid=Boolean(payment&&posted.length&&posted.reduce((sum,row)=>sum+money(row.amount_total),0)===quote.totalMinor&&posted.every(row=>["paid","reversed"].includes(String(row.payment_state))));
   const credits=invoices.filter(row=>row.move_type==="out_refund"&&row.state==="posted");
   if(credits.some(row=>!posted.some(invoice=>id(invoice.id)===id(row.reversed_entry_id)))||credits.reduce((sum,row)=>sum+money(row.amount_total),0)!==refundedMinor)fail("NATIVE_REFUND_INVOICE_MISMATCH");
+  let disputed=false;
   if(payment){
-   await verifyMerchandiseStripePayment({read:transport.stripeRead,stripeAccountId:transport.stripeAccountId,stripeCustomerId:mapped.stripeCustomerId},{reference:String(payment.reference),providerReference:payment.provider_reference,totalMinor:quote.totalMinor,currency:"USD"},true,refunds.map(refund=>({providerReference:refund.provider_reference,amountMinor:money(-Number(refund.amount))})));
+   const proof=await verifyMerchandiseStripePayment({read:transport.stripeRead,stripeAccountId:transport.stripeAccountId,stripeCustomerId:mapped.stripeCustomerId},{reference:String(payment.reference),providerReference:payment.provider_reference,totalMinor:quote.totalMinor,currency:"USD"},true,refunds.map(refund=>({providerReference:refund.provider_reference,amountMinor:money(-Number(refund.amount))})));
+   disputed=proof.disputed;
    const identityFields=["company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","write_date"];
    const latest=await observedRead("payment.transaction",[id(payment.id)],identityFields);
    if(latest.length!==1||identityFields.some(field=>JSON.stringify(latest[0][field])!==JSON.stringify(payment[field])))fail("NATIVE_PAYMENT_SCOPE_CHANGED");
@@ -213,7 +216,7 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
    const fresh=observedRow.search?await search(observedRow.model,observedRow.selection,observedRow.fields):await read(observedRow.model,observedRow.selection as number[],observedRow.fields);
    if(snapshot(fresh)!==snapshot(observedRow.rows))fail("NATIVE_SETTLEMENT_SOURCE_CHANGED");
   }
-  return {nativeOrderId:quote.nativeOrderId,revision:revision(order.write_date),currency:"USD",grossMinor:quote.totalMinor,paid,refundedMinor,paymentTransactionId:payment?id(payment.id):null,invoiceIds:posted.map(row=>id(row.id)),creditNoteIds:credits.map(row=>id(row.id)),fulfilment};
+  return {nativeOrderId:quote.nativeOrderId,revision:revision(order.write_date),currency:"USD",grossMinor:quote.totalMinor,paid,disputed,refundedMinor,paymentTransactionId:payment?id(payment.id):null,invoiceIds:posted.map(row=>id(row.id)),creditNoteIds:credits.map(row=>id(row.id)),fulfilment};
  }
  async function invoiceDocument(account:string,quote:NativeMerchandiseQuote,kind:"invoice"|"credit",invoiceId:number){
   const mapped=await customer(account),before=await settlement(account,quote);
@@ -240,11 +243,10 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   const contents=await read("account.move",[invoiceId],[...invoiceFields,"invoice_pdf_report_file"]);
   const fingerprint=(row:Row,fields:string[])=>JSON.stringify(["id",...fields].map(field=>row[field]));
   if(contents.length!==1||fingerprint(contents[0],invoiceFields)!==fingerprint(invoice,invoiceFields))fail("NATIVE_INVOICE_DOCUMENT_CHANGED");
-  const encoded=contents[0].invoice_pdf_report_file;
-  if(typeof encoded!=="string"||!encoded||encoded.length>Math.ceil(MAX_MERCHANDISE_INVOICE_BYTES/3)*4||encoded.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded))fail("NATIVE_INVOICE_DOCUMENT_INVALID");
-  let decoded:string;try{decoded=atob(encoded);}catch{fail("NATIVE_INVOICE_DOCUMENT_INVALID");}
-  if(btoa(decoded)!==encoded||decoded.length!==attachment.file_size||!/^%PDF-(?:1\.[0-7]|2\.0)[\r\n]/.test(decoded)||!/[\r\n]%%EOF\s*$/.test(decoded.slice(-1024)))fail("NATIVE_INVOICE_DOCUMENT_INVALID");
-  const bytes=new Uint8Array(decoded.length);for(let index=0;index<decoded.length;index++)bytes[index]=decoded.charCodeAt(index);
+  const bytes=decodeOdooBinaryValue(contents[0].invoice_pdf_report_file,attachment.file_size,MAX_MERCHANDISE_INVOICE_BYTES);
+  if(!bytes)fail("NATIVE_INVOICE_DOCUMENT_INVALID");
+  const header=String.fromCharCode(...bytes.slice(0,16)),footer=String.fromCharCode(...bytes.slice(-1024));
+  if(!/^%PDF-(?:1\.[0-7]|2\.0)[\r\n]/.test(header)||!/[\r\n]%%EOF\s*$/.test(footer))fail("NATIVE_INVOICE_DOCUMENT_INVALID");
   // Odoo's checksum is SHA-1 of the original attachment bytes; it is a native
   // content-consistency check, not a signature or a PDF safety guarantee.
   const checksum=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1",bytes)),value=>value.toString(16).padStart(2,"0")).join("");

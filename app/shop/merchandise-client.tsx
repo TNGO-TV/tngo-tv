@@ -92,7 +92,7 @@ function MerchandiseCartWorkspace(){
  </>}
  <p><button disabled={state.busy||state.loading} onClick={state.reload}>Reload cart</button></p></main>;
 }
-const orderLabels:Record<string,string>={preparing:"Preparing order",outcome_unknown:"Order confirmation pending",quoted:"Review your order",checkout_pending:"Checkout confirmation pending",payment_pending:"Payment confirmation pending",paid:"Payment verified",partially_refunded:"Partially refunded",refunded:"Refunded",awaiting_delivery:"Choose delivery",rate_pending:"Delivery price pending",rate_ready:"Review delivery price",confirmation_pending:"Delivery confirmation pending"};
+const orderLabels:Record<string,string>={preparing:"Preparing order",outcome_unknown:"Order confirmation pending",quoted:"Review your order",checkout_pending:"Checkout confirmation pending",payment_pending:"Payment confirmation pending",paid:"Payment verified",disputed:"Payment disputed",partially_refunded:"Partially refunded",refunded:"Refunded",awaiting_delivery:"Choose delivery",rate_pending:"Delivery price pending",rate_ready:"Review delivery price",confirmation_pending:"Delivery confirmation pending"};
 function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  const [order,setOrder]=useState<Order|null>(null),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const [carriers,setCarriers]=useState<Array<{key:string;name:string}>>([]),[carrierKey,setCarrierKey]=useState(""),[rateSelectionKey,setRateSelectionKey]=useState(""),[deliveryReviewed,setDeliveryReviewed]=useState(false);
@@ -158,6 +158,7 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  {order.status==="quoted"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("checkout")}>Continue to test checkout</button></p>}
  {order.checkoutUrl&&<p><a href={order.checkoutUrl} rel="noreferrer">Open test checkout</a></p>}
  {(!order.delivery||order.delivery.state==="applied")&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("refresh")}>Refresh order status</button></p>}
+ {order.settlementStatus==="held"&&<p role="status">This payment is disputed. Settlement is on hold.</p>}
  {order.paymentVerified&&<><p>Payment and invoice verified. {order.invoices.count} invoice(s).</p><section aria-label="Invoice documents"><h2>Invoices and credit notes</h2><p>PDFs are supplied by the invoice issuer when available.</p><ul className="merchDocuments">{order.documents.map(document=><li key={document.key}><button disabled={busy||!order.deliveryConfigured} onClick={()=>download(document.key)}>Download {document.label} PDF</button></li>)}</ul></section>{order.refund&&order.refund.amountMinor>0&&<p>Verified refund: {money(order.refund.amountMinor)}</p>}<h2>Delivery</h2>{order.fulfilment.length?<ul>{order.fulfilment.map((item,index)=><li key={index}>{item.state}</li>)}</ul>:<p>Delivery has not been confirmed yet.</p>}</>}
  </>}
  </main>;

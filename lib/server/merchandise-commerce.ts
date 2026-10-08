@@ -57,7 +57,8 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   const quote=row.native_json?JSON.parse(row.native_json) as NativeMerchandiseQuote:null;
   const checkout=row.checkout_json?JSON.parse(row.checkout_json) as NativeMerchandiseCheckout:null;
   const settlement=row.settlement_json?JSON.parse(row.settlement_json) as NativeMerchandiseSettlement:null;
-  return {orderId:row.id,version:row.version,status:row.status,mode:"test" as const,deliveryConfigured:Boolean(gateway),
+  return {orderId:row.id,version:row.version,status:settlement?.paid&&settlement.disputed?"disputed":row.status,
+   settlementStatus:!settlement?.paid?"unverified" as const:settlement.disputed?"held" as const:settlement.refundedMinor===settlement.grossMinor?"refunded" as const:"unreleased" as const,mode:"test" as const,deliveryConfigured:Boolean(gateway),
    items:(JSON.parse(row.basket_json) as MerchandiseLine[]).map(item=>({title:item.title,quantity:item.quantity,unitPriceMinor:item.unitPriceMinor,currency:item.currency})),
    totals:quote?{subtotalMinor:quote.subtotalMinor,taxMinor:quote.taxMinor,shippingMinor:quote.shippingMinor,totalMinor:quote.totalMinor,currency:quote.currency}:null,
    checkoutUrl:checkout&&Date.parse(checkout.expiresAt)>Date.now()&&row.status==="payment_pending"?checkout.url:null,
@@ -73,7 +74,8 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
  }
  async function getOrder(account:string,id:string){
   const row=await readOrder(account,id),delivery=shipping.publicState(await shipping.read(account,id));
-  return {...project(row),...(delivery&&delivery.state!=="applied"?{totals:null}:{}),status:delivery&&delivery.state!=="applied"?delivery.state:row.status,delivery,accountScope:await merchandiseAccountScope(account)};
+  const projected=project(row);
+  return {...projected,...(delivery&&delivery.state!=="applied"?{totals:null}:{}),status:delivery&&delivery.state!=="applied"?delivery.state:projected.status,delivery,accountScope:await merchandiseAccountScope(account)};
  }
  async function transition(account:string,row:Order,status:string,fields:{native?:NativeMerchandiseQuote;checkout?:NativeMerchandiseCheckout;settlement?:NativeMerchandiseSettlement},token=crypto.randomUUID(),additional:D1PreparedStatement[]=[]){
   const now=new Date().toISOString(),next=row.version+1;

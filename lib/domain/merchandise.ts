@@ -11,7 +11,7 @@ export type NativeMerchandiseQuote = {
 };
 export type NativeMerchandiseCheckout = { transactionId:number; reference:string; url:string; expiresAt:string; providerId:number; mode:"test" };
 export type NativeMerchandiseSettlement = {
- nativeOrderId:number; revision:string; currency:"USD"; grossMinor:number; paid:boolean; refundedMinor:number;
+ nativeOrderId:number; revision:string; currency:"USD"; grossMinor:number; paid:boolean; disputed:boolean; refundedMinor:number;
  paymentTransactionId:number|null; invoiceIds:number[]; creditNoteIds:number[];
  fulfilment:Array<{id:number;state:"waiting"|"ready"|"done"|"cancelled"}>;
 };

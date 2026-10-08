@@ -112,3 +112,24 @@ test("invoice HTTP returns a private attachment and rejects anonymous, origin, q
  assert.equal(response.headers.get("content-security-policy"),"default-src 'none'; sandbox");assert.equal(response.headers.get("referrer-policy"),"no-referrer");
  assert.equal(Number(response.headers.get("content-length")),document.bytes.length);assert.deepEqual(Buffer.from(await response.arrayBuffer()),document.bytes);
 });
+
+test("the dedicated native invoice supports both Odoo20 Binary values and legacy base64",async t=>{
+ const {f,order,document,input}=await ready(t);
+ document.invoice.invoice_pdf_report_file.filename="../../ignored-name.pdf";
+ assert.deepEqual(Buffer.from((await f.service.invoiceDocument(account,order.orderId,input)).bytes),document.bytes);
+ document.invoice.invoice_pdf_report_file=document.invoice.invoice_pdf_report_file.content;
+ const legacy=await f.service.invoiceDocument(account,order.orderId,input);
+ assert.deepEqual(Buffer.from(legacy.bytes),document.bytes);assert.equal(legacy.filename,"tngo-test-invoice-1.pdf");
+});
+test("malformed native Binary envelopes fail without changing the receipt",async t=>{
+ for(const [name,mutate] of [
+  ["missing content",d=>delete d.invoice.invoice_pdf_report_file.content],
+  ["mismatched envelope size",d=>d.invoice.invoice_pdf_report_file.size++],
+  ["unexpected key",d=>d.invoice.invoice_pdf_report_file.url="https://foreign.fixture.test/"],
+  ["non-string filename",d=>d.invoice.invoice_pdf_report_file.filename=77],
+ ])await t.test(name,async t=>{
+  const {f,order,document,input}=await ready(t);mutate(document);
+  await assert.rejects(f.service.invoiceDocument(account,order.orderId,input),{code:"NATIVE_INVOICE_DOCUMENT_INVALID"});
+  assert.equal((await f.service.getOrder(account,order.orderId)).version,order.version);
+ });
+});

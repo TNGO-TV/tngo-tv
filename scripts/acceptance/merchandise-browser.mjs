@@ -191,6 +191,21 @@ try{
    await page.getByRole("alert").filter({hasText:"Invoice PDF download started."}).waitFor();
   }
  });
+ await scenario("A verified dispute is visible on mobile and desktop and clears only after fresh proof",async()=>{
+  f.stripe["/v1/charges/ch_merchFixture"].disputed=true;
+  await page.getByRole("button",{name:"Refresh order status"}).click();
+  await page.getByRole("heading",{name:"Payment disputed",exact:true}).waitFor();
+  await page.getByRole("status").filter({hasText:"Settlement is on hold."}).waitFor();
+  for(const width of [1440,390]){
+   await page.setViewportSize({width,height:1000});
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+   await page.screenshot({path:resolve(evidence,"merchandise-disputed-"+width+".png"),fullPage:true});
+  }
+  f.stripe["/v1/charges/ch_merchFixture"].disputed=false;
+  await page.getByRole("button",{name:"Refresh order status"}).click();
+  await page.getByRole("heading",{name:"Partially refunded",exact:true}).waitFor();
+  assert.equal(await page.getByText("This payment is disputed. Settlement is on hold.",{exact:true}).count(),0);
+ });
  await scenario("Missing native PDF and switched-account invoice requests never download another document",async()=>{
   const before=downloads.length,stored=f.records["account.move"][0].invoice_pdf_report_id;
   f.records["account.move"][0].invoice_pdf_report_id=false;

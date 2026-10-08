@@ -38,13 +38,15 @@ export async function verifyMerchandiseStripePayment(context:Context,payment:Pay
   ||intent.amount!==payment.totalMinor||intent.description!==payment.reference
   ||!["requires_payment_method","requires_confirmation","requires_action","processing","requires_capture","succeeded"].includes(String(intent.status))
   ||!Number.isSafeInteger(intent.amount_received)||Number(intent.amount_received)<0||Number(intent.amount_received)>payment.totalMinor)fail("MERCHANDISE_STRIPE_PAYMENT_UNVERIFIED");
+ let disputed=false;
  if(settled){
   const chargeId=identity(intent.latest_charge,"ch");
   if(intent.status!=="succeeded"||intent.amount_received!==payment.totalMinor)fail("MERCHANDISE_STRIPE_PAYMENT_UNVERIFIED");
   const charge=await observe("/v1/charges/"+chargeId,["id","object","livemode","customer","payment_intent","currency","amount","paid","captured","status","amount_refunded","disputed"]);
   if(charge.id!==chargeId||charge.object!=="charge"||charge.livemode!==false||charge.customer!==customer||charge.payment_intent!==intentId
    ||charge.currency!==payment.currency.toLowerCase()||charge.amount!==payment.totalMinor||charge.paid!==true||charge.captured!==true||charge.status!=="succeeded"
-   ||charge.disputed!==false||!Number.isSafeInteger(charge.amount_refunded)||Number(charge.amount_refunded)<0||Number(charge.amount_refunded)>payment.totalMinor)fail("MERCHANDISE_STRIPE_PAYMENT_UNVERIFIED");
+   ||typeof charge.disputed!=="boolean"||!Number.isSafeInteger(charge.amount_refunded)||Number(charge.amount_refunded)<0||Number(charge.amount_refunded)>payment.totalMinor)fail("MERCHANDISE_STRIPE_PAYMENT_UNVERIFIED");
+  disputed=charge.disputed as boolean;
   let refunded=0;const seen=new Set<string>();
   for(const refund of refunds){
    const refundId=identity(refund.providerReference,"re");
@@ -63,4 +65,5 @@ export async function verifyMerchandiseStripePayment(context:Context,payment:Pay
   if(JSON.stringify(Object.fromEntries(observed.keys.map(key=>[key,again[key]])))!==JSON.stringify(observed.value))fail("MERCHANDISE_PROVIDER_PROOF_CHANGED");
  }
  await requireMerchandiseTestStripe(context);
+ return {disputed};
 }

@@ -62,7 +62,8 @@ export async function merchandiseFixture(t){
   },
  };
  const proof=await load("lib/server/merchandise-payment-proof.ts",policy);
- const native=await load("lib/server/odoo-merchandise-native.ts",{...policy,...domain,...proof});
+ const binary=await load("lib/server/odoo-binary-value.ts");
+ const native=await load("lib/server/odoo-merchandise-native.ts",{...policy,...domain,...proof,...binary});
  const gateway=native.createOdooMerchandiseGateway(transport);
  const shipping=await load("lib/server/merchandise-shipping.ts",{...policy,...domain,...crypto});
  const api=await load("lib/server/merchandise-commerce.ts",{...policy,...domain,...crypto,...shipping,resolveMerchandiseLines:resolve});
@@ -96,7 +97,7 @@ export async function merchandiseFixture(t){
   const bytes=Buffer.from("%PDF-1.7\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
   const attachment={id:invoiceId+500,company_id:1,res_model:"account.move",res_id:invoiceId,type:"binary",url:false,public:false,mimetype:"application/pdf",file_size:bytes.length,checksum:createHash("sha1").update(bytes).digest("hex"),write_date:"2026-10-08 00:01:00"};
   records["ir.attachment"].push(attachment);
-  Object.assign(invoice,{invoice_pdf_report_id:attachment.id,invoice_pdf_report_file:bytes.toString("base64"),write_date:"2026-10-08 00:01:00"});
+  Object.assign(invoice,{invoice_pdf_report_id:attachment.id,invoice_pdf_report_file:{content:bytes.toString("base64"),size:bytes.length},write_date:"2026-10-08 00:01:00"});
   return {invoice,attachment,bytes};
  }
  return {...f,policy,domain,native,proof,stripe,stripeCalls,api,service,gateway,transport,records,calls,control,source,basket,save,prepare,paid,refund,attachInvoice,setSource:v=>current=v};

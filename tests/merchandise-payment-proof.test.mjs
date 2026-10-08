@@ -40,7 +40,7 @@ for(const [name,mutate] of [
 });
 for(const [name,mutate] of [
  ["live charge",f=>f.stripe["/v1/charges/ch_merchFixture"].livemode=true],
- ["disputed charge",f=>f.stripe["/v1/charges/ch_merchFixture"].disputed=true],
+ ["missing dispute flag",f=>delete f.stripe["/v1/charges/ch_merchFixture"].disputed],
  ["uncaptured charge",f=>f.stripe["/v1/charges/ch_merchFixture"].captured=false],
  ["foreign charge customer",f=>f.stripe["/v1/charges/ch_merchFixture"].customer="cus_foreign"],
  ["another PaymentIntent",f=>f.stripe["/v1/charges/ch_merchFixture"].payment_intent="pi_other"],
