@@ -162,6 +162,10 @@ function roleCanSubmit(role: ChannelRole) {
   return role === "owner" || role === "brand_admin";
 }
 
+class CourseStudioRequestError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
 async function api(path: string, init?: RequestInit) {
   const response = await fetch(path, {
     ...init,
@@ -169,7 +173,7 @@ async function api(path: string, init?: RequestInit) {
     headers: { accept: "application/json", "content-type": "application/json", ...(init?.headers ?? {}) },
   });
   const payload = await response.json().catch(() => null) as { message?: string; error?: { message?: string } } | null;
-  if (!response.ok) throw new Error(payload?.error?.message || payload?.message || "Course Studio could not complete that action.");
+  if (!response.ok) throw new CourseStudioRequestError(payload?.error?.message || payload?.message || "Course Studio could not complete that action.", response.status);
   return payload;
 }
 
@@ -181,22 +185,44 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState("");
   const [notice, setNotice] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [stale, setStale] = useState(false);
   const [error, setError] = useState("");
   const retryKeys = useRef(new Map<string, { fingerprint: string; value: string }>());
+
+  const clearPrivateWorkspace = useCallback(() => {
+    setData(emptyPayload);setSelectedCourseId("");setNotice("");setStale(false);
+    retryKeys.current.clear();
+  }, []);
 
   const load = useCallback(async () => {
     try {
       const response = await fetch("/api/academy-studio/session", { cache: "no-store", headers: { accept: "application/json" } });
-      if (!response.ok) throw new Error("Course Studio is not available to this account.");
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) clearPrivateWorkspace();
+        throw new CourseStudioRequestError(response.status === 401 || response.status === 403
+          ? "Course Studio is not available to this account."
+          : "Course Studio is temporarily unavailable. Your unsaved fields are still here. Try refreshing again.", response.status);
+      }
       const payload = await response.json() as Payload;
       setData(payload);
-      setSelectedCourseId((current) => current || payload.courses[0]?.id || "");
+      setSelectedCourseId((current) => payload.courses.some(course => course.id === current) ? current : payload.courses[0]?.id || "");
+      setError("");setStale(false);
+      return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Course Studio could not load.");
+      return false;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [clearPrivateWorkspace]);
+
+  const refreshWorkspace = async () => {
+    if (working || refreshing) return;
+    setRefreshing(true);
+    try { if (await load()) setNotice("Saved workspace refreshed. Your unsaved course fields are retained; compare them with the saved brief before saving."); }
+    finally { setRefreshing(false); }
+  };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -207,6 +233,8 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
   const lessons = data.lessons.filter((lesson) => lesson.courseId === selectedCourseId);
 
   const perform = async (key: string, path: string, body: Record<string, unknown>, success: string, method = "POST") => {
+    if (working || refreshing) return false;
+    if (stale) { setError("This workspace changed. Refresh the workspace and compare the saved brief before saving again.");return false; }
     setWorking(key); setError(""); setNotice("");
     const fingerprint = JSON.stringify({ path, method, body });
     const priorKey = retryKeys.current.get(key);
@@ -221,6 +249,10 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
       await load();
       return true;
     } catch (reason) {
+      if (reason instanceof CourseStudioRequestError) {
+        if (reason.status === 401 || reason.status === 403) clearPrivateWorkspace();
+        else if (reason.status === 409) setStale(true);
+      }
       setError(reason instanceof Error ? reason.message : "The action could not be completed.");
       return false;
     } finally { setWorking(""); }
@@ -250,16 +282,17 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
           <div><p>TNGO ACADEMY · PRIVATE WORKSPACE</p><h1>{areas.find(([id]) => id === area)?.[1]}</h1></div>
           <div><span>{data.isOwner ? "TNGO owner" : human(data.role)}</span><b>{data.actor}</b><a href="/academy">View Academy ↗</a></div>
         </header>
+        <div className="csForm"><button type="button" disabled={Boolean(working) || refreshing} onClick={() => void refreshWorkspace()}>{refreshing ? "Refreshing workspace..." : "Refresh workspace"}</button></div>
         {error && <div className="csAlert error" role="alert"><b>Action required</b><span>{error}</span></div>}
         {notice && <div className="csAlert success" role="status"><b>Saved</b><span>{notice}</span></div>}
         {initialCourseId && selectedCourseId === initialCourseId && !selected && <p className="csAlert error" role="alert">The requested course is not available in this workspace. Choose a course you can access.</p>}
 
         {area === "overview" && <Overview data={data} setArea={setArea} />}
-        {area === "courses" && <Courses data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} initialTemplateId={initialTemplateId} />}
+        {area === "courses" && <Courses key={data.actor} data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} initialTemplateId={initialTemplateId} />}
         {area === "courses" && data.isOwner && selected && <CourseOdooPanel key={`${data.actor}:${selected.id}`} courseId={selected.id} ownerIdentity={data.actor} />}
         {area === "curriculum" && <Curriculum courses={data.courses} selected={selected} setSelected={setSelectedCourseId} modules={modules} lessons={lessons} perform={perform} working={working} />}
-        {area === "uploads" && (selected ? <div key={selected.id}><CourseCoverPanel course={selected} onChanged={load} /><CourseMediaPanel key={selected.id} course={selected} lessons={lessons} isOwner={data.isOwner} onChanged={load} /></div> : <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />)}
-        {area === "pricing" && <><div className="csSelectRow"><label>Course<select value={selectedCourseId} onChange={event=>setSelectedCourseId(event.target.value)}><option value="">Choose a course</option>{data.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label></div>{selected ? <CoursePricingPanel key={`${selected.id}-${selected.version}`} course={selected} onChanged={load}/> : <p>Select a course to manage its pricing.</p>}</>}
+        {area === "uploads" && (selected ? <div key={selected.id}><CourseCoverPanel course={selected} onChanged={async () => { await load(); }} /><CourseMediaPanel key={selected.id} course={selected} lessons={lessons} isOwner={data.isOwner} onChanged={async () => { await load(); }} /></div> : <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />)}
+        {area === "pricing" && <><div className="csSelectRow"><label>Course<select value={selectedCourseId} onChange={event=>setSelectedCourseId(event.target.value)}><option value="">Choose a course</option>{data.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label></div>{selected ? <CoursePricingPanel key={`${selected.id}-${selected.version}`} course={selected} onChanged={async () => { await load(); }}/> : <p>Select a course to manage its pricing.</p>}</>}
         {area === "review" && <Review selected={selected} modules={modules} lessons={lessons} isOwner={data.isOwner} commerce={data.commerce} perform={perform} working={working} />}
         {area === "instructors" && <Instructors data={data} perform={perform} working={working} />}
         {area === "marketing" && <Marketing data={data} perform={perform} working={working} />}
@@ -333,6 +366,7 @@ function Courses({ data, selected, setSelected, perform, working, initialTemplat
         <label>Price<input name="price" type="number" min="0" step="0.01" placeholder="0.00" /></label><label>Currency<input name="currency" defaultValue="USD" pattern="USD" maxLength={3} readOnly /></label>
       </div><button disabled={working === "create-course"}>{working === "create-course" ? "Creating…" : "Create private course studio"}</button></form>}
       {selected && <form key={selected.id} className="csPanel csForm csEditor" onSubmit={save}><header><div><p>COURSE BRIEF</p><h2>{selected.title}</h2></div><i className={`csPill ${selected.status}`}>{human(selected.status)}</i></header>
+        <details><summary>Compare with saved course brief (version {selected.version})</summary><h3>{selected.title}</h3><p>{selected.shortDescription}</p><p>{selected.description}</p><ul>{selected.outcomes.map((outcome, index) => <li key={index}>{outcome}</li>)}</ul><p>{selected.audience}</p><p>{selected.prerequisites}</p><p>{selected.essentials}</p><p>{selected.recommendedTools}</p></details>
         {selected.status !== "draft" && <p className="csLocked">This reviewed version is locked. Request changes before editing it.</p>}
         <fieldset disabled={!canEdit || selected.status !== "draft"}><div className="csFormGrid">
           <label className="wide">Title<input name="title" defaultValue={selected.title} required maxLength={140} /></label>

@@ -55,6 +55,9 @@ export default function BrandPublicProfile({ channelSlug, canEdit, isOwner, offi
       setProfile(value); setDraft(value.draft); setBusy("");
     }).catch(reason => {
       if (controller.signal.aborted) return;
+      if (reason && typeof reason === "object" && "status" in reason && (reason.status === 401 || reason.status === 403)) {
+        setProfile(null);setDraft(blankDraft);setDisclosure("");setReviewed(false);setWithdrawConfirmed(false);setNotice("");setStale(false);
+      }
       setError(reason instanceof Error ? reason.message : "The public profile could not be loaded."); setBusy("");
     });
     return () => controller.abort();
@@ -79,7 +82,10 @@ export default function BrandPublicProfile({ channelSlug, canEdit, isOwner, offi
     change({ ...draft, recipients: draft.recipients.map((item, i) => i === index ? { ...item, [field]: value } : item) });
   }
   function failed(reason: unknown) {
-    if (reason && typeof reason === "object" && "status" in reason && reason.status === 409) {
+    if (reason && typeof reason === "object" && "status" in reason && (reason.status === 401 || reason.status === 403)) {
+      setProfile(null);setDraft(blankDraft);setDisclosure("");setReviewed(false);setWithdrawConfirmed(false);setNotice("");setStale(false);
+      setError(reason instanceof Error ? reason.message : "Your access changed. Sign in or refresh this profile to continue.");
+    } else if (reason && typeof reason === "object" && "status" in reason && reason.status === 409) {
       setStale(true);
       setError("The saved profile changed. Refresh the saved version below, compare it with your retained draft, then save again.");
     } else setError(reason instanceof Error ? reason.message : "The request failed. Your draft remains in this form.");
@@ -121,7 +127,7 @@ export default function BrandPublicProfile({ channelSlug, canEdit, isOwner, offi
   }
 
   return <section className="bsPanel bsPlanComposer bsForm" aria-labelledby="brand-public-profile-heading">
-    <div className="bsPanelHead"><div><p>PUBLIC CHANNEL PROFILE</p><h2 id="brand-public-profile-heading">{isBusiness ? "Prepare the business’s public details" : isCreator ? "Prepare the creator’s public details" : "Prepare the brand’s public details"}</h2></div><span>{profile ? `${profile.status} · version ${profile.version}` : "Loading profile"}</span></div>
+    <div className="bsPanelHead"><div><p>PUBLIC CHANNEL PROFILE</p><h2 id="brand-public-profile-heading">{isBusiness ? "Prepare the business’s public details" : isCreator ? "Prepare the creator’s public details" : "Prepare the brand’s public details"}</h2></div><span>{profile ? `${profile.status} · version ${profile.version}` : busy ? "Loading profile" : "Profile unavailable"}</span></div>
     <p>{isIndependent ? "Save your introduction, public links and updates for owner review. Identity verification and approved artwork are required before publication." : "Save a description and official contact routes for owner review. Recipient email addresses stay inside Operations."}</p>
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
