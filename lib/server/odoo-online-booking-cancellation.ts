@@ -23,7 +23,7 @@ function descriptor(value:OnlineBookingCancellationDescriptor){
 export function createOdooOnlineBookingCancellation(options:{
  rpc:OnlineBookingCancellationRpc;descriptor:OnlineBookingCancellationDescriptor;
  source:{get(eventId:number):Promise<NativeBookingObservation|null>};
-}):NativeBookingExecutor{
+}):NativeBookingExecutor & {readonly supportedKinds:readonly ["cancel"]}{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const fixed=descriptor(options.descriptor),{rpc,source}=options;
  if(typeof rpc!=="function"||typeof source?.get!=="function")fail("NATIVE_BOOKING_ACTION_NOT_CONFIGURED");
@@ -82,6 +82,7 @@ export function createOdooOnlineBookingCancellation(options:{
   return result;
  }
  return {
+  supportedKinds:["cancel"],
   async lookup(input,sha){
    const request=await capture(input,sha),proof=await evidence(),found=await receipt(request,sha);
    if(await evidence()!==proof)fail("NATIVE_BOOKING_ACTION_CHANGED");
