@@ -1,0 +1,13 @@
+# Merchandise accounting verification UI — 8 October 2026
+
+This continuation of f5c40f3d adds the explicit **Verify accounting** button after an applied credit. It submits only action `finalize`, the selected account user ID, credit operation ID and current credit version to the existing merchandise credits endpoint. It does not require or invent a parent refund version and does not automatically finalize or retry.
+
+The completed credit phase is `accounting_verified`, with unchanged credit version and a retained draft snapshot. The client validates the completed accounting projection (verified flag, positive order version, refunded/partially-refunded status, bounded positive refunded minor amount, USD/test mode, boolean hold). All valid provider outcomes are accepted for completed credits. Pending observations or a non-succeeded provider outcome require a held projection. The retained snapshot still passes the existing shape and SHA256 validation.
+
+The result shows order status/version, total refunded, current provider outcome and hold. A verified receipt does not imply the current provider/settlement hold is cleared. Completion clears the old loaded refund projection rather than showing an obsolete parent version; the explicit saved-refund-status control retains its application ID. Saved credit GET recovers the identical completed state without another mutation. The client rejects a regression from completed back to applied even when the credit version is unchanged.
+
+The existing abort/stale-response, target/session clearing, timeout, uncertain-result hold and explicit GET recovery mechanisms cover the new action. No completed-state finalize/advance button is offered. No shared files, HTTP/runtime composition, deployment or provider state changed.
+
+Two focused contract tests were added for completed responses, unchanged-version transition/recovery, malformed accounting, identity/version/phase regression, current provider outcomes and observation holds. **These additions have not been executed.** Command/Coordinator reserved the test slot and instructed zero test/build/browser load. Source was reviewed and `git diff --check` passed before the final freeze instruction. The earlier 4 unit / 10 browser passes apply only to f5c40f3d and must not be represented as finalization acceptance.
+
+Next validation after slot release: focused contract tests, focused lint/type checking, and actual React + composed API/SQLite finalization browser coverage, including lost finalize acknowledgement recovered by GET, current held projection and no repeated native effects. Command owns API integration and resource scheduling.

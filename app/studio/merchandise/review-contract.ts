@@ -1,5 +1,6 @@
 export type Refund = { operationId: string; orderId: string; version: number; phase: "reviewed" | "native_claimed" | "provider_observed" | "accounting_verified"; providerStatus: string | null; pending: boolean; mode: "test" };
-export type Credit = { creditOperationId: string; refundOperationId: string; orderId: string; version: number; phase: "request_retained" | "draft_claimed" | "review_approved" | "applied"; providerStatus: string; pending: boolean; requiresDraftReview: boolean; mode: "test"; draftReview?: { snapshotSha256: string; snapshot: Snapshot } };
+export type Accounting = { accountingVerified: true; orderVersion: number; status: "refunded" | "partially_refunded"; refundedMinor: number; currency: "USD"; held: boolean; mode: "test" };
+export type Credit = { creditOperationId: string; refundOperationId: string; orderId: string; version: number; phase: "request_retained" | "draft_claimed" | "review_approved" | "applied" | "accounting_verified"; accounting?: Accounting; providerStatus: string; pending: boolean; requiresDraftReview: boolean; mode: "test"; draftReview?: { snapshotSha256: string; snapshot: Snapshot } };
 export type InvoiceLine = { lineKey: string; description: string; quantity: number; unitPriceMinor: number; discountPercent: number; subtotalMinor: number; taxMinor: number; totalMinor: number };
 export type Preview = { refundOperationId: string; refundVersion: number; preview: { sourceFingerprint: string; currency: "USD"; refundAmountMinor: number; invoice: { number: string; date: string; totalMinor: number }; lines: InvoiceLine[]; requiresAllocationReview: true; requiresDraftReview: true } };
 export type SnapshotLine = [number, number | null, number, string, number, number, number, number[], number[], number, number];
@@ -32,8 +33,13 @@ export function snapshotResponse(v: unknown): Snapshot | null {
  if (new Set(v[13].map(r => r[0])).size !== v[13].length || new Set(v[14].map(r => r[0])).size !== v[14].length || v[14].reduce((n,r) => n + r[5],0) !== 0) return null;
  return v as Snapshot;
 }
-export function creditResponse(value: unknown): Credit | null {
- if (!object(value) || typeof value.creditOperationId !== "string" || !appId(value.creditOperationId,"credit") || typeof value.refundOperationId !== "string" || !appId(value.refundOperationId,"refund") || typeof value.orderId !== "string" || !appId(value.orderId,"order") || !positive(value.version) || !["request_retained","draft_claimed","review_approved","applied"].includes(String(value.phase)) || value.providerStatus !== "succeeded" || typeof value.pending !== "boolean" || value.mode !== "test" || value.requiresDraftReview !== (value.phase === "draft_claimed")) return null;
+export function creditResponse(value: unknown, previous?: Credit | null): Credit | null {
+ if (!object(value) || typeof value.creditOperationId !== "string" || !appId(value.creditOperationId,"credit") || typeof value.refundOperationId !== "string" || !appId(value.refundOperationId,"refund") || typeof value.orderId !== "string" || !appId(value.orderId,"order") || !positive(value.version) || !["request_retained","draft_claimed","review_approved","applied","accounting_verified"].includes(String(value.phase)) || !(value.phase === "accounting_verified" ? ["pending","requires_action","succeeded","failed","canceled"].includes(String(value.providerStatus)) : value.providerStatus === "succeeded") || typeof value.pending !== "boolean" || value.mode !== "test" || value.requiresDraftReview !== (value.phase === "draft_claimed")) return null;
+ if (previous && (value.creditOperationId !== previous.creditOperationId || value.refundOperationId !== previous.refundOperationId || value.orderId !== previous.orderId || Number(value.version) < previous.version || previous.phase === "accounting_verified" && value.phase !== "accounting_verified")) return null;
+ if (value.phase === "accounting_verified") {
+  const a = value.accounting;
+  if (!object(a) || a.accountingVerified !== true || !positive(a.orderVersion) || !["refunded","partially_refunded"].includes(String(a.status)) || !positive(a.refundedMinor) || !minor(a.refundedMinor) || a.currency !== "USD" || typeof a.held !== "boolean" || a.mode !== "test" || (value.pending || value.providerStatus !== "succeeded") && !a.held) return null;
+ } else if (value.accounting !== undefined) return null;
  if (value.phase === "request_retained" && value.draftReview !== undefined) return null;
  if (value.phase !== "request_retained" && (!object(value.draftReview) || !hash(value.draftReview.snapshotSha256) || !snapshotResponse(value.draftReview.snapshot))) return null;
  return value as Credit;
