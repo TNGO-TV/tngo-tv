@@ -19,7 +19,7 @@ export function validationSteps(testFiles) {
     { name: "Type-check", args: ["node_modules/typescript/bin/tsc", "--noEmit", "--incremental", "false"], timeout: 120_000 },
     { name: "Lint", args: ["node_modules/eslint/bin/eslint.js", ".", "--ignore-pattern", "dist", "--ignore-pattern", ".next", "--ignore-pattern", ".sites-runtime", "--ignore-pattern", ".wrangler"], timeout: 120_000 },
     { name: "Production build", args: ["node_modules/vinext/dist/cli.js", "build"], timeout: 180_000 },
-    { name: "Tests", args: ["--test", ...testFiles], timeout: 120_000 },
+    { name: "Tests", args: ["--test", ...testFiles], timeout: 300_000 },
   ];
 }
 

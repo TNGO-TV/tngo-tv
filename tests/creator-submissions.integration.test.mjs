@@ -211,6 +211,7 @@ test('actual creator member uploads private media, creates a draft and completes
   const uid='99999999999999999999999999999999';
   const uploadRoute=await load('app/api/brand-studio/channels/[slug]/stream-uploads/route.ts',{
     ...f.deps,...await load('lib/domain/media-intake.ts'),
+    STREAM_ALLOWED_ORIGINS:(await load("lib/server/cloudflare-stream.ts")).STREAM_ALLOWED_ORIGINS,
     assertStreamProviderConfigured(){},
     async requireOriginalReceipt(id,scope){assert.equal(id,'original_fixture');assert.equal(scope.id,f.channel.id);assert.equal(scope.actor,'brand_admin@fixture.test');return {original_id:id,checksum:'a'.repeat(64),checksum_algorithm:'sha256_part_manifest_v1'};},
     async submitOriginalToStream({assetId,originalId}){assert.equal(originalId,'original_fixture');provisioned++;return {uid,assetId};},
