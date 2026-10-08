@@ -1,0 +1,639 @@
+TAP version 13
+# (node:1147860) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual owner and sponsor routes reject signed-out or sponsor-as-owner identities without queue creation
+ok 1 - actual owner and sponsor routes reject signed-out or sponsor-as-owner identities without queue creation
+  ---
+  duration_ms: 1470.414362
+  type: 'test'
+  ...
+# Subtest: actual owner HTTP rejects browser-controlled bridge scope and cross-origin writes
+ok 2 - actual owner HTTP rejects browser-controlled bridge scope and cross-origin writes
+  ---
+  duration_ms: 681.074376
+  type: 'test'
+  ...
+# Subtest: actual queued owner route resumes same pending request after native outage without fake completion
+ok 3 - actual queued owner route resumes same pending request after native outage without fake completion
+  ---
+  duration_ms: 1164.945662
+  type: 'test'
+  ...
+# Subtest: same-version creative substitution after actual queue cannot reach native reads
+ok 4 - same-version creative substitution after actual queue cannot reach native reads
+  ---
+  duration_ms: 868.900255
+  type: 'test'
+  ...
+# Subtest: missing publication release proof after queue rejects without provider or accounting effects
+ok 5 - missing publication release proof after queue rejects without provider or accounting effects
+  ---
+  duration_ms: 765.705135
+  type: 'test'
+  ...
+# Subtest: owner revocation at queued actual HTTP mutation boundary leaves no paired request
+ok 6 - owner revocation at queued actual HTTP mutation boundary leaves no paired request
+  ---
+  duration_ms: 436.752076
+  type: 'test'
+  ...
+# Subtest: missing completed observation receipt cannot be acknowledged or republish the creative
+ok 7 - missing completed observation receipt cannot be acknowledged or republish the creative
+  ---
+  duration_ms: 486.535635
+  type: 'test'
+  ...
+# (node:1147861) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: dedicated commerce capability rejects catalog, CRM, browser and malformed credentials before database access
+ok 8 - dedicated commerce capability rejects catalog, CRM, browser and malformed credentials before database access
+  ---
+  duration_ms: 173.907251
+  type: 'test'
+  ...
+# Subtest: unconfigured or reused bridge capability fails closed without creating a credential
+ok 9 - unconfigured or reused bridge capability fails closed without creating a credential
+  ---
+  duration_ms: 478.391247
+  type: 'test'
+  ...
+# Subtest: browser origins, query authority and content encoding never reach the service
+ok 10 - browser origins, query authority and content encoding never reach the service
+  ---
+  duration_ms: 82.487991
+  type: 'test'
+  ...
+# Subtest: declared and streamed body limits, invalid JSON and media types fail before database access
+ok 11 - declared and streamed body limits, invalid JSON and media types fail before database access
+  ---
+  duration_ms: 131.283987
+  type: 'test'
+  ...
+# Subtest: authorized fixed route dispatches to the primary-session service and returns private receipt
+ok 12 - authorized fixed route dispatches to the primary-session service and returns private receipt
+  ---
+  duration_ms: 68.292702
+  type: 'test'
+  ...
+# Subtest: contract errors preserve recoverable status and unexpected diagnostics never escape
+ok 13 - contract errors preserve recoverable status and unexpected diagnostics never escape
+  ---
+  duration_ms: 70.319289
+  type: 'test'
+  ...
+# (node:1147862) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual owner HTTP queues then VPS native reads/Worker proof commit exact accounting receipt
+ok 14 - actual owner HTTP queues then VPS native reads/Worker proof commit exact accounting receipt
+  ---
+  duration_ms: 1176.284701
+  type: 'test'
+  ...
+# Subtest: duplicate concurrent owner requests share pending job; completed unchanged reconciliation can run again
+ok 15 - duplicate concurrent owner requests share pending job; completed unchanged reconciliation can run again
+  ---
+  duration_ms: 531.023056
+  type: 'test'
+  ...
+# Subtest: refund/dispute/cleared/reopened states retain exact proof and 18 percent conservation
+ok 16 - refund/dispute/cleared/reopened states retain exact proof and 18 percent conservation
+  ---
+  duration_ms: 786.910527
+  type: 'test'
+  ...
+# Subtest: pending order requires no provider calls and no fake collected revenue
+ok 17 - pending order requires no provider calls and no fake collected revenue
+  ---
+  duration_ms: 761.856401
+  type: 'test'
+  ...
+# Subtest: lost observe acknowledgement retries durable envelope without native reread or a second ledger event
+ok 18 - lost observe acknowledgement retries durable envelope without native reread or a second ledger event
+  ---
+  duration_ms: 443.810149
+  type: 'test'
+  ...
+# Subtest: current owner revocation after queue blocks native read/commit
+ok 19 - current owner revocation after queue blocks native read/commit
+  ---
+  duration_ms: 485.939712
+  type: 'test'
+  ...
+# Subtest: current review revocation after queue blocks native read/commit
+ok 20 - current review revocation after queue blocks native read/commit
+  ---
+  duration_ms: 448.530065
+  type: 'test'
+  ...
+# Subtest: current sponsor revocation after queue blocks native read/commit
+ok 21 - current sponsor revocation after queue blocks native read/commit
+  ---
+  duration_ms: 388.18641
+  type: 'test'
+  ...
+# Subtest: owner revocation during provider proof returns no proof and commits no accounting
+ok 22 - owner revocation during provider proof returns no proof and commits no accounting
+  ---
+  duration_ms: 521.988296
+  type: 'test'
+  ...
+# Subtest: review changes during native reads cannot complete first link
+ok 23 - review changes during native reads cannot complete first link
+  ---
+  duration_ms: 351.765617
+  type: 'test'
+  ...
+# Subtest: historical accounting reconciliation continues after creative withdrawal without publishing
+ok 24 - historical accounting reconciliation continues after creative withdrawal without publishing
+  ---
+  duration_ms: 495.494135
+  type: 'test'
+  ...
+# Subtest: immutable protected sponsor mapping cannot be replaced after proof or across pending journal retry
+ok 25 - immutable protected sponsor mapping cannot be replaced after proof or across pending journal retry
+  ---
+  duration_ms: 280.098433
+  type: 'test'
+  ...
+# Subtest: forged RPC and account/native/provider fields are rejected before evidence reads
+ok 26 - forged RPC and account/native/provider fields are rejected before evidence reads
+  ---
+  duration_ms: 265.363843
+  type: 'test'
+  ...
+# Subtest: minimal proof excludes client secret and rejects foreign Stripe customer
+ok 27 - minimal proof excludes client secret and rejects foreign Stripe customer
+  ---
+  duration_ms: 278.143896
+  type: 'test'
+  ...
+# Subtest: observe independently refreshes provider proof and rejects stale dispute claim
+ok 28 - observe independently refreshes provider proof and rejects stale dispute claim
+  ---
+  duration_ms: 293.115497
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe amount
+ok 29 - individual native refund requires exact Stripe amount
+  ---
+  duration_ms: 276.089939
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe payment_intent
+ok 30 - individual native refund requires exact Stripe payment_intent
+  ---
+  duration_ms: 274.073662
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe charge
+ok 31 - individual native refund requires exact Stripe charge
+  ---
+  duration_ms: 286.797406
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe status
+ok 32 - individual native refund requires exact Stripe status
+  ---
+  duration_ms: 282.546751
+  type: 'test'
+  ...
+# Subtest: individual native refund requires exact Stripe currency
+ok 33 - individual native refund requires exact Stripe currency
+  ---
+  duration_ms: 290.145427
+  type: 'test'
+  ...
+# Subtest: duplicate native refund provider identity rejects before saved accounting
+ok 34 - duplicate native refund provider identity rejects before saved accounting
+  ---
+  duration_ms: 276.933371
+  type: 'test'
+  ...
+# Subtest: partial request receipt rolls back, skipped batch index 0
+ok 35 - partial request receipt rolls back, skipped batch index 0
+  ---
+  duration_ms: 277.825135
+  type: 'test'
+  ...
+# Subtest: partial request receipt rolls back, skipped batch index 1
+ok 36 - partial request receipt rolls back, skipped batch index 1
+  ---
+  duration_ms: 260.723087
+  type: 'test'
+  ...
+# Subtest: unconfigured public composition stays unavailable and never claims queued success
+ok 37 - unconfigured public composition stays unavailable and never claims queued success
+  ---
+  duration_ms: 261.206448
+  type: 'test'
+  ...
+# Subtest: new reconciliation cannot mistake the previous accepted snapshot for a fresh provider observation
+ok 38 - new reconciliation cannot mistake the previous accepted snapshot for a fresh provider observation
+  ---
+  duration_ms: 301.164914
+  type: 'test'
+  ...
+# Subtest: old completed job acknowledgement never rolls a newer dispute state back
+ok 39 - old completed job acknowledgement never rolls a newer dispute state back
+  ---
+  duration_ms: 321.878655
+  type: 'test'
+  ...
+# Subtest: queue SQL guards reject owner changes before commit
+ok 40 - queue SQL guards reject owner changes before commit
+  ---
+  duration_ms: 266.215676
+  type: 'test'
+  ...
+# Subtest: queue SQL guards reject source changes before commit
+ok 41 - queue SQL guards reject source changes before commit
+  ---
+  duration_ms: 300.943724
+  type: 'test'
+  ...
+# Subtest: lost request acknowledgement recovers exactly one paired pending request
+ok 42 - lost request acknowledgement recovers exactly one paired pending request
+  ---
+  duration_ms: 279.180449
+  type: 'test'
+  ...
+# Subtest: partial first-use mapping receipt rolls back and never authorizes provider proof 0
+ok 43 - partial first-use mapping receipt rolls back and never authorizes provider proof 0
+  ---
+  duration_ms: 269.567546
+  type: 'test'
+  ...
+# Subtest: partial first-use mapping receipt rolls back and never authorizes provider proof 1
+ok 44 - partial first-use mapping receipt rolls back and never authorizes provider proof 1
+  ---
+  duration_ms: 281.692088
+  type: 'test'
+  ...
+# Subtest: missing original request receipt rejects before native reads
+ok 45 - missing original request receipt rejects before native reads
+  ---
+  duration_ms: 258.887581
+  type: 'test'
+  ...
+# Subtest: invalid and oversized closed client responses fail without response-body passthrough
+ok 46 - invalid and oversized closed client responses fail without response-body passthrough
+  ---
+  duration_ms: 271.424353
+  type: 'test'
+  ...
+# Subtest: corrupt journal fails closed instead of discarding unconfirmed work
+ok 47 - corrupt journal fails closed instead of discarding unconfirmed work
+  ---
+  duration_ms: 266.064905
+  type: 'test'
+  ...
+# Subtest: duplicate refund IDs and expired uncommitted observation cannot become accounting evidence
+ok 48 - duplicate refund IDs and expired uncommitted observation cannot become accounting evidence
+  ---
+  duration_ms: 265.908144
+  type: 'test'
+  ...
+# Subtest: native payment reference must match independent Stripe intent description
+ok 49 - native payment reference must match independent Stripe intent description
+  ---
+  duration_ms: 256.508413
+  type: 'test'
+  ...
+# Subtest: actual public route exposes queued operations only with a distinct configured commerce capability
+ok 50 - actual public route exposes queued operations only with a distinct configured commerce capability
+  ---
+  duration_ms: 265.450493
+  type: 'test'
+  ...
+# Subtest: actual sponsor route excludes owner request history and same-email foreign accounts
+ok 51 - actual sponsor route excludes owner request history and same-email foreign accounts
+  ---
+  duration_ms: 296.106777
+  type: 'test'
+  ...
+# (node:1147868) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real protected mapping file reads exact subjects without creating credentials or changing permissions
+ok 52 - real protected mapping file reads exact subjects without creating credentials or changing permissions # SKIP Set TNGO_BRIDGE_TOKEN_TEST_ROOT to an existing safe non-live fixture root.
+  ---
+  duration_ms: 1.394154
+  type: 'test'
+  ...
+# Subtest: mapping loader rejects public files, symlinks, duplicate identities and malformed tenancy
+ok 53 - mapping loader rejects public files, symlinks, duplicate identities and malformed tenancy # SKIP Set TNGO_BRIDGE_TOKEN_TEST_ROOT to an existing safe non-live fixture root.
+  ---
+  duration_ms: 0.09031
+  type: 'test'
+  ...
+# Subtest: actual writable development ancestry is refused without relaxing private-file controls
+ok 54 - actual writable development ancestry is refused without relaxing private-file controls
+  ---
+  duration_ms: 190.514078
+  type: 'test'
+  ...
+# (node:1147869) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: partner PATCH losing a same-timestamp race emits no false audit or outbox
+ok 55 - partner PATCH losing a same-timestamp race emits no false audit or outbox
+  ---
+  duration_ms: 1545.591817
+  type: 'test'
+  ...
+# Subtest: partner PATCH success emits exactly one matching audit/outbox and audit failure rolls back
+ok 56 - partner PATCH success emits exactly one matching audit/outbox and audit failure rolls back
+  ---
+  duration_ms: 986.603676
+  type: 'test'
+  ...
+# Subtest: partner DELETE losing a same-timestamp race emits no false audit or outbox
+ok 57 - partner DELETE losing a same-timestamp race emits no false audit or outbox
+  ---
+  duration_ms: 443.486699
+  type: 'test'
+  ...
+# Subtest: partner DELETE success emits exactly one matching audit/outbox and audit failure rolls back
+ok 58 - partner DELETE success emits exactly one matching audit/outbox and audit failure rolls back
+  ---
+  duration_ms: 566.506717
+  type: 'test'
+  ...
+# Subtest: partner POST rejects non-object JSON null
+ok 59 - partner POST rejects non-object JSON null
+  ---
+  duration_ms: 423.080819
+  type: 'test'
+  ...
+# Subtest: partner POST rejects non-object JSON []
+ok 60 - partner POST rejects non-object JSON []
+  ---
+  duration_ms: 447.426772
+  type: 'test'
+  ...
+# Subtest: partner POST rejects non-object JSON 3
+ok 61 - partner POST rejects non-object JSON 3
+  ---
+  duration_ms: 435.473902
+  type: 'test'
+  ...
+# Subtest: partner POST rejects non-object JSON "string"
+ok 62 - partner POST rejects non-object JSON "string"
+  ---
+  duration_ms: 284.121066
+  type: 'test'
+  ...
+# Subtest: partner PATCH rejects non-object JSON null
+ok 63 - partner PATCH rejects non-object JSON null
+  ---
+  duration_ms: 250.866913
+  type: 'test'
+  ...
+# Subtest: partner PATCH rejects non-object JSON []
+ok 64 - partner PATCH rejects non-object JSON []
+  ---
+  duration_ms: 237.512847
+  type: 'test'
+  ...
+# Subtest: partner PATCH rejects non-object JSON 3
+ok 65 - partner PATCH rejects non-object JSON 3
+  ---
+  duration_ms: 218.504193
+  type: 'test'
+  ...
+# Subtest: partner PATCH rejects non-object JSON "string"
+ok 66 - partner PATCH rejects non-object JSON "string"
+  ---
+  duration_ms: 429.358421
+  type: 'test'
+  ...
+# Subtest: partner DELETE rejects non-object JSON null
+ok 67 - partner DELETE rejects non-object JSON null
+  ---
+  duration_ms: 186.417824
+  type: 'test'
+  ...
+# Subtest: partner DELETE rejects non-object JSON []
+ok 68 - partner DELETE rejects non-object JSON []
+  ---
+  duration_ms: 176.800161
+  type: 'test'
+  ...
+# Subtest: partner DELETE rejects non-object JSON 3
+ok 69 - partner DELETE rejects non-object JSON 3
+  ---
+  duration_ms: 172.883508
+  type: 'test'
+  ...
+# Subtest: partner DELETE rejects non-object JSON "string"
+ok 70 - partner DELETE rejects non-object JSON "string"
+  ---
+  duration_ms: 240.473738
+  type: 'test'
+  ...
+# (node:1147917) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: POST revoked owner produces no row change/audit/outbox
+ok 71 - POST revoked owner produces no row change/audit/outbox
+  ---
+  duration_ms: 783.021733
+  type: 'test'
+  ...
+# Subtest: POST demoted owner produces no row change/audit/outbox
+ok 72 - POST demoted owner produces no row change/audit/outbox
+  ---
+  duration_ms: 471.312863
+  type: 'test'
+  ...
+# Subtest: POST removed owner produces no row change/audit/outbox
+ok 73 - POST removed owner produces no row change/audit/outbox
+  ---
+  duration_ms: 523.544661
+  type: 'test'
+  ...
+# Subtest: PATCH revoked owner produces no row change/audit/outbox
+ok 74 - PATCH revoked owner produces no row change/audit/outbox
+  ---
+  duration_ms: 505.154238
+  type: 'test'
+  ...
+# Subtest: PATCH demoted owner produces no row change/audit/outbox
+ok 75 - PATCH demoted owner produces no row change/audit/outbox
+  ---
+  duration_ms: 457.642637
+  type: 'test'
+  ...
+# Subtest: PATCH removed owner produces no row change/audit/outbox
+ok 76 - PATCH removed owner produces no row change/audit/outbox
+  ---
+  duration_ms: 375.579458
+  type: 'test'
+  ...
+# Subtest: DELETE revoked owner produces no row change/audit/outbox
+ok 77 - DELETE revoked owner produces no row change/audit/outbox
+  ---
+  duration_ms: 361.053228
+  type: 'test'
+  ...
+# Subtest: DELETE demoted owner produces no row change/audit/outbox
+ok 78 - DELETE demoted owner produces no row change/audit/outbox
+  ---
+  duration_ms: 306.089921
+  type: 'test'
+  ...
+# Subtest: DELETE removed owner produces no row change/audit/outbox
+ok 79 - DELETE removed owner produces no row change/audit/outbox
+  ---
+  duration_ms: 336.632835
+  type: 'test'
+  ...
+# (node:1147930) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: public active requires a literal reviewed release, value undefined
+ok 80 - public active requires a literal reviewed release, value undefined
+  ---
+  duration_ms: 920.637431
+  type: 'test'
+  ...
+# Subtest: public active requires a literal reviewed release, value false
+ok 81 - public active requires a literal reviewed release, value false
+  ---
+  duration_ms: 487.400768
+  type: 'test'
+  ...
+# Subtest: public active requires a literal reviewed release, value true
+ok 82 - public active requires a literal reviewed release, value true
+  ---
+  duration_ms: 320.092889
+  type: 'test'
+  ...
+# Subtest: public scheduled requires a literal reviewed release, value undefined
+ok 83 - public scheduled requires a literal reviewed release, value undefined
+  ---
+  duration_ms: 325.527727
+  type: 'test'
+  ...
+# Subtest: public scheduled requires a literal reviewed release, value false
+ok 84 - public scheduled requires a literal reviewed release, value false
+  ---
+  duration_ms: 262.659844
+  type: 'test'
+  ...
+# Subtest: public scheduled requires a literal reviewed release, value true
+ok 85 - public scheduled requires a literal reviewed release, value true
+  ---
+  duration_ms: 352.239348
+  type: 'test'
+  ...
+# Subtest: reviewed create pins the exact validated content and retry never duplicates review evidence
+ok 86 - reviewed create pins the exact validated content and retry never duplicates review evidence
+  ---
+  duration_ms: 335.573802
+  type: 'test'
+  ...
+# Subtest: reviewed update binds its new version; pause and archive need no release confirmation
+ok 87 - reviewed update binds its new version; pause and archive need no release confirmation
+  ---
+  duration_ms: 308.888991
+  type: 'test'
+  ...
+# Subtest: review confirmation does not grant owner authority or publish drafts
+ok 88 - review confirmation does not grant owner authority or publish drafts
+  ---
+  duration_ms: 251.337955
+  type: 'test'
+  ...
+# (node:1147962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mixed Brand/Creator pages retain global chronology, ties and every eligible item exactly once
+ok 89 - mixed Brand/Creator pages retain global chronology, ties and every eligible item exactly once
+  ---
+  duration_ms: 41.23273
+  type: 'test'
+  ...
+# Subtest: filtered candidate batches advance safely without skipping older approved videos
+ok 90 - filtered candidate batches advance safely without skipping older approved videos
+  ---
+  duration_ms: 11.392029
+  type: 'test'
+  ...
+# Subtest: a failed source cannot return a misleading successful partial feed
+ok 91 - a failed source cannot return a misleading successful partial feed
+  ---
+  duration_ms: 4.939527
+  type: 'test'
+  ...
+# Subtest: actual migrated Creator release reaches the shared API only after review and remains a public allowlist
+ok 92 - actual migrated Creator release reaches the shared API only after review and remains a public allowlist
+  ---
+  duration_ms: 475.601768
+  type: 'test'
+  ...
+# Subtest: discovery rechecks current Creator profile, original custody, exact media revision and rights
+    # Subtest: identity
+    ok 1 - identity
+      ---
+      duration_ms: 209.740233
+      type: 'test'
+      ...
+    # Subtest: profile
+    ok 2 - profile
+      ---
+      duration_ms: 199.691339
+      type: 'test'
+      ...
+    # Subtest: rights
+    ok 3 - rights
+      ---
+      duration_ms: 184.732208
+      type: 'test'
+      ...
+    # Subtest: workspace
+    ok 4 - workspace
+      ---
+      duration_ms: 174.534964
+      type: 'test'
+      ...
+    # Subtest: original-custody
+    ok 5 - original-custody
+      ---
+      duration_ms: 163.069445
+      type: 'test'
+      ...
+    # Subtest: release
+    ok 6 - release
+      ---
+      duration_ms: 162.886554
+      type: 'test'
+      ...
+    # Subtest: duration
+    ok 7 - duration
+      ---
+      duration_ms: 162.144202
+      type: 'test'
+      ...
+    1..7
+ok 93 - discovery rechecks current Creator profile, original custody, exact media revision and rights
+  ---
+  duration_ms: 1258.4051
+  type: 'test'
+  ...
+# Subtest: provider-only Creator media cannot gain a Flares listing from a trusted format alone
+ok 94 - provider-only Creator media cannot gain a Flares listing from a trusted format alone
+  ---
+  duration_ms: 162.394542
+  type: 'test'
+  ...
+# Subtest: one Creator channel resolves public profiles as a batch while candidate scan remains bounded
+ok 95 - one Creator channel resolves public profiles as a batch while candidate scan remains bounded
+  ---
+  duration_ms: 173.35268
+  type: 'test'
+  ...
+1..95
+# tests 102
+# suites 0
+# pass 100
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 14270.035636
