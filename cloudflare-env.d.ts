@@ -9,6 +9,7 @@ declare global {
       TNGO_MEDIA_RECOVERY_TOKEN?: string;
       TNGO_ODOO_CATALOG_TOKEN?: string;
       TNGO_ODOO_CRM_TOKEN?: string;
+      TNGO_ODOO_COMMERCE_TOKEN?: string;
       TNGO_ODOO_CRM_INTAKE_ENABLED?: string;
       TNGO_ODOO_CRM_ROUTES_JSON?: string;
       CLOUDFLARE_ACCOUNT_ID?: string;

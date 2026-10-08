@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {timingSafeEqual} from "node:crypto";
 import {bookingPaymentFixture} from "./support/booking-payment-fixture.mjs";
 import {load} from "./helpers/studios-fixture.mjs";
 async function fixture(t){
@@ -8,16 +9,22 @@ async function fixture(t){
   "lib/server/booking-payment-bridge-client.ts","lib/server/odoo-appointment-reader.ts","lib/server/odoo-native-read-transport.ts","lib/server/booking-payment-vps-bridge.ts"])
   Object.assign(deps,await load(file,deps));
  const server=deps.createBookingPaymentBridgeService({db:f.db,stripeRead:f.stripeRead}),token="c".repeat(64);
+ const factory=deps.createBookingPaymentBridgeService;
+ const route=await load("app/api/internal/odoo/booking-payments/route.ts",{
+  ...deps,...await load("lib/server/odoo-bridge-auth.ts",{timingSafeEqual}),
+  ...await load("lib/server/odoo-bridge-body.ts"),
+  env:{TNGO_ODOO_COMMERCE_TOKEN:token,TNGO_ODOO_CRM_TOKEN:"a".repeat(64),TNGO_ODOO_CATALOG_TOKEN:"b".repeat(64)},
+  getD1:()=>f.db,createBookingPaymentBridgeService:options=>factory({...options,stripeRead:f.stripeRead}),
+ });
  const controls={loseAck:false,failJournal:false,onAppRequest:null},appCalls=[];
  const fetch=async(url,init)=>{
   assert.equal(url,"https://tngo.tv/api/internal/odoo/booking-payments");assert.equal(init.method,"POST");assert.equal(init.redirect,"error");
   assert.equal(init.headers.authorization,"Bearer "+token);assert.equal(init.credentials,"omit");assert.equal(init.cache,"no-store");
   const input=JSON.parse(init.body);appCalls.push(structuredClone(input));controls.onAppRequest?.(input);
-  try{
-   const result=await server.handle(input);
-   if(input.operation==="observe"&&controls.loseAck){controls.loseAck=false;throw Error("Synthetic lost bridge acknowledgement");}
-   return Response.json(result,{headers:{"cache-control":"private, no-store"}});
-  }catch(error){if(!(error instanceof deps.CommerceError))throw error;return Response.json({error:{code:error.code}},{status:error.status});}
+  const result=await route.POST(new Request(url,init));
+  assert.equal(result.headers.get("cache-control"),"private, no-store");
+  if(input.operation==="observe"&&controls.loseAck&&result.ok){controls.loseAck=false;throw Error("Synthetic lost bridge acknowledgement");}
+  return result;
  };
  const client=deps.createBookingPaymentBridgeClient({origin:"https://tngo.tv",token,fetch});
  let saved=null,tail=Promise.resolve();
@@ -39,7 +46,7 @@ async function fixture(t){
  };
  return {...f,deps,server,client,controls,appCalls,bridge,envelope,proofRequest,journal:()=>structuredClone(saved),injectJournal:value=>{saved=structuredClone(value);}};
 }
-test("real VPS reader/client/Worker proof/service chain commits paid booking with no native secret crossing",async t=>{
+test("actual HTTP route/VPS reader/client/Worker proof/service chain commits paid booking with no native secret crossing",async t=>{
  const f=await fixture(t);const result=await f.bridge.run(f.bookingId);
  assert.equal(result.ok,true);assert.equal(result.replayed,false);assert.equal((await f.financial()).paymentState,"paid");
  assert.equal(f.journal().pending,null);assert.ok(f.appCalls.some(c=>c.operation==="payment-proof"));
@@ -169,4 +176,19 @@ test("malformed pending journal is retained and cannot silently start a replacem
  const bad={schemaVersion:1,origin:"https://tngo.tv",bookingId:f.bookingId,pending:false};f.injectJournal(bad);
  await assert.rejects(f.bridge.run(f.bookingId),/BOOKING_BRIDGE_INVALID_REQUEST/);
  assert.deepEqual(f.journal(),bad);assert.equal(f.appCalls.length,0);assert.equal(f.calls.length,0);
+});
+
+test("fresh same-state reconciliation rechecks provider proof instead of acknowledging the prior sequence",async t=>{
+ const f=await fixture(t);await f.bridge.run(f.bookingId);const e=await f.envelope();
+ f.charge.disputed=true;const before=f.stripeCalls.length;
+ await assert.rejects(f.server.handle(e),/BOOKING_PAYMENT_PROOF_MISMATCH/);
+ assert.ok(f.stripeCalls.length>before);assert.equal(f.counts().observations,1);
+});
+test("only the exact committed observation can recover a historical acknowledgement without new provider reads",async t=>{
+ const f=await fixture(t),e=await f.envelope();await f.server.handle(e);
+ f.charge.disputed=true;const before=f.stripeCalls.length;
+ assert.equal((await f.server.handle(e)).replayed,true);assert.equal(f.stripeCalls.length,before);
+ const changed=structuredClone(e);changed.observation.observedAt=new Date(Date.parse(e.observation.observedAt)+1).toISOString();
+ await assert.rejects(f.server.handle(changed),/BOOKING_PAYMENT_SEQUENCE_CHANGED/);
+ assert.equal(f.counts().observations,1);
 });
