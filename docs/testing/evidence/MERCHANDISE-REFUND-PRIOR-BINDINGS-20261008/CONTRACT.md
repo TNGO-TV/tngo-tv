@@ -1,0 +1,11 @@
+# Prior-refund individual accounting correction
+
+The original reader43f23ddb checked native refund amounts and aggregate credit totals, but did not establish each refund child's own outbound payment and reconciled credit. Clean reproduction against that exact original source accepted both individually incorrect credit amounts with equal aggregate total and a foreign outbound payment; the corrected reader rejects both. See regression-proof.json.
+
+Each prior refund now requires a distinct existing payment, different from the parent payment: exact child payment_transaction_id, company1, native USD currency, approved invoice commercial partner, outbound/customer classification, amount equal to that child's refund, state=reconciled, and one exact reconciled_invoice_ids credit. That credit must be distinct, posted/paid with zero residual, reverse the original invoice, and individually match the refund amount. Its commercial partner must match the approved native primary partner. A nonempty child.invoice_ids must identify that same credit. Empty child.invoice_ids remains valid for earlier manually reconciled cases. account.payment.invoice_ids is not requested or used; it records original selection and is not current reconciliation evidence.
+
+Each payment's journal entry must also be distinct, company1, USD, move_type=entry, and posted. All new payment/entry observations participate in final repeated-read comparison and the existing bounded native evidence hash. API and evidence shape remain unchanged. Native payment state=reconciled is supported by the pinned Odoo20 credit primitive30e5634a and its actual native acceptance; credit.payment_state=paid is distinct.
+
+Focused60 reader +4 transport checks passed, types/lint/diffcheck passed. Closed transport prerequisite7653ead4 (local038782ca) additionally depends on native credit descriptor30e5634a (local428dfdf0). Full reader HTTP traversal uses actual fixed JSON2 and Stripe GET code with synthetic HTTP responses. No live native/provider acceptance is claimed for this TypeScript reader, no deployment or runtime activation.
+
+Preserved initial broad regression run also contained a fixture ordering mismatch; the fixture was corrected and clean proof separately verifies the two real original-source failures. Full repository verification and VPS backup receipt follow in VERIFICATION.md.

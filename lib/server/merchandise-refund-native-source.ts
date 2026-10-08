@@ -14,9 +14,10 @@ const CONTEXT={allowed_company_ids:[1],website_id:1,mail_create_nosubscribe:true
 const FIELDS={
  "sale.order":["company_id","website_id","partner_id","partner_invoice_id","partner_shipping_id","pricelist_id","client_order_ref","state","currency_id","amount_total","invoice_ids","transaction_ids","tngo_merchandise_test_order","x_tngo_checkout_processing","write_date"],
  "payment.transaction":["company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","invoice_ids","payment_id","is_post_processed","is_live","write_date"],
- "account.move":["company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id","write_date"],
+ "account.move":["company_id","partner_id","commercial_partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id","write_date"],
  "payment.provider":["company_id","active","code","is_live","stripe_publishable_key"],
- "res.partner":["company_id","parent_id","active"],
+ "res.partner":["company_id","parent_id","commercial_partner_id","active"],
+ "account.payment":["company_id","partner_id","currency_id","payment_transaction_id","payment_type","partner_type","amount","state","move_id","reconciled_invoice_ids","write_date"],
  "product.pricelist":["company_id","currency_id","active"],"res.currency":["name"],
 } as const;
 type Model=keyof typeof FIELDS;
@@ -85,6 +86,22 @@ export function createMerchandiseRefundNativeSource(transport:OdooMerchandiseTra
   const originals=invoices.filter(v=>v.move_type==="out_invoice"),credits=invoices.filter(v=>v.move_type==="out_refund");
   if(originals.length!==1||originals[0].id!==input.invoiceId||minor(originals[0].amount_total)!==q.totalMinor||!["paid","reversed"].includes(String(originals[0].payment_state))||credits.length+1!==invoices.length
    ||credits.some(v=>v.payment_state!=="paid"||minor(v.amount_total)===0||ref(v.reversed_entry_id)!==input.invoiceId)||credits.reduce((sum,v)=>sum+minor(v.amount_total),0)!==refunded)fail("REFUND_SOURCE_ACCOUNTING_UNVERIFIED");
+  const commercialPartner=ref(partners.find(p=>p.id===b.partnerId)!.commercial_partner_id);
+  if(ref(originals[0].commercial_partner_id)!==commercialPartner||credits.some(c=>ref(c.commercial_partner_id)!==commercialPartner))fail("REFUND_SOURCE_ACCOUNTING_UNVERIFIED");
+  if(refunds.length){
+   const paymentIds=refunds.map(r=>ref(r.payment_id));
+   if(new Set(paymentIds).size!==paymentIds.length||paymentIds.includes(ref(parent.payment_id))||credits.length!==refunds.length)fail("REFUND_SOURCE_ACCOUNTING_UNVERIFIED");
+   const payments=await native("account.payment",paymentIds),usedCredits=new Set<number>(),moveIds:number[]=[];
+   for(const refund of refunds){
+    const payment=payments.find(p=>p.id===ref(refund.payment_id))!,amount=minor(-Number(refund.amount)),reconciled=ids(payment.reconciled_invoice_ids);
+    if(ref(payment.company_id)!==1||ref(payment.partner_id)!==commercialPartner||ref(payment.currency_id)!==currency||ref(payment.payment_transaction_id)!==refund.id||payment.payment_type!=="outbound"||payment.partner_type!=="customer"||payment.state!=="reconciled"||minor(payment.amount)!==amount||reconciled.length!==1||usedCredits.has(reconciled[0]))fail("REFUND_SOURCE_ACCOUNTING_UNVERIFIED");
+    revision(payment.write_date);const credit=credits.find(c=>c.id===reconciled[0]),childInvoices=ids(refund.invoice_ids),moveId=ref(payment.move_id);
+    if(!credit||minor(credit.amount_total)!==amount||childInvoices.length>0&&stable(childInvoices)!==stable(reconciled)||moveIds.includes(moveId))fail("REFUND_SOURCE_ACCOUNTING_UNVERIFIED");
+    usedCredits.add(reconciled[0]);moveIds.push(moveId);
+   }
+   if(usedCredits.size!==credits.length)fail("REFUND_SOURCE_ACCOUNTING_UNVERIFIED");
+   for(const move of await native("account.move",moveIds))if(ref(move.company_id)!==1||ref(move.currency_id)!==currency||move.move_type!=="entry"||move.state!=="posted")fail("REFUND_SOURCE_ACCOUNTING_UNVERIFIED");
+  }
   const providerReads:Array<{path:string;value:Row}>=[];
   function projected(path:string,raw:unknown):Row{
    if(!object(raw))fail("REFUND_SOURCE_PROVIDER_UNVERIFIED");
