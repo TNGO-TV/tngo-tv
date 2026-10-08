@@ -60,10 +60,12 @@ test("Creator HTTP routes enforce scoped editor and same-origin owner checks bef
  }
 });
 test("Creator artwork serves only projected exact approved bytes and keeps storage keys private", async () => {
- let asset = { storageKey: "private/approved", byteSize: 3, mimeType: "image/png" }, getCount = 0;
+ const sha256=await(await load("lib/server/crypto.ts")).sha256Hex(new Uint8Array([1,2,3]));
+ let asset = { storageKey: "private/approved", byteSize: 3, mimeType: "image/png",channelId:"fixture-channel",sha256 }, getCount = 0;
  const route = await load("app/api/v1/creator-artwork/[slug]/[slot]/route.ts", {
+  ...await load("lib/server/retained-image.ts",await load("lib/server/crypto.ts")),
   getPublishedCreatorArtwork: async (slug, slot) => { assert.equal(slug, "creator"); assert.equal(slot, "channel_hero"); return asset; },
-  getMediaBucket: () => ({ get: async key => { getCount++; assert.equal(key, "private/approved"); return { size: 3, body: new Uint8Array([1, 2, 3]), httpEtag: "approved" }; } }),
+  getMediaBucket: () => ({ get: async key => { getCount++; assert.equal(key, "private/approved"); return { size: 3, arrayBuffer:async()=>new Uint8Array([1,2,3]).buffer,customMetadata:{organization:"org_tngo",channel:"fixture-channel",slot:"channel_hero",sha256}, httpEtag: "approved" }; } }),
  });
  const context = { params: Promise.resolve({ slug: "creator", slot: "channel_hero" }) }, request = new Request("https://tngo.tv");
  const response = await route.GET(request, context);

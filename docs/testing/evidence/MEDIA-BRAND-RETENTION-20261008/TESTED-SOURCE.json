@@ -1,0 +1,69 @@
+{
+  "recordedAt": "2026-10-08T21:55:51.115584+00:00",
+  "parent": "6609e5227ae3a6b3e931cbdc999b4edaa4e438fd",
+  "files": {
+    "app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts": "d62d11ffa19e02fb05e9970d72b4d3fb0aaf4890da4ae739016dffcde8fea210",
+    "app/api/brand-studio/channels/[slug]/artwork/route.ts": "9d055fed7fc4291783c648783eed8d45fae679950cccd0b54f532c17c89664b3",
+    "app/api/v1/brand-artwork/[slug]/[slot]/route.ts": "f4308bdd1b39a1b73fed4bfbdced90fbbed1828308f954d4bebf3c11af5bbdcd",
+    "app/api/v1/business-artwork/[slug]/[slot]/route.ts": "c2fcca6af46373c34b44c88e52f0fc06bd3cb1a23a7867584282f2e2bfdfa913",
+    "app/api/v1/creator-artwork/[slug]/[slot]/route.ts": "4ac33af7f4d83202d23d5d76200fa0f1c6a0dfd0e43fc53d518c7c036a967f10",
+    "lib/server/brand-public-profiles.ts": "4c9ed32f20794d5054ee8972a62960974f95f4ebcc635e6c0a064a4b60a50e3e",
+    "tests/brand-public-profiles.test.mjs": "6757266398e997cc50c9e2387b0463d2af1966c145b88fbb8d8a4f7247b9ed93",
+    "tests/business-public-boundaries.test.mjs": "1440ca88628c0709a41053e23aa67e36f12f255f95849c2c1958bda6c03a8093",
+    "tests/channel-artwork-mutations.integration.test.mjs": "4787c9d71ae570e966a392806d64f57c1320d88b493240b43e6a1650b1ba248b",
+    "tests/creator-public-profiles.test.mjs": "7d7e9cbb5160f76c935f5f410bacceb4b8e3291da0eb61f51aa5201a9f5fba7e",
+    "tests/helpers/channel-portal-acceptance-fixture.mjs": "de56b3cbe23e989eb0a4f83ec05974c19481f07cc903a0164ec76b0fc99d3c20",
+    "tests/version-42-channel-studio.test.mjs": "d87fac568b24ddd6893f418d900d540b77ab7f2515f828af0d35858c813aefff",
+    "scripts/acceptance/brand-artwork-retained-restore.mjs": "1d97f5c33333d76387a400da9ab999a2369826fd33035bc7aa64b18aa2611405"
+  },
+  "verification": {
+    "typecheck": "pass",
+    "lint": "pass; acceptance script and final test adapters separately linted",
+    "build": "pass",
+    "wrapper": "120-second tests timeout; canonical reportedly uses300seconds; lane wrapper unchanged",
+    "completeTestRun": {
+      "command": "node --test --test-concurrency=4 tests/*.test.mjs",
+      "counts": {
+        "tests": 2037,
+        "pass": 2018,
+        "fail": 9,
+        "skipped": 10
+      },
+      "durationMs": 197604.575152,
+      "failures": [
+        "not ok 523 - combined Beta migrations preserve populated baseline data and exact artwork publication",
+        "not ok 1833 - Version 42 applies the complete chain, seeds the four verified brands, and replays safely",
+        "not ok 1834 - an explicitly provisioned creator can join while unprovisioned and suspended creators are denied",
+        "not ok 1835 - channel artwork enforces exact canvases, active tenancy, private R2 assets, and review history",
+        "not ok 1836 - the canonical Channel Studio route exposes one template, exact artwork specs, and no automatic release",
+        "not ok 1875 - Version 48 applies and replays idempotently without seeding Academy actors or content",
+        "not ok 1876 - Version 48 supports draft shells, review reset, and the owner-approved publish order",
+        "not ok 1877 - Version 48 guards learner identity, monotonic progress, and owner marketing control",
+        "not ok 1878 - Version 48 database publication guard rejects paid access and a missing instructor"
+      ]
+    },
+    "afterCompleteRun": "One obsolete static cache-location assertion repaired to inspect the real retained-image helper; targeted1/1 pass. Other8 failures are known missing lane migration-chain assertions. No all-green or combined-pass claim.",
+    "focused": {
+      "tests": 64,
+      "pass": 64,
+      "fail": 0
+    },
+    "restoreAcceptance": {
+      "passed": true,
+      "scope": "Isolated real upload/private preview/replay handlers, SQLite metadata snapshot and disk-restored exact PNG plus metadata; object storage and identity are fixture adapters.",
+      "limitations": "Not remote R2 restore, hosted durability, browser acceptance, live publication or complete database disaster recovery.",
+      "sha256": "ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4",
+      "bytes": 22335,
+      "decoded": {
+        "width": 1800,
+        "height": 600,
+        "channels": 4
+      },
+      "sqliteIntegrity": "ok",
+      "missingOriginalStatus": 503,
+      "restoredPreviewStatus": 200,
+      "exactRetryStatus": 200,
+      "extraAuditEvents": 0
+    }
+  }
+}

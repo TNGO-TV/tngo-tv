@@ -1,0 +1,19 @@
+(node:2007513) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "passed": true,
+  "scope": "Isolated real upload/private preview/replay handlers, SQLite metadata snapshot and disk-restored exact PNG plus metadata; object storage and identity are fixture adapters.",
+  "limitations": "Not remote R2 restore, hosted durability, browser acceptance, live publication or complete database disaster recovery.",
+  "sha256": "ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4",
+  "bytes": 22335,
+  "decoded": {
+    "width": 1800,
+    "height": 600,
+    "channels": 4
+  },
+  "sqliteIntegrity": "ok",
+  "missingOriginalStatus": 503,
+  "restoredPreviewStatus": 200,
+  "exactRetryStatus": 200,
+  "extraAuditEvents": 0
+}
