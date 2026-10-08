@@ -1,3 +1,4 @@
+import { artworkMutationAuthority, artworkMutationAssertion } from "../../../../../../lib/server/channel-artwork-mutations";
 import { getD1 } from "../../../../../../db";
 import {
   CHANNEL_ARTWORK_SPECS,
@@ -20,7 +21,7 @@ import {
   requireBrandChannel,
 } from "../../../../../../lib/server/brand-studio";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
-import { apiError } from "../../../../../../lib/server/request";
+import { apiError, actorUserId } from "../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 
 type RouteContext = { params: Promise<{ slug: string }> };
@@ -86,6 +87,7 @@ export async function POST(request: Request, context: RouteContext) {
   const { slug } = await context.params;
   const auth = await requireBrandChannel(request, slug, "brand_editor", { sameOrigin: true });
   if (auth.response) return auth.response;
+  const accountUserId = actorUserId(request);
 
   try {
     const contentLength = Number(request.headers.get("content-length") ?? "0");
@@ -104,6 +106,11 @@ export async function POST(request: Request, context: RouteContext) {
     const slot = typeof slotValue === "string" ? slotValue.trim() : "";
     if (!isChannelArtworkSlot(slot)) {
       throw new BrandStudioInputError("INVALID_ARTWORK_SLOT", "Choose a valid TNGO artwork slot.");
+    }
+    const revision = form.get("expectedVersion");
+    const expectedVersion = typeof revision === "string" && /^[0-9]+$/.test(revision) ? Number(revision) : NaN;
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
+      throw new BrandStudioInputError("ARTWORK_VERSION_REQUIRED", "Refresh this artwork before replacing it.", 409);
     }
     const spec = channelArtworkSpec(slot);
     if (!spec) throw new BrandStudioInputError("INVALID_ARTWORK_SLOT", "Choose a valid TNGO artwork slot.");
@@ -165,6 +172,12 @@ export async function POST(request: Request, context: RouteContext) {
     const storageKey = `channel-artwork/${auth.principal.organizationId}/${safeKeySegment(auth.channel.id)}/${slot}/${sha256}.${inspected.extension}`;
     const filename = safeChannelArtworkFilename(supplied.name, inspected.extension);
     const db = getD1();
+    const current = await readArtworkBySlot(db, auth.principal.organizationId, auth.channel.id, slot);
+    const replayed = Boolean(current && current.assetId === assetId && current.altText === altText && current.status === "pending_review"
+      && (expectedVersion === current.version || expectedVersion === current.version - 1));
+    if (!replayed && (current?.version ?? 0) !== expectedVersion) {
+      throw new BrandStudioInputError("ARTWORK_VERSION_CONFLICT", "This artwork changed. Refresh before replacing it.", 409);
+    }
 
     const existingAsset = await db
       .prepare(`
@@ -215,88 +228,59 @@ export async function POST(request: Request, context: RouteContext) {
       }
     }
 
-    const current = await readArtworkBySlot(db, auth.principal.organizationId, auth.channel.id, slot);
-    const replayed = Boolean(
-      current && current.assetId === assetId && current.altText === altText && current.status === "pending_review",
-    );
-    if (!replayed) {
-      const now = new Date().toISOString();
-      const audit = await channelAuditStatement(db, {
-        actor: auth.principal.actor,
-        actorRole: auth.channel.role,
-        channelId: auth.channel.id,
-        action: "channel_artwork.submitted",
-        entityType: "channel_artwork_asset",
-        entityId: current?.id ?? assetId,
-        request,
-        payload: {
-          slot,
-          assetId,
-          filename,
-          mimeType: inspected.mimeType,
-          byteSize: bytes.byteLength,
-          width: inspected.width,
-          height: inspected.height,
-          sha256,
-          status: "pending_review",
-          automaticPublish: false,
-        },
-      });
-      await db.batch([
-        db
-          .prepare(`
-            INSERT OR IGNORE INTO media_assets
-              (id, organization_id, kind, status, archive_provider, storage_key,
-               filename, mime_type, byte_size, sha256, created_by, created_at, updated_at)
-            VALUES (?, ?, 'channel_artwork', 'ready', 'r2_owned', ?, ?, ?, ?, ?, ?, ?, ?)
-          `)
-          .bind(
-            assetId,
-            auth.principal.organizationId,
-            storageKey,
-            filename,
-            inspected.mimeType,
-            bytes.byteLength,
-            sha256,
-            auth.principal.actor,
-            now,
-            now,
-          ),
-        db
-          .prepare(`
-            INSERT INTO channel_artwork_assets
-              (id, organization_id, channel_id, slot, asset_id, width, height,
-               alt_text, status, submitted_by, reviewed_by, reviewed_at,
-               version, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending_review', ?, NULL, NULL, 1, ?, ?)
-            ON CONFLICT(channel_id, slot) DO UPDATE SET
-              asset_id = excluded.asset_id,
-              width = excluded.width,
-              height = excluded.height,
-              alt_text = excluded.alt_text,
-              submitted_by = excluded.submitted_by,
-              status = 'pending_review',
-              reviewed_by = NULL,
-              reviewed_at = NULL,
-              version = channel_artwork_assets.version + 1,
-              updated_at = excluded.updated_at
-            WHERE channel_artwork_assets.organization_id = excluded.organization_id
-          `)
-          .bind(
-            `channel_artwork_${crypto.randomUUID()}`,
-            auth.principal.organizationId,
-            auth.channel.id,
-            slot,
-            assetId,
-            inspected.width,
-            inspected.height,
-            altText,
-            auth.principal.actor,
-            now,
-            now,
-          ),
-        audit,
-      ]);
+    const authority = artworkMutationAuthority(auth.channel.id, auth.principal.actor, auth.channel.role, accountUserId);
+    const exactPending = `EXISTS(SELECT 1 FROM channel_artwork_assets caa JOIN media_assets ma
+      ON ma.id=caa.asset_id AND ma.organization_id=caa.organization_id
+      WHERE caa.organization_id='org_tngo' AND caa.channel_id=? AND caa.slot=? AND caa.asset_id=?
+        AND caa.version=? AND caa.alt_text=? AND caa.status='pending_review'
+        AND ma.status='ready' AND ma.archive_provider='r2_owned' AND ma.storage_key=?
+        AND ma.sha256=? AND ma.byte_size=? AND ma.mime_type=?)`;
+    const nextVersion = replayed ? current!.version : expectedVersion + 1;
+    const pendingBinds = [auth.channel.id,slot,assetId,nextVersion,altText,storageKey,sha256,bytes.byteLength,inspected.mimeType];
+    try {
+      if (replayed) {
+        // An exact pending retry is read-only, but must still match current authority and the same durable revision.
+        await db.batch([db.prepare(`SELECT json(CASE WHEN ${exactPending} AND ${authority.clause}
+          THEN '{}' ELSE 'artwork mutation conflict' END)`).bind(...pendingBinds,...authority.binds)]);
+      } else {
+        const now = new Date().toISOString();
+        const artworkId = current?.id ?? `channel_artwork_${crypto.randomUUID()}`;
+        const mutationToken = crypto.randomUUID(), action = "channel_artwork.submitted";
+        const audit = await channelAuditStatement(db, {
+          actor: auth.principal.actor, actorRole: auth.channel.role, channelId: auth.channel.id,
+          action, entityType: "channel_artwork_asset", entityId: artworkId, request,
+          payload: {slot,assetId,filename,mimeType:inspected.mimeType,byteSize:bytes.byteLength,
+            width:inspected.width,height:inspected.height,sha256,status:"pending_review",automaticPublish: false,mutationToken},
+          guard: {clause: `changes()=1 AND ${exactPending}`,binds:pendingBinds},
+        });
+        const write = current
+          ? db.prepare(`UPDATE channel_artwork_assets SET asset_id=?,width=?,height=?,alt_text=?,submitted_by=?,
+              status='pending_review',reviewed_by=NULL,reviewed_at=NULL,version=version+1,updated_at=?
+              WHERE organization_id='org_tngo' AND id=? AND channel_id=? AND slot=? AND version=?
+                AND ${authority.clause}`).bind(assetId,inspected.width,inspected.height,altText,auth.principal.actor,now,
+              artworkId,auth.channel.id,slot,expectedVersion,...authority.binds)
+          : db.prepare(`INSERT INTO channel_artwork_assets
+              (id,organization_id,channel_id,slot,asset_id,width,height,alt_text,status,submitted_by,reviewed_by,reviewed_at,version,created_at,updated_at)
+              SELECT ?,'org_tngo',?,?,?,?,?,?,'pending_review',?,NULL,NULL,1,?,?
+              WHERE ${authority.clause} AND NOT EXISTS(SELECT 1 FROM channel_artwork_assets
+                WHERE organization_id='org_tngo' AND channel_id=? AND slot=?)`).bind(
+              artworkId,auth.channel.id,slot,assetId,inspected.width,inspected.height,altText,auth.principal.actor,now,now,
+              ...authority.binds,auth.channel.id,slot);
+        await db.batch([
+          db.prepare(`INSERT OR IGNORE INTO media_assets
+            (id,organization_id,kind, status, archive_provider, storage_key,filename,mime_type,byte_size,sha256,created_by,created_at,updated_at)
+            SELECT ?,'org_tngo','channel_artwork', 'ready', 'r2_owned',?,?,?,?,?,?,?,? WHERE ${authority.clause}`).bind(
+            assetId,storageKey,filename,inspected.mimeType,bytes.byteLength,sha256,auth.principal.actor,now,now,...authority.binds),
+          write,audit,
+          artworkMutationAssertion(db,{id:artworkId,channelId:auth.channel.id,slot,assetId,version:nextVersion,
+            status:"pending_review",actor:auth.principal.actor,at:now,action,mutationToken,authority}),
+        ]);
+      }
+    } catch (reason) {
+      if (reason instanceof Error && /malformed JSON|artwork mutation conflict/i.test(reason.message)) {
+        throw new BrandStudioInputError("ARTWORK_VERSION_CONFLICT","Artwork or channel access changed. Refresh before replacing it.",409);
+      }
+      throw reason;
     }
 
     const artwork = await readArtworkBySlot(db, auth.principal.organizationId, auth.channel.id, slot);

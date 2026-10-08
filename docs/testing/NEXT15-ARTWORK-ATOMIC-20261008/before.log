@@ -1,0 +1,519 @@
+TAP version 13
+# (node:908713) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: artwork upload is atomic when ignored-audit
+not ok 1 - artwork upload is atomic when ignored-audit
+  ---
+  duration_ms: 468.440957
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:13:117'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"artwork":{"id":"channel_artwork_670b7586-da8c-4d3a-95d8-4b7272418317","slot":"logo_on_dark","width":1800,"height":600,"altText":"Synthetic private logo","status":"pending_review","version":1,"submittedBy":"editor@fixture.test","reviewedBy":null,"reviewedAt":null,"createdAt":"2026-10-08T10:30:49.959Z","updatedAt":"2026-10-08T10:30:49.959Z","assetId":"asset_channel_artwork_2b2328ce66e3008094849f33e0455940","filename":"synthetic.png","mimeType":"image/png","byteSize":22335,"sha256":"ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4","previewUrl":"/api/brand-studio/channels/template-creator/artwork/logo_on_dark"},"replayed":false}
+
+    201 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:21:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: artwork upload is atomic when revoked-actor
+not ok 2 - artwork upload is atomic when revoked-actor
+  ---
+  duration_ms: 295.145582
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:13:117'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"artwork":{"id":"channel_artwork_507cb1fb-022b-4369-aa44-42eb5bce56b7","slot":"logo_on_dark","width":1800,"height":600,"altText":"Synthetic private logo","status":"pending_review","version":1,"submittedBy":"editor@fixture.test","reviewedBy":null,"reviewedAt":null,"createdAt":"2026-10-08T10:30:50.256Z","updatedAt":"2026-10-08T10:30:50.256Z","assetId":"asset_channel_artwork_2b2328ce66e3008094849f33e0455940","filename":"synthetic.png","mimeType":"image/png","byteSize":22335,"sha256":"ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4","previewUrl":"/api/brand-studio/channels/template-creator/artwork/logo_on_dark"},"replayed":false}
+
+    201 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:21:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: artwork upload is atomic when inactive-workspace
+not ok 3 - artwork upload is atomic when inactive-workspace
+  ---
+  duration_ms: 288.569229
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:13:117'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":"CHANNEL_STUDIO_REQUEST_FAILED","message":"Channel Studio could not complete the request."}
+
+    500 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 500
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:21:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: artwork review is atomic when ignored-audit
+not ok 4 - artwork review is atomic when ignored-audit
+  ---
+  duration_ms: 277.32701
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:13:117'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+
+      {
+        artwork: [
+          [Object: null prototype] {
+            alt_text: 'Authentic channel_hero',
+            asset_id: 'asset-channel_hero',
+    ...
+            organization_id: 'org_tngo',
+    +       reviewed_at: '2026-10-08T10:30:50.821Z',
+    +       reviewed_by: 'owner@fixture.test',
+    -       reviewed_at: null,
+    -       reviewed_by: null,
+            slot: 'logo_on_dark',
+    +       status: 'approved',
+    -       status: 'pending_review',
+            submitted_by: 'editor@fixture.test',
+    +       updated_at: '2026-10-08T10:30:50.821Z',
+    +       version: 2,
+    -       updated_at: '2026-10-08T10:30:50.819Z',
+    -       version: 1,
+            width: 1800
+          }
+        ],
+        assets: [
+          [Object: null prototype] {
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    assets:
+      0:
+        id: 'asset-channel_hero'
+        organization_id: 'org_tngo'
+        kind: 'channel_artwork'
+        status: 'ready'
+        archive_provider: 'r2_owned'
+        storage_key: 'private/channel_hero'
+        video_provider: ~
+        provider_asset_id: ~
+        filename: ''
+        mime_type: 'image/png'
+        byte_size: 16
+        sha256: ~
+        duration_ms: ~
+        created_by: ''
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+        stream_access_policy: 'unverified'
+      1:
+        id: 'asset-channel_hero_mobile'
+        organization_id: 'org_tngo'
+        kind: 'channel_artwork'
+        status: 'ready'
+        archive_provider: 'r2_owned'
+        storage_key: 'private/channel_hero_mobile'
+        video_provider: ~
+        provider_asset_id: ~
+        filename: ''
+        mime_type: 'image/png'
+        byte_size: 16
+        sha256: ~
+        duration_ms: ~
+        created_by: ''
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+        stream_access_policy: 'unverified'
+      2:
+        id: 'asset-logo_on_light'
+        organization_id: 'org_tngo'
+        kind: 'channel_artwork'
+        status: 'ready'
+        archive_provider: 'r2_owned'
+        storage_key: 'private/logo_on_light'
+        video_provider: ~
+        provider_asset_id: ~
+        filename: ''
+        mime_type: 'image/png'
+        byte_size: 16
+        sha256: ~
+        duration_ms: ~
+        created_by: ''
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+        stream_access_policy: 'unverified'
+      3:
+        id: 'asset_channel_artwork_2b2328ce66e3008094849f33e0455940'
+        organization_id: 'org_tngo'
+        kind: 'channel_artwork'
+        status: 'ready'
+        archive_provider: 'r2_owned'
+        storage_key: 'channel-artwork/org_tngo/template-creator/logo_on_dark/ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4.png'
+        video_provider: ~
+        provider_asset_id: ~
+        filename: 'synthetic.png'
+        mime_type: 'image/png'
+        byte_size: 22335
+        sha256: 'ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4'
+        duration_ms: ~
+        created_by: 'editor@fixture.test'
+        created_at: '2026-10-08T10:30:50.819Z'
+        updated_at: '2026-10-08T10:30:50.819Z'
+        stream_access_policy: 'unverified'
+    artwork:
+      0:
+        id: 'art-channel_hero'
+        organization_id: 'org_tngo'
+        channel_id: 'new-manufacturer'
+        slot: 'channel_hero'
+        asset_id: 'asset-channel_hero'
+        width: 2560
+        height: 1440
+        alt_text: 'Authentic channel_hero'
+        status: 'approved'
+        submitted_by: 'editor@fixture.test'
+        reviewed_by: 'owner@fixture.test'
+        reviewed_at: '2026-10-01T00:00:00Z'
+        version: 1
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+      1:
+        id: 'art-channel_hero_mobile'
+        organization_id: 'org_tngo'
+        channel_id: 'new-manufacturer'
+        slot: 'channel_hero_mobile'
+        asset_id: 'asset-channel_hero_mobile'
+        width: 1080
+        height: 1920
+        alt_text: 'Authentic channel_hero_mobile'
+        status: 'approved'
+        submitted_by: 'editor@fixture.test'
+        reviewed_by: 'owner@fixture.test'
+        reviewed_at: '2026-10-01T00:00:00Z'
+        version: 1
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+      2:
+        id: 'art-logo_on_light'
+        organization_id: 'org_tngo'
+        channel_id: 'new-manufacturer'
+        slot: 'logo_on_light'
+        asset_id: 'asset-logo_on_light'
+        width: 1800
+        height: 600
+        alt_text: 'Authentic logo_on_light'
+        status: 'approved'
+        submitted_by: 'editor@fixture.test'
+        reviewed_by: 'owner@fixture.test'
+        reviewed_at: '2026-10-01T00:00:00Z'
+        version: 1
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+      3:
+        id: 'channel_artwork_0a6f7ca4-b135-43e8-a881-562dd5a19f07'
+        organization_id: 'org_tngo'
+        channel_id: 'template-creator'
+        slot: 'logo_on_dark'
+        asset_id: 'asset_channel_artwork_2b2328ce66e3008094849f33e0455940'
+        width: 1800
+        height: 600
+        alt_text: 'Synthetic private logo'
+        status: 'pending_review'
+        submitted_by: 'editor@fixture.test'
+        reviewed_by: ~
+        reviewed_at: ~
+        version: 1
+        created_at: '2026-10-08T10:30:50.819Z'
+        updated_at: '2026-10-08T10:30:50.819Z'
+    audit:
+      0:
+        id: 'channel_audit_f2a97ba4-44d2-45e5-bcad-543e3c3f42e4'
+        organization_id: 'org_tngo'
+        channel_id: 'template-creator'
+        actor_email: 'editor@fixture.test'
+        actor_role: 'brand_editor'
+        action: 'channel_artwork.submitted'
+        entity_type: 'channel_artwork_asset'
+        entity_id: 'asset_channel_artwork_2b2328ce66e3008094849f33e0455940'
+        request_id: '9cddc1fd-08dc-4fae-80e9-791d6dc07b3e'
+        payload_json: '{"slot":"logo_on_dark","assetId":"asset_channel_artwork_2b2328ce66e3008094849f33e0455940","filename":"synthetic.png","mimeType":"image/png","byteSize":22335,"width":1800,"height":600,"sha256":"ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4","status":"pending_review","automaticPublish":false}'
+        payload_sha256: 'c47176ad1c37f81c4f9cb16d17eb155bd0f542359bd6f54b8e95887df086427b'
+        occurred_at: '2026-10-08T10:30:50.819Z'
+        created_at: '2026-10-08T10:30:50.819Z'
+  actual:
+    assets:
+      0:
+        id: 'asset-channel_hero'
+        organization_id: 'org_tngo'
+        kind: 'channel_artwork'
+        status: 'ready'
+        archive_provider: 'r2_owned'
+        storage_key: 'private/channel_hero'
+        video_provider: ~
+        provider_asset_id: ~
+        filename: ''
+        mime_type: 'image/png'
+        byte_size: 16
+        sha256: ~
+        duration_ms: ~
+        created_by: ''
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+        stream_access_policy: 'unverified'
+      1:
+        id: 'asset-channel_hero_mobile'
+        organization_id: 'org_tngo'
+        kind: 'channel_artwork'
+        status: 'ready'
+        archive_provider: 'r2_owned'
+        storage_key: 'private/channel_hero_mobile'
+        video_provider: ~
+        provider_asset_id: ~
+        filename: ''
+        mime_type: 'image/png'
+        byte_size: 16
+        sha256: ~
+        duration_ms: ~
+        created_by: ''
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+        stream_access_policy: 'unverified'
+      2:
+        id: 'asset-logo_on_light'
+        organization_id: 'org_tngo'
+        kind: 'channel_artwork'
+        status: 'ready'
+        archive_provider: 'r2_owned'
+        storage_key: 'private/logo_on_light'
+        video_provider: ~
+        provider_asset_id: ~
+        filename: ''
+        mime_type: 'image/png'
+        byte_size: 16
+        sha256: ~
+        duration_ms: ~
+        created_by: ''
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+        stream_access_policy: 'unverified'
+      3:
+        id: 'asset_channel_artwork_2b2328ce66e3008094849f33e0455940'
+        organization_id: 'org_tngo'
+        kind: 'channel_artwork'
+        status: 'ready'
+        archive_provider: 'r2_owned'
+        storage_key: 'channel-artwork/org_tngo/template-creator/logo_on_dark/ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4.png'
+        video_provider: ~
+        provider_asset_id: ~
+        filename: 'synthetic.png'
+        mime_type: 'image/png'
+        byte_size: 22335
+        sha256: 'ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4'
+        duration_ms: ~
+        created_by: 'editor@fixture.test'
+        created_at: '2026-10-08T10:30:50.819Z'
+        updated_at: '2026-10-08T10:30:50.819Z'
+        stream_access_policy: 'unverified'
+    artwork:
+      0:
+        id: 'art-channel_hero'
+        organization_id: 'org_tngo'
+        channel_id: 'new-manufacturer'
+        slot: 'channel_hero'
+        asset_id: 'asset-channel_hero'
+        width: 2560
+        height: 1440
+        alt_text: 'Authentic channel_hero'
+        status: 'approved'
+        submitted_by: 'editor@fixture.test'
+        reviewed_by: 'owner@fixture.test'
+        reviewed_at: '2026-10-01T00:00:00Z'
+        version: 1
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+      1:
+        id: 'art-channel_hero_mobile'
+        organization_id: 'org_tngo'
+        channel_id: 'new-manufacturer'
+        slot: 'channel_hero_mobile'
+        asset_id: 'asset-channel_hero_mobile'
+        width: 1080
+        height: 1920
+        alt_text: 'Authentic channel_hero_mobile'
+        status: 'approved'
+        submitted_by: 'editor@fixture.test'
+        reviewed_by: 'owner@fixture.test'
+        reviewed_at: '2026-10-01T00:00:00Z'
+        version: 1
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+      2:
+        id: 'art-logo_on_light'
+        organization_id: 'org_tngo'
+        channel_id: 'new-manufacturer'
+        slot: 'logo_on_light'
+        asset_id: 'asset-logo_on_light'
+        width: 1800
+        height: 600
+        alt_text: 'Authentic logo_on_light'
+        status: 'approved'
+        submitted_by: 'editor@fixture.test'
+        reviewed_by: 'owner@fixture.test'
+        reviewed_at: '2026-10-01T00:00:00Z'
+        version: 1
+        created_at: '2026-10-08 10:30:50'
+        updated_at: '2026-10-08 10:30:50'
+      3:
+        id: 'channel_artwork_0a6f7ca4-b135-43e8-a881-562dd5a19f07'
+        organization_id: 'org_tngo'
+        channel_id: 'template-creator'
+        slot: 'logo_on_dark'
+        asset_id: 'asset_channel_artwork_2b2328ce66e3008094849f33e0455940'
+        width: 1800
+        height: 600
+        alt_text: 'Synthetic private logo'
+        status: 'approved'
+        submitted_by: 'editor@fixture.test'
+        reviewed_by: 'owner@fixture.test'
+        reviewed_at: '2026-10-08T10:30:50.821Z'
+        version: 2
+        created_at: '2026-10-08T10:30:50.819Z'
+        updated_at: '2026-10-08T10:30:50.821Z'
+    audit:
+      0:
+        id: 'channel_audit_f2a97ba4-44d2-45e5-bcad-543e3c3f42e4'
+        organization_id: 'org_tngo'
+        channel_id: 'template-creator'
+        actor_email: 'editor@fixture.test'
+        actor_role: 'brand_editor'
+        action: 'channel_artwork.submitted'
+        entity_type: 'channel_artwork_asset'
+        entity_id: 'asset_channel_artwork_2b2328ce66e3008094849f33e0455940'
+        request_id: '9cddc1fd-08dc-4fae-80e9-791d6dc07b3e'
+        payload_json: '{"slot":"logo_on_dark","assetId":"asset_channel_artwork_2b2328ce66e3008094849f33e0455940","filename":"synthetic.png","mimeType":"image/png","byteSize":22335,"width":1800,"height":600,"sha256":"ff45f020f5abf40bd199b133e6fb3e0eff519727c6e49d33d82cef41c4ec5ae4","status":"pending_review","automaticPublish":false}'
+        payload_sha256: 'c47176ad1c37f81c4f9cb16d17eb155bd0f542359bd6f54b8e95887df086427b'
+        occurred_at: '2026-10-08T10:30:50.819Z'
+        created_at: '2026-10-08T10:30:50.819Z'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:21:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: artwork review is atomic when revoked-actor
+not ok 5 - artwork review is atomic when revoked-actor
+  ---
+  duration_ms: 268.034957
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:13:117'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"artwork":{"id":"channel_artwork_d16685ab-500d-410f-9bf3-09bb98fa6162","slot":"logo_on_dark","assetId":"asset_channel_artwork_2b2328ce66e3008094849f33e0455940","status":"approved","version":2,"reviewedBy":"owner@fixture.test","reviewedAt":"2026-10-08T10:30:51.090Z"},"publication":{"automatic":false,"state":"not_published"}}
+
+    200 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:21:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: artwork review is atomic when inactive-workspace
+not ok 6 - artwork review is atomic when inactive-workspace
+  ---
+  duration_ms: 263.895063
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:13:117'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":"CHANNEL_STUDIO_REQUEST_FAILED","message":"Channel Studio could not complete the request."}
+
+    500 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 500
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:21:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: artwork replacement preserves a concurrent winning revision instead of blind upsert
+not ok 7 - artwork replacement preserves a concurrent winning revision instead of blind upsert
+  ---
+  duration_ms: 270.939768
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:23:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"artwork":{"id":"channel_artwork_71e2f69b-3397-4a5d-b893-768391b359df","slot":"logo_on_dark","width":1800,"height":600,"altText":"Losing replacement","status":"pending_review","version":3,"submittedBy":"editor@fixture.test","reviewedBy":null,"reviewedAt":null,"createdAt":"2026-10-08T10:30:51.624Z","updatedAt":"2026-10-08T10:30:51.625Z","assetId":"asset_channel_artwork_81b1ab5977f81855480b4b92dcedc44b","filename":"synthetic.png","mimeType":"image/png","byteSize":22335,"sha256":"3bc93fc4366ce94a228d50b1306fa32535d98c1651ddd885923d9ed610ac0475","previewUrl":"/api/brand-studio/channels/template-creator/artwork/logo_on_dark"},"replayed":false}
+
+    200 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:26:125)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: artwork upload needs an observed revision and exact pending retry stays idempotent
+not ok 8 - artwork upload needs an observed revision and exact pending retry stays idempotent
+  ---
+  duration_ms: 280.24186
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    201 !== 409
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/channel-artwork-mutations.integration.test.mjs:30:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 0
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2721.353406

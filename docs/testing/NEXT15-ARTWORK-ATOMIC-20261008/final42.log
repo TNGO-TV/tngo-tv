@@ -1,0 +1,266 @@
+TAP version 13
+# (node:919111) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: new brand publishes approved exact assets, keeps later profile drafts private, and withdraws
+ok 1 - new brand publishes approved exact assets, keeps later profile drafts private, and withdraws
+  ---
+  duration_ms: 430.14595
+  type: 'test'
+  ...
+# Subtest: stale publication is rejected and asset changes revoke exact public projection
+ok 2 - stale publication is rejected and asset changes revoke exact public projection
+  ---
+  duration_ms: 175.686348
+  type: 'test'
+  ...
+# Subtest: publication race rolls back new disclosure, channel activation and audit
+ok 3 - publication race rolls back new disclosure, channel activation and audit
+  ---
+  duration_ms: 121.959399
+  type: 'test'
+  ...
+# Subtest: safe input and draft CAS reject invalid URLs, duplicate routes and stale writers
+ok 4 - safe input and draft CAS reject invalid URLs, duplicate routes and stale writers
+  ---
+  duration_ms: 134.038369
+  type: 'test'
+  ...
+# Subtest: founding brand never falls back to old static presentation after withdrawal
+ok 5 - founding brand never falls back to old static presentation after withdrawal
+  ---
+  duration_ms: 105.058992
+  type: 'test'
+  ...
+# Subtest: asset readiness race cannot commit profile approval or its new disclosure
+ok 6 - asset readiness race cannot commit profile approval or its new disclosure
+  ---
+  duration_ms: 92.106089
+  type: 'test'
+  ...
+# Subtest: thirty approved profiles use a bounded directory query count
+ok 7 - thirty approved profiles use a bounded directory query count
+  ---
+  duration_ms: 107.64146
+  type: 'test'
+  ...
+# Subtest: explicit owner disclosure edits append versions and suspended workspaces fail closed
+ok 8 - explicit owner disclosure edits append versions and suspended workspaces fail closed
+  ---
+  duration_ms: 100.617347
+  type: 'test'
+  ...
+# Subtest: profile HTTP routes require scoped editor or same-origin owner authorization before writes
+ok 9 - profile HTTP routes require scoped editor or same-origin owner authorization before writes
+  ---
+  duration_ms: 107.58737
+  type: 'test'
+  ...
+# Subtest: anonymous artwork delivers only approved snapshot bytes and never exposes private storage keys
+ok 10 - anonymous artwork delivers only approved snapshot bytes and never exposes private storage keys
+  ---
+  duration_ms: 118.158906
+  type: 'test'
+  ...
+# Subtest: artwork approval identity cannot be redirected to different bytes
+ok 11 - artwork approval identity cannot be redirected to different bytes
+  ---
+  duration_ms: 129.392654
+  type: 'test'
+  ...
+# Subtest: profile updates and customer stories stay bounded and destinations reject executable URLs
+ok 12 - profile updates and customer stories stay bounded and destinations reject executable URLs
+  ---
+  duration_ms: 102.336662
+  type: 'test'
+  ...
+# Subtest: customer stories and updates persist privately until profile review
+ok 13 - customer stories and updates persist privately until profile review
+  ---
+  duration_ms: 84.450642
+  type: 'test'
+  ...
+# Subtest: real replacement upload and approval preserve live artwork until explicit profile publication
+ok 14 - real replacement upload and approval preserve live artwork until explicit profile publication
+  ---
+  duration_ms: 127.445046
+  type: 'test'
+  ...
+# Subtest: hiding a replacement revokes live revisions; reapproval cannot revive an old snapshot
+ok 15 - hiding a replacement revokes live revisions; reapproval cannot revive an old snapshot
+  ---
+  duration_ms: 115.098376
+  type: 'test'
+  ...
+# Subtest: historical live bytes remain immutable and readiness failures still remove the profile
+ok 16 - historical live bytes remain immutable and readiness failures still remove the profile
+  ---
+  duration_ms: 108.008362
+  type: 'test'
+  ...
+# Subtest: revision migration backfills only existing exact approvals and retains live profile
+ok 17 - revision migration backfills only existing exact approvals and retains live profile
+  ---
+  duration_ms: 72.235312
+  type: 'test'
+  ...
+# Subtest: failed owner review rolls back slot revocation with its audit
+ok 18 - failed owner review rolls back slot revocation with its audit
+  ---
+  duration_ms: 110.296019
+  type: 'test'
+  ...
+# Subtest: Creator profile drafts require a separately verified identity and exact approved artwork before public projection
+ok 19 - Creator profile drafts require a separately verified identity and exact approved artwork before public projection
+  ---
+  duration_ms: 93.729394
+  type: 'test'
+  ...
+# Subtest: Creator publication rechecks identity verification and owner membership at transaction entry
+ok 20 - Creator publication rechecks identity verification and owner membership at transaction entry
+  ---
+  duration_ms: 163.545708
+  type: 'test'
+  ...
+# Subtest: Creator contact defaults do not relax Brand validation or enable Brand customer-video fields
+ok 21 - Creator contact defaults do not relax Brand validation or enable Brand customer-video fields
+  ---
+  duration_ms: 84.553423
+  type: 'test'
+  ...
+# Subtest: suspending a Creator workspace during draft save prevents the draft and its audit
+ok 22 - suspending a Creator workspace during draft save prevents the draft and its audit
+  ---
+  duration_ms: 76.945067
+  type: 'test'
+  ...
+# (node:919112) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: creator artwork upload is atomic when ignored-audit
+ok 23 - creator artwork upload is atomic when ignored-audit
+  ---
+  duration_ms: 611.046436
+  type: 'test'
+  ...
+# Subtest: creator artwork upload is atomic when revoked-actor
+ok 24 - creator artwork upload is atomic when revoked-actor
+  ---
+  duration_ms: 340.4457
+  type: 'test'
+  ...
+# Subtest: creator artwork upload is atomic when inactive-workspace
+ok 25 - creator artwork upload is atomic when inactive-workspace
+  ---
+  duration_ms: 299.537003
+  type: 'test'
+  ...
+# Subtest: creator artwork review is atomic when ignored-audit
+ok 26 - creator artwork review is atomic when ignored-audit
+  ---
+  duration_ms: 390.043636
+  type: 'test'
+  ...
+# Subtest: creator artwork review is atomic when revoked-actor
+ok 27 - creator artwork review is atomic when revoked-actor
+  ---
+  duration_ms: 316.64606
+  type: 'test'
+  ...
+# Subtest: creator artwork review is atomic when inactive-workspace
+ok 28 - creator artwork review is atomic when inactive-workspace
+  ---
+  duration_ms: 275.422753
+  type: 'test'
+  ...
+# Subtest: business artwork upload is atomic when ignored-audit
+ok 29 - business artwork upload is atomic when ignored-audit
+  ---
+  duration_ms: 330.093365
+  type: 'test'
+  ...
+# Subtest: business artwork upload is atomic when revoked-actor
+ok 30 - business artwork upload is atomic when revoked-actor
+  ---
+  duration_ms: 356.563484
+  type: 'test'
+  ...
+# Subtest: business artwork upload is atomic when inactive-workspace
+ok 31 - business artwork upload is atomic when inactive-workspace
+  ---
+  duration_ms: 275.765644
+  type: 'test'
+  ...
+# Subtest: business artwork review is atomic when ignored-audit
+ok 32 - business artwork review is atomic when ignored-audit
+  ---
+  duration_ms: 271.293388
+  type: 'test'
+  ...
+# Subtest: business artwork review is atomic when revoked-actor
+ok 33 - business artwork review is atomic when revoked-actor
+  ---
+  duration_ms: 282.640197
+  type: 'test'
+  ...
+# Subtest: business artwork review is atomic when inactive-workspace
+ok 34 - business artwork review is atomic when inactive-workspace
+  ---
+  duration_ms: 307.980121
+  type: 'test'
+  ...
+# Subtest: artwork replacement preserves a concurrent winning revision instead of blind upsert
+ok 35 - artwork replacement preserves a concurrent winning revision instead of blind upsert
+  ---
+  duration_ms: 335.839655
+  type: 'test'
+  ...
+# Subtest: artwork upload needs an observed revision and exact pending retry stays idempotent
+ok 36 - artwork upload needs an observed revision and exact pending retry stays idempotent
+  ---
+  duration_ms: 286.173528
+  type: 'test'
+  ...
+# Subtest: brand artwork actual role boundaries preserve independent private custody and explicit review
+ok 37 - brand artwork actual role boundaries preserve independent private custody and explicit review
+  ---
+  duration_ms: 281.918504
+  type: 'test'
+  ...
+# Subtest: creator artwork actual role boundaries preserve independent private custody and explicit review
+ok 38 - creator artwork actual role boundaries preserve independent private custody and explicit review
+  ---
+  duration_ms: 292.930511
+  type: 'test'
+  ...
+# Subtest: business artwork actual role boundaries preserve independent private custody and explicit review
+ok 39 - business artwork actual role boundaries preserve independent private custody and explicit review
+  ---
+  duration_ms: 296.531933
+  type: 'test'
+  ...
+# Subtest: instructor artwork actual role boundaries preserve independent private custody and explicit review
+ok 40 - instructor artwork actual role boundaries preserve independent private custody and explicit review
+  ---
+  duration_ms: 273.190245
+  type: 'test'
+  ...
+# Subtest: exact pending artwork retry rechecks revoked stable identity without a fresh row or event
+ok 41 - exact pending artwork retry rechecks revoked stable identity without a fresh row or event
+  ---
+  duration_ms: 265.041968
+  type: 'test'
+  ...
+# Subtest: ignored replacement write rolls back new asset metadata and cannot produce an audit-only success
+ok 42 - ignored replacement write rolls back new asset metadata and cannot produce an audit-only success
+  ---
+  duration_ms: 301.7245
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6738.684991

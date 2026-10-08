@@ -310,8 +310,9 @@ function neutralHeroPng() {
 
 async function artworkRoutes(f) {
     const bytes = neutralHeroPng(), objects = new Map();
+    insert(f.raw,'organization_memberships',{id:'artwork-route-owner',organization_id:'org_tngo',user_email:'replacement-editor@fixture.test',role:'owner',status:'active'});
     const deps = {
-        ...f.deps, ...await load('lib/server/channel-artwork.ts'),
+        ...f.deps, ...await load('lib/server/channel-artwork.ts'), ...await load('lib/server/channel-artwork-mutations.ts'), actorUserId:()=> 'fixture-artwork-owner',
         apiError: (error, message, status = 400) => Response.json({ error, message }, { status }),
         requireBrandChannel: async () => ({
             channel: { id: f.channelId, slug: 'new-manufacturer', name: 'New Manufacturer', role: 'owner' },
@@ -331,6 +332,7 @@ async function artworkRoutes(f) {
         upload: () => {
             const form = new FormData();
             form.set('slot', 'channel_hero'); form.set('altText', 'Replacement private hero');
+            form.set('expectedVersion', String(f.raw.prepare("SELECT version FROM channel_artwork_assets WHERE channel_id=? AND slot='channel_hero'").get(f.channelId)?.version ?? 0));
             form.set('file', new File([bytes], 'neutral-hero.png', { type: 'image/png' }));
             return uploads.POST(new Request('https://fixture.test/upload', { method: 'POST', body: form }), context);
         },

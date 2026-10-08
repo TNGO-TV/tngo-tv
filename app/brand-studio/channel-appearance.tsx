@@ -187,6 +187,7 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner, onAcc
       if (!current()) return;
       const body = new FormData();
       body.set("slot", spec.slot);
+      body.set("expectedVersion", String(bySlot.get(spec.slot)?.version ?? 0));
       body.set("file", file);
       const description = submittedDescription.trim();
       if (description) body.set("altText", description);

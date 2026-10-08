@@ -1,0 +1,27 @@
+{
+  "base": "b2ae6b0f6b3da4a56293de71446065c60aec11a2",
+  "before_failed": 8,
+  "dedicated_passed": 20,
+  "focused_passed": 115,
+  "final_source_followup": {
+    "artwork_publication_tests": 42,
+    "artwork_browser_journeys": 10
+  },
+  "full_shell_browser_passed": 30,
+  "typecheck": "passed",
+  "full_lint": {
+    "errors": 0,
+    "warnings": 71
+  },
+  "changed_lint": {
+    "errors": 0,
+    "warnings": 1
+  },
+  "schema_changes": false,
+  "deployed": false,
+  "pending": [
+    "root combined integration and canonical verification",
+    "real identity/deployed runtime/provider acceptance"
+  ],
+  "storage_boundary": "synthetic in-memory bucket; losing D1 transaction does not remove privately archived immutable bytes"
+}

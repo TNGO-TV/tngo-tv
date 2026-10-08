@@ -10,7 +10,7 @@ export async function channelPortalAcceptanceFixture(){
   async put(key,bytes,options={}){const value={bytes:new Uint8Array(bytes).slice(),httpEtag:'"'+await deps.sha256Hex(bytes)+'"',customMetadata:options.customMetadata};artworkObjects.set(key,value);return {size:value.bytes.byteLength,httpEtag:value.httpEtag};},
   async get(key){const value=artworkObjects.get(key);return value?{...value,size:value.bytes.byteLength,body:value.bytes.slice()}:null;}
  };
- Object.assign(deps,await load('lib/server/channel-artwork.ts',deps),{getMediaBucket:()=>bucket});
+ Object.assign(deps,await load('lib/server/channel-artwork.ts',deps),await load('lib/server/channel-artwork-mutations.ts',deps),{getMediaBucket:()=>bucket});
  const routes={
   session:await load('app/api/brand-studio/session/route.ts',deps),
   channel:await load('app/api/brand-studio/channels/[slug]/route.ts',deps),
