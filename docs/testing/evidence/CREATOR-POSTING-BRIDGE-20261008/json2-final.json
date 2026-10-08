@@ -1,0 +1,979 @@
+{
+  "checks": [
+    "actual_native_action_xmlid_code_group_model_verified",
+    "actual_native_company_config_and_website_verified",
+    "committed_worker_source_to_authenticated_native_post",
+    "paired_worker_confirmation_and_mapping",
+    "exact_replay",
+    "renewal_reuses_marked_native_customer",
+    "native_commit_lost_ack_recovered_without_duplicate",
+    "worker_commit_lost_ack_exact_pending_recovered",
+    "native_invalid_bearer_denied_before_descriptor_or_dispatch"
+  ],
+  "passed": 9,
+  "events": [
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/run",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/run",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.company/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/website/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/account.move.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 401
+    }
+  ],
+  "source": "Actual migrated SQLite Worker service -> closed client -> VPS dispatcher -> authenticated pinned native Odoo20 -> paired Worker confirmation",
+  "workerHttp": "Synthetic HTTP Response wrapping the actual service; root separately verifies the actual internal route",
+  "nativeHttp": "Actual authenticated JSON2 through private container loopback",
+  "network": "internal Docker only; no host ports",
+  "syntheticCredentialsOnly": true,
+  "nativePosting": "actual",
+  "nativePaymentReconciliation": "not performed or claimed"
+}

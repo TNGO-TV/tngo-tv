@@ -56,8 +56,16 @@ export function validateCreatorNativePostingResult(value:unknown,request:Creator
   ||request.customer.expectedPartnerId!==null&&value.partnerId!==request.customer.expectedPartnerId)fail("CREATOR_POSTING_RESULT_INVALID",503);
  return value as unknown as CreatorNativePostingResult;
 }
+function validConfirmation(value:unknown):value is Record<string,unknown>{
+ if(exact(value,"request result"))return true;
+ if(!exact(value,"native request result")||!exact(value.native,"descriptorSha256 evidenceSha256 observedAt"))return false;
+ const n=value.native;
+ return typeof n.descriptorSha256==="string"&&/^[a-f0-9]{64}$/.test(n.descriptorSha256)
+  &&typeof n.evidenceSha256==="string"&&/^[a-f0-9]{64}$/.test(n.evidenceSha256)
+  &&typeof n.observedAt==="string"&&Number.isFinite(Date.parse(n.observedAt))&&new Date(n.observedAt).toISOString()===n.observedAt;
+}
 const operationId=(invoiceId:string,kind:string)=>sha256Hex(invoiceId).then(hash=>"creator_native_posting_"+kind+"_"+hash);
-async function saved(db:Database,invoiceId:string,kind:"requested"|"confirmed"){
+export async function readCreatorPostingReceipt(db:Database,invoiceId:string,kind:"requested"|"confirmed"|"descriptor"){
  const id=await operationId(invoiceId,kind),row=await db.prepare(`SELECT a.payload_json AS payload,o.payload_json AS outbox
   FROM audit_events a LEFT JOIN outbox_events o ON o.id=a.id AND o.organization_id=a.organization_id
    AND o.aggregate_id=a.entity_id AND o.aggregate_type=a.entity_type AND o.topic=?
@@ -67,7 +75,7 @@ async function saved(db:Database,invoiceId:string,kind:"requested"|"confirmed"){
  if(row.payload!==row.outbox||row.payload.length>32768)fail("CREATOR_POSTING_RECEIPT_UNAVAILABLE",503);
  try{return JSON.parse(row.payload) as unknown;}catch{fail("CREATOR_POSTING_RECEIPT_UNAVAILABLE",503);}
 }
-async function save(db:Database,invoiceId:string,kind:"requested"|"confirmed",value:unknown,source:CreatorInvoiceSource){
+export async function saveCreatorPostingReceipt(db:Database,invoiceId:string,kind:"requested"|"confirmed"|"descriptor",value:unknown,source:CreatorInvoiceSource){
  const id=await operationId(invoiceId,kind),payload=JSON.stringify(value);
  if(!same(await createCommittedCreatorInvoiceSource({db}).get(invoiceId),source))fail("CREATOR_POSTING_SOURCE_CHANGED");
  const proof=await db.prepare(`SELECT a.id,a.payload_json AS payload,e.event_id AS eventId,e.observed_sha256 AS hash
@@ -100,7 +108,7 @@ async function save(db:Database,invoiceId:string,kind:"requested"|"confirmed",va
    AND o.organization_id=a.organization_id AND o.topic=? WHERE a.id=? AND a.payload_json=?) THEN 1
    ELSE json_extract('creator posting receipt incomplete','$') END`).bind(CREATOR_NATIVE_POSTING_TOPIC,id,payload),
  ]);}catch{
-  if(!same(await saved(db,invoiceId,kind),value))fail("CREATOR_POSTING_SAVE_UNAVAILABLE",503);
+  if(!same(await readCreatorPostingReceipt(db,invoiceId,kind),value))fail("CREATOR_POSTING_SAVE_UNAVAILABLE",503);
  }
 }
 /** Fixed trusted backend composition; never accepts browser customer/config/provider objects. */
@@ -113,7 +121,7 @@ export function createCreatorNativePostingService(options:{db:Database;
  const getSource=async(invoiceId:string)=>{if(typeof window!=="undefined")fail("SERVER_ONLY",403);if(!validId(invoiceId))fail("INVALID_INVOICE_ID",400);
   const source=await sources.get(invoiceId);if(!source)fail("CREATOR_INVOICE_NOT_FOUND",404);return source;};
  async function request(invoiceId:string){
-  const source=await getSource(invoiceId),prior=await saved(options.db,invoiceId,"requested");
+  const source=await getSource(invoiceId),prior=await readCreatorPostingReceipt(options.db,invoiceId,"requested");
   if(prior){const current=await validateCreatorNativePostingRequest(prior);
    if(current.source.accountUserId!==source.accountUserId||current.source.subscriptionId!==source.subscriptionId)fail("CREATOR_POSTING_SCOPE_CHANGED");
    return current;}
@@ -121,15 +129,15 @@ export function createCreatorNativePostingService(options:{db:Database;
   if(!customer||!config)fail("CREATOR_POSTING_NOT_CONFIGURED",503);
   const prepared=await createCreatorNativePostingRequest(source,customer,config);
   if(!same(await getSource(invoiceId),source))fail("CREATOR_POSTING_SOURCE_CHANGED");
-  await save(options.db,invoiceId,"requested",prepared,source);
+  await saveCreatorPostingReceipt(options.db,invoiceId,"requested",prepared,source);
   return prepared;
  }
  return {prepare:request,async execute(invoiceId:string){
   const prepared=await request(invoiceId),current=await getSource(invoiceId);
   const existing=await options.transport.lookup(prepared);
-  const confirmed=await saved(options.db,invoiceId,"confirmed");
+  const confirmed=await readCreatorPostingReceipt(options.db,invoiceId,"confirmed");
   if(confirmed){
-   if(!exact(confirmed,"request result")||!same(confirmed.request,prepared))fail("CREATOR_POSTING_RECEIPT_UNAVAILABLE",503);
+   if(!validConfirmation(confirmed)||!same(confirmed.request,prepared))fail("CREATOR_POSTING_RECEIPT_UNAVAILABLE",503);
    const result=validateCreatorNativePostingResult(confirmed.result,prepared);
    if(!existing||!same(validateCreatorNativePostingResult(existing,prepared),result))fail("CREATOR_POSTING_NATIVE_CHANGED");
    return {status:same(current,prepared.source)?"posted" as const:"source_changed" as const,replayed:true,result};
@@ -147,7 +155,7 @@ export function createCreatorNativePostingService(options:{db:Database;
   const after=await getSource(invoiceId);
   if(after.accountUserId!==prepared.source.accountUserId||after.subscriptionId!==prepared.source.subscriptionId)fail("CREATOR_POSTING_SCOPE_CHANGED");
   if(!same(await options.transport.lookup(prepared),result))fail("CREATOR_POSTING_NATIVE_CHANGED");
-  await save(options.db,invoiceId,"confirmed",{request:prepared,result},after);
+  await saveCreatorPostingReceipt(options.db,invoiceId,"confirmed",{request:prepared,result},after);
   return {status:same(after,prepared.source)?"posted" as const:"source_changed" as const,replayed:!!existing,result};
  }};
 }
@@ -155,12 +163,12 @@ export function createCreatorNativePostingService(options:{db:Database;
 export function createPostedCreatorInvoiceMappings(db:Database){
  return {async get(invoiceId:string):Promise<CreatorInvoiceMapping|null>{
   if(!validId(invoiceId))fail("INVALID_INVOICE_ID",400);
-  const receipt=await saved(db,invoiceId,"confirmed");if(!receipt)return null;
-  if(!exact(receipt,"request result"))fail("CREATOR_POSTING_RECEIPT_UNAVAILABLE",503);
+  const receipt=await readCreatorPostingReceipt(db,invoiceId,"confirmed");if(!receipt)return null;
+  if(!validConfirmation(receipt))fail("CREATOR_POSTING_RECEIPT_UNAVAILABLE",503);
   const request=await validateCreatorNativePostingRequest(receipt.request),result=validateCreatorNativePostingResult(receipt.result,request);
   const source=await createCommittedCreatorInvoiceSource({db}).get(invoiceId);
   if(!source||source.accountUserId!==request.source.accountUserId||source.subscriptionId!==request.source.subscriptionId)fail("CREATOR_POSTING_SCOPE_CHANGED");
-  if(!same(await saved(db,invoiceId,"requested"),request))fail("CREATOR_POSTING_RECEIPT_UNAVAILABLE",503);
+  if(!same(await readCreatorPostingReceipt(db,invoiceId,"requested"),request))fail("CREATOR_POSTING_RECEIPT_UNAVAILABLE",503);
   return {schemaVersion:1,organizationId:"org_tngo",companyId:1,websiteId:1,mode:"test",currency:"USD",
    invoiceId,accountUserId:source.accountUserId,subscriptionId:source.subscriptionId,nativeInvoiceId:result.nativeInvoiceId,
    partnerId:result.partnerId,productId:result.productId,currencyId:result.currencyId,revision:1,creditNoteIds:[]};

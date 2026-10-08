@@ -3,7 +3,7 @@ import {nativeInvoiceFixture} from "./odoo-native-invoice-fixture.mjs";
 import {load} from "../helpers/studios-fixture.mjs";
 export async function creatorPostingFixture(t){
  const f=await nativeInvoiceFixture(t),deps={...f.deps};
- for(const file of ["lib/server/creator-native-posting.ts","lib/server/creator-native-posting-transport.ts"])Object.assign(deps,await load(file,deps));
+ for(const file of ["lib/server/creator-native-posting.ts","lib/domain/creator-posting-bridge.ts","lib/server/creator-native-posting-transport.ts"])Object.assign(deps,await load(file,deps));
  const config={schemaVersion:1,revision:1,enabled:true,mode:"test",companyId:1,websiteId:1,currencyId:2,productId:301,
   journalId:201,incomeAccountId:101,receivableAccountId:102,taxIds:[]};
  const customer={name:"Synthetic Creator",email:"creator@example.invalid",expectedPartnerId:null};
@@ -40,5 +40,5 @@ export async function creatorPostingFixture(t){
  const transport=deps.createCreatorNativePostingTransport({getApiKey:async()=>"synthetic_creator_key",actionId:424,fetch});
  const options={db:f.db,customer:async()=>control.customer,configuration:async()=>control.config,transport};
  const service=deps.createCreatorNativePostingService(options),mappings=deps.createPostedCreatorInvoiceMappings(f.db);
- return {...f,databaseControl:f.control,deps,rows,calls,control,config,customer,options,transport,service,mappings,invoiceId:f.remote.invoice.id};
+ return {...f,databaseControl:f.control,deps,rows,calls,control,config,customer,options,transport,service,mappings,invoiceId:f.remote.invoice.id,nativeFetch:fetch};
 }
