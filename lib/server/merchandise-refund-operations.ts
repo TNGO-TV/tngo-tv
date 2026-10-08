@@ -107,5 +107,19 @@ export function createMerchandiseRefundOperations({db,adapters,now=Date.now}:{db
   const saved=await write(leased.row,{...leased.row,version:leased.row.version+1,phase:isClaim?"native_claimed":"provider_observed",native_refund_transaction_id:result.refundTransactionId,provider_refund_id:observed?.refundId??null,provider_status:observed?.status??null,observation_json:observed?JSON.stringify(observed):null,lease_token:null,lease_until:null,updated_at:new Date(tick()).toISOString()},captured);
   await captured.assertCurrent();return project(saved.row);
  }
- return {begin,get,advance};
+ /** Private credit composition only; the public refund runtime does not expose this source. */
+ async function captureCredit(account:string,id:string,expectedVersion?:number){
+  if(expectedVersion!==undefined&&!positive(expectedVersion))fail("REFUND_VERSION_REQUIRED");
+  const value=await read(account,id);if(!value)fail("REFUND_OPERATION_NOT_FOUND",404);const row=value.row;
+  if(expectedVersion!==undefined&&row.version!==expectedVersion)fail("REFUND_OPERATION_CHANGED");
+  if(row.phase!=="provider_observed"||row.lease_token!==null||row.native_refund_transaction_id===null||row.provider_refund_id===null||row.observation_json===null)fail("REFUND_PROVIDER_OBSERVATION_REQUIRED");
+  const captured=await current(account,value),result=parse<NativeRefundResult>(row.observation_json),e=value.request.expected;
+  if(!exact(result,"nativeOrderId parentTransactionId refundTransactionId invoiceId requestSha256 mode refundId status nativeState")||result.nativeOrderId!==e.nativeOrderId||result.parentTransactionId!==e.transactionId||result.refundTransactionId!==row.native_refund_transaction_id||result.invoiceId!==e.invoiceId||result.requestSha256!==row.request_sha256||result.refundId!==row.provider_refund_id||result.status!==row.provider_status||result.mode!=="test")fail("REFUND_OPERATION_RECEIPT_INVALID",503);
+  const guardStatements=[...captured.guardStatements,...await journalGuards(row)];
+  async function assertCurrent(){await captured.assertCurrent();await db.batch(guardStatements);await captured.assertCurrent();}
+  await assertCurrent();
+  return {identity:{refundOperationId:row.id,orderId:row.order_id,accountUserId:row.account_user_id,sourceOrderVersion:row.source_order_version,sourceSha256:row.source_sha256,bindingSha256:row.binding_sha256,requestSha256:row.request_sha256,nativeRefundTransactionId:row.native_refund_transaction_id,providerRefundId:row.provider_refund_id},
+   refundVersion:row.version,retained:{request:structuredClone(value.request),result:structuredClone(result)},actor:captured.actor,guardStatements,assertCurrent};
+ }
+ return {begin,get,advance,captureCredit};
 }
