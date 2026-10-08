@@ -44,6 +44,7 @@ export async function createNativeOrderFixture(t) {
   const webhook = await load('app/api/webhooks/stripe-academy/route.ts', {
     ...cryptoHelpers,
     getD1: () => db,
+    processCreatorSubscriptionWebhook: async () => null,
     apiError: (code, message, status) => Response.json({ error: { code, message } }, { status }),
     requireStripeTestWebhookSecret: () => 'local-only',
     verifyStripeTestWebhook: async () => true,

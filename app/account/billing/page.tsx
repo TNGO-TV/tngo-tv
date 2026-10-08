@@ -1,3 +1,4 @@
+import CreatorSubscriptionPanel from "./subscription-panel";
 import { getD1 } from "../../../db";
 import { getCustomerBillingHistory } from "../../../lib/server/customer-billing";
 import { requireCustomerUser } from "../../customer-auth";
@@ -26,6 +27,6 @@ export default async function BillingPage() {
       </li>)}</ul> : <p>You have no course orders yet.</p>}
       {billing.hasMore && <p>Showing your latest 50 orders.</p>}
     </section>
-    <section><h2>Invoices and subscriptions</h2><p>Invoices are not connected yet. No recurring subscription is active through this billing page.</p></section>
+    <CreatorSubscriptionPanel />
   </main></>;
 }

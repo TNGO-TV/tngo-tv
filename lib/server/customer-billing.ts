@@ -32,6 +32,6 @@ export async function getCustomerBillingHistory(db: Database, accountUserId: str
   }
   return { orders, hasMore: (result.results ?? []).length > 50, mode: "test" as const,
     invoices: { status: "not_connected" as const, authority: "odoo" as const },
-    subscription: { status: "not_activated" as const } };
+    subscriptionStatusHref: "/api/account/subscription" as const };
 }
 export type CustomerBillingHistory = Awaited<ReturnType<typeof getCustomerBillingHistory>>;
