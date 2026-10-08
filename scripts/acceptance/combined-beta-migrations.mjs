@@ -16,7 +16,7 @@ const additions = [
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
   '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
   '0053_creator_subscription_lifecycle', '0054_business_public_profiles', '0055_creator_media_publications',
-  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting',
+  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting', '0061_instructor_booking_payments',
 ];
 const newTables = [
   'newsletterPreferences', 'newsletterPreferenceReceipts',
@@ -26,7 +26,7 @@ const newTables = [
   'mediaOriginalUploads', 'mediaOriginalParts', 'mediaOriginalReceipts', 'mediaOriginalDeliveries', 'brandCapabilities',
   'creatorSubscriptions', 'creatorSubscriptionInvoices', 'creatorSubscriptionEvents', 'creatorSubscriptionCommands', 'creatorMediaPublications',
   'instructorBookingRecords', 'instructorBookingCancellations', 'instructorBookingUsage',
-  'merchandiseCarts', 'merchandiseOrders', 'merchandiseOrderEvents', 'merchandiseShipping', 'merchandiseShippingEvents', 'advertisingAccountingContracts', 'advertisingAccountingObservations',
+  'merchandiseCarts', 'merchandiseOrders', 'merchandiseOrderEvents', 'merchandiseShipping', 'merchandiseShippingEvents', 'advertisingAccountingContracts', 'advertisingAccountingObservations', 'instructorBookingPaymentContracts', 'instructorBookingPaymentObservations',
 ];
 const canonical = value => value.toLowerCase().replace(/["`]/g, '')
   .replace(/\b[a-z_][a-z_0-9]*\.(?=[a-z_])/g, '').replace(/\s+/g, '');
