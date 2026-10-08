@@ -98,3 +98,12 @@ test("adapter result mutation during guarded persistence cannot rewrite validate
  const service=f.deps.createMerchandiseRefundOperations({db,adapters:{...f.refundAdapters,process:async(...args)=>{returned=await f.refundAdapters.process(...args);return returned;}}});
  let op=await f.asOwner(()=>service.begin(f.account,f.refundInput));op=await f.asOwner(()=>service.advance(f.account,op.operationId,op.version));op=await f.asOwner(()=>service.advance(f.account,op.operationId,op.version));assert.equal(op.providerStatus,"succeeded");assert.equal(f.refundRow().provider_refund_id,"re_refundFixture");assert.equal(returned.refundId,"re_mutated");
 });
+
+test("previous paired receipt removed just before lease blocks native dispatch atomically",async t=>{
+ const f=await refundOperationFixture(t),op=await f.beginRefund();f.refundControl.beforeWrite=async()=>{f.refundControl.beforeWrite=null;f.raw.prepare("DELETE FROM outbox_events WHERE id=?").run(op.operationId+":"+op.version);};
+ await assert.rejects(f.advanceRefund(op),{code:"REFUND_OPERATION_RECEIPT_INVALID"});assert.equal(f.refundRow().version,op.version);assert.equal(f.refundRow().lease_token,null);assert.equal(f.refundControl.claims,0);
+});
+test("leased receipt removed before native result save prevents a new journal version",async t=>{
+ const f=await refundOperationFixture(t),op=await f.beginRefund();f.refundControl.hook=async kind=>{if(kind==="claim")f.refundControl.beforeWrite=async()=>{f.refundControl.beforeWrite=null;const row=f.refundRow();f.raw.prepare("DELETE FROM outbox_events WHERE id=?").run(row.id+":"+row.version);};};
+ await assert.rejects(f.advanceRefund(op),{code:"REFUND_OPERATION_RECEIPT_INVALID"});assert.equal(f.refundRow().version,op.version+1);assert.equal(f.refundRow().phase,"reviewed");assert.ok(f.refundRow().lease_token);assert.equal(f.refundControl.claims,1);assert.equal(f.refundControl.processes,0);
+});
