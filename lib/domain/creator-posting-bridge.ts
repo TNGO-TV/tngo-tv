@@ -1,7 +1,7 @@
 import {CommerceError} from "./commerce-policy";
 import {creatorPostingCanonical,validateCreatorNativePostingRequest,validateCreatorNativePostingResult,type CreatorNativePostingConfig,type CreatorNativePostingRequest,type CreatorNativePostingResult} from "../server/creator-native-posting";
 import {sha256Hex} from "../server/crypto";
-export const CREATOR_POSTING_ACTION_SHA256="da0f3a96cfa665bd6ddd6bd01d33d243aeebc282cfff4603079972f2043ce9ec";
+export const CREATOR_POSTING_ACTION_SHA256="2a94c1579475603297673cbfaf563409dacdd2d16cb7defd1faa1e50bb19d7f7";
 export const CREATOR_POSTING_BRIDGE_MAX_BYTES=32768;
 export type CreatorPostingDescriptor={schemaVersion:1;actionId:number;actionCodeSha256:string;config:CreatorNativePostingConfig};
 export type CreatorPostingBridgeInput={operation:"prepare";invoiceId:string;descriptor:CreatorPostingDescriptor}

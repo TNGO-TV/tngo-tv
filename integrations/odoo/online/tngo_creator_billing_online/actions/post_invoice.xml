@@ -143,7 +143,7 @@ customer.lock_for_update()
 customer.invalidate_recordset()
 scope(customer, product, journal, currency, income, receivable, config)
 invoices = env["account.move"].search([("company_id", "=", 1), ("x_tngo_creator_invoice_id", "=", source["invoiceId"])], limit=2)
-references = env["account.move"].search([("company_id", "=", 1), ("ref", "=", request["reference"])], limit=2)
+references = env["account.move"].search([("company_id", "=", 1), ("move_type", "=", "out_invoice"), ("ref", "=", request["reference"])], limit=2)
 if len(invoices) > 1 or len(references) > 1 or invoices != references:
     raise UserError("CREATOR_NATIVE_IDEMPOTENCY_CONFLICT")
 if invoices:
