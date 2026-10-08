@@ -882,7 +882,7 @@
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/COMMAND-INTEGRATED-20261008/verification.json",
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-CHECKOUT-DISPATCH-20261008/verification.json",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."
