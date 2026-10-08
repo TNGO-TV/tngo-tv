@@ -1,0 +1,46 @@
+{
+  "recordedAt": "2026-10-08T23:40:34.408448+00:00",
+  "sourceRevision": "84a29c75d997566f52d9aaf79107991d66ce65a1",
+  "target": "https://tngo-tv-qa-20261008.odoo.com",
+  "targetAccessAttempted": false,
+  "deployed": false,
+  "tests": {
+    "total": 18,
+    "pass": 18,
+    "fail": 0,
+    "skip": 0,
+    "scope": "Synthetic injected fetch plus isolated in-memory SQLite only"
+  },
+  "scopedLint": "pass",
+  "nonincrementalTypecheck": "pass",
+  "canonicalIncludesThisRevision": false,
+  "productionModulesUnchanged": {
+    "lib/server/creator-native-subscription-transport.ts": "cd0827fdbb640b0d23bf6063e1791fae951bcd2303bb25e4cb4a8c52570d294d",
+    "lib/server/creator-native-subscription-runtime.ts": "e499645489393223bf2bb594ea9a9e4cf334551c57415e0032dd6c792008ca7f"
+  },
+  "sourceSha256": {
+    "lib/server/creator-test-copy-subscription-transport.ts": "22a3f5576e2e0821ce4044fefb8cfcc223dfb3629259827351c3be9320300457",
+    "lib/server/creator-test-copy-subscription-runtime.ts": "cd9c776373a428c54a7fdd18f55a0d4bfe2fef2b043440daa857ca1aa0daa696",
+    "tests/support/creator-test-copy-runtime-fixture.mjs": "61e81d0d993f8338896d4d5f1cf52184a9c61a94976043c08e3ba55010fb95c8",
+    "tests/creator-test-copy-subscription-runtime.test.mjs": "e3addb8cfa51a44b2ed5ea052fa7a8103a2b9f0466d73b1f4dee55de261cfe88"
+  },
+  "logs": {
+    "qa-copy-focused": {
+      "sha256": "42cbd83416c15ba9d92efcf571fab43fbc3ca28fd9c906e3346a6b867c5cf0dc",
+      "bytes": 4554,
+      "exitCode": 0
+    },
+    "qa-copy-lint": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "exitCode": 0
+    },
+    "qa-copy-types": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "exitCode": 0
+    }
+  },
+  "nativeLifecycleExecution": "Parent existing browser task; not executed or proven by this lane",
+  "remainingAppRpcRequirement": "Existing authorized Bearer credential privately injected and separate synthetic application DB/source/mapping"
+}
