@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T18:36:45.534022+00:00",
+  "updatedAt": "2026-10-08T19:02:50.295509+00:00",
   "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -19,7 +19,7 @@
       "0062": "Media broadcast capture sessions and immutable segment receipts (integrated and rehearsed)",
       "0063": "Native booking operation journal; integrated/rehearsed",
       "0064": "Reviewed Instructor booking mappings; integrated/rehearsed",
-      "0065": "Media capture control attempt candidate; not integrated/applied"
+      "0065": "Capture control attempts integrated and rehearsed in isolated full66 migration chain; no production migration"
     },
     "journal": "Command integrates in sequence; no lane applies production migrations"
   },
@@ -389,16 +389,16 @@
         "Actual booking availability/reservation/cancellation and account-isolated records; no fake availability or success.",
         "No instructor monthly fee; booking data usage recorded with unset tariff clearly pending, never guessed; end-to-end author/instructor/learner tests."
       ],
-      "currentIncrement": "Fixed native reservation/cancellation adapters, immutable journal recovery and public UI/API are integrated; approved/pending status remains distinct. Reviewed0064 mappings/management routes are now integrated and rehearsed.",
+      "currentIncrement": "Reviewed mapping ownership, protected booking pull/confirm bridge and public queue composition are integrated. Per-offering readiness, stale/revoked authority and pending instructor approval are tested without enabling a default native runtime.",
       "evidence": "Template45a775b; existing app/course-studio and Academy services; commerce policy candidate. Candidatecc87ee4 integrated ase2728e0; central schema/navigationff609ed; evidence/INSTRUCTOR-BOOKINGS-20261008.",
       "checks": "29 availability/native/DST tests and16 mobile/desktop actual browser journeys pass; independent malformed gateway and date-boundary findings corrected.",
-      "status": "Implemented booking records and measured usage; native reservation/execution remains incomplete.",
-      "open": "Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain.",
+      "status": "Open; source integration advanced, original end-to-end criteria remain incomplete.",
+      "open": "Exact Enterprise Appointment availability/reservation/cancellation execution and full author/instructor/learner acceptance remain unproven.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Templates",
-        "nextStep": "Integrate scoped booking-operation transport and public composition; preserve real Enterprise acceptance limitation.",
-        "gap": "Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain."
+        "gap": "Exact Enterprise Appointment availability/reservation/cancellation execution and full author/instructor/learner acceptance remain unproven.",
+        "nextStep": "Continue native runtime contract and composition against genuine Enterprise evidence when available; preserve zero monthly fee and unset data tariff."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -626,16 +626,16 @@
         "Native installed apps are mapped to actual integration contracts; stable external IDs, idempotency, retries, reconciliation, conflict handling and visible failures across selected records.",
         "Demonstrate a complete safely scoped test sync/roundtrip without granting learning/media access from unverified business data; record transport activation separately."
       ],
-      "currentIncrement": "Existing36-app map, CRM and protected posting/booking/advertising/catalogue adapters retained. Actual posting route and isolated native Odoo20 evidence integrated.",
+      "currentIncrement": "Protected Creator posting and settlement routes, booking bridge and scoped recurring-order observer are integrated alongside existing CRM/catalogue contracts. Exact paired receipts and lost-reply recovery are tested.",
       "evidence": "ODOO-LIVE-CAPABILITIES-20261008; cf23886 integrated5f8ad6d;3015d39 integrateda1e0098; evidence/ODOO-READ-TRANSPORT-20261008.",
       "checks": "CRM336pass/1platformskip and10 roundtrips; read transport10 bounded request/response tests with actual invoice/booking adapters. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "In progress; reliable CRM integration tested in isolation.",
-      "open": "Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate.",
+      "status": "Open; source integration advanced, original end-to-end criteria remain incomplete.",
+      "open": "Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media + Commerce + Command",
-        "nextStep": "Integrate remaining protected runtime compositions and assess original scoped roundtrip criteria.",
-        "gap": "Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate."
+        "gap": "Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof.",
+        "nextStep": "Continue source-side protected mappings/observers and existing owned native checkout/refund increments; record transport activation separately."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -690,16 +690,16 @@
         "Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.",
         "No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile."
       ],
-      "currentIncrement": "USD100 test lifecycle, native invoice posting, protected route and final-authority correction are integrated. Native settlement action has actual isolated Odoo20 evidence; protected settlement composition is in Commerce.",
+      "currentIncrement": "USD100 test lifecycle, native invoice posting, settlement service/route and guarded recurring-order observer are integrated. Isolated native Odoo20 settlement evidence is retained; recurring native records use synthetic tests only.",
       "evidence": "8405087 integratedabaa19d; evidence/ODOO-NATIVE-INVOICE-20261008; earlier subscription lifecycle evidence.",
       "checks": "82 native invoice tests,5 invoice browser journeys and11 existing billing journeys; bounded native read transport tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "Synthetic lifecycle and native invoice linkage integrated; actual provider acceptance separate.",
-      "open": "Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage.",
+      "status": "Open; source integration advanced, original end-to-end criteria remain incomplete.",
+      "open": "Protected recurring mapping provisioning/route plus actual native recurring create/renew/cancel execution and all original lifecycle criteria remain incomplete.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Integrate frozen settlement service and Command HTTP route, verify lost-confirmation recovery and assess native subscription lifecycle separately.",
-        "gap": "Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage."
+        "gap": "Protected recurring mapping provisioning/route plus actual native recurring create/renew/cancel execution and all original lifecycle criteria remain incomplete.",
+        "nextStep": "Complete native recurring composition against immutable provider receipts without inventing unavailable Enterprise lifecycle source or commercial terms."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -844,16 +844,16 @@
         "Resumes, cancellation, retries, duplicate submissions, corruption and changed/missing/cross-company originals fail safely; provider-only copies never satisfy retention.",
         "Existing playback preserved; historical gaps visible; actual retained-object restore/re-ingest acceptance separately evidenced."
       ],
-      "currentIncrement": "File/import original retention, exact Cloudflare lost-ack reconciliation, authenticated ingress and custody-bound native sink integrated. Production-origin recovery defect fixed.",
+      "currentIncrement": "Original retention and production-origin recovery fixes are integrated. Capture control0065, exact retained-byte/start binding, single-attempt provider control and owner stop/revocation handling are now integrated and migration-rehearsed.",
       "evidence": "drizzle/0050_media_original_receipts.sql; lib/server/media-originals.ts; lib/client/original-upload-pipeline.ts; tests/media-originals.integration.test.mjs; NEXT15-MEDIA-VERIFICATION-20261008.json.",
       "checks": "73 recovery tests including22 adversarial cases and3 ownership/provider gap cases; actual synthetic8388631-byte encrypted restore. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
-      "status": "In progress; file-upload path implemented, capture/recovery gaps remain.",
-      "open": "Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred.",
+      "status": "Open; source integration advanced, original end-to-end criteria remain incomplete.",
+      "open": "Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media",
-        "nextStep": "Integrate Media capture-control composition and reserved0065; verify original custody and actual route/native boundaries.",
-        "gap": "Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred."
+        "gap": "Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof.",
+        "nextStep": "Continue owned capture/recovery completeness and actual retained-object evidence within current access; public ingress activation remains separately held."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -882,7 +882,7 @@
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/COMMAND-RESUMED-20261008/receipt.json",
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-CHECKOUT-DISPATCH-20261008/verification.json",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."

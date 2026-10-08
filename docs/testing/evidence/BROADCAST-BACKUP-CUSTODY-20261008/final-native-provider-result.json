@@ -1,0 +1,117 @@
+{
+  "backupCustody": {
+    "format": "tngo-original-custody-v1",
+    "checked_at": "2026-10-08T19:21:55.667592+00:00",
+    "broadcast_verified_sessions": 1,
+    "broadcast_verified_bytes": 21897,
+    "broadcast_receipts": [
+      {
+        "session_id": "804eac91-c2f8-41d7-bbaf-8fe4d808864a",
+        "event_id": "broadcast_capture_fixture",
+        "organization_id": "org_tngo",
+        "actor": "capture-owner@fixture.test",
+        "byte_size": 21897,
+        "segments": 4,
+        "restored_file_sha256": "f1bf735e6fd9de4cd02b7f81ad779adcab8837e93baf0cdd2cb614141acf8351",
+        "receipt_head_sha256": "49ae0db7f9d6e7efdb15fbfb4d25c13b0c233aefb7aff745979e341f16e8b05f",
+        "source_eof_observed": true,
+        "verification_scope": "recorded_stream_bytes",
+        "source": "owner_captured_private_objects",
+        "provider_delivery_verified": false,
+        "whole_event_coverage": false
+      }
+    ],
+    "verified_originals": 0,
+    "verified_bytes": 0,
+    "receipts": [],
+    "legacy_verified_originals": 0,
+    "legacy_verified_bytes": 0,
+    "legacy_receipts": [],
+    "pending_originals": 0,
+    "historical_gaps": [],
+    "live_capture_gaps": [
+      {
+        "event_id": "broadcast_capture_fixture",
+        "organization_id": "org_tngo",
+        "status": "stopped",
+        "reason": "whole_event_capture_coverage_unverified"
+      }
+    ],
+    "full_original_coverage": false,
+    "second_cloud_replication_verified": false,
+    "scope": "Offline owner-captured objects verified against the same captured database; not live provider or regional acceptance."
+  },
+  "outboundPendingDispatcher": true,
+  "protectedWorkerRoute": true,
+  "simulatedR2": true,
+  "selectedCloudflareNativeAdapter": true,
+  "nativeProviderReceipt": {
+    "success": true,
+    "nativeAcceptedBytes": 21897,
+    "videoPackets": 87,
+    "audioPackets": 141,
+    "providerDeliveryVerified": false
+  },
+  "remoteVideoFrames": 86,
+  "remoteAudioFrames": 140,
+  "actualRtmpsListener": true,
+  "actualTlsVerifiedPublisher": true,
+  "actualMediaMtxHttpAuthentication": true,
+  "authCallbacks": 6,
+  "invalidPublisherRejected": true,
+  "duplicatePublisherRejected": true,
+  "closedSessionRejected": true,
+  "source": "existing tngo-system-test.mp4 encoded as inert320x180 H264/AAC with one-second keyframes; synthetic3-second capture window after publisher authentication",
+  "originalDefinition": "retained copy-only FLV of authenticated native source; not original MP4 container bytes or RTMP wire bytes",
+  "actualPythonSpool": true,
+  "actualSQLiteCoordinator": true,
+  "everySinkWriteAfterExactDurableReceipt": true,
+  "forwardedBytes": 21897,
+  "sha256": "f1bf735e6fd9de4cd02b7f81ad779adcab8837e93baf0cdd2cb614141acf8351",
+  "retainedSegments": 4,
+  "decodedVideoFrames": 87,
+  "decodedAudioFrames": 141,
+  "inputProbe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio"
+      }
+    ]
+  },
+  "receipt": {
+    "dispatched": true,
+    "sessionId": "804eac91-c2f8-41d7-bbaf-8fe4d808864a",
+    "eventId": "broadcast_capture_fixture",
+    "version": 18,
+    "status": "source_eof",
+    "eventVersion": 3,
+    "leaseUntil": "2026-10-08T19:22:53.418Z",
+    "receiptIndex": 10,
+    "retainedBytes": 21897,
+    "localSinkAcknowledgedBytes": 21897,
+    "receiptHeadSha256": "49ae0db7f9d6e7efdb15fbfb4d25c13b0c233aefb7aff745979e341f16e8b05f",
+    "nextSegment": 5,
+    "broadcastCoverage": "unverified",
+    "providerDeliveryVerified": false,
+    "secondCloudCopyVerified": false,
+    "replayed": false,
+    "forwardingAuthorized": false,
+    "executor": "supervised_private_spool",
+    "sourceEofObserved": true,
+    "verificationScope": "recorded_stream_bytes",
+    "transportStopped": true
+  },
+  "realProviderDelivery": false,
+  "wholeEventCoverage": false,
+  "noHostPorts": true,
+  "containerNetwork": "none"
+}

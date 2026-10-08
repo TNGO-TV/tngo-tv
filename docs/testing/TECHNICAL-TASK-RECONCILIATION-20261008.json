@@ -163,8 +163,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Templates",
-        "nextStep": "Integrate scoped booking-operation transport and public composition; preserve real Enterprise acceptance limitation.",
-        "gap": "Protected pull/confirm runtime and actual Enterprise Appointment execution acceptance remain."
+        "gap": "Exact Enterprise Appointment availability/reservation/cancellation execution and full author/instructor/learner acceptance remain unproven.",
+        "nextStep": "Continue native runtime contract and composition against genuine Enterprise evidence when available; preserve zero monthly fee and unset data tariff."
       }
     },
     {
@@ -263,8 +263,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media + Commerce + Command",
-        "nextStep": "Integrate remaining protected runtime compositions and assess original scoped roundtrip criteria.",
-        "gap": "Remaining selected record/runtime compositions and complete scoped roundtrip criteria remain; production activation separate."
+        "gap": "Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof.",
+        "nextStep": "Continue source-side protected mappings/observers and existing owned native checkout/refund increments; record transport activation separately."
       }
     },
     {
@@ -320,8 +320,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce",
-        "nextStep": "Integrate frozen settlement service and Command HTTP route, verify lost-confirmation recovery and assess native subscription lifecycle separately.",
-        "gap": "Settlement protected route/composition and all lifecycle criteria remain; native recurring subscription/sale-order record is not yet implemented by invoice source linkage."
+        "gap": "Protected recurring mapping provisioning/route plus actual native recurring create/renew/cancel execution and all original lifecycle criteria remain incomplete.",
+        "nextStep": "Complete native recurring composition against immutable provider receipts without inventing unavailable Enterprise lifecycle source or commercial terms."
       }
     },
     {
@@ -392,8 +392,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Media",
-        "nextStep": "Integrate Media capture-control composition and reserved0065; verify original custody and actual route/native boundaries.",
-        "gap": "Protected start/stop/control composition remains unfinished. Historical provider-only originals remain visible gaps, not a new closure gate; remote durability is not inferred."
+        "gap": "Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof.",
+        "nextStep": "Continue owned capture/recovery completeness and actual retained-object evidence within current access; public ingress activation remains separately held."
       }
     },
     {
@@ -410,21 +410,7 @@
     }
   ],
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
-  "latestCombinedCheckpoint": {
-    "source": "2a6d34ea2cbfae4fb9d970da2165e7867707a9cb",
-    "evidence": "docs/testing/evidence/COMMAND-RESUMED-20261008/receipt.json",
-    "tests": {
-      "total": 2526,
-      "passed": 2525,
-      "failed": 0,
-      "skipped": 1
-    },
-    "typecheck": "passed",
-    "lint": "passed",
-    "build": "passed",
-    "migrations": 65,
-    "deployed": false
-  },
-  "updatedAt": "2026-10-08T18:36:45.534022+00:00",
+  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-CHECKOUT-DISPATCH-20261008/verification.json",
+  "updatedAt": "2026-10-08T19:02:50.295509+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }

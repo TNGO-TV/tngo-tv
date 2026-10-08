@@ -1,0 +1,160 @@
+TAP version 13
+# (node:1691111) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: concurrent ready, completed replay and lost-response retry enable provider exactly once
+ok 1 - concurrent ready, completed replay and lost-response retry enable provider exactly once
+  ---
+  duration_ms: 886.709021
+  type: 'test'
+  ...
+# Subtest: start revocation after durable attempt disables provider and records uncertainty
+ok 2 - start revocation after durable attempt disables provider and records uncertainty
+  ---
+  duration_ms: 418.044123
+  type: 'test'
+  ...
+# Subtest: start changed-event after durable attempt disables provider and records uncertainty
+ok 3 - start changed-event after durable attempt disables provider and records uncertainty
+  ---
+  duration_ms: 260.80996
+  type: 'test'
+  ...
+# Subtest: start secret-destroyed after durable attempt disables provider and records uncertainty
+ok 4 - start secret-destroyed after durable attempt disables provider and records uncertainty
+  ---
+  duration_ms: 295.679695
+  type: 'test'
+  ...
+# Subtest: start provider-failed after durable attempt disables provider and records uncertainty
+ok 5 - start provider-failed after durable attempt disables provider and records uncertainty
+  ---
+  duration_ms: 244.433307
+  type: 'test'
+  ...
+# Subtest: pending crash marker cannot be replayed and current owner can stop before input
+ok 6 - pending crash marker cannot be replayed and current owner can stop before input
+  ---
+  duration_ms: 142.156944
+  type: 'test'
+  ...
+# Subtest: durable pending attempt blocks a restart after an unknown provider outcome
+ok 7 - durable pending attempt blocks a restart after an unknown provider outcome
+  ---
+  duration_ms: 193.859033
+  type: 'test'
+  ...
+# Subtest: provider credential is unavailable before custody and rechecks authority after secret read
+ok 8 - provider credential is unavailable before custody and rechecks authority after secret read
+  ---
+  duration_ms: 278.221797
+  type: 'test'
+  ...
+# Subtest: failed uncertainty journal write still compensates provider and keeps pending attempt non-replayable
+ok 9 - failed uncertainty journal write still compensates provider and keeps pending attempt non-replayable
+  ---
+  duration_ms: 173.644057
+  type: 'test'
+  ...
+# Subtest: recovery rechecks every original across the start version transition and never re-enables delivery
+ok 10 - recovery rechecks every original across the start version transition and never re-enables delivery
+  ---
+  duration_ms: 181.313461
+  type: 'test'
+  ...
+# (node:1691117) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: outbound pending dispatch runs exact reserved source and custody-bound start once
+ok 11 - outbound pending dispatch runs exact reserved source and custody-bound start once
+  ---
+  duration_ms: 927.931516
+  type: 'test'
+  ...
+# Subtest: authority loss while opening native ingress closes it without delivery or replay
+ok 12 - authority loss while opening native ingress closes it without delivery or replay
+  ---
+  duration_ms: 367.129997
+  type: 'test'
+  ...
+# Subtest: malformed pending response cannot start native ingress {"reservation":{"sessionId":"invalid"}}
+ok 13 - malformed pending response cannot start native ingress {"reservation":{"sessionId":"invalid"}}
+  ---
+  duration_ms: 0.778743
+  type: 'test'
+  ...
+# Subtest: malformed pending response cannot start native ingress {"reservation":null,"extra":true}
+ok 14 - malformed pending response cannot start native ingress {"reservation":null,"extra":true}
+  ---
+  duration_ms: 0.167781
+  type: 'test'
+  ...
+# Subtest: malformed pending response cannot start native ingress null
+ok 15 - malformed pending response cannot start native ingress null
+  ---
+  duration_ms: 0.09795
+  type: 'test'
+  ...
+# Subtest: lost ready response stops the owned transport and preserves exact original custody
+ok 16 - lost ready response stops the owned transport and preserves exact original custody
+  ---
+  duration_ms: 386.110479
+  type: 'test'
+  ...
+# (node:1691118) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: released initializer failure is reproduced through migration 0024 with the real audit statement
+ok 17 - released initializer failure is reproduced through migration 0024 with the real audit statement
+  ---
+  duration_ms: 172.910844
+  type: 'test'
+  ...
+# Subtest: canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+ok 18 - canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+  ---
+  duration_ms: 314.574146
+  type: 'test'
+  ...
+# Subtest: canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+ok 19 - canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+  ---
+  duration_ms: 249.303043
+  type: 'test'
+  ...
+# Subtest: audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+ok 20 - audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+  ---
+  duration_ms: 137.94358
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 1-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+ok 21 - owner broadcast routes execute 1-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 255.958535
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 2-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+ok 22 - owner broadcast routes execute 2-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 258.840245
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 1-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+ok 23 - owner broadcast routes execute 1-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 620.409643
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 2-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+ok 24 - owner broadcast routes execute 2-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 424.756346
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3453.538833

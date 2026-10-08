@@ -105,7 +105,7 @@
       "spec": "Synthetic valid video spanning at least four 8 MiB parts; documented length and codec. Interrupt after first accepted part and during verification."
     }
   ],
-  "fixtureLimit": "Current local original tests use inert byte arrays and real HTTP/crypto/SQL logic. They are not decodable playback fixtures. This VPS checkout has neither ffmpeg/ffprobe nor a configured Playwright/Puppeteer package; no dependencies were installed.",
+  "fixtureLimit": "Current bounded source evidence now includes actual FFmpeg/MediaMTX TLS native capture in the existing pinned isolated image, protected Worker/SQLite routes, immutable simulated-R2 custody and outbound dispatcher. It is local loopback evidence, not real provider storage or geography. Existing Playwright was located; Chromium with sandbox enabled fails No usable sandbox. No host security setting, live provider or regional runner was changed.",
   "cases": [
     {
       "id": "retention_gate",
@@ -167,5 +167,19 @@
   "executionStatus": "not_run",
   "regionalResults": [],
   "providerUploadsPerformed": false,
-  "realContentUsed": false
+  "realContentUsed": false,
+  "originalFixtureLimitAtInitialCheckpoint": "Current local original tests use inert byte arrays and real HTTP/crypto/SQL logic. They are not decodable playback fixtures. This VPS checkout has neither ffmpeg/ffprobe nor a configured Playwright/Puppeteer package; no dependencies were installed.",
+  "captureContinuation": {
+    "sourceBase": "2942b97e2cabd9b828b5c09a5fa95f144eed68cc",
+    "evidence": "docs/testing/evidence/BROADCAST-DISPATCH-20261008",
+    "affectedBroadcastTestsPassed": 158,
+    "nativeDispatcherScenarios": [
+      "source_eof_and_verified_owned_stop",
+      "current_owner_revocation",
+      "actual_owner_stop_route"
+    ],
+    "realRegionalMeasurements": false,
+    "realRemoteDurability": false,
+    "rolloutContext": "Retain US -> Europe -> Asia rollout context alongside the original North America plus early Asia measurement criterion. Local loopback cannot satisfy either geography."
+  }
 }

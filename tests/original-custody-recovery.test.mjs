@@ -108,7 +108,7 @@ assert good['receipts'][0]['checksum_algorithm']=='sha256_part_manifest_v1'
 assert good['receipts'][0]['checksum']!=good['receipts'][0]['restored_file_sha256']
 assert len(good['historical_gaps'])==1 and not good['full_original_coverage']
 assert good['historical_gaps'][0]['reason']=='retained_original_binding_unverified'
-assert len(good['live_capture_gaps'])==1 and good['live_capture_gaps'][0]['reason']=='independent_live_capture_not_implemented'
+assert len(good['live_capture_gaps'])==1 and good['live_capture_gaps'][0]['reason']=='independent_live_capture_missing'
 assert good['second_cloud_replication_verified'] is False
 def cell(s,table,column,value,index=0):
  t=next(t for t in s['tables'] if t['name']==table)

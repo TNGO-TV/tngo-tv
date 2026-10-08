@@ -49,7 +49,7 @@ export function createBroadcastCaptureClient({token,claim,spoolRoot,fetcher=fetc
   if(descriptor.secretId!==binding.secretId)throw Error("CAPTURE_CLIENT_BINDING_INVALID");
   return (await call("secret",{sessionId:claim.sessionId,eventVersion:current.eventVersion})).secret;
  }
- return {readSecret,recoverAvailablePrefix,inspect:id=>call("inspect",{sessionId:id}),
+ return {stop:()=>call("stop",{sessionId:claim.sessionId}),readSecret,recoverAvailablePrefix,inspect:id=>call("inspect",{sessionId:id}),
   heartbeat:input=>call("heartbeat",input),validateCurrent:input=>call("validateCurrent",input),executionBinding:input=>call("executionBinding",input),
   ready:input=>call("ready",input),interrupt:input=>call("interrupt",input),acceptReceipt:input=>receipt(input),recoverReceipt:input=>receipt(input,true)};
 }

@@ -55,7 +55,7 @@ export function validateCheckpointReceipt(value,acceptance){
  return structuredClone(value);
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- try{const input=JSON.parse(readFileSync(0,"utf8"));const acceptance=validateAcceptance(input.matrix,input.baseline);
-  console.log(JSON.stringify(input.receipt?validateCheckpointReceipt(input.receipt,acceptance):acceptance));
+ try{const input=JSON.parse(readFileSync(0,"utf8"));expect(object(input),"validation request must be object");const acceptance=validateAcceptance(input.matrix,input.baseline);
+  console.log(JSON.stringify(Object.hasOwn(input,"receipt")?validateCheckpointReceipt(input.receipt,acceptance):acceptance));
  }catch(error){console.error(error.message);process.exitCode=1;}
 }

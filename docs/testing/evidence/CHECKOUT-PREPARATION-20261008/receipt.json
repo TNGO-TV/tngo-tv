@@ -1,0 +1,34 @@
+{
+  "createdAt": "2026-10-08T19:07:13.909397+00:00",
+  "parentCommit": "9eb32ce0f6c560a14cba0fa1bdba9f10e597030d",
+  "implemented": true,
+  "integrated": false,
+  "deployed": false,
+  "nativeProviderDispatch": false,
+  "nativeTenantAction": false,
+  "nativeOdooImage": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+  "postgresImage": "sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+  "sourceSha256": {
+    "lib/server/odoo-merchandise-json2.ts": "1cfb823a37a3ffde0bdc7e7321f11a1eebaab3522225d5d586b0c281eeac6e76",
+    "lib/server/odoo-online-merchandise-checkout.ts": "9444b825e3064fa82e9efdde21e005ee6f26cb60107bfa5f61753dcee3e6bb2e",
+    "tests/merchandise-online-checkout-bridge.test.mjs": "93fa600e81452a362274b0aef1da1112a4d34e8137df0fb87204bfce61ded26c",
+    "tests/merchandise-online-checkout.test.mjs": "3c8718bb75dde9e677298a1a9f1c5689659fa407daeffb659244a24e3e9deb8c",
+    "tests/odoo_online_checkout_action_test.py": "0608b9e376c9c9bccf12e484f82bd1e91bf4dd3a2c17adfa124205a391df7c68",
+    "scripts/acceptance/odoo-checkout-preparation.py": "c832c184c742ccd311b58202401660f2eeee212ec0d254a8995cc907673ae0e3",
+    "integrations/odoo/online/tngo_merchandise_checkout_online/README.md": "2936d17d4a2a32a3afbba13a0ad92863297f9d8f79237aba28941a38ab667d11",
+    "integrations/odoo/online/tngo_merchandise_checkout_online/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "integrations/odoo/online/tngo_merchandise_checkout_online/__manifest__.py": "7182a70806df61038c62ff81fc04b434969c3018fed1caab0506dd6deb1e70b3",
+    "integrations/odoo/online/tngo_merchandise_checkout_online/actions/prepare_checkout.xml": "dc8151bf8d3b7f3805b4036a964941c28c48380044c0565d21461e792450bad2",
+    "integrations/odoo/online/tngo_merchandise_checkout_online/models/order_fields.xml": "3649b68b5587fb3f433d5c856bf1ef0ca2b57c8d0b65ddbc8d52f039dcf2458a"
+  },
+  "evidenceSha256": {
+    "focused-first.log": "d33148840e70e83a4907f803b479544c4103847eb16d367a9b8d9c32be3dd3e6",
+    "final-focused.log": "388a45242f40c5318b04af464c522f6a154bf805de2b34fdf03729e0b1e67bd1",
+    "typecheck.log": "9f5e17d722e0281677461543a9cba7d4ef0f2069c3bc7b3ce8c3eec2c768acf8",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-first.log": "345906c805a09a02f63e06cdd6704d4e400e1ac37b218b8bec8bb2f27cd2c4e7",
+    "native-second.log": "1570c7357c10305d088f1533885b69fe27262a7ee62fdb8787b984310c63a00e",
+    "native-third.log": "c6b5f98a5b00ffbe2f2ed0c2efcfa1ab97ce93d29e206c100a650ed0497e2c06",
+    "CONTRACT.md": "84f5af049a8a629691ac1ec9fa358b5c5be4760b671f8188d4116c19cf6f5597"
+  }
+}

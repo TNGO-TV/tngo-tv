@@ -37,3 +37,12 @@ These hosted services are not an open-source TNGo hosting stack. Open SDKs or pl
 6. Verify restoration from TNGo's original after losing an encoding asset, then compare the same fixture across providers. Retain receipts and measured results on the VPS.
 
 No regional playback result exists yet for this new strategy. No automatic multi-provider failover, cross-provider token minting, parallel encoding fanout, new API credentials, public content release or paid-provider commitment is enabled here.
+
+
+## Capture continuation — 8 October 2026
+
+The initial upload-only checkpoint above is preserved. Subsequent Media source now composes protected queued capture, immutable original custody, current-owner start/stop and outbound single-pass dispatch with the existing Cloudflare native sink. The frozen base is2942b97; the follow-on dispatch handoff and source hashes are in `HANDOFF-BROADCAST-DISPATCH-20261008.md` and `evidence/BROADCAST-DISPATCH-20261008`.
+
+158 affected broadcast tests pass, and native dispatch has real local TLS/authentication/FFmpeg/Python/HTTP-handler/SQLite coverage. R2 and provider control APIs are explicit fixture adapters. A source EOF stops the matching owned transport; lost ready responses cannot blindly retry provider start, and a newer start claim rejects stale cleanup. Revocation retains bytes without broadening the revoked actor's provider-control authority; cleanup without current authority remains unconfirmed and requires current-owner recovery.
+
+These local results do not establish remote provider durability, whole-event coverage or playback performance in North America, Europe or Asia. No regional runner or observation was added. Existing public vendor prices and the four-candidate evaluation above were not revised or treated as customer tariffs. The original Task15 remains open, with fixture and real-regional evidence kept distinct.
