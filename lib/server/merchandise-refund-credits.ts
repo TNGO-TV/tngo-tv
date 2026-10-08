@@ -105,5 +105,20 @@ export function createMerchandiseRefundCredits({db,refunds,source,native,now=Dat
   else{if(result.applied!==true)fail("CREDIT_NATIVE_RESULT_UNVERIFIED",503);appliedJson=JSON.stringify(result);appliedHash=await sha256Hex(appliedJson);}
   await c.assertCurrent();return project(await write(leased.row,{...leased.row,version:leased.row.version+1,phase:claiming?"draft_claimed":"applied",native_credit_id:result.creditId,snapshot_json:snapshotJson,snapshot_sha256:snapshotHash,applied_result_json:appliedJson,applied_result_sha256:appliedHash,lease_token:null,lease_until:null,updated_at:new Date(tick()).toISOString()},c));
  }
- return {preview,begin,get,reviewDraft,advance};
+ /** Private input for independent accounting verification. No finalized-order
+ * access or accounting transition is implied by this unresolved-source capture. */
+ async function captureApplied(account:string,id:string,expectedVersion?:number){
+  if(expectedVersion!==undefined&&!positive(expectedVersion))fail("CREDIT_VERSION_REQUIRED");
+  const value=await read(account,id);if(!value)fail("CREDIT_OPERATION_NOT_FOUND",404);const row=value.row;success(value.c);
+  if(expectedVersion!==undefined&&row.version!==expectedVersion)fail("CREDIT_OPERATION_CHANGED");
+  if(row.phase!=="applied"||row.lease_token!==null||row.native_credit_id===null||row.snapshot_json===null||row.approval_json===null||row.applied_result_json===null)fail("CREDIT_APPLIED_RESULT_REQUIRED");
+  const request=value.request,r=request.refund.expected,e=request.expected,review=validateNativeCreditReview({creditId:row.native_credit_id,snapshot:parse(row.snapshot_json)},request),result=parse<NativeCreditResult>(row.applied_result_json),approval=parse<Record<string,unknown>>(row.approval_json);
+  if(!exact(approval,"snapshotSha256 requestId reason reviewed")||approval.snapshotSha256!==row.snapshot_sha256||approval.reviewed!==true)fail("CREDIT_OPERATION_RECEIPT_INVALID",503);reviewIdentity(approval);
+  if(!exact(result,"nativeOrderId invoiceId refundTransactionId refundId paymentId creditId requestSha256 mode applied")||result.nativeOrderId!==r.nativeOrderId||result.invoiceId!==r.invoiceId||result.refundTransactionId!==e.refundTransactionId||result.refundId!==e.refundId||result.paymentId!==e.paymentId||result.creditId!==row.native_credit_id||result.requestSha256!==request.requestSha256||result.mode!=="test"||result.applied!==true)fail("CREDIT_OPERATION_RECEIPT_INVALID",503);
+  const bundle=structuredClone({request,result,review,approvedRefund:value.c.retained}),bundleSha256=await sha256Hex(stable(bundle)),guardStatements=[...value.c.guardStatements,...await journalGuards(row)];
+  const parentCapture=value.c;
+  async function assertCurrent(){await parentCapture.assertCurrent();await db.batch(guardStatements);await parentCapture.assertCurrent();}
+  await assertCurrent();return {creditOperationId:row.id,creditVersion:row.version,refundOperationId:row.refund_operation_id,refundVersion:value.c.refundVersion,sourceOrderVersion:value.c.identity.sourceOrderVersion,bundle,bundleSha256,actor:value.c.actor,guardStatements,assertCurrent};
+ }
+ return {preview,begin,get,reviewDraft,advance,captureApplied};
 }
