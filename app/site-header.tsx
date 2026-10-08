@@ -39,7 +39,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
         <details className="siteDiscover" ref={discover}>
           <summary>Explore <span aria-hidden="true">⌄</span></summary>
           <div>
-            <a href="/creators" aria-current={pathname === "/creators" ? "page" : undefined}>Creators</a>
+            <Link prefetch={false} href="/creators" aria-current={pathname === "/creators" ? "page" : undefined}>Creators</Link>
             <a href={brandsDestination} aria-current={pathname === "/brands" || pathname.startsWith("/brands/") || pathname.startsWith("/manufacturers") ? "page" : undefined}>Brands</a>
             <a href="/shooting-sports" aria-current={pathname === "/shooting-sports" ? "page" : undefined}>Shooting Sports</a>
             {eventsAvailable && <a href={destination("events")}>Events</a>}

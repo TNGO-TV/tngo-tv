@@ -32,9 +32,11 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
     { label: "Review & release", href: "/studio/media-review" },
     { label: "Processing health", href: "/studio/processing" },
     { label: "Archive migration", href: "/studio/migration" },
+    { label: "Direct stream", href: "/studio/schema/direct-stream" },
   ],
   Access: [
     { label: "Channel permissions", href: "/studio/channel-access" },
+    { label: "Brand access", href: "/studio/brand-access" },
     { label: "Accounts", href: "/studio/accounts" },
     { label: "Member verification", href: "/studio/community-verification" },
   ],
@@ -54,7 +56,7 @@ export function StudioNavigation() {
         {areas.map(area => <a key={area.label} href={area.href} aria-current={active.label === area.label ? "page" : undefined}>{area.label}</a>)}
       </nav>
       {tools[active.label] && <nav className="operationsTools" aria-label={`${active.label} tools`}>
-        {tools[active.label].map(tool => <a key={tool.href} href={tool.href} aria-current={pathname === tool.href ? "page" : undefined}>{tool.label}</a>)}
+        {tools[active.label].map(tool => <a key={tool.href} href={tool.href} aria-current={pathname === tool.href || pathname.startsWith(`${tool.href}/`) ? "page" : undefined}>{tool.label}</a>)}
       </nav>}
     </header>
   );

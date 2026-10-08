@@ -981,7 +981,7 @@ test("the age gate remains usable on short screens and TNGO icon assets are wire
   assert.match(globalCss, /\.age\{[^}]*overflow-y:auto/);
   assert.match(globalCss, /@media\(max-height:640px\)/);
   assert.match(globalCss, /@media\(max-height:640px\)\{\.age\{place-items:start center\}/);
-  assert.match(layout, /icon: "\/tngo-logo\.png"/);
+  assert.match(layout, /icon: "\/favicon\.svg\?v=20261007"/);
   assert.ok(JSON.parse(manifest).icons.some(icon => icon.src === "/icons/install-512.png" && icon.sizes === "512x512"));
   assert.ok(logoStats.size > 0);
   assert.ok(faviconStats.size > 0);

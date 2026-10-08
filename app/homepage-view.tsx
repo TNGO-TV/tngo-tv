@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- Full document navigation preserves verified Studio and course journeys across vinext routes. */
 'use client';
 import { useEffect,useState,type MouseEvent as ReactMouseEvent } from 'react';
 import type { HomepageContent,HomeSection,HomeAction } from '../lib/domain/homepage';

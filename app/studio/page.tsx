@@ -219,8 +219,6 @@ export default function StudioPage() {
             <h1>Operations overview</h1>
           </div>
           <div className="studioHeaderActions">
-            <Link href="/">Viewer experience</Link>
-            <Link className="livingRoomLink" href="/tv">Living-room test</Link>
             <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
             <Link className="livingRoomLink" href="/studio/migration">Cloud migration</Link>
             <Link className="livingRoomLink" href="/studio/media-review">Review media</Link>

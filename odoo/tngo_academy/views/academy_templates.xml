@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="tngo_academy_screen" inherit_id="website_slides.courses_home" name="TNGO Academy screen">
+    <xpath expr="//div[hasclass('o_wslides_home_main')]" position="replace">
+      <section class="tngo-academy-screen">
+        <p class="tngo-academy-ident">TNGO</p>
+        <h1>Academy</h1>
+        <p>On this screen when a programme is ready.</p>
+      </section>
+    </xpath>
+  </template>
+</odoo>

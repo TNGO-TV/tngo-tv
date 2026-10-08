@@ -36,14 +36,7 @@ type IntakeOverview = {
   };
 };
 
-const sampleAnalytics = [
-  ["Channel followers", "12.4K", "+8.2%"],
-  ["Qualified views", "186K", "+14.6%"],
-  ["Average completion", "68%", "+4.1%"],
-  ["Owner-guide saves", "3,481", "+11.9%"],
-] as const;
-
-export default function HardyStudioPreview() {
+export default function HardyStudioPage() {
   const [state, setState] = useState<IntakeState>("loading");
   const [runId, setRunId] = useState("");
   const [cursor, setCursor] = useState(0);
@@ -118,19 +111,8 @@ export default function HardyStudioPreview() {
   };
 
   return <main className="hardyStudioShell">
-    <aside className="hardyStudioRail">
-      <Link className="studioBrand" href="/"><img src="/tngo-logo.png" alt="TNGO"/><span>TV</span></Link>
-      <div className="hardyStudioChannel"><div className="hardyStudioMark"><img src="/hardy/hardy-logo-white.png" alt="Hardy — No Compromise"/></div><div><b>HARDY RIFLES</b><small>Verified Brand</small></div></div>
-      <nav><a href="/studio">Platform overview</a><a className="current" href="#overview">Channel overview</a><a href="#intake">Drive intake</a><a href="#drafts">Draft library</a><a href="#analytics">Analytics preview</a><a href="#separation">Editorial separation</a></nav>
-      <div className="hardyStudioRailFoot"><span>PRIVATE DEMO</span><small>Official channel workspace</small></div>
-    </aside>
-
     <section className="hardyStudioMain">
-      <header className="hardyStudioHeader" id="overview"><div><p>MANUFACTURER STUDIO · HARDY RIFLES</p><h1>Official channel control room</h1></div><div><Link href="/brands/hardy-rifles">Open channel ↗</Link><span className="verifiedPill">✓ Verified Brand</span></div></header>
-      <div className="hardyStudioNotice"><b>DEMO ENVIRONMENT</b><span>Analytics are clearly labelled sample data. Drive intake numbers come from the completed read-only manifest.</span></div>
-
-      <section className="hardyStudioMetrics" id="analytics">{sampleAnalytics.map(([label, value, change]) => <article key={label}><span>SAMPLE ANALYTICS</span><p>{label}</p><strong>{value}</strong><small>{change} illustrative change</small></article>)}</section>
-
+      <header className="hardyStudioHeader" id="overview"><div><p>OPERATIONS STUDIO · HARDY RIFLES</p><h1>Official channel control room</h1></div><div><Link href="/brands/hardy-rifles">Open channel ↗</Link><span className="verifiedPill">✓ Verified Brand</span></div></header>
       <section className="hardyStudioGrid" id="intake">
         <article className="hardyStudioPanel intakePanel"><header><div><p>GOOGLE DRIVE INTAKE</p><h2>Read-only archive manifest</h2></div><span className={`intakeState ${state}`}>{state.replaceAll("_", " ")}</span></header>
           <div className="sourceBoundary"><div><span>ALLOWLISTED ROOT</span><b>Hardy Rifles</b><small>Recursive · read-only · exact folder ID retained</small></div><div className="excludedBoundary"><span>PERMANENT EXCLUSIONS</span><b>Protected records</b><small>Private strategy and legal material is pruned before recursive listing.</small></div></div>
