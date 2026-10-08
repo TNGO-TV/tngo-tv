@@ -48,5 +48,5 @@ export function createMerchandisePayments({commerce,operations,complete,origin}:
   }
   return {order,operation,payment};
  }
- return {execute};
+ return Object.freeze({execute,origin});
 }

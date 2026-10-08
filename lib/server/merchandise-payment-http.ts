@@ -6,7 +6,7 @@ import {CommerceError} from "../domain/commerce-policy";
 import type {createMerchandisePayments} from "./merchandise-payments";
 const headers={"cache-control":"private, no-store","referrer-policy":"no-referrer"};
 /** Runtime composition is supplied only by trusted server configuration, never request fields. */
-export function createMerchandisePaymentHttp(compose?:(db:D1DatabaseSession,origin:string)=>ReturnType<typeof createMerchandisePayments>){
+export function createMerchandisePaymentHttp(compose?:(db:D1DatabaseSession,origin:string)=>ReturnType<typeof createMerchandisePayments>|Promise<ReturnType<typeof createMerchandisePayments>>){
  return async(request:Request,orderId:string)=>{
   const context=getCustomerContext(),user=context?.user;
   if(!context?.clerkSessionPresent||!user||user.provider!=="clerk")return Response.json({code:"ACCOUNT_REQUIRED"},{status:401,headers});
@@ -17,7 +17,8 @@ export function createMerchandisePaymentHttp(compose?:(db:D1DatabaseSession,orig
    if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type")??""))throw new CommerceError("JSON_REQUIRED",400);
    const input=await readOdooBridgeJson(request,8192);
    if(!compose)throw new CommerceError("NATIVE_CHECKOUT_NOT_CONFIGURED",503);
-   const service=compose(getD1().withSession("first-primary"),url.origin);
+   const service=await compose(getD1().withSession("first-primary"),url.origin);
+   if(service.origin!==url.origin)throw new CommerceError("PAYMENT_ORIGIN_INVALID",400);
    return Response.json(await service.execute(user.accountUserId,orderId,input),{headers});
   }catch(error){
    return Response.json({code:error instanceof CommerceError||error instanceof OdooBridgeBodyError?error.code:"PAYMENT_UNAVAILABLE"},

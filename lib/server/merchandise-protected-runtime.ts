@@ -47,7 +47,7 @@ export function createProtectedMerchandiseRuntime(options:{db:D1DatabaseSession;
    customer:async account=>{const {binding:b,pricelistId}=await mapped(account);return {accountUserId:account,companyId:1,websiteId:1,partnerId:b.partnerId,shippingPartnerId:b.shippingPartnerId,pricelistId,currency:"USD",stripeCustomerId:b.stripeCustomerId};}},
   prepare:createOdooOnlineCheckoutBridge(rpc,fixed.checkout),claim:processing.claim,process:processing.process,complete:createOdooOnlineCompletionBridge(rpc,fixed.completion,stripeRead,binding)});
  function guarded<T extends object>(service:T):T{
-  return Object.fromEntries(Object.entries(service).map(([name,method])=>[name,async(...args:unknown[])=>{scope(String(args[0]));const result=await Reflect.apply(method,service,args);scope(String(args[0]));return result;}])) as T;
+  return Object.fromEntries(Object.entries(service).map(([name,method])=>[name,typeof method!=="function"?method:async(...args:unknown[])=>{scope(String(args[0]));const result=await Reflect.apply(method,service,args);scope(String(args[0]));return result;}])) as T;
  }
- return {commerce:guarded(runtime.commerce),payments:guarded(runtime.payments)};
+ return {origin:fixed.origin,commerce:guarded(runtime.commerce),payments:guarded(runtime.payments)};
 }
