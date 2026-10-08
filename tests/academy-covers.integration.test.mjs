@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import { readFile,readdir } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -22,17 +23,19 @@ async function fixture() {
     INSERT INTO academy_courses(programme_id,organization_id,academy_channel_id,create_idempotency_key,create_request_sha256,created_by,updated_by) VALUES('course','org_tngo','academy','fixture-key','${"a".repeat(64)}','owner@example.com','owner@example.com');`);
   class Statement{constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args);}async first(){return raw.prepare(this.sql).get(...this.args)??null;}async all(){return {results:raw.prepare(this.sql).all(...this.args)};}async run(){return {meta:raw.prepare(this.sql).run(...this.args)};}}
   const db={prepare:(sql)=>new Statement(sql),async batch(statements){raw.exec("BEGIN");try{const result=[];for(const statement of statements)result.push(await statement.run());raw.exec("COMMIT");return result;}catch(error){raw.exec("ROLLBACK");throw error;}}};
-  const objects=new Map(); let writes=0; let afterPut=()=>{};
-  const bucket={put:async(key,bytes)=>{writes++;objects.set(key,bytes);afterPut();},delete:async(key)=>objects.delete(key),get:async(key)=>objects.has(key)?{body:objects.get(key)}:null};
+  const objects=new Map(); let writes=0; let afterPut=()=>{}; let lostReply=false; let onRead=()=>{};
+  const bucket={put:async(key,bytes,options)=>{writes++;assert.deepEqual(options.onlyIf,{etagDoesNotMatch:"*"});if(!objects.has(key))objects.set(key,{bytes:Buffer.from(bytes),customMetadata:{...options.customMetadata}});afterPut();if(lostReply)throw Error("lost write reply");},delete:async(key)=>objects.delete(key),get:async(key)=>{onRead(objects.get(key));const object=objects.get(key);return object?{size:object.bytes.length,etag:"fixture-etag",customMetadata:object.customMetadata,arrayBuffer:async()=>Uint8Array.from(object.bytes).buffer}:null;}};
   class InputError extends Error {constructor(code,message,status){super(message);this.code=code;this.status=status;}}
-  const service=await load("lib/server/academy-covers.ts",{getD1:()=>db,getMediaBucket:()=>bucket,AcademyStudioInputError:InputError,...await load("lib/server/channel-artwork.ts"),sha256Hex:async(value)=>createHash("sha256").update(Buffer.from(value)).digest("hex"),apiError:(error,message,status)=>Response.json({error,message},{status})});
-  return {raw,db,service,objects,writes:()=>writes,onPut:(callback)=>{afterPut=callback;}};
+  const image=await load("lib/server/retained-image.ts",{sha256Hex:async bytes=>createHash("sha256").update(Buffer.from(bytes)).digest("hex")});
+  const service=await load("lib/server/academy-covers.ts",{...image,getD1:()=>db,getMediaBucket:()=>bucket,AcademyStudioInputError:InputError,...await load("lib/server/channel-artwork.ts"),sha256Hex:async(value)=>createHash("sha256").update(Buffer.from(value)).digest("hex"),apiError:(error,message,status)=>Response.json({error,message},{status})});
+  return {raw,db,service,objects,loseReply:()=>{lostReply=true;},onRead:fn=>{onRead=fn;},writes:()=>writes,onPut:(callback)=>{afterPut=callback;}};
 }
 function form(width=1920,type="image/png") {
-  // Structural image fixture: production inspector checks container metadata, not full decoding.
+  // Structural default; acceptance can supply the recorded real synthetic PNG.
   const bytes=Buffer.alloc(45);Buffer.from([137,80,78,71,13,10,26,10]).copy(bytes);
   bytes.writeUInt32BE(13,8);bytes.write("IHDR",12);bytes.writeUInt32BE(width,16);bytes.writeUInt32BE(1080,20);bytes[24]=8;bytes[25]=6;bytes.write("IEND",37);
-  const data=new FormData();data.set("file",new File([bytes],"cover.png",{type}));data.set("altText","Course artwork");data.set("rightsOwner","Fixture rights owner");data.set("rightsConfirmed","on");return data;
+  const original=process.env.TNGO_RETAINED_IMAGE_FIXTURE&&width===1920?readFileSync(process.env.TNGO_RETAINED_IMAGE_FIXTURE):bytes;
+  const data=new FormData();data.set("file",new File([original],"cover.png",{type}));data.set("altText","Course artwork");data.set("rightsOwner","Fixture rights owner");data.set("rightsConfirmed","on");return data;
 }
 test("cover upload stores private immutable artwork and uses a draft version check",async()=>{
  const f=await fixture();try {
@@ -79,5 +82,24 @@ test("a concurrent draft edit during R2 upload leaves no attached cover or orpha
    await assert.rejects(()=>f.service.saveCourseCover("course","owner@example.com","clerk:fixture",1,form()),/draft changed/);
    assert.equal(f.objects.size,0);assert.equal(f.raw.prepare("SELECT count(*) AS n FROM media_assets").get().n,0);
    assert.equal(f.raw.prepare("SELECT cover_asset_id AS id FROM academy_courses").get().id,null);
+ }finally{f.raw.close();}
+});
+
+for(const fault of ["missing","corrupt","cross-course"])
+test("cover cannot attach unverified stored original: "+fault,async()=>{
+ const f=await fixture();try{
+  f.onRead(object=>{if(fault==="missing")f.objects.clear();else if(fault==="corrupt")object.bytes[0]^=1;else object.customMetadata.course="other-course";});
+  await assert.rejects(()=>f.service.saveCourseCover("course","owner@example.com","clerk:fixture",1,form()),e=>e.code==="ACADEMY_COVER_STORAGE_UNVERIFIED");
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_course_covers").get().n,0);
+  assert.equal(f.raw.prepare("SELECT cover_asset_id FROM academy_courses").get().cover_asset_id,null);
+ }finally{f.raw.close();}
+});
+test("lost cover write response resolves only from exact retained bytes; corruption later cannot be delivered",async()=>{
+ const f=await fixture();try{
+  f.loseReply();await f.service.saveCourseCover("course","owner@example.com","clerk:fixture",1,form());
+  assert.equal(f.objects.size,1);assert.equal((await f.service.courseCoverResponse("course")).status,200);
+  const object=[...f.objects.values()][0];object.customMetadata={};
+  assert.equal((await f.service.courseCoverResponse("course")).status,200,"unchanged historical cover bytes remain readable");
+  object.bytes[0]^=1;assert.equal((await f.service.courseCoverResponse("course")).status,404);
  }finally{f.raw.close();}
 });

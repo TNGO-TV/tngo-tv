@@ -1,0 +1,91 @@
+{
+  "recordedAt": "2026-10-08T21:40:44.788748+00:00",
+  "scope": "Canonical read-only ingress inventory plus candidate-owned fixes and isolated fixture acceptance",
+  "paths": [
+    {
+      "path": "Brand/creator video intake",
+      "source": "app/api/brand-studio/channels/[slug]/stream-uploads/route.ts",
+      "prerequisiteAndEvidence": "Verified scoped original receipt and exact current object before submitOriginalToStream. Canonical route restore/re-ingest passed with signed full/range bytes, foreign/missing original refusal and one-copy lost-reply recovery."
+    },
+    {
+      "path": "Academy trailer and lesson",
+      "source": "app/api/academy-studio/courses/[courseId]/media/route.ts",
+      "prerequisiteAndEvidence": "Draft course/version + original uploader/course identity before provider allocation. Both canonical route paths restored/re-ingested exact decodable bytes and recovered a lost reply."
+    },
+    {
+      "path": "Owner multipart master",
+      "source": "app/api/studio/media-uploads/[uploadId]/verify-archive/route.ts",
+      "prerequisiteAndEvidence": "Complete manifest then bounded actual R2 range SHA256 verification, archive_validated receipt before owner processing; signed source now checks upload/asset key,size,channel and object organization/asset. Legacy downstream restore/re-ingest passed; full multipart initiation was not rerun by the new acceptance harness."
+    },
+    {
+      "path": "Drive import",
+      "source": "app/api/studio/drive-migration/route.ts",
+      "prerequisiteAndEvidence": "Pinned source revision and byte/hash progress to private R2 master; attachment and verify-archive gate before same legacy processing. Existing transfer/custody evidence reused. New legacy acceptance executes shared downstream source/submit, not Google OAuth/download or a real Drive revision."
+    },
+    {
+      "path": "Broadcast encoder capture",
+      "source": "app/api/internal/broadcast-capture/route.ts",
+      "prerequisiteAndEvidence": "Exact claimed session, private spool and immutable stored chained receipt/segment before sink writes. Prior native dispatch and independently captured-object reconstruction evidence reused; no live public ingress or whole-event/remote durability proof."
+    },
+    {
+      "path": "Academy covers",
+      "source": "lib/server/academy-covers.ts",
+      "prerequisiteAndEvidence": "New conditional unique object write and scoped actual byte readback before course attachment; size/SHA/scope checked before serving. Real8605-byte PNG passes lost-reply, stale/replay, corrupt/missing/cross-course failures; appearance and publication checks preserved."
+    },
+    {
+      "path": "Partner banners",
+      "source": "app/api/studio/partner-assets/route.ts",
+      "prerequisiteAndEvidence": "Content-addressed conditional non-overwriting write + scoped actual byte readback on new upload/replay. Both existing readers rehash before bytes. RealPNG acceptance covers corrupt/missing/cross-company and lost reply; upload alone grants no public placement."
+    },
+    {
+      "path": "Brand artwork",
+      "source": "app/api/brand-studio/channels/[slug]/artwork/route.ts",
+      "prerequisiteAndEvidence": "Source-proven gap: only HEAD/put size checked. Newly assigned sole-writer follow-on; not included in this frozen increment. Preserve canonical artworkMutationAuthority and review/publication/revision logic."
+    },
+    {
+      "path": "Owned playback-test master",
+      "source": "app/api/studio/playback-test/route.ts",
+      "prerequisiteAndEvidence": "Existing repository-owned synthetic master copied to private R2 and recorded SHA256/byte size. Not a user upload/provider encode path. No live execution or new remote durability evidence."
+    },
+    {
+      "path": "Catalogue snapshots and generated documents",
+      "source": "lib/server/odoo-catalog-store.ts",
+      "prerequisiteAndEvidence": "Non-media integration payloads are outside the selected video/cloud-delivery graph; no retention acceptance claimed for unrelated applications."
+    }
+  ],
+  "technicalAcceptance": "8/15 unchanged",
+  "task14Closed": false,
+  "remaining": [
+    "Brand artwork byte-readback correction assigned as separate follow-on",
+    "Actual independent remote retained-object restore/re-ingest across selected deployed paths, including real object identity/version restoration",
+    "Real Drive source transfer acceptance beyond preserved fixture/source proof",
+    "Whole-event live capture coverage; existing public-ingress hold",
+    "Supported browser acceptance; current sandbox unavailable"
+  ],
+  "task15": {
+    "existingExecution": "Cloudflare Stream/R2 adapter only; no new provider account or activation",
+    "otherOptions": "Mux request contract, Bunny/AWS planning contracts require owner-selected execution configuration and separately authorized resources; none provisioned",
+    "availableMeasurements": [
+      "Four local restored-input FFmpeg/ffprobe decode paths",
+      "Loopback TLS/auth/capture and exact-original receipt/range/recovery fixtures",
+      "Existing media recovery/status-health scheduler code and user timer inventory"
+    ],
+    "unavailableMeasurements": [
+      "No North America or early-Asia geographic playback runner or observed results found in inspected TNGO inventories",
+      "Sandbox-enabled Chromium previously failed; legacy local playback script requires unsandboxed Chromium and was not run",
+      "No selected secondary-provider runtime/receipt integration or verified cross-provider fallback"
+    ],
+    "missingDecisionsOrResources": [
+      "Selected comparison/fallback provider and approved existing project/library/region; local contract does not imply selection",
+      "Authorized geographic runners and observed location/network provenance",
+      "Private playable selected-provider fixture and signing/entitlement configuration; hosted secret inventory not verified by local-file absence"
+    ],
+    "notPerformed": [
+      "Paid provisioning",
+      "Credential creation or disclosure",
+      "Provider contact or uploads",
+      "Regional network probes",
+      "Deployment or access/security change"
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { retainImage, readRetainedImage } from "./retained-image";
 import { getD1 } from "../../db";
 import { AcademyStudioInputError } from "./academy-studio";
 import { inspectChannelArtwork, artworkFilenameMatches, normalizeArtworkMimeType, safeChannelArtworkFilename } from "./channel-artwork";
@@ -45,7 +46,9 @@ export async function saveCourseCover(courseId: string, actor: string, accountId
   const hash = await sha256Hex(bytes);
   const now = new Date().toISOString();
   // Unique immutable object keys prevent concurrent uploads from replacing reviewed bytes.
-  await getMediaBucket().put(key, bytes, { httpMetadata: { contentType: inspected.mimeType } });
+  try { await retainImage(getMediaBucket(),{key,bytes,byteSize:file.size,sha256:hash,mimeType:inspected.mimeType,
+    metadata:{organization:"org_tngo",course:courseId,asset:assetId,sha256:hash}}); }
+  catch { throw new AcademyStudioInputError("ACADEMY_COVER_STORAGE_UNVERIFIED","The retained cover bytes could not be verified. No cover was attached.",503); }
   const results = await db.batch([
     db.prepare(`INSERT INTO media_assets(id,organization_id,kind,status,archive_provider,storage_key,filename,mime_type,byte_size,sha256,created_by,created_at,updated_at)
       SELECT ?,'org_tngo','image','ready','r2',?,?,?,?,?,?,?,? FROM academy_courses WHERE programme_id=? AND organization_id='org_tngo' AND status='draft' AND version=?`)
@@ -64,17 +67,19 @@ export async function saveCourseCover(courseId: string, actor: string, accountId
 }
 
 export async function courseCover(courseId: string, publishedOnly = false) {
-  return getD1().prepare(`SELECT a.storage_key AS storageKey,a.mime_type AS mimeType,c.alt_text AS altText,c.rights_owner AS rightsOwner,a.id AS assetId
+  return getD1().prepare(`SELECT a.storage_key AS storageKey,a.mime_type AS mimeType,c.alt_text AS altText,c.rights_owner AS rightsOwner,a.id AS assetId,a.byte_size AS byteSize,a.sha256 AS sha256
     FROM academy_courses course JOIN academy_course_covers c ON c.asset_id=course.cover_asset_id AND c.course_id=course.programme_id AND c.organization_id=course.organization_id
     JOIN media_assets a ON a.id=c.asset_id AND a.organization_id=c.organization_id
     WHERE course.programme_id=? AND course.organization_id='org_tngo' AND a.kind='image' AND a.status='ready' AND a.archive_provider='r2'
     AND (?=0 OR (course.status='published' AND course.published_at IS NOT NULL AND EXISTS (SELECT 1 FROM programmes p WHERE p.id=course.programme_id AND p.status='published' AND p.rights_confirmed=1)))`)
-    .bind(courseId,publishedOnly ? 1 : 0).first<{storageKey:string;mimeType:string;altText:string;rightsOwner:string;assetId:string}>();
+    .bind(courseId,publishedOnly ? 1 : 0).first<{storageKey:string;mimeType:string;altText:string;rightsOwner:string;assetId:string;byteSize:number;sha256:string}>();
 }
 export async function courseCoverResponse(courseId: string, publishedOnly = false) {
   const cover = await courseCover(courseId,publishedOnly);
   if (!cover) return apiError("COVER_NOT_FOUND","No course cover is available.",404);
-  const object = await getMediaBucket().get(cover.storageKey);
-  if (!object) return apiError("COVER_NOT_FOUND","No course cover is available.",404);
-  return new Response(object.body,{headers:{"content-type":cover.mimeType,"cache-control":"private, no-store","x-content-type-options":"nosniff","content-security-policy":"default-src 'none'; sandbox"}});
+  let object;
+  try { object=await readRetainedImage(getMediaBucket(),{key:cover.storageKey,byteSize:cover.byteSize,sha256:cover.sha256,
+    metadata:{organization:"org_tngo",course:courseId,asset:cover.assetId},allowLegacyMetadata:true}); }
+  catch { return apiError("COVER_NOT_FOUND","No verified course cover is available.",404); }
+  return new Response(object.bytes,{headers:{"content-type":cover.mimeType,"cache-control":"private, no-store","x-content-type-options":"nosniff","content-security-policy":"default-src 'none'; sandbox"}});
 }
