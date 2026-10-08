@@ -1,0 +1,18 @@
+{
+  "utc": "2026-10-08T02:51:32.925822+00:00",
+  "baseline": "a3a884a8fb91c94667fb2673fb5e687a4b3c6ec0",
+  "change": "Apply Clerk authentication context to protected RSC page requests without changing session, origin, or owner boundaries.",
+  "verification": {
+    "command": "node scripts/cloud-verify.mjs",
+    "exit_code": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "tests": 1223,
+    "pass": 1213,
+    "fail": 0,
+    "skip": 10
+  },
+  "log_sha256": "6ef027bbccddd963052cb17d0e98dc1dc4792e9e217a222d0c6a0de3a02af3a3",
+  "regression_baseline": "3 added tests failed before correction; all 23 Clerk integration tests passed afterward"
+}

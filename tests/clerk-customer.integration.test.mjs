@@ -441,3 +441,71 @@ test("new primary domain accepts customer pages directly and rejects lookalike o
   const response = await authenticated.handleCustomerAuthentication(new Request('https://tngo.tv/account',{headers:{cookie:'__session=fixture'}}),env,showContext);
   assert.equal((await response.json()).user.accountUserId,'clerk:user_customer1');
 });
+
+test("RSC customer page requests receive the same verified identity and owner boundary", async () => {
+  const handler = await mockHandler();
+  for (const root of ["sign-in", "sign-up", "account", "academy", "studio", "brand-studio", "channel-studio", "course-studio", "brand-access", "channel-access"]) {
+    for (const suffix of [".rsc", "/section.rsc"]) {
+      const path = "/" + root + suffix;
+      assert.equal(handler.isCustomerPath(path), true, path);
+      for (const [ownerId, expectedOwner] of [[undefined, false], ["user_other", false], [profile.id, true]]) {
+        const req = new Request("https://tngo.tv" + path + "?_rsc=fixture", {
+          headers: { cookie: "__session=test", "oai-authenticated-user-email": "owner@example.com" },
+        });
+        const response = await handler.handleCustomerAuthentication(req, { ...env, TNGO_CLERK_OWNER_USER_ID: ownerId }, showContext);
+        const result = await response.json();
+        assert.equal(result.user.accountUserId, "clerk:user_customer1", path);
+        assert.equal(result.user.email, "viewer@example.com", path);
+        assert.equal(result.canUseOwnerMembership, expectedOwner, path);
+        assert.equal(response.headers.get("cache-control"), "private, no-store", path);
+        assert.equal(context.getCustomerContext(), undefined);
+      }
+    }
+  }
+});
+
+test("RSC page guards retain verified users and redirect anonymous or invalid sessions without legacy fallback", async () => {
+  let legacyReads = 0;
+  class PageRedirect extends Error {}
+  const page = await load("app/customer-auth.ts", {
+    ...context, ...paths,
+    getChatGPTUser: async () => { legacyReads++; return { accountUserId: "legacy_owner", email: "owner@example.com" }; },
+    redirect: (location) => { throw new PageRedirect(location); },
+  });
+  const authenticated = await mockHandler();
+  const signedOut = await mockHandler({ status: "signed-out", isAuthenticated: false, toAuth: () => ({ userId: null }) });
+  for (const path of ["/account", "/academy/library", "/studio", "/brand-studio", "/channel-studio", "/course-studio", "/brand-access", "/channel-access"]) {
+    async function guardedPage() {
+      try { return Response.json(await page.requireCustomerUser(path)); }
+      catch (error) {
+        if (!(error instanceof PageRedirect)) throw error;
+        return new Response(null, { status: 307, headers: { location: error.message } });
+      }
+    }
+    const verified = await authenticated.handleCustomerAuthentication(request(path + ".rsc", { cookie: "__session=test" }), env, guardedPage);
+    assert.equal(verified.status, 200, path);
+    assert.equal((await verified.json()).accountUserId, "clerk:user_customer1", path);
+    for (const headers of [
+      { "oai-authenticated-user-email": "owner@example.com" },
+      { cookie: "__session=invalid", "oai-authenticated-user-email": "owner@example.com" },
+    ]) {
+      const response = await signedOut.handleCustomerAuthentication(request(path + ".rsc", headers), env, guardedPage);
+      assert.equal(response.status, 307, path);
+      assert.equal(response.headers.get("location"), paths.customerSignInPath(path), path);
+      assert.equal(response.headers.get("cache-control"), "private, no-store", path);
+    }
+  }
+  assert.equal(legacyReads, 0);
+});
+
+test("RSC matching does not admit lookalike paths, provider endpoints or unapproved origins", async () => {
+  const handler = await mockHandler();
+  for (const path of ["/course-studio.rsc.json", "/course-studio.rsc/extra", "/course-studio-other.rsc", "/api/internal/owner-backup.rsc", "/api/webhooks/stripe-academy.rsc", "/api/v1/catalog/home.rsc"]) {
+    assert.equal(handler.isCustomerPath(path), false, path);
+  }
+  for (const origin of ["https://tngo.tv.evil.example", "https://evil.tngo.tv", "http://tngo.tv", "https://tngo.tv:444"]) {
+    const response = await handler.handleCustomerAuthentication(new Request(origin + "/course-studio.rsc"), env, async () => { throw new Error("unapproved origin reached page"); });
+    assert.equal(response.status, 403, origin);
+    assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN", origin);
+  }
+});
