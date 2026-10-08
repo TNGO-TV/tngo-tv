@@ -53,6 +53,7 @@ function fixture(){
 const rejects=(promise,code)=>assert.rejects(promise,e=>e.code===code);
 test("frozen actual XML source and exact private cancellation request are required",async()=>{
  const f=fixture();
+ assert.deepEqual(f.bridge.supportedKinds,["cancel"]);
  assert.equal(createHash("sha256").update(code).digest("hex"),ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256);
  const result=await f.bridge.execute(f.request,f.sha());
  assert.equal(result.status,"cancelled");assert.equal(f.mutations,1);

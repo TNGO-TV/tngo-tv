@@ -150,7 +150,7 @@ class OnlineBookingActionTests(unittest.TestCase):
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text())
         self.assertEqual(manifest["depends"], ["appointment", "website"])
         records = ET.parse(MODULE / "models/event_fields.xml").findall(".//record")
-        self.assertEqual(len(records), 2)
+        self.assertEqual(len(records), 4)
         for record in records:
             self.assertEqual(record.attrib["model"], "ir.model.fields")
             self.assertIn("base.group_system", record.find("./field[@name='groups']").attrib["eval"])
