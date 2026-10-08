@@ -1,0 +1,306 @@
+TAP version 13
+# (node:1150813) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: current Creator invoice downloads only its exact private posted native report
+ok 1 - current Creator invoice downloads only its exact private posted native report
+  ---
+  duration_ms: 388.762463
+  type: 'test'
+  ...
+# Subtest: another exact account and signed-out requests receive no bytes or native reads
+ok 2 - another exact account and signed-out requests receive no bytes or native reads
+  ---
+  duration_ms: 202.776739
+  type: 'test'
+  ...
+# Subtest: document API rejects browser scope/body/origin injection {"origin":"https://evil.test"}
+ok 3 - document API rejects browser scope/body/origin injection {"origin":"https://evil.test"}
+  ---
+  duration_ms: 184.825889
+  type: 'test'
+  ...
+# Subtest: document API rejects browser scope/body/origin injection {"query":"?model=ir.attachment"}
+ok 4 - document API rejects browser scope/body/origin injection {"query":"?model=ir.attachment"}
+  ---
+  duration_ms: 194.631772
+  type: 'test'
+  ...
+# Subtest: document API rejects browser scope/body/origin injection {"body":"{\\"nativeInvoiceId\\":999}"}
+ok 5 - document API rejects browser scope/body/origin injection {"body":"{\\"nativeInvoiceId\\":999}"}
+  ---
+  duration_ms: 171.273832
+  type: 'test'
+  ...
+# Subtest: document API rejects browser scope/body/origin injection {"method":"GET"}
+ok 6 - document API rejects browser scope/body/origin injection {"method":"GET"}
+  ---
+  duration_ms: 165.309182
+  type: 'test'
+  ...
+# Subtest: unconfigured native document transport fails closed after exact ownership and receipt checks
+ok 7 - unconfigured native document transport fails closed after exact ownership and receipt checks
+  ---
+  duration_ms: 177.822285
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects company_id
+ok 8 - attachment metadata rejects company_id
+  ---
+  duration_ms: 179.505831
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects res_model
+ok 9 - attachment metadata rejects res_model
+  ---
+  duration_ms: 170.813731
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects res_id
+ok 10 - attachment metadata rejects res_id
+  ---
+  duration_ms: 163.899577
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects type
+ok 11 - attachment metadata rejects type
+  ---
+  duration_ms: 172.635928
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects url
+ok 12 - attachment metadata rejects url
+  ---
+  duration_ms: 169.276226
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects public
+ok 13 - attachment metadata rejects public
+  ---
+  duration_ms: 174.185642
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects mimetype
+ok 14 - attachment metadata rejects mimetype
+  ---
+  duration_ms: 182.42213
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects file_size
+ok 15 - attachment metadata rejects file_size
+  ---
+  duration_ms: 176.884172
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects file_size
+ok 16 - attachment metadata rejects file_size
+  ---
+  duration_ms: 199.92188
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects checksum
+ok 17 - attachment metadata rejects checksum
+  ---
+  duration_ms: 187.104366
+  type: 'test'
+  ...
+# Subtest: attachment metadata rejects write_date
+ok 18 - attachment metadata rejects write_date
+  ---
+  duration_ms: 174.082972
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current state="draft"
+ok 19 - native invoice rejects current state="draft"
+  ---
+  duration_ms: 176.49216
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current state="cancel"
+ok 20 - native invoice rejects current state="cancel"
+  ---
+  duration_ms: 169.189306
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current company_id=[2,"Other"]
+ok 21 - native invoice rejects current company_id=[2,"Other"]
+  ---
+  duration_ms: 170.911231
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current website_id=[2,"Other"]
+ok 22 - native invoice rejects current website_id=[2,"Other"]
+  ---
+  duration_ms: 166.336685
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current partner_id=[402,"Other"]
+ok 23 - native invoice rejects current partner_id=[402,"Other"]
+  ---
+  duration_ms: 181.300786
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current amount_total=101
+ok 24 - native invoice rejects current amount_total=101
+  ---
+  duration_ms: 186.247583
+  type: 'test'
+  ...
+# Subtest: native invoice rejects current invoice_pdf_report_id=false
+ok 25 - native invoice rejects current invoice_pdf_report_id=false
+  ---
+  duration_ms: 164.42994
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected data:application/pdf;base64,AAAA
+ok 26 - invalid PDF report encoding/content rejected data:application/pdf;base64,AAAA
+  ---
+  duration_ms: 165.893594
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected AAAA
+ok 27 - invalid PDF report encoding/content rejected AAAA
+  ---
+  duration_ms: 167.31724
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected %%%%
+ok 28 - invalid PDF report encoding/content rejected %%%%
+  ---
+  duration_ms: 171.122152
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected JVBERi0xLjcK
+ok 29 - invalid PDF report encoding/content rejected JVBERi0xLjcK
+  ---
+  duration_ms: 189.623975
+  type: 'test'
+  ...
+# Subtest: invalid PDF report encoding/content rejected SGVsbG8=
+ok 30 - invalid PDF report encoding/content rejected SGVsbG8=
+  ---
+  duration_ms: 175.016876
+  type: 'test'
+  ...
+# Subtest: attachment substitution after content read cannot release stale or foreign bytes
+ok 31 - attachment substitution after content read cannot release stale or foreign bytes
+  ---
+  duration_ms: 173.50103
+  type: 'test'
+  ...
+# Subtest: native document reassignment during content retrieval is rejected
+ok 32 - native document reassignment during content retrieval is rejected
+  ---
+  duration_ms: 169.457197
+  type: 'test'
+  ...
+# Subtest: mapping revision change during download cannot release bytes
+ok 33 - mapping revision change during download cannot release bytes
+  ---
+  duration_ms: 172.600597
+  type: 'test'
+  ...
+# Subtest: committed provider invoice change during download cannot release bytes
+ok 34 - committed provider invoice change during download cannot release bytes
+  ---
+  duration_ms: 175.924839
+  type: 'test'
+  ...
+# Subtest: missing paired native receipt or current provider receipt fails before native document access
+ok 35 - missing paired native receipt or current provider receipt fails before native document access
+  ---
+  duration_ms: 176.785741
+  type: 'test'
+  ...
+# Subtest: native outage is sanitized and a later retry returns the exact same document
+ok 36 - native outage is sanitized and a later retry returns the exact same document
+  ---
+  duration_ms: 176.087119
+  type: 'test'
+  ...
+# Subtest: document transport rejects generic attachment contents, multiple IDs and foreign scope before credentials
+ok 37 - document transport rejects generic attachment contents, multiple IDs and foreign scope before credentials
+  ---
+  duration_ms: 164.348029
+  type: 'test'
+  ...
+# Subtest: document transport bounds content before decoding and rejects redirects and extra response fields
+ok 38 - document transport bounds content before decoding and rejects redirects and extra response fields
+  ---
+  duration_ms: 169.781767
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope accepts omitted filename and ignores unsafe provider filename
+ok 39 - native20 binary envelope accepts omitted filename and ignores unsafe provider filename
+  ---
+  duration_ms: 342.338974
+  type: 'test'
+  ...
+# Subtest: verified legacy base64 response remains compatible with the exact native attachment
+ok 40 - verified legacy base64 response remains compatible with the exact native attachment
+  ---
+  duration_ms: 169.218146
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope rejects malformed size
+ok 41 - native20 binary envelope rejects malformed size
+  ---
+  duration_ms: 174.578764
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope rejects malformed missingSize
+ok 42 - native20 binary envelope rejects malformed missingSize
+  ---
+  duration_ms: 188.300971
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope rejects malformed missingContent
+ok 43 - native20 binary envelope rejects malformed missingContent
+  ---
+  duration_ms: 176.300649
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope rejects malformed extra
+ok 44 - native20 binary envelope rejects malformed extra
+  ---
+  duration_ms: 187.969749
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope rejects malformed filename
+ok 45 - native20 binary envelope rejects malformed filename
+  ---
+  duration_ms: 207.613407
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope rejects malformed content
+ok 46 - native20 binary envelope rejects malformed content
+  ---
+  duration_ms: 176.44021
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope rejects malformed array
+ok 47 - native20 binary envelope rejects malformed array
+  ---
+  duration_ms: 191.10916
+  type: 'test'
+  ...
+# Subtest: native20 binary envelope rejects malformed sha256
+ok 48 - native20 binary envelope rejects malformed sha256
+  ---
+  duration_ms: 181.760618
+  type: 'test'
+  ...
+# Subtest: native20 report content and metadata size drift cannot release mismatched PDF
+ok 49 - native20 report content and metadata size drift cannot release mismatched PDF
+  ---
+  duration_ms: 204.807317
+  type: 'test'
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9377.879937

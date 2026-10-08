@@ -1,0 +1,30 @@
+135:         if not value:
+136:             return False
+137:         value = self.convert_to_cache(value, record, validate=False)
+138:         filename = value.filename
+139:         res = {
+140:             'filename': filename,
+141:             'content': value.to_base64(),
+142:             'size': value.size,
+143:         }
+144:         if not filename or filename == self.name:  # remove empty name
+145:             res.pop('filename')
+146:         return res
+147:
+148:     def read(self, records):
+149:         # values are stored in attachments, retrieve them
+150:         assert self.attachment
+151:         domain = [
+152:             ('res_model', '=', records._name),
+153:             ('res_field', '=', self.name),
+154:             ('res_id', 'in', records.ids),
+155:         ]
+156:         data = {
+157:             att.res_id: BinaryValueAttachment(att)
+158:             for att in records.env['ir.attachment'].sudo().search_fetch(domain)
+159:         }
+160:         super()._insert_cache(records, map(data.get, records._ids))
+161:
+162:     def create(self, record_values):
+163:         assert self.attachment
+164:         if not record_values:
