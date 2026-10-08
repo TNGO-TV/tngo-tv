@@ -1,0 +1,10 @@
+{
+  "frozenCommit": "2ae26f2ca3cef669ea86c8be6f9f9755770c75dd",
+  "sha256": {
+    "lib/server/creator-native-posting.ts": "43790f2ba8277fc77f65e63f0a0aafcfe20b445b2fe0b67fc1a6726eabcf66ed",
+    "lib/server/creator-native-posting-transport.ts": "3890aa17220196f857073481cb9db7de33b06b843d850371bd2b803f0adf91c8",
+    "integrations/odoo/online/tngo_creator_billing_online/actions/post_invoice.xml": "b655b10b65903d095d135c6ea0f11702f0e8bc5dff87bc1ed1253e21b2561f28",
+    "tests/support/creator-native-posting-fixture.mjs": "6530a07d5fdd9b121f461d3c6520120d5bf9285d9ae02ca57c68ce15c08c2caa"
+  },
+  "finding": "Current native journal and reversal relation omitted from transport lookup; two substitutions accepted posted"
+}

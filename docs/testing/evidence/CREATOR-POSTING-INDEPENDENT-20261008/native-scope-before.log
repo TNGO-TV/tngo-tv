@@ -1,0 +1,46 @@
+(node:1230507) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[
+  {
+    "field": "journal_id",
+    "substitution": 999,
+    "status": "posted",
+    "nativePosts": 1,
+    "requestedFields": [
+      "id",
+      "company_id",
+      "website_id",
+      "partner_id",
+      "currency_id",
+      "move_type",
+      "state",
+      "ref",
+      "amount_total",
+      "amount_tax",
+      "invoice_line_ids",
+      "x_tngo_creator_invoice_id",
+      "x_tngo_creator_posting_receipt"
+    ]
+  },
+  {
+    "field": "reversed_entry_id",
+    "substitution": 999,
+    "status": "posted",
+    "nativePosts": 1,
+    "requestedFields": [
+      "id",
+      "company_id",
+      "website_id",
+      "partner_id",
+      "currency_id",
+      "move_type",
+      "state",
+      "ref",
+      "amount_total",
+      "amount_tax",
+      "invoice_line_ids",
+      "x_tngo_creator_invoice_id",
+      "x_tngo_creator_posting_receipt"
+    ]
+  }
+]
