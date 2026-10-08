@@ -405,7 +405,24 @@ function Review({ selected, modules, lessons, isOwner, commerce, perform, workin
 function Instructors({ data, perform, working }: { data: Payload; perform: Perform; working: string }) {
   return <><section className="csInstructorLead"><div><p>STANDARD INSTRUCTOR TEMPLATE</p><h2>Professional on day one.</h2><span>Every approved instructor receives the same course structure, artwork specifications, private review path and economic standard.</span></div>{data.isOwner && <a href="/studio/brand-access">Create or invite an instructor ↗</a>}</section>
     <section className="csPanel"><header><div><p>VERIFIED INSTRUCTOR PIPELINE</p><h2>Instructor studios</h2></div><span>{data.instructors.length} workspaces</span></header>
-      {data.instructors.length === 0 ? <Empty title="No instructor studios yet" copy="Create an Instructor workspace from Channel Access, then verify the real person and credentials here." /> : <div className="csInstructorGrid">{data.instructors.map((item) => <article key={item.channelId}><div className="csAvatar">{item.name.slice(0,2).toUpperCase()}</div><span><b>{item.displayName || item.name}</b><small>{item.headline || "Profile awaiting detail"}</small></span><i className={`csPill ${item.profileStatus || "pending"}`}>{human(item.profileStatus || item.verificationStatus)}</i>{data.isOwner && item.profileStatus !== "approved" && <button disabled={Boolean(working)} onClick={() => void perform(`instructor-${item.channelId}`, `/api/academy-studio/instructors/${encodeURIComponent(item.channelId)}/review`, { action: "approve", displayName: item.name, headline: "TNGO verified instructor" }, `${item.name} is approved for a private Course Studio.`)}>Verify instructor</button>}</article>)}</div>}
+      {data.instructors.length === 0 ? <Empty title="No instructor studios yet" copy="Create an Instructor workspace from Channel Access, then verify the real person and credentials here." /> : <div className="csInstructorGrid">{data.instructors.map((item) => <article key={item.channelId}>
+        <div className="csAvatar">{item.name.slice(0,2).toUpperCase()}</div>
+        <span><b>{item.displayName || item.name}</b><small>{item.headline || "Profile awaiting detail"}</small></span>
+        <i className={`csPill ${item.profileStatus || "pending"}`}>{human(item.profileStatus || item.verificationStatus)}</i>
+        {item.profileStatus === "approved" && <a href={`/instructors/${encodeURIComponent(item.slug)}`}>View public teaching profile ↗</a>}
+        {data.isOwner && item.profileStatus !== "approved" && <form className="csForm" onSubmit={event => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          void perform(`instructor-${item.channelId}`, `/api/academy-studio/instructors/${encodeURIComponent(item.channelId)}/review`, {
+            action: "approve", displayName: form.get("displayName"), headline: form.get("headline"),
+          }, `${item.name}'s reviewed teaching profile is approved. Course publication remains a separate review.`);
+        }}>
+          <label>Public display name<input name="displayName" defaultValue={item.displayName || item.name} minLength={2} maxLength={120} required /></label>
+          <label>Teaching introduction<input name="headline" defaultValue={item.headline || ""} maxLength={240} /></label>
+          <label><input type="checkbox" required /> I reviewed this instructor&#39;s identity, credentials and public profile details.</label>
+          <button disabled={Boolean(working)}>Approve reviewed instructor</button>
+        </form>}
+      </article>)}</div>}
     </section></>;
 }
 

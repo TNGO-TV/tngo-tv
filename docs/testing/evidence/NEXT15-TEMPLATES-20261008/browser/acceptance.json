@@ -1,0 +1,59 @@
+{
+  "checks": [
+    {
+      "name": "actual editor save and owner publication through real migrated services",
+      "passed": true
+    },
+    {
+      "name": "creator responsive 1440",
+      "passed": true
+    },
+    {
+      "name": "creator responsive 390",
+      "passed": true
+    },
+    {
+      "name": "instructor responsive 1440",
+      "passed": true
+    },
+    {
+      "name": "instructor responsive 390",
+      "passed": true
+    },
+    {
+      "name": "actual owner withdrawal removes public projection",
+      "passed": true
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/creator-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-public-profiles/new-manufacturer",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/creator-public-profiles/new-manufacturer",
+      "method": "POST",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "artwork": "Neutral fixture SVG only; exact production artwork handler tested separately",
+  "instructor": "Real server component rendered with reviewed profile fixture; migrated read model and real approval API tested separately",
+  "productionChanged": false
+}

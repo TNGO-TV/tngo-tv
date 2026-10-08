@@ -15,6 +15,7 @@ export type PublishedAcademyCourse = {
   estimatedDurationMinutes: number | null;
   lessonCount: number;
   instructorName: string | null;
+  instructorPath?: string | null;
   academyChannelName: string;
   academyChannelSlug: string;
   coverUrl: string | null;
@@ -113,6 +114,7 @@ const publishedCourseSelect = `
          course.price_minor AS priceMinor, course.currency,
          course.duration_seconds AS durationSeconds,
          instructor_profile.display_name AS instructorName,
+         CASE WHEN EXISTS (SELECT 1 FROM channel_studio_workspaces w WHERE w.channel_id=instructor_channel.id AND w.organization_id=instructor_channel.organization_id AND w.status='active') THEN '/instructors/' || instructor_channel.slug ELSE NULL END AS instructorPath,
          academy_channel.name AS academyChannelName,
          academy_channel.slug AS academyChannelSlug,
          CASE WHEN EXISTS (
@@ -182,6 +184,20 @@ export async function listPublishedAcademyCourses(channelSlug?: string) {
       LIMIT 60`)
     .bind(...(channelSlug ? [channelSlug] : []))
     .all<CourseRow>();
+  return result.results.map(publicCourse);
+}
+
+/** Same publication, rights and commerce gates as the catalogue; fixed instructor scope. */
+export async function listPublishedAcademyCoursesByInstructor(instructorSlug: string) {
+  const result = await getD1().prepare(`
+    ${publishedCourseSelect} AND instructor_channel.slug = ?
+      AND EXISTS (SELECT 1 FROM channel_studio_workspaces workspace
+        WHERE workspace.channel_id=instructor_channel.id
+          AND workspace.organization_id=instructor_channel.organization_id AND workspace.status='active')
+    GROUP BY course.programme_id, programme.slug
+    ORDER BY course.published_at DESC, programme.title ASC
+    LIMIT 60
+  `).bind(instructorSlug).all<CourseRow>();
   return result.results.map(publicCourse);
 }
 
@@ -319,6 +335,7 @@ export async function getLearnerAcademyLibrary(accountUserId: string, email: str
              course.price_minor AS priceMinor, course.currency,
              course.duration_seconds AS durationSeconds,
              instructor_profile.display_name AS instructorName,
+         CASE WHEN EXISTS (SELECT 1 FROM channel_studio_workspaces w WHERE w.channel_id=instructor_channel.id AND w.organization_id=instructor_channel.organization_id AND w.status='active') THEN '/instructors/' || instructor_channel.slug ELSE NULL END AS instructorPath,
              academy_channel.name AS academyChannelName,
              academy_channel.slug AS academyChannelSlug,
              0 AS testCheckoutActive,
