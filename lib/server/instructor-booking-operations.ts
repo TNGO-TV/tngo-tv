@@ -171,6 +171,7 @@ export function createInstructorBookingOperations(options:{
    ||source.scheduleBasedOn!==m.scheduleBasedOn||source.assignmentId!==m.assignmentId
    ||source.startsAt!==r.startsAt||source.endsAt!==r.endsAt
    ||r.kind==="cancel"&&source.status!=="cancelled")throw new CommerceError("BOOKING_OBSERVATION_INVALID",503);
+  await options.assertCurrentAuthority(structuredClone(r));
   customer(user);
   row=await mutate(row,{status:"confirmed",claim:row.claim_token!,outcome:{receipt,bookingId:observed.bookingId}});
   return project(row);
