@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { load, insert } from "../helpers/studios-fixture.mjs";
 import { createPrivateBroadcastSpoolReader } from "../../scripts/lib/broadcast-capture-spool.mjs";
 
-export async function broadcastCaptureFixture(t,{deferCaptureMigration=false,secretExpiresAt=null}={}) {
+export async function broadcastCaptureFixture(t,{deferCaptureMigration=false,secretExpiresAt=null,controlDestination=false}={}) {
  const raw=new DatabaseSync(":memory:");raw.exec("PRAGMA foreign_keys=ON");
  for(const file of (await readdir("drizzle")).filter(f=>/^\d.*\.sql$/.test(f)).sort()){
   if(deferCaptureMigration&&file.startsWith("0062_"))continue;
@@ -20,8 +20,15 @@ export async function broadcastCaptureFixture(t,{deferCaptureMigration=false,sec
  const owner="capture-owner@fixture.test",eventId="broadcast_capture_fixture",claimId="broadcast_claim_fixture",secretId="capture-secret-fixture";
  insert(raw,"organization_memberships",{id:"capture-owner-membership",organization_id:"org_tngo",user_email:owner,role:"platform_owner",status:"active"});
  insert(raw,"channels",{id:"channel_tngo_originals",organization_id:"org_tngo",slug:"tngo-originals",name:"TNGo Originals",channel_type:"platform",publishing_status:"active"});
+ const destinationId="broadcast_destination_12345678-1234-4234-8234-123456789012",destinationSecret="destination-secret-fixture";
+ if(controlDestination){
+  insert(raw,"broadcast_secret_subjects",{id:destinationId,organization_id:"org_tngo",channel_id:"channel_tngo_originals",subject_type:"distribution_destination",purpose:"rtmp_stream_key",created_by:owner});
+  insert(raw,"channel_secret_versions",{id:destinationSecret,organization_id:"org_tngo",channel_id:"channel_tngo_originals",subject_type:"distribution_destination",subject_id:destinationId,purpose:"rtmp_stream_key",secret_version:1,algorithm:"AES-256-GCM",kdf:"HKDF-SHA-256",key_version:1,kdf_salt:"inert",iv:"inert",aad_sha256:"b".repeat(64),ciphertext:"SYNTHETIC",created_by:owner});
+  insert(raw,"broadcast_destinations",{id:destinationId,organization_id:"org_tngo",channel_id:"channel_tngo_originals",provider:"youtube",name:"Synthetic destination",rtmps_url_redacted:"rtmps://fixture.invalid",secret_id:destinationSecret,secret_version:1,status:"prepared",policy_acknowledged:1,active_event_id:eventId,active_operation_key:"capture_start_fixture",created_by:owner,updated_by:owner});
+ }
  insert(raw,"broadcast_events",{id:eventId,organization_id:"org_tngo",channel_id:"channel_tngo_originals",title:"Inert capture fixture",source_type:"live_encoder",
-   content_policy:"general",create_idempotency_key:"capture_fixture_event",create_request_sha256:"a".repeat(64),created_by:owner,updated_by:owner});
+   destination_ids_json:JSON.stringify(controlDestination?[destinationId]:[]),content_policy:"general",create_idempotency_key:"capture_fixture_event",create_request_sha256:"a".repeat(64),created_by:owner,updated_by:owner});
+ if(controlDestination)insert(raw,"broadcast_event_destinations",{event_id:eventId,destination_id:destinationId,destination_version:1,secret_id:destinationSecret,secret_version:1,cloudflare_output_id:"fixture_output",status:"prepared"});
  insert(raw,"channel_secret_versions",{id:secretId,organization_id:"org_tngo",channel_id:"channel_tngo_originals",subject_type:"live_event",subject_id:eventId,
    purpose:"live_ingest_key",secret_version:1,algorithm:"AES-256-GCM",kdf:"HKDF-SHA-256",key_version:1,kdf_salt:"inert",iv:"inert",aad_sha256:"b".repeat(64),ciphertext:"SYNTHETIC_PRIVATE_KEY_NEVER_EXPOSE",expires_at:secretExpiresAt,created_by:owner});
  raw.prepare("UPDATE broadcast_events SET status='starting',cloudflare_input_id=?,ingest_secret_id=?,ingest_secret_version=1,active_operation_key='capture_start_fixture',active_operation_action='start',active_operation_from_version=1,version=2 WHERE id=?")
@@ -48,7 +55,9 @@ export async function broadcastCaptureFixture(t,{deferCaptureMigration=false,sec
    return result;
   }
  }
- const db={prepare:sql=>new Statement(sql)};
+ const db={prepare:sql=>new Statement(sql),async batch(statements){
+  raw.exec("BEGIN IMMEDIATE");try{const results=[];for(const statement of statements)results.push(await statement.run());raw.exec("COMMIT");return results;}catch(error){raw.exec("ROLLBACK");throw error;}
+ }};
  const cryptoHelpers=await load("lib/server/crypto.ts");
  const studio=await load("lib/server/studio.ts",{
   getD1:()=>db,ownerIdentityAllowed:()=>controls.allowed,

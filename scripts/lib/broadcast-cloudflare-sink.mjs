@@ -34,13 +34,16 @@ export function createCloudflareBroadcastSinkFactory({
  return async(context,{signal}={})=>{
   if(opened||signal?.aborted||JSON.stringify(context)!==JSON.stringify(claim.context))throw failure();
   opened=true;
-  const readBinding=()=>coordinator.executionBinding({sessionId:claim.sessionId,eventVersion:claim.eventVersion});
+  const readBinding=async()=>{
+   const state=await coordinator.inspect(claim.sessionId);
+   return coordinator.executionBinding({sessionId:claim.sessionId,eventVersion:state.eventVersion});
+  };
   let initial,secret;
   try{
    initial=await readBinding();
    if(initial.status!=="capturing"||!initial.segment||initial.sessionId!==context.sourceSessionId
     ||initial.eventId!==context.eventId||initial.organizationId!==context.organizationId||initial.channelId!==context.channelId
-    ||initial.providerInputId!==context.providerInputId||initial.eventVersion!==context.eventVersion)throw failure();
+    ||initial.providerInputId!==context.providerInputId||initial.sourceEventVersion!==context.eventVersion)throw failure();
    await inspectRuntime(nativeExecutable);
    secret=await readSecret({channelId:initial.channelId,secretId:initial.secretId,provider:"cloudflare_stream",
     expectedSubjectType:"live_event",expectedSubjectId:initial.eventId,expectedPurpose:"live_ingest_key"});

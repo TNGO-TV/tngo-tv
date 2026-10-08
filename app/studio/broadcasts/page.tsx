@@ -7,7 +7,7 @@ import { formatBroadcastSchedule } from "../../../lib/domain/broadcast-control";
 
 type Profile = { id: string; provider: string; label: string; profileUrl: string; visibility: string; version: number };
 type Destination = { id: string; provider: string; name: string; endpoint: string; status: string; policyAcknowledged: number; version: number };
-type BroadcastEvent = { id: string; title: string; sourceType: string; scheduledFor?: string | null; status: string; playoutReady: number; destinationIds: string[]; version: number };
+type BroadcastEvent = { id: string; title: string; sourceType: string; scheduledFor?: string | null; status: string; captureQueued?: number; playoutReady: number; destinationIds: string[]; version: number };
 type Data = {
   profiles: Profile[];
   destinations: Destination[];
@@ -72,7 +72,7 @@ export default function BroadcastStudioPage() {
       const payload = await response.json() as { message?: string };
       if (!response.ok) throw new Error(payload.message);
       await load();
-      setNotice("Owner action saved. Nothing starts automatically.");
+      setNotice("Owner action saved.");
       return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Broadcast action failed.");
@@ -187,8 +187,8 @@ export default function BroadcastStudioPage() {
         <button disabled={busy || !ack || selected.length === 0 || (sourceType === "prerecorded_programme" && (!programmeId || !scheduledFor))}>Create disabled broadcast</button>
       </form>
       <div className="broadcastEvents">{data.events.map((item) => <article key={item.id}>
-        <div><b>{item.title}</b><span>{item.sourceType.replaceAll("_", " ")} · {item.status === "forwarding" ? "forwarding enabled; awaiting encoder evidence" : item.status}{item.scheduledFor ? ` · ${formatBroadcastSchedule(item.scheduledFor)}` : ""}</span>{["provisioning", "starting"].includes(item.status) && <small>Operation ownership is still active. Manually verify the Cloudflare input, lifecycle, and outputs before operator-assisted recovery; retry cannot allocate another input.</small>}</div>
-        <div><button disabled={busy || item.status !== "draft"} onClick={() => void act(item, "prepare")}>Prepare</button><button disabled={busy || item.status !== "prepared" || (item.sourceType === "prerecorded_programme" && !item.playoutReady)} onClick={() => void act(item, "arm")}>Arm</button><button disabled={busy || item.status !== "armed"} onClick={() => void act(item, "start")}>Start forwarding</button><button disabled={busy || !["prepared", "armed", "forwarding", "error", "stop_pending"].includes(item.status)} onClick={() => void act(item, item.status === "error" || item.status === "stop_pending" ? "reconcile" : "stop")}>{item.status === "error" || item.status === "stop_pending" ? "Reconcile stop" : "Stop"}</button>{["prepared", "armed", "forwarding"].includes(item.status) && <button onClick={() => void reveal(item)}>Reveal encoder setup</button>}</div>
+        <div><b>{item.title}</b><span>{item.sourceType.replaceAll("_", " ")} · {item.status === "forwarding" ? "forwarding enabled; awaiting encoder evidence" : item.status}{item.scheduledFor ? ` · ${formatBroadcastSchedule(item.scheduledFor)}` : ""}</span>{["provisioning", "starting"].includes(item.status) && <small>{item.captureQueued ? "Waiting for protected capture. You can stop this request before streaming begins." : "Operation ownership is still active. Manually verify the Cloudflare input, lifecycle, and outputs before operator-assisted recovery; retry cannot allocate another input."}</small>}</div>
+        <div><button disabled={busy || item.status !== "draft"} onClick={() => void act(item, "prepare")}>Prepare</button><button disabled={busy || item.status !== "prepared" || (item.sourceType === "prerecorded_programme" && !item.playoutReady)} onClick={() => void act(item, "arm")}>Arm</button><button disabled={busy || item.status !== "armed"} onClick={() => void act(item, "start")}>Start forwarding</button><button disabled={busy || !(["prepared", "armed", "forwarding", "error", "stop_pending"].includes(item.status) || (item.status === "starting" && Boolean(item.captureQueued)))} onClick={() => void act(item, item.status === "error" || item.status === "stop_pending" ? "reconcile" : "stop")}>{item.status === "error" || item.status === "stop_pending" ? "Reconcile stop" : "Stop"}</button>{["prepared", "armed", "forwarding"].includes(item.status) && <button onClick={() => void reveal(item)}>Reveal encoder setup</button>}</div>
         {revealed?.eventId === item.id && <div className="broadcastIngest" role="region" aria-label="Ephemeral encoder setup"><label>Server<input readOnly value={revealed.url} /></label><label>Stream key<input readOnly type="password" value={revealed.streamKey} /></label><button onClick={() => setRevealed(null)}>Hide and clear</button></div>}
       </article>)}</div>
     </section>

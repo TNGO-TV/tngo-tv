@@ -1,0 +1,116 @@
+TAP version 13
+# (node:1587196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual protected route retains exact originals before supervised sink writes and source EOF
+ok 1 - actual protected route retains exact originals before supervised sink writes and source EOF
+  ---
+  duration_ms: 634.727078
+  type: 'test'
+  ...
+# Subtest: actual route revoked stops forwarding and retains local originals
+ok 2 - actual route revoked stops forwarding and retains local originals
+  ---
+  duration_ms: 356.897969
+  type: 'test'
+  ...
+# Subtest: actual route changed-event stops forwarding and retains local originals
+ok 3 - actual route changed-event stops forwarding and retains local originals
+  ---
+  duration_ms: 395.517891
+  type: 'test'
+  ...
+# Subtest: actual route storage-failure stops forwarding and retains local originals
+ok 4 - actual route storage-failure stops forwarding and retains local originals
+  ---
+  duration_ms: 219.808376
+  type: 'test'
+  ...
+# Subtest: machine endpoint rejects browser credentials, origin, injected scope, and cross-session writes
+ok 5 - machine endpoint rejects browser credentials, origin, injected scope, and cross-session writes
+  ---
+  duration_ms: 189.453979
+  type: 'test'
+  ...
+# Subtest: immutable remote custody rejects changed replay bytes and lost authority during readback
+ok 6 - immutable remote custody rejects changed replay bytes and lost authority during readback
+  ---
+  duration_ms: 190.198461
+  type: 'test'
+  ...
+# (node:1587205) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: released initializer failure is reproduced through migration 0024 with the real audit statement
+ok 7 - released initializer failure is reproduced through migration 0024 with the real audit statement
+  ---
+  duration_ms: 134.380085
+  type: 'test'
+  ...
+# Subtest: canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+not ok 8 - canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+  ---
+  duration_ms: 105.333324
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/broadcast-routes.integration.test.mjs:146:1'
+  failureType: 'testCodeFailure'
+  error: 'captureEnabled is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/broadcast-routes.integration.test.mjs:150:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+not ok 9 - canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+  ---
+  duration_ms: 103.320757
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-media-20261008/tests/broadcast-routes.integration.test.mjs:197:1'
+  failureType: 'testCodeFailure'
+  error: 'captureEnabled is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-media-20261008/tests/broadcast-routes.integration.test.mjs:201:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+ok 10 - audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+  ---
+  duration_ms: 131.135875
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 1-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+ok 11 - owner broadcast routes execute 1-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 143.579735
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 2-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+ok 12 - owner broadcast routes execute 2-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 155.162101
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 1-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+ok 13 - owner broadcast routes execute 1-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 616.688501
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 2-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+ok 14 - owner broadcast routes execute 2-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 461.701451
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 12
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2304.032819

@@ -1,0 +1,34 @@
+{
+  "sourceManifestSha256": "140d3caadf6d9a7436cbd5061d04b6fc3ae44ec3b72193cf039c77038c854af6",
+  "affectedTests": {
+    "total": 150,
+    "passed": 150,
+    "failed": 0,
+    "additionalFinalProjectionChecks": 10
+  },
+  "typecheck": "pass",
+  "lint": "pass_existing_unrelated_warnings",
+  "build": "pass",
+  "nativeCases": [
+    "normal",
+    "owner-revocation",
+    "actual-owner-stop",
+    "trusted-wrong-host"
+  ],
+  "nativeRealProvider": false,
+  "nativeR2": "simulated",
+  "browser": "blocked_no_usable_sandbox",
+  "fullLaneVerifier": "earlier_snapshot_1984pass10skip8_migration_continuity_failures",
+  "integrated": false,
+  "deployed": false,
+  "acceptance": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    11,
+    13
+  ]
+}
