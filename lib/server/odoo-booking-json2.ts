@@ -11,9 +11,9 @@ const READ_CONTEXT={allowed_company_ids:[1],website_id:1,active_test:false};
 const ACTION_CONTEXT={...READ_CONTEXT,mail_create_nosubscribe:true,mail_create_nolog:true,tracking_disable:true,mail_notify_force_send:false,calendar_no_mail:true};
 const FIELDS:Record<string,readonly string[]>={
  "website":["id","company_id"],
- "appointment.type":["id","active","website_id","website_published","schedule_based_on","staff_user_ids","resource_ids","manage_capacity","has_payment_step","write_date"],
+ "appointment.type":["id","active","website_id","website_published","schedule_based_on","staff_user_ids","resource_ids","manage_capacity","has_payment_step","write_date","question_ids","max_bookings","appointment_duration","min_schedule_hours","max_schedule_days"],
  "res.users":["id","active","company_id"],
- "appointment.resource":["id","active","company_id","capacity"],
+ "appointment.resource":["id","active","company_id","capacity","shareable"],
  "res.partner":["id","active","company_id"],
  "calendar.event":["id","active","appointment_type_id","appointment_booker_id","appointment_status","start","stop","booking_line_ids","write_date",
   "x_tngo_booking_test","x_tngo_booking_request_key","x_tngo_booking_reservation","x_tngo_booking_cancellation"],

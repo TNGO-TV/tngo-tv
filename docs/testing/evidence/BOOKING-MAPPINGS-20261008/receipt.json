@@ -1,0 +1,28 @@
+{
+  "recordedAt": "2026-10-08T18:21:53.448206+00:00",
+  "baseRevision": "13cc8c4f2f42c8513d92cc955270908bcb9ae471",
+  "sourceSha256": {
+    "app/api/studio/instructor-booking-mappings/[mappingId]/route.ts": "c7562843692e32d7f40796f945e32946c8d9aad3d8da22007a77a11797bd4a2a",
+    "app/api/studio/instructor-booking-mappings/route.ts": "0810f922ff056211c5c8eaefad56fadb034d8bb214b1a4d33279f078fe07cd0f",
+    "drizzle/0064_instructor_booking_mappings.sql": "5724dcaa8537bdc46e587e11c4dcbe02d6c0dc0689852702f3c8a14e646f3908",
+    "lib/domain/booking-mappings.ts": "390f18ca111df62310ef2975e142b697762956fd0b2d6e4874402118f287a3cd",
+    "lib/server/instructor-booking-mappings.ts": "0f4a0fca99928d5f533fc2942d26948b7fc3ff9a8ef1312efda5ae3f360f694d",
+    "lib/server/odoo-booking-json2.ts": "34af9f2cf3c4543db3412bbb6e6671e81e306decc9228fa0d08ae95ca4c9f479",
+    "lib/server/odoo-booking-mapping-verifier.ts": "14e2df47dd19eaf071129012a7b42d7424f44fd5b581f5a5a6c56b0eab5b4e56",
+    "tests/booking-mapping-verifier.test.mjs": "a63fb50bf162e5228b77121e560d59d413f772ef5bfd199c37b45a311e1732b6",
+    "tests/instructor-booking-mappings.test.mjs": "cba90fd92714854d82631cb8b8fba4e5b2f7823b5f75675f814a027664cc6da8"
+  },
+  "focused": {
+    "tests": 79,
+    "passed": 79,
+    "failed": 0,
+    "skipped": 0,
+    "log": "focused.log"
+  },
+  "lint": "pass",
+  "canonical": "blocked at inherited missing lib/server/creator-posting-bridge imported by creator-invoices route; no build/full-suite pass claimed",
+  "integrated": false,
+  "deployed": false,
+  "task5Accepted": false,
+  "migration": "0064 candidate; Command owns metadata and full rehearsal; SQLite focused fixtures applied all local numbered migrations in memory"
+}
