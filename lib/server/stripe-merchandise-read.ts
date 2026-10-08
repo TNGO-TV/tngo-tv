@@ -1,7 +1,7 @@
 import {CommerceError} from "../domain/commerce-policy";
 import type {MerchandiseStripeRead} from "./merchandise-payment-proof";
 const ORIGIN="https://api.stripe.com",MAX_BYTES=262144;
-const PATH=/^\/v1\/(?:account|balance|payment_intents\/pi_[A-Za-z0-9]{1,180}|charges\/ch_[A-Za-z0-9]{1,180}|refunds\/re_[A-Za-z0-9]{1,180})$/;
+const PATH=/^\/v1\/(?:account|balance|payment_intents\/pi_[A-Za-z0-9]{1,180}|charges\/ch_[A-Za-z0-9]{1,180}|refunds\/re_[A-Za-z0-9]{1,180}|refunds\?charge=ch_[A-Za-z0-9]{1,180}&limit=21)$/;
 /** Protected test-key GET transport. No runtime key loader or activation is installed. */
 export function createMerchandiseStripeRead(options:{getTestKey:()=>Promise<string>;fetch?:typeof fetch}):MerchandiseStripeRead{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
