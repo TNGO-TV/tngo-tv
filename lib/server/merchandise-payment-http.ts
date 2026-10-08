@@ -18,6 +18,7 @@ export function createMerchandisePaymentHttp(compose?:(db:D1DatabaseSession,orig
    const input=await readOdooBridgeJson(request,8192);
    if(!compose)throw new CommerceError("NATIVE_CHECKOUT_NOT_CONFIGURED",503);
    const service=compose(getD1().withSession("first-primary"),url.origin);
+   if(service.origin!==url.origin)throw new CommerceError("PAYMENT_ORIGIN_INVALID",400);
    return Response.json(await service.execute(user.accountUserId,orderId,input),{headers});
   }catch(error){
    return Response.json({code:error instanceof CommerceError||error instanceof OdooBridgeBodyError?error.code:"PAYMENT_UNAVAILABLE"},
