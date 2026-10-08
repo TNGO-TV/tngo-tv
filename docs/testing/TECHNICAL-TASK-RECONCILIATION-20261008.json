@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-10-08T13:53:39.733541+00:00",
+  "recordedAt": "2026-10-08T14:08:26.711695+00:00",
   "definition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
-  "acceptedCount": 7,
+  "acceptedCount": 8,
   "total": 15,
   "accepted": [
     2,
@@ -9,6 +9,7 @@
     4,
     6,
     7,
+    9,
     11,
     13
   ],
@@ -269,32 +270,32 @@
     {
       "id": 9,
       "title": "Implement18% gross-revenue accounting across every revenue stream",
-      "status": "open",
+      "status": "accepted",
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Commerce independent review + Command integration",
-        "nextStep": "Rerun the frozen dispute scenario and explicitly assess the unchanged criteria across course,Creator subscription,merchandise including books,booking and advertising adapters.",
-        "gap": "Independent review of the merchandise dispute correction and unchanged full-revenue criteria is pending;233 tests/eight browser passes do not themselves close Task9."
+        "owner": "Commerce + Command",
+        "gap": "None in original technical criteria.",
+        "nextStep": "Preserve the accepted accounting behavior while completing native workflow and protected composition work under their existing tasks."
       },
       "criteria": [
         {
           "criterion": "Integer minor-unit policy applies18% to the full approved gross basis for every revenue category without pre-deducting provider fees.",
           "answer": "YES",
           "accepted": true,
-          "reason": "Shared integer remaining-gross18% policy is exercised by course,Creator subscription,merchandise including books,booking andadvertising adapters.",
+          "reason": "YES: Integer full-gross18% accounting and deterministic cumulative refund allocation are exercised across the actual course,Creator subscription,merchandise including books,booking and advertising adapters. Provider fees are not deducted first.",
           "evidence": [
-            "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008"
+            "docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008/AFTER-REVIEW.md"
           ],
           "failedFunctions": []
         },
         {
           "criterion": "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
-          "answer": "NO",
-          "accepted": false,
-          "reason": "Not yet accepted:4d36386 corrects the reproduced merchandise hold failure with233 merchandise and8 browser checks. Independent original-criterion review remains pending; this is not a claim that the old failure persists.",
+          "answer": "YES",
+          "accepted": true,
+          "reason": "YES: Verified source/paired receipts, idempotency, partial/full refunds, dispute holds and reconciliation pass across all five adapters. The original merchandise scenario now records an immutable held receipt; the original failure probe is retained. Native posting and workflow execution remain separately tracked in their own tasks.",
           "evidence": [
-            "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008"
+            "docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008/AFTER-REVIEW.md"
           ],
           "failedFunctions": []
         },
@@ -302,13 +303,14 @@
           "criterion": "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass.",
           "answer": "YES",
           "accepted": true,
-          "reason": "Current adapter tests cover conservation,replay,current account/company and explicit native currency/tax/provider proof; generic publication/other enums are not separate adapters.",
+          "reason": "YES: Exact native tax/shipping/currency or explicit fixed-USD policy is preserved; no conversion or fee is guessed. Conservation, replay and account/company isolation pass. Unselected Instructor data tariff remains null.",
           "evidence": [
-            "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008"
+            "docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008/AFTER-REVIEW.md"
           ],
           "failedFunctions": []
         }
-      ]
+      ],
+      "independentReconciliation": "docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008/AFTER-REVIEW.md"
     },
     {
       "id": 10,

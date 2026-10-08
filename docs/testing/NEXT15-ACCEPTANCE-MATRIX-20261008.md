@@ -1,6 +1,6 @@
 # Current TNGo technical acceptance — 8 October 2026
 
-Canonical isolated technical acceptance:7/15 (2,3,4,6,7,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
+Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 
 | Task | Status | Remaining original work |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Canonical isolated technical acceptance:7/15 (2,3,4,6,7,11,13). Original criteri
 | 6. Complete the shared Business page | accepted | None in original technical criteria. |
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
 | 8. Finish Odoo record ownership and reliable backend synchronisation | open | Remaining app-record adapters and actual configured bridge roundtrip. |
-| 9. Implement18% gross-revenue accounting across every revenue stream | open | Independent review of the merchandise dispute correction and unchanged full-revenue criteria is pending;233 tests/eight browser passes do not themselves close Task9. |
+| 9. Implement18% gross-revenue accounting across every revenue stream | accepted | None in original technical criteria. |
 | 10. Implement Creator’s$100 monthly subscription and invoices | open | Native provisioning, invoice creation/posting and final protected route composition remain incomplete. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
 | 12. Complete merchandise ecommerce and isolated customer billing | open | Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains. |
@@ -94,9 +94,9 @@ Private Personal editing, explicit verification/privacy controls, account-switch
 
 Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds and downstream Odoo holds remain verified.
 
-- YES: Shared integer remaining-gross18% policy is exercised by course,Creator subscription,merchandise including books,booking andadvertising adapters.
-- NO: Not yet accepted:4d36386 corrects the reproduced merchandise hold failure with233 merchandise and8 browser checks. Independent original-criterion review remains pending; this is not a claim that the old failure persists.
-- YES: Current adapter tests cover conservation,replay,current account/company and explicit native currency/tax/provider proof; generic publication/other enums are not separate adapters.
+- YES: YES: Integer full-gross18% accounting and deterministic cumulative refund allocation are exercised across the actual course,Creator subscription,merchandise including books,booking and advertising adapters. Provider fees are not deducted first.
+- YES: YES: Verified source/paired receipts, idempotency, partial/full refunds, dispute holds and reconciliation pass across all five adapters. The original merchandise scenario now records an immutable held receipt; the original failure probe is retained. Native posting and workflow execution remain separately tracked in their own tasks.
+- YES: YES: Exact native tax/shipping/currency or explicit fixed-USD policy is preserved; no conversion or fee is guessed. Conservation, replay and account/company isolation pass. Unselected Instructor data tariff remains null.
 
 ### 10. Implement Creator’s$100 monthly subscription and invoices
 
