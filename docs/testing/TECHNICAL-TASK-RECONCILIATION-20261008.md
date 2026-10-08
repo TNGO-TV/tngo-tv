@@ -45,3 +45,5 @@ Evidence: docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md, drizzle/0024_bro
 Earlier isolated Business editing/publication/privacy acceptance retained for passing functions; reopened only for the offered social-link path.
 
 No Academy category/homepage change, provider activation or next15 production deployment is included.
+
+Independent reconciliation integrated2ac5696: Business criteria1/2/3 = NO/YES/NO; Personal = YES/YES/YES. Business criterion3 fails for the same offered social-link save/public-route journey; prior publication safety passes. Count remains2/15. Evidence: docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json.

@@ -90,7 +90,33 @@
         "owner": "Media + Command",
         "gap": "Migration0024 rejects valid Business social-link saves; public social API/page do not render those links.",
         "nextStep": "Integrate0058 and current-profile-gated public social output; verify Business save/public/revoked/hidden-link flow."
-      }
+      },
+      "criteria": [
+        {
+          "criterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+          "accepted": false,
+          "failedFunctions": [
+            "POST /api/brand-studio/channels/[slug]/social-links + channel_social_links_tenant_insert/update",
+            "GET /api/v1/channels/[slug]/social-links",
+            "BusinessPage / getPublishedBusinessProfile"
+          ]
+        },
+        {
+          "criterion": "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
+          "accepted": true,
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Scoped access, private fields, save/recovery, mobile and public/private routing verified.",
+          "accepted": false,
+          "failedFunctions": [
+            "POST /api/brand-studio/channels/[slug]/social-links + channel_social_links_tenant_insert/update",
+            "GET /api/v1/channels/[slug]/social-links",
+            "BusinessPage / getPublishedBusinessProfile"
+          ]
+        }
+      ],
+      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
     },
     {
       "id": 7,
@@ -102,7 +128,25 @@
         "owner": "Media + Command",
         "gap": "No evidence-backed failed original technical criterion.",
         "nextStep": "Retain accepted private-account scope; deployment and real person-verification work are separately tracked."
-      }
+      },
+      "criteria": [
+        {
+          "criterion": "Real verified-account profile editing, persisted preferences, visible privacy choices and explicit opt-in publication only if designed/approved.",
+          "accepted": true,
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Private by default; exact account isolation, no arbitrary public slug exposure, no accidental identity/email disclosure.",
+          "accepted": true,
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Verify save/reload, stale writes, access revocation, privacy changes and mobile/error recovery.",
+          "accepted": true,
+          "failedFunctions": []
+        }
+      ],
+      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
     },
     {
       "id": 8,

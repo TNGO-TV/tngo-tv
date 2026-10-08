@@ -268,12 +268,53 @@
         "evidence": [
           "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
           "drizzle/0024_broadcast_control_room.sql",
-          "app/api/v1/channels/[slug]/social-links/route.ts"
+          "app/api/v1/channels/[slug]/social-links/route.ts",
+          "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
         ],
         "preservedPriorAcceptance": "Earlier isolated Business editing/publication/privacy acceptance retained for passing functions; reopened only for the offered social-link path.",
         "owner": "Media",
-        "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration."
-      }
+        "nextStep": "0058 and public API/page correction, followed by real-handler/public-render regressions and integration.",
+        "failedCriterionIndexes": [
+          1,
+          3
+        ],
+        "failedCriteria": [
+          "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+          "Scoped access, private fields, save/recovery, mobile and public/private routing verified."
+        ]
+      },
+      "criterionDecisions": [
+        {
+          "criterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+          "accepted": false,
+          "answer": "no",
+          "evidence": "Actual organisation/channel ownership, editable Business details and safe HTTPS service/product/contact links retain passing source and five browser journeys. The offered social-link detail path fails persistence and public display.",
+          "failedFunctions": [
+            "POST /api/brand-studio/channels/[slug]/social-links + channel_social_links_tenant_insert/update",
+            "GET /api/v1/channels/[slug]/social-links",
+            "BusinessPage / getPublishedBusinessProfile"
+          ]
+        },
+        {
+          "criterion": "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
+          "accepted": true,
+          "answer": "yes",
+          "evidence": "Server-fixed Business kind reuses the reviewed profile pipeline; identity approval alone cannot publish, revoked identity hides the projection, and re-verification does not resurrect publication. Draft, review and audited publication rollback tests remain valid. Missing social output is a completeness failure under criterion 1, not evidence that unreviewed private data is exposed.",
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Scoped access, private fields, save/recovery, mobile and public/private routing verified.",
+          "accepted": false,
+          "answer": "no",
+          "evidence": "Existing profile scope, private DTO, service save/recovery, mobile and profile routes retain passing tests and five browser journeys. The offered Business social-link save/public-route path has the same concrete failure above and still requires successful save/review/public/hidden/revoked acceptance after Media's correction.",
+          "failedFunctions": [
+            "POST /api/brand-studio/channels/[slug]/social-links + channel_social_links_tenant_insert/update",
+            "GET /api/v1/channels/[slug]/social-links",
+            "BusinessPage / getPublishedBusinessProfile"
+          ]
+        }
+      ],
+      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
     },
     {
       "id": 7,
@@ -297,7 +338,31 @@
         "nextStep": "Retain accepted private-account scope; deployment and real person-verification work are separately tracked."
       },
       "technicalStatus": "accepted",
-      "technicalTaskAccepted": true
+      "technicalTaskAccepted": true,
+      "criterionDecisions": [
+        {
+          "criterion": "Real verified-account profile editing, persisted preferences, visible privacy choices and explicit opt-in publication only if designed/approved.",
+          "accepted": true,
+          "answer": "yes",
+          "evidence": "Actual verified-session profile handlers persist display name, private biography and up to five selected interests. Visible privacy/review choices and private default are explicit. No public Personal publication design is approved; the conditional publication clause does not require adding public publication.",
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Private by default; exact account isolation, no arbitrary public slug exposure, no accidental identity/email disclosure.",
+          "accepted": true,
+          "answer": "yes",
+          "evidence": "Empty defaults do not autofill legal name or email. Exact session account is authoritative; profileScope rejects stale loaded-account drafts and review requests, CAS prevents silent overwrites. Personal public slugs unconditionally return notFound without profile reads. Saving changes no consent, verification or membership grants.",
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Verify save/reload, stale writes, access revocation, privacy changes and mobile/error recovery.",
+          "accepted": true,
+          "answer": "yes",
+          "evidence": "The preserved 92-test acceptance and actual-handler migrated-SQLite Chromium results at 390 and 1440 verify save/reload, concurrent/stale/lost replies, revoked sessions, account switching, explicit identity-review revocation, signed-out privacy, draft retention, failed read retry and mobile overflow. Current matching source and the separately inspected unchanged fail-closed public-route behavior support retaining acceptance.",
+          "failedFunctions": []
+        }
+      ],
+      "independentReconciliation": "docs/testing/evidence/BUSINESS-PERSONAL-RECONCILIATION-20261008/review.json"
     },
     {
       "id": 8,
