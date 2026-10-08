@@ -1,0 +1,74 @@
+TAP version 13
+# (node:1721446) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: offline backup restores exact retained objects without source spool or provider copies
+ok 1 - offline backup restores exact retained objects without source spool or provider copies
+  ---
+  duration_ms: 561.179044
+  type: 'test'
+  ...
+# Subtest: lost-ready capture restores only committed remote prefix and keeps interruption visible
+ok 2 - lost-ready capture restores only committed remote prefix and keeps interruption visible
+  ---
+  duration_ms: 361.499827
+  type: 'test'
+  ...
+# Subtest: backup custody rejects corrupt, missing, cross-session and contradictory evidence
+ok 3 - backup custody rejects corrupt, missing, cross-session and contradictory evidence
+  ---
+  duration_ms: 459.951131
+  type: 'test'
+  ...
+# (node:1721447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: offline custody verifier rehashes exact captured source bytes and rejects missing, forged and corrupt evidence
+ok 4 - offline custody verifier rehashes exact captured source bytes and rejects missing, forged and corrupt evidence
+  ---
+  duration_ms: 688.283922
+  type: 'test'
+  ...
+# Subtest: actual read-only exporter, Python capture and encrypted restore preserve independent original custody
+ok 5 - actual read-only exporter, Python capture and encrypted restore preserve independent original custody
+  ---
+  duration_ms: 1908.947722
+  type: 'test'
+  ...
+# Subtest: object replacement during capture fails conditional identity and never produces a success receipt
+ok 6 - object replacement during capture fails conditional identity and never produces a success receipt
+  ---
+  duration_ms: 653.540377
+  type: 'test'
+  ...
+# Subtest: actual recovery capture rejects missing and cross-tenant originals without a success receipt
+ok 7 - actual recovery capture rejects missing and cross-tenant originals without a success receipt
+  ---
+  duration_ms: 1615.326868
+  type: 'test'
+  ...
+# Subtest: legacy independently owned originals are included in byte-verified custody and encrypted restore
+ok 8 - legacy independently owned originals are included in byte-verified custody and encrypted restore
+  ---
+  duration_ms: 2125.155914
+  type: 'test'
+  ...
+# Subtest: legacy custody rejects missing, substituted, cross-tenant and corrupt originals and preserves honest historical gaps
+ok 9 - legacy custody rejects missing, substituted, cross-tenant and corrupt originals and preserves honest historical gaps
+  ---
+  duration_ms: 1253.194328
+  type: 'test'
+  ...
+# Subtest: actual recovery capture fails on missing or replaced verified legacy original before success receipt
+ok 10 - actual recovery capture fails on missing or replaced verified legacy original before success receipt
+  ---
+  duration_ms: 2157.146918
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10821.993561

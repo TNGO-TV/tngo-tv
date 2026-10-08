@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Capture TNGO's read-only backup API; verify SQLite and every R2 byte offline."""
-import argparse,collections,datetime,hashlib,json,os,re,sqlite3,subprocess,time,urllib.request,urllib.error
+import argparse,collections,datetime,hashlib,importlib.util,json,os,re,sqlite3,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
 
 def digest(path):
@@ -266,10 +266,12 @@ def verify_original_custody(snapshot,manifest,source):
        for a in assets if a.get('archive_provider')=='cloudflare_stream' and (a['organization_id'],a['id']) not in matched]
  legacy,legacy_gaps=verify_legacy_originals(tables,objects,source)
  gaps.extend(legacy_gaps)
- broadcasts=[{'event_id':e['id'],'organization_id':e['organization_id'],'status':e['status'],
-              'reason':'independent_live_capture_not_implemented'}
-             for e in tables.get('broadcast_events',[]) if e.get('source_type')=='live_encoder']
+ spec=importlib.util.spec_from_file_location('broadcast_custody',Path(__file__).with_name('broadcast-backup-custody.py'))
+ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+ try:broadcast_receipts,broadcasts=module.verify_broadcast_custody(tables,objects,source)
+ except module.BroadcastCustodyError as error:raise OriginalCustodyError(str(error)) from None
  return {'format':'tngo-original-custody-v1','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+  'broadcast_verified_sessions':len(broadcast_receipts),'broadcast_verified_bytes':sum(r['byte_size'] for r in broadcast_receipts),'broadcast_receipts':broadcast_receipts,
   'verified_originals':len(checked),'verified_bytes':sum(r['byte_size'] for r in checked),'receipts':checked,
   'legacy_verified_originals':len(legacy),'legacy_verified_bytes':sum(r['byte_size'] for r in legacy),'legacy_receipts':legacy,
   'pending_originals':sum(r['status']!='verified' for r in originals),
@@ -351,7 +353,7 @@ def capture(args):
  verification=restore_database(snapshot,source/'restored.sqlite')
  custody=verify_original_custody(snapshot,manifest,source)
  save('ORIGINAL-CUSTODY-VERIFICATION.json',custody)
- verification.update(legacy_originals_verified=custody['legacy_verified_originals'],legacy_original_bytes_verified=custody['legacy_verified_bytes'],original_receipts_verified=custody['verified_originals'],original_bytes_verified=custody['verified_bytes'],historical_original_gaps=len(custody['historical_gaps']),live_capture_gaps=len(custody['live_capture_gaps']),full_original_coverage=custody['full_original_coverage'],second_cloud_replication_verified=False)
+ verification.update(broadcast_sessions_verified=custody['broadcast_verified_sessions'],broadcast_bytes_verified=custody['broadcast_verified_bytes'],legacy_originals_verified=custody['legacy_verified_originals'],legacy_original_bytes_verified=custody['legacy_verified_bytes'],original_receipts_verified=custody['verified_originals'],original_bytes_verified=custody['verified_bytes'],historical_original_gaps=len(custody['historical_gaps']),live_capture_gaps=len(custody['live_capture_gaps']),full_original_coverage=custody['full_original_coverage'],second_cloud_replication_verified=False)
  by_key={o['metadata']['key']:o for o in manifest};references=[];missing=[];hash_mismatches=[]
  for table in snapshot['tables']:
   if table['name']!='media_assets':continue

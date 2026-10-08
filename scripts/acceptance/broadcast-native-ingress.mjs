@@ -5,6 +5,7 @@ import {spawn,spawnSync} from "node:child_process";
 import {writeFile,readFile,readdir,mkdir} from "node:fs/promises";
 import path from "node:path";
 import {randomBytes,createHash} from "node:crypto";
+import {capturedBroadcastBackup,verifyCapturedBroadcastBackup} from "../../tests/support/broadcast-backup-fixture.mjs";
 import {dispatchNextBroadcastCapture} from "../lib/broadcast-capture-dispatcher.mjs";
 import {createBroadcastCaptureRuntime} from "../lib/broadcast-capture-runtime.mjs";
 import {captureBridgeFixture} from "../../tests/support/broadcast-capture-bridge-fixture.mjs";
@@ -157,7 +158,10 @@ try{
   const state=await f.coordinator.inspect(claim.sessionId);
   const recovery=await f.coordinator.recoverAvailablePrefix({sessionId:state.sessionId,version:state.version,eventVersion:state.eventVersion});
   assert.equal(recovery.forwardingAuthorized,false);
-  const report={outboundPendingDispatcher:dispatchMode,protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,actualNativeRtmpsFixture:true,currentDatabaseOwnerRevoked:!ownerStop,actualOwnerStopRoute:ownerStop,nativeListenerAndReaderStopped:true,
+  const backup=bridgeMode?await capturedBroadcastBackup(f):null;
+  const backupCustody=backup?verifyCapturedBroadcastBackup(backup.directory):null;
+  if(backupCustody)assert.equal(backupCustody.broadcast_verified_bytes,recovery.retainedBytes);
+  const report={backupCustody,outboundPendingDispatcher:dispatchMode,protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,actualNativeRtmpsFixture:true,currentDatabaseOwnerRevoked:!ownerStop,actualOwnerStopRoute:ownerStop,nativeListenerAndReaderStopped:true,
    executorRejected:true,noSinkWritesAfterRevocation:true,forwardedAtRevocation,recovery,
    currentOwnerRecoveryOnly:true,realProviderDelivery:false,wholeEventCoverage:false,containerNetwork:"none",noHostPorts:true};
   await writeFile(ownerStop?"/work/native-owner-stop.json":provider?"/work/native-provider-revocation.json":"/work/native-ingress-revocation.json",JSON.stringify(report,null,2));
@@ -201,7 +205,10 @@ try{
   }
   assert.ok(remoteVideoFrames>5,JSON.stringify({remoteVideoFrames,remoteAudioFrames,nativeProviderReceipt}));assert.ok(remoteAudioFrames>5);
  }
- const report={outboundPendingDispatcher:dispatchMode,protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,selectedCloudflareNativeAdapter:provider,nativeProviderReceipt,remoteVideoFrames,remoteAudioFrames,actualRtmpsListener:true,actualTlsVerifiedPublisher:true,actualMediaMtxHttpAuthentication:true,authCallbacks,
+ const backup=bridgeMode?await capturedBroadcastBackup(f):null;
+ const backupCustody=backup?verifyCapturedBroadcastBackup(backup.directory):null;
+ if(backupCustody){assert.equal(backupCustody.broadcast_verified_bytes,retained.length);assert.equal(backupCustody.broadcast_receipts[0].restored_file_sha256,createHash("sha256").update(retained).digest("hex"));}
+ const report={backupCustody,outboundPendingDispatcher:dispatchMode,protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,selectedCloudflareNativeAdapter:provider,nativeProviderReceipt,remoteVideoFrames,remoteAudioFrames,actualRtmpsListener:true,actualTlsVerifiedPublisher:true,actualMediaMtxHttpAuthentication:true,authCallbacks,
   invalidPublisherRejected:true,duplicatePublisherRejected:true,closedSessionRejected:true,
   source:"existing tngo-system-test.mp4 encoded as inert320x180 H264/AAC with one-second keyframes; synthetic3-second capture window after publisher authentication",
   originalDefinition:"retained copy-only FLV of authenticated native source; not original MP4 container bytes or RTMP wire bytes",
