@@ -2,6 +2,7 @@ import { CommerceError, allocateGrossRevenue } from "../domain/commerce-policy";
 import { exactMerchandiseObject, parseCartLines, merchandiseSubtotal, type MerchandiseLine, type NativeMerchandiseQuote, type NativeMerchandiseCheckout, type NativeMerchandiseSettlement } from "../domain/merchandise";
 import { sha256Hex } from "./crypto";
 import { resolveMerchandiseLines } from "./merchandise-catalog";
+import { createMerchandiseShipping } from "./merchandise-shipping";
 import type { OdooMerchandiseGateway } from "./odoo-merchandise-native";
 type Database=D1Database|D1DatabaseSession;
 type Cart={version:number;lines_json:string};
@@ -14,7 +15,7 @@ export async function merchandiseAccountScope(account:string){merchandiseAccount
 function version(value:unknown){if(!Number.isSafeInteger(value)||Number(value)<0)throw new CommerceError("CART_VERSION_REQUIRED",409);return Number(value);}
 function key(value:unknown){if(typeof value!=="string"||!/^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$/.test(value))throw new CommerceError("IDEMPOTENCY_KEY_REQUIRED");return value;}
 export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerchandiseGateway;resolve?:typeof resolveMerchandiseLines}){
- const db=options.db,resolve=options.resolve??resolveMerchandiseLines,gateway=options.gateway;
+ const db=options.db,resolve=options.resolve??resolveMerchandiseLines,gateway=options.gateway,shipping=createMerchandiseShipping(db,gateway);
  async function scope(account:string,input:Record<string,unknown>){
   merchandiseAccount(account);
   if(input.accountScope!==await merchandiseAccountScope(account))throw new CommerceError("ACCOUNT_CHANGED",409);
@@ -70,13 +71,17 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
    paymentVerified:Boolean(settlement?.paid),allocation:settlement?.paid?allocateGrossRevenue("merchandise",settlement.grossMinor,settlement.refundedMinor):null,
    createdAt:row.created_at,updatedAt:row.updated_at};
  }
- async function getOrder(account:string,id:string){return {...project(await readOrder(account,id)),accountScope:await merchandiseAccountScope(account)};}
- async function transition(account:string,row:Order,status:string,fields:{native?:NativeMerchandiseQuote;checkout?:NativeMerchandiseCheckout;settlement?:NativeMerchandiseSettlement},token=crypto.randomUUID()){
+ async function getOrder(account:string,id:string){
+  const row=await readOrder(account,id),delivery=shipping.publicState(await shipping.read(account,id));
+  return {...project(row),status:delivery&&delivery.state!=="applied"?delivery.state:row.status,delivery,accountScope:await merchandiseAccountScope(account)};
+ }
+ async function transition(account:string,row:Order,status:string,fields:{native?:NativeMerchandiseQuote;checkout?:NativeMerchandiseCheckout;settlement?:NativeMerchandiseSettlement},token=crypto.randomUUID(),additional:D1PreparedStatement[]=[]){
   const now=new Date().toISOString(),next=row.version+1;
   const native=fields.native?JSON.stringify(fields.native):row.native_json,checkout=fields.checkout?JSON.stringify(fields.checkout):row.checkout_json,settlement=fields.settlement?JSON.stringify(fields.settlement):row.settlement_json;
   const payload=JSON.stringify({status,native,checkout,settlement}),receipt=await sha256Hex(payload),event="merch_event_"+crypto.randomUUID();
   try{
    await db.batch([
+    ...additional,
     db.prepare("UPDATE merchandise_orders SET status=?,native_json=?,checkout_json=?,settlement_json=?,operation_token=?,version=version+1,updated_at=? WHERE id=? AND organization_id='org_tngo' AND account_user_id=? AND version=? AND operation_token=?").bind(status,native,checkout,settlement,token,now,row.id,account,row.version,row.operation_token),
     db.prepare("INSERT INTO merchandise_order_events(id,organization_id,order_id,account_user_id,action,order_version,receipt_sha256,payload_json,created_at) SELECT ?,'org_tngo',?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM merchandise_orders WHERE id=? AND account_user_id=? AND version=? AND operation_token=?)").bind(event,row.id,account,status,next,receipt,payload,now,row.id,account,next,token),
     db.prepare("SELECT json(CASE WHEN EXISTS(SELECT 1 FROM merchandise_orders o JOIN merchandise_order_events e ON e.order_id=o.id AND e.account_user_id=o.account_user_id AND e.order_version=o.version WHERE o.id=? AND o.organization_id='org_tngo' AND o.account_user_id=? AND o.version=? AND o.operation_token=? AND e.id=? AND e.receipt_sha256=?) THEN '{}' ELSE 'order conflict' END)").bind(row.id,account,next,token,event,receipt),
@@ -109,7 +114,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
    }
    row=await readOrder(account,id);
   }
-  if(!["preparing","outcome_unknown"].includes(row.status)||row.native_json)return getOrder(account,id);
+  if(!["preparing","outcome_unknown"].includes(row.status)||row.native_json||await shipping.read(account,id))return getOrder(account,id);
   const basket=JSON.parse(row.basket_json) as MerchandiseLine[];
   // A persisted preparing row has never been authorized to call the native writer.
   // Claim it with CAS even when the initial INSERT acknowledgement was lost.
@@ -129,8 +134,9 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   try{
    const current=await resolve(basket.map(({storefront,storefrontKey,quantity})=>({storefront,storefrontKey,quantity})));
    if(JSON.stringify(current)!==row.basket_json)throw new CommerceError("CART_PRODUCT_CHANGED",409);
-   const quote=await gateway.quote(account,"tngo:merchandise:"+id,basket,allowCreate);
+   const quote=await gateway.quote(account,"tngo:merchandise:"+id,basket,allowCreate,true);
    if(!quote)return getOrder(account,id);
+   if("stage" in quote){await shipping.register(account,row,quote);return getOrder(account,id);}
    row=await transition(account,row,"quoted",{native:quote});
   }catch(error){if(error instanceof CommerceError)throw error;throw new CommerceError("NATIVE_OUTCOME_UNKNOWN",503);}
   return getOrder(account,id);
@@ -170,6 +176,20 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   if(JSON.stringify(evidence)!==row.settlement_json)await transition(account,row,status,{settlement:evidence});
   return getOrder(account,id);
  }
+ async function delivery(account:string,id:string,value:unknown,action:"options"|"rate"|"confirm"){
+  const input=exactMerchandiseObject(value,action==="rate"?"accountScope expectedVersion expectedShippingVersion carrierKey":"accountScope expectedVersion expectedShippingVersion");await scope(account,input);
+  const row=await readOrder(account,id);
+  if(row.version!==version(input.expectedVersion)||!["outcome_unknown","quoted"].includes(row.status))throw new CommerceError("ORDER_CHANGED",409);
+  const basket=JSON.parse(row.basket_json) as MerchandiseLine[];
+  const current=await resolve(basket.map(({storefront,storefrontKey,quantity})=>({storefront,storefrontKey,quantity})));
+  if(JSON.stringify(current)!==row.basket_json)throw new CommerceError("CART_PRODUCT_CHANGED",409);
+  const expected=version(input.expectedShippingVersion);
+  if(action==="options"){const choices=await shipping.choices(account,row,expected);return {order:await getOrder(account,id),choices};}
+  if(action==="rate"){await shipping.rate(account,row,expected,input.carrierKey as string);return getOrder(account,id);}
+  const result=await shipping.confirm(account,row,expected);
+  if(result.quote&&result.applied)await transition(account,row,"quoted",{native:result.quote},crypto.randomUUID(),result.applied.items);
+  return getOrder(account,id);
+ }
  async function invoiceDocument(account:string,id:string,value:unknown){
   const input=exactMerchandiseObject(value,"accountScope expectedVersion documentKey");await scope(account,input);
   const row=await readOrder(account,id);
@@ -192,5 +212,5 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   const orders=[];for(const row of result.results??[])orders.push(await getOrder(account,row.id));
   return {orders,accountScope:await merchandiseAccountScope(account)};
  }
- return {cart,saveCart,prepare,getOrder,checkout,refresh,orders,invoiceDocument};
+ return {cart,saveCart,prepare,getOrder,checkout,refresh,orders,invoiceDocument,delivery};
 }

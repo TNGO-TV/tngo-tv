@@ -9,6 +9,9 @@ export async function POST(request:Request,context:Context){
   const {action,...rest}=input as Record<string,unknown>;
   if(action==="checkout")return service.checkout(account,orderId,rest);
   if(action==="refresh")return service.refresh(account,orderId,rest);
+  if(action==="delivery_options")return service.delivery(account,orderId,rest,"options");
+  if(action==="delivery_rate")return service.delivery(account,orderId,rest,"rate");
+  if(action==="delivery_confirm")return service.delivery(account,orderId,rest,"confirm");
   throw new CommerceError("INVALID_ORDER_ACTION");
  });
 }

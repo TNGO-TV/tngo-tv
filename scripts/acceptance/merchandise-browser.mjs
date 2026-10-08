@@ -5,10 +5,12 @@ import {readFile,writeFile,mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {merchandiseFixture,account,other} from "../../tests/support/merchandise-fixture.mjs";
+import {shippingFixture} from "../../tests/support/merchandise-shipping-fixture.mjs";
 import {load} from "../../tests/helpers/studios-fixture.mjs";
+const shippingMode=process.env.TNGO_MERCHANDISE_SHIPPING==="1";
 const root=fileURLToPath(new URL("../../",import.meta.url)),out=resolve(root,".sites-runtime/merchandise-browser"),evidence=resolve(root,process.env.TNGO_EVIDENCE_DIR||".sites-runtime/evidence/merchandise-browser");
 await mkdir(out,{recursive:true});await mkdir(evidence,{recursive:true});
-const cleanups=[];const f=await merchandiseFixture({after:fn=>cleanups.push(fn)});let current=account,configured=false,holdInvoice=false,invoiceHeld=null,releaseInvoice=null;
+const cleanups=[];const fixtureContext={after:fn=>cleanups.push(fn)};const f=shippingMode?await shippingFixture(fixtureContext,{configured:false}):await merchandiseFixture(fixtureContext);let current=account,configured=shippingMode,holdInvoice=false,invoiceHeld=null,releaseInvoice=null,holdDelivery=false,deliveryHeld=null,releaseDelivery=null;
 const publicStore={storefront:f.source.storefront,title:"Fixture Creator",status:"ready",products:[{storefrontKey:f.source.storefrontKey,title:f.source.title,kind:f.source.kind,unitPriceMinor:2500,currency:"USD"}],checkout:"not_configured",inventoryAuthority:"odoo"};
 await build({stdin:{contents:'import React from "react";import{createRoot}from"react-dom/client";import{MerchandiseStore,MerchandiseCart,MerchandiseOrder}from"./app/shop/merchandise-client";import"./app/globals.css";import"./app/shop/shop.css";const store='+JSON.stringify(publicStore)+';window.__fixtureSession={isLoaded:true,userId:"user_merchA",sessionId:"session_a"};window.__switchMerchAccount=()=>{window.__fixtureSession={isLoaded:true,userId:"user_merchB",sessionId:"session_b"};window.dispatchEvent(new Event("fixture-auth"));};window.__fixtureInvoiceAborts=0;const originalFetch=window.fetch;window.fetch=(url,options)=>{if(String(url).endsWith("/invoice"))options?.signal?.addEventListener("abort",()=>window.__fixtureInvoiceAborts++);return originalFetch(url,options);};createRoot(document.getElementById("root")).render(location.pathname.startsWith("/shop/orders/")?<MerchandiseOrder orderId={location.pathname.split("/").at(-1)}/>:location.pathname==="/shop/cart"?<MerchandiseCart/>:<MerchandiseStore store={store}/>);',resolveDir:root,sourcefile:"merchandise-fixture.tsx",loader:"tsx"},bundle:true,plugins:[{name:"fixture-account-session",setup(build){
  build.onResolve({filter:/^@clerk\/react$/},()=>({path:"clerk",namespace:"fixture-session"}));
@@ -30,6 +32,7 @@ const server=createServer(async(req,res)=>{
    const documentRequest=url.pathname.endsWith("/invoice"),route=documentRequest?invoice:url.pathname.endsWith("/cart")?cart:url.pathname.endsWith("/orders")?orders:order;
    response=await route[req.method](request,{params:Promise.resolve({orderId:url.pathname.split("/").at(documentRequest?-2:-1)})});
    if(documentRequest&&holdInvoice){invoiceHeld?.();await new Promise(done=>{releaseInvoice=done;});}
+   if(holdDelivery&&data.length&&JSON.parse(data).action==="delivery_options"){deliveryHeld?.();await new Promise(done=>{releaseDelivery=done;});}
   }else if(["/stdin.js","/stdin.css"].includes(url.pathname))response=new Response(await readFile(resolve(out,url.pathname.slice(1))),{headers:{"content-type":url.pathname.endsWith(".js")?"text/javascript":"text/css"}});
   else if(["/studio/portal/Inter.ttf","/studio/portal/BarlowCondensed-SemiBold.ttf"].includes(url.pathname))response=new Response(await readFile(resolve(root,"public"+url.pathname)),{headers:{"content-type":"font/ttf"}});
   else response=new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/stdin.css"></head><body><div id="root"></div><script type="module" src="/stdin.js"></script></body></html>',{headers:{"content-type":"text/html"}});
@@ -44,6 +47,74 @@ await page.route("**/*",route=>route.request().url().startsWith(base)?route.cont
 const results=[],errors=[],downloads=[];page.on("pageerror",error=>errors.push(error.message));page.on("download",download=>downloads.push(download));
 async function scenario(name,fn){try{await fn();results.push({name,passed:true});}catch(error){results.push({name,passed:false,error:error.message,body:(await page.locator("body").innerText()).slice(0,2000)});}}
 try{
+ if(shippingMode){
+  const initial=await f.start(),orderUrl=base+"/shop/orders/"+initial.orderId;
+  await scenario("Physical order exposes explicit delivery address with no invented totals or checkout",async()=>{
+   await page.goto(orderUrl);await page.getByRole("heading",{name:"Choose delivery",exact:true}).waitFor();
+   assert.equal(await page.getByRole("button",{name:"Continue to test checkout"}).count(),0);
+   await page.getByRole("button",{name:"Load delivery methods"}).click();
+   await page.getByRole("radio",{name:"Fixture ground delivery"}).check();
+   f.control.lostWizardCreate=true;await page.getByRole("button",{name:"Get delivery price"}).click();
+   await page.getByRole("heading",{name:"Delivery price pending",exact:true}).waitFor();
+   assert.equal(f.control.wizardCreates,1);
+   await page.getByRole("button",{name:"Get delivery price"}).click();
+   await page.getByRole("heading",{name:"Review delivery price",exact:true}).waitFor();
+   assert.equal(f.control.wizardCreates,1);
+  });
+  await scenario("Native delivery confirmation remains visibly inactive without the installed bridge",async()=>{
+   await page.getByRole("checkbox",{name:"I reviewed this delivery method and price."}).check();
+   assert.equal(await page.getByRole("button",{name:"Apply delivery method"}).isDisabled(),true);
+   await page.getByText("Delivery selection is not connected yet. No delivery method has been applied.").waitFor();
+   assert.equal(f.control.guardCalls,0);
+   for(const width of [1440,390]){
+    await page.setViewportSize({width,height:1000});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+    assert.doesNotMatch(await page.locator("body").innerText(),/clerk:|nativeOrderId|partnerId|providerId|accountScope|Fingerprint/);
+    await page.screenshot({path:resolve(evidence,"merchandise-delivery-inactive-"+width+".png"),fullPage:true});
+   }
+  });
+  await scenario("Clerk switch hides the private address and ignores a delayed delivery-options response",async()=>{
+   holdDelivery=true;const held=new Promise(done=>{deliveryHeld=done;});
+   await page.getByRole("button",{name:"Load delivery methods"}).click();await held;current=other;
+   await page.evaluate(()=>window.__switchMerchAccount());await page.getByRole("alert").waitFor();
+   assert.equal(await page.getByText("12 Test Way",{exact:false}).count(),0);
+   holdDelivery=false;releaseDelivery();releaseDelivery=null;
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   assert.equal(await page.getByRole("radio").count(),0);assert.equal(f.control.guardCalls,0);
+   current=account;f.transport.confirmTestDelivery=f.native.guardedMerchandiseDeliveryBridge(f.transport.rpc);
+   f.records["sale.order"][0].tngo_merchandise_test_order=true; // synthetic explicit provisioning only
+   await page.goto(orderUrl);await page.getByRole("heading",{name:"Review delivery price",exact:true}).waitFor();
+  });
+  await scenario("Native price change cannot apply the previously reviewed rate",async()=>{
+   f.control.rate=7;
+   assert.equal(await page.getByRole("button",{name:"Apply delivery method"}).isDisabled(),true);
+   await page.getByRole("checkbox",{name:"I reviewed this delivery method and price."}).check();
+   await page.getByRole("button",{name:"Apply delivery method"}).click();
+   await page.getByRole("heading",{name:"Choose delivery",exact:true}).waitFor();
+   assert.equal(f.records["sale.order.line"].filter(row=>row.is_delivery).length,0);
+   await page.getByRole("button",{name:"Load delivery methods"}).click();await page.getByRole("radio",{name:"Fixture ground delivery"}).check();
+   await page.getByRole("button",{name:"Get delivery price"}).click();
+   await page.getByText("Fixture ground delivery: $7.00 USD",{exact:true}).waitFor();
+   assert.equal(await page.getByRole("checkbox",{name:"I reviewed this delivery method and price."}).isChecked(),false);
+   await page.screenshot({path:resolve(evidence,"merchandise-delivery-price-review-390.png"),fullPage:true});
+  });
+  await scenario("Lost native confirmation reply reconciles its receipt without repeating the native write",async()=>{
+   f.control.lostConfirm=true;await page.getByRole("checkbox",{name:"I reviewed this delivery method and price."}).check();
+   await page.getByRole("button",{name:"Apply delivery method"}).click();
+   await page.getByRole("heading",{name:"Delivery confirmation pending",exact:true}).waitFor();
+   const calls=f.control.guardCalls;await page.getByRole("button",{name:"Check delivery confirmation"}).click();
+   await page.getByRole("heading",{name:"Review your order",exact:true}).waitFor();
+   await page.getByText("$61.56",{exact:true}).waitFor();
+   assert.equal(f.control.guardCalls,calls);assert.equal(f.control.checkoutCalls,0);
+   assert.equal(await page.getByRole("button",{name:"Continue to test checkout"}).isEnabled(),true);
+   await page.screenshot({path:resolve(evidence,"merchandise-delivery-applied-390.png"),fullPage:true});
+  });
+  await scenario("Cross-origin delivery request is rejected before touching native records",async()=>{
+   const latest=await f.service.getOrder(account,initial.orderId),before=f.calls.length;
+   const response=await order.POST(new Request(base+"/api/account/merchandise/orders/"+initial.orderId,{method:"POST",headers:{origin:"https://foreign.fixture.test","content-type":"application/json"},body:JSON.stringify({action:"delivery_confirm",...f.body(latest)})}),{params:Promise.resolve({orderId:initial.orderId})});
+   assert.equal(response.status,403);assert.equal(f.calls.length,before);
+  });
+ }else{
  await scenario("Public product adds to real saved cart while inactive checkout remains disabled",async()=>{
   await page.goto(base+"/shop/creator/fixture");await page.getByRole("button",{name:"Add to cart"}).click();await page.getByRole("status").filter({hasText:"Cart saved."}).waitFor();
   await page.getByRole("button",{name:"Add to cart"}).click();
@@ -106,9 +177,10 @@ try{
   assert.equal(await page.getByRole("spinbutton").count(),0);assert.equal((await f.service.cart(other)).lines.length,0);
   assert.equal((await f.service.cart(account)).lines[0].quantity,2);
  });
+ }
 }finally{
- releaseInvoice?.();await browser.close();await new Promise(done=>server.close(done));for(const cleanup of cleanups)cleanup();
- const report={provenance:"VPS Chromium; actual merchandise components, same-origin/account API handlers, migrated SQLite cart/orders and native Odoo contract adapter. Catalog, Clerk hook/identity ingress and native RPC responses are explicit synthetic fixtures; real keyed session boundary and download abort behavior run. No live native orders/payment/dispatch.",results,browserErrors:errors};
+ releaseInvoice?.();releaseDelivery?.();await browser.close();await new Promise(done=>server.close(done));for(const cleanup of cleanups)cleanup();
+ const report={mode:shippingMode?"shipping":"merchandise",nativeAddonExecution:"Shipping bridge is a synthetic native contract; actual addon source has separate offline ORM tests. Real Odoo/PostgreSQL execution is not claimed.",provenance:"VPS Chromium; actual merchandise components, same-origin/account API handlers, migrated SQLite cart/orders and native Odoo contract adapter. Catalog, Clerk hook/identity ingress and native RPC responses are explicit synthetic fixtures; real keyed session boundary and download abort behavior run. No live native orders/payment/dispatch.",results,browserErrors:errors};
  await writeFile(resolve(evidence,"results.json"),JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));
  if(results.some(row=>!row.passed)||errors.length)process.exitCode=1;
 }

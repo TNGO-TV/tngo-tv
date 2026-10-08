@@ -1,0 +1,291 @@
+
+> tngo-tv@0.1.0 build
+> bash scripts/build-verified.sh
+
+/usr/bin/timeout
+Running bounded vinext build...
+
+  vinext build  (Vite 8.0.13)
+
+(node:924652) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/5] analyze client references...
+[2K
+transforming...✓ 839 modules transformed.
+rendering chunks...
+✓ built in 1.41s
+[2/5] analyze server references...
+[2K
+transforming...✓ 279 modules transformed.
+rendering chunks...
+✓ built in 351ms
+[3/5] build rsc environment...
+[2K
+transforming...✓ 848 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 1.64s
+[4/5] build client environment...
+[2K
+transforming...✓ 313 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 539ms
+[5/5] build ssr environment...
+[2K
+transforming...✓ 378 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 660ms
+[0m
+  Route (app)
+  ┌ ƒ /
+  ├ ? /academy
+  ├ ƒ /academy/checkout/:orderId
+  ├ ƒ /academy/course-preview
+  ├ ƒ /academy/courses/:slug
+  ├ ? /academy/firearms-101
+  ├ ƒ /academy/learn/:courseId
+  ├ ƒ /academy/library
+  ├ ƒ /academy/upcoming/:slug
+  ├ ƒ /account
+  ├ ƒ /account/billing
+  ├ ƒ /account/bookings
+  ├ ƒ /account/community
+  ├ ƒ /account/templates
+  ├ ? /activate
+  ├ ? /advertise
+  ├ λ /api/academy-studio/bookings
+  ├ λ /api/academy-studio/courses
+  ├ λ /api/academy-studio/courses/:courseId
+  ├ λ /api/academy-studio/courses/:courseId/commerce
+  ├ λ /api/academy-studio/courses/:courseId/cover
+  ├ λ /api/academy-studio/courses/:courseId/lessons
+  ├ λ /api/academy-studio/courses/:courseId/media
+  ├ λ /api/academy-studio/courses/:courseId/media/:uploadId
+  ├ λ /api/academy-studio/courses/:courseId/modules
+  ├ λ /api/academy-studio/courses/:courseId/odoo
+  ├ λ /api/academy-studio/courses/:courseId/paywall
+  ├ λ /api/academy-studio/courses/:courseId/pricing
+  ├ λ /api/academy-studio/courses/:courseId/review
+  ├ λ /api/academy-studio/courses/:courseId/submit
+  ├ λ /api/academy-studio/instructors/:channelId/review
+  ├ λ /api/academy-studio/lessons/:lessonId
+  ├ λ /api/academy-studio/opportunities
+  ├ λ /api/academy-studio/opportunities/:opportunityId
+  ├ λ /api/academy-studio/session
+  ├ λ /api/academy/banners/:slot
+  ├ λ /api/academy/checkout/:orderId
+  ├ λ /api/academy/courses/:courseId/checkout
+  ├ λ /api/academy/courses/:courseId/enroll
+  ├ λ /api/academy/covers/:slug
+  ├ λ /api/academy/learner/courses/:courseId
+  ├ λ /api/academy/learner/courses/:courseId/lessons/:lessonId/notes
+  ├ λ /api/academy/learner/courses/:courseId/lessons/:lessonId/playback
+  ├ λ /api/academy/learner/courses/:courseId/lessons/:lessonId/resume
+  ├ λ /api/academy/learner/courses/:courseId/progress
+  ├ λ /api/academy/trailers/:slug
+  ├ λ /api/account/access
+  ├ λ /api/account/billing
+  ├ λ /api/account/bookings
+  ├ λ /api/account/community-profile
+  ├ λ /api/account/community-verification
+  ├ λ /api/account/invoices
+  ├ λ /api/account/merchandise/cart
+  ├ λ /api/account/merchandise/orders
+  ├ λ /api/account/merchandise/orders/:orderId
+  ├ λ /api/account/merchandise/orders/:orderId/invoice
+  ├ λ /api/account/subscription
+  ├ λ /api/brand-studio/channels/:slug
+  ├ λ /api/brand-studio/channels/:slug/artwork
+  ├ λ /api/brand-studio/channels/:slug/artwork/:slot
+  ├ λ /api/brand-studio/channels/:slug/business-profile
+  ├ λ /api/brand-studio/channels/:slug/connections/:connectionId
+  ├ λ /api/brand-studio/channels/:slug/connections/manual
+  ├ λ /api/brand-studio/channels/:slug/creator-profile
+  ├ λ /api/brand-studio/channels/:slug/destinations/:destinationId/review
+  ├ λ /api/brand-studio/channels/:slug/merchandise
+  ├ λ /api/brand-studio/channels/:slug/official-media/:mediaId/library
+  ├ λ /api/brand-studio/channels/:slug/official-media/:mediaId/playback
+  ├ λ /api/brand-studio/channels/:slug/plans
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/final-confirm
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/owner-approve
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/submit
+  ├ λ /api/brand-studio/channels/:slug/public-profile
+  ├ λ /api/brand-studio/channels/:slug/social-links
+  ├ λ /api/brand-studio/channels/:slug/social-links/:linkId
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId/complete
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId/reconcile
+  ├ λ /api/brand-studio/channels/:slug/submissions
+  ├ λ /api/brand-studio/channels/:slug/submissions/:submissionId
+  ├ λ /api/brand-studio/channels/:slug/youtube/start
+  ├ λ /api/brand-studio/invitations/accept
+  ├ λ /api/brand-studio/oauth/youtube/callback
+  ├ λ /api/brand-studio/session
+  ├ λ /api/internal/media-recovery
+  ├ λ /api/internal/odoo/business-catalog
+  ├ λ /api/internal/odoo/catalog
+  ├ λ /api/internal/odoo/enquiries
+  ├ λ /api/internal/odoo/newsletter-preferences
+  ├ λ /api/internal/original-source/:originalId
+  ├ λ /api/internal/stream-source/:assetId
+  ├ λ /api/studio/academy-banners
+  ├ λ /api/studio/account-inventory
+  ├ λ /api/studio/bootstrap
+  ├ λ /api/studio/brand-access
+  ├ λ /api/studio/brand-access/invitations/:invitationId
+  ├ λ /api/studio/brand-access/memberships/:membershipId
+  ├ λ /api/studio/brand-capabilities
+  ├ λ /api/studio/brand-capabilities/:slug
+  ├ λ /api/studio/brand-enquiries
+  ├ λ /api/studio/brand-enquiries/:enquiryId
+  ├ λ /api/studio/brand-public-profiles/:slug
+  ├ λ /api/studio/broadcasts
+  ├ λ /api/studio/broadcasts/:eventId
+  ├ λ /api/studio/broadcasts/:eventId/ingest
+  ├ λ /api/studio/broadcasts/destinations/:destinationId
+  ├ λ /api/studio/business-public-profiles/:slug
+  ├ λ /api/studio/channel-identities/:slug
+  ├ λ /api/studio/channel-workspaces
+  ├ λ /api/studio/commerce
+  ├ λ /api/studio/community-verification
+  ├ λ /api/studio/creator-public-profiles/:slug
+  ├ λ /api/studio/creator-submissions/:submissionId/release
+  ├ λ /api/studio/drive-migration
+  ├ λ /api/studio/drive-migration/oauth/callback
+  ├ λ /api/studio/drive-migration/oauth/start
+  ├ λ /api/studio/hardy-intake
+  ├ λ /api/studio/hardy-intake/items/:sourceFileId/attach-upload
+  ├ λ /api/studio/homepage
+  ├ λ /api/studio/media-processing/:jobId/reconcile
+  ├ λ /api/studio/media-processing/:jobId/submit
+  ├ λ /api/studio/media-recovery
+  ├ λ /api/studio/media-review
+  ├ λ /api/studio/media-review/:mediaId
+  ├ λ /api/studio/media-uploads
+  ├ λ /api/studio/media-uploads/:uploadId
+  ├ λ /api/studio/media-uploads/:uploadId/complete
+  ├ λ /api/studio/media-uploads/:uploadId/parts/:partNumber
+  ├ λ /api/studio/media-uploads/:uploadId/rights
+  ├ λ /api/studio/media-uploads/:uploadId/verify-archive
+  ├ λ /api/studio/odoo-catalog
+  ├ λ /api/studio/odoo-enquiries
+  ├ λ /api/studio/odoo-enquiries/reconciliation
+  ├ λ /api/studio/odoo-operations
+  ├ λ /api/studio/official-channel-media/:mediaId/attach-upload
+  ├ λ /api/studio/official-channel-media/:mediaId/release
+  ├ λ /api/studio/originals
+  ├ λ /api/studio/originals/:originalId
+  ├ λ /api/studio/originals/:originalId/parts/:partNumber
+  ├ λ /api/studio/overview
+  ├ λ /api/studio/partner-assets
+  ├ λ /api/studio/partner-assets/:assetId
+  ├ λ /api/studio/partner-messages
+  ├ λ /api/studio/partner-messages/:messageId
+  ├ λ /api/studio/playback-test
+  ├ λ /api/studio/programmes
+  ├ λ /api/studio/schema/direct-stream
+  ├ λ /api/v1/brand-artwork/:slug/:slot
+  ├ λ /api/v1/business-artwork/:slug/:slot
+  ├ λ /api/v1/catalog/home
+  ├ λ /api/v1/channels/:slug/contact-enquiries
+  ├ λ /api/v1/channels/:slug/official-media
+  ├ λ /api/v1/channels/:slug/social-links
+  ├ λ /api/v1/channels/founding-brands
+  ├ λ /api/v1/creator-artwork/:slug/:slot
+  ├ λ /api/v1/creator-films/:itemId/captions
+  ├ λ /api/v1/creator-films/:itemId/playback
+  ├ λ /api/v1/creators/:slug/films
+  ├ λ /api/v1/device-authorizations
+  ├ λ /api/v1/device-authorizations/:deviceCode
+  ├ λ /api/v1/device-authorizations/approve
+  ├ λ /api/v1/homepage
+  ├ λ /api/v1/homepage/assets/:assetId
+  ├ λ /api/v1/newsletter-preferences
+  ├ λ /api/v1/official-channel-media/:itemId/playback
+  ├ λ /api/v1/official-channel-media/:itemId/source
+  ├ λ /api/v1/partners/:messageId/click
+  ├ λ /api/v1/partners/:messageId/impression
+  ├ λ /api/v1/partners/assets/:assetId
+  ├ λ /api/v1/partners/home
+  ├ λ /api/v1/playback-sessions
+  ├ λ /api/v1/playback/content/:episodeId
+  ├ λ /api/v1/progress
+  ├ λ /api/v1/short-form-videos
+  ├ λ /api/v1/tngo-enquiries
+  ├ λ /api/v1/tngo-socials
+  ├ λ /api/webhooks/cloudflare-stream
+  ├ λ /api/webhooks/stripe-academy
+  ├ ? /brand-access
+  ├ ? /brand-channel-guide
+  ├ ? /brand-studio
+  ├ ƒ /brands
+  ├ ƒ /brands/:slug
+  ├ ƒ /brands/:slug/library
+  ├ ƒ /businesses/:slug
+  ├ ? /channel-access
+  ├ ? /channel-studio
+  ├ ? /course-studio
+  ├ ƒ /course-studio/bookings
+  ├ ƒ /creators
+  ├ ƒ /creators/:slug
+  ├ ? /creators/example
+  ├ ? /enquire
+  ├ ? /install
+  ├ ƒ /instructors/:slug
+  ├ ? /legal
+  ├ ƒ /legal/:policy
+  ├ ƒ /manufacturers
+  ├ ƒ /manufacturers/:slug
+  ├ ƒ /manufacturers/:slug/library
+  ├ ƒ /manufacturers/hardy-rifles
+  ├ ? /shooting-sports
+  ├ ? /shop
+  ├ ƒ /shop/:storefront+
+  ├ ƒ /shop/cart
+  ├ ƒ /shop/orders
+  ├ ƒ /shop/orders/:orderId
+  ├ ƒ /sign-in
+  ├ ƒ /sign-up
+  ├ ? /studio
+  ├ ? /studio/academy
+  ├ ? /studio/academy-layout
+  ├ ? /studio/accounts
+  ├ ? /studio/brand-access
+  ├ ? /studio/brands
+  ├ ? /studio/brands/capacity
+  ├ ? /studio/broadcasts
+  ├ ? /studio/channel-access
+  ├ ? /studio/commerce
+  ├ ƒ /studio/community-verification
+  ├ ? /studio/enquiries
+  ├ ? /studio/hardy
+  ├ ? /studio/homepage
+  ├ ? /studio/intake
+  ├ ? /studio/media-review
+  ├ ? /studio/migration
+  ├ ? /studio/odoo
+  ├ ? /studio/partners
+  ├ ? /studio/processing
+  ├ ? /studio/schema/direct-stream
+  ├ ? /studio/templates
+  ├ ? /tv
+  ├ ƒ /viewers/:slug
+  ├ ƒ /watch
+  ├ ƒ /watch/films/:itemId
+  └ ? /watch/short-form
+
+  λ API  ƒ Dynamic  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.

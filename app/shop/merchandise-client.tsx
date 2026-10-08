@@ -36,8 +36,10 @@ function message(error:unknown){
  :code==="CART_CHANGED"||code==="ORDER_CHANGED"?"This changed in another tab. Reload to review the latest version."
  :code==="CART_PRODUCT_UNAVAILABLE"||code==="CART_PRODUCT_CHANGED"?"A product changed or is no longer available. Review your cart."
  :code==="NATIVE_CHECKOUT_NOT_CONFIGURED"?"Checkout is not connected yet. No order or payment was submitted."
- :code==="NATIVE_OUTCOME_UNKNOWN"?"Order confirmation is pending. Refresh this order before trying again."
+ :code==="NATIVE_QUOTE_CHANGED"?"The order details changed. Return to your cart and review a new test order.":code==="NATIVE_OUTCOME_UNKNOWN"?"Order confirmation is pending. Refresh this order before trying again."
  :code==="NATIVE_DOCUMENTS_NOT_CONFIGURED"?"Invoice downloads are not connected yet."
+ :code==="NATIVE_DELIVERY_CONFIRM_NOT_CONFIGURED"?"Delivery selection is not connected yet. No delivery method was applied."
+ :code.startsWith("DELIVERY_")||code.startsWith("NATIVE_DELIVERY_")||code==="NATIVE_CARRIER_CHANGED"?"Delivery details changed or could not be confirmed. Review the latest order and delivery method."
  :code==="INVOICE_DOCUMENT_NOT_FOUND"||code.startsWith("NATIVE_INVOICE_")?"This invoice PDF is unavailable or changed. Refresh the order and try again."
  :code==="NATIVE_EVIDENCE_INCOMPLETE"?"The native order history is incomplete. Payment and refund status could not be refreshed."
  :"This could not be completed. Reload and try again.";
@@ -90,9 +92,10 @@ function MerchandiseCartWorkspace(){
  </>}
  <p><button disabled={state.busy||state.loading} onClick={state.reload}>Reload cart</button></p></main>;
 }
-const orderLabels:Record<string,string>={preparing:"Preparing order",outcome_unknown:"Order confirmation pending",quoted:"Review your order",checkout_pending:"Checkout confirmation pending",payment_pending:"Payment confirmation pending",paid:"Payment verified",partially_refunded:"Partially refunded",refunded:"Refunded"};
+const orderLabels:Record<string,string>={preparing:"Preparing order",outcome_unknown:"Order confirmation pending",quoted:"Review your order",checkout_pending:"Checkout confirmation pending",payment_pending:"Payment confirmation pending",paid:"Payment verified",partially_refunded:"Partially refunded",refunded:"Refunded",awaiting_delivery:"Choose delivery",rate_pending:"Delivery price pending",rate_ready:"Review delivery price",confirmation_pending:"Delivery confirmation pending"};
 function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  const [order,setOrder]=useState<Order|null>(null),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
+ const [carriers,setCarriers]=useState<Array<{key:string;name:string}>>([]),[carrierKey,setCarrierKey]=useState(""),[rateSelectionKey,setRateSelectionKey]=useState(""),[deliveryReviewed,setDeliveryReviewed]=useState(false);
  const path="/api/account/merchandise/orders/"+encodeURIComponent(orderId),alive=useRef(true),downloadAbort=useRef<AbortController|null>(null);
  useEffect(()=>{alive.current=true;const controller=new AbortController();request<Order>(path,"GET",undefined,controller.signal).then(setOrder).catch(error=>{if(!controller.signal.aborted)setNotice(message(error));});return()=>{alive.current=false;controller.abort();downloadAbort.current?.abort();downloadAbort.current=null;};},[path]);
  async function download(documentKey:string){
@@ -112,20 +115,41 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
    if(alive.current&&!controller.signal.aborted){setNotice(message(error));if(error instanceof RequestError&&["ACCOUNT_REQUIRED","ACCOUNT_CHANGED"].includes(error.code))setOrder(null);}
   }finally{if(alive.current&&!controller.signal.aborted)setBusy(false);if(downloadAbort.current===controller)downloadAbort.current=null;}
  }
- async function update(action:"checkout"|"refresh"){
-  if(!order||busy)return;setBusy(true);setNotice("");
-  try{setOrder(await request<Order>(path,"POST",{action,accountScope:order.accountScope,expectedVersion:order.version}));}
-  catch(error){setNotice(message(error));if(error instanceof RequestError&&["ACCOUNT_REQUIRED","ACCOUNT_CHANGED"].includes(error.code))setOrder(null);}
-  finally{setBusy(false);}
+ async function update(action:"checkout"|"refresh"|"delivery_options"|"delivery_rate"|"delivery_confirm"){
+  if(!order||busy)return;setBusy(true);setNotice("");setDeliveryReviewed(false);
+  try{
+   const body={action,accountScope:order.accountScope,expectedVersion:order.version,...(action.startsWith("delivery_")?{expectedShippingVersion:order.delivery?.version}:{}),...(action==="delivery_rate"?{carrierKey}:{} )};
+   if(action==="delivery_options"){
+    const result=await request<{order:Order;choices:Array<{key:string;name:string}>}>(path,"POST",body);if(!alive.current)return;
+    setOrder(result.order);setCarriers(result.choices);setCarrierKey("");
+   }else{const result=await request<Order>(path,"POST",body);if(!alive.current)return;setOrder(result);if(action==="delivery_rate")setRateSelectionKey(carrierKey);}
+   setDeliveryReviewed(false);
+  }catch(error){
+   if(!alive.current)return;setNotice(message(error));
+   if(error instanceof RequestError&&["ACCOUNT_REQUIRED","ACCOUNT_CHANGED"].includes(error.code))setOrder(null);
+   else{try{const current=await request<Order>(path);if(alive.current)setOrder(current);}catch{if(alive.current)setOrder(null);}}
+  }finally{if(alive.current)setBusy(false);}
  }
  return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP · TEST ORDER</p><h1>{order?orderLabels[order.status]??"Order status":"Your order"}</h1><Link href="/shop/cart">Your cart</Link>
  {notice&&<p role="alert">{notice}</p>}
  {order&&<><ul className="merchCartLines">{order.items.map((item,index)=><li key={index}>{item.title} × {item.quantity}<strong>{money(item.unitPriceMinor*item.quantity)}</strong></li>)}</ul>
  {order.totals&&<section className="merchSummary"><dl><dt>Products</dt><dd>{money(order.totals.subtotalMinor)}</dd><dt>Tax</dt><dd>{money(order.totals.taxMinor)}</dd><dt>Delivery</dt><dd>{money(order.totals.shippingMinor)}</dd><dt>Total USD</dt><dd>{money(order.totals.totalMinor)}</dd></dl></section>}
+ {order.delivery&&order.delivery.state!=="applied"&&<section className="merchSummary" aria-label="Delivery selection">
+ <h2>Delivery address</h2><address>{order.delivery.address.name}<br/>{order.delivery.address.street}{order.delivery.address.street2&&<><br/>{order.delivery.address.street2}</>}<br/>{order.delivery.address.city} {order.delivery.address.postalCode}<br/>{order.delivery.address.country}</address>
+ {order.delivery.state==="confirmation_pending"?<p>Delivery confirmation is pending. <button disabled={busy} onClick={()=>update("delivery_confirm")}>Check delivery confirmation</button></p>:<>
+ <p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("delivery_options")}>Load delivery methods</button></p>
+ {carriers.length>0&&<fieldset><legend>Delivery method</legend>{carriers.map(carrier=><label className="merchCarrier" key={carrier.key}><input type="radio" name="delivery-method" value={carrier.key} checked={carrierKey===carrier.key} disabled={busy} onChange={()=>{setCarrierKey(carrier.key);setDeliveryReviewed(false);}}/>{carrier.name}</label>)}<button disabled={busy||!carrierKey} onClick={()=>update("delivery_rate")}>Get delivery price</button></fieldset>}
+ {order.delivery.state==="rate_pending"&&<p>The delivery price is pending. Reload delivery methods to check again.</p>}
+ {order.delivery.rate&&(!carrierKey||carrierKey===rateSelectionKey)&&<><p><strong>{order.delivery.rate.carrier}: {money(order.delivery.rate.amountMinor)} USD</strong></p><p>Tax and the full order total will be confirmed in the next review.</p>
+ <label className="merchCarrier"><input type="checkbox" checked={deliveryReviewed} disabled={busy} onChange={event=>setDeliveryReviewed(event.target.checked)}/>I reviewed this delivery method and price.</label>
+ {!order.delivery.confirmationConfigured&&<p>Delivery selection is not connected yet. No delivery method has been applied.</p>}
+ <p><button disabled={busy||!deliveryReviewed||!order.delivery.confirmationConfigured} onClick={()=>update("delivery_confirm")}>Apply delivery method</button></p></>}
+ </>}
+ </section>}
  {!order.deliveryConfigured&&<p>Checkout is not connected. Payment and delivery have not been confirmed.</p>}
  {order.status==="quoted"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("checkout")}>Continue to test checkout</button></p>}
  {order.checkoutUrl&&<p><a href={order.checkoutUrl} rel="noreferrer">Open test checkout</a></p>}
- <p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("refresh")}>Refresh order status</button></p>
+ {(!order.delivery||order.delivery.state==="applied")&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("refresh")}>Refresh order status</button></p>}
  {order.paymentVerified&&<><p>Payment and invoice verified. {order.invoices.count} invoice(s).</p><section aria-label="Invoice documents"><h2>Invoices and credit notes</h2><p>PDFs are supplied by the invoice issuer when available.</p><ul className="merchDocuments">{order.documents.map(document=><li key={document.key}><button disabled={busy||!order.deliveryConfigured} onClick={()=>download(document.key)}>Download {document.label} PDF</button></li>)}</ul></section>{order.refund&&order.refund.amountMinor>0&&<p>Verified refund: {money(order.refund.amountMinor)}</p>}<h2>Delivery</h2>{order.fulfilment.length?<ul>{order.fulfilment.map((item,index)=><li key={index}>{item.state}</li>)}</ul>:<p>Delivery has not been confirmed yet.</p>}</>}
  </>}
  </main>;

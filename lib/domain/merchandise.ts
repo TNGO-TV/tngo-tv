@@ -6,6 +6,7 @@ export type MerchandiseLine = CartLine & { productId: number; channelId: string 
 export type NativeMerchandiseQuote = {
  nativeOrderId: number; partnerId: number; shippingPartnerId: number; reference: string; revision: string; currency: "USD";
  subtotalMinor: number; taxMinor: number; shippingMinor: number; totalMinor: number;
+ deliveryAddressFingerprint?:string;
  lines: Array<{productId:number;quantity:number;unitPriceMinor:number}>;
 };
 export type NativeMerchandiseCheckout = { transactionId:number; reference:string; url:string; expiresAt:string; providerId:number; mode:"test" };
@@ -38,3 +39,15 @@ export function merchandiseSubtotal(lines:MerchandiseLine[]) {
  return Number(total);
 }
 export const merchandiseStorefrontPath=(value:string)=>value==="books"?"/shop/books":"/shop/"+value.replace(":","/");
+
+export type NativeMerchandiseDraft = {
+ stage:"awaiting_delivery";nativeOrderId:number;partnerId:number;shippingPartnerId:number;reference:string;revision:string;currency:"USD";
+ subtotalMinor:number;lines:Array<{productId:number;quantity:number;unitPriceMinor:number}>;
+ orderFingerprint:string;addressFingerprint:string;addressRevision:string;
+ deliveryAddress:{name:string;street:string;street2:string;city:string;postalCode:string;country:string};
+};
+export type NativeMerchandiseCarrier = {carrierId:number;name:string;revision:string};
+export type NativeMerchandiseRate = {
+ carrierId:number;carrierName:string;carrierRevision:string;wizardId:number;deliveryPriceMinor:number;displayPriceMinor:number;currency:"USD";
+ orderFingerprint:string;addressFingerprint:string;wizardFingerprint:string;wizardRevision:string;
+};

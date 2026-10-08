@@ -56,7 +56,8 @@ export async function merchandiseFixture(t){
  };
  const native=await load("lib/server/odoo-merchandise-native.ts",{...policy,...domain});
  const gateway=native.createOdooMerchandiseGateway(transport);
- const api=await load("lib/server/merchandise-commerce.ts",{...policy,...domain,...crypto,resolveMerchandiseLines:resolve});
+ const shipping=await load("lib/server/merchandise-shipping.ts",{...policy,...domain,...crypto});
+ const api=await load("lib/server/merchandise-commerce.ts",{...policy,...domain,...crypto,...shipping,resolveMerchandiseLines:resolve});
  const service=api.createMerchandiseCommerce({db:f.db,gateway,resolve});
  const basket=[{storefront:source.storefront,storefrontKey:source.storefrontKey,quantity:2}];
  async function save(){
@@ -86,5 +87,5 @@ export async function merchandiseFixture(t){
   Object.assign(invoice,{invoice_pdf_report_id:attachment.id,invoice_pdf_report_file:bytes.toString("base64"),write_date:"2026-10-08 00:01:00"});
   return {invoice,attachment,bytes};
  }
- return {...f,policy,domain,api,service,gateway,transport,records,calls,control,source,basket,save,prepare,paid,refund,attachInvoice,setSource:v=>current=v};
+ return {...f,policy,domain,native,api,service,gateway,transport,records,calls,control,source,basket,save,prepare,paid,refund,attachInvoice,setSource:v=>current=v};
 }

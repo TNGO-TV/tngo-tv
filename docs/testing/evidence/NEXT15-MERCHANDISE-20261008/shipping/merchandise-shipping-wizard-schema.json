@@ -1,0 +1,279 @@
+{
+  "scope": {
+    "companyId": 1,
+    "websiteId": 1
+  },
+  "readOnly": true,
+  "models": {
+    "choose.delivery.carrier": {
+      "fields": {
+        "order_id": {
+          "readonly": false,
+          "relation": "sale.order",
+          "required": true,
+          "type": "many2one"
+        },
+        "partner_id": {
+          "readonly": true,
+          "relation": "res.partner",
+          "required": true,
+          "type": "many2one"
+        },
+        "carrier_id": {
+          "readonly": false,
+          "relation": "delivery.carrier",
+          "required": true,
+          "type": "many2one"
+        },
+        "delivery_price": {
+          "readonly": false,
+          "required": false,
+          "type": "float"
+        },
+        "display_price": {
+          "readonly": true,
+          "required": false,
+          "type": "float"
+        },
+        "currency_id": {
+          "readonly": true,
+          "relation": "res.currency",
+          "required": false,
+          "type": "many2one"
+        },
+        "company_id": {
+          "readonly": true,
+          "relation": "res.company",
+          "required": false,
+          "type": "many2one"
+        },
+        "available_carrier_ids": {
+          "readonly": true,
+          "relation": "delivery.carrier",
+          "required": false,
+          "type": "many2many"
+        },
+        "delivery_message": {
+          "readonly": true,
+          "required": false,
+          "type": "text"
+        },
+        "total_weight": {
+          "readonly": false,
+          "required": false,
+          "type": "float"
+        }
+      },
+      "missing": []
+    },
+    "delivery.carrier": {
+      "fields": {
+        "website_id": {
+          "readonly": false,
+          "relation": "website",
+          "required": false,
+          "type": "many2one"
+        },
+        "website_published": {
+          "readonly": false,
+          "required": false,
+          "type": "boolean"
+        },
+        "is_published": {
+          "readonly": false,
+          "required": false,
+          "type": "boolean"
+        },
+        "name": {
+          "readonly": false,
+          "required": true,
+          "type": "char"
+        },
+        "active": {
+          "readonly": false,
+          "required": false,
+          "type": "boolean"
+        },
+        "sequence": {
+          "readonly": false,
+          "required": false,
+          "type": "integer"
+        },
+        "delivery_type": {
+          "readonly": false,
+          "required": true,
+          "type": "selection"
+        },
+        "company_id": {
+          "readonly": false,
+          "relation": "res.company",
+          "required": false,
+          "type": "many2one"
+        },
+        "product_id": {
+          "readonly": false,
+          "relation": "product.product",
+          "required": true,
+          "type": "many2one"
+        },
+        "country_ids": {
+          "readonly": false,
+          "relation": "res.country",
+          "required": false,
+          "type": "many2many"
+        },
+        "state_ids": {
+          "readonly": false,
+          "relation": "res.country.state",
+          "required": false,
+          "type": "many2many"
+        },
+        "fixed_price": {
+          "readonly": false,
+          "required": false,
+          "type": "float"
+        }
+      },
+      "missing": [
+        "zip_from",
+        "zip_to"
+      ]
+    },
+    "sale.order": {
+      "fields": {
+        "company_id": {
+          "readonly": false,
+          "relation": "res.company",
+          "required": true,
+          "type": "many2one"
+        },
+        "partner_id": {
+          "readonly": false,
+          "relation": "res.partner",
+          "required": true,
+          "type": "many2one"
+        },
+        "partner_shipping_id": {
+          "readonly": false,
+          "relation": "res.partner",
+          "required": true,
+          "type": "many2one"
+        },
+        "currency_id": {
+          "readonly": true,
+          "relation": "res.currency",
+          "required": false,
+          "type": "many2one"
+        },
+        "order_line": {
+          "readonly": false,
+          "relation": "sale.order.line",
+          "required": false,
+          "type": "one2many"
+        },
+        "amount_total": {
+          "readonly": true,
+          "required": false,
+          "type": "monetary"
+        },
+        "write_date": {
+          "readonly": true,
+          "required": false,
+          "type": "datetime"
+        },
+        "carrier_id": {
+          "readonly": false,
+          "relation": "delivery.carrier",
+          "required": false,
+          "type": "many2one"
+        },
+        "delivery_message": {
+          "readonly": true,
+          "required": false,
+          "type": "char"
+        },
+        "delivery_set": {
+          "readonly": true,
+          "required": false,
+          "type": "boolean"
+        },
+        "is_all_service": {
+          "readonly": true,
+          "required": false,
+          "type": "boolean"
+        },
+        "website_id": {
+          "readonly": true,
+          "relation": "website",
+          "required": false,
+          "type": "many2one"
+        }
+      },
+      "missing": []
+    },
+    "res.partner": {
+      "fields": {
+        "name": {
+          "readonly": false,
+          "required": false,
+          "type": "char"
+        },
+        "parent_id": {
+          "readonly": false,
+          "relation": "res.partner",
+          "required": false,
+          "type": "many2one"
+        },
+        "active": {
+          "readonly": false,
+          "required": false,
+          "type": "boolean"
+        },
+        "type": {
+          "readonly": false,
+          "required": false,
+          "type": "selection"
+        },
+        "street": {
+          "readonly": false,
+          "required": false,
+          "type": "char"
+        },
+        "street2": {
+          "readonly": false,
+          "required": false,
+          "type": "char"
+        },
+        "zip": {
+          "readonly": false,
+          "required": false,
+          "type": "char"
+        },
+        "city": {
+          "readonly": false,
+          "required": false,
+          "type": "char"
+        },
+        "state_id": {
+          "readonly": false,
+          "relation": "res.country.state",
+          "required": false,
+          "type": "many2one"
+        },
+        "country_id": {
+          "readonly": false,
+          "relation": "res.country",
+          "required": false,
+          "type": "many2one"
+        },
+        "company_id": {
+          "readonly": false,
+          "relation": "res.company",
+          "required": false,
+          "type": "many2one"
+        }
+      },
+      "missing": []
+    }
+  }
+}
