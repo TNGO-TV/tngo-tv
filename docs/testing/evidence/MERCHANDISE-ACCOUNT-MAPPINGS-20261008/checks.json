@@ -1,0 +1,13 @@
+{
+  "focused": {
+    "pass": 23,
+    "fail": 0
+  },
+  "localD1Checks": 7,
+  "types": "pass",
+  "lint": "pass",
+  "canonical": "running",
+  "nativeProviderProof": false,
+  "configurationChanged": false,
+  "deployed": false
+}
