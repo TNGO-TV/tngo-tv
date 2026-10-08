@@ -36,7 +36,7 @@ No native invoice transport, posting, partner mapping or Odoo invoice browser ac
 
 ## Original Tasks 5 and 11: actual Appointment groundwork
 
-No native Appointment availability/reservation/cancellation implementation, booking table/API, instructor booking UI or metered booking-data ledger was found in this branch or preserved primary lib/app/docs. Parent confirmed no additional implementation path is known. The installed Odoo Appointment app is available infrastructure; it is not evidence that the TNGo booking journey already exists.
+At the initial 78559f6 discovery checkpoint, no native Appointment availability/reservation/cancellation implementation, booking table/API, instructor booking UI or metered booking-data ledger was found in this branch or preserved primary lib/app/docs. Parent confirmed no additional implementation path is known. The installed Odoo Appointment app is available infrastructure; it is not evidence that the TNGo booking journey already exists.
 
 Reusable foundations already present:
 
@@ -52,3 +52,9 @@ Required completion remains: verified instructor-to-native appointment/resource 
 A data usage receipt can be recorded before pricing is agreed. Monetary data charge must remain null/unconfigured until a separately approved, versioned tariff exists. Do not multiply provider list prices, estimate bandwidth, default missing rates to zero, or deduct a guessed amount. Universal 18% gross policy remains separate from measured data costs and applies to real booking gross once an authoritative paid-booking source exists.
 
 This is an implementation map for continuing the original scope, not a new permission gate or a replacement for the existing application.
+
+## Subsequent 0056 implementation checkpoint
+
+The initial gap inventory above is preserved as discovery history. Migration 0056 now adds durable, scoped native booking observations, exact-account/instructor history pages and APIs, pending local cancellation requests, and immutable versioned provider measurements with null tariffs. The actual native schema was inspected read-only and the implementation was verified with synthetic native/provider transports; see docs/testing/evidence/INSTRUCTOR-BOOKINGS-20261008/CHECKPOINT.md and docs/testing/evidence/ODOO-APPOINTMENT-SCHEMA-20261008/README.md.
+
+This closes the local history and measured-data evidence foundation gap, not native reservation execution. Website 1 currently has zero appointment types. The installed availability method is known, but an atomic reservation/idempotency contract, real availability journey and remote cancellation execution remain unverified/unimplemented. Production transport/mapping composition, native paid-booking/invoice linkage, pricing and live acceptance remain outstanding. Clerk account verification and instructor membership do not satisfy the separately clarified day-one real-person/no-bot requirement.
