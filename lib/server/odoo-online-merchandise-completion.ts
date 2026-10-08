@@ -2,7 +2,7 @@ import {CommerceError} from "../domain/commerce-policy";
 import {validateOnlineCheckoutDescriptor,type OdooOnlineCheckoutDescriptor,type OdooOnlineCheckoutRpc} from "./odoo-online-merchandise-checkout";
 import {validateNativeCheckoutProcessing,type NativeCheckoutProcessing} from "./odoo-online-merchandise-processing";
 import {verifyMerchandiseStripePayment,type MerchandiseStripeRead} from "./merchandise-payment-proof";
-export const ONLINE_COMPLETION_SOURCE_SHA256="244471681d1f3239ddcfe4f9535baf0cbc31891bfda666f49f3fcd3970fef8be";
+export const ONLINE_COMPLETION_SOURCE_SHA256="a1f7d7feeb727efcc1d7cf7e677a45879c690e3fd13dde4d0791759aced0cb2e";
 export type NativeCheckoutObservation={paymentIntentId:string;status:"processing"|"succeeded";amountReceived:number;latestCharge:string|null;paymentMethodId:string};
 export type NativeCheckoutRecorded={nativeOrderId:number;transactionId:number;paymentIntentId:string;status:"processing"|"succeeded";recorded:true;nativeState:string;mode:"test"};
 type Row=Record<string,unknown>;

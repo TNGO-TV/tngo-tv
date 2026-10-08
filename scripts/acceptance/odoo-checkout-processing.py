@@ -38,6 +38,9 @@ def simulated(self,method,endpoint,**kwargs):
             fail_once[0]=False
             raise RuntimeError("SYNTHETIC_PROVIDER_REPLY_LOST")
         return copy.deepcopy(ledger[key][1])
+    if (method,endpoint)==("GET","charges/ch_synthetic"):
+        intent=next(iter(ledger.values()))[1]
+        return dict(object="charge",id="ch_synthetic",livemode=False,customer=intent["customer"],payment_intent=intent["id"],currency="usd",amount=intent["amount"],paid=True,captured=True,status="succeeded",disputed=intent.get("_synthetic_disputed",False),amount_refunded=intent.get("_synthetic_refunded",0))
     if (method,endpoint)==("GET","payment_intents/pi_synthetic"):
         return copy.deepcopy(next(iter(ledger.values()))[1])
     raise AssertionError("Unexpected provider operation")

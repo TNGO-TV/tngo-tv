@@ -218,6 +218,15 @@ if (not isinstance(intent, dict) or intent.get("object") != "payment_intent" or 
     or not 0 <= intent["amount_received"] <= expected["totalMinor"]
     or (intent["status"] == "succeeded" and (intent["amount_received"] != expected["totalMinor"] or not provider_id(intent.get("latest_charge"), "ch_")))):
     raise UserError("NATIVE_CHECKOUT_RECORDING_UNVERIFIED")
+if intent["status"] == "succeeded":
+    charge = tx._send_api_request("GET", "charges/" + intent["latest_charge"])
+    if (not isinstance(charge, dict) or charge.get("object") != "charge" or charge.get("id") != intent["latest_charge"]
+        or charge.get("livemode") is not False or charge.get("customer") != processing["stripeCustomerId"]
+        or charge.get("payment_intent") != intent["id"] or charge.get("currency") != "usd"
+        or charge.get("amount") != expected["totalMinor"] or isinstance(charge.get("amount"), bool)
+        or charge.get("paid") is not True or charge.get("captured") is not True or charge.get("status") != "succeeded"
+        or charge.get("disputed") is not False or charge.get("amount_refunded") != 0 or isinstance(charge.get("amount_refunded"), bool)):
+        raise UserError("NATIVE_CHECKOUT_CHARGE_UNVERIFIED")
 pm = intent.get("payment_method")
 if (not isinstance(pm, dict) or not provider_id(pm.get("id"), "pm_") or pm.get("type") != "card"
     or not isinstance(pm.get("card"), dict) or not isinstance(pm["card"].get("brand"), str)

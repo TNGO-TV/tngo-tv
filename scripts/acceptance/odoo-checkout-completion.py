@@ -13,6 +13,16 @@ try:
     action=env.ref("tngo_merchandise_completion_online.record_test_checkout").with_context(**dict(ctx,tngo_recording=recording))
     pending=lambda:env["payment.data"].search([("transaction_id","=",transaction.id)])
     assert not pending()
+    for flag,value in (("_synthetic_disputed",True),("_synthetic_refunded",100)):
+        intent[flag]=value
+        try:
+            with env.cr.savepoint():
+                action.run()
+            raise AssertionError("Unverified charge unexpectedly recorded")
+        except (UserError,ValueError) as error:
+            assert "NATIVE_CHECKOUT_CHARGE_UNVERIFIED" in str(error),type(error).__name__
+        assert not pending() and not order.x_tngo_checkout_recording
+        intent.pop(flag)
     order_class=type(env["sale.order"]);original_write=order_class.write
     def fail_receipt(self,values):
         if self.id==order.id and "x_tngo_checkout_recording" in values:
@@ -42,7 +52,7 @@ try:
     assert transaction.payment_method_id==method or transaction.payment_method_id.primary_payment_method_id==method
     replay=action.run();assert replay["nativeState"]=="done" and len(pending())==1
     assert sum(call[0]=="POST" for call in calls)==1
-    result=dict(nativeRecord=True,nativeQueueRollback=True,exactEventDeduplicated=True,queueExcludesClientSecretAndCardDetails=True,
+    result=dict(nativeDisputeAndRefundRejected=True,nativeRecord=True,nativeQueueRollback=True,exactEventDeduplicated=True,queueExcludesClientSecretAndCardDetails=True,
         recordsBeforeNativeProcessingAsDraft=True,scopedActualNativeProcessorDone=True,nativeCardBrandReplay=True,
         globalProcessorInvoked=False,actualProviderRequests=False,nativeAccountingPostprocessingAccepted=False,
         provenance="Actual pinned Odoo20 ORM/safe_eval/payment.data and scoped native _process in synthetic PostgreSQL16; Stripe layer mocked, network disabled")
