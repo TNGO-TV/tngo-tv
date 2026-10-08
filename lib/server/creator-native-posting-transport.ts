@@ -1,3 +1,5 @@
+import {parseCreatorPostingDescriptor,type CreatorPostingDescriptor} from "../domain/creator-posting-bridge";
+import {sha256Hex} from "./crypto";
 import {CommerceError} from "../domain/commerce-policy";
 import {creatorPostingCanonical,validateCreatorNativePostingRequest,validateCreatorNativePostingResult,type CreatorNativePostingRequest,type CreatorNativePostingResult} from "./creator-native-posting";
 const ORIGIN="https://tngo-tv.odoo.com";
@@ -41,12 +43,13 @@ export function createCreatorNativePostingTransport(options:{getApiKey:()=>Promi
   }catch(error){if(error instanceof CommerceError)throw error;fail(controller.signal.aborted?"CREATOR_POSTING_TIMEOUT":"CREATOR_POSTING_OUTCOME_UNKNOWN");}
   finally{clearTimeout(timer);controller.abort();}
  }
- return {async post(value:CreatorNativePostingRequest):Promise<CreatorNativePostingResult>{
+async function post(value:CreatorNativePostingRequest):Promise<CreatorNativePostingResult>{
   const request=await validateCreatorNativePostingRequest(value);
   const result=await call("ir.actions.server","run",{ids:[options.actionId],context:{...CONTEXT,
    active_model:"res.company",active_id:1,active_ids:[1],tngo_creator_invoice:request}});
   return validateCreatorNativePostingResult(result,request);
- },async lookup(value:CreatorNativePostingRequest):Promise<CreatorNativePostingResult|null>{
+ }
+ async function observe(value:CreatorNativePostingRequest):Promise<{result:CreatorNativePostingResult|null;evidenceSha256:string}>{
   const request=await validateCreatorNativePostingRequest(value),reads:{model:string;method:string;args:Record<string,unknown>;result:unknown}[]=[];
   async function read(model:string,method:string,args:Record<string,unknown>){
    const result=await call(model,method,args);reads.push({model,method,args,result:structuredClone(result)});return result;
@@ -60,7 +63,10 @@ export function createCreatorNativePostingTransport(options:{getApiKey:()=>Promi
    fields:MOVE_FIELDS,limit:2,order:"id asc",context:CONTEXT};
   const found=await read("account.move","search_read",args);
   if(!Array.isArray(found)||found.length>1||found.some(v=>!object(v)||!positive(v.id)))fail("CREATOR_POSTING_NATIVE_CHANGED");
-  if(!found.length)return null;
+  if(!found.length){
+   if(!same(await call("account.move","search_read",args),found))fail("CREATOR_POSTING_NATIVE_CHANGED");
+   return {result:null,evidenceSha256:await sha256Hex(creatorPostingCanonical(reads))};
+  }
   const invoice=one(found,found[0].id,MOVE_FIELDS),receipt=invoice.x_tngo_creator_posting_receipt;
   if(!object(receipt)||Object.keys(receipt).sort().join(" ")!=="request result"||!same(receipt.request,request))fail("CREATOR_POSTING_NATIVE_CHANGED");
   const result=validateCreatorNativePostingResult(receipt.result,request);
@@ -86,6 +92,37 @@ export function createCreatorNativePostingTransport(options:{getApiKey:()=>Promi
   const partner=one(await read("res.partner","read",{ids:[result.partnerId],fields:partnerFields,context:CONTEXT}),result.partnerId,partnerFields);
   if(ref(partner.company_id)!==1||partner.active!==true||partner.x_tngo_creator_account!==request.source.accountUserId)fail("CREATOR_POSTING_NATIVE_CHANGED");
   for(const r of reads)if(!same(await call(r.model,r.method,r.args),r.result))fail("CREATOR_POSTING_NATIVE_CHANGED");
-  return result;
- }};
+  return {result,evidenceSha256:await sha256Hex(creatorPostingCanonical(reads))};
+ }
+ async function verifyDescriptor(value:CreatorPostingDescriptor){
+  const descriptor=parseCreatorPostingDescriptor(value);
+  if(descriptor.actionId!==options.actionId)fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);
+  const reads:{model:string;method:string;args:Record<string,unknown>;result:unknown}[]=[];
+  async function read(model:string,method:string,args:Record<string,unknown>){
+   const result=await call(model,method,args);reads.push({model,method,args,result:structuredClone(result)});return result;
+  }
+  function one(value:unknown,id:number,keys:string[]){
+   if(!Array.isArray(value)||value.length!==1||!object(value[0])||value[0].id!==id
+    ||Object.keys(value[0]).sort().join(" ")!==[...keys].sort().join(" "))fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);
+   return value[0];
+  }
+  async function xmlid(module:string,name:string,model:string){
+   const keys=["id","model","res_id"],value=await read("ir.model.data","search_read",{domain:[["module","=",module],["name","=",name]],fields:keys,limit:2,order:"id asc",context:CONTEXT});
+   if(!Array.isArray(value)||value.length!==1||!object(value[0])||!positive(value[0].id))fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);
+   const row=one(value,value[0].id,keys);if(row.model!==model||!positive(row.res_id))fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);return row.res_id;
+  }
+  const actionId=await xmlid("tngo_creator_billing_online","post_test_creator_invoice","ir.actions.server");
+  const companyModel=await xmlid("base","model_res_company","ir.model"),systemGroup=await xmlid("base","group_system","res.groups");
+  if(actionId!==descriptor.actionId)fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);
+  const keys=["id","model_id","group_ids","state","code"],a=one(await read("ir.actions.server","read",{ids:[actionId],fields:keys,context:CONTEXT}),actionId,keys);
+  if(ref(a.model_id)!==companyModel||a.state!=="code"||!same(a.group_ids,[systemGroup])||typeof a.code!=="string"
+   ||await sha256Hex(a.code.trim())!==descriptor.actionCodeSha256)fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);
+  const ckeys=["id","x_tngo_creator_test_config"],c=one(await read("res.company","read",{ids:[1],fields:ckeys,context:CONTEXT}),1,ckeys);
+  if(!same(c.x_tngo_creator_test_config,descriptor.config))fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);
+  const wkeys=["id","company_id"],w=one(await read("website","read",{ids:[1],fields:wkeys,context:CONTEXT}),1,wkeys);
+  if(ref(w.company_id)!==1)fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);
+  for(const item of reads)if(!same(await call(item.model,item.method,item.args),item.result))fail("CREATOR_POSTING_DESCRIPTOR_CHANGED",409);
+  return {descriptor,evidenceSha256:await sha256Hex(creatorPostingCanonical(reads))};
+ }
+ return {post,observe,verifyDescriptor,async lookup(request:CreatorNativePostingRequest){return (await observe(request)).result;}};
 }
