@@ -24,7 +24,7 @@ async function receiptId(value:Receipt){
  return "creator_native_invoice_"+await sha256Hex(JSON.stringify([value.source.invoiceId,value.source.sourceSha256,
   value.native.nativeInvoiceId,value.native.sourceSha256,value.native.mappingSha256]));
 }
-async function latest(db:Database,invoiceId:string){
+export async function getCommittedNativeCreatorInvoiceReceipt(db:Database,invoiceId:string){
  const rows=await db.prepare(`SELECT a.id,a.payload_json AS payload,o.payload_json AS outbox
   FROM audit_events a LEFT JOIN outbox_events o ON o.id=a.id AND o.organization_id=a.organization_id
    AND o.aggregate_type=a.entity_type AND o.aggregate_id=a.entity_id AND o.topic=?
@@ -49,7 +49,7 @@ export async function observeNativeCreatorInvoice(db:Database,reader:{get(source
  if(Date.parse(native.observedAt)>Date.now()+300000||Date.parse(native.sourceUpdatedAt)>Date.parse(native.observedAt)+300000)
   throw new CommerceError("NATIVE_INVOICE_TIME_INVALID",503);
  if(native.reconciliation==="matched"&&(source.disputed||source.paidMinor!==10000||native.state!=="posted"||!(native.paymentState==="paid"||source.refundedMinor===10000&&native.paymentState==="reversed")||native.residualMinor!==0||native.refundedMinor!==source.refundedMinor))throw new CommerceError("NATIVE_INVOICE_EVIDENCE_INVALID",503);
- const prior=await latest(db,invoiceId);
+ const prior=await getCommittedNativeCreatorInvoiceReceipt(db,invoiceId);
  if(prior&&(prior.source.accountUserId!==source.accountUserId||prior.native.nativeInvoiceId!==native.nativeInvoiceId
   ||prior.source.subscriptionId!==source.subscriptionId||native.sourceUpdatedAt<prior.native.sourceUpdatedAt
   ||(native.sourceUpdatedAt===prior.native.sourceUpdatedAt&&native.sourceSha256!==prior.native.sourceSha256)))
@@ -80,7 +80,7 @@ export async function observeNativeCreatorInvoice(db:Database,reader:{get(source
     .bind(NATIVE_CREATOR_INVOICE_TOPIC,id,payload),
   ]);
  }catch{
-  const saved=await latest(db,invoiceId);
+  const saved=await getCommittedNativeCreatorInvoiceReceipt(db,invoiceId);
   if(!saved||await receiptId(saved)!==id||saved.source.sourceSha256!==source.sourceSha256)throw new CommerceError("NATIVE_INVOICE_SAVE_UNAVAILABLE",503);
   return {status:"observed" as const,replayed:true};
  }
@@ -96,7 +96,7 @@ export async function getCustomerNativeInvoiceHistory(db:Database,accountUserId:
  const sourceReader=createCommittedCreatorInvoiceSource({db}),records=[];
  for(const row of (rows.results??[]).slice(0,50)){
   const source=await sourceReader.get(row.id);if(!source||source.accountUserId!==accountUserId)throw new CommerceError("CREATOR_SOURCE_CHANGED",409);
-  const value=await latest(db,row.id);
+  const value=await getCommittedNativeCreatorInvoiceReceipt(db,row.id);
   if(!value){records.push({invoiceId:row.id,status:"not_linked" as const,native:null});continue;}
   if(value.source.accountUserId!==accountUserId||value.source.subscriptionId!==source.subscriptionId)
    throw new CommerceError("NATIVE_INVOICE_SCOPE_CHANGED",409);

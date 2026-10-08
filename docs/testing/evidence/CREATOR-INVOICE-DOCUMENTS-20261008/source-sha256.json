@@ -1,0 +1,15 @@
+{
+  "app/account/billing/page.tsx": "00640c15978afa737d94ed128f791d645b248a949b5f8b276aead729bef5364a",
+  "lib/server/odoo-native-invoices.ts": "893502b36269f4c639b027b5e732fa84b5405f1550c0f7de7b14606e8396183f",
+  "scripts/acceptance/creator-subscription-billing.mjs": "2efad8142b6026619ef372f7848ae605105afe28eafa6c2cf58b65fc70742a5c",
+  "app/account/billing/native-invoice-panel.tsx": "5e09ba4031fdc033b740b1ad30a8b19f0be4484471b3684d423df9b800194f8b",
+  "app/api/account/invoices/[invoiceId]/document/route.ts": "5613a3288444986f635acab108d875b774f6fc7c7e08ca65f83fa7823d7a9aa8",
+  "lib/server/creator-invoice-document-backend.ts": "96b63b8c8ab95b6d2439b9d1002672e8f953e8f092fc71e692901e5bc17c15e2",
+  "lib/server/creator-invoice-document-http.ts": "a979ca34356c577f3509a389d317463af80f9119e90745773f2e2543a906051e",
+  "lib/server/creator-invoice-document-reader.ts": "7c45ccf4f49432894bec39f2a46b111f3a92bccef9969e4ba7485672a26f2780",
+  "lib/server/creator-invoice-document-transport.ts": "ab2df968ead3fba44a60d4cad564d3732d11cd9c129a0c62c8f3528022bb6bfd",
+  "lib/server/creator-invoice-documents.ts": "a127e1ac49fc8539c52b64835dcf82d1a1ccba51c2d6f75f646c18b940cff31e",
+  "scripts/acceptance/creator-invoice-documents-browser.mjs": "4699ed2d18e6bfa1f744686846cc2c6b8676a7eaa1211d230b5a8f3733f1ce9a",
+  "tests/creator-invoice-documents.test.mjs": "ae1daaec3f0bfc73f18a4ed19b7db8e6ab6774cf25128b338a94bd133b250714",
+  "tests/support/creator-invoice-document-fixture.mjs": "4e92f398e25e53bc5d7d8c70a2cba57da4e8a4b8cf8590b55f9e2cf75b31ac63"
+}

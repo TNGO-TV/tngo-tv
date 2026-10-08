@@ -52,6 +52,7 @@ const pageDependencies = {
     style: { padding: "16px 20px", borderBottom: "1px solid #303630", color: "#A5ADA5", fontSize: 12 },
   }, "ISOLATED ACCEPTANCE · Synthetic verified account and Stripe transport · Local migrated SQLite · Header fixture"),
   CreatorSubscriptionPanel: () => React.createElement("div", { id: "subscription-root" }),
+  NativeInvoicePanel: () => React.createElement("div", { id: "native-invoice-root" }),
 };
 new Function("module", "exports", ...Object.keys(pageDependencies), compiled)(
   pageModule, pageModule.exports, ...Object.values(pageDependencies));
@@ -60,9 +61,11 @@ await build({
   stdin: {
     contents: `import React from 'react';import {createRoot} from 'react-dom/client';
       import {CreatorSubscriptionWorkspace} from './app/account/billing/subscription-panel';
+      import {NativeInvoiceWorkspace} from './app/account/billing/native-invoice-panel';
       import './app/globals.css';import './app/account/billing/billing.css';
       const element=document.getElementById('subscription-root');
-      if(element)createRoot(element).render(<CreatorSubscriptionWorkspace/>);`,
+      if(element)createRoot(element).render(<CreatorSubscriptionWorkspace/>);
+      const nativeElement=document.getElementById('native-invoice-root');if(nativeElement)createRoot(nativeElement).render(<NativeInvoiceWorkspace/>);`,
     resolveDir: repo, loader: "tsx",
   },
   bundle: true, conditions: ["style"], outfile: output + "/fixture.js", jsx: "automatic",
@@ -110,6 +113,10 @@ await context.route("**/*", async route => {
       return route.fulfill({ contentType: url.pathname.endsWith(".js") ? "text/javascript" : "text/css", body: readFileSync(output + url.pathname) });
     if (["/studio/portal/Inter.ttf", "/studio/portal/BarlowCondensed-SemiBold.ttf"].includes(url.pathname))
       return route.fulfill({ contentType: "font/ttf", body: readFileSync(repo + "public" + url.pathname) });
+    if (url.pathname === "/api/account/invoices") {
+      const result=await fixture.as(identity,()=>nativeDependencies.getCustomerNativeInvoiceHistory(fixture.db,identity.accountUserId));
+      return route.fulfill({contentType:"application/json",body:JSON.stringify(result)});
+    }
     if (url.pathname === "/api/account/subscription") {
       // Canonical production origin is normalized by this isolated transport only.
       // The actual handler still performs its normal origin and verified-context checks.
