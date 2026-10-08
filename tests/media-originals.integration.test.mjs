@@ -1,0 +1,294 @@
+import assert from "node:assert/strict";
+import { readFile,readdir } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
+import { createHash } from "node:crypto";
+import test from "node:test";
+import ts from "typescript";
+async function load(file,deps={}) {
+  const source=await readFile(new URL(`../${file}`,import.meta.url),"utf8");
+  const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
+  const body=ast.statements.filter(n=>!ts.isImportDeclaration(n)&&!(ts.isExportDeclaration(n)&&n.moduleSpecifier)).map(n=>n.getFullText(ast)).join("\n");
+  const key=`__original_${crypto.randomUUID().replaceAll("-","")}`;globalThis[key]=deps;
+  const js=ts.transpileModule(`const {${Object.keys(deps).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+  try{return await import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);}finally{delete globalThis[key];}
+}
+class InputError extends Error {constructor(code,message,status=409){super(message);this.code=code;this.status=status;}}
+const digest=async bytes=>createHash("sha256").update(typeof bytes==="string"?bytes:Buffer.from(bytes)).digest("hex");
+const scope={organizationId:"org_tngo",kind:"channel",id:"channel_fixture",actor:"owner@example.com"};
+const input={filename:"original.mp4",mimeType:"video/mp4",byteSize:15,clientFingerprintSha256:"a".repeat(64)};
+function partRequest(bytes){return new Request("https://tngo.tv/api/studio/originals/test",{method:"PUT",headers:{"content-length":String(bytes.byteLength)},body:bytes});}
+async function fixture() {
+  const raw=new DatabaseSync(":memory:");raw.exec("PRAGMA foreign_keys=ON");
+  for(const file of (await readdir(new URL("../drizzle/",import.meta.url))).filter(n=>/^\d.*\.sql$/.test(n)).sort())raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),"utf8"));
+  raw.exec("INSERT INTO organizations(id,slug,name,kind)VALUES('org_tngo','tngo','TNGO','platform'),('org_other','other','Other','platform')");
+  class Statement{constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args);}async first(){return raw.prepare(this.sql).get(...this.args)??null;}async all(){return {results:raw.prepare(this.sql).all(...this.args)};}async run(){return {meta:raw.prepare(this.sql).run(...this.args)};}}
+  const db={prepare:sql=>new Statement(sql),async batch(statements){raw.exec("BEGIN");try{const result=[];for(const s of statements)result.push(await s.run());raw.exec("COMMIT");return result;}catch(e){raw.exec("ROLLBACK");throw e;}}};
+  let creates=0,completes=0,providerCalls=0,sourceUrl="",corrupt=false,failProvider=false,failCreate=false;
+  const objects=new Map(),uploads=new Map();
+  const bucket={
+    async createMultipartUpload(key,options){creates++;if(failCreate)throw Error("ambiguous storage failure");const id=crypto.randomUUID();uploads.set(id,{key,options,parts:new Map()});return {uploadId:id};},
+    resumeMultipartUpload(key,id){const u=uploads.get(id);assert.ok(u);assert.equal(u.key,key);return {
+      async uploadPart(n,bytes){const data=Buffer.from(bytes);u.parts.set(n,data);return {etag:createHash("md5").update(data).digest("hex")};},
+      async complete(parts){completes++;const bytes=Buffer.concat(parts.map(p=>u.parts.get(p.partNumber)));const obj={key,size:bytes.length,etag:createHash("md5").update(bytes).digest("hex"),customMetadata:u.options.customMetadata,bytes};objects.set(key,obj);return obj;},
+    };},
+    async head(key){return objects.get(key)??null;},
+    async get(key,options={}){const obj=objects.get(key);if(!obj)return null;if(options.onlyIf?.etagMatches&&options.onlyIf.etagMatches!==obj.etag)return {...obj};let bytes=options.range?obj.bytes.subarray(options.range.offset,options.range.offset+options.range.length):obj.bytes;if(corrupt)bytes=Buffer.alloc(bytes.length,9);return {...obj,body:new ReadableStream(),async arrayBuffer(){return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);}};},
+  };
+  const service=await load("lib/server/media-originals.ts",{getD1:()=>db,getMediaBucket:()=>bucket,sha256Hex:digest,BrandStudioInputError:InputError,...await load("lib/domain/media-intake.ts")});
+  const plans=await load("lib/domain/video-providers.ts");
+  const provider=await load("lib/server/video-provider-adapters.ts",{getD1:()=>db,...service,...plans,BrandStudioInputError:InputError,createStreamSourceSignature:async(id)=>{assert.match(id,/^original:original_/);return "b".repeat(64);},copyAssetToStream:async(asset,url)=>{providerCalls++;sourceUrl=url;if(failProvider)throw Error("ambiguous provider failure");return {uid:"c".repeat(32)};}});
+  return {raw,db,bucket,objects,service,provider,plans,counts:()=>({creates,completes,providerCalls}),source:()=>sourceUrl,corrupt:()=>{corrupt=true;},failProvider:()=>{failProvider=true;},failCreate:()=>{failCreate=true;}};
+}
+async function retained(f,{bytes=Buffer.from("original fixture"),target=scope,key=crypto.randomUUID()}={}){
+  const started=await f.service.startOriginal(target,{...input,byteSize:bytes.length},key);
+  for(let n=1;n<=started.totalParts;n++)await f.service.uploadOriginalPart(started.id,target,n,partRequest(bytes.subarray((n-1)*started.partSize,n*started.partSize)));
+  let result=started;while(result.status!=="verified")result=await f.service.verifyOriginal(started.id,target);
+  return result;
+}
+test("original bytes are retained, ranged-rehashed and immutably receipted; replay does not create another object",async()=>{
+ const f=await fixture();try{
+  const key=crypto.randomUUID(),bytes=Buffer.from("original fixture");
+  const row=await retained(f,{bytes,key});assert.equal(row.integrity.algorithm,"sha256_part_manifest_v1");
+  assert.equal((await f.service.startOriginal(scope,{...input,byteSize:bytes.length},key)).id,row.id);
+  assert.equal((await f.service.verifyOriginal(row.id,scope)).id,row.id);
+  assert.deepEqual(f.counts(),{creates:1,completes:1,providerCalls:0});
+  const receipt=await f.service.requireOriginalReceipt(row.id,scope,{filename:input.filename,byteSize:bytes.length});
+  assert.equal(receipt.provenance,"authenticated_browser_original");assert.deepEqual(f.objects.get(receipt.storage_key).bytes,bytes);
+  assert.throws(()=>f.raw.prepare("UPDATE media_original_receipts SET checksum=?").run("f".repeat(64)),/immutable/);
+  assert.throws(()=>f.raw.exec("DELETE FROM media_original_receipts"),/cannot be deleted/);
+  assert.throws(()=>f.raw.exec("UPDATE media_original_uploads SET byte_size=2"),/immutable/);
+  await assert.rejects(()=>f.service.startOriginal(scope,{...input,filename:"different.mp4"},key),e=>e.code==="ORIGINAL_REQUEST_CONFLICT");
+ }finally{f.raw.close();}
+});
+test("missing, unverified, changed, foreign-tenant, foreign-uploader and wrong destination receipts cannot reach a provider",async()=>{
+ const f=await fixture();try{
+  const row=await retained(f),args={originalId:row.id,scope,assetId:"asset_"+"d".repeat(32),filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+  for(const override of [{originalId:undefined},{scope:{...scope,organizationId:"org_other"}},{scope:{...scope,actor:"other@example.com"}},{scope:{...scope,kind:"course"}},{scope:{...scope,id:"another_channel"}},{byteSize:17},{filename:"other.mp4"},{fingerprint:"b".repeat(64)}])
+    await assert.rejects(()=>f.provider.submitOriginalToStream({...args,...override}),e=>e.code==="ORIGINAL_REQUIRED");
+  const upload=await f.service.startOriginal(scope,input,crypto.randomUUID());
+  await assert.rejects(()=>f.provider.submitOriginalToStream({...args,originalId:upload.id,byteSize:15}),e=>e.code==="ORIGINAL_REQUIRED");
+  const obj=[...f.objects.values()][0];obj.etag="replaced";
+  await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_OBJECT_MISSING");
+  assert.equal(f.counts().providerCalls,0);
+ }finally{f.raw.close();}
+});
+test("incomplete and corrupt originals cannot become verified receipts",async()=>{
+ const f=await fixture();try{
+  const row=await f.service.startOriginal(scope,input,crypto.randomUUID());
+  await assert.rejects(()=>f.service.verifyOriginal(row.id,scope),e=>e.code==="ORIGINAL_INCOMPLETE");
+  const bytes=Buffer.alloc(15,1);await f.service.uploadOriginalPart(row.id,scope,1,partRequest(bytes));
+  await assert.rejects(()=>f.service.uploadOriginalPart(row.id,scope,1,partRequest(Buffer.alloc(15,2))),e=>e.code==="ORIGINAL_PART_CONFLICT");
+  assert.equal((await f.service.uploadOriginalPart(row.id,scope,1,partRequest(bytes))).replayed,true);
+  f.corrupt();await assert.rejects(()=>f.service.verifyOriginal(row.id,scope),e=>e.code==="ORIGINAL_CHECKSUM_MISMATCH");
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_receipts").get().n,0);
+  assert.equal(f.raw.prepare("SELECT status FROM media_original_uploads").get().status,"quarantined");
+ }finally{f.raw.close();}
+});
+test("verification spans bounded range batches and validates actual full length",async()=>{
+ const f=await fixture();try{
+  const bytes=Buffer.alloc(8388608*3+123,5);const started=await f.service.startOriginal(scope,{...input,byteSize:bytes.length},crypto.randomUUID());
+  for(let n=1;n<=4;n++)await f.service.uploadOriginalPart(started.id,scope,n,partRequest(bytes.subarray((n-1)*8388608,n*8388608)));
+  const first=await f.service.verifyOriginal(started.id,scope);assert.equal(first.status,"verifying");
+  assert.equal(first.uploadedParts.filter(p=>p.verifiedAt).length,3);assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_receipts").get().n,0);
+  const final=await f.service.verifyOriginal(started.id,scope);assert.equal(final.status,"verified");assert.equal(f.counts().completes,1);
+  const parts=f.raw.prepare("SELECT part_number,byte_size,sha256 FROM media_original_parts ORDER BY part_number").all();
+  const expected=await digest(JSON.stringify({algorithm:"sha256_part_manifest_v1",byteSize:bytes.length,partSize:8388608,parts:parts.map(p=>({partNumber:p.part_number,byteSize:p.byte_size,sha256:p.sha256}))}));
+  assert.equal(final.integrity.checksum,expected);
+ }finally{f.raw.close();}
+});
+test("oversized, truncated, late and concurrent archive part requests fail closed",async()=>{
+ const f=await fixture();try{
+  const row=await f.service.startOriginal(scope,input,crypto.randomUUID());
+  await assert.rejects(()=>f.service.uploadOriginalPart(row.id,scope,1,partRequest(Buffer.alloc(16))),e=>e.code==="ORIGINAL_PART_LENGTH");
+  const dishonest=new Request("https://tngo.tv",{method:"PUT",headers:{"content-length":"15"},body:Buffer.alloc(16)});
+  await assert.rejects(()=>f.service.uploadOriginalPart(row.id,scope,1,dishonest),e=>e.code==="ORIGINAL_PART_LENGTH"&&e.status===413);
+  f.raw.prepare("UPDATE media_original_uploads SET lease_token='another',lease_until=? WHERE id=?").run("2099-01-01T00:00:00Z",row.id);
+  await assert.rejects(()=>f.service.uploadOriginalPart(row.id,scope,1,partRequest(Buffer.alloc(15))),e=>e.code==="ORIGINAL_BUSY");
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_parts").get().n,0);
+  f.raw.prepare("UPDATE media_original_uploads SET expires_at='2000-01-01' WHERE id=?").run(row.id);
+  await assert.rejects(()=>f.service.uploadOriginalPart(row.id,scope,1,partRequest(Buffer.alloc(15))),e=>e.code==="ORIGINAL_NOT_WRITABLE");
+ }finally{f.raw.close();}
+});
+test("provider receives only a signed exact-original source and repeated acceptance creates one job",async()=>{
+ const f=await fixture();try{
+  const row=await retained(f);const args={originalId:row.id,scope,assetId:"asset_"+"d".repeat(32),filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+  const first=await f.provider.submitOriginalToStream(args);assert.equal(first.replayed,false);
+  assert.equal(new URL(f.source()).pathname,`/api/internal/original-source/${row.id}`);assert.ok(new URL(f.source()).searchParams.get("sig"));
+  const replay=await f.provider.submitOriginalToStream(args);assert.equal(replay.replayed,true);assert.equal(replay.uid,first.uid);assert.equal(f.counts().providerCalls,1);
+  assert.equal(first.plan.publication,"private_review_required");
+  const other=await retained(f,{key:crypto.randomUUID()});
+  await assert.rejects(()=>f.provider.submitOriginalToStream({...args,originalId:other.id}),e=>e.code==="ORIGINAL_DELIVERY_CONFLICT");
+  assert.equal(f.counts().providerCalls,1);
+ }finally{f.raw.close();}
+});
+test("ambiguous provider or R2 creation never causes automatic duplicate creation",async()=>{
+ const f=await fixture();try{
+  const row=await retained(f);f.failProvider();
+  const args={originalId:row.id,scope,assetId:"asset_"+"d".repeat(32),filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+  await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_DELIVERY_UNCONFIRMED");
+  await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_DELIVERY_UNCONFIRMED");
+  assert.equal(f.counts().providerCalls,1);assert.equal(f.objects.size,1);assert.equal(f.raw.prepare("SELECT status FROM media_original_deliveries").get().status,"unconfirmed");
+  f.failCreate();const key=crypto.randomUUID();
+  await assert.rejects(()=>f.service.startOriginal(scope,input,key));await assert.rejects(()=>f.service.startOriginal(scope,input,key),e=>e.code==="ORIGINAL_PROVISIONING_UNCONFIRMED");
+  assert.equal(f.counts().creates,2);
+ }finally{f.raw.close();}
+});
+test("four provider plans preserve signed access, archive identity and North America plus early Asia priority",async()=>{
+ const f=await fixture();try{
+  const original={originalId:"original_"+crypto.randomUUID(),organizationId:"org_tngo",byteSize:12,checksumAlgorithm:"sha256_part_manifest_v1",checksum:"a".repeat(64)};
+  for(const provider of f.plans.VIDEO_PROVIDERS){
+    const plan=f.plans.planVideoDelivery(provider,original);assert.equal(plan.playback,"signed");assert.deepEqual(plan.regions,["north_america","asia_early","owner_selected"]);
+    assert.equal(plan.execution,provider==="cloudflare_stream"?"existing_connection":"configuration_required");
+  }
+  assert.throws(()=>f.plans.planVideoDelivery("mux",{...original,checksum:"provider-master"}),/VERIFIED_ORIGINAL_REQUIRED/);
+  assert.throws(()=>f.plans.planVideoDelivery("unknown",original),/VERIFIED_ORIGINAL_REQUIRED/);
+ }finally{f.raw.close();}
+});
+test("original API cannot bypass existing channel or course editor scope and uploader ownership",async()=>{
+ const f=await fixture();try{
+  const row=await retained(f);let denied=false,actor=scope.actor,role="brand_editor";
+  const access=await load("lib/server/media-original-access.ts",{getD1:()=>f.db,findOriginal:f.service.findOriginal,BrandStudioInputError:InputError,
+    apiError:(error,message,status)=>Response.json({error,message},{status}),
+    requireBrandStudio:async(request,options)=>{assert.equal(options.sameOrigin,request.method!=="GET");return denied?{response:new Response(null,{status:403})}:{principal:{actor,organizationId:scope.organizationId}};},
+    brandChannelAccessById:(principal,id,min)=>{assert.equal(min,"brand_editor");return role==="brand_editor"&&id===scope.id?{}:null;},
+    requireAcademyCourse:async()=>({response:new Response(null,{status:403})}),
+  });
+  const request=new Request("https://tngo.tv/api/studio/originals",{method:"POST"});
+  assert.equal((await access.existingOriginalAccess(request,row.id)).upload.id,row.id);
+  denied=true;assert.equal((await access.existingOriginalAccess(request,row.id)).response.status,403);
+  denied=false;role="brand_viewer";assert.equal((await access.existingOriginalAccess(request,row.id)).response.status,404);
+  role="brand_editor";actor="other@example.com";await assert.rejects(()=>access.existingOriginalAccess(request,row.id),e=>e.status===404);
+  assert.equal((await access.originalScopeAccess(request,"course","course")).response.status,403);
+ }finally{f.raw.close();}
+});
+test("signed original source verifies domain-separated signature, range, and archive identity before bytes",async()=>{
+ const f=await fixture();try{
+  const row=await retained(f);let signatureValid=false,served=0;
+  const route=await load("app/api/internal/original-source/[originalId]/route.ts",{getD1:()=>f.db,getMediaBucket:()=>f.bucket,
+    verifyStreamSourceSignature:async id=>{assert.equal(id,`original:${row.id}`);return signatureValid;},
+    apiError:(error,message,status)=>Response.json({error,message},{status}),
+    serveR2Range:async({expectedEtag,includeBody})=>{served++;assert.ok(expectedEtag);return new Response(includeBody?"fixture":null);},
+  });
+  const request=new Request("https://tngo.tv/api/internal/original-source/fixture?exp=1&sig=test");
+  const context={params:Promise.resolve({originalId:row.id})};
+  assert.equal((await route.GET(request,context)).status,401);assert.equal(served,0);
+  signatureValid=true;assert.equal((await route.GET(request,context)).status,200);assert.equal((await route.HEAD(request,context)).status,200);
+  [...f.objects.values()][0].etag="changed";assert.equal((await route.GET(request,context)).status,409);assert.equal(served,2);
+ }finally{f.raw.close();}
+});
+
+test("real Brand create handler requires retained original and creates private legacy-compatible processing state",async()=>{
+ const f=await fixture();try{
+  f.raw.exec(`INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)VALUES('channel_fixture','org_tngo','fixture','Fixture','manufacturer','verified','active');
+    INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by)VALUES('channel_fixture','org_tngo','active','terms_v1','owner@example.com','owner@example.com');`);
+  const route=await load("app/api/brand-studio/channels/[slug]/stream-uploads/route.ts",{
+    getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),...f.provider,...f.service,
+    BrandStudioInputError:InputError,brandStudioError:e=>Response.json({error:e.code,message:e.message},{status:e.status??500}),
+    requireBrandChannel:async()=>({principal:{actor:scope.actor,organizationId:scope.organizationId},channel:{id:scope.id,slug:"fixture",name:"Fixture",role:"owner"}}),
+    assertStreamProviderConfigured:()=>{},readBoundedJson:r=>r.json(),sha256Hex:digest,requestId:()=>crypto.randomUUID(),
+    apiError:(error,message,status)=>Response.json({error,message},{status}),channelAuditStatement:async()=>f.db.prepare("SELECT 1"),
+  });
+  const body={...input,byteSize:16,title:"Retained fixture",contentCategory:"product_overview",rightsOwner:"Fixture",rightsConfirmed:true,musicRightsStatus:"none",publicReleaseConfirmed:true,durationSeconds:60,orientation:"landscape"};
+  const key=crypto.randomUUID(),ctx={params:Promise.resolve({slug:"fixture"})};
+  const request=value=>new Request("https://tngo.tv/api/brand-studio/channels/fixture/stream-uploads",{method:"POST",headers:{"idempotency-key":key,"content-type":"application/json"},body:JSON.stringify(value)});
+  const rejected=await route.POST(request(body),ctx);assert.equal(rejected.status,409);assert.equal((await rejected.json()).error,"ORIGINAL_REQUIRED");assert.equal(f.counts().providerCalls,0);
+  const retainedRow=await retained(f);
+  const response=await route.POST(request({...body,originalId:retainedRow.id}),ctx);const payload=await response.json();
+  assert.equal(response.status,201,JSON.stringify(payload));assert.equal(payload.upload.transferComplete,true);assert.equal(payload.upload.status,"processing");
+  const saved=f.raw.prepare("SELECT inclusion_status,release_status,automatic_publish,automatic_syndication FROM official_channel_media").get();
+  assert.deepEqual({...saved},{inclusion_status:"included_private",release_status:"draft_only",automatic_publish:0,automatic_syndication:0});
+  assert.equal(f.raw.prepare("SELECT status FROM stream_direct_uploads").get().status,"processing");assert.equal(f.counts().providerCalls,1);
+  const replay=await route.POST(request({...body,originalId:retainedRow.id}),ctx);assert.equal(replay.status,200);assert.equal((await replay.json()).upload.id,payload.upload.id);assert.equal(f.counts().providerCalls,1);
+ }finally{f.raw.close();}
+});
+test("real Academy reservation binds independent original to exact course before the provider can copy it",async()=>{
+ const f=await fixture();try{
+  f.raw.exec(`INSERT INTO organization_memberships(id,organization_id,user_email,role,status)VALUES('academy_owner','org_tngo','owner@example.com','owner','active');
+    INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)VALUES('academy','org_tngo','academy','Academy','academy','verified','active');
+    INSERT INTO programmes(id,organization_id,channel_id,slug,title,classification,rights_confirmed,created_by)VALUES('course','org_tngo','academy','course','Course','education',1,'owner@example.com');
+    INSERT INTO academy_courses(programme_id,organization_id,academy_channel_id,create_idempotency_key,create_request_sha256,created_by,updated_by)VALUES('course','org_tngo','academy','fixture','${"a".repeat(64)}','owner@example.com','owner@example.com');`);
+  const media=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),...f.service,...f.provider,sha256Hex:digest,AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{}});
+  const body={...input,byteSize:16,purpose:"trailer",idempotencyKey:crypto.randomUUID(),rightsOwner:"Fixture",rightsConfirmed:true,musicRights:"none"};
+  await assert.rejects(()=>media.startAcademyMedia("course",scope.actor,"clerk:owner",1,body,"https://tngo.tv"),e=>e.code==="ORIGINAL_REQUIRED");
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_media_uploads").get().n,0);assert.equal(f.counts().providerCalls,0);
+  const original=await retained(f,{target:{...scope,kind:"course",id:"course"}});
+  const upload=await media.startAcademyMedia("course",scope.actor,"clerk:owner",1,{...body,originalId:original.id},"https://tngo.tv");
+  assert.equal(upload.processingFromOriginal,true);assert.equal(upload.uploadUrl,null);
+  const replay=await media.startAcademyMedia("course",scope.actor,"clerk:owner",1,{...body,originalId:original.id},"https://tngo.tv");
+  assert.equal(replay.id,upload.id);assert.equal(replay.processingFromOriginal,true);assert.equal(f.counts().providerCalls,1);
+  assert.equal(f.raw.prepare("SELECT status FROM academy_courses").get().status,"draft");
+ }finally{f.raw.close();}
+});
+test("owner inventory shows provider-only gaps without pretending Stream keys are original storage",async()=>{
+ const f=await fixture();try{
+  f.raw.exec(`INSERT INTO media_assets(id,organization_id,kind,status,archive_provider,storage_key,filename,mime_type,byte_size,created_by)
+    VALUES('asset_only','org_tngo','stream_source','ready','cloudflare_stream','stream-direct/unknown','old.mp4','video/mp4',16,'owner@example.com');`);
+  const inventory=await load("lib/server/media-original-inventory.ts",{getD1:()=>f.db,getMediaBucket:()=>f.bucket});
+  const first=await inventory.inspectOriginals("org_tngo","");assert.equal(first.items[0].retentionStatus,"provider_only_original_missing");assert.equal(first.checksumRecomputed,false);
+  const row=await retained(f);await f.provider.submitOriginalToStream({originalId:row.id,scope,assetId:"asset_only",filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"});
+  const next=await inventory.inspectOriginals("org_tngo","");assert.equal(next.items[0].retentionStatus,"verified_owned_original");
+  [...f.objects.values()][0].etag="changed";
+  assert.equal((await inventory.inspectOriginals("org_tngo","")).items[0].retentionStatus,"original_missing_or_changed");
+ }finally{f.raw.close();}
+});
+
+test("browser retention pipeline verifies bytes before success and resumes without uploading parts twice",async()=>{
+ const f=await fixture();try{
+  const client=await load("lib/client/original-upload-pipeline.ts",await load("lib/client/media-upload-pipeline.ts"));
+  const storageValues=new Map(),storage={getItem:key=>storageValues.get(key)??null,setItem:(key,value)=>storageValues.set(key,value),removeItem:key=>storageValues.delete(key)};
+  const file=new File(["browser original"],input.filename,{type:input.mimeType});let partCalls=0;
+  const fetcher=async(path,init)=>{
+    try{
+      if(path==="/api/studio/originals")return Response.json({upload:await f.service.startOriginal(scope,JSON.parse(init.body),init.headers["idempotency-key"])});
+      const match=path.match(/^\/api\/studio\/originals\/(original_[a-f0-9-]+)(?:\/parts\/(\d+))?$/);assert.ok(match);
+      if(match[2]){partCalls++;const bytes=await init.body.arrayBuffer();return Response.json(await f.service.uploadOriginalPart(match[1],scope,Number(match[2]),partRequest(bytes)));}
+      return Response.json({upload:await f.service.verifyOriginal(match[1],scope)});
+    }catch(e){return Response.json({error:e.code,message:e.message},{status:e.status??500});}
+  };
+  const result=await client.retainOriginal(file,{kind:"channel",id:scope.id},{fetcher,storage});
+  assert.equal(result.integrity.algorithm,"sha256_part_manifest_v1");assert.equal(partCalls,1);
+  const again=await client.retainOriginal(file,{kind:"channel",id:scope.id},{fetcher,storage});assert.equal(again.originalId,result.originalId);assert.equal(partCalls,1);
+  [...f.objects.values()][0].etag="replaced";
+  await assert.rejects(()=>client.retainOriginal(file,{kind:"channel",id:scope.id},{fetcher,storage}),/missing or changed/);
+ }finally{f.raw.close();}
+});
+test("browser retention cannot proceed on forged receipt, cancellation or expired session; expiry changes only its own retry key",async()=>{
+ const deps=await load("lib/client/media-upload-pipeline.ts");const client=await load("lib/client/original-upload-pipeline.ts",deps);
+ const file=new File(["fixture"],input.filename,{type:input.mimeType});const fingerprint=await deps.fileResumeFingerprint(file);
+ const row={id:"original_"+crypto.randomUUID(),status:"verified",filename:input.filename,byteSize:file.size,clientFingerprintSha256:fingerprint,partSize:8388608,totalParts:1,uploadedParts:[],verifiedAt:null,integrity:null};
+ const storageValues=new Map(),storage={getItem:key=>storageValues.get(key)??null,setItem:(key,value)=>storageValues.set(key,value),removeItem:key=>storageValues.delete(key)};
+ await assert.rejects(()=>client.retainOriginal(file,{kind:"channel",id:scope.id},{storage,fetcher:async()=>Response.json({upload:row})}),/receipt is incomplete/);
+ const controller=new AbortController();controller.abort();
+ await assert.rejects(()=>client.retainOriginal(file,{kind:"channel",id:scope.id},{signal:controller.signal,fetcher:()=>assert.fail("cancelled upload reached server")}),e=>e.name==="AbortError");
+ let opened=0;const keys=[];
+ const result=await client.retainOriginal(file,{kind:"channel",id:scope.id},{storage,fetcher:async(path,init)=>{
+  if(path==="/api/studio/originals"){opened++;keys.push(init.headers["idempotency-key"]);if(opened===1)return Response.json({error:"ORIGINAL_EXPIRED",message:"Expired"},{status:410});}
+  return Response.json({upload:{...row,verifiedAt:new Date().toISOString(),integrity:{algorithm:"sha256_part_manifest_v1",checksum:"c".repeat(64)}}});
+ }});
+ assert.equal(result.originalId,row.id);assert.equal(opened,2);assert.notEqual(keys[0],keys[1]);
+});
+test("concurrent requests with the same original key allocate at most one multipart upload",async()=>{
+ const f=await fixture();try{
+  const key=crypto.randomUUID();const results=await Promise.allSettled([f.service.startOriginal(scope,input,key),f.service.startOriginal(scope,input,key)]);
+  assert.equal(results.filter(r=>r.status==="fulfilled").length>=1,true);assert.equal(f.counts().creates,1);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_uploads").get().n,1);
+  const resumed=await f.service.startOriginal(scope,input,key);assert.equal(resumed.status,"uploading");
+ }finally{f.raw.close();}
+});
+
+test("Mux adapter plan preserves the exact retained input and signed policy without executing or exposing account identity",async()=>{
+ const f=await fixture();try{
+  const adapter=await load("lib/server/mux-ingest-plan.ts",f.plans);
+  const original={originalId:"original_"+crypto.randomUUID(),organizationId:"org_tngo",byteSize:16,checksumAlgorithm:"sha256_part_manifest_v1",checksum:"a".repeat(64)};
+  const asset="asset_"+"a".repeat(32);
+  const url=new URL(`https://tngo.tv/api/internal/original-source/${original.originalId}`);
+  url.searchParams.set("exp",String(Math.floor(Date.now()/1000)+3600));url.searchParams.set("sig","b".repeat(64));
+  const prepared=adapter.prepareMuxIngest(original,asset,url.toString());
+  assert.equal(prepared.executable,false);assert.deepEqual(prepared.body.playback_policies,["signed"]);assert.equal(prepared.body.inputs[0].url,url.toString());
+  assert.equal(prepared.url,"https://api.mux.com/video/v1/assets");assert.equal(JSON.parse(prepared.body.passthrough).originalId,original.originalId);
+  assert.equal(prepared.body.meta.external_id,asset);assert.ok(!JSON.stringify(prepared.body.meta).includes("owner@example.com"));
+  for(const bad of ["https://attacker.example/video.mp4",url.toString().replace(original.originalId,"original_"+crypto.randomUUID()),url.toString().replace(/exp=\d+/,"exp=1"),url.toString().replace(/sig=[a-f0-9]+/,"sig=forged")])
+    assert.throws(()=>adapter.prepareMuxIngest(original,asset,bad),/PRIVATE_ORIGINAL_SOURCE_REQUIRED/);
+  assert.equal(f.counts().providerCalls,0);
+ }finally{f.raw.close();}
+});

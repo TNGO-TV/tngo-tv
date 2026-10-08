@@ -1,9 +1,11 @@
+import { requireOriginalReceipt } from "./media-originals";
+import { submitOriginalToStream } from "./video-provider-adapters";
 import { findScreening, recoverAcademyScreenings } from "./academy-moderation";
 import { consumeAcademyLimit } from "./academy-upload-limits";
 import { getD1 } from "../../db";
 import { MEDIA_UPLOAD_MAX_BYTES, isAcceptedVideo, safeFilename } from "../domain/media-intake";
 import { sha256Hex } from "./crypto";
-import { assertStreamProviderConfigured, findExistingStreamVideo, createDirectStreamUpload, getStreamVideo, createStreamPlaybackToken, streamSignedHlsUrl } from "./cloudflare-stream";
+import { assertStreamProviderConfigured, findExistingStreamVideo, getStreamVideo, createStreamPlaybackToken, streamSignedHlsUrl } from "./cloudflare-stream";
 import { AcademyStudioInputError } from "./academy-studio";
 
 export type AcademyMedia = {
@@ -23,7 +25,7 @@ export function academyMediaView(row: AcademyMedia, includeUploadUrl = false) {
 export async function findAcademyMedia(courseId: string, uploadId: string) {
   return getD1().prepare("SELECT * FROM academy_media_uploads WHERE organization_id='org_tngo' AND course_id=? AND id=? LIMIT 1").bind(courseId, uploadId).first<AcademyMedia>();
 }
-export async function startAcademyMedia(courseId: string, actor: string, accountUserId: string, courseVersion: number, input: Record<string, unknown>) {
+export async function startAcademyMedia(courseId: string, actor: string, accountUserId: string, courseVersion: number, input: Record<string, unknown>, sourceOrigin = "") {
   const purpose = input.purpose;
   const lessonId = purpose === "lesson" && typeof input.lessonId === "string" ? input.lessonId : null;
   const filename = safeFilename(typeof input.filename === "string" ? input.filename : "");
@@ -38,18 +40,21 @@ export async function startAcademyMedia(courseId: string, actor: string, account
     || !["none", "owned", "licensed"].includes(String(input.musicRights))) {
     fail("ACADEMY_MEDIA_INPUT_INVALID", "Choose a video destination, valid file and confirmed video/music rights.", 400);
   }
-  const hash = await sha256Hex(JSON.stringify({ courseId, lessonId, purpose, filename, mimeType, bytes, rightsOwner, musicRights: input.musicRights }));
+  const hash = await sha256Hex(JSON.stringify({ originalId:input.originalId, courseId, lessonId, purpose, filename, mimeType, bytes, rightsOwner, musicRights: input.musicRights }));
   const db = getD1();
   const prior = await db.prepare("SELECT * FROM academy_media_uploads WHERE organization_id='org_tngo' AND account_user_id=? AND idempotency_key=? LIMIT 1").bind(accountUserId, key).first<AcademyMedia>();
   if (prior) {
     if (prior.request_sha256 !== hash) fail("ACADEMY_MEDIA_REQUEST_CONFLICT", "This upload request belongs to different file details.");
-    return academyMediaView(prior, true);
+    const retained = await db.prepare("SELECT original_id FROM media_original_deliveries WHERE asset_id=? AND organization_id='org_tngo' AND provider='cloudflare_stream' AND status='accepted'").bind(prior.asset_id).first();
+    return {...academyMediaView(prior, true), ...(retained ? {processingFromOriginal:true}: {})};
   }
   if (lessonId && !await db.prepare("SELECT 1 FROM academy_lessons WHERE organization_id='org_tngo' AND course_id=? AND episode_id=? AND lesson_type='video' AND status IN ('draft','ready')").bind(courseId, lessonId).first()) fail("ACADEMY_MEDIA_LESSON_INVALID", "Choose a video lesson in this draft course.", 404);
   try { assertStreamProviderConfigured(); }
   catch { fail("ACADEMY_STREAM_NOT_CONFIGURED", "The Stream upload connection is not configured for this environment.", 503); }
+  const original = await requireOriginalReceipt(input.originalId,{organizationId:"org_tngo",kind:"course",id:courseId,actor},
+    {filename,byteSize:bytes,fingerprint:typeof input.clientFingerprintSha256==="string"?input.clientFingerprintSha256:undefined});
   const id = `academy_upload_${crypto.randomUUID()}`;
-  const asset = `asset_${crypto.randomUUID()}`;
+  const asset = `asset_${await sha256Hex(JSON.stringify({organizationId:"org_tngo",accountUserId,key}))}`;
   const now = new Date().toISOString();
   const expiry = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
   try { await db.batch([
@@ -64,7 +69,8 @@ export async function startAcademyMedia(courseId: string, actor: string, account
   // Reservation precedes the provider call. An ambiguous provider failure leaves
   // provisioning for owner investigation; never retry creation automatically.
   let direct;
-  try { direct = await createDirectStreamUpload({ assetId: asset, filename, mimeType, byteSize: bytes, expiresAt: expiry }); }
+  try { direct = await submitOriginalToStream({originalId:original.original_id,scope:{organizationId:"org_tngo",kind:"course",id:courseId,actor},
+    assetId:asset,filename,byteSize:bytes,sourceOrigin}); }
   catch (reason) {
     const rawCode=reason instanceof Error ? reason.message : "";
     const providerCode=/^STREAM_DIRECT_(?:INVALID_(?:ASSET|LOCATION|LENGTH|DURATION|EXPIRY)|REQUEST_FAILED|[0-9]+)$/.test(rawCode) ? rawCode : "STREAM_DIRECT_REQUEST_FAILED";
@@ -73,12 +79,12 @@ export async function startAcademyMedia(courseId: string, actor: string, account
     fail("ACADEMY_STREAM_RESERVATION_UNCONFIRMED", `The video provider did not confirm an upload address (${providerCode}). Your reservation is saved; check its connection before starting another transfer.`, 503);
   }
   await db.batch([
-    db.prepare("UPDATE academy_media_uploads SET provider_asset_id=?,upload_url=?,status='uploading',updated_at=?,version=version+1 WHERE id=? AND status='provisioning'").bind(direct.uid,direct.uploadUrl,now,id),
+    db.prepare("UPDATE academy_media_uploads SET provider_asset_id=?,upload_url=?,status='uploading',updated_at=?,version=version+1 WHERE id=? AND status='provisioning'").bind(direct.uid,null,now,id),
     db.prepare("UPDATE media_assets SET provider_asset_id=?,status='uploading',updated_at=? WHERE id=? AND organization_id='org_tngo'").bind(direct.uid,now,asset),
   ]);
   const row = await findAcademyMedia(courseId,id);
   if (!row) fail("ACADEMY_MEDIA_UNAVAILABLE", "The upload could not be read.", 503);
-  return academyMediaView(row,true);
+  return {...academyMediaView(row,true), processingFromOriginal:true};
 }
 
 /** Owner-only caller: inspect an unresolved reservation without creating or changing media. */

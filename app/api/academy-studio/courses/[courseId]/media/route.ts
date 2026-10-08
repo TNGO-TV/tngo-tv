@@ -25,6 +25,6 @@ export async function POST(request: Request, context: Context) {
     await consumeAcademyLimit(`reserve:${auth.principal.accountUserId}`,30,600);
     const input = await readAcademyStudioJson<Record<string,unknown>>(request);
     if (Number(input.expectedCourseVersion) !== auth.course.version) return apiError("ACADEMY_COURSE_VERSION_CONFLICT","Refresh the course before uploading.",409);
-    return Response.json({ upload: await startAcademyMedia(courseId,auth.principal.actor,auth.principal.accountUserId,auth.course.version,input) }, { status:201, headers:{ "cache-control":"private, no-store" } });
+    return Response.json({ upload: await startAcademyMedia(courseId,auth.principal.actor,auth.principal.accountUserId,auth.course.version,input,new URL(request.url).origin) }, { status:201, headers:{ "cache-control":"private, no-store" } });
   } catch (reason) { return academyStudioError(reason); }
 }

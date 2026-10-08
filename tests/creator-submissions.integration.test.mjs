@@ -212,13 +212,13 @@ test('actual creator member uploads private media, creates a draft and completes
   const uploadRoute=await load('app/api/brand-studio/channels/[slug]/stream-uploads/route.ts',{
     ...f.deps,...await load('lib/domain/media-intake.ts'),
     assertStreamProviderConfigured(){},
-    async createDirectStreamUpload(){provisioned++;return {uid,uploadUrl:'https://upload.fixture.invalid/private',expiresAt:'2099-01-01T00:00:00.000Z'};},
-    async deleteStreamVideo(){throw Error('Unexpected provider cleanup in creator acceptance');},
+    async requireOriginalReceipt(id,scope){assert.equal(id,'original_fixture');assert.equal(scope.id,f.channel.id);assert.equal(scope.actor,'brand_admin@fixture.test');return {original_id:id,checksum:'a'.repeat(64),checksum_algorithm:'sha256_part_manifest_v1'};},
+    async submitOriginalToStream({assetId,originalId}){assert.equal(originalId,'original_fixture');provisioned++;return {uid,assetId};},
   });
   const uploadRequest=role=>new Request(`https://fixture.test/api/brand-studio/channels/${f.channel.slug}/stream-uploads`,{
     method:'POST',headers:{origin:'https://fixture.test','content-type':'application/json','idempotency-key':'creator-acceptance-upload-1',
       'oai-authenticated-user-email':`${role}@fixture.test`,'oai-authenticated-user-id':`account_${role}`},
-    body:JSON.stringify({channelId:f.channel.id,title:'Creator original film',synopsis:'A private creator submission.',
+    body:JSON.stringify({originalId:'original_fixture',channelId:f.channel.id,title:'Creator original film',synopsis:'A private creator submission.',
       contentCategory:'behind_the_scenes',rightsOwner:'Creator account',rightsConfirmed:true,publicReleaseConfirmed:true,
       musicRightsStatus:'owned',filename:'creator-original.mp4',mimeType:'video/mp4',byteSize:1024,
       durationSeconds:20,width:1920,height:1080,orientation:'landscape',clientFingerprintSha256:'a'.repeat(64)}),

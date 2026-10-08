@@ -24,10 +24,10 @@ async function fixture() {
   const db={prepare:(sql)=>new Statement(sql),async batch(statements){raw.exec("BEGIN");try{const result=[];for(const statement of statements)result.push(await statement.run());raw.exec("COMMIT");return result;}catch(error){raw.exec("ROLLBACK");throw error;}}};
   let calls=0;let providerVideo={};let tokenCalls=0;
   class InputError extends Error{constructor(code,message,status){super(message);this.code=code;this.status=status;}}
-  const provider={assertStreamProviderConfigured:()=>{},createDirectStreamUpload:async({assetId})=>{calls++;providerVideo={uid:"a".repeat(32),meta:{tngoAssetId:assetId},requireSignedURLs:true,readyToStream:true,status:{state:"ready"}};return {uid:"a".repeat(32),uploadUrl:"https://upload.videodelivery.net/fixture"};},getStreamVideo:async()=>providerVideo,createStreamPlaybackToken:async()=>{tokenCalls++;return "fixture.token.signature";},streamSignedHlsUrl:()=>"https://customer-fixture.cloudflarestream.com/fixture/manifest/video.m3u8"};
+  const provider={assertStreamProviderConfigured:()=>{},submitOriginalToStream:async({assetId})=>{calls++;providerVideo={uid:"a".repeat(32),meta:{tngoAssetId:assetId},requireSignedURLs:true,readyToStream:true,status:{state:"ready"}};return {uid:"a".repeat(32),uploadUrl:"https://upload.videodelivery.net/fixture"};},getStreamVideo:async()=>providerVideo,createStreamPlaybackToken:async()=>{tokenCalls++;return "fixture.token.signature";},streamSignedHlsUrl:()=>"https://customer-fixture.cloudflarestream.com/fixture/manifest/video.m3u8"};
   const moderation=await load("lib/server/academy-moderation.ts",{getD1:()=>db,...provider,AcademyStudioInputError:InputError});
   const limits=await load("lib/server/academy-upload-limits.ts",{getD1:()=>db,AcademyStudioInputError:InputError});
-  const service=await load("lib/server/academy-media.ts",{...moderation,...limits,getD1:()=>db,...await load("lib/domain/media-intake.ts"),...provider,sha256Hex:async(value)=>createHash("sha256").update(value).digest("hex"),AcademyStudioInputError:InputError});
+  const service=await load("lib/server/academy-media.ts",{requireOriginalReceipt:async()=>({original_id:"original_fixture"}),...moderation,...limits,getD1:()=>db,...await load("lib/domain/media-intake.ts"),...provider,sha256Hex:async(value)=>createHash("sha256").update(value).digest("hex"),AcademyStudioInputError:InputError});
   const playbackProvider=await load("lib/server/recorded-video-playback.ts",provider);
   const playback=await load("lib/server/academy-playback.ts",{getD1:()=>db,...playbackProvider,apiError:(error,message,status)=>Response.json({error,message},{status})});
   return {raw,db,service,playback,moderation,limits,calls:()=>calls,tokens:()=>tokenCalls,changeVideo:(values)=>{providerVideo={...providerVideo,...values};}};
@@ -36,7 +36,7 @@ const input={purpose:"trailer",filename:"trailer.mp4",mimeType:"video/mp4",byteS
 test("private media reservation is idempotent, quarantined, owner-reviewed and attached with version checks",async()=>{
   const f=await fixture();try{
     const upload=await f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,input);
-    assert.equal(upload.status,"uploading");assert.ok(upload.uploadUrl);
+    assert.equal(upload.status,"uploading");assert.equal(upload.uploadUrl,null);assert.equal(upload.processingFromOriginal,true);
     assert.equal((await f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,input)).id,upload.id);assert.equal(f.calls(),1);
     await assert.rejects(()=>f.service.startAcademyMedia("course","owner@example.com","clerk:user_owner",1,{...input,byteSize:2048}),/different file details/);
     assert.equal(f.raw.prepare("SELECT count(*) AS n FROM official_channel_media").get().n,0);
@@ -116,7 +116,7 @@ test("signed playback requires approved matching media and verified provider pri
 test("missing Stream configuration returns an actionable unavailable response before reservation",async()=>{
  const f=await fixture();try {
   class InputError extends Error {constructor(code,message,status){super(message);this.code=code;this.status=status;}}
-  const service=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),sha256Hex:async()=>"a".repeat(64),AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{throw new Error("STREAM_PROVIDER_NOT_CONFIGURED");}});
+  const service=await load("lib/server/academy-media.ts",{requireOriginalReceipt:async()=>({original_id:"original_fixture"}),getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),sha256Hex:async()=>"a".repeat(64),AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{throw new Error("STREAM_PROVIDER_NOT_CONFIGURED");}});
   await assert.rejects(()=>service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input),error=>error.status===503&&error.code==='ACADEMY_STREAM_NOT_CONFIGURED');
   assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_media_uploads").get().n,0);
  }finally{f.raw.close();}
@@ -125,7 +125,7 @@ test("missing Stream configuration returns an actionable unavailable response be
 test("ambiguous provider reservation failure is actionable and cannot create duplicate provider jobs",async()=>{
  const f=await fixture();try {
   let calls=0;class InputError extends Error {constructor(code,message,status){super(message);this.code=code;this.status=status;}}
-  const service=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),sha256Hex:async()=>"a".repeat(64),AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{},createDirectStreamUpload:async()=>{calls++;throw new Error("provider unavailable");}});
+  const service=await load("lib/server/academy-media.ts",{requireOriginalReceipt:async()=>({original_id:"original_fixture"}),getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),sha256Hex:async()=>"a".repeat(64),AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{},submitOriginalToStream:async()=>{calls++;throw new Error("provider unavailable");}});
   await assert.rejects(()=>service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input),e=>e.status===503&&e.code==='ACADEMY_STREAM_RESERVATION_UNCONFIRMED');
   const replay=await service.startAcademyMedia("course","owner@example.com","clerk:owner",1,input);
   const audit=f.raw.prepare("SELECT payload_json FROM audit_events WHERE action='academy.upload_connection_failed'").get();assert.deepEqual(JSON.parse(audit.payload_json),{assetId:f.raw.prepare('SELECT asset_id FROM academy_media_uploads').get().asset_id,mediaVersion:1,providerCode:'STREAM_DIRECT_REQUEST_FAILED'});assert.equal(JSON.stringify(audit).includes('provider unavailable'),false);assert.equal(replay.status,'provisioning');assert.equal(replay.uploadUrl,undefined);assert.equal(calls,1);assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_media_uploads").get().n,1);
@@ -138,12 +138,12 @@ test("reservation inspection reads exact media only, redacts failures, never res
  const service=await load('lib/server/academy-media.ts', {getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async id=>{calls++;assert.equal(id,row.asset_id);return {uid:'provider',requireSignedURLs:true,meta:{tngoAssetId:id}};}});
  const result=await service.inspectAcademyReservation(row);
  assert.equal(result.state,'found');assert.equal(result.mediaVersion,3);assert.equal(result.providerReference,'provider');assert.equal(row.status,'provisioning');assert.equal(calls,1);
- const missing=await load('lib/server/academy-media.ts',{getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>null});assert.equal((await missing.inspectAcademyReservation(row)).state,'not_found');
+ const missing=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>null});assert.equal((await missing.inspectAcademyReservation(row)).state,'not_found');
  for(const [message,code] of [['STREAM_LIST_10000','STREAM_LIST_10000'],['private provider body with token','STREAM_INSPECTION_FAILED']]) {
-  const unavailable=await load('lib/server/academy-media.ts',{getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>{throw new Error(message)}});
+  const unavailable=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>{throw new Error(message)}});
   const result=await unavailable.inspectAcademyReservation(row);assert.equal(result.code,code);assert.equal(result.state,'unavailable');assert.equal(JSON.stringify(result).includes('private provider body'),false);
  }
- const insecure=await load('lib/server/academy-media.ts',{getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>({uid:'provider',requireSignedURLs:false})});assert.equal((await insecure.inspectAcademyReservation(row)).state,'needs_review');
+ const insecure=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})})}),findExistingStreamVideo:async()=>({uid:'provider',requireSignedURLs:false})});assert.equal((await insecure.inspectAcademyReservation(row)).state,'needs_review');
 });
 
 test("reservation inspection denies non-owners before making a provider call",async()=>{
@@ -162,18 +162,18 @@ test('original inventory uses HEAD only and separates absence, size mismatch and
 });
 
 test('recovery refuses unfinished provider uploads without database mutation',async()=>{
- const service=await load('lib/server/academy-media.ts',{AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>{assert.fail('unfinished upload mutated database')}});
+ const service=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>{assert.fail('unfinished upload mutated database')}});
  await assert.rejects(()=>service.reconcileAcademyReservation({id:'upload',asset_id:'asset',status:'failed',version:2},2),/ACADEMY_RECOVERY_NOT_PROCESSED/);
 });
 
 test('only a matching ready private video is recovered into quarantine with the same reservation',async()=>{
  const f=await fixture();try{
-  const starter=await load('lib/server/academy-media.ts',{getD1:()=>f.db,...await load('lib/domain/media-intake.ts'),sha256Hex:async()=> 'a'.repeat(64),AcademyStudioInputError:class extends Error{},assertStreamProviderConfigured:()=>{},createDirectStreamUpload:async()=>{throw Error('lost response')}});
+  const starter=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),getD1:()=>f.db,...await load('lib/domain/media-intake.ts'),sha256Hex:async()=> 'a'.repeat(64),AcademyStudioInputError:class extends Error{},assertStreamProviderConfigured:()=>{},submitOriginalToStream:async()=>{throw Error('lost response')}});
   await assert.rejects(()=>starter.startAcademyMedia('course','owner@example.com','clerk:owner',1,input));
   const upload=await starter.startAcademyMedia('course','owner@example.com','clerk:owner',1,input);
   f.raw.prepare("UPDATE academy_media_uploads SET status='failed' WHERE id=?").run(upload.id);
   const row=await f.service.findAcademyMedia('course',upload.id);
-  const service=await load('lib/server/academy-media.ts',{getD1:()=>f.db,AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:row.asset_id},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:true,status:{state:'ready'}})});
+  const service=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),getD1:()=>f.db,AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:row.asset_id},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:true,status:{state:'ready'}})});
   await service.reconcileAcademyReservation(row,row.version);
   const current=await f.service.findAcademyMedia('course',upload.id);assert.equal(current.status,'quarantined');assert.equal(current.reviewed_by,null);assert.equal(current.id,upload.id);assert.equal(f.calls(),0);assert.equal(f.raw.prepare('SELECT COUNT(*) n FROM academy_media_uploads').get().n,1);
  }finally{f.raw.close()}
