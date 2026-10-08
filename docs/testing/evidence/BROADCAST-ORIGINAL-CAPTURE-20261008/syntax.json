@@ -1,0 +1,7 @@
+{
+  "pythonAstParse": "pass",
+  "files": [
+    "scripts/capture-broadcast-original.py",
+    "tests/support/broadcast-original-capture.py"
+  ]
+}
