@@ -1,0 +1,57 @@
+{
+  "createdAt": "2026-10-08T10:22:07.787697+00:00",
+  "scope": "Isolated actual routes, migrated SQLite and React browser on VPS; synthetic session ingress, no live publishing or provider writes.",
+  "focusedTests": {
+    "pass": 85,
+    "fail": 0,
+    "skip": 0
+  },
+  "browserJourneys": {
+    "pass": 8,
+    "widths": [
+      390,
+      1440
+    ]
+  },
+  "independentReview": "../corrected/verification.json",
+  "corrections": [
+    "Current owner membership enforced in the same write transaction for create/update/delete; revoked, downgraded or deleted memberships produce no state/audit/outbox writes.",
+    "Form controls disabled while save is pending, preventing late save responses from discarding newly selected artwork.",
+    "Prior workflow activation fixture now supplies required explicit review; invalid JSON and audit/event race regressions retained."
+  ],
+  "files": [
+    {
+      "path": "app/api/studio/partner-messages/route.ts",
+      "sha256": "31c0a8c646ad6ef6c9bdd8837cf787ae2e20ad7ef6a75d25742707e11daa3db1"
+    },
+    {
+      "path": "app/api/studio/partner-messages/[messageId]/route.ts",
+      "sha256": "55ec8703835647533765c11c1e3a270b1e36d9ffc13d18c26b0220539936158e"
+    },
+    {
+      "path": "app/studio/partners/page.tsx",
+      "sha256": "51dfd7fb7e299733fddee08b87054aa7adf050f3e3f937ecaf4e22d928d5399f"
+    },
+    {
+      "path": "app/studio/partners/partners.css",
+      "sha256": "697d0f0ce3a95e16740df5d35ff35eb9f2f54252c397efba97b715faccbb35c8"
+    },
+    {
+      "path": "tests/partner-publication-authority.test.mjs",
+      "sha256": "08c1945da32d74e7cb842ef501d0fb56023f06f068d46cc8ef6ab1b31c05ab27"
+    },
+    {
+      "path": "tests/helpers/studios-fixture.mjs",
+      "sha256": "71829d9c7be0134f1f5bfb79559f6490d2371d03023f72523743edeb8c484c49"
+    },
+    {
+      "path": "tests/studio-workflows.integration.test.mjs",
+      "sha256": "34810ba5ae1a9f657edd62a4ffefb82cfb06d1dd0ab11c77192634eb2beedbfb"
+    },
+    {
+      "path": "scripts/acceptance/partner-review-browser.mjs",
+      "sha256": "270de8ac4f4dc6e4f0566b2050444b2599f3a484b78eda842f7e94dbd8b10a7b"
+    }
+  ],
+  "completeTask13": false
+}

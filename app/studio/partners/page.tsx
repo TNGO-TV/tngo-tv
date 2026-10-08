@@ -353,6 +353,7 @@ export default function PartnerMessagesStudio() {
 
         <section className="partnerStudioWorkspace">
           <form className="partnerStudioPanel partnerMessageForm" onSubmit={saveMessage}>
+            <fieldset className="partnerDraftFields" disabled={working}>
             <div className="partnerStudioPanelHead">
               <div><p>STRUCTURED MESSAGE</p><h2>{editingId ? "Edit placement" : "Create placement"}</h2></div>
               <span>{editingId ? `Version ${form.version}` : "Draft first"}</span>
@@ -395,6 +396,7 @@ export default function PartnerMessagesStudio() {
               <span>I have reviewed this exact copy, artwork, destination and disclosure, and confirm the rights to publish it.</span>
             </label>}
             <button className="partnerSave" type="submit" disabled={working || ((form.status === "active" || form.status === "scheduled") && !publicationConfirmed)}>{working ? "Saving…" : editingId ? "Save audited change" : "Create controlled message"}</button>
+            </fieldset>
           </form>
 
           <div className="partnerStudioSide">

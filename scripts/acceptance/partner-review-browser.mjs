@@ -11,12 +11,13 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.TN
 const checks=[];
 try{for(const width of [390,1440]){
  const f=await studiosFixture(),context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];
- page.on("pageerror",error=>errors.push(error.message));let failSave=false;
+ page.on("pageerror",error=>errors.push(error.message));let failSave=false,holdSave=false,releasePending;
  await context.route("**/*",async route=>{
   const req=route.request(),url=new URL(req.url());
   if(url.origin!=="http://127.0.0.1:5198")return route.abort();
   if(url.pathname.startsWith("/api/studio/partner-messages")){
    if(failSave&&req.method()==="PATCH"){failSave=false;return route.fulfill({status:503,contentType:"application/json",body:'{"message":"Temporary fixture failure."}'});}
+   if(holdSave&&req.method()==="PATCH"){holdSave=false;await new Promise(resolve=>{releasePending=resolve;});}
    const body=req.postData(),request=new Request(req.url(),{method:req.method(),headers:req.headers(),...(body?{body}:{})});
    const id=url.pathname.split("/")[4],handler=id?f.routes.partner:f.routes.partners;
    const response=await handler[req.method()](request,{params:Promise.resolve({messageId:id})});
@@ -54,6 +55,13 @@ try{for(const width of [390,1440]){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:resolve(evidence,"review-"+width+".png"),fullPage:true});
   checks.push({width,name:"Transient save failure keeps exact reviewed draft and retries; keyboard/mobile layout remains usable",passed:true});
+  await page.getByLabel("Headline",{exact:true}).fill("Pending reviewed save "+width);await consent.check();holdSave=true;
+  await save.click();await page.waitForFunction(()=>document.querySelector('input[type="file"]').matches(':disabled'));
+  assert.equal(await page.locator('input[type="file"]').isDisabled(),true);
+  assert.equal(await page.getByLabel("Headline",{exact:true}).isDisabled(),true);
+  releasePending();await page.getByRole("status").waitFor();
+  assert.equal(await page.locator('input[type="file"]').isEnabled(),true);
+  checks.push({width,name:"All draft controls are disabled during a pending save so a late reply cannot erase a newer artwork selection",passed:true});
   assert.deepEqual(errors,[]);
  }finally{await context.close();f.close();}
 }}finally{await browser.close();}

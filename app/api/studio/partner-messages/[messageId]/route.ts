@@ -127,6 +127,11 @@ export async function PATCH(request: Request, context: RouteContext) {
           presentation_theme = ?, status = ?, starts_at = ?, ends_at = ?,
           version = ?, updated_by = ?, updated_at = ?, archived_at = ?
         WHERE id = ? AND organization_id = ? AND version = ? AND status != 'deleted'
+          AND EXISTS (
+            SELECT 1 FROM organization_memberships om
+            WHERE om.organization_id = partner_messages.organization_id AND om.user_email = ?
+              AND om.status = 'active' AND om.role IN ('owner', 'platform_owner')
+          )
       `)
       .bind(
         input.internalName,
@@ -152,6 +157,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         messageId,
         auth.organizationId,
         expectedVersion,
+        auth.actor,
       ),
     db
       .prepare(`
@@ -211,6 +217,8 @@ export async function PATCH(request: Request, context: RouteContext) {
       ),
   ]);
   if (Number(results[0].meta.changes ?? 0) !== 1) {
+    const currentAuth = await requireStudioOwner(request);
+    if (currentAuth.response) return currentAuth.response;
     return apiError(
       "VERSION_CONFLICT",
       "This partner message changed in another session. Reload before saving again.",
@@ -261,6 +269,11 @@ export async function DELETE(request: Request, context: RouteContext) {
         UPDATE partner_messages SET
           status = 'deleted', version = ?, updated_by = ?, updated_at = ?, deleted_at = ?
         WHERE id = ? AND organization_id = ? AND version = ? AND status != 'deleted'
+          AND EXISTS (
+            SELECT 1 FROM organization_memberships om
+            WHERE om.organization_id = partner_messages.organization_id AND om.user_email = ?
+              AND om.status = 'active' AND om.role IN ('owner', 'platform_owner')
+          )
       `)
       .bind(
         nextVersion,
@@ -270,6 +283,7 @@ export async function DELETE(request: Request, context: RouteContext) {
         messageId,
         auth.organizationId,
         expectedVersion,
+        auth.actor,
       ),
     db
       .prepare(`
@@ -320,6 +334,8 @@ export async function DELETE(request: Request, context: RouteContext) {
       ),
   ]);
   if (Number(results[0].meta.changes ?? 0) !== 1) {
+    const currentAuth = await requireStudioOwner(request);
+    if (currentAuth.response) return currentAuth.response;
     return apiError(
       "VERSION_CONFLICT",
       "This partner message changed or was already deleted. Reload before trying again.",

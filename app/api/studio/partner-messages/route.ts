@@ -112,7 +112,12 @@ export async function POST(request: Request) {
            presentation_theme, status, starts_at, ends_at,
            create_idempotency_key, create_request_sha256, version,
            created_by, updated_by, created_at, updated_at, archived_at, deleted_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, NULL)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, NULL
+        WHERE EXISTS (
+          SELECT 1 FROM organization_memberships
+          WHERE organization_id = ? AND user_email = ?
+            AND status = 'active' AND role IN ('owner', 'platform_owner')
+        )
       `)
       .bind(
         id,
@@ -139,6 +144,8 @@ export async function POST(request: Request) {
         auth.actor,
         now,
         now,
+        auth.organizationId,
+        auth.actor,
       ),
     db
       .prepare(`
@@ -201,6 +208,8 @@ export async function POST(request: Request) {
     .bind(auth.organizationId, auth.actor, idempotencyKey)
     .first<{ id: string; requestSha256: string }>();
   if (!winner) {
+    const currentAuth = await requireStudioOwner(request);
+    if (currentAuth.response) return currentAuth.response;
     return apiError("PARTNER_MESSAGE_CREATE_FAILED", "The partner message could not be recorded.", 500);
   }
   if (winner.requestSha256 !== requestSha256) {
