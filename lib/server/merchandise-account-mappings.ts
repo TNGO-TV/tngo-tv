@@ -128,6 +128,20 @@ export function createMerchandiseAccountMappings({db}:{db:Database}){
   async capture(accountUserId:string){const before=await customerState(accountUserId);if(before.current?.status!=="active")fail("MERCHANDISE_MAPPING_REQUIRED");
    return {approvedAccount:structuredClone(before.current.approvedAccount),guardStatement:guard(accountUserId,before.snapshot)};
   },
+  /** Private owner composition; target customer is never impersonated. Keep these
+   * guards in each effect's atomic batch and assertCurrent around external calls. */
+  async captureForOwner(accountUserId:string){
+   const actor=await owner(),before=await state(accountUserId);unchanged(actor);
+   const guardStatements=[guard(accountUserId,before.snapshot),db.prepare("SELECT CASE WHEN "+OWNER+" THEN 1 ELSE json_extract('owner revoked','$') END").bind(actor.email)];
+   async function assertCurrent(){
+    unchanged(actor);
+    try{await db.batch(guardStatements);}catch{fail("MERCHANDISE_MAPPING_CHANGED");}
+    unchanged(actor);await owner();unchanged(actor);
+   }
+   await assertCurrent();
+   if(before.current?.status!=="active")fail("MERCHANDISE_MAPPING_REQUIRED");
+   return {approvedAccount:structuredClone(before.current.approvedAccount),actor:Object.freeze({...actor}),guardStatements,assertCurrent};
+  },
   async inspect(accountUserId:string){const actor=await owner(),result=await state(accountUserId);unchanged(actor);
    try{await db.batch([guard(accountUserId,result.snapshot),db.prepare(`SELECT CASE WHEN ${OWNER} THEN 1 ELSE json_extract('owner revoked','$') END`).bind(actor.email)]);}catch{fail("MERCHANDISE_MAPPING_CHANGED");}
    await owner();unchanged(actor);return result.current;
