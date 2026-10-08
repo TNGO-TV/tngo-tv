@@ -1,0 +1,9 @@
+{
+  "reviewedIntegration": "3b959277b99328ccf20b148446970da9178f2c61",
+  "tests": 13,
+  "pass": 10,
+  "fail": 3,
+  "addedRegression": "Legacy refresh initial no-journal read then journal begin during independent accounting read incorrectly commits paid transition",
+  "expected": "Atomic noPaymentGuard in final legacy transition rejects new journal",
+  "sourceChanges": "Additive test only; no service modification"
+}
