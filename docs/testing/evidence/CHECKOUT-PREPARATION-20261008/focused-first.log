@@ -1,0 +1,1474 @@
+TAP version 13
+# (node:1675962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: public merchandise uses exact reviewed channel and Odoo publication mapping with a strict DTO
+ok 1 - public merchandise uses exact reviewed channel and Odoo publication mapping with a strict DTO
+  ---
+  duration_ms: 373.72633
+  type: 'test'
+  ...
+# Subtest: actual customer merchandise HTTP rejects anonymous, foreign-origin, oversized, client identity and switched-account requests
+ok 2 - actual customer merchandise HTTP rejects anonymous, foreign-origin, oversized, client identity and switched-account requests
+  ---
+  duration_ms: 823.278349
+  type: 'test'
+  ...
+# (node:1675963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: exact-account cart uses only trusted catalog values, CAS and stale-tab scope
+ok 3 - exact-account cart uses only trusted catalog values, CAS and stale-tab scope
+  ---
+  duration_ms: 1047.892202
+  type: 'test'
+  ...
+# Subtest: native quote, explicit test checkout, invoice payment, refund and fulfilment stay scoped
+ok 4 - native quote, explicit test checkout, invoice payment, refund and fulfilment stay scoped
+  ---
+  duration_ms: 611.435647
+  type: 'test'
+  ...
+# Subtest: lost native create is lookup-only on exact retry and never creates a duplicate order
+ok 5 - lost native create is lookup-only on exact retry and never creates a duplicate order
+  ---
+  duration_ms: 439.300465
+  type: 'test'
+  ...
+# Subtest: concurrent prepares and changed idempotency payload cannot reserve multiple native orders
+ok 6 - concurrent prepares and changed idempotency payload cannot reserve multiple native orders
+  ---
+  duration_ms: 607.663224
+  type: 'test'
+  ...
+# Subtest: inactive runtime preserves cart but never claims native order or payment
+ok 7 - inactive runtime preserves cart but never claims native order or payment
+  ---
+  duration_ms: 482.764926
+  type: 'test'
+  ...
+# Subtest: catalog withdrawal, price change and switched account block checkout before a provider call
+    # Subtest: withdraw
+    ok 1 - withdraw
+      ---
+      duration_ms: 372.651327
+      type: 'test'
+      ...
+    # Subtest: price
+    ok 2 - price
+      ---
+      duration_ms: 352.20836
+      type: 'test'
+      ...
+    # Subtest: account
+    ok 3 - account
+      ---
+      duration_ms: 353.946016
+      type: 'test'
+      ...
+    1..3
+ok 8 - catalog withdrawal, price change and switched account block checkout before a provider call
+  ---
+  duration_ms: 1079.569636
+  type: 'test'
+  ...
+# Subtest: native stock, currency, prices, tax arithmetic and missing delivery fail visibly
+    # Subtest: stock
+    ok 1 - stock
+      ---
+      duration_ms: 322.870444
+      type: 'test'
+      ...
+    # Subtest: currency
+    ok 2 - currency
+      ---
+      duration_ms: 315.253199
+      type: 'test'
+      ...
+    # Subtest: foreign company
+    ok 3 - foreign company
+      ---
+      duration_ms: 265.270676
+      type: 'test'
+      ...
+    # Subtest: revision
+    ok 4 - revision
+      ---
+      duration_ms: 308.244867
+      type: 'test'
+      ...
+    # Subtest: price
+    ok 5 - price
+      ---
+      duration_ms: 292.252395
+      type: 'test'
+      ...
+    # Subtest: tax
+    ok 6 - tax
+      ---
+      duration_ms: 377.796404
+      type: 'test'
+      ...
+    # Subtest: shipping
+    ok 7 - shipping
+      ---
+      duration_ms: 298.027223
+      type: 'test'
+      ...
+    1..7
+ok 9 - native stock, currency, prices, tax arithmetic and missing delivery fail visibly
+  ---
+  duration_ms: 2180.869162
+  type: 'test'
+  ...
+# Subtest: test-provider proof is required before native checkout is created
+    # Subtest: false
+    ok 1 - false
+      ---
+      duration_ms: 306.02633
+      type: 'test'
+      ...
+    # Subtest: undefined
+    ok 2 - undefined
+      ---
+      duration_ms: 408.243643
+      type: 'test'
+      ...
+    1..2
+ok 10 - test-provider proof is required before native checkout is created
+  ---
+  duration_ms: 714.700714
+  type: 'test'
+  ...
+# Subtest: unknown checkout is never recreated; native verified evidence can reconcile it
+ok 11 - unknown checkout is never recreated; native verified evidence can reconcile it
+  ---
+  duration_ms: 369.587297
+  type: 'test'
+  ...
+# Subtest: payment, invoice, refund and fulfilment substitutions cannot become verified order status
+    # Subtest: payment company
+    ok 1 - payment company
+      ---
+      duration_ms: 306.666921
+      type: 'test'
+      ...
+    # Subtest: payment total
+    ok 2 - payment total
+      ---
+      duration_ms: 314.111325
+      type: 'test'
+      ...
+    # Subtest: invoice company
+    ok 3 - invoice company
+      ---
+      duration_ms: 285.981784
+      type: 'test'
+      ...
+    # Subtest: invoice amount
+    ok 4 - invoice amount
+      ---
+      duration_ms: 261.196163
+      type: 'test'
+      ...
+    # Subtest: fulfilment order
+    ok 5 - fulfilment order
+      ---
+      duration_ms: 294.20708
+      type: 'test'
+      ...
+    1..5
+ok 12 - payment, invoice, refund and fulfilment substitutions cannot become verified order status
+  ---
+  duration_ms: 1463.072928
+  type: 'test'
+  ...
+# Subtest: ignored event insertion rolls back checkout claim before external calls
+ok 13 - ignored event insertion rolls back checkout claim before external calls
+  ---
+  duration_ms: 256.003946
+  type: 'test'
+  ...
+# Subtest: native publication and stock are checked again before test checkout
+    # Subtest: unpublished
+    ok 1 - unpublished
+      ---
+      duration_ms: 289.142044
+      type: 'test'
+      ...
+    # Subtest: sold_out
+    ok 2 - sold_out
+      ---
+      duration_ms: 257.831892
+      type: 'test'
+      ...
+    1..2
+ok 14 - native publication and stock are checked again before test checkout
+  ---
+  duration_ms: 547.472638
+  type: 'test'
+  ...
+# Subtest: an order cannot claim verified payment after its committed evidence is altered
+ok 15 - an order cannot claim verified payment after its committed evidence is altered
+  ---
+  duration_ms: 267.596724
+  type: 'test'
+  ...
+# (node:1675964) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: verified invoice and credit-note PDFs use exact private account documents without native writes
+ok 16 - verified invoice and credit-note PDFs use exact private account documents without native writes
+  ---
+  duration_ms: 1056.960931
+  type: 'test'
+  ...
+# Subtest: account switch, foreign order, stale version and arbitrary selectors reject before native reads
+ok 17 - account switch, foreign order, stale version and arbitrary selectors reject before native reads
+  ---
+  duration_ms: 415.711858
+  type: 'test'
+  ...
+# Subtest: invoice payment, scope and exact attachment boundaries cannot be substituted
+    # Subtest: invoice company
+    ok 1 - invoice company
+      ---
+      duration_ms: 577.996357
+      type: 'test'
+      ...
+    # Subtest: invoice partner
+    ok 2 - invoice partner
+      ---
+      duration_ms: 462.750151
+      type: 'test'
+      ...
+    # Subtest: unposted invoice
+    ok 3 - unposted invoice
+      ---
+      duration_ms: 407.830351
+      type: 'test'
+      ...
+    # Subtest: unpaid invoice
+    ok 4 - unpaid invoice
+      ---
+      duration_ms: 323.682587
+      type: 'test'
+      ...
+    # Subtest: unlinked order
+    ok 5 - unlinked order
+      ---
+      duration_ms: 328.634203
+      type: 'test'
+      ...
+    # Subtest: missing dedicated PDF
+    ok 6 - missing dedicated PDF
+      ---
+      duration_ms: 278.50896
+      type: 'test'
+      ...
+    # Subtest: attachment company
+    ok 7 - attachment company
+      ---
+      duration_ms: 448.915766
+      type: 'test'
+      ...
+    # Subtest: attachment invoice
+    ok 8 - attachment invoice
+      ---
+      duration_ms: 337.805623
+      type: 'test'
+      ...
+    # Subtest: attachment model
+    ok 9 - attachment model
+      ---
+      duration_ms: 395.20975
+      type: 'test'
+      ...
+    # Subtest: public attachment
+    ok 10 - public attachment
+      ---
+      duration_ms: 381.952917
+      type: 'test'
+      ...
+    # Subtest: URL attachment
+    ok 11 - URL attachment
+      ---
+      duration_ms: 296.95412
+      type: 'test'
+      ...
+    # Subtest: attachment URL
+    ok 12 - attachment URL
+      ---
+      duration_ms: 266.44867
+      type: 'test'
+      ...
+    # Subtest: HTML mimetype
+    ok 13 - HTML mimetype
+      ---
+      duration_ms: 309.3333
+      type: 'test'
+      ...
+    # Subtest: oversize document
+    ok 14 - oversize document
+      ---
+      duration_ms: 302.117766
+      type: 'test'
+      ...
+    1..14
+ok 18 - invoice payment, scope and exact attachment boundaries cannot be substituted
+  ---
+  duration_ms: 5121.136433
+  type: 'test'
+  ...
+# Subtest: PDF bytes require canonical base64, exact size, signature and recorded checksum
+    # Subtest: bad base64
+    ok 1 - bad base64
+      ---
+      duration_ms: 488.086624
+      type: 'test'
+      ...
+    # Subtest: size mismatch
+    ok 2 - size mismatch
+      ---
+      duration_ms: 345.342617
+      type: 'test'
+      ...
+    # Subtest: checksum mismatch
+    ok 3 - checksum mismatch
+      ---
+      duration_ms: 431.196468
+      type: 'test'
+      ...
+    # Subtest: invalid signature
+    ok 4 - invalid signature
+      ---
+      duration_ms: 401.669072
+      type: 'test'
+      ...
+    # Subtest: missing EOF
+    ok 5 - missing EOF
+      ---
+      duration_ms: 337.493332
+      type: 'test'
+      ...
+    1..5
+ok 19 - PDF bytes require canonical base64, exact size, signature and recorded checksum
+  ---
+  duration_ms: 2006.898114
+  type: 'test'
+  ...
+# Subtest: native changes during download cannot release previously read PDF bytes
+    # Subtest: invoice revision
+    ok 1 - invoice revision
+      ---
+      duration_ms: 280.102305
+      type: 'test'
+      ...
+    # Subtest: attachment revision
+    ok 2 - attachment revision
+      ---
+      duration_ms: 306.639231
+      type: 'test'
+      ...
+    # Subtest: attachment ownership
+    ok 3 - attachment ownership
+      ---
+      duration_ms: 259.114626
+      type: 'test'
+      ...
+    # Subtest: order linkage
+    ok 4 - order linkage
+      ---
+      duration_ms: 302.945549
+      type: 'test'
+      ...
+    # Subtest: customer mapping
+    ok 5 - customer mapping
+      ---
+      duration_ms: 246.176894
+      type: 'test'
+      ...
+    1..5
+ok 20 - native changes during download cannot release previously read PDF bytes
+  ---
+  duration_ms: 1395.920788
+  type: 'test'
+  ...
+# Subtest: local order version changed during native download rejects the stale document
+ok 21 - local order version changed during native download rejects the stale document
+  ---
+  duration_ms: 284.193358
+  type: 'test'
+  ...
+# Subtest: invoice HTTP returns a private attachment and rejects anonymous, origin, query and account substitutions
+ok 22 - invoice HTTP returns a private attachment and rejects anonymous, origin, query and account substitutions
+  ---
+  duration_ms: 261.682305
+  type: 'test'
+  ...
+# (node:1675970) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: closed native reader uses fixed HTTPS origin, protected bearer and exact company context
+ok 23 - closed native reader uses fixed HTTPS origin, protected bearer and exact company context
+  ---
+  duration_ms: 83.782844
+  type: 'test'
+  ...
+# Subtest: native order and guarded wizard creation cannot accept a client price
+ok 24 - native order and guarded wizard creation cannot accept a client price
+  ---
+  duration_ms: 9.35945
+  type: 'test'
+  ...
+# Subtest: missing tenant/domain, arbitrary model/method/field/context and unscoped search reject before key retrieval
+    # Subtest: arbitrary model
+    ok 1 - arbitrary model
+      ---
+      duration_ms: 0.222051
+      type: 'test'
+      ...
+    # Subtest: arbitrary write
+    ok 2 - arbitrary write
+      ---
+      duration_ms: 0.574472
+      type: 'test'
+      ...
+    # Subtest: credential field
+    ok 3 - credential field
+      ---
+      duration_ms: 0.13182
+      type: 'test'
+      ...
+    # Subtest: foreign company
+    ok 4 - foreign company
+      ---
+      duration_ms: 0.311901
+      type: 'test'
+      ...
+    # Subtest: extra context
+    ok 5 - extra context
+      ---
+      duration_ms: 0.15085
+      type: 'test'
+      ...
+    # Subtest: empty ids
+    ok 6 - empty ids
+      ---
+      duration_ms: 0.16395
+      type: 'test'
+      ...
+    # Subtest: foreign order domain
+    ok 7 - foreign order domain
+      ---
+      duration_ms: 0.358261
+      type: 'test'
+      ...
+    # Subtest: unbounded history
+    ok 8 - unbounded history
+      ---
+      duration_ms: 0.278471
+      type: 'test'
+      ...
+    # Subtest: unscoped search
+    ok 9 - unscoped search
+      ---
+      duration_ms: 0.154971
+      type: 'test'
+      ...
+    # Subtest: foreign invoice partner
+    ok 10 - foreign invoice partner
+      ---
+      duration_ms: 0.182091
+      type: 'test'
+      ...
+    # Subtest: unsafe marker
+    ok 11 - unsafe marker
+      ---
+      duration_ms: 0.10612
+      type: 'test'
+      ...
+    1..11
+ok 25 - missing tenant/domain, arbitrary model/method/field/context and unscoped search reject before key retrieval
+  ---
+  duration_ms: 6.725712
+  type: 'test'
+  ...
+# Subtest: bounded complete native history includes the sentinel row
+ok 26 - bounded complete native history includes the sentinel row
+  ---
+  duration_ms: 0.467692
+  type: 'test'
+  ...
+# Subtest: unexpected identities, missing fields, extra fields and duplicate rows fail closed
+    # Subtest: [{"id":12,"company_id":1,"active":true}]
+    ok 1 - [{"id":12,"company_id":1,"active":true}]
+      ---
+      duration_ms: 0.407902
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1}]
+    ok 2 - [{"id":11,"company_id":1}]
+      ---
+      duration_ms: 0.280421
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1,"active":true,"password":"private"}]
+    ok 3 - [{"id":11,"company_id":1,"active":true,"password":"private"}]
+      ---
+      duration_ms: 0.219821
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1,"active":true},{"id":11,"company_id":1,"active":true}]
+    ok 4 - [{"id":11,"company_id":1,"active":true},{"id":11,"company_id":1,"active":true}]
+      ---
+      duration_ms: 1.476345
+      type: 'test'
+      ...
+    1..4
+ok 27 - unexpected identities, missing fields, extra fields and duplicate rows fail closed
+  ---
+  duration_ms: 2.664979
+  type: 'test'
+  ...
+# Subtest: native failures, redirects and malformed bodies never repeat an order mutation or expose response/key text
+    # Subtest: 503 null
+    ok 1 - 503 null
+      ---
+      duration_ms: 0.472291
+      type: 'test'
+      ...
+    # Subtest: 401 null
+    ok 2 - 401 null
+      ---
+      duration_ms: 0.210001
+      type: 'test'
+      ...
+    # Subtest: 200 null
+    ok 3 - 200 null
+      ---
+      duration_ms: 0.331051
+      type: 'test'
+      ...
+    # Subtest: 200 99999999
+    ok 4 - 200 99999999
+      ---
+      duration_ms: 11.722798
+      type: 'test'
+      ...
+    1..4
+ok 28 - native failures, redirects and malformed bodies never repeat an order mutation or expose response/key text
+  ---
+  duration_ms: 18.32539
+  type: 'test'
+  ...
+# Subtest: Online dispatch is restricted to the configured action and absent Python-addon method is rejected
+ok 29 - Online dispatch is restricted to the configured action and absent Python-addon method is rejected
+  ---
+  duration_ms: 0.903013
+  type: 'test'
+  ...
+# Subtest: only explicit Online configuration maps marker and receipt aliases, never arbitrary custom fields
+ok 30 - only explicit Online configuration maps marker and receipt aliases, never arbitrary custom fields
+  ---
+  duration_ms: 7.247653
+  type: 'test'
+  ...
+# Subtest: installed action metadata is limited to exact descriptor and two fixed external identities
+ok 31 - installed action metadata is limited to exact descriptor and two fixed external identities
+  ---
+  duration_ms: 1.206734
+  type: 'test'
+  ...
+# Subtest: native invoice attachment reads do not require Online shipping configuration
+ok 32 - native invoice attachment reads do not require Online shipping configuration
+  ---
+  duration_ms: 0.295631
+  type: 'test'
+  ...
+# Subtest: Online delivery XML action preserves scoped native transaction and receipt behavior
+ok 33 - Online delivery XML action preserves scoped native transaction and receipt behavior
+  ---
+  duration_ms: 214.139419
+  type: 'test'
+  ...
+# (node:1675998) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: source pinned to actual XML; actual closed JSON-2 adapter sends one exact native preparation
+ok 34 - source pinned to actual XML; actual closed JSON-2 adapter sends one exact native preparation
+  ---
+  duration_ms: 46.422902
+  type: 'test'
+  ...
+# Subtest: accepted fingerprint and scope changes reject before any credentials or native access
+    # Subtest: amount
+    ok 1 - amount
+      ---
+      duration_ms: 6.18595
+      type: 'test'
+      ...
+    # Subtest: line
+    ok 2 - line
+      ---
+      duration_ms: 1.062963
+      type: 'test'
+      ...
+    # Subtest: address
+    ok 3 - address
+      ---
+      duration_ms: 5.97191
+      type: 'test'
+      ...
+    # Subtest: request digest
+    ok 4 - request digest
+      ---
+      duration_ms: 3.258031
+      type: 'test'
+      ...
+    # Subtest: foreign company
+    ok 5 - foreign company
+      ---
+      duration_ms: 0.213791
+      type: 'test'
+      ...
+    # Subtest: truthy ID
+    ok 6 - truthy ID
+      ---
+      duration_ms: 0.13591
+      type: 'test'
+      ...
+    # Subtest: extra key
+    ok 7 - extra key
+      ---
+      duration_ms: 0.309901
+      type: 'test'
+      ...
+    # Subtest: wrong prior
+    ok 8 - wrong prior
+      ---
+      duration_ms: 0.366651
+      type: 'test'
+      ...
+    1..8
+ok 35 - accepted fingerprint and scope changes reject before any credentials or native access
+  ---
+  duration_ms: 18.475541
+  type: 'test'
+  ...
+# Subtest: action source, binding, model, groups and changing metadata reject before mutation
+    # Subtest: source
+    ok 1 - source
+      ---
+      duration_ms: 6.191231
+      type: 'test'
+      ...
+    # Subtest: binding
+    ok 2 - binding
+      ---
+      duration_ms: 2.895949
+      type: 'test'
+      ...
+    # Subtest: published
+    ok 3 - published
+      ---
+      duration_ms: 2.554398
+      type: 'test'
+      ...
+    # Subtest: groups
+    ok 4 - groups
+      ---
+      duration_ms: 6.748272
+      type: 'test'
+      ...
+    # Subtest: model
+    ok 5 - model
+      ---
+      duration_ms: 1.975846
+      type: 'test'
+      ...
+    # Subtest: revision drift
+    ok 6 - revision drift
+      ---
+      duration_ms: 3.426571
+      type: 'test'
+      ...
+    1..6
+ok 36 - action source, binding, model, groups and changing metadata reject before mutation
+  ---
+  duration_ms: 24.42914
+  type: 'test'
+  ...
+# Subtest: caller mutation during metadata reads cannot change captured accepted payload
+ok 37 - caller mutation during metadata reads cannot change captured accepted payload
+  ---
+  duration_ms: 4.668765
+  type: 'test'
+  ...
+# Subtest: direct JSON-2 call captures context before hashing awaits
+ok 38 - direct JSON-2 call captures context before hashing awaits
+  ---
+  duration_ms: 0.660732
+  type: 'test'
+  ...
+# Subtest: unconfigured or arbitrary native action is rejected before credentials
+ok 39 - unconfigured or arbitrary native action is rejected before credentials
+  ---
+  duration_ms: 0.256961
+  type: 'test'
+  ...
+# Subtest: lost or malformed preparation acknowledgement never automatically repeats native execution
+ok 40 - lost or malformed preparation acknowledgement never automatically repeats native execution
+  ---
+  duration_ms: 17.372447
+  type: 'test'
+  ...
+# Subtest: request validation returns an independent captured copy
+ok 41 - request validation returns an independent captured copy
+  ---
+  duration_ms: 1.363744
+  type: 'test'
+  ...
+# Subtest: Online checkout preparation keeps exact requests, native transaction scope and delivery exclusion
+ok 42 - Online checkout preparation keeps exact requests, native transaction scope and delivery exclusion
+  ---
+  duration_ms: 271.938788
+  type: 'test'
+  ...
+# (node:1676074) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: frozen source hash matches the actual XML and a verified native call carries full current snapshots
+ok 43 - frozen source hash matches the actual XML and a verified native call carries full current snapshots
+  ---
+  duration_ms: 39.84426
+  type: 'test'
+  ...
+# Subtest: unreviewed source, public binding, wrong groups, native model and duplicate external identity fail before execution
+    # Subtest: source
+    ok 1 - source
+      ---
+      duration_ms: 3.19973
+      type: 'test'
+      ...
+    # Subtest: public
+    ok 2 - public
+      ---
+      duration_ms: 4.383924
+      type: 'test'
+      ...
+    # Subtest: binding
+    ok 3 - binding
+      ---
+      duration_ms: 0.445132
+      type: 'test'
+      ...
+    # Subtest: groups
+    ok 4 - groups
+      ---
+      duration_ms: 0.213811
+      type: 'test'
+      ...
+    # Subtest: model
+    ok 5 - model
+      ---
+      duration_ms: 0.243051
+      type: 'test'
+      ...
+    # Subtest: state
+    ok 6 - state
+      ---
+      duration_ms: 0.21076
+      type: 'test'
+      ...
+    1..6
+ok 44 - unreviewed source, public binding, wrong groups, native model and duplicate external identity fail before execution
+  ---
+  duration_ms: 9.524651
+  type: 'test'
+  ...
+# Subtest: foreign account, company, website, order marker, address, native line or same-second amount never run action
+    # Subtest: partner
+    ok 1 - partner
+      ---
+      duration_ms: 7.280824
+      type: 'test'
+      ...
+    # Subtest: company
+    ok 2 - company
+      ---
+      duration_ms: 10.041283
+      type: 'test'
+      ...
+    # Subtest: website
+    ok 3 - website
+      ---
+      duration_ms: 0.790073
+      type: 'test'
+      ...
+    # Subtest: marker
+    ok 4 - marker
+      ---
+      duration_ms: 1.536915
+      type: 'test'
+      ...
+    # Subtest: address owner
+    ok 5 - address owner
+      ---
+      duration_ms: 0.713822
+      type: 'test'
+      ...
+    # Subtest: address content
+    ok 6 - address content
+      ---
+      duration_ms: 0.695482
+      type: 'test'
+      ...
+    # Subtest: line order
+    ok 7 - line order
+      ---
+      duration_ms: 0.493382
+      type: 'test'
+      ...
+    # Subtest: same timestamp amount
+    ok 8 - same timestamp amount
+      ---
+      duration_ms: 0.667252
+      type: 'test'
+      ...
+    1..8
+ok 45 - foreign account, company, website, order marker, address, native line or same-second amount never run action
+  ---
+  duration_ms: 25.714104
+  type: 'test'
+  ...
+# Subtest: action changes during native snapshot reads are rejected by the repeated native metadata proof
+ok 46 - action changes during native snapshot reads are rejected by the repeated native metadata proof
+  ---
+  duration_ms: 0.933923
+  type: 'test'
+  ...
+# Subtest: caller mutation while awaiting native reads cannot retarget the captured confirmation
+ok 47 - caller mutation while awaiting native reads cannot retarget the captured confirmation
+  ---
+  duration_ms: 0.764012
+  type: 'test'
+  ...
+# Subtest: malformed/null prior receipt and arbitrary configuration reject without native read
+ok 48 - malformed/null prior receipt and arbitrary configuration reject without native read
+  ---
+  duration_ms: 0.606382
+  type: 'test'
+  ...
+# Subtest: lost response and malformed/extra result remain ambiguous with exactly one native attempt
+    # Subtest: Error: synthetic lost acknowledgement
+    ok 1 - Error: synthetic lost acknowledgement
+      ---
+      duration_ms: 1.639455
+      type: 'test'
+      ...
+    # Subtest: [object Object]
+    ok 2 - [object Object]
+      ---
+      duration_ms: 0.841003
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 3 - null
+      ---
+      duration_ms: 0.820883
+      type: 'test'
+      ...
+    # Subtest: [object Object]
+    ok 4 - [object Object]
+      ---
+      duration_ms: 0.732592
+      type: 'test'
+      ...
+    1..4
+ok 49 - lost response and malformed/extra result remain ambiguous with exactly one native attempt
+  ---
+  duration_ms: 4.408955
+  type: 'test'
+  ...
+# Subtest: complete receipt evidence is checked then private snapshots are removed from reconciliation DTO
+ok 50 - complete receipt evidence is checked then private snapshots are removed from reconciliation DTO
+  ---
+  duration_ms: 3.738552
+  type: 'test'
+  ...
+# Subtest: receipt history must form the exact previous-operation chain
+ok 51 - receipt history must form the exact previous-operation chain
+  ---
+  duration_ms: 1.280814
+  type: 'test'
+  ...
+# Subtest: protected Online bridge composes through the fixed authenticated JSON2 HTTP transport
+ok 52 - protected Online bridge composes through the fixed authenticated JSON2 HTTP transport
+  ---
+  duration_ms: 218.570224
+  type: 'test'
+  ...
+# (node:1676082) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: installed native active/code contract plus independent Stripe proof enables only the test bridge
+ok 53 - installed native active/code contract plus independent Stripe proof enables only the test bridge
+  ---
+  duration_ms: 1086.128897
+  type: 'test'
+  ...
+# Subtest: unconfigured reader blocks checkout before any native write
+ok 54 - unconfigured reader blocks checkout before any native write
+  ---
+  duration_ms: 629.389565
+  type: 'test'
+  ...
+# Subtest: unconfigured account blocks checkout before any native write
+ok 55 - unconfigured account blocks checkout before any native write
+  ---
+  duration_ms: 525.192625
+  type: 'test'
+  ...
+# Subtest: live Stripe balance blocks checkout before any native write
+ok 56 - live Stripe balance blocks checkout before any native write
+  ---
+  duration_ms: 429.625043
+  type: 'test'
+  ...
+# Subtest: wrong Stripe account blocks checkout before any native write
+ok 57 - wrong Stripe account blocks checkout before any native write
+  ---
+  duration_ms: 341.472295
+  type: 'test'
+  ...
+# Subtest: inactive native provider blocks checkout before any native write
+ok 58 - inactive native provider blocks checkout before any native write
+  ---
+  duration_ms: 307.423904
+  type: 'test'
+  ...
+# Subtest: no Stripe native extension blocks checkout before any native write
+ok 59 - no Stripe native extension blocks checkout before any native write
+  ---
+  duration_ms: 288.344462
+  type: 'test'
+  ...
+# Subtest: wrong native company blocks checkout before any native write
+ok 60 - wrong native company blocks checkout before any native write
+  ---
+  duration_ms: 490.658962
+  type: 'test'
+  ...
+# Subtest: live intent after creation holds an ambiguous checkout without another write
+ok 61 - live intent after creation holds an ambiguous checkout without another write
+  ---
+  duration_ms: 362.851105
+  type: 'test'
+  ...
+# Subtest: foreign customer after creation holds an ambiguous checkout without another write
+ok 62 - foreign customer after creation holds an ambiguous checkout without another write
+  ---
+  duration_ms: 404.801492
+  type: 'test'
+  ...
+# Subtest: wrong amount after creation holds an ambiguous checkout without another write
+ok 63 - wrong amount after creation holds an ambiguous checkout without another write
+  ---
+  duration_ms: 308.793759
+  type: 'test'
+  ...
+# Subtest: wrong currency after creation holds an ambiguous checkout without another write
+ok 64 - wrong currency after creation holds an ambiguous checkout without another write
+  ---
+  duration_ms: 429.984494
+  type: 'test'
+  ...
+# Subtest: another order reference after creation holds an ambiguous checkout without another write
+ok 65 - another order reference after creation holds an ambiguous checkout without another write
+  ---
+  duration_ms: 347.195044
+  type: 'test'
+  ...
+# Subtest: live charge cannot become payment-verified
+ok 66 - live charge cannot become payment-verified
+  ---
+  duration_ms: 427.699217
+  type: 'test'
+  ...
+# Subtest: disputed charge cannot become payment-verified
+ok 67 - disputed charge cannot become payment-verified
+  ---
+  duration_ms: 299.027257
+  type: 'test'
+  ...
+# Subtest: uncaptured charge cannot become payment-verified
+ok 68 - uncaptured charge cannot become payment-verified
+  ---
+  duration_ms: 253.740778
+  type: 'test'
+  ...
+# Subtest: foreign charge customer cannot become payment-verified
+ok 69 - foreign charge customer cannot become payment-verified
+  ---
+  duration_ms: 265.924768
+  type: 'test'
+  ...
+# Subtest: another PaymentIntent cannot become payment-verified
+ok 70 - another PaymentIntent cannot become payment-verified
+  ---
+  duration_ms: 283.390526
+  type: 'test'
+  ...
+# Subtest: unreceived intent amount cannot become payment-verified
+ok 71 - unreceived intent amount cannot become payment-verified
+  ---
+  duration_ms: 370.961451
+  type: 'test'
+  ...
+# Subtest: native negative refund matches a positive exact Stripe refund and credit note
+ok 72 - native negative refund matches a positive exact Stripe refund and credit note
+  ---
+  duration_ms: 279.636723
+  type: 'test'
+  ...
+# Subtest: invalid native refund amount 10 is rejected
+ok 73 - invalid native refund amount 10 is rejected
+  ---
+  duration_ms: 278.82453
+  type: 'test'
+  ...
+# Subtest: invalid native refund amount 0 is rejected
+ok 74 - invalid native refund amount 0 is rejected
+  ---
+  duration_ms: 251.11294
+  type: 'test'
+  ...
+# Subtest: invalid native refund amount 0 is rejected
+ok 75 - invalid native refund amount 0 is rejected
+  ---
+  duration_ms: 293.96716
+  type: 'test'
+  ...
+# Subtest: invalid native refund amount NaN is rejected
+ok 76 - invalid native refund amount NaN is rejected
+  ---
+  duration_ms: 247.460698
+  type: 'test'
+  ...
+# Subtest: invalid native refund amount -0.001 is rejected
+ok 77 - invalid native refund amount -0.001 is rejected
+  ---
+  duration_ms: 258.796525
+  type: 'test'
+  ...
+# Subtest: invalid native refund amount -Infinity is rejected
+ok 78 - invalid native refund amount -Infinity is rejected
+  ---
+  duration_ms: 220.51508
+  type: 'test'
+  ...
+# Subtest: refund foreign charge remains unverified
+ok 79 - refund foreign charge remains unverified
+  ---
+  duration_ms: 217.127839
+  type: 'test'
+  ...
+# Subtest: refund foreign intent remains unverified
+ok 80 - refund foreign intent remains unverified
+  ---
+  duration_ms: 217.666301
+  type: 'test'
+  ...
+# Subtest: refund wrong amount remains unverified
+ok 81 - refund wrong amount remains unverified
+  ---
+  duration_ms: 229.59822
+  type: 'test'
+  ...
+# Subtest: refund pending refund remains unverified
+ok 82 - refund pending refund remains unverified
+  ---
+  duration_ms: 210.698958
+  type: 'test'
+  ...
+# Subtest: refund charge totals incomplete remains unverified
+ok 83 - refund charge totals incomplete remains unverified
+  ---
+  duration_ms: 218.674845
+  type: 'test'
+  ...
+# Subtest: provider object drift between reads cannot persist settlement
+ok 84 - provider object drift between reads cannot persist settlement
+  ---
+  duration_ms: 224.300442
+  type: 'test'
+  ...
+# Subtest: native customer mapping change during independent proof cannot persist settlement
+ok 85 - native customer mapping change during independent proof cannot persist settlement
+  ---
+  duration_ms: 218.172243
+  type: 'test'
+  ...
+# Subtest: closed Stripe transport uses GET, rejects live keys/path injection, and sanitizes read failures
+ok 86 - closed Stripe transport uses GET, rejects live keys/path injection, and sanitizes read failures
+  ---
+  duration_ms: 6.456821
+  type: 'test'
+  ...
+# Subtest: checkout native transaction cannot cover an additional order
+ok 87 - checkout native transaction cannot cover an additional order
+  ---
+  duration_ms: 214.37458
+  type: 'test'
+  ...
+# Subtest: native transaction substitution during Stripe checkout proof cannot expose a URL
+ok 88 - native transaction substitution during Stripe checkout proof cannot expose a URL
+  ---
+  duration_ms: 213.369466
+  type: 'test'
+  ...
+# Subtest: native invoice drift during independent settlement proof cannot persist a fresh paid receipt
+ok 89 - native invoice drift during independent settlement proof cannot persist a fresh paid receipt
+  ---
+  duration_ms: 220.301349
+  type: 'test'
+  ...
+# Subtest: another native provider cannot reuse the configured Stripe test proof
+ok 90 - another native provider cannot reuse the configured Stripe test proof
+  ---
+  duration_ms: 218.635574
+  type: 'test'
+  ...
+# Subtest: parent transition cannot return another request's later version as its own receipt
+ok 91 - parent transition cannot return another request's later version as its own receipt
+  ---
+  duration_ms: 211.618991
+  type: 'test'
+  ...
+# (node:1676093) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: lost initial INSERT acknowledgement recovers one audited native execution claim
+ok 92 - lost initial INSERT acknowledgement recovers one audited native execution claim
+  ---
+  duration_ms: 954.473246
+  type: 'test'
+  ...
+# Subtest: interrupted preparation before its claim is retryable and concurrent retries create once
+ok 93 - interrupted preparation before its claim is retryable and concurrent retries create once
+  ---
+  duration_ms: 349.269241
+  type: 'test'
+  ...
+# Subtest: a lost acknowledgement of the exact audited claim can be recovered only by its owner request
+ok 94 - a lost acknowledgement of the exact audited claim can be recovered only by its owner request
+  ---
+  duration_ms: 479.222335
+  type: 'test'
+  ...
+# Subtest: an ignored execution-claim audit leaves preparation retryable without calling native create
+ok 95 - an ignored execution-claim audit leaves preparation retryable without calling native create
+  ---
+  duration_ms: 451.512454
+  type: 'test'
+  ...
+# Subtest: unknown native outcome without a visible order remains lookup-only on every retry
+ok 96 - unknown native outcome without a visible order remains lookup-only on every retry
+  ---
+  duration_ms: 375.200316
+  type: 'test'
+  ...
+# Subtest: malformed or noncanonical checkout expiry never becomes payment_pending or recreates checkout
+    # Subtest: not-a-date
+    ok 1 - not-a-date
+      ---
+      duration_ms: 366.067375
+      type: 'test'
+      ...
+    # Subtest: <anonymous>
+    ok 2 - <anonymous>
+      ---
+      duration_ms: 262.540208
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 3 - null
+      ---
+      duration_ms: 281.318118
+      type: 'test'
+      ...
+    # Subtest: 2000-01-01T00:00:00.000Z
+    ok 4 - 2000-01-01T00:00:00.000Z
+      ---
+      duration_ms: 283.579496
+      type: 'test'
+      ...
+    # Subtest: 2099-02-30T00:00:00.000Z
+    ok 5 - 2099-02-30T00:00:00.000Z
+      ---
+      duration_ms: 307.139822
+      type: 'test'
+      ...
+    # Subtest: 2099-01-01T00:00:00Z
+    ok 6 - 2099-01-01T00:00:00Z
+      ---
+      duration_ms: 529.76496
+      type: 'test'
+      ...
+    1..6
+ok 97 - malformed or noncanonical checkout expiry never becomes payment_pending or recreates checkout
+  ---
+  duration_ms: 2034.451263
+  type: 'test'
+  ...
+# Subtest: a complete 100-refund history verifies but the 101st sentinel holds reconciliation
+    # Subtest: 101
+    ok 1 - 101
+      ---
+      duration_ms: 331.534533
+      type: 'test'
+      ...
+    # Subtest: 102
+    ok 2 - 102
+      ---
+      duration_ms: 393.538455
+      type: 'test'
+      ...
+    # Subtest: 200
+    ok 3 - 200
+      ---
+      duration_ms: 330.200158
+      type: 'test'
+      ...
+    1..3
+ok 98 - a complete 100-refund history verifies but the 101st sentinel holds reconciliation
+  ---
+  duration_ms: 1495.465953
+  type: 'test'
+  ...
+# Subtest: duplicate native financial record identities cannot be counted twice
+ok 99 - duplicate native financial record identities cannot be counted twice
+  ---
+  duration_ms: 247.83811
+  type: 'test'
+  ...
+# Subtest: merchandise resets its entire workspace when Clerk account or session changes
+ok 100 - merchandise resets its entire workspace when Clerk account or session changes
+  ---
+  duration_ms: 250.493348
+  type: 'test'
+  ...
+# (node:1676121) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: physical order awaits explicit native delivery; exact rate then atomic native quote unlocks test checkout
+ok 101 - physical order awaits explicit native delivery; exact rate then atomic native quote unlocks test checkout
+  ---
+  duration_ms: 930.694619
+  type: 'test'
+  ...
+# Subtest: inactive native confirmation remains explicit and cannot claim or reserve delivery
+ok 102 - inactive native confirmation remains explicit and cannot claim or reserve delivery
+  ---
+  duration_ms: 411.019562
+  type: 'test'
+  ...
+# Subtest: account switch and foreign order are rejected before native traffic
+ok 103 - account switch and foreign order are rejected before native traffic
+  ---
+  duration_ms: 339.621189
+  type: 'test'
+  ...
+# Subtest: stale shipping version and injected price cannot select a carrier
+ok 104 - stale shipping version and injected price cannot select a carrier
+  ---
+  duration_ms: 374.038301
+  type: 'test'
+  ...
+# Subtest: wizard create lost acknowledgement reconciles exact wizard without duplication
+ok 105 - wizard create lost acknowledgement reconciles exact wizard without duplication
+  ---
+  duration_ms: 449.844909
+  type: 'test'
+  ...
+# Subtest: native confirmation lost acknowledgement is lookup-only and requires its exact receipt
+ok 106 - native confirmation lost acknowledgement is lookup-only and requires its exact receipt
+  ---
+  duration_ms: 264.897595
+  type: 'test'
+  ...
+# Subtest: native receipt operationKey substitution cannot reconcile
+ok 107 - native receipt operationKey substitution cannot reconcile
+  ---
+  duration_ms: 267.260102
+  type: 'test'
+  ...
+# Subtest: native receipt requestSha256 substitution cannot reconcile
+ok 108 - native receipt requestSha256 substitution cannot reconcile
+  ---
+  duration_ms: 289.708036
+  type: 'test'
+  ...
+# Subtest: no-response confirmation that made no native change is never blindly replayed
+ok 109 - no-response confirmation that made no native change is never blindly replayed
+  ---
+  duration_ms: 355.513061
+  type: 'test'
+  ...
+# Subtest: changed native rate at locked confirmation forces a new explicit rate review
+ok 110 - changed native rate at locked confirmation forces a new explicit rate review
+  ---
+  duration_ms: 334.258672
+  type: 'test'
+  ...
+# Subtest: same-second native address changes fail the fingerprint and can be explicitly refreshed
+ok 111 - same-second native address changes fail the fingerprint and can be explicitly refreshed
+  ---
+  duration_ms: 311.693388
+  type: 'test'
+  ...
+# Subtest: native address race after application preflight is rejected by the guarded transaction
+ok 112 - native address race after application preflight is rejected by the guarded transaction
+  ---
+  duration_ms: 343.757603
+  type: 'test'
+  ...
+# Subtest: concurrent confirmations have one winning local claim and one native invocation
+ok 113 - concurrent confirmations have one winning local claim and one native invocation
+  ---
+  duration_ms: 327.930141
+  type: 'test'
+  ...
+# Subtest: ignored merchandise_shipping_events applied audit rolls back both parent and shipping transitions
+ok 114 - ignored merchandise_shipping_events applied audit rolls back both parent and shipping transitions
+  ---
+  duration_ms: 352.10926
+  type: 'test'
+  ...
+# Subtest: ignored merchandise_order_events applied audit rolls back both parent and shipping transitions
+ok 115 - ignored merchandise_order_events applied audit rolls back both parent and shipping transitions
+  ---
+  duration_ms: 323.709607
+  type: 'test'
+  ...
+# Subtest: ignored initial shipping audit creates no unaudited draft and safely registers on retry
+ok 116 - ignored initial shipping audit creates no unaudited draft and safely registers on retry
+  ---
+  duration_ms: 301.629335
+  type: 'test'
+  ...
+# Subtest: native account/address/currency scope is never assumed
+ok 117 - native account/address/currency scope is never assumed
+  ---
+  duration_ms: 284.55203
+  type: 'test'
+  ...
+# Subtest: native account/address/currency scope is never assumed
+ok 118 - native account/address/currency scope is never assumed
+  ---
+  duration_ms: 320.339146
+  type: 'test'
+  ...
+# Subtest: native account/address/currency scope is never assumed
+ok 119 - native account/address/currency scope is never assumed
+  ---
+  duration_ms: 344.225404
+  type: 'test'
+  ...
+# Subtest: native carrier withdrawal and price publication change prevent shipping confirmation
+ok 120 - native carrier withdrawal and price publication change prevent shipping confirmation
+  ---
+  duration_ms: 282.927374
+  type: 'test'
+  ...
+# Subtest: accepted payment prevents delivery modification
+ok 121 - accepted payment prevents delivery modification
+  ---
+  duration_ms: 238.779379
+  type: 'test'
+  ...
+# Subtest: native wizard currency and carrier substitution fail closed
+ok 122 - native wizard currency and carrier substitution fail closed
+  ---
+  duration_ms: 233.367893
+  type: 'test'
+  ...
+# Subtest: delivery address changed after quote must be reviewed before checkout
+ok 123 - delivery address changed after quote must be reviewed before checkout
+  ---
+  duration_ms: 242.00464
+  type: 'test'
+  ...
+# Subtest: malformed guarded bridge success stays ambiguous and cannot be automatically retried
+ok 124 - malformed guarded bridge success stays ambiguous and cannot be automatically retried
+  ---
+  duration_ms: 241.537129
+  type: 'test'
+  ...
+# Subtest: post-confirmation native mutation does not misclassify a committed result as rejected
+ok 125 - post-confirmation native mutation does not misclassify a committed result as rejected
+  ---
+  duration_ms: 235.63007
+  type: 'test'
+  ...
+# Subtest: lost native draft creation acknowledgement resumes delivery without duplicating the native order
+ok 126 - lost native draft creation acknowledgement resumes delivery without duplicating the native order
+  ---
+  duration_ms: 236.197891
+  type: 'test'
+  ...
+# Subtest: shipping audit commit with lost acknowledgement is recovered by the exact request token
+ok 127 - shipping audit commit with lost acknowledgement is recovered by the exact request token
+  ---
+  duration_ms: 228.071185
+  type: 'test'
+  ...
+# Subtest: superseded rate request cannot adopt a competing token and overwrite its reviewed carrier
+ok 128 - superseded rate request cannot adopt a competing token and overwrite its reviewed carrier
+  ---
+  duration_ms: 279.379573
+  type: 'test'
+  ...
+# Subtest: applied delivery can be explicitly re-rated after address change and preserves previous receipts
+ok 129 - applied delivery can be explicitly re-rated after address change and preserves previous receipts
+  ---
+  duration_ms: 248.754052
+  type: 'test'
+  ...
+# Subtest: reselected native confirmation lost acknowledgement remains lookup-only
+ok 130 - reselected native confirmation lost acknowledgement remains lookup-only
+  ---
+  duration_ms: 280.712776
+  type: 'test'
+  ...
+# Subtest: prior native confirmation substitution blocks delivery re-selection
+ok 131 - prior native confirmation substitution blocks delivery re-selection
+  ---
+  duration_ms: 238.8121
+  type: 'test'
+  ...
+# Subtest: native draft payment blocks delivery re-selection before any rate write
+ok 132 - native draft payment blocks delivery re-selection before any rate write
+  ---
+  duration_ms: 222.625616
+  type: 'test'
+  ...
+# Subtest: delivery re-selection claim blocks a checkout already waiting on native readiness
+ok 133 - delivery re-selection claim blocks a checkout already waiting on native readiness
+  ---
+  duration_ms: 260.22585
+  type: 'test'
+  ...
+# Subtest: local checkout claim prevents a concurrent delivery options request
+ok 134 - local checkout claim prevents a concurrent delivery options request
+  ---
+  duration_ms: 235.584889
+  type: 'test'
+  ...
+# Subtest: disabled previously applied carrier cannot reach checkout and allows a new reviewed carrier
+ok 135 - disabled previously applied carrier cannot reach checkout and allows a new reviewed carrier
+  ---
+  duration_ms: 242.732083
+  type: 'test'
+  ...
+1..135
+# tests 238
+# suites 0
+# pass 238
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13962.255583

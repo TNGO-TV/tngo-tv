@@ -1,3 +1,4 @@
+import {validateOnlineCheckoutDescriptor,validateNativeCheckoutPreparation,type OdooOnlineCheckoutDescriptor} from "./odoo-online-merchandise-checkout";
 import {CommerceError} from "../domain/commerce-policy";
 import {MAX_MERCHANDISE_INVOICE_BYTES} from "../domain/merchandise";
 import type {OdooMerchandiseTransport} from "./odoo-merchandise-native";
@@ -35,7 +36,7 @@ const reference=(value:unknown,checkout=false)=>typeof value==="string"&&new Reg
 const canonical=(value:Row)=>JSON.stringify(Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b))));
 function validateDomain(model:string,input:unknown){
  if(model==="ir.model.data"){
-  const allowed=[["tngo_merchandise_delivery_online","confirm_test_delivery","ir.actions.server"],["base","group_system","res.groups"]];
+  const allowed=[["tngo_merchandise_checkout_online","prepare_test_checkout","ir.actions.server"],["tngo_merchandise_delivery_online","confirm_test_delivery","ir.actions.server"],["base","group_system","res.groups"]];
   if(!allowed.some(([module,name,recordModel])=>JSON.stringify(input)===JSON.stringify([["module","=",module],["name","=",name],["model","=",recordModel]])))deny();
   return;
  }
@@ -78,8 +79,17 @@ function validateConfirmation(value:unknown,wizardId:number){
   if(typeof p.operationKey!=="string"||!/^tngo:merchandise:shipping:merch_[a-f0-9]{64}:[1-9][0-9]{0,9}$/.test(p.operationKey)||p.operationKey.slice(0,p.operationKey.lastIndexOf(":"))!==operationKey.slice(0,operationKey.lastIndexOf(":"))||typeof p.requestSha256!=="string"||!/^[a-f0-9]{64}$/.test(p.requestSha256))deny();
  }
 }
-function validate(model:string,method:string,args:Row,online?:Readonly<OdooOnlineDeliveryDescriptor>){
+async function validate(model:string,method:string,args:Row,online?:Readonly<OdooOnlineDeliveryDescriptor>,checkout?:Readonly<OdooOnlineCheckoutDescriptor>){
+ try{args=structuredClone(args);}catch{deny();}
  if(!Object.hasOwn(FIELDS,model)||!object(args)||!object(args.context))deny();
+ if(method==="run"&&checkout&&model==="ir.actions.server"&&JSON.stringify(args.ids)===JSON.stringify([checkout.actionId])){
+  if(!exact(args,"ids context")||!exact(args.context,"allowed_company_ids website_id mail_create_nosubscribe mail_create_nolog tracking_disable active_model active_id active_ids tngo_checkout"))deny();
+  const ctx=args.context as Row,base=Object.fromEntries(Object.entries(ctx).filter(([key])=>!["active_model","active_id","active_ids","tngo_checkout"].includes(key)));
+  if(canonical(base)!==canonical(CONTEXT)||ctx.active_model!=="sale.order"||!positive(ctx.active_id)||!ids(ctx.active_ids,1)||(ctx.active_ids as number[])[0]!==ctx.active_id)deny();
+  const payload=await validateNativeCheckoutPreparation(ctx.tngo_checkout);
+  if(payload.expected.nativeOrderId!==ctx.active_id)deny();
+  return {...structuredClone(args),context:{...structuredClone(ctx),tngo_checkout:payload}};
+ }
  if(method==="run"){
   if(!online||model!=="ir.actions.server"||!exact(args,"ids context")||!ids(args.ids,1)||(args.ids as number[])[0]!==online.actionId||!exact(args.context,"allowed_company_ids website_id mail_create_nosubscribe mail_create_nolog tracking_disable active_model active_id active_ids tngo_delivery"))deny();
   const ctx=args.context as Row;
@@ -92,9 +102,9 @@ function validate(model:string,method:string,args:Row,online?:Readonly<OdooOnlin
  }
  if(canonical(args.context as Row)!==canonical(CONTEXT))deny();
  if(["ir.actions.server","ir.model","ir.model.data"].includes(model)){
-  if(!online||!["read","search_read"].includes(method))deny();
-  if(model==="ir.actions.server"&&(method!=="read"||JSON.stringify(args.ids)!==JSON.stringify([online!.actionId])))deny();
-  if(model==="ir.model"&&(method!=="read"||JSON.stringify(args.ids)!==JSON.stringify([online!.modelId])))deny();
+  if((!online&&!checkout)||!["read","search_read"].includes(method))deny();
+  if(model==="ir.actions.server"&&(method!=="read"||![online?.actionId,checkout?.actionId].some(id=>positive(id)&&JSON.stringify(args.ids)===JSON.stringify([id]))))deny();
+  if(model==="ir.model"&&(method!=="read"||![online?.modelId,checkout?.modelId].some(id=>positive(id)&&JSON.stringify(args.ids)===JSON.stringify([id]))))deny();
   if(model==="ir.model.data"&&method!=="search_read")deny();
  }
  if(method==="read"||method==="search_read"){
@@ -136,14 +146,16 @@ function validate(model:string,method:string,args:Row,online?:Readonly<OdooOnlin
 }
 /** Fixed merchandise JSON-2 contracts, supplied only by protected server composition.
  * No runtime credential loader, arbitrary endpoint/model/method, automatic retry or activation. */
-export function createOdooMerchandiseJson2(options:{getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number;onlineDelivery?:OdooOnlineDeliveryDescriptor}):OdooMerchandiseJson2Rpc{
+export function createOdooMerchandiseJson2(options:{getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number;onlineDelivery?:OdooOnlineDeliveryDescriptor;onlineCheckout?:OdooOnlineCheckoutDescriptor}):OdooMerchandiseJson2Rpc{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
- if(!options||typeof options.getApiKey!=="function"||Object.keys(options).some(key=>!["getApiKey","fetch","timeoutMs","onlineDelivery"].includes(key))||(options.fetch!==undefined&&typeof options.fetch!=="function")||(options.timeoutMs!==undefined&&(!Number.isSafeInteger(options.timeoutMs)||options.timeoutMs<100||options.timeoutMs>15000)))throw new CommerceError("ODOO_MERCHANDISE_CONFIGURATION_INVALID",500);
+ if(!options||typeof options.getApiKey!=="function"||Object.keys(options).some(key=>!["getApiKey","fetch","timeoutMs","onlineDelivery","onlineCheckout"].includes(key))||(options.fetch!==undefined&&typeof options.fetch!=="function")||(options.timeoutMs!==undefined&&(!Number.isSafeInteger(options.timeoutMs)||options.timeoutMs<100||options.timeoutMs>15000)))throw new CommerceError("ODOO_MERCHANDISE_CONFIGURATION_INVALID",500);
  const online=options.onlineDelivery===undefined?undefined:validateOnlineDeliveryDescriptor(options.onlineDelivery);
+ const checkout=options.onlineCheckout===undefined?undefined:validateOnlineCheckoutDescriptor(options.onlineCheckout);
+ if(online&&checkout&&online.actionId===checkout.actionId)throw new CommerceError("ODOO_MERCHANDISE_CONFIGURATION_INVALID",500);
  const send=options.fetch??fetch;
  return async(model,method,args)=>{
   if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
-  const validated=validate(model,method,args,online),endpoint=ORIGIN+"/json/2/"+model+"/"+method;
+  const validated=await validate(model,method,args,online,checkout),endpoint=ORIGIN+"/json/2/"+model+"/"+method;
   let key:string;try{key=await options.getApiKey();}catch{throw new CommerceError("ODOO_MERCHANDISE_CREDENTIAL_UNAVAILABLE",503);}
   if(typeof key!=="string"||!/^[A-Za-z0-9._~+/=-]{1,4096}$/.test(key))throw new CommerceError("ODOO_MERCHANDISE_CREDENTIAL_UNAVAILABLE",503);
   const receiptRead=model==="sale.order"&&Array.isArray(validated.fields)&&validated.fields.includes("x_tngo_delivery_confirmation");
