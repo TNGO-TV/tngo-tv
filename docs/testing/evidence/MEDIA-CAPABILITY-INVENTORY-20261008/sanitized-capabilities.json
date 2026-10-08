@@ -27,8 +27,9 @@
     },
     {
       "capability": "Private testing Site",
-      "state": "exists_resource_mapping_unresolved",
-      "finding": "Site-owner report confirms active owner-only access and a saved version. Supported environment listing is not a Worker binding inventory. Actual deployed Worker, bucket, Stream account/resource identity and data isolation remain uninspected or unsupported through that metadata surface; not classified absent."
+      "state": "deployment_succeeded_resource_mapping_unresolved",
+      "finding": "Site-owner supported read-only deployment-status check confirms existing private-test version 2 succeeded, environment revision 1, updated 2026-10-08T02:06:40.281506+00:00, with no failure. Owner-only access was previously confirmed. A provider deployment reference exists but the response does not expose actual Worker, bucket or Stream resource mapping. Binding validity, current schema and test isolation remain unresolved; not classified absent. This does not mean current next15 development is deployed.",
+      "provenance": "Command read-only Sites deployment-status report received 8 October 2026; no state changes."
     },
     {
       "capability": "Next15 generated deployment manifests",
@@ -72,5 +73,10 @@
     "https://developers.cloudflare.com/api/go/resources/workers/subresources/scripts/subresources/script_and_version_settings/",
     "https://developers.cloudflare.com/api/resources/r2/subresources/buckets/methods/get/"
   ],
-  "sharingLimitation": "Automatic approval review rejected cross-chat disclosure of production identifiers and secret-binding names. This report omits those details; an exact mapping remains with the runtime owner or requires specific authorization to share."
+  "sharingLimitation": "Automatic approval review rejected cross-chat disclosure of production identifiers and secret-binding names. This report omits those details; an exact mapping remains with the runtime owner or requires specific authorization to share.",
+  "integrationUpdate": {
+    "canonicalSource": "c2fb3edb",
+    "includedUICommit": "16c7cc66",
+    "description": "Command reports finalization UI plus owner completion/observer composition integrated. Verification pending test-slot release; no claim that this source is deployed."
+  }
 }
