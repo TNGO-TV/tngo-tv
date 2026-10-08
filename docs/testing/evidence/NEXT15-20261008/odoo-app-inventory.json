@@ -1,0 +1,868 @@
+{
+  "observed_at": "2026-10-08T03:13:16.461188+00:00",
+  "origin": "https://tngo-tv.odoo.com",
+  "company_id": 1,
+  "website_id": 1,
+  "mode": "read_only",
+  "company": [
+    {
+      "id": 1,
+      "name": "TNGo Media",
+      "country_id": [
+        247,
+        "South Africa"
+      ],
+      "currency_id": [
+        38,
+        "ZAR"
+      ]
+    }
+  ],
+  "website": [
+    {
+      "id": 1,
+      "name": "TNGo TV",
+      "company_id": [
+        1,
+        "TNGo Media"
+      ]
+    }
+  ],
+  "applications": [
+    {
+      "id": 1,
+      "name": "account",
+      "shortdesc": "Invoicing",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.5"
+    },
+    {
+      "id": 60,
+      "name": "accountant",
+      "shortdesc": "Accounting",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 67,
+      "name": "ai_agentic",
+      "shortdesc": "AI",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 118,
+      "name": "appointment",
+      "shortdesc": "Appointments",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.3"
+    },
+    {
+      "id": 127,
+      "name": "approvals",
+      "shortdesc": "Approvals",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 159,
+      "name": "calendar",
+      "shortdesc": "Calendar",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 166,
+      "name": "contacts",
+      "shortdesc": "Contacts",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 168,
+      "name": "crm",
+      "shortdesc": "CRM",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.9"
+    },
+    {
+      "id": 187,
+      "name": "data_recycle",
+      "shortdesc": "Data Recycle",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.3"
+    },
+    {
+      "id": 188,
+      "name": "databases",
+      "shortdesc": "Databases",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 191,
+      "name": "delivery_bpost",
+      "shortdesc": "bpost Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 193,
+      "name": "delivery_dhl_rest",
+      "shortdesc": "DHL Express Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 194,
+      "name": "delivery_easypost",
+      "shortdesc": "Easypost Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 195,
+      "name": "delivery_envia",
+      "shortdesc": "Envia Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1588,
+      "name": "delivery_fedex_certified",
+      "shortdesc": "Fedex Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 199,
+      "name": "delivery_sendcloud",
+      "shortdesc": "Sendcloud Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 200,
+      "name": "delivery_shiprocket",
+      "shortdesc": "Shiprocket Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 201,
+      "name": "delivery_shipstation",
+      "shortdesc": "ShipStation Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 202,
+      "name": "delivery_starshipit",
+      "shortdesc": "Starshipit Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 204,
+      "name": "delivery_ups_rest",
+      "shortdesc": "UPS Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.0.1"
+    },
+    {
+      "id": 206,
+      "name": "delivery_usps_rest",
+      "shortdesc": "United States Postal Service (USPS) Shipping",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 209,
+      "name": "documents",
+      "shortdesc": "Documents",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.4"
+    },
+    {
+      "id": 236,
+      "name": "equity",
+      "shortdesc": "Equity",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 237,
+      "name": "esg",
+      "shortdesc": "ESG",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 252,
+      "name": "fleet",
+      "shortdesc": "Fleet",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.0.1"
+    },
+    {
+      "id": 254,
+      "name": "frontdesk",
+      "shortdesc": "Frontdesk",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 265,
+      "name": "helpdesk",
+      "shortdesc": "Helpdesk",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.6"
+    },
+    {
+      "id": 280,
+      "name": "hr",
+      "shortdesc": "Employees",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 282,
+      "name": "hr_appraisal",
+      "shortdesc": "Appraisals",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.2"
+    },
+    {
+      "id": 285,
+      "name": "hr_attendance",
+      "shortdesc": "Attendances",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.2.0"
+    },
+    {
+      "id": 294,
+      "name": "hr_expense",
+      "shortdesc": "Expenses",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.2.1"
+    },
+    {
+      "id": 302,
+      "name": "hr_holidays",
+      "shortdesc": "Time Off",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.6"
+    },
+    {
+      "id": 308,
+      "name": "hr_payroll",
+      "shortdesc": "Payroll",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 315,
+      "name": "hr_recruitment",
+      "shortdesc": "Recruitment",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 328,
+      "name": "hr_referral",
+      "shortdesc": "Employee Referral",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 330,
+      "name": "hr_skills",
+      "shortdesc": "Skills Management",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 344,
+      "name": "im_livechat",
+      "shortdesc": "Live Chat",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 345,
+      "name": "iot",
+      "shortdesc": "Internet of Things",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 348,
+      "name": "knowledge",
+      "shortdesc": "Knowledge",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 909,
+      "name": "lunch",
+      "shortdesc": "Lunch",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 910,
+      "name": "mail",
+      "shortdesc": "Discuss",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.19"
+    },
+    {
+      "id": 920,
+      "name": "maintenance",
+      "shortdesc": "Maintenance",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 923,
+      "name": "marketing_automation",
+      "shortdesc": "Marketing Automation",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 930,
+      "name": "marketing_card",
+      "shortdesc": "Marketing Card",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 932,
+      "name": "mass_mailing",
+      "shortdesc": "Email Marketing",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.2.7"
+    },
+    {
+      "id": 943,
+      "name": "mass_mailing_sms",
+      "shortdesc": "SMS Marketing",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 948,
+      "name": "mrp",
+      "shortdesc": "Manufacturing",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.2.0"
+    },
+    {
+      "id": 957,
+      "name": "mrp_plm",
+      "shortdesc": "Product Lifecycle Management (PLM)",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 972,
+      "name": "obox",
+      "shortdesc": "Obox - Odoo IoT management",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1014,
+      "name": "planning",
+      "shortdesc": "Planning",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1016,
+      "name": "planning_field_service",
+      "shortdesc": "Field Service",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1031,
+      "name": "point_of_sale",
+      "shortdesc": "Point of Sale",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0.2"
+    },
+    {
+      "id": 1082,
+      "name": "pos_restaurant",
+      "shortdesc": "Restaurant",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1128,
+      "name": "project",
+      "shortdesc": "Project",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.4"
+    },
+    {
+      "id": 1160,
+      "name": "project_todo",
+      "shortdesc": "To-Do",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1161,
+      "name": "purchase",
+      "shortdesc": "Purchase",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.2"
+    },
+    {
+      "id": 1177,
+      "name": "quality_control",
+      "shortdesc": "Quality",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1187,
+      "name": "repair",
+      "shortdesc": "Repairs",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1190,
+      "name": "room",
+      "shortdesc": "Meeting Rooms",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1210,
+      "name": "sale_amazon",
+      "shortdesc": "Amazon Connector",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.2.0"
+    },
+    {
+      "id": 1224,
+      "name": "sale_lazada",
+      "shortdesc": "Lazada Connector",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1227,
+      "name": "sale_management",
+      "shortdesc": "Sales",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1247,
+      "name": "sale_renting",
+      "shortdesc": "Rental",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1255,
+      "name": "sale_shopee",
+      "shortdesc": "Shopee Connector",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1261,
+      "name": "sale_subscription",
+      "shortdesc": "Subscriptions",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1267,
+      "name": "sale_tiktok",
+      "shortdesc": "TikTok Shop Connector",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1273,
+      "name": "sign",
+      "shortdesc": "Sign",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1282,
+      "name": "social",
+      "shortdesc": "Social Marketing",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.3"
+    },
+    {
+      "id": 1328,
+      "name": "stock",
+      "shortdesc": "Inventory",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1331,
+      "name": "stock_barcode",
+      "shortdesc": "Barcode",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1353,
+      "name": "survey",
+      "shortdesc": "Surveys",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.3.7"
+    },
+    {
+      "id": 1450,
+      "name": "timesheet_grid",
+      "shortdesc": "Timesheets",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1456,
+      "name": "voip",
+      "shortdesc": "Phone",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.2.0"
+    },
+    {
+      "id": 1475,
+      "name": "web_studio",
+      "shortdesc": "Studio",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1479,
+      "name": "website",
+      "shortdesc": "Website",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1498,
+      "name": "website_event",
+      "shortdesc": "Events",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.4"
+    },
+    {
+      "id": 1525,
+      "name": "website_hr_recruitment",
+      "shortdesc": "Online Jobs",
+      "state": "uninstalled",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1542,
+      "name": "website_sale",
+      "shortdesc": "eCommerce",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1561,
+      "name": "website_slides",
+      "shortdesc": "eLearning",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.2.7"
+    },
+    {
+      "id": 1567,
+      "name": "whatsapp",
+      "shortdesc": "WhatsApp Messaging",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    }
+  ],
+  "important_modules": [
+    {
+      "id": 1,
+      "name": "account",
+      "shortdesc": "Invoicing",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.5"
+    },
+    {
+      "id": 118,
+      "name": "appointment",
+      "shortdesc": "Appointments",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.3"
+    },
+    {
+      "id": 147,
+      "name": "base_automation",
+      "shortdesc": "Automation Rules",
+      "state": "installed",
+      "application": false,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 166,
+      "name": "contacts",
+      "shortdesc": "Contacts",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 168,
+      "name": "crm",
+      "shortdesc": "CRM",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.9"
+    },
+    {
+      "id": 209,
+      "name": "documents",
+      "shortdesc": "Documents",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.4"
+    },
+    {
+      "id": 265,
+      "name": "helpdesk",
+      "shortdesc": "Helpdesk",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.6"
+    },
+    {
+      "id": 348,
+      "name": "knowledge",
+      "shortdesc": "Knowledge",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 910,
+      "name": "mail",
+      "shortdesc": "Discuss",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.19"
+    },
+    {
+      "id": 923,
+      "name": "marketing_automation",
+      "shortdesc": "Marketing Automation",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 932,
+      "name": "mass_mailing",
+      "shortdesc": "Email Marketing",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.2.7"
+    },
+    {
+      "id": 1128,
+      "name": "project",
+      "shortdesc": "Project",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.4"
+    },
+    {
+      "id": 1161,
+      "name": "purchase",
+      "shortdesc": "Purchase",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.2"
+    },
+    {
+      "id": 1227,
+      "name": "sale_management",
+      "shortdesc": "Sales",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1261,
+      "name": "sale_subscription",
+      "shortdesc": "Subscriptions",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1273,
+      "name": "sign",
+      "shortdesc": "Sign",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1282,
+      "name": "social",
+      "shortdesc": "Social Marketing",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.3"
+    },
+    {
+      "id": 1328,
+      "name": "stock",
+      "shortdesc": "Inventory",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1353,
+      "name": "survey",
+      "shortdesc": "Surveys",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.3.7"
+    },
+    {
+      "id": 1475,
+      "name": "web_studio",
+      "shortdesc": "Studio",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1481,
+      "name": "website_appointment",
+      "shortdesc": "Website Appointments",
+      "state": "installed",
+      "application": false,
+      "installed_version": "20.0.1.0"
+    },
+    {
+      "id": 1498,
+      "name": "website_event",
+      "shortdesc": "Events",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.4"
+    },
+    {
+      "id": 1542,
+      "name": "website_sale",
+      "shortdesc": "eCommerce",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.1.1"
+    },
+    {
+      "id": 1561,
+      "name": "website_slides",
+      "shortdesc": "eLearning",
+      "state": "installed",
+      "application": true,
+      "installed_version": "20.0.2.7"
+    }
+  ],
+  "ok": true
+}

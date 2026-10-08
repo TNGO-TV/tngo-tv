@@ -100,3 +100,28 @@ test('owner API rejects nonowner and cross-origin changes before resolving the c
   assert.equal((await saved.json()).capabilities.plan,'premium');
  }finally{f.close();}
 });
+
+test('capacity listing is owner-only, company-scoped and paginates without trusting client plans',async()=>{
+ const f=await fixture();try{
+  let actor='owner@fixture.test';
+  const {requireSameOrigin}=await load('lib/server/request.ts',{getD1:()=>f.db,getCustomerContext:()=>null,...await load('lib/server/crypto.ts')});
+  const owner=await load('lib/server/studio.ts',{getD1:()=>f.db,apiError:f.deps.apiError,requireSameOrigin,requireActor:()=>({actor,response:null}),ownerIdentityAllowed:()=>true});
+  const route=await load('app/api/studio/brand-capabilities/route.ts',{...f.deps,...owner});
+  actor='editor@fixture.test';
+  assert.equal((await route.GET(new Request('https://tngo.tv/api/studio/brand-capabilities'))).status,403);
+  actor='owner@fixture.test';
+  assert.equal((await route.GET(new Request('https://tngo.tv/api/studio/brand-capabilities?after=%3Cscript%3E'))).status,400);
+  for(let i=0;i<110;i++){
+   const id='zz-cap-'+String(i).padStart(3,'0');
+   insert(f.raw,'channels',{id,organization_id:'org_tngo',slug:id,name:'Fixture Brand '+i,channel_type:'manufacturer'});
+   insert(f.raw,'channel_studio_workspaces',{channel_id:id,organization_id:'org_tngo',status:'active',template_key:'standard_channel_v1',template_version:1,terms_version:'manufacturer_media_terms_v1',created_by:actor,updated_by:actor,version:1});
+  }
+  const first=await route.GET(new Request('https://tngo.tv/api/studio/brand-capabilities?after=zz-cap'));
+  assert.equal(first.status,200);assert.equal(first.headers.get('cache-control'),'private, no-store');
+  const page1=await first.json();assert.equal(page1.channels.length,100);assert.equal(page1.nextAfterId,'zz-cap-099');
+  assert.ok(page1.channels.every(c=>c.plan==='standard'&&c.version===0&&!('updated_by' in c)));
+  const page2=await(await route.GET(new Request('https://tngo.tv/api/studio/brand-capabilities?after='+page1.nextAfterId))).json();
+  assert.equal(page2.channels.length,10);assert.equal(page2.nextAfterId,null);
+  assert.equal(new Set([...page1.channels,...page2.channels].map(c=>c.id)).size,110);
+ }finally{f.close();}
+});
