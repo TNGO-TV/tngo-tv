@@ -1,0 +1,52 @@
+{
+  "savedAt": "2026-10-08T10:16:06.391730+00:00",
+  "rootHead": "2ac5696c475fec67b7938ce8288e80e3a1a9214a",
+  "target": "Integration working-tree correction, exact hashes below; not a guessed commit.",
+  "findings": {
+    "AD-1": "corrected and independently verified",
+    "AD-2": "corrected and independently verified"
+  },
+  "tests": {
+    "original": 2,
+    "extended": 9,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "authorityEvidence": "Original expected-correctness scenarios changed only to reuse studio-fixture-owner rather than insert a duplicate fixture membership. Additional POST/PATCH/DELETE x revoked/demoted/removed checks all return403 STUDIO_OWNER_REQUIRED and preserve complete partner-message/audit/outbox snapshots.",
+  "browserEvidence": "Actual owner form and handlers, migrated SQLite, Chromium390/1440. Successful PATCH reply held after handler execution. All17 mutable controls match :disabled, actual headline fill is blocked, file and review controls disabled. After completion controls reenable; selecting new artwork preserves it and subsequent edits require fresh review.",
+  "source": [
+    {
+      "path": "app/api/studio/partner-messages/route.ts",
+      "sha256": "31c0a8c646ad6ef6c9bdd8837cf787ae2e20ad7ef6a75d25742707e11daa3db1",
+      "gitBlob": "082aa241e3b98a1348e4ba0735d55b8807f15498"
+    },
+    {
+      "path": "app/api/studio/partner-messages/[messageId]/route.ts",
+      "sha256": "55ec8703835647533765c11c1e3a270b1e36d9ffc13d18c26b0220539936158e",
+      "gitBlob": "8838ab23927e0aba8ca7e3fc359969bcdc3ce185"
+    },
+    {
+      "path": "app/studio/partners/page.tsx",
+      "sha256": "51dfd7fb7e299733fddee08b87054aa7adf050f3e3f937ecaf4e22d928d5399f",
+      "gitBlob": "63559903884c4f08caa5b86ed1d040bea1f92948"
+    },
+    {
+      "path": "app/studio/partners/partners.css",
+      "sha256": "697d0f0ce3a95e16740df5d35ff35eb9f2f54252c397efba97b715faccbb35c8",
+      "gitBlob": "a5ca2bc7212d1419262584affc50c08cbe1efc28"
+    },
+    {
+      "path": "tests/helpers/studios-fixture.mjs",
+      "sha256": "71829d9c7be0134f1f5bfb79559f6490d2371d03023f72523743edeb8c484c49",
+      "gitBlob": "4f6928c840b56980c6317118de30ea02f8497bf4"
+    },
+    {
+      "path": "lib/server/studio.ts",
+      "sha256": "f6f9b56020fb3636a08894d1c4f0f559b1da1c2f0e1d19858879f2a271a22e3c",
+      "gitBlob": "919680afdfc41733d589c2944d119b66386485e6"
+    }
+  ],
+  "reviewScope": "Corrections to two reproduced review defects only. No provider/live calls or account modifications. No source files edited by reviewer. Existing historical-creative and campaign-accounting limits remain; this does not close Task13.",
+  "preservedBefore": "../review.json and original failing logs remain unchanged."
+}
