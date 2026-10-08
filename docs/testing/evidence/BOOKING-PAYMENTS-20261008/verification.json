@@ -1,0 +1,224 @@
+{
+  "sourceBaseCommit": "c1cffbbfaed37976b5ae8446b7fc0a7ea2f7514e",
+  "nativeSchemaCommit": "a4b3e326de8a4f4132770badd50577b79c51f841",
+  "migration": "0061_instructor_booking_payments",
+  "typecheck": {
+    "command": "npx tsc --noEmit --incremental false",
+    "exitCode": 0
+  },
+  "lint": {
+    "command": "npx eslint changed implementation/fixture/browser files",
+    "exitCode": 0
+  },
+  "build": {
+    "command": "TMPDIR=$PWD/.sites-runtime/tmp npm run build",
+    "exitCode": 0,
+    "log": "booking-payments-build.log.gz"
+  },
+  "browser": {
+    "passed": 11,
+    "failed": 0,
+    "checks": [
+      "Actual customer page shows verified native status, no fabricated measurements, and unavailable new reservations",
+      "Actual customer payment UI displays exact paid native gross and explicit test record from closed Odoo/Stripe transport and immutable ledger",
+      "Provider-backed measurement and correction update displayed totals while preserving both immutable source revisions",
+      "Request remains pending and original booking active until actual native observation confirms cancellation",
+      "Instructor view uses current exact-subject membership and preserves zero monthly fee,18% policy and null monetary deductions",
+      "Actual instructor UI reconciles18% integer gross/refund allocation and dispute hold/clear without releasing payouts",
+      "Exact full refund conserves gross and displays zero remaining shares at responsive390px",
+      "Malformed HTTP200 history produces a recovery alert and clears stale payment without crashing",
+      "API read outage clears stale booking state; Refresh bookings recovers",
+      "Actual keyed session wrapper aborts an old customer's pending response across account switch",
+      "Instructor revocation removes history; same-email other customer sees no records and cannot cancel; anonymous receives401"
+    ],
+    "browser": "153.0.8010.12",
+    "requests": [
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "POST",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 503,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/academy-studio/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "POST",
+        "status": 404,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      },
+      {
+        "method": "GET",
+        "status": 401,
+        "path": "/api/account/bookings",
+        "cacheControl": "private, no-store"
+      }
+    ],
+    "provenance": {
+      "actual": [
+        "Customer/instructor page renders",
+        "BookingPanel/ClerkBookings/BookingWorkspace React",
+        "Protected API handlers",
+        "Native appointment and booking payment readers/closed JSON2 transport",
+        "Migrated SQLite",
+        "Audit/outbox",
+        "Bundled approved fonts/CSS"
+      ],
+      "synthetic": [
+        "Verified identities",
+        "Odoo native record transport",
+        "Provider measurements",
+        "Stripe PI/Charge/refund transport",
+        "Shared site header",
+        "Database failure"
+      ],
+      "liveWrites": 0,
+      "externalBrowserRequests": 0,
+      "notCovered": [
+        "Native live reservation",
+        "Native live cancellation",
+        "Real provider metering",
+        "Real Clerk sign-in",
+        "Deployed Worker"
+      ]
+    },
+    "pageErrors": [],
+    "routeErrors": []
+  },
+  "liveWrites": 0,
+  "runtimeActivated": false,
+  "rootSchemaJournalEdited": false,
+  "task11Recommendation": "All original criteria implemented and isolated technically verified; root integration and independent acceptance pending",
+  "task9Remaining": "Final combined all-stream reconciliation and acceptance",
+  "focusedTests": {
+    "command": "TMPDIR=$PWD/.sites-runtime/tmp node --test tests/booking-payments.integration.test.mjs tests/instructor-bookings.integration.test.mjs tests/odoo-native-commerce-bookings.integration.test.mjs",
+    "passed": 73,
+    "failed": 0,
+    "skipped": 0,
+    "log": "booking-payments-tests.log"
+  }
+}

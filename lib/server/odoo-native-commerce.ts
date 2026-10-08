@@ -4,7 +4,11 @@ import { createOdooAppointmentAvailability } from "./odoo-appointment-availabili
 import { observeInstructorBooking, observeInstructorBookingUsage } from "./instructor-bookings";
 import { createNativeCreatorInvoiceReader } from "./odoo-native-invoice-reader";
 import { observeNativeCreatorInvoice } from "./odoo-native-invoices";
+import {createBookingPaymentReader} from "./odoo-booking-payment-reader";
+import {createBookingPaymentTransport} from "./odoo-booking-payment-transport";
+import {observeInstructorBookingPayment} from "./instructor-booking-payments";
 type Database=D1Database|D1DatabaseSession;
+type BookingPaymentOptions=Omit<Parameters<typeof createBookingPaymentReader>[0],"read"|"bookings">&Parameters<typeof createBookingPaymentTransport>[0];
 type AppointmentOptions=Parameters<typeof createOdooAppointmentReader>[0];
 type InvoiceOptions=Parameters<typeof createNativeCreatorInvoiceReader>[0];
 type AvailabilityOptions=Parameters<typeof createOdooAppointmentAvailability>[0];
@@ -12,18 +16,23 @@ type UsageReader=Parameters<typeof observeInstructorBookingUsage>[1];
 /** Reuses existing scoped readers and durable receipt writers. Trusted server composition only.
  * No default key, provider transport, cron, public RPC, reservation or posting is enabled. */
 export function createTngoNativeCommerceInterface(options:{
- db:Database;appointments?:AppointmentOptions;availability?:AvailabilityOptions;invoices?:InvoiceOptions;measurements?:UsageReader;
+ db:Database;bookingPayments?:BookingPaymentOptions;appointments?:AppointmentOptions;availability?:AvailabilityOptions;invoices?:InvoiceOptions;measurements?:UsageReader;
 }){
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const appointments=options.appointments?createOdooAppointmentReader(options.appointments):null;
+ if(options.bookingPayments&&!appointments)throw new CommerceError("BOOKING_PAYMENT_APPOINTMENT_READER_REQUIRED",500);
+ const payments=options.bookingPayments&&appointments?createBookingPaymentReader({...options.bookingPayments,
+  read:createBookingPaymentTransport(options.bookingPayments),bookings:appointments}):null;
  const invoices=options.invoices?createNativeCreatorInvoiceReader(options.invoices):null;
  const availability=options.availability?createOdooAppointmentAvailability(options.availability):null;
  return {
   capabilities:Object.freeze({companyId:1,websiteId:1,mode:"test",nativeInvoicePosting:"not_enabled",
-   bookingObservation:appointments?"configured":"not_configured",bookingAvailability:availability?"configured":"not_configured",invoiceObservation:invoices?"configured":"not_configured",
+   bookingPaymentObservation:payments?"configured":"not_configured",bookingObservation:appointments?"configured":"not_configured",bookingAvailability:availability?"configured":"not_configured",invoiceObservation:invoices?"configured":"not_configured",
    providerMeasurements:options.measurements?"configured":"not_configured",reservation:"native_atomic_contract_unverified",
    remoteCancellation:"not_enabled",dataTariff:null}),
   bookings:{
+   observePayment(bookingId:string){if(!payments)throw new CommerceError("BOOKING_PAYMENT_READER_UNAVAILABLE",503);
+    return observeInstructorBookingPayment(options.db,payments,bookingId);},
    availability(accountUserId:string,input:unknown){if(!availability)throw new CommerceError("APPOINTMENT_AVAILABILITY_UNAVAILABLE",503);
     return availability.get(accountUserId,input);},
    observe(nativeEventId:number){if(!appointments)throw new CommerceError("NATIVE_BOOKING_READER_UNAVAILABLE",503);

@@ -29,7 +29,9 @@ export async function instructorBookingFixture(t){
   if(controls.beforeRead){const hook=controls.beforeRead;controls.beforeRead=null;hook(input);}
   return input.args.ids.map(id=>structuredClone(native.get(input.model+":"+id))).filter(Boolean);
  },mappings:{get:async()=>controls.mapping}});
- const service=await load("lib/server/instructor-bookings.ts",{
+ const paymentDomain=await load("lib/domain/booking-payments.ts",f.deps);
+ const paymentEvidence=await load("lib/server/instructor-booking-payment-evidence.ts",{...f.deps,...paymentDomain});
+ const service=await load("lib/server/instructor-bookings.ts",{...paymentEvidence,
  CommerceError:f.deps.CommerceError,PLATFORM_RATE_BASIS_POINTS:f.deps.PLATFORM_RATE_BASIS_POINTS,
  sha256Hex:f.deps.sha256Hex,getCustomerContext:f.deps.getCustomerContext});
  const dependencies={...service,getD1:()=>f.db,getCustomerContext:f.deps.getCustomerContext,requireSameOrigin:f.deps.requireSameOrigin,

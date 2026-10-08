@@ -1,0 +1,20 @@
+[
+  {
+    "id": 9,
+    "title": "Implement18% gross-revenue accounting across every revenue stream",
+    "closureCriteria": [
+      "Integer minor-unit policy applies18% to the full approved gross basis for every revenue category without pre-deducting provider fees.",
+      "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
+      "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass."
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Implement Instructor deductions and per-booking data accounting, with rates unset until agreed",
+    "closureCriteria": [
+      "Instructor has zero monthly fee;18%gross deduction applies under the approved policy.",
+      "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
+      "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested."
+    ]
+  }
+]

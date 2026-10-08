@@ -1,0 +1,3 @@
+(node:1033134) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"passed":11,"failed":0,"output":"/srv/ammosync/workspaces/tngo-next15-commerce-odoo-20261008/.sites-runtime/booking-payment-browser"}

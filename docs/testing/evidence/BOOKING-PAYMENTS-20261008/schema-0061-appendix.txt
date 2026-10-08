@@ -1,0 +1,33 @@
+// Append after instructorBookingRecords in db/schema.ts. Root owns schema and journal.
+// Immutable/current-booking/monotonic triggers remain in 0061_instructor_booking_payments.sql.
+export const instructorBookingPaymentContracts = sqliteTable("instructor_booking_payment_contracts", {
+ id:text("id").notNull().primaryKey(),
+ bookingId:text("booking_id").notNull().unique().references(()=>instructorBookingRecords.id,{onDelete:"restrict"}),
+ organizationId:text("organization_id").notNull().default("org_tngo").references(()=>organizations.id,{onDelete:"restrict"}),
+ companyId:integer("company_id").notNull().default(1),websiteId:integer("website_id").notNull().default(1),mode:text("mode").notNull().default("test"),
+ customerAccountUserId:text("customer_account_user_id").notNull(),
+ instructorChannelId:text("instructor_channel_id").notNull().references(()=>channels.id,{onDelete:"restrict"}),
+ nativeEventId:integer("native_event_id").notNull().unique(),nativeBookingId:integer("native_booking_id").notNull().unique(),
+ nativeOrderId:integer("native_order_id").notNull().unique(),nativeOrderLineId:integer("native_order_line_id").notNull().unique(),
+ nativeInvoiceId:integer("native_invoice_id").notNull().unique(),mappingJson:text("mapping_json").notNull(),mappingSha256:text("mapping_sha256").notNull(),
+ grossMinor:integer("gross_minor").notNull(),currency:text("currency").notNull(),createdAt:text("created_at").notNull(),
+},()=>[
+ check("booking_payment_contract_scope",sql`organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'`),
+ check("booking_payment_contract_ids",sql`native_event_id>0 AND native_booking_id>0 AND native_order_id>0 AND native_order_line_id>0 AND native_invoice_id>0`),
+ check("booking_payment_contract_money",sql`typeof(gross_minor)='integer' AND gross_minor>0 AND gross_minor<=9007199254740991 AND length(currency)=3 AND currency=upper(currency)`),
+ check("booking_payment_contract_hash",sql`length(mapping_sha256)=64 AND mapping_sha256 NOT GLOB '*[^a-f0-9]*' AND json_valid(mapping_json)`),
+]);
+export const instructorBookingPaymentObservations = sqliteTable("instructor_booking_payment_observations",{
+ id:text("id").notNull().primaryKey(),
+ contractId:text("contract_id").notNull().references(()=>instructorBookingPaymentContracts.id,{onDelete:"restrict"}),
+ sequence:integer("sequence").notNull(),bookingVersion:integer("booking_version").notNull(),bookingSourceSha256:text("booking_source_sha256").notNull(),
+ nativeSourceSha256:text("native_source_sha256").notNull(),sourceUpdatedAt:text("source_updated_at").notNull(),observedAt:text("observed_at").notNull(),
+ grossMinor:integer("gross_minor").notNull(),paidMinor:integer("paid_minor").notNull(),refundedMinor:integer("refunded_minor").notNull(),
+ disputed:integer("disputed").notNull(),paymentState:text("payment_state").notNull(),observationJson:text("observation_json").notNull(),allocationJson:text("allocation_json").notNull(),
+},table=>[
+ unique("booking_payment_sequence_unique").on(table.contractId,table.sequence),
+ check("booking_payment_observation_hash",sql`length(booking_source_sha256)=64 AND booking_source_sha256 NOT GLOB '*[^a-f0-9]*' AND length(native_source_sha256)=64 AND native_source_sha256 NOT GLOB '*[^a-f0-9]*'`),
+ check("booking_payment_observation_money",sql`typeof(gross_minor)='integer' AND gross_minor>0 AND gross_minor<=9007199254740991 AND paid_minor IN (0,gross_minor) AND refunded_minor BETWEEN 0 AND paid_minor AND disputed IN (0,1)`),
+ check("booking_payment_observation_state",sql`payment_state IN ('pending','paid','partially_refunded','refunded','disputed') AND sequence>0 AND booking_version>0`),
+ check("booking_payment_observation_json",sql`json_valid(observation_json) AND json_valid(allocation_json)`),
+]);

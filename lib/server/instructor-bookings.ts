@@ -1,4 +1,5 @@
 import { CommerceError, PLATFORM_RATE_BASIS_POINTS } from "../domain/commerce-policy";
+import {getBookingPaymentProjection} from "./instructor-booking-payment-evidence";
 import { sha256Hex } from "./crypto";
 import { getCustomerContext } from "./customer-context";
 import type { NativeBookingObservation } from "./odoo-appointment-reader";
@@ -54,6 +55,14 @@ async function observationReceipt(db:Database,row:Row){
  try{source=JSON.parse(row.source_json) as NativeBookingObservation;}catch{return false;}
  if(await nativeBookingSourceSha256(source)!==row.source_sha256)return false;
  return hasReceipt(db,await eventId("native-observation",[row.id,row.source_sha256]),JSON.stringify(observationPayload(row.id,source)));
+}
+/** Paired current native observation required before financial evidence can be attached. */
+export async function getCommittedInstructorBooking(db:Database,id:string){
+ serverOnly();
+ if(typeof id!=="string"||!/^instructor_[a-f0-9]{64}$/.test(id))throw new CommerceError("BOOKING_NOT_FOUND",404);
+ const row=await readBooking(db,id);if(!row)return null;
+ if(!await observationReceipt(db,row))throw new CommerceError("BOOKING_RECEIPT_MISSING",503);
+ return {id:row.id,version:row.version,source:JSON.parse(row.source_json) as NativeBookingObservation};
 }
 export async function nativeBookingSourceSha256(value:NativeBookingObservation){
  const {sourceSha256: _sha,observedAt: _at,...body}=value;
@@ -139,11 +148,12 @@ async function project(db:Database,rows:Row[]){
   let bytes=BigInt(0);for(const measurement of usage.results??[])bytes+=BigInt(measurement.bytes);
   if(bytes>BigInt(Number.MAX_SAFE_INTEGER))throw new CommerceError("BOOKING_USAGE_RANGE",503);
   const cancellation=await db.prepare("SELECT requested_at AS at FROM instructor_booking_cancellations WHERE booking_id=?").bind(row.id).first<{at:string}>();
+  const payment=await getBookingPaymentProjection(db,row.id);
   bookings.push({id:row.id,status:row.status,startsAt:row.starts_at,endsAt:row.ends_at,observedAt:row.observed_at,
    cancellation:row.status==="cancelled"?"confirmed":cancellation?"pending_native":"not_requested",
    cancellationRequestedAt:cancellation?.at??null,canRequestCancellation:["request","booked"].includes(row.status)&&!cancellation,
    measuredBytes:(usage.results??[]).length?Number(bytes):null,measurementCount:(usage.results??[]).length,dataPricing:{status:"unpriced",tariffId:null,amountMinor:null},
-   monthlyFeeMinor:0,platformRateBasisPoints:PLATFORM_RATE_BASIS_POINTS,paymentStatus:row.payment_status,grossMinor:null,allocation:null});
+   monthlyFeeMinor:0,platformRateBasisPoints:PLATFORM_RATE_BASIS_POINTS,paymentStatus:payment?.paymentState??row.payment_status,payment,grossMinor:payment?.grossMinor??null,allocation:payment?.allocation??null});
  }
  return {bookings,hasMore:rows.length>50,reservation:"not_connected",dataTariff:null,accountingAuthority:"odoo"};
 }
@@ -151,17 +161,20 @@ export async function getCustomerBookings(db:Database,user:Customer){
  customer(user);
  const rows=await db.prepare("SELECT * FROM instructor_booking_records WHERE organization_id='org_tngo' AND customer_account_user_id=? ORDER BY starts_at DESC,id LIMIT 51")
  .bind(user.accountUserId).all<Row>();
- return project(db,rows.results??[]);
+ const result=await project(db,rows.results??[]);customer(user);return result;
 }
 export async function getInstructorBookings(db:Database,user:Customer){
  customer(user);
- const rows=await db.prepare(`SELECT b.* FROM instructor_booking_records b WHERE b.organization_id='org_tngo' AND EXISTS(
+ const selected=db.prepare(`SELECT b.* FROM instructor_booking_records b WHERE b.organization_id='org_tngo' AND EXISTS(
  SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id
  JOIN channel_memberships m ON m.channel_id=c.id AND m.organization_id=c.organization_id WHERE c.id=b.instructor_channel_id
  AND c.channel_type='instructor' AND c.verification_status='verified' AND c.publishing_status='active' AND w.status='active'
  AND m.account_user_id=? AND m.user_email=? AND m.status='active' AND m.role IN ('brand_admin','brand_editor'))
- ORDER BY b.starts_at DESC,b.id LIMIT 51`).bind(user.accountUserId,user.email).all<Row>();
- return project(db,rows.results??[]);
+ ORDER BY b.starts_at DESC,b.id LIMIT 51`).bind(user.accountUserId,user.email);
+ const rows=await selected.all<Row>(),result=await project(db,rows.results??[]);
+ customer(user);
+ const allowed=await selected.all<Row>(),ids=new Set((allowed.results??[]).map(row=>row.id));
+ return {...result,bookings:result.bookings.filter(booking=>ids.has(booking.id)),hasMore:(allowed.results??[]).length>50};
 }
 export type CustomerBookings=Awaited<ReturnType<typeof getCustomerBookings>>;
 /** A durable cancellation REQUEST only. Confirmation requires a later native observation. */
