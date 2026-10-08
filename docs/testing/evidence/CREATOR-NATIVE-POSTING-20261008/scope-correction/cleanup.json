@@ -1,0 +1,185 @@
+{
+  "at": "2026-10-08T14:31:58.398815+00:00",
+  "resources": [
+    {
+      "name": "tngo-creator-online20-20261008-runtime",
+      "id": "c264e2ca7517409c42b0e416aa1e04a10485f1f48729b2463e42ccf19a53a5da",
+      "image": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "running": true,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-tests"
+        },
+        {
+          "type": "volume",
+          "name": "b0c221489a261a2122e80f2676a6b095c8a7b2dbd3b7056c42bc4e66a89c1121",
+          "destination": "/mnt/extra-addons"
+        },
+        {
+          "type": "volume",
+          "name": "tngo-creator-online20-20261008-data",
+          "destination": "/var/lib/odoo"
+        }
+      ]
+    },
+    {
+      "name": "tngo-creator-online20-20261008-http-fixture",
+      "id": "673a869f121d7c9ec9e5959c6bca506d33f5c8f77398939682460d97d4bd478f",
+      "image": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "running": false,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-source"
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-tests"
+        },
+        {
+          "type": "volume",
+          "name": "b0bec042219b713b7b188d9274dafa9a783609e37df7256fdcd82809b31a4d09",
+          "destination": "/mnt/extra-addons"
+        },
+        {
+          "type": "volume",
+          "name": "tngo-creator-online20-20261008-data",
+          "destination": "/var/lib/odoo"
+        }
+      ]
+    },
+    {
+      "name": "tngo-creator-online20-20261008-stale-after",
+      "id": "a29754ebc66f2b9c4166e1b9d9a176f19ad45a6f9adc502d88cc8d45c497e1f4",
+      "image": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "running": false,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-source"
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-tests"
+        },
+        {
+          "type": "volume",
+          "name": "276fcd91d6335fef87094af08bee76d303bb3ad32552e232d00efde8b5d29a70",
+          "destination": "/mnt/extra-addons"
+        },
+        {
+          "type": "volume",
+          "name": "tngo-creator-online20-20261008-data",
+          "destination": "/var/lib/odoo"
+        }
+      ]
+    },
+    {
+      "name": "tngo-creator-online20-20261008-concurrency",
+      "id": "598116e545ca27a38de463ecfcb05bce274df11ea3fee340343c8398b9156da4",
+      "image": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "running": false,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-source"
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-tests"
+        },
+        {
+          "type": "volume",
+          "name": "f6e52e4e0f2d2c74861275d23ddb7c76907c5b6bc46b304cbe722bf2ed12a126",
+          "destination": "/mnt/extra-addons"
+        },
+        {
+          "type": "volume",
+          "name": "tngo-creator-online20-20261008-data",
+          "destination": "/var/lib/odoo"
+        }
+      ]
+    },
+    {
+      "name": "tngo-creator-online20-20261008-native",
+      "id": "ace885aae0243229fd025b6cfed2b91cc9599184ee2efa4ef586b01faa70b4b4",
+      "image": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "running": false,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-source"
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/tngo-tests"
+        },
+        {
+          "type": "volume",
+          "name": "5cda18843cfaa6461a117f7c92b242d15661164f6c3c82729a79e55bb53bea60",
+          "destination": "/mnt/extra-addons"
+        },
+        {
+          "type": "volume",
+          "name": "tngo-creator-online20-20261008-data",
+          "destination": "/var/lib/odoo"
+        }
+      ]
+    },
+    {
+      "name": "tngo-creator-online20-20261008-init",
+      "id": "6e09ca4c6b8a50369b56c7154b22e3482cec87f05fb6b91b162e9583e058ec92",
+      "image": "sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e",
+      "running": false,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "abd1f8cbe89a37f553e29d68ef3cd11fbfa32a7fd443c1cb39dedbc35e25ad74",
+          "destination": "/mnt/extra-addons"
+        },
+        {
+          "type": "volume",
+          "name": "tngo-creator-online20-20261008-data",
+          "destination": "/var/lib/odoo"
+        }
+      ]
+    },
+    {
+      "name": "tngo-creator-online20-20261008-db",
+      "id": "79651ca0cb529b3fb5062fb747ebace676591bfa5550fce6342546b9c302ba93",
+      "image": "sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+      "running": true,
+      "ports": {},
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "tngo-creator-online20-20261008-dbdata",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    }
+  ],
+  "syntheticOnly": true,
+  "removed": true,
+  "namedVolumesRemoved": [
+    "tngo-creator-online20-20261008-dbdata",
+    "tngo-creator-online20-20261008-data"
+  ],
+  "networkRemoved": "tngo-creator-online20-20261008-net"
+}
