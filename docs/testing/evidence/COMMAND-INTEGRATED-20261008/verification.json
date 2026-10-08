@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-10-08T19:07:56.572478+00:00",
+  "sourceRevision": "108b4c2665c38f8f6113347845a3260557fc8d1d",
+  "typecheck": "pass",
+  "lint": "pass",
+  "build": "pass",
+  "tests": {
+    "tests": 2650,
+    "pass": 2649,
+    "fail": 0,
+    "skipped": 1
+  },
+  "canonicalLogSha256": "ec36375613104c4408161a973c6f67c00c66376e43d2df7306aaac25928be56a",
+  "migrationRehearsal": {
+    "count": 66,
+    "existingTables": 96,
+    "existingRows": 37,
+    "foreignKeyViolations": 0,
+    "integrity": "ok",
+    "evidence": "combined66-migrations.json"
+  },
+  "browser": "blocked: available host Chromium sandbox cannot start; no security change",
+  "originalAcceptance": "8/15 unchanged",
+  "deployed": false
+}
