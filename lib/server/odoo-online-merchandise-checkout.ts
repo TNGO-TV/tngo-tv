@@ -1,5 +1,5 @@
 import {CommerceError} from "../domain/commerce-policy";
-export const ONLINE_CHECKOUT_SOURCE_SHA256="97b8c8287075aed135eaa7b523998663789956c6c34a789a4615d624bb1e3dd4";
+export const ONLINE_CHECKOUT_SOURCE_SHA256="dbd6064e556d631e34da8a927499632c48c32bf3e425fcb3e524118415344647";
 export type OdooOnlineCheckoutDescriptor={actionId:number;modelId:number;administratorGroupId:number};
 export type NativeCheckoutPreparation={
  expected:{nativeOrderId:number;partnerId:number;shippingPartnerId:number;providerId:number;paymentMethodId:number;totalMinor:number;

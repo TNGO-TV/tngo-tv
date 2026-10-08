@@ -49,7 +49,9 @@ def order_values(order):
 def assert_transaction(tx, order, expected):
     if (not tx or tx.company_id != order.company_id or tx.partner_id != order.partner_id
         or tx.sale_order_ids.ids != [order.id] or tx.reference != expected["operationKey"]
-        or tx.provider_id.id != expected["providerId"] or tx.payment_method_id.id != expected["paymentMethodId"]
+        or tx.provider_id.id != expected["providerId"]
+        or (tx.payment_method_id.id != expected["paymentMethodId"] and
+            (tx.payment_method_id.primary_payment_method_id.id != expected["paymentMethodId"] or tx.payment_method_id.provider_id != tx.provider_id))
         or tx.currency_id != order.currency_id or minor(tx.amount) != expected["totalMinor"]
         or tx.operation != "online_direct" or tx.is_live or tx.state not in ("draft", "pending", "authorized", "done")):
         raise UserError("NATIVE_CHECKOUT_TRANSACTION_CHANGED")

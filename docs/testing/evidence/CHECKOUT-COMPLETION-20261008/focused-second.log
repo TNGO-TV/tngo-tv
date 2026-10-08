@@ -1,0 +1,535 @@
+TAP version 13
+# (node:1763960) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: closed native reader uses fixed HTTPS origin, protected bearer and exact company context
+ok 1 - closed native reader uses fixed HTTPS origin, protected bearer and exact company context
+  ---
+  duration_ms: 67.398976
+  type: 'test'
+  ...
+# Subtest: native order and guarded wizard creation cannot accept a client price
+ok 2 - native order and guarded wizard creation cannot accept a client price
+  ---
+  duration_ms: 4.569287
+  type: 'test'
+  ...
+# Subtest: missing tenant/domain, arbitrary model/method/field/context and unscoped search reject before key retrieval
+    # Subtest: arbitrary model
+    ok 1 - arbitrary model
+      ---
+      duration_ms: 0.220091
+      type: 'test'
+      ...
+    # Subtest: arbitrary write
+    ok 2 - arbitrary write
+      ---
+      duration_ms: 0.160131
+      type: 'test'
+      ...
+    # Subtest: credential field
+    ok 3 - credential field
+      ---
+      duration_ms: 0.09497
+      type: 'test'
+      ...
+    # Subtest: foreign company
+    ok 4 - foreign company
+      ---
+      duration_ms: 0.308241
+      type: 'test'
+      ...
+    # Subtest: extra context
+    ok 5 - extra context
+      ---
+      duration_ms: 0.15229
+      type: 'test'
+      ...
+    # Subtest: empty ids
+    ok 6 - empty ids
+      ---
+      duration_ms: 0.197001
+      type: 'test'
+      ...
+    # Subtest: foreign order domain
+    ok 7 - foreign order domain
+      ---
+      duration_ms: 3.264252
+      type: 'test'
+      ...
+    # Subtest: unbounded history
+    ok 8 - unbounded history
+      ---
+      duration_ms: 0.266821
+      type: 'test'
+      ...
+    # Subtest: unscoped search
+    ok 9 - unscoped search
+      ---
+      duration_ms: 0.158511
+      type: 'test'
+      ...
+    # Subtest: foreign invoice partner
+    ok 10 - foreign invoice partner
+      ---
+      duration_ms: 0.113911
+      type: 'test'
+      ...
+    # Subtest: unsafe marker
+    ok 11 - unsafe marker
+      ---
+      duration_ms: 0.163441
+      type: 'test'
+      ...
+    1..11
+ok 3 - missing tenant/domain, arbitrary model/method/field/context and unscoped search reject before key retrieval
+  ---
+  duration_ms: 8.362129
+  type: 'test'
+  ...
+# Subtest: bounded complete native history includes the sentinel row
+ok 4 - bounded complete native history includes the sentinel row
+  ---
+  duration_ms: 0.512422
+  type: 'test'
+  ...
+# Subtest: unexpected identities, missing fields, extra fields and duplicate rows fail closed
+    # Subtest: [{"id":12,"company_id":1,"active":true}]
+    ok 1 - [{"id":12,"company_id":1,"active":true}]
+      ---
+      duration_ms: 0.430282
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1}]
+    ok 2 - [{"id":11,"company_id":1}]
+      ---
+      duration_ms: 0.324661
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1,"active":true,"password":"private"}]
+    ok 3 - [{"id":11,"company_id":1,"active":true,"password":"private"}]
+      ---
+      duration_ms: 2.64833
+      type: 'test'
+      ...
+    # Subtest: [{"id":11,"company_id":1,"active":true},{"id":11,"company_id":1,"active":true}]
+    ok 4 - [{"id":11,"company_id":1,"active":true},{"id":11,"company_id":1,"active":true}]
+      ---
+      duration_ms: 0.293881
+      type: 'test'
+      ...
+    1..4
+ok 5 - unexpected identities, missing fields, extra fields and duplicate rows fail closed
+  ---
+  duration_ms: 5.249898
+  type: 'test'
+  ...
+# Subtest: native failures, redirects and malformed bodies never repeat an order mutation or expose response/key text
+    # Subtest: 503 null
+    ok 1 - 503 null
+      ---
+      duration_ms: 0.426691
+      type: 'test'
+      ...
+    # Subtest: 401 null
+    ok 2 - 401 null
+      ---
+      duration_ms: 0.183901
+      type: 'test'
+      ...
+    # Subtest: 200 null
+    ok 3 - 200 null
+      ---
+      duration_ms: 3.334812
+      type: 'test'
+      ...
+    # Subtest: 200 99999999
+    ok 4 - 200 99999999
+      ---
+      duration_ms: 0.241811
+      type: 'test'
+      ...
+    1..4
+ok 6 - native failures, redirects and malformed bodies never repeat an order mutation or expose response/key text
+  ---
+  duration_ms: 5.227479
+  type: 'test'
+  ...
+# Subtest: Online dispatch is restricted to the configured action and absent Python-addon method is rejected
+ok 7 - Online dispatch is restricted to the configured action and absent Python-addon method is rejected
+  ---
+  duration_ms: 0.899683
+  type: 'test'
+  ...
+# Subtest: only explicit Online configuration maps marker and receipt aliases, never arbitrary custom fields
+ok 8 - only explicit Online configuration maps marker and receipt aliases, never arbitrary custom fields
+  ---
+  duration_ms: 0.877373
+  type: 'test'
+  ...
+# Subtest: installed action metadata is limited to exact descriptor and two fixed external identities
+ok 9 - installed action metadata is limited to exact descriptor and two fixed external identities
+  ---
+  duration_ms: 6.731463
+  type: 'test'
+  ...
+# Subtest: native invoice attachment reads do not require Online shipping configuration
+ok 10 - native invoice attachment reads do not require Online shipping configuration
+  ---
+  duration_ms: 0.316781
+  type: 'test'
+  ...
+# (node:1763961) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: source pinned to actual XML; actual closed JSON-2 adapter sends one exact native preparation
+ok 11 - source pinned to actual XML; actual closed JSON-2 adapter sends one exact native preparation
+  ---
+  duration_ms: 62.404288
+  type: 'test'
+  ...
+# Subtest: accepted fingerprint and scope changes reject before any credentials or native access
+    # Subtest: amount
+    ok 1 - amount
+      ---
+      duration_ms: 5.63343
+      type: 'test'
+      ...
+    # Subtest: line
+    ok 2 - line
+      ---
+      duration_ms: 0.899583
+      type: 'test'
+      ...
+    # Subtest: address
+    ok 3 - address
+      ---
+      duration_ms: 9.395252
+      type: 'test'
+      ...
+    # Subtest: request digest
+    ok 4 - request digest
+      ---
+      duration_ms: 2.748069
+      type: 'test'
+      ...
+    # Subtest: foreign company
+    ok 5 - foreign company
+      ---
+      duration_ms: 0.348451
+      type: 'test'
+      ...
+    # Subtest: truthy ID
+    ok 6 - truthy ID
+      ---
+      duration_ms: 0.141841
+      type: 'test'
+      ...
+    # Subtest: extra key
+    ok 7 - extra key
+      ---
+      duration_ms: 0.246311
+      type: 'test'
+      ...
+    # Subtest: wrong prior
+    ok 8 - wrong prior
+      ---
+      duration_ms: 0.421981
+      type: 'test'
+      ...
+    1..8
+ok 12 - accepted fingerprint and scope changes reject before any credentials or native access
+  ---
+  duration_ms: 20.775533
+  type: 'test'
+  ...
+# Subtest: action source, binding, model, groups and changing metadata reject before mutation
+    # Subtest: source
+    ok 1 - source
+      ---
+      duration_ms: 8.5039
+      type: 'test'
+      ...
+    # Subtest: binding
+    ok 2 - binding
+      ---
+      duration_ms: 3.295561
+      type: 'test'
+      ...
+    # Subtest: published
+    ok 3 - published
+      ---
+      duration_ms: 3.594542
+      type: 'test'
+      ...
+    # Subtest: groups
+    ok 4 - groups
+      ---
+      duration_ms: 1.209355
+      type: 'test'
+      ...
+    # Subtest: model
+    ok 5 - model
+      ---
+      duration_ms: 7.439476
+      type: 'test'
+      ...
+    # Subtest: revision drift
+    ok 6 - revision drift
+      ---
+      duration_ms: 6.003181
+      type: 'test'
+      ...
+    1..6
+ok 13 - action source, binding, model, groups and changing metadata reject before mutation
+  ---
+  duration_ms: 31.668731
+  type: 'test'
+  ...
+# Subtest: caller mutation during metadata reads cannot change captured accepted payload
+ok 14 - caller mutation during metadata reads cannot change captured accepted payload
+  ---
+  duration_ms: 3.178451
+  type: 'test'
+  ...
+# Subtest: direct JSON-2 call captures context before hashing awaits
+ok 15 - direct JSON-2 call captures context before hashing awaits
+  ---
+  duration_ms: 0.649492
+  type: 'test'
+  ...
+# Subtest: unconfigured or arbitrary native action is rejected before credentials
+ok 16 - unconfigured or arbitrary native action is rejected before credentials
+  ---
+  duration_ms: 0.293111
+  type: 'test'
+  ...
+# Subtest: lost or malformed preparation acknowledgement never automatically repeats native execution
+ok 17 - lost or malformed preparation acknowledgement never automatically repeats native execution
+  ---
+  duration_ms: 21.810446
+  type: 'test'
+  ...
+# Subtest: request validation returns an independent captured copy
+ok 18 - request validation returns an independent captured copy
+  ---
+  duration_ms: 0.498671
+  type: 'test'
+  ...
+# Subtest: Online checkout preparation keeps exact requests, native transaction scope and delivery exclusion
+ok 19 - Online checkout preparation keeps exact requests, native transaction scope and delivery exclusion
+  ---
+  duration_ms: 179.601367
+  type: 'test'
+  ...
+# (node:1763968) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: closed completion contract uses independent paid charge proof and returns native pending honestly
+ok 20 - closed completion contract uses independent paid charge proof and returns native pending honestly
+  ---
+  duration_ms: 61.135484
+  type: 'test'
+  ...
+# Subtest: processing event records pending without claiming a paid charge
+ok 21 - processing event records pending without claiming a paid charge
+  ---
+  duration_ms: 4.494546
+  type: 'test'
+  ...
+# Subtest: uncaptured, disputed, refunded, partial or foreign evidence never records native success
+    # Subtest: uncaptured
+    ok 1 - uncaptured
+      ---
+      duration_ms: 2.327768
+      type: 'test'
+      ...
+    # Subtest: dispute
+    ok 2 - dispute
+      ---
+      duration_ms: 4.362765
+      type: 'test'
+      ...
+    # Subtest: refund
+    ok 3 - refund
+      ---
+      duration_ms: 5.008378
+      type: 'test'
+      ...
+    # Subtest: partial
+    ok 4 - partial
+      ---
+      duration_ms: 2.8295
+      type: 'test'
+      ...
+    # Subtest: foreign customer
+    ok 5 - foreign customer
+      ---
+      duration_ms: 1.434135
+      type: 'test'
+      ...
+    # Subtest: wrong account
+    ok 6 - wrong account
+      ---
+      duration_ms: 6.273662
+      type: 'test'
+      ...
+    # Subtest: no payment method
+    ok 7 - no payment method
+      ---
+      duration_ms: 4.808017
+      type: 'test'
+      ...
+    # Subtest: live
+    ok 8 - live
+      ---
+      duration_ms: 3.992224
+      type: 'test'
+      ...
+    # Subtest: unconfirmed
+    ok 9 - unconfirmed
+      ---
+      duration_ms: 5.93638
+      type: 'test'
+      ...
+    1..9
+ok 22 - uncaptured, disputed, refunded, partial or foreign evidence never records native success
+  ---
+  duration_ms: 38.263034
+  type: 'test'
+  ...
+# Subtest: fresh independent snapshot changes block native recording
+ok 23 - fresh independent snapshot changes block native recording
+  ---
+  duration_ms: 3.118491
+  type: 'test'
+  ...
+# Subtest: source identity and configured binding are required before action execution
+ok 24 - source identity and configured binding are required before action execution
+  ---
+  duration_ms: 1.728526
+  type: 'test'
+  ...
+# Subtest: current immutable request survives caller mutation during proof reads
+ok 25 - current immutable request survives caller mutation during proof reads
+  ---
+  duration_ms: 2.697
+  type: 'test'
+  ...
+# Subtest: ambiguous native reply is not retried and secrets cannot enter recording DTO
+ok 26 - ambiguous native reply is not retried and secrets cannot enter recording DTO
+  ---
+  duration_ms: 10.130855
+  type: 'test'
+  ...
+# Subtest: native completion queues exact verified events once without provider writes or global processing
+ok 27 - native completion queues exact verified events once without provider writes or global processing
+  ---
+  duration_ms: 227.203194
+  type: 'test'
+  ...
+# (node:1764026) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: frozen native sources and actual closed JSON-2 compose claim then independently verified processing
+ok 28 - frozen native sources and actual closed JSON-2 compose claim then independently verified processing
+  ---
+  duration_ms: 34.368801
+  type: 'test'
+  ...
+# Subtest: missing descriptor, overlapping actions and invalid input reject before native mutation
+ok 29 - missing descriptor, overlapping actions and invalid input reject before native mutation
+  ---
+  duration_ms: 0.779763
+  type: 'test'
+  ...
+# Subtest: independent wrong-account or live evidence blocks native processing before dispatch
+ok 30 - independent wrong-account or live evidence blocks native processing before dispatch
+  ---
+  duration_ms: 3.255632
+  type: 'test'
+  ...
+# Subtest: native source drift blocks claim and dispatch
+ok 31 - native source drift blocks claim and dispatch
+  ---
+  duration_ms: 3.158531
+  type: 'test'
+  ...
+# Subtest: mutated caller input cannot change captured claim or processing identity
+ok 32 - mutated caller input cannot change captured claim or processing identity
+  ---
+  duration_ms: 3.983914
+  type: 'test'
+  ...
+# Subtest: native secrets, customer, amount, state and return URL must match independent provider evidence
+    # Subtest: secret
+    ok 1 - secret
+      ---
+      duration_ms: 2.77122
+      type: 'test'
+      ...
+    # Subtest: key
+    ok 2 - key
+      ---
+      duration_ms: 4.035264
+      type: 'test'
+      ...
+    # Subtest: foreign return
+    ok 3 - foreign return
+      ---
+      duration_ms: 6.406562
+      type: 'test'
+      ...
+    # Subtest: extra query
+    ok 4 - extra query
+      ---
+      duration_ms: 2.366249
+      type: 'test'
+      ...
+    # Subtest: customer
+    ok 5 - customer
+      ---
+      duration_ms: 2.584199
+      type: 'test'
+      ...
+    # Subtest: amount
+    ok 6 - amount
+      ---
+      duration_ms: 3.118881
+      type: 'test'
+      ...
+    # Subtest: status
+    ok 7 - status
+      ---
+      duration_ms: 3.242171
+      type: 'test'
+      ...
+    # Subtest: extra field
+    ok 8 - extra field
+      ---
+      duration_ms: 2.245918
+      type: 'test'
+      ...
+    1..8
+ok 33 - native secrets, customer, amount, state and return URL must match independent provider evidence
+  ---
+  duration_ms: 27.843077
+  type: 'test'
+  ...
+# Subtest: lost native acknowledgement and changed independent proof never repeat provider dispatch
+ok 34 - lost native acknowledgement and changed independent proof never repeat provider dispatch
+  ---
+  duration_ms: 10.043845
+  type: 'test'
+  ...
+# Subtest: native processing claim and dispatch preserve one simulated provider effect across failures
+ok 35 - native processing claim and dispatch preserve one simulated provider effect across failures
+  ---
+  duration_ms: 503.333619
+  type: 'test'
+  ...
+1..35
+# tests 85
+# suites 0
+# pass 85
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1011.761925
