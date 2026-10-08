@@ -34,6 +34,7 @@ type MediaItem = {
 
 type LibraryResponse = {
   channel: { name: string; disclosure: string };
+  capabilities?: { plan: "standard" | "premium"; featuredLimit: number; productLimit: number };
   counts: {
     videos: number;
     playableVideos: number;
@@ -290,7 +291,7 @@ export function OfficialMediaLibrary({
   const videos = useMemo(() => filmGroups.map(group => group.primary), [filmGroups]);
   const groupFor = (item: MediaItem) => filmGroups.find(group => group.variants.some(variant => variant.id === item.id));
   const images = useMemo(() => selectPublicGalleryImages(library?.items ?? [], { view, excludeImagePaths }), [library, view, excludeImagePaths]);
-  const shelves = useMemo(() => brandPageShelves(filmGroups, initialFeaturedIds, userExperienceIds), [filmGroups, initialFeaturedIds, userExperienceIds]);
+  const shelves = useMemo(() => brandPageShelves(filmGroups, initialFeaturedIds, userExperienceIds, library?.capabilities), [filmGroups, initialFeaturedIds, userExperienceIds, library?.capabilities]);
   const browseAll = !query.trim() && !sectionFilter && !categoryFilter;
   const shortFormVideos = videos.filter(item => item.shortForm && isPlaybackReady(item));
   const filteredShortFormVideos = shortFormVideos.filter(item => `${cleanTitle(item.title)} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!categoryFilter || brandVideoCategory(item.videoCategory) === categoryFilter) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter));
@@ -307,6 +308,7 @@ export function OfficialMediaLibrary({
     }
     return [
       ...(view === "channel" && shelves.featured.length ? [{ section: "Feature Videos", items: shelves.featured, kind: "featured" }] : []),
+      ...(view === "channel" && shelves.product.length ? [{ section: "Product Videos", items: shelves.product, kind: "product" }] : []),
       ...(view === "channel" && shelves.instructional.length ? [{ section: "Instructional Videos", items: shelves.instructional, kind: "instructional" }] : []),
       ...(view === "channel" && shelves.experiences.length ? [{ section: "User Experiences", items: shelves.experiences, kind: "experiences" }] : []),
       ...[...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" })),

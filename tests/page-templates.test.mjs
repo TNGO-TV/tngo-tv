@@ -58,6 +58,7 @@ test("server resolves both scopes with the authenticated stable subject, not an 
 test("template sign-in return preserves the exact private route but does not allow sibling or external paths", async () => {
   const { safeAccountReturnTo, customerSignInPath } = await load("lib/auth/customer.ts");
   assert.equal(safeAccountReturnTo("/account/templates"), "/account/templates");
+  assert.equal(safeAccountReturnTo("/account/billing"), "/account/billing");
   assert.equal(customerSignInPath("/account/templates"), "/sign-in?return_to=%2Faccount%2Ftemplates");
-  for (const value of ["/account/templates-evil", "/account/templates/foreign", "//evil.test/account/templates", "https://evil.test/account/templates"]) assert.equal(safeAccountReturnTo(value), "/account");
+  for (const value of ["/account/billing-evil", "/account/billing/foreign", "/account/templates-evil", "/account/templates/foreign", "//evil.test/account/templates", "https://evil.test/account/templates"]) assert.equal(safeAccountReturnTo(value), "/account");
 });

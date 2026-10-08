@@ -1,10 +1,8 @@
-import ChannelPageShell from "../../tv/channel-page-shell";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = { params: Promise<{ slug: string }> };
-
-export default async function ViewerPage({ params }: PageProps) {
-  const { slug } = await params;
-  return <ChannelPageShell kind="viewer" name={slug} description="Viewer page" assets={[]} />;
+/** Personal profiles are account-private; a guessed slug grants no public projection. */
+export default function ViewerPage() {
+  notFound();
 }

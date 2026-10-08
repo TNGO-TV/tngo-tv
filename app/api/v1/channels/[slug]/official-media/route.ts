@@ -1,3 +1,4 @@
+import { getBrandCapabilities } from "../../../../../../lib/server/brand-capabilities";
 import { shortFormEligibleSql } from "../../../../../../lib/server/short-form-video";
 import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
@@ -12,6 +13,7 @@ export async function GET(_request: Request, context: RouteContext) {
   const configured = await getVerifiedBrandChannel(slug);
   if (!configured) return Response.json({ error: "CHANNEL_NOT_FOUND" }, { status: 404 });
 
+  const capabilities = await getBrandCapabilities(configured.id);
   const result = await getD1()
     .prepare(`
       WITH approved_editorial AS (
@@ -157,6 +159,7 @@ export async function GET(_request: Request, context: RouteContext) {
         name: configured.name,
         disclosure: configured.officialChannelDisclosure,
       },
+      capabilities: { plan: capabilities.plan, featuredLimit: capabilities.featuredLimit, productLimit: capabilities.productLimit },
       counts: {
         videos: items.filter((item) => item.mediaKind === "video").length,
         playableVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus === "ready").length,

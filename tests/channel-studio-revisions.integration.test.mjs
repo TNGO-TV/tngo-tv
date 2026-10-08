@@ -15,12 +15,13 @@ async function fixture(t) {
   class Statement {
     constructor(sql, args = []) { this.sql = sql; this.args = args; }
     bind(...args) { return new Statement(this.sql, args); }
+    async first() { return raw.prepare(this.sql).get(...this.args) ?? null; }
     async all() { return { results: raw.prepare(this.sql).all(...this.args) }; }
   }
   const channel = raw.prepare("SELECT id,slug,name FROM channels WHERE slug='pof-usa'").get();
   const other = raw.prepare("SELECT id,slug,name FROM channels WHERE slug='hardy-rifles'").get();
   const dependencies = { getD1: () => ({ prepare: sql => new Statement(sql) }) };
-  for (const file of ['lib/server/distribution-readiness.ts', 'lib/server/short-form-video.ts', 'lib/server/brand-video-library.ts']) {
+  for (const file of ['lib/server/distribution-readiness.ts', 'lib/server/short-form-video.ts', 'lib/server/brand-capabilities.ts', 'lib/server/brand-video-library.ts']) {
     Object.assign(dependencies, await load(file, dependencies));
   }
   const route = await load('app/api/brand-studio/channels/[slug]/route.ts', {

@@ -1,10 +1,12 @@
-import ChannelPageShell from "../../tv/channel-page-shell";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = { params: Promise<{ slug: string }> };
-
-export default async function CreatorChannelPage({ params }: PageProps) {
-  const { slug } = await params;
-  return <ChannelPageShell kind="creator" name={slug} description="Creator channel" assets={[]} />;
+/**
+ * Creator workspaces and submissions remain available in Channel Studio.
+ * A slug alone is not an approved public identity. Connect a reviewed public
+ * profile projection before rendering this route; the separate example stays intact.
+ */
+export default function CreatorChannelPage() {
+  notFound();
 }

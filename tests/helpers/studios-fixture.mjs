@@ -26,6 +26,7 @@ export async function studiosFixture(){
  }};
  for(const file of ['lib/domain/homepage.ts','lib/domain/homepage-validation.ts','lib/server/homepage.ts','lib/domain/partner-messages.ts','lib/server/partner-messages.ts','lib/domain/manufacturer-channels.ts'])Object.assign(deps,await load(file,deps));
  const profileStudio = await load('lib/server/brand-studio.ts',deps);
+ Object.assign(deps,await load('lib/server/brand-capabilities.ts',{...deps,...profileStudio}));
  Object.assign(deps,await load('lib/domain/channel-studio.ts',deps));
  Object.assign(deps,await load('lib/server/brand-public-profiles.ts',{...deps,BrandStudioInputError:profileStudio.BrandStudioInputError,channelAuditStatement:profileStudio.channelAuditStatement}));
  Object.assign(deps,await load('lib/server/founding-brand-channels.ts',deps));

@@ -27,6 +27,7 @@ async function fixture() {
   } };
   const deps = { getD1: () => db, requestId: () => crypto.randomUUID(), ...await load('lib/server/crypto.ts') };
   Object.assign(deps, await load('lib/server/brand-studio.ts', deps));
+  Object.assign(deps, await load('lib/server/brand-capabilities.ts', deps));
   const helpers = await load('lib/server/brand-video-library.ts', deps);
   const channel = raw.prepare("SELECT id FROM channels WHERE slug='pof-usa'").get().id;
   const other = raw.prepare("SELECT id FROM channels WHERE slug='hardy-rifles'").get().id;
@@ -121,7 +122,8 @@ test('fourth selected video returns oldest selection to public library, separate
     assert.equal(JSON.parse(audit.payload_json).selectedMediaId, 'f4');
     const preservedAt = map.f2.selectedAt;
     await select(f,'f2',1,'product');
-    assert.equal((await f.helpers.getCategoryMap(f.channel)).f2.selectedAt, preservedAt);
+    assert.notEqual((await f.helpers.getCategoryMap(f.channel)).f2.selectedAt, preservedAt);
+    assert.equal((await f.helpers.getCategoryMap(f.channel)).f2.category, 'product');
     const moved = await select(f,'f2',2,'instructional');
     assert.equal(moved.displacedMediaIds.length, 1);
     assert.notEqual(moved.selectedAt, preservedAt);
@@ -309,4 +311,45 @@ test('latest blank authorship disclosure blocks short-form selection without cha
     await assert.rejects(f.helpers.saveCategory(f.channel,'s1','editor',f.request,{expectedVersion:0,category:'general',videoFormat:'short_form',showOnChannel:true}),e=>e.code==='VIDEO_SELECTION_NOT_READY');
     assert.equal((await f.helpers.getCategoryMap(f.channel)).s1,undefined);
   }finally{f.raw.close();}
+});
+
+async function capacity(f,plan='premium'){
+ if(!f.raw.prepare("SELECT 1 FROM organization_memberships WHERE user_email='owner@fixture.test' AND organization_id='org_tngo'").get())insert(f.raw,'organization_memberships',{id:'capacity-owner',organization_id:'org_tngo',user_email:'owner@fixture.test',role:'owner',status:'active'});
+ const current=await f.deps.getBrandCapabilities(f.channel);
+ return f.deps.setBrandCapabilities('pof-usa','owner@fixture.test',f.request,{expectedVersion:current.version,plan,reason:'Owner approved test channel capacity'});
+}
+test('server-owned Premium allows twelve featured and twelve Product slots without releasing media',async()=>{
+ const f=await fixture();try{
+  await capacity(f);
+  for(const prefix of ['feature','product'])for(let i=0;i<13;i++){
+   const id=prefix+'_'+String(i).padStart(2,'0');ready(f,id);
+   const result=await select(f,id,0,prefix==='product'?'product':'general');assert.equal(result.displacedMediaIds.length,i===12?1:0);
+   f.raw.prepare('UPDATE official_channel_video_details SET selected_at=? WHERE media_id=?').run('2026-09-'+String(i+1).padStart(2,'0')+'T00:00:00Z',id);
+  }
+  const map=Object.values(await f.helpers.getCategoryMap(f.channel));
+  assert.equal(map.filter(item=>item.showOnChannel&&item.category==='general').length,12);assert.equal(map.filter(item=>item.showOnChannel&&item.category==='product').length,12);
+  assert.equal(f.raw.prepare("SELECT release_status FROM official_channel_media WHERE id='feature_00'").get().release_status,'public_preview');
+ }finally{f.raw.close();}
+});
+test('client-supplied Premium flags cannot expand Standard selection capacity',async()=>{
+ const f=await fixture();try{
+  for(const id of ['p1','p2','p3','p4']){ready(f,id);await f.helpers.saveCategory(f.channel,id,'editor',f.request,{expectedVersion:0,category:'product',showOnChannel:true,plan:'premium',productLimit:12,featuredLimit:12});}
+  assert.equal(Object.values(await f.helpers.getCategoryMap(f.channel)).filter(row=>row.showOnChannel).length,3);assert.equal(f.raw.prepare('SELECT COUNT(*) n FROM brand_capabilities').get().n,0);
+ }finally{f.raw.close();}
+});
+test('tier change during selection rolls back the write and eviction audit',async()=>{
+ const f=await fixture();try{
+  await capacity(f);for(let i=0;i<4;i++){ready(f,'race'+i);if(i<3)await select(f,'race'+i);}
+  const before=await f.helpers.getCategoryMap(f.channel),audits=f.raw.prepare('SELECT COUNT(*) n FROM channel_audit_events').get().n;
+  f.race(()=>f.raw.exec("UPDATE brand_capabilities SET plan='standard',version=version+1"));
+  await assert.rejects(select(f,'race3'),error=>error.code==='VIDEO_VERSION_CONFLICT');assert.deepEqual(await f.helpers.getCategoryMap(f.channel),before);assert.equal(f.raw.prepare('SELECT COUNT(*) n FROM channel_audit_events').get().n,audits);
+ }finally{f.raw.close();}
+});
+test('downgrade retains both shelves and explicit edits trim only the selected shelf',async()=>{
+ const f=await fixture();try{
+  await capacity(f);for(const prefix of ['f','p'])for(let i=0;i<5;i++){const id=prefix+i;ready(f,id);await select(f,id,0,prefix==='p'?'product':'general');}
+  const before=await f.helpers.getCategoryMap(f.channel);await capacity(f,'standard');assert.deepEqual(await f.helpers.getCategoryMap(f.channel),before);
+  ready(f,'next');await select(f,'next');const map=Object.values(await f.helpers.getCategoryMap(f.channel));
+  assert.equal(map.filter(row=>row.showOnChannel&&row.category==='general').length,3);assert.equal(map.filter(row=>row.showOnChannel&&row.category==='product').length,5);
+ }finally{f.raw.close();}
 });
