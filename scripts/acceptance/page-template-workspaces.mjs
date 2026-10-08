@@ -11,7 +11,7 @@ import {pageTemplateAcceptanceFixture} from '../../tests/helpers/page-template-a
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const out=resolve(root,'.sites-runtime/five-template-browser'),evidence=resolve(root,process.env.TNGO_EVIDENCE_DIR||'.sites-runtime/evidence/five-template-browser');
 await mkdir(out,{recursive:true});await mkdir(evidence,{recursive:true});
-await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Profile from './app/brand-studio/brand-public-profile';import CourseStudio from './app/course-studio/course-studio';import{CommunityProfileForm}from'./app/account/community/profile-form';import './app/globals.css';import './app/brand-studio/brand-studio.css';import './app/brand-studio/studio-portal.css';import './app/account/templates/templates.css';import './app/account/community/community.css';import './app/course-studio/course-studio.css';const config=JSON.parse(document.getElementById('fixture-config').textContent);createRoot(document.getElementById('root')).render(config.kind==='instructor'?<CourseStudio initialTemplateId="" initialCourseId="" previewAvailable={false}/>:config.kind==='personal'?<main className="communityPage"><CommunityProfileForm/></main>:<main className="bsPage" style={{padding:16}}><Profile channelSlug={config.slug} profileKind={config.kind} canEdit={config.canEdit} isOwner={config.isOwner}/></main>);`,resolveDir:root,sourcefile:'five-template-fixture.tsx',loader:'tsx'},bundle:true,plugins:[{name:'native-fixture-link',setup(b){b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({loader:'tsx',resolveDir:root,contents:"import React from 'react';export default function Link(p){return <a {...p}/>}"}));}}],conditions:['style'],external:['/studio/portal/*'],format:'esm',outdir:out,jsx:'automatic',define:{'process.env.NODE_ENV':'"development"'}});
+await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Profile from './app/brand-studio/brand-public-profile';import CourseStudio from './app/course-studio/course-studio';import{CommunityProfileForm}from'./app/account/community/profile-form';import './app/globals.css';import './app/brand-studio/brand-studio.css';import './app/brand-studio/studio-portal.css';import './app/account/templates/templates.css';import './app/account/community/community.css';import './app/course-studio/course-studio.css';const config=JSON.parse(document.getElementById('fixture-config').textContent);createRoot(document.getElementById('root')).render(config.kind==='instructor'?<CourseStudio initialTemplateId={config.initialTemplateId} initialCourseId={config.initialCourseId} previewAvailable={false}/>:config.kind==='personal'?<main className="communityPage"><CommunityProfileForm/></main>:<main className="bsPage" style={{padding:16}}><Profile channelSlug={config.slug} profileKind={config.kind} canEdit={config.canEdit} isOwner={config.isOwner}/></main>);`,resolveDir:root,sourcefile:'five-template-fixture.tsx',loader:'tsx'},bundle:true,plugins:[{name:'native-fixture-link',setup(b){b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({loader:'tsx',resolveDir:root,contents:"import React from 'react';export default function Link(p){return <a {...p}/>}"}));}}],conditions:['style'],external:['/studio/portal/*'],format:'esm',outdir:out,jsx:'automatic',define:{'process.env.NODE_ENV':'"development"'}});
 async function jsx(file,bindings){
  const source=await readFile(resolve(root,file),'utf8'),ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
  const body=ast.statements.filter(n=>!ts.isImportDeclaration(n)).map(n=>n.getFullText(ast)).join('\n'),key='__five_'+crypto.randomUUID().replaceAll('-','');globalThis[key]={React,...bindings};
@@ -22,6 +22,7 @@ async function jsx(file,bindings){
 const f=await pageTemplateAcceptanceFixture();
 const hub=await jsx('app/account/templates/page.tsx',{...f.deps,Link:({children,...props})=>React.createElement('a',props,children),SiteHeader:()=>null});
 const errorPage=await jsx('app/error.tsx',{});
+const coursePage=await jsx('app/course-studio/page.tsx',{...f.deps,env:{},clerkConfiguration:()=>({enabled:false}),CourseStudio:'fixture-course-studio'});
 const html=body=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/stdin.css"></head><body>'+body+'</body></html>';
 const telemetry=[],failures=new Map(),delays=new Map();
 const server=createServer(async(req,res)=>{try{
@@ -38,6 +39,7 @@ const server=createServer(async(req,res)=>{try{
  else if(url.pathname==='/sign-in')response=new Response(html('<h1>Synthetic sign-in boundary</h1>'),{headers:{'content-type':'text/html'}});
  else if(['/channel-studio','/course-studio','/account/community'].includes(url.pathname)){
   let config={kind:url.pathname==='/course-studio'?'instructor':'personal'};
+  if(config.kind==='instructor')config={...config,...(await coursePage.default({searchParams:Promise.resolve(Object.fromEntries(url.searchParams))})).props};
   if(url.pathname==='/channel-studio'){
    const slug=url.searchParams.get('channel'),kind=Object.keys(f.slugs).find(k=>f.slugs[k]===slug);
    const auth=await f.deps.requireBrandChannel(f.request('/fixture-scope'),slug);
@@ -139,6 +141,11 @@ for(const width of (process.env.TNGO_BROWSER_WIDTHS||'390,1440').split(',').map(
   await page.getByRole('alert').waitFor();failures.delete(path);await page.getByRole('button',{name:'Refresh workspace',exact:true}).click();await page.getByRole('status').filter({hasText:'Saved workspace refreshed'}).waitFor();
   f.setIdentity('viewer');await page.reload();if(width===390)await page.getByRole('button',{name:'Studio menu',exact:true}).click();await page.getByRole('button',{name:/Courses.*Positioning/}).click();const field=page.getByRole('textbox',{name:'Title',exact:true});await field.waitFor();assert.equal(await field.isDisabled(),true);assert.equal(await page.getByRole('button',{name:'Create private course studio',exact:true}).count(),0);
   f.setIdentity('signed-out');await page.getByRole('button',{name:'Refresh workspace',exact:true}).click();await field.waitFor({state:'hidden'});assert.equal(await field.count(),0);
+ });
+ await scenario('Instructor actual server page preserves explicit unknown deep-link boundary',async()=>{
+  f.setIdentity('editor');await page.goto(base+'/course-studio?course=unknown-course');
+  await page.getByRole('alert').filter({hasText:'The requested course is not available'}).waitFor();assert.equal(await page.getByRole('textbox',{name:'Title',exact:true}).count(),0);
+  const session=await(await f.dispatch(f.request('/api/academy-studio/session'))).json();const course=session.courses[0];assert.ok(course);await page.goto(base+'/course-studio?course='+course.id);await page.getByRole('textbox',{name:'Title',exact:true}).waitFor();assert.equal(await page.getByRole('textbox',{name:'Title',exact:true}).inputValue(),course.title);
  });
  await page.close();
 }

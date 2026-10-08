@@ -9,7 +9,7 @@
     "skip": 0
   },
   "browser": {
-    "combinedJourneys": 28,
+    "combinedJourneys": 30,
     "businessRegressionJourneys": 5,
     "fail": 0,
     "errors": 0,
@@ -25,19 +25,21 @@
   },
   "sourceSha256": {
     "app/brand-studio/brand-public-profile.tsx": "2d22200261034572af501489a2261ced5567753e49ff307830fdc4cec37e2dd9",
-    "app/course-studio/course-studio.tsx": "0c5a74a436dfe3afc49e2d77d4b99b6d7dee7f79f80592c565e8fe05d2b871bd",
+    "app/course-studio/course-studio.tsx": "37e13e5ccb967dc0d20da02474590f3d5c35a8c10b4f33fac5a5b507e418db46",
     "app/account/templates/page.tsx": "dbc59a1c6f40846b305f06dd7d2a187a1942578105f271515d297f1a786637ab",
     "app/account/community/profile-form.tsx": "28239c542930949de2c9df6a0a5f34b9e89a69d9f9db36a2e37a6b2b317fea20",
     "lib/server/page-template-workspaces.ts": "4df68503dee27231f7470d7366b2610cf3c461a600538c3da04130e031ecc3e3",
     "lib/domain/page-templates.ts": "239e6824b99f56e8006de4c055c851b2f3a1a07e502d40daab34b8e5c98b0bff",
-    "scripts/acceptance/page-template-workspaces.mjs": "79bb62e6b7a5539d4b6743942a5d62ffc6aa58a55e1f855cc0ee27b6d0c3059f",
+    "scripts/acceptance/page-template-workspaces.mjs": "fb4b4e92afae174fdf695d6b872d92473e39b7f97fe451d060cd36059f4ddd8d",
     "tests/helpers/page-template-acceptance-fixture.mjs": "87d3d3d8b7909134eaaa081949cd610042de0bcc8da1d3c8050fbdb7da966ca0",
-    "tests/page-template-permissions.integration.test.mjs": "3f7b1bf9a289a74fcce7b4814049e4e9c2a96c4151d3b2d72a482d86cd914408"
+    "tests/page-template-permissions.integration.test.mjs": "3f7b1bf9a289a74fcce7b4814049e4e9c2a96c4151d3b2d72a482d86cd914408",
+    "app/course-studio/page.tsx": "79330d0975fd5f72a61f42c1263842a2a9aa09de3ddcb5264ab3713c9edf43b1"
   },
   "limitations": [
     "Synthetic verified identity ingress and prerequisite records",
     "Native HTTP fixture replaces Next hosting; native anchor replaces Next Link; SiteHeader omitted",
     "Real Clerk/deployed RSC/provider/regional acceptance not claimed",
     "No live changes; root owns integration and canonical full verification"
-  ]
+  ],
+  "postCheckpointAudit": "Explicit unknown initial course link preserves existing unavailable message; valid link selects exact accessible course. Browser executes actual CourseStudioPage query parameter handling with synthetic disabled Clerk configuration."
 }

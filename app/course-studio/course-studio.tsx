@@ -206,7 +206,7 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
       }
       const payload = await response.json() as Payload;
       setData(payload);
-      setSelectedCourseId((current) => payload.courses.some(course => course.id === current) ? current : payload.courses[0]?.id || "");
+      setSelectedCourseId((current) => (current && current === initialCourseId) || payload.courses.some(course => course.id === current) ? current : payload.courses[0]?.id || "");
       setError("");setStale(false);
       return true;
     } catch (reason) {
@@ -215,7 +215,7 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
     } finally {
       setLoading(false);
     }
-  }, [clearPrivateWorkspace]);
+  }, [clearPrivateWorkspace, initialCourseId]);
 
   const refreshWorkspace = async () => {
     if (working || refreshing) return;

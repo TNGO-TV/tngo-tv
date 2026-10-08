@@ -72,6 +72,11 @@
       "passed": true
     },
     {
+      "width": 390,
+      "name": "Instructor actual server page preserves explicit unknown deep-link boundary",
+      "passed": true
+    },
+    {
       "width": 1440,
       "name": "Actual hub renders all five structures with persisted role actions and keyboard navigation",
       "passed": true
@@ -139,6 +144,11 @@
     {
       "width": 1440,
       "name": "Instructor initial loading, outage retry, viewer and signed-out refresh",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Instructor actual server page preserves explicit unknown deep-link boundary",
       "passed": true
     }
   ],
@@ -490,7 +500,7 @@
       "status": 200
     },
     {
-      "path": "/api/academy-studio/courses/programme_academy_608066cf-e227-4537-941a-cee5ee735efc",
+      "path": "/api/academy-studio/courses/programme_academy_875b722d-3693-4cde-8267-bfc53c860bb0",
       "method": "PATCH",
       "status": 200
     },
@@ -500,7 +510,7 @@
       "status": 200
     },
     {
-      "path": "/api/academy-studio/courses/programme_academy_608066cf-e227-4537-941a-cee5ee735efc",
+      "path": "/api/academy-studio/courses/programme_academy_875b722d-3693-4cde-8267-bfc53c860bb0",
       "method": "PATCH",
       "status": 409
     },
@@ -510,7 +520,7 @@
       "status": 200
     },
     {
-      "path": "/api/academy-studio/courses/programme_academy_608066cf-e227-4537-941a-cee5ee735efc",
+      "path": "/api/academy-studio/courses/programme_academy_875b722d-3693-4cde-8267-bfc53c860bb0",
       "method": "PATCH",
       "status": 200
     },
@@ -535,7 +545,7 @@
       "status": 200
     },
     {
-      "path": "/api/academy-studio/courses/programme_academy_608066cf-e227-4537-941a-cee5ee735efc",
+      "path": "/api/academy-studio/courses/programme_academy_875b722d-3693-4cde-8267-bfc53c860bb0",
       "method": "PATCH",
       "status": 403
     },
@@ -558,6 +568,16 @@
       "path": "/api/academy-studio/session",
       "method": "GET",
       "status": 401
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
     },
     {
       "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
@@ -905,7 +925,7 @@
       "status": 200
     },
     {
-      "path": "/api/academy-studio/courses/programme_academy_12e7e7a8-f5d5-4a43-8f17-5284715c386b",
+      "path": "/api/academy-studio/courses/programme_academy_a9c2bdbe-497b-4b1e-bb5f-6c14334061a0",
       "method": "PATCH",
       "status": 200
     },
@@ -915,7 +935,7 @@
       "status": 200
     },
     {
-      "path": "/api/academy-studio/courses/programme_academy_12e7e7a8-f5d5-4a43-8f17-5284715c386b",
+      "path": "/api/academy-studio/courses/programme_academy_a9c2bdbe-497b-4b1e-bb5f-6c14334061a0",
       "method": "PATCH",
       "status": 409
     },
@@ -925,7 +945,7 @@
       "status": 200
     },
     {
-      "path": "/api/academy-studio/courses/programme_academy_12e7e7a8-f5d5-4a43-8f17-5284715c386b",
+      "path": "/api/academy-studio/courses/programme_academy_a9c2bdbe-497b-4b1e-bb5f-6c14334061a0",
       "method": "PATCH",
       "status": 200
     },
@@ -950,7 +970,7 @@
       "status": 200
     },
     {
-      "path": "/api/academy-studio/courses/programme_academy_12e7e7a8-f5d5-4a43-8f17-5284715c386b",
+      "path": "/api/academy-studio/courses/programme_academy_a9c2bdbe-497b-4b1e-bb5f-6c14334061a0",
       "method": "PATCH",
       "status": 403
     },
@@ -973,6 +993,16 @@
       "path": "/api/academy-studio/session",
       "method": "GET",
       "status": 401
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
     }
   ]
 }
