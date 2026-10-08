@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="field_creator_config" model="ir.model.fields">
+    <field name="model_id" ref="base.model_res_company"/>
+    <field name="name">x_tngo_creator_test_config</field>
+    <field name="field_description">TNGo test Creator config</field>
+    <field name="ttype">json</field><field name="state">manual</field>
+    <field name="copied" eval="False"/><field name="store" eval="True"/><field name="readonly" eval="True"/>
+    <field name="groups" eval="[(6, 0, [ref('base.group_system')])]"/>
+  </record>
+  <record id="field_creator_account" model="ir.model.fields">
+    <field name="model_id" ref="base.model_res_partner"/>
+    <field name="name">x_tngo_creator_account</field>
+    <field name="field_description">TNGo test Creator account</field>
+    <field name="ttype">char</field><field name="state">manual</field>
+    <field name="copied" eval="False"/><field name="store" eval="True"/><field name="readonly" eval="True"/>
+    <field name="groups" eval="[(6, 0, [ref('base.group_system')])]"/>
+  </record>
+  <record id="field_creator_invoice" model="ir.model.fields">
+    <field name="model_id" ref="account.model_account_move"/>
+    <field name="name">x_tngo_creator_invoice_id</field>
+    <field name="field_description">TNGo test Creator invoice</field>
+    <field name="ttype">char</field><field name="state">manual</field>
+    <field name="copied" eval="False"/><field name="store" eval="True"/><field name="readonly" eval="True"/>
+    <field name="groups" eval="[(6, 0, [ref('base.group_system')])]"/>
+  </record>
+  <record id="field_creator_receipt" model="ir.model.fields">
+    <field name="model_id" ref="account.model_account_move"/>
+    <field name="name">x_tngo_creator_posting_receipt</field>
+    <field name="field_description">TNGo test Creator receipt</field>
+    <field name="ttype">json</field><field name="state">manual</field>
+    <field name="copied" eval="False"/><field name="store" eval="True"/><field name="readonly" eval="True"/>
+    <field name="groups" eval="[(6, 0, [ref('base.group_system')])]"/>
+  </record>
+  <record id="field_creator_lock_revision" model="ir.model.fields">
+    <field name="model_id" ref="base.model_res_company"/>
+    <field name="name">x_tngo_creator_lock_revision</field>
+    <field name="field_description">TNGo Creator native transaction revision</field>
+    <field name="ttype">integer</field><field name="state">manual</field>
+    <field name="copied" eval="False"/><field name="store" eval="True"/><field name="readonly" eval="True"/>
+    <field name="groups" eval="[(6, 0, [ref('base.group_system')])]"/>
+  </record>
+</odoo>

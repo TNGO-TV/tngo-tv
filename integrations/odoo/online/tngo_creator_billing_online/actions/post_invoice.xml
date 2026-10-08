@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+ <record id="post_test_creator_invoice" model="ir.actions.server">
+  <field name="name">TNGo post verified test Creator invoice</field>
+  <field name="model_id" ref="base.model_res_company"/>
+  <field name="state">code</field>
+  <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+  <field name="code"><![CDATA[
+# The native transaction owns locks, customer creation, invoice posting and receipt.
+# No imports, elevated access, raw SQL, commits, email dispatch or payment registration.
+def integer(value):
+    return isinstance(value, int) and not isinstance(value, bool) and 0 < value <= 9007199254740991
+
+def digest(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+def identifier(value, prefix):
+    return (isinstance(value, str) and value.startswith(prefix) and len(prefix) < len(value) <= 190
+        and all(c.isascii() and (c.isalnum() or c == "_") for c in value[len(prefix):]))
+
+def minor(value):
+    amount = value * 100
+    rounded = round(amount)
+    if amount < 0 or amount > 9007199254740991 or abs(amount - rounded) > 0.000001:
+        raise UserError("CREATOR_NATIVE_AMOUNT_INVALID")
+    return int(rounded)
+
+def scope(customer, product, journal, currency, income, receivable, config):
+    if (not customer.active or customer.company_id.id != 1
+        or customer.x_tngo_creator_account != source["accountUserId"]
+        or customer.property_account_receivable_id != receivable
+        or not product.active or not product.sale_ok or product.company_id.id != 1
+        or product.type != "service" or product.taxes_id
+        or product.property_account_income_id != income
+        or not journal.active or journal.company_id.id != 1 or journal.type != "sale"
+        or (journal.currency_id and journal.currency_id != currency)
+        or not income.active or not receivable.active
+        or currency.name != "USD" or not currency.active or currency.decimal_places != 2
+        or minor(currency.rounding) != 1 or income.account_type != "income"
+        or receivable.account_type != "asset_receivable" or not receivable.reconcile
+        or 1 not in income.company_ids.ids or 1 not in receivable.company_ids.ids):
+        raise UserError("CREATOR_NATIVE_CONFIG_CHANGED")
+
+def invoice_scope(invoice, customer, product, journal, currency):
+    lines = invoice.invoice_line_ids.filtered(lambda line: line.display_type == "product")
+    if (invoice.company_id.id != 1 or invoice.website_id.id != 1
+        or invoice.partner_id != customer or invoice.currency_id != currency
+        or invoice.journal_id != journal or invoice.move_type != "out_invoice"
+        or invoice.ref != request["reference"]
+        or invoice.x_tngo_creator_invoice_id != source["invoiceId"]
+        or invoice.reversed_entry_id or len(invoice.invoice_line_ids) != 1 or len(lines) != 1
+        or lines.product_id != product or lines.quantity != 1 or lines.tax_ids or lines.account_id != income
+        or invoice.line_ids.filtered(lambda line: line.account_id.account_type == "asset_receivable").account_id != receivable
+        or minor(lines.price_unit) != 10000 or minor(lines.price_subtotal) != 10000
+        or minor(lines.price_total) != 10000 or minor(invoice.amount_total) != 10000
+        or minor(invoice.amount_tax) != 0):
+        raise UserError("CREATOR_NATIVE_INVOICE_CHANGED")
+
+if not user.has_group("base.group_system"):
+    raise UserError("CREATOR_NATIVE_ACCESS_DENIED")
+if (env.context.get("allowed_company_ids") != [1] or env.context.get("website_id") != 1
+    or not integer(env.context.get("website_id")) or any(not integer(v) for v in env.context.get("allowed_company_ids", []))
+    or env.context.get("active_model") != "res.company" or env.context.get("active_id") != 1
+    or env.context.get("active_ids") != [1] or not record or record.id != 1 or len(records or record) != 1):
+    raise UserError("CREATOR_NATIVE_SCOPE_INVALID")
+request = env.context.get("tngo_creator_invoice")
+if (not isinstance(request, dict) or set(request) != {"schemaVersion", "source", "customer", "config", "reference", "requestSha256"}
+    or not integer(request["schemaVersion"]) or request["schemaVersion"] != 1 or len(str(request)) > 16000 or not digest(request["requestSha256"])):
+    raise UserError("CREATOR_NATIVE_REQUEST_INVALID")
+source = request["source"]
+keys = {"schemaVersion", "organizationId", "companyId", "websiteId", "mode", "currency", "invoiceId",
+    "subscriptionId", "accountUserId", "sourceVersion", "sourceSha256", "providerSha256", "periodStart",
+    "periodEnd", "totalMinor", "paidMinor", "refundedMinor", "disputed", "status"}
+if (not isinstance(source, dict) or set(source) != keys or source["schemaVersion"] != 1
+    or any(not integer(source[key]) for key in ("schemaVersion", "companyId", "websiteId", "totalMinor", "paidMinor"))
+    or not isinstance(source["refundedMinor"], int) or isinstance(source["refundedMinor"], bool)
+    or source["organizationId"] != "org_tngo" or source["companyId"] != 1 or source["websiteId"] != 1
+    or source["mode"] != "test" or source["currency"] != "USD" or source["totalMinor"] != 10000
+    or source["paidMinor"] != 10000 or source["refundedMinor"] != 0 or source["disputed"] is not False
+    or source["status"] != "paid" or not identifier(source["invoiceId"], "in_")
+    or not identifier(source["accountUserId"], "clerk:user_")
+    or not isinstance(source["subscriptionId"], str) or not 1 <= len(source["subscriptionId"]) <= 190
+    or not integer(source["sourceVersion"]) or not integer(source["periodStart"]) or not integer(source["periodEnd"])
+    or source["periodEnd"] <= source["periodStart"] or source["periodEnd"] - source["periodStart"] > 32 * 86400
+    or not digest(source["sourceSha256"]) or not digest(source["providerSha256"])):
+    raise UserError("CREATOR_NATIVE_SOURCE_INVALID")
+if (not isinstance(request["reference"], str) or not request["reference"].startswith("tngo:creator:test:")
+    or not digest(request["reference"].removeprefix("tngo:creator:test:"))):
+    raise UserError("CREATOR_NATIVE_REQUEST_INVALID")
+profile = request["customer"]
+if (not isinstance(profile, dict) or set(profile) != {"name", "email", "expectedPartnerId"}
+    or not isinstance(profile["name"], str) or not 1 <= len(profile["name"]) <= 200
+    or not isinstance(profile["email"], str) or not 3 <= len(profile["email"]) <= 254
+    or "@" not in profile["email"] or any(c in profile["email"] for c in "\r\n\x00")
+    or not (profile["expectedPartnerId"] is None or integer(profile["expectedPartnerId"]))):
+    raise UserError("CREATOR_NATIVE_CUSTOMER_INVALID")
+company = record
+company.check_access("write")
+company.lock_for_update()
+company.invalidate_recordset()
+sequence = company.x_tngo_creator_lock_revision
+if not isinstance(sequence, int) or isinstance(sequence, bool) or not 0 <= sequence < 2147483647:
+    raise UserError("CREATOR_NATIVE_LOCK_REVISION_INVALID")
+# Writing the locked anchor invalidates an older repeatable-read transaction:
+# it must retry in a fresh native transaction before checking for existing invoices.
+company.write({"x_tngo_creator_lock_revision": sequence + 1})
+config = company.x_tngo_creator_test_config
+config_keys = {"schemaVersion", "revision", "enabled", "mode", "companyId", "websiteId", "currencyId",
+    "productId", "journalId", "incomeAccountId", "receivableAccountId", "taxIds"}
+if (not isinstance(config, dict) or set(config) != config_keys or config != request["config"]
+    or config["schemaVersion"] != 1 or config["enabled"] is not True or config["mode"] != "test"
+    or config["companyId"] != 1 or config["websiteId"] != 1 or config["taxIds"] != []
+    or any(not integer(config[key]) for key in ("schemaVersion", "companyId", "websiteId", "revision", "currencyId", "productId", "journalId", "incomeAccountId", "receivableAccountId"))):
+    raise UserError("CREATOR_NATIVE_NOT_CONFIGURED")
+website = env["website"].browse(1).exists()
+product = env["product.product"].browse(config["productId"]).exists()
+journal = env["account.journal"].browse(config["journalId"]).exists()
+currency = env["res.currency"].browse(config["currencyId"]).exists()
+income = env["account.account"].browse(config["incomeAccountId"]).exists()
+receivable = env["account.account"].browse(config["receivableAccountId"]).exists()
+if not website or website.company_id != company or not product or not journal or not currency or not income or not receivable:
+    raise UserError("CREATOR_NATIVE_CONFIG_CHANGED")
+for current in (website, product, product.product_tmpl_id, journal, currency, income, receivable):
+    current.check_access("read")
+    current.lock_for_update()
+    current.invalidate_recordset()
+customers = env["res.partner"].search([("x_tngo_creator_account", "=", source["accountUserId"]), ("company_id", "=", 1)], limit=2)
+if len(customers) > 1 or (profile["expectedPartnerId"] is not None and customers.ids != [profile["expectedPartnerId"]]):
+    raise UserError("CREATOR_NATIVE_CUSTOMER_CHANGED")
+customer = customers
+if not customer:
+    if profile["expectedPartnerId"] is not None:
+        raise UserError("CREATOR_NATIVE_CUSTOMER_CHANGED")
+    customer = env["res.partner"].create({"name": profile["name"], "email": profile["email"],
+        "company_id": 1, "x_tngo_creator_account": source["accountUserId"],
+        "property_account_receivable_id": receivable.id})
+customer.check_access("write")
+customer.lock_for_update()
+customer.invalidate_recordset()
+scope(customer, product, journal, currency, income, receivable, config)
+invoices = env["account.move"].search([("company_id", "=", 1), ("x_tngo_creator_invoice_id", "=", source["invoiceId"])], limit=2)
+references = env["account.move"].search([("company_id", "=", 1), ("ref", "=", request["reference"])], limit=2)
+if len(invoices) > 1 or len(references) > 1 or invoices != references:
+    raise UserError("CREATOR_NATIVE_IDEMPOTENCY_CONFLICT")
+if invoices:
+    invoice = invoices
+    invoice.check_access("write")
+    invoice.lock_for_update()
+    invoice.invalidate_recordset()
+    invoice.invoice_line_ids.lock_for_update()
+    invoice.invoice_line_ids.invalidate_recordset()
+    receipt = invoice.x_tngo_creator_posting_receipt
+    invoice_scope(invoice, customer, product, journal, currency)
+    if (not isinstance(receipt, dict) or set(receipt) != {"request", "result"} or receipt["request"] != request
+        or invoice.state != "posted" or receipt["result"] != {"schemaVersion": 1, "mode": "test",
+            "invoiceId": source["invoiceId"], "accountUserId": source["accountUserId"],
+            "nativeInvoiceId": invoice.id, "partnerId": customer.id, "productId": product.id,
+            "currencyId": currency.id, "requestSha256": request["requestSha256"], "posted": True}):
+        raise UserError("CREATOR_NATIVE_IDEMPOTENCY_CONFLICT")
+    action = receipt["result"]
+else:
+    invoice = env["account.move"].create({"move_type": "out_invoice", "company_id": 1, "website_id": 1,
+        "partner_id": customer.id, "currency_id": currency.id, "journal_id": journal.id,
+        "ref": request["reference"], "x_tngo_creator_invoice_id": source["invoiceId"],
+        "invoice_date": datetime.datetime.utcfromtimestamp(source["periodStart"]).date(),
+        "invoice_line_ids": [(0, 0, {"product_id": product.id, "name": "Creator monthly subscription",
+            "quantity": 1, "price_unit": 100, "account_id": income.id, "tax_ids": [(6, 0, [])]})]})
+    invoice_scope(invoice, customer, product, journal, currency)
+    invoice.action_post()
+    invoice.invalidate_recordset()
+    customer.invalidate_recordset()
+    scope(customer, product, journal, currency, income, receivable, config)
+    invoice_scope(invoice, customer, product, journal, currency)
+    if invoice.state != "posted" or company.x_tngo_creator_test_config != config:
+        raise UserError("CREATOR_NATIVE_POSTING_FAILED")
+    result = {"schemaVersion": 1, "mode": "test", "invoiceId": source["invoiceId"],
+        "accountUserId": source["accountUserId"], "nativeInvoiceId": invoice.id,
+        "partnerId": customer.id, "productId": product.id, "currencyId": currency.id,
+        "requestSha256": request["requestSha256"], "posted": True}
+    invoice.write({"x_tngo_creator_posting_receipt": {"request": request, "result": result}})
+    action = result
+  ]]></field>
+ </record>
+</odoo>

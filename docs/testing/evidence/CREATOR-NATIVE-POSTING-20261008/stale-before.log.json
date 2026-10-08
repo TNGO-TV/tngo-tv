@@ -1,0 +1,5 @@
+{
+  "reproduced": true,
+  "invoiceCount": 2,
+  "reason": "Company anchor was locked but not written; the older repeatable-read snapshot missed the committed invoice"
+}
