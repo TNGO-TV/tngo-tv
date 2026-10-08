@@ -1,0 +1,13 @@
+{
+  "path": "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T211211Z/CHECKPOINT-RECEIPT.json",
+  "sha256": "abff8aa80f3d73eeeafebb89021d90504476041e1d820bdbc1a3515a8c99633f",
+  "sourceRevision": "64864f6b5c08492457553ebf178194a88cab26e0",
+  "verifiedCodeRevision": "db0cc2afd6ded4d43bbb38d3b5f197d64c39f4e0",
+  "trackedFiles": 2852,
+  "canonical": {
+    "tests": 2977,
+    "pass": 2976,
+    "fail": 0,
+    "skipped": 1
+  }
+}
