@@ -1,3 +1,7 @@
+# Current decision update
+
+Brand and Creator are accepted. The historical Creator social-link reopening below was resolved by migration0058 and reviewed public rendering; atomic artwork and appearance fixes also pass. The authoritative current decisions and every original criterion are in TECHNICAL-ACCEPTANCE-TEMPLATES-CREATOR-BUSINESS-20261008.json and NEXT15-ACCEPTANCE-MATRIX-20261008.json. The earlier failure record below is retained as history, not the current status.
+
 # Brand and Creator technical acceptance
 
 Current decision: Brand accepted; Creator reopened for the newly reproduced social-link persistence/public-render defect. Prior release and browser evidence remains valid.

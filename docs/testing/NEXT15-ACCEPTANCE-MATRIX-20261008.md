@@ -27,3 +27,5 @@ Creator and Business are explicitly reaccepted, and shared template controls are
 Advertising current-owner and pending-artwork races are repaired and verified. Native campaign accounting0060 remains in progress. Instructor availability is implemented and reviewed; reservations/cancellation, paid booking settlement and configured native transport remain separate unfinished work.
 
 All work uses existing VPS lanes. Academy homepage/category redesign remains on hold. No next15 production deployment, real payment/provider activation or credential/access change is included.
+
+Latest restore-verified combined checkpoint: [Shipping/availability checkpoint](evidence/SHIPPING-AVAILABILITY-COMBINED-20261008/README.md). Source c9a6ca9; 1,698 passed, 10 skipped, zero failed; 60 migrations; 1,552 restored files. Shipping retry/rate-claim corrections and current native provider proof are explicitly unfinished.

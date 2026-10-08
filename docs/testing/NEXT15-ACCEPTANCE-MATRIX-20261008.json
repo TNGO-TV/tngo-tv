@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T11:06:39.354542+00:00",
+  "updatedAt": "2026-10-08T11:18:16.207592+00:00",
   "note": "Canonical isolated technical acceptance:5/15 (shared template controls2, Brand3, Creator4, Business6, Personal7). All original criteria are retained; social/UI/artwork reopenings are resolved by implemented and verified corrections. Production/provider activation remains separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -717,11 +717,11 @@
       "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.",
       "checks": "Shipping6 actual browser journeys,10 offline actual-addon-method checks,110 focused merchandise tests in lane; combined60-migration preservation rehearsal passes. No real Odoo/Postgres lock or native installation acceptance claimed.",
       "status": "Cart and native order observation increment integrated and reviewed; complete ecommerce task continues.",
-      "open": "Native invoice download implementation underway; protected bridge/account/price/shipping/test-provider configuration, customer refund execution and actual fulfilment/provider acceptance remain.",
+      "open": "Native invoice download integrated. Current-provider proof, exact checkout transaction scope, shipping in-page retry/rate-claim race/reselection, protected native configuration, refund/fulfillment execution and actual Odoo addon execution remain unfinished.",
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Templates + Commerce",
-        "gap": "Current Odoo20 provider lacks legacy payment.provider.state. Exact provider test-mode/payment/refund corroboration correction is in progress. Native addon installation/real execution, configured checkout, shipping reselection recovery and remaining fulfillment/refund execution are not accepted.",
+        "gap": "Native invoice download integrated. Current-provider proof, exact checkout transaction scope, shipping in-page retry/rate-claim race/reselection, protected native configuration, refund/fulfillment execution and actual Odoo addon execution remain unfinished.",
         "nextStep": "Integrate current-provider and native-negative-refund evidence correction, retain0059 shipping/invoice acceptance, then complete native provisioning and actual full purchase/fulfillment/refund journeys."
       },
       "technicalStatus": "open",
@@ -798,39 +798,44 @@
     }
   ],
   "verificationCheckpoint": {
-    "recordedAt": "2026-10-08T10:35:15.608209+00:00",
-    "scope": "VPS isolated combined Studio/social/advertising/native-invoice/availability code; no feature deployment",
-    "sourceBase": "af27f3c25dbaedd5b867de32f038eb0d04f3efdb",
+    "recordedAt": "2026-10-08T11:18:16.207592+00:00",
+    "scope": "VPS isolated combined source, no feature deployment",
+    "sourceBase": "c9a6ca9b4aa07cffa7c62578e43a6e248034bcdc",
+    "verifiedCodeRevision": "0aa2dc8e829874e8e942b96ce50cbe06a8d29a38",
     "typecheck": "pass",
     "lint": "pass",
     "build": "pass",
     "tests": {
-      "total": 1648,
-      "passed": 1638,
+      "total": 1708,
+      "passed": 1698,
       "skipped": 10,
       "failed": 0
     },
     "browser": {
       "channelStudio": 30,
       "creatorRelease": 6,
-      "fiveTemplates": 30
+      "fiveTemplates": 30,
+      "instructorAvailability": 16,
+      "shipping": 6
     },
     "migrationRehearsal": {
-      "numberedMigrations": 59,
+      "numberedMigrations": 60,
       "existingTablesPreserved": 96,
       "existingRowsPreserved": 37,
       "foreignKeyViolations": 0,
-      "integrity": "ok"
+      "integrityCheck": "ok"
     },
     "productionChanged": false,
-    "latestVerifiedFeatureBackup": "/home/ammosync/.tngo-odoo/backups/next15-social-advertising-reviewed-20261008T103300Z/CHECKPOINT-RECEIPT.json",
-    "backupCoveredCombinedRevision": "af27f3c25dbaedd5b867de32f038eb0d04f3efdb",
-    "backupReceiptSha256": "05ff75a6cf8a96072356a1a4dd8db632821d15033447227d6a22ecce804845f8",
+    "latestVerifiedFeatureBackup": "/home/ammosync/.tngo-odoo/backups/next15-shipping-availability-reviewed-20261008T111631Z/CHECKPOINT-RECEIPT.json",
+    "backupCoveredCombinedRevision": "c9a6ca9b4aa07cffa7c62578e43a6e248034bcdc",
+    "backupReceiptSha256": "bd2cc64fc3cb7520c9c1fdf2d42372d323b79f2aeb20aa019694d4004ff9ed73",
     "knownOpenReviewDefects": [
-      "Newly reproduced older artwork POST/PATCH transaction failures: stale replacement overwrites a newer revision, current revoked editor/owner can mutate after preflight, and ignored audit can leave persisted upload/approval. Eight actual-handler regressions reproduced; Media is correcting existing columns/routes."
+      "Shipping transient initial/options read has no in-page retry",
+      "Shipping normal-return rate claim can adopt a different request token",
+      "Merchandise native provider/proof corrections unfinished, including exact order and post-proof transaction scope"
     ],
     "releaseAccepted": false,
-    "evidence": "docs/testing/evidence/SOCIAL-ADVERTISING-COMBINED-20261008"
+    "evidence": "docs/testing/evidence/SHIPPING-AVAILABILITY-COMBINED-20261008"
   },
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",

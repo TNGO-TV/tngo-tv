@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-08T11:06:39.354542+00:00",
+  "recordedAt": "2026-10-08T11:18:16.207592+00:00",
   "definition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
   "acceptedCount": 5,
   "total": 15,
@@ -308,7 +308,7 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Templates + Commerce",
-        "gap": "Current Odoo20 provider lacks legacy payment.provider.state. Exact provider test-mode/payment/refund corroboration correction is in progress. Native addon installation/real execution, configured checkout, shipping reselection recovery and remaining fulfillment/refund execution are not accepted.",
+        "gap": "Native invoice download integrated. Current-provider proof, exact checkout transaction scope, shipping in-page retry/rate-claim race/reselection, protected native configuration, refund/fulfillment execution and actual Odoo addon execution remain unfinished.",
         "nextStep": "Integrate current-provider and native-negative-refund evidence correction, retain0059 shipping/invoice acceptance, then complete native provisioning and actual full purchase/fulfillment/refund journeys."
       }
     },
@@ -349,6 +349,6 @@
       }
     }
   ],
-  "countHistory": "Prior isolated Business6/Personal7:2. Add Brand3/Creator4:4. Evidence-backed reopenings of Creator4/Business6 for social links:-2. Current2. Personal has not been reopened for paperwork or unavailable deployment.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/SOCIAL-ADVERTISING-COMBINED-20261008/checkpoint.json"
+  "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged.",
+  "latestCombinedCheckpoint": "docs/testing/evidence/SHIPPING-AVAILABILITY-COMBINED-20261008/checkpoint.json"
 }
