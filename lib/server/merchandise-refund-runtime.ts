@@ -3,6 +3,10 @@ import {createMerchandiseAccountMappings} from "./merchandise-account-mappings";
 import {createOdooMerchandiseJson2} from "./odoo-merchandise-json2";
 import {createMerchandiseStripeRead} from "./stripe-merchandise-read";
 import {createMerchandiseRefundNativeSource} from "./merchandise-refund-native-source";
+import {createMerchandiseRefundCompletedObserver} from "./merchandise-refund-completed-observer";
+import {createMerchandiseRefundCompletedProvider} from "./merchandise-refund-completed-provider";
+import {createMerchandiseRefundCompletion} from "./merchandise-refund-completion";
+import {createMerchandiseCreditAccountingSource} from "./merchandise-credit-accounting-source";
 import {createMerchandiseRefundCredits} from "./merchandise-refund-credits";
 import {createMerchandiseCreditNativeSource} from "./merchandise-credit-native-source";
 import {createOdooOnlineCreditBridge,type OdooOnlineCreditDescriptor} from "./odoo-online-merchandise-credit";
@@ -43,17 +47,20 @@ export async function createProtectedMerchandiseRefundRuntime(options:{db:D1Data
  const native=createOdooOnlineRefundBridge(rpc,fixed.refund,stripeRead,{stripeAccountId:fixed.stripeAccountId});
  const operations=createMerchandiseRefundOperations({db:guardedDb,adapters:{readSource:nativeSource.read,claim:native.claim,process:native.process}});
  const creditOperations=fixed.credit?createMerchandiseRefundCredits({db:guardedDb,refunds:operations,source:createMerchandiseCreditNativeSource({rpc,stripeRead,providerId:fixed.providerId,stripeAccountId:fixed.stripeAccountId,lineKeySecret:creditSecret!}),native:createOdooOnlineCreditBridge(rpc,fixed.credit,stripeRead,{stripeAccountId:fixed.stripeAccountId})}):undefined;
+ const completion=creditOperations?createMerchandiseRefundCompletion({db:guardedDb,refunds:operations,credits:creditOperations,source:createMerchandiseCreditAccountingSource({rpc,stripeRead,providerId:fixed.providerId,stripeAccountId:fixed.stripeAccountId})}):undefined;
+ const observer=completion?createMerchandiseRefundCompletedObserver({db:guardedDb,history:completion.history,provider:createMerchandiseRefundCompletedProvider({stripeRead,stripeAccountId:fixed.stripeAccountId})}):undefined;
  async function guarded<T>(target:string,operation:()=>Promise<T>){if(target!==account)fail("REFUND_TARGET_ACCOUNT_CHANGED",403);await authority.assertCurrent();const result=await operation();await authority.assertCurrent();return result;}
  await authority.assertCurrent();
  return {origin:fixed.origin,refunds:{
   begin:(target:string,input:unknown)=>guarded(target,()=>operations.begin(target,input)),
-  get:(target:string,id:string)=>guarded(target,()=>operations.get(target,id)),
-  advance:(target:string,id:string,version:number)=>guarded(target,()=>operations.advance(target,id,version)),
+  get:(target:string,id:string)=>guarded(target,async()=>await completion?.completedRefund(target,id)??operations.get(target,id)),
+  advance:(target:string,id:string,version:number)=>guarded(target,async()=>await completion?.completedRefund(target,id)?observer!.observe(target,id,version):operations.advance(target,id,version)),
  },credits:creditOperations?{
+  finalize:(target:string,id:string,version:number)=>guarded(target,()=>completion!.finalize(target,id,version)),
   preview:(target:string,id:string,version:number)=>guarded(target,()=>creditOperations.preview(target,id,version)),
   begin:(target:string,id:string,version:number,input:unknown)=>guarded(target,()=>creditOperations.begin(target,id,version,input)),
-  get:(target:string,id:string)=>guarded(target,()=>creditOperations.get(target,id)),
+  get:(target:string,id:string)=>guarded(target,async()=>await completion!.completedCredit(target,id)??creditOperations.get(target,id)),
   reviewDraft:(target:string,id:string,version:number,input:unknown)=>guarded(target,()=>creditOperations.reviewDraft(target,id,version,input)),
-  advance:(target:string,id:string,version:number)=>guarded(target,()=>creditOperations.advance(target,id,version)),
+  advance:(target:string,id:string,version:number)=>guarded(target,async()=>await completion!.completedCredit(target,id,version)??creditOperations.advance(target,id,version)),
  }:undefined};
 }

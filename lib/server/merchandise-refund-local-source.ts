@@ -43,7 +43,10 @@ export function createMerchandiseRefundLocalSource({db}:{db:Database}){
   if(settlement.paid!==true||settlement.disputed!==false||settlement.nativeOrderId!==quote.nativeOrderId||settlement.paymentTransactionId!==payment.native_transaction_id||settlement.currency!=="USD"||settlement.grossMinor!==quote.totalMinor||!Number.isSafeInteger(settlement.refundedMinor)||settlement.refundedMinor<0||settlement.refundedMinor>=settlement.grossMinor||order.status!==(settlement.refundedMinor>0?"partially_refunded":"paid")||!Array.isArray(settlement.invoiceIds)||settlement.invoiceIds.length!==1||!settlement.invoiceIds.every(positive))fail("REFUND_PAID_ORDER_REQUIRED");
   const orderReceiptGuard=db.prepare("SELECT CASE WHEN EXISTS(SELECT 1 FROM merchandise_order_events WHERE organization_id='org_tngo' AND account_user_id=? AND order_id=? AND order_version=? AND payload_json=? AND receipt_sha256=?) THEN 1 ELSE json_extract('refund paid receipt changed','$') END").bind(accountUserId,orderId,order.version,orderPayload,orderHash);
   const paymentReceiptGuard=db.prepare("SELECT CASE WHEN EXISTS("+pairSql+") THEN 1 ELSE json_extract('refund payment receipt changed','$') END").bind(...pairArgs);
-  const guardStatements=[...authority.guardStatements,exactRow("merchandise_orders",order),orderReceiptGuard,exactRow("merchandise_payment_operations",payment),paymentReceiptGuard];
+  const heldSql="SELECT 1 FROM merchandise_refund_operations WHERE order_id=? AND organization_id=\'org_tngo\' AND phase=\'accounting_verified\' AND (provider_status IS NOT \'succeeded\' OR lease_token IS NOT NULL)";
+  if(await db.prepare(heldSql).bind(order.id).first())fail("REFUND_COMPLETED_HISTORY_HELD");
+  const heldGuard=db.prepare("SELECT CASE WHEN NOT EXISTS("+heldSql+") THEN 1 ELSE json_extract(\'completed refund is held\',\'$\') END").bind(order.id);
+  const guardStatements=[heldGuard,...authority.guardStatements,exactRow("merchandise_orders",order),orderReceiptGuard,exactRow("merchandise_payment_operations",payment),paymentReceiptGuard];
   async function assertCurrent(){
    await authority.assertCurrent();
    try{await db.batch(guardStatements);}catch{fail("REFUND_LOCAL_SOURCE_CHANGED");}

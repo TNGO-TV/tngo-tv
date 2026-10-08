@@ -3,10 +3,12 @@ import {load} from "../helpers/studios-fixture.mjs";
 import {refundCreditFixture} from "./merchandise-refund-credit-fixture.mjs";
 /** Real owner/runtime/journals/SQL. Native preview/claim/apply are injected
  * synthetic adapters; fixed native transport is tested independently. */
-export async function creditRuntimeFixture(t){
- const f=await refundCreditFixture(t),deps={...f.deps},state={sourceOptions:null,nativeOptions:null,keys:0,http:0,httpHook:null};
+export async function creditRuntimeFixture(t,overrides={}){
+ const f=overrides.base??await refundCreditFixture(t),deps={...f.deps},state={sourceOptions:null,nativeOptions:null,keys:0,http:0,httpHook:null};
  for(const [file,key] of [["odoo-online-merchandise-delivery","validateOnlineDeliveryDescriptor"],["odoo-merchandise-json2","createOdooMerchandiseJson2"],["stripe-merchandise-read","createMerchandiseStripeRead"],["merchandise-refund-native-source","createMerchandiseRefundNativeSource"]])if(!deps[key])Object.assign(deps,await load("lib/server/"+file+".ts",deps));
+ for(const name of ["merchandise-refund-accounting-receipt","merchandise-refund-finalized-source","merchandise-refund-accounting","merchandise-credit-accounting-source","merchandise-refund-completion","merchandise-refund-completed-provider","merchandise-refund-completed-observer"])Object.assign(deps,await load("lib/server/"+name+".ts",deps));
  Object.assign(deps,await load("lib/server/merchandise-refund-runtime.ts",{...deps,
+  createMerchandiseCreditAccountingSource:options=>overrides.accountingSource??deps.createMerchandiseCreditAccountingSource(options),
   createMerchandiseCreditNativeSource:options=>{state.sourceOptions=options;return f.creditSource;},
   createOdooOnlineCreditBridge:(rpc,descriptor,stripeRead,options)=>{state.nativeOptions={rpc,descriptor,stripeRead,options};return f.creditNative;}
  }));

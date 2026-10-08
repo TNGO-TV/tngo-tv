@@ -20,7 +20,7 @@ export function createMerchandiseCreditHttp(compose?:(db:D1DatabaseSession,origi
    const body=await readOdooBridgeJson(request,8192);
    if(!body||typeof body!=="object"||Array.isArray(body))throw new CommerceError("CREDIT_REQUEST_INVALID",400);
    const action=(body as Record<string,unknown>).action;
-   const keys=action==="preview"?"action accountUserId refundOperationId expectedRefundVersion":action==="begin"?"action accountUserId refundOperationId expectedRefundVersion requestId reason allocation":action==="get"?"action accountUserId creditOperationId":action==="advance"?"action accountUserId creditOperationId expectedVersion":action==="reviewDraft"?"action accountUserId creditOperationId expectedVersion snapshotSha256 requestId reason reviewed":"";
+   const keys=action==="preview"?"action accountUserId refundOperationId expectedRefundVersion":action==="begin"?"action accountUserId refundOperationId expectedRefundVersion requestId reason allocation":action==="get"?"action accountUserId creditOperationId":(action==="advance"||action==="finalize")?"action accountUserId creditOperationId expectedVersion":action==="reviewDraft"?"action accountUserId creditOperationId expectedVersion snapshotSha256 requestId reason reviewed":"";
    if(!keys||!exact(body,keys)||typeof body.accountUserId!=="string"||!/^clerk:user_[A-Za-z0-9]{1,180}$/.test(body.accountUserId))throw new CommerceError("CREDIT_REQUEST_INVALID",400);
    if(action==="preview"||action==="begin"){
     if(typeof body.refundOperationId!=="string"||!/^merch_refund_[a-f0-9]{64}$/.test(body.refundOperationId)||!positive(body.expectedRefundVersion))throw new CommerceError("CREDIT_REQUEST_INVALID",400);
@@ -34,6 +34,7 @@ export function createMerchandiseCreditHttp(compose?:(db:D1DatabaseSession,origi
    else if(action==="begin")result=await runtime.credits.begin(account,body.refundOperationId as string,body.expectedRefundVersion as number,{requestId:body.requestId,reason:body.reason,allocation:body.allocation});
    else if(action==="get")result=await runtime.credits.get(account,body.creditOperationId as string);
    else if(action==="reviewDraft")result=await runtime.credits.reviewDraft(account,body.creditOperationId as string,body.expectedVersion as number,{snapshotSha256:body.snapshotSha256,requestId:body.requestId,reason:body.reason,reviewed:body.reviewed});
+   else if(action==="finalize")result=await runtime.credits.finalize(account,body.creditOperationId as string,body.expectedVersion as number);
    else result=await runtime.credits.advance(account,body.creditOperationId as string,body.expectedVersion as number);
    return Response.json(result,{headers});
   }catch(error){

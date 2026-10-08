@@ -73,8 +73,8 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
    createdAt:row.created_at,updatedAt:row.updated_at};
  }
  const paymentRow=(account:string,id:string)=>db.prepare("SELECT id,version,phase,lease_token FROM merchandise_payment_operations WHERE order_id=? AND account_user_id=? AND organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'").bind(id,account).first<{id:string;version:number;phase:string;lease_token:string|null}>();
- const refundPending=(account:string,id:string)=>db.prepare("SELECT id FROM merchandise_refund_operations WHERE order_id=? AND account_user_id=? AND organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test' AND phase<>'accounting_verified' LIMIT 1").bind(id,account).first<{id:string}>();
- const noRefundGuard=(id:string)=>db.prepare("SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM merchandise_refund_operations WHERE order_id=? AND phase<>'accounting_verified') THEN 1 ELSE json_extract('refund already started','$') END").bind(id);
+ const refundPending=(account:string,id:string)=>db.prepare("SELECT id FROM merchandise_refund_operations WHERE order_id=? AND account_user_id=? AND organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test' AND (phase<>'accounting_verified' OR provider_status IS NOT 'succeeded' OR lease_token IS NOT NULL) LIMIT 1").bind(id,account).first<{id:string}>();
+ const noRefundGuard=(id:string)=>db.prepare("SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM merchandise_refund_operations WHERE order_id=? AND (phase<>'accounting_verified' OR provider_status IS NOT 'succeeded' OR lease_token IS NOT NULL)) THEN 1 ELSE json_extract('refund already started','$') END").bind(id);
  const noPaymentGuard=(id:string)=>db.prepare("SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM merchandise_payment_operations WHERE order_id=?) THEN 1 ELSE json_extract('payment already started','$') END").bind(id);
  async function getOrder(account:string,id:string){
   const row=await readOrder(account,id),delivery=shipping.publicState(await shipping.read(account,id));

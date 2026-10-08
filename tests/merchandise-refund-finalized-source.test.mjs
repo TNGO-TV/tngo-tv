@@ -25,7 +25,7 @@ for(const changed of ["completion pair","historical refund pair","current refund
  await assert.rejects(f.capture());await assert.rejects(f.asOwner(()=>c.assertCurrent()));await assert.rejects(f.historyDb.batch([...c.guardStatements,f.historyDb.prepare("UPDATE merchandise_orders SET operation_token='unsafe' WHERE id=?").bind(f.order.orderId)]));assert.notEqual(f.raw.prepare("SELECT operation_token FROM merchandise_orders WHERE id=?").get(f.order.orderId).operation_token,"unsafe");
 });
 test("stale versions and customer access reject historical disclosure",async t=>{const f=await refundFinalizedFixture(t);await f.finalize();for(const key of ["expectedCreditVersion","expectedRefundVersion","expectedOrderVersion"])await assert.rejects(f.capture({[key]:1}),{code:"REFUND_FINALIZED_VERSION_CHANGED"});await assert.rejects(f.asUser(()=>f.history.capture(f.account,f.applied.creditOperationId)));});
-test("latest failed prior blocks another finalization while original receipt remains available",async t=>{const f=await refundFinalizedFixture(t);await f.finalize();const second=await f.next(100);await f.lateStatus(f,"failed");await assert.rejects(second.finalize(),{code:"REFUND_SUCCEEDED_HISTORY_REQUIRED"});assert.equal(second.refundRow().phase,"provider_observed");assert.equal((await f.capture()).latestObservation.status,"failed");});
+test("latest failed prior blocks another finalization while original receipt remains available",async t=>{const f=await refundFinalizedFixture(t);await f.finalize();const second=await f.next(100);await f.lateStatus(f,"failed");await assert.rejects(second.finalize(),{code:"REFUND_COMPLETED_HISTORY_HELD"});assert.equal(second.refundRow().phase,"provider_observed");assert.equal((await f.capture()).latestObservation.status,"failed");});
 test("prior completion pair deleted just before atomic second finalization rolls back",async t=>{const f=await refundFinalizedFixture(t);await f.finalize();const second=await f.next(100),before=f.paidState();f.historyControl.beforeCommit=()=>f.raw.prepare("DELETE FROM outbox_events WHERE id=?").run(f.applied.creditOperationId+":accounting");await assert.rejects(second.finalize());assert.equal(f.paidState().version,before.version);assert.equal(second.refundRow().phase,"provider_observed");});
 test("lost finalization acknowledgement recovers through actual completed capture",async t=>{const f=await refundFinalizedFixture(t);f.historyControl.loseCommit=true;assert.equal((await f.finalize()).accountingVerified,true);assert.equal(f.historyControl.verifications,1);});
 
@@ -33,7 +33,7 @@ test("re-observed succeeded parent before finalization uses exact completion-era
 test("recorded dispute remains readable without enabling another refund",async t=>{
  const f=await refundFinalizedFixture(t);await f.finalize();const row=f.raw.prepare("SELECT * FROM merchandise_orders WHERE id=?").get(f.order.orderId),settlement={...JSON.parse(row.settlement_json),disputed:true};row.version++;row.settlement_json=JSON.stringify(settlement);const payload=JSON.stringify({status:row.status,native:row.native_json,checkout:null,settlement:row.settlement_json}),hash=await f.deps.sha256Hex(payload);
  f.raw.prepare("UPDATE merchandise_orders SET version=?,settlement_json=? WHERE id=?").run(row.version,row.settlement_json,row.id);f.raw.prepare("INSERT INTO merchandise_order_events(id,organization_id,order_id,account_user_id,action,order_version,receipt_sha256,payload_json,created_at) VALUES(?,'org_tngo',?,?,?,?,?,?,?)").run("dispute-observation",row.id,f.account,row.status,row.version,hash,payload,row.updated_at);
- assert.equal((await f.capture()).settlement.disputed,true);await assert.rejects(f.next(100));
+ assert.equal((await f.capture()).settlement.disputed,true);assert.equal((await f.finalize()).held,true);await assert.rejects(f.next(100));
 });
 for(const damage of ["evidence input","bundle amount","order basket","parent source","prior hash"])test("rehashed completion cannot substitute "+damage+" economic evidence",async t=>{
  const f=await refundFinalizedFixture(t);await f.finalize();const c=await f.capture(),record=structuredClone(c.completionReceipt.record);
@@ -51,5 +51,16 @@ for(const damage of ["evidence input","bundle amount","order basket","parent sou
 });
 
 test("paired completed observation lease permits recovery reads but blocks another finalization",async t=>{
- const f=await refundFinalizedFixture(t);await f.finalize();const second=await f.next(100),row=f.refundRow();f.raw.prepare("UPDATE merchandise_refund_operations SET version=version+1,lease_token='00000000-0000-4000-8000-000000000001',lease_until=? WHERE id=?").run(f.control.now+120000,row.id);await f.journal(f.refundRow(),"refund");const c=await f.capture();assert.equal(c.pending,true);assert.equal(c.leaseUntil,f.control.now+120000);await assert.rejects(second.finalize(),{code:"REFUND_SUCCEEDED_HISTORY_REQUIRED"});f.expire();assert.equal((await f.capture()).pending,true);await assert.rejects(second.finalize(),{code:"REFUND_SUCCEEDED_HISTORY_REQUIRED"});
+ const f=await refundFinalizedFixture(t);await f.finalize();const second=await f.next(100),row=f.refundRow();f.raw.prepare("UPDATE merchandise_refund_operations SET version=version+1,lease_token='00000000-0000-4000-8000-000000000001',lease_until=? WHERE id=?").run(f.control.now+120000,row.id);await f.journal(f.refundRow(),"refund");const c=await f.capture();assert.equal(c.pending,true);assert.equal((await f.finalize()).held,true);assert.equal(c.leaseUntil,f.control.now+120000);await assert.rejects(second.finalize(),{code:"REFUND_COMPLETED_HISTORY_HELD"});f.expire();assert.equal((await f.capture()).pending,true);await assert.rejects(second.finalize(),{code:"REFUND_COMPLETED_HISTORY_HELD"});
+});
+
+test("customer reads and refresh keep confirmed amounts while completed observations are failed or pending",async t=>{
+ for(const kind of ["failed","lease"])await t.test(kind,async t=>{
+  const f=await refundFinalizedFixture(t);await f.finalize();
+  if(kind==="failed")await f.lateStatus(f,"failed");
+  else{const row=f.refundRow();f.raw.prepare("UPDATE merchandise_refund_operations SET version=version+1,lease_token='00000000-0000-4000-8000-000000000001',lease_until=? WHERE id=?").run(f.control.now+120000,row.id);await f.journal(f.refundRow(),"refund");}
+  const api=f.api.createMerchandiseCommerce({db:f.db,gateway:f.gateway,resolve:async()=>[]});
+  const order=await f.asUser(()=>api.getOrder(f.account,f.order.orderId));
+  assert.equal(order.refundPending,true);assert.equal(order.refund.amountMinor,123);
+ });
 });

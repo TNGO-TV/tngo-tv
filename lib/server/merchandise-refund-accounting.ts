@@ -12,7 +12,7 @@ type Row=Record<string,unknown>;
 type Receipt=NonNullable<Awaited<ReturnType<ReturnType<typeof createMerchandiseRefundAccountingReceipts>["read"]>>>;
 type Guarded={guardStatements:D1PreparedStatement[];assertCurrent():Promise<void>};
 type History={
- capture(account:string,id:string,versions?:{expectedCreditVersion?:number}):Promise<Guarded&{completionReceipt:Receipt;latestObservation:NativeRefundResult}>;
+ capture(account:string,id:string,versions?:{expectedCreditVersion?:number}):Promise<Guarded&{completionReceipt:Receipt;latestObservation:NativeRefundResult;settlement:{disputed:boolean};pending:boolean;held:boolean}>;
  capturePrior(account:string,refundId:string,expectedVersion?:number):Promise<Guarded&{priorCredits:RetainedAppliedCredit[];priorReceipts:{creditOperationId:string;payloadSha256:string}[]}>;
 };
 const stable=creatorPostingCanonical,hex=(v:unknown)=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
@@ -28,14 +28,14 @@ export function createMerchandiseRefundAccounting({db,credits,history,source,now
   const entries=Object.entries(row);if(!entries.length||entries.some(([k])=>!/^[a-z_][a-z0-9_]*$/.test(k)))fail();
   return db.prepare("SELECT CASE WHEN EXISTS(SELECT 1 FROM "+table+" WHERE "+entries.map(([k])=>k+" IS ?").join(" AND ")+") THEN 1 ELSE json_extract('refund accounting row changed','$') END").bind(...entries.map(([,v])=>v));
  }
- function project(record:MerchandiseRefundAccountingRecord,latest:NativeRefundResult){
+ function project(record:MerchandiseRefundAccountingRecord,latest:NativeRefundResult,disputed:boolean,pending:boolean,held:boolean){
   return {creditOperationId:record.creditOperationId,refundOperationId:record.refundOperationId,orderId:String(record.orderAfter.id),orderVersion:Number(record.orderAfter.version),status:String(record.orderAfter.status),
-   accountingVerified:true,refundedMinor:record.evidence.totalMinor,currency:"USD" as const,providerStatus:latest.status,held:latest.status!=="succeeded",mode:"test" as const};
+   accountingVerified:true,refundedMinor:record.evidence.totalMinor,currency:"USD" as const,providerStatus:latest.status,held:latest.status!=="succeeded"||disputed||pending||held,mode:"test" as const};
  }
  async function finalize(account:string,id:string,expectedVersion:number){
   if(!positive(expectedVersion))fail("CREDIT_VERSION_REQUIRED");
   const authority=await mappings.captureForOwner(account),existing=await receipts.read(account,id);
-  if(existing){const saved=await completed(account,id,{expectedCreditVersion:expectedVersion});await saved.assertCurrent();return project(saved.completionReceipt.record,saved.latestObservation);}
+  if(existing){const saved=await completed(account,id,{expectedCreditVersion:expectedVersion});await saved.assertCurrent();return project(saved.completionReceipt.record,saved.latestObservation,saved.settlement.disputed,saved.pending,saved.held);}
   const c=await capture(account,id,expectedVersion),p=await prior(account,c.refundOperationId,c.refundVersion),r=c.bundle.request.refund.expected;
   const localSource=await local.capture(account,c.bundle.request.refund.expected.parentReference.replace("tngo:merchandise:checkout:",""),c.sourceOrderVersion);
   const orderBefore=localSource.snapshot.order,refundBefore=await db.prepare("SELECT * FROM merchandise_refund_operations WHERE id=? AND account_user_id=?").bind(c.refundOperationId,account).first<Row>(),creditRow=await db.prepare("SELECT * FROM merchandise_refund_credit_operations WHERE id=? AND account_user_id=?").bind(id,account).first<Row>();
@@ -81,7 +81,7 @@ export function createMerchandiseRefundAccounting({db,credits,history,source,now
   ]);}catch{/* Recover only the exact retained completion; never repeat provider/native effects. */}
   await authority.assertCurrent();
   const saved=await receipts.read(account,id);if(!saved||stable(saved.record)!==stable(record))fail("REFUND_ACCOUNTING_COMMIT_UNCONFIRMED");
-  const confirmed=await completed(account,id,{expectedCreditVersion:expectedVersion});await confirmed.assertCurrent();return project(confirmed.completionReceipt.record,confirmed.latestObservation);
+  const confirmed=await completed(account,id,{expectedCreditVersion:expectedVersion});await confirmed.assertCurrent();return project(confirmed.completionReceipt.record,confirmed.latestObservation,confirmed.settlement.disputed,confirmed.pending,confirmed.held);
  }
  return {finalize};
 }

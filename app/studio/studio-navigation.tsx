@@ -8,7 +8,7 @@ const areas = [
   { label: "Overview", href: "/studio", paths: [] },
   { label: "Templates", href: "/studio/templates", paths: ["templates"] },
   { label: "Odoo", href: "/studio/odoo", paths: ["odoo"] },
-  { label: "Commerce", href: "/studio/commerce", paths: ["commerce"] },
+  { label: "Commerce", href: "/studio/commerce", paths: ["commerce", "merchandise"] },
   { label: "Homepage", href: "/studio/homepage", paths: ["homepage"] },
   { label: "Brands", href: "/studio/brands", paths: ["brands", "hardy", "enquiries"] },
   { label: "Academy", href: "/studio/academy", paths: ["academy", "academy-layout"] },
@@ -19,6 +19,10 @@ const areas = [
 ];
 
 const tools: Record<string, Array<{ label: string; href: string }>> = {
+  Commerce: [
+    { label: "Commerce workspace", href: "/studio/commerce" },
+    { label: "Refunds & credits", href: "/studio/merchandise" },
+  ],
   Brands: [
     { label: "Brand workspaces", href: "/studio/brands" },
     { label: "Brand enquiries", href: "/studio/enquiries" },

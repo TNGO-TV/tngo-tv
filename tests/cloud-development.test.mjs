@@ -14,9 +14,9 @@ test("cloud validation accepts only the existing TNGO Site and bindings", () => 
 test("cloud checks run build before tests, without deploying or migrating", () => {
   const steps = validationSteps(["tests/example.test.mjs"]);
   assert.deepEqual(steps.map((step) => step.name), ["Type-check", "Lint", "Production build", "Tests"]);
-  assert.deepEqual(steps.at(-1).args, ["--test", "tests/example.test.mjs"]);
-  assert.ok(steps.every((step) => step.timeout > 0 && step.timeout <= 300_000));
-  assert.equal(steps.at(-1).timeout, 300_000);
+  assert.deepEqual(steps.at(-1).args, ["--test", "--test-concurrency=2", "tests/example.test.mjs"]);
+  assert.ok(steps.every((step) => step.timeout > 0 && step.timeout <= 600_000));
+  assert.equal(steps.at(-1).timeout, 600_000);
   assert.doesNotMatch(JSON.stringify(steps), /deploy|migrat|https?:|powershell/i);
   assert.throws(() => validationSteps([]), /empty test run/);
 });

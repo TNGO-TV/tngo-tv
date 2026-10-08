@@ -17,7 +17,7 @@ export async function refundAccountingFixture(t){
   assert.equal(parent.phase,"accounting_verified");assert.equal(parent.credit_note_id,saved.record.bundle.result.creditId);
   assert.equal(order.version,saved.record.orderAfter.version);
   const receipt=f.raw.prepare("SELECT * FROM merchandise_order_events WHERE id=?").get(saved.record.orderReceipt.id);assert.ok(receipt);assert.equal(receipt.payload_json,saved.record.orderReceipt.payload);
-  return {completionReceipt:saved,latestObservation:JSON.parse(parent.observation_json),guardStatements:[...authority.guardStatements,...saved.guardStatements],assertCurrent:async()=>{await authority.assertCurrent();await db.batch(saved.guardStatements);}};
+  return {completionReceipt:saved,latestObservation:JSON.parse(parent.observation_json),settlement:JSON.parse(order.settlement_json),pending:parent.lease_token!==null,held:parent.provider_status!=="succeeded"||parent.lease_token!==null||JSON.parse(order.settlement_json).disputed,guardStatements:[...authority.guardStatements,...saved.guardStatements],assertCurrent:async()=>{await authority.assertCurrent();await db.batch(saved.guardStatements);}};
  }};
  const source={verify:async input=>{
   control.verifications++;const b=input,r=b.request.refund.expected,stable=deps.creatorPostingCanonical,hash=v=>deps.sha256Hex(stable(v)),inputSha256=await hash(input),nativeSha256="a".repeat(64),providerSha256="b".repeat(64);
