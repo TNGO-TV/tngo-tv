@@ -1,0 +1,259 @@
+{
+  "recordedAt": "2026-10-08T10:04:38.298371+00:00",
+  "reviewType": "Read-only reconciliation of existing technical acceptance; not a new acceptance or deployment gate",
+  "integrationHead": "9da7606374f1458b87289f81b19d25e991048578",
+  "integrationWorkingTree": "Root has active unrelated partner/matrix changes; exact reviewed source hashes below are authoritative.",
+  "matrixSha256AtRead": "085b77b2206c9b88e8b4d65235ee8603ca98430010433a75bda9bb1033390240",
+  "tasks": [
+    {
+      "id": 6,
+      "title": "Complete the shared Business page",
+      "decision": "Retain reopened status only for the concrete offered social-link save/public-output defect; preserve all prior passing functions.",
+      "technicalAccepted": false,
+      "criteria": [
+        {
+          "criterion": "One approved Business structure using actual organisation/channel ownership, real persisted editable details and safe contact/merchandise/service links.",
+          "met": false,
+          "evidence": "Actual organisation/channel ownership, editable Business details and safe HTTPS service/product/contact links retain passing source and five browser journeys. The offered social-link detail path fails persistence and public display.",
+          "failedFunctions": [
+            "POST /api/brand-studio/channels/[slug]/social-links + channel_social_links_tenant_insert/update",
+            "GET /api/v1/channels/[slug]/social-links",
+            "BusinessPage / getPublishedBusinessProfile"
+          ]
+        },
+        {
+          "criterion": "Draft/review/publication controls and only reviewed public projection; no fabricated business identity or per-business custom design fork.",
+          "met": true,
+          "evidence": "Server-fixed Business kind reuses the reviewed profile pipeline; identity approval alone cannot publish, revoked identity hides the projection, and re-verification does not resurrect publication. Draft, review and audited publication rollback tests remain valid. Missing social output is a completeness failure under criterion 1, not evidence that unreviewed private data is exposed.",
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Scoped access, private fields, save/recovery, mobile and public/private routing verified.",
+          "met": false,
+          "evidence": "Existing profile scope, private DTO, service save/recovery, mobile and profile routes retain passing tests and five browser journeys. The offered Business social-link save/public-route path has the same concrete failure above and still requires successful save/review/public/hidden/revoked acceptance after Media's correction.",
+          "failedFunctions": [
+            "POST /api/brand-studio/channels/[slug]/social-links + channel_social_links_tenant_insert/update",
+            "GET /api/v1/channels/[slug]/social-links",
+            "BusinessPage / getPublishedBusinessProfile"
+          ]
+        }
+      ],
+      "gap": [
+        {
+          "function": "POST /api/brand-studio/channels/[slug]/social-links + channel_social_links_tenant_insert/update",
+          "source": "drizzle/0024_broadcast_control_room.sql:104-112",
+          "failure": "The authorized shared control reaches an INSERT for a Business channel, but the current tenant guard permits manufacturer or the exact TNGo Originals platform channel only. Valid Business persistence is rejected. Media reproduced the shared Creator path returning 500; this independent review confirms the same explicit Business exclusion in SQL."
+        },
+        {
+          "function": "GET /api/v1/channels/[slug]/social-links",
+          "source": "app/api/v1/channels/[slug]/social-links/route.ts:18-36",
+          "failure": "getVerifiedBrandChannel and the SQL channel_type='manufacturer' predicate exclude Business social projection."
+        },
+        {
+          "function": "BusinessPage / getPublishedBusinessProfile",
+          "source": "app/businesses/[slug]/page.tsx + lib/server/business-public-profiles.ts",
+          "failure": "Current Business public DTO and component contain website/contact/products/services/updates but no reviewed social-link projection/rendering."
+        }
+      ],
+      "owner": "Media implements 0058 plus current-profile-gated API/page output; root integrates and updates shared matrix."
+    },
+    {
+      "id": 7,
+      "title": "Complete the shared Personal page and privacy controls",
+      "decision": "Retain existing isolated technical acceptance. No evidence-backed failed original criterion.",
+      "technicalAccepted": true,
+      "criteria": [
+        {
+          "criterion": "Real verified-account profile editing, persisted preferences, visible privacy choices and explicit opt-in publication only if designed/approved.",
+          "met": true,
+          "evidence": "Actual verified-session profile handlers persist display name, private biography and up to five selected interests. Visible privacy/review choices and private default are explicit. No public Personal publication design is approved; the conditional publication clause does not require adding public publication.",
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Private by default; exact account isolation, no arbitrary public slug exposure, no accidental identity/email disclosure.",
+          "met": true,
+          "evidence": "Empty defaults do not autofill legal name or email. Exact session account is authoritative; profileScope rejects stale loaded-account drafts and review requests, CAS prevents silent overwrites. Personal public slugs unconditionally return notFound without profile reads. Saving changes no consent, verification or membership grants.",
+          "failedFunctions": []
+        },
+        {
+          "criterion": "Verify save/reload, stale writes, access revocation, privacy changes and mobile/error recovery.",
+          "met": true,
+          "evidence": "The preserved 92-test acceptance and actual-handler migrated-SQLite Chromium results at 390 and 1440 verify save/reload, concurrent/stale/lost replies, revoked sessions, account switching, explicit identity-review revocation, signed-out privacy, draft retention, failed read retry and mobile overflow. Current matching source and the separately inspected unchanged fail-closed public-route behavior support retaining acceptance.",
+          "failedFunctions": []
+        }
+      ],
+      "gap": []
+    }
+  ],
+  "verificationThisReview": "Source and preserved evidence inspection plus exact hash comparison. No redundant full suite or browser run; earlier receipt results remain explicitly earlier results.",
+  "personalSourceHashComparison": [
+    {
+      "path": "app/account/community/profile-form.tsx",
+      "recordedSha256": "28239c542930949de2c9df6a0a5f34b9e89a69d9f9db36a2e37a6b2b317fea20",
+      "currentSha256": "28239c542930949de2c9df6a0a5f34b9e89a69d9f9db36a2e37a6b2b317fea20",
+      "matches": true
+    },
+    {
+      "path": "app/account/community/verification-panel.tsx",
+      "recordedSha256": "28eb445e377be323fae5d6a1b9f3f3f9958a95bc0ee554f3b72de200c410613a",
+      "currentSha256": "28eb445e377be323fae5d6a1b9f3f3f9958a95bc0ee554f3b72de200c410613a",
+      "matches": true
+    },
+    {
+      "path": "app/api/account/community-profile/route.ts",
+      "recordedSha256": "d46dd22ded5baccd9923d41ee240c533e0bf7ad97eca6fac78425d5db1ba7023",
+      "currentSha256": "d46dd22ded5baccd9923d41ee240c533e0bf7ad97eca6fac78425d5db1ba7023",
+      "matches": true
+    },
+    {
+      "path": "app/api/account/community-verification/route.ts",
+      "recordedSha256": "447eb4617dc9795e5e5d1327720b4c57f5c5734ccef625185ecd9f1971981fe4",
+      "currentSha256": "447eb4617dc9795e5e5d1327720b4c57f5c5734ccef625185ecd9f1971981fe4",
+      "matches": true
+    },
+    {
+      "path": "app/viewers/[slug]/page.tsx",
+      "recordedSha256": "50451e849baed8b561b24cfee47b8d7005e5dfee768458d061cd80cb96348187",
+      "currentSha256": "8450ffb1db1f396bb242357e204251c86a403ff6810c5c5250b80bbbd6af9f7f",
+      "matches": false
+    },
+    {
+      "path": "lib/server/community-profile.ts",
+      "recordedSha256": "220bb0ca8d5dc42fb87ebb4e3601ae00cbfeb513b8b54d6ff07dc8168c3c0acc",
+      "currentSha256": "220bb0ca8d5dc42fb87ebb4e3601ae00cbfeb513b8b54d6ff07dc8168c3c0acc",
+      "matches": true
+    },
+    {
+      "path": "scripts/acceptance/community-profile.mjs",
+      "recordedSha256": "fc900e21a827c22637c787684f639d77b77be3041d22ef69ea128f7b48dc4762",
+      "currentSha256": "fc900e21a827c22637c787684f639d77b77be3041d22ef69ea128f7b48dc4762",
+      "matches": true
+    },
+    {
+      "path": "scripts/acceptance/community-verification.mjs",
+      "recordedSha256": "0f3cfcc7cc2216293d66dd0ba3afa2b8d66f88b7f1e45a5699738d98a436369f",
+      "currentSha256": "0f3cfcc7cc2216293d66dd0ba3afa2b8d66f88b7f1e45a5699738d98a436369f",
+      "matches": true
+    },
+    {
+      "path": "tests/community-profile-ui.test.mjs",
+      "recordedSha256": "554a90e40edf324d5a361dea68fb3dbe991fc561bb7e0d021ae2ab0e31bbd6b8",
+      "currentSha256": "554a90e40edf324d5a361dea68fb3dbe991fc561bb7e0d021ae2ab0e31bbd6b8",
+      "matches": true
+    },
+    {
+      "path": "tests/community-profile.test.mjs",
+      "recordedSha256": "4937dab55e5c28523e89a6ece759a17e59ecb74ea9dd3781cb807371fd3863fb",
+      "currentSha256": "4937dab55e5c28523e89a6ece759a17e59ecb74ea9dd3781cb807371fd3863fb",
+      "matches": true
+    },
+    {
+      "path": "tests/community-verification-api.test.mjs",
+      "recordedSha256": "11c2335af238fd7d078a9d3158d4ea773816a700315a530e48394472f38eecf6",
+      "currentSha256": "11c2335af238fd7d078a9d3158d4ea773816a700315a530e48394472f38eecf6",
+      "matches": true
+    },
+    {
+      "path": "tests/helpers/personal-profile-fixture.mjs",
+      "recordedSha256": "dfbd7621a576be7e2a2a541c6b89ba0d9018072e9d23575a3667d118d35dc5ef",
+      "currentSha256": "dfbd7621a576be7e2a2a541c6b89ba0d9018072e9d23575a3667d118d35dc5ef",
+      "matches": true
+    },
+    {
+      "path": "tests/personal-profile-acceptance.integration.test.mjs",
+      "recordedSha256": "7e4f89c0e167d059e824b3a2918bacf65c04cc9eba442189c0947e828f054500",
+      "currentSha256": "7e4f89c0e167d059e824b3a2918bacf65c04cc9eba442189c0947e828f054500",
+      "matches": true
+    }
+  ],
+  "personalRouteHashDifference": "The recorded public-route hash differs. Current app/viewers/[slug]/page.tsx was independently read: a comment documents private profiles and the function unconditionally calls notFound. No read, slug allocation, response body or public profile was introduced. Existing original tests explicitly exercise unknown/display/account-id variants without private reads.",
+  "sourceAndEvidence": [
+    {
+      "path": "drizzle/0024_broadcast_control_room.sql",
+      "sha256": "3bf9fb9f6a1c1705879fa7db0f362f56a50c1a72d0b0b9c35e1797b8fe516bb9",
+      "bytes": 12763
+    },
+    {
+      "path": "app/api/brand-studio/channels/[slug]/social-links/route.ts",
+      "sha256": "0fe7f702c302e3547c3a391ec72b394d9764446fd566d236507123b9a664733b",
+      "bytes": 3885
+    },
+    {
+      "path": "app/api/brand-studio/channels/[slug]/social-links/[linkId]/route.ts",
+      "sha256": "afef78d8784b67c2055e1f3461e29eccf0b3af93ffc440bea1d45841e20eeca4",
+      "bytes": 3152
+    },
+    {
+      "path": "app/api/v1/channels/[slug]/social-links/route.ts",
+      "sha256": "601bd66a9fcc6d10fe58eb26129d3f2f041350b76372409343a990fbd4c1a7d5",
+      "bytes": 1738
+    },
+    {
+      "path": "app/businesses/[slug]/page.tsx",
+      "sha256": "23666a94de8ad9a06ef843b634cc35c020cecd6288e386a5e80fc4f4b3500b10",
+      "bytes": 3632
+    },
+    {
+      "path": "lib/server/business-public-profiles.ts",
+      "sha256": "ea906d798b88d0f74852ebceba91793e1d9e8848d56fb318559336f2ebd37877",
+      "bytes": 2019
+    },
+    {
+      "path": "lib/server/brand-public-profiles.ts",
+      "sha256": "fc47950e5d34d27dca4686ee641f6a830a6ac6518da639cba685858214855324",
+      "bytes": 28868
+    },
+    {
+      "path": "docs/testing/HANDOFF-NEXT15-FULL-CHANNEL-20261008.md",
+      "sha256": "8666969ea957da50a8991777601338e58b7d543443239519b672307f8d059d32",
+      "bytes": 3542
+    },
+    {
+      "path": "docs/testing/HANDOFF-NEXT15-BUSINESS-20261008.md",
+      "sha256": "bc0dd440bc9518619e85e96e447dacbb8d5a875d97db0141217017a892579471",
+      "bytes": 1966
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-20261008/business-after-audit-review/results.json",
+      "sha256": "68cae6a8e29c2feb132bdfe18a7e6b659bee3ef1472bd1c687b28d8a95e075cc",
+      "bytes": 1010
+    },
+    {
+      "path": "docs/testing/NEXT15-PERSONAL-VERIFICATION-20261008.json",
+      "sha256": "893d0480b970dba90cbd005edc690e35dc66ad0c6f50eba158507913faf3863f",
+      "bytes": 7176
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-PERSONAL-20261008/browser.json",
+      "sha256": "92401bd0025862ddf3c9a2e475ceab68e275648d6a7599865b4623176a07dbd6",
+      "bytes": 10271
+    },
+    {
+      "path": "tests/business-public-profiles.test.mjs",
+      "sha256": "727029888f0aa89ac22dbb390b6dcbbe2f8c23f71d9acf02122a53979aa4ab9e",
+      "bytes": 12339
+    },
+    {
+      "path": "tests/business-public-boundaries.test.mjs",
+      "sha256": "3a5aec1730ae6dc5a21a5f1a582140367c91d436324faf359cfe86b602076f04",
+      "bytes": 7074
+    },
+    {
+      "path": "tests/personal-profile-acceptance.integration.test.mjs",
+      "sha256": "7e4f89c0e167d059e824b3a2918bacf65c04cc9eba442189c0947e828f054500",
+      "bytes": 9266
+    },
+    {
+      "path": "lib/domain/community-profile.ts",
+      "sha256": "5d60c062d0427ba47bee9967422c1522036d26b20efe21db90206ffa926d0ffd",
+      "bytes": 2388
+    }
+  ],
+  "scopeDistinctions": [
+    "Private Personal account editing does not prove personhood. Clerk verified email/session and community person-verification are separate.",
+    "Day-one premium-community person verification remains separate work; profile save does not open participation, restore revoked review, grant membership or opt into newsletter.",
+    "Existing browser acceptance uses actual application components/handlers and migrated SQLite with synthetic identity/provider ingress. No deployed provider, real identity, production database or full Worker browser acceptance is claimed.",
+    "No production/provider/access changes, no shared source edits and no shared matrix edits were made by this reconciliation.",
+    "Business is reopened for one actual functional path, not a new deployed-provider gate. Task 2 and Creator Task 4 corrections remain separately owned."
+  ]
+}
