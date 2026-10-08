@@ -1,0 +1,29 @@
+{
+  "targeted": {
+    "tests": 23,
+    "pass": 23,
+    "fail": 0,
+    "skipped": 0
+  },
+  "typecheck": "pass",
+  "lint": {
+    "errors": 0,
+    "warnings": 66
+  },
+  "productionBuild": "pass",
+  "canonical": {
+    "tests": 1693,
+    "pass": 1662,
+    "fail": 8,
+    "skipped": 23,
+    "status": "failed",
+    "failureFiles": [
+      "tests/combined-beta-migrations.test.mjs",
+      "tests/version-42-channel-studio.test.mjs",
+      "tests/version-48-academy-schema.test.mjs"
+    ],
+    "failureCause": "All eight failures assert a contiguous migration chain; this Commerce lane lacks other lanes migration indexes starting at 0050. Combined integration validation belongs to Command."
+  },
+  "nativeEnterpriseLifecycleExecution": "not tested",
+  "deployed": false
+}
