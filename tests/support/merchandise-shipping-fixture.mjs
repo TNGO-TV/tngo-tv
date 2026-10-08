@@ -50,13 +50,16 @@ export async function shippingFixture(t,{configured=true}={}){
    if(control.beforeGuard)await control.beforeGuard();
    const snapshot=structuredClone(records);
    try{
-    const draft=await gateway.quote(account,o.client_order_ref,[{...f.source,quantity:2}],false,true);
+    const draft=await gateway.quote(account,o.client_order_ref,[{...f.source,quantity:2}],false,true,e.previousConfirmation);
     if(!o.tngo_merchandise_test_order||!("stage" in draft)||e.nativeOrderId!==o.id||e.partnerId!==o.partner_id||e.shippingPartnerId!==o.partner_shipping_id||e.carrierId!==w.carrier_id||draft.orderFingerprint!==e.orderFingerprint||draft.addressFingerprint!==e.addressFingerprint||revision(w.write_date)!==e.wizardRevision||e.orderRevision!==draft.revision||e.addressRevision!==draft.addressRevision)throw new f.policy.CommerceError("NATIVE_DELIVERY_ORDER_CHANGED",409);
     if(Math.round(control.rate*100)!==e.deliveryPriceMinor)throw new f.policy.CommerceError("NATIVE_DELIVERY_RATE_CHANGED",409);
     const price=control.rate,tax=Math.round(price*8)/100;
+    records["sale.order.line"]=records["sale.order.line"].filter(row=>!row.is_delivery);
     records["sale.order.line"].push({id:202,order_id:200,product_id:99,product_uom_qty:1,price_unit:price,price_subtotal:price,price_tax:tax,price_total:price+tax,is_delivery:true});
     Object.assign(o,{carrier_id:e.carrierId,order_line:[201,202],amount_untaxed:50+price,amount_tax:4+tax,amount_total:54+price+tax,write_date:"2026-10-08 00:03:00"});
-    o.tngo_delivery_confirmation={operationKey:e.operationKey,requestSha256:sha(Object.fromEntries(Object.entries(e).sort(([a],[b])=>a.localeCompare(b))))};
+    const old=o.tngo_delivery_confirmation;
+    const history=old?[...(old.history??[]),Object.fromEntries(Object.entries(old).filter(([key])=>key!=="history"))]:[];
+    o.tngo_delivery_confirmation={operationKey:e.operationKey,requestSha256:sha(Object.fromEntries(Object.entries(e).sort(([a],[b])=>a.localeCompare(b)))),result:{operationKey:e.operationKey,nativeOrderId:o.id,applied:true,mode:"test"},...(history.length?{history}:{})};
    }catch(error){for(const key of Object.keys(records))records[key]=snapshot[key];if(error instanceof f.policy.CommerceError)return {operationKey:e.operationKey,nativeOrderId:e.nativeOrderId,applied:false,mode:"test",code:error.code};throw error;}
    if(control.lostConfirm){control.lostConfirm=false;throw Error("lost atomic native confirmation acknowledgement");}
    return {operationKey:e.operationKey,nativeOrderId:e.nativeOrderId,applied:true,mode:"test"};

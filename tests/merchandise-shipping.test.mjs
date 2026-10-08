@@ -133,7 +133,7 @@ test("native wizard currency and carrier substitution fail closed",async t=>{
 test("delivery address changed after quote must be reviewed before checkout",async t=>{
  const f=await shippingFixture(t),order=await f.confirm(await f.rate(await f.start()));
  f.records["res.partner"][0].street="Changed after review";
- await rejects(f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version}),"NATIVE_QUOTE_CHANGED");
+ await rejects(f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version}),"NATIVE_DELIVERY_ORDER_CHANGED");
  assert.equal(f.control.checkoutCalls,0);
 });
 test("malformed guarded bridge success stays ambiguous and cannot be automatically retried",async t=>{
@@ -185,4 +185,73 @@ test("superseded rate request cannot adopt a competing token and overwrite its r
  const final=await f.service.getOrder(account,initial.orderId);
  assert.equal(final.delivery.rate.carrier,"Fixture second delivery");assert.equal(final.delivery.version,winner.delivery.version);
  assert.equal(f.control.wizardCreates,1);assert.equal(f.control.guardCalls,0);
+});
+
+test("applied delivery can be explicitly re-rated after address change and preserves previous receipts",async t=>{
+ const f=await shippingFixture(t);let order=await f.confirm(await f.rate(await f.start()));
+ const previous=structuredClone(f.records["sale.order"][0].tngo_delivery_confirmation),oldParent=order.version;
+ f.records["res.partner"][0].street="34 New Test Way";
+ await rejects(f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version}),"NATIVE_DELIVERY_ORDER_CHANGED");
+ const options=await f.options(order);order=options.order;
+ assert.equal(order.status,"awaiting_delivery");assert.equal(order.totals,null);assert.equal(order.delivery.address.street,"34 New Test Way");
+ assert.equal(order.version,oldParent);assert.equal(order.checkoutUrl,null);
+ await rejects(f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version}),"DELIVERY_REVIEW_REQUIRED");
+ f.control.rate=7;order=await f.rate(order);assert.equal(order.delivery.rate.amountMinor,700);
+ order=await f.confirm(order);
+ assert.equal(order.status,"quoted");assert.equal(order.totals.shippingMinor,700);assert.equal(order.totals.totalMinor,6156);
+ assert.deepEqual(f.records["sale.order"][0].tngo_delivery_confirmation.history,[previous]);
+ assert.equal(f.records["sale.order.line"].filter(row=>row.is_delivery).length,1);
+ assert.equal(f.control.guardCalls,2);assert.equal(f.control.wizardCreates,1);
+ assert.equal(f.control.checkoutCalls,0);
+});
+
+test("reselected native confirmation lost acknowledgement remains lookup-only",async t=>{
+ const f=await shippingFixture(t);let order=await f.confirm(await f.rate(await f.start()));
+ order=(await f.options(order)).order;f.control.rate=6;order=await f.rate(order);f.control.lostConfirm=true;
+ await rejects(f.confirm(order),"NATIVE_OUTCOME_UNKNOWN");
+ order=await f.service.getOrder(account,order.orderId);assert.equal(order.status,"confirmation_pending");assert.equal(order.totals,null);
+ order=await f.confirm(order);assert.equal(order.status,"quoted");assert.equal(order.totals.shippingMinor,600);
+ assert.equal(f.control.guardCalls,2);assert.equal(f.records["sale.order"][0].tngo_delivery_confirmation.history.length,1);
+});
+
+test("prior native confirmation substitution blocks delivery re-selection",async t=>{
+ const f=await shippingFixture(t),order=await f.confirm(await f.rate(await f.start()));
+ f.records["sale.order"][0].tngo_delivery_confirmation.requestSha256="b".repeat(64);
+ await rejects(f.options(order),"NATIVE_DELIVERY_RECEIPT_INVALID");
+ assert.equal((await f.service.getOrder(account,order.orderId)).delivery.state,"applied");
+ assert.equal(f.control.guardCalls,1);
+});
+
+test("native draft payment blocks delivery re-selection before any rate write",async t=>{
+ const f=await shippingFixture(t),order=await f.confirm(await f.rate(await f.start()));
+ f.records["payment.transaction"].push({id:301,company_id:1,partner_id:101,sale_order_ids:[200],state:"draft"});
+ await rejects(f.options(order),"NATIVE_DELIVERY_PAYMENT_STARTED");
+ assert.equal(f.control.guardCalls,1);assert.equal(f.control.wizardCreates,1);
+});
+
+test("delivery re-selection claim blocks a checkout already waiting on native readiness",async t=>{
+ const f=await shippingFixture(t),order=await f.confirm(await f.rate(await f.start()));
+ const read=f.transport.stripeRead;let changed=false;
+ f.transport.stripeRead=async path=>{if(!changed){changed=true;await f.options(order);}return read(path);};
+ await rejects(f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version}),"ORDER_CHANGED");
+ const current=await f.service.getOrder(account,order.orderId);
+ assert.equal(current.delivery.state,"awaiting_delivery");assert.equal(current.checkoutUrl,null);assert.equal(f.control.checkoutCalls,0);
+});
+
+test("local checkout claim prevents a concurrent delivery options request",async t=>{
+ const f=await shippingFixture(t),order=await f.confirm(await f.rate(await f.start()));
+ const native=f.transport.createTestCheckout;let rejection;
+ f.transport.createTestCheckout=async input=>{try{await f.options(order);}catch(error){rejection=error.code;}return native(input);};
+ const result=await f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version});
+ assert.equal(result.status,"payment_pending");assert.equal(rejection,"ORDER_CHANGED");
+ assert.equal(result.delivery.state,"applied");assert.equal(f.control.guardCalls,1);
+});
+
+test("disabled previously applied carrier cannot reach checkout and allows a new reviewed carrier",async t=>{
+ const f=await shippingFixture(t),order=await f.confirm(await f.rate(await f.start()));
+ f.records["delivery.carrier"][0].active=false;
+ await rejects(f.service.checkout(account,order.orderId,{accountScope:order.accountScope,expectedVersion:order.version}),"NATIVE_DELIVERY_SELECTION_CHANGED");
+ f.records["delivery.carrier"].push({...f.records["delivery.carrier"][0],id:89,name:"Replacement carrier",active:true});
+ const options=await f.options(order);assert.equal(options.choices.length,1);assert.equal(options.order.status,"awaiting_delivery");
+ assert.equal(f.control.checkoutCalls,0);
 });

@@ -120,6 +120,7 @@ class Wizard(guard.ChooseDeliveryCarrier):
         self.fixture.confirms += 1
         order = self.order_id
         order.carrier_id = self.carrier_id
+        order.order_line = Records(line for line in order.order_line if not line.is_delivery)
         order.order_line.append(Record(202, product_id=self.carrier_id.product_id, product_uom_qty=1, price_unit=self.delivery_price, price_subtotal=self.delivery_price, price_tax=0.4, price_total=self.delivery_price+0.4, is_delivery=True))
         order.write_date = datetime(2026, 10, 8, 0, 3)
         if self.fixture.fail_after_button:
@@ -150,6 +151,62 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(f.confirms, 1)
         self.assertEqual(f.order.tngo_delivery_confirmation["requestSha256"], guard.validate_expected(f.expected))
         self.assertIn("sale_order", f.wizard.env.cr.locks[0][0])
+
+    def test_reselection_preserves_previous_receipt_and_rejects_old_replay(self):
+        f = Fixture()
+        f.wizard.tngo_confirm_delivery(f.expected)
+        previous = copy.deepcopy(f.order.tngo_delivery_confirmation)
+        f.order.partner_shipping_id.street = "New reviewed address"
+        f.rate = 7
+        next_expected = dict(f.expected, operationKey=f.expected["operationKey"].removesuffix(":3")+":7",
+            previousConfirmation={key: previous[key] for key in ("operationKey", "requestSha256")},
+            orderRevision=guard.revision(f.order.write_date), wizardRevision=guard.revision(f.wizard.write_date),
+            orderFingerprint=guard.order_fingerprint(f.order), addressFingerprint=guard.address_fingerprint(f.order.partner_shipping_id),
+            deliveryPriceMinor=700)
+        result = f.wizard.tngo_confirm_delivery(next_expected)
+        self.assertTrue(result["applied"])
+        self.assertEqual(f.confirms, 2)
+        self.assertEqual(len(f.order.order_line.filtered("is_delivery")), 1)
+        self.assertEqual(f.order.tngo_delivery_confirmation["history"], [previous])
+        self.assertEqual(f.wizard.tngo_confirm_delivery(next_expected), result)
+        self.assertEqual(f.confirms, 2)
+        with self.assertRaisesRegex(UserError, "IDEMPOTENCY_CONFLICT"):
+            f.wizard.tngo_confirm_delivery(f.expected)
+        self.assertEqual(f.confirms, 2)
+
+    def test_reselection_requires_exact_latest_receipt(self):
+        for field in ("operationKey", "requestSha256"):
+            f = Fixture()
+            f.wizard.tngo_confirm_delivery(f.expected)
+            previous = copy.deepcopy(f.order.tngo_delivery_confirmation)
+            prior = {key: previous[key] for key in ("operationKey", "requestSha256")}
+            prior[field] = prior[field].replace(":3", ":2") if field == "operationKey" else "b"*64
+            expected = dict(f.expected, operationKey=f.expected["operationKey"].removesuffix(":3")+":7", previousConfirmation=prior)
+            with self.assertRaisesRegex(UserError, "IDEMPOTENCY_CONFLICT"):
+                f.wizard.tngo_confirm_delivery(expected)
+            self.assertEqual(f.order.tngo_delivery_confirmation, previous)
+            self.assertEqual(f.confirms, 1)
+
+    def test_reselection_native_rollback_preserves_prior_receipt(self):
+        f = Fixture()
+        f.wizard.tngo_confirm_delivery(f.expected)
+        previous = copy.deepcopy(f.order.tngo_delivery_confirmation)
+        expected = dict(f.expected, operationKey=f.expected["operationKey"].removesuffix(":3")+":7",
+            previousConfirmation={key: previous[key] for key in ("operationKey", "requestSha256")},
+            orderRevision=guard.revision(f.order.write_date), wizardRevision=guard.revision(f.wizard.write_date),
+            orderFingerprint=guard.order_fingerprint(f.order))
+        f.fail_after_button = True
+        result = f.wizard.tngo_confirm_delivery(expected)
+        self.assertFalse(result["applied"])
+        self.assertEqual(f.order.tngo_delivery_confirmation, previous)
+        self.assertEqual(len(f.order.order_line.filtered("is_delivery")), 1)
+
+    def test_draft_payment_also_blocks_delivery_change(self):
+        f = Fixture()
+        f.order.transaction_ids.append(Record(300, state="draft"))
+        result = f.wizard.tngo_confirm_delivery(f.expected)
+        self.assertEqual(result["code"], "NATIVE_DELIVERY_PAYMENT_STARTED")
+        self.assertEqual(f.confirms, 0)
 
     def test_conflicting_operation_never_repeats(self):
         f = Fixture()

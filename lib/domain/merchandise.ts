@@ -40,7 +40,9 @@ export function merchandiseSubtotal(lines:MerchandiseLine[]) {
 }
 export const merchandiseStorefrontPath=(value:string)=>value==="books"?"/shop/books":"/shop/"+value.replace(":","/");
 
+export type NativeDeliveryReceipt = {operationKey:string;requestSha256:string};
 export type NativeMerchandiseDraft = {
+ previousConfirmation?:NativeDeliveryReceipt;
  stage:"awaiting_delivery";nativeOrderId:number;partnerId:number;shippingPartnerId:number;reference:string;revision:string;currency:"USD";
  subtotalMinor:number;lines:Array<{productId:number;quantity:number;unitPriceMinor:number}>;
  orderFingerprint:string;addressFingerprint:string;addressRevision:string;

@@ -50,22 +50,24 @@ export function createMerchandiseShipping(db:Database,gateway?:OdooMerchandiseGa
   if(previous)return previous;
   return change(account,parent,null,"awaiting_delivery",JSON.stringify(draft),null);
  }
- async function requireRow(account:string,parent:ShippingParent,expected:number){
+ async function requireRow(account:string,parent:ShippingParent,expected:number,allowApplied=false){
   if(!gateway)denied("NATIVE_DELIVERY_NOT_CONFIGURED");
   const row=await read(account,parent.id);
-  if(!row||!Number.isSafeInteger(expected)||row.version!==expected||row.state==="applied")denied("DELIVERY_CHANGED");
+  if(!row||!Number.isSafeInteger(expected)||row.version!==expected||(row.state==="applied"&&!allowApplied))denied("DELIVERY_CHANGED");
   return row;
  }
  async function choices(account:string,parent:ShippingParent,expected:number){
-  let row=await requireRow(account,parent,expected);
+  let row=await requireRow(account,parent,expected,true);
   const basket=JSON.parse(parent.basket_json) as MerchandiseLine[];
   if(row.state==="confirmation_pending")denied("DELIVERY_CONFIRMATION_PENDING");
   // Refresh only a new explicit options request, never an in-flight confirmation.
   // A changed native draft discards the old selected rate and requires review.
   const prior=JSON.parse(row.draft_json) as NativeMerchandiseDraft;
-  const current=await gateway!.quote(account,prior.reference,basket,false,true);
+  const current=row.state==="applied"
+   ?await gateway!.renewShippingDraft(account,prior,basket,JSON.parse(row.selection_json!) as NativeMerchandiseRate,"tngo:merchandise:shipping:"+parent.id+":"+(row.version-1))
+   :await gateway!.refreshShippingDraft(account,prior,basket);
   if(!current||!("stage" in current))denied("NATIVE_DELIVERY_ORDER_CHANGED");
-  if(JSON.stringify(current)!==row.draft_json)row=await change(account,parent,row,"awaiting_delivery",JSON.stringify(current),null);
+  if(row.state==="applied"||JSON.stringify(current)!==row.draft_json)row=await change(account,parent,row,"awaiting_delivery",JSON.stringify(current),null);
   const draft=JSON.parse(row.draft_json) as NativeMerchandiseDraft;
   const carriers=await gateway!.shippingChoices(account,draft,basket);
   return Promise.all(carriers.map(async carrier=>({key:await sha256Hex(JSON.stringify([parent.id,draft.orderFingerprint,draft.addressFingerprint,carrier])),name:carrier.name})));

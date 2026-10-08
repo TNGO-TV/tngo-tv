@@ -1,12 +1,12 @@
 import {requireMerchandiseTestStripe,verifyMerchandiseStripePayment,type MerchandiseStripeRead} from "./merchandise-payment-proof";
 import { CommerceError, assertMinorUnits } from "../domain/commerce-policy";
-import { MAX_MERCHANDISE_INVOICE_BYTES, type MerchandiseLine, type NativeMerchandiseQuote, type NativeMerchandiseCheckout, type NativeMerchandiseSettlement, type NativeMerchandiseDraft, type NativeMerchandiseCarrier, type NativeMerchandiseRate } from "../domain/merchandise";
+import { MAX_MERCHANDISE_INVOICE_BYTES, type MerchandiseLine, type NativeMerchandiseQuote, type NativeMerchandiseCheckout, type NativeMerchandiseSettlement, type NativeMerchandiseDraft, type NativeMerchandiseCarrier, type NativeMerchandiseRate, type NativeDeliveryReceipt } from "../domain/merchandise";
 type Row=Record<string,unknown>;
 class DeliveryRejectedBeforeMutation extends CommerceError{
  readonly deliveryMutationRejected=true;
  constructor(code:string){super(code,409);}
 }
-export type NativeDeliveryConfirmation={wizardId:number;nativeOrderId:number;partnerId:number;shippingPartnerId:number;carrierId:number;carrierRevision:string;orderRevision:string;addressRevision:string;wizardRevision:string;orderFingerprint:string;addressFingerprint:string;deliveryPriceMinor:number;currency:"USD";companyId:1;websiteId:1;operationKey:string;mode:"test"};
+export type NativeDeliveryConfirmation={previousConfirmation?:NativeDeliveryReceipt;wizardId:number;nativeOrderId:number;partnerId:number;shippingPartnerId:number;carrierId:number;carrierRevision:string;orderRevision:string;addressRevision:string;wizardRevision:string;orderFingerprint:string;addressFingerprint:string;deliveryPriceMinor:number;currency:"USD";companyId:1;websiteId:1;operationKey:string;mode:"test"};
 type Customer={accountUserId:string;companyId:1;websiteId:1;partnerId:number;shippingPartnerId:number;pricelistId:number;currency:"USD";stripeCustomerId?:string};
 export type OdooMerchandiseTransport={
  rpc(model:string,method:"read"|"search_read"|"create"|"update_price"|"tngo_confirm_delivery",args:Record<string,unknown>):Promise<unknown>;
@@ -64,7 +64,7 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   const result=await read("payment.provider",[providerId],["company_id","active","code"]);
   if(result.length!==1||id(result[0].company_id)!==1||result[0].active!==true||result[0].code!=="stripe")fail("NATIVE_TEST_PROVIDER_UNVERIFIED");
  }
- async function quote(account:string,reference:string,basket:MerchandiseLine[],allowCreate:boolean,allowDraft=false):Promise<NativeMerchandiseQuote|NativeMerchandiseDraft|null>{
+ async function quote(account:string,reference:string,basket:MerchandiseLine[],allowCreate:boolean,allowDraft=false,previousConfirmation?:NativeDeliveryReceipt):Promise<NativeMerchandiseQuote|NativeMerchandiseDraft|null>{
   const mapped=await customer(account);
   const found=await search("sale.order",[["company_id","=",1],["website_id","=",1],["partner_id","=",mapped.partnerId],["client_order_ref","=",reference]],["id"]);
   if(found.length>1)fail("NATIVE_ORDER_AMBIGUOUS");
@@ -101,12 +101,14 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
    if(id(row.order_id)!==orderId||row.product_uom_qty!==line.quantity||money(row.price_unit)!==line.unitPriceMinor)fail("NATIVE_PRICE_CHANGED");
    return {productId:line.productId,quantity:line.quantity,unitPriceMinor:line.unitPriceMinor};
   });
-  if(basket.some(line=>line.kind!=="digital_book")&&shipping.length!==1){
+  if(basket.some(line=>line.kind!=="digital_book")&&(shipping.length!==1||previousConfirmation)){
+   if(previousConfirmation)await requirePreviousConfirmation(orderId,mapped.partnerId,previousConfirmation);
    if(!allowDraft)fail("NATIVE_SHIPPING_REQUIRED");
    const address=await shippingAddress(mapped);
    const subtotalMinor=merchandise.reduce((sum,line)=>sum+money(line.price_subtotal),0);
-   if(subtotalMinor!==money(order.amount_untaxed)||subtotalMinor+money(order.amount_tax)!==money(order.amount_total))fail("NATIVE_TOTAL_MISMATCH");
-   return {stage:"awaiting_delivery",nativeOrderId:orderId,partnerId:mapped.partnerId,shippingPartnerId:mapped.shippingPartnerId,reference,revision:revision(order.write_date),currency:"USD",subtotalMinor,lines,orderFingerprint:await nativeFingerprint([orderId,1,1,mapped.partnerId,mapped.shippingPartnerId,reference,order.state,"USD",money(order.amount_untaxed),money(order.amount_tax),money(order.amount_total),revision(order.write_date),nativeLines.toSorted((a,b)=>id(a.id)-id(b.id)).map(line=>[id(line.id),id(line.order_id),id(line.product_id),line.product_uom_qty,money(line.price_unit),money(line.price_subtotal),money(line.price_tax),money(line.price_total),line.is_delivery===true])]),addressFingerprint:address.fingerprint,addressRevision:address.revision,deliveryAddress:address.display};
+   const priorShipping=shipping.reduce((sum,line)=>sum+money(line.price_subtotal),0);
+   if(shipping.some(line=>id(line.order_id)!==orderId)||subtotalMinor+priorShipping!==money(order.amount_untaxed)||subtotalMinor+priorShipping+money(order.amount_tax)!==money(order.amount_total))fail("NATIVE_TOTAL_MISMATCH");
+   return {...(previousConfirmation?{previousConfirmation}:{}),stage:"awaiting_delivery",nativeOrderId:orderId,partnerId:mapped.partnerId,shippingPartnerId:mapped.shippingPartnerId,reference,revision:revision(order.write_date),currency:"USD",subtotalMinor,lines,orderFingerprint:await nativeFingerprint([orderId,1,1,mapped.partnerId,mapped.shippingPartnerId,reference,order.state,"USD",money(order.amount_untaxed),money(order.amount_tax),money(order.amount_total),revision(order.write_date),nativeLines.toSorted((a,b)=>id(a.id)-id(b.id)).map(line=>[id(line.id),id(line.order_id),id(line.product_id),line.product_uom_qty,money(line.price_unit),money(line.price_subtotal),money(line.price_tax),money(line.price_total),line.is_delivery===true])]),addressFingerprint:address.fingerprint,addressRevision:address.revision,deliveryAddress:address.display};
   }
   for(const line of shipping)if(id(line.order_id)!==orderId)fail("NATIVE_LINES_CHANGED");
   const shippingMinor=shipping.length?money(shipping[0].price_subtotal):0;
@@ -270,8 +272,22 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   if(country.length!==1)fail("NATIVE_DELIVERY_ADDRESS_REQUIRED");
   return {fingerprint:await nativeFingerprint([id(address.id),address.company_id===false?null:id(address.company_id),address.parent_id===false?null:id(address.parent_id),address.active,address.name,address.street,address.street2||"",address.city,address.zip,id(address.country_id),address.state_id===false?null:id(address.state_id),revision(address.write_date)]),revision:revision(address.write_date),display:{name:text(address.name),street:text(address.street),street2:text(address.street2,false),city:text(address.city),postalCode:text(address.zip),country:text(country[0].name)}};
  }
+ async function requirePreviousConfirmation(orderId:number,partnerId:number,previous:NativeDeliveryReceipt){
+  const records=await read("sale.order",[orderId],["tngo_delivery_confirmation"]),receipt=records[0]?.tngo_delivery_confirmation as NativeDeliveryReceipt|null;
+  if(records.length!==1||!receipt||receipt.operationKey!==previous.operationKey||receipt.requestSha256!==previous.requestSha256)fail("NATIVE_DELIVERY_RECEIPT_INVALID");
+  const payments=await search("payment.transaction",[["company_id","=",1],["partner_id","=",partnerId],["sale_order_ids","in",[orderId]]],["state"]);
+  if(payments.some(payment=>!["cancel","error"].includes(String(payment.state))))fail("NATIVE_DELIVERY_PAYMENT_STARTED");
+ }
+ async function renewShippingDraft(account:string,draft:NativeMerchandiseDraft,basket:MerchandiseLine[],rate:NativeMerchandiseRate,operationKey:string){
+  const request=deliveryRequest(draft,rate,operationKey);
+  const previousConfirmation={operationKey,requestSha256:await nativeFingerprint(Object.fromEntries(Object.entries(request).sort(([a],[b])=>a.localeCompare(b))))};
+  return quote(account,draft.reference,basket,false,true,previousConfirmation);
+ }
+ async function refreshShippingDraft(account:string,draft:NativeMerchandiseDraft,basket:MerchandiseLine[]){
+  return quote(account,draft.reference,basket,false,true,draft.previousConfirmation);
+ }
  async function currentShippingDraft(account:string,draft:NativeMerchandiseDraft,basket:MerchandiseLine[]){
-  const current=await quote(account,draft.reference,basket,false,true);
+  const current=await quote(account,draft.reference,basket,false,true,draft.previousConfirmation);
   if(!current||!("stage" in current)||JSON.stringify(current)!==JSON.stringify(draft))fail("NATIVE_DELIVERY_ORDER_CHANGED");
   return current;
  }
@@ -322,12 +338,12 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   if(!receipt||receipt.operationKey!==operationKey||receipt.requestSha256!==await nativeFingerprint(Object.fromEntries(Object.entries(request).sort(([a],[b])=>a.localeCompare(b)))))fail("NATIVE_DELIVERY_RECEIPT_INVALID");
   const lines=await read("sale.order.line",ids(order.order_line),["order_id","product_id","product_uom_qty","price_unit","is_delivery"]);
   const delivery=lines.filter(line=>line.is_delivery===true);
-  const carrierRows=await read("delivery.carrier",[rate.carrierId],["company_id","website_id","product_id"]);
-  if(delivery.length!==1||carrierRows.length!==1||id(carrierRows[0].company_id)!==1||id(carrierRows[0].website_id)!==1||id(delivery[0].order_id)!==draft.nativeOrderId||id(delivery[0].product_id)!==id(carrierRows[0].product_id)||delivery[0].product_uom_qty!==1||money(delivery[0].price_unit)!==rate.deliveryPriceMinor)fail("NATIVE_DELIVERY_SELECTION_CHANGED");
+  const carrierRows=await read("delivery.carrier",[rate.carrierId],["company_id","website_id","product_id","active","website_published","write_date"]);
+  if(delivery.length!==1||carrierRows.length!==1||id(carrierRows[0].company_id)!==1||id(carrierRows[0].website_id)!==1||carrierRows[0].active!==true||carrierRows[0].website_published!==true||revision(carrierRows[0].write_date)!==rate.carrierRevision||id(delivery[0].order_id)!==draft.nativeOrderId||id(delivery[0].product_id)!==id(carrierRows[0].product_id)||delivery[0].product_uom_qty!==1||money(delivery[0].price_unit)!==rate.deliveryPriceMinor)fail("NATIVE_DELIVERY_SELECTION_CHANGED");
   return result;
  }
  function deliveryRequest(draft:NativeMerchandiseDraft,rate:NativeMerchandiseRate,operationKey:string):NativeDeliveryConfirmation{
-  return {wizardId:rate.wizardId,nativeOrderId:draft.nativeOrderId,partnerId:draft.partnerId,shippingPartnerId:draft.shippingPartnerId,carrierId:rate.carrierId,carrierRevision:rate.carrierRevision,orderRevision:draft.revision,addressRevision:draft.addressRevision,wizardRevision:rate.wizardRevision,orderFingerprint:draft.orderFingerprint,addressFingerprint:draft.addressFingerprint,deliveryPriceMinor:rate.deliveryPriceMinor,currency:"USD",companyId:1,websiteId:1,operationKey,mode:"test"};
+  return {...(draft.previousConfirmation?{previousConfirmation:draft.previousConfirmation}:{}),wizardId:rate.wizardId,nativeOrderId:draft.nativeOrderId,partnerId:draft.partnerId,shippingPartnerId:draft.shippingPartnerId,carrierId:rate.carrierId,carrierRevision:rate.carrierRevision,orderRevision:draft.revision,addressRevision:draft.addressRevision,wizardRevision:rate.wizardRevision,orderFingerprint:draft.orderFingerprint,addressFingerprint:draft.addressFingerprint,deliveryPriceMinor:rate.deliveryPriceMinor,currency:"USD",companyId:1,websiteId:1,operationKey,mode:"test"};
  }
  async function applyShipping(account:string,draft:NativeMerchandiseDraft,basket:MerchandiseLine[],rate:NativeMerchandiseRate,allowConfirm:boolean,operationKey:string){
   if(!allowConfirm)return appliedShipping(account,draft,basket,rate,operationKey);
@@ -338,7 +354,7 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   const fresh=await readRate(draft,carrier,rate.wizardId);
   if(JSON.stringify(fresh)!==JSON.stringify(rate))fail("NATIVE_DELIVERY_RATE_CHANGED");
   const payments=await search("payment.transaction",[["company_id","=",1],["partner_id","=",draft.partnerId],["sale_order_ids","in",[draft.nativeOrderId]]],["state"]);
-  if(payments.some(payment=>!["draft","cancel","error"].includes(String(payment.state))))fail("NATIVE_DELIVERY_PAYMENT_STARTED");
+  if(payments.some(payment=>!["cancel","error"].includes(String(payment.state))))fail("NATIVE_DELIVERY_PAYMENT_STARTED");
   }catch(error){
    if(error instanceof CommerceError)throw new DeliveryRejectedBeforeMutation(error.code);
    throw error;
@@ -349,7 +365,7 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   return appliedShipping(account,draft,basket,rate,operationKey);
  }
 
- return {quote,checkoutReady,checkout,settlement,invoiceDocument,shippingChoices,shippingRate,applyShipping,get shippingConfirmationConfigured(){return Boolean(transport.confirmTestDelivery);}};
+ return {quote,checkoutReady,checkout,settlement,invoiceDocument,renewShippingDraft,refreshShippingDraft,shippingChoices,shippingRate,applyShipping,appliedShipping,get shippingConfirmationConfigured(){return Boolean(transport.confirmTestDelivery);}};
 }
 export type OdooMerchandiseGateway=ReturnType<typeof createOdooMerchandiseGateway>;
 

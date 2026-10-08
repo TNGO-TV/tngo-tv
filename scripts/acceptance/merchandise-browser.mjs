@@ -131,6 +131,35 @@ try{
    assert.equal(await page.getByRole("button",{name:"Continue to test checkout"}).isEnabled(),true);
    await page.screenshot({path:resolve(evidence,"merchandise-delivery-applied-390.png"),fullPage:true});
   });
+  await scenario("Changed address can be reviewed with a new rate while old receipt remains preserved",async()=>{
+   const previous=structuredClone(f.records["sale.order"][0].tngo_delivery_confirmation),calls=f.control.guardCalls;
+   f.records["res.partner"][0].street="34 New Test Way";f.control.rate=5;
+   await page.getByRole("button",{name:"Continue to test checkout"}).click();
+   await page.getByRole("alert").waitFor();assert.equal(f.control.checkoutCalls,0);
+   await page.getByRole("button",{name:"Change delivery method",exact:true}).click();
+   await page.getByRole("heading",{name:"Choose delivery",exact:true}).waitFor();
+   await page.getByText("34 New Test Way",{exact:false}).waitFor();
+   assert.equal(await page.getByText("$61.56",{exact:true}).count(),0);
+   assert.equal(await page.getByRole("button",{name:"Continue to test checkout"}).count(),0);
+   await page.getByRole("radio",{name:"Fixture ground delivery"}).check();
+   await page.getByRole("button",{name:"Get delivery price"}).click();
+   await page.getByText("Fixture ground delivery: $5.00 USD",{exact:true}).waitFor();
+   assert.equal(await page.getByRole("button",{name:"Apply delivery method"}).isDisabled(),true);
+   await page.getByRole("checkbox",{name:"I reviewed this delivery method and price."}).check();
+   await page.getByRole("button",{name:"Apply delivery method"}).click();
+   await page.getByRole("heading",{name:"Review your order",exact:true}).waitFor();
+   await page.getByText("$59.40",{exact:true}).waitFor();
+   assert.equal(f.control.guardCalls,calls+1);assert.equal(f.control.wizardCreates,1);
+   assert.deepEqual(f.records["sale.order"][0].tngo_delivery_confirmation.history,[previous]);
+   assert.equal(f.records["sale.order.line"].filter(row=>row.is_delivery).length,1);
+   await page.screenshot({path:resolve(evidence,"merchandise-delivery-reselected-390.png"),fullPage:true});
+  });
+  await scenario("Reconfirmed delivery unlocks exact test checkout and hides re-selection after payment starts",async()=>{
+   await page.getByRole("button",{name:"Continue to test checkout"}).click();
+   await page.getByRole("link",{name:"Open test checkout"}).waitFor();
+   assert.equal(f.control.checkoutCalls,1);
+   assert.equal(await page.getByRole("button",{name:"Change delivery method",exact:true}).count(),0);
+  });
   await scenario("Cross-origin delivery request is rejected before touching native records",async()=>{
    const latest=await f.service.getOrder(account,initial.orderId),before=f.calls.length;
    const response=await order.POST(new Request(base+"/api/account/merchandise/orders/"+initial.orderId,{method:"POST",headers:{origin:"https://foreign.fixture.test","content-type":"application/json"},body:JSON.stringify({action:"delivery_confirm",...f.body(latest)})}),{params:Promise.resolve({orderId:initial.orderId})});

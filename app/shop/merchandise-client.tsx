@@ -154,6 +154,7 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  </>}
  </section>}
  {!order.deliveryConfigured&&<p>Checkout is not connected. Payment and delivery have not been confirmed.</p>}
+ {order.status==="quoted"&&order.delivery?.state==="applied"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("delivery_options")}>Change delivery method</button></p>}
  {order.status==="quoted"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("checkout")}>Continue to test checkout</button></p>}
  {order.checkoutUrl&&<p><a href={order.checkoutUrl} rel="noreferrer">Open test checkout</a></p>}
  {(!order.delivery||order.delivery.state==="applied")&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("refresh")}>Refresh order status</button></p>}

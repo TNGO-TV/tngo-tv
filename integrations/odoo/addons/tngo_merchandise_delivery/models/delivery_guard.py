@@ -15,7 +15,7 @@ KEYS = {
 
 
 def validate_expected(value):
-    if not isinstance(value, dict) or set(value) != KEYS:
+    if not isinstance(value, dict) or set(value) not in (KEYS, KEYS | {"previousConfirmation"}):
         raise ValueError("INVALID_DELIVERY_REQUEST")
     for key in ("wizardId", "nativeOrderId", "partnerId", "shippingPartnerId", "carrierId", "companyId", "websiteId"):
         if type(value[key]) is not int or not 0 < value[key] <= 9007199254740991:
@@ -31,6 +31,17 @@ def validate_expected(value):
             raise ValueError("INVALID_DELIVERY_REQUEST")
     for key in ("orderFingerprint", "addressFingerprint"):
         if not isinstance(value[key], str) or not re.fullmatch(r"[a-f0-9]{64}", value[key]):
+            raise ValueError("INVALID_DELIVERY_REQUEST")
+    if "previousConfirmation" in value:
+        prior = value["previousConfirmation"]
+        if (
+            not isinstance(prior, dict) or set(prior) != {"operationKey", "requestSha256"}
+            or not isinstance(prior["operationKey"], str)
+            or prior["operationKey"].rsplit(":", 1)[0] != value["operationKey"].rsplit(":", 1)[0]
+            or not re.fullmatch(r"[1-9][0-9]{0,9}", prior["operationKey"].rsplit(":", 1)[-1])
+            or not isinstance(prior["requestSha256"], str)
+            or not re.fullmatch(r"[a-f0-9]{64}", prior["requestSha256"])
+        ):
             raise ValueError("INVALID_DELIVERY_REQUEST")
     return fingerprint(value, sort_keys=True)
 
@@ -179,14 +190,46 @@ class ChooseDeliveryCarrier(models.TransientModel):
             or self.currency_id != order.currency_id
         ):
             raise UserError("NATIVE_DELIVERY_ORDER_CHANGED")
-        if order.transaction_ids.filtered(lambda tx: tx.state not in ("draft", "cancel", "error")):
+        if order.transaction_ids.filtered(lambda tx: tx.state not in ("cancel", "error")):
             raise UserError("NATIVE_DELIVERY_PAYMENT_STARTED")
         receipt = order.tngo_delivery_confirmation
+        history = []
         if receipt:
-            if receipt.get("operationKey") != expected["operationKey"] or receipt.get("requestSha256") != fingerprint:
+            if not isinstance(receipt, dict):
                 raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
-            self._tngo_assert_applied(order, expected)
-            return receipt["result"]
+            history = receipt.get("history", [])
+            entries = history + [{key: value for key, value in receipt.items() if key != "history"}] if isinstance(history, list) else []
+            if not entries or len(entries) > 100:
+                raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+            seen = set()
+            for entry in entries:
+                if (
+                    not isinstance(entry, dict) or set(entry) != {"operationKey", "requestSha256", "result"}
+                    or not isinstance(entry["operationKey"], str)
+                    or entry["operationKey"].rsplit(":", 1)[0] != expected["operationKey"].rsplit(":", 1)[0]
+                    or not re.fullmatch(r"[1-9][0-9]{0,9}", entry["operationKey"].rsplit(":", 1)[-1])
+                    or not isinstance(entry["requestSha256"], str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", entry["requestSha256"])
+                    or entry["operationKey"] in seen
+                    or entry["result"] != {"operationKey": entry["operationKey"], "nativeOrderId": order.id, "applied": True, "mode": "test"}
+                ):
+                    raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+                seen.add(entry["operationKey"])
+            if receipt["operationKey"] == expected["operationKey"]:
+                if receipt["requestSha256"] != fingerprint:
+                    raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+                self._tngo_assert_applied(order, expected)
+                return receipt["result"]
+            # Re-selection is a new reviewed operation, bound to the exact latest
+            # receipt. An older receipt can never be replayed to restore a rate.
+            if (
+                expected.get("previousConfirmation") != {key: receipt[key] for key in ("operationKey", "requestSha256")}
+                or expected["operationKey"] in seen or len(entries) >= 100
+            ):
+                raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+            history = entries
+        elif expected.get("previousConfirmation"):
+            raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
         if (
             not carrier.active or not carrier.website_published
             or carrier.company_id.id != 1 or carrier.website_id.id != 1
@@ -210,5 +253,5 @@ class ChooseDeliveryCarrier(models.TransientModel):
         order.invalidate_recordset()
         self._tngo_assert_applied(order, expected)
         result = {"operationKey": expected["operationKey"], "nativeOrderId": order.id, "applied": True, "mode": "test"}
-        order.tngo_delivery_confirmation = {"operationKey": expected["operationKey"], "requestSha256": fingerprint, "result": result}
+        order.tngo_delivery_confirmation = {"operationKey": expected["operationKey"], "requestSha256": fingerprint, "result": result, **({"history": history} if history else {})}
         return result
