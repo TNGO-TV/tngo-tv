@@ -320,8 +320,8 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Commerce",
-        "gap": "Protected recurring mapping provisioning/route plus actual native recurring create/renew/cancel execution and all original lifecycle criteria remain incomplete.",
-        "nextStep": "Complete native recurring composition against immutable provider receipts without inventing unavailable Enterprise lifecycle source or commercial terms."
+        "gap": "Protected native observation transport composition and actual Enterprise recurring create/renew/cancel execution plus all original lifecycle criteria remain incomplete.",
+        "nextStep": "Compose the scoped observer through the protected runtime; retain actual Enterprise execution as unverified until supported evidence exists."
       }
     },
     {
@@ -368,7 +368,7 @@
       "evidenceForReopening": [],
       "remainingWork": {
         "owner": "Templates",
-        "nextStep": "Continue protected Online native checkout/refund/fulfilment composition alongside assigned booking transaction work.",
+        "nextStep": "Integrate the native completion primitive and durable0066 local checkout journal, then compose ephemeral account-only payment UI and verified account polling.",
         "gap": "Native checkout must share the order lock and revalidate the accepted delivery/request fingerprint and pending payment before creation. Remaining native refund/fulfilment execution remains."
       }
     },
@@ -410,7 +410,7 @@
     }
   ],
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-CHECKOUT-DISPATCH-20261008/verification.json",
+  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-PAYMENT-MAPPINGS-20261008/verification.json",
   "updatedAt": "2026-10-08T19:02:50.295509+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }

@@ -1,0 +1,5 @@
+# Combined payment preparation and recurring mappings
+
+007a2aafc06f5ed1361458c3e7874faabb51a8f9 passes the complete canonical verifier: 2,746 passed, one expected unsupported-platform skip, zero failures; typecheck, lint and build pass. This includes read-only checkout preparation from exact reviewed order/address/customer/provider observations, owner-only persistent recurring mapping management, guarded recurring observations, claimed native PaymentIntent processing, and offline broadcast-object restore validation.
+
+The native completion primitive and durable local payment journal follow this verified revision and are not included in its evidence. No client secret is persisted by this revision. Existing native provider tests are explicitly simulated, and unavailable Enterprise runtime/browser/regional acceptance remains unproven. Original criteria and 8/15 acceptance are unchanged. The checkpoint writer separately preserves bounded generated TypeScript/Python caches while retaining older artifacts and source-only scope.
