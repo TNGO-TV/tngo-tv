@@ -1,12 +1,16 @@
 "use client";
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import { customerSignInPath } from "../../lib/auth/customer";
 import { MAX_MERCHANDISE_INVOICE_BYTES, merchandiseStorefrontPath, type CartLine } from "../../lib/domain/merchandise";
 import type { createMerchandiseCommerce } from "../../lib/server/merchandise-commerce";
 import type { publicMerchandiseStorefront } from "../../lib/server/merchandise-catalog";
+import {MerchandisePayment} from "./merchandise-payment";
+import {validateMerchandisePaymentSession,type MerchandisePaymentSession} from "../../lib/domain/merchandise-payment-session";
+import type {createMerchandisePayments} from "../../lib/server/merchandise-payments";
+type PaymentResponse=Awaited<ReturnType<ReturnType<typeof createMerchandisePayments>["execute"]>>;
 type Cart=Awaited<ReturnType<ReturnType<typeof createMerchandiseCommerce>["cart"]>>;
 type Order=Awaited<ReturnType<ReturnType<typeof createMerchandiseCommerce>["getOrder"]>>;
 type Store=ReturnType<typeof publicMerchandiseStorefront>;
@@ -41,7 +45,7 @@ function message(error:unknown){
  :code==="NATIVE_DELIVERY_CONFIRM_NOT_CONFIGURED"?"Delivery selection is not connected yet. No delivery method was applied."
  :code.startsWith("DELIVERY_")||code.startsWith("NATIVE_DELIVERY_")||code==="NATIVE_CARRIER_CHANGED"?"Delivery details changed or could not be confirmed. Review the latest order and delivery method."
  :code==="INVOICE_DOCUMENT_NOT_FOUND"||code.startsWith("NATIVE_INVOICE_")?"This invoice PDF is unavailable or changed. Refresh the order and try again."
- :code.startsWith("MERCHANDISE_")?"Payment evidence could not be verified. Order status has not been updated.":code==="NATIVE_EVIDENCE_INCOMPLETE"?"The native order history is incomplete. Payment and refund status could not be refreshed."
+ :code.startsWith("PAYMENT_")?"Payment confirmation is pending or changed. Reload the order before trying again.":code.startsWith("MERCHANDISE_")?"Payment evidence could not be verified. Order status has not been updated.":code==="NATIVE_EVIDENCE_INCOMPLETE"?"The native order history is incomplete. Payment and refund status could not be refreshed."
  :"This could not be completed. Reload and try again.";
 }
 function useCart(){
@@ -95,13 +99,37 @@ function MerchandiseCartWorkspace(){
 const orderLabels:Record<string,string>={preparing:"Preparing order",outcome_unknown:"Order confirmation pending",quoted:"Review your order",checkout_pending:"Checkout confirmation pending",payment_pending:"Payment confirmation pending",paid:"Payment verified",disputed:"Payment disputed",partially_refunded:"Partially refunded",refunded:"Refunded",awaiting_delivery:"Choose delivery",rate_pending:"Delivery price pending",rate_ready:"Review delivery price",confirmation_pending:"Delivery confirmation pending"};
 function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  const [order,setOrder]=useState<Order|null>(null),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
+ const [payment,setPayment]=useState<MerchandisePaymentSession|null>(null),[operation,setOperation]=useState<PaymentResponse["operation"]>(null);
+ const paymentScope=useMemo(()=>payment?{orderId:payment.orderId,accountScope:payment.accountScope,orderVersion:payment.orderVersion,origin:window.location.origin}:null,[payment]);
  const [carriers,setCarriers]=useState<Array<{key:string;name:string}>>([]),[carrierKey,setCarrierKey]=useState(""),[rateSelectionKey,setRateSelectionKey]=useState(""),[deliveryReviewed,setDeliveryReviewed]=useState(false);
  const path="/api/account/merchandise/orders/"+encodeURIComponent(orderId),alive=useRef(true),downloadAbort=useRef<AbortController|null>(null);
- useEffect(()=>{alive.current=true;const controller=new AbortController();request<Order>(path,"GET",undefined,controller.signal).then(setOrder).catch(error=>{if(!controller.signal.aborted)setNotice(message(error));});return()=>{alive.current=false;controller.abort();downloadAbort.current?.abort();downloadAbort.current=null;};},[path]);
+ useEffect(()=>{alive.current=true;const returned=new URL(window.location.href);if(returned.searchParams.has("payment_intent_client_secret")||returned.searchParams.has("payment_intent")||returned.searchParams.has("redirect_status"))window.history.replaceState(window.history.state,"","/shop/orders/"+encodeURIComponent(orderId));const controller=new AbortController();request<Order>(path,"GET",undefined,controller.signal).then(setOrder).catch(error=>{if(!controller.signal.aborted)setNotice(message(error));});return()=>{alive.current=false;controller.abort();downloadAbort.current?.abort();downloadAbort.current=null;};},[path,orderId]);
  async function reloadOrder(){
-  if(busy)return;setBusy(true);setNotice("");setOrder(null);setCarriers([]);setCarrierKey("");setRateSelectionKey("");setDeliveryReviewed(false);
+  if(busy)return;setBusy(true);setNotice("");setPayment(null);setOperation(null);setOrder(null);setCarriers([]);setCarrierKey("");setRateSelectionKey("");setDeliveryReviewed(false);
   try{const latest=await request<Order>(path);if(alive.current)setOrder(latest);}
   catch(error){if(alive.current)setNotice(message(error));}
+  finally{if(alive.current)setBusy(false);}
+ }
+ async function paymentAction(action:"begin"|"refresh"){
+  if(!order||busy)return;setBusy(true);setNotice("");setPayment(null);
+  try{
+   const current=operation??order.paymentOperation;
+   const base={accountScope:order.accountScope,expectedVersion:order.version};
+   if(action==="refresh"&&!current)throw new RequestError("PAYMENT_PROCESSING_REQUIRED");
+   let result=await request<PaymentResponse>(path+"/payment","POST",{action,...base,...(action==="refresh"?{operationId:current!.operationId,expectedOperationVersion:current!.version}:{})});
+   if(!alive.current)return;
+   if(action==="begin")for(let step=0;step<3&&!result.payment&&result.operation;step++){
+    if(result.operation.pending)throw new RequestError("PAYMENT_OPERATION_IN_PROGRESS");
+    result=await request<PaymentResponse>(path+"/payment","POST",{action:"advance",...base,operationId:result.operation.operationId,expectedOperationVersion:result.operation.version});
+    if(!alive.current)return;
+   }
+   setOrder(result.order);setOperation(result.operation);
+   if(result.payment){
+    const accepted=validateMerchandisePaymentSession(result.payment,{orderId,accountScope:order.accountScope,orderVersion:order.version,origin:window.location.origin});
+    setPayment(accepted);
+   }
+   if(action==="refresh"&&!result.order.paymentVerified)setNotice("Payment confirmation is pending. Check the order status again shortly.");
+  }catch(error){if(alive.current){setNotice(message(error));if(error instanceof RequestError&&["ACCOUNT_REQUIRED","ACCOUNT_CHANGED"].includes(error.code)){setOrder(null);setOperation(null);}}}
   finally{if(alive.current)setBusy(false);}
  }
  async function download(documentKey:string){
@@ -122,7 +150,7 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
   }finally{if(alive.current&&!controller.signal.aborted)setBusy(false);if(downloadAbort.current===controller)downloadAbort.current=null;}
  }
  async function update(action:"checkout"|"refresh"|"delivery_options"|"delivery_rate"|"delivery_confirm"){
-  if(!order||busy)return;setBusy(true);setNotice("");setDeliveryReviewed(false);
+  if(!order||busy)return;setBusy(true);setNotice("");setPayment(null);setDeliveryReviewed(false);
   try{
    const body={action,accountScope:order.accountScope,expectedVersion:order.version,...(action.startsWith("delivery_")?{expectedShippingVersion:order.delivery?.version}:{}),...(action==="delivery_rate"?{carrierKey}:{} )};
    if(action==="delivery_options"){
@@ -154,10 +182,11 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  </>}
  </section>}
  {!order.deliveryConfigured&&<p>Checkout is not connected. Payment and delivery have not been confirmed.</p>}
- {order.status==="quoted"&&order.delivery?.state==="applied"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("delivery_options")}>Change delivery method</button></p>}
- {order.status==="quoted"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("checkout")}>Continue to test checkout</button></p>}
+ {order.status==="quoted"&&!order.paymentOperation&&!operation&&order.delivery?.state==="applied"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("delivery_options")}>Change delivery method</button></p>}
+ {order.status==="quoted"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>order.paymentConfigured?paymentAction("begin"):update("checkout")}>Continue to test checkout</button></p>}
+ {payment&&paymentScope&&(["processing","succeeded"].includes(payment.status)?<p role="status">Payment confirmation is pending. Check the verified order status below.</p>:<MerchandisePayment key={payment.paymentIntentId+":"+payment.orderVersion} session={payment} scope={paymentScope} onPending={async()=>{await paymentAction("refresh");}}/>)}
  {order.checkoutUrl&&<p><a href={order.checkoutUrl} rel="noreferrer">Open test checkout</a></p>}
- {(!order.delivery||order.delivery.state==="applied")&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("refresh")}>Refresh order status</button></p>}
+ {(!order.delivery||order.delivery.state==="applied")&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>order.paymentConfigured&&(operation||order.paymentOperation)?paymentAction("refresh"):update("refresh")}>Refresh order status</button></p>}
  {order.settlementStatus==="held"&&<p role="status">This payment is disputed. Settlement is on hold.</p>}
  {order.paymentVerified&&<><p>Payment and invoice verified. {order.invoices.count} invoice(s).</p><section aria-label="Invoice documents"><h2>Invoices and credit notes</h2><p>PDFs are supplied by the invoice issuer when available.</p><ul className="merchDocuments">{order.documents.map(document=><li key={document.key}><button disabled={busy||!order.deliveryConfigured} onClick={()=>download(document.key)}>Download {document.label} PDF</button></li>)}</ul></section>{order.refund&&order.refund.amountMinor>0&&<p>Verified refund: {money(order.refund.amountMinor)}</p>}<h2>Delivery</h2>{order.fulfilment.length?<ul>{order.fulfilment.map((item,index)=><li key={index}>{item.state}</li>)}</ul>:<p>Delivery has not been confirmed yet.</p>}</>}
  </>}

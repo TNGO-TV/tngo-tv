@@ -463,6 +463,13 @@
       "when": 1791417600015,
       "tag": "0065_broadcast_capture_control_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "6",
+      "when": 1791417600016,
+      "tag": "0066_merchandise_payment_operations",
+      "breakpoints": true
     }
   ]
 }

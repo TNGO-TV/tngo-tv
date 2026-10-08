@@ -135,6 +135,16 @@ class CheckoutTests(unittest.TestCase):
             self.assertEqual(execute(f, p), result)
             self.assertEqual(f.creates, 1)
 
+    def test_native_card_brand_refinement_is_accepted_only_with_same_primary_and_provider(self):
+        f=fixture();p=payload(f);result=execute(f,p)
+        tx=f.order.transaction_ids[0]
+        tx.payment_method_id=legacy.Record(45,primary_payment_method_id=f.method,provider_id=f.provider)
+        self.assertEqual(execute(f,p),result)
+        tx.payment_method_id.provider_id=legacy.Record(99)
+        with self.assertRaisesRegex(legacy.UserError,"TRANSACTION_CHANGED"):
+            execute(f,p)
+        self.assertEqual(f.creates,1)
+
     def test_live_foreign_inactive_provider_or_method_rejected(self):
         for mutate in (lambda f: setattr(f.provider, "is_live", True), lambda f: setattr(f.provider, "active", False),
             lambda f: setattr(f.provider, "code", "other"), lambda f: setattr(f.provider, "company_id", legacy.Record(3)),

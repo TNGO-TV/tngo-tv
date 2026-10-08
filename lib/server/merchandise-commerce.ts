@@ -14,7 +14,7 @@ export function merchandiseAccount(account:string){
 export async function merchandiseAccountScope(account:string){merchandiseAccount(account);return sha256Hex(JSON.stringify(["tngo-merchandise-account-v1","org_tngo",1,1,account]));}
 function version(value:unknown){if(!Number.isSafeInteger(value)||Number(value)<0)throw new CommerceError("CART_VERSION_REQUIRED",409);return Number(value);}
 function key(value:unknown){if(typeof value!=="string"||!/^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$/.test(value))throw new CommerceError("IDEMPOTENCY_KEY_REQUIRED");return value;}
-export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerchandiseGateway;resolve?:typeof resolveMerchandiseLines}){
+export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerchandiseGateway;resolve?:typeof resolveMerchandiseLines;paymentConfigured?:boolean}){
  const db=options.db,resolve=options.resolve??resolveMerchandiseLines,gateway=options.gateway,shipping=createMerchandiseShipping(db,gateway);
  async function scope(account:string,input:Record<string,unknown>){
   merchandiseAccount(account);
@@ -72,10 +72,12 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
    paymentVerified:Boolean(settlement?.paid),allocation:settlement?.paid?allocateGrossRevenue("merchandise",settlement.grossMinor,settlement.refundedMinor):null,
    createdAt:row.created_at,updatedAt:row.updated_at};
  }
+ const paymentRow=(account:string,id:string)=>db.prepare("SELECT id,version,phase,lease_token FROM merchandise_payment_operations WHERE order_id=? AND account_user_id=? AND organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'").bind(id,account).first<{id:string;version:number;phase:string;lease_token:string|null}>();
+ const noPaymentGuard=(id:string)=>db.prepare("SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM merchandise_payment_operations WHERE order_id=?) THEN 1 ELSE json_extract('payment already started','$') END").bind(id);
  async function getOrder(account:string,id:string){
   const row=await readOrder(account,id),delivery=shipping.publicState(await shipping.read(account,id));
-  const projected=project(row);
-  return {...projected,...(delivery&&delivery.state!=="applied"?{totals:null}:{}),status:delivery&&delivery.state!=="applied"?delivery.state:projected.status,delivery,accountScope:await merchandiseAccountScope(account)};
+  const projected=project(row),payment=await paymentRow(account,id);
+  return {...projected,paymentConfigured:options.paymentConfigured===true,paymentOperation:payment?{operationId:payment.id,version:payment.version,phase:payment.phase,pending:payment.lease_token!==null}:null,...(delivery&&delivery.state!=="applied"?{totals:null}:{}),status:delivery&&delivery.state!=="applied"?delivery.state:projected.status,delivery,accountScope:await merchandiseAccountScope(account)};
  }
  async function transition(account:string,row:Order,status:string,fields:{native?:NativeMerchandiseQuote;checkout?:NativeMerchandiseCheckout;settlement?:NativeMerchandiseSettlement},token=crypto.randomUUID(),additional:D1PreparedStatement[]=[]){
   const now=new Date().toISOString(),next=row.version+1;
@@ -150,6 +152,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   if(!gateway)throw new CommerceError("NATIVE_CHECKOUT_NOT_CONFIGURED",503);
   let row=await readOrder(account,id);
   if(row.version!==version(input.expectedVersion))throw new CommerceError("ORDER_CHANGED",409);
+  if(await paymentRow(account,id))throw new CommerceError("PAYMENT_ALREADY_STARTED",409);
   if(row.status==="payment_pending")return getOrder(account,id);
   if(row.status!=="quoted"||!row.native_json)throw new CommerceError("ORDER_NOT_QUOTED",409);
   const delivery=await shipping.read(account,id);
@@ -167,7 +170,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   const deliveryGuard=delivery
    ?db.prepare("SELECT json(CASE WHEN EXISTS(SELECT 1 FROM merchandise_shipping WHERE order_id=? AND account_user_id=? AND state=\'applied\' AND version=? AND operation_token=?) THEN \'{}\' ELSE \'delivery conflict\' END)").bind(id,account,delivery.version,delivery.operation_token)
    :db.prepare("SELECT json(CASE WHEN NOT EXISTS(SELECT 1 FROM merchandise_shipping WHERE order_id=?) THEN \'{}\' ELSE \'delivery conflict\' END)").bind(id);
-  row=await transition(account,row,"checkout_pending",{},crypto.randomUUID(),[deliveryGuard]);
+  row=await transition(account,row,"checkout_pending",{},crypto.randomUUID(),[noPaymentGuard(id),deliveryGuard]);
   try{
    const result=await gateway.checkout(account,quote,"tngo:merchandise:checkout:"+id,true);
    if(!result)return getOrder(account,id);
@@ -175,25 +178,35 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   }catch(error){if(error instanceof CommerceError)throw error;throw new CommerceError("NATIVE_OUTCOME_UNKNOWN",503);}
   return getOrder(account,id);
  }
- async function refresh(account:string,id:string,value:unknown){
+ async function reconcile(account:string,id:string,value:unknown,paymentGuards?:()=>Promise<{sourceOrderVersion:number;statements:D1PreparedStatement[]}>){
   const input=exactMerchandiseObject(value,"accountScope expectedVersion");await scope(account,input);
   if(!gateway)throw new CommerceError("NATIVE_CHECKOUT_NOT_CONFIGURED",503);
   const row=await readOrder(account,id);
   if(row.version!==version(input.expectedVersion))throw new CommerceError("ORDER_CHANGED",409);
   if(!row.native_json)throw new CommerceError("NATIVE_ORDER_NOT_CONFIRMED",409);
+  const operation=await paymentRow(account,id);
+  if(operation&&row.status==="quoted"&&!paymentGuards)throw new CommerceError("PAYMENT_CONFIRMATION_REQUIRED",409);
+  if(paymentGuards&&(!operation||row.status!=="quoted"))throw new CommerceError("PAYMENT_ORDER_CHANGED",409);
   const delivery=await shipping.read(account,id);if(delivery&&delivery.state!=="applied")throw new CommerceError("DELIVERY_REVIEW_REQUIRED",409);
   const quote=JSON.parse(row.native_json) as NativeMerchandiseQuote,evidence=await gateway.settlement(account,quote);
   const previous=row.settlement_json?JSON.parse(row.settlement_json) as NativeMerchandiseSettlement:null;
   if(previous&&(previous.paid&&!evidence.paid||evidence.refundedMinor<previous.refundedMinor))throw new CommerceError("NATIVE_EVIDENCE_REGRESSED",409);
   if(evidence.grossMinor!==quote.totalMinor||evidence.nativeOrderId!==quote.nativeOrderId||evidence.currency!=="USD")throw new CommerceError("NATIVE_EVIDENCE_CHANGED",409);
   const status=evidence.paid?(evidence.refundedMinor===evidence.grossMinor?"refunded":evidence.refundedMinor>0?"partially_refunded":"paid"):row.status;
-  if(JSON.stringify(evidence)!==row.settlement_json)await transition(account,row,status,{settlement:evidence});
+  // Keep the accepted source intact while native accounting is pending.
+  if(!evidence.paid&&row.status==="quoted")return getOrder(account,id);
+  const guards=paymentGuards?await paymentGuards():null;
+  if(guards&&guards.sourceOrderVersion!==row.version)throw new CommerceError("PAYMENT_ORDER_CHANGED",409);
+  if(JSON.stringify(evidence)!==row.settlement_json)await transition(account,row,status,{settlement:evidence},crypto.randomUUID(),guards?.statements??[]);
   return getOrder(account,id);
  }
+ const refresh=(account:string,id:string,value:unknown)=>reconcile(account,id,value);
+ const refreshVerifiedPayment=(account:string,id:string,value:unknown,guards:()=>Promise<{sourceOrderVersion:number;statements:D1PreparedStatement[]}>)=>reconcile(account,id,value,guards);
  async function delivery(account:string,id:string,value:unknown,action:"options"|"rate"|"confirm"){
   const input=exactMerchandiseObject(value,action==="rate"?"accountScope expectedVersion expectedShippingVersion carrierKey":"accountScope expectedVersion expectedShippingVersion");await scope(account,input);
   const row=await readOrder(account,id);
   if(row.version!==version(input.expectedVersion)||!["outcome_unknown","quoted"].includes(row.status))throw new CommerceError("ORDER_CHANGED",409);
+  if(await paymentRow(account,id))throw new CommerceError("PAYMENT_ALREADY_STARTED",409);
   const basket=JSON.parse(row.basket_json) as MerchandiseLine[];
   const current=await resolve(basket.map(({storefront,storefrontKey,quantity})=>({storefront,storefrontKey,quantity})));
   if(JSON.stringify(current)!==row.basket_json)throw new CommerceError("CART_PRODUCT_CHANGED",409);
@@ -226,5 +239,5 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   const orders=[];for(const row of result.results??[])orders.push(await getOrder(account,row.id));
   return {orders,accountScope:await merchandiseAccountScope(account)};
  }
- return {cart,saveCart,prepare,getOrder,checkout,refresh,orders,invoiceDocument,delivery};
+ return {cart,saveCart,prepare,getOrder,checkout,refresh,refreshVerifiedPayment,orders,invoiceDocument,delivery};
 }

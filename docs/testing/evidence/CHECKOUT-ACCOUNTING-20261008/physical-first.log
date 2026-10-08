@@ -1,0 +1,36 @@
+2026-10-08 19:53:36,982 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 19:53:36,982 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
+2026-10-08 19:53:36,983 1 INFO ? odoo: Odoo version 20.0-20260926
+2026-10-08 19:53:36,983 1 INFO ? odoo: Using configuration file at /etc/odoo/odoo.conf
+2026-10-08 19:53:36,983 1 INFO ? odoo: addons paths: _NamespacePath(['/usr/lib/python3/dist-packages/odoo/addons', '/var/lib/odoo/addons/20.0', '/candidate/integrations/odoo/online', '/usr/lib/python3/dist-packages/addons'])
+2026-10-08 19:53:36,983 1 INFO ? odoo: database: odoo@/var/run/postgresql:default
+2026-10-08 19:53:37,201 1 INFO ? odoo.service.server.ThreadedServer: Initiating shutdown
+2026-10-08 19:53:37,202 1 INFO ? odoo.service.server.ThreadedServer: Hit CTRL-C again or send a second signal to force the shutdown.
+2026-10-08 19:53:37,219 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: loading 1 modules...
+2026-10-08 19:53:37,221 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra)
+2026-10-08 19:53:37,228 1 WARNING tngo_native_checkout_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_checkout_online', defaulting to ''
+2026-10-08 19:53:37,229 1 WARNING tngo_native_checkout_acceptance odoo.modules.module: Missing `author` key in manifest for 'tngo_merchandise_delivery_online', defaulting to ''
+2026-10-08 19:53:37,231 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: loading 75 modules...
+2026-10-08 19:53:37,305 1 WARNING tngo_native_checkout_acceptance odoo.addons.mail.controllers.attachment: markdown2 is not installed, markdown will not be rendered
+2026-10-08 19:53:37,445 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: 75 modules loaded in 0.21s, 0 queries (+0 extra)
+2026-10-08 19:53:37,547 1 INFO tngo_native_checkout_acceptance odoo.modules.loading: Modules loaded.
+2026-10-08 19:53:37,586 1 INFO tngo_native_checkout_acceptance odoo.registry: Registry loaded in 0.382s
+Traceback (most recent call last):
+  File "/usr/bin/odoo", line 6, in <module>
+    odoo.cli.main()
+  File "/usr/lib/python3/dist-packages/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/usr/lib/python3/dist-packages/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/usr/lib/python3/dist-packages/odoo/cli/shell.py", line 147, in shell
+    self.console(local_vars)
+  File "/usr/lib/python3/dist-packages/odoo/cli/shell.py", line 82, in console
+    exec(sys.stdin.read(), local_vars)
+  File "<string>", line 9, in <module>
+  File "/usr/lib/python3/dist-packages/odoo/orm/environments.py", line 107, in __getitem__
+    return self.registry[model_name](self, (), ())
+           ~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/odoo/orm/registry.py", line 385, in __getitem__
+    return self.models[model_name]
+           ~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'stock.warehouse'

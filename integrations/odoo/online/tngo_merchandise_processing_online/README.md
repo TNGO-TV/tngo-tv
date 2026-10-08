@@ -27,3 +27,5 @@ No landing_route is set. Pinned Odoo20 StripeController.stripe_return fetches PI
 - This does not prove real Stripe/browser acceptance, real Online installation, native final payment accounting, invoice/refund/fulfilment or all of Task12.
 
 Source basis: pinned Odoo20 image sha256:a54b6a68e1816f57c3f22f611e049246ca274ab86bc9fb24fc021a21c850209e; native payment/Stripe methods and controllers inspected locally. Stripe idempotency retention and create-PI contract verified on 8 October 2026 at https://docs.stripe.com/api/idempotent_requests and https://docs.stripe.com/api/payment_intents/create. Stripe retains keys for at least 24 hours; same key with changed parameters errors, and a pruned key can create another request. The 20-hour native creation window conservatively avoids this retry boundary.
+
+The subsequent tngo_merchandise_completion_online candidate supplies protected native read-and-record completion. See its README for the exact contract and remaining accounting/provider/browser acceptance limits. Native primary-card guards now permit only same-provider card-brand refinement after native processing.
