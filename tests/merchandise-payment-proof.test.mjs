@@ -128,12 +128,12 @@ test("parent transition cannot return another request's later version as its own
   const result=await batch(statements);
   if(inject&&statements.some(statement=>statement.sql.startsWith("UPDATE merchandise_orders SET")&&statement.args[0]==="quoted")){
    inject=false;const local=f.raw.prepare("SELECT id FROM merchandise_orders").get(),current=await f.service.getOrder(account,local.id);
-   winner=await f.service.refresh(account,local.id,{accountScope:current.accountScope,expectedVersion:current.version});
+   winner=await f.service.checkout(account,local.id,{accountScope:current.accountScope,expectedVersion:current.version});
   }
   return result;
  };
  await rejects(f.prepare(),"ORDER_CHANGED");
  const current=await f.service.getOrder(account,winner.orderId);
- assert.equal(current.version,winner.version);assert.equal(current.status,"quoted");
+ assert.equal(current.version,winner.version);assert.equal(current.status,"payment_pending");
  assert.equal(f.calls.filter(call=>call.model==="sale.order"&&call.method==="create").length,1);
 });
