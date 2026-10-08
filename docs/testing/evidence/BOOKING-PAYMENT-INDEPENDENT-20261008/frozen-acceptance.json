@@ -1,0 +1,55 @@
+{
+  "recordedAt": "2026-10-08T12:10:12.705832+00:00",
+  "frozenCandidate": "5554797f63f519d2402203c2d326961b45a4b52f",
+  "reviewReceiptCommit": "916964a",
+  "allNineImplementationHashesMatch": true,
+  "matches": {
+    "lib/server/odoo-booking-payment-reader.ts": true,
+    "lib/server/odoo-booking-payment-transport.ts": true,
+    "lib/server/instructor-booking-payments.ts": true,
+    "lib/server/instructor-booking-payment-evidence.ts": true,
+    "lib/server/instructor-bookings.ts": true,
+    "lib/server/odoo-native-commerce.ts": true,
+    "lib/domain/booking-payments.ts": true,
+    "drizzle/0061_instructor_booking_payments.sql": true,
+    "app/account/bookings/booking-panel.tsx": true
+  },
+  "frozenFocusedTests": {
+    "passed": 73,
+    "failed": 0,
+    "skipped": 0
+  },
+  "independentExtraProbes": 12,
+  "actualComponentHandlerBrowserJourneys": 11,
+  "taskId": 11,
+  "technicalTaskAccepted": true,
+  "criteria": [
+    {
+      "criterion": "Instructor has zero monthly fee;18%gross deduction applies under the approved policy.",
+      "answer": "YES",
+      "reason": "The existing policy retains zero Instructor monthly fee and applies integer minor-unit 18% to verified full native gross before provider fees. Exact native booking/order/invoice/payment and independent Stripe test proof now feed immutable scoped financial allocations. Paid/refunded/disputed UI projection matches the ledger.",
+      "failedFunctions": []
+    },
+    {
+      "criterion": "Booking-linked measured data quantities and source identity are durable, account-scoped and replay-safe.",
+      "answer": "YES",
+      "reason": "Existing 0056 booking-linked measured data revisions retain source identity, byte counts and exact current booking/account/instructor scope. 0061 pairs durable financial observations with immutable identity and atomic audit/outbox; duplicate/concurrent/lost-acknowledgement retries converge. Independent retarget/revocation/missing-receipt probes reject without financial effects.",
+      "failedFunctions": []
+    },
+    {
+      "criterion": "Tariff remains null until negotiated; missing rates produce an explicit unpriced state, not zero-cost/fabricated charge; refunds/cancellations/reconciliation tested.",
+      "answer": "YES",
+      "reason": "Null tariff and null amount remain explicit unpriced usage, including paid and cancelled bookings; no fabricated data charge appears. Partial/full refunds, dispute open/clear/reopen, native/Stripe reconciliation and cancellation without inferred refund pass actual-handler and browser checks.",
+      "failedFunctions": []
+    }
+  ],
+  "scope": "Every unchanged original Task11 criterion is satisfied by implemented code and isolated technical evidence. Integration, deployment and provider activation are separately recorded.",
+  "remainingOriginalCriterionFailures": [],
+  "notClaimed": [
+    "Real Clerk sign-in or Vinext/RSC navigation",
+    "Native live booking/payment or SaaS20 Stripe configuration",
+    "Production deployment",
+    "Task9 complete all-stream reconciliation",
+    "Task5 native reservation/cancellation execution"
+  ]
+}
