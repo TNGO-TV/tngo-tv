@@ -441,12 +441,24 @@ export async function POST(request: Request, context: RouteContext) {
       orientation,
     }));
 
+    const retainedChannelId = auth.channel.id;
+    async function retainedReplayMatches(assetId: string) {
+      const linked = await db.prepare("SELECT original_id FROM media_original_deliveries WHERE asset_id=? AND organization_id=? AND provider='cloudflare_stream'")
+        .bind(assetId,organizationId).first<{original_id:string}>();
+      // Existing legacy TUS sessions remain resumable and are still listed as original-retention gaps.
+      if (!linked) return true;
+      const saved = await requireOriginalReceipt(linked.original_id,{organizationId,kind:"channel",id:retainedChannelId,actor},
+        {filename,byteSize,fingerprint:clientFingerprintSha256});
+      return saved.checksum_algorithm===original.checksum_algorithm && saved.checksum===original.checksum;
+    }
+
     const existing = await findExisting(db, actor, auth.channel.id, idempotencyKey);
     if (existing) {
       if (
         existing.clientFingerprintSha256 !== clientFingerprintSha256 ||
         existing.filename !== filename ||
-        Number(existing.byteSize) !== byteSize
+        Number(existing.byteSize) !== byteSize ||
+        !await retainedReplayMatches(existing.assetId)
       ) {
         throw new BrandStudioInputError(
           "IDEMPOTENCY_CONFLICT",
@@ -493,7 +505,7 @@ export async function POST(request: Request, context: RouteContext) {
       filename,
       byteSize,
     );
-    if (recoverable) {
+    if (recoverable && await retainedReplayMatches(recoverable.assetId)) {
       return Response.json(
         {
           upload: publicUpload(

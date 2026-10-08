@@ -1,8 +1,13 @@
 import { getD1 } from "../../db";
-import { copyAssetToStream, createStreamSourceSignature } from "./cloudflare-stream";
+import { copyAssetToStream, createStreamSourceSignature, secureStreamVideo, streamVideoPlaybackPolicyValid, validStreamUid, type StreamVideo } from "./cloudflare-stream";
 import { BrandStudioInputError } from "./brand-studio";
 import { requireOriginalReceipt, type OriginalScope } from "./media-originals";
 import { planVideoDelivery } from "../domain/video-providers";
+
+function matchesOriginalAsset(video:StreamVideo,assetId:string){
+  return validStreamUid(video.uid) && video.creator==="tngo-org_tngo" && video.meta?.tngoAssetId===assetId
+    && video.meta?.name==="tngo:"+assetId && Number(video.meta?.tngoAttempt)===1;
+}
 
 type Delivery={id:string;original_id:string;organization_id:string;asset_id:string;provider_asset_id:string|null;status:string};
 /** Only the existing Cloudflare connection executes. Other provider plans require configuration and acceptance. */
@@ -33,7 +38,11 @@ export async function submitOriginalToStream(input:{
     const signature=await createStreamSourceSignature(`original:${receipt.original_id}`,expires);
     const source=new URL(`/api/internal/original-source/${encodeURIComponent(receipt.original_id)}`,origin.origin);
     source.searchParams.set("exp",String(expires));source.searchParams.set("sig",signature);
-    const video=await copyAssetToStream(input.assetId,source.toString());
+    const submitted=await copyAssetToStream(input.assetId,source.toString());
+    if(!matchesOriginalAsset(submitted,input.assetId))throw new Error("ORIGINAL_PROVIDER_IDENTITY_MISMATCH");
+    const video=await secureStreamVideo(submitted);
+    if(video.uid!==submitted.uid||!matchesOriginalAsset(video,input.assetId)||!streamVideoPlaybackPolicyValid(video))
+      throw new Error("ORIGINAL_PROVIDER_POLICY_MISMATCH");
     const updated=await db.prepare("UPDATE media_original_deliveries SET status='accepted',provider_asset_id=?,updated_at=? WHERE id=? AND status='submitting'")
       .bind(video.uid,new Date().toISOString(),id).run();
     if(Number(updated.meta.changes)!==1)throw new Error("ORIGINAL_DELIVERY_CHANGED");

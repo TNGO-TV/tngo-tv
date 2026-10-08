@@ -38,3 +38,7 @@ Earlier node scripts/cloud-verify.mjs production build passed. Its suite had 1,2
 - Data tariffs and customer prices are unset. Current provider prices are research inputs, not selected customer prices.
 
 Follow-up: independently review every new upload/provider boundary and the finite regional acceptance plan after this checkpoint, preserving the existing approved layout and private/review gates.
+
+## Boundary review follow-up
+
+Original/archive-only progress no longer emits overall completion. Brand uploader copy now describes the retained-original flow accurately. Stream-copy acceptance verifies exact creator, asset, attempt, name and signed playback policy. Brand replay checks the previously attached archive and complete part-manifest checksum, so a sampled fingerprint cannot substitute different bytes or conceal a changed retained object. Final affected regression pass: **137 passed, 0 failed**, with typecheck and lint passing. Inert fixtures demonstrate lost-acknowledgement and browser-abort resume, source reuse for distinct encoding jobs and rejection of mismatched provider identity/policy. No live or regional acceptance is implied. Evidence: NEXT15-MEDIA-BOUNDARY-REVIEW-20261008.json.

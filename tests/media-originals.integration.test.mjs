@@ -23,7 +23,7 @@ async function fixture() {
   raw.exec("INSERT INTO organizations(id,slug,name,kind)VALUES('org_tngo','tngo','TNGO','platform'),('org_other','other','Other','platform')");
   class Statement{constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args);}async first(){return raw.prepare(this.sql).get(...this.args)??null;}async all(){return {results:raw.prepare(this.sql).all(...this.args)};}async run(){return {meta:raw.prepare(this.sql).run(...this.args)};}}
   const db={prepare:sql=>new Statement(sql),async batch(statements){raw.exec("BEGIN");try{const result=[];for(const s of statements)result.push(await s.run());raw.exec("COMMIT");return result;}catch(e){raw.exec("ROLLBACK");throw e;}}};
-  let creates=0,completes=0,providerCalls=0,sourceUrl="",corrupt=false,failProvider=false,failCreate=false;
+  let creates=0,completes=0,providerCalls=0,sourceUrl="",corrupt=false,failProvider=false,failCreate=false,providerOverride={};
   const objects=new Map(),uploads=new Map();
   const bucket={
     async createMultipartUpload(key,options){creates++;if(failCreate)throw Error("ambiguous storage failure");const id=crypto.randomUUID();uploads.set(id,{key,options,parts:new Map()});return {uploadId:id};},
@@ -36,8 +36,9 @@ async function fixture() {
   };
   const service=await load("lib/server/media-originals.ts",{getD1:()=>db,getMediaBucket:()=>bucket,sha256Hex:digest,BrandStudioInputError:InputError,...await load("lib/domain/media-intake.ts")});
   const plans=await load("lib/domain/video-providers.ts");
-  const provider=await load("lib/server/video-provider-adapters.ts",{getD1:()=>db,...service,...plans,BrandStudioInputError:InputError,createStreamSourceSignature:async(id)=>{assert.match(id,/^original:original_/);return "b".repeat(64);},copyAssetToStream:async(asset,url)=>{providerCalls++;sourceUrl=url;if(failProvider)throw Error("ambiguous provider failure");return {uid:"c".repeat(32)};}});
-  return {raw,db,bucket,objects,service,provider,plans,counts:()=>({creates,completes,providerCalls}),source:()=>sourceUrl,corrupt:()=>{corrupt=true;},failProvider:()=>{failProvider=true;},failCreate:()=>{failCreate=true;}};
+  const provider=await load("lib/server/video-provider-adapters.ts",{getD1:()=>db,...service,...plans,BrandStudioInputError:InputError,createStreamSourceSignature:async(id)=>{assert.match(id,/^original:original_/);return "b".repeat(64);},validStreamUid:uid=>/^[a-f0-9]{32}$/.test(uid),secureStreamVideo:async video=>video,streamVideoPlaybackPolicyValid:video=>video.requireSignedURLs===true&&video.allowedOrigins?.includes("tngo.tv"),
+    copyAssetToStream:async(asset,url)=>{providerCalls++;sourceUrl=url;if(failProvider)throw Error("ambiguous provider failure");return {uid:"c".repeat(32),creator:"tngo-org_tngo",meta:{name:"tngo:"+asset,tngoAssetId:asset,tngoAttempt:"1"},requireSignedURLs:true,allowedOrigins:["tngo.tv"],...providerOverride};}});
+  return {raw,db,bucket,objects,service,provider,plans,counts:()=>({creates,completes,providerCalls}),source:()=>sourceUrl,corrupt:()=>{corrupt=true;},failProvider:()=>{failProvider=true;},failCreate:()=>{failCreate=true;},providerOverride:value=>{providerOverride=value;}};
 }
 async function retained(f,{bytes=Buffer.from("original fixture"),target=scope,key=crypto.randomUUID()}={}){
   const started=await f.service.startOriginal(target,{...input,byteSize:bytes.length},key);
@@ -199,6 +200,15 @@ test("real Brand create handler requires retained original and creates private l
   assert.deepEqual({...saved},{inclusion_status:"included_private",release_status:"draft_only",automatic_publish:0,automatic_syndication:0});
   assert.equal(f.raw.prepare("SELECT status FROM stream_direct_uploads").get().status,"processing");assert.equal(f.counts().providerCalls,1);
   const replay=await route.POST(request({...body,originalId:retainedRow.id}),ctx);assert.equal(replay.status,200);assert.equal((await replay.json()).upload.id,payload.upload.id);assert.equal(f.counts().providerCalls,1);
+  const equivalent=await retained(f);
+  assert.equal((await route.POST(request({...body,originalId:equivalent.id}),ctx)).status,200);
+  const different=await retained(f,{bytes:Buffer.from("modified fixture")});
+  const conflicted=await route.POST(request({...body,originalId:different.id}),ctx);
+  assert.equal(conflicted.status,409);assert.equal((await conflicted.json()).error,"IDEMPOTENCY_CONFLICT");
+  const savedReceipt=f.raw.prepare("SELECT storage_key FROM media_original_receipts WHERE original_id=?").get(retainedRow.id);
+  f.objects.get(savedReceipt.storage_key).etag="changed";
+  const stale=await route.POST(request({...body,originalId:equivalent.id}),ctx);
+  assert.equal(stale.status,409);assert.equal((await stale.json()).error,"ORIGINAL_OBJECT_MISSING");assert.equal(f.counts().providerCalls,1);
  }finally{f.raw.close();}
 });
 test("real Academy reservation binds independent original to exact course before the provider can copy it",async()=>{
@@ -291,4 +301,64 @@ test("Mux adapter plan preserves the exact retained input and signed policy with
     assert.throws(()=>adapter.prepareMuxIngest(original,asset,bad),/PRIVATE_ORIGINAL_SOURCE_REQUIRED/);
   assert.equal(f.counts().providerCalls,0);
  }finally{f.raw.close();}
+});
+
+test("Stream response identity and signed policy must be verified before accepting a retained-original delivery",async()=>{
+ for(const override of [{uid:"bad"},{creator:"other-org"},{meta:{name:"tngo:other",tngoAssetId:"other",tngoAttempt:"1"}},{requireSignedURLs:false},{allowedOrigins:[]}]){
+  const f=await fixture();try{
+   const row=await retained(f);f.providerOverride(override);
+   const args={originalId:row.id,scope,assetId:"asset_"+"d".repeat(32),filename:input.filename,byteSize:16,sourceOrigin:"https://tngo.tv"};
+   await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_DELIVERY_UNCONFIRMED");
+   await assert.rejects(()=>f.provider.submitOriginalToStream(args),e=>e.code==="ORIGINAL_DELIVERY_UNCONFIRMED");
+   assert.equal(f.counts().providerCalls,1);assert.equal(f.raw.prepare("SELECT status FROM media_original_deliveries").get().status,"unconfirmed");
+   assert.deepEqual([...f.objects.values()][0].bytes,Buffer.from("original fixture"));
+  }finally{f.raw.close();}
+ }
+});
+test("browser abort or lost part acknowledgement resumes exact stored parts, then retained source supports a distinct encoding without reupload",async()=>{
+ for(const fault of ["network","abort"]){
+  const f=await fixture();try{
+   const client=await load("lib/client/original-upload-pipeline.ts",await load("lib/client/media-upload-pipeline.ts"));
+   const bytes=Buffer.alloc(8388608+123,5),file=new File([bytes],input.filename,{type:input.mimeType});
+   const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+   const controller=new AbortController();let injected=false;const parts=[];
+   const fetcher=async(path,init)=>{
+    if(path==="/api/studio/originals")return Response.json({upload:await f.service.startOriginal(scope,JSON.parse(init.body),init.headers["idempotency-key"])});
+    const match=path.match(/^\/api\/studio\/originals\/(original_[a-f0-9-]+)(?:\/parts\/(\d+))?$/);assert.ok(match);
+    if(match[2]){
+     const part=Number(match[2]);parts.push(part);const data=await init.body.arrayBuffer();
+     const result=await f.service.uploadOriginalPart(match[1],scope,part,partRequest(data));
+     if(!injected){injected=true;if(fault==="abort"){controller.abort();throw controller.signal.reason;}throw Error("lost part acknowledgement");}
+     return Response.json(result);
+    }
+    return Response.json({upload:await f.service.verifyOriginal(match[1],scope)});
+   };
+   await assert.rejects(()=>client.retainOriginal(file,{kind:"channel",id:scope.id},{fetcher,storage,signal:controller.signal}),
+    e=>fault==="abort"?e.name==="AbortError":/lost part acknowledgement/.test(e.message));
+   assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_parts").get().n,1);assert.equal(f.objects.size,0);
+   const result=await client.retainOriginal(file,{kind:"channel",id:scope.id},{fetcher,storage});
+   assert.deepEqual(parts,[1,2]);assert.equal(f.counts().creates,1);assert.equal(f.counts().completes,1);
+   assert.deepEqual([...f.objects.values()][0].bytes,bytes);
+   const base={originalId:result.originalId,scope,filename:input.filename,byteSize:file.size,sourceOrigin:"https://tngo.tv"};
+   await f.provider.submitOriginalToStream({...base,assetId:"asset_"+"d".repeat(32)});
+   await f.provider.submitOriginalToStream({...base,assetId:"asset_"+"e".repeat(32)});
+   const restored=await client.retainOriginal(file,{kind:"channel",id:scope.id},{fetcher,storage});
+   assert.equal(restored.originalId,result.originalId);assert.deepEqual(parts,[1,2]);
+   assert.deepEqual(f.counts(),{creates:1,completes:1,providerCalls:2});
+   assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_receipts").get().n,1);
+  }finally{f.raw.close();}
+ }
+});
+test("Brand processing never emits completed while its provider acknowledgement is pending",async()=>{
+ const deps=await load("lib/client/media-upload-pipeline.ts"),stages=[];
+ const pipeline=await load("lib/client/stream-upload-pipeline.ts",{...deps,
+  retainOriginal:async(file,scope,options)=>{options.onProgress({stage:"complete",percent:100,message:"Retained"});return {originalId:"original_"+crypto.randomUUID(),clientFingerprintSha256:"a".repeat(64)};},
+  Upload:class{constructor(){assert.fail("retained original must not use browser TUS");}},
+ });
+ const file=new File(["fixture"],input.filename,{type:input.mimeType});
+ await assert.rejects(()=>pipeline.uploadOneDirectStreamMedia(file,{channelId:scope.id,channelSlug:"fixture",title:"Fixture",contentCategory:"product_overview",
+  rightsOwner:"Fixture",rightsConfirmed:true,musicRightsStatus:"none",publicReleaseConfirmed:true,commercialDisclosure:"",durationSeconds:10,width:1920,height:1080,orientation:"landscape"},{
+  onProgress:p=>stages.push(p.stage),fetcher:async()=>{assert.ok(!stages.includes("complete"));throw Error("processing request interrupted");},
+ }),/processing request interrupted/);
+ assert.ok(stages.includes("verifying"));assert.ok(!stages.includes("complete"));
 });

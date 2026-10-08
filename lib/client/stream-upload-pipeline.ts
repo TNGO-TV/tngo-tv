@@ -210,7 +210,8 @@ export async function uploadOneDirectStreamMedia(
   throwIfAborted(options.signal);
   progress({ stage: "fingerprint", percent: 0, message: "Matching this original to a resumable session…" });
   const retained = await retainOriginal(file, {kind:"channel",id:metadata.channelId}, {
-    fetcher, storage:options.storage, signal:options.signal, onProgress:options.onProgress,
+    fetcher, storage:options.storage, signal:options.signal,
+    onProgress:value=>progress(value.stage==="complete" ? {...value,stage:"verifying",percent:95} : value),
   });
   const clientFingerprintSha256 = retained.clientFingerprintSha256;
   const requestBody = JSON.stringify({
@@ -243,7 +244,7 @@ export async function uploadOneDirectStreamMedia(
     safeStorageSet(options.storage, storageKey, idempotencyKey);
   }
 
-  progress({ stage: "session", percent: 0, message: "Preparing private playback from the retained original…" });
+  progress({ stage: "session", percent: 95, message: "Preparing private playback from the retained original…" });
   const openSession = (key: string) => fetcher(
     `/api/brand-studio/channels/${encodeURIComponent(metadata.channelSlug)}/stream-uploads`,
     {
