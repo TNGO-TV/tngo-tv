@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import { load } from './helpers/studios-fixture.mjs';
@@ -7,13 +8,14 @@ async function fixture() {
  const raw=new DatabaseSync(':memory:');raw.exec(await readFile('drizzle/0040_community_member_profiles.sql','utf8'));
  const db={prepare(sql){return {bind(...args){return {async first(){return raw.prepare(sql).get(...args)??null;},async run(){return {meta:{changes:Number(raw.prepare(sql).run(...args).changes)}};}};}};}};
  const domain=await load('lib/domain/community-profile.ts');
- const service=await load('lib/server/community-profile.ts',{getD1:()=>db,...domain});
+ const cryptoHelpers=await load('lib/server/crypto.ts');
+ const service=await load('lib/server/community-profile.ts',{getD1:()=>db,...domain,...cryptoHelpers});
  let user={accountUserId:'clerk:user_A',email:'private@example.test'};
  const requests=await load('lib/server/request.ts',{getCustomerContext:()=>({user})});
  const studio=await load('lib/server/brand-studio.ts');
  const route=await load('app/api/account/community-profile/route.ts',{...domain,...service,...requests,...studio,getCustomerContext:()=>({user})});
  const input={displayName:'Sporting Member',bio:'Learning and connecting.',interests:['sport-shooting'],version:0};
- const request=(data=input,origin='https://tngo.tv')=>new Request('https://tngo.tv/api/account/community-profile',{method:'PUT',headers:{origin,'content-type':'application/json'},body:typeof data==='string'?data:JSON.stringify(data)});
+ const request=(data=input,origin='https://tngo.tv')=>new Request('https://tngo.tv/api/account/community-profile',{method:'PUT',headers:{origin,'content-type':'application/json','x-tngo-profile-scope':createHash('sha256').update(JSON.stringify(['tngo-private-community-profile-v1',user?.accountUserId??''])).digest('hex')},body:typeof data==='string'?data:JSON.stringify(data)});
  return {raw,service,route,input,request,setUser(value){user=value;}};
 }
 test('private profiles persist, remain isolated by account, and never default to email or legal name',async()=>{

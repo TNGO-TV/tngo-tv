@@ -2,11 +2,23 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { COMMUNITY_INTERESTS, type CommunityProfile } from "../../../lib/domain/community-profile";
-async function readProfile(signal?: AbortSignal): Promise<CommunityProfile | null> {
+type ProfileResponse = { profile: CommunityProfile; profileScope: string };
+function profileResponse(value: unknown): ProfileResponse {
+  const data = value as Partial<ProfileResponse> | null;
+  const profile = data?.profile;
+  if (!profile || typeof profile.displayName !== "string" || typeof profile.bio !== "string"
+    || !Array.isArray(profile.interests) || !profile.interests.every(item => typeof item === "string")
+    || !Number.isSafeInteger(profile.version) || profile.version < 0
+    || typeof data.profileScope !== "string" || !/^[a-f0-9]{64}$/.test(data.profileScope)) {
+    throw new Error("We could not confirm your profile. Reload it before trying again.");
+  }
+  return data as ProfileResponse;
+}
+async function readProfile(signal?: AbortSignal): Promise<ProfileResponse | null> {
   const response = await fetch("/api/account/community-profile", { cache: "no-store", signal });
   if (response.status === 401) return null;
   if (!response.ok) throw new Error("Your profile is temporarily unavailable. Please try again.");
-  return (await response.json() as { profile: CommunityProfile }).profile;
+  return profileResponse(await response.json());
 }
 export function CommunityProfileForm() {
   const [profile, setProfile] = useState<CommunityProfile | null>(null);
@@ -14,13 +26,14 @@ export function CommunityProfileForm() {
   const [busy, setBusy] = useState(true);
   const [signedOut, setSignedOut] = useState(false);
   const [conflict, setConflict] = useState(false);
-  function applyProfile(value: CommunityProfile | null) {
-    setProfile(value);setSignedOut(value === null);setConflict(false);
+  const [profileScope, setProfileScope] = useState("");
+  function applyProfile(value: ProfileResponse | null) {
+    setProfile(value?.profile ?? null);setProfileScope(value?.profileScope ?? "");setSignedOut(value === null);setConflict(false);
   }
   useEffect(() => {
     const controller = new AbortController();
     readProfile(controller.signal).then(value => {
-      if (!controller.signal.aborted) { setProfile(value);setSignedOut(value === null); }
+      if (!controller.signal.aborted) { applyProfile(value); }
     }).catch(error => {
       if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : "Please try again.");
     }).finally(() => { if (!controller.signal.aborted) setBusy(false); });
@@ -33,18 +46,27 @@ export function CommunityProfileForm() {
     finally { setBusy(false); }
   }
   async function save(event: FormEvent) {
-    event.preventDefault();if (!profile || busy || conflict) return;
+    event.preventDefault();if (!profile || !profileScope || busy || conflict) return;
     setBusy(true);setMessage("");
     try {
-      const response = await fetch("/api/account/community-profile", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(profile) });
-      const data = await response.json() as { profile: CommunityProfile; message?: string };
-      if (!response.ok) { if (response.status === 409) setConflict(true);if (response.status === 401) setSignedOut(true);throw new Error(data.message || "Your profile could not be saved."); }
-      setProfile(data.profile);setMessage("Your private profile has been saved.");
+      const response = await fetch("/api/account/community-profile", { method: "PUT", headers: { "content-type": "application/json", "x-tngo-profile-scope": profileScope }, body: JSON.stringify(profile) });
+      if (response.status === 401) { setProfile(null);setProfileScope("");setSignedOut(true);return; }
+      const data = await response.json() as ProfileResponse & { error?: string; message?: string };
+      if (!response.ok) {
+        if (response.status === 409) setConflict(true);
+        if (data.error === "PROFILE_ACCOUNT_CHANGED") {
+          setProfile(null);setProfileScope("");setSignedOut(false);
+        }
+        throw new Error(data.message || "Your profile could not be saved.");
+      }
+      const saved = profileResponse(data);
+      if (saved.profileScope !== profileScope) { setProfile(null);setProfileScope("");throw new Error("Your signed-in account changed. Reload its private profile before editing."); }
+      setProfile(saved.profile);setMessage("Your private profile has been saved.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Your profile could not be saved."); }
     finally { setBusy(false); }
   }
   if (signedOut) return <section className="communityCard"><h2>Your profile belongs to you.</h2><p>Sign in to create or update your private profile.</p><a className="communityButton" href="/sign-in?return_to=%2Faccount%2Fcommunity">Sign in</a></section>;
-  if (!profile) return <section className="communityCard" aria-busy={busy}><p role="status">{message || (busy ? "Loading your profile…" : "Your profile is temporarily unavailable. Please try again.")}</p>{!busy && <button onClick={reloadProfile}>Try again</button>}</section>;
+  if (!profile) return <section className="communityCard" aria-busy={busy}><p role="status">{message || (busy ? "Loading your profile…" : "Your profile is temporarily unavailable. Please try again.")}</p>{!busy && <button onClick={reloadProfile}>{conflict ? "Reload saved profile" : "Try again"}</button>}</section>;
   return <div className="communityProfileGrid"><form className="communityCard" onSubmit={save} aria-busy={busy}>
     <h2>Your introduction</h2>
     <label htmlFor="community-name">Display name</label>

@@ -25,6 +25,7 @@ export function CommunityVerificationPanel() {
   const [busy, setBusy] = useState(true);
   const [signedOut, setSignedOut] = useState(false);
   const [message, setMessage] = useState("");
+  const [profileScope, setProfileScope] = useState("");
 
   async function load(signal?: AbortSignal) {
     setBusy(true); setMessage("");
@@ -32,9 +33,9 @@ export function CommunityVerificationPanel() {
       const response = await fetch("/api/account/community-verification", { cache: "no-store", signal });
       if (response.status === 401) { setSignedOut(true); setVerification(null); return; }
       if (!response.ok) throw new Error("Your review status is temporarily unavailable. Please try again.");
-      const data = await response.json() as { verification: Verification };
-      if (!data.verification || !Object.hasOwn(STATUS_COPY, data.verification.status)) throw new Error("Your review status is temporarily unavailable. Please try again.");
-      if (!signal?.aborted) { setVerification(data.verification); setSignedOut(false); }
+      const data = await response.json() as { verification: Verification; profileScope: string };
+      if (!data.verification || !Object.hasOwn(STATUS_COPY, data.verification.status) || !/^[a-f0-9]{64}$/.test(data.profileScope ?? "")) throw new Error("Your review status is temporarily unavailable. Please try again.");
+      if (!signal?.aborted) { setVerification(data.verification); setProfileScope(data.profileScope); setSignedOut(false); }
     } catch (error) {
       if (!signal?.aborted) setMessage(error instanceof Error ? error.message : "Your review status is temporarily unavailable.");
     } finally { if (!signal?.aborted) setBusy(false); }
@@ -48,9 +49,9 @@ export function CommunityVerificationPanel() {
         if (controller.signal.aborted) return;
         if (response.status === 401) { setSignedOut(true); return; }
         if (!response.ok) throw new Error("Your review status is temporarily unavailable. Please try again.");
-        const data = await response.json() as { verification: Verification };
-        if (!data.verification || !Object.hasOwn(STATUS_COPY, data.verification.status)) throw new Error("Your review status is temporarily unavailable. Please try again.");
-        if (!controller.signal.aborted) setVerification(data.verification);
+        const data = await response.json() as { verification: Verification; profileScope: string };
+        if (!data.verification || !Object.hasOwn(STATUS_COPY, data.verification.status) || !/^[a-f0-9]{64}$/.test(data.profileScope ?? "")) throw new Error("Your review status is temporarily unavailable. Please try again.");
+        if (!controller.signal.aborted) { setVerification(data.verification); setProfileScope(data.profileScope); }
       } catch (error) {
         if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : "Your review status is temporarily unavailable.");
       } finally { if (!controller.signal.aborted) setBusy(false); }
@@ -60,17 +61,21 @@ export function CommunityVerificationPanel() {
   }, []);
 
   async function requestReview() {
-    if (!verification || busy) return;
+    if (!verification || !profileScope || busy) return;
     setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/account/community-verification", {
-        method: "POST", headers: { "content-type": "application/json" },
+        method: "POST", headers: { "content-type": "application/json", "x-tngo-profile-scope": profileScope },
         body: JSON.stringify({ version: verification.version }),
       });
       if (response.status === 401) { setSignedOut(true); setVerification(null); return; }
-      const data = await response.json() as { verification?: Verification; message?: string };
-      if (!response.ok) throw new Error(data.message || "Your request could not be saved. Refresh your status and try again.");
-      if (!data.verification || !Object.hasOwn(STATUS_COPY, data.verification.status)) throw new Error("We could not confirm your request. Refresh your status before trying again.");
+      const data = await response.json() as { verification?: Verification; profileScope?: string; error?: string; message?: string };
+      if (!response.ok) {
+        if (data.error === "PROFILE_ACCOUNT_CHANGED") { setVerification(null); setProfileScope(""); }
+        throw new Error(data.message || "Your request could not be saved. Refresh your status and try again.");
+      }
+      if (!data.verification || !Object.hasOwn(STATUS_COPY, data.verification.status) || !/^[a-f0-9]{64}$/.test(data.profileScope ?? "")) throw new Error("We could not confirm your request. Refresh your status before trying again.");
+      if (data.profileScope !== profileScope) { setVerification(null); setProfileScope(""); throw new Error("Your signed-in account changed. Refresh its review status before continuing."); }
       setVerification(data.verification);
       setMessage("Your review request has been saved.");
     } catch (error) {

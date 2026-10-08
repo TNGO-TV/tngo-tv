@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import { load } from './helpers/studios-fixture.mjs';
 
+const scope = account => createHash('sha256').update(JSON.stringify(['tngo-private-community-profile-v1',account])).digest('hex');
 async function fixture() {
   const user = { accountUserId: 'clerk:user_Owner', email: 'owner@example.test' };
   let context = { user, canUseOwnerMembership: true };
@@ -26,7 +28,7 @@ async function fixture() {
     return name === 'list' ? listed : result;
   };
   const deps = {
-    ...requests, ...domain, ...bounded, getCustomerContext,
+    ...requests, ...domain, ...bounded, getCustomerContext, communityProfileScope: async account => scope(account),
     requireStudioOwner: async (...args) => { calls.push({ name: 'owner', args }); return studio.requireStudioOwner(...args); },
     getCommunityVerification: service('get'), requestCommunityVerification: service('request'),
     listCommunityVerificationRequests: service('list'), reviewCommunityVerification: service('review'),
@@ -34,7 +36,7 @@ async function fixture() {
   const member = await load('app/api/account/community-verification/route.ts', deps);
   const owner = await load('app/api/studio/community-verification/route.ts', deps);
   const request = (method, body, extra = {}) => new Request('https://tngo.tv/api/' + (method === 'POST' ? 'account' : 'studio') + '/community-verification', {
-    method, headers: { origin: 'https://tngo.tv', 'content-type': 'application/json', ...extra },
+    method, headers: { origin: 'https://tngo.tv', 'content-type': 'application/json', 'x-tngo-profile-scope': scope(user.accountUserId), ...extra },
     ...(method === 'GET' ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) }),
   });
   return { member, owner, request, calls, result, user, domain,
@@ -59,7 +61,7 @@ test('member API takes identity only from session, keeps participation closed an
   for (const response of [await f.member.GET(), await f.member.POST(f.request('POST', { version: 0 }))]) {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
-    assert.deepEqual(await response.json(), { verification: f.result, participationOpen: false });
+    assert.deepEqual(await response.json(), { verification: f.result, participationOpen: false, profileScope: scope(f.user.accountUserId) });
   }
   assert.deepEqual(f.calls, [{ name: 'get', args: [f.user.accountUserId] }, { name: 'request', args: [f.user.accountUserId, { version: 0 }] }]);
   f.failure(new f.domain.CommunityVerificationError('VERIFICATION_INVALID', 'Invalid request.', 400));
