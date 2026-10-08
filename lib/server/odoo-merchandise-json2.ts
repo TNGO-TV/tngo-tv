@@ -17,10 +17,10 @@ const FIELDS:Record<string,readonly string[]>={
  "product.pricelist":["id","company_id","currency_id","active"],
  "res.currency":["id","name"],
  "product.product":["id","company_id","website_id","website_published","active","sale_ok","write_date","free_qty"],
- "sale.order":["id","company_id","website_id","partner_id","partner_shipping_id","client_order_ref","state","currency_id","amount_untaxed","amount_tax","amount_total","order_line","write_date","invoice_ids","picking_ids","carrier_id","tngo_delivery_confirmation","tngo_merchandise_test_order"],
+ "sale.order":["id","company_id","website_id","partner_id","partner_shipping_id","partner_invoice_id","pricelist_id","transaction_ids","x_tngo_checkout_processing","client_order_ref","state","currency_id","amount_untaxed","amount_tax","amount_total","order_line","write_date","invoice_ids","picking_ids","carrier_id","tngo_delivery_confirmation","tngo_merchandise_test_order"],
  "sale.order.line":["id","order_id","product_id","product_uom_qty","price_unit","price_subtotal","price_tax","price_total","is_delivery"],
- "payment.provider":["id","company_id","active","code"],
- "payment.transaction":["id","company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","write_date"],
+ "payment.provider":["id","company_id","active","code","is_live","stripe_publishable_key"],
+ "payment.transaction":["id","company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","write_date","invoice_ids","payment_id","is_post_processed","is_live"],
  "account.move":["id","company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id","invoice_pdf_report_id","invoice_pdf_report_file","write_date"],
  "stock.picking":["id","company_id","partner_id","sale_id","state","picking_type_code"],
  "ir.attachment":["id","company_id","res_model","res_id","type","url","public","mimetype","file_size","checksum","write_date"],
@@ -62,7 +62,7 @@ function validateDomain(model:string,input:unknown){
   "sale.order":["client_order_ref company_id partner_id website_id"],
   "delivery.carrier":["active company_id website_id website_published"],
   "choose.delivery.carrier":["carrier_id company_id order_id partner_id"],
-  "payment.transaction":["company_id partner_id reference sale_order_ids","company_id partner_id sale_order_ids","company_id partner_id sale_order_ids state","company_id operation partner_id source_transaction_id state"],
+  "payment.transaction":["company_id partner_id reference sale_order_ids","company_id partner_id sale_order_ids","company_id partner_id sale_order_ids state","company_id operation partner_id source_transaction_id state","company_id operation source_transaction_id"],
  };
  if(!allowed[model]?.includes(keys))deny();
 }
@@ -141,6 +141,7 @@ async function validate(model:string,method:string,args:Row,online?:Readonly<Odo
   if(method==="read"){if(!ids(args.ids))deny();}
   else{if(args.limit!==(model==="ir.model.data"?2:101)||args.order!=="id asc")deny();validateDomain(model,args.domain);}
   if(model==="sale.order"&&(args.fields as string[]).some(field=>Object.hasOwn(ALIASES,field))&&!online)deny();
+  if(model==="sale.order"&&(args.fields as string[]).includes("x_tngo_checkout_processing")&&!processing&&!completion&&!refund)deny();
  }else if(method==="create"){
   if(!exact(args,"vals_list context")||!Array.isArray(args.vals_list)||args.vals_list.length!==1)deny();
   const value=(args.vals_list as unknown[])[0];
