@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SwitchAccountLink } from "../account/account-panel";
 import { useEffect, useState } from "react";
 import "./brand-access.css";
 
@@ -101,7 +102,7 @@ export default function BrandInvitationAcceptancePage() {
         {phase === "ready" && (
           <>
             <h1>Your official channel starts here.</h1>
-            <p>Accept with the exact ChatGPT email address invited by TNGO. Access is limited to the authorised channel and its private workspace.</p>
+            <p>Accept with the exact verified email address invited by TNGO. Access is limited to the authorised channel and its private workspace.</p>
             <div className="brandInviteBoundaries">
               <div><b>CHANNEL SCOPED</b><span>No access to other channels or TNGO editorial systems.</span></div>
               <div><b>OWNER CONTROLLED</b><span>No Site ownership or organization membership is transferred.</span></div>
@@ -127,9 +128,9 @@ export default function BrandInvitationAcceptancePage() {
             <h1>Access needs attention.</h1>
             <p>{message}</p>
             {needsAccountSwitch ? (
-              <a className="brandInviteAction" href="/signout-with-chatgpt?return_to=%2Fchannel-access">Switch ChatGPT account <b>→</b></a>
+              <SwitchAccountLink className="brandInviteAction" returnTo="/channel-access" />
             ) : needsSignIn ? (
-              <a className="brandInviteAction" href="/signin-with-chatgpt?return_to=%2Fchannel-access">Sign in with ChatGPT <b>→</b></a>
+              <a className="brandInviteAction" href="/sign-in?return_to=%2Fchannel-access">Sign in <b>→</b></a>
             ) : token ? (
               <button type="button" onClick={() => void acceptInvitation()}>Try again <b>→</b></button>
             ) : (

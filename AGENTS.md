@@ -27,6 +27,18 @@ secrets. See `docs/cloud-development.md` for environment and acceptance checks.
 
 ## Data and publication boundaries
 
+### Owner deployment requirement — 2 October 2026
+
+When the owner says deploy, include a current VPS backup, security checks,
+deployment verification and real acceptance of the affected customer journeys.
+Do not treat a successful hosting receipt as proof that the site is secured or
+ready. Record source and live-data backup scope, restore verification, release
+identity and unresolved defects separately. The owner explicitly requested VPS
+backup only; do not introduce an off-host destination requirement or expand
+backup storage scope without instruction. If a required production backup
+operation is blocked by approval review, finish authorized local work, remove
+staged temporary authority and state the exact remaining permission needed.
+
 - Production runs on Cloudflare; keep credentials in hosted secret settings,
   never in source, Git URLs, logs, task prompts, or browser storage.
 - Build checks use local simulated bindings, not the production database.
@@ -41,3 +53,14 @@ secrets. See `docs/cloud-development.md` for environment and acceptance checks.
   as a side effect of development-environment setup.
 - Release only the validated source to the existing Site through its supported
   hosting workflow and the user's applicable publication authorization.
+
+## Checkpoint handoffs
+
+The owner requires one bounded testing-readiness checkpoint per Codex task.
+Follow `docs/testing/CHECKPOINTS.md` and the latest `HANDOFF-CP*.md`.
+At each checkpoint, save evidence and a concise handoff, then end the task and
+continue in a new task. Do not carry the entire testing plan through one long task.
+
+## Three-owner assignment — owner instruction, 13 September 2026
+
+The owner has split TNGO into three implementation tasks and designated `01a09bd1-d0db-75d2-9653-94ce20b75be0` as Central Command. Read `/srv/ammosync/workspaces/ammosync-housekeeping-v51/docs/coordination/tngo-owners/OWNERSHIP.md` before work. It defines Public Experience, Academy & Accounts, and Studios & Operations ownership and supersedes the former single broad implementation mandate. Use only the workspace assigned to your owner. Preserve existing histories and completed work. Central Command integrates shared files/migrations and owns production publication; implementation owners prepare local commits, evidence and handovers. Keep existing private imports, test-only Stripe and provider boundaries.

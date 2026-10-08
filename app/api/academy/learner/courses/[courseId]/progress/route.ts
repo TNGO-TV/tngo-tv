@@ -117,7 +117,7 @@ export async function POST(request: Request, context: RouteContext) {
     const eventAuditId = `audit_academy_progress_${await sha256Hex(eventId)}`;
     const priorEvent = await loadEventAudit(db, eventAuditId);
     if (priorEvent) {
-      return replayedEventResponse(
+      return await replayedEventResponse(
         db,
         priorEvent,
         eventSha256,
@@ -239,7 +239,7 @@ export async function POST(request: Request, context: RouteContext) {
     ) {
       const racedEvent = await loadEventAudit(db, eventAuditId);
       if (racedEvent) {
-        return replayedEventResponse(
+        return await replayedEventResponse(
           db,
           racedEvent,
           eventSha256,

@@ -164,13 +164,18 @@ export async function PUT(request: Request, context: RouteContext) {
       );
     }
 
-    await db.batch([
+    const results = await db.batch([
       db
         .prepare(`
           INSERT INTO media_upload_parts
             (id, upload_id, part_number, etag, sha256, byte_size,
              uploaded_by, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+          WHERE EXISTS (
+            SELECT 1 FROM media_uploads
+            WHERE id = ? AND organization_id = ? AND status = 'uploading'
+              AND active_part_claim = ? AND active_part_number = ?
+          )
         `)
         .bind(
           `upload_part_${uploadId}_${partNumber}`,
@@ -182,6 +187,10 @@ export async function PUT(request: Request, context: RouteContext) {
           auth.actor,
           now,
           now,
+          uploadId,
+          auth.organizationId,
+          claim,
+          partNumber,
         ),
       db
         .prepare(`
@@ -193,10 +202,18 @@ export async function PUT(request: Request, context: RouteContext) {
               active_part_number = NULL, active_part_claim = NULL,
               active_part_claimed_at = NULL, failure_code = NULL,
               status = 'uploading', updated_at = ?, version = version + 1
-          WHERE id = ? AND active_part_claim = ?
+          WHERE id = ? AND organization_id = ? AND active_part_claim = ?
+            AND active_part_number = ? AND status = 'uploading'
         `)
-        .bind(uploadId, now, uploadId, claim),
+        .bind(uploadId, now, uploadId, auth.organizationId, claim, partNumber),
     ]);
+    if (Number(results[0]?.meta.changes ?? 0) !== 1 || Number(results[1]?.meta.changes ?? 0) !== 1) {
+      return apiError(
+        "UPLOAD_PART_BUSY",
+        "The part lease changed during transfer. Retry this part shortly.",
+        409,
+      );
+    }
 
     const totals = await db
       .prepare(`

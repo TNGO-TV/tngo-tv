@@ -1,5 +1,5 @@
 import { getD1 } from "../../../../../db";
-import { isPartnerSlot } from "../../../../../lib/domain/partner-messages";
+import { isPartnerSlot, normalizePartnerDestination } from "../../../../../lib/domain/partner-messages";
 import { apiError } from "../../../../../lib/server/request";
 
 type LivePartnerRow = {
@@ -14,7 +14,7 @@ type LivePartnerRow = {
   presentationTheme: "signal" | "field" | "studio";
   desktopAssetId: string | null;
   altText: string;
-  hasDestination: number;
+  destinationUrl: string | null;
 };
 
 export async function GET(request: Request) {
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
       pm.presentation_theme AS presentationTheme,
       pm.desktop_asset_id AS desktopAssetId,
       pm.alt_text AS altText,
-      CASE WHEN pm.destination_url IS NULL THEN 0 ELSE 1 END AS hasDestination
+      pm.destination_url AS destinationUrl
     FROM partner_messages pm
     LEFT JOIN media_assets ma
       ON ma.id = pm.desktop_asset_id
@@ -77,7 +77,8 @@ export async function GET(request: Request) {
       ? `/api/v1/partners/assets/${encodeURIComponent(row.desktopAssetId)}`
       : null,
     altText: row.altText,
-    clickUrl: row.hasDestination
+    clickUrl: normalizePartnerDestination(row.destinationUrl)?.destinationUrl ?? null,
+    trackingUrl: normalizePartnerDestination(row.destinationUrl)?.destinationUrl
       ? `/api/v1/partners/${encodeURIComponent(row.id)}/click?v=${encodeURIComponent(String(row.version))}&slot=${encodeURIComponent(row.slotKey)}`
       : null,
   }));

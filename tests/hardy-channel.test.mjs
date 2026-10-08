@@ -2,23 +2,17 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
-test("Hardy official channel contains required provenance and journeys", async () => {
-  const source = await readFile(new URL("../app/manufacturers/hardy-rifles/page.tsx", import.meta.url), "utf8");
-  const worker = await readFile(new URL("../dist/server/index.js", import.meta.url), "utf8");
-  assert.match(source, /Verified Brand/);
-  assert.match(source, /hardyChannel\.officialChannelDisclosure/);
-  assert.doesNotMatch(source, /Hardy Rifles’s official channel/);
-  assert.match(source, /Work this good[\s\S]*deserves a stage/);
+test("Hardy uses the standard verified brand page and preserves disclosures", async () => {
+  const wrapper = await readFile(new URL("../app/manufacturers/hardy-rifles/page.tsx", import.meta.url), "utf8");
+  const source = await readFile(new URL("../app/manufacturers/[slug]/page.tsx", import.meta.url), "utf8");
+  assert.match(wrapper, /OfficialBrandChannelPage/);
+  assert.doesNotMatch(wrapper, /hardyHero|<main|showHardyJourney/);
+  assert.match(source, /channel\.officialChannelDisclosure/);
+  assert.match(source, /channel\.relationshipDisclosure/);
   assert.match(source, /OfficialMediaLibrary/);
-  assert.match(source, /Meet the line up/);
-  assert.match(source, /How it’s made/);
-  assert.match(source, /Class Hardy/);
-  assert.match(source, /Contact Hardy/);
-  assert.match(source, /hardy-logo-white\.png/);
-  assert.doesNotMatch(source, /<video|autoPlay|autoplay/);
-  assert.doesNotMatch(source, /hardyMark"><strong>HARDY/);
-  assert.doesNotMatch(source, />Manufacturer Published</);
-  assert.match(worker, /hardy-rifles/);
+  assert.match(source, /BrandContactForm/);
+  assert.match(source, /id="hardy-films"/);
+  assert.match(source, /id="hardy-contact"/);
 });
 
 test("Hardy manifest is allowlisted, draft-only and permanently excludes strategy", async () => {

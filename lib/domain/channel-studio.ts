@@ -82,7 +82,7 @@ export const CHANNEL_ARTWORK_SPECS = [
   {
     slot: "channel_hero_mobile",
     title: "Mobile channel hero photograph",
-    description: "A portrait crop of the channel hero. Keep the lower area quiet for TNGO-rendered channel copy.",
+    description: "A portrait version of the channel photograph. Channel text is displayed separately; keep logos and text out of the image.",
     width: 1080,
     height: 1920,
     safeWidth: 864,

@@ -4,8 +4,11 @@ import {
   foreignKey,
   index,
   integer,
+  primaryKey,
   sqliteTable,
+  sqliteView,
   text,
+  unique,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
@@ -784,8 +787,11 @@ export const academyCourses = sqliteTable(
     outcomesJson: text("outcomes_json").notNull().default("[]"),
     audience: text("audience").notNull().default(""),
     prerequisites: text("prerequisites").notNull().default(""),
+    essentials: text("essentials").notNull().default(""),
+    recommendedTools: text("recommended_tools").notNull().default(""),
     level: text("level").notNull().default("all_levels"),
     accessModel: text("access_model").notNull().default("free"),
+    paywallEnabled: integer("paywall_enabled", { mode: "boolean" }).notNull().default(true),
     priceMinor: integer("price_minor").notNull().default(0),
     currency: text("currency").notNull().default("ZAR"),
     coverAssetId: text("cover_asset_id").references(() => mediaAssets.id, {
@@ -1496,6 +1502,71 @@ export const academyLessonProgress = sqliteTable(
   ],
 );
 
+export const academyLessonNotes = sqliteTable(
+  "academy_lesson_notes",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    enrollmentId: text("enrollment_id").notNull().references(() => academyEnrollments.id, { onDelete: "cascade" }),
+    lessonEpisodeId: text("lesson_episode_id").notNull().references(() => academyLessons.episodeId, { onDelete: "cascade" }),
+    noteText: text("note_text").notNull().default(""),
+    version: integer("version").notNull().default(1),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_lesson_notes_enrollment_lesson_unique").on(table.enrollmentId, table.lessonEpisodeId),
+    check("academy_lesson_notes_text_check", sql`length(${table.noteText}) <= 10000 AND instr(${table.noteText}, char(0)) = 0`),
+    check("academy_lesson_notes_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyLessonResume = sqliteTable(
+  "academy_lesson_resume",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    enrollmentId: text("enrollment_id").notNull().references(() => academyEnrollments.id, { onDelete: "cascade" }),
+    lessonEpisodeId: text("lesson_episode_id").notNull().references(() => academyLessons.episodeId, { onDelete: "cascade" }),
+    publishedRevisionId: text("published_revision_id").notNull().references(() => contentRevisions.id, { onDelete: "restrict" }),
+    mediaAssetId: text("media_asset_id").notNull().references(() => mediaAssets.id, { onDelete: "restrict" }),
+    providerAssetId: text("provider_asset_id").notNull(),
+    mediaRevision: text("media_revision").notNull(),
+    positionMs: integer("position_ms").notNull().default(0),
+    version: integer("version").notNull().default(1),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_lesson_resume_enrollment_media_unique").on(table.enrollmentId, table.lessonEpisodeId, table.mediaRevision),
+    uniqueIndex("academy_lesson_resume_enrollment_identity_unique").on(table.enrollmentId, table.lessonEpisodeId, table.publishedRevisionId, table.mediaAssetId, table.providerAssetId),
+    check("academy_lesson_resume_revision_check", sql`length(${table.mediaRevision}) = 64 AND ${table.mediaRevision} NOT GLOB '*[^0-9a-f]*'`),
+    check("academy_lesson_resume_position_check", sql`typeof(${table.positionMs}) = 'integer' AND ${table.positionMs} >= 0 AND ${table.positionMs} <= 9007199254740991`),
+    check("academy_lesson_resume_version_check", sql`typeof(${table.version}) = 'integer' AND ${table.version} >= 1 AND ${table.version} <= 9007199254740991`),
+  ],
+);
+
+export const academyOdooLinks = sqliteTable(
+  "academy_odoo_links",
+  {
+    courseId: text("course_id").primaryKey().references(() => academyCourses.programmeId, { onDelete: "restrict" }),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+    companyId: integer("company_id").notNull().default(1),
+    websiteId: integer("website_id").notNull().default(1),
+    odooCourseId: integer("odoo_course_id").notNull(),
+    snapshotSequence: integer("snapshot_sequence").notNull(),
+    snapshotUpdatedAt: text("snapshot_updated_at").notNull(),
+    createdBy: text("created_by").notNull(),
+    accountUserId: text("account_user_id").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_odoo_links_source_unique").on(table.companyId, table.websiteId, table.odooCourseId),
+    check("academy_odoo_links_scope_check", sql`${table.organizationId} = 'org_tngo' AND ${table.companyId} = 1 AND ${table.websiteId} = 1`),
+    check("academy_odoo_links_source_check", sql`typeof(${table.odooCourseId}) = 'integer' AND ${table.odooCourseId} BETWEEN 1 AND 9007199254740991`),
+    check("academy_odoo_links_sequence_check", sql`typeof(${table.snapshotSequence}) = 'integer' AND ${table.snapshotSequence} BETWEEN 1 AND 9007199254740991`),
+    check("academy_odoo_links_actor_check", sql`length(trim(${table.createdBy})) > 0 AND length(trim(${table.accountUserId})) > 0`),
+  ],
+);
+
 export const academyMarketingOpportunities = sqliteTable(
   "academy_marketing_opportunities",
   {
@@ -1877,6 +1948,7 @@ export const officialChannelMedia = sqliteTable(
       table.inclusionStatus,
       table.sortOrder,
     ),
+    index("official_media_public_release_page_idx").on(table.organizationId, table.inclusionStatus, table.releaseStatus, sql`${table.publicApprovedAt} DESC`, sql`${table.id} DESC`),
     index("official_channel_media_archive_asset_idx").on(table.archiveAssetId),
     uniqueIndex("official_channel_media_archive_asset_unique")
       .on(table.archiveAssetId)
@@ -2294,6 +2366,26 @@ export const mediaProcessingJobs = sqliteTable(
     index("media_processing_jobs_status_created_idx").on(table.status, table.createdAt),
   ],
 );
+
+export const mediaRecoveryChecks = sqliteTable("media_recovery_checks", {
+  jobId: text("job_id").primaryKey().references(() => mediaProcessingJobs.id, { onDelete: "cascade" }),
+  providerAssetId: text("provider_asset_id").notNull(),
+  providerAttempt: integer("provider_attempt").notNull(),
+  consecutiveFailures: integer("consecutive_failures").notNull().default(0),
+  outcome: text("outcome").notNull(),
+  errorCode: text("error_code"),
+  checkedAt: text("checked_at").notNull(),
+  nextCheckAt: text("next_check_at").notNull(),
+});
+
+export const mediaRecoveryRuns = sqliteTable("media_recovery_runs", {
+  organizationId: text("organization_id").primaryKey().references(() => organizations.id, { onDelete: "cascade" }),
+  leaseToken: text("lease_token"),
+  leaseUntil: text("lease_until").notNull(),
+  startedAt: text("started_at").notNull(),
+  completedAt: text("completed_at"),
+  resultJson: text("result_json"),
+});
 
 export const mediaBindings = sqliteTable(
   "media_bindings",
@@ -2913,6 +3005,81 @@ export const auditEvents = sqliteTable(
   ],
 );
 
+export const tngoEnquiryRouting = sqliteTable(
+  "tngo_enquiry_routing",
+  {
+    organizationId: text("organization_id").notNull().references(() => organizations.id),
+    enquiryId: text("enquiry_id").notNull().references(() => brandEnquiries.id),
+    enquiryVersion: integer("enquiry_version").notNull(),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    destination: text("destination").notNull(),
+    routeId: text("route_id").notNull(),
+    consentConfirmed: integer("consent_confirmed", { mode: "boolean" }).notNull(),
+    recordedAt: text("recorded_at").notNull(),
+    sourceRequestSha256: text("source_request_sha256").notNull(),
+    auditEventId: text("audit_event_id").notNull().references(() => auditEvents.id),
+  },
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.enquiryId, table.enquiryVersion] }),
+    uniqueIndex("tngo_enquiry_routing_audit_unique").on(table.auditEventId),
+    check("tngo_enquiry_routing_org_check", sql`${table.organizationId} = 'org_tngo'`),
+    check("tngo_enquiry_routing_version_check", sql`typeof(${table.enquiryVersion}) = 'integer' AND ${table.enquiryVersion} > 0`),
+    check("tngo_enquiry_routing_schema_check", sql`${table.schemaVersion} = 1`),
+    check("tngo_enquiry_routing_destination_check", sql`${table.destination} = 'tngo'`),
+    check("tngo_enquiry_routing_route_check", sql`length(${table.routeId}) BETWEEN 1 AND 128`),
+    check("tngo_enquiry_routing_consent_check", sql`${table.consentConfirmed} = 1`),
+    check("tngo_enquiry_routing_hash_check", sql`length(${table.sourceRequestSha256}) = 64 AND ${table.sourceRequestSha256} NOT GLOB '*[^0-9a-f]*'`),
+  ],
+);
+
+export const newsletterPreferences = sqliteTable(
+  "newsletter_preferences",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    externalId: text("external_id").notNull(),
+    status: text("status").notNull(),
+    version: integer("version").notNull().default(1),
+    source: text("source").notNull(),
+    consentTextVersion: text("consent_text_version").notNull(),
+    requestSha256: text("request_sha256").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("newsletter_preferences_org_email_unique").on(table.organizationId, table.email),
+    uniqueIndex("newsletter_preferences_external_id_unique").on(table.externalId),
+    index("newsletter_preferences_status_updated_idx").on(table.organizationId, table.status, table.updatedAt),
+    check("newsletter_preferences_org_check", sql`${table.organizationId} = 'org_tngo'`),
+    check("newsletter_preferences_status_check", sql`${table.status} IN ('subscribed','unsubscribed')`),
+    check("newsletter_preferences_version_check", sql`typeof(${table.version}) = 'integer' AND ${table.version} > 0`),
+    check("newsletter_preferences_hash_check", sql`length(${table.requestSha256}) = 64 AND ${table.requestSha256} NOT GLOB '*[^0-9a-f]*'`),
+  ],
+);
+
+export const newsletterPreferenceReceipts = sqliteTable(
+  "newsletter_preference_receipts",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    accountUserId: text("account_user_id").notNull(),
+    requestKeySha256: text("request_key_sha256").notNull(),
+    requestSha256: text("request_sha256").notNull(),
+    preferenceId: text("preference_id").notNull().references(() => newsletterPreferences.id, { onDelete: "restrict" }),
+    resultJson: text("result_json").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("newsletter_preference_receipts_principal_key_unique").on(table.organizationId, table.accountUserId, table.requestKeySha256),
+    check("newsletter_preference_receipts_org_check", sql`${table.organizationId} = 'org_tngo'`),
+    check("newsletter_preference_receipts_account_check", sql`length(${table.accountUserId}) BETWEEN 1 AND 200`),
+    check("newsletter_preference_receipts_key_check", sql`length(${table.requestKeySha256}) = 64 AND ${table.requestKeySha256} NOT GLOB '*[^0-9a-f]*'`),
+    check("newsletter_preference_receipts_payload_check", sql`length(${table.requestSha256}) = 64 AND ${table.requestSha256} NOT GLOB '*[^0-9a-f]*'`),
+    check("newsletter_preference_receipts_result_check", sql`json_valid(${table.resultJson})`),
+  ],
+);
+
 export const providerWebhookReceipts = sqliteTable(
   "provider_webhook_receipts",
   {
@@ -3418,3 +3585,374 @@ export const broadcastOperationClaims = sqliteTable(
   },
   (table) => [uniqueIndex("broadcast_operation_retry_unique").on(table.organizationId, table.createdBy, table.idempotencyKey), check("broadcast_operation_version_check", sql`${table.expectedEventVersion} > 0`) ],
 );
+
+export const academyMediaUploads = sqliteTable("academy_media_uploads", {
+  id: text("id").primaryKey(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  courseId: text("course_id").notNull().references(() => academyCourses.programmeId),
+  lessonId: text("lesson_id").references(() => academyLessons.episodeId),
+  purpose: text("purpose").notNull(),
+  assetId: text("asset_id").notNull().references(() => mediaAssets.id),
+  accountUserId: text("account_user_id").notNull(),
+  createdBy: text("created_by").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+  filename: text("filename").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  mimeType: text("mime_type").notNull(),
+  rightsOwner: text("rights_owner").notNull(),
+  musicRights: text("music_rights").notNull(),
+  providerAssetId: text("provider_asset_id"),
+  uploadUrl: text("upload_url"),
+  expiresAt: text("expires_at").notNull(),
+  status: text("status").notNull().default("provisioning"),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: text("reviewed_at"),
+  reviewNotes: text("review_notes"),
+  version: integer("version").notNull().default(1),
+  createdAt: createdAt(), updatedAt: updatedAt(),
+}, (table) => [
+  uniqueIndex("academy_media_creator_request_unique").on(table.organizationId, table.accountUserId, table.idempotencyKey),
+  uniqueIndex("academy_media_asset_unique").on(table.assetId),
+  index("academy_media_course_status_idx").on(table.courseId, table.status),
+  check("academy_media_target_check", sql`(${table.purpose} = 'trailer' AND ${table.lessonId} IS NULL) OR (${table.purpose} = 'lesson' AND ${table.lessonId} IS NOT NULL)`),
+  check("academy_media_status_check", sql`${table.status} IN ('provisioning','uploading','quarantined','approved','rejected','failed')`),
+  check("academy_media_music_check", sql`${table.musicRights} IN ('none','owned','licensed')`),
+  check("academy_media_review_check", sql`${table.status} NOT IN ('approved','rejected') OR (${table.reviewedBy} IS NOT NULL AND ${table.reviewedAt} IS NOT NULL AND length(trim(${table.reviewNotes})) > 0)`),
+]);
+
+export const academyCourseCovers = sqliteTable("academy_course_covers", {
+  assetId: text("asset_id").primaryKey().references(() => mediaAssets.id),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  courseId: text("course_id").notNull().references(() => academyCourses.programmeId),
+  altText: text("alt_text").notNull(),
+  rightsOwner: text("rights_owner").notNull(),
+  accountUserId: text("account_user_id").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const academyMediaScreenings = sqliteTable("academy_media_screenings", {
+  uploadId: text("upload_id").primaryKey().references(() => academyMediaUploads.id),
+  assetId: text("asset_id").notNull().references(() => mediaAssets.id),
+  providerAssetId: text("provider_asset_id").notNull(),
+  mediaVersion: integer("media_version").notNull(),
+  status: text("status").notNull().default("pending"),
+  provider: text("provider").notNull().default("cloudflare_stream_identity"),
+  jobId: text("job_id"),
+  attempts: integer("attempts").notNull().default(0),
+  nextAttemptAt: text("next_attempt_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  leaseUntil: text("lease_until"),
+  findingsJson: text("findings_json").notNull().default("[]"),
+  lastError: text("last_error"),
+  decision: text("decision"),
+  decidedBy: text("decided_by"),
+  decisionNotes: text("decision_notes"),
+  decidedAt: text("decided_at"),
+  revision: integer("revision").notNull().default(1),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  check("academy_screening_status_check", sql`${table.status} IN ('pending','running','retry_wait','manual_required','blocked','failed')`),
+  check("academy_screening_attempts_check", sql`${table.attempts} BETWEEN 0 AND 3`),
+  check("academy_screening_findings_check", sql`json_valid(${table.findingsJson})`),
+  check("academy_screening_decision_check", sql`${table.decision} IS NULL OR (${table.decision} IN ('approve','reject') AND ${table.decidedBy} IS NOT NULL AND ${table.decidedAt} IS NOT NULL AND length(trim(${table.decisionNotes})) >= 10)`),
+]);
+export const academyUploadLimits = sqliteTable("academy_upload_limits", {
+  key: text("key").primaryKey(),
+  hits: integer("hits").notNull(),
+  resetAt: integer("reset_at").notNull(),
+});
+
+export const academyBanners = sqliteTable("academy_banners", {
+ slot:text("slot").primaryKey(),
+ organizationId:text("organization_id").notNull().references(()=>organizations.id),
+ assetId:text("asset_id").notNull().references(()=>mediaAssets.id),
+ headline:text("headline").notNull(),altText:text("alt_text").notNull(),
+ destination:text("destination").notNull().default(""),rightsOwner:text("rights_owner").notNull(),
+ status:text("status").notNull().default("draft"),version:integer("version").notNull().default(1),
+ updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+},table=>[check("academy_banner_status",sql`${table.status} IN ('draft','active','paused')`),check("academy_banner_version",sql`${table.version}>0`)]);
+
+export const homepageDocuments = sqliteTable("homepage_documents", {
+ organizationId:text("organization_id").primaryKey().references(()=>organizations.id),
+ draftJson:text("draft_json").notNull(),publishedJson:text("published_json"),
+ version:integer("version").notNull().default(1),publishedVersion:integer("published_version"),
+ updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
+ publishedBy:text("published_by"),publishedAt:text("published_at"),
+},t=>[check("homepage_draft_json",sql`json_valid(${t.draftJson})`),check("homepage_published_json",sql`${t.publishedJson} IS NULL OR json_valid(${t.publishedJson})`),check("homepage_version",sql`${t.version}>0`)]);
+
+// Central policy persistence. No release, template or active requirement is seeded.
+export const policyReleases = sqliteTable("policy_releases", {
+  id: text("id").primaryKey(),
+  documents: text("documents").notNull(), // immutable exact Markdown + SHA-256 tuples
+  publishedAt: text("published_at"),
+}, t => [check("policy_release_json", sql`json_valid(${t.documents})`)]);
+export const policyTemplates = sqliteTable("policy_templates", {
+  version: text("version").primaryKey(),
+  purpose: text("purpose").notNull(),
+  content: text("content").notNull(), // immutable wording and required document actions
+}, t => [check("policy_template_json", sql`json_valid(${t.content})`)]);
+export const policyRequirements = sqliteTable("policy_requirements", {
+  purpose: text("purpose").primaryKey(),
+  generation: integer("generation").notNull(),
+  releaseId: text("release_id").references(() => policyReleases.id),
+  templateVersion: text("template_version").references(() => policyTemplates.version),
+});
+export const policyPresentations = sqliteTable("policy_presentations", {
+  id: text("id").primaryKey(),
+  actor: text("actor").notNull(),
+  purpose: text("purpose").notNull(),
+  scope: text("scope").notNull(),
+  generation: integer("generation").notNull(),
+  releaseId: text("release_id").notNull().references(() => policyReleases.id),
+  templateVersion: text("template_version").notNull().references(() => policyTemplates.version),
+  snapshot: text("snapshot").notNull(),
+  expiresAt: text("expires_at").notNull(),
+}, t => [index("policy_presentations_actor_expiry").on(t.actor, t.expiresAt)]);
+export const policyReceiptBatches = sqliteTable("policy_receipt_batches", {
+  id: text("id").primaryKey(),
+  presentationId: text("presentation_id").notNull().references(() => policyPresentations.id),
+  actor: text("actor").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestDigest: text("request_digest").notNull(),
+  response: text("response").notNull(),
+  recordedAt: text("recorded_at").notNull(),
+}, t => [uniqueIndex("policy_batch_actor_key").on(t.actor, t.idempotencyKey), uniqueIndex("policy_batch_presentation").on(t.presentationId)]);
+export const policyDocumentReceipts = sqliteTable("policy_document_receipts", {
+  id: text("id").primaryKey(),
+  batchId: text("batch_id").notNull().references(() => policyReceiptBatches.id),
+  documentKey: text("document_key").notNull(),
+  version: text("version").notNull(),
+  sha256: text("sha256").notNull(),
+  action: text("action").notNull(),
+  recordedAt: text("recorded_at").notNull(),
+}, t => [uniqueIndex("policy_receipt_batch_document").on(t.batchId, t.documentKey)]);
+
+export const channelPublicProfiles = sqliteTable("channel_public_profiles", {
+ channelId: text("channel_id").primaryKey().references(() => channels.id, { onDelete: "restrict" }),
+ organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+ draftJson: text("draft_json").notNull(),
+ publishedJson: text("published_json"),
+ status: text("status").notNull().default("draft"),
+ version: integer("version").notNull().default(1),
+ publicationToken: text("publication_token"),
+ updatedBy: text("updated_by").notNull(),
+ publishedBy: text("published_by"),
+ publishedAt: text("published_at"),
+ createdAt: text("created_at").notNull(),
+ updatedAt: text("updated_at").notNull(),
+}, table => [
+ check("channel_public_profiles_draft_json_check", sql`json_valid(${table.draftJson})`),
+ check("channel_public_profiles_published_json_check", sql`${table.publishedJson} IS NULL OR json_valid(${table.publishedJson})`),
+ check("channel_public_profiles_status_check", sql`${table.status} IN ('draft','published','withdrawn')`),
+ check("channel_public_profiles_version_check", sql`${table.version} >= 1`),
+ check("channel_public_profiles_publication_check", sql`${table.status} <> 'published' OR (${table.publishedJson} IS NOT NULL AND ${table.publishedBy} IS NOT NULL AND ${table.publishedAt} IS NOT NULL AND ${table.publicationToken} IS NOT NULL)`),
+]);
+
+
+export const officialChannelVideoDetails = sqliteTable("official_channel_video_details", {
+  mediaId: text("media_id").primaryKey().references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  channelId: text("channel_id").notNull().references(() => channels.id),
+  category: text("category", { enum: ["instructional", "product", "brand_story", "general"] }).notNull(),
+  showOnChannel: integer("show_on_channel", { mode: "boolean" }).notNull().default(false),
+  selectedAt: text("selected_at"),
+  videoFormat: text("video_format", { enum: ["standard", "short_form"] }).notNull().default("standard"),
+  version: integer("version").notNull().default(1),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  index("channel_video_format_idx").on(table.videoFormat, table.mediaId),
+  index("official_channel_video_details_channel_idx").on(table.organizationId, table.channelId),
+  check("official_channel_video_details_format_check", sql`${table.videoFormat} IN ('standard','short_form')`),
+  check("official_channel_video_details_category_check", sql`${table.category} IN ('instructional','product','brand_story','general')`),
+  check("official_channel_video_details_selected_check", sql`${table.showOnChannel} IN (0,1)`),
+  check("official_channel_video_details_version_check", sql`${table.version} >= 1`),
+  check("official_channel_video_details_selected_at_check", sql`(${table.showOnChannel}=0 AND ${table.selectedAt} IS NULL) OR (${table.showOnChannel}=1 AND ${table.selectedAt} IS NOT NULL)`),
+]);
+
+export const communityMemberProfiles = sqliteTable("community_member_profiles", {
+  accountUserId: text("account_user_id").primaryKey().notNull(),
+  displayName: text("display_name").notNull(),
+  bio: text("bio").notNull().default(""),
+  interestsJson: text("interests_json").notNull().default("[]"),
+  version: integer("version").notNull().default(1),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  check("community_member_account_check", sql`length(trim(${table.accountUserId})) > 0`),
+  check("community_member_name_check", sql`length(trim(${table.displayName})) BETWEEN 2 AND 50`),
+  check("community_member_bio_check", sql`length(${table.bio}) <= 300`),
+  check("community_member_interests_check", sql`json_valid(${table.interestsJson}) AND json_type(${table.interestsJson})='array' AND json_array_length(${table.interestsJson})<=5`),
+  check("community_member_version_check", sql`${table.version} >= 1`),
+]);
+
+export const communityVerifications = sqliteTable("community_verifications", {
+  accountUserId: text("account_user_id").primaryKey().notNull().references(() => communityMemberProfiles.accountUserId),
+  status: text("status", { enum: ["pending", "approved", "rejected", "revoked"] }).notNull(),
+  version: integer("version").notNull(),
+  requestedAt: text("requested_at").notNull(),
+  reviewedAt: text("reviewed_at"),
+  reviewerAccountId: text("reviewer_account_id"),
+  method: text("method"),
+  evidenceReference: text("evidence_reference"),
+  expiresAt: text("expires_at"),
+}, table => [
+  index("community_verifications_status").on(table.status, table.requestedAt, table.accountUserId),
+  check("community_verification_status_check", sql`${table.status} IN ('pending','approved','rejected','revoked')`),
+  check("community_verification_version_check", sql`${table.version} >= 1`),
+  check("community_verification_self_review_check", sql`${table.reviewerAccountId} IS NULL OR ${table.reviewerAccountId} <> ${table.accountUserId}`),
+  check("community_verification_approval_check", sql`${table.status} <> 'approved' OR (${table.reviewedAt} IS NOT NULL AND ${table.reviewerAccountId} IS NOT NULL AND ${table.method}='assisted_identity_review' AND ${table.evidenceReference} IS NOT NULL AND ${table.expiresAt} IS NOT NULL)`),
+  check("community_verification_pending_check", sql`${table.status} <> 'pending' OR (${table.reviewedAt} IS NULL AND ${table.reviewerAccountId} IS NULL AND ${table.method} IS NULL AND ${table.evidenceReference} IS NULL AND ${table.expiresAt} IS NULL)`),
+]);
+export const communityVerificationAudit = sqliteTable("community_verification_audit", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  accountUserId: text("account_user_id").notNull(),
+  version: integer("version").notNull(),
+  previousStatus: text("previous_status"),
+  status: text("status").notNull(),
+  actorAccountId: text("actor_account_id").notNull(),
+  occurredAt: text("occurred_at").notNull(),
+  method: text("method"),
+  evidenceReference: text("evidence_reference"),
+  expiresAt: text("expires_at"),
+}, table => [uniqueIndex("community_verification_audit_account_version").on(table.accountUserId, table.version)]);
+
+export const mediaAssetVideoMetadata = sqliteTable("media_asset_video_metadata", {
+  assetId: text("asset_id").primaryKey().notNull().references(() => mediaAssets.id),
+  organizationId: text("organization_id").notNull(),
+  providerAssetId: text("provider_asset_id").notNull(),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  durationMs: integer("duration_ms").notNull(),
+  verifiedAt: text("verified_at").notNull(),
+}, table => [
+  check("media_video_width_check", sql`${table.width} > 0`),
+  check("media_video_height_check", sql`${table.height} > 0`),
+  check("media_video_duration_check", sql`${table.durationMs} > 0`),
+]);
+
+
+// Migrations 0045/0046 own the immutable-history and authorization triggers.
+// These declarations mirror their persisted tables; no public release is implicit.
+export const channelArtworkApprovedVersions = sqliteTable("channel_artwork_approved_versions", {
+  id: text("id").notNull().references(() => channelArtworkAssets.id, { onDelete: "restrict" }),
+  version: integer("version").notNull(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  slot: text("slot").notNull(),
+  assetId: text("asset_id").notNull().references(() => mediaAssets.id, { onDelete: "restrict" }),
+  altText: text("alt_text").notNull(),
+  status: text("status", { enum: ["approved"] }).notNull().default("approved"),
+  reviewedBy: text("reviewed_by").notNull(),
+  reviewedAt: text("reviewed_at").notNull(),
+}, table => [
+  primaryKey({ columns: [table.id, table.version] }),
+  index("channel_artwork_approved_versions_channel_idx").on(table.organizationId, table.channelId, table.slot),
+  index("channel_artwork_approved_versions_asset_idx").on(table.assetId),
+  check("channel_artwork_approved_versions_version_check", sql`${table.version} >= 1`),
+  check("channel_artwork_approved_versions_status_check", sql`${table.status} = 'approved'`),
+]);
+
+export const channelArtworkRevocations = sqliteTable("channel_artwork_revocations", {
+  artworkId: text("artwork_id").notNull(),
+  artworkVersion: integer("artwork_version").notNull(),
+  revokedBy: text("revoked_by").notNull(),
+  revokedAt: text("revoked_at").notNull(),
+}, table => [
+  primaryKey({ columns: [table.artworkId, table.artworkVersion] }),
+  foreignKey({
+    columns: [table.artworkId, table.artworkVersion],
+    foreignColumns: [channelArtworkApprovedVersions.id, channelArtworkApprovedVersions.version],
+  }).onDelete("restrict"),
+]);
+
+// Managed by 0045: SELECT a.* FROM channel_artwork_approved_versions a WHERE
+// NOT EXISTS a matching (artwork_id, artwork_version) in channel_artwork_revocations.
+// Serving still requires the exact published snapshot and ready original media bytes.
+export const channelArtworkPublicVersions = sqliteView("channel_artwork_public_versions", {
+  id: text("id").notNull(),
+  version: integer("version").notNull(),
+  organizationId: text("organization_id").notNull(),
+  channelId: text("channel_id").notNull(),
+  slot: text("slot").notNull(),
+  assetId: text("asset_id").notNull(),
+  altText: text("alt_text").notNull(),
+  status: text("status", { enum: ["approved"] }).notNull(),
+  reviewedBy: text("reviewed_by").notNull(),
+  reviewedAt: text("reviewed_at").notNull(),
+}).existing();
+
+export const creatorSubmissions = sqliteTable("creator_submissions", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  mediaId: text("media_id").notNull().references(() => officialChannelMedia.id, { onDelete: "restrict" }),
+  status: text("status", { enum: ["draft", "submitted", "changes_requested", "approved"] }).notNull().default("draft"),
+  version: integer("version").notNull().default(1),
+  draftRevision: integer("draft_revision").notNull().default(1),
+  submittedRevision: integer("submitted_revision"),
+  submittedMediaFingerprint: text("submitted_media_fingerprint"),
+  submittedAt: text("submitted_at"),
+  reviewedAt: text("reviewed_at"),
+  reviewNote: text("review_note").notNull().default(""),
+  createdBy: text("created_by").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  mutationId: text("mutation_id").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  unique("creator_submissions_org_channel_media_unique").on(table.organizationId, table.channelId, table.mediaId),
+  index("creator_submissions_channel_queue_idx").on(table.organizationId, table.channelId, sql`${table.updatedAt} DESC`, table.id),
+  check("creator_submissions_status_check", sql`${table.status} IN ('draft','submitted','changes_requested','approved')`),
+  check("creator_submissions_version_check", sql`${table.version} > 0`),
+  check("creator_submissions_draft_revision_check", sql`${table.draftRevision} > 0`),
+  check("creator_submissions_submitted_revision_check", sql`${table.submittedRevision} IS NULL OR ${table.submittedRevision} BETWEEN 1 AND ${table.draftRevision}`),
+  check("creator_submissions_submission_check", sql`${table.status} = 'draft' OR (${table.submittedRevision} IS NOT NULL AND ${table.submittedAt} IS NOT NULL AND ${table.submittedMediaFingerprint} IS NOT NULL)`),
+  check("creator_submissions_reviewed_revision_check", sql`${table.status} NOT IN ('submitted','approved') OR ${table.draftRevision} = ${table.submittedRevision}`),
+]);
+
+export const creatorSubmissionRevisions = sqliteTable("creator_submission_revisions", {
+  submissionId: text("submission_id").notNull().references(() => creatorSubmissions.id, { onDelete: "restrict" }),
+  revision: integer("revision").notNull(),
+  title: text("title").notNull(),
+  synopsis: text("synopsis").notNull(),
+  revisionNotes: text("revision_notes").notNull(),
+  captionStatus: text("caption_status", { enum: ["missing", "provided", "not_required"] }).notNull(),
+  captionText: text("caption_text").notNull(),
+  captionReason: text("caption_reason").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: text("created_at").notNull(),
+}, table => [
+  primaryKey({ columns: [table.submissionId, table.revision] }),
+  check("creator_submission_revisions_revision_check", sql`${table.revision} > 0`),
+  check("creator_submission_revisions_title_check", sql`length(trim(${table.title})) BETWEEN 1 AND 200`),
+  check("creator_submission_revisions_synopsis_check", sql`length(${table.synopsis}) <= 4000`),
+  check("creator_submission_revisions_notes_check", sql`length(${table.revisionNotes}) <= 2000`),
+  check("creator_submission_revisions_caption_status_check", sql`${table.captionStatus} IN ('missing','provided','not_required')`),
+  check("creator_submission_revisions_caption_bytes_check", sql`length(CAST(${table.captionText} AS BLOB)) <= 49152`),
+  check("creator_submission_revisions_caption_reason_check", sql`length(${table.captionReason}) <= 1000`),
+  check("creator_submission_revisions_hash_check", sql`length(${table.contentSha256}) = 64`),
+  check("creator_submission_revisions_captions_check", sql`(${table.captionStatus} = 'provided' AND length(${table.captionText}) > 0 AND ${table.captionReason} = '') OR
+    (${table.captionStatus} = 'not_required' AND length(trim(${table.captionReason})) > 0 AND ${table.captionText} = '') OR
+    (${table.captionStatus} = 'missing' AND ${table.captionText} = '' AND ${table.captionReason} = '')`),
+]);
+
+export const creatorSubmissionEvents = sqliteTable("creator_submission_events", {
+  id: text("id").primaryKey().notNull(),
+  submissionId: text("submission_id").notNull(),
+  revision: integer("revision").notNull(),
+  action: text("action", { enum: ["submitted", "changes_requested", "approved"] }).notNull(),
+  actorEmail: text("actor_email").notNull(),
+  reviewNote: text("review_note").notNull().default(""),
+  mediaFingerprint: text("media_fingerprint").notNull(),
+  createdAt: text("created_at").notNull(),
+}, table => [
+  foreignKey({
+    columns: [table.submissionId, table.revision],
+    foreignColumns: [creatorSubmissionRevisions.submissionId, creatorSubmissionRevisions.revision],
+  }).onDelete("restrict"),
+  check("creator_submission_events_action_check", sql`${table.action} IN ('submitted','changes_requested','approved')`),
+]);

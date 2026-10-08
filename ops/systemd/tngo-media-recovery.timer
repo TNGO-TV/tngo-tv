@@ -1,0 +1,11 @@
+[Unit]
+Description=Check TNGO media processing every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=15s
+Unit=tngo-media-recovery.service
+
+[Install]
+WantedBy=timers.target

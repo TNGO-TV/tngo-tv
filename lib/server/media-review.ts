@@ -1,15 +1,12 @@
 import { getD1 } from "../../db";
-import {
-  foundingBrandMediaReviewBySlug,
-  foundingBrandMediaReviewChannels,
-  isAllowedFoundingBrandArtwork,
-} from "../domain/founding-brand-media-review";
+import { getMediaReviewChannels, type MediaReviewChannel } from "./media-review-channels";
 
 type MediaReviewRow = Record<string, unknown>;
 
 export type MediaReviewItem = ReturnType<typeof mediaReviewItemFromRow>;
 
 export async function loadMediaReviewPayload(organizationId: string, mediaId?: string) {
+  const channels = await getMediaReviewChannels();
   const result = await getD1()
     .prepare(`
       WITH latest_editorial AS (
@@ -117,7 +114,7 @@ export async function loadMediaReviewPayload(organizationId: string, mediaId?: s
           LIMIT 1
         )
       WHERE ocm.organization_id = ?
-        AND channel.slug IN ('pof-usa', 'hardy-rifles', 'archon-firearms', 'grayboe-rifle-stocks')
+        AND channel.slug IN (${channels.map(() => "?").join(", ")})
         AND channel.channel_type = 'manufacturer'
         AND channel.verification_status = 'verified'
         AND channel.publishing_status = 'active'
@@ -129,15 +126,15 @@ export async function loadMediaReviewPayload(organizationId: string, mediaId?: s
       ORDER BY channel.name ASC, COALESCE(editorial.display_order, ocm.sort_order) ASC, ocm.title ASC
       LIMIT 250
     `)
-    .bind(organizationId, mediaId ?? null, mediaId ?? null)
+    .bind(organizationId, ...channels.map(channel => channel.slug), mediaId ?? null, mediaId ?? null)
     .all<MediaReviewRow>();
 
   const items = result.results
-    .map(mediaReviewItemFromRow)
+    .map(row => mediaReviewItemFromRow(row, channels))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return {
-    channels: foundingBrandMediaReviewChannels.map((channel) => ({
+    channels: channels.map((channel) => ({
       id: channel.id,
       slug: channel.slug,
       name: channel.name,
@@ -164,16 +161,17 @@ export async function loadMediaReviewPayload(organizationId: string, mediaId?: s
   };
 }
 
-function mediaReviewItemFromRow(row: MediaReviewRow) {
+function mediaReviewItemFromRow(row: MediaReviewRow, channels: MediaReviewChannel[]) {
   const slug = String(row.channelSlug ?? "");
-  const channel = foundingBrandMediaReviewBySlug(slug);
+  const channel = channels.find(channel => channel.slug === slug);
   if (!channel) return null;
   const editorialVersion = integer(row.editorialVersion, 0);
   const presentationArtwork = String(row.presentationArtworkPath ?? "");
   const editorialArtwork = String(row.editorialArtworkPath ?? "");
-  const cardArtworkPath = isAllowedFoundingBrandArtwork(slug, editorialArtwork)
+  const allowedArtwork = (path: string) => channel.artworkOptions.some(option => option.path === path);
+  const cardArtworkPath = allowedArtwork(editorialArtwork)
     ? editorialArtwork
-    : isAllowedFoundingBrandArtwork(slug, presentationArtwork)
+    : allowedArtwork(presentationArtwork)
       ? presentationArtwork
       : channel.artworkOptions[0].path;
   const latestStatus = row.editorialStatus === "approved" || row.editorialStatus === "draft"

@@ -92,6 +92,14 @@ export default function PartnerMessagesStudio() {
     setMessages(payload.messages);
   }, []);
 
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try { await loadMessages(); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Partner messages could not be loaded."); }
+    finally { setLoading(false); }
+  }, [loadMessages]);
+
   useEffect(() => {
     // Data arrives asynchronously after the page is mounted.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -220,7 +228,6 @@ export default function PartnerMessagesStudio() {
         const problem = payload as unknown as { message?: string };
         throw new Error(problem.message ?? "The partner message could not be saved.");
       }
-      await loadMessages();
       setForm((current) => ({
         ...current,
         desktopAssetId: desktopAssetId ?? "",
@@ -230,6 +237,8 @@ export default function PartnerMessagesStudio() {
       if (!editingId && payload.message?.id) setEditingId(payload.message.id);
       setFile(null);
       setNotice("Partner message saved. Its lifecycle, placement and artwork are now controlled here.");
+      try { await loadMessages(); }
+      catch { setError("Your change was saved, but the list could not refresh. Use Refresh messages to reload it."); }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The partner message could not be saved.");
     } finally {
@@ -322,7 +331,7 @@ export default function PartnerMessagesStudio() {
       <div className="partnerStudioMain">
         <header className="partnerStudioHeader">
           <div><p>OPERATIONS ROOM · NATIVE PLACEMENTS</p><h1>Partner messages</h1></div>
-          <div><Link href="/">View homepage</Link><button type="button" onClick={startNew}>New message</button></div>
+          <div><Link href="/">View homepage</Link><button type="button" disabled={loading || working} onClick={() => void refresh()}>Refresh messages</button><button type="button" disabled={working} onClick={startNew}>New message</button></div>
         </header>
 
         {error && <div className="partnerStudioAlert error" role="alert">{error}</div>}

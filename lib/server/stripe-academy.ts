@@ -263,10 +263,10 @@ export async function createStripeTestCheckoutSession(
   }
 
   const successUrl =
-    `https://tngotv.com/academy/checkout/${encodeURIComponent(orderId)}` +
+    `https://tngo.tv/academy/checkout/${encodeURIComponent(orderId)}` +
     "?session_id={CHECKOUT_SESSION_ID}";
   const cancelUrl =
-    `https://tngotv.com/academy/courses/${encodeURIComponent(courseSlug)}`;
+    `https://tngo.tv/academy/courses/${encodeURIComponent(courseSlug)}`;
   const body = new URLSearchParams({
     mode: "payment",
     success_url: successUrl,

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "siteId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
+  "origin": "https://tngotv.com",
+  "recovery": {
+    "timer": "tngo-media-recovery.timer",
+    "healthTimer": "tngo-media-recovery-health.timer",
+    "intervalSeconds": 300,
+    "healthTimeoutSeconds": 30,
+    "credentialSetting": "TNGO_MEDIA_RECOVERY_TOKEN",
+    "healthExitCodes": {
+      "0": "healthy",
+      "1": "unavailable or invalid",
+      "2": "stale, stalled, failed or owner attention"
+    }
+  },
+  "backup": {
+    "verifiedReceipt": "tngo-fresh-backup-release-20260914/HANDOFF.md",
+    "sourceCommit": "49b84525c00ff458186bf6206ef0a19895511541",
+    "tables": 85,
+    "rows": 1913,
+    "r2Objects": 42,
+    "r2Bytes": 5007112923,
+    "exporter": "disabled",
+    "offHostTransferEnabled": false,
+    "destination": null,
+    "keyCustodian": null,
+    "retentionDays": null,
+    "recoveryPointMinutes": null,
+    "recoveryTimeMinutes": null,
+    "restoreExecutor": null
+  },
+  "alerts": {
+    "deliveryEnabled": false,
+    "destination": null,
+    "operator": null
+  }
+}

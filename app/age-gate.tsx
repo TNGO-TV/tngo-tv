@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const subscribeToHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 const AGE_STORAGE_KEY = "tngo-age-confirmed";
 
@@ -33,18 +38,58 @@ export function useTngoAgeGate() {
 }
 
 export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccept: () => void }) {
+  const interactive = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (accepted || !interactive || !dialog) return;
+    // The server renders a visible, non-interactive entry surface. Upgrade it
+    // to a native modal after hydration so the rest of the document is inert.
+    dialog.close();
+    dialog.showModal();
+    headingRef.current?.focus({ preventScroll: true });
+    return () => dialog.close();
+  }, [accepted, interactive]);
+
   if (accepted) return null;
+  function enter() {
+    dialogRef.current?.close();
+    onAccept();
+    window.requestAnimationFrame(() => {
+      // Entry has no invoking button. Give the viewer a useful visible starting
+      // point once the dialog is removed, rather than leaving focus on body.
+      document.querySelector<HTMLElement>(".siteBrand")?.focus({ preventScroll: true });
+    });
+  }
   return (
-    <div className="age" role="dialog" aria-modal="true" aria-labelledby="tngo-age-heading">
+    <dialog ref={dialogRef} open className="age" aria-modal="true" aria-labelledby="tngo-age-heading"
+      onCancel={event => event.preventDefault()}
+      onKeyDown={event => {
+        if (event.key !== "Tab") return;
+        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)"));
+        const first = controls[0], last = controls.at(-1);
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === headingRef.current)) {
+          event.preventDefault(); last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first?.focus();
+        }
+      }}>
       <div className="ageCard">
         <img className="ageLogo" src="/tngo-logo.png" alt="TNGO" />
         <p className="eyebrow">INDEPENDENT FIREARMS MEDIA</p>
-        <h1 id="tngo-age-heading">Built for Freedom.<br />Built for Independence.<br />Built for Shooters.</h1>
+        <h1 ref={headingRef} tabIndex={-1} id="tngo-age-heading">Built for Freedom.<br />Built for Independence.<br />Built for Shooters.</h1>
         <p>TNGO TV contains firearms-related media and is intended for viewers aged 18 and older. It does not facilitate firearm or ammunition sales.</p>
-        <button type="button" onClick={onAccept}>I am 18 or older <b>→</b></button>
-        <small>By entering, you agree to responsible-use and community standards.</small>
+        <button type="button" disabled={!interactive} onClick={enter}>I am 18 or older <b aria-hidden="true">→</b></button>
+        <small>This confirms your age for this browsing session. Account and creator agreements are reviewed separately.</small>
+        <nav className="agePolicies" aria-label="Policies before entry">
+          <Link href="/legal/terms">Terms of Use</Link>
+          <Link href="/legal/privacy">Privacy &amp; Cookies</Link>
+          <Link href="/legal/community">Community &amp; Content</Link>
+          <Link href="/legal">All policies</Link>
+        </nav>
       </div>
-    </div>
+    </dialog>
   );
 }
 

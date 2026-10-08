@@ -1,5 +1,5 @@
 import { getD1 } from "../../../../../../db";
-import { launchManufacturerChannels } from "../../../../../../lib/domain/manufacturer-channels";
+import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import {
   apiError,
@@ -86,7 +86,7 @@ export async function POST(request: Request, context: RouteContext) {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
   const { slug } = await context.params;
-  const configured = launchManufacturerChannels.find((channel) => channel.slug === slug);
+  const configured = await getVerifiedBrandChannel(slug);
   if (!configured) return apiError("CHANNEL_NOT_FOUND", "The official brand channel was not found.", 404);
   const routeId = plainText(payload.routeId, 64);
   const recipient = configured.contact.recipients.find((candidate) => candidate.id === routeId);

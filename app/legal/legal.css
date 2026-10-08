@@ -1,0 +1,22 @@
+.legalPage { max-width: 64rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); color: var(--text); line-height: 1.75; overflow-wrap: anywhere; }
+.legalPage nav { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem; }
+.legalPage h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.2; margin: 1rem 0 2rem; ;font-family:var(--display)}
+.legalPage h2 { font-size: 1.4rem; line-height: 1.4; margin: 2.5rem 0 1rem; ;font-family:var(--display)}
+.legalPage p, .legalPage ul, .legalPage ol { margin: 1rem 0; }
+.legalPage ul, .legalPage ol { padding-left: 1.5rem; }
+.legalPage li { margin: .6rem 0; }
+.legalPage a { text-decoration: underline; text-underline-offset: .2em; }
+.legalPage a:focus-visible, .legalFooter a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.legalPage table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 1.5rem 0; }
+.legalPage th, .legalPage td { border: 1px solid var(--border); padding: .75rem; text-align: left; vertical-align: top; }
+.legalPage th { background: var(--raised); }
+/* Shared utility links stay subordinate to every page's content. */
+.legalFooter, .siteFooterHelp { font-family: var(--body); font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--muted); background: var(--deep); }
+.legalFooter { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 20px; padding: 12px 5vw 0; border-top: 1px solid var(--border); }
+.siteFooterHelp { padding: 0 5vw 12px; }
+.legalFooter a, .siteFooterHelp a { display: inline-flex; align-items: center; min-height: 32px; max-width: 100%; color: inherit; font: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.legalFooter a:hover, .siteFooterHelp a:hover { color: var(--text); text-decoration: underline; text-underline-offset: .2em; }
+.siteFooterHelp a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.siteFooterHelp p { margin: 8px 0 0; max-width: 64ch; }
+@media print { .siteFooterHelp { display: none; } }
+@media print { .legalPage { color: #000; max-width: none; } .legalPage nav, .legalFooter { display: none; } .legalPage th { background: none; } }

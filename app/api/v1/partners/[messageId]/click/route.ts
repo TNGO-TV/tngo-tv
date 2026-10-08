@@ -62,10 +62,8 @@ export async function GET(request: Request, context: RouteContext) {
     )
     .run();
 
-  return new Response(null, {
-    status: 302,
+  return Response.json({ destinationUrl: destination.destinationUrl }, {
     headers: {
-      location: destination.destinationUrl,
       "cache-control": "no-store",
       "referrer-policy": "no-referrer",
       "x-content-type-options": "nosniff",

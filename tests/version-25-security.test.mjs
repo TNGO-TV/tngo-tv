@@ -338,11 +338,12 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
     read("../app/manufacturers/[slug]/page.tsx"),
     read("../app/manufacturers/hardy-rifles/page.tsx"),
     read("../app/manufacturers/official-media-library.tsx"),
-    read("../app/page.tsx"),
+    Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
   ]);
 
   assert.match(stream, /requireSignedURLs:\s*true/);
-  assert.match(stream, /allowedOrigins:\s*\["tngotv\.com"\]/);
+  assert.match(stream, /allowedOrigins:\s*STREAM_ALLOWED_ORIGINS/);
+  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \["tngo\.tv", "tngotv\.com", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/);
   assert.match(stream, /createStreamPlaybackToken/);
   assert.match(playback, /streamSignedHlsUrl\(token\)/);
   assert.match(playback, /stream_access_policy = 'signed_required'/);
@@ -361,7 +362,7 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
-  assert.match(switcher, /href="\/manufacturers"/);
+  assert.match(switcher, /href="\/brands"/);
   for (const brand of ["Hardy Rifles", "POF USA", "Archon Firearms", "Grayboe Rifle Stocks"]) {
     assert.match(switcher, /channels\.map/);
     assert.ok(brand.length > 0);
@@ -374,10 +375,10 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(contactRoute, /created_at >= \?\) < 100/);
   assert.match(contactRoute, /created_at >= \?\) < 30/);
   assert.match(genericPage, /\.map\(\(\{ id, label \}\) => \(\{ id, label \}\)\)/);
-  assert.match(hardyPage, /\.map\(\(\{ id, label \}\) => \(\{ id, label \}\)\)/);
+  assert.match(hardyPage, /return OfficialBrandChannelPage/);
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);
-  assert.doesNotMatch(`${stream}\n${playback}\n${channelApi}`, /(^|[^a-z0-9])tngo\.tv([^a-z0-9]|$)/i);
-  assert.match(homepage, /fetch\("\/api\/v1\/tngo-socials"/);
+  assert.doesNotMatch(stream, /allowedOrigins:\s*\["\*"\]/);
+  assert.match(homepage, /fetch\(["']\/api\/v1\/tngo-socials["']/);
 });

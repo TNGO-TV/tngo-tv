@@ -6,6 +6,11 @@ declare global {
       BUCKET: R2Bucket;
       TNGO_BOOTSTRAP_OWNER_EMAIL?: string;
       TNGO_MEDIA_SOURCE_SIGNING_SECRET?: string;
+      TNGO_MEDIA_RECOVERY_TOKEN?: string;
+      TNGO_ODOO_CATALOG_TOKEN?: string;
+      TNGO_ODOO_CRM_TOKEN?: string;
+      TNGO_ODOO_CRM_INTAKE_ENABLED?: string;
+      TNGO_ODOO_CRM_ROUTES_JSON?: string;
       CLOUDFLARE_ACCOUNT_ID?: string;
       CLOUDFLARE_STREAM_API_TOKEN?: string;
       CLOUDFLARE_STREAM_WEBHOOK_SECRET?: string;

@@ -1,3 +1,4 @@
+import { ownerIdentityAllowed } from "./customer-context";
 import { getD1 } from "../../db";
 import { apiError, requireActor, requireSameOrigin } from "./request";
 
@@ -19,6 +20,9 @@ export async function requireStudioOwner(
     return { actor: null, organizationId: null, response: auth.response };
   }
 
+  if (!ownerIdentityAllowed(auth.actor)) {
+    return { actor: null, organizationId: null, response: apiError("STUDIO_OWNER_REQUIRED", "This account does not have owner access.", 403) };
+  }
   const membership = await getD1()
     .prepare(`
       SELECT organization_id AS organizationId

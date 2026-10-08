@@ -1,13 +1,15 @@
+import { shortFormEligibleSql } from "../../../../../../lib/server/short-form-video";
+import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
-import { launchManufacturerChannels } from "../../../../../../lib/domain/manufacturer-channels";
+import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 import { streamPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {
   const { slug } = await context.params;
-  const configured = launchManufacturerChannels.find((channel) => channel.slug === slug);
+  const configured = await getVerifiedBrandChannel(slug);
   if (!configured) return Response.json({ error: "CHANNEL_NOT_FOUND" }, { status: 404 });
 
   const result = await getD1()
@@ -23,12 +25,23 @@ export async function GET(_request: Request, context: RouteContext) {
         ) approved
           ON approved.media_id = editorial.media_id AND approved.version = editorial.version
       )
-      SELECT ocm.id, ocm.title AS sourceFilename,
+      SELECT ocm.id, ocm.title AS sourceFilename, ocm.source_path AS sourcePath, ma.sha256 AS archiveSha256,
              COALESCE(editorial.curated_title, ocm.title) AS publicTitle,
              COALESCE(editorial.curated_synopsis, ocm.description) AS publicDescription,
              editorial.version AS editorialVersion,
+             editorial.curated_title AS approvedTitle,
+             (
+               SELECT disclosure.disclosure_text FROM channel_relationship_disclosures disclosure
+               WHERE disclosure.channel_id = c.id
+                 AND disclosure.organization_id = c.organization_id
+                 AND disclosure.disclosure_kind = 'official_channel_authorship'
+                 AND disclosure.status = 'active'
+               ORDER BY disclosure.version DESC LIMIT 1
+             ) AS officialDisclosure,
              ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
-             ocm.orientation,
+             ocm.orientation, video_details.show_on_channel AS showOnChannel, video_details.selected_at AS selectedAt, video_details.version AS selectionVersion,
+             COALESCE(video_details.category, 'general') AS videoCategory, video_details.video_format AS videoFormat,
+             CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
              editorial.card_artwork_path AS editorialArtworkPath,
              presentation.card_artwork_path AS presentationArtworkPath,
@@ -58,6 +71,9 @@ export async function GET(_request: Request, context: RouteContext) {
                   THEN 1 ELSE 0 END AS streamAssetReady
       FROM official_channel_media ocm
       JOIN channels c ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
+      LEFT JOIN official_channel_video_details video_details
+        ON video_details.media_id = ocm.id AND video_details.organization_id = ocm.organization_id
+       AND video_details.channel_id = ocm.channel_id
       LEFT JOIN official_channel_media_presentation presentation
         ON presentation.media_id = ocm.id
       LEFT JOIN approved_editorial editorial
@@ -82,7 +98,9 @@ export async function GET(_request: Request, context: RouteContext) {
     .all<Record<string, unknown>>();
 
   const streamPlaybackAvailable = streamPlaybackConfigured();
-  const items = result.results.filter(hasConsistentDeclaredMediaType).map((item) => {
+  const approvedProfileHero = configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
+    ? configured.hero.image : null;
+  const items = result.results.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
     const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
     const staticReady =
       item.mediaKind === "video" &&
@@ -98,7 +116,7 @@ export async function GET(_request: Request, context: RouteContext) {
     const playbackReady = staticReady || streamReady;
     const mediaKind = item.mediaKind === "video" ? "video" : "image";
     const editorialArtwork = typeof item.editorialArtworkPath === "string" &&
-      isAllowedFoundingBrandArtwork(slug, item.editorialArtworkPath)
+      (isAllowedFoundingBrandArtwork(slug, item.editorialArtworkPath) || item.editorialArtworkPath === approvedProfileHero)
       ? item.editorialArtworkPath
       : null;
     const presentationArtwork = typeof item.presentationArtworkPath === "string" &&
@@ -112,16 +130,24 @@ export async function GET(_request: Request, context: RouteContext) {
         : publicMediaTitle(item.publicTitle),
       description: publicText(item.publicDescription, "", 4_000),
       mediaKind,
+      shortForm: streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)),
+      videoCategory: ["instructional", "product", "brand_story"].includes(String(item.videoCategory)) ? String(item.videoCategory) : "general",
+      selectionVersion: Number(item.selectionVersion) || 0,
+      showOnChannel: playbackReady && Number(item.showOnChannel) === 1 && (item.videoFormat !== "short_form" || (streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)))),
+      selectedAt: playbackReady && Number(item.showOnChannel) === 1 && typeof item.selectedAt === "string" ? item.selectedAt : null,
       orientation: publicOrientation(item.orientation),
       collection: publicText(item.collection, "Official media"),
       localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
-      cardArtworkPath: editorialArtwork ?? presentationArtwork,
+      cardArtworkPath: editorialArtwork ?? presentationArtwork ?? approvedProfileHero,
       channelSection: publicText(item.channelSection, "Official films"),
       artworkDisclosure: publicText(item.artworkDisclosure, "Brand-supplied channel artwork"),
       playbackStatus: playbackReady ? "ready" : "preparing",
       playbackKind: streamReady ? "stream_hls" : staticReady ? "static_mp4" : null,
       playbackEndpoint: streamReady ? `/api/v1/official-channel-media/${encodeURIComponent(String(item.id))}/playback` : null,
       previewPlaybackPath: staticReady ? previewPlaybackPath : null,
+      watchPagePath: streamReady && Number(item.editorialVersion) > 0 &&
+        publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)
+        ? `/watch/films/${encodeURIComponent(String(item.id))}` : null,
     };
   });
 

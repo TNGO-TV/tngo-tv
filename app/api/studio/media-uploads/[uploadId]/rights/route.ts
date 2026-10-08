@@ -53,8 +53,11 @@ export async function POST(request: Request, context: RouteContext) {
     return brandStudioError(reason);
   }
 
-  const rightsOwner = payload.rightsOwner?.trim() ?? "";
-  const musicRightsStatus = payload.musicRightsStatus?.trim() ?? "";
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return apiError("RIGHTS_DECLARATION_INVALID", "Send a rights declaration object.");
+  }
+  const rightsOwner = typeof payload.rightsOwner === "string" ? payload.rightsOwner.trim() : "";
+  const musicRightsStatus = typeof payload.musicRightsStatus === "string" ? payload.musicRightsStatus.trim() : "";
   if (rightsOwner.length < 2 || rightsOwner.length > 160) {
     return apiError("RIGHTS_OWNER_REQUIRED", "Enter the rights owner using 2 to 160 characters.");
   }
@@ -190,6 +193,9 @@ export async function POST(request: Request, context: RouteContext) {
         : "awaiting_archive_verification"
       : "blocked_rights";
   const declaration = JSON.stringify({
+    uploadId: record.uploadId,
+    assetId: record.assetId,
+    mediaId: record.mediaId,
     termsVersion: record.termsVersion,
     originLabel: "official_channel_submission",
     manufacturerName: record.manufacturerName,
@@ -234,6 +240,7 @@ export async function POST(request: Request, context: RouteContext) {
              AND job.organization_id = current_upload.organization_id
              AND job.job_type = 'adaptive_package'
             WHERE current_upload.id = ? AND current_upload.organization_id = ?
+              AND current_upload.asset_id = ? AND current_upload.target_media_id = ?
               AND (
                 (media.inclusion_status = 'included_private' AND media.release_status = 'draft_only')
                 OR
@@ -271,6 +278,8 @@ export async function POST(request: Request, context: RouteContext) {
           now,
           record.uploadId,
           auth.organizationId,
+          record.assetId,
+          record.mediaId,
           record.declarationVersion,
         ),
       db
@@ -280,6 +289,9 @@ export async function POST(request: Request, context: RouteContext) {
               public_release_confirmed = ?, commercial_disclosure = ?,
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = ?
+            AND EXISTS (SELECT 1 FROM media_rights_declarations own_revision
+                        WHERE own_revision.id = ? AND own_revision.upload_id = media_uploads.id
+                          AND own_revision.organization_id = media_uploads.organization_id)
             AND (SELECT COALESCE(MAX(declaration_version), 0)
                  FROM media_rights_declarations current_rights
                  WHERE current_rights.upload_id = media_uploads.id
@@ -325,6 +337,7 @@ export async function POST(request: Request, context: RouteContext) {
           now,
           record.uploadId,
           auth.organizationId,
+          rightsId,
           nextVersion,
           record.directStream,
           record.directStream,
@@ -335,9 +348,11 @@ export async function POST(request: Request, context: RouteContext) {
           SET status = ?, last_error_code = NULL, updated_at = ?
           WHERE id = ? AND organization_id = ?
             AND ? = 0
+            AND EXISTS (SELECT 1 FROM media_rights_declarations own_revision
+                        WHERE own_revision.id = ? AND own_revision.organization_id = media_processing_jobs.organization_id)
             AND status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'provider_error', 'failed')
         `)
-        .bind(nextProcessingStatus, now, record.processingJobId, auth.organizationId, record.directStream),
+        .bind(nextProcessingStatus, now, record.processingJobId, auth.organizationId, record.directStream, rightsId),
       db
         .prepare(`
           UPDATE official_channel_media

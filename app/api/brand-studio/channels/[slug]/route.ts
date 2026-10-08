@@ -1,3 +1,5 @@
+import { shortFormPublicationReadySql } from "../../../../../lib/server/brand-video-library";
+import { shortFormEligibleSql } from "../../../../../lib/server/short-form-video";
 import { getD1 } from "../../../../../db";
 import { requireBrandChannel } from "../../../../../lib/server/brand-studio";
 import {
@@ -71,11 +73,29 @@ export async function GET(request: Request, context: RouteContext) {
       db
         .prepare(`
           SELECT ocm.id, ocm.title, ocm.media_kind AS mediaKind,
+                 COALESCE(video_details.category, 'general') AS videoCategory,
+                 COALESCE(video_details.video_format, 'standard') AS videoFormat,
+                 CASE WHEN ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortFormEligible,
+                 CASE WHEN ${shortFormEligibleSql('ma')} AND ${shortFormPublicationReadySql('ocm')}
+                   AND ocm.inclusion_status='included_public' AND ocm.release_status='public_preview'
+                   AND ocm.public_approved_at IS NOT NULL AND ocm.automatic_publish=0 AND ocm.automatic_syndication=0
+                   AND mu.rights_confirmed=1 AND mu.public_release_confirmed=1
+                   AND mu.music_rights_status IN ('none','owned','licensed')
+                   THEN 1 ELSE 0 END AS shortFormSelectionReady,
+                 COALESCE(video_details.show_on_channel, 0) AS showOnChannel,
+                 COALESCE(video_details.version, 0) AS videoCategoryVersion,
                  ocm.orientation, ocm.duration_ms / 1000.0 AS durationSeconds,
-                 ocm.release_status AS releaseStatus,
+                 ocm.release_status AS releaseStatus, ocm.public_approved_at AS publicApprovedAt,
                  omp.card_artwork_path AS artworkUrl,
                  ocmp.playback_status AS playbackStatus,
                  mpj.status AS processingStatus,
+                 mpj.id AS processingJobId,
+                 mpj.last_error_code AS processingErrorCode,
+                 COALESCE(working_editorial.version, 0) AS workingEditorialVersion,
+                 COALESCE(working_editorial.status, 'unedited') AS workingEditorialStatus,
+                 working_editorial.curated_title AS workingEditorialTitle,
+                 COALESCE(published_editorial.version, 0) AS publishedEditorialVersion,
+                 published_editorial.curated_title AS publishedEditorialTitle,
                  mu.id AS uploadId,
                  mu.rights_owner AS rightsOwner,
                  mu.rights_confirmed AS rightsConfirmed,
@@ -180,17 +200,23 @@ export async function GET(request: Request, context: RouteContext) {
                     )
                    THEN 1 ELSE 0
                  END AS privatePlaybackReady,
-                 CASE
-                   WHEN ma.video_provider = 'cloudflare_stream' AND mpj.status = 'ready'
-                    THEN 'stream_ready'
-                   WHEN ma.video_provider = 'cloudflare_stream' AND mpj.status IN ('provider_error', 'failed')
-                    THEN 'provider_error'
-                   WHEN ma.video_provider = 'cloudflare_stream' THEN 'stream_processing'
-                   WHEN mu.archive_verification_status = 'verified' THEN 'verified'
-                   WHEN ocm.archive_asset_id IS NULL THEN 'awaiting_archive'
-                   ELSE 'validating'
-                 END AS archiveStatus
+                 COALESCE(mu.archive_verification_status, 'awaiting_archive') AS archiveStatus
           FROM official_channel_media ocm
+          LEFT JOIN official_channel_video_details video_details
+            ON video_details.media_id = ocm.id AND video_details.organization_id = ocm.organization_id
+           AND video_details.channel_id = ocm.channel_id
+          LEFT JOIN official_channel_media_editorial_versions working_editorial
+            ON working_editorial.media_id = ocm.id
+           AND working_editorial.version = (
+             SELECT MAX(current.version) FROM official_channel_media_editorial_versions current
+             WHERE current.media_id = ocm.id
+           )
+          LEFT JOIN official_channel_media_editorial_versions published_editorial
+            ON published_editorial.media_id = ocm.id AND published_editorial.status = 'approved'
+           AND published_editorial.version = (
+             SELECT MAX(approved.version) FROM official_channel_media_editorial_versions approved
+             WHERE approved.media_id = ocm.id AND approved.status = 'approved'
+           )
           LEFT JOIN official_channel_media_presentation omp ON omp.media_id = ocm.id
           LEFT JOIN official_channel_media_playback ocmp ON ocmp.media_id = ocm.id
           LEFT JOIN media_uploads mu

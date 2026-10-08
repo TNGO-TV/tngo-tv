@@ -1,14 +1,21 @@
+import { env } from "cloudflare:workers";
+import { clerkConfiguration, type ClerkEnvironment } from "../lib/server/clerk-configuration";
+import { CustomerSession } from "./account/account-panel";
 import type { Metadata, Viewport } from "next";
+import { PolicyFooter } from "./legal/policy-footer";
+import { AppLifecycle } from "./install/app-lifecycle";
 import "./globals.css";
 import "./v11.css";
+import "./broadcast.css";
+import "./brand-typography.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tngotv.com"),
+  metadataBase: new URL("https://tngo.tv"),
   title: "TNGO TV — Independent Firearms Media",
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/tngo-logo.png" },
+  icons: { icon: "/tngo-logo.png", apple: "/icons/apple-touch-icon.png" },
   robots: {
     index: false,
     follow: false,
@@ -22,14 +29,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0c0d",
+  themeColor: "#0B0D0C",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const config = clerkConfiguration(env as ClerkEnvironment);
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <CustomerSession publishableKey={config.enabled ? config.publishableKey : ""}>
+          {children}
+          <PolicyFooter />
+          <AppLifecycle />
+        </CustomerSession>
+      </body>
     </html>
   );
 }

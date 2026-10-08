@@ -5,21 +5,17 @@ import test from "node:test";
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
 test("Academy navigation uses durable absolute routes", async () => {
-  const [siteHeader, homepage, styles] = await Promise.all([
-    read("../app/site-header.tsx"),
-    read("../app/page.tsx"),
-    read("../app/v11.css"),
+  const [siteHeader, homepage, components, account] = await Promise.all([
+    read("../app/site-header.tsx"), Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
+    read("../app/academy/academy-components.tsx"), read("../app/account/account-panel.tsx"),
   ]);
+  assert.match(siteHeader, /href="\/academy"[^>]*>Learn<\/a>/);
+  assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
+  assert.match(components, /subject.slug === "firearms-101" \? "\/academy\/upcoming\/firearms-101"/);
+  assert.match(account, /href="\/academy\/library"/);
+  assert.match(homepage, /href:'\/academy\/upcoming\/firearms-101'/);
+  assert.match(homepage, /href=\{i.href\}/);
 
-  assert.match(siteHeader, /<summary>Academy<\/summary>/);
-  assert.match(siteHeader, /href="\/academy">Academy home<\/a>/);
-  assert.match(siteHeader, /href="\/academy\/firearms-101">Firearms 101<\/a>/);
-  assert.match(siteHeader, /href="\/academy\/library">My library<\/a>/);
-  assert.doesNotMatch(siteHeader, /destination\("firearms-101"\)/);
-  assert.match(homepage, /className="darkButton" href="\/academy\/firearms-101"/);
-  assert.doesNotMatch(homepage, /className="darkButton" href="#firearms-101"/);
-  assert.match(styles, /\.academyNav > div \{[\s\S]*?display:\s*grid/);
-  assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.academyNav > div \{[\s\S]*?display:\s*flex/);
 });
 
 test("public Academy pages render only live catalogue records and honest empty states", async () => {
@@ -36,12 +32,14 @@ test("public Academy pages render only live catalogue records and honest empty s
   assert.match(layout, /<SiteHeader \/>/);
   assert.match(academy, /listPublishedAcademyCourses\(\)/);
   assert.match(academy, /Promise\.allSettled/);
-  assert.match(academy, /emptyTitle="Courses are being prepared\."/);
-  assert.match(academy, /Every card below comes from the live Academy catalogue\./);
-  assert.match(firearms, /listPublishedAcademyCourses\(FIREARMS_101_SLUG\)/);
-  assert.match(firearms, /emptyTitle="No Firearms 101 courses are published yet\."/);
-  assert.match(firearms, /No placeholder curriculum is being presented as released learning\./);
-  assert.match(components, /courses\.map\(\(course\) => <CourseCard course=\{course\}/);
+  assert.match(academy, /<AcademyDiscovery key=\{subject\} courses=\{courses\} unavailable=\{catalogueUnavailable\}/);
+  const discovery=await read("../app/academy/academy-discovery.tsx");
+  assert.match(discovery, /Upcoming course/);
+  assert.match(discovery, /Available courses could not be loaded/);
+  assert.match(discovery, /published\.map\(c=><CourseCard/);
+  assert.match(firearms, /<AcademyPage searchParams=/);
+  assert.match(firearms, /subject:"firearms-101"/);
+  assert.match(components, /courses\.map[\s\S]*content: <CourseCard course=\{course\}/);
   assert.match(components, /course\.instructorName &&/);
   assert.match(components, /course\.coverUrl \?/);
   assert.doesNotMatch(publicAcademy, /const\s+(?:courses|instructors|ratings)\s*=\s*\[/);
@@ -71,9 +69,9 @@ test("course detail is published-data-driven and exposes locked lesson state hon
   assert.match(detail, /if \(!course\) notFound\(\)/);
   assert.match(detail, /\[\.\.\.course\.modules\]\.sort/);
   assert.match(detail, /\[\.\.\.module\.lessons\]\.sort/);
-  assert.match(detail, /lesson\.previewAvailable \? "isPreview" : "isLocked"/);
-  assert.match(detail, /lesson\.previewAvailable \? "Preview available"/);
-  assert.match(detail, /Course access/);
+  assert.match(detail, /access \? "isPreview" : "isLocked"/);
+  assert.match(detail, /Open lesson →/);
+  assert.match(detail, /Unlock class/);
   assert.match(detail, /The lesson outline is not published yet\./);
   assert.doesNotMatch(detail, /<video|<audio|autoPlay|autoplay|youtube|vimeo/i);
 });
@@ -85,7 +83,7 @@ test("learner library requires identity and shows only account-backed enrollment
   ]);
 
   assert.match(library, /export const dynamic = "force-dynamic"/);
-  assert.match(library, /requireChatGPTUser\("\/academy\/library"\)/);
+  assert.match(library, /requireCustomerUser\("\/academy\/library"\)/);
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
   assert.match(library, /Your learning library is empty\./);
   assert.match(library, /Course access and progress are not shown unless the current account records can be verified\./);
@@ -106,15 +104,15 @@ test("Academy keeps Course Studio, marketing disclosures and imagery provenance 
     read("../app/homepage-partner-slot.tsx"),
     read("../app/academy/academy.css"),
   ]);
-  const academySource = [academy, firearms, library, components, css].join("\n");
+  const academySource = [academy, firearms, library, components, css, await read("../app/academy/academy-discovery.tsx")].join("\n");
 
   assert.ok(
-    (academySource.match(/href="\/course-studio"/g) ?? []).length >= 4,
+    (academySource.match(/href="\/course-studio"/g) ?? []).length >= 3,
     "public Academy surfaces must lead authorised instructors to Course Studio",
   );
   assert.doesNotMatch(academySource, /href="\/channel-studio"/);
   assert.match(academy, /listOpenAcademyOpportunities\(\)/);
-  assert.match(firearms, /listOpenAcademyOpportunities\(FIREARMS_101_SLUG\)/);
+  assert.match(firearms, /import AcademyPage from "\.\.\/page"/);
   assert.match(components, /OPEN ACADEMY OPPORTUNITIES/);
   assert.match(components, /Only currently open opportunities are shown here\./);
   assert.match(publicData, /opportunity\.status = 'open'/);

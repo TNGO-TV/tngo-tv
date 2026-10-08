@@ -6,7 +6,7 @@ import {
 } from "../../../../lib/server/cloudflare-stream";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError } from "../../../../lib/server/request";
-import { persistStreamVideoState } from "../../../../lib/server/stream-state";
+import { persistStreamVideoState, STREAM_WEBHOOK_TARGET_SQL } from "../../../../lib/server/stream-state";
 
 type StreamWebhookPayload = StreamVideo & {
   uid: string;
@@ -19,6 +19,7 @@ type StreamTarget = {
   organizationId: string;
   jobId: string;
   providerAssetId: string | null;
+  snapshot: string;
 };
 
 async function readCappedBody(request: Request, maximumBytes: number) {
@@ -102,55 +103,7 @@ export async function POST(request: Request) {
 
   const db = getD1();
   const target = await db
-    .prepare(`
-      SELECT ma.id AS assetId, ma.organization_id AS organizationId, ocm.id AS mediaId,
-             mpj.id AS jobId, ma.provider_asset_id AS providerAssetId
-      FROM media_assets ma
-      JOIN media_processing_jobs mpj
-        ON mpj.asset_id = ma.id AND mpj.organization_id = ma.organization_id
-       AND mpj.job_type = 'adaptive_package' AND mpj.provider = 'cloudflare_stream'
-      JOIN official_channel_media ocm
-        ON ocm.archive_asset_id = ma.id AND ocm.organization_id = ma.organization_id
-       AND ocm.media_kind = 'video'
-       AND (
-         (ocm.inclusion_status = 'included_private' AND ocm.release_status = 'draft_only')
-         OR
-         (ocm.inclusion_status = 'included_public' AND ocm.release_status = 'public_preview')
-       )
-       AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
-      JOIN media_uploads mu
-        ON mu.asset_id = ma.id AND mu.organization_id = ma.organization_id
-       AND mu.target_media_id = ocm.id
-       AND (
-         (
-           ma.archive_provider = 'r2_owned'
-           AND mu.status = 'archive_validated'
-           AND mu.archive_verification_status = 'verified'
-           AND mu.archive_verified_at IS NOT NULL
-         )
-         OR
-         (
-           ma.archive_provider = 'cloudflare_stream'
-           AND ma.video_provider = 'cloudflare_stream'
-           AND ma.provider_asset_id = ?
-           AND mu.provider_upload_id = 'stream-tus:' || ?
-           AND EXISTS (
-             SELECT 1 FROM stream_direct_uploads direct
-             WHERE direct.upload_id = mu.id
-               AND direct.organization_id = mu.organization_id
-               AND direct.provider_asset_id = ?
-               AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error')
-           )
-         )
-       )
-      WHERE ma.organization_id = 'org_tngo'
-        AND mpj.attempts = ?
-        AND (
-          ma.provider_asset_id = ?
-          OR (ma.status <> 'ready' AND ma.id = ?)
-        )
-      LIMIT 1
-    `)
+    .prepare(`${STREAM_WEBHOOK_TARGET_SQL} LIMIT 1`)
     .bind(payload.uid, payload.uid, payload.uid, metadataAttempt, payload.uid, metadataAssetId)
     .first<StreamTarget>();
   if (!target) return Response.json({ accepted: true, ignored: true }, { status: 202 });
@@ -237,6 +190,8 @@ export async function POST(request: Request) {
         mediaId: target.mediaId,
         organizationId: target.organizationId,
         previousProviderAssetId: target.providerAssetId,
+        webhook: { snapshot: target.snapshot, attempt: metadataAttempt, receiptId,
+          providerEventId, payloadSha256, claimedAt: claimTime },
       },
       payload,
       "cloudflare-stream@system.tngotv.com",
@@ -248,37 +203,16 @@ export async function POST(request: Request) {
       .prepare(`
         UPDATE provider_webhook_receipts
         SET status = 'received', processed_at = NULL
-        WHERE id = ? AND status = 'processing'
+        WHERE id = ? AND provider = 'cloudflare_stream' AND provider_event_id = ?
+          AND payload_sha256 = ? AND status = 'processing' AND processed_at = ?
       `)
-      .bind(receiptId)
+      .bind(receiptId, providerEventId, payloadSha256, claimTime)
       .run();
     return apiError(
       "STREAM_STATE_CONFLICT",
       "The Stream event could not be reconciled safely and will be retried.",
       503,
     );
-  }
-
-  const completedReceipt = await db
-    .prepare(`
-      UPDATE provider_webhook_receipts
-      SET status = 'processed', processed_at = ?
-      WHERE id = ? AND status = 'processing'
-    `)
-    .bind(new Date().toISOString(), receiptId)
-    .run();
-  if (Number(completedReceipt.meta.changes ?? 0) !== 1) {
-    const current = await db
-      .prepare(`SELECT status FROM provider_webhook_receipts WHERE id = ? LIMIT 1`)
-      .bind(receiptId)
-      .first<{ status: string }>();
-    if (current?.status !== "processed") {
-      return apiError(
-        "STREAM_RECEIPT_NOT_FINALIZED",
-        "The Stream event was applied but its receipt was not finalized; retrying is safe.",
-        503,
-      );
-    }
   }
 
   return Response.json({ accepted: true, status: state.jobStatus });

@@ -15,6 +15,7 @@ export type PublicPartnerMessage = {
   assetUrl: string | null;
   altText: string;
   clickUrl: string | null;
+  trackingUrl?: string | null;
 };
 
 export function HomepagePartnerSlot({
@@ -118,6 +119,7 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
     <a
       className={`partnerCreative partnerCreative-${message.presentationTheme}`}
       href={message.clickUrl}
+      onClick={() => { if(message.trackingUrl)void fetch(message.trackingUrl,{cache:"no-store",keepalive:true}).catch(()=>{}); }}
       referrerPolicy="no-referrer"
     >
       {content}

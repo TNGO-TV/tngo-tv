@@ -134,7 +134,7 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
   }, [load]);
 
   const bySlot = useMemo(() => new Map(artwork.map((record) => [record.slot, record])), [artwork]);
-  const requiredReady = specs.filter((spec) => spec.required && bySlot.has(spec.slot)).length;
+  const requiredReady = specs.filter((spec) => spec.required && bySlot.get(spec.slot)?.status === "approved").length;
   const requiredTotal = specs.filter((spec) => spec.required).length;
 
   const upload = async (spec: ArtworkSpec, event: ChangeEvent<HTMLInputElement>) => {
@@ -199,10 +199,12 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
     <section className="bsPanel bsArtwork" aria-labelledby="channel-artwork-heading">
       <div className="bsPanelHead">
         <div><p>STANDARD CHANNEL KIT</p><h2 id="channel-artwork-heading">Artwork that fits everywhere.</h2></div>
+        <button type="button" disabled={loading || Boolean(busySlot)} onClick={() => void load()}>Refresh artwork</button>
         <span>{loading ? "Checking…" : `${requiredReady}/${requiredTotal} required ready`}</span>
       </div>
       <div className="bsArtworkIntro">
         <p>Use these exact canvases once. TNGO keeps the interface, verified badge and play icon separate from supplied artwork.</p>
+        <a href="/brand-channel-guide">Channel setup guide and specifications</a>
         <a href={channelArtworkTemplatePath("channel_hero")} download>Download safe-zone template</a>
       </div>
       {error && <div className="bsAlert isError" role="alert"><b>Artwork</b><span>{error}</span></div>}

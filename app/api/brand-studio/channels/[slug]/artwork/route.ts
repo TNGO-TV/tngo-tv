@@ -274,6 +274,7 @@ export async function POST(request: Request, context: RouteContext) {
               width = excluded.width,
               height = excluded.height,
               alt_text = excluded.alt_text,
+              submitted_by = excluded.submitted_by,
               status = 'pending_review',
               reviewed_by = NULL,
               reviewed_at = NULL,

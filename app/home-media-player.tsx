@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import "./home-media-player.css";
 
 type HomeMediaPlayerProps = {
   eyebrow: string;
@@ -31,10 +32,57 @@ export function HomeMediaPlayer({
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [captionsEnabled, setCaptionsEnabled] = useState(true);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const syncTimeline = () => {
+      const hasMetadata = video.readyState >= 1 && (!video.currentSrc || video.currentSrc === video.src);
+      setDuration(hasMetadata && Number.isFinite(video.duration) ? Math.max(video.duration, 0) : 0);
+      setCurrentTime(hasMetadata && Number.isFinite(video.currentTime) ? Math.max(video.currentTime, 0) : 0);
+    };
+    video.addEventListener("loadedmetadata", syncTimeline);
+    video.addEventListener("durationchange", syncTimeline);
+    video.addEventListener("emptied", syncTimeline);
+    // Metadata can arrive before hydration attaches React's event handlers.
+    syncTimeline();
+    return () => {
+      video.removeEventListener("loadedmetadata", syncTimeline);
+      video.removeEventListener("durationchange", syncTimeline);
+      video.removeEventListener("emptied", syncTimeline);
+    };
+  }, [source]);
+
+  useEffect(() => {
+    const tracks = videoRef.current?.textTracks;
+    if (!tracks || !captions) return;
+    const sync = () => setCaptionsEnabled(Array.from(tracks).some(track => track.kind === "captions" && track.mode === "showing"));
+    tracks.addEventListener("change", sync);
+    return () => tracks.removeEventListener("change", sync);
+  }, [captions, source]);
+
+  function toggleCaptions() {
+    const tracks = videoRef.current?.textTracks;
+    if (!tracks) return;
+    const enabled = !captionsEnabled;
+    for (const track of Array.from(tracks)) {
+      if (track.kind === "captions") track.mode = enabled ? "showing" : "disabled";
+    }
+    setCaptionsEnabled(enabled);
+  }
+
+  useEffect(() => {
+    const syncFullscreen = () => setFullscreen(Boolean(stageRef.current) && document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   async function togglePlayback() {
     const video = videoRef.current;
-    if (!source || !video || failed) return;
+    if (!source || !video) return;
+    if (failed) { video.load(); setFailed(false); }
     if (!video.paused) {
       video.pause();
       return;
@@ -46,6 +94,7 @@ export function HomeMediaPlayer({
     } catch {
       setFailed(true);
       setPlaying(false);
+      setStarted(false);
     }
   }
 
@@ -64,11 +113,19 @@ export function HomeMediaPlayer({
   }
 
   async function enterFullscreen() {
-    if (stageRef.current?.requestFullscreen) await stageRef.current.requestFullscreen();
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (stageRef.current?.requestFullscreen) await stageRef.current.requestFullscreen();
+      else {
+        const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+        if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        else if (video) video.controls = true;
+      }
+    } catch { if (videoRef.current) videoRef.current.controls = true; }
   }
 
   const stateLabel = failed
-    ? "Playback is temporarily unavailable"
+    ? "Playback could not start. Retry, or choose another film below."
     : source
       ? "Ready when you are"
       : pendingLabel;
@@ -77,7 +134,7 @@ export function HomeMediaPlayer({
     <div className="homePlayer" data-player-state={failed ? "failed" : source ? "ready" : "pending"}>
       <div className="playerChrome">
         <span><i /> TNGO PLAYER</span>
-        <b>{source ? "FIRST-PARTY PLAYBACK" : "ORIGIN TRAILER BAY"}</b>
+        <b>{source ? "READY TO WATCH" : "IN PREPARATION"}</b>
       </div>
       <div className={`homePlayerStage ${started ? "started" : "waiting"}`} ref={stageRef}>
         {source && (
@@ -88,10 +145,6 @@ export function HomeMediaPlayer({
             muted={muted}
             playsInline
             preload="metadata"
-            onLoadedMetadata={(event) => {
-              const nextDuration = event.currentTarget.duration;
-              setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
-            }}
             onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
             onPlay={() => {
               setStarted(true);
@@ -105,7 +158,7 @@ export function HomeMediaPlayer({
               setStarted(false);
             }}
           >
-            {captions && <track default kind="captions" src={captions} srcLang="en" label="English" />}
+            {captions && <track default={captionsEnabled} kind="captions" src={captions} srcLang="en" label="English" />}
             Your browser does not support TNGO video playback.
           </video>
         )}
@@ -133,16 +186,16 @@ export function HomeMediaPlayer({
               className="homePlayerPlayCue"
               type="button"
               onClick={togglePlayback}
-              disabled={!source || failed}
-              aria-label={source ? `Play ${title}` : `${title}: ${pendingLabel}`}
+              disabled={!source}
+              aria-label={source ? `${failed ? "Retry" : "Play"} ${title}` : `${title}: ${pendingLabel}`}
             >
-              <i aria-hidden="true">▶</i><span>{source ? "Play" : "Soon"}</span>
+              <i aria-hidden="true">▶</i><span>{source ? failed ? "Retry" : "Play" : "Soon"}</span>
             </button>
           </div>
         )}
 
         {source && started && (
-          <div className="homePlayerControls" role="group" aria-label="TNGO player controls">
+          <div className={`homePlayerControls${captions ? " homePlayerControlsWithCaptions" : ""}`} role="group" aria-label="TNGO player controls">
             <button type="button" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>
               <i>{playing ? "Ⅱ" : "▶"}</i>
             </button>
@@ -151,6 +204,7 @@ export function HomeMediaPlayer({
               type="range"
               min={0}
               max={Math.max(duration, 0)}
+              disabled={duration <= 0}
               step={0.1}
               value={Math.min(currentTime, duration || 0)}
               onChange={(event) => seek(Number(event.target.value))}
@@ -159,13 +213,14 @@ export function HomeMediaPlayer({
             <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute video" : "Mute video"}>
               {muted ? "Muted" : "Sound"}
             </button>
-            <button type="button" onClick={enterFullscreen} aria-label="Enter fullscreen">Full</button>
+            {captions && <button className="homeCaptionToggle" type="button" onClick={toggleCaptions} aria-pressed={captionsEnabled} aria-label={captionsEnabled ? "Hide English captions" : "Show English captions"}>CC</button>}
+            <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>{fullscreen ? "Exit full" : "Full"}</button>
           </div>
         )}
       </div>
       <div className="playerMeta">
         <div><small>{eyebrow}</small><strong>{title}</strong></div>
-        <span>{source ? sourceDisclosure ?? "First-party TNGO playback" : pendingLabel}</span>
+        <span>{source ? sourceDisclosure ?? "Watch on TNGO TV" : pendingLabel}</span>
       </div>
     </div>
   );

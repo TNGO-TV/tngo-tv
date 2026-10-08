@@ -1,8 +1,16 @@
+import { legacyWebsiteRedirect } from "./site-origin";
+import { withPageRecovery } from "./page-recovery";
+import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
-interface Env {
+import { handleCustomerAuthentication } from "../lib/server/clerk-customer";
+
+interface Env extends OwnerBackupEnv {
+  CLERK_PUBLISHABLE_KEY?: string;
+  CLERK_SECRET_KEY?: string;
+  TNGO_CLERK_ENABLED?: string;
   ASSETS: Fetcher;
   DB: D1Database;
   BUCKET: R2Bucket;
@@ -37,6 +45,10 @@ interface ExecutionContext {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const legacy = legacyWebsiteRedirect(request);
+    if (legacy) return legacy;
+    const backup = await ownerBackup(request, env);
+    if (backup) return backup;
     const url = new URL(request.url);
 
     if (url.pathname === "/_vinext/image") {
@@ -50,7 +62,7 @@ const worker = {
       }, allowedWidths);
     }
 
-    const response = await handler.fetch(request, env, ctx);
+    const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
     const headers = new Headers(response.headers);
     headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     return new Response(response.body, {

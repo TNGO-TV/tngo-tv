@@ -7,9 +7,15 @@ import ChannelAppearance from "./channel-appearance";
 import ChannelMediaUploader from "./brand-media-uploader";
 import BrandMediaRightsEditor from "./brand-media-rights-editor";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
+import { BrandVideoCategoryEditor } from "./brand-video-category";
+import BrandPublicProfile from "./brand-public-profile";
+import ChannelOperationsOverview, { PortalIcon, mediaNeedsAttention } from "./channel-operations-overview";
+import "./studio-portal.css";
+import CreatorSubmissions from "./creator-submissions";
+import MediaProcessingReceipt from "./media-processing-receipt";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
-type StudioArea = "overview" | "content" | "appearance" | "distribution" | "team";
+export type StudioArea = "overview" | "content" | "appearance" | "distribution" | "team" | "analytics" | "submissions";
 
 type SessionChannel = {
   id: string;
@@ -50,7 +56,14 @@ type ChannelRecord = {
   officialChannelDisclosure?: string | null;
 };
 
-type MediaRecord = {
+export type MediaRecord = {
+  workingEditorialVersion?: number;
+  workingEditorialStatus?: string;
+  workingEditorialTitle?: string | null;
+  publishedEditorialVersion?: number;
+  publishedEditorialTitle?: string | null;
+  processingJobId?: string | null;
+  processingErrorCode?: string | null;
   id: string;
   title: string;
   kind?: string;
@@ -75,6 +88,13 @@ type MediaRecord = {
   rightsDeclarationVersion?: number | null;
   directStream?: boolean | number | null;
   privatePlaybackReady?: boolean | number | null;
+  videoCategory?: string;
+  videoFormat?: "standard" | "short_form";
+  shortFormEligible?: boolean | number;
+  shortFormSelectionReady?: boolean | number;
+  videoCategoryVersion?: number;
+  showOnChannel?: boolean | number;
+  publicApprovedAt?: string | null;
 };
 
 type SocialLinkRecord = {
@@ -118,7 +138,7 @@ type ReviewRecord = {
   createdAt?: string | null;
 };
 
-type PlanRecord = {
+export type PlanRecord = {
   id: string;
   title: string;
   description?: string | null;
@@ -187,9 +207,11 @@ const liveProviders = [
 const studioAreas: ReadonlyArray<{ id: StudioArea; label: string; description: string }> = [
   { id: "overview", label: "Overview", description: "Channel readiness" },
   { id: "content", label: "Content", description: "Upload and library" },
+  { id: "submissions", label: "Submission review", description: "Drafts, captions and feedback" },
   { id: "appearance", label: "Appearance", description: "Artwork and profiles" },
   { id: "distribution", label: "Distribution", description: "Destinations and plans" },
   { id: "team", label: "Team", description: "Access and permissions" },
+  { id: "analytics", label: "Analytics", description: "Performance availability" },
 ];
 
 function humanize(value: string | null | undefined) {
@@ -322,11 +344,13 @@ function StatusPill({ status }: { status: string }) {
 
 export default function BrandStudioPage() {
   const loadSequence = useRef(0);
+  const [workspaceSearch, setWorkspaceSearch] = useState("");
   const [activeArea, setActiveArea] = useState<StudioArea>("overview");
   const [session, setSession] = useState<SessionPayload | null>(null);
   const [selectedSlug, setSelectedSlug] = useState("");
   const [data, setData] = useState<ChannelPayload>(emptyChannel);
   const [loadingSession, setLoadingSession] = useState(true);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
   const [loadingChannel, setLoadingChannel] = useState(false);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -350,9 +374,10 @@ export default function BrandStudioPage() {
   const [planTitle, setPlanTitle] = useState("");
   const [planDescription, setPlanDescription] = useState("");
 
-  const loadChannel = useCallback(async (slug: string, options: { silent?: boolean } = {}) => {
+  const loadChannel = useCallback(async (slug: string, options: { silent?: boolean; reportError?: boolean } = {}) => {
     if (!slug) return;
     const silent = options.silent === true;
+    if (options.reportError) setError("");
     const sequence = ++loadSequence.current;
     if (!silent) {
       setLoadingChannel(true);
@@ -371,8 +396,8 @@ export default function BrandStudioPage() {
       });
     } catch (reason) {
       if (sequence !== loadSequence.current) return;
-      if (!silent) {
-        setData(emptyChannel);
+      if (!silent) setData(emptyChannel);
+      if (!silent || options.reportError) {
         setError(reason instanceof Error ? reason.message : "This channel could not be loaded.");
       }
     } finally {
@@ -396,9 +421,13 @@ export default function BrandStudioPage() {
       .then((payload) => {
         if (!active) return;
         const channels = Array.isArray(payload.channels) ? payload.channels : [];
-        setSession({ ...payload, channels });
         const requested = new URLSearchParams(window.location.search).get("channel");
-        const firstSlug = channels.some((channel) => channel.slug === requested) ? String(requested) : channels[0]?.slug || "";
+        if (requested && !channels.some((channel) => channel.slug === requested)) {
+          throw new Error("This channel is not available to your account. Open your channel list or ask TNGO Operations to check access.");
+        }
+        setSession({ ...payload, channels });
+        const firstSlug = requested || channels[0]?.slug || "";
+        setLoadingChannel(Boolean(firstSlug));
         setSelectedSlug(firstSlug);
       })
       .catch((reason: unknown) => {
@@ -410,7 +439,7 @@ export default function BrandStudioPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [sessionAttempt]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -487,29 +516,13 @@ export default function BrandStudioPage() {
     : `${channelTypeLabel(selectedChannelType)} channel · ${humanize(selectedVerificationStatus)}`;
   const selectedPublicPath = selectedAccess?.publicPath || data.channel.publicPath || (
     selectedChannelType === "manufacturer" && selectedIsVerified && selectedPublishingStatus === "active"
-      ? `/manufacturers/${selectedSlug}`
+      ? `/brands/${selectedSlug}`
       : null
   );
   const youtubeConfigured = Boolean(session?.config?.youtubeOauth ?? session?.config?.youtubeOAuthConfigured ?? session?.config?.youtubeConfigured);
   const credentialVaultConfigured = Boolean(session?.config?.secureCredentialVault);
   const youtubeConnectionReady = youtubeConfigured && credentialVaultConfigured;
   const dispatchEnabled = Boolean(session?.config?.socialDispatchEnabled ?? session?.config?.dispatchEnabled);
-  const readyMedia = data.media.filter(isReadyMedia);
-  const publicLinks = data.socialLinks.filter((link) => (link.visibility || link.status) === "public");
-  const readyDestinations = data.destinations.filter(isAvailableDestination);
-  const readyUnsentPlans = data.plans.filter((plan) => {
-    const state = planProgress(plan);
-    return (
-      plan.status.toLowerCase() === "confirmed" &&
-      plan.destinationsReady === true &&
-      Boolean(plan.destinations?.length) &&
-      plan.destinations?.every((destination) => destination.status === "ready") &&
-      state.screened &&
-      state.approved &&
-      state.confirmed &&
-      !dispatchEnabled
-    );
-  });
 
   const changeChannel = (slug: string) => {
     if (!slug || slug === selectedSlug || busy) return;
@@ -517,6 +530,8 @@ export default function BrandStudioPage() {
     setNotice("");
     setError("");
     setData(emptyChannel);
+    setLoadingChannel(true);
+    setWorkspaceSearch("");
     setSelectedSlug(slug);
     setSocialProvider("youtube");
     setSocialLabel("");
@@ -748,17 +763,20 @@ export default function BrandStudioPage() {
   }
 
   if (!session || session.channels.length === 0) {
-    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><Link href="/">Return to TNGO TV</Link></main>;
+    return <main className="bsLoading"><img src="/tngo-logo.png" alt="TNGO" /><h1>Channel Studio is not available</h1><p>{error || "This account has no active authorised channel."}</p><button type="button" onClick={() => { setError(""); setLoadingSession(true); setSessionAttempt((attempt) => attempt + 1); }}>Retry Channel Studio</button><Link href="/channel-studio">Open your channel list</Link><Link href="/">Return to TNGO TV</Link></main>;
   }
 
   return (
     <main className="bsShell">
+      <header className="bsPortalHeader">
+        <Link className="bsPortalBrand" href="/" aria-label="TNGO TV home"><img src="/tngo-logo.png" alt="TNGO" /></Link>
+        <span className="bsPortalName">{selectedChannelType === "creator" ? "CREATOR PORTAL" : "CHANNEL STUDIO"}</span>
+        <span className="bsPortalBeta">Private workspace</span>
+        <label className="bsPortalSearch"><PortalIcon name="imgSearch" /><input aria-label="Search workspace" placeholder="Search workspace" value={workspaceSearch} onChange={event => { setWorkspaceSearch(event.target.value); selectArea("overview"); }} /></label>
+        <button type="button" aria-label={`Open media readiness: ${data.media.filter(mediaNeedsAttention).length} need attention`} onClick={() => selectArea("content")}><PortalIcon name="imgBell" /></button>
+        <span className="bsPortalActor">{actorName(session.actor)}</span>
+      </header>
       <aside className="bsRail">
-        <Link className="bsBrand" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
-          <span>CHANNEL STUDIO</span>
-        </Link>
-
         <div className="bsChannelPicker">
           <label htmlFor="channel-studio-channel">Your channel</label>
           <select id="channel-studio-channel" value={selectedSlug} onChange={(event) => changeChannel(event.target.value)} disabled={Boolean(busy) || loadingChannel}>
@@ -770,7 +788,7 @@ export default function BrandStudioPage() {
         <nav className="bsNav" aria-label="Channel Studio areas">
           {studioAreas.map((area) => (
             <button className={activeArea === area.id ? "current" : ""} type="button" onClick={() => selectArea(area.id)} aria-current={activeArea === area.id ? "page" : undefined} key={area.id}>
-              <span>{area.label}</span><small>{area.description}</small>
+              <PortalIcon name={({ overview: "imgLayoutDashboard", content: "imgUpload", submissions: "imgClipboardCheck", distribution: "imgClipboardCheck", appearance: "imgFileVideo", team: "imgShieldCheck", analytics: "imgChartNoAxesCombined" })[area.id]} /><span>{selectedChannelType === "creator" && area.id === "content" ? "Upload & submit" : area.label}</span>
             </button>
           ))}
         </nav>
@@ -778,48 +796,22 @@ export default function BrandStudioPage() {
         <div className="bsRailFoot">
           <span><i /> Private channel workspace</span>
           <small>{channelRoleLabel(role)}</small>
+          <Link href="/watch">Watch · Learn · Community ↗</Link>
+          {selectedPublicPath && <Link href={selectedPublicPath}>View public channel ↗</Link>}
         </div>
       </aside>
 
       <section className="bsMain">
-        <header className="bsHeader">
-          <div>
-            <p>OFFICIAL CHANNEL OPERATIONS</p>
-            <h1>{selectedAccess?.name || data.channel.name || "Channel Studio"}</h1>
-          </div>
-          <div className="bsHeaderActions">
-            <span className="bsActor"><small>Signed in</small>{actorName(session.actor)}</span>
-            {selectedPublicPath ? <Link href={selectedPublicPath}>View public channel <b>↗</b></Link> : <span className="bsPublicPending">Public channel pending</span>}
-          </div>
-        </header>
-
         {error && <div className="bsAlert isError" role="alert"><b>Action needed</b><span>{error}</span></div>}
         {notice && <div className="bsAlert isSuccess" role="status"><b>Saved</b><span>{notice}</span></div>}
 
         {activeArea === "overview" && <div className="bsArea" id="overview">
-          <section className="bsTruthBanner" aria-label="Distribution safety status">
-            <div><span>YOUR CHANNEL, ONE WORKSPACE</span><h2>Prepare once. Stay in control.</h2></div>
-            <p>Channel Studio keeps media, artwork, destinations and permissions together. Nothing is posted, syndicated or made live automatically.</p>
-            <strong>{dispatchEnabled ? "Dispatch controls enabled" : "PLANNING MODE · NOT SENT"}</strong>
-          </section>
-
-          <section className="bsMetrics" aria-label="Channel overview">
-            <article><span>Channel media</span><strong>{loadingChannel ? "—" : data.media.length}</strong><small>Official-channel records</small></article>
-            <article><span>Ready to plan</span><strong>{loadingChannel ? "—" : readyMedia.length}</strong><small>Validated media only</small></article>
-            <article><span>Public profiles</span><strong>{loadingChannel ? "—" : publicLinks.length}</strong><small>Owner-approved links</small></article>
-            <article><span>Destinations</span><strong>{loadingChannel ? "—" : readyDestinations.length}</strong><small>Reported ready by API</small></article>
-          </section>
-
-          {readyUnsentPlans.length > 0 && (
-            <div className="bsReadyUnsent" role="status"><span>✓</span><div><strong>Screened and ready — not sent</strong><small>{readyUnsentPlans.length} fully confirmed plan{readyUnsentPlans.length === 1 ? "" : "s"} remain under TNGO control.</small></div></div>
-          )}
-
-          <section className="bsOverviewSteps" aria-label="Channel Studio workflow">
-            {studioAreas.slice(1).map((area, index) => <button type="button" onClick={() => selectArea(area.id)} key={area.id}><b>0{index + 1}</b><span>{area.label}<small>{area.description}</small></span><i>→</i></button>)}
-          </section>
+          <ChannelOperationsOverview media={data.media} plans={data.plans} creator={selectedChannelType === "creator"} channelName={selectedAccess?.name || data.channel.name} search={workspaceSearch} loading={loadingChannel} unavailable={!data.channel.id} isOwner={session.isOwner} canEdit={canEdit} busy={Boolean(busy)} selectArea={selectArea} refresh={() => void loadChannel(selectedSlug, { reportError: true })} submitPlan={plan => void submitPlan(plan)} />
         </div>}
+        {activeArea === "analytics" && <section className="bsPortalPanel" aria-labelledby="analytics-heading"><p className="bsPortalAccent">PERFORMANCE</p><h1 id="analytics-heading">Analytics are not connected yet</h1><p>Plays, watch time and audience reports need recorded playback events. There are no performance figures to report for this workspace.</p><button className="bsPortalSecondary" type="button" onClick={() => selectArea("overview")}>Back to overview</button></section>}
 
         {activeArea === "content" && <div className="bsArea" id="content">
+        <section className="bsPortalPanel"><header><h2>From private media to Studio review</h2><button className="bsPortalSecondary" type="button" onClick={() => selectArea("submissions")}>Open submission review</button></header><p>Create a working revision, attach captions and submit it when playback and rights are ready.</p></section>
         {selectedAccess && data.channel.id && (
           <ChannelMediaUploader
             key={selectedAccess.id}
@@ -831,11 +823,12 @@ export default function BrandStudioPage() {
         )}
 
         <section className="bsPanel bsLibrary" id="library">
+          {selectedChannelType === "manufacturer" && <div className="bsVideoShelfGuide"><h2>Your channel’s video sections</h2><p>Choose up to three videos per section: Featured Videos, Instructional Videos and Short-form videos. A fourth selection moves the oldest in that section to your public library. Empty sections are hidden.</p></div>}
           <div className="bsPanelHead">
             <div><p>CHANNEL LIBRARY</p><h2>Know what is ready before you plan.</h2></div>
             <div className="bsLibraryHeadActions">
               <span>{data.media.length} media item{data.media.length === 1 ? "" : "s"}</span>
-              <button type="button" onClick={() => void loadChannel(selectedSlug, { silent: true })}>Refresh status</button>
+              <button type="button" onClick={() => void loadChannel(selectedSlug, { silent: true, reportError: true })}>Refresh status</button>
             </div>
           </div>
           {loadingChannel ? <div className="bsEmpty">Loading the channel library…</div> : data.media.length === 0 ? (
@@ -885,6 +878,11 @@ export default function BrandStudioPage() {
                           ? "Private playback is ready. Complete the remaining rights checks before distribution planning."
                           : "Cloudflare is preparing private playback. This status refreshes automatically."}</p>
                   </div>
+                  {isVideo && <MediaProcessingReceipt media={media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} busy={Boolean(busy)} reconcile={() => void runMutation(`reconcile-${media.id}`, async () => {
+                    await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/stream-uploads/${encodeURIComponent(media.uploadId!)}/reconcile`, { method: "POST" });
+                    return "Provider processing status checked. Review the current media readiness below.";
+                  })} />}
+                  {isVideo && selectedChannelType === "manufacturer" && <BrandVideoCategoryEditor key={`${media.id}:${media.videoCategoryVersion ?? 0}`} channelSlug={selectedSlug} mediaId={media.id} category={media.videoCategory} videoFormat={media.videoFormat} shortFormEligible={Boolean(media.shortFormEligible)} shortFormSelectionReady={Boolean(media.shortFormSelectionReady)} reconcileUploadId={media.directStream && media.uploadId ? media.uploadId : undefined} version={media.videoCategoryVersion} showOnChannel={media.showOnChannel} canFeature={media.releaseStatus === "public_preview" && Boolean(media.publicApprovedAt) && ["stream_ready", "public_preview_ready"].includes(media.playbackStatus ?? "")} canEdit={canEdit} onSaved={() => loadChannel(selectedSlug)} />}
                   {canAdminister && Boolean(media.uploadId) && isVideo && (
                     <BrandMediaRightsEditor
                       media={media}
@@ -899,7 +897,10 @@ export default function BrandStudioPage() {
         </section>
         </div>}
 
+        {activeArea === "submissions" && selectedSlug && <CreatorSubmissions key={selectedSlug} channelSlug={selectedSlug} media={data.media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} openContent={() => selectArea("content")} />}
+
         {activeArea === "appearance" && <div className="bsArea" id="appearance">
+        {selectedChannelType === "manufacturer" && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}
         <ChannelAppearance channelSlug={selectedSlug} canEdit={canEdit} isOwner={Boolean(session.isOwner)} />
 
         <section className="bsTwoColumn" id="profiles">
@@ -934,6 +935,7 @@ export default function BrandStudioPage() {
         </div>}
 
         {activeArea === "distribution" && <div className="bsArea" id="distribution">
+        <p className="bsPortalNotice">Nothing is posted, syndicated or made live automatically.</p>
         <section className="bsPanel" id="connections">
           <div className="bsPanelHead"><div><p>SECURE DESTINATIONS</p><h2>Connect accounts without exposing credentials.</h2></div><span>{data.connections.length} connection record{data.connections.length === 1 ? "" : "s"}</span></div>
           <div className="bsConnectionGrid">
@@ -1042,7 +1044,8 @@ export default function BrandStudioPage() {
               <dl className="bsPermissionList">
                 <div><dt>View channel</dt><dd>Allowed</dd></div>
                 <div><dt>Upload and edit</dt><dd>{canEdit ? "Allowed" : "Read only"}</dd></div>
-                <div><dt>Connections and team</dt><dd>{canAdminister ? "Allowed" : "Restricted"}</dd></div>
+                <div><dt>Manage connections</dt><dd>{canAdminister ? "Allowed" : "Restricted"}</dd></div>
+                <div><dt>Team membership</dt><dd>{session.isOwner ? "Allowed" : "Owner only"}</dd></div>
                 <div><dt>TNGO owner approval</dt><dd>{session.isOwner ? "Allowed" : "Separate"}</dd></div>
               </dl>
             </article>
@@ -1056,6 +1059,7 @@ export default function BrandStudioPage() {
 
         <footer className="bsFooter"><img src="/tngo-logo.png" alt="TNGO" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private {selectedIsVerified ? "verified" : "authorised"} {channelTypeLabel(selectedChannelType).toLowerCase()} workspace</span></footer>
       </section>
+      <footer className="bsPortalFooter"><span>TNGO · Private channel workspace</span><span><Link href="/legal/privacy">Privacy</Link> · <Link href="/legal">Help &amp; responsibility</Link> · <Link href="/">tngotv.com</Link></span></footer>
     </main>
   );
 }

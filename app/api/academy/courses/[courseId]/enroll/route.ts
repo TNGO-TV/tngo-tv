@@ -41,7 +41,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (course.accessModel !== "free" || Number(course.priceMinor) !== 0) {
       throw new AcademyLearnerInputError(
         "ACADEMY_COMMERCE_UNAVAILABLE",
-        "Paid and invitation course enrollment is not available yet.",
+        "This class requires checkout before enrollment.",
         409,
       );
     }
@@ -87,8 +87,8 @@ export async function POST(request: Request, context: RouteContext) {
             AND course.programme_id = ?
             AND course.status = 'published'
             AND course.published_at IS NOT NULL
-            AND course.access_model = 'free'
-            AND course.price_minor = 0
+            AND ((course.access_model = 'free' AND course.price_minor = 0)
+              OR (course.access_model = 'paid' AND course.paywall_enabled = 0))
             AND course.automatic_publish = 0
             AND course.automatic_syndication = 0
             AND programme.status = 'published'
@@ -193,8 +193,8 @@ export async function POST(request: Request, context: RouteContext) {
 async function loadPublishedCourseAccess(db: D1Database, courseId: string) {
   return db
     .prepare(`
-      SELECT course.programme_id AS id, course.access_model AS accessModel,
-             course.price_minor AS priceMinor
+      SELECT course.programme_id AS id, CASE WHEN course.access_model = 'paid' AND course.paywall_enabled = 0 THEN 'free' ELSE course.access_model END AS accessModel,
+             CASE WHEN course.access_model = 'paid' AND course.paywall_enabled = 0 THEN 0 ELSE course.price_minor END AS priceMinor
       FROM academy_courses course
       JOIN programmes programme
         ON programme.id = course.programme_id

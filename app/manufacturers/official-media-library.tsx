@@ -1,6 +1,10 @@
 "use client";
 
 import Hls from "hls.js";
+import { ShortFormRail } from "./short-form-rail";
+import { BRAND_VIDEO_CATEGORIES, brandVideoCategory, brandPageShelves } from "../../lib/domain/brand-video-library";
+import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
+import { selectPublicGalleryImages } from "../../lib/domain/public-image-gallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type PlayerPhase = "loading" | "ready" | "buffering" | "error";
@@ -20,6 +24,12 @@ type MediaItem = {
   playbackKind: "static_mp4" | "stream_hls" | null;
   playbackEndpoint: string | null;
   previewPlaybackPath: string | null;
+  watchPagePath?: string | null;
+  shortForm?: boolean;
+  videoCategory?: string;
+  showOnChannel?: boolean;
+  selectionVersion?: number;
+  selectedAt?: string | null;
 };
 
 type LibraryResponse = {
@@ -37,11 +47,23 @@ export function OfficialMediaLibrary({
   slug,
   brandName,
   disclosure,
+  view = "library",
+  initialFeaturedIds,
+  userExperienceIds,
+  excludeImagePaths,
 }: {
   slug: string;
   brandName: string;
   disclosure: string;
+  view?: "channel" | "library";
+  initialFeaturedIds?: readonly string[];
+  userExperienceIds?: readonly string[];
+  excludeImagePaths?: readonly (string | null | undefined)[];
 }) {
+  const [libraryAttempt, setLibraryAttempt] = useState(0);
+  const [query, setQuery] = useState("");
+  const [sectionFilter, setSectionFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
   const [library, setLibrary] = useState<LibraryResponse | null>(null);
   const [failed, setFailed] = useState(false);
   const [activeVideo, setActiveVideo] = useState<{ item: MediaItem; artwork: string | null } | null>(null);
@@ -57,6 +79,13 @@ export function OfficialMediaLibrary({
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const playerStoppingRef = useRef(false);
   const playerPlayIntentRef = useRef(false);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    const syncFullscreen = () => setFullscreen(Boolean(playerStageRef.current) && document.fullscreenElement === playerStageRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   const teardownPlayer = useCallback((target?: HTMLVideoElement | null) => {
     playerStoppingRef.current = true;
@@ -100,11 +129,17 @@ export function OfficialMediaLibrary({
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, libraryAttempt]);
 
   useEffect(() => {
     if (!library || !window.location.hash) return;
-    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    let targetId: string;
+    try {
+      targetId = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      // A malformed incoming fragment must not prevent browsing the library.
+      return;
+    }
     const target = document.getElementById(targetId);
     if (!target) return;
     const frame = window.requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
@@ -118,6 +153,13 @@ export function OfficialMediaLibrary({
     document.body.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closePlayer();
+      if (event.key === "Tab") {
+        const scope = document.fullscreenElement ?? document.querySelector(".officialPlayer");
+        const controls = Array.from(scope?.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), a[href]") ?? []);
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
@@ -132,6 +174,9 @@ export function OfficialMediaLibrary({
     const controller = new AbortController();
     let disposed = false;
     playerStoppingRef.current = false;
+    // Each active selection comes from a Play, Watch next or Retry gesture.
+    // Restore that intent after the previous stream cleanup has completed.
+    playerPlayIntentRef.current = true;
 
     const attachSource = async () => {
       let source = activeVideo.item.previewPlaybackPath;
@@ -180,9 +225,10 @@ export function OfficialMediaLibrary({
     };
   }, [activeVideo, failPlayer, teardownPlayer]);
 
-  function openVideo(item: MediaItem, artwork: string | null, trigger: HTMLButtonElement) {
+  function openVideo(item: MediaItem, artwork: string | null, trigger?: HTMLButtonElement) {
     if (!isPlaybackReady(item)) return;
-    playerTriggerRef.current = trigger;
+    if (trigger) playerTriggerRef.current = trigger;
+    teardownPlayer();
     playerPlayIntentRef.current = true;
     setPlayerPlaying(false);
     setPlayerCurrentTime(0);
@@ -227,54 +273,86 @@ export function OfficialMediaLibrary({
   }
 
   async function enterFullscreen() {
-    if (!playerStageRef.current?.requestFullscreen) return;
-    await playerStageRef.current.requestFullscreen();
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (playerStageRef.current?.requestFullscreen) await playerStageRef.current.requestFullscreen();
+      else {
+        const video = playerRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+        if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        else if (video) video.controls = true;
+      }
+    } catch { if (playerRef.current) playerRef.current.controls = true; }
   }
 
   const playerStatus = playerPhaseLabel(playerPhase);
 
-  const videos = useMemo(() => library?.items.filter((item) => item.mediaKind === "video") ?? [], [library]);
-  const images = useMemo(() => library?.items.filter((item) => item.mediaKind === "image") ?? [], [library]);
+  const filmGroups = useMemo(() => groupBrandFilms(slug, library?.items.filter((item) => item.mediaKind === "video") ?? []), [slug, library]);
+  const videos = useMemo(() => filmGroups.map(group => group.primary), [filmGroups]);
+  const groupFor = (item: MediaItem) => filmGroups.find(group => group.variants.some(variant => variant.id === item.id));
+  const images = useMemo(() => selectPublicGalleryImages(library?.items ?? [], { view, excludeImagePaths }), [library, view, excludeImagePaths]);
+  const shelves = useMemo(() => brandPageShelves(filmGroups, initialFeaturedIds, userExperienceIds), [filmGroups, initialFeaturedIds, userExperienceIds]);
+  const browseAll = !query.trim() && !sectionFilter && !categoryFilter;
+  const shortFormVideos = videos.filter(item => item.shortForm && isPlaybackReady(item));
+  const filteredShortFormVideos = shortFormVideos.filter(item => `${cleanTitle(item.title)} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!categoryFilter || brandVideoCategory(item.videoCategory) === categoryFilter) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter));
+
   const videoSections = useMemo(() => {
     const sections = new Map<string, MediaItem[]>();
-    for (const item of videos) {
+    for (const item of view === "channel" ? [] : videos.filter(item => !item.shortForm)) {
+      const variants = filmGroups.find(group => group.primary.id === item.id)?.variants ?? [item];
+      if (!variants.some(variant => `${cleanTitle(variant.title)} ${variant.description}`.toLowerCase().includes(query.trim().toLowerCase()))) continue;
+      if (categoryFilter && !variants.some(variant => brandVideoCategory(variant.videoCategory) === categoryFilter)) continue;
       const section = item.channelSection || item.collection || "Official films";
+      if (sectionFilter && section !== sectionFilter) continue;
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
-    const entries = [...sections.entries()];
-    const preferredOrder = slug === "hardy-rifles"
-      ? ["Meet the line up", "How it’s made", "Class Hardy"]
-      : slug === "archon-firearms"
-        ? ["Archon in motion", "Control", "Versatility"]
-        : [];
-    return entries.sort(([left], [right]) => sectionRank(left, preferredOrder) - sectionRank(right, preferredOrder));
-  }, [slug, videos]);
+    return [
+      ...(view === "channel" && shelves.featured.length ? [{ section: "Feature Videos", items: shelves.featured, kind: "featured" }] : []),
+      ...(view === "channel" && shelves.instructional.length ? [{ section: "Instructional Videos", items: shelves.instructional, kind: "instructional" }] : []),
+      ...(view === "channel" && shelves.experiences.length ? [{ section: "User Experiences", items: shelves.experiences, kind: "experiences" }] : []),
+      ...[...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" })),
+    ];
+  }, [videos, filmGroups, query, sectionFilter, categoryFilter, browseAll, shelves, view]);
+
+  const viewingQueue = videoSections.flatMap(({ items }) => items.filter(isPlaybackReady));
+  const currentIndex = activeVideo ? viewingQueue.findIndex(item => groupFor(item)?.variants.some(variant => variant.id === activeVideo.item.id)) : -1;
+  const nextFilm = currentIndex >= 0 ? viewingQueue[currentIndex + 1] : undefined;
 
   return (
-    <section className="officialLibrary" aria-labelledby={`${slug}-library-heading`}>
-      <div className="officialLibraryHead">
+    <>
+    <section className="officialLibrary" aria-label={`${brandName} videos`}>
+      {view === "library" && <div className="officialLibraryHead">
         <div>
-          <p>THE OFFICIAL CHANNEL</p>
-          <h2 id={`${slug}-library-heading`}>Films worth watching. Stories worth keeping.</h2>
+          <h2 id={`${slug}-library-heading`}>Videos</h2>
         </div>
         <div className="officialLibraryCount" aria-label="Official channel media totals">
-          <strong>{library?.counts.playableVideos ?? "—"}</strong><span>Playable now</span>
-          <strong>{library?.counts.pendingVideos ?? "—"}</strong><span>Coming soon</span>
-          <strong>{library?.counts.images ?? "—"}</strong><span>Photographs</span>
+          <strong>{library ? videos.filter(isPlaybackReady).length : "—"}</strong><span>Films available</span>
+          {videos.some(item => !isPlaybackReady(item)) && <><strong>{videos.filter(item => !isPlaybackReady(item)).length}</strong><span>Coming soon</span></>}
+          {Boolean(library?.counts.images) && <><strong>{library?.counts.images}</strong><span>Photographs</span></>}
         </div>
-      </div>
+      </div>}
 
       {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
-      {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable.</p>}
+      {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable. <button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
 
-      {videoSections.map(([section, items], sectionIndex) => (
-        <section className="officialFilmSection" id={sectionId(section)} key={section}>
+      {library && videos.length === 0 && <p className="officialLibraryState" role="status">No published films are available yet.</p>}
+      {view === "library" && library && videos.length > 0 && <div className="discoveryFilter">
+        <label>Search films<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Film title or topic" /></label>
+        <label>Video type<select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}><option value="">All video types</option>{BRAND_VIDEO_CATEGORIES.map(category => <option key={category.value} value={category.value}>{category.label}</option>)}</select></label>
+        <label>Section<select value={sectionFilter} onChange={e => setSectionFilter(e.target.value)}><option value="">All sections</option>{[...new Set(videos.map(item => item.channelSection || item.collection || "Official films"))].map(section => <option key={section}>{section}</option>)}</select></label>
+        {videoSections.length === 0 && filteredShortFormVideos.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); setCategoryFilter(""); }}>Clear filters</button></div>}
+      </div>}
+      <ShortFormRail items={view === "channel" ? shelves.shortForm : filteredShortFormVideos} brandName={brandName} />
+      {videoSections.map(({section, items, kind}, sectionIndex) => (
+        <section className="officialFilmSection" id={kind === "library" ? sectionId(section) : `${slug}-${kind}-videos`} key={`${kind}-${section}`}>
+          {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2></div>}
           <header className="officialFilmSectionHead">
-            <div><span>{String(sectionIndex + 1).padStart(2, "0")}</span><h2>{section}</h2></div>
-            <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"} · {disclosure}</p>
+            <div>{view === "library" && <span>{String(sectionIndex + 1).padStart(2, "0")}</span>}<h2>{section}</h2></div>
+            {view === "library" && <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"}</p>}
           </header>
           <div className="officialVideoGrid">
-            {items.map((item, index) => {
+            {items.map((item) => {
+              const group = groupFor(item);
+              const displayTitle = cleanTitle(group?.title ?? item.title);
               const artwork = item.cardArtworkPath;
               const playbackReady = isPlaybackReady(item);
               const visual = (
@@ -286,7 +364,7 @@ export function OfficialMediaLibrary({
                 </>
               );
               return (
-                <article className={`${index === 0 && items.length >= 3 && items.length % 2 === 1 ? "officialFilmFeatured " : ""}${playbackReady ? "officialFilmReady" : "officialFilmPending"}`} key={item.id}>
+                <article className={playbackReady ? "officialFilmReady" : "officialFilmPending"} key={item.id}>
                   {playbackReady ? (
                     <button
                       className="officialMediaVisual"
@@ -302,9 +380,16 @@ export function OfficialMediaLibrary({
                     </div>
                   )}
                   <div className="officialMediaBody">
-                    <span>{item.collection}</span>
-                    <h3>{cleanTitle(item.title)}</h3>
-                    <p>{disclosure}</p>
+                    <h3>{displayTitle}</h3>
+                    {brandVideoCategory(item.videoCategory) !== "general" && <span className="officialVideoCategory">{BRAND_VIDEO_CATEGORIES.find(category => category.value === item.videoCategory)?.label}</span>}
+                    {item.description && <p>{item.description}</p>}
+                    {item.watchPagePath && <a href={item.watchPagePath} aria-label={`Open the film page for ${displayTitle}`}>Film page →</a>}
+                    {group && group.variants.length > 1 && <details className="officialFilmVersions">
+                      <summary>{group.variants.length} versions</summary>
+                      <ul>{group.variants.map(variant => <li key={variant.id}>
+                        <button type="button" disabled={!isPlaybackReady(variant)} onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}{!isPlaybackReady(variant) ? " — unavailable" : ""}</button>
+                      </li>)}</ul>
+                    </details>}
                     <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Coming soon"}</small>
                   </div>
                 </article>
@@ -314,21 +399,19 @@ export function OfficialMediaLibrary({
         </section>
       ))}
 
+      {view === "channel" && library && (videos.length > 0 || library.counts.images > 0) && <div className="officialLibraryArchiveLink"><a href={`/brands/${encodeURIComponent(slug)}/library`}>Full media library <span aria-hidden="true">→</span></a></div>}
       {images.length > 0 && (
         <section className="officialStillSection">
           <div className="officialStillIntro">
-            <p>SELECTED OFFICIAL MEDIA</p>
-            <h2>Photography with purpose.</h2>
-            <span>Authentic photography supplied by {brandName}, selected for this channel.</span>
+              <h2>Photographs</h2>
           </div>
           <div className="officialStillGrid">
-            {images.map((item, index) => (
-              <article className={index === 0 ? "officialStillLead" : ""} key={item.id}>
-                <div className="officialStillVisual">
-                  {item.localPreviewPath && <img src={item.localPreviewPath} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} />}
-                  <span>{item.description || cleanTitle(item.title)}</span>
-                </div>
-                <p>{disclosure}</p>
+            {images.map((item) => (
+              <article key={item.id}>
+                <a className="officialStillVisual" href={item.localPreviewPath!} target="_blank" rel="noopener noreferrer" aria-label={`Open full photograph: ${item.description || cleanTitle(item.title)} (new tab)`}>
+                  <img src={item.localPreviewPath!} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" />
+                  <span className="officialPhotoOpen" aria-hidden="true">View full photograph ↗</span>
+                </a>
               </article>
             ))}
           </div>
@@ -364,7 +447,6 @@ export function OfficialMediaLibrary({
                     ref={playerRef}
                     poster={activeVideo.artwork ?? undefined}
                     muted={playerMuted}
-                    crossOrigin="anonymous"
                     onLoadStart={() => {
                       if (!playerStoppingRef.current && !playerCanPlay) setPlayerPhase("loading");
                     }}
@@ -432,7 +514,7 @@ export function OfficialMediaLibrary({
                       disabled={!playerCanPlay || playerDuration <= 0}
                     />
                     <button type="button" onClick={toggleMute} aria-label={playerMuted ? "Unmute film" : "Mute film"} disabled={!playerCanPlay}>{playerMuted ? "Muted" : "Sound"}</button>
-                    <button type="button" onClick={enterFullscreen} aria-label="Enter fullscreen">Full</button>
+                    <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>{fullscreen ? "Exit full" : "Full"}</button>
                   </div>
                 </>
               ) : (
@@ -441,7 +523,8 @@ export function OfficialMediaLibrary({
                   <div className="officialPlayerError" role="status">
                     <span>Playback unavailable</span>
                     <strong>This film could not be loaded</strong>
-                    <p>Close the player and try again later.</p>
+                    <p>Check your connection and retry, or close this player to choose another film.</p>
+                    <button type="button" onClick={() => { setPlayerPhase("loading"); setPlayerCanPlay(false); setActiveVideo({ ...activeVideo }); }}>Retry film</button>
                   </div>
                 </>
               )}
@@ -455,10 +538,17 @@ export function OfficialMediaLibrary({
                 {playerStatus}. {disclosure}
               </p>
             </footer>
+            <div className="officialPlayerNext">
+              {nextFilm ? <>
+                <div><span>NEXT FILM</span><strong>{cleanTitle(nextFilm.title)}</strong></div>
+                <button type="button" onClick={() => openVideo(nextFilm, nextFilm.cardArtworkPath)}>Watch next <span aria-hidden="true">→</span></button>
+              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGO"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
+            </div>
           </section>
         </div>
       )}
     </section>
+    </>
   );
 }
 
@@ -473,11 +563,6 @@ function cleanTitle(title: string) {
 
 function sectionId(section: string) {
   return section.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function sectionRank(section: string, preferredOrder: string[]) {
-  const rank = preferredOrder.indexOf(section);
-  return rank === -1 ? preferredOrder.length : rank;
 }
 
 function isPlaybackReady(item: MediaItem) {

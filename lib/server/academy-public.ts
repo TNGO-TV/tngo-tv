@@ -25,6 +25,9 @@ export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
   outcomes: string[];
   audience: string;
   prerequisites: string;
+  essentials: string;
+  recommendedTools: string;
+  hasTrailer: boolean;
   modules: Array<{
     id: string;
     title: string;
@@ -64,6 +67,8 @@ type CourseRow = Omit<PublishedAcademyCourse, "coverUrl" | "lessonCount" | "pric
   durationSeconds: number | null;
   lessonCount: number;
   testCheckoutActive: number | boolean;
+  paywallEnabled: number | boolean;
+  coverAssetId?: string | null;
 };
 
 function safeStringArray(value: string): string[] {
@@ -84,26 +89,27 @@ function publicCourse(row: CourseRow): PublishedAcademyCourse {
   const stripeTest = stripeTestConfigurationStatus();
   return {
     ...row,
-    priceMinor: row.priceMinor == null ? null : Number(row.priceMinor),
+    accessModel: row.accessModel === "paid" && !row.paywallEnabled ? "free" : row.accessModel,
+    priceMinor: row.accessModel === "paid" && !row.paywallEnabled ? 0 : row.priceMinor == null ? null : Number(row.priceMinor),
     estimatedDurationMinutes:
       row.durationSeconds == null || Number(row.durationSeconds) <= 0
         ? null
         : Math.ceil(Number(row.durationSeconds) / 60),
     lessonCount: Number(row.lessonCount),
-    // Course artwork is intentionally withheld until a reviewed public asset route exists.
-    coverUrl: null,
+    coverUrl: row.coverAssetId ? `/api/academy/covers/${encodeURIComponent(row.slug)}` : null,
     testCheckoutAvailable:
       row.accessModel === "paid" &&
+      Boolean(row.paywallEnabled) &&
       Boolean(row.testCheckoutActive) &&
       stripeTest.checkoutConfigured,
   };
 }
 
 const publishedCourseSelect = `
-  SELECT course.programme_id AS id, programme.slug, programme.title,
+  SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,
          course.short_description AS shortDescription,
          course.description,
-         course.level, course.access_model AS accessModel,
+         course.level, course.access_model AS accessModel, course.paywall_enabled AS paywallEnabled,
          course.price_minor AS priceMinor, course.currency,
          course.duration_seconds AS durationSeconds,
          instructor_profile.display_name AS instructorName,
@@ -116,6 +122,8 @@ const publishedCourseSelect = `
              AND commerce.provider = 'stripe'
              AND commerce.mode = 'test'
              AND commerce.status = 'active'
+             AND commerce.activated_at IS NOT NULL
+             AND commerce.suspended_at IS NULL
              AND commerce.price_minor = course.price_minor
              AND commerce.currency = course.currency
              AND commerce.automatic_activation = 0
@@ -152,6 +160,15 @@ const publishedCourseSelect = `
     AND course.automatic_syndication = 0
 `;
 
+// Reuse the catalogue's publication/rights/instructor gates, without its UI limit.
+export async function listPublishedAcademyCourseSlugs() {
+  const result = await getD1()
+    .prepare(`SELECT slug FROM (${publishedCourseSelect}
+      GROUP BY course.programme_id, programme.slug) ORDER BY slug`)
+    .all<{ slug: string }>();
+  return result.results;
+}
+
 export async function listPublishedAcademyCourses(channelSlug?: string) {
   const channelFilter = channelSlug ? " AND academy_channel.slug = ?" : "";
   const result = await getD1()
@@ -170,9 +187,10 @@ export async function listPublishedAcademyCourses(channelSlug?: string) {
 
 export async function getPublishedAcademyCourse(
   slug: string,
+  lookup: "slug" | "id" = "slug",
 ): Promise<PublishedAcademyCourseDetail | null> {
   const row = await getD1()
-    .prepare(`${publishedCourseSelect} AND programme.slug = ?
+    .prepare(`${publishedCourseSelect} AND ${lookup === "id" ? "course.programme_id" : "programme.slug"} = ?
       GROUP BY course.programme_id, programme.slug, programme.title,
                course.short_description, course.description, course.level,
                course.access_model, course.price_minor, course.currency,
@@ -185,13 +203,13 @@ export async function getPublishedAcademyCourse(
 
   const courseMeta = await getD1()
     .prepare(`
-      SELECT outcomes_json AS outcomesJson, audience, prerequisites
+      SELECT outcomes_json AS outcomesJson, audience, prerequisites, essentials, recommended_tools AS recommendedTools, trailer_asset_id AS trailerAssetId
       FROM academy_courses
       WHERE organization_id = 'org_tngo' AND programme_id = ? AND status = 'published'
       LIMIT 1
     `)
     .bind(row.id)
-    .first<{ outcomesJson: string; audience: string; prerequisites: string }>();
+    .first<{ outcomesJson: string; audience: string; prerequisites: string; essentials: string; recommendedTools: string; trailerAssetId: string | null }>();
 
   const lessonRows = await getD1()
     .prepare(`
@@ -262,6 +280,9 @@ export async function getPublishedAcademyCourse(
     outcomes: safeStringArray(courseMeta?.outcomesJson ?? "[]"),
     audience: courseMeta?.audience ?? "",
     prerequisites: courseMeta?.prerequisites ?? "",
+    essentials: courseMeta?.essentials ?? "",
+    recommendedTools: courseMeta?.recommendedTools ?? "",
+    hasTrailer: Boolean(courseMeta?.trailerAssetId),
     modules: [...moduleMap.values()],
   };
 }
@@ -292,9 +313,9 @@ export async function getLearnerAcademyLibrary(accountUserId: string, email: str
   const normalizedEmail = email.trim().toLowerCase();
   const result = await getD1()
     .prepare(`
-      SELECT course.programme_id AS id, programme.slug, programme.title,
+      SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,
              course.short_description AS shortDescription,
-             course.description, course.level, course.access_model AS accessModel,
+             course.description, course.level, course.access_model AS accessModel, course.paywall_enabled AS paywallEnabled,
              course.price_minor AS priceMinor, course.currency,
              course.duration_seconds AS durationSeconds,
              instructor_profile.display_name AS instructorName,

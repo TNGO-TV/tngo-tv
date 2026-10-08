@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { academyStudioAccessForIdentity } from "../../lib/server/academy-studio";
-import { requireChatGPTUser } from "../chatgpt-auth";
+import { requireCustomerUser } from "../customer-auth";
 import "./course-studio.css";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CourseStudioLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireChatGPTUser("/course-studio");
+  const user = await requireCustomerUser("/course-studio");
   const access = await academyStudioAccessForIdentity(user.email, user.accountUserId);
   if (!access) notFound();
   return children;

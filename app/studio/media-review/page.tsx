@@ -484,7 +484,7 @@ export default function MediaReviewPage() {
           </div>
           <div className="studioHeaderActions">
             <Link href="/studio/intake">Media intake</Link>
-            <Link href="/manufacturers">View brand suites</Link>
+            <Link href="/brands">View brand suites</Link>
           </div>
         </header>
 

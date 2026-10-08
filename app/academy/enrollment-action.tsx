@@ -10,6 +10,7 @@ type EnrollmentActionProps = {
   signInHref: string;
   signedIn: boolean;
   testCheckoutAvailable: boolean;
+  hasAccess?: boolean;
 };
 
 type ApiMessage = {
@@ -23,15 +24,23 @@ export function AcademyEnrollmentAction({
   signInHref,
   signedIn,
   testCheckoutAvailable,
+  hasAccess = false,
 }: EnrollmentActionProps) {
   const router = useRouter();
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   const checkoutRetryKey = useRef("");
 
+  if (signedIn && hasAccess) {
+    return <div className="academyEnrollment">
+      <Link className="academyJoinButton" href={`/academy/learn/${encodeURIComponent(courseId)}`}>Continue learning</Link>
+      <Link className="academyEnrollmentSecondary" href="/academy/library">Open learner library</Link>
+    </div>;
+  }
+
   if (accessModel !== "free") {
     const invitation = accessModel === "invitation";
-    if (!invitation && !signedIn) {
+    if (!invitation && !signedIn && testCheckoutAvailable) {
       return (
         <div className="academyEnrollment">
           <a className="academyJoinButton" href={signInHref} target="_top">Sign in for test checkout</a>
@@ -61,6 +70,11 @@ export function AcademyEnrollmentAction({
             | (ApiMessage & { redirectUrl?: string | null; statusUrl?: string })
             | null;
           if (!response.ok) {
+            if (result?.error === "ACADEMY_CHECKOUT_ACCESS_EXISTS") {
+              router.push(`/academy/learn/${encodeURIComponent(courseId)}`);
+              router.refresh();
+              return;
+            }
             throw new Error(result?.message || "Test checkout could not be opened.");
           }
           if (!result?.redirectUrl && result?.statusUrl?.startsWith("/academy/checkout/")) {
@@ -69,7 +83,7 @@ export function AcademyEnrollmentAction({
           }
           if (!result?.redirectUrl) throw new Error("Test checkout could not be opened.");
           const destination = new URL(result.redirectUrl);
-          if (destination.protocol !== "https:" || destination.hostname !== "checkout.stripe.com") {
+          if (destination.origin !== "https://checkout.stripe.com" || destination.username || destination.password) {
             throw new Error("Stripe returned an invalid test checkout address.");
           }
           window.location.assign(destination.href);

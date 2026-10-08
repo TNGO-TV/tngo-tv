@@ -108,6 +108,7 @@ function inspectVideoMetadata(file: File) {
 export default function ChannelMediaUploader({ channel, disclosure, isOwner, onComplete }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const uploadControllerRef = useRef<AbortController | null>(null);
+  const [shortFormUpload, setShortFormUpload] = useState(false);
   const [videos, setVideos] = useState<SelectedVideo[]>([]);
   const [category, setCategory] = useState("product_overview");
   const [synopsis, setSynopsis] = useState("");
@@ -242,6 +243,9 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       setError("Confirm a title, runtime and landscape, portrait or square format for every film.");
       return;
     }
+    if (shortFormUpload && videos.some(video => !video.width || !video.height || video.width * 16 !== video.height * 9 || !video.durationSeconds || video.durationSeconds > 180)) {
+      setError("Short-form video must be 9:16 portrait and no longer than 3 minutes. Export a suitable original and try again."); return;
+    }
     setWorking(true);
     setError("");
     setResults([]);
@@ -343,6 +347,8 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         <div className="bsEmpty"><b>Viewer access is read-only.</b><span>A channel editor, channel administrator or TNGO owner can add original media.</span></div>
       ) : (
         <>
+          <label className="bsUploadFormat">Upload format<select value={shortFormUpload ? "short_form" : "standard"} disabled={working || inspectingFiles} onChange={event => setShortFormUpload(event.target.value === "short_form")}><option value="standard">Standard video</option><option value="short_form">Short-form video · 9:16 portrait</option></select></label>
+          {shortFormUpload && <div className="bsUploaderNotice"><b>1080 × 1920 recommended · up to 3 minutes</b><span>Upload your portrait original. When processing finishes, choose Short-form video in its library settings. The processor confirms its dimensions; public review is still required.</span></div>}
           <label className="bsUploadDrop">
             <input
               ref={inputRef}

@@ -1,3 +1,5 @@
+import { academySubjects } from "../../lib/domain/academy-layout";
+import { DiscoveryFilter } from "../discovery-filter";
 import Link from "next/link";
 import type {
   LearnerAcademyCourse,
@@ -8,12 +10,9 @@ import type {
 export function AcademySubnav() {
   return (
     <nav className="academySubnav" aria-label="Academy navigation">
-      <span>Academy</span>
+      <Link href="/academy" className="academyHomeTab">Academy</Link>
       <div>
-        <Link href="/academy">Discover</Link>
-        <Link href="/academy/firearms-101">Firearms 101</Link>
-        <Link href="/academy/library">My library</Link>
-        <Link className="academyStudioLink" href="/course-studio">Course Studio ↗</Link>
+        {academySubjects.map(subject=><Link key={subject.slug} href={subject.slug === "firearms-101" ? "/academy/upcoming/firearms-101" : `/academy?subject=${subject.slug}`}>{subject.name}</Link>)}
       </div>
     </nav>
   );
@@ -42,7 +41,7 @@ export function CourseGrid({
   if (courses.length === 0) {
     return <AcademyEmptyState eyebrow="COURSE CATALOGUE" title={emptyTitle} copy={emptyCopy} />;
   }
-  return <div className="academyCourseGrid">{courses.map((course) => <CourseCard course={course} key={course.id} />)}</div>;
+  return <DiscoveryFilter label="Search courses" className="academyCourseGrid" items={courses.map(course => ({ key: course.id, text: `${course.title} ${course.shortDescription} ${course.academyChannelName} ${course.instructorName ?? ""}`, content: <CourseCard course={course} /> }))} />;
 }
 
 export function CourseCard({ course }: { course: PublishedAcademyCourse }) {
@@ -90,11 +89,7 @@ export function LearnerCourseGrid({ courses }: { courses: readonly LearnerAcadem
               <p>{course.academyChannelName}</p><h2>{course.title}</h2>
               <div className="academyProgressMeta"><span>{humanize(course.enrollmentStatus)}</span><b>{progress}%</b></div>
               <div className="academyProgressTrack" aria-label={progress + "% complete"}><i style={{ width: progress + "%" }} /></div>
-              {course.accessModel === "free" ? (
-                <Link href={learnerCoursePath(course.id)}>{progress > 0 ? "Continue course" : "Start course"} <b>→</b></Link>
-              ) : (
-                <span className="academyLibraryUnavailable">Paid or invitation access is unavailable</span>
-              )}
+              <Link href={learnerCoursePath(course.id)}>{progress > 0 ? "Continue course" : "Start course"} <b>→</b></Link>
             </div>
           </article>
         );
@@ -157,7 +152,7 @@ export function AcademyFooter() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/tngo-logo.png" alt="TNGO" /><span>ACADEMY</span>
       </Link>
-      <p>Responsible knowledge. Published with care.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
+      <p>Championing the Second Amendment. Responsible ownership. Respect for lawful rights worldwide.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
     </footer>
   );
 }

@@ -24,7 +24,7 @@ const runnableStreamState = streamStateSource.replace(
 const streamVideoPlaybackPolicyValid = (video) =>
   video.requireSignedURLs === true &&
   Array.isArray(video.allowedOrigins) &&
-  video.allowedOrigins.includes("tngotv.com");`,
+  ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"].every(origin => video.allowedOrigins.includes(origin));`,
 );
 assert.notEqual(runnableStreamState, streamStateSource, "the runtime harness must replace only the Worker import");
 
@@ -207,7 +207,7 @@ function createStreamStateHarness({
 function providerVideo(uid, state, pctComplete, extra = {}) {
   const {
     requireSignedURLs = true,
-    allowedOrigins = ["tngotv.com"],
+    allowedOrigins = ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],
     ...statusExtra
   } = extra;
   return {
@@ -318,7 +318,7 @@ function webhookTargetsCurrentAttempt(current, event) {
 }
 
 test("a webhook from an old Stream attempt is ignored after retry advances the lease", () => {
-  assert.match(webhookSource, /AND mpj\.attempts = \?[\s\S]*?ma\.provider_asset_id = \?[\s\S]*?ma\.status <> 'ready'/);
+  assert.match(streamStateSource, /AND mpj\.attempts = \?[\s\S]*?ma\.provider_asset_id = \?[\s\S]*?ma\.status <> 'ready'/);
   assert.match(webhookSource, /\.bind\(payload\.uid, payload\.uid, payload\.uid, metadataAttempt, payload\.uid, metadataAssetId\)/);
   assert.match(webhookSource, /target\.assetId !== metadataAssetId/);
 
@@ -382,7 +382,7 @@ test("webhook receipt leases recover stale work and make failed application retr
   assert.match(webhookSource, /status = 'processing'[\s\S]*?processed_at IS NOT NULL AND processed_at < \?/);
   assert.match(webhookSource, /SET status = 'processing', processed_at = \?[\s\S]*?status = 'received'/);
   assert.match(webhookSource, /SET status = 'received', processed_at = NULL[\s\S]*?status = 'processing'/);
-  assert.match(webhookSource, /SET status = 'processed', processed_at = \?[\s\S]*?status = 'processing'/);
+  assert.match(streamStateSource, /SET status = 'processed', processed_at = \?[\s\S]*?status = 'processing'/);
 
   const now = 1_000_000;
   const first = claimReceipt({ status: "received", processedAt: null }, now);
@@ -423,4 +423,32 @@ test("ambiguous copy recovery searches the exact attempt before issuing another 
     ),
     { action: "persist_existing", searchAttempt: 2, copy: false },
   );
+});
+
+test('only ready current-provider dimensions become trusted metadata; fractional runtime rounds up', async () => {
+  const harness = createStreamStateHarness();
+  harness.database.exec(`CREATE TABLE media_asset_video_metadata (
+    asset_id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, provider_asset_id TEXT NOT NULL,
+    width INTEGER, height INTEGER, duration_ms INTEGER, verified_at TEXT NOT NULL
+  )`);
+  const uid = '11111111111111111111111111111111';
+  const metadata = () => harness.database.prepare('SELECT * FROM media_asset_video_metadata').get();
+  try {
+    await persist(harness, { ...providerVideo(uid, 'inprogress', 40), input: { width:1080,height:1920 }, duration:30 });
+    assert.equal(metadata(), undefined);
+    await persist(harness, { ...providerVideo(uid, 'ready', 100), input: { width:1080,height:1920 }, duration:180.0001 });
+    assert.equal(metadata().duration_ms, 180001);
+    assert.equal(metadata().width, 1080);
+    assert.equal(metadata().height, 1920);
+    assert.equal(metadata().provider_asset_id, uid);
+    for (const input of [undefined, {width:'1080',height:1920}, {width:0,height:1920}, {width:1080.5,height:1920}]) {
+      await persist(harness, { ...providerVideo(uid, 'ready', 100), input, duration:10 });
+      assert.equal(metadata().duration_ms, 180001);
+    }
+    // An obsolete ready response cannot attach dimensions to a newer asset.
+    const stale = { ...providerVideo('22222222222222222222222222222222', 'ready', 100), input:{width:720,height:1280},duration:12 };
+    await persist(harness, stale);
+    assert.equal(metadata().provider_asset_id, uid);
+    assert.equal(metadata().width,1080);
+  } finally { harness.database.close(); }
 });

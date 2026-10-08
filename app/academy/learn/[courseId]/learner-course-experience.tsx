@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { CourseVideo } from "../../course-video";
+import { LessonNotes } from "./lesson-notes";
+import "./lesson-workspace.css";
 import {
   useCallback,
   useEffect,
@@ -32,8 +35,7 @@ type LearnerLesson = {
   position: number;
   progress: LessonProgress;
   playback: null | {
-    available: false;
-    reason: "ACADEMY_SIGNED_PLAYBACK_NOT_CONFIGURED";
+    status: "request_required";
   };
 };
 
@@ -52,6 +54,10 @@ type LearnerCoursePayload = {
     title: string;
     shortDescription: string;
     description: string;
+    prerequisites: string;
+    essentials: string;
+    recommendedTools: string;
+    audience: string;
     level: string;
     estimatedDurationMinutes: number | null;
     academyChannelName: string;
@@ -99,12 +105,17 @@ type ApiMessage = {
 export function LearnerCourseExperience({
   courseId,
   learnerName,
+  initialLessonId = "",
 }: {
   courseId: string;
   learnerName: string;
+  initialLessonId?: string;
 }) {
   const [payload, setPayload] = useState<LearnerCoursePayload | null>(null);
-  const [selectedLessonId, setSelectedLessonId] = useState("");
+  const [selectedLessonId, setSelectedLessonId] = useState(initialLessonId);
+  const [tab, setTab] = useState<"overview" | "notes" | "transcript">("overview");
+  const [notesDirty, setNotesDirty] = useState(false);
+  const [playableLessonId, setPlayableLessonId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -161,6 +172,19 @@ export function LearnerCourseExperience({
   );
   const selectedLesson =
     lessons.find((lesson) => lesson.id === selectedLessonId) ?? lessons[0] ?? null;
+
+  const selectLesson = (lessonId: string) => {
+    if (lessonId === selectedLesson?.id) return;
+    if (notesDirty && !window.confirm("Leave this lesson and discard your unsaved notes?")) return;
+    setNotesDirty(false);
+    setSelectedLessonId(lessonId);
+    setTab("overview");
+    const url = new URL(window.location.href);
+    url.searchParams.set("lesson", lessonId);
+    window.history.replaceState(window.history.state, "", url);
+  };
+
+  const nextLesson = selectedLesson ? lessons[lessons.findIndex((lesson) => lesson.id === selectedLesson.id) + 1] : null;
 
   const progressSaved = useCallback(
     (
@@ -226,129 +250,111 @@ export function LearnerCourseExperience({
         <span>COURSE ACCESS</span>
         <h1>This course could not be opened.</h1>
         <p>{error || "No verified enrollment record was returned."}</p>
-        <div><Link href="/academy/library">Return to my library</Link><Link href="/academy">Browse Academy</Link></div>
+        <div><button type="button" onClick={() => void loadCourse()}>Try again</button><Link href="/academy/library">Return to my library</Link><Link href="/academy">Browse Academy</Link></div>
       </section>
     );
   }
 
+  const completedCount = lessons.filter((lesson) => lesson.progress.status === "completed").length;
+  const lessonNumber = lessons.findIndex((lesson) => lesson.id === selectedLesson?.id) + 1;
+
   return (
-    <>
-      <section className="academyLearnHero">
-        <div className="academyBreadcrumbs">
-          <Link href="/academy">Academy</Link><span>→</span>
-          <Link href="/academy/library">My library</Link><span>→</span>
-          <b>{payload.course.title}</b>
-        </div>
-        <div className="academyLearnHeroGrid">
-          <div>
-            <p className="eyebrow red">{payload.course.academyChannelName} · ENROLLED COURSE</p>
-            <h1>{payload.course.title}</h1>
-            {payload.course.shortDescription && <p>{payload.course.shortDescription}</p>}
-          </div>
-          <div className="academyLearnSummary">
-            <small>Signed in learner</small><b>{learnerName}</b>
-            <div><span>{humanize(payload.enrollment.status)}</span><strong>{clampProgress(payload.enrollment.progressPercent)}%</strong></div>
-            <div className="academyProgressTrack" aria-label={clampProgress(payload.enrollment.progressPercent) + "% complete"}><i style={{ width: clampProgress(payload.enrollment.progressPercent) + "%" }} /></div>
+    <div className="academyLessonBeta">
+      <section className="betaCourseContext">
+        <nav className="betaBreadcrumbs" aria-label="Breadcrumb">
+          <Link href="/academy">Learn</Link><span>/</span>
+          <Link href="/academy/library">My learning</Link><span>/</span>
+          <span>{payload.course.title}</span>
+        </nav>
+        <div className="betaCourseHeading">
+          <div><p>{payload.course.academyChannelName}{payload.course.level && ` / ${humanize(payload.course.level)}`}</p><h1>{payload.course.title}</h1></div>
+          <div className="betaCourseLinks">
+            <Link href={`/academy/courses/${encodeURIComponent(payload.course.slug)}`}>View course details</Link>
+            <Link className="betaSecondaryAction" href="/academy/library"><LessonIcon name="book-open" />My learning</Link>
           </div>
         </div>
       </section>
-
       {selectedLesson ? (
-        <section className="academyLearnWorkspace">
-          <aside className="academyLearnOutline">
-            <header><p>COURSE OUTLINE</p><h2>Published lessons</h2></header>
-            <nav aria-label="Course lessons">
-              {payload.course.modules.map((moduleRecord, moduleIndex) => (
-                <section key={moduleRecord.id}>
-                  <div><span>{String(moduleIndex + 1).padStart(2, "0")}</span><b>{moduleRecord.title}</b></div>
-                  {moduleRecord.summary && <p>{moduleRecord.summary}</p>}
-                  <ol>
-                    {moduleRecord.lessons.map((lesson) => (
-                      <li key={lesson.id}>
-                        <button
-                          className={lesson.id === selectedLesson.id ? "selected" : ""}
-                          type="button"
-                          onClick={() => setSelectedLessonId(lesson.id)}
-                        >
-                          <span>
-                            <small>{humanize(lesson.lessonType)}</small>
-                            <b>{lesson.title}</b>
-                          </span>
-                          <i className={lesson.progress.status}>
-                            {lesson.progress.status === "completed"
-                              ? "Complete"
-                              : lesson.progress.percent > 0
-                                ? lesson.progress.percent + "%"
-                                : "Start"}
-                          </i>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              ))}
-            </nav>
-          </aside>
-
-          <article className="academyLessonPane">
-            <header>
-              <div>
-                <p>{humanize(selectedLesson.lessonType)}</p>
-                <h2>{selectedLesson.title}</h2>
-                {selectedLesson.description && <span>{selectedLesson.description}</span>}
-              </div>
-              {formatLessonDuration(selectedLesson.durationMs) && (
-                <time>{formatLessonDuration(selectedLesson.durationMs)}</time>
-              )}
-            </header>
-
+        <section className="betaLessonGrid">
+          <article className="academyLessonPane betaLessonContent">
             {selectedLesson.lessonType === "article" ? (
               selectedLesson.articleBody ? (
                 <div className="academyArticleBody">{selectedLesson.articleBody}</div>
-              ) : (
-                <div className="academyLessonUnavailable">
-                  <b>ARTICLE UNAVAILABLE</b>
-                  <p>This published lesson does not include learner article text.</p>
-                </div>
-              )
+              ) : <div className="betaLessonUnavailable"><h2>Article unavailable</h2><p>This lesson does not include published article text.</p></div>
             ) : selectedLesson.lessonType === "video" ? (
-              <div className="academyPlaybackUnavailable">
-                <span aria-hidden="true">▶</span>
-                <div>
-                  <b>PROTECTED VIDEO</b>
-                  <h3>Protected playback is not configured.</h3>
-                  <p>No video file, asset identifier or playback address is exposed on this page.</p>
-                </div>
-              </div>
-            ) : (
-              <div className="academyLessonUnavailable">
-                <b>LESSON FORMAT UNAVAILABLE</b>
-                <p>This published lesson format is not available in the learner experience.</p>
-              </div>
-            )}
+              <CourseVideo key={selectedLesson.id} onReady={() => setPlayableLessonId(selectedLesson.id)} title={selectedLesson.title} resumeEndpoint={`/api/academy/learner/courses/${encodeURIComponent(payload.course.id)}/lessons/${encodeURIComponent(selectedLesson.id)}/resume`} endpoint={`/api/academy/learner/courses/${encodeURIComponent(payload.course.id)}/lessons/${encodeURIComponent(selectedLesson.id)}/playback`} />
+            ) : <div className="betaLessonUnavailable"><h2>Lesson format unavailable</h2><p>This published format is not yet available in the learner experience.</p></div>}
 
-            {selectedLesson.lessonType === "article" && selectedLesson.articleBody && (
-              <LessonProgressControls
-                key={selectedLesson.id + ":" + selectedLesson.progress.version}
-                courseId={payload.course.id}
-                enrollmentStatus={payload.enrollment.status}
-                lesson={selectedLesson}
-                onSaved={progressSaved}
-                onRefresh={loadCourse}
-              />
-            )}
+            <div className="betaLessonHeading">
+              <div><p>LESSON {String(lessonNumber).padStart(2, "0")} OF {String(lessons.length).padStart(2, "0")}</p><h2>{selectedLesson.title}</h2></div>
+              {((selectedLesson.lessonType === "article" && selectedLesson.articleBody) || (selectedLesson.lessonType === "video" && playableLessonId === selectedLesson.id)) && (
+                <LessonProgressControls key={selectedLesson.id + ":" + selectedLesson.progress.version} courseId={payload.course.id} enrollmentStatus={payload.enrollment.status} lesson={selectedLesson} onSaved={progressSaved} onRefresh={async () => {
+                  if (notesDirty && !window.confirm("Refresh this course and discard your unsaved notes?")) return;
+                  setNotesDirty(false);
+                  await loadCourse();
+                }} />
+              )}
+            </div>
+            <div className="betaLessonTabs" role="tablist" aria-label="Lesson details">
+              {([["overview", "Overview"], ["notes", "My notes"], ["transcript", "Transcript"]] as const).map(([key, label], index, tabs) => (
+                <button type="button" key={key} id={`lesson-tab-${key}`} role="tab" aria-selected={tab === key} aria-controls={`lesson-panel-${key}`} tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)} onKeyDown={(event) => {
+                  const nextIndex = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
+                  if (nextIndex >= 0) { event.preventDefault(); setTab(tabs[nextIndex][0]); document.getElementById(`lesson-tab-${tabs[nextIndex][0]}`)?.focus(); }
+                }}>{label}</button>
+              ))}
+            </div>
+            <section className="betaLessonDetail" id="lesson-panel-overview" role="tabpanel" aria-labelledby="lesson-tab-overview" tabIndex={0} hidden={tab !== "overview"}>
+              <p>{selectedLesson.description || payload.course.shortDescription || "No overview has been published for this lesson."}</p>
+              {payload.course.instructorName && <div className="betaInstructor"><span>COURSE INSTRUCTOR</span><h3>{payload.course.instructorName}</h3></div>}
+            </section>
+            <section className="betaLessonDetail" id="lesson-panel-notes" role="tabpanel" aria-labelledby="lesson-tab-notes" tabIndex={0} hidden={tab !== "notes"}>
+              <LessonNotes key={`${courseId}:${selectedLesson.id}`} courseId={courseId} lessonId={selectedLesson.id} onDirtyChange={setNotesDirty} />
+            </section>
+            <section className="betaLessonDetail" id="lesson-panel-transcript" role="tabpanel" aria-labelledby="lesson-tab-transcript" tabIndex={0} hidden={tab !== "transcript"}>
+              <p>{selectedLesson.lessonType === "article" ? "This is a reading lesson. The full article appears above." : "A transcript has not been published for this lesson."}</p>
+            </section>
+            <div className="betaNextLesson">
+              <div><p>{nextLesson ? "UP NEXT" : "END OF COURSE"}</p><h3>{nextLesson?.title ?? "You’ve reached the final lesson."}</h3></div>
+              {nextLesson ? <button type="button" className="betaSecondaryAction" onClick={() => selectLesson(nextLesson.id)}>Continue to next lesson →</button> : <Link className="betaSecondaryAction" href="/academy/library">My learning</Link>}
+            </div>
           </article>
+          <aside className="academyLearnOutline betaCourseSidebar" aria-label="Your course">
+            <div className="betaCurriculum">
+              <header><h2>Your course</h2><p>{lessons.length} lessons{payload.course.estimatedDurationMinutes ? ` · ${payload.course.estimatedDurationMinutes} min` : ""}{payload.course.level ? ` · ${humanize(payload.course.level)}` : ""}</p>
+                <progress value={completedCount} max={Math.max(1, lessons.length)} aria-label="Completed lessons" />
+                <small aria-live="polite">{completedCount} of {lessons.length} lessons complete</small>
+              </header>
+              <nav aria-label="Course lessons">
+                {payload.course.modules.map((moduleRecord) => <section key={moduleRecord.id} className="betaModule">
+                  {payload.course.modules.length > 1 && <h3>{moduleRecord.title}</h3>}
+                  <ol>{moduleRecord.lessons.map((lesson) => {
+                    const number = lessons.findIndex((item) => item.id === lesson.id) + 1;
+                    const completed = lesson.progress.status === "completed";
+                    return <li key={lesson.id}><button type="button" aria-current={lesson.id === selectedLesson.id ? "step" : undefined} onClick={() => selectLesson(lesson.id)}>
+                      <span className={`betaLessonNumber ${completed ? "isComplete" : ""}`} aria-hidden="true">{completed ? <LessonIcon name="check" /> : String(number).padStart(2, "0")}</span>
+                      <span><b>{lesson.title}</b><small>{formatLessonDuration(lesson.durationMs) || humanize(lesson.lessonType)}{lesson.id === selectedLesson.id ? " · Current lesson" : ""}{completed ? " · Complete" : lesson.progress.percent > 0 ? ` · ${lesson.progress.percent}%` : ""}</small></span>
+                    </button></li>;
+                  })}</ol>
+                </section>)}
+              </nav>
+            </div>
+            <section className="betaCoursePreparation"><h2>Before you begin</h2>
+              <details><summary>Essentials</summary><p>{payload.course.essentials?.trim() || "No required materials have been listed."}</p><p>{payload.course.prerequisites?.trim() || "No prerequisites have been listed."}</p>{payload.course.audience && <p>{payload.course.audience}</p>}</details>
+              <details><summary>Recommended Tools</summary><p>{payload.course.recommendedTools?.trim() || "No optional tools have been listed."}</p></details>
+            </section>
+            <section className="betaResponsibility"><h2><LessonIcon name="shield-check" />Responsibility comes first.</h2><p>This course supports, but does not replace, in-person instruction. Follow local laws and your range’s safety rules.</p></section>
+            <p className="betaLearnerIdentity">Learning as {learnerName} · <Link href="/account">My account</Link></p>
+          </aside>
         </section>
-      ) : (
-        <section className="academyLearnStatus compact">
-          <span>COURSE CONTENT</span>
-          <h1>No published lessons are available.</h1>
-          <p>Your enrollment is valid, but this course returned no approved learner lessons.</p>
-          <div><Link href="/academy/library">Return to my library</Link></div>
-        </section>
-      )}
-    </>
+      ) : <section className="betaLessonUnavailable"><h2>No published lessons are available.</h2><p>Your enrollment is valid. Return to My learning to explore your courses.</p><Link href="/academy/library">My learning</Link></section>}
+    </div>
   );
+}
+
+function LessonIcon({ name }: { name: "book-open" | "check" | "shield-check" }) {
+  // Icons are the original approved Figma assets; intrinsic SVG dimensions are retained.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="betaLessonIcon" src={`/academy/lesson-ui/${name}.svg`} alt="" />;
 }
 
 function LessonProgressControls({
@@ -431,55 +437,18 @@ function LessonProgressControls({
     }
   };
 
-  if (complete) {
-    return (
-      <div className="academyProgressControls complete">
-        <span>LESSON COMPLETE</span>
-        <b>100%</b>
-        <p>This completion is recorded against your signed-in enrollment.</p>
-      </div>
-    );
-  }
+  if (complete) return <p className="betaCompleted" role="status"><LessonIcon name="check" />Lesson complete</p>;
 
   return (
-    <div className="academyProgressControls">
-      <div>
-        <label htmlFor={"lesson-progress-" + lesson.id}>Lesson progress</label>
-        <output htmlFor={"lesson-progress-" + lesson.id}>{target}%</output>
-      </div>
-      <input
-        id={"lesson-progress-" + lesson.id}
-        type="range"
-        min={current}
-        max="100"
-        step="10"
-        value={target}
-        onChange={(event) => setTarget(Number(event.target.value))}
-      />
-      <div className="academyProgressActions">
-        <button
-          type="button"
-          disabled={Boolean(working) || target <= current}
-          onClick={() => void record(target)}
-        >
-          {working === "save" ? "Saving…" : "Save progress"}
-        </button>
-        <button
-          className="complete"
-          type="button"
-          disabled={Boolean(working)}
-          onClick={() => void record(100)}
-        >
-          {working === "complete" ? "Completing…" : "Mark lesson complete"}
-        </button>
-      </div>
-      <p>Progress can move forward only. Each update checks the latest lesson version.</p>
-      {error && (
-        <div className="academyProgressError" role="alert">
-          <span>{error}</span>
-          <button type="button" onClick={() => void onRefresh()}>Refresh course</button>
-        </div>
-      )}
+    <div className="betaProgressControls">
+      <button className="betaPrimaryAction" type="button" aria-label="Mark lesson complete" disabled={Boolean(working)} onClick={() => void record(100)}><LessonIcon name="check" />{working === "complete" ? "Completing…" : "Mark complete"}</button>
+      <details><summary>Update lesson progress</summary><div className="betaManualProgress">
+        <label htmlFor={"lesson-progress-" + lesson.id}>Lesson progress <output>{target}%</output></label>
+        <input id={"lesson-progress-" + lesson.id} type="range" min={current} max="100" step="10" value={target} onChange={(event) => setTarget(Number(event.target.value))} />
+        <button type="button" className="betaSecondaryAction" disabled={Boolean(working) || target <= current} onClick={() => void record(target)}>{working === "save" ? "Saving…" : "Save progress"}</button>
+        <p>Save how far you’ve worked through this lesson. Each update checks the latest lesson version.</p>
+      </div></details>
+      {error && <div className="betaLessonError" role="alert"><p>{error}</p><button type="button" onClick={() => void onRefresh()}>Refresh course</button></div>}
     </div>
   );
 }

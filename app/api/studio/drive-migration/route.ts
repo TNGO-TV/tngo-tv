@@ -168,7 +168,13 @@ export async function POST(request: Request) {
   } catch {
     return apiError("DRIVE_TRANSFER_ACTION_INVALID", "Choose a valid private-transfer action.");
   }
-  if (!payload.action || !new Set<MigrationAction>(["start", "advance", "pause", "resume", "retry"]).has(payload.action)) {
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    Array.isArray(payload) ||
+    !payload.action ||
+    !new Set<MigrationAction>(["start", "advance", "pause", "resume", "retry"]).has(payload.action)
+  ) {
     return apiError("DRIVE_TRANSFER_ACTION_INVALID", "Choose a valid private-transfer action.");
   }
 
@@ -307,49 +313,65 @@ async function transitionRun(
 ) {
   const db = getD1();
   const now = new Date().toISOString();
-  const result = await db
-    .prepare(`
-      UPDATE drive_transfer_runs
-      SET status = ?, paused_at = CASE WHEN ? = 'paused' THEN ? ELSE NULL END,
-          updated_at = ?, last_checkpoint_at = ?, version = version + 1
-      WHERE id = ? AND organization_id = 'org_tngo' AND status = ?
-        AND (? IS NULL OR version = ?)
-    `)
-    .bind(
-      toStatus,
-      toStatus,
-      now,
-      now,
-      now,
-      FOUNDING_DRIVE_RUN_ID,
-      fromStatus,
-      expectedVersion ?? null,
-      expectedVersion ?? null,
-    )
-    .run();
-  if (Number(result.meta.changes ?? 0) !== 1) {
+  const eligibleRunSql = `
+    WHERE id = ? AND organization_id = 'org_tngo' AND status = ?
+      AND (? IS NULL OR version = ?)
+      AND (? <> 'running' OR (
+        EXISTS (
+          SELECT 1 FROM drive_transfer_connections
+          WHERE id = ? AND organization_id = 'org_tngo' AND status = 'connected'
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM drive_transfer_items
+          WHERE run_id = drive_transfer_runs.id AND organization_id = 'org_tngo'
+            AND status = 'failed'
+        )
+      ))
+  `;
+  const eligibility = [
+    FOUNDING_DRIVE_RUN_ID,
+    fromStatus,
+    expectedVersion ?? null,
+    expectedVersion ?? null,
+    toStatus,
+    FOUNDING_DRIVE_CONNECTION_ID,
+  ];
+  // Check eligibility for both writes inside one transaction. An audit failure
+  // must leave the run unchanged; a stale request must not create an audit.
+  const results = await db.batch([
+    db
+      .prepare(`
+        INSERT INTO audit_events
+          (id, organization_id, actor_email, action, entity_type, entity_id,
+           request_id, payload_json, created_at)
+        SELECT ?, 'org_tngo', ?, ?, 'drive_transfer_run', id, ?, '{}', ?
+        FROM drive_transfer_runs
+        ${eligibleRunSql}
+      `)
+      .bind(
+        `audit_${FOUNDING_DRIVE_RUN_ID}_${toStatus}_${crypto.randomUUID()}`,
+        actor,
+        `drive_transfer.${toStatus}`,
+        `drive-transfer:${crypto.randomUUID()}`,
+        now,
+        ...eligibility,
+      ),
+    db
+      .prepare(`
+        UPDATE drive_transfer_runs
+        SET status = ?, paused_at = CASE WHEN ? = 'paused' THEN ? ELSE NULL END,
+            updated_at = ?, last_checkpoint_at = ?, version = version + 1
+        ${eligibleRunSql}
+      `)
+      .bind(toStatus, toStatus, now, now, now, ...eligibility),
+  ]);
+  if (Number(results[1].meta.changes ?? 0) !== 1) {
     throw new GoogleDriveTransferError(
       "DRIVE_TRANSFER_VERSION_CONFLICT",
       "The transfer state changed in another operation. Refresh and try again.",
       409,
     );
   }
-  await db
-    .prepare(`
-      INSERT INTO audit_events
-        (id, organization_id, actor_email, action, entity_type, entity_id,
-         request_id, payload_json, created_at)
-      VALUES (?, 'org_tngo', ?, ?, 'drive_transfer_run', ?, ?, '{}', ?)
-    `)
-    .bind(
-      `audit_${FOUNDING_DRIVE_RUN_ID}_${toStatus}_${crypto.randomUUID()}`,
-      actor,
-      `drive_transfer.${toStatus}`,
-      FOUNDING_DRIVE_RUN_ID,
-      `drive-transfer:${crypto.randomUUID()}`,
-      now,
-    )
-    .run();
 }
 
 async function retryFailedItems(request: Request, actor: string, expectedVersion?: number) {
@@ -371,7 +393,32 @@ async function retryFailedItems(request: Request, actor: string, expectedVersion
   }
   await currentGoogleDriveAccessToken(actor);
   const now = new Date().toISOString();
+  const auditId = `audit_${FOUNDING_DRIVE_RUN_ID}_retry_${crypto.randomUUID()}`;
+  // Authorize this request inside the transaction. The unique audit gates both
+  // updates, so a concurrent loser cannot reuse another retry's resulting version.
   const retried = await db.batch([
+    db
+      .prepare(`
+        INSERT INTO audit_events
+          (id, organization_id, actor_email, action, entity_type, entity_id,
+           request_id, payload_json, created_at)
+        SELECT ?, 'org_tngo', ?, 'drive_transfer.retry_started',
+               'drive_transfer_run', id, ?, '{}', ?
+        FROM drive_transfer_runs
+        WHERE id = ? AND organization_id = 'org_tngo' AND version = ?
+          AND status IN ('completed_with_errors', 'paused')
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_connections
+            WHERE id = ? AND organization_id = 'org_tngo' AND status = 'connected'
+          )
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_items
+            WHERE run_id = drive_transfer_runs.id AND organization_id = 'org_tngo'
+              AND status = 'failed' AND retryable = 1
+          )
+      `)
+      .bind(auditId, actor, requestId(request), now,
+        FOUNDING_DRIVE_RUN_ID, run.version, FOUNDING_DRIVE_CONNECTION_ID),
     db
       .prepare(`
         UPDATE drive_transfer_items
@@ -384,50 +431,22 @@ async function retryFailedItems(request: Request, actor: string, expectedVersion
               ELSE 'waiting' END,
             retryable = 1, last_error_code = NULL, lease_token = NULL,
             lease_claimed_at = NULL, updated_at = ?
-        WHERE run_id = ? AND status = 'failed' AND retryable = 1
-          AND EXISTS (
-            SELECT 1 FROM drive_transfer_runs
-            WHERE id = ? AND version = ?
-              AND status IN ('completed_with_errors', 'paused')
-          )
+        WHERE run_id = ? AND organization_id = 'org_tngo'
+          AND status = 'failed' AND retryable = 1
+          AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)
       `)
-      .bind(
-        now,
-        FOUNDING_DRIVE_RUN_ID,
-        FOUNDING_DRIVE_RUN_ID,
-        run.version,
-      ),
+      .bind(now, FOUNDING_DRIVE_RUN_ID, auditId),
     db
       .prepare(`
         UPDATE drive_transfer_runs
         SET status = 'running', paused_at = NULL, completed_at = NULL,
             updated_at = ?, last_checkpoint_at = ?, version = version + 1
-        WHERE id = ? AND version = ?
+        WHERE id = ? AND organization_id = 'org_tngo' AND version = ?
+          AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)
       `)
-      .bind(now, now, FOUNDING_DRIVE_RUN_ID, run.version),
-    db
-      .prepare(`
-        INSERT INTO audit_events
-          (id, organization_id, actor_email, action, entity_type, entity_id,
-           request_id, payload_json, created_at)
-        SELECT ?, 'org_tngo', ?, 'drive_transfer.retry_started',
-               'drive_transfer_run', ?, ?, '{}', ?
-        WHERE EXISTS (
-          SELECT 1 FROM drive_transfer_runs
-          WHERE id = ? AND status = 'running' AND version = ?
-        )
-      `)
-      .bind(
-        `audit_${FOUNDING_DRIVE_RUN_ID}_retry_${crypto.randomUUID()}`,
-        actor,
-        FOUNDING_DRIVE_RUN_ID,
-        requestId(request),
-        now,
-        FOUNDING_DRIVE_RUN_ID,
-        Number(run.version) + 1,
-      ),
+      .bind(now, now, FOUNDING_DRIVE_RUN_ID, run.version, auditId),
   ]);
-  if (Number(retried[1]?.meta.changes ?? 0) !== 1) {
+  if (Number(retried[2]?.meta.changes ?? 0) !== 1) {
     throw new GoogleDriveTransferError(
       "DRIVE_TRANSFER_VERSION_CONFLICT",
       "The transfer changed while retrying failed films.",
@@ -478,6 +497,24 @@ async function advanceMigration(request: Request, actor: string) {
         SET status = 'completed_with_errors', completed_at = ?,
             last_checkpoint_at = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND status = 'running'
+          AND NOT EXISTS (
+            SELECT 1 FROM drive_transfer_items
+            WHERE run_id = drive_transfer_runs.id AND status = 'waiting'
+          )
+          AND (
+            EXISTS (
+              SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id
+                AND (source_snapshot_sha256 IS NULL OR source_revision_id IS NULL OR source_content_sha256 IS NULL)
+            )
+            OR (
+              NOT EXISTS (
+                SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id AND upload_id IS NOT NULL
+              )
+              AND EXISTS (
+                SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id AND status = 'failed'
+              )
+            )
+          )
       `)
       .bind(now, now, now, FOUNDING_DRIVE_RUN_ID)
       .run();
@@ -595,7 +632,23 @@ async function advanceMigration(request: Request, actor: string) {
       !retryable ||
       (retryable && failure.code.startsWith("DRIVE_"));
     const now = new Date().toISOString();
+    // Check the claim before clearing it. An expired operation must not pause
+    // a newer owner, and a late failure must preserve a terminal run decision.
     await db.batch([
+      db
+        .prepare(`
+          UPDATE drive_transfer_runs
+          SET status = CASE WHEN ? = 1 THEN 'paused' ELSE status END,
+              paused_at = CASE WHEN ? = 1 THEN ? ELSE paused_at END,
+              last_checkpoint_at = ?, updated_at = ?, version = version + 1
+          WHERE id = ? AND status = 'running'
+            AND EXISTS (
+              SELECT 1 FROM drive_transfer_items
+              WHERE id = ? AND run_id = drive_transfer_runs.id AND lease_token = ?
+            )
+        `)
+        .bind(pauseForFailure ? 1 : 0, pauseForFailure ? 1 : 0, now, now, now,
+          FOUNDING_DRIVE_RUN_ID, candidate.id, lease),
       db
         .prepare(`
           UPDATE drive_transfer_items
@@ -604,15 +657,6 @@ async function advanceMigration(request: Request, actor: string) {
           WHERE id = ? AND lease_token = ?
         `)
         .bind(retryable ? 1 : 0, failure.code, now, candidate.id, lease),
-      db
-        .prepare(`
-          UPDATE drive_transfer_runs
-          SET status = CASE WHEN ? = 1 THEN 'paused' ELSE status END,
-              paused_at = CASE WHEN ? = 1 THEN ? ELSE paused_at END,
-              last_checkpoint_at = ?, updated_at = ?, version = version + 1
-          WHERE id = ?
-        `)
-        .bind(pauseForFailure ? 1 : 0, pauseForFailure ? 1 : 0, now, now, now, FOUNDING_DRIVE_RUN_ID),
     ]);
     return;
   } finally {
@@ -677,6 +721,7 @@ async function preflightTransferItem(
         sourceRevisionId,
         sourceContentSha256,
       ),
+    // Only project metadata from the source pin accepted under this lease.
     db
       .prepare(`
         UPDATE official_channel_media
@@ -688,6 +733,14 @@ async function preflightTransferItem(
         WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
           AND source_provider = 'google_drive' AND source_file_id = ?
           AND automatic_publish = 0 AND automatic_syndication = 0
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_items
+            WHERE id = ? AND lease_token = ? AND status = 'preflighted'
+              AND upload_id IS NULL
+              AND source_snapshot_sha256 = ?
+              AND source_revision_id = ?
+              AND source_content_sha256 = ?
+          )
       `)
       .bind(
         metadata.width,
@@ -702,6 +755,11 @@ async function preflightTransferItem(
         item.mediaId,
         item.channelId,
         item.sourceFileId,
+        item.id,
+        lease,
+        sourceSnapshotSha256,
+        sourceRevisionId,
+        sourceContentSha256,
       ),
     db
       .prepare(`
@@ -758,10 +816,13 @@ async function initializeTransferItem(
   if (!item.sourceSnapshotSha256 || !item.sourceRevisionId || !item.sourceContentSha256) {
     throw new Error("DRIVE_SOURCE_PREFLIGHT_REQUIRED");
   }
-  await db
+  const initializing = await db
     .prepare(`UPDATE drive_transfer_items SET status = 'initializing' WHERE id = ? AND lease_token = ?`)
     .bind(item.id, lease)
     .run();
+  if (Number(initializing.meta.changes ?? 0) !== 1) {
+    throw new Error("DRIVE_UPLOAD_INITIALIZATION_CONFLICT");
+  }
   const accessToken = await currentGoogleDriveAccessToken(actor);
   const metadata = await readGoogleDriveMetadata(accessToken, item.sourceFileId);
   await assertPinnedSource(item, metadata, "The Drive source changed after its transfer preflight.");
@@ -807,8 +868,12 @@ async function initializeTransferItem(
         SET intake_source = 'drive_cloud_migration', expires_at = ?, updated_at = ?
         WHERE id = ? AND organization_id = 'org_tngo'
           AND target_media_id = ? AND intake_source IN ('tngo_portal', 'drive_cloud_migration')
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_items
+            WHERE id = ? AND lease_token = ? AND upload_id IS NULL
+          )
       `)
-      .bind(expiresAt, now, uploadId, item.mediaId),
+      .bind(expiresAt, now, uploadId, item.mediaId, item.id, lease),
     db
       .prepare(`
         UPDATE drive_transfer_items
@@ -854,7 +919,19 @@ async function transferOnePart(
     params: Promise.resolve({ uploadId: item.uploadId, partNumber: String(partNumber) }),
   });
   const result = await requireRouteResult<{ uploadedBytes?: number }>(response);
-  const uploadedBytes = Number(result.uploadedBytes ?? offset + length);
+  const uploadedBytes = result.uploadedBytes ?? offset + length;
+  if (
+    typeof uploadedBytes !== "number" ||
+    !Number.isSafeInteger(uploadedBytes) ||
+    uploadedBytes !== offset + length
+  ) {
+    throw new GoogleDriveTransferError(
+      "DRIVE_PIPELINE_RESPONSE_INVALID",
+      "The private archive pipeline returned an inconsistent part checkpoint.",
+      503,
+      true,
+    );
+  }
   const now = new Date().toISOString();
   const updated = await getD1()
     .prepare(`
@@ -1038,6 +1115,8 @@ async function recordValidatedArchiveIdentity(
   const digest = item.sourceContentSha256;
   const now = new Date().toISOString();
   const db = getD1();
+  // Gate the first write on every identity target; later writes and the audit
+  // depend on this accepted item pin within the same transaction.
   const updated = await db.batch([
     db
       .prepare(`
@@ -1051,6 +1130,17 @@ async function recordValidatedArchiveIdentity(
           AND archive_object_version = ?
           AND (sha256 IS NULL OR sha256 = ?)
           AND (archive_manifest_sha256 IS NULL OR archive_manifest_sha256 = ?)
+          AND EXISTS (
+            SELECT 1 FROM media_assets asset
+            JOIN media_uploads upload
+              ON upload.asset_id = asset.id AND upload.organization_id = asset.organization_id
+            WHERE asset.id = ? AND asset.organization_id = 'org_tngo'
+              AND asset.status = 'archive_validated' AND (asset.sha256 IS NULL OR asset.sha256 = ?)
+              AND upload.id = ? AND upload.status = 'archive_validated'
+              AND upload.archive_verification_status = 'verified'
+              AND upload.integrity_manifest_sha256 = ? AND upload.archive_etag = ?
+              AND (upload.client_sha256 IS NULL OR upload.client_sha256 = ?)
+          )
       `)
       .bind(
         digest,
@@ -1064,6 +1154,12 @@ async function recordValidatedArchiveIdentity(
         item.archiveObjectVersion,
         digest,
         archiveManifestSha256,
+        item.uploadAssetId,
+        digest,
+        item.uploadId,
+        archiveManifestSha256,
+        item.archiveEtag,
+        digest,
       ),
     db
       .prepare(`
@@ -1207,6 +1303,8 @@ async function attachTransferItem(request: Request, item: TransferItem, lease: s
 
 async function markItemArchived(item: TransferItem, lease: string) {
   if (
+    !item.uploadAssetId ||
+    item.archiveAssetId !== item.uploadAssetId ||
     !item.assetSha256 ||
     item.assetSha256 !== item.sourceContentSha256 ||
     !item.archiveObjectVersion ||
@@ -1229,6 +1327,18 @@ async function markItemArchived(item: TransferItem, lease: string) {
         AND source_content_sha256 = ?
         AND archive_object_version IS NOT NULL
         AND archive_manifest_sha256 IS NOT NULL
+        AND EXISTS (
+          SELECT 1 FROM official_channel_media media
+          JOIN media_uploads upload
+            ON upload.id = drive_transfer_items.upload_id
+              AND upload.organization_id = drive_transfer_items.organization_id
+          JOIN media_assets asset
+            ON asset.id = upload.asset_id AND asset.organization_id = upload.organization_id
+          WHERE media.id = drive_transfer_items.media_id
+            AND media.organization_id = drive_transfer_items.organization_id
+            AND media.archive_asset_id = asset.id
+            AND asset.sha256 = drive_transfer_items.source_content_sha256
+        )
     `)
     .bind(
       item.processingStatus,
@@ -1329,6 +1439,8 @@ async function finalizeRunStatus() {
   const failed = Number(counts?.failed ?? 0);
   const active = Number(counts?.active ?? 0);
   const now = new Date().toISOString();
+  // The read chooses a candidate transition; each terminal write rechecks the
+  // current ledger so concurrent work cannot be finalized from stale totals.
   if (total === FOUNDING_DRIVE_PENDING_COUNT && archived === total) {
     await db
       .prepare(`
@@ -1336,8 +1448,13 @@ async function finalizeRunStatus() {
         SET status = 'completed', completed_at = COALESCE(completed_at, ?),
             last_checkpoint_at = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND status = 'running'
+          AND (SELECT COUNT(*) FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id) = ?
+          AND NOT EXISTS (
+            SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id
+              AND status NOT IN ('archived_private', 'rights_hold')
+          )
       `)
-      .bind(now, now, now, FOUNDING_DRIVE_RUN_ID)
+      .bind(now, now, now, FOUNDING_DRIVE_RUN_ID, FOUNDING_DRIVE_PENDING_COUNT)
       .run();
   } else if (active === 0 && failed > 0) {
     await db
@@ -1346,6 +1463,13 @@ async function finalizeRunStatus() {
         SET status = 'completed_with_errors', completed_at = ?,
             last_checkpoint_at = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND status = 'running'
+          AND EXISTS (
+            SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id AND status = 'failed'
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM drive_transfer_items WHERE run_id = drive_transfer_runs.id
+              AND status IN ('waiting', 'preflighted', 'initializing', 'transferring', 'completing', 'verifying')
+          )
       `)
       .bind(now, now, now, FOUNDING_DRIVE_RUN_ID)
       .run();
@@ -1672,6 +1796,9 @@ async function requireRouteResult<T extends Record<string, unknown> = Record<str
   let payload: T & { error?: string; message?: string };
   try {
     payload = (await response.json()) as T & { error?: string; message?: string };
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error("Invalid pipeline response object");
+    }
   } catch {
     throw new GoogleDriveTransferError(
       "DRIVE_PIPELINE_RESPONSE_INVALID",
@@ -1681,12 +1808,14 @@ async function requireRouteResult<T extends Record<string, unknown> = Record<str
     );
   }
   if (!response.ok) {
-    const code = payload.error && /^[A-Z0-9_]{3,80}$/.test(payload.error)
+    const code = typeof payload.error === "string" && /^[A-Z0-9_]{3,80}$/.test(payload.error)
       ? payload.error
       : "DRIVE_PIPELINE_STEP_FAILED";
     throw new GoogleDriveTransferError(
       code,
-      payload.message ?? "The private archive pipeline step was interrupted.",
+      typeof payload.message === "string"
+        ? payload.message
+        : "The private archive pipeline step was interrupted.",
       response.status,
       response.status === 409 || response.status === 429 || response.status >= 500,
     );

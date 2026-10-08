@@ -124,6 +124,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         status: payload.status,
         version: nextVersion,
         automaticPublish: false,
+        ...(payload.status === "hidden" ? { revocationScope: "all_approved_slot_revisions" } : {}),
       },
       guard: {
         clause: `EXISTS (

@@ -1,3 +1,4 @@
+import { ownerIdentityAllowed } from "./customer-context";
 import { getD1 } from "../../db";
 import {
   BrandStudioInputError,
@@ -92,7 +93,7 @@ export async function academyStudioAccessForIdentity(
   if (!identity) return null;
 
   const db = getD1();
-  const owner = await db
+  const owner = ownerIdentityAllowed(identity.actor, identity.accountUserId) ? await db
     .prepare(`
       SELECT 1 AS allowed
       FROM organization_memberships
@@ -103,7 +104,7 @@ export async function academyStudioAccessForIdentity(
       LIMIT 1
     `)
     .bind(identity.actor)
-    .first<{ allowed: number }>();
+    .first<{ allowed: number }>() : null;
 
   let channels: AcademyStudioChannel[];
   if (owner) {
@@ -117,7 +118,7 @@ export async function academyStudioAccessForIdentity(
           AND (
             (
               c.channel_type = 'platform'
-              AND c.slug IN ('academy', 'firearms-101')
+              AND c.slug IN ('academy', 'firearms-101', 'range-days', 'precision-rifle', 'reloading', 'tactical-training')
               AND c.publishing_status = 'active'
             )
             OR (

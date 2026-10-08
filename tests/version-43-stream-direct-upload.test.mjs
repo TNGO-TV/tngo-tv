@@ -430,12 +430,13 @@ test("batch cancellation returns partial successes, waits for workers, and leave
 });
 
 test("brand upload route keeps Cloudflare processing private and webhook-driven", async () => {
-  const [route, complete, uploader, webhook, stream] = await Promise.all([
+  const [route, complete, uploader, webhook, stream, streamState] = await Promise.all([
     read("app/api/brand-studio/channels/[slug]/stream-uploads/route.ts"),
     read("app/api/brand-studio/channels/[slug]/stream-uploads/[uploadId]/complete/route.ts"),
     read("app/brand-studio/brand-media-uploader.tsx"),
     read("app/api/webhooks/cloudflare-stream/route.ts"),
     read("lib/server/cloudflare-stream.ts"),
+    read("lib/server/stream-state.ts"),
   ]);
   assert.match(route, /requireBrandChannel\(request, slug, "brand_editor", \{ sameOrigin: true \}\)/);
   assert.match(route, /createDirectStreamUpload/);
@@ -446,7 +447,8 @@ test("brand upload route keeps Cloudflare processing private and webhook-driven"
   assert.match(uploader, /uploadDirectStreamQueue/);
   assert.match(uploader, /Studio may be closed/);
   assert.doesNotMatch(uploader, /uploadPrivateMediaQueue/);
-  assert.match(webhook, /stream_direct_uploads/);
+  assert.match(webhook, /STREAM_WEBHOOK_TARGET_SQL/);
+  assert.match(streamState, /stream_direct_uploads/);
   assert.match(stream, /\?direct_user=true/);
   assert.match(stream, /"Tus-Resumable": "1\.0\.0"/);
   assert.match(stream, /"Upload-Creator": "tngo-org_tngo"/);
