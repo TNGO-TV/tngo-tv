@@ -1,0 +1,40 @@
+{
+  "baseCommit": "3e33e41ba998e87f6211f3e655d67287986aa9af",
+  "testedAt": "2026-10-08T13:05:47.086067+00:00",
+  "focused": {
+    "tests": 95,
+    "pass": 95,
+    "fail": 0,
+    "skip": 0,
+    "files": [
+      "tests/advertising-bridge.integration.test.mjs",
+      "tests/advertising-private-storage.test.mjs",
+      "tests/advertising-accounting.integration.test.mjs",
+      "tests/advertising-native-transport.test.mjs"
+    ],
+    "log": "focused-tests.tap"
+  },
+  "typecheck": "npx tsc --noEmit --incremental false: pass",
+  "focusedLint": "pass",
+  "nodeBundle": "pass",
+  "invalidCliSmoke": {
+    "exitCode": 1,
+    "stdout": {
+      "ok": false,
+      "code": "ADVERTISING_BRIDGE_INVALID_ARGUMENT"
+    },
+    "credentialOrNetworkAccess": false
+  },
+  "applicationBuild": "npm run build: pass; exact bytes in build.log.gz",
+  "existingBrowser": {
+    "journeys": 10,
+    "pass": 10,
+    "widths": [
+      390,
+      1440
+    ],
+    "scope": "Actual unchanged component and HTTP/service/native readers; synthetic identity and provider transport. Queued public UI belongs to parent integration and is not claimed accepted here."
+  },
+  "liveChanges": false,
+  "newSchema": false
+}

@@ -1,4 +1,7 @@
 import { sha256Hex } from "./crypto";
+import {advertisingRequestAuthority,queueAdvertisingRequest,projectAdvertisingRequests} from "./advertising-accounting-requests";
+import {parseAdvertisingBridgeSource} from "../domain/advertising-accounting-bridge";
+type WriteActor=CustomerUser|{requestId:string};
 import { CommerceError } from "../domain/commerce-policy";
 import { advertisingAccount, advertisingAllocation, advertisingHash, advertisingId, advertisingPositive,
  type AdvertisingReviewedSource, type AdvertisingNativeObservation } from "../domain/advertising-accounting";
@@ -29,9 +32,11 @@ const reviewSql=`EXISTS(SELECT 1 FROM partner_messages p JOIN audit_events a ON 
  AND json_extract(a.payload_json,'$.publicationReview.rightsConfirmed')=1 AND json_extract(a.payload_json,'$.publicationReview.disclosureConfirmed')=1
  AND json_extract(o.payload_json,'$.version')=p.version)`;
 function fail(code:string,status=409):never{throw new CommerceError(code,status);}
-async function owner(db:Database,user:CustomerUser){
+async function owner(db:Database,user:WriteActor):Promise<string>{
+ if("requestId" in user)return (await advertisingRequestAuthority(db,user.requestId)).request.requestedByEmail;
  if(typeof window!=="undefined"||!advertisingAccount(user?.accountUserId)||!ownerIdentityAllowed(user.email,user.accountUserId)
   ||!await db.prepare("SELECT 1 AS allowed WHERE "+ownerSql).bind(user.email).first())fail("ADVERTISING_OWNER_REQUIRED",403);
+ return user.email;
 }
 const stable=(v:unknown)=>JSON.stringify(v);
 const contractSource=(c:ContractRow):AdvertisingReviewedSource=>({schemaVersion:1,organizationId:"org_tngo",companyId:1,websiteId:1,mode:"test",
@@ -61,9 +66,12 @@ async function assertContractReceipt(db:Database,c:ContractRow){
  if(saved.contractId!==c.id||saved.nativeOrderId!==c.native_order_id||saved.mappingSha256!==c.mapping_sha256
   ||saved.grossMinor!==c.gross_minor||saved.currency!==c.currency||stable(saved.source)!==stable(contractSource(c)))fail("ADVERTISING_CONTRACT_EVIDENCE_UNAVAILABLE",503);
 }
-async function observe(db:Database,reader:NativeReader,user:CustomerUser,c:ContractRow){
- await owner(db,user);await assertContractReceipt(db,c);
- const before=await latest(db,c.id),result=await reader.get(contractSource(c),c.native_order_id),o=result.observation;
+async function observe(db:Database,reader:NativeReader,user:WriteActor,c:ContractRow){
+ const actorEmail=await owner(db,user);await assertContractReceipt(db,c);
+ const before=await latest(db,c.id);
+ if("requestId" in user&&(await advertisingRequestAuthority(db,user.requestId)).request.expectedFinancialSequence!==(before?.sequence??0))fail("ADVERTISING_OBSERVATION_CHANGED");
+ const result=await reader.get(contractSource(c),c.native_order_id),o=result.observation;
+ await owner(db,user);
  if(o.grossMinor!==c.gross_minor||o.currency!==c.currency||o.mappingSha256!==c.mapping_sha256||stable(result.mapping)!==c.mapping_json)
   fail("ADVERTISING_MAPPING_OR_AMOUNT_CHANGED");
  if(before&&(o.paidMinor<before.paid_minor||o.refundedMinor<before.refunded_minor||o.sourceUpdatedAt<before.source_updated_at))fail("ADVERTISING_STALE_OBSERVATION");
@@ -80,9 +88,9 @@ async function observe(db:Database,reader:NativeReader,user:CustomerUser,c:Contr
    db.prepare(`INSERT INTO advertising_accounting_observations
     (id,contract_id,source_sha256,mapping_sha256,source_updated_at,observed_at,sequence,gross_minor,paid_minor,refunded_minor,disputed,payment_state,observation_json,allocation_json)
     SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE `+guard)
-    .bind(id,c.id,o.sourceSha256,o.mappingSha256,o.sourceUpdatedAt,o.observedAt,sequence,o.grossMinor,o.paidMinor,o.refundedMinor,o.disputed?1:0,o.paymentState,stable(o),stable(allocation),user.email,c.id,sequence-1),
+    .bind(id,c.id,o.sourceSha256,o.mappingSha256,o.sourceUpdatedAt,o.observedAt,sequence,o.grossMinor,o.paidMinor,o.refundedMinor,o.disputed?1:0,o.paymentState,stable(o),stable(allocation),actorEmail,c.id,sequence-1),
    db.prepare(`INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json,created_at)
-    SELECT ?,'org_tngo',?,'advertising.accounting.observed','advertising_contract',?,?,?,? WHERE changes()=1`).bind(id,user.email,c.id,id,payload,now),
+    SELECT ?,'org_tngo',?,'advertising.accounting.observed','advertising_contract',?,?,?,? WHERE changes()=1`).bind(id,actorEmail,c.id,id,payload,now),
    db.prepare(`INSERT INTO outbox_events(id,organization_id,topic,aggregate_type,aggregate_id,payload_json,available_at,created_at)
     SELECT ?,'org_tngo',?,'advertising_contract',?,?,?,? WHERE changes()=1`).bind(id,ADVERTISING_ACCOUNTING_TOPIC,c.id,payload,now,now),
    completeReceipt(db,id,c.id,"advertising.accounting.observed",payload),
@@ -111,7 +119,7 @@ async function assertObservationReceipt(db:Database,id:string){
  if(stable(payload.observation)!==r.observation||stable(payload.allocation)!==r.allocation||stable(advertisingAllocation(o))!==r.allocation)
   fail("ADVERTISING_OBSERVATION_EVIDENCE_UNAVAILABLE",503);
 }
-export function createAdvertisingAccountingService(options:{db:Database;nativeReader?:NativeReader}){
+export function createAdvertisingAccountingService(options:{db:Database;nativeReader?:NativeReader;queueEnabled?:boolean}){
  const db=options.db;
  return {
   async prepare(user:CustomerUser,input:unknown){
@@ -122,15 +130,22 @@ export function createAdvertisingAccountingService(options:{db:Database;nativeRe
    await owner(db,user);
    return {reference:reviewed.reference,messageId:reviewed.messageId,messageVersion:reviewed.messageVersion,contentSha256:reviewed.contentSha256};
   },
-  async link(user:CustomerUser,input:unknown){
-   await owner(db,user);
-   if(!options.nativeReader)fail("ADVERTISING_NATIVE_READER_UNAVAILABLE",503);
+  async link(user:WriteActor,input:unknown){
+   const actorEmail=await owner(db,user);
    if(!input||typeof input!=="object"||Array.isArray(input)||Object.keys(input).sort().join(" ")!=="contentSha256 messageId messageVersion nativeOrderId sponsorAccountUserId sponsorChannelId")fail("ADVERTISING_LINK_INVALID",400);
    const v=input as Record<string,unknown>;
    if(!advertisingPositive(v.nativeOrderId))fail("ADVERTISING_LINK_INVALID",400);
    const s=await source(db,String(v.messageId),Number(v.messageVersion),String(v.contentSha256),String(v.sponsorAccountUserId),String(v.sponsorChannelId));
-   const result=await options.nativeReader.get(s,v.nativeOrderId as number),o=result.observation,m=result.mapping;
    const id="ad_contract_"+await sha256Hex(stable([s.messageId,s.messageVersion]));
+   if(!options.nativeReader){
+    if(!options.queueEnabled||"requestId" in user)fail("ADVERTISING_NATIVE_READER_UNAVAILABLE",503);
+    const old=await loadContract(db,id);if(old){await assertContractReceipt(db,old);if(stable(contractSource(old))!==stable(s)||old.native_order_id!==v.nativeOrderId)fail("ADVERTISING_LINK_CONFLICT");}
+    const seq=(await latest(db,id))?.sequence??0;
+    return queueAdvertisingRequest(db,user,{action:"link",source:s,nativeOrderId:v.nativeOrderId as number,contractId:id,expectedFinancialSequence:seq},
+     {sql:sponsorSql+" AND "+reviewSql+" AND (SELECT coalesce(max(sequence),0) FROM advertising_accounting_observations WHERE contract_id=?)=?",
+      values:[s.sponsorChannelId,s.sponsorAccountUserId,s.messageId,s.messageVersion,s.contentSha256,id,seq]});
+   }
+   const result=await options.nativeReader.get(s,v.nativeOrderId as number),o=result.observation,m=result.mapping;
    let c=await loadContract(db,id);
    if(c){
     if(stable(contractSource(c))!==stable(s)||c.native_order_id!==v.nativeOrderId||c.mapping_json!==stable(m)||c.gross_minor!==o.grossMinor||c.currency!==o.currency)fail("ADVERTISING_LINK_CONFLICT");
@@ -143,10 +158,10 @@ export function createAdvertisingAccountingService(options:{db:Database;nativeRe
       db.prepare(`INSERT INTO advertising_accounting_contracts
        (id,message_id,message_version,content_sha256,content_json,sponsor_account_user_id,sponsor_channel_id,native_order_id,reference,mapping_json,mapping_sha256,gross_minor,currency,created_by,created_at)
        SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE `+guard)
-       .bind(id,s.messageId,s.messageVersion,s.contentSha256,s.contentJson,s.sponsorAccountUserId,s.sponsorChannelId,v.nativeOrderId,s.reference,mappingJson,mappingSha256,o.grossMinor,o.currency,user.email,now,
-        user.email,s.sponsorChannelId,s.sponsorAccountUserId,s.messageId,s.messageVersion,s.contentSha256),
+       .bind(id,s.messageId,s.messageVersion,s.contentSha256,s.contentJson,s.sponsorAccountUserId,s.sponsorChannelId,v.nativeOrderId,s.reference,mappingJson,mappingSha256,o.grossMinor,o.currency,actorEmail,now,
+        actorEmail,s.sponsorChannelId,s.sponsorAccountUserId,s.messageId,s.messageVersion,s.contentSha256),
       db.prepare(`INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json,created_at)
-       SELECT ?,'org_tngo',?,'advertising.contract.linked','advertising_contract',?,?,?,? WHERE changes()=1`).bind(id,user.email,id,id,payload,now),
+       SELECT ?,'org_tngo',?,'advertising.contract.linked','advertising_contract',?,?,?,? WHERE changes()=1`).bind(id,actorEmail,id,id,payload,now),
       db.prepare(`INSERT INTO outbox_events(id,organization_id,topic,aggregate_type,aggregate_id,payload_json,available_at,created_at)
        SELECT ?,'org_tngo',?,'advertising_contract',?,?,?,? WHERE changes()=1`).bind(id,ADVERTISING_ACCOUNTING_TOPIC,id,payload,now,now),
       completeReceipt(db,id,id,"advertising.contract.linked",payload),
@@ -167,11 +182,37 @@ export function createAdvertisingAccountingService(options:{db:Database;nativeRe
    if(!c)fail("ADVERTISING_LINK_UNAVAILABLE",503);
    return observe(db,options.nativeReader,user,c);
   },
-  async reconcile(user:CustomerUser,contractId:string){
+  async reconcile(user:WriteActor,contractId:string){
    await owner(db,user);if(!advertisingId(contractId))fail("ADVERTISING_CONTRACT_NOT_FOUND",404);
    const c=await loadContract(db,contractId);if(!c)fail("ADVERTISING_CONTRACT_NOT_FOUND",404);
-   if(!options.nativeReader)fail("ADVERTISING_NATIVE_READER_UNAVAILABLE",503);
+   if(!options.nativeReader){
+    if(!options.queueEnabled||"requestId" in user)fail("ADVERTISING_NATIVE_READER_UNAVAILABLE",503);
+    await assertContractReceipt(db,c);const seq=(await latest(db,c.id))?.sequence??0;
+    return queueAdvertisingRequest(db,user,{action:"reconcile",source:contractSource(c),nativeOrderId:c.native_order_id,contractId:c.id,expectedFinancialSequence:seq},
+     {sql:"(SELECT coalesce(max(sequence),0) FROM advertising_accounting_observations WHERE contract_id=?)=?",values:[c.id,seq]});
+   }
    return observe(db,options.nativeReader,user,c);
+  },
+  async requestSource(requestId:string){
+   const {request:r,sha256}=await advertisingRequestAuthority(db,requestId);
+   if(r.contractId!=="ad_contract_"+await sha256Hex(stable([r.source.messageId,r.source.messageVersion])))fail("ADVERTISING_REQUEST_EVIDENCE_UNAVAILABLE",503);
+   const c=await loadContract(db,r.contractId);
+   if(r.action==="link"){
+    const current=await source(db,r.source.messageId,r.source.messageVersion,r.source.contentSha256,r.source.sponsorAccountUserId,r.source.sponsorChannelId);
+    if(stable(current)!==stable(r.source))fail("ADVERTISING_REVIEW_CHANGED");
+   }else if(!c)fail("ADVERTISING_CONTRACT_NOT_FOUND",404);
+   if(c){await assertContractReceipt(db,c);if(stable(contractSource(c))!==stable(r.source)||c.native_order_id!==r.nativeOrderId)fail("ADVERTISING_LINK_CONFLICT");}
+   const current=await latest(db,r.contractId);if(current)await assertObservationReceipt(db,current.id);
+   if((current?.sequence??0)!==r.expectedFinancialSequence)fail("ADVERTISING_OBSERVATION_CHANGED");
+   await advertisingRequestAuthority(db,requestId);
+   return parseAdvertisingBridgeSource({schemaVersion:1,requestId,requestSha256:sha256,action:r.action,contractId:r.contractId,nativeOrderId:r.nativeOrderId,
+    expectedFinancialSequence:r.expectedFinancialSequence,source:r.source});
+  },
+  async executeRequest(requestId:string){
+   const r=await this.requestSource(requestId),actor={requestId};
+   return r.action==="link"?this.link(actor,{messageId:r.source.messageId,messageVersion:r.source.messageVersion,contentSha256:r.source.contentSha256,
+    sponsorAccountUserId:r.source.sponsorAccountUserId,sponsorChannelId:r.source.sponsorChannelId,nativeOrderId:r.nativeOrderId})
+    :this.reconcile(actor,r.contractId);
   },
   async ownerDashboard(user:CustomerUser){
    await owner(db,user);
@@ -191,7 +232,7 @@ export function createAdvertisingAccountingService(options:{db:Database;nativeRe
     WHERE c.organization_id='org_tngo' AND c.verification_status='verified' AND c.publishing_status='active' AND w.status='active'
     AND m.status='active' AND m.role='brand_admin' ORDER BY c.name,m.user_email LIMIT 101`).all<{channelId:string;channelName:string;accountUserId:string;email:string}>();
    await owner(db,user);
-   return {records,reviewed,sponsors:(sponsors.results??[]).slice(0,100),moreSponsors:(sponsors.results??[]).length>100,hasMore:(contracts.results??[]).length>50,canReconcile:Boolean(options.nativeReader),mode:"test" as const,accountingAuthority:"odoo" as const};
+   return {records,reviewed,sponsors:(sponsors.results??[]).slice(0,100),moreSponsors:(sponsors.results??[]).length>100,hasMore:(contracts.results??[]).length>50,canReconcile:Boolean(options.nativeReader||options.queueEnabled),requests:await projectAdvertisingRequests(db,user.email),mode:"test" as const,accountingAuthority:"odoo" as const};
   },
   async sponsorDashboard(user:CustomerUser){
    if(!advertisingAccount(user?.accountUserId)||user.provider!=="clerk")fail("ADVERTISING_ACCOUNT_REQUIRED",401);

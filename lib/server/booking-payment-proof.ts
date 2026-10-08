@@ -39,7 +39,7 @@ const row=(v:unknown):Row=>{if(!v||typeof v!=="object"||Array.isArray(v))fail("B
 const positive=(v:unknown)=>Number.isSafeInteger(v)&&Number(v)>0;
 const money=(v:unknown)=>Number.isSafeInteger(v)&&Number(v)>=0;
 /** Fixed Worker-side Stripe test reads; callers cannot supply paths or receive provider bodies/secrets. */
-export async function readBookingPaymentProof(read:(path:string)=>Promise<unknown>,mapping:BookingPaymentMapping,refs:BookingPaymentProofRefs){
+export async function readBookingPaymentProof(read:(path:string)=>Promise<unknown>,mapping:Pick<BookingPaymentMapping,"currency"|"stripeCustomerId">,refs:BookingPaymentProofRefs){
  const get=async(path:string)=>{try{return row(await read(path));}catch(e){if(e instanceof CommerceError)throw e;fail("BOOKING_PAYMENT_PROOF_UNAVAILABLE",503);}};
  const i=await get("/v1/payment_intents/"+refs.paymentIntentId);
  if(i.id!==refs.paymentIntentId||i.object!=="payment_intent"||i.livemode!==false||i.customer!==mapping.stripeCustomerId

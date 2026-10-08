@@ -25,7 +25,7 @@ export async function advertisingFixture(t,{reviewed=true}={}){
  }};
  const deps={...await load("lib/server/crypto.ts"),...await load("lib/domain/partner-messages.ts"),...await load("lib/server/partner-messages.ts"),AsyncLocalStorage,getD1:()=>db};
  for(const file of ["lib/domain/commerce-policy.ts","lib/domain/advertising-accounting.ts","lib/server/customer-context.ts","lib/server/request.ts","lib/server/studio.ts","lib/server/odoo-bridge-body.ts",
-  "lib/server/odoo-advertising-reader.ts","lib/server/odoo-advertising-transport.ts","lib/server/advertising-accounting.ts","lib/server/advertising-accounting-http.ts"])
+  "lib/domain/booking-payment-bridge.ts","lib/domain/advertising-accounting-bridge.ts","lib/server/advertising-accounting-requests.ts","lib/server/odoo-advertising-reader.ts","lib/server/odoo-advertising-transport.ts","lib/server/advertising-accounting.ts","lib/server/advertising-accounting-http.ts"])
   Object.assign(deps,await load(file,file==="lib/server/odoo-advertising-reader.ts"?{...deps,positive:deps.advertisingPositive,money:deps.advertisingMinor}:deps));
  const as=(user,fn)=>deps.withCustomerContext({user,clerkSessionPresent:true,canUseOwnerMembership:user?.accountUserId===owner.accountUserId},fn);
  const asOwner=fn=>as(owner,fn);
@@ -47,14 +47,14 @@ export async function advertisingFixture(t,{reviewed=true}={}){
   ["sale.order.line:201",{id:201,order_id:[101,"Order"],company_id:[1,"TNGo"],product_id:[301,"Placement"],product_uom_qty:1,price_total:"123.45",price_subtotal:"120",display_type:false}],
   ["account.move:501",{id:501,company_id:[1,"TNGo"],website_id:[1,"TNGo"],partner_id:[401,"Sponsor"],currency_id:[2,"USD"],move_type:"out_invoice",state:"posted",payment_state:"paid",amount_total:"123.45",amount_tax:"3.45",amount_residual:0,reversed_entry_id:false,invoice_line_ids:[601],write_date:at}],
   ["account.move.line:601",{id:601,move_id:[501,"Invoice"],company_id:[1,"TNGo"],partner_id:[401,"Sponsor"],currency_id:[2,"USD"],product_id:[301,"Placement"],quantity:1,price_total:"123.45",price_subtotal:"120",display_type:"product",sale_line_ids:[201]}],
-  ["payment.transaction:701",{id:701,company_id:[1,"TNGo"],partner_id:[401,"Sponsor"],currency_id:[2,"USD"],sale_order_ids:[101],state:"done",amount:"123.45",provider_id:[801,"Stripe test"],provider_reference:"pi_advertising",operation:"online_redirect",source_transaction_id:false,write_date:at}],
+  ["payment.transaction:701",{id:701,company_id:[1,"TNGo"],partner_id:[401,"Sponsor"],currency_id:[2,"USD"],sale_order_ids:[101],state:"done",amount:"123.45",provider_id:[801,"Stripe test"],provider_reference:"pi_advertising",reference:"TNGO-AD-FIXTURE",operation:"online_redirect",source_transaction_id:false,write_date:at}],
   ["payment.provider:801",{id:801,company_id:[1,"TNGo"],active:true,code:"stripe"}],
  ]);
- const intent={id:"pi_advertising",object:"payment_intent",livemode:false,customer:mapping.stripeCustomerId,currency:"usd",amount:12345,amount_received:12345,status:"succeeded",latest_charge:"ch_advertising",client_secret:"MUST_NOT_LEAK"};
+ const intent={id:"pi_advertising",object:"payment_intent",livemode:false,customer:mapping.stripeCustomerId,currency:"usd",amount:12345,amount_received:12345,status:"succeeded",latest_charge:"ch_advertising",description:"TNGO-AD-FIXTURE",client_secret:"MUST_NOT_LEAK"};
  const charge={id:"ch_advertising",object:"charge",livemode:false,customer:mapping.stripeCustomerId,payment_intent:intent.id,currency:"usd",amount:12345,paid:true,captured:true,status:"succeeded",amount_refunded:0,disputed:false};
  const stripe=new Map([["/v1/payment_intents/"+intent.id,intent],["/v1/charges/"+charge.id,charge]]),calls=[];
  const relation=v=>Array.isArray(v)&&v.length===2&&typeof v[1]==="string"?v[0]:v;
- const read=deps.createOdooAdvertisingTransport({getApiKey:async()=>"fixture_odoo_key",fetch:async(url,init)=>{
+ const nativeFetch=async(url,init)=>{
   const u=new URL(url);assert.equal(u.origin,"https://tngo-tv.odoo.com");assert.equal(init.method,"POST");assert.equal(init.redirect,"error");assert.equal(init.credentials,"omit");
   assert.equal(init.headers.authorization,"Bearer fixture_odoo_key");
   const args=JSON.parse(init.body),model=u.pathname.split("/")[3],method=u.pathname.split("/")[4];
@@ -64,7 +64,8 @@ export async function advertisingFixture(t,{reviewed=true}={}){
   if(method==="read")rows=rows.filter(v=>args.ids.includes(v.id));
   else {assert.equal(args.limit,101);assert.equal(args.order,"id asc");rows=rows.filter(v=>args.domain.every(([field,op,value])=>op==="="?relation(v[field])===value:op==="in"&&Array.isArray(v[field])&&v[field].some(id=>value.includes(id)))).sort((a,b)=>a.id-b.id).slice(0,args.limit);}
   return Response.json(rows.map(v=>Object.fromEntries(args.fields.map(k=>[k,structuredClone(v[k])]))));
- }});
+ };
+ const read=deps.createOdooAdvertisingTransport({getApiKey:async()=>"fixture_odoo_key",fetch:nativeFetch});
  const reader=deps.createOdooAdvertisingReader({read,sponsorMappings:{get:async()=>control.mapping},stripeRead:async path=>{assert.ok(stripe.has(path));return structuredClone(stripe.get(path));}});
  const service=deps.createAdvertisingAccountingService({db,nativeReader:reader}),http=deps.createAdvertisingAccountingHttp({db,nativeReader:reader});
  const input={messageId,messageVersion,contentSha256,sponsorAccountUserId:sponsor.accountUserId,sponsorChannelId:channelId,nativeOrderId:101};
@@ -75,8 +76,9 @@ export async function advertisingFixture(t,{reviewed=true}={}){
   const text=(minor/100).toFixed(2);
   native.set("account.move:"+id,{...native.get("account.move:501"),id,move_type:"out_refund",amount_total:text,amount_tax:0,reversed_entry_id:[501,"Invoice"],invoice_line_ids:[]});
   native.set("payment.transaction:"+(id+300),{...native.get("payment.transaction:701"),id:id+300,amount:"-"+text,operation:"refund",source_transaction_id:[701,"Payment"],provider_reference:"re_fixture"+id});
+  stripe.set("/v1/refunds/re_fixture"+id,{id:"re_fixture"+id,object:"refund",payment_intent:intent.id,charge:charge.id,currency:charge.currency,amount:minor,status:"succeeded"});
   charge.amount_refunded+=minor;
  }
  const counts=()=>({contracts:raw.prepare("SELECT count(*) n FROM advertising_accounting_contracts").get().n,observations:raw.prepare("SELECT count(*) n FROM advertising_accounting_observations").get().n,audits:raw.prepare("SELECT count(*) n FROM audit_events WHERE entity_type='advertising_contract'").get().n,outbox:raw.prepare("SELECT count(*) n FROM outbox_events WHERE topic=?").get(deps.ADVERTISING_ACCOUNTING_TOPIC).n});
- return {...f,db,deps,control,owner,sponsor,other,channelId,as,asOwner,source,mapping,native,intent,charge,stripe,reader,service,http,input,link,state,reconcile,refund,counts,calls,initial};
+ return {...f,db,deps,control,owner,sponsor,other,channelId,as,asOwner,source,mapping,native,intent,charge,stripe,reader,service,http,input,link,state,reconcile,refund,counts,calls,initial,nativeFetch};
 }
