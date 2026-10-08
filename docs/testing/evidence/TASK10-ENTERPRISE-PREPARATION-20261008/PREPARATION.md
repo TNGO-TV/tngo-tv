@@ -1,11 +1,12 @@
 # Task 10 Enterprise lifecycle preparation
 
-Preparation only. No native database was accessed, created or assumed to exist. No credentials, jobs, payments, email or runtime settings were activated, and no production target was changed. Task 12 completed-refund source and evidence remain preserved. Templates owns booking preparation.
+Preparation only. This lane has not accessed or created a native database; the parent has now verified the copy exists. No credentials, jobs, payments, email or runtime settings were activated, and no production target was changed. Task 12 completed-refund source and evidence remain preserved. Templates owns booking preparation.
 
-The parent reports owner approval for a temporary neutralized Odoo Online test copy only if it adds no charge, with disclosure that customer/business records are copied inside the same Odoo account. A separate operator owns that account action. Exact database identity, neutralization and permitted access scope have not yet been supplied. This document does not expand that authorization or request it again.
+The parent verified the CREATED test copy at `https://tngo-tv-qa-20261008.odoo.com/odoo`, version20.0+e, manager label Free, with Appointments and Subscriptions visible. The live neutralization banner was verified and creation disabled external integrations, email and scheduled actions. This is environment existence evidence, not lifecycle execution evidence. A missing Enterprise licence is no longer the blocker.
 
+The parent-owned account/browser task is checking activation and auditing neutralization. At the parent's observation the pending activation banner said the copy expires in 3 hours; do not assume a 15-day lifetime or calculate a new expiry from this document. Execution still waits for the parent to confirm the neutralization audit and that existing authorized access suffices. Do not duplicate activation/audit, create keys/users/access grants, transfer production registration, repoint production or use copied customer/business records. Only separate synthetic records are in scope.
 
-Current parent update supersedes the earlier cost-confirmation pause: the owner approved a standard test copy while rejecting displayed charges or subscriptions. The parent-owned creation task is running; this is not proof that the copy exists or is neutralized. Exact copy identity, neutralization and permitted access scope remain unverified. Preparation remains source-only; do not duplicate creation, create keys, repoint production or activate integrations. Command owns the corrected canonical verification run through a full pass or substantive failure, including routine fixes; no competing test, build, browser or D1 acceptance run is authorized during that batch.
+The target-specific procedure and exact connection requirements are in `TARGET-STEPS.md`. Command owns the shared heavy verification schedule. This lane has run no native/browser access or test execution for Task 10.
 
 ## Current implementation and gaps
 

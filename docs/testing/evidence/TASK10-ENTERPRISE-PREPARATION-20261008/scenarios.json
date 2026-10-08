@@ -5,15 +5,26 @@
   "status": "preparation_only",
   "sourceHead": "81c0ec700a2e1abed876e55e252524e629f233dd",
   "environment": {
-    "copyExistenceVerified": false,
-    "databaseIdentity": null,
-    "origin": null,
+    "copyExistenceVerified": true,
+    "databaseIdentity": "Parent-verified test copy at https://tngo-tv-qa-20261008.odoo.com/odoo",
+    "origin": "https://tngo-tv-qa-20261008.odoo.com",
     "neutralizationVerified": false,
     "accessScopeVerified": false,
     "accountOperationAssignedSeparately": true,
-    "reportedApproval": "Parent reports owner approved a standard test copy while rejecting displayed charges or subscriptions; creation is assigned to the parent-owned task. Copy identity, neutralization and scope remain unverified.",
-    "accountOperationStatus": "parent_owned_creation_in_progress",
-    "noAdditionalChargeConfirmed": false
+    "reportedApproval": "Parent verified copy creation under owner approval; existing parent browser/account task owns activation and neutralization audit. Only separate synthetic records may be used after audit/access confirmation; no new credentials/users/access grants or production registration transfer.",
+    "accountOperationStatus": "created_parent_verified_audit_pending",
+    "noAdditionalChargeConfirmed": false,
+    "nativeVersion": "20.0+e",
+    "managerLabel": "Free",
+    "visibleApplications": [
+      "Appointments",
+      "Subscriptions"
+    ],
+    "neutralizationBannerVerifiedByParent": true,
+    "creationExternalIntegrationsEmailScheduledActionsDisabledByParent": true,
+    "neutralizationAuditStatus": "pending_parent_audit",
+    "activationStatus": "pending_parent_check",
+    "expiryBannerAtParentObservation": "expires in 3 hours; do not assume 15 days"
   },
   "currentBoundary": {
     "nativeAccess": false,
@@ -90,10 +101,10 @@
     {
       "id": "T10-ENV",
       "title": "Environment identity and neutralization",
-      "procedureAfterRequiredScope": "Parent provides verified exact test-copy database/origin, same-account custody, no-additional-charge condition, neutralization and permitted access/action scope. Independently match only the supplied identity before any authorized access.",
-      "expectedEvidence": "Record target identity and scope, verification timestamps, neutralized email/payment/automation state and synthetic-data namespace. Copy existence is currently unknown; copied customer/business data must not enter fixture exports.",
+      "procedureAfterRequiredScope": "Use parent-verified copy at https://tngo-tv-qa-20261008.odoo.com/odoo, version20.0+e. Wait for parent audit/access confirmation; do not duplicate activation or account audit. Copy existence and visible apps are verified, but execution and permitted native actions are not.",
+      "expectedEvidence": "Parent confirms completed neutralization audit, current activation/expiry and existing access scope. Current expiry evidence is only a pending activation banner saying 3 hours; no 15-day assumption. No copied customer/business records or new credentials.",
       "existingCodeOrSyntheticCoverage": "Parent handoff; no local substitute",
-      "status": "not_executed"
+      "status": "copy_verified_audit_and_access_pending"
     },
     {
       "id": "T10-CONTRACT",
@@ -199,5 +210,16 @@
       "existingCodeOrSyntheticCoverage": "Existing project checkpoint policy",
       "status": "planned_not_run"
     }
-  ]
+  ],
+  "connectionRequirements": {
+    "nativeLifecycle": "Parent confirms existing authenticated browser/account access may create and operate only separate synthetic records on the verified copy; no new API key is intrinsically required for this UI path. Actual controls and permissions still need verification after audit.",
+    "applicationObservation": "Existing runtime needs an approved exact-copy server target binding plus an already-authorized Bearer credential valid for its closed JSON2 read operations, injected privately through getApiKey. No such credential has been inspected or assumed available; do not create one. Browser session is not a drop-in credential for this transport (credentials: omit).",
+    "currentImplementationGap": "Read-only transport hardcodes production origin; no native create/renew/cancel adapter exists. Do not rewrite fetch URLs or repoint production as a workaround.",
+    "remainingParentHandoff": [
+      "neutralization audit passed and test copy remains available",
+      "existing account/session permitted synthetic model/action scope",
+      "whether an existing compatible server read credential is already authorized, without disclosing its value",
+      "company1/site1 and synthetic-record-only execution boundaries"
+    ]
+  }
 }
