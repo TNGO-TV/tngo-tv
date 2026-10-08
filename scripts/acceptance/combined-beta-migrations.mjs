@@ -94,14 +94,18 @@ async function compareSchema(db) {
     config.indexes.map(index => ({ name: index.config.name, unique: index.config.unique,
       columns: index.config.columns.map(column => canonical(column.name ?? dialect.sqlToQuery(column).sql))
     })).sort((a, b) => a.name.localeCompare(b.name)), `${config.name}: indexes`);
+    // Drizzle retains column-level .unique() on columns rather than uniqueConstraints.
+    const expectedUniqueConstraints = [
+      ...config.uniqueConstraints.map(unique => unique.columns.map(column => canonical(column.name)).join(',')),
+      ...config.columns.filter(column => column.isUnique).map(column => canonical(column.name)),
+    ].sort();
     assert.deepEqual(indexes.filter(index => index.origin === 'u').map(index => indexColumns(index.name).join(',')).sort(),
-      config.uniqueConstraints.map(unique => unique.columns.map(column => canonical(column.name)).join(',')).sort(),
-      `${config.name}: unique constraints`);
+      expectedUniqueConstraints, `${config.name}: unique constraints`);
     const statement = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name=?").get(config.name).sql;
     assert.deepEqual(checkExpressions(statement), config.checks.map(check => canonical(dialect.sqlToQuery(check.value).sql)).sort(),
       `${config.name}: CHECK expressions`);
     comparison.push({ table: config.name, columns: actualColumns.length, foreignKeys: foreignKeys.length,
-      indexes: config.indexes.length, uniqueConstraints: config.uniqueConstraints.length, checks: config.checks.length });
+      indexes: config.indexes.length, uniqueConstraints: expectedUniqueConstraints.length, checks: config.checks.length });
   }
   assert.ok(schema.channelArtworkPublicVersions, 'Schema must retain the public artwork view declaration');
   assert.equal(db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type='view' AND name='channel_artwork_public_versions'").get().n, 1);
