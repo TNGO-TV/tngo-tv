@@ -1,0 +1,145 @@
+{
+  "serviceMetadata": [
+    {
+      "Id": "tngo-media-recovery.service",
+      "Description": "TNGO TV bounded media recovery",
+      "ActiveState": "failed",
+      "SubState": "failed",
+      "FragmentPath": "/home/ammosync/.config/systemd/user/tngo-media-recovery.service",
+      "Result": "exit-code",
+      "ExecMainStartTimestamp": "Thu 2026-10-08 16:46:16 SAST",
+      "ExecMainExitTimestamp": "Thu 2026-10-08 16:46:16 SAST",
+      "ExecMainStatus": "1",
+      "executionFiles": [
+        "/.local/share/tngo-tv/recovery/media-recovery.mjs"
+      ],
+      "recentSanitizedEvents": [
+        {
+          "timestampUsec": "1791470164059956",
+          "message": "tngo-media-recovery.service: Failed with result 'exit-code'."
+        },
+        {
+          "timestampUsec": "1791470164060041",
+          "message": "Failed to start tngo-media-recovery.service - TNGO TV bounded media recovery."
+        },
+        {
+          "timestampUsec": "1791470475846773",
+          "message": "Starting tngo-media-recovery.service - TNGO TV bounded media recovery..."
+        },
+        {
+          "timestampUsec": "1791470475994433",
+          "message": "TNGO media recovery failed; check hosted configuration and processing health."
+        },
+        {
+          "timestampUsec": "1791470476044630",
+          "message": "tngo-media-recovery.service: Main process exited, code=exited, status=1/FAILURE"
+        },
+        {
+          "timestampUsec": "1791470476044845",
+          "message": "tngo-media-recovery.service: Failed with result 'exit-code'."
+        },
+        {
+          "timestampUsec": "1791470476045273",
+          "message": "Failed to start tngo-media-recovery.service - TNGO TV bounded media recovery."
+        },
+        {
+          "timestampUsec": "1791470776354037",
+          "message": "Starting tngo-media-recovery.service - TNGO TV bounded media recovery..."
+        },
+        {
+          "timestampUsec": "1791470776506380",
+          "message": "TNGO media recovery failed; check hosted configuration and processing health."
+        },
+        {
+          "timestampUsec": "1791470776554186",
+          "message": "tngo-media-recovery.service: Main process exited, code=exited, status=1/FAILURE"
+        },
+        {
+          "timestampUsec": "1791470776554288",
+          "message": "tngo-media-recovery.service: Failed with result 'exit-code'."
+        },
+        {
+          "timestampUsec": "1791470776554391",
+          "message": "Failed to start tngo-media-recovery.service - TNGO TV bounded media recovery."
+        }
+      ],
+      "logQueryExit": 0
+    },
+    {
+      "Id": "tngo-media-recovery-health.service",
+      "Description": "TNGO TV recovery heartbeat check",
+      "ActiveState": "failed",
+      "SubState": "failed",
+      "FragmentPath": "/home/ammosync/.config/systemd/user/tngo-media-recovery-health.service",
+      "Result": "exit-code",
+      "ExecMainStartTimestamp": "Thu 2026-10-08 16:46:16 SAST",
+      "ExecMainExitTimestamp": "Thu 2026-10-08 16:46:16 SAST",
+      "ExecMainStatus": "1",
+      "executionFiles": [
+        "/.local/share/tngo-tv/recovery/media-recovery-health.mjs"
+      ],
+      "recentSanitizedEvents": [
+        {
+          "timestampUsec": "1791470164064716",
+          "message": "tngo-media-recovery-health.service: Failed with result 'exit-code'."
+        },
+        {
+          "timestampUsec": "1791470164064847",
+          "message": "Failed to start tngo-media-recovery-health.service - TNGO TV recovery heartbeat check."
+        },
+        {
+          "timestampUsec": "1791470475846245",
+          "message": "Starting tngo-media-recovery-health.service - TNGO TV recovery heartbeat check..."
+        },
+        {
+          "timestampUsec": "1791470475987160",
+          "message": "TNGO recovery health could not be verified."
+        },
+        {
+          "timestampUsec": "1791470476063246",
+          "message": "tngo-media-recovery-health.service: Main process exited, code=exited, status=1/FAILURE"
+        },
+        {
+          "timestampUsec": "1791470476063373",
+          "message": "tngo-media-recovery-health.service: Failed with result 'exit-code'."
+        },
+        {
+          "timestampUsec": "1791470476063522",
+          "message": "Failed to start tngo-media-recovery-health.service - TNGO TV recovery heartbeat check."
+        },
+        {
+          "timestampUsec": "1791470776350003",
+          "message": "Starting tngo-media-recovery-health.service - TNGO TV recovery heartbeat check..."
+        },
+        {
+          "timestampUsec": "1791470776503870",
+          "message": "TNGO recovery health could not be verified."
+        },
+        {
+          "timestampUsec": "1791470776550403",
+          "message": "tngo-media-recovery-health.service: Main process exited, code=exited, status=1/FAILURE"
+        },
+        {
+          "timestampUsec": "1791470776550551",
+          "message": "tngo-media-recovery-health.service: Failed with result 'exit-code'."
+        },
+        {
+          "timestampUsec": "1791470776550579",
+          "message": "Failed to start tngo-media-recovery-health.service - TNGO TV recovery heartbeat check."
+        }
+      ],
+      "logQueryExit": 0
+    }
+  ],
+  "readOnlyEndpointProbe": {
+    "method": "GET",
+    "host": "tngotv.com",
+    "status": 403,
+    "diagnostic": {
+      "type": "[URL] 1034: Edge IP Restricted",
+      "status": 403,
+      "detail": "The host resolved to an IP address that the site owner does not have access to."
+    }
+  },
+  "executorCapability": "Installed CLI supports experimental exec-server; no established registered/authenticated cloud route was verified."
+}
