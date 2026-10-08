@@ -183,6 +183,40 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
     await authorized(who);
     return {...publicReceipt(row),forwardingAuthorized:false};
   }
+  // Private executor descriptor: only secret identity/version, never ciphertext
+  // or the ingest credential. Public session receipts remain unchanged.
+  async function executionBinding(input: {sessionId:string;eventVersion:number}) {
+    const who=await authorized();
+    if(!UUID.test(input.sessionId)||!positive(input.eventVersion)
+      ||Object.keys(input).sort().join(",")!=="eventVersion,sessionId")fail("CAPTURE_VERSION_INVALID");
+    const row=await db.prepare(`SELECT s.* FROM broadcast_capture_sessions s WHERE s.id=?
+      AND s.initiated_by=? AND s.status IN ('capturing','source_eof') AND s.lease_until>?
+      AND ${OWNER} AND ${BINDING}`)
+      .bind(input.sessionId,who.actor,instant(),who.actor,input.eventVersion,instant()).first<CaptureSession>();
+    if(!row)fail("CAPTURE_CURRENT_BINDING_LOST");
+    const receipt=await db.prepare("SELECT body_json,receipt_sha256 FROM broadcast_capture_receipts WHERE session_id=? AND receipt_index=?")
+      .bind(row.id,row.last_receipt_index).first<{body_json:string;receipt_sha256:string}>();
+    if(!receipt||receipt.receipt_sha256!==row.receipt_head_sha256)fail("CAPTURE_RECEIPT_INVALID");
+    const body=JSON.parse(receipt.body_json) as Receipt;
+    if(row.status==="capturing"&&!((body.kind==="original_segment"&&positive(body.byteSize)&&HASH.test(String(body.sha256))
+      &&row.retained_bytes-row.acknowledged_bytes===body.byteSize)||(body.kind==="forward_acknowledged"&&row.retained_bytes===row.acknowledged_bytes)))fail("CAPTURE_RECEIPT_INVALID");
+    if(row.status==="source_eof"&&(body.kind!=="source_eof"||row.retained_bytes<1||row.retained_bytes!==row.acknowledged_bytes))fail("CAPTURE_RECEIPT_INVALID");
+    await authorized(who);
+    // Receipt/authority reads above can await remote database work. Recheck the
+    // same receipt and current event/input/secret before returning a descriptor.
+    // Ordinary heartbeat version changes alone do not invalidate this snapshot.
+    const stillCurrent=await db.prepare(`SELECT s.id FROM broadcast_capture_sessions s WHERE s.id=?
+      AND s.initiated_by=? AND s.status=? AND s.last_receipt_index=? AND s.receipt_head_sha256=? AND s.lease_until>?
+      AND ${OWNER} AND ${BINDING}`)
+      .bind(row.id,who.actor,row.status,row.last_receipt_index,row.receipt_head_sha256,instant(),who.actor,input.eventVersion,instant()).first();
+    if(!stillCurrent)fail("CAPTURE_CURRENT_BINDING_LOST");
+    return {sessionId:row.id,eventId:row.event_id,eventVersion:input.eventVersion,
+      organizationId:row.organization_id,channelId:row.channel_id,providerInputId:row.provider_input_id,
+      secretId:row.ingest_secret_id,secretVersion:row.ingest_secret_version,contextSha256:row.context_sha256,
+      status:row.status,receiptIndex:row.last_receipt_index,receiptSha256:row.receipt_head_sha256,
+      segment:body.kind==="original_segment"?{byteSize:body.byteSize as number,sha256:body.sha256 as string}:null,
+      retainedBytes:row.retained_bytes};
+  }
   async function heartbeat(input: Mutation) {
     const who = await authorized();
     await current(input,who);
@@ -311,7 +345,7 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
     await authorized(who);
     return publicReceipt(updated);
   }
-  return { claim, inspect, validateCurrent, heartbeat, recoverAvailablePrefix, acceptReceipt:(input:Mutation&{receiptIndex:number})=>accept(input),
+  return { claim, inspect, validateCurrent, executionBinding, heartbeat, recoverAvailablePrefix, acceptReceipt:(input:Mutation&{receiptIndex:number})=>accept(input),
     recoverReceipt:(input:Mutation&{receiptIndex:number})=>accept(input,true), interrupt };
 }
 

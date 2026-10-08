@@ -1,0 +1,11 @@
+{"reader":{"success":false,"bytes":21246},"diagnostics":"Unrecognized option '/rtmp_playpath'.\nError splitting the argument list: Option not found\n"}
+file:///app/scripts/lib/broadcast-capture-executor.mjs:174
+  throw Error("CAPTURE_EXECUTOR_INTERRUPTED");
+        ^
+
+Error: CAPTURE_EXECUTOR_INTERRUPTED
+    at executeSupervisedBroadcastCapture (file:///app/scripts/lib/broadcast-capture-executor.mjs:174:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///app/scripts/acceptance/broadcast-native-ingress.mjs:148:13
+
+Node.js v24.18.1
