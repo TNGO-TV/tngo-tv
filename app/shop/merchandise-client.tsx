@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import { customerSignInPath } from "../../lib/auth/customer";
-import { merchandiseStorefrontPath, type CartLine } from "../../lib/domain/merchandise";
+import { MAX_MERCHANDISE_INVOICE_BYTES, merchandiseStorefrontPath, type CartLine } from "../../lib/domain/merchandise";
 import type { createMerchandiseCommerce } from "../../lib/server/merchandise-commerce";
 import type { publicMerchandiseStorefront } from "../../lib/server/merchandise-catalog";
 type Cart=Awaited<ReturnType<ReturnType<typeof createMerchandiseCommerce>["cart"]>>;
@@ -21,7 +21,7 @@ function ClerkMerchandiseSession({children}:{children:ReactNode}){
 }
 export function MerchandiseStore({store}:{store:Store}){return <MerchandiseSession><MerchandiseStoreWorkspace store={store}/></MerchandiseSession>;}
 export function MerchandiseCart(){return <MerchandiseSession><MerchandiseCartWorkspace/></MerchandiseSession>;}
-export function MerchandiseOrder({orderId}:{orderId:string}){return <MerchandiseSession><MerchandiseOrderWorkspace orderId={orderId}/></MerchandiseSession>;}
+export function MerchandiseOrder({orderId}:{orderId:string}){return <MerchandiseSession><MerchandiseOrderWorkspace key={orderId} orderId={orderId}/></MerchandiseSession>;}
 export function MerchandiseOrders(){return <MerchandiseSession><MerchandiseOrdersWorkspace/></MerchandiseSession>;}
 const money=(value:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(value/100);
 class RequestError extends Error{constructor(readonly code:string){super(code);}}
@@ -37,6 +37,9 @@ function message(error:unknown){
  :code==="CART_PRODUCT_UNAVAILABLE"||code==="CART_PRODUCT_CHANGED"?"A product changed or is no longer available. Review your cart."
  :code==="NATIVE_CHECKOUT_NOT_CONFIGURED"?"Checkout is not connected yet. No order or payment was submitted."
  :code==="NATIVE_OUTCOME_UNKNOWN"?"Order confirmation is pending. Refresh this order before trying again."
+ :code==="NATIVE_DOCUMENTS_NOT_CONFIGURED"?"Invoice downloads are not connected yet."
+ :code==="INVOICE_DOCUMENT_NOT_FOUND"||code.startsWith("NATIVE_INVOICE_")?"This invoice PDF is unavailable or changed. Refresh the order and try again."
+ :code==="NATIVE_EVIDENCE_INCOMPLETE"?"The native order history is incomplete. Payment and refund status could not be refreshed."
  :"This could not be completed. Reload and try again.";
 }
 function useCart(){
@@ -90,8 +93,25 @@ function MerchandiseCartWorkspace(){
 const orderLabels:Record<string,string>={preparing:"Preparing order",outcome_unknown:"Order confirmation pending",quoted:"Review your order",checkout_pending:"Checkout confirmation pending",payment_pending:"Payment confirmation pending",paid:"Payment verified",partially_refunded:"Partially refunded",refunded:"Refunded"};
 function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  const [order,setOrder]=useState<Order|null>(null),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
- const path="/api/account/merchandise/orders/"+encodeURIComponent(orderId);
- useEffect(()=>{const controller=new AbortController();request<Order>(path,"GET",undefined,controller.signal).then(setOrder).catch(error=>{if(!controller.signal.aborted)setNotice(message(error));});return()=>controller.abort();},[path]);
+ const path="/api/account/merchandise/orders/"+encodeURIComponent(orderId),alive=useRef(true),downloadAbort=useRef<AbortController|null>(null);
+ useEffect(()=>{alive.current=true;const controller=new AbortController();request<Order>(path,"GET",undefined,controller.signal).then(setOrder).catch(error=>{if(!controller.signal.aborted)setNotice(message(error));});return()=>{alive.current=false;controller.abort();downloadAbort.current?.abort();downloadAbort.current=null;};},[path]);
+ async function download(documentKey:string){
+  if(!order||busy)return;setBusy(true);setNotice("");
+  const controller=new AbortController();downloadAbort.current=controller;
+  try{
+   const response=await fetch(path+"/invoice",{method:"POST",cache:"no-store",signal:controller.signal,headers:{"content-type":"application/json",accept:"application/pdf"},body:JSON.stringify({accountScope:order.accountScope,expectedVersion:order.version,documentKey})});
+   if(!response.ok){const error=await response.json() as {code?:string};throw new RequestError(error.code??"UNAVAILABLE");}
+   const length=Number(response.headers.get("content-length"));
+   if(response.headers.get("content-type")!=="application/pdf"||!Number.isSafeInteger(length)||length<1||length>MAX_MERCHANDISE_INVOICE_BYTES)throw new RequestError("NATIVE_INVOICE_DOCUMENT_INVALID");
+   const blob=await response.blob();
+   if(blob.size!==length)throw new RequestError("NATIVE_INVOICE_DOCUMENT_INVALID");
+   if(!alive.current||controller.signal.aborted)return;
+   const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="tngo-test-"+documentKey+".pdf";link.rel="noreferrer";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   setNotice("Invoice PDF download started.");
+  }catch(error){
+   if(alive.current&&!controller.signal.aborted){setNotice(message(error));if(error instanceof RequestError&&["ACCOUNT_REQUIRED","ACCOUNT_CHANGED"].includes(error.code))setOrder(null);}
+  }finally{if(alive.current&&!controller.signal.aborted)setBusy(false);if(downloadAbort.current===controller)downloadAbort.current=null;}
+ }
  async function update(action:"checkout"|"refresh"){
   if(!order||busy)return;setBusy(true);setNotice("");
   try{setOrder(await request<Order>(path,"POST",{action,accountScope:order.accountScope,expectedVersion:order.version}));}
@@ -106,7 +126,7 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  {order.status==="quoted"&&<p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("checkout")}>Continue to test checkout</button></p>}
  {order.checkoutUrl&&<p><a href={order.checkoutUrl} rel="noreferrer">Open test checkout</a></p>}
  <p><button disabled={busy||!order.deliveryConfigured} onClick={()=>update("refresh")}>Refresh order status</button></p>
- {order.paymentVerified&&<><p>Payment and invoice verified. {order.invoices.count} invoice(s).</p>{order.refund&&order.refund.amountMinor>0&&<p>Verified refund: {money(order.refund.amountMinor)}</p>}<h2>Delivery</h2>{order.fulfilment.length?<ul>{order.fulfilment.map((item,index)=><li key={index}>{item.state}</li>)}</ul>:<p>Delivery has not been confirmed yet.</p>}</>}
+ {order.paymentVerified&&<><p>Payment and invoice verified. {order.invoices.count} invoice(s).</p><section aria-label="Invoice documents"><h2>Invoices and credit notes</h2><p>PDFs are supplied by the invoice issuer when available.</p><ul className="merchDocuments">{order.documents.map(document=><li key={document.key}><button disabled={busy||!order.deliveryConfigured} onClick={()=>download(document.key)}>Download {document.label} PDF</button></li>)}</ul></section>{order.refund&&order.refund.amountMinor>0&&<p>Verified refund: {money(order.refund.amountMinor)}</p>}<h2>Delivery</h2>{order.fulfilment.length?<ul>{order.fulfilment.map((item,index)=><li key={index}>{item.state}</li>)}</ul>:<p>Delivery has not been confirmed yet.</p>}</>}
  </>}
  </main>;
 }

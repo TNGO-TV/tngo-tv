@@ -1,4 +1,6 @@
 import { CommerceError, assertMinorUnits } from "./commerce-policy";
+export const MAX_MERCHANDISE_INVOICE_BYTES = 8 * 1024 * 1024;
+export type MerchandiseInvoiceDocument = {bytes:Uint8Array<ArrayBuffer>;filename:string};
 export type CartLine = { storefront: string; storefrontKey: string; quantity: number };
 export type MerchandiseLine = CartLine & { productId: number; channelId: string | null; title: string; kind: string; revision: string; unitPriceMinor: number; currency: "USD" };
 export type NativeMerchandiseQuote = {

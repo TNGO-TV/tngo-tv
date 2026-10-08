@@ -61,6 +61,10 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
    totals:quote?{subtotalMinor:quote.subtotalMinor,taxMinor:quote.taxMinor,shippingMinor:quote.shippingMinor,totalMinor:quote.totalMinor,currency:quote.currency}:null,
    checkoutUrl:checkout&&Date.parse(checkout.expiresAt)>Date.now()&&row.status==="payment_pending"?checkout.url:null,
    invoices:settlement?.paid?{status:"verified" as const,count:settlement.invoiceIds.length}:{status:"pending" as const,count:null},
+   documents:settlement?.paid?[
+    ...settlement.invoiceIds.map((_,index)=>({key:"invoice-"+(index+1),label:"Invoice "+(index+1),kind:"invoice" as const})),
+    ...settlement.creditNoteIds.map((_,index)=>({key:"credit-"+(index+1),label:"Credit note "+(index+1),kind:"credit" as const})),
+   ]:[],
    refund:settlement?.paid?{amountMinor:settlement.refundedMinor,currency:"USD" as const}:null,
    fulfilment:settlement?.paid?settlement.fulfilment.map(item=>({state:item.state})):[],
    paymentVerified:Boolean(settlement?.paid),allocation:settlement?.paid?allocateGrossRevenue("merchandise",settlement.grossMinor,settlement.refundedMinor):null,
@@ -166,11 +170,27 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   if(JSON.stringify(evidence)!==row.settlement_json)await transition(account,row,status,{settlement:evidence});
   return getOrder(account,id);
  }
+ async function invoiceDocument(account:string,id:string,value:unknown){
+  const input=exactMerchandiseObject(value,"accountScope expectedVersion documentKey");await scope(account,input);
+  const row=await readOrder(account,id);
+  if(row.version!==version(input.expectedVersion))throw new CommerceError("ORDER_CHANGED",409);
+  if(!gateway)throw new CommerceError("NATIVE_DOCUMENTS_NOT_CONFIGURED",503);
+  const match=typeof input.documentKey==="string"?/^(invoice|credit)-(100|[1-9][0-9]?)$/.exec(input.documentKey):null;
+  if(!match)throw new CommerceError("INVOICE_DOCUMENT_NOT_FOUND",404);
+  const evidence=row.settlement_json?JSON.parse(row.settlement_json) as NativeMerchandiseSettlement:null;
+  const kind=match[1] as "invoice"|"credit",index=Number(match[2])-1;
+  const nativeId=evidence?.paid?(kind==="invoice"?evidence.invoiceIds:evidence.creditNoteIds)[index]:undefined;
+  if(!nativeId||!row.native_json)throw new CommerceError("INVOICE_DOCUMENT_NOT_FOUND",404);
+  const document=await gateway.invoiceDocument(account,JSON.parse(row.native_json) as NativeMerchandiseQuote,kind,nativeId);
+  const current=await readOrder(account,id);
+  if(current.version!==row.version||current.operation_token!==row.operation_token)throw new CommerceError("ORDER_CHANGED",409);
+  return {bytes:document.bytes,filename:"tngo-test-"+input.documentKey+".pdf"};
+ }
  async function orders(account:string){
   merchandiseAccount(account);
   const result=await db.prepare("SELECT id FROM merchandise_orders WHERE organization_id='org_tngo' AND company_id=1 AND website_id=1 AND account_user_id=? ORDER BY created_at DESC,id DESC LIMIT 50").bind(account).all<{id:string}>();
   const orders=[];for(const row of result.results??[])orders.push(await getOrder(account,row.id));
   return {orders,accountScope:await merchandiseAccountScope(account)};
  }
- return {cart,saveCart,prepare,getOrder,checkout,refresh,orders};
+ return {cart,saveCart,prepare,getOrder,checkout,refresh,orders,invoiceDocument};
 }

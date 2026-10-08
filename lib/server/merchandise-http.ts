@@ -17,7 +17,9 @@ export async function merchandiseRequest(request:Request,callback:(service:Retur
    input=await readOdooBridgeJson(request,16384);
   }
   // No live/native transport is installed here. Configuration requires a separate reviewed bridge.
-  return Response.json(await callback(createMerchandiseCommerce({db:getD1().withSession("first-primary")}),user.accountUserId,input),{headers:merchandiseHeaders});
+  const result=await callback(createMerchandiseCommerce({db:getD1().withSession("first-primary")}),user.accountUserId,input);
+  if(result instanceof Response){for(const [name,value] of Object.entries(merchandiseHeaders))result.headers.set(name,value);return result;}
+  return Response.json(result,{headers:merchandiseHeaders});
  }catch(error){
   const status=error instanceof CommerceError?error.status:error instanceof OdooBridgeBodyError?(error.code==="PAYLOAD_TOO_LARGE"?413:400):503;
   return Response.json({code:error instanceof CommerceError||error instanceof OdooBridgeBodyError?error.code:"MERCHANDISE_UNAVAILABLE"},{status,headers:merchandiseHeaders});

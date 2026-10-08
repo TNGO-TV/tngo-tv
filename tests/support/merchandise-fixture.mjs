@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {load,studiosFixture} from "../helpers/studios-fixture.mjs";
 export const account="clerk:user_merchA",other="clerk:user_merchB",stamp="2026-10-08T00:00:00.000Z";
 export async function merchandiseFixture(t){
@@ -15,7 +16,7 @@ export async function merchandiseFixture(t){
   "product.product":[{id:11,company_id:1,website_id:1,website_published:true,active:true,sale_ok:true,write_date:"2026-10-08 00:00:00",free_qty:10}],
   "sale.order":[],"sale.order.line":[],
   "payment.provider":[{id:77,company_id:1,state:"test"}],
-  "payment.transaction":[],"account.move":[],"stock.picking":[],
+  "payment.transaction":[],"account.move":[],"stock.picking":[],"ir.attachment":[],
  };
  const calls=[],control={lostCreate:false,lostCheckout:false,checkoutCalls:0};
  function domainMatch(row,domain){return domain.every(([field,op,value])=>{
@@ -53,7 +54,7 @@ export async function merchandiseFixture(t){
    return {transactionId:300,url:"https://checkout.fixture.test/test-order",expiresAt:new Date(Date.now()+3600000).toISOString()};
   },
  };
- const native=await load("lib/server/odoo-merchandise-native.ts",policy);
+ const native=await load("lib/server/odoo-merchandise-native.ts",{...policy,...domain});
  const gateway=native.createOdooMerchandiseGateway(transport);
  const api=await load("lib/server/merchandise-commerce.ts",{...policy,...domain,...crypto,resolveMerchandiseLines:resolve});
  const service=api.createMerchandiseCommerce({db:f.db,gateway,resolve});
@@ -77,5 +78,13 @@ export async function merchandiseFixture(t){
   records["account.move"].push({id:401,company_id:1,partner_id:101,currency_id:2,move_type:"out_refund",state:"posted",payment_state:"paid",amount_total:amount,reversed_entry_id:400});
   records["sale.order"][0].invoice_ids.push(401);
  }
- return {...f,policy,domain,api,service,gateway,transport,records,calls,control,source,basket,save,prepare,paid,refund,setSource:v=>current=v};
+ function attachInvoice(invoiceId=400){
+  const invoice=records["account.move"].find(row=>row.id===invoiceId);assert.ok(invoice);
+  const bytes=Buffer.from("%PDF-1.7\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
+  const attachment={id:invoiceId+500,company_id:1,res_model:"account.move",res_id:invoiceId,type:"binary",url:false,public:false,mimetype:"application/pdf",file_size:bytes.length,checksum:createHash("sha1").update(bytes).digest("hex"),write_date:"2026-10-08 00:01:00"};
+  records["ir.attachment"].push(attachment);
+  Object.assign(invoice,{invoice_pdf_report_id:attachment.id,invoice_pdf_report_file:bytes.toString("base64"),write_date:"2026-10-08 00:01:00"});
+  return {invoice,attachment,bytes};
+ }
+ return {...f,policy,domain,api,service,gateway,transport,records,calls,control,source,basket,save,prepare,paid,refund,attachInvoice,setSource:v=>current=v};
 }

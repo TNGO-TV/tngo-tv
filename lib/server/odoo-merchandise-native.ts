@@ -1,5 +1,5 @@
 import { CommerceError, assertMinorUnits } from "../domain/commerce-policy";
-import type { MerchandiseLine, NativeMerchandiseQuote, NativeMerchandiseCheckout, NativeMerchandiseSettlement } from "../domain/merchandise";
+import { MAX_MERCHANDISE_INVOICE_BYTES, type MerchandiseLine, type NativeMerchandiseQuote, type NativeMerchandiseCheckout, type NativeMerchandiseSettlement } from "../domain/merchandise";
 type Row=Record<string,unknown>;
 type Customer={accountUserId:string;companyId:1;websiteId:1;partnerId:number;shippingPartnerId:number;pricelistId:number;currency:"USD"};
 export type OdooMerchandiseTransport={
@@ -162,6 +162,44 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   });
   return {nativeOrderId:quote.nativeOrderId,revision:revision(order.write_date),currency:"USD",grossMinor:quote.totalMinor,paid,refundedMinor,paymentTransactionId:payment?id(payment.id):null,invoiceIds:posted.map(row=>id(row.id)),creditNoteIds:credits.map(row=>id(row.id)),fulfilment};
  }
- return {quote,checkoutReady,checkout,settlement};
+ async function invoiceDocument(account:string,quote:NativeMerchandiseQuote,kind:"invoice"|"credit",invoiceId:number){
+  const mapped=await customer(account),before=await settlement(account,quote);
+  const invoiceIds=kind==="invoice"?before.invoiceIds:before.creditNoteIds;
+  if(!before.paid||!invoiceIds.includes(invoiceId))fail("NATIVE_INVOICE_NOT_VERIFIED");
+  const invoiceFields=["company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","reversed_entry_id","invoice_pdf_report_id","write_date"];
+  const invoiceRows=await read("account.move",[invoiceId],invoiceFields);
+  if(invoiceRows.length!==1)fail("NATIVE_INVOICE_DOCUMENT_UNAVAILABLE");
+  const invoice=invoiceRows[0];
+  if(id(invoice.id)!==invoiceId||id(invoice.company_id)!==1||id(invoice.partner_id)!==mapped.partnerId||invoice.move_type!==(kind==="invoice"?"out_invoice":"out_refund")||invoice.state!=="posted")fail("NATIVE_INVOICE_DOCUMENT_CHANGED");
+  revision(invoice.write_date);
+  if(!invoice.invoice_pdf_report_id)fail("NATIVE_INVOICE_DOCUMENT_UNAVAILABLE");
+  const attachmentId=id(invoice.invoice_pdf_report_id);
+  const attachmentFields=["company_id","res_model","res_id","type","url","public","mimetype","file_size","checksum","write_date"];
+  const attachments=await read("ir.attachment",[attachmentId],attachmentFields);
+  if(attachments.length!==1)fail("NATIVE_INVOICE_DOCUMENT_UNAVAILABLE");
+  const attachment=attachments[0];
+  if(id(attachment.id)!==attachmentId||id(attachment.company_id)!==1||attachment.res_model!=="account.move"||attachment.res_id!==invoiceId||attachment.type!=="binary"||attachment.url!==false||attachment.public!==false||attachment.mimetype!=="application/pdf"||typeof attachment.checksum!=="string"||!/^[a-f0-9]{40}$/.test(attachment.checksum))fail("NATIVE_INVOICE_DOCUMENT_CHANGED");
+  revision(attachment.write_date);
+  if(!integer(attachment.file_size))fail("NATIVE_INVOICE_DOCUMENT_INVALID");
+  if(attachment.file_size>MAX_MERCHANDISE_INVOICE_BYTES)fail("NATIVE_INVOICE_DOCUMENT_TOO_LARGE");
+  // Use the exact invoice's dedicated binary field, never a generic attachment
+  // reader, main chatter attachment, public URL or report-generation side effect.
+  const contents=await read("account.move",[invoiceId],[...invoiceFields,"invoice_pdf_report_file"]);
+  const fingerprint=(row:Row,fields:string[])=>JSON.stringify(["id",...fields].map(field=>row[field]));
+  if(contents.length!==1||fingerprint(contents[0],invoiceFields)!==fingerprint(invoice,invoiceFields))fail("NATIVE_INVOICE_DOCUMENT_CHANGED");
+  const encoded=contents[0].invoice_pdf_report_file;
+  if(typeof encoded!=="string"||!encoded||encoded.length>Math.ceil(MAX_MERCHANDISE_INVOICE_BYTES/3)*4||encoded.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded))fail("NATIVE_INVOICE_DOCUMENT_INVALID");
+  let decoded:string;try{decoded=atob(encoded);}catch{fail("NATIVE_INVOICE_DOCUMENT_INVALID");}
+  if(btoa(decoded)!==encoded||decoded.length!==attachment.file_size||!/^%PDF-(?:1\.[0-7]|2\.0)[\r\n]/.test(decoded)||!/[\r\n]%%EOF\s*$/.test(decoded.slice(-1024)))fail("NATIVE_INVOICE_DOCUMENT_INVALID");
+  const bytes=new Uint8Array(decoded.length);for(let index=0;index<decoded.length;index++)bytes[index]=decoded.charCodeAt(index);
+  // Odoo's checksum is SHA-1 of the original attachment bytes; it is a native
+  // content-consistency check, not a signature or a PDF safety guarantee.
+  const checksum=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1",bytes)),value=>value.toString(16).padStart(2,"0")).join("");
+  if(checksum!==attachment.checksum)fail("NATIVE_INVOICE_DOCUMENT_CHANGED");
+  const afterInvoice=await read("account.move",[invoiceId],invoiceFields),afterAttachment=await read("ir.attachment",[attachmentId],attachmentFields);
+  if(afterInvoice.length!==1||afterAttachment.length!==1||fingerprint(afterInvoice[0],invoiceFields)!==fingerprint(invoice,invoiceFields)||fingerprint(afterAttachment[0],attachmentFields)!==fingerprint(attachment,attachmentFields)||JSON.stringify(await settlement(account,quote))!==JSON.stringify(before))fail("NATIVE_INVOICE_DOCUMENT_CHANGED");
+  return {bytes};
+ }
+ return {quote,checkoutReady,checkout,settlement,invoiceDocument};
 }
 export type OdooMerchandiseGateway=ReturnType<typeof createOdooMerchandiseGateway>;
