@@ -1,0 +1,183 @@
+{
+  "payment.provider": {
+    "code": {
+      "selection": [
+        [
+          "none",
+          "No Provider Set"
+        ],
+        [
+          "custom",
+          "Custom"
+        ]
+      ],
+      "string": "Code",
+      "type": "selection"
+    },
+    "active": {
+      "string": "Active",
+      "type": "boolean"
+    },
+    "company_id": {
+      "relation": "res.company",
+      "string": "Company",
+      "type": "many2one"
+    },
+    "module_state": {
+      "selection": [
+        [
+          "uninstallable",
+          "Uninstallable"
+        ],
+        [
+          "uninstalled",
+          "Not Installed"
+        ],
+        [
+          "installed",
+          "Installed"
+        ],
+        [
+          "to upgrade",
+          "To be upgraded"
+        ],
+        [
+          "to remove",
+          "To be removed"
+        ],
+        [
+          "to install",
+          "To be installed"
+        ]
+      ],
+      "string": "Installation State",
+      "type": "selection"
+    },
+    "custom_mode": {
+      "selection": [
+        [
+          "pay_on_invoice",
+          "Pay on Invoice"
+        ],
+        [
+          "wire_transfer",
+          "Wire Transfer"
+        ],
+        [
+          "cash_on_delivery",
+          "Cash On Delivery"
+        ]
+      ],
+      "string": "Custom Mode",
+      "type": "selection"
+    },
+    "qr_code": {
+      "string": "Enable QR Codes",
+      "type": "boolean"
+    },
+    "company_partner_id": {
+      "relation": "res.partner",
+      "string": "Partner",
+      "type": "many2one"
+    }
+  },
+  "payment.transaction": {
+    "provider_id": {
+      "relation": "payment.provider",
+      "string": "Provider",
+      "type": "many2one"
+    },
+    "provider_code": {
+      "selection": [
+        [
+          "none",
+          "No Provider Set"
+        ],
+        [
+          "custom",
+          "Custom"
+        ]
+      ],
+      "string": "Provider Code",
+      "type": "selection"
+    },
+    "company_id": {
+      "relation": "res.company",
+      "string": "Company",
+      "type": "many2one"
+    },
+    "payment_method_code": {
+      "string": "Payment Method Code",
+      "type": "char"
+    },
+    "provider_reference": {
+      "string": "Provider Reference",
+      "type": "char"
+    },
+    "state": {
+      "selection": [
+        [
+          "draft",
+          "Draft"
+        ],
+        [
+          "pending",
+          "Pending"
+        ],
+        [
+          "authorized",
+          "Authorized"
+        ],
+        [
+          "done",
+          "Confirmed"
+        ],
+        [
+          "cancel",
+          "Canceled"
+        ],
+        [
+          "error",
+          "Error"
+        ]
+      ],
+      "string": "Status",
+      "type": "selection"
+    },
+    "state_message": {
+      "string": "Message",
+      "type": "text"
+    },
+    "last_state_change": {
+      "string": "Last State Change Date",
+      "type": "datetime"
+    },
+    "partner_state_id": {
+      "relation": "res.country.state",
+      "string": "State",
+      "type": "many2one"
+    },
+    "renewal_state": {
+      "selection": [
+        [
+          "draft",
+          "Draft"
+        ],
+        [
+          "pending",
+          "Pending"
+        ],
+        [
+          "authorized",
+          "Authorized"
+        ],
+        [
+          "cancel",
+          "Refused"
+        ]
+      ],
+      "string": "Renewal State",
+      "type": "selection"
+    }
+  }
+}
