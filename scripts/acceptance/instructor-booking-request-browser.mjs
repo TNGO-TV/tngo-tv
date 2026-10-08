@@ -18,13 +18,14 @@ await build({stdin:{contents:'import React from"react";import{createRoot}from"re
 const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE||"playwright");
 const browser=await chromium.launch({headless:true,executablePath:process.env.TNGO_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const results=[];
-try{for(const width of [390,1440])for(const scenario of ["confirmed","native-lost-reply","http-lost-reply","changed-slot","late-account-reply"]){
+try{for(const width of [390,1440])for(const scenario of ["confirmed","approval-pending","native-lost-reply","http-lost-reply","changed-slot","late-account-reply"]){
  const cleanups=[],f=await instructorBookingRouteFixture({mock,after:fn=>cleanups.push(fn)}),errors=[];
- const module=await load("lib/server/instructor-availability.ts",f.deps);
- const availability=module.createInstructorAvailability({db:f.db,native:(account,input)=>f.requestOptions.availability.get(account,input),canReserve:true,now:f.requestOptions.now});
+ const availabilityModule=await load("lib/server/instructor-availability.ts",f.deps);
+ const availability=availabilityModule.createInstructorAvailability({db:f.db,native:(account,input)=>f.requestOptions.availability.get(account,input),canReserve:true,now:f.requestOptions.now});
  let loseHttp=scenario==="http-lost-reply",entered,release;
  const reached=new Promise(r=>entered=r);
  if(scenario==="native-lost-reply")f.controls.loseAck=true;
+ if(scenario==="approval-pending")f.status("request");
  const server=createServer(async(req,res)=>{try{
   const origin="http://127.0.0.1:"+server.address().port,url=new URL(req.url,origin);let response;
   if(url.pathname.startsWith("/api/")){
@@ -65,14 +66,15 @@ try{for(const width of [390,1440])for(const scenario of ["confirmed","native-los
    assert.equal(await page.getByRole("button",{name:"Check available times",exact:true}).isEnabled(),true);
    assert.equal(await page.getByRole("button",{name:"Check reservation"}).count(),0);
   }else{
-   if(scenario!=="confirmed"){
+   if(!["confirmed","approval-pending"].includes(scenario)){
     await page.getByRole("button",{name:"Check reservation",exact:true}).waitFor();
     assert.equal(await page.getByRole("button",{name:"Check available times",exact:true}).isDisabled(),true);
     assert.doesNotMatch(await page.locator("body").innerText(),/private gateway/);
     f.controls.availabilityMode="none";
     await page.getByRole("button",{name:"Check reservation",exact:true}).click();
    }
-   await page.getByRole("status").filter({hasText:"Your reservation is confirmed."}).waitFor();
+   await page.getByRole("status").filter({hasText:scenario==="approval-pending"?"Your request is awaiting instructor confirmation.":"Your reservation is confirmed."}).waitFor();
+   if(scenario==="approval-pending")assert.equal(await page.getByRole("status").filter({hasText:"Your reservation is confirmed."}).count(),0);
    assert.equal(f.controls.nativeCalls,1);
    assert.equal(f.raw.prepare("SELECT count(*) n FROM instructor_booking_operations").get().n,1);
    assert.equal(f.raw.prepare("SELECT count(*) n FROM instructor_booking_records").get().n,1);

@@ -45,13 +45,18 @@ export function createInstructorBookingOperations(options:{
    ||r.kind!==row.operation_kind||r.requestId!==row.request_key||r.bookingId!==row.booking_id)throw new CommerceError("BOOKING_OPERATION_CORRUPT",503);
   return r;
  }
- function project(row:Row){
+ async function project(row:Row){
   let bookingId=row.booking_id;
+  let bookingStatus:NonNullable<Awaited<ReturnType<typeof getCommittedInstructorBooking>>>["source"]["status"]|null=null;
   if(row.status==="confirmed"){
    try{const value=JSON.parse(row.outcome_json!);if(typeof value.bookingId!=="string"||!/^instructor_[a-f0-9]{64}$/.test(value.bookingId))throw Error();bookingId=value.bookingId;}
    catch{throw new CommerceError("BOOKING_OPERATION_CORRUPT",503);}
+   const current=await getCommittedInstructorBooking(db,bookingId!);
+   if(!current||current.source.customerAccountUserId!==row.account_user_id||current.source.instructorChannelId!==row.instructor_channel_id)
+    throw new CommerceError("BOOKING_OBSERVATION_INVALID",503);
+   bookingStatus=current.source.status;
   }
-  return {id:row.id,kind:row.operation_kind,status:row.status,version:row.version,bookingId,errorCode:row.error_code,canReconcile:["executing","outcome_unknown"].includes(row.status)};
+  return {id:row.id,kind:row.operation_kind,status:row.status,version:row.version,bookingId,bookingStatus,errorCode:row.error_code,canReconcile:["executing","outcome_unknown"].includes(row.status)};
  }
  async function access(user:Customer,row:Row|null,scope:string){
   customer(user);if(!row||row.account_user_id!==user.accountUserId)throw new CommerceError("BOOKING_OPERATION_NOT_FOUND",404);

@@ -25,7 +25,7 @@ export async function instructorBookingRequestFixture(t){
  const receipts=new Map();
  const executor={supportedKinds:["reserve","cancel"],lookup:async request=>structuredClone(receipts.get(request.operationKey)??null),
   execute:async(request,sha)=>{controls.nativeCalls++;if(request.kind==="cancel")f.status("cancelled");
-   const receipt={schemaVersion:1,operationKey:request.operationKey,requestSha256:sha,kind:request.kind,nativeEventId:51,status:request.kind==="cancel"?"cancelled":"booked",mode:"test"};
+   const receipt={schemaVersion:1,operationKey:request.operationKey,requestSha256:sha,kind:request.kind,nativeEventId:51,status:request.kind==="cancel"?"cancelled":f.native.get("calendar.event:51").appointment_status,mode:"test"};
    receipts.set(request.operationKey,receipt);if(controls.loseAck)throw Error("synthetic lost reply");return receipt;}};
  const serviceModule=await load("lib/server/instructor-booking-requests.ts",Object.fromEntries(["CommerceError","parseBookingOfferingMapping","parseBookingOperationRequest","getCustomerContext","createInstructorBookingOperations","bookingOperationIdentity","instructorBookingAccountScope","createOdooAppointmentReader","getCommittedInstructorBooking","observeInstructorBooking"].map(name=>[name,deps[name]])));
  const service=serviceModule.createInstructorBookingRequests({db:f.db,read,availability,mappings,native:executor,now:()=>now});

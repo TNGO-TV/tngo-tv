@@ -15,7 +15,7 @@ function AuthenticatedAvailability({slug}:{slug:string}) {
  if (!isSignedIn || !userId || !sessionId) return <p><Link href={"/sign-in?redirect_url="+encodeURIComponent("/instructors/"+slug+"#instructor-availability")}>Sign in to check available times</Link></p>;
  return <AvailabilityWorkspace key={JSON.stringify([slug,userId,sessionId])} slug={slug}/>;
 }
-type Reservation = {id:string;status:"prepared"|"executing"|"outcome_unknown"|"confirmed"|"rejected";bookingId:string|null};
+type Reservation = {id:string;status:"prepared"|"executing"|"outcome_unknown"|"confirmed"|"rejected";bookingId:string|null;bookingStatus:"request"|"booked"|"cancelled"|"attended"|"no_show"|null};
 type Selection = {action:"reserve";requestId:string;accountScope:string;instructorSlug:string;startsAt:string;endsAt:string;capacity:number;query:{startUtc:string;endUtc:string;timezone:string}};
 const isObject=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==="object"&&!Array.isArray(value);
 const instant=(value:unknown):value is string=>typeof value==="string"&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString()===value;
@@ -23,7 +23,7 @@ function reservation(value:unknown):value is Reservation{
  return isObject(value)&&typeof value.id==="string"&&/^booking_op_[a-f0-9]{64}$/.test(value.id)&&value.kind==="reserve"
   &&typeof value.status==="string"&&["prepared","executing","outcome_unknown","confirmed","rejected"].includes(value.status)
   &&(value.bookingId===null||typeof value.bookingId==="string"&&/^instructor_[a-f0-9]{64}$/.test(value.bookingId))
-  &&(value.status!=="confirmed"||value.bookingId!==null);
+  &&(value.status!=="confirmed"||value.bookingId!==null&&["request","booked","cancelled","attended","no_show"].includes(String(value.bookingStatus)));
 }
 const timezoneOptions = ["UTC","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","Europe/London","Europe/Berlin","Africa/Johannesburg","Asia/Singapore","Asia/Tokyo"];
 export function AvailabilityWorkspace({slug}:{slug:string}) {
@@ -112,7 +112,12 @@ export function AvailabilityWorkspace({slug}:{slug:string}) {
    }
    if(!reservation(value)||operation&&value.id!==operation.id)throw Error("Your reservation could not be verified. Check this request again.");
    setOperation(value);
-   if(value.status==="confirmed"){setRetry(false);setReservationNotice("Your reservation is confirmed. View your bookings for its details.");}
+   if(value.status==="confirmed"){
+    setRetry(false);
+    const notices={request:"Your request is awaiting instructor confirmation.",booked:"Your reservation is confirmed.",
+     cancelled:"This reservation has been canceled.",attended:"This session is recorded as attended.",no_show:"This session is recorded as not attended."};
+    setReservationNotice(notices[value.bookingStatus!]+" View your bookings for its details.");
+   }
    else if(value.status==="rejected"){setRetry(false);setReservationNotice("This reservation was not accepted. Check available times again.");selection.current=null;}
    else{setRetry(true);setReservationNotice("Your request is saved. Confirmation is pending; check this request before reserving another time.");}
   }catch(caught){

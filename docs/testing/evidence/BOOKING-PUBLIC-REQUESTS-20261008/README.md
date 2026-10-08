@@ -11,3 +11,8 @@ Verification:64 focused tests passed across actual route/service/native interfac
 Focused TypeScript at capture reported only the pending separately developed creator-posting-bridge import, whose route is an uncommitted integration dependency. Full canonical verification is scheduled after that module is integrated; no full-build success is claimed for this interim checkpoint. Browser harness initially omitted the fixture's node:test mock tracker; this setup error was corrected before the passing run.
 
 No native action was installed, no live D1 migration was applied, and no application was deployed.
+
+## Independent review corrections
+The native executor must advertise its actual supported operation kinds. Cancellation-only configuration now keeps reservations disabled and cannot persist a reservation request. Separate per-kind capabilities govern API dispatch, reconciliation and the availability UI.
+
+Operation completion is distinct from Instructor approval. The operation projection now reads the current audited, account/channel-scoped native booking status; an Odoo status of request shows awaiting Instructor confirmation, while booked shows reservation confirmed.52 focused journal/request/route checks and12 browser journeys pass after these corrections, including pending native approval at both390/1440 widths. Nonincremental TypeScript passes. The initial combined verifier stopped at one lint error in the new browser harness (reserved module variable); the variable was renamed before the next full run, and the original failure is preserved.

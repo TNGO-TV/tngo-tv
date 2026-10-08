@@ -68,3 +68,13 @@ test("cancellation-only native executor cannot advertise or execute reservations
  delete f.requestOptions.native.supportedKinds;
  assert.equal(native.createTngoNativeCommerceInterface({db:f.db,bookingRequests:f.requestOptions}).capabilities.bookingRequests,"not_configured");
 });
+
+test("operation completion preserves native request-pending-approval instead of claiming a booked session",async t=>{
+ const f=await fixture(t);f.status("request");
+ const response=await f.dispatch();assert.equal(response.status,200);
+ const value=await response.json();assert.equal(value.status,"confirmed");assert.equal(value.bookingStatus,"request");
+ assert.equal(f.raw.prepare("SELECT status FROM instructor_booking_records").get().status,"request");
+ f.status("booked");await f.observe();
+ const current=await(await f.dispatch(f.request({action:"read",operationId:value.id,accountScope:f.scope}))).json();
+ assert.equal(current.bookingStatus,"booked");assert.equal(f.controls.nativeCalls,1);
+});
