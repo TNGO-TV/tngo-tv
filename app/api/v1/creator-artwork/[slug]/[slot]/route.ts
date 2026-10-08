@@ -1,5 +1,6 @@
 import { getPublishedCreatorArtwork } from "../../../../../../lib/server/creator-public-profiles";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
+import { readRetainedImage } from "../../../../../../lib/server/retained-image";
 type Context = {
   params: Promise<{
     slug: string;
@@ -25,16 +26,18 @@ export async function GET(_request: Request, context: Context) {
         "cache-control": "no-store"
       }
     });
-  const object = await getMediaBucket().get(asset.storageKey);
-  if (!object || object.size !== Number(asset.byteSize))
-    return Response.json({
-      error: "ARTWORK_UNAVAILABLE"
-    }, {
-      status: 503, headers: {
-        "cache-control": "no-store"
-      }
+  let object;
+  try {
+    object = await readRetainedImage(getMediaBucket(), {
+      key: asset.storageKey, byteSize: Number(asset.byteSize), sha256: asset.sha256,
+      metadata: { organization: "org_tngo", channel: asset.channelId, slot, sha256: asset.sha256 },
     });
-  return new Response(object.body, {
+  } catch {
+    return Response.json({ error: "ARTWORK_UNAVAILABLE" }, {
+      status: 503, headers: { "cache-control": "no-store" },
+    });
+  }
+  return new Response(object.bytes, {
     headers: {
       "cache-control": "no-store", "content-type": asset.mimeType, "content-length": String(object.size), "x-content-type-options": "nosniff", etag: object.httpEtag
     }

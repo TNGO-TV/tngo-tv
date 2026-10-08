@@ -24,6 +24,8 @@ import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, actorUserId } from "../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 
+import { retainImage } from "../../../../../../lib/server/retained-image";
+
 type RouteContext = { params: Promise<{ slug: string }> };
 
 type ArtworkRow = {
@@ -207,14 +209,10 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const bucket = getMediaBucket();
-    const archived = await bucket.head(storageKey);
-    if (archived && archived.size !== bytes.byteLength) {
-      return apiError("ARTWORK_ARCHIVE_CONFLICT", "The private artwork archive could not be reconciled.", 409);
-    }
-    if (!archived) {
-      const stored = await bucket.put(storageKey, bytes, {
-        httpMetadata: { contentType: inspected.mimeType, cacheControl: "private, no-store" },
-        customMetadata: {
+    try {
+      await retainImage(bucket, {
+        key: storageKey, bytes, byteSize: bytes.byteLength, sha256, mimeType: inspected.mimeType,
+        metadata: {
           organization: auth.principal.organizationId,
           channel: auth.channel.id,
           slot,
@@ -223,9 +221,8 @@ export async function POST(request: Request, context: RouteContext) {
           visualPolicy: "no_baked_play_photo_or_verified_badge",
         },
       });
-      if (stored.size !== bytes.byteLength) {
-        return apiError("ARTWORK_ARCHIVE_INCOMPLETE", "The private artwork archive did not validate.", 503);
-      }
+    } catch {
+      return apiError("ARTWORK_ARCHIVE_CONFLICT", "The private artwork archive could not be reconciled.", 409);
     }
 
     const authority = artworkMutationAuthority(auth.channel.id, auth.principal.actor, auth.channel.role, accountUserId);

@@ -7,10 +7,10 @@ export async function channelPortalAcceptanceFixture(){
  const artworkObjects=new Map();
  const bucket={
   async head(key){const value=artworkObjects.get(key);return value?{size:value.bytes.byteLength,httpEtag:value.httpEtag,customMetadata:value.customMetadata}:null;},
-  async put(key,bytes,options={}){const value={bytes:new Uint8Array(bytes).slice(),httpEtag:'"'+await deps.sha256Hex(bytes)+'"',customMetadata:options.customMetadata};artworkObjects.set(key,value);return {size:value.bytes.byteLength,httpEtag:value.httpEtag};},
-  async get(key){const value=artworkObjects.get(key);return value?{...value,size:value.bytes.byteLength,body:value.bytes.slice()}:null;}
+  async put(key,bytes,options={}){if(options.onlyIf?.etagDoesNotMatch==='*'&&artworkObjects.has(key))return null;const value={bytes:new Uint8Array(bytes).slice(),httpEtag:'"'+await deps.sha256Hex(bytes)+'"',customMetadata:options.customMetadata};artworkObjects.set(key,value);return {size:value.bytes.byteLength,httpEtag:value.httpEtag};},
+  async get(key){const value=artworkObjects.get(key);return value?{...value,size:value.bytes.byteLength,body:value.bytes.slice(),arrayBuffer:async()=>value.bytes.slice().buffer}:null;}
  };
- Object.assign(deps,await load('lib/server/channel-artwork.ts',deps),await load('lib/server/channel-artwork-mutations.ts',deps),{getMediaBucket:()=>bucket});
+ Object.assign(deps,await load('lib/server/retained-image.ts',deps),await load('lib/server/channel-artwork.ts',deps),await load('lib/server/channel-artwork-mutations.ts',deps),{getMediaBucket:()=>bucket});
  const routes={
   session:await load('app/api/brand-studio/session/route.ts',deps),
   channel:await load('app/api/brand-studio/channels/[slug]/route.ts',deps),
@@ -61,5 +61,5 @@ export async function channelPortalAcceptanceFixture(){
   response=await dispatch(f.request('/api/studio/'+kind+'-public-profiles/'+f.slugs[kind],'POST',{expectedVersion:1,action:'publish',officialChannelDisclosure:'Synthetic approved '+kind+' fixture.'}));
   if(response.status!==200)throw Error('Synthetic profile publication failed '+await response.text());
  }
- return {...f,dispatch,publishTemplate,artworkObjects};
+ return {...f,dispatch,publishTemplate,artworkObjects,artworkBucket:bucket};
 }

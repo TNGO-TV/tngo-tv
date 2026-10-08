@@ -51,7 +51,7 @@ async function fixture(existingSlug, { beforeArtworkRevisions = false, channelKi
     if(channelKind==='creator')insert(raw,'organization_memberships',{id:'creator-owner',organization_id:'org_tngo',user_email:'owner@fixture.test',role:'owner',status:'active'});
     function artwork(slot, status = 'approved') {
         const spec = deps.CHANNEL_ARTWORK_SPECS.find(s => s.slot === slot);
-        insert(raw, 'media_assets', { id: 'asset-' + slot, organization_id: 'org_tngo', kind: 'channel_artwork', storage_key: 'private/' + slot, status: 'ready', archive_provider: 'r2_owned', mime_type: 'image/png', byte_size: 16 });
+        insert(raw, 'media_assets', { id: 'asset-' + slot, organization_id: 'org_tngo', kind: 'channel_artwork', storage_key: 'private/' + slot, status: 'ready', archive_provider: 'r2_owned', mime_type: 'image/png', byte_size: 16, sha256: '374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb' });
         insert(raw, 'channel_artwork_assets', { id: 'art-' + slot, organization_id: 'org_tngo', channel_id: channelId, slot, asset_id: 'asset-' + slot, width: spec.width, height: spec.height, alt_text: 'Authentic ' + slot, status, submitted_by: 'editor@fixture.test', reviewed_by: status === 'approved' ? 'owner@fixture.test' : null, reviewed_at: status === 'approved' ? '2026-10-01T00:00:00Z' : null, version: 1 });
     }
     const draft = { description: 'An authentic manufacturer channel.', officialContactUrl: 'https://brand.example/contact', recipients: [{ id: 'sales', label: 'Sales', email: 'sales@brand.example' }] };
@@ -245,7 +245,7 @@ test('anonymous artwork delivers only approved snapshot bytes and never exposes 
  const f=await fixture();try{
   await f.save(0);for(const slot of ['logo_on_light','channel_hero','channel_hero_mobile'])f.artwork(slot);await f.review(1);
   let reads=0;
-  const route=await load('app/api/v1/brand-artwork/[slug]/[slot]/route.ts',{...f.helpers,getMediaBucket:()=>({async get(key){reads++;assert.equal(key,'private/channel_hero');return {body:new Uint8Array(16),size:16,httpEtag:'"fixture"'};}})});
+  const route=await load('app/api/v1/brand-artwork/[slug]/[slot]/route.ts',{...f.helpers,...await load('lib/server/retained-image.ts',f.deps),getMediaBucket:()=>({async get(key){reads++;assert.equal(key,'private/channel_hero');return {arrayBuffer:async()=>new Uint8Array(16).buffer,size:16,httpEtag:'"fixture"',customMetadata:{organization:'org_tngo',channel:f.channelId,slot:'channel_hero',sha256:'374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb'}};}})});
   const context={params:Promise.resolve({slug:'new-manufacturer',slot:'channel_hero'})};
   const response=await route.GET(f.request,context);assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');assert.equal((await response.arrayBuffer()).byteLength,16);assert.ok(!JSON.stringify([...response.headers]).includes('private/'));
   await f.review(2,'withdraw');assert.equal((await route.GET(f.request,context)).status,404);assert.equal(reads,1);
@@ -312,7 +312,7 @@ async function artworkRoutes(f) {
     const bytes = neutralHeroPng(), objects = new Map();
     insert(f.raw,'organization_memberships',{id:'artwork-route-owner',organization_id:'org_tngo',user_email:'replacement-editor@fixture.test',role:'owner',status:'active'});
     const deps = {
-        ...f.deps, ...await load('lib/server/channel-artwork.ts'), ...await load('lib/server/channel-artwork-mutations.ts'), actorUserId:()=> 'fixture-artwork-owner',
+        ...f.deps, ...await load('lib/server/retained-image.ts',f.deps), ...await load('lib/server/channel-artwork.ts'), ...await load('lib/server/channel-artwork-mutations.ts'), actorUserId:()=> 'fixture-artwork-owner',
         apiError: (error, message, status = 400) => Response.json({ error, message }, { status }),
         requireBrandChannel: async () => ({
             channel: { id: f.channelId, slug: 'new-manufacturer', name: 'New Manufacturer', role: 'owner' },
@@ -320,8 +320,8 @@ async function artworkRoutes(f) {
         }),
         getMediaBucket: () => ({
             async head(key) { return objects.has(key) ? { size: objects.get(key).byteLength } : null; },
-            async put(key, body) { objects.set(key, body); return { size: body.byteLength }; },
-            async get(key) { return objects.has(key) ? { body: objects.get(key), size: objects.get(key).byteLength, httpEtag: 'fixture' } : null; },
+            async put(key, body, options) { assert.deepEqual(options.onlyIf,{etagDoesNotMatch:'*'});if(objects.has(key))return null;objects.set(key,{body,customMetadata:options.customMetadata});return {size:body.byteLength}; },
+            async get(key) { const value=objects.get(key);return value?{...value,arrayBuffer:async()=>value.body,size:value.body.byteLength,httpEtag:'fixture'}:null; },
         }),
     };
     const uploads = await load('app/api/brand-studio/channels/[slug]/artwork/route.ts', deps);

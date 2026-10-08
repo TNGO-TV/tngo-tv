@@ -488,7 +488,8 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   assert.match(artworkRoute, /kind, status, archive_provider, storage_key/);
   assert.match(artworkRoute, /'channel_artwork', 'ready', 'r2_owned'/);
   assert.match(artworkRoute, /'pending_review'/);
-  assert.match(artworkRoute, /cacheControl: "private, no-store"/);
+  assert.match(artworkRoute, /await retainImage\(bucket,/);
+  assert.match(await read("lib/server/retained-image.ts"), /cacheControl:\s*"private, no-store"/);
   assert.match(artworkRoute, /visualPolicy: "no_baked_play_photo_or_verified_badge"/);
   assert.match(artworkRoute, /automaticPublish: false/);
   assert.match(artworkBytesRoute, /requireBrandChannel\(request, slug\)/);

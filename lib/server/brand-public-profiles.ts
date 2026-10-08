@@ -364,7 +364,8 @@ export async function getPublishedBrandArtwork(slug: string, slot: string, kind:
   const art = resolved.snapshot.artwork.find(a => a.slot === slot);
   if (!art)
     return null;
-  return getD1().prepare(`SELECT m.storage_key AS storageKey,m.mime_type AS mimeType,m.byte_size AS byteSize,m.sha256 FROM channel_artwork_public_versions a JOIN media_assets m ON m.id=a.asset_id AND m.organization_id=a.organization_id WHERE a.organization_id='org_tngo' AND a.channel_id=? AND a.id=? AND a.asset_id=? AND a.version=? AND a.status='approved' AND m.status='ready' AND m.kind='channel_artwork' AND m.archive_provider='r2_owned'`).bind(resolved.channel.id, art.id, art.assetId, art.version).first<{
+  return getD1().prepare(`SELECT a.channel_id AS channelId,m.storage_key AS storageKey,m.mime_type AS mimeType,m.byte_size AS byteSize,m.sha256 FROM channel_artwork_public_versions a JOIN media_assets m ON m.id=a.asset_id AND m.organization_id=a.organization_id WHERE a.organization_id='org_tngo' AND a.channel_id=? AND a.id=? AND a.asset_id=? AND a.version=? AND a.status='approved' AND m.status='ready' AND m.kind='channel_artwork' AND m.archive_provider='r2_owned'`).bind(resolved.channel.id, art.id, art.assetId, art.version).first<{
+    channelId: string;
     storageKey: string;
     mimeType: string;
     byteSize: number;

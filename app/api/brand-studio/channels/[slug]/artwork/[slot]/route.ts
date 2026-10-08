@@ -11,6 +11,8 @@ import {
 import { apiError, actorUserId } from "../../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../../lib/server/storage";
 
+import { readRetainedImage } from "../../../../../../../lib/server/retained-image";
+
 type RouteContext = { params: Promise<{ slug: string; slot: string }> };
 
 export async function GET(request: Request, context: RouteContext) {
@@ -44,12 +46,17 @@ export async function GET(request: Request, context: RouteContext) {
     }>();
   if (!asset) return apiError("ARTWORK_NOT_FOUND", "The channel artwork was not found.", 404);
 
-  const object = await getMediaBucket().get(asset.storageKey);
-  if (!object || object.size !== Number(asset.byteSize)) {
+  let object;
+  try {
+    object = await readRetainedImage(getMediaBucket(), {
+      key: asset.storageKey, byteSize: Number(asset.byteSize), sha256: asset.sha256,
+      metadata: { organization: auth.principal.organizationId, channel: auth.channel.id, slot, sha256: asset.sha256 },
+    });
+  } catch {
     return apiError("ARTWORK_ARCHIVE_UNAVAILABLE", "The private artwork archive is unavailable.", 503);
   }
 
-  return new Response(object.body, {
+  return new Response(object.bytes, {
     headers: {
       "cache-control": "private, no-store",
       "content-disposition": `inline; filename="${safeHeaderFilename(asset.filename)}"`,
