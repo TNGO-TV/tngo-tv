@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T11:49:30.631556+00:00",
+  "updatedAt": "2026-10-08T12:04:16.620994+00:00",
   "note": "Canonical isolated technical acceptance:5/15 (shared template controls2, Brand3, Creator4, Business6, Personal7). All original criteria are retained; social/UI/artwork reopenings are resolved by implemented and verified corrections. Production/provider activation remains separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -723,8 +723,8 @@
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Templates + Commerce",
-        "gap": "Authenticated runtime/native composition, installedSaaS20module compatibility, remaining refund/fulfillment execution and native checkout-sharing-lock acceptance remain incomplete.",
-        "nextStep": "Complete authenticated native composition and refund/fulfillment execution; preserve realOdoo19proof and provider/test-only boundaries."
+        "gap": "Online-supported guarded write composition, authenticated runtime, remaining refund/fulfillment execution and concurrent native checkout acceptance remain incomplete. Custom Python addon is excluded from the current Online20 deployable path.",
+        "nextStep": "Use actual Online20 native method evidence to implement the guarded transaction through a supported mechanism; preserve isolated Odoo19 component proof without assuming hosting migration."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -769,8 +769,8 @@
       "originalTaskClosed": false,
       "remainingWork": {
         "owner": "Media",
-        "nextStep": "Integrate legacycustodycorrection then continue originalretention across remaining capture/recovery paths.",
-        "gap": "LegacyR2recovery correction in progress; independent broadcast capture,historicalprovider-onlyrecovery and real selected-provider restore/re-ingest remain."
+        "nextStep": "Continue independent broadcast original capture and recovery; preserve the verified legacy-R2 correction.",
+        "gap": "Legacy R2 recovery correction integrated and verified; independent broadcast capture, historical provider-only recovery and real selected-provider restore/re-ingest remain."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -860,5 +860,6 @@
   ],
   "technicalAcceptanceDefinition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
   "technicalTasksReopened": [],
-  "technicalAcceptedCount": 5
+  "technicalAcceptedCount": 5,
+  "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }
