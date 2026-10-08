@@ -1,0 +1,120 @@
+TAP version 13
+# (node:878099) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: brand actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 1 - brand actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 508.830818
+  type: 'test'
+  ...
+# Subtest: creator actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 2 - creator actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 277.373297
+  type: 'test'
+  ...
+# Subtest: business actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+ok 3 - business actual social handlers persist pending links, owner review, CAS and withdrawal with scoped roles
+  ---
+  duration_ms: 271.756377
+  type: 'test'
+  ...
+# Subtest: 0058 expands only active same-company Creator/Business workspaces and preserves unknown/inactive/tenant denials
+ok 4 - 0058 expands only active same-company Creator/Business workspaces and preserves unknown/inactive/tenant denials
+  ---
+  duration_ms: 251.244402
+  type: 'test'
+  ...
+# Subtest: 0024 to 0058 upgrade preserves existing Brand/Originals rows and independent publication guards
+ok 5 - 0024 to 0058 upgrade preserves existing Brand/Originals rows and independent publication guards
+  ---
+  duration_ms: 52.572811
+  type: 'test'
+  ...
+# Subtest: creator public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+ok 6 - creator public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+  ---
+  duration_ms: 287.653544
+  type: 'test'
+  ...
+# Subtest: business public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+ok 7 - business public social DTO uses the actual reviewed profile and excludes private/hidden links across revocation
+  ---
+  duration_ms: 273.495713
+  type: 'test'
+  ...
+# Subtest: public social API rejects unknown, unsupported, cross-company, suspended and withdrawn profiles
+ok 8 - public social API rejects unknown, unsupported, cross-company, suspended and withdrawn profiles
+  ---
+  duration_ms: 264.071859
+  type: 'test'
+  ...
+# Subtest: submit social mutation rolls back completely on ignored-audit
+ok 9 - submit social mutation rolls back completely on ignored-audit
+  ---
+  duration_ms: 250.82356
+  type: 'test'
+  ...
+# Subtest: submit social mutation rolls back completely on revoked-actor
+ok 10 - submit social mutation rolls back completely on revoked-actor
+  ---
+  duration_ms: 258.501668
+  type: 'test'
+  ...
+# Subtest: submit social mutation rolls back completely on inactive-workspace
+ok 11 - submit social mutation rolls back completely on inactive-workspace
+  ---
+  duration_ms: 259.680052
+  type: 'test'
+  ...
+# Subtest: review social mutation rolls back completely on ignored-audit
+ok 12 - review social mutation rolls back completely on ignored-audit
+  ---
+  duration_ms: 255.548317
+  type: 'test'
+  ...
+# Subtest: review social mutation rolls back completely on revoked-actor
+ok 13 - review social mutation rolls back completely on revoked-actor
+  ---
+  duration_ms: 271.712766
+  type: 'test'
+  ...
+# Subtest: review social mutation rolls back completely on inactive-workspace
+ok 14 - review social mutation rolls back completely on inactive-workspace
+  ---
+  duration_ms: 242.420171
+  type: 'test'
+  ...
+# Subtest: social losing rebound-account race produces no additional durable row or audit
+ok 15 - social losing rebound-account race produces no additional durable row or audit
+  ---
+  duration_ms: 244.766128
+  type: 'test'
+  ...
+# Subtest: social losing demoted-member race produces no additional durable row or audit
+ok 16 - social losing demoted-member race produces no additional durable row or audit
+  ---
+  duration_ms: 250.363229
+  type: 'test'
+  ...
+# Subtest: social losing stale-review race produces no additional durable row or audit
+ok 17 - social losing stale-review race produces no additional durable row or audit
+  ---
+  duration_ms: 255.175756
+  type: 'test'
+  ...
+# Subtest: social losing same-timestamp-stale-review race produces no additional durable row or audit
+ok 18 - social losing same-timestamp-stale-review race produces no additional durable row or audit
+  ---
+  duration_ms: 249.876597
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5018.717161

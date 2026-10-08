@@ -1,3 +1,5 @@
+import { actorUserId } from "../../../../../../../lib/server/request";
+import { socialMutationAuthority, socialMutationAssertion } from "../../../../../../../lib/server/channel-social-mutations";
 import { getD1 } from "../../../../../../../db";
 import {
   BrandStudioInputError,
@@ -14,6 +16,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   const { slug, linkId } = await context.params;
   const auth = await requireBrandChannel(request, slug, "owner", { sameOrigin: true });
   if (auth.response) return auth.response;
+  const accountUserId = actorUserId(request);
 
   try {
     const payload = await readBoundedJson<ReviewInput>(request);
@@ -28,17 +31,20 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const now = new Date().toISOString();
     const db = getD1();
+    const mutationToken = crypto.randomUUID();
+    const authority = socialMutationAuthority(auth.channel.id, auth.principal.actor, "owner", accountUserId);
+    const action = visibility === "public" ? "channel_social_link.approved" : "channel_social_link.hidden";
     const audit = await channelAuditStatement(db, {
       actor: auth.principal.actor,
       actorRole: "owner",
       channelId: auth.channel.id,
-      action: visibility === "public" ? "channel_social_link.approved" : "channel_social_link.hidden",
+      action,
       entityType: "channel_social_link",
       entityId: linkId,
       request,
-      payload: { visibility, reviewedVersion: expectedVersion },
+      payload: { visibility, reviewedVersion: expectedVersion, mutationToken },
       guard: {
-        clause: `EXISTS (
+        clause: `changes()=1 AND EXISTS (
           SELECT 1 FROM channel_social_links
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND visibility = ? AND version = ? AND updated_by = ? AND updated_at = ?
@@ -59,6 +65,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         SET visibility = ?, version = version + 1, updated_by = ?, updated_at = ?
         WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
           AND version = ? AND visibility IN ('draft', 'pending_review', 'public', 'hidden')
+          AND ${authority.clause}
       `)
       .bind(
         visibility,
@@ -67,8 +74,10 @@ export async function PATCH(request: Request, context: RouteContext) {
         linkId,
         auth.channel.id,
         expectedVersion,
+        ...authority.binds,
       ),
       audit,
+      socialMutationAssertion(db, { channelId: auth.channel.id, actor: auth.principal.actor, linkId, version: expectedVersion + 1, visibility, at: now, action, mutationToken, authority }),
     ]);
     if (
       Number(results[0]?.meta.changes ?? 0) !== 1 ||
@@ -85,6 +94,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
+    if (reason instanceof Error && /malformed JSON|social mutation conflict/i.test(reason.message)) {
+      return brandStudioError(new BrandStudioInputError("SOCIAL_VERSION_CONFLICT", "This profile link or owner access changed. Refresh before reviewing.", 409));
+    }
     return brandStudioError(reason);
   }
 }

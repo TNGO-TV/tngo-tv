@@ -1,3 +1,4 @@
+import { BrandSocialLinks } from "../../manufacturers/brand-social-links";
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -16,7 +17,7 @@ export default async function BusinessPage({params}:Props){
    <div className="brandChannelIdentity">
     <div className="brandChannelLogo brandChannelLogo--light"><img src={profile.logo.image} alt={profile.logo.alt}/></div>
     <div className="brandChannelName"><h1 className="brandChannelTitle" id="business-title">{profile.name}</h1></div>
-    <div className="brandChannelLinks">{profile.websiteUrl&&<a className="brandWebsite" href={profile.websiteUrl} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>}</div>
+    <div className="brandChannelLinks">{profile.websiteUrl&&<a className="brandWebsite" href={profile.websiteUrl} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>}<BrandSocialLinks slug={profile.slug} brandName={profile.name} /></div>
    </div>
   </section>
   <nav className="brandChannelActions" aria-label="Business page sections"><a href="#about-business">About</a>{profile.services.length>0&&<a href="#business-services">Products &amp; services</a>}{profile.updates.length>0&&<a href="#business-updates">Stories &amp; updates</a>}{profile.officialContactUrl&&<a href="#business-contact">Contact</a>}</nav>

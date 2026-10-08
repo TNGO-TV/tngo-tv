@@ -1,3 +1,4 @@
+import { BrandSocialLinks } from "../../manufacturers/brand-social-links";
 import { getPublicCreatorFilms } from "../../../lib/server/public-creator-film";
 import { CreatorFilms } from "./creator-films";
 import type { Metadata } from "next";
@@ -27,7 +28,7 @@ export default async function CreatorPage({ params }: Props) {
       <div className="brandChannelIdentity">
         <div className="brandChannelLogo brandChannelLogo--light"><img src={profile.logo.image} alt={profile.logo.alt} /></div>
         <div className="brandChannelName"><h1 className="brandChannelTitle" id="creator-title">{profile.name}</h1></div>
-        <div className="brandChannelLinks">{profile.websiteUrl && <a className="brandWebsite" href={profile.websiteUrl} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>}</div>
+        <div className="brandChannelLinks">{profile.websiteUrl && <a className="brandWebsite" href={profile.websiteUrl} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>}<BrandSocialLinks slug={profile.slug} brandName={profile.name} /></div>
       </div>
     </section>
     <nav className="brandChannelActions" aria-label="Creator page sections">
