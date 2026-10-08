@@ -14,7 +14,7 @@ const additions = [
   '0044_newsletter_preferences', '0045_channel_artwork_revisions',
   '0046_creator_submissions', '0047_academy_lesson_notes',
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
-  '0050_media_original_receipts', '0051_brand_capabilities',
+  '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
 ];
 const newTables = [
   'newsletterPreferences', 'newsletterPreferenceReceipts',
