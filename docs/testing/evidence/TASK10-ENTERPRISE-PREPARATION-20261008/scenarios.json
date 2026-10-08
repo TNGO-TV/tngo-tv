@@ -11,9 +11,8 @@
     "neutralizationVerified": false,
     "accessScopeVerified": false,
     "accountOperationAssignedSeparately": true,
-    "reportedApproval": "Temporary neutralized Odoo Online test copy, conditional on no additional charge; parent reports disclosure that customer/business records are copied within same Odoo account.",
-    "accountOperationStatus": "paused_by_parent",
-    "pauseReason": "No-additional-charge condition remains unconfirmed; do not create a duplicate database or subscription, keys or activations.",
+    "reportedApproval": "Parent reports owner approved a standard test copy while rejecting displayed charges or subscriptions; creation is assigned to the parent-owned task. Copy identity, neutralization and scope remain unverified.",
+    "accountOperationStatus": "parent_owned_creation_in_progress",
     "noAdditionalChargeConfirmed": false
   },
   "currentBoundary": {
