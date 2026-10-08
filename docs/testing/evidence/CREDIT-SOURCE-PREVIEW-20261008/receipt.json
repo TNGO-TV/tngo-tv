@@ -1,0 +1,35 @@
+{
+  "createdAt": "2026-10-08T21:36:10.194834+00:00",
+  "parentCommit": "30e5634a4b051a15212bd7cdc8d637b27a58bb12",
+  "implemented": true,
+  "integrated": false,
+  "deployed": false,
+  "actualProviderRequests": false,
+  "productionConfigChanged": false,
+  "browserAccepted": false,
+  "task12Accepted": false,
+  "nativeRecordCapturePassed": true,
+  "merchandiseTestsPassed": 409,
+  "newSourceTestsPassed": 81,
+  "scopedLintPassed": true,
+  "fullVerificationBlocker": "Inherited missing lib/server/creator-posting-bridge import; Site identity passed; no full build pass claimed",
+  "sourceSha256": {
+    "lib/server/merchandise-credit-native-source.ts": "8b71d364972764c9db9fdd69cc198ea091e07ed99c207379786863ec109d5041",
+    "scripts/acceptance/odoo-credit-source-records.py": "c2c6a39fc9dda4d352b731fc69466b1828a6607664019085e09154ff520a248e",
+    "tests/merchandise-credit-native-source.test.mjs": "05dc792800fa8db52e485cc2e68d977add150701244845b3c7e2258b655de77b",
+    "tests/support/merchandise-credit-native-source-records.json": "2505e3b1380c29151573a321b1d892b4124ae95174ecd3437fcef230c945a5c2"
+  },
+  "generatedCacheSha256": "b6366ec76aa1b8a7f5985f717edbdc1f1a94e5b0465e89b1f588bc699c94d3b3",
+  "evidenceSha256": {
+    "CONTRACT.md": "60a410ae6bf85f8399e8ec90caf61856f024d9868a1710edfd3b9577ce0f8f2a",
+    "cloud-verify.log": "e39d9237ccca877e39212bb6bd15586c70a965a958e02a5e364fec0d112c1e84",
+    "lint-final.log": "c259cd97db16379fa831966d39533de6b30af3bf15fefc9e1ff8cae601746152",
+    "lint.log": "c259cd97db16379fa831966d39533de6b30af3bf15fefc9e1ff8cae601746152",
+    "merchandise-tests.log": "8acc8b03e0a6f919d0e751a238749b4e662477990866ad2e3cef08d8023343bc",
+    "native-capture.log": "6cf9f66942146316fdb1e1975f1da89e7da0506f289736d21f131bf2bd5a7ebd",
+    "native-records.json": "2505e3b1380c29151573a321b1d892b4124ae95174ecd3437fcef230c945a5c2",
+    "source-tests-2.log": "0afd2d1253686493ef98688ab0b6c0efcb7ed9a1a47b75a253dc5fe67f09aa84",
+    "source-tests.log": "a187408485d0d35f418aa1f7b222d02739bf19e95b2149a896999de973e1b501",
+    "typecheck.log": "9f5e17d722e0281677461543a9cba7d4ef0f2069c3bc7b3ce8c3eec2c768acf8"
+  }
+}
