@@ -21,3 +21,10 @@ Cleanup: preserve confirmed orders/invoices for QA evidence. Archive only new un
 ## Verification state
 
 Prepared focused synthetic runtime tests cover closed origin/scope, request/dependency mutation, credential/identity and mapping revocation, response errors/size/timeout, paired receipt replay and production-attributed response rejection. At source revision `84a29c75d997566f52d9aaf79107991d66ce65a1`, all 18 focused synthetic tests passed (zero failures/skips), exact-file ESLint passed and nonincremental TypeScript checking passed. Production transport/runtime remain byte-identical to `bbee1719`. Logs and exact source hashes are retained in `qa-composition-result.json`. No build/full-suite rerun was performed for this slice, no target calls were made, and no live Enterprise lifecycle pass is claimed.
+
+
+## Latest availability handoff — copy-dependent actions paused
+
+The parent reports that the copy became unavailable and disappeared from the manager during preview. The preview was attempted, no booking was submitted, and subscription checks never started. The cause is unknown; do not infer expiry or deletion from the earlier three-hour banner. The parent owns a read-only audit of the actual creation path. No replacement database, restoration, alternative setup, duplicate browser audit or production substitution is authorized by this handoff.
+
+This lane has made zero calls to the copy and performed zero native subscription actions. The prepared composition remains unwired. Its 18 passing synthetic tests, scoped lint and type-check remain valid as isolated source evidence; they do not prove native execution or current copy availability. Copy-dependent actions are paused. Existing isolated implementation remains authorized. Acceptance remains 8/15 per the parent. See `COPY-AVAILABILITY-PAUSE.json`; earlier creation/neutralization reports are preserved as historical evidence.
