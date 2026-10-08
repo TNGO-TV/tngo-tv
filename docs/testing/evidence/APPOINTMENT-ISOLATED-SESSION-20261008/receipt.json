@@ -1,0 +1,46 @@
+{
+  "createdAt": "2026-10-08T23:43:48.384132+00:00",
+  "parentCommit": "0b44243de3a1b30b23eb49beb3decd28a3d683e0",
+  "implemented": true,
+  "integrated": false,
+  "deployed": false,
+  "actualCopyRequests": false,
+  "credentialsCreatedOrLoaded": false,
+  "productionConfigurationChanged": false,
+  "nativeAcceptanceProven": false,
+  "testCopyOrigin": "https://tngo-tv-qa-20261008.odoo.com",
+  "sourceSha256": {
+    "lib/server/odoo-booking-isolated-session.ts": "9405777919220d1d3a14e5a63149dbd333e26f327a02e8c294d021ac0cd7cfa1",
+    "tests/booking-isolated-session.test.mjs": "5b55be776d3f53f77e4ba4a33b9653c3cd1676111f50d15b75b84337f5071aaa"
+  },
+  "evidenceSha256": {
+    "CONTRACT.md": "1d11c8e2b1ad6606f7410bf728cefb908676b0abd5c785dc6dea58bca9ea00bd",
+    "UI-SCENARIO.md": "7ede8bd59d98f189d119989df3836396d3d884380654d6ed98d701bcedcb26ae",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests.log": "73138633d10adb1922a906d61cb2d6c106662bfb62fa2f353609bbb1cc1fd557",
+    "typecheck.log": "9f5e17d722e0281677461543a9cba7d4ef0f2069c3bc7b3ce8c3eec2c768acf8"
+  },
+  "tests": {
+    "tests": 32,
+    "pass": 32,
+    "fail": 0,
+    "skipped": 0,
+    "syntheticCallbacksOnly": true
+  },
+  "lint": "pass",
+  "typecheck": {
+    "status": "blocked_inherited",
+    "diagnostics": "app/api/internal/odoo/creator-invoices/route.ts(6,51): error TS2307: Cannot find module '../../../../../lib/server/creator-posting-bridge' or its corresponding type declarations.",
+    "changedFileDiagnostics": 0,
+    "incremental": false
+  },
+  "preservedTsbuildinfoSha256": "b6366ec76aa1b8a7f5985f717edbdc1f1a94e5b0465e89b1f588bc699c94d3b3",
+  "missingExecutionInputs": [
+    "Supported already-authorized session executor (no browser API workaround)",
+    "Verified exact database identity",
+    "Retained neutralization and access-scope receipt hashes",
+    "Actual verified access expiry deadline",
+    "Authorized exact synthetic fixture/action IDs and per-call scope implementation"
+  ],
+  "task5Closed": false
+}
