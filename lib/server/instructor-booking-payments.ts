@@ -21,13 +21,15 @@ function receiptStatements(db:Database,id:string,contractId:string,action:string
  THEN 1 ELSE json_extract('incomplete booking payment receipt','$') END AS complete`).bind(id,contractId,action,payload,BOOKING_PAYMENT_TOPIC)];
 }
 /** A trusted native commerce operation, never a client supplied payment/mapping assertion. */
-export async function observeInstructorBookingPayment(db:Database,reader:ReturnType<typeof createBookingPaymentReader>,bookingId:string){
+export async function observeInstructorBookingPayment(db:Database,reader:ReturnType<typeof createBookingPaymentReader>,bookingId:string,expected?:{bookingVersion:number;bookingSourceSha256:string;financialSequence:number}){
  if(typeof window!=="undefined")fail("SERVER_ONLY",403);
  const b=await getCommittedInstructorBooking(db,bookingId);if(!b)fail("BOOKING_NOT_FOUND",404);
+ if(expected&&(b.version!==expected.bookingVersion||b.source.sourceSha256!==expected.bookingSourceSha256))fail("BOOKING_PAYMENT_SOURCE_CHANGED");
  const beforeContract=await loadBookingPaymentContract(db,bookingId);
  if(beforeContract)await assertBookingPaymentContractReceipt(db,beforeContract);
  const prior=beforeContract?await latestBookingPaymentObservation(db,beforeContract.id):null;
  if(prior)await assertBookingPaymentObservationReceipt(db,beforeContract!,prior);
+ if(expected&&(prior?.sequence??0)!==expected.financialSequence)fail("BOOKING_PAYMENT_SEQUENCE_CHANGED");
  const {mapping:m,observation:o}=await reader.get(bookingId,b.source);
  if(m.bookingId!==bookingId||m.accountUserId!==b.source.customerAccountUserId||m.instructorChannelId!==b.source.instructorChannelId
   ||m.nativeEventId!==b.source.nativeEventId||m.mode!=="test"||m.organizationId!=="org_tngo"||m.companyId!==1||m.websiteId!==1

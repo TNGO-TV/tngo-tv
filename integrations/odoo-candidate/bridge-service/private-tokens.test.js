@@ -16,6 +16,7 @@ async function fixture(operation) {
     [directory, { kind: 'directory', uid, mode: 0o700, nlink: 1 }],
     [`${directory}/catalog-token`, { kind: 'file', uid, mode: 0o600, nlink: 1, content: 'a'.repeat(64) + '\n' }],
     [`${directory}/enquiries-token`, { kind: 'file', uid, mode: 0o600, nlink: 1, content: 'b'.repeat(64) }],
+    [`${directory}/commerce-token`, { kind: 'file', uid, mode: 0o600, nlink: 1, content: 'c'.repeat(64) }],
   ]);
   const stat = filename => {
     const record = files.get(filename);
@@ -101,8 +102,9 @@ test('real Linux token loader accepts private fixture files and rejects malforme
 test('dedicated virtual token files are read with no-follow handles and never read api-key', linuxOnly, () => fixture(async ({ readBridgeToken, directory, opened }) => {
   assert.equal(await readBridgeToken('catalog', directory), 'a'.repeat(64));
   assert.equal(await readBridgeToken('enquiries', directory), 'b'.repeat(64));
+  assert.equal(await readBridgeToken('commerce', directory), 'c'.repeat(64));
   await assert.rejects(readBridgeToken('api-key', directory), { code: 'INVALID_ARGUMENT' });
-  assert.deepEqual(opened, [`${directory}/catalog-token`, `${directory}/enquiries-token`]);
+  assert.deepEqual(opened, [`${directory}/catalog-token`, `${directory}/enquiries-token`, `${directory}/commerce-token`]);
 }));
 test('virtual filesystem rejects unsafe modes, ownership, links, ancestors and token contents', linuxOnly, async () => {
   for (const mutate of [
