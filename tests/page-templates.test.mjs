@@ -8,7 +8,7 @@ const principal = channels => ({ organizationId: "org_tngo", isOwner: false, cha
 const workspace = (rows, kind) => rows.find(row => row.template.kind === kind);
 test("five immutable shared structures include four Brand sections and private Personal controls", () => {
   assert.deepEqual(PAGE_TEMPLATES.map(row => row.kind), ["brand", "creator", "instructor", "business", "personal"]);
-  assert.deepEqual(pageTemplate("brand").sections.slice(0, 4).map(row => row.id), ["featured", "product", "instructional", "experiences"]);
+  assert.deepEqual(pageTemplate("brand").sections.slice(0, 4).map(row => row.id), ["featured", "instructional", "experiences", "flares"]);
   assert.equal(pageTemplate("personal").visibility, "private");
   assert.equal(pageTemplate("unknown"), null);
   assert.throws(() => PAGE_TEMPLATES[0].sections.push({ id: "arbitrary" }), TypeError);

@@ -307,7 +307,7 @@ export function OfficialMediaLibrary({
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
     return [
-      ...(view === "channel" && shelves.featured.length ? [{ section: "Feature Videos", items: shelves.featured, kind: "featured" }] : []),
+      ...(view === "channel" && (shelves.featured.length || shelves.product.length) ? [{ section: "Feature Videos", items: shelves.featured, kind: "featured" }] : []),
       ...(view === "channel" && shelves.product.length ? [{ section: "Product Videos", items: shelves.product, kind: "product" }] : []),
       ...(view === "channel" && shelves.instructional.length ? [{ section: "Instructional Videos", items: shelves.instructional, kind: "instructional" }] : []),
       ...(view === "channel" && shelves.experiences.length ? [{ section: "User Experiences", items: shelves.experiences, kind: "experiences" }] : []),
@@ -344,7 +344,9 @@ export function OfficialMediaLibrary({
         {videoSections.length === 0 && filteredShortFormVideos.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); setCategoryFilter(""); }}>Clear filters</button></div>}
       </div>}
       <ShortFormRail items={view === "channel" ? shelves.shortForm : filteredShortFormVideos} brandName={brandName} />
-      {videoSections.map(({section, items, kind}, sectionIndex) => (
+      {videoSections.filter(section => section.kind !== "product").map((primary, sectionIndex) => (
+        <div key={primary.kind + primary.section} data-video-section={primary.kind} role={primary.kind === "featured" ? "group" : undefined} aria-label={primary.kind === "featured" ? "Featured and Product videos" : undefined}>
+        {(primary.kind === "featured" ? videoSections.filter(section => section.kind === "featured" || section.kind === "product") : [primary]).filter(section => section.items.length > 0).map(({section, items, kind}) => (
         <section className="officialFilmSection" id={kind === "library" ? sectionId(section) : `${slug}-${kind}-videos`} key={`${kind}-${section}`}>
           {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2></div>}
           <header className="officialFilmSectionHead">
@@ -399,6 +401,8 @@ export function OfficialMediaLibrary({
             })}
           </div>
         </section>
+        ))}
+        </div>
       ))}
 
       {view === "channel" && library && (videos.length > 0 || library.counts.images > 0) && <div className="officialLibraryArchiveLink"><a href={`/brands/${encodeURIComponent(slug)}/library`}>Full media library <span aria-hidden="true">→</span></a></div>}

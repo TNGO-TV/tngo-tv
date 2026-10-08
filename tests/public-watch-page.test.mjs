@@ -119,3 +119,14 @@ test('an empty channel gallery disappears when every available photograph is its
  assert.doesNotMatch(html,/class="officialStillSection"|class="officialStillVisual"|<h2>Photographs<\/h2>/);
  assert.match(html,/href="\/brands\/verified-brand\/library">Full media library/);
 });
+
+test('Brand Product videos share the existing Featured primary section with distinct accessible rails',async()=>{
+ const item=(id,category)=>({id,title:id,description:'',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'static_mp4',previewPlaybackPath:'/fixture.mp4',cardArtworkPath:null,showOnChannel:true,selectionVersion:1,videoCategory:category});
+ const html=await renderGallery([item('feature','general'),item('product','product'),item('lesson','instructional'),item('experience','general')],{userExperienceIds:['experience']});
+ assert.equal((html.match(/data-video-section=/g)||[]).length,3);
+ assert.match(html,/data-video-section="featured" role="group" aria-label="Featured and Product videos"/);
+ assert.doesNotMatch(html,/data-video-section="product"/);
+ assert.match(html,/id="verified-brand-featured-videos"/);assert.match(html,/id="verified-brand-product-videos"/);
+ assert.match(html,/<h2>Product Videos<\/h2>/);
+ assert.match(html,/data-video-section="instructional"/);assert.match(html,/data-video-section="experiences"/);
+});

@@ -7,7 +7,7 @@ Implemented:
 - Five immutable shared page structures (Brand, Creator, Instructor/Teacher, Business, Personal) and authenticated /account/templates.
 - Controls resolve existing stable-account Brand and Academy memberships. Personal profile stays private; enquiry links do not grant workspace or publication access.
 - Account navigation and exact sign-in return paths for templates and the commerce lane's billing page.
-- Four Brand long-form sections: Featured, Product, Instructional and User Experiences, plus the existing short-form rail. Product selections are independent of Featured.
+- Four primary Brand video sections are preserved: paired Featured/Product rails, Instructional, User Experiences and Short-form. Product selections have an independent capacity within the existing Featured section.
 - Standard 3+3 and server-configured Premium 12+12 Featured/Product limits. Instructional, customer experience and short-form limits remain three.
 - Selection saves recheck exact capability version and active workspace inside the atomic batch. Client plan/limit flags do not grant capacity.
 - Downgrade immediately clips public rendering while preserving saved selection history. A subsequent explicit selection trims only its affected shelf. Media/publication records are preserved.

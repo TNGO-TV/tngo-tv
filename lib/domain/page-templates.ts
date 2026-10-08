@@ -8,8 +8,7 @@ export type PageTemplate = {
 };
 const templates: readonly PageTemplate[] = [
   { kind: "brand", label: "Brand", summary: "Your official identity, films, product stories and customer experiences.", visibility: "reviewed-public", sections: [
-    { id: "featured", title: "Featured videos", description: "Lead with the films selected for your channel.", format: "video" },
-    { id: "product", title: "Product videos", description: "Show the products and the work behind them.", format: "video" },
+    { id: "featured", title: "Featured & Product videos", description: "Two independent rails for selected films and product stories. Premium supports twelve placements in each.", format: "video" },
     { id: "instructional", title: "Instructional videos", description: "Help your audience understand and use your products.", format: "video" },
     { id: "experiences", title: "User experiences", description: "Share customer stories selected for your channel.", format: "video" },
     { id: "flares", title: "Flares", description: "Your approved portrait films and short updates.", format: "video" },
