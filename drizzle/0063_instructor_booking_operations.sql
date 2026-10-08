@@ -16,7 +16,7 @@ CREATE TABLE instructor_booking_operations (
  CONSTRAINT instructor_booking_operation_kind CHECK(operation_kind IN ('reserve','cancel') AND (operation_kind<>'cancel' OR booking_id IS NOT NULL)),
  CONSTRAINT instructor_booking_operation_hash CHECK(length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^a-f0-9]*' AND json_valid(request_json)),
  CONSTRAINT instructor_booking_operation_state CHECK(status IN ('prepared','executing','outcome_unknown','confirmed','rejected')),
- CONSTRAINT instructor_booking_operation_claim CHECK((status='prepared' AND claim_token IS NULL) OR (status<>'prepared' AND length(claim_token)=36)),
+ CONSTRAINT instructor_booking_operation_claim CHECK((status='prepared' AND claim_token IS NULL) OR (status<>'prepared' AND claim_token IS NOT NULL AND length(claim_token)=36)),
  CONSTRAINT instructor_booking_operation_outcome CHECK((status='confirmed' AND outcome_json IS NOT NULL AND json_valid(outcome_json)) OR (status<>'confirmed' AND outcome_json IS NULL)),
  CONSTRAINT instructor_booking_operation_error CHECK(error_code IS NULL OR length(error_code) BETWEEN 3 AND 100),
  CONSTRAINT instructor_booking_operation_version CHECK(typeof(version)='integer' AND version>0),
