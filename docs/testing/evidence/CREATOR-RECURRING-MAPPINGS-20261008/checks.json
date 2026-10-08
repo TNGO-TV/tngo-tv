@@ -1,0 +1,22 @@
+{
+  "focused": {
+    "pass": 46,
+    "fail": 0,
+    "skip": 0
+  },
+  "canonical": {
+    "total": 2680,
+    "pass": 2657,
+    "skip": 23,
+    "fail": 0
+  },
+  "typecheck": "pass",
+  "lint": "pass",
+  "build": "pass",
+  "localD1": {
+    "pass": 5,
+    "fail": 0
+  },
+  "nativeEnterpriseLifecycle": "not executed",
+  "deployed": false
+}
