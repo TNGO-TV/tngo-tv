@@ -57,6 +57,21 @@ class Base(unittest.TestCase):
         return capture.verify_capture(self.destination, self.context)
 
 class DurabilityTests(Base):
+    def test_supervisor_lost_ack_keeps_durable_segment_and_footer_counters(self):
+        for fail_index in (2, 3, 4):
+            with self.subTest(receipt=fail_index):
+                self.destination = self.root / ("lost-ack-" + str(fail_index))
+                def failed(index, digest):
+                    if index == fail_index:
+                        raise OSError("PRIVATE_CONTROL_FAILURE")
+                with self.assertRaisesRegex(capture.CaptureError, "CAPTURE_INTERRUPTED"):
+                    self.run_capture(data=b"x" * 31, forward=io.BytesIO(), on_receipt=failed)
+                result = self.verify()
+                self.assertEqual(result["retainedBytes"], 31)
+                self.assertEqual(result["forwardAcknowledgedBytes"], 0 if fail_index == 2 else 31)
+                self.assertEqual(result["state"], "source_eof" if fail_index == 4 else "interrupted")
+                self.assertFalse(result["providerDeliveryVerified"])
+
     def test_every_sink_write_follows_synced_bytes_directory_and_receipt(self):
         events, received = [], bytearray()
         real_fsync = os.fsync

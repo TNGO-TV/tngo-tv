@@ -1,0 +1,426 @@
+TAP version 13
+# (node:1136101) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual spool bytes reconcile into immutable current-event receipts without provider claims
+ok 1 - actual spool bytes reconcile into immutable current-event receipts without provider claims
+  ---
+  duration_ms: 433.058616
+  type: 'test'
+  ...
+# Subtest: claim replay and concurrent attempts retain one session with no implicit forwarding or renewed lease
+ok 2 - claim replay and concurrent attempts retain one session with no implicit forwarding or renewed lease
+  ---
+  duration_ms: 167.749776
+  type: 'test'
+  ...
+# Subtest: live heartbeat requires exact version and advances legitimate start-to-forwarding event transition
+ok 3 - live heartbeat requires exact version and advances legitimate start-to-forwarding event transition
+  ---
+  duration_ms: 170.265135
+  type: 'test'
+  ...
+# Subtest: expired leases never silently reacquire or authorize new receipts
+ok 4 - expired leases never silently reacquire or authorize new receipts
+  ---
+  duration_ms: 221.993296
+  type: 'test'
+  ...
+# Subtest: live capture rejects stopped event before storage acceptance
+ok 5 - live capture rejects stopped event before storage acceptance
+  ---
+  duration_ms: 278.622794
+  type: 'test'
+  ...
+# Subtest: live capture rejects provider input change before storage acceptance
+ok 6 - live capture rejects provider input change before storage acceptance
+  ---
+  duration_ms: 197.320554
+  type: 'test'
+  ...
+# Subtest: live capture rejects revoked secret before storage acceptance
+ok 7 - live capture rejects revoked secret before storage acceptance
+  ---
+  duration_ms: 187.182441
+  type: 'test'
+  ...
+# Subtest: live capture rejects changed start claim before storage acceptance
+ok 8 - live capture rejects changed start claim before storage acceptance
+  ---
+  duration_ms: 156.569789
+  type: 'test'
+  ...
+# Subtest: live capture rejects inactive channel before storage acceptance
+ok 9 - live capture rejects inactive channel before storage acceptance
+  ---
+  duration_ms: 187.323201
+  type: 'test'
+  ...
+# Subtest: live capture rejects owner revoked before storage acceptance
+ok 10 - live capture rejects owner revoked before storage acceptance
+  ---
+  duration_ms: 174.253738
+  type: 'test'
+  ...
+# Subtest: post-read current-event and owner races leave no new receipt or counters
+ok 11 - post-read current-event and owner races leave no new receipt or counters
+  ---
+  duration_ms: 533.044568
+  type: 'test'
+  ...
+# Subtest: missing or substituted retained bytes cannot satisfy an original receipt
+ok 12 - missing or substituted retained bytes cannot satisfy an original receipt
+  ---
+  duration_ms: 306.308496
+  type: 'test'
+  ...
+# Subtest: lost acknowledgement and concurrent receipt races never duplicate progress
+ok 13 - lost acknowledgement and concurrent receipt races never duplicate progress
+  ---
+  duration_ms: 191.607086
+  type: 'test'
+  ...
+# Subtest: trigger failure atomically rolls back receipt and session advancement
+ok 14 - trigger failure atomically rolls back receipt and session advancement
+  ---
+  duration_ms: 168.588649
+  type: 'test'
+  ...
+# Subtest: recovering a stopped event stores only verified prefix and cannot restore live authority
+ok 15 - recovering a stopped event stores only verified prefix and cannot restore live authority
+  ---
+  duration_ms: 336.205415
+  type: 'test'
+  ...
+# Subtest: actual owner request guard rejects signed-out, cross-origin, nonowner and foreign organization
+ok 16 - actual owner request guard rejects signed-out, cross-origin, nonowner and foreign organization
+  ---
+  duration_ms: 105.932311
+  type: 'test'
+  ...
+# Subtest: receipt chain mismatch, reordering and contradictory same-index replay fail
+ok 17 - receipt chain mismatch, reordering and contradictory same-index replay fail
+  ---
+  duration_ms: 169.970063
+  type: 'test'
+  ...
+# Subtest: recovery retains interrupted history and arbitrary direct counter changes reject
+ok 18 - recovery retains interrupted history and arbitrary direct counter changes reject
+  ---
+  duration_ms: 134.269715
+  type: 'test'
+  ...
+# Subtest: actual private spool recovery accepts a truncated final line only as an ambiguous verified prefix
+ok 19 - actual private spool recovery accepts a truncated final line only as an ambiguous verified prefix
+  ---
+  duration_ms: 201.87522
+  type: 'test'
+  ...
+# Subtest: recovery never hides complete corrupt entries or trailing data after an EOF footer
+ok 20 - recovery never hides complete corrupt entries or trailing data after an EOF footer
+  ---
+  duration_ms: 297.817547
+  type: 'test'
+  ...
+# Subtest: exact receipt replay rehashes retained data instead of trusting prior successful verification
+ok 21 - exact receipt replay rehashes retained data instead of trusting prior successful verification
+  ---
+  duration_ms: 261.831568
+  type: 'test'
+  ...
+# Subtest: actual spool reader rejects symlinks and substituted session context without exporting paths
+ok 22 - actual spool reader rejects symlinks and substituted session context without exporting paths
+  ---
+  duration_ms: 351.945987
+  type: 'test'
+  ...
+# Subtest: lease expiry after byte read and membership revocation at final SQL both fail atomically
+ok 23 - lease expiry after byte read and membership revocation at final SQL both fail atomically
+  ---
+  duration_ms: 327.740247
+  type: 'test'
+  ...
+# Subtest: changed claim version and forged digest cannot be substituted for the exact start operation
+ok 24 - changed claim version and forged digest cannot be substituted for the exact start operation
+  ---
+  duration_ms: 227.192084
+  type: 'test'
+  ...
+# Subtest: recovery can reverify a mixed event-version journal after a valid live transition
+ok 25 - recovery can reverify a mixed event-version journal after a valid live transition
+  ---
+  duration_ms: 181.065921
+  type: 'test'
+  ...
+# Subtest: 0062 additive migration preserves existing broadcast rows, secrets, schema and foreign keys
+ok 26 - 0062 additive migration preserves existing broadcast rows, secrets, schema and foreign keys
+  ---
+  duration_ms: 87.236629
+  type: 'test'
+  ...
+# Subtest: ingest secret expiry rejects both new reservations and an otherwise live lease
+ok 27 - ingest secret expiry rejects both new reservations and an otherwise live lease
+  ---
+  duration_ms: 246.597068
+  type: 'test'
+  ...
+# Subtest: claim mutation-time owner revocation and client-selected scope fields never create a session
+ok 28 - claim mutation-time owner revocation and client-selected scope fields never create a session
+  ---
+  duration_ms: 89.927458
+  type: 'test'
+  ...
+# Subtest: a new start operation cannot acquire a second active capture until the old attempt is explicitly interrupted
+ok 29 - a new start operation cannot acquire a second active capture until the old attempt is explicitly interrupted
+  ---
+  duration_ms: 104.357976
+  type: 'test'
+  ...
+# (node:1136102) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: supervised actual Python spool verifies and commits each exact segment before any sink byte
+ok 30 - supervised actual Python spool verifies and commits each exact segment before any sink byte
+  ---
+  duration_ms: 701.022975
+  type: 'test'
+  ...
+# Subtest: executor rejects owner revoked before spawning/forwarding
+ok 31 - executor rejects owner revoked before spawning/forwarding
+  ---
+  duration_ms: 175.503302
+  type: 'test'
+  ...
+# Subtest: executor rejects event stopped before spawning/forwarding
+ok 32 - executor rejects event stopped before spawning/forwarding
+  ---
+  duration_ms: 161.920587
+  type: 'test'
+  ...
+# Subtest: executor rejects secret destroyed before spawning/forwarding
+ok 33 - executor rejects secret destroyed before spawning/forwarding
+  ---
+  duration_ms: 134.568736
+  type: 'test'
+  ...
+# Subtest: executor rejects expired lease before spawning/forwarding
+ok 34 - executor rejects expired lease before spawning/forwarding
+  ---
+  duration_ms: 156.001457
+  type: 'test'
+  ...
+# Subtest: executor rejects changed principal before spawning/forwarding
+ok 35 - executor rejects changed principal before spawning/forwarding
+  ---
+  duration_ms: 122.492446
+  type: 'test'
+  ...
+# Subtest: native sink opening race rechecks current owner and emits no bytes
+ok 36 - native sink opening race rechecks current owner and emits no bytes
+  ---
+  duration_ms: 209.780155
+  type: 'test'
+  ...
+# Subtest: revocation between segments ends the child and retains the exact prefix without replay
+ok 37 - revocation between segments ends the child and retains the exact prefix without replay
+  ---
+  duration_ms: 283.868001
+  type: 'test'
+  ...
+# Subtest: missing durable original is rejected before sink creation
+ok 38 - missing durable original is rejected before sink creation
+  ---
+  duration_ms: 256.601831
+  type: 'test'
+  ...
+# Subtest: lost database acknowledgement never forwards or retries the original
+ok 39 - lost database acknowledgement never forwards or retries the original
+  ---
+  duration_ms: 155.884397
+  type: 'test'
+  ...
+# Subtest: partial sink failure preserves ambiguity and aborts without another write
+ok 40 - partial sink failure preserves ambiguity and aborts without another write
+  ---
+  duration_ms: 218.037143
+  type: 'test'
+  ...
+# Subtest: external abort stops idle ingress and closes its child without sink activation
+ok 41 - external abort stops idle ingress and closes its child without sink activation
+  ---
+  duration_ms: 195.448908
+  type: 'test'
+  ...
+# Subtest: idle ingress detects current owner revocation through its heartbeat
+ok 42 - idle ingress detects current owner revocation through its heartbeat
+  ---
+  duration_ms: 217.360891
+  type: 'test'
+  ...
+# Subtest: replayed and foreign claimed contexts cannot open a recorder
+ok 43 - replayed and foreign claimed contexts cannot open a recorder
+  ---
+  duration_ms: 82.299633
+  type: 'test'
+  ...
+# Subtest: simultaneous duplicate executor cannot replay a reserved stream
+ok 44 - simultaneous duplicate executor cannot replay a reserved stream
+  ---
+  duration_ms: 205.903803
+  type: 'test'
+  ...
+# Subtest: sink timeout aborts and leaves unacknowledged retained bytes
+ok 45 - sink timeout aborts and leaves unacknowledged retained bytes
+  ---
+  duration_ms: 283.28057
+  type: 'test'
+  ...
+# Subtest: substituted segment after ledger commit is never sent
+ok 46 - substituted segment after ledger commit is never sent
+  ---
+  duration_ms: 211.256851
+  type: 'test'
+  ...
+# Subtest: late transport open after timeout is aborted and writes no bytes
+ok 47 - late transport open after timeout is aborted and writes no bytes
+  ---
+  duration_ms: 409.056356
+  type: 'test'
+  ...
+# Subtest: empty input produces verified EOF without opening downstream transport
+ok 48 - empty input produces verified EOF without opening downstream transport
+  ---
+  duration_ms: 193.037431
+  type: 'test'
+  ...
+# Subtest: source error tears down idle recorder and leaves recoverable prefix
+ok 49 - source error tears down idle recorder and leaves recoverable prefix
+  ---
+  duration_ms: 182.064374
+  type: 'test'
+  ...
+# Subtest: actual loopback TCP sink receives the exact retained stream through supervised writes
+ok 50 - actual loopback TCP sink receives the exact retained stream through supervised writes
+  ---
+  duration_ms: 275.355713
+  type: 'test'
+  ...
+# Subtest: broadcast original capture: DurabilityTests
+ok 51 - broadcast original capture: DurabilityTests
+  ---
+  duration_ms: 464.974122
+  type: 'test'
+  ...
+# Subtest: broadcast original capture: FailureTests
+ok 52 - broadcast original capture: FailureTests
+  ---
+  duration_ms: 134.490416
+  type: 'test'
+  ...
+# Subtest: broadcast original capture: IntegrityTests
+ok 53 - broadcast original capture: IntegrityTests
+  ---
+  duration_ms: 600.935633
+  type: 'test'
+  ...
+# Subtest: broadcast original capture: PipeTests
+ok 54 - broadcast original capture: PipeTests
+  ---
+  duration_ms: 524.462829
+  type: 'test'
+  ...
+# (node:1136114) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: state, policy, URL, and prerecorded executor gates fail closed
+ok 55 - state, policy, URL, and prerecorded executor gates fail closed
+  ---
+  duration_ms: 5.96607
+  type: 'test'
+  ...
+# Subtest: social profile validation is exact and accepts the supplied Facebook profile
+ok 56 - social profile validation is exact and accepts the supplied Facebook profile
+  ---
+  duration_ms: 32.380417
+  type: 'test'
+  ...
+# Subtest: provisioning durably reports each provider id and rolls back without swallowing failures
+ok 57 - provisioning durably reports each provider id and rolls back without swallowing failures
+  ---
+  duration_ms: 5.716089
+  type: 'test'
+  ...
+# Subtest: start rollback includes the ambiguous failed target and stop verifies disabled state
+ok 58 - start rollback includes the ambiguous failed target and stop verifies disabled state
+  ---
+  duration_ms: 5.760389
+  type: 'test'
+  ...
+# Subtest: Cloudflare live-input evidence uses the documented list envelope and input resource
+ok 59 - Cloudflare live-input evidence uses the documented list envelope and input resource
+  ---
+  duration_ms: 128.359366
+  type: 'test'
+  ...
+# Subtest: full migration chain enforces tenant, secret ownership, immutable snapshots, and CAS locks
+ok 60 - full migration chain enforces tenant, secret ownership, immutable snapshots, and CAS locks
+  ---
+  duration_ms: 199.20645
+  type: 'test'
+  ...
+# Subtest: routes retain retry keys, hide secrets, serialize operations, and expose ingest only by confirmed owner POST
+ok 61 - routes retain retry keys, hide secrets, serialize operations, and expose ingest only by confirmed owner POST
+  ---
+  duration_ms: 1.248694
+  type: 'test'
+  ...
+# (node:1136116) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: offline custody verifier rehashes exact captured source bytes and rejects missing, forged and corrupt evidence
+ok 62 - offline custody verifier rehashes exact captured source bytes and rejects missing, forged and corrupt evidence
+  ---
+  duration_ms: 1356.185418
+  type: 'test'
+  ...
+# Subtest: actual read-only exporter, Python capture and encrypted restore preserve independent original custody
+ok 63 - actual read-only exporter, Python capture and encrypted restore preserve independent original custody
+  ---
+  duration_ms: 2407.671604
+  type: 'test'
+  ...
+# Subtest: object replacement during capture fails conditional identity and never produces a success receipt
+ok 64 - object replacement during capture fails conditional identity and never produces a success receipt
+  ---
+  duration_ms: 861.089276
+  type: 'test'
+  ...
+# Subtest: actual recovery capture rejects missing and cross-tenant originals without a success receipt
+ok 65 - actual recovery capture rejects missing and cross-tenant originals without a success receipt
+  ---
+  duration_ms: 1915.974853
+  type: 'test'
+  ...
+# Subtest: legacy independently owned originals are included in byte-verified custody and encrypted restore
+ok 66 - legacy independently owned originals are included in byte-verified custody and encrypted restore
+  ---
+  duration_ms: 2308.928776
+  type: 'test'
+  ...
+# Subtest: legacy custody rejects missing, substituted, cross-tenant and corrupt originals and preserves honest historical gaps
+ok 67 - legacy custody rejects missing, substituted, cross-tenant and corrupt originals and preserves honest historical gaps
+  ---
+  duration_ms: 1248.379059
+  type: 'test'
+  ...
+# Subtest: actual recovery capture fails on missing or replaced verified legacy original before success receipt
+ok 68 - actual recovery capture fails on missing or replaced verified legacy original before success receipt
+  ---
+  duration_ms: 2148.396214
+  type: 'test'
+  ...
+1..68
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13091.218181

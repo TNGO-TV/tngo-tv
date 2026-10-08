@@ -79,7 +79,7 @@ def safe_directory(path):
     return path
 
 
-def capture_stream(source, destination, context, forward=None, *, segment_bytes=SEGMENT_BYTES, max_bytes=MAX_BYTES):
+def capture_stream(source, destination, context, forward=None, *, segment_bytes=SEGMENT_BYTES, max_bytes=MAX_BYTES, on_receipt=None):
     context = context_checked(context)
     if (type(segment_bytes) is not int or not 1 <= segment_bytes <= SEGMENT_BYTES
         or type(max_bytes) is not int or not 1 <= max_bytes <= MAX_BYTES):
@@ -95,9 +95,11 @@ def capture_stream(source, destination, context, forward=None, *, segment_bytes=
     journal_fd = os.open(destination / "receipts.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     retained = forwarded = sequence = 0
     previous = "0" * 64
+    receipt_index = 0
+    terminal_committed = False
     with os.fdopen(journal_fd, "wb") as journal:
         def record(body):
-            nonlocal previous
+            nonlocal previous, receipt_index, retained, forwarded, terminal_committed
             body = {**body, "previousReceiptSha256": previous}
             digest = sha(canonical(body))
             write_all(journal, canonical({**body, "receiptSha256": digest}) + b"\n")
@@ -105,6 +107,17 @@ def capture_stream(source, destination, context, forward=None, *, segment_bytes=
             os.fsync(journal.fileno())
             sync_directory(destination)
             previous = digest
+            receipt_index += 1
+            # Bookkeeping follows durable commit, before an external receipt
+            # acknowledgement which can fail or be lost after this write.
+            if body["kind"] == "original_segment":
+                retained += body["byteSize"]
+            elif body["kind"] == "forward_acknowledged":
+                forwarded = body["forwardedBytes"]
+            elif body["kind"] in ("source_eof", "interrupted"):
+                terminal_committed = True
+            if on_receipt is not None:
+                on_receipt(receipt_index, digest)
 
         record({"kind": "capture_started", "contextSha256": sha(canonical(context)),
                 "segmentBytes": segment_bytes, "maxBytes": max_bytes, "forwardingEnabled": forward is not None,
@@ -128,16 +141,16 @@ def capture_stream(source, destination, context, forward=None, *, segment_bytes=
                 sync_directory(destination / "segments")
                 record({"kind": "original_segment", "sequence": sequence, "offset": retained,
                         "byteSize": len(data), "sha256": sha(data), "file": relative})
-                retained += len(data)
                 if forward is not None:
                     write_all(forward, data)
                     forward.flush()
                     record({"kind": "forward_acknowledged", "sequence": sequence, "forwardedBytes": forwarded + len(data)})
-                    forwarded += len(data)
         except Exception:
             # A partial downstream write is ambiguous. Retain the original and
             # never automatically repeat delivery or claim an EOF.
             try:
+                if terminal_committed:
+                    raise CaptureError("CAPTURE_TERMINAL_ALREADY_DURABLE")
                 record({"kind": "interrupted", "retainedBytes": retained, "forwardedBytes": forwarded, "segments": sequence})
             except Exception:
                 pass  # Existing bytes/receipts remain for fail-closed inspection.
@@ -282,20 +295,60 @@ def verify_capture(destination, expected_context, *, allow_uncommitted_tail=Fals
             "secondCloudCopyVerified": False}
 
 
+class SupervisedSink:
+    """Private inherited pipes, not a network listener or an ingress credential."""
+    def __init__(self):
+        self.notifications = os.fdopen(3, "wb", buffering=0)
+        self.responses = os.fdopen(4, "rb", buffering=0)
+        self.sequence = 0
+
+    def request(self, body):
+        self.sequence += 1
+        message = {"notification": self.sequence, **body}
+        write_all(self.notifications, canonical(message) + b"\n")
+        response = self.responses.readline(4097)
+        if len(response) > 4096 or not response.endswith(b"\n"):
+            raise CaptureError("CAPTURE_SUPERVISOR_UNAVAILABLE")
+        try:
+            value = json.loads(response)
+        except Exception:
+            raise CaptureError("CAPTURE_SUPERVISOR_INVALID") from None
+        if value != {"notification": self.sequence, "accepted": True}:
+            raise CaptureError("CAPTURE_SUPERVISOR_REJECTED")
+
+    def receipt(self, index, digest):
+        self.request({"phase": "receipt", "receiptIndex": index, "receiptSha256": digest})
+
+    def write(self, data):
+        # The parent reopens the exact durable segment, checks current authority,
+        # and acknowledges only after the local sink write has completed.
+        self.request({"phase": "forward", "byteSize": len(data), "sha256": sha(data)})
+        return len(data)
+
+    def flush(self):
+        pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("capture", "verify", "recover"))
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--context", type=Path, required=True)
     parser.add_argument("--forward-stdout", action="store_true")
+    parser.add_argument("--supervised", action="store_true")
     args = parser.parse_args()
     try:
         context_bytes = read_regular(args.context, 4096)
         if len(context_bytes) > 4096:
             raise CaptureError("CAPTURE_CONTEXT_INVALID")
         context = json.loads(context_bytes)
+        if args.supervised and (args.action != "capture" or args.forward_stdout):
+            raise CaptureError("CAPTURE_SUPERVISOR_INVALID")
         if args.action == "capture":
-            result = capture_stream(sys.stdin.buffer, args.directory, context, sys.stdout.buffer if args.forward_stdout else None)
+            supervisor = SupervisedSink() if args.supervised else None
+            result = capture_stream(sys.stdin.buffer, args.directory, context,
+                                    supervisor if supervisor else sys.stdout.buffer if args.forward_stdout else None,
+                                    on_receipt=supervisor.receipt if supervisor else None)
         else:
             result = verify_capture(args.directory, context, allow_uncommitted_tail=args.action == "recover")
         print(json.dumps(result), file=sys.stderr)
