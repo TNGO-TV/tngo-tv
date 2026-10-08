@@ -61,7 +61,7 @@ async function fixture() {
         metadata: { academy_order_id: input.orderId, academy_course_id: input.courseId, academy_account_user_id: input.accountUserId } };
       providerObjects.set(`/v1/checkout/sessions/${session.id}`, session); return session;
     } });
-  const webhook = await load('app/api/webhooks/stripe-academy/route.ts', { ...shared, ...stripe, retrieveStripeTestObject: async path => {
+  const webhook = await load('app/api/webhooks/stripe-academy/route.ts', { ...shared, ...stripe, processCreatorSubscriptionWebhook: async () => null, retrieveStripeTestObject: async path => {
     assert.ok(providerObjects.has(path), `Unexpected provider request ${path}`); return providerObjects.get(path);
   } });
   let ownerAllowed = true;

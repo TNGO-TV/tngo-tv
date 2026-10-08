@@ -1,3 +1,4 @@
+import { processCreatorSubscriptionWebhook } from "../../../../lib/server/creator-subscriptions";
 import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError } from "../../../../lib/server/request";
@@ -17,6 +18,14 @@ const checkoutEventTypes = new Set([
   "checkout.session.async_payment_succeeded",
   "checkout.session.async_payment_failed",
   "checkout.session.expired",
+]);
+
+// Closed selection excludes preview/upcoming invoices and unrelated billing events.
+const creatorLifecycleEventTypes = new Set([
+  "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted",
+  "customer.subscription.paused", "customer.subscription.resumed",
+  "invoice.paid", "invoice.payment_failed", "invoice.finalized", "invoice.voided", "invoice.marked_uncollectible",
+  "charge.refunded", "charge.dispute.created", "charge.dispute.closed",
 ]);
 
 const refundEventTypes = new Set([
@@ -230,6 +239,13 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Reuse the existing verified webhook endpoint and secret. Subscription
+    // evidence is isolated from Academy course payment/access mutations.
+    if (creatorLifecycleEventTypes.has(event.type)
+      || (checkoutEventTypes.has(event.type) && event.dataObject.mode === "subscription")) {
+      const creator = await processCreatorSubscriptionWebhook(db, event, payloadSha256);
+      if (creator) return Response.json(creator, { headers: { "cache-control": "private, no-store" } });
+    }
     const existing = await loadPaymentEvent(db, event.id);
     const replay = existingEventResponse(existing, payloadSha256, event.id);
     if (replay) return replay;
