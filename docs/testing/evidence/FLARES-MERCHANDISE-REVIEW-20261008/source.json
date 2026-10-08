@@ -1,0 +1,35 @@
+{
+  "reviewedAt": "2026-10-08T09:19:25.206207+00:00",
+  "source": {
+    "lib/server/merchandise-commerce.ts": {
+      "reviewedCommit": "8af4023",
+      "commitBlob": "e1a13a3350a1758b96786713303b2bd45ff4eceb",
+      "currentBlob": "e1a13a3350a1758b96786713303b2bd45ff4eceb"
+    },
+    "lib/server/odoo-merchandise-native.ts": {
+      "reviewedCommit": "8af4023",
+      "commitBlob": "c3961adac8e0fdc98cd3f3b3aea0cc6bf03a4808",
+      "currentBlob": "c3961adac8e0fdc98cd3f3b3aea0cc6bf03a4808"
+    },
+    "lib/server/public-flares.ts": {
+      "reviewedCommit": "8af4023",
+      "commitBlob": "e6f180bc670c1046754eabe028f61fc3657ba9e5",
+      "currentBlob": "e6f180bc670c1046754eabe028f61fc3657ba9e5"
+    },
+    "lib/server/public-creator-film.ts": {
+      "reviewedCommit": "8af4023",
+      "commitBlob": "02a6279c7e31297a1486eb601ec1b7e5af4c82fb",
+      "currentBlob": "02a6279c7e31297a1486eb601ec1b7e5af4c82fb"
+    },
+    "lib/server/public-watch-film.ts": {
+      "reviewedCommit": "8af4023",
+      "commitBlob": "a9178924509ae0d87865f74f46e32bdcd3d1b2ca",
+      "currentBlob": "a9178924509ae0d87865f74f46e32bdcd3d1b2ca"
+    },
+    "lib/server/creator-media-custody.ts": {
+      "reviewedCommit": "8af4023",
+      "commitBlob": "2d0506e25c90b1e054f3ab7a6db66adeb02e6067",
+      "currentBlob": "2d0506e25c90b1e054f3ab7a6db66adeb02e6067"
+    }
+  }
+}
