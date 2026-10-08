@@ -93,3 +93,46 @@ test("Identity HTTP entry checks same-origin owner before reading untrusted revi
  assert.equal(response.status,200);assert.equal(response.headers.get("cache-control"),"private, no-store");
  assert.equal((await response.json()).identity.verificationStatus,"verified");
 });
+
+
+function publicationRows(f) {
+ return {
+  channel:f.raw.prepare("SELECT * FROM channels WHERE id=?").get(f.channelId),
+  profile:f.raw.prepare("SELECT * FROM channel_public_profiles WHERE channel_id=?").get(f.channelId),
+  disclosures:f.raw.prepare("SELECT * FROM channel_relationship_disclosures WHERE channel_id=? ORDER BY id").all(f.channelId),
+  audits:f.raw.prepare("SELECT * FROM channel_audit_events WHERE channel_id=? ORDER BY id").all(f.channelId),
+ };
+}
+test("ignored Creator and Business identity audit rolls back verification and revocation completely",async t=>{
+ for(const channelKind of ["creator","business"])for(const action of ["verify","revoke"]){
+  await t.test(channelKind+" "+action,async()=>{
+   const f=await publicProfileFixture(undefined,{channelKind});
+   try{
+    const identity=await load("lib/server/channel-identity-review.ts",f.deps);
+    if(action==="revoke")await identity.reviewChannelIdentity(f.channelId,"owner@fixture.test",f.request,decision(1));
+    const current=await identity.getChannelIdentityReview(f.channelId);
+    const before=publicationRows(f);
+    const auditAction=action==="verify"?"channel_identity.verified":"channel_identity.revoked";
+    f.raw.exec("CREATE TRIGGER ignore_identity_audit BEFORE INSERT ON channel_audit_events WHEN NEW.action='"+auditAction+"' BEGIN SELECT RAISE(IGNORE);END");
+    await assert.rejects(identity.reviewChannelIdentity(f.channelId,"owner@fixture.test",f.request,{...decision(current.version),action}),error=>error.code==="IDENTITY_REVIEW_CONFLICT");
+    assert.deepEqual(publicationRows(f),before,"No identity, channel version or audit side effect may survive a missing audit receipt");
+   }finally{f.close();}
+  });
+ }
+});
+test("ignored Business publication audit rolls back publish and withdrawal including disclosures",async t=>{
+ for(const action of ["publish","withdraw"])await t.test(action,async()=>{
+  const f=await fixture();
+  try{
+   await f.save(0,details);for(const slot of ["logo_on_light","channel_hero","channel_hero_mobile"])f.artwork(slot);
+   await f.identity.reviewChannelIdentity(f.channelId,"owner@fixture.test",f.request,decision(1));
+   if(action==="withdraw")await f.review(1);
+   const before=publicationRows(f);
+   const auditAction=action==="publish"?"channel_public_profile.published":"channel_public_profile.withdrawn";
+   f.raw.exec("CREATE TRIGGER ignore_profile_audit BEFORE INSERT ON channel_audit_events WHEN NEW.action='"+auditAction+"' BEGIN SELECT RAISE(IGNORE);END");
+   await assert.rejects(f.review(action==="publish"?1:2,action),error=>error.code==="PROFILE_VERSION_CONFLICT");
+   assert.deepEqual(publicationRows(f),before,"The exact prior profile, identity, disclosure and audit state must survive");
+   assert.equal(Boolean(await f.business.getPublishedBusinessProfile(f.channelId)),action==="withdraw");
+  }finally{f.close();}
+ });
+});

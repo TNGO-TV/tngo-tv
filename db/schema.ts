@@ -4179,3 +4179,38 @@ export const creatorSubscriptionCommands = sqliteTable("creator_subscription_com
   check("creator_subscription_commands_action_check", sql.raw("action='cancel_at_period_end'")),
   check("creator_subscription_commands_status_check", sql.raw("status IN ('pending','confirmed')")),
 ]);
+
+export const creatorMediaPublications = sqliteTable("creator_media_publications", {
+  mediaId: text("media_id").primaryKey().notNull().references(() => officialChannelMedia.id, { onDelete: "restrict" }),
+  organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  submissionId: text("submission_id").notNull().references(() => creatorSubmissions.id, { onDelete: "restrict" }),
+  submissionRevision: integer("submission_revision").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  mediaFingerprint: text("media_fingerprint").notNull(),
+  mediaReleaseVersion: integer("media_release_version").notNull(),
+  seriesTitle: text("series_title").notNull().default(""),
+  videoFormat: text("video_format", { enum: ["film", "short_form"] }).notNull(),
+  status: text("status", { enum: ["published", "withdrawn"] }).notNull(),
+  version: integer("version").notNull(),
+  publicationToken: text("publication_token").notNull(),
+  publishedBy: text("published_by").notNull(),
+  publishedAt: text("published_at").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  foreignKey({
+    columns: [table.submissionId, table.submissionRevision],
+    foreignColumns: [creatorSubmissionRevisions.submissionId, creatorSubmissionRevisions.revision],
+  }).onDelete("restrict"),
+  index("creator_media_publications_channel_idx").on(table.organizationId, table.channelId, table.status, sql`${table.publishedAt} DESC`, table.mediaId),
+  check("creator_media_publications_org_check", sql`${table.organizationId} = 'org_tngo'`),
+  check("creator_media_publications_revision_check", sql`${table.submissionRevision} > 0`),
+  check("creator_media_publications_hash_check", sql`length(${table.contentSha256}) = 64`),
+  check("creator_media_publications_fingerprint_check", sql`json_valid(${table.mediaFingerprint})`),
+  check("creator_media_publications_release_version_check", sql`${table.mediaReleaseVersion} > 0`),
+  check("creator_media_publications_series_check", sql`length(${table.seriesTitle}) <= 100`),
+  check("creator_media_publications_format_check", sql`${table.videoFormat} IN ('film','short_form')`),
+  check("creator_media_publications_status_check", sql`${table.status} IN ('published','withdrawn')`),
+  check("creator_media_publications_version_check", sql`${table.version} > 0`),
+]);

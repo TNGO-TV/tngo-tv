@@ -28,7 +28,7 @@ export const creatorMediaPublications = sqliteTable("creator_media_publications"
     columns: [table.submissionId, table.submissionRevision],
     foreignColumns: [creatorSubmissionRevisions.submissionId, creatorSubmissionRevisions.revision],
   }).onDelete("restrict"),
-  index("creator_media_publications_channel_idx").on(table.organizationId, table.channelId, table.status, table.publishedAt.desc(), table.mediaId),
+  index("creator_media_publications_channel_idx").on(table.organizationId, table.channelId, table.status, sql`${table.publishedAt} DESC`, table.mediaId),
   check("creator_media_publications_org_check", sql`${table.organizationId} = 'org_tngo'`),
   check("creator_media_publications_revision_check", sql`${table.submissionRevision} > 0`),
   check("creator_media_publications_hash_check", sql`length(${table.contentSha256}) = 64`),

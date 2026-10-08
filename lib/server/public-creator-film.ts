@@ -3,6 +3,7 @@ import { creatorPublicationMedia } from "./creator-submissions";
 import { getPublishedCreatorProfile } from "./creator-public-profiles";
 import { streamPlaybackConfigured } from "./cloudflare-stream";
 import { shortFormEligibleSql } from "./short-form-video";
+import { creatorRetainedOriginalSql, creatorPublicationFingerprintSql } from "./creator-media-custody";
 type Row={id:string;channelSlug:string;title:string;description:string;seriesTitle:string;videoFormat:string;providerAssetId:string;captionStatus:string;captionText:string;version:number;durationMs:number|null};
 const media=creatorPublicationMedia;
 const select=`SELECT media.id,c.slug AS channelSlug,revision.title,revision.synopsis AS description,
@@ -19,7 +20,7 @@ const select=`SELECT media.id,c.slug AS channelSlug,revision.title,revision.syno
  WHERE media.organization_id='org_tngo' AND media.media_kind='video' AND media.inclusion_status='included_public'
  AND media.release_status='public_preview' AND media.public_approved_at IS NOT NULL
  AND ${media.rightsSql} AND ${media.playbackSql} AND upload.public_release_confirmed=1
- AND ${media.fingerprintSql}=publication.media_fingerprint
+ AND ${creatorRetainedOriginalSql} AND ${creatorPublicationFingerprintSql}=publication.media_fingerprint
  AND (publication.video_format='film' OR ${shortFormEligibleSql("asset")})`;
 function project(row:Row,profile:NonNullable<Awaited<ReturnType<typeof getPublishedCreatorProfile>>>) {
  return {id:row.id,title:row.title,description:row.description,seriesTitle:row.seriesTitle,shortForm:row.videoFormat==="short_form",

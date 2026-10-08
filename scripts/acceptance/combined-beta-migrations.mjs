@@ -15,7 +15,7 @@ const additions = [
   '0046_creator_submissions', '0047_academy_lesson_notes',
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
   '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
-  '0053_creator_subscription_lifecycle', '0054_business_public_profiles',
+  '0053_creator_subscription_lifecycle', '0054_business_public_profiles', '0055_creator_media_publications',
 ];
 const newTables = [
   'newsletterPreferences', 'newsletterPreferenceReceipts',
@@ -23,7 +23,7 @@ const newTables = [
   'creatorSubmissions', 'creatorSubmissionRevisions', 'creatorSubmissionEvents',
   'academyLessonNotes', 'academyLessonResume', 'academyOdooLinks',
   'mediaOriginalUploads', 'mediaOriginalParts', 'mediaOriginalReceipts', 'mediaOriginalDeliveries', 'brandCapabilities',
-  'creatorSubscriptions', 'creatorSubscriptionInvoices', 'creatorSubscriptionEvents', 'creatorSubscriptionCommands',
+  'creatorSubscriptions', 'creatorSubscriptionInvoices', 'creatorSubscriptionEvents', 'creatorSubscriptionCommands', 'creatorMediaPublications',
 ];
 const canonical = value => value.toLowerCase().replace(/["`]/g, '')
   .replace(/\b[a-z_][a-z_0-9]*\.(?=[a-z_])/g, '').replace(/\s+/g, '');
@@ -76,12 +76,12 @@ async function compareSchema(db) {
     const foreignKeys = db.prepare(`PRAGMA foreign_key_list(${config.name})`).all().map(key => ({
       from: key.from, to: key.to, table: key.table,
       onDelete: key.on_delete.toLowerCase(), onUpdate: key.on_update.toLowerCase(),
-    })).sort((a, b) => a.from.localeCompare(b.from));
+    })).sort((a, b) => a.from.localeCompare(b.from) || a.table.localeCompare(b.table) || a.to.localeCompare(b.to));
     const expectedForeignKeys = config.foreignKeys.flatMap(key => {
       const reference = key.reference();
       return reference.columns.map((column, i) => ({ from: column.name, to: reference.foreignColumns[i].name,
         table: getTableName(reference.foreignTable), onDelete: key.onDelete ?? 'no action', onUpdate: key.onUpdate ?? 'no action' }));
-    }).sort((a, b) => a.from.localeCompare(b.from));
+    }).sort((a, b) => a.from.localeCompare(b.from) || a.table.localeCompare(b.table) || a.to.localeCompare(b.to));
     assert.deepEqual(foreignKeys, expectedForeignKeys, `${config.name}: foreign keys`);
     const indexes = db.prepare(`PRAGMA index_list(${config.name})`).all();
     const indexColumns = name => db.prepare(`PRAGMA index_xinfo(${name})`).all().filter(column => column.key)
@@ -238,7 +238,7 @@ export async function rehearseCombinedBetaMigrations() {
     for (const name of ['newsletter_preferences', 'newsletter_preference_receipts', 'creator_submissions', 'creator_submission_revisions',
       'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations',
       'media_original_uploads', 'media_original_parts', 'media_original_receipts', 'media_original_deliveries', 'brand_capabilities',
-      'creator_subscriptions', 'creator_subscription_invoices', 'creator_subscription_events', 'creator_subscription_commands']) {
+      'creator_subscriptions', 'creator_subscription_invoices', 'creator_subscription_events', 'creator_subscription_commands', 'creator_media_publications']) {
       assert.equal(upgrade.prepare(`SELECT count(*) AS n FROM ${name}`).get().n, 0, `${name}: migration must not fabricate subscriptions, attachments, notes or review receipts`);
     }
     assert.equal(upgrade.prepare("SELECT count(*) AS n FROM tngo_enquiry_routing WHERE enquiry_id='migration_manufacturer_enquiry'").get().n, 0,
