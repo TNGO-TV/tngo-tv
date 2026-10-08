@@ -1,0 +1,22 @@
+{
+  "provenance": "Sandboxed VPS Chromium; actual React payment components, reviewed runtime, owner mapping, payment journal, same-origin HTTP and SQLite accounting. Clerk ingress, Stripe SDK and native/provider effects are synthetic. No real charge, provider SDK network or configured tenant acceptance.",
+  "results": [
+    {
+      "name": "lost native preparation resumes the same retained operation after lease expiry",
+      "passed": true
+    },
+    {
+      "name": "browser confirmation alone cannot mark the order paid",
+      "passed": true
+    },
+    {
+      "name": "account switch destroys payment form and ignores late confirmation callback",
+      "passed": true
+    },
+    {
+      "name": "fresh server accounting proof updates customer status without persisting a secret",
+      "passed": true
+    }
+  ],
+  "browserErrors": []
+}

@@ -367,9 +367,9 @@
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Command + Templates + Commerce",
-        "gap": "Explicit allocation and draft review credit journal, exact final accounting transition and completed-refund late-failure observation remain incomplete. Actual complete browser checkout/refund/recovery and configured runtime roundtrip remain unaccepted; isolated native and simulated-provider fixtures are recorded separately.",
-        "nextStep": "Finish the explicit credit review journal and atomic final accounting, then complete original browser and configured runtime evidence under existing holds."
+        "owner": "Command + Templates + Commerce + Media",
+        "gap": "Production historical/finalized capture, completed-refund late-failure observation and owner review UI integration continue. Configured tenant/provider runtime and complete customer acceptance remain unestablished; sandbox browser uses explicit synthetic identities, SDK and native/provider boundaries.",
+        "nextStep": "Integrate actual historical capture and guarded completed observation, owner review UI and full runtime/browser flow; preserve configured/live execution as separate evidence."
       }
     },
     {
@@ -391,9 +391,9 @@
       "failedOriginalCriterion": null,
       "evidenceForReopening": [],
       "remainingWork": {
-        "owner": "Media",
-        "gap": "Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof.",
-        "nextStep": "Continue owned capture/recovery completeness and actual retained-object evidence within current access; public ingress activation remains separately held."
+        "owner": "Media + Command",
+        "gap": "Configured selected-provider source fetch, multipart and allowed Drive revision transfer, actual receipt/playback/webhook, and remote restored-object identity remain unproven. Local sandbox browser blocker is resolved; isolated retained-object and image checks are recorded separately.",
+        "nextStep": "Preserve verified originals and complete actual selected runtime path evidence when configuration/access permits, without claiming remote proof from local fixtures."
       }
     },
     {
@@ -410,7 +410,7 @@
     }
   ],
   "countHistory": "Prior Business6/Personal7:2; Brand3/Creator4:4; evidenced social reopenings of4/6:2; corrected social and atomic artwork plus shared template controls2 now accept2/3/4/6/7:5. No reopened tasks remain. Original criteria are unchanged. Frozen and integrated native booking financial/usage evidence now satisfies unchanged Task11; accepted count6. Independent unchanged Task13 criteria now allYES; actual route/queued UI gap resolved and combined verified. Accepted count7.",
-  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json",
-  "updatedAt": "2026-10-08T21:56:13.822279+00:00",
+  "latestCombinedCheckpoint": "docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json",
+  "updatedAt": "2026-10-08T22:28:59.997497+00:00",
   "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md"
 }

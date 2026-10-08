@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-10-08T22:26:39.324249+00:00",
+  "loadAverage": [
+    8.18310546875,
+    15.88818359375,
+    11.162109375
+  ],
+  "memory": {
+    "MemTotal": "16367992 kB",
+    "MemFree": "2498344 kB",
+    "MemAvailable": "4956232 kB",
+    "SwapTotal": "0 kB",
+    "SwapFree": "0 kB"
+  },
+  "ownedProcesses": [],
+  "cleanupPerformed": false,
+  "eligibleCleanup": [],
+  "notes": "No production, unrelated process, security, service, quota, mount or swap change. Existing canonical combined verification retains heavy slot; no newly dispatched broad run."
+}

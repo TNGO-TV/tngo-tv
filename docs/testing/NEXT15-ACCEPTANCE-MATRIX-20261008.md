@@ -1,6 +1,6 @@
 # Current TNGo technical acceptance — 8 October 2026
 
-Current combined source check: 7155dabc6ff1afdcddf00f21e9151a9d1d921dfe; 3,179 passed, one expected Linux skip, zero failures; type-check, lint, build and69 isolated migrations pass. Evidence: evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json. Original technical acceptance remains8/15.
+Current combined source check: d015a16bf1c2786cdbd7f332c20b44b977d2c9cc; 3,408 passed, one expected Linux skip, zero failures; type-check, lint, build and 69 isolated migrations pass. Evidence: evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json. Original technical acceptance remains 8/15.
 
 Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 
@@ -19,9 +19,9 @@ Historical full verification: `2a6d34ea2cbfae4fb9d970da2165e7867707a9cb` — 2,5
 | 9. Implement18% gross-revenue accounting across every revenue stream | accepted | None in original technical criteria. |
 | 10. Implement Creator’s$100 monthly subscription and invoices | open | Enterprise native recurring create/renew/cancel and actual configured observation roundtrip remain unestablished; provider/runtime activation and complete customer browser acceptance remain separate. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
-| 12. Complete merchandise ecommerce and isolated customer billing | open | Explicit allocation and draft review credit journal, exact final accounting transition and completed-refund late-failure observation remain incomplete. Actual complete browser checkout/refund/recovery and configured runtime roundtrip remain unaccepted; isolated native and simulated-provider fixtures are recorded separately. |
+| 12. Complete merchandise ecommerce and isolated customer billing | open | Production historical/finalized capture, completed-refund late-failure observation and owner review UI integration continue. Configured tenant/provider runtime and complete customer acceptance remain unestablished; sandbox browser uses explicit synthetic identities, SDK and native/provider boundaries. |
 | 13. Complete Flares and approved advertising workflows | accepted | None in original technical criteria. |
-| 14. Enforce independent original retention on every upload path | open | Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof. |
+| 14. Enforce independent original retention on every upload path | open | Configured selected-provider source fetch, multipart and allowed Drive revision transfer, actual receipt/playback/webhook, and remote restored-object identity remain unproven. Local sandbox browser blocker is resolved; isolated retained-object and image checks are recorded separately. |
 | 15. Implement and test the agreed3–4-provider cloud delivery strategy, includingMux evaluation and priority-market playback tests | open | Actual selected-provider runtime/receipt and North America plus early Asia measurements remain; fixture results are not regional observations. |
 
 ## Original criterion assessments

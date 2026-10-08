@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T21:56:13.822279+00:00",
+  "updatedAt": "2026-10-08T22:28:59.997497+00:00",
   "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -787,16 +787,16 @@
         "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
-      "currentIncrement": "Bounded read-only native credit allocation preview and separate credit journal schema integrated. Checkout and refund predecessor receipts are asserted inside atomic transitions. Allocation/draft review service, final accounting composition and original full acceptance continue.",
-      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008; docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-SOURCES-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-RUNTIME-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json; docs/testing/evidence/COMMAND-CREDIT-TRANSPORT-20261008",
-      "checks": "Combined 7155dabc6ff1afdcddf00f21e9151a9d1d921dfe: 3179 pass,1 expected Linux skip,0 fail; types/lint/build pass.69-migration isolated chain and independent receipt-preservation tests pass. No deployment or complete checkout/refund browser acceptance.",
+      "currentIncrement": "Protected owner credit allocation/draft review runtime and HTTP workflow integrated; native post-apply accounting source proves each exact payment/credit/reconciliation and complete provider history. Atomic local finalizer records order, parent refund and paired completion evidence together. Expired checkout lease retry fixed with sandboxed browser regression. Historical composition and late-failure observer continue.",
+      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008; docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-SOURCES-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-RUNTIME-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json; docs/testing/evidence/COMMAND-CREDIT-TRANSPORT-20261008; docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json",
+      "checks": "Combined d015a16bf1c2786cdbd7f332c20b44b977d2c9cc: 3408 pass,1 expected Linux skip,0 fail; type/lint/build pass. Sandbox browser counts{'merchandise-sandboxed-20261008': 8, 'merchandise-shipping-sandboxed-20261008': 10, 'payment-browser-lease-green': 4}.19 atomic accounting tests pass with actualSQLite and explicitly substituted History/native proof boundaries; standalone native accounting reader has139 new checks.",
       "status": "Reviewed checkout runtime and guarded native refund primitive integrated; original complete ecommerce acceptance remains open.",
-      "open": "Explicit allocation and draft review credit journal, exact final accounting transition and completed-refund late-failure observation remain incomplete. Actual complete browser checkout/refund/recovery and configured runtime roundtrip remain unaccepted; isolated native and simulated-provider fixtures are recorded separately.",
+      "open": "Production historical/finalized capture, completed-refund late-failure observation and owner review UI integration continue. Configured tenant/provider runtime and complete customer acceptance remain unestablished; sandbox browser uses explicit synthetic identities, SDK and native/provider boundaries.",
       "originalTaskClosed": false,
       "remainingWork": {
-        "owner": "Command + Templates + Commerce",
-        "gap": "Explicit allocation and draft review credit journal, exact final accounting transition and completed-refund late-failure observation remain incomplete. Actual complete browser checkout/refund/recovery and configured runtime roundtrip remain unaccepted; isolated native and simulated-provider fixtures are recorded separately.",
-        "nextStep": "Finish the explicit credit review journal and atomic final accounting, then complete original browser and configured runtime evidence under existing holds."
+        "owner": "Command + Templates + Commerce + Media",
+        "gap": "Production historical/finalized capture, completed-refund late-failure observation and owner review UI integration continue. Configured tenant/provider runtime and complete customer acceptance remain unestablished; sandbox browser uses explicit synthetic identities, SDK and native/provider boundaries.",
+        "nextStep": "Integrate actual historical capture and guarded completed observation, owner review UI and full runtime/browser flow; preserve configured/live execution as separate evidence."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -848,15 +848,15 @@
         "Existing playback preserved; historical gaps visible; actual retained-object restore/re-ingest acceptance separately evidenced."
       ],
       "currentIncrement": "Retained original inventory and legacy source identity checks plus Academy/partner image hash readback integrated. Isolated retained-object restore/re-ingest and decoded input evidence recorded across Brand/Academy/legacy paths; Brand artwork correction and complete runtime-path acceptance continue.",
-      "evidence": "drizzle/0050_media_original_receipts.sql; lib/server/media-originals.ts; lib/client/original-upload-pipeline.ts; tests/media-originals.integration.test.mjs; NEXT15-MEDIA-VERIFICATION-20261008.json.; docs/testing/evidence/MEDIA-PATH-ACCEPTANCE-20261008; docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json",
+      "evidence": "drizzle/0050_media_original_receipts.sql; lib/server/media-originals.ts; lib/client/original-upload-pipeline.ts; tests/media-originals.integration.test.mjs; NEXT15-MEDIA-VERIFICATION-20261008.json.; docs/testing/evidence/MEDIA-PATH-ACCEPTANCE-20261008; docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json; docs/testing/evidence/MEDIA-BRAND-RETENTION-20261008; docs/testing/evidence/MEDIA-RESIDUAL-ASSESSMENT-20261008; docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json",
       "checks": "73 recovery tests including22 adversarial cases and3 ownership/provider gap cases; actual synthetic8388631-byte encrypted restore. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Open; source integration advanced, original end-to-end criteria remain incomplete.",
-      "open": "Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof.",
+      "open": "Configured selected-provider source fetch, multipart and allowed Drive revision transfer, actual receipt/playback/webhook, and remote restored-object identity remain unproven. Local sandbox browser blocker is resolved; isolated retained-object and image checks are recorded separately.",
       "originalTaskClosed": false,
       "remainingWork": {
-        "owner": "Media",
-        "gap": "Actual independent retained-object restore/re-ingest acceptance across all selected runtime paths remains incomplete. Browser cannot launch with the available host sandbox; historical gaps remain visible and native receiver partial counts are not durability proof.",
-        "nextStep": "Continue owned capture/recovery completeness and actual retained-object evidence within current access; public ingress activation remains separately held."
+        "owner": "Media + Command",
+        "gap": "Configured selected-provider source fetch, multipart and allowed Drive revision transfer, actual receipt/playback/webhook, and remote restored-object identity remain unproven. Local sandbox browser blocker is resolved; isolated retained-object and image checks are recorded separately.",
+        "nextStep": "Preserve verified originals and complete actual selected runtime path evidence when configuration/access permits, without claiming remote proof from local fixtures."
       },
       "technicalStatus": "open",
       "technicalTaskAccepted": false
@@ -885,7 +885,7 @@
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/COMMAND-CREDIT-MEDIA-20261008/verification.json",
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-ACCOUNTING-BROWSER-20261008/verification.json",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."
