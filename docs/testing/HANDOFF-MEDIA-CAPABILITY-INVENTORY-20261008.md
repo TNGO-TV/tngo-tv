@@ -1,0 +1,20 @@
+# Media capability inventory — 8 October 2026
+
+Cloudflare Stream/R2 remains the selected path. Read-only live metadata confirms production storage/database bindings and Stream/source-signing configuration names are present. This corrects any inference that the private Site environment listing proves those capabilities absent. No secret values were output; name presence does not prove values are valid or that tests ran.
+
+The existing owner-private Site exists, but supported metadata inspected by its owning agent did not establish its deployed Worker, actual bucket, Stream account/test resource, current schema or isolation from production. Next15 generated Worker manifests contain placeholders. Historical production manifests/receipts identify real resources, and the live production settings read confirms configuration presence, but neither establishes a safe private-test target. The exact safe test resource identity remains unresolved; it is not classified absent.
+
+Current source implements read-only Stream video, scoped search, input/output/lifecycle and upload-progress paths. These were inspected without invoking provider media operations. Live-input responses can contain stream credentials, so metadata must be projected to non-secret fields. Cloudflare documents the [read-only Worker settings endpoint](https://developers.cloudflare.com/api/go/resources/workers/subresources/scripts/subresources/script_and_version_settings/) and [bucket metadata endpoint](https://developers.cloudflare.com/api/resources/r2/subresources/buckets/methods/get/). Only the known production Worker settings GET was invoked here; no account-wide resource enumeration, token refresh or storage/media mutation occurred.
+
+No geographically attested NA/early-Asia runner configuration was found in the inspected TNGO scripts/docs/config scopes. The four-city matrix still has zero regional results. External runner accounts, other approved hosts and owner devices remain uninspected, not globally absent. The existing sandboxed browser and native loopback fixtures are executable local capabilities with prior passing evidence. They do not prove regional/mobile/remote provider acceptance. The earlier no-sandbox limitation is resolved locally and should not be reused as a blocker.
+
+Minimum remaining decisions/actions:
+
+1. Runtime owner supplies or reads the authoritative mapping for the existing private test runtime, database/bucket isolation and selected Stream test boundary, plus required configuration presence. Prefer existing resources; no provisioning or production-secret copying follows from this report.
+2. Identify any existing authorized test capture dispatcher/ingress installation. Current implementation and local acceptance are available; installed whole-event execution is not yet established. No ingress was activated.
+3. Identify existing authorized regional runners/devices and their location/network evidence. If none are available, the owner chooses existing manual devices, an existing testing service, or separately authorized resources. Provider selection is not a prerequisite to this step.
+4. Once isolation and execution authorization are concrete, collect actual synthetic provider transfer, retained-original restore identity/re-ingest, whole-event capture and playback/privacy evidence, then regional samples. Local filesystem restore receipts are not actual R2 object identity receipts.
+
+No tests, builds, browser sessions, deployment, access changes, provisioned resources, provider/customer/database mutations or credential refresh were performed. Original Tasks 14/15 remain open. Sanitized evidence: `docs/testing/evidence/MEDIA-CAPABILITY-INVENTORY-20261008/sanitized-capabilities.json`.
+
+Automatic approval review rejected attempted cross-chat disclosure of non-public production resource identifiers and secret-binding names. Those details are omitted from this report and its committed evidence. Sharing an exact production mapping requires specific authorization; the sanitized capability conclusions can still support coordination.

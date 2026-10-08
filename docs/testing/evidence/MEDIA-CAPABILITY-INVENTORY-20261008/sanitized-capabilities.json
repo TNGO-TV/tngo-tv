@@ -1,0 +1,76 @@
+{
+  "recordedAt": "2026-10-08T22:45:04.327793+00:00",
+  "scope": "Read-only scoped TNGO manifests, saved receipts, configuration presence, and one live production Worker settings GET. Sanitized coordination report; no production resource identifiers or secret-binding names.",
+  "changes": {
+    "deployment": false,
+    "providerMutation": false,
+    "databaseMutation": false,
+    "credentialRefresh": false,
+    "accessExpansion": false,
+    "testsBuildsBrowsers": false
+  },
+  "capabilities": [
+    {
+      "capability": "Selected provider",
+      "state": "selected",
+      "finding": "Cloudflare Stream and R2 remain selected. No new provider selection gate."
+    },
+    {
+      "capability": "Production runtime configuration",
+      "state": "configured_names_observed_not_executed",
+      "finding": "Live authenticated settings GET returned HTTP 200 and confirms storage/database bindings and Stream/source-signing configuration names. No values were output. Identity metadata exists locally but is omitted from this coordination report. Credential validity, account-to-Stream mapping, media state and private-test authorization are not established by name presence."
+    },
+    {
+      "capability": "Production capture configuration",
+      "state": "required_names_not_observed_in_inspected_settings",
+      "finding": "Capture enablement/authentication/owner names required by current source were not listed in the inspected production settings response. This does not prove all possible external dispatcher configurations are absent."
+    },
+    {
+      "capability": "Private testing Site",
+      "state": "exists_resource_mapping_unresolved",
+      "finding": "Site-owner report confirms active owner-only access and a saved version. Supported environment listing is not a Worker binding inventory. Actual deployed Worker, bucket, Stream account/resource identity and data isolation remain uninspected or unsupported through that metadata surface; not classified absent."
+    },
+    {
+      "capability": "Next15 generated deployment manifests",
+      "state": "placeholder_only",
+      "finding": "Both inspected next15 generated manifests use generic storage names and a zero-like database UUID. They are not authoritative test resource identities and must not be deployed as-is."
+    },
+    {
+      "capability": "Existing production release manifest",
+      "state": "saved_identity_receipt_present",
+      "finding": "Historical release receipt and production generated manifest agree on real storage/database bindings. A newer live settings read confirms current binding/configuration presence. None of this establishes an isolated test runtime."
+    },
+    {
+      "capability": "Stream metadata read paths",
+      "state": "implemented_not_called",
+      "finding": "Existing source provides read-only GET helpers for known video, scoped asset search, live inputs/outputs/lifecycle and HEAD upload progress. Do not use create/copy/secure/token helpers as read-only inventory. Live input responses can contain stream credentials and must be projected to allowlisted non-secret fields."
+    },
+    {
+      "capability": "Local synthetic media acceptance",
+      "state": "previously_executed",
+      "finding": "Existing receipts prove real loopback native capture/decoder, protected route plus SQLite and simulated immutable storage, and sandboxed desktop Chromium at two viewport widths. Native/provider boundaries remain synthetic; this is not real Stream/R2 durability or geography."
+    },
+    {
+      "capability": "NA and early-Asia runners",
+      "state": "not_found_in_inspected_scopes",
+      "finding": "Only the saved proposed four-city matrix was found in scoped scripts/docs/config searches across the media, canonical and documented TNGO current checkouts. It contains zero regional results. Earlier scoped user-unit inventory found recovery/health timers only. External runner accounts, owner devices and other approved hosts are uninspected, not globally absent."
+    },
+    {
+      "capability": "Original restore identity",
+      "state": "local_fixture_only",
+      "finding": "Existing local restore/re-ingest acceptance verifies bytes; no actual isolated R2 restore/object identity receipt and subsequent provider re-ingest was performed."
+    }
+  ],
+  "minimumNextSteps": [
+    "Obtain an authoritative read-only mapping for the existing private test runtime: deployed Worker/version, isolated database and bucket, selected Stream account/test-resource boundary, and required configuration presence. Use existing resources if confirmed; do not provision or copy production secrets based on this inventory.",
+    "Identify an existing authorized capture dispatcher/ingress runtime and its test-only scope, if one exists. Current code and loopback acceptance are available; installed whole-event execution remains unproven. Activation is a separate action, not part of this inventory.",
+    "Identify existing authorized geographically attested NA and early-Asia probe devices/runners and safe credentials/access route, if available. Otherwise owner chooses manual existing devices, an existing testing service, or separately authorized resources. Do not claim a South African VPS or narrow viewport as regional/mobile proof.",
+    "After runtime/isolation and execution authorization are concrete, run bounded synthetic upload/Drive transfer, actual retained-original R2 restore identity/re-ingest, whole-event capture and selected-provider playback/privacy acceptance; then record actual region/device/network measurements. This inventory does not authorize those mutations."
+  ],
+  "guardrails": "No credentials copied, no provider selection added, no deployment/ingress activation/provisioning, no customer/provider/database changes, no unrelated product inspected. No tests or builds run during reserved slot.",
+  "metadataReferences": [
+    "https://developers.cloudflare.com/api/go/resources/workers/subresources/scripts/subresources/script_and_version_settings/",
+    "https://developers.cloudflare.com/api/resources/r2/subresources/buckets/methods/get/"
+  ],
+  "sharingLimitation": "Automatic approval review rejected cross-chat disclosure of production identifiers and secret-binding names. This report omits those details; an exact mapping remains with the runtime owner or requires specific authorization to share."
+}
