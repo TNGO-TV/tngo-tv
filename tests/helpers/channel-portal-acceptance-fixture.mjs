@@ -4,6 +4,13 @@ export async function channelPortalAcceptanceFixture(){
  const f=await pageTemplateAcceptanceFixture(),deps=f.deps;
  Object.assign(deps,await load('lib/server/distribution-readiness.ts',deps),{env:{SOCIAL_DISPATCH_ENABLED:'false'},channelSecretEncryptionConfigured:()=>false,youtubeOauthConfigured:()=>false});
  Object.assign(deps,await load('lib/server/channel-identity-review.ts',deps),await load('lib/server/channel-social-mutations.ts',deps));
+ const artworkObjects=new Map();
+ const bucket={
+  async head(key){const value=artworkObjects.get(key);return value?{size:value.bytes.byteLength,httpEtag:value.httpEtag,customMetadata:value.customMetadata}:null;},
+  async put(key,bytes,options={}){const value={bytes:new Uint8Array(bytes).slice(),httpEtag:'"'+await deps.sha256Hex(bytes)+'"',customMetadata:options.customMetadata};artworkObjects.set(key,value);return {size:value.bytes.byteLength,httpEtag:value.httpEtag};},
+  async get(key){const value=artworkObjects.get(key);return value?{...value,size:value.bytes.byteLength,body:value.bytes.slice()}:null;}
+ };
+ Object.assign(deps,await load('lib/server/channel-artwork.ts',deps),{getMediaBucket:()=>bucket});
  const routes={
   session:await load('app/api/brand-studio/session/route.ts',deps),
   channel:await load('app/api/brand-studio/channels/[slug]/route.ts',deps),
@@ -14,6 +21,7 @@ export async function channelPortalAcceptanceFixture(){
   businessReview:await load('app/api/studio/business-public-profiles/[slug]/route.ts',deps),
   identityReview:await load('app/api/studio/channel-identities/[slug]/route.ts',deps),
   artwork:await load('app/api/brand-studio/channels/[slug]/artwork/route.ts',deps),
+  artworkSlot:await load('app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts',deps),
  };
  insert(f.raw,'official_channel_media',{id:'creator_processing',organization_id:'org_tngo',channel_id:f.channels.creator,title:'creator_processing.mp4',mime_type:'video/mp4',media_kind:'video',inclusion_status:'included_private',release_status:'draft_only',source_file_id:'synthetic-creator-processing'});
  insert(f.raw,'official_channel_media_playback',{media_id:'creator_processing',playback_status:'stream_processing',source_kind:'cloudflare_stream'});
@@ -27,6 +35,7 @@ export async function channelPortalAcceptanceFixture(){
   else if((match=path.match(/^\/api\/v1\/channels\/([^/]+)\/social-links$/))){key='publicSocial';params={slug:match[1]};}
   else if((match=path.match(/^\/api\/studio\/(creator|business)-public-profiles\/([^/]+)$/))){key=match[1]+'Review';params={slug:match[2]};}
   else if((match=path.match(/^\/api\/studio\/channel-identities\/([^/]+)$/))){key='identityReview';params={slug:match[1]};}
+  else if((match=path.match(/^\/api\/brand-studio\/channels\/([^/]+)\/artwork\/([^/]+)$/))){key='artworkSlot';params={slug:match[1],slot:match[2]};}
   if(!key)return f.dispatch(req);
   return routes[key][req.method]?routes[key][req.method](req,{params:Promise.resolve(params)}):new Response(null,{status:405});
  }
@@ -52,5 +61,5 @@ export async function channelPortalAcceptanceFixture(){
   response=await dispatch(f.request('/api/studio/'+kind+'-public-profiles/'+f.slugs[kind],'POST',{expectedVersion:1,action:'publish',officialChannelDisclosure:'Synthetic approved '+kind+' fixture.'}));
   if(response.status!==200)throw Error('Synthetic profile publication failed '+await response.text());
  }
- return {...f,dispatch,publishTemplate};
+ return {...f,dispatch,publishTemplate,artworkObjects};
 }

@@ -932,7 +932,7 @@ export default function BrandStudioPage() {
 
         {activeArea === "appearance" && <div className="bsArea" id="appearance">
         {(selectedChannelType === "manufacturer" || selectedChannelType === "creator" || selectedChannelType === "business") && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} profileKind={selectedChannelType === "business" ? "business" : selectedChannelType === "creator" ? "creator" : "brand"} identityVerified={selectedIsVerified} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}
-        <ChannelAppearance channelSlug={selectedSlug} canEdit={canEdit} isOwner={Boolean(session.isOwner)} />
+        <ChannelAppearance channelSlug={selectedSlug} canEdit={canEdit} key={selectedSlug} isOwner={Boolean(session.isOwner)} onAccessLost={clearProtectedWorkspace} />
 
         <section className="bsTwoColumn" id="profiles">
           <article className="bsPanel">

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import ts from 'typescript';
+import sharp from 'sharp';
 import {build} from 'esbuild';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -141,6 +142,74 @@ for(const width of (process.env.TNGO_BROWSER_WIDTHS||'390,1440').split(',').map(
   await page.screenshot({path:resolve(evidence,'social-'+kind+'-'+width+'.png'),fullPage:true});
   f.setIdentity('owner');await open(slug,'appearance');await record().getByRole('button',{name:'Hide',exact:true}).click();await page.getByRole('status').filter({hasText:'hidden from public view'}).waitFor();
   f.setIdentity('signed-out');await readPublic();assert.equal(await page.getByRole('link',{name:'Synthetic '+kind+' on '+label,exact:true}).count(),0);
+ });
+
+ await scenario('Artwork refresh preserves unsaved accessible descriptions and transient loaded state',async()=>{
+  f.setIdentity('editor');await open(f.slug,'appearance');
+  const section=page.locator('.bsArtwork'),description=section.getByRole('textbox',{name:'Accessible description',exact:true}).first();
+  await page.waitForFunction(()=>document.querySelector('.bsArtwork input[maxlength="240"]')?.value==='Authentic logo_on_light');
+  await description.fill('Private artwork description '+width);
+  await section.getByRole('button',{name:'Refresh artwork',exact:true}).click();
+  await page.waitForFunction(()=>!Array.from(document.querySelectorAll('.bsArtwork button')).find(b=>b.textContent==='Refresh artwork')?.disabled);
+  assert.equal(await description.inputValue(),'Private artwork description '+width);
+  const count=await section.locator('.bsArtworkPreview img').count(),path=channelPath+'/artwork';
+  failures.set(path,true);await section.getByRole('button',{name:'Refresh artwork',exact:true}).click();await section.getByRole('alert').filter({hasText:'Synthetic temporary transport failure'}).waitFor();
+  assert.equal(await description.inputValue(),'Private artwork description '+width);assert.equal(await section.locator('.bsArtworkPreview img').count(),count);
+  failures.delete(path);await section.getByRole('button',{name:'Refresh artwork',exact:true}).focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>!Array.from(document.querySelectorAll('.bsArtwork button')).find(b=>b.textContent==='Refresh artwork')?.disabled);
+  assert.equal(await description.inputValue(),'Private artwork description '+width);
+ });
+ await scenario('Artwork late read cannot overwrite a newly selected channel',async()=>{
+  f.setIdentity('editor');await open(f.slug,'appearance');const held=holdNext(channelPath+'/artwork');
+  await page.locator('.bsArtwork').getByRole('button',{name:'Refresh artwork',exact:true}).click();await held.reached;
+  await page.getByRole('combobox',{name:'Your channel',exact:true}).selectOption(f.slugs.business);
+  await page.waitForFunction(()=>document.querySelector('.bsArtwork input[maxlength="240"]')?.value==='Synthetic logo_on_light');
+  const late=page.waitForResponse(r=>r.url()===base+channelPath+'/artwork');held.release();await late;
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await page.locator('.bsArtwork').getByRole('textbox',{name:'Accessible description',exact:true}).first().inputValue(),'Synthetic logo_on_light');
+ });
+ await scenario('Artwork actual revocation clears private child fields and full parent authority',async()=>{
+  f.setIdentity('revocable'+width);await open(f.slugs.creator,'appearance');const section=page.locator('.bsArtwork');
+  const field=section.getByRole('textbox',{name:'Accessible description',exact:true}).first();await field.fill('Private revoked artwork '+width);
+  f.revoke('revocable'+width,f.channels.creator);await section.getByRole('button',{name:'Refresh artwork',exact:true}).click();
+  await page.getByRole('heading',{name:'Channel Studio is not available',exact:true}).waitFor();assert.equal(await field.count(),0);
+  assert.doesNotMatch(await page.locator('body').innerText(),/Private revoked artwork/);
+  f.setIdentity('editor');await page.getByRole('button',{name:'Retry Channel Studio',exact:true}).click();await page.locator('.bsArtwork').waitFor();
+ });
+
+ await scenario('Artwork real PNG upload retains a newer description and validates local dimensions',async()=>{
+  f.setIdentity('editor');await open(f.slug,'appearance');const section=page.locator('.bsArtwork');
+  const card=section.locator('.bsArtworkCard').filter({has:page.getByRole('heading',{name:'Logo for dark surfaces',exact:true})});
+  const description=card.getByRole('textbox',{name:'Accessible description',exact:true});await description.fill('Synthetic uploaded description '+width);
+  const bytes=await sharp({create:{width:1800,height:600,channels:4,background:{r:width===390?18:19,g:24,b:28,alpha:0}}}).png().toBuffer();
+  const path=channelPath+'/artwork',held=holdNext(path);
+  await card.locator('input[type=file]').setInputFiles({name:'synthetic-logo-'+width+'.png',mimeType:'image/png',buffer:bytes});await held.reached;
+  await description.fill('Newer unsaved artwork description '+width);const saved=page.waitForResponse(r=>r.url()===base+path&&r.request().method()==='POST');held.release();assert.ok([200,201].includes((await saved).status()));
+  await section.getByRole('status').filter({hasText:'archived privately'}).waitFor();assert.equal(await description.inputValue(),'Newer unsaved artwork description '+width);
+  const record=f.raw.prepare("SELECT a.alt_text,m.sha256,m.storage_key AS storageKey FROM channel_artwork_assets a JOIN media_assets m ON m.id=a.asset_id WHERE a.channel_id=? AND a.slot='logo_on_dark'").get(f.channels.brand);
+  assert.equal(record.alt_text,'Synthetic uploaded description '+width);assert.equal(record.sha256,await f.deps.sha256Hex(bytes));assert.deepEqual(f.artworkObjects.get(record.storageKey).bytes,new Uint8Array(bytes));
+  const writes=telemetry.filter(r=>r.path===path&&r.method==='POST').length;
+  const invalid=await sharp({create:{width:1,height:1,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().toBuffer();
+  await card.locator('input[type=file]').setInputFiles({name:'invalid-size.png',mimeType:'image/png',buffer:invalid});await section.getByRole('alert').filter({hasText:'exactly 1800'}).waitFor();
+  assert.equal(telemetry.filter(r=>r.path===path&&r.method==='POST').length,writes);
+  await section.getByRole('button',{name:'Refresh artwork',exact:true}).click();await page.waitForFunction(()=>!Array.from(document.querySelectorAll('.bsArtwork button')).find(b=>b.textContent==='Refresh artwork')?.disabled);
+  assert.equal(await description.inputValue(),'Newer unsaved artwork description '+width);
+ });
+ await scenario('Artwork owner review survives post-save read outage without a false success and reloads current revision',async()=>{
+  f.setIdentity('owner');await open(f.slug,'appearance');const section=page.locator('.bsArtwork');
+  const card=section.locator('.bsArtworkCard').filter({has:page.getByRole('heading',{name:'Logo for dark surfaces',exact:true})});
+  const field=card.getByRole('textbox',{name:'Accessible description',exact:true});await field.fill('Unsaved owner description '+width);
+  failures.set(channelPath+'/artwork',true);
+  await card.getByRole('button',{name:'Approve exact artwork',exact:true}).click();await section.getByRole('alert').filter({hasText:'Synthetic temporary transport failure'}).waitFor();
+  assert.equal(await section.getByRole('status').count(),0);assert.equal(await field.inputValue(),'Unsaved owner description '+width);
+  failures.delete(channelPath+'/artwork');
+  // The UI still holds its pre-review revision while the actual server has committed approval.
+  await card.getByRole('button',{name:'Approve exact artwork',exact:true}).click();await section.getByRole('alert').filter({hasText:'changed'}).waitFor();
+  assert.equal(await field.inputValue(),'Unsaved owner description '+width);
+  await section.getByRole('button',{name:'Refresh artwork',exact:true}).focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>!Array.from(document.querySelectorAll('.bsArtwork button')).find(b=>b.textContent==='Refresh artwork')?.disabled);
+  assert.equal(await card.getByRole('button',{name:'Approve exact artwork',exact:true}).isDisabled(),true);
+  assert.equal(await field.inputValue(),'Unsaved owner description '+width);
  });
  await page.close();
 }
