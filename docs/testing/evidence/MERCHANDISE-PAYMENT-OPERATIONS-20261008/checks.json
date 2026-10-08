@@ -15,7 +15,16 @@
     "fail": 1,
     "failure": "combined-beta-migrations: migration index 66 registration pending Command-owned metadata"
   },
-  "finalCanonical": "running; report separately",
+  "finalCanonical": {
+    "types": "pass",
+    "lint": "pass",
+    "build": "pass",
+    "tests": 2748,
+    "pass": 2724,
+    "skip": 23,
+    "fail": 1,
+    "failure": "combined-beta-migrations: index 66 registration pending Command-owned metadata"
+  },
   "scope": "Synthetic native/provider effects; actual installed local D1; no production, native tenant or Stripe network access",
   "integration": "Command owns migration registration/schema/rehearsal, shared order transitions, HTTP/UI and acceptance"
 }
