@@ -50,7 +50,8 @@ export function createOdooOnlineCompletionBridge(rpc:OdooOnlineCheckoutRpc,descr
    return validateNativeCheckoutObservation({paymentIntentId,status:v.status,amountReceived:v.amount_received,latestCharge:v.latest_charge,paymentMethodId:object(v.payment_method)?v.payment_method.id:v.payment_method},e.totalMinor);
   }
   const observation=observe(await stripeRead(path));
-  await verifyMerchandiseStripePayment({read:stripeRead,stripeAccountId:input.stripeAccountId,stripeCustomerId:input.stripeCustomerId},{reference:e.operationKey,providerReference:paymentIntentId,totalMinor:e.totalMinor,currency:"USD"},observation.status==="succeeded");
+  const proof=await verifyMerchandiseStripePayment({read:stripeRead,stripeAccountId:input.stripeAccountId,stripeCustomerId:input.stripeCustomerId},{reference:e.operationKey,providerReference:paymentIntentId,totalMinor:e.totalMinor,currency:"USD"},observation.status==="succeeded");
+  if(proof.disputed)fail("NATIVE_CHECKOUT_RECORDING_UNVERIFIED");
   if(JSON.stringify(observe(await stripeRead(path)))!==JSON.stringify(observation))fail("NATIVE_CHECKOUT_RECORDING_CHANGED");
   if(await evidence()!==before)fail("NATIVE_ONLINE_ACTION_CHANGED");
   const p=input.preparation;
