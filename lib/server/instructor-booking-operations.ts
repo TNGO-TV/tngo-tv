@@ -1,5 +1,6 @@
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOperationRequest,parseNativeBookingOperationReceipt,type BookingOperationRequest,type NativeBookingOperationReceipt} from "../domain/booking-operations";
+import {parseBookingOperationClaim,type BookingOperationClaim} from "../domain/booking-operation-bridge";
 import {getCustomerContext} from "./customer-context";
 import {sha256Hex} from "./crypto";
 import {getCommittedInstructorBooking} from "./instructor-bookings";
@@ -33,7 +34,7 @@ export async function instructorBookingAccountScope(account:string,channel:strin
 /** Native actions and their trusted source verifier are composed on the server.
  * This journal never treats transport acknowledgement as current booking/payment evidence. */
 export function createInstructorBookingOperations(options:{
- db:Database;native?:NativeBookingExecutor;
+ db:Database;native?:NativeBookingExecutor;requireReviewedMapping?:boolean;
  assertCurrentAuthority:(request:BookingOperationRequest)=>Promise<void>;
  observeReceipt:(request:BookingOperationRequest,receipt:NativeBookingOperationReceipt)=>Promise<{bookingId:string}>;
  now?:()=>number;
@@ -61,8 +62,8 @@ export function createInstructorBookingOperations(options:{
   }
   return {id:row.id,kind:row.operation_kind,status:row.status,version:row.version,bookingId,bookingStatus,errorCode:row.error_code,canReconcile:["executing","outcome_unknown"].includes(row.status)};
  }
- async function access(user:Customer,row:Row|null,scope:string){
-  customer(user);if(!row||row.account_user_id!==user.accountUserId)throw new CommerceError("BOOKING_OPERATION_NOT_FOUND",404);
+ async function access(user:Customer,row:Row|null,scope:string,trusted=false){
+  if(!trusted)customer(user);if(!row||row.account_user_id!==user.accountUserId)throw new CommerceError("BOOKING_OPERATION_NOT_FOUND",404);
   const r=await request(row);
   if(scope!==r.accountScope||scope!==await instructorBookingAccountScope(user.accountUserId,r.mapping.instructorChannelId,r.mapping.mappingRevision))throw new CommerceError("BOOKING_ACCOUNT_CHANGED",409);
   if(row.status!=="prepared"){
@@ -75,7 +76,7 @@ export function createInstructorBookingOperations(options:{
     .bind(TOPIC,row.id,evidence).first();
    if(!found)throw new CommerceError("BOOKING_OPERATION_RECEIPT_MISSING",503);
   }
-  customer(user);return r;
+  if(!trusted)customer(user);return r;
  }
  async function hasAudit(id:string,payload:string){
   const value=await db.prepare(`SELECT a.payload_json AS payload FROM audit_events a JOIN outbox_events o ON a.id=o.id
@@ -85,6 +86,15 @@ export function createInstructorBookingOperations(options:{
   return value?.payload===payload;
  }
  async function mutate(row:Row,next:{status:Row["status"];claim:string;outcome?:object;error?:string|null}){
+  const trusted=options.requireReviewedMapping?await request(row):null;
+  const mappingJson=trusted?JSON.stringify(Object.fromEntries(Object.entries(trusted.mapping).sort(([a],[b])=>a.localeCompare(b)))):null;
+  const mappingGuard=trusted?` AND EXISTS(SELECT 1 FROM instructor_booking_mappings m
+   WHERE m.account_user_id=instructor_booking_operations.account_user_id AND m.instructor_channel_id=instructor_booking_operations.instructor_channel_id
+   AND m.organization_id='org_tngo' AND m.status='verified' AND m.mapping_json=? AND m.verified_at>=? AND m.verified_at<=?
+   AND json_extract(m.native_evidence_json,CASE WHEN instructor_booking_operations.operation_kind='reserve' THEN '$.reserveSupported' ELSE '$.cancelSupported' END)=1)
+   AND (operation_kind='cancel' OR EXISTS(SELECT 1 FROM academy_instructor_profiles p
+    WHERE p.organization_id='org_tngo' AND p.channel_id=instructor_booking_operations.instructor_channel_id AND p.status='active' AND p.verification_status='verified'))`:"";
+  const mappingArgs=trusted?[mappingJson,new Date(now()-600000).toISOString(),new Date(now()+5000).toISOString()]:[];
   const auditId="booking_operation_event_"+crypto.randomUUID();
   const at=new Date(Math.max(now(),Date.parse(row.updated_at))).toISOString();
   const payload=JSON.stringify({operationId:row.id,requestSha256:row.request_sha256,version:row.version+1,status:next.status,claim:next.claim,
@@ -94,8 +104,8 @@ export function createInstructorBookingOperations(options:{
   try{
    await db.batch([
     db.prepare(`UPDATE instructor_booking_operations SET status=?,claim_token=?,outcome_json=?,error_code=?,version=version+1,updated_at=?
-     WHERE id=? AND version=? AND status=? AND claim_token IS ? AND (operation_kind='cancel' OR ${channelGuard})`)
-     .bind(next.status,next.claim,next.outcome?JSON.stringify(next.outcome):null,next.error??null,at,row.id,row.version,row.status,row.claim_token),
+     WHERE id=? AND version=? AND status=? AND claim_token IS ? AND (operation_kind='cancel' OR ${channelGuard})${mappingGuard}`)
+     .bind(next.status,next.claim,next.outcome?JSON.stringify(next.outcome):null,next.error??null,at,row.id,row.version,row.status,row.claim_token,...mappingArgs),
     db.prepare(`INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json)
      SELECT ?,'org_tngo','native-appointment-bridge','instructor.booking.operation','instructor_booking_operation',?,?,?
      WHERE changes()=1 AND EXISTS(SELECT 1 FROM instructor_booking_operations WHERE ${gate})`).bind(auditId,row.id,auditId,payload,...args),
@@ -185,23 +195,64 @@ export function createInstructorBookingOperations(options:{
     return project(await mutate(row,{status:"outcome_unknown",claim:row.claim_token!,error:"NATIVE_BOOKING_OUTCOME_UNKNOWN"}));
    }
   }
-  customer(user);
+  return complete(row,r,receipt!,()=>customer(user));
+ }
+ async function complete(row:Row,r:BookingOperationRequest,receipt:NativeBookingOperationReceipt,assertContext:()=>void){
+  assertContext();
   await options.assertCurrentAuthority(structuredClone(r));
-  const observed=await options.observeReceipt(structuredClone(r),receipt!);
+  const observed=await options.observeReceipt(structuredClone(r),receipt);
   if(typeof observed?.bookingId!=="string"||!/^instructor_[a-f0-9]{64}$/.test(observed.bookingId)||r.kind==="cancel"&&observed.bookingId!==r.bookingId)
    throw new CommerceError("BOOKING_OBSERVATION_INVALID",503);
   const committed=await getCommittedInstructorBooking(db,observed.bookingId);
   const source=committed?.source,m=r.mapping;
-  if(!source||source.nativeEventId!==receipt!.nativeEventId||source.nativeTypeId!==m.appointmentTypeId
+  if(!source||source.nativeEventId!==receipt.nativeEventId||source.nativeTypeId!==m.appointmentTypeId
    ||source.nativePartnerId!==m.customerPartnerId||source.customerAccountUserId!==r.accountUserId
    ||source.instructorChannelId!==m.instructorChannelId||source.mappingRevision!==m.mappingRevision
    ||source.scheduleBasedOn!==m.scheduleBasedOn||source.assignmentId!==m.assignmentId
    ||source.startsAt!==r.startsAt||source.endsAt!==r.endsAt
    ||r.kind==="cancel"&&source.status!=="cancelled")throw new CommerceError("BOOKING_OBSERVATION_INVALID",503);
   await options.assertCurrentAuthority(structuredClone(r));
-  customer(user);
+  assertContext();
   row=await mutate(row,{status:"confirmed",claim:row.claim_token!,outcome:{receipt,bookingId:observed.bookingId}});
   return project(row);
  }
- return {prepare,get,advance};
+ async function bridgeRow(id:string){
+  const row=await read(id);if(!row)throw new CommerceError("BOOKING_OPERATION_NOT_FOUND",404);
+  const r=await request(row);
+  await access({accountUserId:row.account_user_id,email:""},row,r.accountScope,true);
+  if(r.operationKey!==await bookingOperationIdentity(r.accountUserId,r.requestId))throw new CommerceError("BOOKING_OPERATION_CORRUPT",503);
+  await options.assertCurrentAuthority(structuredClone(r));
+  return {row,r};
+ }
+ const envelope=(row:Row,r:BookingOperationRequest):BookingOperationClaim=>({schemaVersion:1,operationId:row.id,version:row.version,claimToken:row.claim_token!,requestSha256:row.request_sha256,request:r});
+ /** Protected server composition only. These hooks never create customer context or accept a client-selected account. */
+ const bridge={
+  async pull(id:string){
+   const loaded=await bridgeRow(id),r=loaded.r;let row=loaded.row;
+   if(row.status==="confirmed"||row.status==="rejected")return {state:"complete" as const,operation:await project(row)};
+   if(row.status!=="prepared"){
+    const elapsed=now()-Date.parse(row.updated_at);
+    if(!Number.isFinite(elapsed)||elapsed<0)throw new CommerceError("BOOKING_OPERATION_CORRUPT",503);
+    if(elapsed<30000)return {state:"busy" as const,retryAfterMs:30000-elapsed};
+   }
+   row=await mutate(row,{status:row.status==="prepared"?"executing":"outcome_unknown",claim:row.claim_token??crypto.randomUUID(),
+    ...(row.status==="prepared"?{}:{error:"NATIVE_BOOKING_RECOVERY_PENDING"})});
+   await options.assertCurrentAuthority(structuredClone(r));
+   return {state:"claimed" as const,claim:parseBookingOperationClaim(envelope(row,r))};
+  },
+  async confirm(input:unknown,value:unknown){
+   const claim=parseBookingOperationClaim(input),{row,r}=await bridgeRow(claim.operationId);
+   if(row.claim_token!==claim.claimToken||row.request_sha256!==claim.requestSha256||row.request_json!==JSON.stringify(claim.request))
+    throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
+   const receipt=parseNativeBookingOperationReceipt(value,r,row.request_sha256);
+   if(row.status==="confirmed"){
+    const outcome=JSON.parse(row.outcome_json!);
+    if(row.version!==claim.version+1||JSON.stringify(outcome.receipt)!==JSON.stringify(receipt))throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
+    return {accepted:true,replayed:true,operation:await project(row)};
+   }
+   if(!["executing","outcome_unknown"].includes(row.status)||row.version!==claim.version)throw new CommerceError("BOOKING_OPERATION_CHANGED",409);
+   return {accepted:true,replayed:false,operation:await complete(row,r,receipt,()=>{})};
+  }
+ };
+ return {prepare,get,advance,bridge};
 }
