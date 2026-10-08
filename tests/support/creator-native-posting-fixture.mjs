@@ -20,10 +20,11 @@ export async function creatorPostingFixture(t){
    const result={schemaVersion:1,mode:"test",invoiceId:request.source.invoiceId,accountUserId:request.source.accountUserId,
     nativeInvoiceId:701,partnerId:401,productId:301,currencyId:2,requestSha256:request.requestSha256,posted:true};
    rows["account.move"]=[{id:701,company_id:1,website_id:1,partner_id:401,currency_id:2,move_type:"out_invoice",
-    state:"posted",ref:request.reference,amount_total:100,amount_tax:0,invoice_line_ids:[702],
+    state:"posted",ref:request.reference,journal_id:201,reversed_entry_id:false,amount_total:100,amount_tax:0,invoice_line_ids:[702],line_ids:[702,703],
     x_tngo_creator_invoice_id:request.source.invoiceId,x_tngo_creator_posting_receipt:{request,result}}];
    rows["account.move.line"]=[{id:702,company_id:1,move_id:701,partner_id:401,currency_id:2,product_id:301,
-    account_id:101,quantity:1,price_unit:100,price_subtotal:100,price_total:100,tax_ids:[],display_type:"product"}];
+    account_id:101,quantity:1,price_unit:100,price_subtotal:100,price_total:100,tax_ids:[],display_type:"product",balance:-100,amount_currency:-100},
+    {id:703,company_id:1,move_id:701,partner_id:401,currency_id:2,account_id:102,display_type:"payment_term",balance:100,amount_currency:100}];
    rows["res.partner"]=[{id:401,company_id:1,active:true,x_tngo_creator_account:request.source.accountUserId}];
    if(control.lostPost){control.lostPost=false;throw Error("Synthetic lost native response");}
    return Response.json(result);

@@ -43,6 +43,7 @@ def scope(customer, product, journal, currency, income, receivable, config):
 
 def invoice_scope(invoice, customer, product, journal, currency):
     lines = invoice.invoice_line_ids.filtered(lambda line: line.display_type == "product")
+    terms = invoice.line_ids.filtered(lambda line: line.display_type == "payment_term")
     if (invoice.company_id.id != 1 or invoice.website_id.id != 1
         or invoice.partner_id != customer or invoice.currency_id != currency
         or invoice.journal_id != journal or invoice.move_type != "out_invoice"
@@ -50,7 +51,10 @@ def invoice_scope(invoice, customer, product, journal, currency):
         or invoice.x_tngo_creator_invoice_id != source["invoiceId"]
         or invoice.reversed_entry_id or len(invoice.invoice_line_ids) != 1 or len(lines) != 1
         or lines.product_id != product or lines.quantity != 1 or lines.tax_ids or lines.account_id != income
-        or invoice.line_ids.filtered(lambda line: line.account_id.account_type == "asset_receivable").account_id != receivable
+        or len(invoice.line_ids) != 2 or len(terms) != 1 or terms.account_id != receivable
+        or terms.partner_id != customer or terms.currency_id != currency
+        or lines.amount_currency != -100 or terms.amount_currency != 100
+        or lines.balance >= 0 or terms.balance != -lines.balance
         or minor(lines.price_unit) != 10000 or minor(lines.price_subtotal) != 10000
         or minor(lines.price_total) != 10000 or minor(invoice.amount_total) != 10000
         or minor(invoice.amount_tax) != 0):

@@ -52,7 +52,9 @@ test("deleted paired request receipt fails closed before further native action",
  await assert.rejects(f.service.execute(f.invoiceId),{code:"CREATOR_POSTING_RECEIPT_UNAVAILABLE"});assert.equal(f.control.posts,0);
 });
 for(const [model,field,value] of [
- ["account.move","partner_id",999],["account.move","state","draft"],["account.move","amount_total",99],
+ ["account.move","partner_id",999],["account.move","journal_id",999],["account.move","reversed_entry_id",999],
+ ["account.move","line_ids",[702,703,704]],["account.move","line_ids",[702,702]],
+ ["account.move.line","amount_currency",-99],["account.move.line","balance",-99],["account.move","state","draft"],["account.move","amount_total",99],
  ["account.move.line","product_id",999],["account.move.line","account_id",999],["account.move.line","tax_ids",[1]],
  ["res.partner","x_tngo_creator_account","clerk:user_other"],["res.partner","active",false],
 ])test("current native "+model+" "+field+" substitution rejects replay",async t=>{
@@ -110,4 +112,9 @@ test("failed local confirmation outbox rolls back its audit and recovers native 
  f.databaseControl.skipOutbox=false;
  assert.equal((await f.service.execute(f.invoiceId)).replayed,true);assert.equal(f.control.posts,1);
  assert.equal((await f.mappings.get(f.invoiceId)).nativeInvoiceId,701);
+});
+
+for(const [field,value] of [["account_id",999],["partner_id",999],["move_id",999],["balance",99],["amount_currency",99],["display_type","product"]])test("native receivable leg "+field+" mutation rejects replay",async t=>{
+ const f=await creatorPostingFixture(t);await f.service.execute(f.invoiceId);f.rows["account.move.line"][1][field]=value;
+ await assert.rejects(f.service.execute(f.invoiceId),{code:"CREATOR_POSTING_NATIVE_CHANGED"});assert.equal(f.control.posts,1);
 });

@@ -7,8 +7,8 @@ const ref=(v:unknown)=>positive(v)?v:Array.isArray(v)&&positive(v[0])?v[0]:null;
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const same=(a:unknown,b:unknown)=>creatorPostingCanonical(a)===creatorPostingCanonical(b);
 function fail(code:string,status=503):never{throw new CommerceError(code,status);}
-const MOVE_FIELDS=["id","company_id","website_id","partner_id","currency_id","move_type","state","ref","amount_total","amount_tax","invoice_line_ids","x_tngo_creator_invoice_id","x_tngo_creator_posting_receipt"];
-const LINE_FIELDS=["id","company_id","move_id","partner_id","currency_id","product_id","account_id","quantity","price_unit","price_subtotal","price_total","tax_ids","display_type"];
+const MOVE_FIELDS=["id","company_id","website_id","partner_id","currency_id","move_type","state","ref","journal_id","reversed_entry_id","amount_total","amount_tax","invoice_line_ids","line_ids","x_tngo_creator_invoice_id","x_tngo_creator_posting_receipt"];
+const LINE_FIELDS=["id","company_id","move_id","partner_id","currency_id","product_id","account_id","quantity","price_unit","price_subtotal","price_total","tax_ids","display_type","balance","amount_currency"];
 /** VPS-only credential callback. Exactly one configured native action and bounded
  * scoped reads; no caller-selected model, method, URL, credential or context. */
 export function createCreatorNativePostingTransport(options:{getApiKey:()=>Promise<string>;actionId:number;fetch?:typeof fetch;timeoutMs?:number}){
@@ -66,14 +66,22 @@ export function createCreatorNativePostingTransport(options:{getApiKey:()=>Promi
   const result=validateCreatorNativePostingResult(receipt.result,request);
   if(invoice.id!==result.nativeInvoiceId||ref(invoice.company_id)!==1||ref(invoice.website_id)!==1
    ||ref(invoice.partner_id)!==result.partnerId||ref(invoice.currency_id)!==result.currencyId||invoice.state!=="posted"
-   ||invoice.move_type!=="out_invoice"||invoice.ref!==request.reference||invoice.x_tngo_creator_invoice_id!==request.source.invoiceId
+   ||invoice.move_type!=="out_invoice"||invoice.ref!==request.reference||ref(invoice.journal_id)!==request.config.journalId||invoice.reversed_entry_id!==false||invoice.x_tngo_creator_invoice_id!==request.source.invoiceId
    ||invoice.amount_total!==100||invoice.amount_tax!==0||!Array.isArray(invoice.invoice_line_ids)
-   ||invoice.invoice_line_ids.length!==1||!positive(invoice.invoice_line_ids[0]))fail("CREATOR_POSTING_NATIVE_CHANGED");
+   ||invoice.invoice_line_ids.length!==1||!positive(invoice.invoice_line_ids[0])||!Array.isArray(invoice.line_ids)
+   ||invoice.line_ids.length!==2||invoice.line_ids.some(id=>!positive(id))||new Set(invoice.line_ids).size!==2||!invoice.line_ids.includes(invoice.invoice_line_ids[0]))fail("CREATOR_POSTING_NATIVE_CHANGED");
   const lineId=invoice.invoice_line_ids[0],line=one(await read("account.move.line","read",{ids:[lineId],fields:LINE_FIELDS,context:CONTEXT}),lineId,LINE_FIELDS);
   if(ref(line.company_id)!==1||ref(line.move_id)!==result.nativeInvoiceId||ref(line.partner_id)!==result.partnerId
    ||ref(line.currency_id)!==result.currencyId||ref(line.product_id)!==result.productId||ref(line.account_id)!==request.config.incomeAccountId
    ||line.quantity!==1||line.price_unit!==100||line.price_subtotal!==100||line.price_total!==100
-   ||line.display_type!=="product"||!Array.isArray(line.tax_ids)||line.tax_ids.length!==0)fail("CREATOR_POSTING_NATIVE_CHANGED");
+   ||line.display_type!=="product"||!Array.isArray(line.tax_ids)||line.tax_ids.length!==0
+   ||line.amount_currency!==-100||typeof line.balance!=="number"||!Number.isFinite(line.balance)||line.balance>=0)fail("CREATOR_POSTING_NATIVE_CHANGED");
+  const termId=invoice.line_ids.find(id=>id!==lineId) as number;
+  const termFields=["id","company_id","move_id","partner_id","currency_id","account_id","display_type","balance","amount_currency"];
+  const term=one(await read("account.move.line","read",{ids:[termId],fields:termFields,context:CONTEXT}),termId,termFields);
+  if(ref(term.company_id)!==1||ref(term.move_id)!==result.nativeInvoiceId||ref(term.partner_id)!==result.partnerId
+   ||ref(term.currency_id)!==result.currencyId||ref(term.account_id)!==request.config.receivableAccountId
+   ||term.display_type!=="payment_term"||term.amount_currency!==100||term.balance!==-Number(line.balance))fail("CREATOR_POSTING_NATIVE_CHANGED");
   const partnerFields=["id","company_id","active","x_tngo_creator_account"];
   const partner=one(await read("res.partner","read",{ids:[result.partnerId],fields:partnerFields,context:CONTEXT}),result.partnerId,partnerFields);
   if(ref(partner.company_id)!==1||partner.active!==true||partner.x_tngo_creator_account!==request.source.accountUserId)fail("CREATOR_POSTING_NATIVE_CHANGED");
