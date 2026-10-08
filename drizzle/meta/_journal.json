@@ -449,6 +449,13 @@
       "when": 1791417600013,
       "tag": "0063_instructor_booking_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1791417600014,
+      "tag": "0064_instructor_booking_mappings",
+      "breakpoints": true
     }
   ]
 }
