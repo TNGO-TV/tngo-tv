@@ -313,6 +313,34 @@ class IntegrityTests(Base):
         self.assertEqual(result["forwardingOutcome"],"ambiguous")
         self.assertEqual(result["retainedBytes"],128)
 
+    def test_partial_final_journal_write_requires_explicit_prefix_recovery(self):
+        self.run_capture(forward=io.BytesIO())
+        journal=self.destination/"receipts.jsonl"
+        lines=journal.read_bytes().splitlines(keepends=True)
+        journal.write_bytes(b"".join(lines[:2])+lines[2][:53])
+        with self.assertRaises(capture.CaptureError):
+            self.verify()
+        recovered=capture.verify_capture(self.destination,self.context,allow_uncommitted_tail=True)
+        self.assertEqual(recovered["retainedBytes"],128)
+        self.assertEqual(recovered["forwardAcknowledgedBytes"],0)
+        self.assertTrue(recovered["uncommittedJournalTail"])
+        self.assertEqual(recovered["verificationScope"],"committed_prefix_only")
+        self.assertEqual(recovered["forwardingOutcome"],"ambiguous")
+        self.assertFalse(recovered["sourceEofObserved"])
+        self.assertEqual(recovered["broadcastCoverage"],"unverified")
+        self.assertTrue(recovered["orphanedFiles"])
+
+    def test_recovery_never_ignores_complete_corruption_or_tail_after_footer(self):
+        self.run_capture(forward=io.BytesIO())
+        journal=self.destination/"receipts.jsonl"
+        original=journal.read_bytes()
+        lines=original.splitlines(keepends=True)
+        for malformed in (b"".join(lines[:2])+b"{}\n",original+b"tail",lines[0][:23],
+                          b"".join(lines[:2])+lines[2].replace(b"forward_acknowledged",b"forward_fabricated")):
+            journal.write_bytes(malformed)
+            with self.assertRaises(capture.CaptureError):
+                capture.verify_capture(self.destination,self.context,allow_uncommitted_tail=True)
+
 class PipeTests(Base):
     def test_real_subprocess_stdin_stdout_spool_roundtrip(self):
         data=bytes(range(256))*(3*4096)+b"inert-tail"

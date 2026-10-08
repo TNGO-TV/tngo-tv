@@ -156,7 +156,7 @@ def read_regular(path, limit):
         raise CaptureError("CAPTURE_FILE_UNAVAILABLE") from None
 
 
-def verify_capture(destination, expected_context):
+def verify_capture(destination, expected_context, *, allow_uncommitted_tail=False):
     expected_context = context_checked(expected_context)
     destination = safe_directory(destination)
     segments = destination / "segments"
@@ -171,6 +171,7 @@ def verify_capture(destination, expected_context):
     previous = "0" * 64
     retained = forwarded = sequence = records = 0
     state = "incomplete"
+    uncommitted_tail = False
     segment_limit = byte_limit = 0
     forwarding = False
     awaiting_forward = None
@@ -193,7 +194,14 @@ def verify_capture(destination, expected_context):
             encoded = journal.readline(8193)
             if not encoded:
                 break
-            if len(encoded) > 8192 or not encoded.endswith(b"\n") or state in ("source_eof", "interrupted"):
+            if len(encoded) > 8192 or state in ("source_eof", "interrupted"):
+                raise CaptureError("CAPTURE_RECEIPT_INVALID")
+            if not encoded.endswith(b"\n"):
+                if allow_uncommitted_tail and records > 0 and not journal.read(1):
+                    # Only an unfinished final line may be excluded. Every
+                    # complete entry before it must still verify exactly.
+                    uncommitted_tail = True
+                    break
                 raise CaptureError("CAPTURE_RECEIPT_INVALID")
             try:
                 row = json.loads(encoded)
@@ -266,15 +274,17 @@ def verify_capture(destination, expected_context):
             "forwardAcknowledgedBytes": forwarded, "segments": sequence, "orphanedFiles": orphaned,
             "retainedBytesVerified": True, "sourceEofObserved": state == "source_eof",
             "forwardingOutcome": ("not_requested" if not forwarding else
-                                  "ambiguous" if forwarded != retained else
+                                  "ambiguous" if uncommitted_tail or forwarded != retained else
                                   "no_bytes" if retained == 0 else "local_sink_acknowledged"),
+            "uncommittedJournalTail": uncommitted_tail,
+            "verificationScope": "committed_prefix_only" if state != "source_eof" else "recorded_stream_bytes",
             "broadcastCoverage": "unverified", "providerDeliveryVerified": False,
             "secondCloudCopyVerified": False}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("capture", "verify"))
+    parser.add_argument("action", choices=("capture", "verify", "recover"))
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--context", type=Path, required=True)
     parser.add_argument("--forward-stdout", action="store_true")
@@ -287,7 +297,7 @@ def main():
         if args.action == "capture":
             result = capture_stream(sys.stdin.buffer, args.directory, context, sys.stdout.buffer if args.forward_stdout else None)
         else:
-            result = verify_capture(args.directory, context)
+            result = verify_capture(args.directory, context, allow_uncommitted_tail=args.action == "recover")
         print(json.dumps(result), file=sys.stderr)
     except Exception:
         print("CAPTURE_NOT_CONFIRMED", file=sys.stderr)
