@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-08T23:52:06.844914+00:00",
+  "status": "copy_dependent_actions_paused",
+  "basis": "Latest parent instruction supersedes earlier copy readiness",
+  "parentReportedObservation": {
+    "copyUnavailableDuringPreview": true,
+    "copyAbsentFromManager": true,
+    "bookingSubmitted": false,
+    "subscriptionChecksStarted": false,
+    "cause": "unknown; not inferred"
+  },
+  "templatesLane": {
+    "actualCopyRequests": 0,
+    "browserCalls": 0,
+    "fixtureOrActionWrites": 0,
+    "bookingSubmissions": 0,
+    "sourceCommit": "86c058fd0cea031d8cb0aad4f3e8e838f0f388a2",
+    "focusedSyntheticTests": {
+      "pass": 32,
+      "fail": 0
+    },
+    "exactFileLint": "pass",
+    "laneTypecheck": "only inherited missing creator-posting-bridge TS2307",
+    "canonicalValidation": "Command reported integration and full verification running; result not yet received"
+  },
+  "priorEvidencePreserved": true,
+  "uiScenarioStatus": "plan only; no native acceptance proven",
+  "replacementDatabaseOrRestorationAuthorized": false,
+  "productionSubstitutionAuthorized": false,
+  "parentOwnsReadOnlyAccountAudit": true,
+  "technicalAcceptedCount": 8,
+  "technicalTaskCount": 15,
+  "task5Closed": false,
+  "independentIsolatedSourceWorkPermitted": true
+}
