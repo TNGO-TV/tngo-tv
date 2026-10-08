@@ -9,6 +9,8 @@ type Row={id:string;account_user_id:string;instructor_channel_id:string;request_
  request_sha256:string;request_json:string;status:"prepared"|"executing"|"outcome_unknown"|"confirmed"|"rejected";claim_token:string|null;
  outcome_json:string|null;error_code:string|null;version:number;created_at:string;updated_at:string};
 export type NativeBookingExecutor={
+ /** Public composition enables only explicitly installed fixed native actions. */
+ supportedKinds?:readonly ("reserve"|"cancel")[];
  /** A lookup must verify the exact stored native request/receipt; null is not proof of failed execution. */
  lookup(request:BookingOperationRequest,requestSha256:string):Promise<NativeBookingOperationReceipt|null>;
  /** Only a configured fixed native action with atomic exact-operation replay may implement this. */

@@ -23,7 +23,7 @@ export async function instructorBookingRequestFixture(t){
   return controls.availabilityMode==="none"?{}:{slots:[{weeks:[[{slots:[{url_parameters:"date_time="+encodeURIComponent(event.start)+"&duration=1",available_staff_users:[{id:21}]}]}]]}]};
  }});
  const receipts=new Map();
- const executor={lookup:async request=>structuredClone(receipts.get(request.operationKey)??null),
+ const executor={supportedKinds:["reserve","cancel"],lookup:async request=>structuredClone(receipts.get(request.operationKey)??null),
   execute:async(request,sha)=>{controls.nativeCalls++;if(request.kind==="cancel")f.status("cancelled");
    const receipt={schemaVersion:1,operationKey:request.operationKey,requestSha256:sha,kind:request.kind,nativeEventId:51,status:request.kind==="cancel"?"cancelled":"booked",mode:"test"};
    receipts.set(request.operationKey,receipt);if(controls.loseAck)throw Error("synthetic lost reply");return receipt;}};
