@@ -31,3 +31,15 @@ The booking bridge is being implemented as a dedicated capability using the exis
 The current Online 20 tenant does not expose the custom Python delivery method or fields. The fresh native capability receipt is preserved under NEXT15-MERCHANDISE-20261008/online20-capability. The isolated Odoo 19 addon proof remains valid component evidence and is excluded from the current tenant deployment claim. An Online-compatible data/server-action contract is being investigated without installing or running live actions; no hosting migration is assumed.
 
 Legacy R2 custody recovery is integrated and verified. Independent broadcast capture remains unfinished, as do the documented selected-provider/regional checks. Academy homepage/category redesign remains held. All existing lanes continue.
+
+## Restore-verified VPS checkpoint
+
+Committed source5b45a40 (verified applicationbda1095):1,780files match their Git blobs after bundle verification, bare restore/fsck and archive extraction. Receipt: /home/ammosync/.tngo-odoo/backups/next15-booking-online20-20261008T121724Z/CHECKPOINT-RECEIPT.json
+SHA-256: 1350d002a77eadb961b302c2f8a482b342c108e795f679c802ba013d471b8745
+
+Root,Merchandise andCommerce unfinished working overlays were stable and are recorded separately. Media committed during capture: the initial overlay is explicitly unstable, never described as verified. Its immutable9d1e3d1 supplement restores all1,726files: /home/ammosync/.tngo-odoo/backups/next15-booking-online20-20261008T121724Z/media-capture-frozen-supplement/SUPPLEMENT-RECEIPT.json
+SHA-256: 3e52d9a9a768efde32579dc8b7a89df9ce63a0b12d6d2c483a8f58ede1d555bb
+
+VPS-only source/evidence; excludes live databases/customer media/secrets/provider state. Earlier receipts unchanged. Media primitive is not whole Task14 acceptance. No deployment.
+
+Following this backup,d2654e7 integrates the capture primitive; its four canonical groups/twenty Python tests pass. Combined verification awaits the in-progress booking bridge composition.

@@ -16,7 +16,7 @@
       "0059": "Merchandise shipping (Templates)",
       "0060": "Advertising review-bound native accounting (Commerce)",
       "0061": "Native paid booking accounting (Commerce)",
-      "0062": "Media original retention if required (reserved, not implemented)"
+      "0062": "Media broadcast capture sessions and immutable segment receipts (assigned; not yet integrated)"
     },
     "journal": "Command integrates in sequence; no lane applies production migrations"
   },
@@ -901,6 +901,42 @@
       "failed": 0,
       "migrations": 62,
       "report": "docs/testing/evidence/BOOKING-COMBINED-20261008/README.md"
+    },
+    "latestSourceBackup": {
+      "recordedAt": "2026-10-08T12:21:27.362582+00:00",
+      "sourceRevision": "5b45a40f028e20e1922c652f97ce7856f9f8a9ba",
+      "verifiedCodeRevision": "bda10951ef03888f97ca155a1956394c4d491b23",
+      "tests": {
+        "total": 1903,
+        "passed": 1893,
+        "skipped": 10,
+        "failed": 0
+      },
+      "migrations": 62,
+      "accepted": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        11
+      ],
+      "receipt": "/home/ammosync/.tngo-odoo/backups/next15-booking-online20-20261008T121724Z/CHECKPOINT-RECEIPT.json",
+      "sha256": "1350d002a77eadb961b302c2f8a482b342c108e795f679c802ba013d471b8745",
+      "trackedFilesRestored": 1780,
+      "unfinishedCaptures": {
+        "root": "stable separate overlay; booking route/binding not part of verified source",
+        "merchandise": "stable separate overlay",
+        "commerce": "stable separate overlay",
+        "media": "initial overlay unstable during commit; retained and explicitly labeled, supplemented by immutable9d1e3d1 restored below"
+      },
+      "mediaSupplement": {
+        "source": "9d1e3d1459f1b69c85ef44d0e5816647dc961851",
+        "trackedFilesRestored": 1726,
+        "receipt": "/home/ammosync/.tngo-odoo/backups/next15-booking-online20-20261008T121724Z/media-capture-frozen-supplement/SUPPLEMENT-RECEIPT.json",
+        "sha256": "3e52d9a9a768efde32579dc8b7a89df9ce63a0b12d6d2c483a8f58ede1d555bb"
+      },
+      "limits": "VPS-only source/evidence; excludes live databases/customer media/secrets/provider state. Earlier receipts unchanged. Media primitive is not whole Task14 acceptance. No deployment."
     }
   },
   "productPolicyCorrections": {
