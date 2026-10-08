@@ -1,0 +1,15 @@
+{
+  "lib/domain/booking-payment-bridge.ts": "5eab7df6e759bdd1d18e45d474fef52ec49ae5414599a03e94ac0617243d6532",
+  "lib/server/booking-payment-bridge.ts": "b7ced642ed5cb32b64c41cf7328324c36a4fef79ed1dc598fdbf92056e6f3e3e",
+  "lib/server/booking-payment-proof.ts": "ea7034e5134942c5a7f09a9b4b4adf1b2db3590d80a2952cf917d73cc1883eef",
+  "lib/server/booking-payment-bridge-client.ts": "95532e2fa917887ecd322da63edefeef6e4dc9d6663aab1382fa2b7b988d8b7e",
+  "lib/server/booking-payment-vps-bridge.ts": "d74e70389938496236df3424388466cae754d887eb2117ee79da6e8d678754b7",
+  "lib/server/instructor-booking-payments.ts": "4617e8d9155006464ef0566c400570c17630a330631c605d6d238ea93cf13ccc",
+  "integrations/odoo-candidate/bridge-service/booking-mappings.js": "b292458ec011f21c8dd401dc4a2c745f5486c13126017da8335fd47735538bd1",
+  "integrations/odoo-candidate/bridge-service/booking-payments-cli.ts": "58adcc4f8182aa793520aa5849270905c8f4503d7a5eee4396aa171f25fba850",
+  "integrations/odoo-candidate/bridge-service/private-tokens.js": "6679427d1b8d2b264485c6f90e7ff176ea2b82e03c8c94e1d502be693071459d",
+  "integrations/odoo-candidate/bridge-service/private-tokens.test.js": "ee46c0e49ef323f291beb24f8f241b20f598745e8d12392577e435098f5f95eb",
+  "scripts/build-booking-payment-bridge.mjs": "05734dfbf0cc9ca953bd3759215615a5b170c1662bafe2c6abe985db5ffe3115",
+  "tests/booking-payment-bridge.integration.test.mjs": "3dbae8ae4f96277dc796f06430b2c1a220c33c9cbb4c4717c5b9601e819e4859",
+  "tests/booking-payment-private-storage.test.mjs": "2b35f1f321d38bc8d2f3f48a777f16e19999ebaddfaa63985dfe7cd37b5dff5c"
+}

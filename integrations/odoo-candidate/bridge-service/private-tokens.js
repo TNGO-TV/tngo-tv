@@ -4,7 +4,7 @@ import path from 'node:path';
 import { userInfo } from 'node:os';
 import { fail, guarded } from './errors.js';
 
-const FILES = Object.freeze({ catalog: 'catalog-token', enquiries: 'enquiries-token' });
+const FILES = Object.freeze({ catalog: 'catalog-token', enquiries: 'enquiries-token', commerce: 'commerce-token' });
 export function defaultTokenDirectory() { return path.join(userInfo().homedir, '.tngo-odoo', 'bridge'); }
 function privateFile(stat, uid) {
   if (!stat.isFile() || stat.isSymbolicLink() || stat.uid !== uid || stat.nlink !== 1 || (stat.mode & 0o7777) !== 0o600) fail('UNSAFE_STORAGE');
