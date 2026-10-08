@@ -14,12 +14,14 @@ const additions = [
   '0044_newsletter_preferences', '0045_channel_artwork_revisions',
   '0046_creator_submissions', '0047_academy_lesson_notes',
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
+  '0050_media_original_receipts', '0051_brand_capabilities',
 ];
 const newTables = [
   'newsletterPreferences', 'newsletterPreferenceReceipts',
   'channelArtworkApprovedVersions', 'channelArtworkRevocations',
   'creatorSubmissions', 'creatorSubmissionRevisions', 'creatorSubmissionEvents',
   'academyLessonNotes', 'academyLessonResume', 'academyOdooLinks',
+  'mediaOriginalUploads', 'mediaOriginalParts', 'mediaOriginalReceipts', 'mediaOriginalDeliveries', 'brandCapabilities',
 ];
 const canonical = value => value.toLowerCase().replace(/["`]/g, '')
   .replace(/\b[a-z_][a-z_0-9]*\.(?=[a-z_])/g, '').replace(/\s+/g, '');
@@ -232,7 +234,8 @@ export async function rehearseCombinedBetaMigrations() {
     assert.deepEqual(rowSnapshot(upgrade, existingTables), before, 'Every existing table and row must be preserved by upgrade');
     assert.deepEqual(definitions(upgrade), definitions(fresh), 'Fresh and populated upgrade definitions must match');
     for (const name of ['newsletter_preferences', 'newsletter_preference_receipts', 'creator_submissions', 'creator_submission_revisions',
-      'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations']) {
+      'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations',
+      'media_original_uploads', 'media_original_parts', 'media_original_receipts', 'media_original_deliveries', 'brand_capabilities']) {
       assert.equal(upgrade.prepare(`SELECT count(*) AS n FROM ${name}`).get().n, 0, `${name}: migration must not fabricate subscriptions, attachments, notes or review receipts`);
     }
     assert.equal(upgrade.prepare("SELECT count(*) AS n FROM tngo_enquiry_routing WHERE enquiry_id='migration_manufacturer_enquiry'").get().n, 0,
