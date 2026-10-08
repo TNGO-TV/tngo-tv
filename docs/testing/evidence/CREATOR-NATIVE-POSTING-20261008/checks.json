@@ -1,0 +1,33 @@
+{
+  "implementationSha256": {
+    "integrations/odoo/online/tngo_creator_billing_online/README.md": "8b71f33343b1b2c0cc51e9ee784ce0f44dc779be6b692d1447a4780162dd49ae",
+    "integrations/odoo/online/tngo_creator_billing_online/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "integrations/odoo/online/tngo_creator_billing_online/__manifest__.py": "da738088d246b91aa282a53a29bb1415fddc9fb6913a2d46cf4e722f1a07e4d3",
+    "integrations/odoo/online/tngo_creator_billing_online/actions/post_invoice.xml": "b655b10b65903d095d135c6ea0f11702f0e8bc5dff87bc1ed1253e21b2561f28",
+    "integrations/odoo/online/tngo_creator_billing_online/models/billing_fields.xml": "41757604bcdb9e2ed8397212b7d47b9f7490df081ae1ce16483e31eda610dc33",
+    "lib/server/creator-native-posting-transport.ts": "3890aa17220196f857073481cb9db7de33b06b843d850371bd2b803f0adf91c8",
+    "lib/server/creator-native-posting.ts": "43790f2ba8277fc77f65e63f0a0aafcfe20b445b2fe0b67fc1a6726eabcf66ed",
+    "scripts/acceptance/odoo-online-creator-concurrency.py": "6688fed44b25bbf76d042d5377cf15b079ae0432f3e005f683ddcc4e3a5b3e92",
+    "scripts/acceptance/odoo-online-creator-fixture.py": "e23bf153a75eb1c08789f95e00ae9149be84e9fb969e017a62839a632a6185cd",
+    "scripts/acceptance/odoo-online-creator-http-fixture.py": "9f18efee1f32bcca2441af0c362a71cf9a510329014fa6ad1e963c1595ad6576",
+    "scripts/acceptance/odoo-online-creator-http.py": "b78f4054545297eea734bdc6f92878a494806f4ab12dfe131c4025787ab5318b",
+    "scripts/acceptance/odoo-online-creator-json2.mjs": "4ec680727b84d61873d40a2fc399be3339c2c201dd52d42aff77977f001edb55",
+    "scripts/acceptance/odoo-online-creator-native.py": "9ffd59e26a439d0eea1fdae98bbe6c4702b2b027bdd44f8ffc51c55eac70ba41",
+    "scripts/acceptance/odoo-online-creator-stale-snapshot-after.py": "a5602ddbada5602af4eec9afba1c0c678d4b96d1bce205466151f0b1129470a2",
+    "scripts/acceptance/odoo-online-creator-stale-snapshot-before.py": "398683d57ae840f833dfea41bcf1f77cfd35ac42453a28d591159a83fe2dc4f6",
+    "tests/creator-native-posting.test.mjs": "9a511ba21c5e84404d8559d282cf31135c87a96d03fd55e0652a9ac0fa07aa0e",
+    "tests/support/creator-native-posting-fixture.mjs": "6530a07d5fdd9b121f461d3c6520120d5bf9285d9ae02ca57c68ce15c08c2caa"
+  },
+  "actualActionCodeSha256": "3073c20dd4373fb4961ee3dd7d3e8a031d7088e53202ed6cda5010783f432d25",
+  "focusedTests": {
+    "passed": 96,
+    "failed": 0
+  },
+  "nativeCases": 34,
+  "json2Checks": 8,
+  "nativeConcurrency": "passed overlapping lock and stale snapshot fresh retry",
+  "typecheck": "passed",
+  "lint": "passed",
+  "build": "passed",
+  "liveChanges": false
+}
