@@ -4654,3 +4654,22 @@ export const instructorBookingMappings = sqliteTable("instructor_booking_mapping
   check("instructor_booking_mapping_review", sql.raw("length(reviewed_by)>3 AND length(review_reason) BETWEEN 8 AND 400")),
   check("instructor_booking_mapping_dates", sql.raw("julianday(created_at) IS NOT NULL AND julianday(updated_at) IS NOT NULL AND updated_at>=created_at")),
 ]);
+
+export const broadcastCaptureControlAttempts = sqliteTable("broadcast_capture_control_attempts", {
+  sessionId: text("session_id").primaryKey().notNull().references(() => broadcastCaptureSessions.id, {onDelete:"restrict"}),
+  eventId: text("event_id").notNull().references(() => broadcastEvents.id, {onDelete:"restrict"}),
+  startClaimId: text("start_claim_id").notNull().references(() => broadcastOperationClaims.id, {onDelete:"restrict"}),
+  eventVersion: integer("event_version").notNull(),
+  receiptIndex: integer("receipt_index").notNull(),
+  receiptSha256: text("receipt_sha256").notNull(),
+  initiatedBy: text("initiated_by").notNull(),
+  status: text("status").notNull().default("pending"),
+  createdAt: text("created_at").notNull(),
+  completedAt: text("completed_at"),
+}, () => [
+  check("broadcast_capture_control_event_version", sql.raw("event_version>0")),
+  check("broadcast_capture_control_receipt_index", sql.raw("receipt_index>0")),
+  check("broadcast_capture_control_receipt_sha256", sql.raw("length(receipt_sha256)=64")),
+  check("broadcast_capture_control_status", sql.raw("status IN ('pending','completed','uncertain')")),
+  check("broadcast_capture_control_completion", sql.raw("(status='pending' AND completed_at IS NULL) OR (status<>'pending' AND completed_at IS NOT NULL)")),
+]);
