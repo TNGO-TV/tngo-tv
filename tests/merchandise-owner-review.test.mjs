@@ -47,3 +47,33 @@ test('completed provider outcomes and observation leases remain visible only wit
  assert.ok(api.creditResponse({...done,pending:true,accounting:{...done.accounting,held:true}}));
  assert.ok(api.creditResponse({...done,accounting:{...done.accounting,held:true}}));
 });
+
+const pendingRefund=()=>({operationId:'merch_refund_'+'b'.repeat(64),orderId:'merch_'+'c'.repeat(64),version:5,phase:'native_claimed',pending:true,retryAvailable:true,providerStatus:null,mode:'test'});
+test('retry availability is optional boolean, requires pending, and cannot authorize completed credit recovery',()=>{
+ const refund=pendingRefund();const missing={...refund};delete missing.retryAvailable;
+ assert.ok(api.refundResponse(missing));assert.ok(api.refundResponse({...refund,retryAvailable:false}));assert.ok(api.refundResponse(refund));
+ for(const value of [null,1,'true',{}])assert.equal(api.refundResponse({...refund,retryAvailable:value}),null);
+ assert.equal(api.refundResponse({...refund,pending:false}),null);
+ const done=completed();assert.ok(api.creditResponse({...done,retryAvailable:false}));
+ assert.equal(api.creditResponse({...done,pending:true,retryAvailable:true,accounting:{...done.accounting,held:true}}),null);
+ const credit={...done};delete credit.accounting;credit.phase='review_approved';credit.pending=true;credit.retryAvailable=true;
+ assert.ok(api.creditResponse(credit));assert.equal(api.creditResponse({...credit,pending:false}),null);
+ for(const value of [null,1,'true',{}])assert.equal(api.creditResponse({...credit,retryAvailable:value}),null);
+});
+test('recovery grants require saved GET and exactly supported unresolved phases without bypassing draft approval',()=>{
+ for(const phase of ['reviewed','native_claimed','provider_observed']){
+  const r={...pendingRefund(),phase};assert.deepEqual(api.recoveryGrantFor('refund','get',r),{type:'refund',id:r.operationId,version:r.version});
+ }
+ const r=pendingRefund();
+ for(const action of ['begin','advance','finalize','preview'])assert.equal(api.recoveryGrantFor('refund',action,r),null);
+ for(const patch of [{phase:'accounting_verified'},{pending:false},{retryAvailable:false},{retryAvailable:undefined}])assert.equal(api.recoveryGrantFor('refund','get',{...r,...patch}),null);
+ const c=completed();delete c.accounting;c.pending=true;c.retryAvailable=true;
+ for(const phase of ['request_retained','review_approved'])assert.ok(api.recoveryGrantFor('credit','get',{...c,phase}));
+ for(const phase of ['draft_claimed','applied','accounting_verified'])assert.equal(api.recoveryGrantFor('credit','get',{...c,phase}),null);
+ assert.equal(api.recoveryGrantFor('credit','get',r),null);assert.equal(api.recoveryGrantFor('refund','get',c),null);
+});
+test('recovery dispatch stays bound to the current saved type, ID and version and refuses consumed grants',()=>{
+ const r=pendingRefund(),g=api.recoveryGrantFor('refund','get',r);
+ assert.equal(api.matchesRecoveryGrant(g,'refund',r,r.operationId,r.version),true);
+ for(const args of [[null,'refund',r,r.operationId,r.version],[g,'credit',r,r.operationId,r.version],[g,'refund',r,'merch_refund_'+'e'.repeat(64),r.version],[g,'refund',r,r.operationId,r.version+1],[g,'refund',{...r,version:r.version+1},r.operationId,r.version],[g,'refund',{...r,retryAvailable:false},r.operationId,r.version]])assert.equal(api.matchesRecoveryGrant(...args),false);
+});

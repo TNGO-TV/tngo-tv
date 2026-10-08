@@ -1,6 +1,6 @@
-export type Refund = { operationId: string; orderId: string; version: number; phase: "reviewed" | "native_claimed" | "provider_observed" | "accounting_verified"; providerStatus: string | null; pending: boolean; mode: "test" };
+export type Refund = { operationId: string; orderId: string; version: number; phase: "reviewed" | "native_claimed" | "provider_observed" | "accounting_verified"; providerStatus: string | null; pending: boolean; retryAvailable?: boolean; mode: "test" };
 export type Accounting = { accountingVerified: true; orderVersion: number; status: "refunded" | "partially_refunded"; refundedMinor: number; currency: "USD"; held: boolean; mode: "test" };
-export type Credit = { creditOperationId: string; refundOperationId: string; orderId: string; version: number; phase: "request_retained" | "draft_claimed" | "review_approved" | "applied" | "accounting_verified"; accounting?: Accounting; providerStatus: string; pending: boolean; requiresDraftReview: boolean; mode: "test"; draftReview?: { snapshotSha256: string; snapshot: Snapshot } };
+export type Credit = { creditOperationId: string; refundOperationId: string; orderId: string; version: number; phase: "request_retained" | "draft_claimed" | "review_approved" | "applied" | "accounting_verified"; accounting?: Accounting; providerStatus: string; pending: boolean; retryAvailable?: boolean; requiresDraftReview: boolean; mode: "test"; draftReview?: { snapshotSha256: string; snapshot: Snapshot } };
 export type InvoiceLine = { lineKey: string; description: string; quantity: number; unitPriceMinor: number; discountPercent: number; subtotalMinor: number; taxMinor: number; totalMinor: number };
 export type Preview = { refundOperationId: string; refundVersion: number; preview: { sourceFingerprint: string; currency: "USD"; refundAmountMinor: number; invoice: { number: string; date: string; totalMinor: number }; lines: InvoiceLine[]; requiresAllocationReview: true; requiresDraftReview: true } };
 export type SnapshotLine = [number, number | null, number, string, number, number, number, number[], number[], number, number];
@@ -22,6 +22,7 @@ export const money = (v: number) => new Intl.NumberFormat("en-US", {style:"curre
 export function amount(value: string) { if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(value)) return null; const [whole, fraction = ""] = value.split("."); const n = Number(whole) * 100 + Number(fraction.padEnd(2,"0")); return minor(n) ? n : null; }
 export function refundResponse(value: unknown): Refund | null {
  if (!object(value) || typeof value.operationId !== "string" || !appId(value.operationId,"refund") || typeof value.orderId !== "string" || !appId(value.orderId,"order") || !positive(value.version) || !["reviewed","native_claimed","provider_observed","accounting_verified"].includes(String(value.phase)) || !(value.providerStatus === null || ["pending","requires_action","succeeded","failed","canceled"].includes(String(value.providerStatus))) || typeof value.pending !== "boolean" || value.mode !== "test") return null;
+ if (value.retryAvailable !== undefined && typeof value.retryAvailable !== "boolean" || value.retryAvailable === true && !value.pending) return null;
  return value as Refund;
 }
 /** Presentation validation follows the native credit snapshot tuple. Native IDs
@@ -42,6 +43,7 @@ export function creditResponse(value: unknown, previous?: Credit | null): Credit
  } else if (value.accounting !== undefined) return null;
  if (value.phase === "request_retained" && value.draftReview !== undefined) return null;
  if (value.phase !== "request_retained" && (!object(value.draftReview) || !hash(value.draftReview.snapshotSha256) || !snapshotResponse(value.draftReview.snapshot))) return null;
+ if (value.retryAvailable !== undefined && typeof value.retryAvailable !== "boolean" || value.retryAvailable === true && (!value.pending || value.phase === "accounting_verified")) return null;
  return value as Credit;
 }
 export function previewResponse(value: unknown): Preview | null {
@@ -58,4 +60,17 @@ export async function recoveryId(kind: "refund" | "credit", identity: string, re
  const value = kind === "refund" ? ["tngo-merchandise-refund-v1","org_tngo",identity,requestId] : ["tngo-merchandise-credit-v1","org_tngo",identity];
  const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value)));
  return "merch_" + kind + "_" + Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
+}
+
+export type RecoveryGrant = { type: "refund" | "credit"; id: string; version: number };
+/** Only a validated saved GET can authorize an explicit interrupted-step recovery. */
+export function recoveryGrantFor(type: "refund" | "credit", action: string, operation: Refund | Credit | null): RecoveryGrant | null {
+ if (action !== "get" || !operation?.pending || operation.retryAvailable !== true) return null;
+ if (type === "refund" && "operationId" in operation && ["reviewed","native_claimed","provider_observed"].includes(operation.phase)) return {type,id:operation.operationId,version:operation.version};
+ if (type === "credit" && "creditOperationId" in operation && ["request_retained","review_approved"].includes(operation.phase)) return {type,id:operation.creditOperationId,version:operation.version};
+ return null;
+}
+export function matchesRecoveryGrant(grant: RecoveryGrant | null, type: "refund" | "credit", operation: Refund | Credit | null, id: unknown, version: unknown): boolean {
+ const current = recoveryGrantFor(type,"get",operation);
+ return Boolean(grant && current && grant.type === type && grant.id === current.id && grant.version === current.version && id === grant.id && version === grant.version);
 }

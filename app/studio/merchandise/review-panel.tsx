@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../../account/account-panel";
 import { DraftReview } from "./draft-review";
-import { accountId, amount, appId, creditResponse, money, previewResponse, recoveryId, refundResponse, validDate, type Credit, type Preview, type Refund } from "./review-contract";
+import { accountId, amount, appId, creditResponse, money, previewResponse, recoveryId, recoveryGrantFor, matchesRecoveryGrant, refundResponse, validDate, type Credit, type Preview, type Refund, type RecoveryGrant } from "./review-contract";
 import "./merchandise.css";
 
 type Target = "order" | "refund" | "credit";
@@ -42,17 +42,25 @@ function ReviewWorkspace({account,kind,target}: {account:string;kind:Target;targ
  const [busy,setBusy] = useState(false), [hold,setHold] = useState(false), [error,setError] = useState(""), [notice,setNotice] = useState(""), [requestId,setRequestId] = useState("");
  const [observationNeedsStatus,setObservationNeedsStatus] = useState(true);
  const observationVersion = useRef<number|null>(null);
+ const [recovery,setRecovery] = useState<RecoveryGrant|null>(null);
+ const recoveryReady = useRef<RecoveryGrant|null>(null);
  const active = useRef<Active|null>(null), mounted = useRef(true);
  useEffect(()=>{ mounted.current = true; return ()=>{mounted.current = false;const op=active.current;active.current=null;if(op){clearTimeout(op.timer);op.controller.abort();}}; },[]);
  const blocked = busy || hold || Boolean(refund?.pending || credit?.pending);
- async function perform(type:"refund"|"credit", action:string, input:Record<string,unknown>) {
-  const observing = type === "refund" && action === "advance" && refund?.phase === "accounting_verified";
-  if(active.current || !mounted.current || action !== "get" && (observing ? observationVersion.current !== refund.version || input.operationId !== refund.operationId || input.expectedVersion !== refund.version : blocked))return;
+ async function perform(type:"refund"|"credit", action:string, input:Record<string,unknown>, intent:"step"|"recover"|"observe"="step") {
+  if(active.current || !mounted.current)return;
+  if(action !== "get") {
+   if(intent === "observe") {
+    if(type !== "refund" || action !== "advance" || !refund || !(refund.phase === "accounting_verified" || refund.phase === "provider_observed" && !refund.pending) || observationVersion.current !== refund.version || input.operationId !== refund.operationId || input.expectedVersion !== refund.version)return;
+   } else if(intent === "recover") {
+    if(action !== "advance" || !matchesRecoveryGrant(recoveryReady.current,type,type === "refund" ? refund : credit,type === "refund" ? input.operationId : input.creditOperationId,input.expectedVersion))return;
+   } else if(blocked)return;
+  }
   const controller = new AbortController();
   const op:Active = {controller,timer:setTimeout(()=>{
    if(active.current !== op)return;active.current=null;controller.abort();setBusy(false);setHold(true);setPreview(null);setDraftReviewed(false);setAllocationReviewed(false);setError("The result is unconfirmed. Check saved status before taking another action.");
   },20000)};
-  active.current=op;observationVersion.current=null;setObservationNeedsStatus(true);setBusy(true);setError("");setNotice("");setDraftReviewed(false);
+  active.current=op;recoveryReady.current=null;setRecovery(null);observationVersion.current=null;setObservationNeedsStatus(true);setBusy(true);setError("");setNotice("");setDraftReviewed(false);
   const current=()=>mounted.current && active.current===op && !controller.signal.aborted;
   try {
    let expectedId = type === "refund" ? String(input.operationId ?? "") : String(input.creditOperationId ?? "");
@@ -79,8 +87,10 @@ function ReviewWorkspace({account,kind,target}: {account:string;kind:Target;targ
     const data=refundResponse(value);
     if(!data || data.operationId!==expectedId || kind==="order" && data.orderId!==target || refund && (data.orderId!==refund.orderId || data.version<refund.version))throw Error("The saved refund identity could not be verified. Check saved status again.");
     setRefund(data);setRefundId(data.operationId);setCredit(null);setPreview(null);setAllocationReviewed(false);setHold(data.pending);
-    observationVersion.current=data.phase === "accounting_verified" ? data.version : null;setObservationNeedsStatus(data.phase !== "accounting_verified");
-    setNotice(data.pending ? data.phase === "accounting_verified" ? "The last provider check is unresolved. You can check saved status or explicitly check the current provider outcome." : "An operation is in progress or its outcome is uncertain. Only saved-status checks are available." : phaseLabels[data.phase]);
+    const canObserve=data.phase === "accounting_verified" || data.phase === "provider_observed" && !data.pending;
+    observationVersion.current=canObserve ? data.version : null;setObservationNeedsStatus(!canObserve);
+    const grant=recoveryGrantFor(type,action,data);recoveryReady.current=grant;setRecovery(grant);
+    setNotice(data.pending ? grant ? "The saved step was interrupted. You may explicitly recover it using the saved operation." : data.phase === "accounting_verified" ? "The last provider check is unresolved. You can check saved status or explicitly check the current provider outcome." : "An operation is in progress or its outcome is uncertain. Only saved-status checks are available." : phaseLabels[data.phase]);
    }else{
     const data=creditResponse(value,credit);
     if(!data || data.creditOperationId!==expectedId || refund && (data.refundOperationId!==refund.operationId || data.orderId!==refund.orderId) || credit && (data.refundOperationId!==credit.refundOperationId || data.orderId!==credit.orderId || data.version<credit.version))throw Error("The saved credit identity could not be verified. Check saved status again.");
@@ -91,7 +101,8 @@ function ReviewWorkspace({account,kind,target}: {account:string;kind:Target;targ
     }
     setCredit(data);setCreditId(data.creditOperationId);setDraftReason("");setHold(data.pending || Boolean(data.accounting?.held));
     if(data.phase === "accounting_verified")setRefund(null);
-    setNotice(data.pending ? "An operation is in progress or its outcome is uncertain. Only saved-status checks are available." : data.accounting?.held ? "Accounting was verified, but the current provider or settlement status needs attention. Check saved status before continuing." : phaseLabels[data.phase]);
+    const grant=recoveryGrantFor(type,action,data);recoveryReady.current=grant;setRecovery(grant);
+    setNotice(data.pending ? grant ? "The saved step was interrupted. You may explicitly recover it using the saved operation." : "An operation is in progress or its outcome is uncertain. Only saved-status checks are available." : data.accounting?.held ? "Accounting was verified, but the current provider or settlement status needs attention. Check saved status before continuing." : phaseLabels[data.phase]);
    }
   }catch(reason){if(current()){setError(reason instanceof Error ? reason.message : "This review is unavailable.");setHold(true);setPreview(null);setAllocationReviewed(false);setDraftReviewed(false);}}
   finally{clearTimeout(op.timer);if(active.current===op){active.current=null;setBusy(false);}}
@@ -103,7 +114,7 @@ function ReviewWorkspace({account,kind,target}: {account:string;kind:Target;targ
  function editLine(key:string,patch:Partial<Selection>){setLines(old=>({...old,[key]:{...(old[key] ?? {included:false,quantity:"",unitPrice:""}),...patch}}));setAllocationReviewed(false);}
  return <div aria-busy={busy}>
   {busy && <p role="status">Checking the current operation…</p>}{error && <p className="merchNotice" role="alert">{error}</p>}{notice && <p className="merchNotice" role="status">{notice}</p>}
-  {hold && <p>Payment and accounting actions are on hold. A saved-status check does not retry a payment or apply accounting.</p>}
+  {hold && <p>Next steps are on hold. Use saved status or an explicitly available recovery control. A saved-status check does not retry a payment or apply accounting.</p>}
   <div className="merchActions">{refundId && <button type="button" className="merchSecondary" disabled={busy} onClick={()=>void perform("refund","get",{operationId:refundId})}>Check saved refund status</button>}{creditId && <button type="button" className="merchSecondary" disabled={busy} onClick={()=>void perform("credit","get",{creditOperationId:creditId})}>Check saved credit status</button>}</div>
   {requestId && <p className="merchReference">Review request: {requestId}</p>}{refundId && <p className="merchReference">Refund operation: {refundId}</p>}{creditId && <p className="merchReference">Credit operation: {creditId}</p>}
   {kind === "order" && !refund && <section className="merchCard"><h2>Review refund amount</h2><div className="merchFields">
@@ -113,7 +124,9 @@ function ReviewWorkspace({account,kind,target}: {account:string;kind:Target;targ
   </div><label className="merchCheck"><input type="checkbox" checked={refundReviewed} disabled={blocked || Boolean(refundId)} onChange={e=>setRefundReviewed(e.target.checked)}/>I reviewed this order, version and test refund amount.</label>
   <button type="button" disabled={blocked || Boolean(refundId) || !refundReviewed || !/^\d+$/.test(version) || !Number.isSafeInteger(Number(version)) || Number(version)<1 || !amount(refundAmount) || !reasonValid(refundReason)} onClick={()=>void perform("refund","begin",{orderId:target,expectedOrderVersion:Number(version),amountMinor:amount(refundAmount),reason:refundReason.trim()})}>Save refund review</button></section>}
   {refund && <section className="merchCard"><h2>{phaseLabels[refund.phase]}</h2><dl className="merchFacts"><div><dt>Order</dt><dd>{refund.orderId}</dd></div><div><dt>Saved version</dt><dd>{refund.version}</dd></div><div><dt>Provider outcome</dt><dd>{refund.providerStatus?.replaceAll("_"," ") ?? "Not requested"}</dd></div></dl>
-   {refund.phase === "accounting_verified" && <><p>Check the provider's current outcome for this saved refund. This does not issue another refund or apply accounting.</p><button disabled={busy || observationNeedsStatus} onClick={()=>void perform("refund","advance",{operationId:refund.operationId,expectedVersion:refund.version})}>Check current provider outcome</button>{observationNeedsStatus && !busy && <p>Check saved refund status before attempting another provider-outcome check.</p>}</>}
+   {refund.phase === "accounting_verified" && <><p>Check the provider's current outcome for this saved refund. This does not issue another refund or apply accounting.</p><button disabled={busy || observationNeedsStatus} onClick={()=>void perform("refund","advance",{operationId:refund.operationId,expectedVersion:refund.version},"observe")}>Check current provider outcome</button>{observationNeedsStatus && !busy && <p>Check saved refund status before attempting another provider-outcome check.</p>}</>}
+   {refund.phase === "provider_observed" && !refund.pending && <><button disabled={busy || observationNeedsStatus} onClick={()=>void perform("refund","advance",{operationId:refund.operationId,expectedVersion:refund.version},"observe")}>Check refund outcome</button>{observationNeedsStatus && !busy && <p>Check saved refund status before checking the outcome again.</p>}</>}
+   {refund.pending && ["reviewed","native_claimed","provider_observed"].includes(refund.phase) && <><p>An interrupted step can be recovered only after a saved-status check confirms it is available. Recovery may contact the provider using this saved refund.</p><button disabled={busy || !matchesRecoveryGrant(recovery,"refund",refund,refund.operationId,refund.version)} onClick={()=>void perform("refund","advance",{operationId:refund.operationId,expectedVersion:refund.version},"recover")}>Recover interrupted step</button></>}
    {refund.phase === "reviewed" && <button disabled={blocked} onClick={()=>void perform("refund","advance",{operationId:refund.operationId,expectedVersion:refund.version})}>Prepare test refund</button>}
    {refund.phase === "native_claimed" && <button disabled={blocked} onClick={()=>void perform("refund","advance",{operationId:refund.operationId,expectedVersion:refund.version})}>Process test refund</button>}
    {refund.phase === "provider_observed" && refund.providerStatus !== "succeeded" && <p>The provider outcome needs attention. Check saved status before continuing; credit allocation is unavailable.</p>}
@@ -131,6 +144,7 @@ function ReviewWorkspace({account,kind,target}: {account:string;kind:Target;targ
    <button disabled={blocked || !validAllocation} onClick={()=>void perform("credit","begin",{refundOperationId:preview.refundOperationId,expectedRefundVersion:preview.refundVersion,reason:creditReason.trim(),allocation:{sourceFingerprint:preview.preview.sourceFingerprint,date,reviewed:true,lines:selected.map(line=>({lineKey:line.lineKey,quantity:Number(lines[line.lineKey].quantity),unitPriceMinor:amount(lines[line.lineKey].unitPrice)}))}})}>Save credit allocation</button>
   </section>}
   {credit && <section className="merchCard"><h2>{phaseLabels[credit.phase]}</h2><p>Saved credit version {credit.version}</p><p className="merchReference">Order: {credit.orderId}<br/>Refund: {credit.refundOperationId}</p>
+   {credit.pending && ["request_retained","review_approved"].includes(credit.phase) && <><p>An interrupted step can be recovered only after a saved-status check confirms it is available. Recovery resumes this saved credit step and may contact the accounting service.</p><button disabled={busy || !matchesRecoveryGrant(recovery,"credit",credit,credit.creditOperationId,credit.version)} onClick={()=>void perform("credit","advance",{creditOperationId:credit.creditOperationId,expectedVersion:credit.version},"recover")}>Recover interrupted step</button></>}
    {credit.phase === "request_retained" && <button disabled={blocked} onClick={()=>void perform("credit","advance",{creditOperationId:credit.creditOperationId,expectedVersion:credit.version})}>Create draft credit</button>}
    {credit.draftReview && <DraftReview snapshot={credit.draftReview.snapshot} hash={credit.draftReview.snapshotSha256}/>}
    {credit.phase === "draft_claimed" && credit.draftReview && <><label>Draft approval reason<textarea value={draftReason} maxLength={500} disabled={blocked} onChange={e=>{setDraftReason(e.target.value);setDraftReviewed(false);}}/></label><label className="merchCheck"><input type="checkbox" disabled={blocked} checked={draftReviewed} onChange={e=>setDraftReviewed(e.target.checked)}/>I reviewed this exact draft, its lines, taxes and journal entries.</label><button disabled={blocked || !draftReviewed || !reasonValid(draftReason)} onClick={()=>void perform("credit","reviewDraft",{creditOperationId:credit.creditOperationId,expectedVersion:credit.version,snapshotSha256:credit.draftReview!.snapshotSha256,requestId:crypto.randomUUID(),reason:draftReason.trim(),reviewed:true})}>Approve exact draft</button></>}
