@@ -4404,3 +4404,60 @@ export const merchandiseShippingEvents = sqliteTable("merchandise_shipping_event
 // SQL scope triggers are preserved by migration; Drizzle does not model triggers.
 // Journal index 59 / tag 0059_merchandise_shipping; root chooses monotonic time.
 // No existing table data is rebuilt or deleted.
+
+// Append to db/schema.ts after the existing declarations. Existing sql/check/index/integer/text/unique/uniqueIndex imports suffice.
+// SQL-only immutable and monotonic triggers remain authoritative in migration 0060.
+
+export const advertisingAccountingContracts = sqliteTable("advertising_accounting_contracts", {
+  id: text("id").notNull().primaryKey(),
+  organizationId: text("organization_id").notNull().default("org_tngo").references(() => organizations.id, { onDelete: "restrict" }),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  mode: text("mode").notNull().default("test"),
+  messageId: text("message_id").notNull().references(() => partnerMessages.id, { onDelete: "restrict" }),
+  messageVersion: integer("message_version").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  contentJson: text("content_json").notNull(),
+  sponsorAccountUserId: text("sponsor_account_user_id").notNull(),
+  sponsorChannelId: text("sponsor_channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  nativeOrderId: integer("native_order_id").notNull().unique(),
+  reference: text("reference").notNull().unique(),
+  mappingJson: text("mapping_json").notNull(),
+  mappingSha256: text("mapping_sha256").notNull(),
+  grossMinor: integer("gross_minor").notNull(),
+  currency: text("currency").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: text("created_at").notNull(),
+}, (table) => [
+  check("advertising_contract_scope", sql`organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'`),
+  check("advertising_contract_revision", sql`message_version>0 AND native_order_id>0`),
+  check("advertising_contract_account", sql`sponsor_account_user_id GLOB 'clerk:user_*' AND length(sponsor_account_user_id)<=200`),
+  check("advertising_contract_money", sql`gross_minor>0 AND gross_minor<=9007199254740991 AND length(currency)=3 AND currency=upper(currency)`),
+  check("advertising_contract_hash", sql`length(content_sha256)=64 AND content_sha256 NOT GLOB '*[^a-f0-9]*' AND length(mapping_sha256)=64 AND mapping_sha256 NOT GLOB '*[^a-f0-9]*'`),
+  check("advertising_contract_json", sql`json_valid(content_json) AND json_valid(mapping_json)`),
+  index("advertising_contract_account_index").on(table.sponsorAccountUserId, table.createdAt, table.id),
+  uniqueIndex("advertising_contract_review_unique").on(table.messageId, table.messageVersion),
+]);
+
+export const advertisingAccountingObservations = sqliteTable("advertising_accounting_observations", {
+  id: text("id").notNull().primaryKey(),
+  contractId: text("contract_id").notNull().references(() => advertisingAccountingContracts.id, { onDelete: "restrict" }),
+  sourceSha256: text("source_sha256").notNull(),
+  mappingSha256: text("mapping_sha256").notNull(),
+  sourceUpdatedAt: text("source_updated_at").notNull(),
+  observedAt: text("observed_at").notNull(),
+  sequence: integer("sequence").notNull(),
+  grossMinor: integer("gross_minor").notNull(),
+  paidMinor: integer("paid_minor").notNull(),
+  refundedMinor: integer("refunded_minor").notNull(),
+  disputed: integer("disputed").notNull(),
+  paymentState: text("payment_state").notNull(),
+  observationJson: text("observation_json").notNull(),
+  allocationJson: text("allocation_json").notNull(),
+}, (table) => [
+  check("advertising_observation_hash", sql`length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*' AND length(mapping_sha256)=64 AND mapping_sha256 NOT GLOB '*[^a-f0-9]*'`),
+  check("advertising_observation_money", sql`gross_minor>0 AND gross_minor<=9007199254740991 AND paid_minor IN (0,gross_minor) AND refunded_minor BETWEEN 0 AND paid_minor AND disputed IN (0,1)`),
+  check("advertising_observation_state", sql`payment_state IN ('pending','paid','partially_refunded','refunded','disputed') AND sequence>0`),
+  check("advertising_observation_json", sql`json_valid(observation_json) AND json_valid(allocation_json)`),
+  unique("advertising_observation_sequence_unique").on(table.contractId, table.sequence),
+]);

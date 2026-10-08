@@ -16,7 +16,7 @@ const additions = [
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
   '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
   '0053_creator_subscription_lifecycle', '0054_business_public_profiles', '0055_creator_media_publications',
-  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping',
+  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting',
 ];
 const newTables = [
   'newsletterPreferences', 'newsletterPreferenceReceipts',
@@ -26,7 +26,7 @@ const newTables = [
   'mediaOriginalUploads', 'mediaOriginalParts', 'mediaOriginalReceipts', 'mediaOriginalDeliveries', 'brandCapabilities',
   'creatorSubscriptions', 'creatorSubscriptionInvoices', 'creatorSubscriptionEvents', 'creatorSubscriptionCommands', 'creatorMediaPublications',
   'instructorBookingRecords', 'instructorBookingCancellations', 'instructorBookingUsage',
-  'merchandiseCarts', 'merchandiseOrders', 'merchandiseOrderEvents', 'merchandiseShipping', 'merchandiseShippingEvents',
+  'merchandiseCarts', 'merchandiseOrders', 'merchandiseOrderEvents', 'merchandiseShipping', 'merchandiseShippingEvents', 'advertisingAccountingContracts', 'advertisingAccountingObservations',
 ];
 const canonical = value => value.toLowerCase().replace(/["`]/g, '')
   .replace(/\b[a-z_][a-z_0-9]*\.(?=[a-z_])/g, '').replace(/\s+/g, '');
@@ -243,7 +243,7 @@ export async function rehearseCombinedBetaMigrations() {
       'media_original_uploads', 'media_original_parts', 'media_original_receipts', 'media_original_deliveries', 'brand_capabilities',
       'creator_subscriptions', 'creator_subscription_invoices', 'creator_subscription_events', 'creator_subscription_commands', 'creator_media_publications',
       'instructor_booking_records', 'instructor_booking_cancellations', 'instructor_booking_usage',
-      'merchandise_carts', 'merchandise_orders', 'merchandise_order_events', 'merchandise_shipping', 'merchandise_shipping_events']) {
+      'merchandise_carts', 'merchandise_orders', 'merchandise_order_events', 'merchandise_shipping', 'merchandise_shipping_events', 'advertising_accounting_contracts', 'advertising_accounting_observations']) {
       assert.equal(upgrade.prepare(`SELECT count(*) AS n FROM ${name}`).get().n, 0, `${name}: migration must not fabricate subscriptions, attachments, notes or review receipts`);
     }
     assert.equal(upgrade.prepare("SELECT count(*) AS n FROM tngo_enquiry_routing WHERE enquiry_id='migration_manufacturer_enquiry'").get().n, 0,

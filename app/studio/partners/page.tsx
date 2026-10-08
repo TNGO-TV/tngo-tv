@@ -328,6 +328,7 @@ export default function PartnerMessagesStudio() {
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>
           <Link className="current" href="/studio/partners">Partner messages</Link>
+          <Link href="/studio/partners/accounting">Advertising accounting</Link>
           <Link href="/studio/intake">Media intake</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
           <Link href="/">Viewer experience</Link>
