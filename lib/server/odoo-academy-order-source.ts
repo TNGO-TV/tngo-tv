@@ -67,7 +67,7 @@ const appliedProof = `
   AND julianday(e.received_at) IS NOT NULL
   AND julianday(e.processed_at) >= julianday(e.received_at)`;
 
-const query = `SELECT
+export const NATIVE_ACADEMY_ORDER_SOURCE_QUERY = `SELECT
   o.id AS orderId, o.organization_id AS organizationId, o.course_id AS courseId,
   o.account_user_id AS accountUserId, o.version AS sourceVersion,
   o.create_request_sha256 AS createRequestSha256, o.price_minor AS amountMinor,
@@ -152,7 +152,7 @@ export function createCommittedAcademyOrderSource(options: { db: Pick<D1Database
       if (typeof window !== "undefined") throw new Error("SERVER_ONLY");
       if (!identity(orderId)) throw new Error("INVALID_ARGUMENT");
       try {
-        const row = await db.prepare(query).bind(orderId).first<Record<string, unknown>>();
+        const row = await db.prepare(NATIVE_ACADEMY_ORDER_SOURCE_QUERY).bind(orderId).first<Record<string, unknown>>();
         if (!row || !validRow(row, orderId)) return null;
         const fields: NativeSourceFields = {
           schemaVersion: 1, organizationId: "org_tngo", companyId: 1, websiteId: 1,
