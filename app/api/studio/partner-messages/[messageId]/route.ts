@@ -48,6 +48,9 @@ export async function PATCH(request: Request, context: RouteContext) {
   } catch {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return apiError("INVALID_JSON", "The request body must be a JSON object.");
+  }
   const expectedVersion = Number(payload.version);
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
     return apiError("VERSION_REQUIRED", "The current partner-message version is required.");
@@ -150,7 +153,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         SELECT ?, ?, ?, ?, 'partner_message', ?, ?, ?, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND updated_at = ?
         )
@@ -182,7 +185,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           (id, organization_id, topic, aggregate_type, aggregate_id,
            payload_json, available_at, attempts, created_at)
         SELECT ?, ?, 'homepage.partner_message.changed', 'partner_message', ?, ?, ?, 0, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND updated_at = ?
         )
@@ -233,6 +236,9 @@ export async function DELETE(request: Request, context: RouteContext) {
   } catch {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return apiError("INVALID_JSON", "The request body must be a JSON object.");
+  }
   const expectedVersion = Number(payload.version);
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
     return apiError("VERSION_REQUIRED", "The current partner-message version is required.");
@@ -264,7 +270,7 @@ export async function DELETE(request: Request, context: RouteContext) {
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         SELECT ?, ?, ?, 'partner_message.deleted', 'partner_message', ?, ?, ?, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND deleted_at = ?
         )
@@ -288,7 +294,7 @@ export async function DELETE(request: Request, context: RouteContext) {
           (id, organization_id, topic, aggregate_type, aggregate_id,
            payload_json, available_at, attempts, created_at)
         SELECT ?, ?, 'homepage.partner_message.changed', 'partner_message', ?, ?, ?, 0, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND deleted_at = ?
         )

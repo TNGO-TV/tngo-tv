@@ -48,6 +48,9 @@ export async function POST(request: Request) {
   } catch {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return apiError("INVALID_JSON", "The request body must be a JSON object.");
+  }
   const validated = validatePartnerMessageInput(payload);
   if (!validated.value) return apiError("INVALID_PARTNER_MESSAGE", validated.error);
   const input = validated.value;
