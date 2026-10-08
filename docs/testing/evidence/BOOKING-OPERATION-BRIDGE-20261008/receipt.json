@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-10-08T18:40:57.710495+00:00",
+  "baseRevision": "8832646ce9275a8118ebd6d25dc7b538c40631c5",
+  "sourceSha256": {
+    "lib/domain/booking-operation-bridge.ts": "0132dfb2fbd5588af37c1dccea28feab6ee0fa1e15057e54a723bb2d7e4d6387",
+    "lib/server/booking-operation-bridge.ts": "597fc8c4518592cb0cc808486469d52d2db920d8a7967d2ee6cc71a476527d6d",
+    "lib/server/booking-operation-bridge-client.ts": "32f85bd4783f874b04c009b0b4426ac6599dde5b6d9c4fc123f8a381b195e787",
+    "lib/server/booking-operation-vps-bridge.ts": "76fefe4a14b395c88e66c34b51d61b43e89dafd5f45bf2cdd7943cb764503920",
+    "lib/server/instructor-booking-operations.ts": "e88be47ca99d13c369ab8ebe34e472ecc65b4f6cfb5b3454a46b529a64571bc7",
+    "app/api/internal/odoo/booking-operations/route.ts": "1354bf7f600002d18d6f7be64b2c278f702102da858e6954f03f665f5e297bb6",
+    "integrations/odoo-candidate/bridge-service/booking-operations-cli.ts": "c9a2870abaf1b59578c7112fc0f6586c026dcc979cece5d5c76acbb7ba0148b0",
+    "scripts/build-booking-operation-bridge.mjs": "b2e4f8e5ee63d79ddd2934317b3b11d10e55d45a451b7b29ddeb60f8e2ec7621",
+    "tests/booking-operation-bridge.test.mjs": "cbea9fcdc218baac177e61fe9e6b3f1c1ab3c5f57a3e5dc58216091776219293",
+    "tests/booking-operation-cli.test.mjs": "d4eb83ccef6b272ae51c4b1db617a34d3ef4b89fbe19d7cb858f9e70670367bc"
+  },
+  "tests": {
+    "total": 181,
+    "passed": 181,
+    "failed": 0,
+    "skipped": 0,
+    "log": "final-focused.log"
+  },
+  "scopedLint": "pass",
+  "cliBuild": "pass, build only; CLI not activated",
+  "typecheck": "only inherited missing lib/server/creator-posting-bridge from creator-invoices route; log preserved; no full canonical pass",
+  "integrated": false,
+  "deployed": false,
+  "realEnterpriseAppointmentAcceptance": false,
+  "externalDependency": "Existing authorized isolated Enterprise Appointment runtime/source unavailable; no live Odoo read/action performed",
+  "task5": "OPEN",
+  "acceptedTasks": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    11,
+    13
+  ]
+}
