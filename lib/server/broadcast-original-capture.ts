@@ -65,7 +65,7 @@ const fields: Record<string, string[]> = {
   source_eof: ["kind","retainedBytes","forwardedBytes","segments"],
   interrupted: ["kind","retainedBytes","forwardedBytes","segments"],
 };
-async function decodeReceipt(bytes: Uint8Array): Promise<Receipt> {
+export async function decodeBroadcastCaptureReceipt(bytes: Uint8Array): Promise<Receipt> {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength > 8192 || bytes.byteLength < 3) fail("CAPTURE_RECEIPT_INVALID");
   let text: string, value: unknown;
   try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); value = JSON.parse(text); }
@@ -210,7 +210,7 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
       AND ${OWNER} AND ${BINDING}`)
       .bind(row.id,who.actor,row.status,row.last_receipt_index,row.receipt_head_sha256,instant(),who.actor,input.eventVersion,instant()).first();
     if(!stillCurrent)fail("CAPTURE_CURRENT_BINDING_LOST");
-    return {sessionId:row.id,eventId:row.event_id,eventVersion:input.eventVersion,
+    return {sessionId:row.id,eventId:row.event_id,eventVersion:input.eventVersion,sourceEventVersion:row.source_event_version,
       organizationId:row.organization_id,channelId:row.channel_id,providerInputId:row.provider_input_id,
       secretId:row.ingest_secret_id,secretVersion:row.ingest_secret_version,contextSha256:row.context_sha256,
       status:row.status,receiptIndex:row.last_receipt_index,receiptSha256:row.receipt_head_sha256,
@@ -247,7 +247,7 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
     let receiptBytes: Uint8Array;
     try { receiptBytes=await deps.readReceipt(session,input.receiptIndex); }
     catch { fail("CAPTURE_RECEIPT_UNAVAILABLE"); }
-    const row = await decodeReceipt(receiptBytes);
+    const row = await decodeBroadcastCaptureReceipt(receiptBytes);
     if (input.receiptIndex <= session.last_receipt_index) {
       const old = await db.prepare("SELECT receipt_sha256,session_version,event_version FROM broadcast_capture_receipts WHERE session_id=? AND receipt_index=?").bind(session.id,input.receiptIndex).first<{receipt_sha256:string;session_version:number;event_version:number}>();
       if (!old || old.receipt_sha256 !== row.receiptSha256 || old.event_version !== input.eventVersion
@@ -318,7 +318,7 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
       let tail: Uint8Array;
       try { tail=await deps.readReceipt(session,boundary.completeReceipts); }
       catch { fail("CAPTURE_RECEIPT_UNAVAILABLE"); }
-      const last=await decodeReceipt(tail);
+      const last=await decodeBroadcastCaptureReceipt(tail);
       if (["source_eof","interrupted"].includes(last.kind)) fail("CAPTURE_RECEIPT_CLOSED");
     }
     let latest=publicReceipt(session);

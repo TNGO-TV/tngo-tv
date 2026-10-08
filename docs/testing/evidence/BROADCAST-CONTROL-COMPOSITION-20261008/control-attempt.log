@@ -1,0 +1,98 @@
+TAP version 13
+# (node:1606398) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual protected route retains exact originals before supervised sink writes and source EOF
+ok 1 - actual protected route retains exact originals before supervised sink writes and source EOF
+  ---
+  duration_ms: 1378.297021
+  type: 'test'
+  ...
+# Subtest: actual route revoked stops forwarding and retains local originals
+ok 2 - actual route revoked stops forwarding and retains local originals
+  ---
+  duration_ms: 511.721749
+  type: 'test'
+  ...
+# Subtest: actual route changed-event stops forwarding and retains local originals
+ok 3 - actual route changed-event stops forwarding and retains local originals
+  ---
+  duration_ms: 591.01816
+  type: 'test'
+  ...
+# Subtest: actual route storage-failure stops forwarding and retains local originals
+ok 4 - actual route storage-failure stops forwarding and retains local originals
+  ---
+  duration_ms: 543.714601
+  type: 'test'
+  ...
+# Subtest: machine endpoint rejects browser credentials, origin, injected scope, and cross-session writes
+ok 5 - machine endpoint rejects browser credentials, origin, injected scope, and cross-session writes
+  ---
+  duration_ms: 224.53177
+  type: 'test'
+  ...
+# Subtest: immutable remote custody rejects changed replay bytes and lost authority during readback
+ok 6 - immutable remote custody rejects changed replay bytes and lost authority during readback
+  ---
+  duration_ms: 387.425185
+  type: 'test'
+  ...
+# (node:1606404) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: released initializer failure is reproduced through migration 0024 with the real audit statement
+ok 7 - released initializer failure is reproduced through migration 0024 with the real audit statement
+  ---
+  duration_ms: 241.914525
+  type: 'test'
+  ...
+# Subtest: canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+ok 8 - canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+  ---
+  duration_ms: 489.186487
+  type: 'test'
+  ...
+# Subtest: canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+ok 9 - canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+  ---
+  duration_ms: 130.546163
+  type: 'test'
+  ...
+# Subtest: audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+ok 10 - audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+  ---
+  duration_ms: 78.178717
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 1-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+ok 11 - owner broadcast routes execute 1-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 178.837346
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 2-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+ok 12 - owner broadcast routes execute 2-destination lifecycle (capture=false) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 132.593179
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 1-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+ok 13 - owner broadcast routes execute 1-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 1036.174528
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 2-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+ok 14 - owner broadcast routes execute 2-destination lifecycle (capture=true) against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 1007.132606
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4258.982366

@@ -5,6 +5,8 @@ import {spawn,spawnSync} from "node:child_process";
 import {writeFile,readFile,readdir,mkdir} from "node:fs/promises";
 import path from "node:path";
 import {randomBytes,createHash} from "node:crypto";
+import {createBroadcastCaptureRuntime} from "../lib/broadcast-capture-runtime.mjs";
+import {captureBridgeFixture} from "../../tests/support/broadcast-capture-bridge-fixture.mjs";
 import {broadcastCaptureFixture} from "../../tests/support/broadcast-capture-fixture.mjs";
 import {createBroadcastIngressAuthority,broadcastIngressConfiguration} from "../lib/broadcast-ingress-authority.mjs";
 import {createBroadcastIngressReader} from "../lib/broadcast-ingress-process.mjs";
@@ -12,9 +14,11 @@ import {createCloudflareBroadcastSinkFactory} from "../lib/broadcast-cloudflare-
 import {executeSupervisedBroadcastCapture} from "../lib/broadcast-capture-executor.mjs";
 if(process.env.TNGO_NATIVE_CAPTURE_CONTAINER!=="1")throw Error("Run only in the isolated no-network capture fixture image.");
 const cleanups=[],children=[];
-const revoke=process.argv.includes("--revoke");
+const ownerStop=process.argv.includes("--owner-stop");
+const revoke=process.argv.includes("--revoke")||ownerStop;
 const provider=process.argv.includes("--provider");
 const badHost=process.argv.includes("--provider-bad-host");
+const bridgeMode=process.argv.includes("--bridge");
 const t={after:fn=>cleanups.push(fn)};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const until=async(fn,milliseconds=6000)=>{const end=Date.now()+milliseconds;while(Date.now()<end){if(await fn())return;await wait(25);}throw Error("NATIVE_FIXTURE_TIMEOUT");};
@@ -29,7 +33,10 @@ function processCommand(executable,args){
  return {child,closed,progress,error:()=>stderr};
 }
 try{
- const f=await broadcastCaptureFixture(t),claim=await f.claim();
+ const f=bridgeMode?await captureBridgeFixture(t,{control:true}):await broadcastCaptureFixture(t);
+ const claim=bridgeMode?f.claim:await f.claim();
+ const runtime=bridgeMode?createBroadcastCaptureRuntime({token:f.env.TNGO_BROADCAST_CAPTURE_TOKEN,claim,spoolRoot:f.directory,fetcher:(url,init)=>f.route.POST(new Request(url,init))}):null;
+ if(runtime)f.coordinator=runtime.coordinator;
  const publisherPassword=randomBytes(32).toString("hex"),readerPassword=randomBytes(32).toString("hex");
  const authority=createBroadcastIngressAuthority({claim,coordinator:f.coordinator,readerPassword,
   verifyPublisherCredential:async value=>value===publisherPassword});
@@ -50,6 +57,7 @@ try{
  await until(()=>new Promise(resolve=>{const s=connect(19360,"127.0.0.1");s.once("connect",()=>{s.destroy();resolve(true);});s.once("error",()=>resolve(false));}));
  let providerListener,providerFactory,providerClosed,providerRecordings;
  const providerKey=randomBytes(32).toString("hex");
+ if(bridgeMode)f.provider.secret={url:"rtmps://live.cloudflare.com:443/live/",streamKey:providerKey};
  if(provider){
   const providerCert=path.join(f.directory,"provider.crt"),providerKeyFile=path.join(f.directory,"provider.key");
   assert.equal(spawnSync("openssl",["req","-new","-x509","-newkey","rsa:2048","-nodes","-keyout",providerKeyFile,"-out",providerCert,
@@ -65,7 +73,7 @@ try{
   providerListener=processCommand("/mediamtx",[providerConfigPath]);
   try{await until(()=>new Promise(resolve=>{const socket=connect(443,"127.0.0.1");socket.once("connect",()=>{socket.destroy();resolve(true);});socket.once("error",()=>resolve(false));}));}catch(error){console.log(providerListener.error().replaceAll(providerKey,"[redacted]"));throw error;}
   providerFactory=createCloudflareBroadcastSinkFactory({coordinator:f.coordinator,claim,caFile:providerCert,watchdogMs:20,
-   readSecret:async()=>({url:"rtmps://live.cloudflare.com:443/live/",streamKey:providerKey}),
+   readSecret:bridgeMode?f.coordinator.readSecret:async()=>({url:"rtmps://live.cloudflare.com:443/live/",streamKey:providerKey}),
    spawnProcess:(command,args,options)=>{
     assert.equal(JSON.stringify({args,options}).includes(providerKey),false,"Native arguments/environment never contain the provider credential");
     const child=spawn(command,args,options);children.push(child);
@@ -104,7 +112,7 @@ try{
    controller.abort();decoder.stop();publisher.child.kill("SIGTERM");listener.child.kill("SIGTERM");
   },{intervalMs:20});cleanups.push(stop);
  }
- const capture=executeSupervisedBroadcastCapture({coordinator:f.coordinator,claim,spoolRoot:f.directory,source:decoder.source,signal:controller.signal,
+ const capture=(runtime?options=>runtime.run(options):executeSupervisedBroadcastCapture)({coordinator:f.coordinator,claim,spoolRoot:f.directory,source:decoder.source,signal:controller.signal,
   openSink:async(context,options)=>{
    const native=provider?await providerFactory(context,options):null;
    if(native)providerClosed=native.closed;
@@ -118,7 +126,11 @@ try{
     received.push(Buffer.from(bytes));
     if(revoke&&received.reduce((sum,x)=>sum+x.length,0)>512){
      ownerRevoked=true;forwardedAtRevocation=received.reduce((sum,x)=>sum+x.length,0);
-     f.raw.exec("UPDATE organization_memberships SET status='revoked' WHERE id='capture-owner-membership'");
+     if(ownerStop){
+      const version=f.raw.prepare("SELECT version FROM broadcast_events WHERE id=?").get(claim.eventId).version;
+      const stopped=await f.ownerRoute.POST(new Request("https://tngo.tv/api/studio/broadcasts/"+claim.eventId,{method:"POST",headers:{origin:"https://tngo.tv","content-type":"application/json"},body:JSON.stringify({action:"stop",version,idempotencyKey:"native_owner_stop_key"})}),{params:Promise.resolve({eventId:claim.eventId})});
+      assert.equal(stopped.status,200);assert.equal((await stopped.json()).event.status,"stopped");
+     }else f.raw.exec("UPDATE organization_memberships SET status='revoked' WHERE id='capture-owner-membership'");
     }
    },close:async()=>{if(native)await native.close();},abort:async()=>{if(native)await native.abort();}
   };}});
@@ -140,10 +152,10 @@ try{
   const state=await f.coordinator.inspect(claim.sessionId);
   const recovery=await f.coordinator.recoverAvailablePrefix({sessionId:state.sessionId,version:state.version,eventVersion:state.eventVersion});
   assert.equal(recovery.forwardingAuthorized,false);
-  const report={actualNativeRtmpsFixture:true,currentDatabaseOwnerRevoked:true,nativeListenerAndReaderStopped:true,
+  const report={protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,actualNativeRtmpsFixture:true,currentDatabaseOwnerRevoked:!ownerStop,actualOwnerStopRoute:ownerStop,nativeListenerAndReaderStopped:true,
    executorRejected:true,noSinkWritesAfterRevocation:true,forwardedAtRevocation,recovery,
    currentOwnerRecoveryOnly:true,realProviderDelivery:false,wholeEventCoverage:false,containerNetwork:"none",noHostPorts:true};
-  await writeFile(provider?"/work/native-provider-revocation.json":"/work/native-ingress-revocation.json",JSON.stringify(report,null,2));
+  await writeFile(ownerStop?"/work/native-owner-stop.json":provider?"/work/native-provider-revocation.json":"/work/native-ingress-revocation.json",JSON.stringify(report,null,2));
   console.log(JSON.stringify({passed:true,scenario:"current-owner-revocation",forwardedAtRevocation,recoveredBytes:recovery.retainedBytes}));
  }else{
  let result;
@@ -184,7 +196,7 @@ try{
   }
   assert.ok(remoteVideoFrames>5,JSON.stringify({remoteVideoFrames,remoteAudioFrames,nativeProviderReceipt}));assert.ok(remoteAudioFrames>5);
  }
- const report={selectedCloudflareNativeAdapter:provider,nativeProviderReceipt,remoteVideoFrames,remoteAudioFrames,actualRtmpsListener:true,actualTlsVerifiedPublisher:true,actualMediaMtxHttpAuthentication:true,authCallbacks,
+ const report={protectedWorkerRoute:bridgeMode,simulatedR2:bridgeMode,selectedCloudflareNativeAdapter:provider,nativeProviderReceipt,remoteVideoFrames,remoteAudioFrames,actualRtmpsListener:true,actualTlsVerifiedPublisher:true,actualMediaMtxHttpAuthentication:true,authCallbacks,
   invalidPublisherRejected:true,duplicatePublisherRejected:true,closedSessionRejected:true,
   source:"existing tngo-system-test.mp4 encoded as inert320x180 H264/AAC with one-second keyframes; synthetic3-second capture window after publisher authentication",
   originalDefinition:"retained copy-only FLV of authenticated native source; not original MP4 container bytes or RTMP wire bytes",

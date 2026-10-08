@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { readFile, readdir } from "node:fs/promises";
+import { mkdtemp, rm, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
+import {tmpdir} from "node:os";
+import {Readable} from "node:stream";
+import {timingSafeEqual} from "node:crypto";
+import {load} from "./helpers/studios-fixture.mjs";
+import {createBroadcastCaptureClient} from "../scripts/lib/broadcast-capture-client.mjs";
+import {executeSupervisedBroadcastCapture} from "../scripts/lib/broadcast-capture-executor.mjs";
 import ts from "typescript";
 
 const OWNER = "broadcast-owner@tngotv.com";
@@ -68,7 +74,7 @@ async function loadRoute(name, dependencies) {
   source = source.replace(/^import .*;\r?\n/gm, "");
   const key = `__tngoRouteDeps_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = dependencies;
-  const injected = `const { getD1, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, listStreamLiveInputs, listStreamLiveOutputs, deleteStreamLiveOutput, setStreamLiveOutputEnabled } = globalThis[${JSON.stringify(key)}];\n`;
+  const injected = `const { env = {}, queueBroadcastCaptureStart, stopQueuedBroadcastCapture, getD1, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, listStreamLiveInputs, listStreamLiveOutputs, deleteStreamLiveOutput, setStreamLiveOutputEnabled } = globalThis[${JSON.stringify(key)}];\n`;
   const code = ts.transpileModule(injected + source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
   return import(`data:text/javascript;base64,${Buffer.from(`${code}\n//# ${key}`).toString("base64")}`);
 }
@@ -204,7 +210,7 @@ test("audit exception is limited to listed Broadcast actions and leaves generic 
   db.raw.close();
 });
 
-test("owner broadcast routes execute the lifecycle against isolated SQLite with provider and secret fakes", async () => {
+for (const captureEnabled of [false,true]) for (const destinationCount of [1, 2]) test(`owner broadcast routes execute ${destinationCount}-destination lifecycle (capture=${captureEnabled}) against isolated SQLite with provider and secret fakes`, async t => {
   const db = await migratedDatabase();
   const audits = [];
   const secrets = new Map();
@@ -302,6 +308,20 @@ test("owner broadcast routes execute the lifecycle against isolated SQLite with 
     },
   };
 
+  let captureRoute,control,spoolRoot;
+  if(captureEnabled){
+    const objects=new Map();
+    const bucket={put:async(key,bytes)=>{if(!objects.has(key))objects.set(key,Buffer.from(bytes));return {key};},get:async key=>{const bytes=objects.get(key);return bytes?{size:bytes.length,arrayBuffer:async()=>Uint8Array.from(bytes).buffer}:null;}};
+    dependencies.env={BUCKET:bucket,TNGO_BROADCAST_CAPTURE_ENABLED:"true",TNGO_BROADCAST_CAPTURE_TOKEN:"a".repeat(64),TNGO_BROADCAST_CAPTURE_OWNER_EMAIL:OWNER};
+    const cryptoHelpers=await load("lib/server/crypto.ts");
+    const coordinator=await load("lib/server/broadcast-original-capture.ts",cryptoHelpers);
+    const storage=await load("lib/server/broadcast-capture-storage.ts",cryptoHelpers);
+    const bridge=await load("lib/server/broadcast-capture-bridge.ts",{...coordinator,...storage,...cryptoHelpers});
+    control=await load("lib/server/broadcast-capture-control.ts",{...bridge,startBroadcast:dependencies.startBroadcast,stopAndVerifyBroadcast:dependencies.stopAndVerifyBroadcast});
+    Object.assign(dependencies,control);
+    captureRoute=await load("app/api/internal/broadcast-capture/route.ts",{...dependencies,...bridge,...control,...await load("lib/server/odoo-bridge-body.ts"),...await load("lib/server/media-recovery-auth.ts",{timingSafeEqual})});
+    spoolRoot=await mkdtemp(path.join(tmpdir(),"tngo-route-capture-"));t.after(()=>rm(spoolRoot,{recursive:true,force:true}));
+  }
   const collection = await loadRoute("app/api/studio/broadcasts/route.ts", dependencies);
   const action = await loadRoute("app/api/studio/broadcasts/[eventId]/route.ts", dependencies);
   const reveal = await loadRoute("app/api/studio/broadcasts/[eventId]/ingest/route.ts", dependencies);
@@ -348,7 +368,20 @@ test("owner broadcast routes execute the lifecycle against isolated SQLite with 
   assert.equal(ownerList.status, 200);
   assert.doesNotMatch(JSON.stringify(await body(ownerList)), /private-key|private-ingest|ciphertext/i);
 
-  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "create_event", title: "Private rehearsal", sourceType: "live_encoder", contentPolicy: "general", destinationIds: [destination.id], policyAcknowledged: true, idempotencyKey: "create_rehearsal_0001" }));
+  const destinationIds = [destination.id];
+  // Schema-valid synthetic X destination; endpoint provisioning stays disabled.
+  // This exercises route cardinality with fake provider/secret adapters only.
+  if (destinationCount > 1) {
+    const id = `broadcast_destination_${crypto.randomUUID()}`;
+    const secret = await dependencies.prepareChannelSecret({actor:OWNER,channelId:"channel_tngo_originals",subjectType:"distribution_destination",subjectId:id,purpose:"rtmp_stream_key",provider:"x",value:{url:"rtmps://fixture.invalid/live",streamKey:"synthetic-only"}});
+    await db.batch([
+      db.prepare("INSERT INTO broadcast_secret_subjects (id,organization_id,channel_id,subject_type,purpose,created_by,created_at) VALUES (?,'org_tngo','channel_tngo_originals','distribution_destination','rtmp_stream_key',?,'now')").bind(id,OWNER),
+      dependencies.channelSecretInsertStatement(db,secret),
+      db.prepare("INSERT INTO broadcast_destinations (id,organization_id,channel_id,provider,name,rtmps_url_redacted,secret_id,secret_version,status,policy_acknowledged,created_by,updated_by,created_at,updated_at) VALUES (?,'org_tngo','channel_tngo_originals','x','Synthetic second provider','rtmps://fixture.invalid',?,1,'disabled',1,?,?,'now','now')").bind(id,secret.id,OWNER,OWNER),
+    ]);
+    destinationIds.push(id);
+  }
+  response = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "create_event", title: "Private rehearsal", sourceType: "live_encoder", contentPolicy: "general", destinationIds, policyAcknowledged: true, idempotencyKey: "create_rehearsal_0001" }));
   assert.equal(response.status, 201);
   const eventId = (await body(response)).event.id;
   const context = { params: Promise.resolve({ eventId }) };
@@ -368,9 +401,9 @@ test("owner broadcast routes execute the lifecycle against isolated SQLite with 
   assert.ok(event.ingestSecretId);
 
   response = await reveal.POST(jsonRequest(`/api/studio/broadcasts/${eventId}/ingest`, { confirm: true, version: event.version }), context);
-  assert.equal(response.status, 200);
+  assert.equal(response.status, captureEnabled?409:200);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
-  assert.deepEqual((await body(response)).ingest, { url: "rtmps://live.cloudflare.com/live", streamKey: "private-ingest" });
+  if(!captureEnabled)assert.deepEqual((await body(response)).ingest, { url: "rtmps://live.cloudflare.com/live", streamKey: "private-ingest" });
   const rejectedReveal = await reveal.POST(jsonRequest(`/api/studio/broadcasts/${eventId}/ingest`, { confirm: false, version: event.version }), context);
   assert.equal(rejectedReveal.status, 400);
 
@@ -380,6 +413,18 @@ test("owner broadcast routes execute the lifecycle against isolated SQLite with 
   response = await action.POST(jsonRequest(`/api/studio/broadcasts/${eventId}`, { action: "start", version: event.version, idempotencyKey: "start_rehearsal_0001" }), context);
   assert.equal(response.status, 200);
   event = await db.prepare("SELECT status,version FROM broadcast_events WHERE id=?").bind(eventId).first();
+  if(captureEnabled){
+    assert.equal(event.status,"starting");
+    assert.equal(providerCalls.some(call=>call[0]==="start"),false,"no provider start before custody");
+    const {reservation:claim}=await control.pendingBroadcastCapture({db,bucket:dependencies.env.BUCKET,actor:OWNER});
+    assert.ok(claim);
+    const client=createBroadcastCaptureClient({claim,token:dependencies.env.TNGO_BROADCAST_CAPTURE_TOKEN,spoolRoot,startOnFirstSegment:true,fetcher:(url,init)=>captureRoute.POST(new Request(url,init))});
+    const result=await executeSupervisedBroadcastCapture({coordinator:client,claim,spoolRoot,source:Readable.from([Buffer.alloc(1024*1024+9,5)]),openSink:async()=>({write:async bytes=>{
+      assert.ok(bytes.length);assert.ok(providerCalls.some(call=>call[0]==="start"));
+    },close:async()=>{},abort:async()=>{}})});
+    assert.equal(result.status,"source_eof");
+    event=await db.prepare("SELECT status,version FROM broadcast_events WHERE id=?").bind(eventId).first();
+  }
   assert.equal(event.status, "forwarding");
 
   const reservedRevoke = await revoke.DELETE(new Request(`https://tngotv.com/api/studio/broadcasts/destinations/${destination.id}?version=${destination.version}`, { method: "DELETE", headers: { origin: "https://tngotv.com", "x-test-owner": OWNER, "idempotency-key": "revoke_reserved_0001" } }), { params: Promise.resolve({ destinationId: destination.id }) });
@@ -399,6 +444,12 @@ test("owner broadcast routes execute the lifecycle against isolated SQLite with 
   assert.equal(event.status, "stopped");
   assert.equal((await db.prepare("SELECT active_event_id AS activeEventId FROM broadcast_destinations WHERE id=?").bind(destination.id).first()).activeEventId, null);
 
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM broadcast_destinations WHERE active_event_id=? OR active_operation_key IS NOT NULL").bind(eventId).first()).n, 0);
+  for (const id of destinationIds.slice(1)) {
+    const {version} = await db.prepare("SELECT version FROM broadcast_destinations WHERE id=?").bind(id).first();
+    const removed = await revoke.DELETE(new Request(`https://tngotv.com/api/studio/broadcasts/destinations/${id}?version=${version}`, {method:"DELETE",headers:{origin:"https://tngotv.com","x-test-owner":OWNER,"idempotency-key":"revoke_extra_destination"}}),{params:Promise.resolve({destinationId:id})});
+    assert.equal(removed.status,200);
+  }
   const providerCount = providerCalls.length;
   const replay = await action.POST(jsonRequest(`/api/studio/broadcasts/${eventId}`, { action: "reconcile", version: event.version - 2, idempotencyKey: "reconcile_stop_0001" }), context);
   assert.equal(replay.status, 200);
@@ -431,7 +482,7 @@ test("owner broadcast routes execute the lifecycle against isolated SQLite with 
 
   assert.ok(audits.some((entry) => entry.action === "broadcast.profiles_initialized"));
   assert.ok(audits.some((entry) => entry.action === "broadcast.profile_updated"));
-  assert.ok(audits.some((entry) => entry.action === "broadcast.ingest_revealed"));
+  if(!captureEnabled)assert.ok(audits.some((entry) => entry.action === "broadcast.ingest_revealed"));
   assert.ok(audits.some((entry) => entry.action === "broadcast.destination_revoked"));
   assert.ok(audits.some((entry) => entry.action === "broadcast.start"));
   assert.ok(providerCalls.some((call) => call[0] === "start"));
