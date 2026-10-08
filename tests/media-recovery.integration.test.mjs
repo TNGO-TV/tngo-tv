@@ -169,7 +169,7 @@ test("machine credential validation fails closed and runner never follows redire
   assert.equal(validRecoveryAuthorization(req, token), true);
   await assert.rejects(runMediaRecovery({ token: "short" }), /not configured/);
   const result = await runMediaRecovery({ token, fetchImpl: async (url, init) => {
-    assert.equal(url, "https://tngotv.com/api/internal/media-recovery"); assert.equal(init.redirect, "error");
+    assert.equal(url, "https://tngo.tv/api/internal/media-recovery"); assert.equal(init.redirect, "error");
     return Response.json({ checked: 1, ready: 1, processing: 0, deferred: 0, attention: 0, private: "do-not-return" });
   } });
   assert.doesNotMatch(JSON.stringify(result), /do-not-return/);

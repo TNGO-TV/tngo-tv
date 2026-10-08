@@ -10,7 +10,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'});
   await context.route('**/*',route=>{if(!['GET','HEAD','OPTIONS'].includes(route.request().method())){report.blockedWrites.push({method:route.request().method(),host:new URL(route.request().url()).hostname});return route.abort();}return route.continue();});
   const page=await context.newPage();page.setDefaultTimeout(15000);
-  const visit=async path=>{const res=await page.goto('https://tngotv.com'+path,{waitUntil:'domcontentloaded',timeout:45000});await page.waitForTimeout(1800);record(`${width} ${path}`,{status:res.status(),path:new URL(page.url()).pathname,robots:res.headers()['x-robots-tag']??null});};
+  const visit=async path=>{const res=await page.goto('https://tngo.tv'+path,{waitUntil:'domcontentloaded',timeout:45000});await page.waitForTimeout(1800);record(`${width} ${path}`,{status:res.status(),path:new URL(page.url()).pathname,robots:res.headers()['x-robots-tag']??null});};
   await visit('/');const gate=page.getByRole('dialog');await page.getByRole('button',{name:/I am 18 or older/}).waitFor();
   const tabs=[];for(let i=0;i<6;i++){await page.keyboard.press('Tab');tabs.push(await page.evaluate(()=>{const e=document.activeElement;return {tag:e.tagName,text:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,90),insideAge:!!e.closest('.age'),href:e.getAttribute('href')};}));}
   record(`${width} fresh age entry`,{dialogVisible:await gate.isVisible(),policyLinks:await gate.locator('a').count(),tabs});
@@ -26,7 +26,7 @@ try{
   if(width===1280){
    await visit('/legal');record('policy candidate not live',{heading:await page.locator('h1').allTextContents(),policyNavigation:await page.getByRole('navigation',{name:'Website policies'}).count()});
    for(const slug of ['hardy-rifles','archon-firearms','pof-usa','grayboe-rifle-stocks']){
-    const res=await context.request.get(`https://tngotv.com/api/v1/channels/${slug}/official-media`);const data=await res.json();record(`hosted originals ${slug}`,{status:res.status(),counts:data.counts,items:(data.items||[]).filter(x=>x.mediaKind==='video').map(x=>({id:x.id,title:x.title,playbackKind:x.playbackKind,playbackStatus:x.playbackStatus}))});
+    const res=await context.request.get(`https://tngo.tv/api/v1/channels/${slug}/official-media`);const data=await res.json();record(`hosted originals ${slug}`,{status:res.status(),counts:data.counts,items:(data.items||[]).filter(x=>x.mediaKind==='video').map(x=>({id:x.id,title:x.title,playbackKind:x.playbackKind,playbackStatus:x.playbackStatus}))});
    }
    await visit('/watch?channel=hardy-rifles');const play=page.getByRole('button',{name:/in the TNGO player/}).first();await play.waitFor();const name=await play.getAttribute('aria-label');await play.click();
    try{await page.waitForFunction(()=>{const v=document.querySelector('.officialPlayer video');return v&&v.currentTime>1;},{},{timeout:25000});record('hosted original playback',{trigger:name,played:true,media:await page.locator('.officialPlayer video').evaluate(v=>({currentTime:v.currentTime,readyState:v.readyState,tracks:[...v.textTracks].map(t=>({kind:t.kind,language:t.language,label:t.label})),width:v.videoWidth,height:v.videoHeight}))});}catch{record('hosted original playback',{trigger:name,played:false,playerText:(await page.locator('.officialPlayer').innerText()).slice(0,500)});}

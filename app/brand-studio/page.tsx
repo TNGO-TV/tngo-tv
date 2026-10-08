@@ -1090,7 +1090,7 @@ export default function BrandStudioPage() {
 
         <footer className="bsFooter"><img src="/branding/tngo-white.png" alt="TNGO" /><p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>Private {selectedIsVerified ? "verified" : "authorised"} {channelTypeLabel(selectedChannelType).toLowerCase()} workspace</span></footer>
       </section>
-      <footer className="bsPortalFooter"><span>TNGO · Private channel workspace</span><span><Link href="/legal/privacy">Privacy</Link> · <Link href="/legal">Help &amp; responsibility</Link> · <Link href="/">tngotv.com</Link></span></footer>
+      <footer className="bsPortalFooter"><span>TNGO · Private channel workspace</span><span><Link href="/legal/privacy">Privacy</Link> · <Link href="/legal">Help &amp; responsibility</Link> · <Link href="/">tngo.tv</Link></span></footer>
     </main>
   );
 }

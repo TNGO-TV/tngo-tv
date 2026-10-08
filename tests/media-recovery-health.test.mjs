@@ -14,7 +14,7 @@ test("heartbeat checks detect stale runs, failures and review stops without expo
     if (kind === "failed") data.jobs.failed = 1;
     if (kind === "attention") data.checks.push({ outcome: "attention", jobId: "private-job" });
     const result = await checkRecoveryHealth({ token, fetchImpl: async (url, init) => {
-      assert.equal(url, "https://tngotv.com/api/internal/media-recovery"); assert.equal(init.redirect, "error");
+      assert.equal(url, "https://tngo.tv/api/internal/media-recovery"); assert.equal(init.redirect, "error");
       return Response.json(data);
     } });
     assert.equal(result.healthy, kind === "healthy");
