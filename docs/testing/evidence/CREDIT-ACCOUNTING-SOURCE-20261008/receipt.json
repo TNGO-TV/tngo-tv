@@ -1,0 +1,40 @@
+{
+  "createdAt": "2026-10-08T22:02:20.676076+00:00",
+  "parentCommit": "6450ab7185796f9a3f5992a706d454abbd74c235",
+  "implemented": true,
+  "integrated": false,
+  "deployed": false,
+  "actualProviderRequests": false,
+  "automaticPdfGenerated": false,
+  "productionConfigChanged": false,
+  "browserAccepted": false,
+  "task12Accepted": false,
+  "actualNativeAppliedCreditCapturePassed": true,
+  "nativeAppliedCredits": 2,
+  "nativeFullReconciliations": 3,
+  "merchandiseTestsPassed": 548,
+  "newAccountingTestsPassed": 139,
+  "scopedLintPassed": true,
+  "fullVerificationBlocker": "Inherited missing lib/server/creator-posting-bridge import; Site identity passed; no full build pass claimed",
+  "sourceSha256": {
+    "lib/server/merchandise-credit-accounting-source.ts": "7b9d0fd09ebecc2975fc49a97e641338f5ecf4fbb91d9e09f9a79fb0be915c43",
+    "scripts/acceptance/odoo-credit-accounting-records.py": "e956f6d54467c9a1dfb5d3fad7d084e9cbb960f10196c319447b81f3b147af4d",
+    "tests/merchandise-credit-accounting-source.test.mjs": "cc8bd66440942d12a861647d0fa505d076b0147fe6f5001d59759fc509025252",
+    "tests/support/merchandise-credit-accounting-source-records.json": "cab28b76b71b77002f93a9cb2c25e8219987e741fead0772bd228908fa6f014b"
+  },
+  "generatedCacheSha256": "b6366ec76aa1b8a7f5985f717edbdc1f1a94e5b0465e89b1f588bc699c94d3b3",
+  "evidenceSha256": {
+    "CONTRACT.md": "e8cda1fafdb70c110e312e3914caa1e6dcfe0e9638a1daf4db62795c1d199d44",
+    "accounting-tests-2.log": "512d26670a74644f1a651ce298c4b7bb39e020a4c3c8be719a151d7f80ca26e2",
+    "accounting-tests.log": "8e6ebd9976186fa19cee5066e7141393ad028cf46402b71b1a846a5775945ef8",
+    "cloud-verify.log": "e39d9237ccca877e39212bb6bd15586c70a965a958e02a5e364fec0d112c1e84",
+    "lint-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint.log": "ceca9e08ee54e58b5f16c80d2f9c16381d6b24079659b6efc4633be16c2ab59e",
+    "merchandise-tests.log": "1d08f9f349dc850f77d70d962323c1b4f6b745bc04a87e059dcc87b216d9052a",
+    "native-capture-2.log": "c1674b3bb2c46e439d57e65c33fa748df2b555e6e0485c6d6fff46e76a3ac078",
+    "native-capture.log": "acd3f72eb92d9249306ba42cbef93419a78d55461c157313c39c7e6873fc0c9f",
+    "typecheck-2.log": "9f5e17d722e0281677461543a9cba7d4ef0f2069c3bc7b3ce8c3eec2c768acf8",
+    "typecheck.log": "9aef924306d4f2dd7912fd8ebe981ca9db300e8cb08c60e72b38e8cfafc5f7ce"
+  }
+}
