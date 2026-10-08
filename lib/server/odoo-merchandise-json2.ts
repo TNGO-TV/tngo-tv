@@ -17,7 +17,7 @@ const FIELDS:Record<string,readonly string[]>={
  "sale.order.line":["id","order_id","product_id","product_uom_qty","price_unit","price_subtotal","price_tax","price_total","is_delivery"],
  "payment.provider":["id","company_id","active","code"],
  "payment.transaction":["id","company_id","partner_id","sale_order_ids","reference","amount","currency_id","state","provider_id","provider_reference","operation","source_transaction_id","write_date"],
- "account.move":["id","company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","reversed_entry_id","invoice_pdf_report_id","invoice_pdf_report_file","write_date"],
+ "account.move":["id","company_id","partner_id","currency_id","move_type","state","payment_state","amount_total","amount_residual","reversed_entry_id","invoice_pdf_report_id","invoice_pdf_report_file","write_date"],
  "stock.picking":["id","company_id","partner_id","sale_id","state","picking_type_code"],
  "ir.attachment":["id","company_id","res_model","res_id","type","url","public","mimetype","file_size","checksum","write_date"],
  "res.partner":["id","company_id","parent_id","active","name","street","street2","city","zip","country_id","state_id","write_date"],

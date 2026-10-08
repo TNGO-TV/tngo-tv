@@ -82,12 +82,12 @@ export async function merchandiseFixture(t){
   Object.assign(stripe["/v1/payment_intents/pi_merchFixture"],{status:"succeeded",amount_received:5940,latest_charge:"ch_merchFixture"});
   stripe["/v1/charges/ch_merchFixture"]={id:"ch_merchFixture",object:"charge",livemode:false,customer:"cus_merchFixture",payment_intent:"pi_merchFixture",currency:"usd",amount:5940,paid:true,captured:true,status:"succeeded",amount_refunded:0,disputed:false};
   records["sale.order"][0].state="sale";records["sale.order"][0].invoice_ids=[400];records["sale.order"][0].picking_ids=[500];
-  records["account.move"].push({id:400,company_id:1,partner_id:101,currency_id:2,move_type:"out_invoice",state:"posted",payment_state:"paid",amount_total:59.4,reversed_entry_id:false});
+  records["account.move"].push({id:400,company_id:1,partner_id:101,currency_id:2,move_type:"out_invoice",state:"posted",payment_state:"paid",amount_residual:0,amount_total:59.4,reversed_entry_id:false});
   records["stock.picking"].push({id:500,company_id:1,partner_id:102,sale_id:200,state:"assigned",picking_type_code:"outgoing"});
  }
  async function refund(amount=10){
   records["payment.transaction"].push({id:301,company_id:1,partner_id:101,sale_order_ids:[200],reference:"refund-fixture",amount:-amount,currency_id:2,state:"done",provider_id:77,provider_reference:"re_merchFixture",operation:"refund",source_transaction_id:300,write_date:"2026-10-08 00:01:00"});
-  records["account.move"].push({id:401,company_id:1,partner_id:101,currency_id:2,move_type:"out_refund",state:"posted",payment_state:"paid",amount_total:amount,reversed_entry_id:400});
+  records["account.move"].push({id:401,company_id:1,partner_id:101,currency_id:2,move_type:"out_refund",state:"posted",payment_state:"paid",amount_residual:0,amount_total:amount,reversed_entry_id:400});
   records["sale.order"][0].invoice_ids.push(401);
   stripe["/v1/charges/ch_merchFixture"].amount_refunded=Math.round(amount*100);
   stripe["/v1/refunds/re_merchFixture"]={id:"re_merchFixture",object:"refund",charge:"ch_merchFixture",payment_intent:"pi_merchFixture",currency:"usd",amount:Math.round(amount*100),status:"succeeded"};
