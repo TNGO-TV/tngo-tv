@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-08T20:51:42.430153+00:00",
+  "updatedAt": "2026-10-08T21:12:11.113483+00:00",
   "note": "Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.",
   "migrationOwnership": {
     "owner": "Command",
@@ -20,7 +20,8 @@
       "0063": "Native booking operation journal; integrated/rehearsed",
       "0064": "Reviewed Instructor booking mappings; integrated/rehearsed",
       "0065": "Capture control attempts integrated and rehearsed in isolated full66 migration chain; no production migration",
-      "0066": "Merchandise payment journal integrated and rehearsed in isolated 67-migration chain; no production migration"
+      "0066": "Merchandise payment journal integrated and rehearsed in isolated 67-migration chain; no production migration",
+      "0067": "Owner-reviewed refund journal schema integrated and rehearsed in isolated68-migration chain; no production migration"
     },
     "journal": "Command integrates in sequence; no lane applies production migrations"
   },
@@ -785,9 +786,9 @@
         "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
-      "currentIncrement": "Reviewed customer registry and exact-revision runtime guards are integrated, including mapping changes around atomic payment writes and lost replies. Provider return query data is removed at Worker entry before authentication/rendering. Private native test-refund claim/process precommits one immutable intent and child, checks exact provider history, recovers the same idempotent request and forbids new dispatch after its bounded recovery window. Isolated native concurrency, lost-response and outbound-payment evidence is preserved; application refund journal and reviewed credit-note orchestration continue.",
-      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008; docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008",
-      "checks": "Combined 63ade78da89fb9178a2015509f61ca7ea8432015: 2911 pass, 1 expected unsupported-platform skip, zero fail; type/lint/build pass. Reviewed mapping payment race cases pass with actual atomic SQLite; native refund uses pinned isolated Odoo20/PostgreSQL and a simulated provider ledger. No deployment or complete browser acceptance.",
+      "currentIncrement": "Reviewed customer registry and exact-revision runtime guards are integrated, including mapping changes around atomic payment writes and lost replies. Provider return query data is removed at Worker entry before authentication/rendering. Private native test-refund claim/process precommits one immutable intent and child, checks exact provider history, recovers the same idempotent request and forbids new dispatch after its bounded recovery window. Isolated native concurrency, lost-response and outbound-payment evidence is preserved; application refund journal and reviewed credit-note orchestration continue. Owner-only local paid-source capture, independent complete native/provider refund-source reads and immutable journal schema0067 are now integrated; journal dispatch and exact credit composition continue.",
+      "evidence": "2903196 integrated8af4023;6507aa8 integrated1700153;9385eab review evidence integrated2afb4f7; evidence/NEXT15-MERCHANDISE-20261008/review-fixes and FLARES-MERCHANDISE-REVIEW-20261008.; docs/testing/evidence/NEXT15-MERCHANDISE-20261008/native-online20-acceptance; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008; docs/testing/evidence/COMMAND-CHECKOUT-COMPOSITION-20261008/verification.json; docs/testing/evidence/CHECKOUT-ACCOUNTING-20261008; docs/testing/evidence/CHECKOUT-CHARGE-GUARD-20261008; docs/testing/evidence/MERCHANDISE-PAYMENT-COMPOSITION-REVIEW-20261008; docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008; docs/testing/evidence/COMMAND-REFUND-SOURCES-20261008/verification.json; docs/testing/evidence/MERCHANDISE-REVIEWED-PAYMENT-RACES-20261008; docs/testing/evidence/REFUND-CLAIM-PROCESS-20261008",
+      "checks": "Combined db0cc2afd6ded4d43bbb38d3b5f197d64c39f4e0: 2976 pass, 1 expected unsupported-platform skip, zero fail; type/lint/build pass. Reviewed mapping payment race cases pass with actual atomic SQLite; native refund uses pinned isolated Odoo20/PostgreSQL and a simulated provider ledger. No deployment or complete browser acceptance.",
       "status": "Reviewed checkout runtime and guarded native refund primitive integrated; original complete ecommerce acceptance remains open.",
       "open": "Durable reviewed refund application orchestration and explicit native credit-note binding/reconciliation remain incomplete. Actual complete browser checkout/return/recovery and configured runtime roundtrip remain unaccepted; isolated native fixtures and simulated provider responses do not establish those outcomes.",
       "originalTaskClosed": false,
@@ -883,7 +884,7 @@
       "technicalTaskAccepted": false
     }
   ],
-  "verificationCheckpoint": "docs/testing/evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json",
+  "verificationCheckpoint": "docs/testing/evidence/COMMAND-REFUND-SOURCES-20261008/verification.json",
   "productPolicyCorrections": {
     "community": "Mandatory person verification from dayone; no bot accounts; premium focused community. Authentication is not person verification. Recovery does not activate new policy.",
     "brandCapacity": "Premium12+12 approved; Standard3+3 unconfirmed implementation default."

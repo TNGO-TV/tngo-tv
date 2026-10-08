@@ -1,6 +1,6 @@
 # Current TNGo technical acceptance — 8 October 2026
 
-Current combined source check: 63ade78da89fb9178a2015509f61ca7ea8432015; 2,911 passed, one expected Linux skip, zero failures; type-check, lint, build and 67 isolated migrations pass. Evidence: evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json. Original technical acceptance remains 8/15.
+Current combined source check: db0cc2afd6ded4d43bbb38d3b5f197d64c39f4e0; 2,976 passed, one expected Linux skip, zero failures; type-check, lint, build and 68 isolated migrations pass. Evidence: evidence/COMMAND-REFUND-SOURCES-20261008/verification.json. Original technical acceptance remains 8/15.
 
 Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 

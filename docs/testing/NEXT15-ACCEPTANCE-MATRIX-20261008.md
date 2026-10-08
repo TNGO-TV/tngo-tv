@@ -1,6 +1,6 @@
 # Current TNGo technical acceptance — 8 October 2026
 
-Current combined source check: 63ade78da89fb9178a2015509f61ca7ea8432015; 2,911 passed, one expected Linux skip, zero failures; type-check, lint, build and 67 isolated migrations pass. Evidence: evidence/COMMAND-REVIEWED-REFUND-20261008/verification.json. Original technical acceptance remains 8/15.
+Current combined source check: db0cc2afd6ded4d43bbb38d3b5f197d64c39f4e0; 2,976 passed, one expected Linux skip, zero failures; type-check, lint, build and 68 isolated migrations pass. Evidence: evidence/COMMAND-REFUND-SOURCES-20261008/verification.json. Original technical acceptance remains 8/15.
 
 Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original criteria are unchanged; no tasks reopened. Deployment/provider activation stays separate.
 
@@ -120,7 +120,7 @@ Native paid booking/refund/dispute allocations and existing immutable measured u
 2. Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.
 3. No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance.
 
-Reviewed customer registry and exact-revision runtime guards are integrated, including mapping changes around atomic payment writes and lost replies. Provider return query data is removed at Worker entry before authentication/rendering. Private native test-refund claim/process precommits one immutable intent and child, checks exact provider history, recovers the same idempotent request and forbids new dispatch after its bounded recovery window. Isolated native concurrency, lost-response and outbound-payment evidence is preserved; application refund journal and reviewed credit-note orchestration continue.
+Reviewed customer registry and exact-revision runtime guards are integrated, including mapping changes around atomic payment writes and lost replies. Provider return query data is removed at Worker entry before authentication/rendering. Private native test-refund claim/process precommits one immutable intent and child, checks exact provider history, recovers the same idempotent request and forbids new dispatch after its bounded recovery window. Isolated native concurrency, lost-response and outbound-payment evidence is preserved; application refund journal and reviewed credit-note orchestration continue. Owner-only local paid-source capture, independent complete native/provider refund-source reads and immutable journal schema0067 are now integrated; journal dispatch and exact credit composition continue.
 
 ### 13. Complete Flares and approved advertising workflows
 
