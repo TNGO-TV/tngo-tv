@@ -17,7 +17,7 @@ async function fixture(t){
   operationKey:await service.bookingOperationIdentity(f.customer.accountUserId,requestId),kind:"reserve",accountUserId:f.customer.accountUserId,
   accountScope:await service.instructorBookingAccountScope(f.customer.accountUserId,f.channelId,1),requestId,mapping,
   startsAt,endsAt,capacity:1,bookingId:null,nativeEventId:null,nativeSourceSha256:null,nativeRevision:null,availabilitySourceSha256:"a".repeat(64)};
- const state={authority:true,executeError:false,loseAck:false,observeError:false,foreignObservation:false,missingReceipt:false,unconfigured:false};
+ const state={clockOffset:0,interruptAfterClaim:false,interruptAfterRecoveryClaim:false,authority:true,executeError:false,loseAck:false,observeError:false,foreignObservation:false,missingReceipt:false,unconfigured:false};
  let calls=0,lookups=0;
  const receipts=new Map();
  const executor={
@@ -32,8 +32,8 @@ async function fixture(t){
    return structuredClone(receipt);
   }
  };
- const journal=service.createInstructorBookingOperations({db:f.db,native:executor,
-  assertCurrentAuthority:async(r)=>{assert.equal(r.accountUserId,f.customer.accountUserId);if(!state.authority)throw new f.deps.CommerceError("BOOKING_AUTHORITY_CHANGED",409);},
+ const journal=service.createInstructorBookingOperations({db:f.db,native:executor,now:()=>Date.now()+state.clockOffset,
+  assertCurrentAuthority:async(r)=>{assert.equal(r.accountUserId,f.customer.accountUserId);if(state.interruptAfterClaim&&f.raw.prepare("SELECT status FROM instructor_booking_operations").get()?.status==="executing")throw Error("Synthetic worker interruption before native dispatch");if(state.interruptAfterRecoveryClaim&&f.raw.prepare("SELECT error_code FROM instructor_booking_operations").get()?.error_code==="NATIVE_BOOKING_RECOVERY_PENDING")throw Error("Synthetic recovery interruption before native dispatch");if(!state.authority)throw new f.deps.CommerceError("BOOKING_AUTHORITY_CHANGED",409);},
   observeReceipt:async()=>{
    if(state.observeError)throw Error("Synthetic observation outage");
    if(state.foreignObservation)return {bookingId:"instructor_"+"a".repeat(64)};
@@ -42,7 +42,7 @@ async function fixture(t){
  const prepare=(r=request)=>f.asCustomer(()=>journal.prepare(f.customer,r));
  const advance=(id,scope=request.accountScope)=>f.asCustomer(()=>journal.advance(f.customer,id,scope));
  const get=(id,scope=request.accountScope)=>f.asCustomer(()=>journal.get(f.customer,id,scope));
- return {...f,...domain,...service,journal,state,receipts,request,prepare,advance,get,calls:()=>calls,lookups:()=>lookups};
+ return {...f,...domain,...service,journal,executor,state,receipts,request,prepare,advance,get,calls:()=>calls,lookups:()=>lookups};
 }
 test("scoped reservation records native evidence and requires exact audited current completion",async t=>{
  const f=await fixture(t),prepared=await f.prepare();
@@ -204,4 +204,78 @@ test("authority lost during native observation cannot commit a completion receip
  assert.equal(f.raw.prepare("SELECT count(*) n FROM audit_events WHERE entity_type='instructor_booking_operation' AND json_extract(payload_json,'$.status')='confirmed'").get().n,0);
  f.controls.onRead=null;f.state.authority=true;
  assert.equal((await f.advance(operation.id)).status,"confirmed");assert.equal(f.calls(),1);assert.equal(f.lookups(),1);
+});
+
+test("fixed-action recovery resumes a stale claim interrupted before native dispatch",async t=>{
+ const f=await fixture(t),p=await f.prepare();
+ f.state.interruptAfterClaim=true;await assert.rejects(f.advance(p.id),/Synthetic worker interruption/);
+ const before=f.raw.prepare("SELECT * FROM instructor_booking_operations").get();
+ assert.equal(before.status,"executing");assert.equal(f.calls(),0);
+ let recoveries=0;f.executor.recoverClaimed=async(r,sha)=>{recoveries++;assert.equal(JSON.stringify(r),before.request_json);assert.equal(sha,before.request_sha256);return f.executor.execute(r,sha);};
+ f.state.interruptAfterClaim=false;
+ assert.equal((await f.advance(p.id)).status,"executing");assert.equal(recoveries,0);
+ f.state.clockOffset=31000;
+ assert.equal((await f.advance(p.id)).status,"confirmed");assert.equal(recoveries,1);assert.equal(f.calls(),1);
+ const after=f.raw.prepare("SELECT * FROM instructor_booking_operations").get();
+ assert.equal(after.claim_token,before.claim_token);assert.equal(after.request_json,before.request_json);assert.equal(after.request_sha256,before.request_sha256);
+ assert.equal(f.raw.prepare("SELECT count(*) n FROM audit_events WHERE action='instructor.booking.operation'").get().n,3);
+});
+test("legacy stale claims remain lookup-only with no implicit native mutation",async t=>{
+ const f=await fixture(t),p=await f.prepare();f.state.interruptAfterClaim=true;
+ await assert.rejects(f.advance(p.id));f.state.interruptAfterClaim=false;f.state.clockOffset=60000;
+ assert.equal((await f.advance(p.id)).status,"executing");assert.equal(f.calls(),0);
+});
+test("concurrent fixed-action claim recovery creates one native effect and one completion receipt",async t=>{
+ const f=await fixture(t),p=await f.prepare();f.state.interruptAfterClaim=true;await assert.rejects(f.advance(p.id));
+ f.state.interruptAfterClaim=false;f.state.clockOffset=31000;let recoveries=0;
+ f.executor.recoverClaimed=async(r,sha)=>{recoveries++;return f.executor.execute(r,sha);};
+ const results=await Promise.allSettled([f.advance(p.id),f.advance(p.id)]);
+ assert.ok(results.some(r=>r.status==="fulfilled"&&r.value.status==="confirmed"));
+ assert.equal(recoveries,1);assert.equal(f.calls(),1);assert.equal(f.receipts.size,1);
+ const audit=f.raw.prepare("SELECT payload_json FROM audit_events WHERE action='instructor.booking.operation'").all().map(r=>JSON.parse(r.payload_json));
+ assert.equal(audit.filter(a=>a.status==="confirmed").length,1);
+ assert.equal(audit.filter(a=>a.error==="NATIVE_BOOKING_RECOVERY_PENDING").length,1);
+});
+test("fixed-action recovery lost acknowledgement reconciles without another native effect",async t=>{
+ const f=await fixture(t),p=await f.prepare();f.state.interruptAfterClaim=true;await assert.rejects(f.advance(p.id));
+ f.state.interruptAfterClaim=false;f.state.clockOffset=31000;f.state.loseAck=true;
+ let recoveries=0;f.executor.recoverClaimed=async(r,sha)=>{recoveries++;return f.executor.execute(r,sha);};
+ assert.equal((await f.advance(p.id)).status,"outcome_unknown");
+ assert.equal((await f.advance(p.id)).status,"confirmed");assert.equal(f.calls(),1);assert.equal(recoveries,1);
+});
+test("revoked authority or ignored recovery audit prevents fixed-action redispatch",async t=>{
+ for(const mode of ["authority","audit"])await t.test(mode,async t=>{
+  const f=await fixture(t),p=await f.prepare();f.state.interruptAfterClaim=true;await assert.rejects(f.advance(p.id));
+  f.state.interruptAfterClaim=false;f.state.clockOffset=31000;let recoveries=0;
+  f.executor.recoverClaimed=async(r,sha)=>{recoveries++;return f.executor.execute(r,sha);};
+  if(mode==="authority")f.state.authority=false;
+  else f.raw.exec("CREATE TRIGGER ignore_recovery_audit BEFORE INSERT ON audit_events WHEN NEW.payload_json LIKE '%NATIVE_BOOKING_RECOVERY_PENDING%' BEGIN SELECT RAISE(IGNORE); END;");
+  await assert.rejects(f.advance(p.id));assert.equal(recoveries,0);assert.equal(f.calls(),0);
+  assert.equal(f.raw.prepare("SELECT status FROM instructor_booking_operations").get().status,"executing");
+ });
+});
+
+test("authority or account revoked during an empty receipt lookup cannot expose a pending operation",async t=>{
+ for(const mode of ["authority","account"])await t.test(mode,async t=>{
+  const f=await fixture(t),p=await f.prepare();f.state.executeError=true;await f.advance(p.id);
+  f.executor.lookup=async()=>{
+   if(mode==="authority")f.state.authority=false;
+   else f.deps.getCustomerContext().user={accountUserId:"clerk:user_other",email:"other@fixture.test",provider:"clerk"};
+   return null;
+  };
+  await assert.rejects(f.advance(p.id),e=>e.code===(mode==="authority"?"BOOKING_AUTHORITY_CHANGED":"ACCOUNT_REQUIRED"));
+  assert.equal(f.calls(),1);
+ });
+});
+
+test("interrupted recovery claim retains its lease and later safely resumes the same request",async t=>{
+ const f=await fixture(t),p=await f.prepare();f.state.interruptAfterClaim=true;await assert.rejects(f.advance(p.id));
+ f.state.interruptAfterClaim=false;f.state.clockOffset=31000;f.state.interruptAfterRecoveryClaim=true;
+ let recoveries=0;f.executor.recoverClaimed=async(r,sha)=>{recoveries++;return f.executor.execute(r,sha);};
+ await assert.rejects(f.advance(p.id),/Synthetic recovery interruption/);
+ assert.equal(f.raw.prepare("SELECT error_code FROM instructor_booking_operations").get().error_code,"NATIVE_BOOKING_RECOVERY_PENDING");
+ f.state.interruptAfterRecoveryClaim=false;
+ assert.equal((await f.advance(p.id)).status,"outcome_unknown");assert.equal(recoveries,0);assert.equal(f.calls(),0);
+ f.state.clockOffset=62000;
+ assert.equal((await f.advance(p.id)).status,"confirmed");assert.equal(recoveries,1);assert.equal(f.calls(),1);
 });

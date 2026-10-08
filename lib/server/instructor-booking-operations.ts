@@ -15,6 +15,9 @@ export type NativeBookingExecutor={
  lookup(request:BookingOperationRequest,requestSha256:string):Promise<NativeBookingOperationReceipt|null>;
  /** Only a configured fixed native action with atomic exact-operation replay may implement this. */
  execute(request:BookingOperationRequest,requestSha256:string):Promise<NativeBookingOperationReceipt>;
+ /** Explicit exact-key native transaction recovery. Only the pinned idempotent action
+  * adapter may implement this; a missing receipt alone never authorizes execute(). */
+ recoverClaimed?(request:BookingOperationRequest,requestSha256:string):Promise<NativeBookingOperationReceipt>;
 };
 const TOPIC="tngo.odoo.instructor.booking.operation.inactive";
 const channelGuard=`EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id
@@ -153,9 +156,26 @@ export function createInstructorBookingOperations(options:{
   if(row.status!=="prepared"){
    try{const found=await options.native.lookup(structuredClone(r),row.request_sha256);if(found)receipt=parseNativeBookingOperationReceipt(found,r,row.request_sha256);}
    catch{throw new CommerceError("BOOKING_RECONCILIATION_UNAVAILABLE",503);}
-   // Missing receipt after a claimed operation is ambiguous. A later explicit
-   // reconciliation may complete it; this journal never blindly repeats mutation.
-   if(!receipt)return project(row);
+   await options.assertCurrentAuthority(structuredClone(r));customer(user);
+   if(!receipt){
+    // Legacy executors remain lookup-only. A configured native recovery method must
+    // enforce exact-key transactional replay, including concurrent original calls.
+    const recover=options.native.recoverClaimed;
+    if(!recover)return project(row);
+    const elapsed=now()-Date.parse(row.updated_at);
+    if(!Number.isFinite(elapsed)||elapsed<0)throw new CommerceError("BOOKING_OPERATION_CORRUPT",503);
+    // Avoid racing an active request or recovery. After a crash, the same immutable
+    // claim/hash is recovered; the new version/audit receipt serializes local attempts.
+    if((row.status==="executing"||row.error_code==="NATIVE_BOOKING_RECOVERY_PENDING")&&elapsed<30000)return project(row);
+    await options.assertCurrentAuthority(structuredClone(r));customer(user);
+    row=await mutate(row,{status:"outcome_unknown",claim:row.claim_token!,error:"NATIVE_BOOKING_RECOVERY_PENDING"});
+    await options.assertCurrentAuthority(structuredClone(r));customer(user);
+    try{receipt=parseNativeBookingOperationReceipt(await recover(structuredClone(r),row.request_sha256),r,row.request_sha256);}
+    catch{
+     customer(user);
+     return project(await mutate(row,{status:"outcome_unknown",claim:row.claim_token!,error:"NATIVE_BOOKING_OUTCOME_UNKNOWN"}));
+    }
+   }
   }else{
    row=await mutate(row,{status:"executing",claim:crypto.randomUUID()});
    await options.assertCurrentAuthority(structuredClone(r));customer(user);
