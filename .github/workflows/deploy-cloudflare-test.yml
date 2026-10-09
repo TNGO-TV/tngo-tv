@@ -166,3 +166,40 @@ jobs:
           [ -n "$ev" ] || ev=$(tail -n 15 shop.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
           if [ "$status" -eq 0 ]; then echo "::notice title=Odoo shop back office::$ev"; else echo "::error title=Odoo shop back office FAIL::$ev"; fi
           exit "$status"
+
+  # Task 12 shop journey on the test site (commit message contains "[shop-acceptance]"):
+  # Odoo test copy catalogue and back office, Stripe TEST Checkout, test refund.
+  shop-acceptance:
+    needs: deploy
+    if: contains(github.event.head_commit.message, '[shop-acceptance]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser test tools (outside the app lockfile)
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1 @playwright/test@1 @clerk/testing@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          cp "$GITHUB_WORKSPACE/scripts/acceptance/test-site-shop-order.mjs" .
+      - name: Shop order paid by Stripe, recorded in Odoo (Task 12)
+        env:
+          TEST_CLERK_PUBLISHABLE_KEY: ${{ secrets.TEST_CLERK_PUBLISHABLE_KEY }}
+          TEST_CLERK_SECRET_KEY: ${{ secrets.TEST_CLERK_SECRET_KEY }}
+          TEST_STRIPE_SECRET_KEY: ${{ secrets.TEST_STRIPE_SECRET_KEY }}
+          TEST_ODOO_API_KEY: ${{ secrets.TEST_ODOO_API_KEY }}
+          RUN_ID: ${{ github.run_id }}${{ github.run_attempt }}
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          set +e
+          node test-site-shop-order.mjs 2>&1 | tee run.log
+          status=${PIPESTATUS[0]}
+          ev=$(grep '^ACCEPTANCE_EVIDENCE ' run.log | tail -n 1 | cut -c21- | sed 's/%/%25/g')
+          if [ "$status" -eq 0 ]; then echo "::notice title=Task 12 shop acceptance PASS::$ev"; else
+            [ -n "$ev" ] || ev=$(tail -n 20 run.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+            echo "::error title=Task 12 shop acceptance FAIL::$ev"; fi
+          exit "$status"

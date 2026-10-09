@@ -70,7 +70,7 @@ function MerchandiseStoreWorkspace({store}:{store:Store}){
   await state.save(lines);
  }
  return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>{store.title}</h1><nav aria-label="Shop"><Link href="/shop">Shop</Link><Link href="/shop/cart">Your cart</Link></nav>
- <p className="merchNotice">Checkout is being connected. Tax and delivery will be confirmed before payment.</p>
+ <p className="merchNotice">{state.cart?.checkout==="test_configured"?"Test checkout: tax and delivery are confirmed on the order before payment.":"Checkout is being connected. Tax and delivery will be confirmed before payment."}</p>
  {state.notice&&<p role="status">{state.notice}</p>}
  {!state.loading&&!state.cart&&<p><Link href={customerSignInPath(merchandiseStorefrontPath(store.storefront))}>Sign in</Link> to save your cart. <button onClick={state.reload} disabled={state.busy}>Reload cart</button></p>}
  {store.status!=="ready"?<p>The catalog is temporarily unavailable. Please check back soon.</p>:!store.products.length?<p>No products are published here yet.</p>:<ul className="merchGrid">{store.products.map(product=><li key={product.storefrontKey}><p>{product.kind.replaceAll("_"," ")}</p><h2>{product.title}</h2><p><strong>{money(product.unitPriceMinor)}</strong> USD</p><button disabled={!state.cart||state.busy} onClick={()=>add(product.storefrontKey)}>Add to cart</button></li>)}</ul>}
