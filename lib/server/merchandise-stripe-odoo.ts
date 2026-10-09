@@ -72,10 +72,12 @@ export function createPinnedOdooCall(options: { origin: string; database: string
     if (url.origin !== origin.origin) fail("ODOO_ORIGIN_INVALID", 503);
     let response: Response;
     try {
-      response = await run(url, { method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(options.timeoutMs ?? 20000),
+      // Workers fetch has no redirect:"error"; "manual" plus the status check below refuses redirects.
+      response = await run(url, { method: "POST", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(options.timeoutMs ?? 20000),
         headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json", accept: "application/json", "x-odoo-database": options.database },
         body: JSON.stringify(body) });
     } catch { fail("NATIVE_OUTCOME_UNKNOWN", 503); }
+    if (response.status >= 300 && response.status < 400) fail("ODOO_REDIRECT_REFUSED", 503);
     const payload = await response.text();
     if (!response.ok) {
       let message = "";
