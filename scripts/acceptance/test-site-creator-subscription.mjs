@@ -18,7 +18,7 @@ const note = (step, detail = {}) => { evidence.steps.push({ step, at: new Date()
 
 if (new URL(SITE).hostname !== "tngo-tv-test.zenas-capetown.workers.dev") throw new Error("Acceptance runs only against the isolated test site.");
 if (D1_ID === PRODUCTION_D1) throw new Error("Refusing production database.");
-for (const key of ["TEST_CLERK_PUBLISHABLE_KEY", "TEST_CLERK_SECRET_KEY", "CLOUDFLARE_API_TOKEN"]) if (!process.env[key]) throw new Error(`${key} missing`);
+for (const key of ["TEST_CLERK_PUBLISHABLE_KEY", "TEST_CLERK_SECRET_KEY", "CLOUDFLARE_API_TOKEN", "TEST_STRIPE_SECRET_KEY", "TEST_ODOO_API_KEY"]) if (!process.env[key]) throw new Error(`${key} missing`);
 if (!process.env.TEST_CLERK_SECRET_KEY.startsWith("sk_test_")) throw new Error("Clerk secret key must be test mode.");
 process.env.CLERK_PUBLISHABLE_KEY = process.env.TEST_CLERK_PUBLISHABLE_KEY;
 process.env.CLERK_SECRET_KEY = process.env.TEST_CLERK_SECRET_KEY;
@@ -40,6 +40,25 @@ async function d1(sql, params = []) {
   const body = await response.json();
   if (!response.ok || !body.success) throw new Error(`D1 ${response.status} ${JSON.stringify(body.errors ?? body)}`);
   return body.result?.[0]?.results ?? [];
+}
+
+async function stripe(path, body) {
+  const key = process.env.TEST_STRIPE_SECRET_KEY?.trim();
+  if (!/^(sk|rk)_test_/.test(key ?? "")) throw new Error("Stripe test key required");
+  const response = await fetch("https://api.stripe.com" + path, { method: body ? "POST" : "GET", body: body ? new URLSearchParams(body) : undefined,
+    headers: { authorization: `Bearer ${key}`, ...(body ? { "content-type": "application/x-www-form-urlencoded" } : {}) } });
+  const value = await response.json();
+  if (!response.ok || value.livemode === true) throw new Error(`Stripe ${path} ${response.status} ${value?.error?.code ?? ""}`);
+  return value;
+}
+async function odoo(model, method, body) {
+  const url = new URL(`/json/2/${model}/${method}`, "https://tngo-tv-qa-20261009.odoo.com");
+  if (url.host !== "tngo-tv-qa-20261009.odoo.com") throw new Error("Refusing non-test Odoo host");
+  const response = await fetch(url, { method: "POST", redirect: "error", body: JSON.stringify({ context: { allowed_company_ids: [1] }, ...body }),
+    headers: { authorization: `Bearer ${process.env.TEST_ODOO_API_KEY?.trim()}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-qa-20261009" } });
+  const text = await response.text();
+  if (!response.ok) throw new Error(`${model}.${method} ${response.status}: ${text.slice(0, 200)}`);
+  return JSON.parse(text);
 }
 
 // 1. Synthetic Clerk development user (email verified by the backend API).
@@ -125,6 +144,19 @@ try {
   const row = (await d1(`SELECT s.status, s.cancel_at_period_end, i.status AS invoice, i.paid_minor FROM creator_subscriptions s JOIN creator_subscription_invoices i ON i.id=s.latest_invoice_id WHERE s.channel_id=?`, [channel]))[0];
   note("subscription-active-paid", { subscriptionId: sub.id, periodEnd: sub.periodEnd, db: row });
 
+  // 5b. Odoo back office: the paid invoice is recorded in Odoo and listed with its Odoo number.
+  const invoices = () => page.evaluate(async () => { const r = await fetch("/api/account/invoices", { cache: "no-store" }); return { status: r.status, body: await r.json().catch(() => null) }; });
+  let listed;
+  for (let i = 0; i < 10; i++) { listed = await invoices(); if (listed.body?.records?.[0]?.native?.reconciliation === "matched") break; await page.waitForTimeout(3000); }
+  const record = listed.body?.records?.[0];
+  if (record?.native?.reconciliation !== "matched") throw new Error("Odoo invoice not recorded: " + JSON.stringify(listed).slice(0, 400));
+  const pdf = await page.evaluate(async id => { const r = await fetch(`/api/account/invoices/${encodeURIComponent(id)}/document`, { method: "POST" }); const b = new Uint8Array(await r.arrayBuffer()); return { status: r.status, size: b.length, magic: String.fromCharCode(...b.slice(0, 5)) }; }, record.invoiceId);
+  if (pdf.status !== 200 || pdf.magic !== "%PDF-") throw new Error("Creator invoice PDF unavailable: " + JSON.stringify(pdf));
+  const [odooOrder] = await odoo("sale.order", "search_read", { domain: [["client_order_ref", "=", "tngo:creator:" + record.invoiceId]], fields: ["name", "state", "invoice_ids", "amount_total"] });
+  const [odooInvoice] = await odoo("account.move", "read", { ids: odooOrder.invoice_ids, fields: ["name", "state", "payment_state", "amount_total"] });
+  await page.reload(); await page.getByText(odooInvoice.name).first().waitFor({ timeout: 30000 });
+  note("odoo-invoice-recorded", { order: odooOrder.name, orderState: odooOrder.state, invoice: odooInvoice.name, state: odooInvoice.state, payment: odooInvoice.payment_state, amount: odooInvoice.amount_total, pdf });
+
   // 6. Cancel at period end through the UI; access continues until period end.
   await page.getByRole("button", { name: "Cancel at period end" }).click();
   await page.getByText("Cancellation is confirmed").waitFor({ timeout: 60000 });
@@ -132,6 +164,19 @@ try {
   if (!after.cancelAtPeriodEnd || after.status !== "active") throw new Error("Cancellation not recorded as period-end: " + JSON.stringify(after));
   const cancelled = (await d1("SELECT cancel_at_period_end FROM creator_subscriptions WHERE id=?", [sub.id]))[0];
   note("cancel-at-period-end-confirmed", { cancelAtPeriodEnd: after.cancelAtPeriodEnd, db: cancelled, accessUntil: after.periodEnd });
+
+  // 7. Stripe test refund -> Odoo credit note (via the refund webhook, then the invoice list sync).
+  const endpoints = await stripe("/v1/webhook_endpoints?limit=10");
+  const events = endpoints.data.filter(e => e.url.startsWith(SITE)).flatMap(e => e.enabled_events);
+  const [{ stripe_customer_id: customer }] = await d1("SELECT stripe_customer_id FROM creator_subscriptions WHERE id=?", [sub.id]);
+  const charges = await stripe("/v1/charges?limit=1&customer=" + encodeURIComponent(customer));
+  const refund = await stripe("/v1/refunds", { charge: charges.data[0].id });
+  note("stripe-refund", { refund: refund.id, status: refund.status, webhookEvents: events });
+  let refunded;
+  for (let i = 0; i < 15; i++) { await page.waitForTimeout(4000); refunded = (await invoices()).body?.records?.[0]; if (refunded?.native?.refundedMinor === 10000) break; }
+  if (refunded?.native?.refundedMinor !== 10000) throw new Error("Refund not recorded in Odoo: " + JSON.stringify(refunded?.native ?? refunded).slice(0, 300));
+  const credits = await odoo("account.move", "search_read", { domain: [["reversed_entry_id", "=", odooOrder.invoice_ids[0]], ["move_type", "=", "out_refund"]], fields: ["name", "state", "payment_state", "amount_total"] });
+  note("odoo-credit-note", { credits, reconciliation: refunded.native.reconciliation });
   evidence.result = "PASS";
 } catch (error) {
   evidence.result = "FAIL";

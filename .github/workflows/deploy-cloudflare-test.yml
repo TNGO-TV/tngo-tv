@@ -110,6 +110,8 @@ jobs:
           TEST_CLERK_PUBLISHABLE_KEY: ${{ secrets.TEST_CLERK_PUBLISHABLE_KEY }}
           TEST_CLERK_SECRET_KEY: ${{ secrets.TEST_CLERK_SECRET_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TEST_STRIPE_SECRET_KEY: ${{ secrets.TEST_STRIPE_SECRET_KEY }}
+          TEST_ODOO_API_KEY: ${{ secrets.TEST_ODOO_API_KEY }}
           RUN_ID: ${{ github.run_id }}${{ github.run_attempt }}
         run: |
           cd "$RUNNER_TEMP/e2e"

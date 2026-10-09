@@ -31,6 +31,7 @@ const ALLOWED: Record<string, readonly string[]> = {
   "ir.config_parameter": ["get_param"],
   "res.partner": ["search_read", "create"],
   "res.country": ["search_read"],
+  "product.product": ["search_read"],
   "sale.order": ["search_read", "read", "create", "write", "action_confirm"],
   "sale.order.line": ["read"],
   "choose.delivery.carrier": ["create", "update_price", "button_confirm"],
@@ -124,15 +125,15 @@ export function createShopStripe(apiKey: string, fetchImpl: typeof fetch = fetch
 
 const COUNTRIES = ["US", "ZA", "GB", "CA", "AU", "NZ", "NA", "BW"] as const;
 
-export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall; stripe: ShopStripe; config: ShopBackofficeConfig }) {
-  const { call, stripe, config } = options;
-  for (const value of [config.pricelistId, config.carrierId, config.journalId]) if (!integer(value)) fail("SHOP_NOT_CONFIGURED", 503);
-  const returnOrigin = new URL(config.returnOrigin);
-  if (returnOrigin.protocol !== "https:" || returnOrigin.origin !== config.returnOrigin) fail("SHOP_NOT_CONFIGURED", 503);
+/** Standard Odoo sales back office: customer, invoice, payment record, credit note, PDF. */
+export function createOdooSalesBackoffice(options: { call: ShopOdooCall; journalId: number }) {
+  const { call, journalId } = options;
+  if (!integer(journalId)) fail("SHOP_NOT_CONFIGURED", 503);
   const context = { allowed_company_ids: [1], company_id: 1, website_id: 1, mail_create_nosubscribe: true, mail_create_nolog: true, tracking_disable: true };
   const active = (model: string, recordIds: number[]) => ({ ...context, active_model: model, active_ids: recordIds, active_id: recordIds[0] });
   const read = async (model: string, recordIds: number[], fields: string[]) => recordIds.length ? rows(await call(model, "read", { ids: recordIds, fields, context })) : [];
   const search = async (model: string, domain: unknown[], fields: string[], limit = 20) => rows(await call(model, "search_read", { domain, fields, limit, context }));
+  const create = async (model: string, vals: Row, scope: Row = context) => id((await call(model, "create", { vals_list: [vals], context: scope }) as unknown[])[0]);
 
   async function partnerFor(account: string, allowCreate: boolean) {
     const ref = "tngo:account:" + (await merchandiseAccountScope(account)).slice(0, 40);
@@ -140,9 +141,101 @@ export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall
     if (found.length > 1) fail("NATIVE_CUSTOMER_AMBIGUOUS");
     if (found.length) return id(found[0].id);
     if (!allowCreate) return null;
-    // Name and address arrive from Stripe after payment; no email is stored, so Odoo cannot mail the customer.
-    return id((await call("res.partner", "create", { vals_list: [{ name: "TNGO customer " + ref.slice(13, 21), ref, company_id: 1 }], context }) as unknown[])[0]);
+    // No email is stored, so Odoo cannot mail the customer from these flows.
+    return create("res.partner", { name: "TNGO customer " + ref.slice(13, 21), ref, company_id: 1 });
   }
+  async function findOrder(reference: string) {
+    const found = await search("sale.order", [["client_order_ref", "=", reference], ["company_id", "=", 1]], ["id", "partner_id", "state"], 2);
+    if (found.length > 1) fail("NATIVE_ORDER_AMBIGUOUS");
+    return found[0] ?? null;
+  }
+  const invoiceFields = ["move_type", "state", "payment_state", "amount_total", "amount_residual", "invoice_pdf_report_id", "name", "write_date"];
+  async function orderInvoices(orderId: number) {
+    const [order] = await read("sale.order", [orderId], ["invoice_ids"]);
+    return (await read("account.move", ids(order.invoice_ids), invoiceFields)).filter(row => row.move_type === "out_invoice" && row.state !== "cancel");
+  }
+  /** Confirmed order -> exactly one posted invoice of the expected amount. */
+  async function invoiceOrder(orderId: number, amountMinor: number) {
+    let invoices = await orderInvoices(orderId);
+    if (!invoices.length) {
+      const scope = active("sale.order", [orderId]);
+      const wizard = await create("sale.advance.payment.inv", { advance_payment_method: "delivered", sale_order_ids: [[6, 0, [orderId]]] }, scope);
+      await call("sale.advance.payment.inv", "create_invoices", { ids: [wizard], context: scope });
+      invoices = await orderInvoices(orderId);
+    }
+    if (invoices.length !== 1 || minor(invoices[0].amount_total) !== amountMinor) fail("NATIVE_INVOICE_MISMATCH");
+    const invoiceId = id(invoices[0].id);
+    if (invoices[0].state === "draft") await call("account.move", "action_post", { ids: [invoiceId], context });
+    return invoiceId;
+  }
+  async function registerPayment(moveId: number, amountMinor: number, memo: string) {
+    const done = ["in_payment", "paid"];
+    const [move] = await read("account.move", [moveId], ["state", "payment_state"]);
+    if (move.state !== "posted") fail("NATIVE_INVOICE_NOT_POSTED");
+    if (done.includes(String(move.payment_state))) return;
+    const scope = active("account.move", [moveId]);
+    try {
+      const wizard = await create("account.payment.register", { journal_id: journalId, amount: amountMinor / 100, communication: memo }, scope);
+      await call("account.payment.register", "action_create_payments", { ids: [wizard], context: scope });
+    } catch (error) {
+      // A concurrent refresh may have registered it first; only the re-read decides.
+      if (!(error instanceof OdooCallError)) throw error;
+    }
+    const [after] = await read("account.move", [moveId], ["payment_state"]);
+    if (!done.includes(String(after.payment_state))) fail("NATIVE_PAYMENT_NOT_RECORDED", 503);
+  }
+  async function generatePdf(moveId: number) {
+    const scope = active("account.move", [moveId]);
+    const wizard = await create("account.move.send.wizard", {}, scope);
+    // Print only. Never email from these flows.
+    await call("account.move.send.wizard", "write", { ids: [wizard], vals: { sending_methods: [] }, context: scope });
+    const [check] = await read("account.move.send.wizard", [wizard], ["sending_methods"]);
+    if (Array.isArray(check.sending_methods) && check.sending_methods.length) fail("NATIVE_DOCUMENT_SEND_REFUSED");
+    await call("account.move.send.wizard", "action_send_and_print", { ids: [wizard], context: scope });
+  }
+  async function credits(invoiceId: number) {
+    return (await search("account.move", [["reversed_entry_id", "=", invoiceId], ["move_type", "=", "out_refund"], ["company_id", "=", 1]], invoiceFields, 10)).filter(row => row.state !== "cancel");
+  }
+  async function creditFullRefund(invoiceId: number, refundedMinor: number, memo: string) {
+    let existing = await credits(invoiceId);
+    if (!existing.length) {
+      const [invoice] = await read("account.move", [invoiceId], ["journal_id"]);
+      const scope = active("account.move", [invoiceId]);
+      const wizard = await create("account.move.reversal", { reason: memo, journal_id: id(invoice.journal_id) }, scope);
+      await call("account.move.reversal", "refund_moves", { ids: [wizard], context: scope });
+      existing = await credits(invoiceId);
+    }
+    if (existing.length !== 1 || minor(existing[0].amount_total) !== refundedMinor) fail("NATIVE_CREDIT_MISMATCH");
+    const creditId = id(existing[0].id);
+    if (existing[0].state === "draft") await call("account.move", "action_post", { ids: [creditId], context });
+    await registerPayment(creditId, refundedMinor, memo);
+    return creditId;
+  }
+  async function documentBytes(moveId: number, partnerId: number, kind: "invoice" | "credit") {
+    const fields = ["company_id", "partner_id", "commercial_partner_id", "move_type", "state", "invoice_pdf_report_id"];
+    let [move] = await read("account.move", [moveId], fields);
+    if (!move || id(move.company_id) !== 1 || id(move.commercial_partner_id) !== partnerId || move.move_type !== (kind === "invoice" ? "out_invoice" : "out_refund") || move.state !== "posted") fail("NATIVE_INVOICE_DOCUMENT_CHANGED");
+    if (!move.invoice_pdf_report_id) { await generatePdf(moveId); [move] = await read("account.move", [moveId], fields); }
+    if (!move.invoice_pdf_report_id) fail("NATIVE_INVOICE_DOCUMENT_UNAVAILABLE");
+    const [file] = await read("account.move", [moveId], ["invoice_pdf_report_file"]);
+    const value = file.invoice_pdf_report_file;
+    const encoded = value && typeof value === "object" ? (value as Row).content : value;
+    const expected = value && typeof value === "object" ? Number((value as Row).size)
+      : typeof encoded === "string" ? encoded.length / 4 * 3 - (encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0) : 0;
+    const bytes = decodeOdooBinaryValue(value, expected, MAX_MERCHANDISE_INVOICE_BYTES);
+    if (!bytes || bytes.byteLength < 5 || String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") fail("NATIVE_INVOICE_DOCUMENT_INVALID");
+    return bytes;
+  }
+  return { context, active, read, search, create, partnerFor, findOrder, orderInvoices, invoiceOrder, registerPayment, generatePdf, credits, creditFullRefund, documentBytes };
+}
+
+export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall; stripe: ShopStripe; config: ShopBackofficeConfig }) {
+  const { call, stripe, config } = options;
+  for (const value of [config.pricelistId, config.carrierId, config.journalId]) if (!integer(value)) fail("SHOP_NOT_CONFIGURED", 503);
+  const returnOrigin = new URL(config.returnOrigin);
+  if (returnOrigin.protocol !== "https:" || returnOrigin.origin !== config.returnOrigin) fail("SHOP_NOT_CONFIGURED", 503);
+  const office = createOdooSalesBackoffice({ call, journalId: config.journalId });
+  const { context, read, search, partnerFor, findOrder } = office;
 
   async function readQuote(orderId: number, reference: string, partnerId: number, basket: MerchandiseLine[]): Promise<NativeMerchandiseQuote> {
     const [order] = await read("sale.order", [orderId], ["company_id", "partner_id", "partner_shipping_id", "client_order_ref", "pricelist_id", "currency_id", "order_line", "amount_untaxed", "amount_tax", "amount_total", "write_date", "state"]);
@@ -163,12 +256,6 @@ export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall
     assertMinorUnits(totalMinor);
     return { nativeOrderId: orderId, partnerId, shippingPartnerId: id(order.partner_shipping_id), reference, revision: revision(order.write_date), currency: "USD",
       subtotalMinor, taxMinor, shippingMinor, totalMinor, lines: quoted };
-  }
-
-  async function findOrder(reference: string) {
-    const found = await search("sale.order", [["client_order_ref", "=", reference], ["company_id", "=", 1]], ["id", "partner_id", "state"], 2);
-    if (found.length > 1) fail("NATIVE_ORDER_AMBIGUOUS");
-    return found[0] ?? null;
   }
 
   async function quote(account: string, reference: string, basket: MerchandiseLine[], allowCreate: boolean): Promise<NativeMerchandiseQuote | null> {
@@ -264,64 +351,11 @@ export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall
     }
     if (order.state !== "sale") fail("NATIVE_ORDER_NOT_CONFIRMED");
     if (minor(order.amount_total) !== paid.amountMinor) fail("NATIVE_TOTAL_CHANGED_AFTER_PAYMENT");
-    let invoices = (await read("account.move", ids(order.invoice_ids), ["move_type", "state", "payment_state", "amount_total", "invoice_pdf_report_id"])).filter(row => row.move_type === "out_invoice" && row.state !== "cancel");
-    if (!invoices.length) {
-      const scope = active("sale.order", [quoted.nativeOrderId]);
-      const wizard = id((await call("sale.advance.payment.inv", "create", { vals_list: [{ advance_payment_method: "delivered", sale_order_ids: [[6, 0, [quoted.nativeOrderId]]] }], context: scope }) as unknown[])[0]);
-      await call("sale.advance.payment.inv", "create_invoices", { ids: [wizard], context: scope });
-      [order] = await read("sale.order", [quoted.nativeOrderId], ["state", "partner_id", "partner_shipping_id", "invoice_ids", "amount_total", "client_order_ref"]);
-      invoices = (await read("account.move", ids(order.invoice_ids), ["move_type", "state", "payment_state", "amount_total", "invoice_pdf_report_id"])).filter(row => row.move_type === "out_invoice" && row.state !== "cancel");
-    }
-    if (invoices.length !== 1 || minor(invoices[0].amount_total) !== paid.amountMinor) fail("NATIVE_INVOICE_MISMATCH");
-    const invoiceId = id(invoices[0].id);
-    if (invoices[0].state === "draft") await call("account.move", "action_post", { ids: [invoiceId], context });
-    await registerPayment(invoiceId, paid.amountMinor, "Stripe test " + paid.paymentIntentId, ["in_payment", "paid"]);
-    if (!invoices[0].invoice_pdf_report_id) await generatePdf(invoiceId).catch(() => undefined);
-    if (paid.refundedMinor > 0 && paid.refundedMinor === paid.amountMinor) await creditFullRefund(invoiceId, paid);
-  }
-
-  async function registerPayment(moveId: number, amountMinor: number, memo: string, done: string[]) {
-    const [move] = await read("account.move", [moveId], ["state", "payment_state"]);
-    if (move.state !== "posted") fail("NATIVE_INVOICE_NOT_POSTED");
-    if (done.includes(String(move.payment_state))) return;
-    const scope = active("account.move", [moveId]);
-    try {
-      const wizard = id((await call("account.payment.register", "create", { vals_list: [{ journal_id: config.journalId, amount: amountMinor / 100, communication: memo }], context: scope }) as unknown[])[0]);
-      await call("account.payment.register", "action_create_payments", { ids: [wizard], context: scope });
-    } catch (error) {
-      // A concurrent refresh may have registered it first; only the re-read decides.
-      if (!(error instanceof OdooCallError)) throw error;
-    }
-    const [after] = await read("account.move", [moveId], ["payment_state"]);
-    if (!done.includes(String(after.payment_state))) fail("NATIVE_PAYMENT_NOT_RECORDED", 503);
-  }
-
-  async function generatePdf(moveId: number) {
-    const scope = active("account.move", [moveId]);
-    const wizard = id((await call("account.move.send.wizard", "create", { vals_list: [{}], context: scope }) as unknown[])[0]);
-    // Print only. Never email from the shop runtime.
-    await call("account.move.send.wizard", "write", { ids: [wizard], vals: { sending_methods: [] }, context: scope });
-    const [check] = await read("account.move.send.wizard", [wizard], ["sending_methods"]);
-    if (Array.isArray(check.sending_methods) && check.sending_methods.length) fail("NATIVE_DOCUMENT_SEND_REFUSED");
-    await call("account.move.send.wizard", "action_send_and_print", { ids: [wizard], context: scope });
-  }
-
-  async function credits(invoiceId: number) {
-    return (await search("account.move", [["reversed_entry_id", "=", invoiceId], ["move_type", "=", "out_refund"], ["company_id", "=", 1]], ["id", "state", "payment_state", "amount_total"], 10)).filter(row => row.state !== "cancel");
-  }
-  async function creditFullRefund(invoiceId: number, paid: Paid) {
-    let existing = await credits(invoiceId);
-    if (!existing.length) {
-      const [invoice] = await read("account.move", [invoiceId], ["journal_id"]);
-      const scope = active("account.move", [invoiceId]);
-      const wizard = id((await call("account.move.reversal", "create", { vals_list: [{ reason: "Stripe test refund " + paid.paymentIntentId, journal_id: id(invoice.journal_id) }], context: scope }) as unknown[])[0]);
-      await call("account.move.reversal", "refund_moves", { ids: [wizard], context: scope });
-      existing = await credits(invoiceId);
-    }
-    if (existing.length !== 1 || minor(existing[0].amount_total) !== paid.refundedMinor) fail("NATIVE_CREDIT_MISMATCH");
-    const creditId = id(existing[0].id);
-    if (existing[0].state === "draft") await call("account.move", "action_post", { ids: [creditId], context });
-    await registerPayment(creditId, paid.refundedMinor, "Stripe test refund " + paid.paymentIntentId, ["in_payment", "paid"]);
+    const invoiceId = await office.invoiceOrder(quoted.nativeOrderId, paid.amountMinor);
+    await office.registerPayment(invoiceId, paid.amountMinor, "Stripe test " + paid.paymentIntentId);
+    const [current] = await read("account.move", [invoiceId], ["invoice_pdf_report_id"]);
+    if (!current.invoice_pdf_report_id) await office.generatePdf(invoiceId).catch(() => undefined);
+    if (paid.refundedMinor > 0 && paid.refundedMinor === paid.amountMinor) await office.creditFullRefund(invoiceId, paid.refundedMinor, "Stripe test refund " + paid.paymentIntentId);
   }
 
   async function settlement(account: string, quoted: NativeMerchandiseQuote, checkoutState?: NativeMerchandiseCheckout | null): Promise<NativeMerchandiseSettlement> {
@@ -332,7 +366,7 @@ export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall
     const [order] = await read("sale.order", [quoted.nativeOrderId], ["state", "invoice_ids", "picking_ids", "write_date", "client_order_ref", "amount_total"]);
     if (!order || order.client_order_ref !== quoted.reference) fail("NATIVE_ORDER_CHANGED");
     const invoices = (await read("account.move", ids(order.invoice_ids), ["move_type", "state", "payment_state", "amount_total"])).filter(row => row.move_type === "out_invoice" && row.state === "posted");
-    const creditNotes = invoices.length ? (await credits(id(invoices[0].id))).filter(row => row.state === "posted") : [];
+    const creditNotes = invoices.length ? (await office.credits(id(invoices[0].id))).filter(row => row.state === "posted") : [];
     const pickings = await read("stock.picking", ids(order.picking_ids), ["state", "picking_type_code"]);
     const accounted = invoices.length === 1 && ["in_payment", "paid", "reversed"].includes(String(invoices[0].payment_state));
     return { nativeOrderId: quoted.nativeOrderId, revision: revision(order.write_date), currency: "USD", grossMinor: quoted.totalMinor,
@@ -344,19 +378,7 @@ export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall
 
   async function invoiceDocument(account: string, quoted: NativeMerchandiseQuote, kind: "invoice" | "credit", moveId: number) {
     if (await partnerFor(account, false) !== quoted.partnerId) fail("NATIVE_CUSTOMER_CHANGED");
-    const fields = ["company_id", "partner_id", "commercial_partner_id", "move_type", "state", "invoice_pdf_report_id"];
-    let [move] = await read("account.move", [moveId], fields);
-    if (!move || id(move.company_id) !== 1 || id(move.commercial_partner_id) !== quoted.partnerId || move.move_type !== (kind === "invoice" ? "out_invoice" : "out_refund") || move.state !== "posted") fail("NATIVE_INVOICE_DOCUMENT_CHANGED");
-    if (!move.invoice_pdf_report_id) { await generatePdf(moveId); [move] = await read("account.move", [moveId], fields); }
-    if (!move.invoice_pdf_report_id) fail("NATIVE_INVOICE_DOCUMENT_UNAVAILABLE");
-    const [file] = await read("account.move", [moveId], ["invoice_pdf_report_file"]);
-    const value = file.invoice_pdf_report_file;
-    const encoded = value && typeof value === "object" ? (value as Row).content : value;
-    const estimated = value && typeof value === "object" ? Number((value as Row).size)
-      : typeof encoded === "string" ? encoded.length / 4 * 3 - (encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0) : 0;
-    const bytes = decodeOdooBinaryValue(value, estimated, MAX_MERCHANDISE_INVOICE_BYTES);
-    if (!bytes || bytes.byteLength < 5 || String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") fail("NATIVE_INVOICE_DOCUMENT_INVALID");
-    return { bytes, filename: `tngo-test-${kind}-${moveId}.pdf` };
+    return { bytes: await office.documentBytes(moveId, quoted.partnerId, kind), filename: `tngo-test-${kind}-${moveId}.pdf` };
   }
 
   const deliveryNotUsed = async (): Promise<never> => fail("NATIVE_DELIVERY_NOT_CONFIGURED");

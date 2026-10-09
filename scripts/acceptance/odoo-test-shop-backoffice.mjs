@@ -58,6 +58,17 @@ try {
     const rows = await call("product.pricelist.item", "search_read", { domain: [["pricelist_id", "=", row.id]], fields: ["id", "fixed_price", "applied_on", "compute_price", "product_tmpl_id", "product_id"] });
     return { id: row.id, currency: row.currency_id, items: rows };
   });
+  await step("creator-plan-product", async () => {
+    let t = await one("product.template", [["default_code", "=", "TNGO-CREATOR-USD100"], ["active", "in", [true, false]]], ["id", "active", "list_price"]);
+    if (!t) {
+      const [tid] = await call("product.template", "create", { vals_list: [{ name: "TNGO Creator monthly plan (test)", type: "service", default_code: "TNGO-CREATOR-USD100", sale_ok: true, purchase_ok: false, invoice_policy: "order", list_price: 100, company_id: 1 }] });
+      t = { id: tid };
+    }
+    const item = await one("product.pricelist.item", [["pricelist_id", "=", pricelist.id], ["product_tmpl_id", "=", t.id]], ["id"]);
+    if (!item) await call("product.pricelist.item", "create", { vals_list: [{ pricelist_id: pricelist.id, applied_on: "1_product", product_tmpl_id: t.id, compute_price: "fixed", fixed_price: 100 }] });
+    const variants = await call("product.product", "search_read", { domain: [["product_tmpl_id", "=", t.id]], fields: ["id", "default_code"] });
+    return { template: t.id, variants };
+  });
   const carrier = await step("carrier", async () => {
     let c = (await call("delivery.carrier", "read", { ids: [1], fields: ["name", "delivery_type", "fixed_price", "product_id", "is_published", "website_id", "company_id", "active"] }))[0];
     if (c.delivery_type === "fixed" && c.fixed_price !== 5) { await call("delivery.carrier", "write", { ids: [1], vals: { fixed_price: 5 } }); c = { ...c, fixed_price: 5 }; }

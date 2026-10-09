@@ -48,7 +48,7 @@ export async function observeNativeCreatorInvoice(db:Database,reader:{get(source
  validateNative(native);
  if(Date.parse(native.observedAt)>Date.now()+300000||Date.parse(native.sourceUpdatedAt)>Date.parse(native.observedAt)+300000)
   throw new CommerceError("NATIVE_INVOICE_TIME_INVALID",503);
- if(native.reconciliation==="matched"&&(source.disputed||source.paidMinor!==10000||native.state!=="posted"||!(native.paymentState==="paid"||source.refundedMinor===10000&&native.paymentState==="reversed")||native.residualMinor!==0||native.refundedMinor!==source.refundedMinor))throw new CommerceError("NATIVE_INVOICE_EVIDENCE_INVALID",503);
+ if(native.reconciliation==="matched"&&(source.disputed||source.paidMinor!==10000||native.state!=="posted"||!(native.paymentState==="paid"||native.paymentState==="in_payment"||source.refundedMinor===10000&&native.paymentState==="reversed")||native.residualMinor!==0||native.refundedMinor!==source.refundedMinor))throw new CommerceError("NATIVE_INVOICE_EVIDENCE_INVALID",503);
  const prior=await getCommittedNativeCreatorInvoiceReceipt(db,invoiceId);
  if(prior&&(prior.source.accountUserId!==source.accountUserId||prior.native.nativeInvoiceId!==native.nativeInvoiceId
   ||prior.source.subscriptionId!==source.subscriptionId||native.sourceUpdatedAt<prior.native.sourceUpdatedAt

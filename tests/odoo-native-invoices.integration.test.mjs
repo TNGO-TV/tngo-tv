@@ -108,7 +108,7 @@ test("full refund reconciles a reversed invoice only with exact posted paid cred
 });
 test("protected invoice API denies anonymous and query-based account spoofing",async t=>{
  const f=await nativeInvoiceFixture(t);await f.observe();
- const route=await load("app/api/account/invoices/route.ts",{...f.deps,getD1:()=>f.db});
+ const route=await load("app/api/account/invoices/route.ts",{...f.deps,getD1:()=>f.db,workerSettings:()=>({}),testSiteCreatorBilling:()=>undefined,CommerceError:Error});
  assert.equal((await route.GET(new Request("https://tngo.tv/api/account/invoices"))).status,401);
  const spoof=await f.asUser(()=>route.GET(new Request("https://tngo.tv/api/account/invoices?accountUserId=clerk:user_other")));
  assert.equal(spoof.status,400);
