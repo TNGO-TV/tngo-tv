@@ -59,7 +59,10 @@ try {
     return { id: row.id, currency: row.currency_id, items: rows };
   });
   await step("appointment-type", async () => {
-    const [staff] = await call("res.users", "search_read", { domain: [["share", "=", false], ["active", "=", true]], fields: ["id", "name"], order: "id asc", limit: 1 });
+    // The staff member must belong to TNGo Media (company 1).
+    const users = await call("res.users", "search_read", { domain: [["share", "=", false], ["active", "=", true]], fields: ["id", "name", "company_id"], order: "id asc", limit: 20 });
+    const staff = users.find(u => u.company_id?.[0] === 1);
+    if (!staff) throw new Error("No internal TNGo Media user: " + JSON.stringify(users.map(u => [u.id, u.company_id?.[1]])));
     let t = await one("appointment.type", [["name", "=", "TNGO instructor session (test)"], ["active", "in", [true, false]]], ["id"]);
     const vals = { name: "TNGO instructor session (test)", appointment_tz: "UTC", appointment_duration: 1, schedule_based_on: "users", staff_user_ids: [[6, 0, [staff.id]]],
       website_id: 1, is_published: true, active: true, min_schedule_hours: 1, max_schedule_days: 60 };
@@ -67,7 +70,7 @@ try {
       const [tid] = await call("appointment.type", "create", { vals_list: [{ ...vals, slot_ids: [1, 2, 3, 4, 5].map(day => [0, 0, { weekday: String(day), start_hour: 9, end_hour: 17 }]) }] });
       t = { id: tid };
     } else await call("appointment.type", "write", { ids: [t.id], vals });
-    const [check] = await call("appointment.type", "read", { ids: [t.id], fields: ["id", "website_published", "schedule_based_on", "staff_user_ids", "has_payment_step", "appointment_tz", "slot_ids"] });
+    const [check] = await call("appointment.type", "read", { ids: [t.id], fields: ["id", "website_published", "website_id", "schedule_based_on", "staff_user_ids", "has_payment_step", "manage_capacity", "appointment_tz", "slot_ids"] });
     return { type: t.id, staff: staff.id, staffName: staff.name, check };
   });
   await step("sponsorship-product", async () => {
