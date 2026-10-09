@@ -1,0 +1,60 @@
+{
+  "recordedAt": "2026-10-09T07:58:55.192462+00:00",
+  "backupDirectory": "/home/ammosync/.tngo-odoo/backups/next15-command-fresh-merchandise-20261009T075855Z",
+  "sourceRevision": "d571ad20bf6752b8a816b836c00a9d945a1a2a66",
+  "sourceBackup": "Preserved separately by the final integrated source checkpoint; this receipt covers the closed application SQLite and connected evidence.",
+  "uuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "nativeOrderId": 27,
+  "sourceDatabase": "/srv/ammosync/workspaces/tngo-next15-integration-20261008/.sites-runtime/task12-current-copy-connected-20261009074545491/app.sqlite",
+  "databases": [
+    {
+      "file": "app.sqlite",
+      "sha256": "49c90a32b3e3bab40726a0329666827bb58ce8c077f69628a974f123ceaa0545",
+      "integrity": "ok",
+      "orders": 1,
+      "paymentOperations": 0
+    },
+    {
+      "file": "restored-app.sqlite",
+      "sha256": "49c90a32b3e3bab40726a0329666827bb58ce8c077f69628a974f123ceaa0545",
+      "integrity": "ok",
+      "orders": 1,
+      "paymentOperations": 0
+    }
+  ],
+  "binding": {
+    "databaseUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+    "accountUserId": "clerk:user_merchA",
+    "fixture": {
+      "productId": 2887,
+      "carrierId": 2,
+      "partnerId": 65,
+      "shippingPartnerId": 66,
+      "pricelistId": 6
+    },
+    "receiptSha256": "6756807f984b35687d68719a651e4907daa9386b752128c65d816cc691716e7f"
+  },
+  "evidence": {
+    "archive": "evidence.tar.gz",
+    "sha256": "e185fe4a0e46df1642d9bd61da0a857e2bc0c78bc8bd59a97a07488f47cff2ec",
+    "filesCompared": 11,
+    "fileHashes": {
+      "fixture-restoration.json": "9340a05990e0900f6b511789a53d7822e9e1b9441bb5923d20646358ce561f66",
+      "final-state.mjs": "de4c0a28a2154c7f241026841b08cced9bfb76b5553982bc0d800d0194a7f102",
+      "base-install.json": "d5c54bc4be84ba7e5c72889a0e281977d4f63aa19335d533c00bf975373b1a79",
+      "RESULT.md": "aa1ba1592e635c0fa07a18e6c75690f6cbe9c74d9f4fd616c0aa9bce814324b6",
+      "verification.json": "d4e576f4ae4d07b00fee3f54da00da9d4e004e4b93f5c0b95384bd0589496963",
+      "final-state.json": "8a142ffd19e4967a04d20c99eca06ea1e796c5c7ca44a9781d3e83c33d9515f9",
+      "preflight.json": "b8c01f7aab7f1cece487dbf681f41d53c12ad486436401d52213c2a03aad1d0d",
+      "connected.json": "e45b5fc845c523a8c659a77ed055ac112003c8c9cb035716a70369e2c1361076",
+      "private-install.json": "c4590154e8a8c9ac4fef3d88c91ef96c7c95caea92ba0a0acfaebf58f9d2c775",
+      "private-fixture.json": "07c6276b8b8fae22e70e0ab75c14e60858cc86cc1f6ae5ddbb63f986eb8f4f2d",
+      "unpaid-readback.json": "7253c917e3f71fbef97617707004b78e4ed6ec48d933aa43ae5bccec61759a27"
+    },
+    "byteIdentical": true
+  },
+  "nativeCleanupVerified": true,
+  "nativeDatabaseBackup": false,
+  "credentialsIncluded": false,
+  "deployed": false
+}
