@@ -1,0 +1,70 @@
+{
+  "status": "source-only preparation; native API paused for Templates exclusive window",
+  "target": {
+    "origin": "https://tngo-tv-qa-20261009.odoo.com",
+    "databaseUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+    "activation": "verified by parent",
+    "scope": {
+      "companyId": 1,
+      "websiteId": 1
+    },
+    "evidenceSource": "Command handoff; no Commerce call made to new target"
+  },
+  "historicalEvidence": "Old 20261008 copy and its IDs/ownership journals/SQLite remain historical; none reused as fresh identity",
+  "newFixtureIds": null,
+  "finiteMetadataRequired": {
+    "environment": [
+      "actual database UUID before/after",
+      "website1.company_id",
+      "native schema for selected existing subscription/invoice models"
+    ],
+    "customer": [
+      "new res.partner ID, active, company_id"
+    ],
+    "product": [
+      "new product.template ID and exact product.product variant ID, company, service/recurring flags, zero tax"
+    ],
+    "plan": [
+      "new plan ID, company, monthly interval, supported period-end close policy, no invoice email template"
+    ],
+    "pricelistAndCurrency": [
+      "new pricelist ID, exact active USD currency ID/rounding/decimals, company"
+    ],
+    "subscription": [
+      "returned sale.order ID/reference/company/website/partner/currency/plan/pricelist, sale line IDs, amount/tax, state/subscription state/start/end/next date, no token"
+    ],
+    "invoices": [
+      "two actual returned invoice IDs/numbers/status/total/residual/tax/currency/website/company/partner, line IDs and sale_line_ids linkage, actual periods and stored PDF identity or false"
+    ]
+  },
+  "nativeFixturePlanAfterWindow": [
+    "Verify exact activated target UUID and existing schemas through unchanged private loader; pace calls in assigned exclusive window",
+    "Create separately named synthetic company1 contact, USD100 monthly service/product, plan and pricelist through verified supported ordinary native operations; capture every returned ID; no copied business fixture reuse",
+    "Create one new native recurring order with unique native-only reference, quantity1 and zero tax; confirm through verified supported action, create/post first invoice without sending or payment",
+    "Use verified controlled next-cycle invoice action only; retain first invoice and record distinct second period; no global cron/time changes",
+    "Request supported period-end closing and reload; record scheduled state/date separately from actual future closure; no real payment or PDF generation",
+    "After fresh reads verify returned identities and relationships, rebind QA-only source constants and guards; never rewrite production URLs or substitute old IDs"
+  ],
+  "appFlowAfterVerifiedIds": [
+    "Create fresh dedicated disk SQLite; immutable binding metadata must contain new UUID and hostname and be independently read against actual native get_param",
+    "Reuse existing controlled acceptance identities only; label controlled Clerk ingress separately from external browser authentication",
+    "Provision fresh durable owner-reviewed native account mapping using returned partner/order IDs; do not copy old ownership/observation rows",
+    "Invoke same createCreatorTestCopyHttp POST /api/account/subscription observe_native_billing, replay, GET /api/account/invoices, empty POST document path, and second-account denial",
+    "Assert exact native unpaid residuals, one paired replay-stable receipt, zero fabricated Stripe events/subscriptions, no paid entitlements; return honest PDF absence",
+    "Preserve native prestate/returned IDs, source/artifact hashes, actual HTTP/SQLite evidence and restore-tested source/DB checkpoint"
+  ],
+  "sourceRebindingBoundary": [
+    "creator-test-copy-{application,native-ownership,native-billing,subscription-reader,invoice-reader}",
+    "creator-test-copy-{subscription,invoice,document}-transport",
+    "creator-replacement-connected acceptance runner and affected exact-copy fixtures"
+  ],
+  "constantsPolicy": "No target or fixture guard changed in this preparation; rebind once actual fresh IDs are observed. No arbitrary request-selected target/configuration.",
+  "hold": "No native reads/writes/preflight until Templates releases; Command merchandise follows Commerce subscription window",
+  "restrictions": [
+    "No payment/provider/module activation",
+    "No external mail/global jobs",
+    "No new credential/external user/access grant",
+    "No production/deployment/DNS or second copy",
+    "No fabricated Stripe/source events or relabeled native-only reference"
+  ]
+}
