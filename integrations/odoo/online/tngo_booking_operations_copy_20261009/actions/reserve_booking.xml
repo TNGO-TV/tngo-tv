@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="reserve_test_booking" model="ir.actions.server">
+    <field name="name">TNGo reserve exact reviewed test appointment</field>
+    <field name="model_id" ref="appointment.model_appointment_type"/>
+    <field name="state">code</field>
+    <field name="binding_model_id" eval="False"/>
+    <field name="website_published" eval="False"/>
+    <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    <field name="code"><![CDATA[
+# Exact test reservation transaction. Native policies unsupported by this contract fail visibly.
+def positive(value):
+    return isinstance(value, int) and not isinstance(value, bool) and 0 < value <= 9007199254740991
+
+def digest(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+def instant(value):
+    if not isinstance(value, str) or len(value) != 24:
+        raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+    try:
+        parsed = datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%fZ")
+    except (ValueError, TypeError):
+        raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+    if parsed.strftime("%Y-%m-%dT%H:%M:%S.") + ("%03d" % (parsed.microsecond // 1000)) + "Z" != value:
+        raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+    return parsed
+
+def revision(value):
+    return value.strftime("%Y-%m-%dT%H:%M:%S.") + ("%03d" % (value.microsecond // 1000)) + "Z"
+
+def native_instant(value):
+    if isinstance(value, datetime.datetime):
+        result = value
+    elif isinstance(value, str) and 19 <= len(value) <= 32:
+        try:
+            result = datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            raise UserError("NATIVE_BOOKING_AVAILABILITY_INVALID")
+    else:
+        raise UserError("NATIVE_BOOKING_AVAILABILITY_INVALID")
+    if result.tzinfo is not None:
+        offset = result.utcoffset()
+        if not isinstance(offset, datetime.timedelta):
+            raise UserError("NATIVE_BOOKING_AVAILABILITY_INVALID")
+        # Native Odoo returns aware slot instants; JSON serialization drops offsets.
+        # Preserve the instant while normalizing to the request's naive UTC form.
+        result = result.replace(tzinfo=None) - offset
+    return result
+
+def scope(offering, assignment, customer, website, request, enforce_policy=True):
+    mapping = request["mapping"]
+    if (mapping["appointmentTypeId"] != env.ref("tngo_booking_operations_copy_20261009.fixture_type").id or mapping["assignmentId"] != env.ref("tngo_booking_operations_copy_20261009.fixture_resource").id
+        or mapping["customerPartnerId"] != env.ref("tngo_booking_operations_copy_20261009.fixture_customer").id or mapping["scheduleBasedOn"] != "resources"
+        or request["capacity"] != 1 or offering.website_published
+        or offering.max_bookings != 1 or offering.manage_capacity
+        or assignment.capacity != 1 or assignment.shareable):
+        raise UserError("PRIVATE_COPY_FIXTURE_CHANGED")
+    selected = offering.staff_user_ids if mapping["scheduleBasedOn"] == "users" else offering.resource_ids
+    if (website.id != 1 or website.company_id.id != 1 or offering.id != mapping["appointmentTypeId"]
+        or offering.website_id != website or not offering.active or offering.website_published
+        or offering.schedule_based_on != mapping["scheduleBasedOn"]
+        or assignment.id != mapping["assignmentId"] or not assignment.active or assignment.company_id.id != 1
+        or customer.id != mapping["customerPartnerId"] or not customer.active or customer.company_id.id not in (False, 1)
+        or len(selected) != 1 or selected != assignment):
+        raise UserError("NATIVE_BOOKING_SCOPE_CHANGED")
+    if not enforce_policy:
+        return
+    if (offering.has_payment_step or offering.question_ids or offering.max_bookings != 1
+        or offering.category not in ("recurring", "punctual", "custom", "anytime")):
+        raise UserError("NATIVE_BOOKING_POLICY_REQUIRES_NATIVE_FORM")
+    if (not isinstance(offering.appointment_duration, (int, float)) or isinstance(offering.appointment_duration, bool)
+        or not 0 < offering.appointment_duration <= 168
+        or abs((ends - starts).total_seconds() - offering.appointment_duration * 3600) > 0.001
+        or not isinstance(offering.min_schedule_hours, (int, float)) or isinstance(offering.min_schedule_hours, bool)
+        or not 0 <= offering.min_schedule_hours <= 87600
+        or not positive(offering.max_schedule_days) or offering.max_schedule_days > 3660):
+        raise UserError("NATIVE_BOOKING_POLICY_CHANGED")
+    if starts <= datetime.datetime.now() + datetime.timedelta(hours=offering.min_schedule_hours) or starts > datetime.datetime.now() + datetime.timedelta(days=offering.max_schedule_days):
+        raise UserError("NATIVE_BOOKING_SLOT_EXPIRED")
+    if mapping["scheduleBasedOn"] == "users":
+        if request["capacity"] != 1 or not assignment.partner_id:
+            raise UserError("NATIVE_BOOKING_CAPACITY_CHANGED")
+    elif (not positive(assignment.capacity) or assignment.capacity > 10000 or request["capacity"] > assignment.capacity
+        or not offering.manage_capacity and request["capacity"] != 1):
+        raise UserError("NATIVE_BOOKING_CAPACITY_CHANGED")
+    return [website.company_id.id, website.write_date, offering.id, offering.write_date,
+        offering.website_published, offering.schedule_based_on, selected.ids,
+        offering.manage_capacity, offering.has_payment_step, offering.question_ids.ids,
+        offering.appointment_duration, offering.min_schedule_hours, offering.max_schedule_days,
+        offering.max_bookings, offering.category, assignment.id, assignment.write_date,
+        assignment.company_id.id, customer.id, customer.write_date, customer.company_id.id,
+        assignment.partner_id.id if mapping["scheduleBasedOn"] == "users" else assignment.capacity,
+        False if mapping["scheduleBasedOn"] == "users" else assignment.shareable]
+
+def event_scope(event, offering, assignment, customer, request):
+    lines = event.booking_line_ids
+    if (event.appointment_type_id != offering or event.appointment_booker_id != customer
+        or not event.x_tngo_booking_test or event.x_tngo_booking_request_key != request["operationKey"]
+        or revision(event.start) != request["startsAt"] or revision(event.stop) != request["endsAt"]
+        or event.appointment_status not in ("request", "booked") or not event.active
+        or len(lines) != 1):
+        raise UserError("NATIVE_BOOKING_RESULT_CHANGED")
+    expected_partners = sorted(set([customer.id, assignment.partner_id.id])) if request["mapping"]["scheduleBasedOn"] == "users" else [customer.id]
+    if (sorted(event.partner_ids.ids) != expected_partners
+        or request["mapping"]["scheduleBasedOn"] == "users" and event.user_id != assignment
+        or request["mapping"]["scheduleBasedOn"] == "resources" and event.user_id
+        or abs(event.duration * 3600 - (ends - starts).total_seconds()) > 0.001):
+        raise UserError("NATIVE_BOOKING_RESULT_CHANGED")
+    line = lines[0]
+    if (line.calendar_event_id != event or line.appointment_type_id != offering
+        or line.capacity_reserved != request["capacity"]
+        or (line.appointment_user_id if request["mapping"]["scheduleBasedOn"] == "users" else line.appointment_resource_id) != assignment
+        or (line.appointment_resource_id if request["mapping"]["scheduleBasedOn"] == "users" else line.appointment_user_id)):
+        raise UserError("NATIVE_BOOKING_RESULT_CHANGED")
+
+if env["ir.config_parameter"].get_param("database.uuid") != "7b5caf59-f1b2-4360-ad45-d40e02741794":
+    raise UserError("PRIVATE_COPY_IDENTITY_CHANGED")
+if not user.has_group("base.group_system"):
+    raise UserError("NATIVE_BOOKING_ACCESS_DENIED")
+if (env.context.get("allowed_company_ids") != [1]
+    or not all(positive(value) for value in env.context.get("allowed_company_ids", []))
+    or env.context.get("website_id") != 1 or not positive(env.context.get("website_id"))):
+    raise UserError("NATIVE_BOOKING_SCOPE_CHANGED")
+payload = env.context.get("tngo_booking")
+if not isinstance(payload, dict) or set(payload) != {"request", "requestSha256"} or len(str(payload)) > 16000 or not digest(payload["requestSha256"]):
+    raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+request = payload["request"]
+keys = {"schemaVersion", "organizationId", "companyId", "websiteId", "mode", "operationKey", "kind",
+    "accountUserId", "accountScope", "requestId", "mapping", "startsAt", "endsAt", "capacity",
+    "bookingId", "nativeEventId", "nativeSourceSha256", "nativeRevision", "availabilitySourceSha256"}
+if not isinstance(request, dict) or set(request) != keys:
+    raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+mapping = request["mapping"]
+mapping_keys = {"schemaVersion", "organizationId", "companyId", "websiteId", "appointmentTypeId",
+    "customerPartnerId", "customerAccountUserId", "instructorChannelId", "scheduleBasedOn", "assignmentId", "mappingRevision"}
+if not isinstance(mapping, dict) or set(mapping) != mapping_keys:
+    raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+if (any(not positive(value[key]) or value[key] != 1 for value in (request, mapping) for key in ("schemaVersion", "companyId", "websiteId"))
+    or request["organizationId"] != "org_tngo" or mapping["organizationId"] != "org_tngo"
+    or request["kind"] != "reserve" or request["mode"] != "test"
+    or any(not positive(mapping[key]) for key in ("appointmentTypeId", "customerPartnerId", "assignmentId", "mappingRevision"))
+    or not positive(request["capacity"]) or request["capacity"] > 100 or mapping["scheduleBasedOn"] not in ("users", "resources")
+    or request["accountUserId"] != mapping["customerAccountUserId"]
+    or not isinstance(request["accountUserId"], str) or not request["accountUserId"].startswith("clerk:user_") or not 12 <= len(request["accountUserId"]) <= 191
+    or not isinstance(mapping["instructorChannelId"], str) or not 1 <= len(mapping["instructorChannelId"]) <= 200
+    or not isinstance(request["requestId"], str) or not 16 <= len(request["requestId"]) <= 100
+    or not digest(request["accountScope"]) or not digest(request["availabilitySourceSha256"])
+    or not isinstance(request["operationKey"], str) or not request["operationKey"].startswith("tngo:booking:operation:") or not digest(request["operationKey"][23:])
+    or any(request[key] is not None for key in ("bookingId", "nativeEventId", "nativeSourceSha256", "nativeRevision"))):
+    raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+if (not record or len(records or record) != 1 or record.id != mapping["appointmentTypeId"]
+    or env.context.get("active_model") != "appointment.type" or env.context.get("active_id") != record.id or env.context.get("active_ids") != [record.id]):
+    raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+starts = instant(request["startsAt"])
+ends = instant(request["endsAt"])
+if ends <= starts or starts.microsecond or ends.microsecond or (ends - starts).total_seconds() > 604800:
+    raise UserError("NATIVE_BOOKING_REQUEST_INVALID")
+website = env["website"].browse(1).exists()
+if not website:
+    raise UserError("NATIVE_BOOKING_SCOPE_CHANGED")
+# One stable TNGo website lock serializes all participating reservations, including
+# first-write operation-key claims across types. It does not control unrelated writers.
+website.check_access("read")
+website.lock_for_update()
+website.invalidate_recordset()
+offering = record
+assignment = env["res.users" if mapping["scheduleBasedOn"] == "users" else "appointment.resource"].browse(mapping["assignmentId"]).exists()
+customer = env["res.partner"].browse(mapping["customerPartnerId"]).exists()
+if not assignment or not customer:
+    raise UserError("NATIVE_BOOKING_SCOPE_CHANGED")
+for item in (offering, assignment, customer):
+    item.check_access("read")
+    item.lock_for_update()
+    item.invalidate_recordset()
+events = env["calendar.event"].with_context(active_test=False, mail_create_nosubscribe=True,
+    mail_create_nolog=True, tracking_disable=True, mail_notify_force_send=False, calendar_no_mail=True)
+previous = events.search([("x_tngo_booking_request_key", "=", request["operationKey"])], limit=2, order="id asc")
+if len(previous) > 1:
+    raise UserError("NATIVE_BOOKING_RECEIPT_CONFLICT")
+if previous:
+    previous.lock_for_update()
+    previous.invalidate_recordset()
+    scope(offering, assignment, customer, website, request, False)
+    event_scope(previous, offering, assignment, customer, request)
+    receipt = previous.x_tngo_booking_reservation
+    result_keys = {"schemaVersion", "operationKey", "requestSha256", "kind", "nativeEventId", "status", "mode"}
+    if (not isinstance(receipt, dict) or not isinstance(receipt.get("result"), dict)
+        or set(receipt["result"]) != result_keys or receipt["result"]["status"] not in ("request", "booked")):
+        raise UserError("NATIVE_BOOKING_RECEIPT_CONFLICT")
+    result = {"schemaVersion": 1, "operationKey": request["operationKey"], "requestSha256": payload["requestSha256"],
+        "kind": "reserve", "nativeEventId": previous.id, "status": receipt["result"]["status"], "mode": "test"}
+    if (not isinstance(receipt, dict) or set(receipt) != {"request", "requestSha256", "result"}
+        or receipt["request"] != request or receipt["requestSha256"] != payload["requestSha256"] or receipt["result"] != result):
+        raise UserError("NATIVE_BOOKING_RECEIPT_CONFLICT")
+    action = result
+else:
+    before = scope(offering, assignment, customer, website, request)
+    start_text = starts.strftime("%Y-%m-%d %H:%M:%S")
+    end_text = ends.strftime("%Y-%m-%d %H:%M:%S")
+    slots = offering.calendar_get_available_slots(start_text, end_text)
+    if not isinstance(slots, list) or len(slots) > 5000:
+        raise UserError("NATIVE_BOOKING_AVAILABILITY_INVALID")
+    found = False
+    for slot in slots:
+        if not isinstance(slot, dict) or not all(key in slot for key in ("start", "end", "allday")) or slot["allday"] not in (False, True):
+            raise UserError("NATIVE_BOOKING_AVAILABILITY_INVALID")
+        slot_start = native_instant(slot["start"])
+        slot_end = native_instant(slot["end"])
+        if slot_end <= slot_start:
+            raise UserError("NATIVE_BOOKING_AVAILABILITY_INVALID")
+        if slot["allday"] is False and slot_start <= starts and slot_end >= ends:
+            found = True
+    if not found:
+        raise UserError("NATIVE_BOOKING_SLOT_CHANGED")
+    line_model = env["appointment.booking.line"]
+    field = "appointment_user_id" if mapping["scheduleBasedOn"] == "users" else "appointment_resource_id"
+    occupied = line_model.search([(field, "=", assignment.id), ("calendar_event_id.active", "=", True),
+        ("calendar_event_id.appointment_status", "in", ["request", "booked"]),
+        ("calendar_event_id.start", "<", end_text), ("calendar_event_id.stop", ">", start_text)], limit=1001, order="id asc")
+    if len(occupied) > 1000:
+        raise UserError("NATIVE_BOOKING_CAPACITY_UNVERIFIED")
+    occupied.lock_for_update()
+    occupied.invalidate_recordset()
+    occupied.mapped("calendar_event_id").lock_for_update()
+    occupied.mapped("calendar_event_id").invalidate_recordset()
+    boundaries = []
+    for line in occupied:
+        if (not positive(line.capacity_reserved) or line.calendar_event_id.stop <= line.calendar_event_id.start
+            or (line.appointment_user_id if mapping["scheduleBasedOn"] == "users" else line.appointment_resource_id) != assignment):
+            raise UserError("NATIVE_BOOKING_CAPACITY_UNVERIFIED")
+        if (line.calendar_event_id.active and line.calendar_event_id.appointment_status in ("request", "booked")
+            and line.calendar_event_id.start < ends and line.calendar_event_id.stop > starts):
+            boundaries.append((max(starts, line.calendar_event_id.start), line.capacity_reserved))
+            boundaries.append((min(ends, line.calendar_event_id.stop), -line.capacity_reserved))
+    reserved = 0
+    peak = 0
+    for boundary, change in sorted(boundaries):
+        reserved += change
+        peak = max(peak, reserved)
+    if mapping["scheduleBasedOn"] == "users":
+        busy = events.search([("active", "=", True), ("partner_ids", "in", [assignment.partner_id.id]),
+            ("show_as", "=", "busy"), ("appointment_status", "!=", "cancelled"),
+            ("start", "<", end_text), ("stop", ">", start_text)], limit=1, order="id asc")
+        if occupied or busy:
+            raise UserError("NATIVE_BOOKING_CAPACITY_CHANGED")
+    elif peak + request["capacity"] > min(assignment.capacity, offering.max_bookings) or boundaries and not assignment.shareable:
+        raise UserError("NATIVE_BOOKING_CAPACITY_CHANGED")
+    values = {"name": offering.name, "start": start_text, "stop": end_text,
+        "duration": (ends - starts).total_seconds() / 3600, "appointment_type_id": offering.id,
+        "appointment_booker_id": customer.id, "partner_ids": [(6, 0, [customer.id])],
+        "booking_line_ids": [(0, 0, {field: assignment.id, "capacity_reserved": request["capacity"]})],
+        "x_tngo_booking_test": True, "x_tngo_booking_request_key": request["operationKey"]}
+    if mapping["scheduleBasedOn"] == "users":
+        values["user_id"] = assignment.id
+        values["partner_ids"] = [(6, 0, sorted(set([customer.id, assignment.partner_id.id])))]
+    else:
+        # Match the native resource-booking form; do not add the API user as organizer.
+        values["user_id"] = False
+    event = events.create(values)
+    for item in (event, offering, assignment, customer, website, event.booking_line_ids):
+        item.invalidate_recordset()
+    event_scope(event, offering, assignment, customer, request)
+    if scope(offering, assignment, customer, website, request) != before:
+        raise UserError("NATIVE_BOOKING_SCOPE_CHANGED")
+    result = {"schemaVersion": 1, "operationKey": request["operationKey"], "requestSha256": payload["requestSha256"],
+        "kind": "reserve", "nativeEventId": event.id, "status": event.appointment_status, "mode": "test"}
+    receipt = {"request": request, "requestSha256": payload["requestSha256"], "result": result}
+    event.write({"x_tngo_booking_reservation": receipt})
+    event.invalidate_recordset()
+    event_scope(event, offering, assignment, customer, request)
+    if event.x_tngo_booking_reservation != receipt or scope(offering, assignment, customer, website, request) != before:
+        raise UserError("NATIVE_BOOKING_RECEIPT_FAILED")
+    action = result
+    ]]></field>
+  </record>
+</odoo>

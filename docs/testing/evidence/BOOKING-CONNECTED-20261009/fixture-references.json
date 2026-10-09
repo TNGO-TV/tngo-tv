@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-10-09T06:51:21.872Z",
+  "origin": "https://tngo-tv-qa-20261009.odoo.com",
+  "expectedUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "calls": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T06:51:22.565Z"
+    },
+    {
+      "model": "ir.model.data",
+      "method": "search_read",
+      "status": 200,
+      "responseSha256": "21396185c1578568f9a56d8efbd902b14c979731c38959260218b0c416fc9f5f",
+      "at": "2026-10-09T06:51:22.748Z"
+    },
+    {
+      "model": "res.company",
+      "method": "read",
+      "status": 200,
+      "responseSha256": "94b9b24c9aa1bec606db279de16b86d3c511c532170a59b671991f7d4e1e6fb9",
+      "at": "2026-10-09T06:51:23.397Z"
+    },
+    {
+      "model": "resource.calendar",
+      "method": "read",
+      "status": 500,
+      "responseSha256": "5e9bb9429d53bd43917c3bb56977e32cbeea0419a10c9896551952815df17433",
+      "at": "2026-10-09T06:51:24.108Z"
+    }
+  ],
+  "before": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "refs": [
+    {
+      "id": 2,
+      "module": "base",
+      "name": "main_company",
+      "model": "res.company",
+      "res_id": 1
+    },
+    {
+      "id": 7496,
+      "module": "base",
+      "name": "default_website",
+      "model": "website",
+      "res_id": 1
+    }
+  ],
+  "company": [
+    {
+      "id": 1,
+      "resource_calendar_id": [
+        1,
+        "40 hours/week"
+      ]
+    }
+  ],
+  "nativeError": {
+    "name": "builtins.ValueError",
+    "message": "Invalid field 'tz' on 'resource.calendar'"
+  },
+  "failure": "NATIVE_HTTP_500",
+  "endedAt": "2026-10-09T06:51:24.109Z"
+}
