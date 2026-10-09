@@ -510,6 +510,20 @@ test("RSC matching does not admit lookalike paths, provider endpoints or unappro
   }
 });
 
+test("isolated test Worker admits accounts only with test keys and the test environment flag", async () => {
+  const handler = await mockHandler();
+  const origin = "https://tngo-tv-test.zenas-capetown.workers.dev";
+  const testKeys = { CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from("example.clerk.accounts.dev$").toString("base64")}`, CLERK_SECRET_KEY: "sk_test_fixtureonly", TNGO_CLERK_ENABLED: "true" };
+  for (const [label, candidate] of [["production keys", { ...env, TNGO_ENVIRONMENT: "test" }], ["no test flag", testKeys], ["wrong flag", { ...testKeys, TNGO_ENVIRONMENT: "production" }]]) {
+    const response = await handler.handleCustomerAuthentication(new Request(origin + "/account/billing"), candidate, async () => { throw new Error("test origin reached page: " + label); });
+    assert.equal(response.status, 403, label);
+    assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN", label);
+  }
+  const lookalike = await handler.handleCustomerAuthentication(new Request("https://tngo-tv-test.evil.workers.dev/account/billing"), { ...testKeys, TNGO_ENVIRONMENT: "test" }, async () => { throw new Error("lookalike reached page"); });
+  assert.equal(lookalike.status, 403);
+  assert.equal(handler.TEST_CUSTOMER_ORIGIN, origin);
+});
+
 test("merchandise and booking return paths retain known destinations without opening redirects",()=>{
  for(const path of ["/account/bookings","/shop","/shop/books","/shop/cart","/shop/orders","/shop/orders/order_fixture","/shop/creator/reviewed-creator","/shop/instructor/reviewed-instructor"])
   assert.equal(paths.safeAccountReturnTo(path),path);

@@ -4,6 +4,8 @@ import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration
 import { withCustomerContext } from "./customer-context";
 
 const CUSTOMER_ORIGINS = ["https://tngo.tv", "https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"];
+/** Isolated test Worker. Admitted only with Clerk test keys and TNGO_ENVIRONMENT=test. */
+export const TEST_CUSTOMER_ORIGIN = "https://tngo-tv-test.zenas-capetown.workers.dev";
 
 function isViewerPath(pathname: string) {
   return ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname);
@@ -54,7 +56,9 @@ export async function handleCustomerAuthentication(
   if (!config.enabled) return next();
   const localDevelopment = config.publishableKey.startsWith("pk_test_")
     && ["localhost", "127.0.0.1"].includes(url.hostname) && url.protocol === "http:";
-  if (!CUSTOMER_ORIGINS.includes(url.origin) && !localDevelopment) {
+  const isolatedTestSite = env.TNGO_ENVIRONMENT === "test" && config.publishableKey.startsWith("pk_test_")
+    && config.secretKey.startsWith("sk_test_") && url.origin === TEST_CUSTOMER_ORIGIN;
+  if (!CUSTOMER_ORIGINS.includes(url.origin) && !localDevelopment && !isolatedTestSite) {
     return Response.json({ error: "ACCOUNT_ORIGIN_FORBIDDEN" }, { status: 403 });
   }
   const cookie = request.headers.get("cookie") ?? "";
@@ -79,7 +83,7 @@ export async function handleCustomerAuthentication(
       authenticationRequest = new Request(request.url, { method: request.method, headers });
     }
     const state = await client.authenticateRequest(authenticationRequest, {
-      authorizedParties: localDevelopment ? [url.origin] : CUSTOMER_ORIGINS,
+      authorizedParties: localDevelopment || isolatedTestSite ? [url.origin] : CUSTOMER_ORIGINS,
       acceptsToken: "session_token",
     });
     if (state.status === "handshake") {
@@ -95,7 +99,7 @@ export async function handleCustomerAuthentication(
     let user: CustomerUser | null = null;
     if (state.isAuthenticated && auth?.userId && auth.sessionStatus !== "pending"
       && auth.sessionClaims.iss === config.issuer
-      && (localDevelopment ? [url.origin] : CUSTOMER_ORIGINS).includes(auth.sessionClaims.azp ?? "")) {
+      && (localDevelopment || isolatedTestSite ? [url.origin] : CUSTOMER_ORIGINS).includes(auth.sessionClaims.azp ?? "")) {
       const profile = await client.users.getUser(auth.userId);
       if (profile.id === auth.userId) user = customerFromClerkUser(profile);
     }

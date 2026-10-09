@@ -4,6 +4,8 @@ export type ClerkEnvironment = {
   CLERK_SECRET_KEY?: string;
   TNGO_CLERK_ENABLED?: string;
   TNGO_CLERK_OWNER_USER_ID?: string;
+  /** "test" only on the isolated tngo-tv-test Worker. */
+  TNGO_ENVIRONMENT?: string;
 };
 
 export function clerkConfiguration(env: ClerkEnvironment) {
