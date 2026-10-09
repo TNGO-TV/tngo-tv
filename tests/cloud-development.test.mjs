@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { assertSiteIdentity, executionOptions, runSteps, siteId, validationSteps } from "../scripts/cloud-verify.mjs";
+import { assertSiteIdentity, executionOptions, runSteps, siteId, testConcurrency, testTimeoutMs, validationSteps } from "../scripts/cloud-verify.mjs";
 
 test("cloud validation accepts only the existing TNGO Site and bindings", () => {
   assert.doesNotThrow(() => assertSiteIdentity({ project_id: siteId, d1: "DB", r2: "BUCKET" }));
@@ -19,6 +19,14 @@ test("cloud checks run build before tests, without deploying or migrating", () =
   assert.equal(steps.at(-1).timeout, 600_000);
   assert.doesNotMatch(JSON.stringify(steps), /deploy|migrat|https?:|powershell/i);
   assert.throws(() => validationSteps([]), /empty test run/);
+});
+
+test("CI may raise test concurrency and deadline within fixed bounds", () => {
+  const steps = validationSteps(["tests/example.test.mjs"], { TNGO_TEST_CONCURRENCY: "4", TNGO_TEST_TIMEOUT_MS: "2100000" });
+  assert.deepEqual(steps.at(-1).args, ["--test", "--test-concurrency=4", "tests/example.test.mjs"]);
+  assert.equal(steps.at(-1).timeout, 2_100_000);
+  for (const bad of ["0", "17", "2.5", "x"]) assert.equal(testConcurrency({ TNGO_TEST_CONCURRENCY: bad }), 2);
+  for (const bad of ["59999", "2400001", "x"]) assert.equal(testTimeoutMs({ TNGO_TEST_TIMEOUT_MS: bad }), 600_000);
 });
 
 test("cloud checks stop at a failed or timed-out stage", () => {

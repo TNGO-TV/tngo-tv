@@ -13,14 +13,25 @@ export function assertSiteIdentity(hosting) {
   }
 }
 
-export function validationSteps(testFiles) {
+// Defaults suit the shared VPS. CI runners may raise them through these variables.
+export function testConcurrency(environment = process.env) {
+  const value = Number(environment.TNGO_TEST_CONCURRENCY ?? 2);
+  return Number.isInteger(value) && value >= 1 && value <= 16 ? value : 2;
+}
+
+export function testTimeoutMs(environment = process.env) {
+  const value = Number(environment.TNGO_TEST_TIMEOUT_MS ?? 600_000);
+  return Number.isInteger(value) && value >= 60_000 && value <= 2_400_000 ? value : 600_000;
+}
+
+export function validationSteps(testFiles, environment = {}) {
   if (testFiles.length === 0) throw new Error("No test files found; refusing an empty test run.");
   return [
     { name: "Type-check", args: ["node_modules/typescript/bin/tsc", "--noEmit", "--incremental", "false"], timeout: 120_000 },
     { name: "Lint", args: ["node_modules/eslint/bin/eslint.js", ".", "--ignore-pattern", "dist", "--ignore-pattern", ".next", "--ignore-pattern", ".sites-runtime", "--ignore-pattern", ".wrangler"], timeout: 120_000 },
     { name: "Production build", args: ["node_modules/vinext/dist/cli.js", "build"], timeout: 180_000 },
     // Bound test-file workers on the shared VPS. The larger suite retains a hard ten-minute deadline.
-    { name: "Tests", args: ["--test", "--test-concurrency=2", ...testFiles], timeout: 600_000 },
+    { name: "Tests", args: ["--test", `--test-concurrency=${testConcurrency(environment)}`, ...testFiles], timeout: testTimeoutMs(environment) },
   ];
 }
 
@@ -59,7 +70,7 @@ function main() {
   mkdirSync(logRoot, { recursive: true });
   mkdirSync(runtimeTemporaryDirectory, { recursive: true, mode: 0o700 });
   console.log(`[TNGO] Site identity verified. Runtime: ${process.version} ${process.platform}.`);
-  runSteps(validationSteps(testFiles), (step) => spawnSync(process.execPath, step.args, executionOptions(step)));
+  runSteps(validationSteps(testFiles, process.env), (step) => spawnSync(process.execPath, step.args, executionOptions(step)));
   console.log("\n[TNGO] All checks passed. No deployment or production data changes were performed.");
 }
 

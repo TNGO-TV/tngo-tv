@@ -33,6 +33,9 @@ jobs:
         run: npm run install:ci
 
       - name: Type-check, lint, build and test
+        env:
+          TNGO_TEST_CONCURRENCY: "4"
+          TNGO_TEST_TIMEOUT_MS: "2100000"
         run: |
           set +e
           node scripts/cloud-verify.mjs 2>&1 | tee verify.log
@@ -40,7 +43,7 @@ jobs:
           enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
           if [ "$status" -ne 0 ]; then
             # Failing test names and assertion lines first, then the tail.
-            grep -nE '^\s*not ok|AssertionError|error TS|Error:|✖|failed \(' verify.log | head -n 80 | enc > fails.txt
+            grep -nE '^\s*not ok|AssertionError|error TS|could not finish|failed \(|[1-9][0-9]* errors?' verify.log | grep -v ' 0 errors' | head -n 80 | enc > fails.txt
             echo "::error title=Verify failures::$(cat fails.txt)"
             tail -n 60 verify.log | enc > tail.txt
             echo "::error title=Verify tail::$(cat tail.txt)"
