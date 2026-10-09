@@ -1,0 +1,51 @@
+{
+  "recordedAt": "2026-10-09T00:38:14.176748+00:00",
+  "sourceRevision": "49ee254c0bded83d66f96227062962d6a24916c7",
+  "filesSha256": {
+    "app/api/account/merchandise/cart/route.ts": "f99c9f6c711974d1be7db6d3dd6952e04d58a8190b1ee51a3361c73914f46b9c",
+    "app/api/account/merchandise/orders/[orderId]/invoice/route.ts": "04b6ed3605bf46aa37176d0a9f16ee9b7dc3097ed1204ce9098b9ca00d73252b",
+    "app/api/account/merchandise/orders/[orderId]/route.ts": "3f03a99713afc3fe7566f7d13a964ea54167e6ed97521933b0bd6e611e7cfc7d",
+    "app/api/account/merchandise/orders/route.ts": "2f01839073213fb64f4762d245804aef5fed175ec8e7adcebfcdece8e8155cbe",
+    "lib/server/merchandise-credit-http.ts": "65b6b2853f8ef1c6dacc1e8d6b44b7d265dad73bc754541f04d837df0690a28a",
+    "lib/server/merchandise-http.ts": "6d0bd514a51f7933c067052b7fc77290ed01e8d467cb54709ca39dd3f688c3ce",
+    "lib/server/merchandise-payment-http.ts": "59490a06c2f0ed041e39e3a3c463879f0c1dfb192c1dc72316a3141cc0c976c2",
+    "lib/server/merchandise-protected-runtime.ts": "9cac154f1d1f482c0a7de14134d93ef304a95cdcf7a332c8ff3e3aa9a9e68b28",
+    "lib/server/merchandise-refund-http.ts": "53892eb0f9f517ddec806d6cdfac4f7a184d70339eece983874eb8135ed7a597",
+    "lib/server/merchandise-refund-runtime.ts": "349e7ac8aab5b2c3360fe177569ef515444918849e587a4470802c0bace5c6db",
+    "lib/server/merchandise-reviewed-runtime.ts": "b0d7ae360e138321b1820c979ca3a8e3eaf77d596117e21ee7fd01075b97de32",
+    "lib/server/odoo-merchandise-json2.ts": "7ae6cb3ebf2376f2db97afb8aab8182176cb0add44ca89cb5bffc91033648c22",
+    "lib/server/odoo-online-merchandise-processing.ts": "8bbdf493980c8415e58fbac3ae1d3b73d7117ad3f22020958465ef205352f347",
+    "scripts/acceptance/merchandise-browser.mjs": "c8d4fc644c09324009e296c194e14b831c65cfd6af4f3162fc9e821afe3fae1c",
+    "tests/merchandise-catalog-http.test.mjs": "e1848d6ab518f0d34aaf348ba564d0506e44723777ab48f9ea1c91a8bafea7d2",
+    "tests/merchandise-invoice.test.mjs": "7af4a58e8e5a5bb65c9f530390e80bde00c72a9ffb4e5ed6155756be2be2af36",
+    "tests/merchandise-online-processing-bridge.test.mjs": "0c10406945b842d635f39a16d9e278c84a08dfb3d081e7cb423e5a6f1af89026",
+    "lib/server/merchandise-customer-routes.ts": "82ef63d18841659829ddb7523b8fec8d7d2861ee3af56a5a9d611319c88725e2",
+    "lib/server/merchandise-isolated-application.ts": "40e20c7498abfae164943cfca747881075e9e69d45af4986d9a40f4a7f4adc0c",
+    "tests/merchandise-isolated-application.test.mjs": "3997fcbf918028d53ae8ff26ea9a2a749f3eb094d3a6d105ec05eca0dce2ac7d"
+  },
+  "focused": {
+    "tests": 92,
+    "pass": 92,
+    "fail": 0,
+    "skipped": 0
+  },
+  "nonincrementalTypecheck": "pass",
+  "changedFileLint": "pass",
+  "nativeCallsMade": 0,
+  "deployed": false,
+  "mountedInHostedApp": false,
+  "fullCanonicalIncludesRevision": false,
+  "previousCanonicalRevision": "820b4982264952779fb7d37b901dd7f0c898bf33",
+  "boundary": "Actual shared customer route implementations and protected payment/refund/credit HTTP + SQLite journals; injected synthetic native/Stripe/identity/environment attestation. Not a configured native app E2E.",
+  "logsSha256": {
+    "task12-acceptance-binding-preflight-20261008": "42258cb997051ebf712db9e1dd0d461812571774b6ec4c2c2ac7f0b0cc362885",
+    "task12-isolated-caller-focused": "8131703e793b996c92957c5ff5e27da8e3fe23b842456bb8f2a21a6d912492e7",
+    "task12-isolated-caller-focused-fixed": "1c05ea6a4027ab861bf1d87c8382c87edd84fe1733581e8d90958ee148f78776",
+    "task12-isolated-caller-final": "d7d24e5a1deaf9fbb0b9422ca6bd239472f248a74c874a761b2aa49696e60ae5",
+    "task12-isolated-caller-types": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task12-isolated-caller-types-final": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task12-isolated-caller-lint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task12-isolated-caller-lint-final": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "acceptance": "8/15 unchanged"
+}
