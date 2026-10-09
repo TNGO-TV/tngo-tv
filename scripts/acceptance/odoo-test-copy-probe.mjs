@@ -41,7 +41,13 @@ try {
   await safe("journals", async () => (await json2("account.journal", "search_read", { domain: [["company_id", "=", 1], ["type", "in", ["bank", "cash", "credit"]]], fields: ["id", "name", "type", "code", "currency_id"], limit: 15, ...ctx })).map(j => `${j.id}:${j.code}:${j.name}:${j.type}:${j.currency_id?.[1] ?? ""}`));
   await safe("paymentProviders", async () => (await json2("payment.provider", "search_read", { domain: [], fields: ["id", "code", "state", "company_id"], limit: 20 })).filter(p => p.state !== "disabled").map(p => `${p.id}:${p.code}:${p.state}:${p.company_id?.[0]}`));
   await safe("currency", async () => (await json2("res.company", "read", { ids: [1], fields: ["currency_id"] }))[0]?.currency_id?.[1]);
-  await safe("modules", async () => (await json2("ir.module.module", "search_read", { domain: [["state", "=", "installed"], ["name", "in", ["website_sale", "sale_stock", "delivery", "account_payment", "payment_stripe", "sale_management", "stock"]]], fields: ["name"] })).map(m => m.name));
+  await safe("modules", async () => (await json2("ir.module.module", "search_read", { domain: [["state", "=", "installed"], ["name", "in", ["website_sale", "sale_stock", "delivery", "account_payment", "payment_stripe", "sale_management", "stock", "crm", "mass_mailing", "appointment", "calendar", "event", "website_crm"]]], fields: ["name"] })).map(m => m.name));
+  await safe("crmTeams", async () => (await json2("crm.team", "search_read", { domain: [], fields: ["id", "name", "company_id"], limit: 10 })).map(t => `${t.id}:${t.name}:${t.company_id?.[0] ?? ""}`));
+  await safe("leadFields", async () => Object.keys(await json2("crm.lead", "fields_get", { attributes: ["type"] })).filter(k => /^(name|contact_name|email_from|description|country_id|team_id|type|source_id|medium_id|tag_ids|referred|x_.*)$/.test(k)));
+  await safe("mailingLists", async () => (await json2("mailing.list", "search_read", { domain: [], fields: ["id", "name"], limit: 10 })).map(l => `${l.id}:${l.name}`));
+  await safe("contactFields", async () => Object.keys(await json2("mailing.contact", "fields_get", { attributes: ["type"] })).filter(k => /^(name|email|list_ids|subscription_ids|opt_out|country_id|tag_ids)$/.test(k)));
+  await safe("subscriptionFields", async () => Object.keys(await json2("mailing.subscription", "fields_get", { attributes: ["type"] })).filter(k => /^(contact_id|list_id|opt_out|opt_out_datetime)$/.test(k)));
+  await safe("leadCount", () => json2("crm.lead", "search_count", { domain: [] }));
   out.result = "PASS";
 } catch (error) {
   out.result = "FAIL";
