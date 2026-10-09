@@ -2,8 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {useAuth} from "@clerk/react";
 import {useCustomerSessionEnabled} from "../account-panel";
-import {validCreatorInvoiceHistory} from "../../../lib/domain/creator-invoice-history";
-import type {CustomerNativeInvoiceHistory} from "../../../lib/server/odoo-native-invoices";
+import {validCreatorInvoiceHistory,type CreatorInvoiceHistory} from "../../../lib/domain/creator-invoice-history";
 const money=(minor:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(minor/100);
 const MAX_BYTES=4*1024*1024;
 export default function NativeInvoicePanel(){
@@ -16,7 +15,7 @@ function ClerkInvoices(){
  return <NativeInvoiceWorkspace key={JSON.stringify([userId,sessionId])}/>;
 }
 export function NativeInvoiceWorkspace(){
- const [data,setData]=useState<CustomerNativeInvoiceHistory|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
+ const [data,setData]=useState<CreatorInvoiceHistory|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const active=useRef<AbortController|null>(null),download=useRef<AbortController|null>(null),alive=useRef(false);
  const load=useCallback(async()=>{
   active.current?.abort();const controller=new AbortController();active.current=controller;setData(null);
@@ -68,10 +67,10 @@ export function NativeInvoiceWorkspace(){
   {data&&(!data.records.length?<p>No Creator invoice records are available yet.</p>:<ul>{data.records.map(record=><li key={record.invoiceId}>
    {record.native?<><div><h3>{record.native.number??"Invoice awaiting a number"}</h3>
     <p>{record.native.state==="posted"?"Invoice issued":record.native.state==="cancel"?"Invoice canceled":"Draft invoice"}</p>
-    <p>{record.native.reconciliation==="matched"?"Payment records verified.":record.native.reconciliation==="held"?"Payment status needs review.":"Payment status is being checked."}</p>
+    <p>{data.sourceKind==="odoo_native_unpaid"?"Invoice unpaid.":record.native.reconciliation==="matched"?"Payment records verified.":record.native.reconciliation==="held"?"Payment status needs review.":"Payment status is being checked."}</p>
     {record.status==="source_changed"&&<p>A newer payment update is being checked.</p>}<small>Last checked <time dateTime={record.native.observedAt}>{new Date(record.native.observedAt).toLocaleString()}</time></small></div>
     <div><strong>{money(record.native.totalMinor)}</strong><span>USD · test invoice</span><span>Amount due: {money(record.native.residualMinor)}</span><span>Credit notes: {money(record.native.refundedMinor)}</span>
-     {record.status==="observed"&&record.native.state==="posted"&&<button type="button" disabled={busy} onClick={()=>void getDocument(record.invoiceId)}>Download invoice PDF</button>}</div></>
+     {data.sourceKind==="odoo_native_unpaid"&&"storedPdfAvailable" in record.native&&record.native.storedPdfAvailable===false?<span>Invoice PDF is not available.</span>:record.status==="observed"&&record.native.state==="posted"&&<button type="button" disabled={busy} onClick={()=>void getDocument(record.invoiceId)}>Download invoice PDF</button>}</div></>
     :<div><h3>Invoice not linked</h3><p>A confirmed invoice is not available for this subscription period yet.</p></div>}
   </li>)}</ul>)}
   {data?.hasMore&&<p>Showing your latest 50 invoice records.</p>}
