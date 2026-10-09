@@ -47,9 +47,13 @@ try {
       const [id] = await call("product.pricelist", "create", { vals_list: [{ name: "TNGO USD (test)", currency_id: usd.id, company_id: 1 }] });
       row = { id };
     }
-    const item = await one("product.pricelist.item", [["pricelist_id", "=", row.id], ["product_tmpl_id", "=", productTemplate]], ["id", "fixed_price"]);
-    if (!item) await call("product.pricelist.item", "create", { vals_list: [{ pricelist_id: row.id, applied_on: "1_product", product_tmpl_id: productTemplate, compute_price: "fixed", fixed_price: 25 }] });
-    return { id: row.id };
+    let item = await one("product.pricelist.item", [["pricelist_id", "=", row.id], ["product_tmpl_id", "=", productTemplate]], ["id", "fixed_price", "applied_on", "compute_price", "company_id", "currency_id"]);
+    if (!item) {
+      await call("product.pricelist.item", "create", { vals_list: [{ pricelist_id: row.id, applied_on: "1_product", product_tmpl_id: productTemplate, compute_price: "fixed", fixed_price: 25 }] });
+      item = await one("product.pricelist.item", [["pricelist_id", "=", row.id], ["product_tmpl_id", "=", productTemplate]], ["id", "fixed_price", "applied_on", "compute_price", "company_id", "currency_id"]);
+    }
+    const rows = await call("product.pricelist.item", "search_read", { domain: [["pricelist_id", "=", row.id]], fields: ["id", "fixed_price", "applied_on", "compute_price", "product_tmpl_id", "product_id"] });
+    return { id: row.id, currency: row.currency_id, items: rows };
   });
   const carrier = await step("carrier", async () => {
     const c = (await call("delivery.carrier", "read", { ids: [1], fields: ["name", "delivery_type", "fixed_price", "product_id", "is_published", "website_id", "company_id", "active"] }))[0];
@@ -59,6 +63,8 @@ try {
   const partner = await step("partner", async () => (await call("res.partner", "create", { vals_list: [{ name: `TNGO QA shopper ${run}`, ref: `tngo:qa:${run}`, company_id: 1 }] }))[0]);
   const order = await step("quotation", async () => (await call("sale.order", "create", { vals_list: [{ partner_id: partner, company_id: 1, website_id: 1, pricelist_id: pricelist.id, client_order_ref: `tngo:merchandise:qa_${run}`,
     order_line: [[0, 0, { product_id: product.variant, product_uom_qty: 1 }]] }] }))[0]);
+  await step("lines", async () => (await call("sale.order.line", "search_read", { domain: [["order_id", "=", order]], fields: ["product_id", "price_unit", "discount", "product_uom_qty", "price_subtotal", "pricelist_item_id"] })));
+  await step("company", async () => (await call("res.company", "read", { ids: [1], fields: ["currency_id"] }))[0]);
   const wizard = await step("delivery-wizard", async () => (await call("choose.delivery.carrier", "create", { vals_list: [{ order_id: order, carrier_id: 1 }] }))[0]);
   await step("delivery-rate", async () => { await call("choose.delivery.carrier", "update_price", { ids: [wizard] }); return (await call("choose.delivery.carrier", "read", { ids: [wizard], fields: ["delivery_price", "display_price", "currency_id"] }))[0]; });
   await step("delivery-apply", async () => { await call("choose.delivery.carrier", "button_confirm", { ids: [wizard] }); });
