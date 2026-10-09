@@ -10,7 +10,7 @@ WorkingDirectory=/srv/tngo/app
 Environment=NODE_ENV=production
 Environment=PORT=3390
 Environment=HOSTNAME=127.0.0.1
-ExecStart=/srv/tngo/app/scripts/sites-env.sh -- /srv/tngo/app/node_modules/.bin/vinext start --port 3390 --hostname 127.0.0.1
+ExecStart=/srv/tngo/app/scripts/sites-env.sh -- /srv/tngo/app/node_modules/.bin/vite preview --host 127.0.0.1 --port 3390 --strictPort
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes
