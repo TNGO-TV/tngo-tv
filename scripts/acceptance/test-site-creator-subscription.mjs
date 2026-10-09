@@ -81,15 +81,34 @@ try {
   await page.getByRole("checkbox").check();
   await Promise.all([page.waitForURL(/checkout\.stripe\.com/, { timeout: 60000 }), page.getByRole("button", { name: "Start test subscription" }).click()]);
   note("stripe-checkout-opened");
-  await page.locator("#cardNumber").fill("4242424242424242");
-  await page.locator("#cardExpiry").fill("12/34");
-  await page.locator("#cardCvc").fill("123");
-  await page.locator("#billingName").fill(`TNGO QA ${run}`);
+  // Stripe Checkout layout varies: an accordion may need "Card" selected first.
+  const cardOption = page.locator('[data-testid="card-accordion-item-button"], button:has-text("Card")').first();
+  if (await cardOption.count() && await cardOption.isVisible()) await cardOption.click().catch(() => {});
+  const field = async (selectors, value) => {
+    for (const selector of selectors) {
+      const el = page.locator(selector).first();
+      if (await el.count() && await el.isVisible()) { await el.fill(value); return selector; }
+    }
+    throw new Error("Stripe field not found: " + selectors.join(" | "));
+  };
+  await page.locator("#cardNumber, input[placeholder='1234 1234 1234 1234']").first().waitFor({ timeout: 30000 });
+  await field(["#cardNumber", "input[placeholder='1234 1234 1234 1234']"], "4242424242424242");
+  await field(["#cardExpiry", "input[placeholder='MM / YY']"], "12 / 34");
+  await field(["#cardCvc", "input[placeholder='CVC']"], "123");
+  await field(["#billingName", "input[placeholder='Full name on card']"], `TNGO QA ${run}`);
   const country = page.locator("#billingCountry");
-  if (await country.count()) await country.selectOption("US");
+  if (await country.count() && await country.isVisible()) await country.selectOption("US");
   const zip = page.locator("#billingPostalCode");
   if (await zip.count() && await zip.isVisible()) await zip.fill("10001");
-  await Promise.all([page.waitForURL(SITE + "/account/billing", { timeout: 120000 }), page.locator("button[type=submit]").click()]);
+  const linkOptOut = page.locator("#enableStripePass, input[name='enableStripePass']");
+  if (await linkOptOut.count() && await linkOptOut.isVisible() && await linkOptOut.isChecked()) await linkOptOut.uncheck().catch(() => {});
+  note("stripe-form-filled");
+  await page.locator("button[type=submit], [data-testid='hosted-payment-submit-button']").first().click();
+  try { await page.waitForURL(SITE + "/account/billing", { timeout: 90000 }); }
+  catch (error) {
+    const alerts = await page.locator("[role=alert], .FieldError, .Error").allInnerTexts().catch(() => []);
+    throw new Error("Stripe did not redirect after submit; alerts: " + JSON.stringify(alerts).slice(0, 400));
+  }
   note("returned-from-stripe");
 
   // 5. Webhook-driven activation, verified through the app API and the test DB.
@@ -118,7 +137,7 @@ try {
   evidence.result = "FAIL";
   evidence.error = String(error?.message ?? error).slice(0, 600);
   evidence.lastUrl = page.url();
-  try { evidence.pageText = (await page.locator("body").innerText()).slice(0, 600); } catch { /* page gone */ }
+  try { const text = await page.locator("body").innerText(); const at = text.indexOf("Card information"); evidence.pageText = text.slice(Math.max(0, at), Math.max(0, at) + 1200); } catch { /* page gone */ }
   process.exitCode = 1;
 } finally {
   await browser.close();
