@@ -36,7 +36,14 @@ function expectedCopy(input:NativeDeliveryConfirmation){
 }
 /** Fixed installed XML-action contract. No credential loader, configuration discovery,
  * arbitrary action, mutation retry or current-tenant activation is provided here. */
+export const PRIVATE_COPY_DELIVERY_SOURCE_SHA256="f63cce0b7ecacf311892c0e3539024b0d5a5db41d39cc3ecec612570768f6098";
 export function createOdooOnlineDeliveryBridge(rpc:OdooOnlineDeliveryRpc,descriptor:OdooOnlineDeliveryDescriptor){
+ return deliveryBridge(rpc,descriptor,false);
+}
+export function createOdooPrivateCopyDeliveryBridge(rpc:OdooOnlineDeliveryRpc,descriptor:OdooOnlineDeliveryDescriptor){
+ return deliveryBridge(rpc,descriptor,true);
+}
+function deliveryBridge(rpc:OdooOnlineDeliveryRpc,descriptor:OdooOnlineDeliveryDescriptor,privateCopy:boolean){
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const fixed=validateOnlineDeliveryDescriptor(descriptor);
  async function read(model:string,ids:number[],fields:string[]):Promise<Row[]>{
@@ -49,11 +56,11 @@ export function createOdooOnlineDeliveryBridge(rpc:OdooOnlineDeliveryRpc,descrip
   if(!Array.isArray(value)||value.length!==1||!object(value[0])||value[0].res_id!==id||value[0].model!==model)fail("NATIVE_ONLINE_ACTION_CHANGED");
  }
  async function actionEvidence(){
-  await xmlid("tngo_merchandise_delivery_online","confirm_test_delivery","ir.actions.server",fixed.actionId);
+  await xmlid(privateCopy?"tngo_merchandise_delivery_copy_online":"tngo_merchandise_delivery_online",privateCopy?"confirm_private_copy_delivery":"confirm_test_delivery","ir.actions.server",fixed.actionId);
   await xmlid("base","group_system","res.groups",fixed.administratorGroupId);
   const [action]=await read("ir.actions.server",[fixed.actionId],["model_id","state","group_ids","code","website_published","binding_model_id","write_date"]);
   const [model]=await read("ir.model",[fixed.modelId],["model"]);
-  if(relation(action.model_id)!==fixed.modelId||model.model!=="choose.delivery.carrier"||action.state!=="code"||JSON.stringify(action.group_ids)!==JSON.stringify([fixed.administratorGroupId])||action.website_published!==false||action.binding_model_id!==false||typeof action.code!=="string"||await hash(action.code.trim())!==ONLINE_DELIVERY_SOURCE_SHA256)fail("NATIVE_ONLINE_ACTION_CHANGED");
+  if(relation(action.model_id)!==fixed.modelId||model.model!=="choose.delivery.carrier"||action.state!=="code"||JSON.stringify(action.group_ids)!==JSON.stringify([fixed.administratorGroupId])||action.website_published!==false||action.binding_model_id!==false||typeof action.code!=="string"||await hash(action.code.trim())!==(privateCopy?PRIVATE_COPY_DELIVERY_SOURCE_SHA256:ONLINE_DELIVERY_SOURCE_SHA256))fail("NATIVE_ONLINE_ACTION_CHANGED");
   return revision(action.write_date);
  }
  return async(input:NativeDeliveryConfirmation)=>{

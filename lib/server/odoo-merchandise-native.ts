@@ -35,7 +35,22 @@ function money(value:unknown):number{
 function revision(value:unknown){if(typeof value!=="string"||!/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d{1,3}Z?)?$/.test(value))fail("NATIVE_REVISION_INVALID");const date=new Date(value.includes("T")?value:value.replace(" ","T")+"Z");if(!Number.isFinite(date.getTime()))fail("NATIVE_REVISION_INVALID");return date.toISOString();}
 function ids(value:unknown):number[]{if(!Array.isArray(value)||value.some(item=>!integer(item))||new Set(value).size!==value.length)fail("NATIVE_RELATION_INVALID");return value as number[];}
 /** Native contracts only; the application deliberately supplies no live transport. */
+export type PrivateCopyMerchandiseFixture={productId:number;carrierId:number;partnerId:number;shippingPartnerId:number;pricelistId:number};
 export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport){
+ return merchandiseGateway(transport);
+}
+/** Private catalogue acceptance only: independently attested fixed replacement, exact
+ * synthetic identities, actual unpublished flags. Production factory stays publication-gated. */
+export function createOdooPrivateCopyMerchandiseGateway(transport:OdooMerchandiseTransport,fixture:PrivateCopyMerchandiseFixture,assertDatabaseUuid:()=>Promise<string>){
+ if(!fixture||Object.keys(fixture).sort().join(" ")!=="carrierId partnerId pricelistId productId shippingPartnerId"||!Object.values(fixture).every(integer)||typeof assertDatabaseUuid!=="function")fail("PRIVATE_COPY_FIXTURE_INVALID");
+ const fixed=structuredClone(fixture),rpc=transport.rpc,customer=transport.customer;
+ const attest=async()=>{if(await assertDatabaseUuid()!=="aff2f581-1fb0-4b2d-b93a-286a0c4386bd")fail("PRIVATE_COPY_DATABASE_CHANGED");};
+ return merchandiseGateway({...transport,checkoutOrigins:[],createTestCheckout:undefined,testProviderId:undefined,stripeRead:undefined,
+  rpc:async(model,method,args)=>{await attest();if((model.startsWith("payment.")&&(model!=="payment.transaction"||method!=="search_read"||JSON.stringify(args.fields)!=='["state"]'))||model==="account.move"||model==="stock.picking")fail("PRIVATE_COPY_UNPAID_ONLY");const value=await rpc(model,method,args);await attest();return value;},
+  customer:async account=>{await attest();const value=await customer(account);await attest();if(!value||value.partnerId!==fixed.partnerId||value.shippingPartnerId!==fixed.shippingPartnerId||value.pricelistId!==fixed.pricelistId)fail("PRIVATE_COPY_CUSTOMER_CHANGED");return value;}
+ },fixed);
+}
+function merchandiseGateway(transport:OdooMerchandiseTransport,privateFixture?:PrivateCopyMerchandiseFixture){
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const context={allowed_company_ids:[1],website_id:1,mail_create_nosubscribe:true,mail_create_nolog:true,tracking_disable:true};
  const rpc=(model:string,method:"read"|"search_read"|"create"|"update_price"|"tngo_confirm_delivery",args:Record<string,unknown>)=>transport.rpc(model,method,{...args,context});
@@ -75,7 +90,7 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   if(products.length!==basket.length)fail("NATIVE_PRODUCT_CHANGED");
   for(const line of basket){
    const product=products.find(row=>row.id===line.productId);
-   if(!product||id(product.company_id)!==1||id(product.website_id)!==1||product.website_published!==true||product.active!==true||product.sale_ok!==true||revision(product.write_date)!==line.revision)fail("NATIVE_PRODUCT_CHANGED");
+   if(!product||id(product.company_id)!==1||id(product.website_id)!==1||(privateFixture?(product.id!==privateFixture.productId||product.website_published!==false):product.website_published!==true)||product.active!==true||product.sale_ok!==true||revision(product.write_date)!==line.revision)fail("NATIVE_PRODUCT_CHANGED");
    if(line.kind!=="digital_book"&&(typeof product.free_qty!=="number"||product.free_qty<line.quantity))fail("NATIVE_STOCK_UNAVAILABLE");
   }
   if(!orderId){
@@ -330,9 +345,10 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
  }
  async function shippingChoices(account:string,draft:NativeMerchandiseDraft,basket:MerchandiseLine[]):Promise<NativeMerchandiseCarrier[]>{
   await currentShippingDraft(account,draft,basket);
-  const carriers=await search("delivery.carrier",[["company_id","=",1],["website_id","=",1],["website_published","=",true],["active","=",true]],["company_id","website_id","website_published","active","name","product_id","write_date"]);
+  const carrierFields=["company_id","website_id","website_published","active","name","product_id","write_date"];
+  const carriers=privateFixture?await read("delivery.carrier",[privateFixture.carrierId],carrierFields):await search("delivery.carrier",[["company_id","=",1],["website_id","=",1],["website_published","=",true],["active","=",true]],["company_id","website_id","website_published","active","name","product_id","write_date"]);
   return carriers.map(carrier=>{
-   if(id(carrier.company_id)!==1||id(carrier.website_id)!==1||carrier.website_published!==true||carrier.active!==true||typeof carrier.name!=="string"||!carrier.name.trim()||carrier.name.length>160)fail("NATIVE_CARRIER_CHANGED");
+   if(id(carrier.company_id)!==1||id(carrier.website_id)!==1||(privateFixture?(carrier.id!==privateFixture.carrierId||carrier.website_published!==false):carrier.website_published!==true)||carrier.active!==true||typeof carrier.name!=="string"||!carrier.name.trim()||carrier.name.length>160)fail("NATIVE_CARRIER_CHANGED");
    id(carrier.product_id);
    return {carrierId:id(carrier.id),name:carrier.name.trim(),revision:revision(carrier.write_date)};
   });
@@ -376,7 +392,7 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
   const lines=await read("sale.order.line",ids(order.order_line),["order_id","product_id","product_uom_qty","price_unit","is_delivery"]);
   const delivery=lines.filter(line=>line.is_delivery===true);
   const carrierRows=await read("delivery.carrier",[rate.carrierId],["company_id","website_id","product_id","active","website_published","write_date"]);
-  if(delivery.length!==1||carrierRows.length!==1||id(carrierRows[0].company_id)!==1||id(carrierRows[0].website_id)!==1||carrierRows[0].active!==true||carrierRows[0].website_published!==true||revision(carrierRows[0].write_date)!==rate.carrierRevision||id(delivery[0].order_id)!==draft.nativeOrderId||id(delivery[0].product_id)!==id(carrierRows[0].product_id)||delivery[0].product_uom_qty!==1||money(delivery[0].price_unit)!==rate.deliveryPriceMinor)fail("NATIVE_DELIVERY_SELECTION_CHANGED");
+  if(delivery.length!==1||carrierRows.length!==1||id(carrierRows[0].company_id)!==1||id(carrierRows[0].website_id)!==1||carrierRows[0].active!==true||(privateFixture?(carrierRows[0].id!==privateFixture.carrierId||carrierRows[0].website_published!==false):carrierRows[0].website_published!==true)||revision(carrierRows[0].write_date)!==rate.carrierRevision||id(delivery[0].order_id)!==draft.nativeOrderId||id(delivery[0].product_id)!==id(carrierRows[0].product_id)||delivery[0].product_uom_qty!==1||money(delivery[0].price_unit)!==rate.deliveryPriceMinor)fail("NATIVE_DELIVERY_SELECTION_CHANGED");
   return result;
  }
  function deliveryRequest(draft:NativeMerchandiseDraft,rate:NativeMerchandiseRate,operationKey:string):NativeDeliveryConfirmation{
