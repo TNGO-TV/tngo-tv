@@ -1,0 +1,20 @@
+{
+  "status": "source preparation; not executed against native",
+  "runner": "scripts/acceptance/merchandise-current-copy-connected.mjs",
+  "runnerSha256": "0883cf4bb68771501ef49b10d1986a0b9d09a113bb9b9e1228253574ebc377e4",
+  "fixedOrigin": "https://tngo-tv-qa-20261009.odoo.com",
+  "fixedDatabaseUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "checks": [
+    "separate fresh receipt filenames; origin and UUID verified on each receipt before SQLite or native calls",
+    "historical runner and journals unchanged",
+    "new-copy factory and exact action source validation",
+    "fresh immutable account/fixture/UUID SQLite binding",
+    "quote GET after actual SQLite close/reopen",
+    "no payment configured; repeat delivery confirmation refused without another native action"
+  ],
+  "verification": [
+    "node --check passed",
+    "changed runner ESLint passed"
+  ],
+  "nativeCalls": 0
+}
