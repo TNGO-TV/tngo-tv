@@ -56,7 +56,7 @@ jobs:
           enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
           step() { echo "== $1" | tee -a deploy.log; }
           run() { "$@" 2>&1 | tee -a deploy.log; }
-          fail() { tail -n 60 deploy.log | enc > tail.txt; echo "::error title=Cloudflare test deploy failed ($1)::$(cat tail.txt)"; exit 1; }
+          fail() { grep -v '[│├┌└┐┘┬┴┼─]' deploy.log | tail -n 25 | cut -c1-300 | enc > tail.txt; echo "::error title=Cloudflare test deploy failed ($1)::$(cat tail.txt)"; exit 1; }
           step install;   run npm run install:ci || fail install
           step build;     run npm run build || fail build
           step isolate;   cfg=$(node scripts/cloudflare-test-config.mjs dist) || fail isolate
