@@ -11,7 +11,7 @@ function fail(code="APPOINTMENT_COPY_JSON2_INVALID"):never{throw new CommerceErr
  * URL, creates a browser session, discovers secrets, or accepts an arbitrary host. */
 export function createOdooBookingIsolatedJson2(options:IsolatedBookingJson2Options){
  if(typeof window!=="undefined")fail("SERVER_ONLY");
- if(!options||Object.keys(options).some(k=>!["getApiKey","fetch","timeoutMs","reservation","cancellation","availabilityAction","binding","assertDatabaseIdentity","assertScope","recordExchange","now"].includes(k))
+ if(!options||Object.keys(options).some(k=>!["getApiKey","fetch","timeoutMs","reservation","cancellation","availabilityAction","eventSnapshotAction","binding","assertDatabaseIdentity","assertScope","recordExchange","now"].includes(k))
   ||!options.binding||Object.keys(options.binding).sort().join(" ")!=="accessScopeReceiptSha256 databaseIdentity neutralizationReceiptSha256 origin validUntil"
   ||options.binding.origin!==APPOINTMENT_TEST_COPY_ORIGIN||options.binding.databaseIdentity!=="aff2f581-1fb0-4b2d-b93a-286a0c4386bd"
   ||![options.binding.accessScopeReceiptSha256,options.binding.neutralizationReceiptSha256].every(v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v))
@@ -35,7 +35,7 @@ export function createOdooBookingIsolatedJson2(options:IsolatedBookingJson2Optio
   await options.recordExchange({protocol:model?"odoo-json2":"odoo-public-jsonrpc",origin:binding.origin,databaseIdentity:binding.databaseIdentity,destinationUrl:url,requestSha256:await sha256Hex(init.body),responseSha256:await sha256Hex(raw),observedAt:new Date(clock()).toISOString()});
   clock();return new Response(raw,{status:200,headers:{"content-type":"application/json"}});
  };
- const transport=createOdooBookingCopyJson2({getApiKey:options.getApiKey,fetch:guarded,timeoutMs:options.timeoutMs,reservation:options.reservation,cancellation:options.cancellation,availabilityAction:options.availabilityAction});
+ const transport=createOdooBookingCopyJson2({getApiKey:options.getApiKey,fetch:guarded,timeoutMs:options.timeoutMs,reservation:options.reservation,cancellation:options.cancellation,availabilityAction:options.availabilityAction,eventSnapshotAction:options.eventSnapshotAction});
  const availability:NativeAvailabilityRead=async q=>{
   if(q.typeId!==1||q.assignmentId!==1||q.scheduleBasedOn!=="resources"||q.capacity!==1||!Number.isSafeInteger(q.month)||q.month<1||q.month>12||!Number.isSafeInteger(q.year)||q.year<2026||q.year>2027)fail();
   const start=new Date(Date.UTC(q.year,q.month-1,1)),end=new Date(Date.UTC(q.year,q.month,1)),stamp=(v:Date)=>v.toISOString().slice(0,19).replace("T"," ");

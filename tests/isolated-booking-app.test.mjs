@@ -118,3 +118,14 @@ test("shared route restrictions reject foreign origin, oversized or native-ident
 test("changed pinned action fails closed through actual adapters before native run",async t=>{
  const f=await fixture(t);f.native.get("ir.actions.server:802").code="changed";const result=ok(await f.reserve());assert.equal(result.status,"outcome_unknown");assert.equal(f.control.runs,0);assert.equal(ok(await f.history()).bookings.length,0);
 });
+
+test("private JSON2 app requires a precise event descriptor before authentication, storage or native work",async t=>{
+ const f=await fixture(t);let calls=0;
+ const options={...f.options,transportKind:"json2",getApiKey:async()=>{calls++;return "synthetic";},assertDatabaseIdentity:async()=>{calls++;return UUID;},fetch:async()=>{calls++;throw Error("unexpected native request");}};
+ delete options.sessionPost;
+ assert.throws(()=>f.deps.createIsolatedBookingApp(options),e=>e.code==="ISOLATED_BOOKING_NOT_CONFIGURED");
+ assert.equal(calls,0);assert.equal(f.control.environmentCalls,0);
+ assert.equal(f.raw.prepare("SELECT count(*) n FROM instructor_booking_operations").get().n,0);
+ assert.ok(f.deps.createIsolatedBookingApp({...options,eventSnapshotAction:{actionId:1600,modelId:3714,administratorGroupId:5}}));
+ assert.equal(calls,0);
+});
