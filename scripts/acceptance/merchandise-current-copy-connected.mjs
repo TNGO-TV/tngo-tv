@@ -27,6 +27,7 @@ const sha=v=>createHash("sha256").update(v).digest("hex");
 let uuidTime=0;async function uuid(force=false){
  if(!force&&Date.now()-uuidTime<500)return UUID;
  const key=await readVpsApiKey(),url=NATIVE+"/json/2/ir.config_parameter/get_param";
+ await new Promise(resolve=>setTimeout(resolve,250));
  const response=await fetch(url,{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({key:"database.uuid",context}),redirect:"error",credentials:"omit",signal:AbortSignal.timeout(15000)});
  result.nativeCalls.push({model:"ir.config_parameter",method:"get_param",status:response.status});
  assert.equal(response.status,200);assert.equal(response.url,url);assert.equal(await response.json(),UUID);uuidTime=Date.now();return UUID;
@@ -45,6 +46,7 @@ async function authority(){
 }
 async function nativeFetch(url,init){
  assert.equal(new URL(url).origin,NATIVE);await authority();
+ await new Promise(resolve=>setTimeout(resolve,250));
  const response=await fetch(url,init);result.nativeCalls.push({path:new URL(url).pathname,status:response.status});
  await authority();return response;
 }
