@@ -14,7 +14,7 @@ import {observeNativeCreatorInvoice,getCustomerNativeInvoiceHistory} from "./odo
 import {createCreatorTestCopyDocumentReader} from "./creator-test-copy-document-reader";
 import {createCreatorInvoiceDocuments} from "./creator-invoice-documents";
 type Database=D1Database|D1DatabaseSession;
-export const CREATOR_TEST_COPY_UUID="aff2f581-1fb0-4b2d-b93a-286a0c4386bd";
+export const CREATOR_TEST_COPY_UUID="7b5caf59-f1b2-4360-ad45-d40e02741794";
 export type CreatorTestCopyEnvironmentProof={nativeDatabaseUuid:string;applicationDatabaseUuid:string};
 export type CreatorTestCopyApplicationOptions={
  db:Database;origin:string;getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number;

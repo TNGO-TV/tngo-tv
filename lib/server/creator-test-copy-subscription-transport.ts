@@ -1,7 +1,7 @@
 import {CommerceError} from "../domain/commerce-policy";
 import {CREATOR_TEST_COPY_RECURRING_FIELDS,type CreatorRecurringRead} from "./creator-test-copy-subscription-reader";
 import {creatorPostingCanonical} from "./creator-native-posting";
-const ORIGIN="https://tngo-tv-qa-20261008.odoo.com",CONTEXT={allowed_company_ids:[1],website_id:1,active_test:false};
+const ORIGIN="https://tngo-tv-qa-20261009.odoo.com",CONTEXT={allowed_company_ids:[1],website_id:1,active_test:false};
 function fail(code:string,status=503):never{throw new CommerceError(code,status);}
 /** Isolated QA-copy reads only. Requires existing authorized credentials after neutralization audit.
  * Deliberately separate from production transport: no origin override or URL rewriting. */

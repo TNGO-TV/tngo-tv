@@ -6,15 +6,16 @@ import {resolve} from "node:path";
 import {createHash} from "node:crypto";
 import {load,insert} from "../../tests/helpers/studios-fixture.mjs";
 import {readVpsApiKey} from "../../integrations/odoo-candidate/catalog-service/file-store.js";
-const UUID="aff2f581-1fb0-4b2d-b93a-286a0c4386bd",NATIVE="https://tngo-tv-qa-20261008.odoo.com",APP="https://qa-app.example.test";
+const UUID="7b5caf59-f1b2-4360-ad45-d40e02741794",NATIVE="https://tngo-tv-qa-20261009.odoo.com",APP="https://qa-app.example.test";
 const run=new Date().toISOString().replace(/[^0-9]/g,"");
 const dir=resolve(".sites-runtime/task10-connected-"+run);await mkdir(dir,{recursive:true,mode:0o700});
 const filename=resolve(dir,"app.sqlite"),raw=new DatabaseSync(filename);raw.exec("PRAGMA foreign_keys=ON");
 const result={recordedAt:new Date().toISOString(),uuid:UUID,nativeOrigin:NATIVE,applicationOrigin:APP,applicationDatabase:filename,authentication:"Controlled existing acceptance Clerk test identities; no external Clerk login/user creation",sourceKind:"odoo_native_unpaid",nativeWrites:0,providerEventsFabricated:0,checks:[],nativeCalls:[],status:"running"};
 const context={allowed_company_ids:[1],website_id:1,active_test:false};
-const nativeFetch=async(url,init)=>{assert.equal(new URL(url).origin,NATIVE);assert.equal(init.method,"POST");assert.equal(init.redirect,"error");const response=await fetch(url,init);result.nativeCalls.push({path:new URL(url).pathname,status:response.status});return response;};
+let lastNativeCall=0;
+const nativeFetch=async(url,init)=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,1100-(Date.now()-lastNativeCall))));lastNativeCall=Date.now();assert.equal(new URL(url).origin,NATIVE);assert.equal(init.method,"POST");assert.equal(init.redirect,"error");const response=await fetch(url,init);result.nativeCalls.push({path:new URL(url).pathname,status:response.status});return response;};
 let verifiedAt=0,verifiedUuid=null;
-async function readUuid(force=false){if(!force&&Date.now()-verifiedAt<500&&verifiedUuid===UUID)return verifiedUuid;
+async function readUuid(force=false){if(!force&&Date.now()-verifiedAt<5000&&verifiedUuid===UUID)return verifiedUuid;
  const key=await readVpsApiKey(),url=NATIVE+"/json/2/ir.config_parameter/get_param";
  const response=await nativeFetch(url,{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({key:"database.uuid",context}),redirect:"error",cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(15000)});
  assert.equal(response.status,200);assert.equal(response.url,url);assert.equal(response.redirected,false);const uuid=await response.json();assert.equal(uuid,UUID);verifiedAt=Date.now();verifiedUuid=uuid;return uuid;
@@ -38,7 +39,7 @@ try{
  const as=(user,callback)=>deps.withCustomerContext({user,clerkSessionPresent:true,canUseOwnerMembership:user===owner},callback);
  await authority(db);
  const ownership=deps.createCreatorTestCopyNativeOwnership({db});
- result.mapping=await as(owner,()=>ownership.provision({accountUserId:customer.accountUserId,expectedRevision:0,requestId:"task10-connected-review-"+run,reason:"Owner-authorized isolated acceptance: native customer62/order26 to existing controlled test identity"}));
+ result.mapping=await as(owner,()=>ownership.provision({accountUserId:customer.accountUserId,expectedRevision:0,requestId:"task10-connected-review-"+run,reason:"Owner-authorized isolated acceptance: fresh native customer64/order26 to existing controlled test identity"}));
  await authority(db);result.checks.push("Durable owner-reviewed native account binding in actual dedicated SQLite; no Stripe source created");
  const dispatch=deps.createCreatorTestCopyHttp({db,origin:APP,getApiKey:readVpsApiKey,fetch:nativeFetch,assertEnvironment:authority,invoiceMappings:{get:async()=>null}});
  const post=()=>new Request(APP+"/api/account/subscription",{method:"POST",headers:{origin:APP,"content-type":"application/json"},body:JSON.stringify({action:"observe_native_billing"})});
@@ -56,4 +57,4 @@ try{
  result.uuidAfter=await readUuid(true);result.integrity=raw.prepare("PRAGMA integrity_check").get().integrity_check;assert.equal(result.integrity,"ok");
  result.moduleSha256=Object.fromEntries(await Promise.all(modules.map(async f=>[f,createHash("sha256").update(await readFile(f)).digest("hex")])));result.status="pass";
 }catch(error){result.status="failed";result.error=String(error.code??error.message).replace(/data:text[^ ]+/g,"[compiled module]").slice(0,250);try{result.uuidAfter=await readUuid(true);}catch{result.uuidAfter="verification_failed";}process.exitCode=1;}
-finally{raw.close();result.databaseSha256=createHash("sha256").update(await readFile(filename)).digest("hex");const out="docs/testing/evidence/TASK10-ENTERPRISE-PREPARATION-20261008/connected-native-unpaid.json";await writeFile(out,JSON.stringify(result,null,2)+"\n");console.log(JSON.stringify({status:result.status,error:result.error,firstError:result.firstError,checks:result.checks,receiptPairs:result.receiptPairs,nativeCalls:result.nativeCalls.length,database:filename,uuidBefore:result.uuidBefore,uuidAfter:result.uuidAfter}));}
+finally{raw.close();result.databaseSha256=createHash("sha256").update(await readFile(filename)).digest("hex");const out="docs/testing/evidence/TASK10-FRESH-COPY-20261009/connected-native-unpaid.json";await writeFile(out,JSON.stringify(result,null,2)+"\n");console.log(JSON.stringify({status:result.status,error:result.error,firstError:result.firstError,checks:result.checks,receiptPairs:result.receiptPairs,nativeCalls:result.nativeCalls.length,database:filename,uuidBefore:result.uuidBefore,uuidAfter:result.uuidAfter}));}

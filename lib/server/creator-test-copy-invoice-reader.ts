@@ -48,7 +48,7 @@ export function createCreatorTestCopyInvoiceReader(options:{
    ||!Array.isArray(m.creditNoteIds)||m.creditNoteIds.length>64||m.creditNoteIds.some(id=>!positive(id)||id===m.nativeInvoiceId)
    ||new Set(m.creditNoteIds).size!==m.creditNoteIds.length)throw new CommerceError("NATIVE_INVOICE_MAPPING_INVALID",503);
   const ownership=await options.ownership.get(source.subscriptionId);
-  if(!ownership||ownership.nativeOrderId!==26||ownership.partnerId!==62||ownership.planId!==3||ownership.pricelistId!==5
+  if(!ownership||ownership.nativeOrderId!==26||ownership.partnerId!==64||ownership.planId!==3||ownership.pricelistId!==5
    ||ownership.accountUserId!==source.accountUserId||ownership.subscriptionId!==source.subscriptionId||ownership.partnerId!==m.partnerId
    ||ownership.productId!==m.productId||ownership.currencyId!==m.currencyId||![10,14].includes(m.nativeInvoiceId)||m.creditNoteIds.length)
    throw new CommerceError("NATIVE_INVOICE_MAPPING_INVALID",503);
@@ -69,8 +69,8 @@ export function createCreatorTestCopyInvoiceReader(options:{
    ||(product.company_id!==false&&ref(product.company_id)!==1)||ref(product.product_tmpl_id)!==2886||currency.name!=="USD"||currency.decimal_places!==2
    ||nativeUsdMinor(currency.rounding)!==1)throw new CommerceError("NATIVE_INVOICE_SCOPE_CHANGED",409);
   const order=await read("sale.order",26,["id","company_id","website_id","partner_id","currency_id","client_order_ref","invoice_ids","order_line"]);
-  if(ref(order.company_id)!==1||(order.website_id!==false&&ref(order.website_id)!==1)||ref(order.partner_id)!==62||ref(order.currency_id)!==m.currencyId
-   ||order.client_order_ref!=="TNGO-QA-T10-20261008-UI01-NATIVE-ONLY"||!Array.isArray(order.invoice_ids)||!order.invoice_ids.includes(m.nativeInvoiceId)
+  if(ref(order.company_id)!==1||(order.website_id!==false&&ref(order.website_id)!==1)||ref(order.partner_id)!==64||ref(order.currency_id)!==m.currencyId
+   ||order.client_order_ref!=="TNGO-QA-T10-20261009-NATIVE-ONLY"||!Array.isArray(order.invoice_ids)||!order.invoice_ids.includes(m.nativeInvoiceId)
    ||!Array.isArray(order.order_line))throw new CommerceError("NATIVE_INVOICE_SCOPE_CHANGED",409);
   const orderLines=order.order_line as number[];
   async function move(id:number,credit:boolean){

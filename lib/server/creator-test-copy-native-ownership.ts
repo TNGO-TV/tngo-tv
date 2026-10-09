@@ -4,9 +4,9 @@ import {sha256Hex} from "./crypto";
 import {creatorPostingCanonical} from "./creator-native-posting";
 const stable=creatorPostingCanonical;
 type Database=D1Database|D1DatabaseSession;
-const UUID="aff2f581-1fb0-4b2d-b93a-286a0c4386bd",TOPIC="tngo.odoo.creator.copy-native-ownership.inactive";
+const UUID="7b5caf59-f1b2-4360-ad45-d40e02741794",TOPIC="tngo.odoo.creator.copy-native-ownership.inactive";
 const OWNER="EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))";
-type Binding={schemaVersion:1;databaseUuid:string;accountUserId:string;partnerId:62;nativeOrderId:26;revision:number;status:"active"|"revoked";actorAccountUserId:string;actorEmail:string;requestId:string;reason:string;previousSha256:string|null;createdAt:string};
+type Binding={schemaVersion:1;databaseUuid:string;accountUserId:string;partnerId:64;nativeOrderId:26;revision:number;status:"active"|"revoked";actorAccountUserId:string;actorEmail:string;requestId:string;reason:string;previousSha256:string|null;createdAt:string};
 const account=(v:unknown):v is string=>typeof v==="string"&&/^clerk:user_[A-Za-z0-9]{1,180}$/.test(v);
 function fail(code:string,status=409):never{throw new CommerceError(code,status);}
 /** App-only reviewed ownership for this native unpaid fixture. No Stripe dependency,
@@ -19,7 +19,7 @@ export function createCreatorTestCopyNativeOwnership({db}:{db:Database}){
   for(const row of rows){
    if(row.payload!==row.paired||row.payload.length>8192||await sha256Hex(row.payload)!==row.hash)fail("CREATOR_COPY_OWNERSHIP_INVALID");
    const v:Binding=JSON.parse(row.payload);
-   if(v.schemaVersion!==1||v.databaseUuid!==UUID||v.partnerId!==62||v.nativeOrderId!==26||!account(v.accountUserId)||!account(v.actorAccountUserId)||v.actorEmail!==row.actor
+   if(v.schemaVersion!==1||v.databaseUuid!==UUID||v.partnerId!==64||v.nativeOrderId!==26||!account(v.accountUserId)||!account(v.actorAccountUserId)||v.actorEmail!==row.actor
     ||v.revision!==entries.length+1||v.previousSha256!==previous||!["active","revoked"].includes(v.status)||stable(v)!==row.payload
     ||row.id!=="creator_copy_owner_"+UUID+":"+v.revision||firstAccount!==null&&v.accountUserId!==firstAccount)fail("CREATOR_COPY_OWNERSHIP_INVALID");
    firstAccount=v.accountUserId;previous=row.hash;entries.push(v);
@@ -40,7 +40,7 @@ export function createCreatorTestCopyNativeOwnership({db}:{db:Database}){
   const before=await state();if(before.current&&before.current.accountUserId!==input.accountUserId)fail("CREATOR_COPY_ACCOUNT_REBIND_FORBIDDEN");
   if(before.entries.some(v=>v.requestId===input.requestId)){const v=before.current;if(v?.requestId===input.requestId&&v.accountUserId===input.accountUserId&&v.status===status&&v.reason===input.reason&&v.revision===input.expectedRevision+1&&v.actorAccountUserId===actor.accountUserId)return {revision:v.revision,status,replayed:true};fail("CREATOR_COPY_OWNERSHIP_REQUEST_CONFLICT");}
   if(before.count!==input.expectedRevision||before.count>=100||status==="revoked"&&before.current?.status!=="active")fail("CREATOR_COPY_OWNERSHIP_CHANGED");
-  const value:Binding={schemaVersion:1,databaseUuid:UUID,accountUserId:input.accountUserId,partnerId:62,nativeOrderId:26,revision:before.count+1,status,actorAccountUserId:actor.accountUserId,actorEmail:email,requestId:input.requestId,reason:input.reason,previousSha256:before.hash,createdAt:new Date().toISOString()};
+  const value:Binding={schemaVersion:1,databaseUuid:UUID,accountUserId:input.accountUserId,partnerId:64,nativeOrderId:26,revision:before.count+1,status,actorAccountUserId:actor.accountUserId,actorEmail:email,requestId:input.requestId,reason:input.reason,previousSha256:before.hash,createdAt:new Date().toISOString()};
   const payload=stable(value),hash=await sha256Hex(payload),id="creator_copy_owner_"+UUID+":"+value.revision;
   const checkActor=()=>{const current=getCustomerContext();if(!current?.clerkSessionPresent||!current.canUseOwnerMembership||stable(current.user)!==identity)fail("CREATOR_COPY_OWNER_CHANGED",403);};checkActor();
   await db.batch([guard(before),db.prepare(`SELECT CASE WHEN ${OWNER} THEN 1 ELSE json_extract('copy owner revoked','$') END`).bind(email),
