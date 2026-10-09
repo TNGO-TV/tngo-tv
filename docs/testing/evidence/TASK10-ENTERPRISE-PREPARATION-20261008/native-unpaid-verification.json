@@ -1,0 +1,24 @@
+{
+  "recordedAt": "2026-10-09T01:01:27.515978+00:00",
+  "sourceRevision": "db2dc41432eebb15e5bffba1768b2788063387ab",
+  "connectedEvidenceSha256": "f72e131d3b5ace7af0d6d4146473c14990f67fbf5b884cac1ffc06e6bc1c667b",
+  "compatibilitySource": "177d27a333ea4f5ae547ef670d1c72d7d6ec0a01",
+  "compatibilityFocusedChecks": "78 pass, zero failures/skips; scoped lint/types pass",
+  "finalNativeUnpaidAppRegression": "11 pass, zero failures/skips",
+  "finalExactFileLint": "pass",
+  "finalNonincrementalTypecheck": "pass",
+  "nativeExecution": "Actual fixed-host native reads via existing credential; actual shared HTTP handlers and dedicated disk SQLite",
+  "authentication": "Controlled existing test identities; not external Clerk browser proof",
+  "payments": "Both invoices unpaid USD100 due; zero Stripe events/subscriptions and zero Academy entitlements",
+  "futureClosure": "Unverified; scheduled closing only",
+  "deployment": false,
+  "fullSuiteRerun": false,
+  "logs": {
+    "task10-compat-focused": "62fb48f51230b95a818e3d916d51a417d007eea3c1bc9a87a521518f51c877f2",
+    "task10-compat-lint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task10-compat-types": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task10-native-unpaid-regression": "988822415044a077befa413b54b4ada0323786de59f8bd8bbf938aee3b7ec757",
+    "task10-native-unpaid-types": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task10-native-unpaid-lint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
