@@ -1,0 +1,38 @@
+{
+  "backupPath": "/home/ammosync/.tngo-odoo/backups/commerce-fresh-native-unpaid-20261009T074559Z",
+  "receiptSha256": "97408b79d55ea1980e1731fb1bfdd123a1920c7032d8444944c82992a8775b46",
+  "receipt": {
+    "createdAt": "2026-10-09T07:46:05.193409+00:00",
+    "backupPath": "/home/ammosync/.tngo-odoo/backups/commerce-fresh-native-unpaid-20261009T074559Z",
+    "sourceCommit": "4b0d74de6faf59d00d657f039bbf06fb752d8d52",
+    "uuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+    "files": {
+      "app.sqlite": "a6bd341302c1b8e56b2215c4e09908c26832591c5fdd07c824067ac5286ec918",
+      "source.tar.gz": "8970cab13599a2192a46a69ea016ad0762017f2b536d987ada54f43d9c49c59f",
+      "source.bundle": "8b0113f7f28b04dd9fa984280ebd95050272924dcefbac32d6d83bc3555a777c",
+      "restored-app.sqlite": "a6bd341302c1b8e56b2215c4e09908c26832591c5fdd07c824067ac5286ec918"
+    },
+    "restoreVerification": {
+      "bundleVerified": true,
+      "gitFsckPassed": true,
+      "sourceFilesCompared": 2948,
+      "sourceByteHashesIdentical": true,
+      "sqliteBytesIdentical": true,
+      "integrity": "ok",
+      "binding": [
+        [
+          1,
+          "7b5caf59-f1b2-4360-ad45-d40e02741794",
+          "https://tngo-tv-qa-20261009.odoo.com"
+        ]
+      ],
+      "nativeObservationPairs": 1,
+      "zeroTables": {
+        "creator_subscription_events": 0,
+        "creator_subscriptions": 0,
+        "academy_entitlements": 0
+      }
+    },
+    "scope": "Committed source and dedicated local acceptance SQLite/evidence; excludes credentials, production state, untracked cache, and external Clerk browser proof."
+  }
+}
