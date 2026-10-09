@@ -1,0 +1,390 @@
+{
+  "recordedAt": "2026-10-09T00:51:13.617044+00:00",
+  "sourceRevision": "884d645cf76ea6e7a4f6845b1f4c74b0d00bf2ae",
+  "replacementDatabaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "installationExecuted": false,
+  "newFieldsCreated": false,
+  "newActionsCreated": false,
+  "newGrantsCreated": false,
+  "modules": [
+    {
+      "module": "tngo_booking_operations_online",
+      "path": "integrations/odoo/online/tngo_booking_operations_online",
+      "version": "20.0.1.0.0",
+      "depends": [
+        "appointment",
+        "website"
+      ],
+      "files": [
+        {
+          "path": "integrations/odoo/online/tngo_booking_operations_online/__manifest__.py",
+          "sha256": "33339d7fd9ba1b4ad5b83639fdbf263a38b25650a1c3375a64b045c9826b350d"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_booking_operations_online/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_booking_operations_online/models/event_fields.xml",
+          "sha256": "abbb8c908ebe11302de9b9498a8885701793c734a3f91e98c60bddb2103355c8"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_booking_operations_online/actions/cancel_booking.xml",
+          "sha256": "c91b729baf5c89c1b502dd03335faff086358af35caf3cfc791230a003aa6416"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_booking_operations_online/actions/reserve_booking.xml",
+          "sha256": "0e71233e91cb804c8b1583f8809614efea26f20e67c0d41e11f1d69fa552b708"
+        }
+      ],
+      "fields": [
+        {
+          "name": "x_tngo_booking_test",
+          "type": "boolean",
+          "modelXmlId": "calendar.model_calendar_event",
+          "xmlid": "tngo_booking_operations_online.field_event_test"
+        },
+        {
+          "name": "x_tngo_booking_cancellation",
+          "type": "json",
+          "modelXmlId": "calendar.model_calendar_event",
+          "xmlid": "tngo_booking_operations_online.field_event_cancellation"
+        },
+        {
+          "name": "x_tngo_booking_request_key",
+          "type": "char",
+          "modelXmlId": "calendar.model_calendar_event",
+          "xmlid": "tngo_booking_operations_online.field_event_request_key"
+        },
+        {
+          "name": "x_tngo_booking_reservation",
+          "type": "json",
+          "modelXmlId": "calendar.model_calendar_event",
+          "xmlid": "tngo_booking_operations_online.field_event_reservation"
+        }
+      ],
+      "actions": [
+        {
+          "xmlid": "tngo_booking_operations_online.cancel_test_booking",
+          "modelXmlId": "calendar.model_calendar_event",
+          "codeSha256": "3a7689f77b7dba334c74d787fa3fe832f011184ec8ce204ce52e55df75b2c91d",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        },
+        {
+          "xmlid": "tngo_booking_operations_online.reserve_test_booking",
+          "modelXmlId": "appointment.model_appointment_type",
+          "codeSha256": "ad29ce59b7cca5edf2ce08747febdfeacc89682b2e55f9fa499ee183a30a7b2d",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        }
+      ]
+    },
+    {
+      "module": "tngo_merchandise_delivery_online",
+      "path": "integrations/odoo/online/tngo_merchandise_delivery_online",
+      "version": "20.0.1.0.0",
+      "depends": [
+        "delivery",
+        "website_sale"
+      ],
+      "files": [
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_delivery_online/__manifest__.py",
+          "sha256": "d68c14ecc0b93ab4442fe55bf8f79ea151e91e408334f4a322632dba92a621d8"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_delivery_online/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_delivery_online/models/order_fields.xml",
+          "sha256": "91122793479f6de941d69b9a6efb5c7de60c8c2f1b3e3b9562732ad8a07c9ee1"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_delivery_online/actions/confirm_delivery.xml",
+          "sha256": "54fd7706637acb2464aba82f3258d70c0ae7190628bf31b84d6ba8841a7aaaeb"
+        }
+      ],
+      "fields": [
+        {
+          "name": "x_tngo_merchandise_test_order",
+          "type": "boolean",
+          "modelXmlId": "sale.model_sale_order",
+          "xmlid": "tngo_merchandise_delivery_online.field_sale_order_test"
+        },
+        {
+          "name": "x_tngo_delivery_confirmation",
+          "type": "json",
+          "modelXmlId": "sale.model_sale_order",
+          "xmlid": "tngo_merchandise_delivery_online.field_sale_order_receipt"
+        }
+      ],
+      "actions": [
+        {
+          "xmlid": "tngo_merchandise_delivery_online.confirm_test_delivery",
+          "modelXmlId": "delivery.model_choose_delivery_carrier",
+          "codeSha256": "7ae3eaecd30002638edc7b92a084a3974e47735be9be4e6bd90c7c0371edef2e",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        }
+      ]
+    },
+    {
+      "module": "tngo_merchandise_checkout_online",
+      "path": "integrations/odoo/online/tngo_merchandise_checkout_online",
+      "version": "20.0.1.0.0",
+      "depends": [
+        "tngo_merchandise_delivery_online",
+        "payment_stripe",
+        "sale_stock"
+      ],
+      "files": [
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_checkout_online/__manifest__.py",
+          "sha256": "13ddd8c341ac0dac99ae4bee8025b99076553b29947f3543fe2a51cc656ea0c2"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_checkout_online/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_checkout_online/models/order_fields.xml",
+          "sha256": "3649b68b5587fb3f433d5c856bf1ef0ca2b57c8d0b65ddbc8d52f039dcf2458a"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_checkout_online/actions/prepare_checkout.xml",
+          "sha256": "e12f8ca7180fcbeed5671f035b40cd4062d0faaa48dbb870c9f0961ee9ffd03a"
+        }
+      ],
+      "fields": [
+        {
+          "name": "x_tngo_checkout_preparation",
+          "type": "json",
+          "modelXmlId": "sale.model_sale_order",
+          "xmlid": "tngo_merchandise_checkout_online.field_sale_order_checkout_receipt"
+        }
+      ],
+      "actions": [
+        {
+          "xmlid": "tngo_merchandise_checkout_online.prepare_test_checkout",
+          "modelXmlId": "sale.model_sale_order",
+          "codeSha256": "dbd6064e556d631e34da8a927499632c48c32bf3e425fcb3e524118415344647",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        }
+      ]
+    },
+    {
+      "module": "tngo_merchandise_processing_online",
+      "path": "integrations/odoo/online/tngo_merchandise_processing_online",
+      "version": "20.0.1.0.0",
+      "depends": [
+        "tngo_merchandise_checkout_online"
+      ],
+      "files": [
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_processing_online/__manifest__.py",
+          "sha256": "d5a93c5e4e956d4495e78fd023b11ecaf50a7fab8a48be89c502f7d781d22647"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_processing_online/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_processing_online/models/order_fields.xml",
+          "sha256": "94bbfad1507b0bb5edc59ec1016565db02f5aff99998a3a8fdb13d6c19554f40"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_processing_online/actions/claim_checkout.xml",
+          "sha256": "fd4e7535439d0b7e83a9c742f205d5e728dd474f4419abab53f86b6b4429c431"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_processing_online/actions/process_checkout.xml",
+          "sha256": "0795bfd69e92c90af7ace7de91cf6b35e5cf10a60123e0cb73c348ed59ba4a71"
+        }
+      ],
+      "fields": [
+        {
+          "name": "x_tngo_checkout_processing",
+          "type": "json",
+          "modelXmlId": "sale.model_sale_order",
+          "xmlid": "tngo_merchandise_processing_online.field_sale_order_processing_receipt"
+        }
+      ],
+      "actions": [
+        {
+          "xmlid": "tngo_merchandise_processing_online.claim_test_checkout",
+          "modelXmlId": "sale.model_sale_order",
+          "codeSha256": "8986f59a0a642eac37bfa39eedf8dcd28086ffab34bfb8d9644117e06dc0e372",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        },
+        {
+          "xmlid": "tngo_merchandise_processing_online.process_test_checkout",
+          "modelXmlId": "sale.model_sale_order",
+          "codeSha256": "45ad46a43e2adeb1b5971edb590312707077426aa0ad5133733d2ca1b248e4b1",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        }
+      ]
+    },
+    {
+      "module": "tngo_merchandise_completion_online",
+      "path": "integrations/odoo/online/tngo_merchandise_completion_online",
+      "version": "20.0.1.0.0",
+      "depends": [
+        "tngo_merchandise_processing_online"
+      ],
+      "files": [
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_completion_online/__manifest__.py",
+          "sha256": "d85a8235bacd39ad30f0770a30589fab0dee8a2f4aed1f85fc8196cb21d24b6d"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_completion_online/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_completion_online/models/order_fields.xml",
+          "sha256": "9308442b1536545af6e05f38ec6a716e9ba60ca86bc317e65c5b57b629ee2cfc"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_completion_online/actions/record_checkout.xml",
+          "sha256": "ae028264b4ee535bdfe84a45f22afebeabcd47bc4b9f8fa89e3648c68279a4e5"
+        }
+      ],
+      "fields": [
+        {
+          "name": "x_tngo_checkout_recording",
+          "type": "json",
+          "modelXmlId": "sale.model_sale_order",
+          "xmlid": "tngo_merchandise_completion_online.field_sale_order_recording_receipt"
+        }
+      ],
+      "actions": [
+        {
+          "xmlid": "tngo_merchandise_completion_online.record_test_checkout",
+          "modelXmlId": "sale.model_sale_order",
+          "codeSha256": "a1f7d7feeb727efcc1d7cf7e677a45879c690e3fd13dde4d0791759aced0cb2e",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        }
+      ]
+    },
+    {
+      "module": "tngo_merchandise_refund_online",
+      "path": "integrations/odoo/online/tngo_merchandise_refund_online",
+      "version": "20.0.1.0.0",
+      "depends": [
+        "tngo_merchandise_completion_online"
+      ],
+      "files": [
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_refund_online/__manifest__.py",
+          "sha256": "6c6f42f1a24b86351f4db9291459d9a8ad28a9106df2be2a9fcccbe1985171f0"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_refund_online/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_refund_online/models/order_fields.xml",
+          "sha256": "7b825daa5c791b74eafbd71acb2124a8b95e2554eb1f0bc4b7e88998efed808e"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_refund_online/actions/claim_refund.xml",
+          "sha256": "8527326932d231c3df3bbfc60929f9b2b3d372aaf40cb5e5a5652966e30281a4"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_refund_online/actions/process_refund.xml",
+          "sha256": "f7d018afb7f92331571d732000b58b3398528f20997b113ca1d854b804452807"
+        }
+      ],
+      "fields": [
+        {
+          "name": "x_tngo_refund_claims",
+          "type": "json",
+          "modelXmlId": "sale.model_sale_order",
+          "xmlid": "tngo_merchandise_refund_online.field_sale_order_refund_claims"
+        }
+      ],
+      "actions": [
+        {
+          "xmlid": "tngo_merchandise_refund_online.claim_test_refund",
+          "modelXmlId": "sale.model_sale_order",
+          "codeSha256": "05fb8e6ecfe706925315eb2d9ee5f1bc88caae182d5e49553b130da46b5d7e39",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        },
+        {
+          "xmlid": "tngo_merchandise_refund_online.process_test_refund",
+          "modelXmlId": "sale.model_sale_order",
+          "codeSha256": "974fc938885d60eb77a1871b74e1cd4f1e5f5988d7dbd09f2235ff4e55278f3a",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        }
+      ]
+    },
+    {
+      "module": "tngo_merchandise_credit_online",
+      "path": "integrations/odoo/online/tngo_merchandise_credit_online",
+      "version": "20.0.1.0.0",
+      "depends": [
+        "tngo_merchandise_refund_online"
+      ],
+      "files": [
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_credit_online/__manifest__.py",
+          "sha256": "aa8d99a24146045f0d839464a87ef72214affe35e9facfb9b473a477c052e841"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_credit_online/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_credit_online/models/order_fields.xml",
+          "sha256": "93e174258e4a2c7a7aad537b84155c83d0129fc8bd2cb396455d5adc1838c551"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_credit_online/actions/claim_credit.xml",
+          "sha256": "cede5e72b125a0d493e84eed7f309a0f465e4ff263828d5de92a74441bc9c9ca"
+        },
+        {
+          "path": "integrations/odoo/online/tngo_merchandise_credit_online/actions/apply_credit.xml",
+          "sha256": "402a5c31caa7e16ea4497fd37b7f0b74d5fc066d29157739fa405991b9724cdd"
+        }
+      ],
+      "fields": [
+        {
+          "name": "x_tngo_credit_claims",
+          "type": "json",
+          "modelXmlId": "sale.model_sale_order",
+          "xmlid": "tngo_merchandise_credit_online.field_sale_order_credit_claims"
+        }
+      ],
+      "actions": [
+        {
+          "xmlid": "tngo_merchandise_credit_online.claim_test_credit",
+          "modelXmlId": "sale.model_sale_order",
+          "codeSha256": "536e684c60b0fc165fc4e0652eacf305a3212462ce7bb34f78ae74f472aa7574",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        },
+        {
+          "xmlid": "tngo_merchandise_credit_online.apply_test_credit",
+          "modelXmlId": "sale.model_sale_order",
+          "codeSha256": "ae6f7fde51ded19a5a0c9cd6931585267a3581a469f6178912001996c4c6590d",
+          "groupRequirement": "existing base.group_system only; no added user/group grants",
+          "publicationRequirement": "unpublished and unbound; verify actual installed descriptor before execution"
+        }
+      ]
+    }
+  ],
+  "installationBoundary": "Review package only. Current instruction prohibits adding fields/actions; no import/install command executed. Existing Online XML import mechanism and exact supported capability must be used if later included in scope.",
+  "separateCompatibilityGaps": [
+    "payment.provider.state absent on actual replacement; these artifacts do not repair that native model/API incompatibility",
+    "Booking type1 inactive/unpublished, max_bookings1 vs current action contract0, resource1 shared company vs contract company1; not repaired by action installation",
+    "Native company/site/action hashes, mapping principals and existing Stripe TEST authority still require exact target verification; no production fallback"
+  ]
+}
