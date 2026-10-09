@@ -1,0 +1,44 @@
+{
+  "recordedAt": "2026-10-09T00:15:47.983770+00:00",
+  "replacement": {
+    "origin": "https://tngo-tv-qa-20261008.odoo.com",
+    "databaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+    "version": "20.0+e",
+    "managerLabel": "Free",
+    "neutralized": "verified by parent",
+    "activation": "pending per parent",
+    "expiry": "3h banner observed by parent; not a new calculated deadline"
+  },
+  "oldIdentityReusable": false,
+  "parentEvidence": {
+    "appointment": "Native UI booking/capacity lockout/persistent whole-event cancellation/slot restoration passed, new IDs1; not Task10 proof",
+    "subscription": "Parent existing browser owns reconnect and continuation; no subscription lifecycle proof supplied"
+  },
+  "inspection": {
+    "scope": "Tracked source call sites and acceptance composition; no secret values read or target calls made",
+    "qaRuntimeBinding": "Factory exists; only synthetic test fixture caller found, no configured replacement server injection",
+    "priorNativeAcceptanceCredentials": "Scripts load container-specific synthetic database credentials; not evidence of Odoo Online replacement authorization",
+    "browserSession": "Parent-owned authenticated UI route; not available as this Bearer transport binding (credentials omit)",
+    "invoiceDocuments": "Existing backend composes production-fixed read/document transports; not wired to replacement"
+  },
+  "unmetCriteria": [
+    "Actual Enterprise USD100/month native initial setup, first invoice, renewal and cancellation with account-isolated records",
+    "Configured replacement-native observation and invoice roundtrip tied to current app source/account, payment outcomes, replay and access effects",
+    "Odoo/Stripe test receipt reconciliation without real charge or live activation"
+  ],
+  "nextE2EStep": "Parent completes existing native lifecycle once, preserving fresh record IDs, amounts/periods/states and invoice linkage. Then use existing authorized server credential through secure injection and a new isolated app database/source/mapping to observe the exact records; no old IDs/mappings reused.",
+  "specificMissingBinding": [
+    "Existing authorized Bearer credential secure injection reference valid for replacement UUID; not supplied or established by inspected source",
+    "Fresh isolated source-bound account mapping and returned replacement native IDs",
+    "Actual replacement field compatibility, especially res.partner.x_tngo_creator_account and order client_order_ref",
+    "Replacement invoice read/document transport composition after actual invoice contract/access is established"
+  ],
+  "smallestParentObservation": [
+    "On the new synthetic customer, confirm whether the existing custom field x_tngo_creator_account is present/readable; do not create a field or change copied customers",
+    "Return fresh synthetic order/line/partner/product/plan/pricelist/currency/invoice IDs and company1/site1 evidence already encountered during lifecycle; invoice amount/state/residual and service period",
+    "Confirm whether an already-authorized server credential has a secure injection reference for this replacement; never send its value. If none, report app roundtrip unexecuted rather than create a key."
+  ],
+  "copyCallsMadeByCommerce": 0,
+  "validationRerun": false,
+  "acceptanceCountUnchanged": "8/15 per parent"
+}
