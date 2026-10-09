@@ -1,0 +1,48 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/payment_stripe/__manifest__.py",
+    "path": "payment_stripe/__manifest__.py",
+    "sha256": "5196ca54174e1b440942503556fd9d68a8e16e9108ab615a37649a4b9cf70753",
+    "bytes": 1038
+  },
+  {
+    "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/payment_stripe/__init__.py",
+    "path": "payment_stripe/__init__.py",
+    "sha256": "68d9d2a2074e34e63e79961f6b655ddd47c7428a3e5f172875dc787f6414edea",
+    "bytes": 334
+  },
+  {
+    "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/payment_stripe/data/payment_provider_data.xml",
+    "path": "payment_stripe/data/payment_provider_data.xml",
+    "sha256": "013312e5cd3c2251cb764fc32bc93b1083fb5da48eca459909aa87f227143667",
+    "bytes": 456
+  },
+  {
+    "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/payment_stripe/data/payment_method_data.xml",
+    "path": "payment_stripe/data/payment_method_data.xml",
+    "sha256": "6dc1e0fd3ba811a601bced17d428cf8185c43995bc8538987e0d3313a7fb89f2",
+    "bytes": 35562
+  },
+  {
+    "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/payment/models/payment_provider.py",
+    "path": "payment/models/payment_provider.py",
+    "sha256": "ab15cf8243036c55c2900fa9a973e171987b4e49e72061ec6367c96f05af3eb4",
+    "bytes": 50502
+  },
+  {
+    "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/payment/data/payment_provider_data.xml",
+    "path": "payment/data/payment_provider_data.xml",
+    "sha256": "e5c5114faa3a29f0a08b67197cdb762c44495724ee6eaa44118d83b59ce42a3f",
+    "bytes": 7771
+  },
+  {
+    "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/base_import_module/models/ir_module.py",
+    "path": "base_import_module/models/ir_module.py",
+    "sha256": "a09ee2948ceafc1200550c5895dde97c9d3526a6facab32528f660fdb7769cac",
+    "bytes": 35666
+  },
+  {
+    "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/base_import_module/wizard/base_import_module.py",
+    "error": "HTTPError"
+  }
+]

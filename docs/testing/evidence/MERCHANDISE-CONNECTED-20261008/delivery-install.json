@@ -1,0 +1,258 @@
+{
+  "recordedAt": "2026-10-09T01:04:14.071Z",
+  "origin": "https://tngo-tv-qa-20261008.odoo.com",
+  "expectedDatabaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "artifact": {
+    "module": "tngo_merchandise_delivery_online",
+    "files": [
+      {
+        "path": "integrations/odoo/online/tngo_merchandise_delivery_online/__manifest__.py",
+        "sha256": "d68c14ecc0b93ab4442fe55bf8f79ea151e91e408334f4a322632dba92a621d8"
+      },
+      {
+        "path": "integrations/odoo/online/tngo_merchandise_delivery_online/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "integrations/odoo/online/tngo_merchandise_delivery_online/models/order_fields.xml",
+        "sha256": "91122793479f6de941d69b9a6efb5c7de60c8c2f1b3e3b9562732ad8a07c9ee1"
+      },
+      {
+        "path": "integrations/odoo/online/tngo_merchandise_delivery_online/actions/confirm_delivery.xml",
+        "sha256": "54fd7706637acb2464aba82f3258d70c0ae7190628bf31b84d6ba8841a7aaaeb"
+      }
+    ],
+    "zipSha256": "aa8694a1503a7dadfeac5d85d39caf168ea38f16f73fa015e4112d83095c9228",
+    "codeSha256": "31aba193936ed0994f67ceca90fb0cf5b2aaa9793c8defb86ca604a5df4e2a6c",
+    "records": [
+      {
+        "id": "field_sale_order_test",
+        "model": "ir.model.fields"
+      },
+      {
+        "id": "field_sale_order_receipt",
+        "model": "ir.model.fields"
+      },
+      {
+        "id": "confirm_test_delivery",
+        "model": "ir.actions.server"
+      }
+    ],
+    "dependencies": [
+      "delivery",
+      "website_sale"
+    ]
+  },
+  "operations": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "res.users",
+      "method": "context_get",
+      "status": 200
+    },
+    {
+      "model": "res.users",
+      "method": "has_group",
+      "status": 200
+    },
+    {
+      "model": "ir.model.data",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.model.fields",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.module.module",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "base.import.module",
+      "method": "create",
+      "status": 200
+    },
+    {
+      "model": "base.import.module",
+      "method": "get_dependencies_to_install_names",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "base.import.module",
+      "method": "import_module",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "ir.model.data",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.actions.server",
+      "method": "read",
+      "status": 200
+    },
+    {
+      "model": "ir.model.fields",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.module.module",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    }
+  ],
+  "nativeSchemaWrites": [
+    {
+      "model": "base.import.module",
+      "id": 2,
+      "operation": "create"
+    },
+    {
+      "module": "tngo_merchandise_delivery_online",
+      "operation": "import_module"
+    }
+  ],
+  "credentialsCreated": false,
+  "permissionsChanged": false,
+  "paymentsEnabled": false,
+  "jobsEnabled": false,
+  "restorationChanges": [],
+  "outcome": "installed_verified",
+  "uuidBefore": true,
+  "existingAdministratorId": 2,
+  "prestate": {
+    "xmlids": [],
+    "fields": [],
+    "modules": [
+      {
+        "id": 1542,
+        "name": "website_sale",
+        "state": "installed"
+      },
+      {
+        "id": 190,
+        "name": "delivery",
+        "state": "installed"
+      }
+    ]
+  },
+  "importWizardId": 2,
+  "dependenciesToInstall": [],
+  "importAttempted": true,
+  "importResult": {
+    "type": "ir.actions.act_url",
+    "target": "self",
+    "url": "/odoo"
+  },
+  "uuidAfter": true,
+  "installedXmlids": [
+    {
+      "id": 191049,
+      "module": "tngo_merchandise_delivery_online",
+      "name": "confirm_test_delivery",
+      "model": "ir.actions.server",
+      "res_id": 1539
+    },
+    {
+      "id": 191048,
+      "module": "tngo_merchandise_delivery_online",
+      "name": "field_sale_order_receipt",
+      "model": "ir.model.fields",
+      "res_id": 31733
+    },
+    {
+      "id": 191012,
+      "module": "tngo_merchandise_delivery_online",
+      "name": "field_sale_order_test",
+      "model": "ir.model.fields",
+      "res_id": 31731
+    }
+  ],
+  "action": {
+    "id": 1539,
+    "name": "TNGo confirm reviewed test delivery",
+    "model_id": [
+      5801,
+      "Delivery Method Selection Wizard"
+    ],
+    "state": "code",
+    "group_ids": [
+      5
+    ],
+    "binding_model_id": false,
+    "website_published": false,
+    "codeSha256": "7ae3eaecd30002638edc7b92a084a3974e47735be9be4e6bd90c7c0371edef2e"
+  },
+  "fields": [
+    {
+      "id": 31733,
+      "name": "x_tngo_delivery_confirmation",
+      "model": "sale.order",
+      "ttype": "json",
+      "state": "manual",
+      "groups": [
+        5
+      ],
+      "copied": false,
+      "store": true,
+      "readonly": true
+    },
+    {
+      "id": 31731,
+      "name": "x_tngo_merchandise_test_order",
+      "model": "sale.order",
+      "ttype": "boolean",
+      "state": "manual",
+      "groups": [
+        5
+      ],
+      "copied": false,
+      "store": true,
+      "readonly": false
+    }
+  ],
+  "module": [
+    {
+      "id": 1592,
+      "name": "tngo_merchandise_delivery_online",
+      "state": "installed",
+      "installed_version": "20.0.1.0.0"
+    }
+  ],
+  "finalUuidVerified": true,
+  "descriptor": {
+    "actionId": 1539,
+    "modelId": 5801,
+    "administratorGroupId": 5
+  },
+  "finishedAt": "2026-10-09T01:04:25.750Z"
+}

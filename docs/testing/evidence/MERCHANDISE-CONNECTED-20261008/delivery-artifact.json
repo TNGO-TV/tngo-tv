@@ -1,0 +1,41 @@
+{
+  "module": "tngo_merchandise_delivery_online",
+  "files": [
+    {
+      "path": "integrations/odoo/online/tngo_merchandise_delivery_online/__manifest__.py",
+      "sha256": "d68c14ecc0b93ab4442fe55bf8f79ea151e91e408334f4a322632dba92a621d8"
+    },
+    {
+      "path": "integrations/odoo/online/tngo_merchandise_delivery_online/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "integrations/odoo/online/tngo_merchandise_delivery_online/models/order_fields.xml",
+      "sha256": "91122793479f6de941d69b9a6efb5c7de60c8c2f1b3e3b9562732ad8a07c9ee1"
+    },
+    {
+      "path": "integrations/odoo/online/tngo_merchandise_delivery_online/actions/confirm_delivery.xml",
+      "sha256": "54fd7706637acb2464aba82f3258d70c0ae7190628bf31b84d6ba8841a7aaaeb"
+    }
+  ],
+  "zipSha256": "aa8694a1503a7dadfeac5d85d39caf168ea38f16f73fa015e4112d83095c9228",
+  "codeSha256": "31aba193936ed0994f67ceca90fb0cf5b2aaa9793c8defb86ca604a5df4e2a6c",
+  "records": [
+    {
+      "id": "field_sale_order_test",
+      "model": "ir.model.fields"
+    },
+    {
+      "id": "field_sale_order_receipt",
+      "model": "ir.model.fields"
+    },
+    {
+      "id": "confirm_test_delivery",
+      "model": "ir.actions.server"
+    }
+  ],
+  "dependencies": [
+    "delivery",
+    "website_sale"
+  ]
+}
