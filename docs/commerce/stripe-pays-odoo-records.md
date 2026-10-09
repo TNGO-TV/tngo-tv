@@ -51,8 +51,10 @@ Code: `lib/server/creator-stripe-odoo.ts`, `lib/server/test-site-billing.ts`.
    The test copy uses a "TNGO USD (test)" price list. Decide how USD sales land in
    the production books.
 2. **Payment journal.** The test copy records Stripe payments in the bank journal
-   (BNK1), so invoices show "in payment" until bank reconciliation. Production
-   should use a dedicated Stripe clearing journal.
+   (BNK1) through its Outstanding Receipts/Payments accounts, so the invoice
+   balance closes at once and shows "in payment" until the Stripe payout is
+   reconciled. Production should use a dedicated Stripe clearing journal set up
+   the same way.
 3. **Partial refunds** are shown on the order but need a manual credit note.
 4. **Catalogue freshness.** The shop hides a catalogue older than 24 hours; a
    scheduled export is needed outside the test site.
