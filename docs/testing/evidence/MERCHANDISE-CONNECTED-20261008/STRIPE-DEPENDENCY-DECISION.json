@@ -36,7 +36,17 @@
       4
     ],
     "activateDefaultMethodCodes": [
-      "card"
+      "card",
+      "amex",
+      "apple_pay",
+      "cartes_bancaires",
+      "diners",
+      "discover",
+      "google_pay",
+      "jcb",
+      "mastercard",
+      "unionpay",
+      "visa"
     ],
     "activatePostProcessingCron19": true,
     "newProviderAndMethodIds": "Allocated by install; not known before effect"
