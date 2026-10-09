@@ -1,0 +1,72 @@
+TAP version 13
+# (node:2243862) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: same real handler factories complete availability, reserve, persisted reload, cancel and restored slot with isolated native session transport
+ok 1 - same real handler factories complete availability, reserve, persisted reload, cancel and restored slot with isolated native session transport
+  ---
+  duration_ms: 743.380551
+  type: 'test'
+  ...
+# Subtest: second account cannot see, cancel or replay another account's persisted booking
+ok 2 - second account cannot see, cancel or replay another account's persisted booking
+  ---
+  duration_ms: 407.234147
+  type: 'test'
+  ...
+# Subtest: native and application database replacement mismatch rejects before any native access or local operation
+ok 3 - native and application database replacement mismatch rejects before any native access or local operation
+  ---
+  duration_ms: 720.311367
+  type: 'test'
+  ...
+# Subtest: same hostname never authorizes an old binding, expired copy, or production app origin
+ok 4 - same hostname never authorizes an old binding, expired copy, or production app origin
+  ---
+  duration_ms: 335.862414
+  type: 'test'
+  ...
+# Subtest: lost native acknowledgement reconciles retained exact receipt after app reload without another native effect
+ok 5 - lost native acknowledgement reconciles retained exact receipt after app reload without another native effect
+  ---
+  duration_ms: 413.996408
+  type: 'test'
+  ...
+# Subtest: mapping revocation disables both public readiness and mutation using existing reviewed store
+ok 6 - mapping revocation disables both public readiness and mutation using existing reviewed store
+  ---
+  duration_ms: 400.906139
+  type: 'test'
+  ...
+# Subtest: account or environment change during native read withholds response and makes no reservation
+ok 7 - account or environment change during native read withholds response and makes no reservation
+  ---
+  duration_ms: 688.027151
+  type: 'test'
+  ...
+# Subtest: environment change after native commit never reports application confirmation or retries automatically
+ok 8 - environment change after native commit never reports application confirmation or retries automatically
+  ---
+  duration_ms: 337.17153
+  type: 'test'
+  ...
+# Subtest: shared route restrictions reject foreign origin, oversized or native-identity injection and unknown routes
+ok 9 - shared route restrictions reject foreign origin, oversized or native-identity injection and unknown routes
+  ---
+  duration_ms: 327.671796
+  type: 'test'
+  ...
+# Subtest: changed pinned action fails closed through actual adapters before native run
+ok 10 - changed pinned action fails closed through actual adapters before native run
+  ---
+  duration_ms: 372.63281
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5021.462155

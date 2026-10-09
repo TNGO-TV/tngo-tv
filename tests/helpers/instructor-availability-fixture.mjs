@@ -18,9 +18,11 @@ export async function instructorAvailabilityFixture(){
  const wrappedNative=async(account,input)=>{if(!control.configured)throw new deps.CommerceError("APPOINTMENT_AVAILABILITY_UNAVAILABLE",503);return native.get(account,input);};
  const service=serviceModule.createInstructorAvailability({db:f.db,native:wrappedNative,now:()=>control.now});
  const body=await load("lib/server/odoo-bridge-body.ts");
- const route=await load("app/api/account/instructors/[slug]/availability/route.ts",{...deps,...body,
+ const dependencies={...deps,...body,
   createInstructorAvailability:options=>serviceModule.createInstructorAvailability({...options,now:()=>control.now}),
-  createTngoNativeCommerceInterface:()=>({bookings:{availability:wrappedNative}})});
+  createTngoNativeCommerceInterface:()=>({bookings:{availability:wrappedNative}})};
+ Object.assign(dependencies,await load("lib/server/booking-app-http.ts",dependencies));
+ const route=await load("app/api/account/instructors/[slug]/availability/route.ts",dependencies);
  const input={startUtc:"2026-11-01T00:00:00.000Z",endUtc:"2026-11-08T00:00:00.000Z",timezone:"UTC",capacity:1};
  const request=(value=input,extra={})=>new Request("http://fixture.test/api/account/instructors/"+slug+"/availability",{method:"POST",headers:{"content-type":"application/json",origin:"http://fixture.test",...extra},body:JSON.stringify(value)});
  const dispatch=(req=request(),selected=slug)=>route.POST(req,{params:Promise.resolve({slug:selected})});

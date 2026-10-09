@@ -1,0 +1,581 @@
+TAP version 13
+# (node:2238991) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real scoped Instructor endpoint projects native calendar observations without tokens or booking claims
+ok 1 - real scoped Instructor endpoint projects native calendar observations without tokens or booking claims
+  ---
+  duration_ms: 1129.283383
+  type: 'test'
+  ...
+# Subtest: signed-out cannot read another account offering
+ok 2 - signed-out cannot read another account offering
+  ---
+  duration_ms: 706.074365
+  type: 'test'
+  ...
+# Subtest: legacy cannot read another account offering
+ok 3 - legacy cannot read another account offering
+  ---
+  duration_ms: 562.96135
+  type: 'test'
+  ...
+# Subtest: other-account cannot read another account offering
+ok 4 - other-account cannot read another account offering
+  ---
+  duration_ms: 255.414642
+  type: 'test'
+  ...
+# Subtest: revoked Instructor scope is rejected before and after native reads: UPDATE channels SET verification_status='pending' WHERE id='availability_instructor'
+ok 5 - revoked Instructor scope is rejected before and after native reads: UPDATE channels SET verification_status='pending' WHERE id='availability_instructor'
+  ---
+  duration_ms: 279.4257
+  type: 'test'
+  ...
+# Subtest: revoked Instructor scope is rejected before and after native reads: UPDATE channel_studio_workspaces SET status='suspended',version=version+1 WHERE channel_id='availability_instructor'
+ok 6 - revoked Instructor scope is rejected before and after native reads: UPDATE channel_studio_workspaces SET status='suspended',version=version+1 WHERE channel_id='availability_instructor'
+  ---
+  duration_ms: 236.709938
+  type: 'test'
+  ...
+# Subtest: revoked Instructor scope is rejected before and after native reads: UPDATE academy_instructor_profiles SET status='suspended',version=version+1 WHERE channel_id='availability_instructor'
+ok 7 - revoked Instructor scope is rejected before and after native reads: UPDATE academy_instructor_profiles SET status='suspended',version=version+1 WHERE channel_id='availability_instructor'
+  ---
+  duration_ms: 215.731013
+  type: 'test'
+  ...
+# Subtest: profile revision change and account replacement during native read discard the observation
+ok 8 - profile revision change and account replacement during native read discard the observation
+  ---
+  duration_ms: 232.943131
+  type: 'test'
+  ...
+# Subtest: none, unconfigured and native outage remain distinct and do not leak provider errors
+ok 9 - none, unconfigured and native outage remain distinct and do not leak provider errors
+  ---
+  duration_ms: 302.203423
+  type: 'test'
+  ...
+# Subtest: foreign origin, query injection, native identifiers and oversized bodies are rejected
+ok 10 - foreign origin, query injection, native identifiers and oversized bodies are rejected
+  ---
+  duration_ms: 286.512763
+  type: 'test'
+  ...
+# Subtest: final DTO rejects wrong-scope or unbounded native evidence
+ok 11 - final DTO rejects wrong-scope or unbounded native evidence
+  ---
+  duration_ms: 357.522443
+  type: 'test'
+  ...
+# Subtest: calendar windows follow selected timezone across DST, with invalid dates rejected
+ok 12 - calendar windows follow selected timezone across DST, with invalid dates rejected
+  ---
+  duration_ms: 1.540867
+  type: 'test'
+  ...
+# Subtest: valid calendar days with skipped midnight retain their first actual instant
+ok 13 - valid calendar days with skipped midnight retain their first actual instant
+  ---
+  duration_ms: 1.278356
+  type: 'test'
+  ...
+# (node:2238992) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual public route composes real native interface, journal and observed booking with private projection
+ok 14 - actual public route composes real native interface, journal and observed booking with private projection
+  ---
+  duration_ms: 1205.759309
+  type: 'test'
+  ...
+# Subtest: lost native reply then repeated identical HTTP reservation recovers without second execution
+ok 15 - lost native reply then repeated identical HTTP reservation recovers without second execution
+  ---
+  duration_ms: 744.567489
+  type: 'test'
+  ...
+# Subtest: real cancellation route derives exact source and confirms observed native cancellation
+ok 16 - real cancellation route derives exact source and confirms observed native cancellation
+  ---
+  duration_ms: 579.123882
+  type: 'test'
+  ...
+# Subtest: unconfigured endpoint neither prepares nor executes; authorization and request limits precede provider work
+ok 17 - unconfigured endpoint neither prepares nor executes; authorization and request limits precede provider work
+  ---
+  duration_ms: 319.593052
+  type: 'test'
+  ...
+# Subtest: cross-account and changed account scope cannot read or reconcile a durable reservation
+ok 18 - cross-account and changed account scope cannot read or reconcile a durable reservation
+  ---
+  duration_ms: 403.950652
+  type: 'test'
+  ...
+# Subtest: cancellation-only native executor cannot advertise or execute reservations
+ok 19 - cancellation-only native executor cannot advertise or execute reservations
+  ---
+  duration_ms: 408.154731
+  type: 'test'
+  ...
+# Subtest: operation completion preserves native request-pending-approval instead of claiming a booked session
+ok 20 - operation completion preserves native request-pending-approval instead of claiming a booked session
+  ---
+  duration_ms: 291.435554
+  type: 'test'
+  ...
+# (node:2238998) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: public slot selection derives server-only identities and completes through actual native observation
+ok 21 - public slot selection derives server-only identities and completes through actual native observation
+  ---
+  duration_ms: 1567.955342
+  type: 'test'
+  ...
+# Subtest: same reservation retry survives consumed availability and never makes another native call
+ok 22 - same reservation retry survives consumed availability and never makes another native call
+  ---
+  duration_ms: 592.204941
+  type: 'test'
+  ...
+# Subtest: cancellation derives capacity/native source and retries retain the original request after native revision changes
+ok 23 - cancellation derives capacity/native source and retries retain the original request after native revision changes
+  ---
+  duration_ms: 379.658432
+  type: 'test'
+  ...
+# Subtest: owned cancellation works after local public withdrawal while a new reserve rejects
+ok 24 - owned cancellation works after local public withdrawal while a new reserve rejects
+  ---
+  duration_ms: 310.683091
+  type: 'test'
+  ...
+# Subtest: cross-account selection, stale account scope and injected native ids never persist operations
+ok 25 - cross-account selection, stale account scope and injected native ids never persist operations
+  ---
+  duration_ms: 397.986085
+  type: 'test'
+  ...
+# Subtest: removed slot, revoked local identity and changed mapping reject during actual availability reads
+    # Subtest: slot
+    ok 1 - slot
+      ---
+      duration_ms: 428.733114
+      type: 'test'
+      ...
+    # Subtest: withdraw
+    ok 2 - withdraw
+      ---
+      duration_ms: 299.915172
+      type: 'test'
+      ...
+    # Subtest: mapping
+    ok 3 - mapping
+      ---
+      duration_ms: 259.853982
+      type: 'test'
+      ...
+    1..3
+ok 26 - removed slot, revoked local identity and changed mapping reject during actual availability reads
+  ---
+  duration_ms: 989.872465
+  type: 'test'
+  ...
+# Subtest: cancellation rejects native multi-assignment, wrong line or quantity substitution
+    # Subtest: multiple
+    ok 1 - multiple
+      ---
+      duration_ms: 391.150575
+      type: 'test'
+      ...
+    # Subtest: foreign
+    ok 2 - foreign
+      ---
+      duration_ms: 251.948256
+      type: 'test'
+      ...
+    # Subtest: quantity
+    ok 3 - quantity
+      ---
+      duration_ms: 237.867432
+      type: 'test'
+      ...
+    # Subtest: otherKind
+    ok 4 - otherKind
+      ---
+      duration_ms: 268.738152
+      type: 'test'
+      ...
+    1..4
+ok 27 - cancellation rejects native multi-assignment, wrong line or quantity substitution
+  ---
+  duration_ms: 1150.943461
+  type: 'test'
+  ...
+# Subtest: account switch during native availability clears authorization before persistence
+ok 28 - account switch during native availability clears authorization before persistence
+  ---
+  duration_ms: 279.37828
+  type: 'test'
+  ...
+# Subtest: cancel line changes between its repeated native reads reject stale capacity
+ok 29 - cancel line changes between its repeated native reads reject stale capacity
+  ---
+  duration_ms: 219.61419
+  type: 'test'
+  ...
+# (node:2239004) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native Appointment observation uses actual website/staff/booker relationships and exact-account history
+ok 30 - native Appointment observation uses actual website/staff/booker relationships and exact-account history
+  ---
+  duration_ms: 697.928458
+  type: 'test'
+  ...
+# Subtest: another subject sharing email cannot see or cancel bookings; headers cannot impersonate a verified user
+ok 31 - another subject sharing email cannot see or cancel bookings; headers cannot impersonate a verified user
+  ---
+  duration_ms: 438.93098
+  type: 'test'
+  ...
+# Subtest: native company, website, booker and assignment mismatches cannot create financial or booking evidence
+    # Subtest: website company
+    ok 1 - website company
+      ---
+      duration_ms: 333.956106
+      type: 'test'
+      ...
+    # Subtest: type website
+    ok 2 - type website
+      ---
+      duration_ms: 412.56355
+      type: 'test'
+      ...
+    # Subtest: staff company
+    ok 3 - staff company
+      ---
+      duration_ms: 313.956276
+      type: 'test'
+      ...
+    # Subtest: booker
+    ok 4 - booker
+      ---
+      duration_ms: 375.413734
+      type: 'test'
+      ...
+    # Subtest: booking line
+    ok 5 - booking line
+      ---
+      duration_ms: 299.415751
+      type: 'test'
+      ...
+    # Subtest: unmapped
+    ok 6 - unmapped
+      ---
+      duration_ms: 309.454936
+      type: 'test'
+      ...
+    # Subtest: invalid date
+    ok 7 - invalid date
+      ---
+      duration_ms: 255.312792
+      type: 'test'
+      ...
+    # Subtest: payment ambiguity
+    ok 8 - payment ambiguity
+      ---
+      duration_ms: 273.026951
+      type: 'test'
+      ...
+    1..8
+ok 32 - native company, website, booker and assignment mismatches cannot create financial or booking evidence
+  ---
+  duration_ms: 2584.903789
+  type: 'test'
+  ...
+# Subtest: source changes during native read and archived instructor workspaces fail closed
+ok 33 - source changes during native read and archived instructor workspaces fail closed
+  ---
+  duration_ms: 250.923051
+  type: 'test'
+  ...
+# Subtest: provider quantities are durable, replay-safe and unpriced; revisions replace totals without deleting evidence
+ok 34 - provider quantities are durable, replay-safe and unpriced; revisions replace totals without deleting evidence
+  ---
+  duration_ms: 215.887543
+  type: 'test'
+  ...
+# Subtest: unverified/request-only bookings, changed periods, forged quantities and reused measurements are rejected
+ok 35 - unverified/request-only bookings, changed periods, forged quantities and reused measurements are rejected
+  ---
+  duration_ms: 221.355968
+  type: 'test'
+  ...
+# Subtest: cancellation remains pending until current native confirmation, retains usage and cannot revive canceled bookings
+ok 36 - cancellation remains pending until current native confirmation, retains usage and cannot revive canceled bookings
+  ---
+  duration_ms: 261.501479
+  type: 'test'
+  ...
+# Subtest: missing outbox rolls back native observations and post-commit acknowledgement loss reconciles safely
+ok 37 - missing outbox rolls back native observations and post-commit acknowledgement loss reconciles safely
+  ---
+  duration_ms: 193.840845
+  type: 'test'
+  ...
+# Subtest: instructor revocation removes instructor history without taking the customer's own booking record
+ok 38 - instructor revocation removes instructor history without taking the customer's own booking record
+  ---
+  duration_ms: 202.382713
+  type: 'test'
+  ...
+# Subtest: database guards retain account ownership, measurement history and null tariffs
+ok 39 - database guards retain account ownership, measurement history and null tariffs
+  ---
+  duration_ms: 214.583278
+  type: 'test'
+  ...
+# Subtest: concurrent observation and cancellation retries converge on one paired receipt per operation
+ok 40 - concurrent observation and cancellation retries converge on one paired receipt per operation
+  ---
+  duration_ms: 212.69169
+  type: 'test'
+  ...
+# Subtest: confirmed native cancellation can reconcile after instructor suspension without regranting access
+ok 41 - confirmed native cancellation can reconcile after instructor suspension without regranting access
+  ---
+  duration_ms: 183.395497
+  type: 'test'
+  ...
+# Subtest: altered outbox evidence is rejected and the matching audit proof stays append-only
+ok 42 - altered outbox evidence is rejected and the matching audit proof stays append-only
+  ---
+  duration_ms: 165.654587
+  type: 'test'
+  ...
+# Subtest: resource appointments use resource company and booking-line ownership instead of a staff shortcut
+ok 43 - resource appointments use resource company and booking-line ownership instead of a staff shortcut
+  ---
+  duration_ms: 168.086208
+  type: 'test'
+  ...
+# (node:2239005) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: same real handler factories complete availability, reserve, persisted reload, cancel and restored slot with isolated native session transport
+not ok 44 - same real handler factories complete availability, reserve, persisted reload, cancel and restored slot with isolated native session transport
+  ---
+  duration_ms: 1699.164804
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:67:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: second account cannot see, cancel or replay another account's persisted booking
+not ok 45 - second account cannot see, cancel or replay another account's persisted booking
+  ---
+  duration_ms: 693.381357
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:80:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: native and application database replacement mismatch rejects before any native access or local operation
+not ok 46 - native and application database replacement mismatch rejects before any native access or local operation
+  ---
+  duration_ms: 524.302675
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:86:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: same hostname never authorizes an old binding, expired copy, or production app origin
+not ok 47 - same hostname never authorizes an old binding, expired copy, or production app origin
+  ---
+  duration_ms: 434.062358
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:89:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: lost native acknowledgement reconciles retained exact receipt after app reload without another native effect
+not ok 48 - lost native acknowledgement reconciles retained exact receipt after app reload without another native effect
+  ---
+  duration_ms: 376.702299
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:93:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: mapping revocation disables both public readiness and mutation using existing reviewed store
+not ok 49 - mapping revocation disables both public readiness and mutation using existing reviewed store
+  ---
+  duration_ms: 382.159734
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:97:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: account or environment change during native read withholds response and makes no reservation
+not ok 50 - account or environment change during native read withholds response and makes no reservation
+  ---
+  duration_ms: 468.019031
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:100:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: environment change after native commit never reports application confirmation or retries automatically
+not ok 51 - environment change after native commit never reports application confirmation or retries automatically
+  ---
+  duration_ms: 303.324149
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:103:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: shared route restrictions reject foreign origin, oversized or native-identity injection and unknown routes
+not ok 52 - shared route restrictions reject foreign origin, oversized or native-identity injection and unknown routes
+  ---
+  duration_ms: 284.745294
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:107:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: changed pinned action fails closed through actual adapters before native run
+not ok 53 - changed pinned action fails closed through actual adapters before native run
+  ---
+  duration_ms: 314.86257
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: "Identifier 'requestId' has already been declared"
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+1..53
+# tests 68
+# suites 0
+# pass 58
+# fail 10
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6389.389309
