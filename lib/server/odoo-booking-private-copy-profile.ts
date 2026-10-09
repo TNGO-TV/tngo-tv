@@ -1,0 +1,4 @@
+/** Pinned isolated-copy profile. Production evidence never accepts these hashes. */
+export const PRIVATE_COPY_RESERVATION_SHA256="83ed544346f637cede199e6fee2d12a6374b568254a58b05b08e930c04eadfbc";
+export const PRIVATE_COPY_CANCELLATION_SHA256="6608bc8a0b3d5609d53e421acf67dc93f74d77804018362a3809d9fbd7b11b2e";
+export const PRIVATE_COPY_AVAILABILITY_SHA256="8dfad3dd64f035753edff3e0f7e4e56746e550e8cb37b4cc4f0dc3a589f5885c";

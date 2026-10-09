@@ -1,3 +1,4 @@
+import {PRIVATE_COPY_RESERVATION_SHA256} from "./odoo-booking-private-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOfferingMapping,parseBookingOperationRequest,parseNativeBookingOperationReceipt,type BookingOperationRequest} from "../domain/booking-operations";
 import {sha256Hex} from "./crypto";
@@ -17,11 +18,14 @@ const CONTEXT={allowed_company_ids:[1],website_id:1,active_test:false,mail_creat
 function fail(code:string):never{throw new CommerceError(code,409);}
 /** Exact server-owned reservation request/action. This does not make a generic
  * calendar create available or assume installed Online/Enterprise acceptance. */
-export function createOdooOnlineBookingReservation(options:{
+type ActionOptions={
  rpc:OnlineBookingReservationRpc;descriptor:OnlineBookingCancellationDescriptor;
  mappings:{get(accountUserId:string,instructorChannelId:string):Promise<AppointmentOfferingMapping|null>};
  source(request:BookingOperationRequest,eventId:number):Promise<NativeBookingObservation|null>;
-}):NativeBookingExecutor & {readonly supportedKinds:readonly ["reserve"]}{
+};
+export function createOdooOnlineBookingReservation(options:ActionOptions){return createAction(options,ONLINE_BOOKING_RESERVATION_SOURCE_SHA256);}
+export function createOdooPrivateCopyBookingReservation(options:ActionOptions){return createAction(options,PRIVATE_COPY_RESERVATION_SHA256);}
+function createAction(options:ActionOptions,sourceSha256:string):NativeBookingExecutor & {readonly supportedKinds:readonly ["reserve"]}{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const {rpc}=options,value=options.descriptor;
  if(!object(value)||keys(value)!=="actionId administratorGroupId modelId"||!Object.values(value).every(positive)
@@ -54,7 +58,7 @@ export function createOdooOnlineBookingReservation(options:{
   const model=await one("ir.model",fixed.modelId,["model"]);
   if(ref(action.model_id)!==fixed.modelId||model.model!=="appointment.type"||action.state!=="code"||stable(action.group_ids)!==stable([fixed.administratorGroupId])
    ||action.website_published!==false||action.binding_model_id!==false||typeof action.write_date!=="string"||typeof action.code!=="string"
-   ||await sha256Hex(action.code.trim())!==ONLINE_BOOKING_RESERVATION_SOURCE_SHA256)fail("NATIVE_BOOKING_ACTION_CHANGED");
+   ||await sha256Hex(action.code.trim())!==sourceSha256)fail("NATIVE_BOOKING_ACTION_CHANGED");
   return stable(action);
  }
  async function rows(request:BookingOperationRequest){

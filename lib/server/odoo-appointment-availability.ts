@@ -19,10 +19,13 @@ function nativeTime(v:unknown){if(typeof v!=="string"||!/^\d{4}-\d\d-\d\d \d\d:\
  const n=Date.parse(v.replace(" ","T")+"Z");if(!Number.isFinite(n)||new Date(n).toISOString().slice(0,19)!==v.replace(" ","T"))fail("NATIVE_AVAILABILITY_INVALID");return n;}
 function relation(v:unknown){if(!Array.isArray(v)||v.length>1000||v.some(x=>!positive(x))||new Set(v).size!==v.length)fail("NATIVE_AVAILABILITY_INVALID");return v as number[];}
 const TYPE_FIELDS=["id","active","website_id","website_published","schedule_based_on","staff_user_ids","resource_ids","manage_capacity","has_payment_step","write_date"];
-export function createOdooAppointmentAvailability(options:{
+type AvailabilityOptions={
  read:AppointmentReader;availability:NativeAvailabilityRead;
  mappings:{get(accountUserId:string,instructorChannelId:string):Promise<AppointmentOfferingMapping|null>};now?:()=>number;
-}){
+};
+export function createOdooAppointmentAvailability(options:AvailabilityOptions){return createAvailability(options,false);}
+export function createOdooPrivateCopyAppointmentAvailability(options:AvailabilityOptions){return createAvailability(options,true);}
+function createAvailability(options:AvailabilityOptions,privateCopy:boolean){
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  if(!options||typeof options.read!=="function"||typeof options.availability!=="function"||typeof options.mappings?.get!=="function")fail("APPOINTMENT_AVAILABILITY_UNAVAILABLE");
  const now=options.now??Date.now,context={allowed_company_ids:[1] as [1],website_id:1 as const,active_test:false as const};
@@ -32,12 +35,14 @@ export function createOdooAppointmentAvailability(options:{
   return structuredClone(rows[0]);
  }
  async function authority(m:AppointmentOfferingMapping){
+  if(privateCopy&&(m.appointmentTypeId!==1||m.assignmentId!==1||m.customerPartnerId!==61||m.scheduleBasedOn!=="resources"))fail("PRIVATE_COPY_FIXTURE_CHANGED");
   const website=await one("website",1,["id","company_id"]);
-  const type=await one("appointment.type",m.appointmentTypeId,TYPE_FIELDS);
+  const type=await one("appointment.type",m.appointmentTypeId,[...TYPE_FIELDS,...(privateCopy?["appointment_tz"]:[])]);
   const assignment=await one(m.scheduleBasedOn==="users"?"res.users":"appointment.resource",m.assignmentId,
    ["id","active","company_id",...(m.scheduleBasedOn==="resources"?["capacity"]:[])]);
   const customer=await one("res.partner",m.customerPartnerId,["id","active","company_id"]);
-  if(ref(website.company_id)!==1||type.active!==true||type.website_published!==true||ref(type.website_id)!==1
+  if(privateCopy&&type.appointment_tz!=="UTC")fail("PRIVATE_COPY_TIMEZONE_CHANGED");
+  if(ref(website.company_id)!==1||type.active!==true||type.website_published!==(privateCopy?false:true)||ref(type.website_id)!==1
    ||type.schedule_based_on!==m.scheduleBasedOn||typeof type.manage_capacity!=="boolean"||typeof type.has_payment_step!=="boolean"
    ||!relation(m.scheduleBasedOn==="users"?type.staff_user_ids:type.resource_ids).includes(m.assignmentId)
    ||assignment.active!==true||ref(assignment.company_id)!==1||customer.active!==true

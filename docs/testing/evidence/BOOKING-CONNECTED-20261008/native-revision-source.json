@@ -1,0 +1,26 @@
+[
+  {
+    "path": "orm/fields_temporal.py",
+    "line": 212,
+    "sha256": "b3284c89b0110dfbde721b37e6ddc42380c7cf2e66c763f00264ec83985e3798",
+    "snippet": "\n    @staticmethod\n    def now(*args) -> datetime:\n        \"\"\"Return the current day and time in the format expected by the ORM.\n\n        .. note:: This function may be used to compute default values.\n        \"\"\"\n        # microseconds must be annihilated as they don't comply with the server datetime format\n        return datetime.now().replace(microsecond=0)\n\n    @staticmethod\n    def today(*args) -> datetime:"
+  },
+  {
+    "path": "orm/models.py",
+    "line": 3867,
+    "sha256": "e84f13aeaf02b61f69a38f4e293400279334386fd7619e64f6a21a6b5a383668",
+    "snippet": "        if self._log_access:\n            vals.setdefault('write_uid', self.env.uid)\n            vals.setdefault('write_date', self.env.cr.now())\n\n        field_values = sorted(\n            [(self._fields[key], val) for key, val in vals.items()],\n            key=lambda item: self._fields_update_order__[item[0]]\n        )                                           # [(field, value)]\n        determine_inverses = defaultdict(list)      # {inverse: fields}\n        fnames_modifying_relations = []\n        protected = set()\n        for field, value in field_values:"
+  },
+  {
+    "path": "orm/models.py",
+    "line": 4010,
+    "sha256": "e84f13aeaf02b61f69a38f4e293400279334386fd7619e64f6a21a6b5a383668",
+    "snippet": "        if self._log_access:\n            # set magic fields (already done by write(), but not for computed fields)\n            log_vals = {'write_uid': self.env.uid, 'write_date': self.env.cr.now()}\n            vals_list = [(log_vals | vals) for vals in vals_list]\n\n        # determine SQL updates, grouped by set of updated fields:\n        # {(col1, col2, col3): [(id, val1, val2, val3)]}\n        updates = defaultdict(list)\n        for record, vals in zip(self, vals_list):\n            # sort vals.items() by key, then retrieve its keys and values\n            fnames, row = zip(*sorted(vals.items()))\n            updates[fnames].append(record._ids + row)"
+  },
+  {
+    "path": "orm/models.py",
+    "line": 4294,
+    "sha256": "e84f13aeaf02b61f69a38f4e293400279334386fd7619e64f6a21a6b5a383668",
+    "snippet": "                vals.setdefault('create_date', self.env.cr.now())\n                vals.setdefault('write_uid', self.env.uid)\n                vals.setdefault('write_date', self.env.cr.now())\n\n            result_vals_list.append(vals)\n\n        # add precomputed fields\n        self._add_precomputed_values(result_vals_list)\n\n        return result_vals_list\n\n    def _add_precomputed_values(self, vals_list: list[ValuesType]) -> None:"
+  }
+]

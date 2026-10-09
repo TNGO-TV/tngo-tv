@@ -11,7 +11,7 @@ async function fixture(t){
  for(const file of ["lib/domain/booking-payments.ts","lib/server/instructor-booking-payment-evidence.ts","lib/server/instructor-bookings.ts","lib/domain/booking-operations.ts","lib/server/instructor-booking-operations.ts","lib/server/odoo-appointment-reader.ts",
   "lib/server/odoo-online-booking-reservation.ts","lib/server/odoo-online-booking-cancellation.ts","lib/domain/booking-mappings.ts",
   "lib/server/instructor-booking-mappings.ts","lib/server/odoo-booking-json2.ts","lib/server/odoo-appointment-availability-transport.ts",
-  "lib/server/odoo-booking-isolated-session.ts","lib/server/odoo-appointment-availability.ts","lib/server/instructor-booking-requests.ts",
+  "lib/server/odoo-booking-isolated-session.ts","lib/server/odoo-booking-isolated-json2.ts","lib/server/odoo-appointment-availability.ts","lib/server/instructor-booking-requests.ts",
   "lib/server/instructor-availability.ts","lib/server/odoo-native-commerce.ts","lib/server/booking-app-http.ts","lib/server/isolated-booking-app.ts"])
   {
    const ast=ts.createSourceFile(file,readFileSync(file,"utf8"),ts.ScriptTarget.Latest,true);

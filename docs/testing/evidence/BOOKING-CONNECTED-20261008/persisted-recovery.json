@@ -1,0 +1,40 @@
+{
+  "database": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/docs/testing/evidence/BOOKING-CONNECTED-20261008/connected-organizer.sqlite",
+  "sha256": "b310f225124f1f934e24b842a76232e28cd5fc822bc742e2e8f06f3988aa587b",
+  "integrity": "ok",
+  "operations": [
+    {
+      "id": "booking_op_6d25eff4f41e863714eea34b29b4fea6133924bc28af5bde36d812cf42de2a99",
+      "kind": "reserve",
+      "status": "confirmed",
+      "version": 5,
+      "requestSha256": "ea1912b39d4cc3499f79ed615aadf6a41925975627280279ee97bae3cda002b9",
+      "nativeEventId": null,
+      "nativeRevision": null,
+      "nativeSourceSha256": null,
+      "outcome": {
+        "receipt": {
+          "kind": "reserve",
+          "mode": "test",
+          "status": "booked",
+          "operationKey": "tngo:booking:operation:6d25eff4f41e863714eea34b29b4fea6133924bc28af5bde36d812cf42de2a99",
+          "nativeEventId": 3,
+          "requestSha256": "ea1912b39d4cc3499f79ed615aadf6a41925975627280279ee97bae3cda002b9",
+          "schemaVersion": 1
+        },
+        "bookingId": "instructor_d77448a92a0102c7970a5d04d35648717009a1427b254462e1bccf887a3c7722"
+      }
+    },
+    {
+      "id": "booking_op_ce4c5ad8c2b5003d001271f0a57b3695c1d435083b207bffd32c910d8622e575",
+      "kind": "cancel",
+      "status": "outcome_unknown",
+      "version": 3,
+      "requestSha256": "a695555d44bbf00620282c375e81e22cbda5c5e10104038cacd16813c84b0021",
+      "nativeEventId": 3,
+      "nativeRevision": "2026-10-09T01:46:37.000Z",
+      "nativeSourceSha256": "1250f4302b57ebb0e42cc80e32663a6c392823479d00afcd0e71e634eea99f1a",
+      "outcome": null
+    }
+  ]
+}

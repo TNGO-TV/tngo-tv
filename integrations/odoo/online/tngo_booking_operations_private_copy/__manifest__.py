@@ -1,0 +1,1 @@
+{'name': 'TNGo Fixed Private Copy Booking Profile', 'version': '20.0.1.0.0', 'license': 'LGPL-3', 'depends': ['tngo_booking_operations_online'], 'data': ['actions/cancel_booking.xml', 'actions/reserve_booking.xml', 'actions/read_slots.xml'], 'application': False}

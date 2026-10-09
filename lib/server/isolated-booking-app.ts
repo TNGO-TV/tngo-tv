@@ -3,17 +3,18 @@ import {parseBookingOperationRequest,type BookingOperationRequest} from "../doma
 import {bookingMappingCanonical} from "../domain/booking-mappings";
 import {withCustomerContext,type CustomerContext} from "./customer-context";
 import {createBookingAppHttp} from "./booking-app-http";
+import {createOdooBookingIsolatedJson2,type IsolatedBookingJson2Options} from "./odoo-booking-isolated-json2";
 import {createOdooBookingIsolatedSession} from "./odoo-booking-isolated-session";
-import {createInstructorBookingMappings} from "./instructor-booking-mappings";
-import {createOdooAppointmentAvailability} from "./odoo-appointment-availability";
+import {createInstructorBookingMappings,createPrivateCopyInstructorBookingMappings} from "./instructor-booking-mappings";
+import {createOdooAppointmentAvailability,createOdooPrivateCopyAppointmentAvailability} from "./odoo-appointment-availability";
 import {createOdooAppointmentReader} from "./odoo-appointment-reader";
-import {createOdooOnlineBookingReservation} from "./odoo-online-booking-reservation";
-import {createOdooOnlineBookingCancellation} from "./odoo-online-booking-cancellation";
-import {createTngoNativeCommerceInterface} from "./odoo-native-commerce";
+import {createOdooOnlineBookingReservation,createOdooPrivateCopyBookingReservation} from "./odoo-online-booking-reservation";
+import {createOdooOnlineBookingCancellation,createOdooPrivateCopyBookingCancellation} from "./odoo-online-booking-cancellation";
+import {createTngoNativeCommerceInterface,createTngoPrivateCopyNativeCommerceInterface} from "./odoo-native-commerce";
 import type {NativeBookingExecutor} from "./instructor-booking-operations";
 export const ISOLATED_BOOKING_DATABASE_UUID="aff2f581-1fb0-4b2d-b93a-286a0c4386bd";
 type SessionOptions=Parameters<typeof createOdooBookingIsolatedSession>[0];
-export type IsolatedBookingAppOptions=SessionOptions&{
+export type IsolatedBookingAppOptions=((SessionOptions&{transportKind?:"session"})|(IsolatedBookingJson2Options&{transportKind:"json2"}))&{
  appOrigin:string;db:D1Database|D1DatabaseSession;
  /** Implemented by existing authenticated executor and storage binding. Never
   * derive either identity from browser input or a caller-supplied label. */
@@ -27,7 +28,7 @@ function fail(code="ISOLATED_BOOKING_NOT_CONFIGURED",status=503):never{throw new
  * credential loaders and global runtimes are never replaced. No listener starts. */
 export function createIsolatedBookingApp(options:IsolatedBookingAppOptions){
  if(typeof window!=="undefined")fail("SERVER_ONLY",403);
- if(!options||Object.keys(options).some(k=>!["binding","sessionPost","assertScope","recordExchange","reservation","cancellation","timeoutMs","now","appOrigin","db","assertEnvironment","authenticate"].includes(k))
+ if(!options||Object.keys(options).some(k=>!["binding","sessionPost","transportKind","getApiKey","fetch","assertDatabaseIdentity","availabilityAction","assertScope","recordExchange","reservation","cancellation","timeoutMs","now","appOrigin","db","assertEnvironment","authenticate"].includes(k))
   ||typeof options.appOrigin!=="string"||typeof options.authenticate!=="function"||typeof options.assertEnvironment!=="function"
   ||typeof options.db?.prepare!=="function"||typeof options.db?.batch!=="function"
   ||options.binding?.databaseIdentity!==ISOLATED_BOOKING_DATABASE_UUID||!options.reservation||!options.cancellation)fail();
@@ -35,11 +36,16 @@ export function createIsolatedBookingApp(options:IsolatedBookingAppOptions){
  if(origin.origin!==options.appOrigin||origin.username||origin.password||origin.search||origin.hash
   ||["tngo.tv","www.tngo.tv","tngotv.com","www.tngotv.com","tngo-tv.odoo.com","tngo-tv-qa-20261008.odoo.com"].includes(origin.hostname)
   ||origin.protocol!=="https:"&&!(origin.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(origin.hostname)))fail();
- const {db,appOrigin,authenticate,assertEnvironment,sessionPost,assertScope,recordExchange,timeoutMs}=options;
+ const {db,appOrigin,authenticate,assertEnvironment,assertScope}=options;
  const now=options.now??Date.now,binding=Object.freeze(structuredClone(options.binding));
+ const availabilityAction=options.transportKind==="json2"&&options.availabilityAction?Object.freeze(structuredClone(options.availabilityAction)):undefined;
  const reservation=Object.freeze(structuredClone(options.reservation)),cancellation=Object.freeze(structuredClone(options.cancellation));
  // Validate the complete closed transport configuration now, without a call.
- createOdooBookingIsolatedSession({binding,sessionPost,assertScope,recordExchange,reservation,cancellation,timeoutMs,now});
+ function createTransport(scope:typeof assertScope){
+  if(options.transportKind==="json2")return createOdooBookingIsolatedJson2({binding,getApiKey:options.getApiKey,fetch:options.fetch,availabilityAction,assertDatabaseIdentity:options.assertDatabaseIdentity,assertScope:scope,recordExchange:options.recordExchange,reservation,cancellation,timeoutMs:options.timeoutMs,now});
+  return createOdooBookingIsolatedSession({binding,sessionPost:options.sessionPost,assertScope:scope,recordExchange:options.recordExchange,reservation,cancellation,timeoutMs:options.timeoutMs,now});
+ }
+ createTransport(assertScope);
  async function environment(){
   const stamp=now();if(!Number.isSafeInteger(stamp)||stamp<=0||stamp>=Date.parse(binding.validUntil))fail("APPOINTMENT_COPY_ACCESS_EXPIRED");
   const proof=await assertEnvironment();
@@ -87,9 +93,8 @@ export function createIsolatedBookingApp(options:IsolatedBookingAppOptions){
      // No alternate session, raw exec or export path is exposed by this caller.
      return undefined;
     }});
-    const store=createInstructorBookingMappings({db:scopedDb,now});
-    const transport=createOdooBookingIsolatedSession({binding,sessionPost,recordExchange,reservation,cancellation,timeoutMs,now,
-     assertScope:async(b,call)=>{await current();await assertScope(b,call);await current();}});
+    const store=(options.transportKind==="json2"?createPrivateCopyInstructorBookingMappings:createInstructorBookingMappings)({db:scopedDb,now});
+    const transport=createTransport(async(b,call)=>{await current();await assertScope(b,call);await current();});
     const mappings={
      async get(account:string,channel:string){await current();const value=await store.get(account,channel);await current();return value;},
      async readiness(account:string,channel:string){await current();const value=await store.readiness(account,channel);await current();return value;},
@@ -105,15 +110,15 @@ export function createIsolatedBookingApp(options:IsolatedBookingAppOptions){
     async function dispatch(method:"lookup"|"execute",input:BookingOperationRequest,sha:string){
      const request=parseBookingOperationRequest(input);await authority(request);
      const executor=request.kind==="reserve"
-      ?createOdooOnlineBookingReservation({rpc:transport.rpc,descriptor:reservation,mappings,source})
-      :createOdooOnlineBookingCancellation({rpc:transport.rpc,descriptor:cancellation,source:{get:id=>source(request,id)}});
+      ?(options.transportKind==="json2"?createOdooPrivateCopyBookingReservation:createOdooOnlineBookingReservation)({rpc:transport.rpc,descriptor:reservation,mappings,source})
+      :(options.transportKind==="json2"?createOdooPrivateCopyBookingCancellation:createOdooOnlineBookingCancellation)({rpc:transport.rpc,descriptor:cancellation,source:{get:id=>source(request,id)}});
      const result=await executor[method](request,sha);await authority(request);return result;
     }
     async function execute(request:BookingOperationRequest,sha:string){const value=await dispatch("execute",request,sha);if(!value)fail("NATIVE_BOOKING_RECEIPT_MISSING");return value;}
     const executor:NativeBookingExecutor={supportedKinds:["reserve","cancel"],lookup:(request,sha)=>dispatch("lookup",request,sha),execute,recoverClaimed:execute};
     const availabilityOptions={read:transport.read,availability:transport.availability,mappings,now};
-    const native=createTngoNativeCommerceInterface({db:scopedDb,availability:availabilityOptions,bookingRequests:{read:transport.read,
-     availability:createOdooAppointmentAvailability(availabilityOptions),mappings,native:executor,now}});
+    const native=(options.transportKind==="json2"?createTngoPrivateCopyNativeCommerceInterface:createTngoNativeCommerceInterface)({db:scopedDb,availability:availabilityOptions,bookingRequests:{read:transport.read,
+     availability:(options.transportKind==="json2"?createOdooPrivateCopyAppointmentAvailability:createOdooAppointmentAvailability)(availabilityOptions),mappings,native:executor,now}});
     const http=createBookingAppHttp(async()=>{await current();return {db:scopedDb,native,now};});
     const response=availability?await http.availabilityPOST(request,{params:Promise.resolve({slug:availability[1]})})
      :operations?await http.operationsPOST(request):instructor?await http.instructorBookingsGET(request):request.method==="GET"?await http.bookingsGET(request):await http.bookingsPOST(request);
