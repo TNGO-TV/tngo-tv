@@ -1,0 +1,821 @@
+{
+  "recordedAt": "2026-10-09T01:19:34.225Z",
+  "uuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "nativeOrigin": "https://tngo-tv-qa-20261008.odoo.com",
+  "applicationOrigin": "https://tngo-tv-testing.zenas-capetown.chatgpt.site",
+  "authentication": "Controlled existing acceptance Clerk identities, no external login/user creation",
+  "fixture": {
+    "productId": 2887,
+    "carrierId": 2,
+    "partnerId": 63,
+    "shippingPartnerId": 64,
+    "pricelistId": 6
+  },
+  "descriptor": {
+    "actionId": 1540,
+    "modelId": 5801,
+    "administratorGroupId": 5
+  },
+  "checks": [
+    "Shared HTTP cart and prepare created real private native draft; durable app order and shipping receipts",
+    "Shared HTTP rate and confirmation executed actual fixed-copy action and persisted delivery receipt",
+    "Repeated applied confirmation refused; shared HTTP read retained quote without repeating native action"
+  ],
+  "http": [
+    {
+      "path": "/api/account/merchandise/cart",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/merchandise/cart",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/api/account/merchandise/orders",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/account/merchandise/orders/merch_c82104ae2fbacc9c9ee96127055956748e35db84806c4a7bfbf29fc551247ea0",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/account/merchandise/orders/merch_c82104ae2fbacc9c9ee96127055956748e35db84806c4a7bfbf29fc551247ea0",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/account/merchandise/orders/merch_c82104ae2fbacc9c9ee96127055956748e35db84806c4a7bfbf29fc551247ea0",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/account/merchandise/orders/merch_c82104ae2fbacc9c9ee96127055956748e35db84806c4a7bfbf29fc551247ea0",
+      "method": "POST",
+      "status": 409,
+      "code": "DELIVERY_CHANGED"
+    },
+    {
+      "path": "/api/account/merchandise/orders/merch_c82104ae2fbacc9c9ee96127055956748e35db84806c4a7bfbf29fc551247ea0",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "nativeCalls": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.pricelist/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/create",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.country/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.pricelist/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.country/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.pricelist/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.country/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/delivery.carrier/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.pricelist/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.country/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/delivery.carrier/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.pricelist/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.country/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/delivery.carrier/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/choose.delivery.carrier/search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/choose.delivery.carrier/create",
+      "status": 200
+    },
+    {
+      "path": "/json/2/choose.delivery.carrier/update_price",
+      "status": 200
+    },
+    {
+      "path": "/json/2/choose.delivery.carrier/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.pricelist/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.country/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.pricelist/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.country/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/delivery.carrier/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/choose.delivery.carrier/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/payment.transaction/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model.data/search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.model/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/ir.actions.server/run",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.pricelist/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.currency/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.partner/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/res.country/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/sale.order.line/read",
+      "status": 200
+    },
+    {
+      "path": "/json/2/delivery.carrier/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "path": "/json/2/product.product/read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    }
+  ],
+  "status": "pass",
+  "publicationChanges": false,
+  "paymentsEnabled": false,
+  "applicationDatabase": "/srv/ammosync/workspaces/tngo-next15-integration-20261008/.sites-runtime/task12-connected-20261009011934225/app.sqlite",
+  "uuidBefore": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "orderId": "merch_c82104ae2fbacc9c9ee96127055956748e35db84806c4a7bfbf29fc551247ea0",
+  "prepared": {
+    "orderId": "merch_c82104ae2fbacc9c9ee96127055956748e35db84806c4a7bfbf29fc551247ea0",
+    "version": 2,
+    "status": "awaiting_delivery",
+    "settlementStatus": "unverified",
+    "mode": "test",
+    "deliveryConfigured": true,
+    "items": [
+      {
+        "title": "Private copy delivery product",
+        "quantity": 2,
+        "unitPriceMinor": 2500,
+        "currency": "USD"
+      }
+    ],
+    "totals": null,
+    "checkoutUrl": null,
+    "invoices": {
+      "status": "pending",
+      "count": null
+    },
+    "documents": [],
+    "refund": null,
+    "fulfilment": [],
+    "paymentVerified": false,
+    "allocation": null,
+    "createdAt": "2026-10-09T01:19:36.073Z",
+    "updatedAt": "2026-10-09T01:19:36.074Z",
+    "refundPending": false,
+    "paymentConfigured": false,
+    "paymentOperation": null,
+    "delivery": {
+      "version": 1,
+      "state": "awaiting_delivery",
+      "address": {
+        "name": "TNGo QA private delivery aff2f581 recipient",
+        "street": "45 Synthetic Test Street",
+        "street2": "",
+        "city": "Test City",
+        "postalCode": "10001",
+        "country": "United States"
+      },
+      "confirmationConfigured": true,
+      "rate": null
+    },
+    "accountScope": "ede107bdae0b6e1f698b15760302cc155f95f8a8c8b034cfc9c5c1f9d63249c6"
+  },
+  "rate": {
+    "carrier": "TNGo QA private delivery aff2f581 fixed carrier",
+    "amountMinor": 500,
+    "currency": "USD"
+  },
+  "confirmed": {
+    "orderId": "merch_c82104ae2fbacc9c9ee96127055956748e35db84806c4a7bfbf29fc551247ea0",
+    "version": 3,
+    "status": "quoted",
+    "settlementStatus": "unverified",
+    "mode": "test",
+    "deliveryConfigured": true,
+    "items": [
+      {
+        "title": "Private copy delivery product",
+        "quantity": 2,
+        "unitPriceMinor": 2500,
+        "currency": "USD"
+      }
+    ],
+    "totals": {
+      "subtotalMinor": 5000,
+      "taxMinor": 0,
+      "shippingMinor": 500,
+      "totalMinor": 5500,
+      "currency": "USD"
+    },
+    "checkoutUrl": null,
+    "invoices": {
+      "status": "pending",
+      "count": null
+    },
+    "documents": [],
+    "refund": null,
+    "fulfilment": [],
+    "paymentVerified": false,
+    "allocation": null,
+    "createdAt": "2026-10-09T01:19:36.073Z",
+    "updatedAt": "2026-10-09T01:19:59.703Z",
+    "refundPending": false,
+    "paymentConfigured": false,
+    "paymentOperation": null,
+    "delivery": {
+      "version": 5,
+      "state": "applied",
+      "address": {
+        "name": "TNGo QA private delivery aff2f581 recipient",
+        "street": "45 Synthetic Test Street",
+        "street2": "",
+        "city": "Test City",
+        "postalCode": "10001",
+        "country": "United States"
+      },
+      "confirmationConfigured": true,
+      "rate": {
+        "carrier": "TNGo QA private delivery aff2f581 fixed carrier",
+        "amountMinor": 500,
+        "currency": "USD"
+      }
+    },
+    "accountScope": "ede107bdae0b6e1f698b15760302cc155f95f8a8c8b034cfc9c5c1f9d63249c6"
+  },
+  "databaseSha256": "b836d172433651717031f6ef2ff03f2e762a58d59030e611cb1b4154128452ad",
+  "resumedReadOnlyAt": "2026-10-09T01:21:21.396Z",
+  "secondAccountStatus": 403,
+  "paymentOperations": 0,
+  "nativeOrderId": 27,
+  "orderEvents": 2,
+  "shippingEvents": 5,
+  "uuidAfter": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "integrity": "ok",
+  "moduleSha256": {
+    "lib/domain/commerce-policy.ts": "0c30367a0fc3dc1f41d5300307a092d89830e0c6ccb5b1fac35b5faa954ed8c0",
+    "lib/domain/merchandise.ts": "49d4cf2707eae5d19ac3757fc25409d60f5b1ec68806d9b98c905914ff4cc275",
+    "lib/server/crypto.ts": "03ba72105a639000526c8387025aa3d7e311fbae95f31e49aac2e62c8eebd5d9",
+    "lib/server/customer-context.ts": "fc746c47599aed09cd6b40f2c415009b9b25672a477375f96ba63302b3dc40dc",
+    "lib/server/request.ts": "cd150bf4ee147b225889425ea9b684f29926c25a2b746890e7837f52f85e1631",
+    "lib/server/odoo-bridge-body.ts": "f27a9ae853ab042245b690714b1dd00aca497b54098f39ba7449d61775acd65e",
+    "lib/server/merchandise-payment-proof.ts": "d7f089ea4571724309f9007e6e06f2dfe74bed5ffaeef43a8728b600fb2f0c76",
+    "lib/server/odoo-binary-value.ts": "685a25be280ebea67132e8bf9bc27739492ed95cde3778906d30bddebffccb3d",
+    "lib/server/odoo-online-merchandise-checkout.ts": "2bed3b908be63f3d6a4767234e1c99940c0740deaf037be40bbdd0ea47408d24",
+    "lib/server/odoo-online-merchandise-processing.ts": "8bbdf493980c8415e58fbac3ae1d3b73d7117ad3f22020958465ef205352f347",
+    "lib/server/odoo-online-merchandise-refund.ts": "e4ae67424d4d638b2370ec7c67957b8ce72b460272eabfb8660303f6eb392c79",
+    "lib/server/odoo-online-merchandise-credit.ts": "7b855979617b20a6f31fe434060f4f46d88996c8bc830fb50b1bcd9196772a4a",
+    "lib/server/odoo-online-merchandise-delivery.ts": "bccf9323f1dd1f72f9d983c339c2e2df9c6778cec0f28b9d5dd5b593d8aed283",
+    "lib/server/odoo-merchandise-json2.ts": "897403ea6dbc9ae3aaa3d17b39ec7c871a463e066b743e4190cc28d506342d99",
+    "lib/server/odoo-merchandise-native.ts": "da3f77618d0da412905bedf40b7d471565c3f8c472651a909950c34cb96928f7",
+    "lib/server/merchandise-shipping.ts": "c1b31496a1d636f3aadebc37fbb17aaac946fe5cc74474bf040a14a413b82d08",
+    "lib/server/merchandise-commerce.ts": "5a80d2edc3011641c13cf4b1669527fbe7075683cfd8feb91b8fa76b1ce5a441",
+    "lib/server/merchandise-http.ts": "6d0bd514a51f7933c067052b7fc77290ed01e8d467cb54709ca39dd3f688c3ce",
+    "lib/server/merchandise-customer-routes.ts": "82ef63d18841659829ddb7523b8fec8d7d2861ee3af56a5a9d611319c88725e2"
+  }
+}

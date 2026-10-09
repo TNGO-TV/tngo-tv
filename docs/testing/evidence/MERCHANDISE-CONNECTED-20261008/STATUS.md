@@ -13,3 +13,14 @@ https://raw.githubusercontent.com/odoo/odoo/20.0/addons/payment/models/payment_p
 https://raw.githubusercontent.com/odoo/odoo/20.0/addons/base_import_module/models/ir_module.py
 
 Connected unpaid next step: shared cart/order/delivery HTTP composition with dedicated UUID-bound SQLite, real JSON2 gateway and exact installed delivery descriptor. Native fixture catalogue search returned no company1/site1 published stocked products. A new isolated synthetic product/carrier/customer/inventory fixture is required for the actual physical delivery journey; existing copy business records need not be changed. Any temporary copy fixture publication must be recorded/restored explicitly. This is not live browser/Clerk or payment acceptance.
+
+
+## Connected private unpaid delivery result
+
+The shared customer cart/order HTTP handlers now completed the real private-copy draft/rate/confirmation journey with dedicated durable SQLite and the fixed-copy JSON2 transport. Native order27 remains draft, subtotalUSD50, deliveryUSD5, totalUSD55, tax0; exactly one native private delivery action1540 ran. Native final readback shows receipt present and no transactions, invoices or pickings. Private products2887/2888 and carrier2 remain unpublished; private stock10 and fixture records are retained for the authorized continued test journey. Existing copied business records were not modified. No payment/fulfilment/job/mail effect occurred; provider21 stillnone/uninstalled/notlive/unpublished and cron19 stillinactive.
+
+New private-copy gateway independently attests the fixed UUID, checks exact synthetic product/carrier/customer/shipping/pricelist identities, and accepts actual unpublished fields. The existing production factory remains publication-gated. Separate private action module preserves original action1539, restricts to the same UUID and durable fixture XMLIDs, and retains admin group5, native locks, receipt replay and full amount/scope checks. Application transport uses the closed fixed-QA JSON2 contracts.
+
+The first run completed the actual native action and receipt, then the acceptance script incorrectly expected another applied confirmation to return200. The real handler correctly returned409 DELIVERY_CHANGED. That failed result is retained. A read-only continuation against the SAME SQLite/nativeorder verified that the duplicate remained refused, a GET retained the quote, a second controlled account received403, no payment operation exists, and the native action count remained1. No new order or native confirmation was issued for this correction.
+
+Authentication is explicitly controlled existing test Clerk ingress, not an external Clerk/browser login. This proves actual native/app-storage/shared-HTTP unpaid delivery, not paid checkout, invoice, fulfilment, refund, hosted deployment or complete Task12 acceptance. Focused65checks, types and lint passed. Last full canonical still applies only to820b4982264952779fb7d37b901dd7f0c898bf33.
