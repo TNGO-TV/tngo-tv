@@ -1,4 +1,5 @@
 import {CommerceError} from "../domain/commerce-policy";
+import {getCreatorSubscriptionBilling} from "./creator-subscriptions";
 import {getCustomerContext} from "./customer-context";
 import {creatorPostingCanonical} from "./creator-native-posting";
 import {createCreatorTestCopyRuntime} from "./creator-test-copy-subscription-runtime";
@@ -59,6 +60,7 @@ export async function createCreatorTestCopyApplication(options:CreatorTestCopyAp
   if(!source||source.accountUserId!==identity!.accountUserId)fail("CREATOR_INVOICE_NOT_FOUND",404);return source;
  }
  return Object.freeze({origin,
+  async subscriptionBilling(){await environment();const result=await getCreatorSubscriptionBilling(db,identity!);await environment();return result;},
   async observeSubscription(subscriptionId:string,revision:number){await environment();const result=await recurring.observeAccount(subscriptionId,revision);await environment();return result;},
   async observeInvoice(invoiceId:string){await owned(invoiceId);await environment();const result=await observeNativeCreatorInvoice(db,invoices,invoiceId);await owned(invoiceId);await environment();return result;},
   async downloadInvoice(invoiceId:string){await owned(invoiceId);await environment();const result=await documents.download(identity!.accountUserId,invoiceId);await environment();return result;},

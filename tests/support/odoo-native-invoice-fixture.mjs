@@ -6,7 +6,7 @@ export async function nativeInvoiceFixture(t){
  const created=await f.body(await f.start()),remote=f.complete(created.subscriptionId);
  await f.body(await f.notify("invoice.paid",remote.invoice));
  const deps={...f.deps};
- for(const file of ["lib/server/odoo-creator-invoice-source.ts","lib/server/odoo-native-invoice-reader.ts","lib/server/odoo-native-invoices.ts"])
+ for(const file of ["lib/server/odoo-creator-invoice-source.ts","lib/server/odoo-native-invoice-reader.ts","lib/server/odoo-native-invoices.ts","lib/server/creator-invoice-history-http.ts"])
   Object.assign(deps,await load(file,deps));
  const source=deps.createCommittedCreatorInvoiceSource({db:f.db});
  const mapping={schemaVersion:1,organizationId:"org_tngo",companyId:1,websiteId:1,mode:"test",currency:"USD",

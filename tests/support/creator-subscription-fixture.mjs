@@ -33,7 +33,7 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
  const env={STRIPE_TEST_CHECKOUT_ENABLED:"true",STRIPE_TEST_SECRET_KEY:"sk_test_creator_fixture",STRIPE_TEST_WEBHOOK_SECRET:"whsec_creator_fixture"};
  const deps={AsyncLocalStorage,getD1:()=>db,...native.cryptoHelpers,env};
  for(const file of ["lib/domain/commerce-policy.ts","lib/server/customer-context.ts","lib/server/request.ts","lib/server/stripe-academy.ts",
- "lib/server/stripe-creator-subscription.ts","lib/server/creator-subscription-evidence.ts","lib/server/odoo-bridge-body.ts","lib/server/creator-subscriptions.ts"])
+ "lib/server/stripe-creator-subscription.ts","lib/server/creator-subscription-evidence.ts","lib/server/odoo-bridge-body.ts","lib/server/creator-subscriptions.ts","lib/server/creator-subscription-http.ts"])
   Object.assign(deps,await load(file,deps));
  const routes={account:await load("app/api/account/subscription/route.ts",deps),webhook:await load("app/api/webhooks/stripe-academy/route.ts",Object.fromEntries(
   ["getD1","sha256Hex","apiError","requireStripeTestWebhookSecret","retrieveStripeTestObject","StripeAcademyError","verifyStripeTestWebhook","processCreatorSubscriptionWebhook"].map(k=>[k,deps[k]])))};
