@@ -13,7 +13,6 @@
  <field name="active" eval="True"/>
  <field name="capacity">1</field>
  <field name="shareable" eval="False"/>
- <field name="resource_calendar_id" eval="False"/>
 </record>
 <record id="fixture_type" model="appointment.type">
  <field name="name">TNGo private booking acceptance 20261009</field>

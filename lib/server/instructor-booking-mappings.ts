@@ -1,3 +1,4 @@
+import {FRESH_BOOKING_COPY} from "./odoo-booking-fresh-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOfferingMapping,type BookingOperationRequest} from "../domain/booking-operations";
 import {BOOKING_MAPPING_EVIDENCE_TTL_MS,bookingMappingCanonical,bookingMappingSha256,bookingMappingEvidenceSha256,parseBookingMappingEvidence,parsePrivateCopyBookingMappingEvidence,type BookingMappingEvidence} from "../domain/booking-mappings";
@@ -23,9 +24,9 @@ const idFor=(account:string,channel:string)=>sha256Hex(JSON.stringify(["tngo-boo
  * records remain Odoo-owned. Protected bridge verification does not create them. */
 type MappingOptions={db:Database;now?:()=>number};
 export function createInstructorBookingMappings(options:MappingOptions){return createMappings(options,false);}
-export function createPrivateCopyInstructorBookingMappings(options:MappingOptions){return createMappings(options,true);}
-function createMappings({db,now=Date.now}:MappingOptions,privateCopy:boolean){
- const parseEvidence=privateCopy?parsePrivateCopyBookingMappingEvidence:parseBookingMappingEvidence;
+export function createPrivateCopyInstructorBookingMappings(options:MappingOptions,freshCopy=false){return createMappings(options,true,freshCopy);}
+function createMappings({db,now=Date.now}:MappingOptions,privateCopy:boolean,freshCopy=false){
+ const parseEvidence=privateCopy?(v:unknown)=>parsePrivateCopyBookingMappingEvidence(v,freshCopy):parseBookingMappingEvidence;
  const evidenceHash=privateCopy?async(value:unknown)=>sha256Hex(bookingMappingCanonical(parseEvidence(value))):bookingMappingEvidenceSha256;
  if(typeof window!=="undefined")fail("SERVER_ONLY",403);
  const read=(id:string)=>db.prepare("SELECT * FROM instructor_booking_mappings WHERE id=? AND organization_id='org_tngo'").bind(id).first<Row>();
@@ -33,7 +34,7 @@ function createMappings({db,now=Date.now}:MappingOptions,privateCopy:boolean){
   let mapping:BookingOperationRequest["mapping"],evidence:BookingMappingEvidence|null=null;
   try{mapping=parseBookingOfferingMapping(JSON.parse(row.mapping_json));if(row.native_evidence_json)evidence=parseEvidence(JSON.parse(row.native_evidence_json));}
   catch{fail("BOOKING_MAPPING_CORRUPT",503);}
-  if(privateCopy&&(mapping.appointmentTypeId!==1||mapping.assignmentId!==1||mapping.customerPartnerId!==61||mapping.scheduleBasedOn!=="resources"))fail("PRIVATE_COPY_FIXTURE_CHANGED");
+  if(privateCopy&&(mapping.appointmentTypeId!==(freshCopy?FRESH_BOOKING_COPY.typeId:1)||mapping.assignmentId!==(freshCopy?FRESH_BOOKING_COPY.resourceId:1)||mapping.customerPartnerId!==(freshCopy?FRESH_BOOKING_COPY.customerId:61)||mapping.scheduleBasedOn!=="resources"))fail("PRIVATE_COPY_FIXTURE_CHANGED");
   if(mapping.customerAccountUserId!==row.account_user_id||mapping.instructorChannelId!==row.instructor_channel_id
    ||mapping.customerPartnerId!==row.native_partner_id||mapping.mappingRevision!==row.mapping_revision
    ||await bookingMappingSha256(mapping)!==row.mapping_sha256||row.id!==await idFor(row.account_user_id,row.instructor_channel_id)

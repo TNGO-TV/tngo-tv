@@ -1,0 +1,7 @@
+[TNGO] Site identity verified. Runtime: v22.22.1 linux.
+
+[TNGO] Type-check
+app/api/internal/odoo/creator-invoices/route.ts(6,51): error TS2307: Cannot find module '../../../../../lib/server/creator-posting-bridge' or its corresponding type declarations.
+[TNGO] Type-check failed (exit 2).
+
+exitCode=1

@@ -1,0 +1,65 @@
+{
+  "startedAt": "2026-10-09T07:02:35.937Z",
+  "origin": "https://tngo-tv-qa-20261009.odoo.com",
+  "expectedUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "calls": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:02:36.523Z"
+    },
+    {
+      "model": "ir.model.data",
+      "method": "search_read",
+      "status": 200,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-10-09T07:02:37.321Z"
+    },
+    {
+      "model": "ir.model.fields",
+      "method": "search_read",
+      "status": 200,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-10-09T07:02:37.808Z"
+    },
+    {
+      "model": "base.import.module",
+      "method": "get_dependencies_to_install_names",
+      "status": 200,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-10-09T07:02:38.789Z"
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:02:38.956Z"
+    },
+    {
+      "model": "base.import.module",
+      "method": "import_module",
+      "status": 422,
+      "responseSha256": "0b72a219cf0410ffc561f2455634885b8c6585b4274f45e8f2c900ca6ea54245",
+      "at": "2026-10-09T07:02:40.609Z"
+    }
+  ],
+  "before": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "prestate": [],
+  "existingFields": [],
+  "artifactSha256": "d5cfea58fa6c6b43bf4a8280146c058fbf8ca5532c62ed96f43f841bc44eeb52",
+  "wizardIds": [
+    1
+  ],
+  "retryReason": "Prior import returned422; fresh UUID/readback proved no module, fields or fixture records. Reuse same wizard and reviewed artifact to retain full diagnostic.",
+  "dependencies": [],
+  "importAttempted": true,
+  "nativeError": {
+    "name": "odoo.exceptions.UserError",
+    "message": "Error while importing module 'tngo_booking_operations_copy_20261009'.\n\n Traceback (most recent call last):\n  File \"/home/odoo/src/odoo/20.0/addons/base_import_module/models/ir_module.py\", line 387, in _import_zipfile\n    env_sudo[self._name]._import_module(mod_name, path, force=force, with_demo=with_demo)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/odoo/src/odoo/20.0/addons/base_import_module/models/ir_module.py\", line 320, in _import_module\n    self.env.cr.flush()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/home/odoo/src/odoo/20.0/odoo/sql_db.py\", line 301, in flush\n    self.transaction.flush()\n    ~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/odoo/src/odoo/20.0/odoo/orm/environments.py\", line 744, in flush\n    self.default_env.flush_all()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/odoo/src/odoo/20.0/odoo/orm/environments.py\", line 418, in flush_all\n    self[model_name].flush_model()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/odoo/src/odoo/20.0/odoo/orm/models.py\", line 5836, in flush_model\n    self._flush()\n    ~~~~~~~~~~~^^\n  File \"/home/odoo/src/odoo/20.0/addons/mail/models/models.py\", line 34, in _flush\n    return super()._flush()\n           ~~~~~~~~~~~~~~^^\n  File \"/home/odoo/src/odoo/20.0/odoo/orm/models.py\", line 5904, in _flush\n    model.browse(some_ids)._write_multi(vals_list)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"/home/odoo/src/odoo/20.0/odoo/orm/models.py\", line 4071, in _write_multi\n    self.env.execute_query(SQL(\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^\n        \"\"\" UPDATE %(table)s\n        ^^^^^^^^^^^^^^^^^^^^\n    ...<7 lines>...\n        columns=SQL(\", \").join(columns),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ))\n    ^^\n  File \"/home/odoo/src/odoo/20.0/odoo/orm/environments.py\", line 561, in execute_query\n    self.cr.execute(query)\n    ~~~~~~~~~~~~~~~^^^^^^^\n  File \"/home/odoo/src/odoo/20.0/odoo/sql_db.py\", line 418, in execute\n    self._obj.execute(query, params)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\npsycopg2.errors.NotNullViolation: null value in column \"calendar_id\" of relation \"resource_resource\" violates not-null constraint\nDETAIL:  Failing row contains (2, 1, null, null, 10, 2, 2, TNGo private booking acceptance 20261009, material, Africa/Johannesburg, t, 2026-10-09 07:02:39.522646, 2026-10-09 07:02:39.522646, 100, null, null, null).\n\n \n\n"
+  },
+  "failure": "NATIVE_HTTP_422",
+  "endedAt": "2026-10-09T07:02:40.610Z"
+}

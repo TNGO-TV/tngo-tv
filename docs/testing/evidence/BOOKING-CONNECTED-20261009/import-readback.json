@@ -1,0 +1,104 @@
+{
+  "startedAt": "2026-10-09T07:02:05.026Z",
+  "origin": "https://tngo-tv-qa-20261009.odoo.com",
+  "expectedUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "calls": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:02:05.550Z"
+    },
+    {
+      "model": "ir.model.data",
+      "method": "search_read",
+      "status": 200,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-10-09T07:02:05.847Z"
+    },
+    {
+      "model": "ir.module.module",
+      "method": "search_read",
+      "status": 200,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-10-09T07:02:07.211Z"
+    },
+    {
+      "model": "ir.model.fields",
+      "method": "search_read",
+      "status": 200,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-10-09T07:02:07.700Z"
+    },
+    {
+      "model": "base.import.module",
+      "method": "fields_get",
+      "status": 200,
+      "responseSha256": "6d04594093395fa77b5f37d7aec26876995112a69d74e3a6358894122a458e1e",
+      "at": "2026-10-09T07:02:08.041Z"
+    },
+    {
+      "model": "base.import.module",
+      "method": "read",
+      "status": 200,
+      "responseSha256": "c084dd406f3765eb74beb09e57686969eff503260bb796ad48e1c336d2657fb0",
+      "at": "2026-10-09T07:02:08.685Z"
+    },
+    {
+      "model": "appointment.type",
+      "method": "search_count",
+      "status": 200,
+      "responseSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "at": "2026-10-09T07:02:09.337Z"
+    },
+    {
+      "model": "appointment.resource",
+      "method": "search_count",
+      "status": 200,
+      "responseSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "at": "2026-10-09T07:02:09.985Z"
+    },
+    {
+      "model": "res.partner",
+      "method": "search_count",
+      "status": 200,
+      "responseSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "at": "2026-10-09T07:02:11.349Z"
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:02:11.519Z"
+    }
+  ],
+  "before": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "xmlids": [],
+  "modules": [],
+  "fields": [],
+  "wizardFields": {
+    "state": {
+      "type": "selection"
+    },
+    "import_message": {
+      "type": "text"
+    }
+  },
+  "wizard": [
+    {
+      "id": 1,
+      "state": "init",
+      "import_message": false
+    }
+  ],
+  "counts": {
+    "appointment.type": 0,
+    "appointment.resource": 0,
+    "res.partner": 0
+  },
+  "after": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "completed": true,
+  "endedAt": "2026-10-09T07:02:11.519Z"
+}

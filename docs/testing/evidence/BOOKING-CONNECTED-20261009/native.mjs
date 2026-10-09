@@ -12,7 +12,7 @@ export async function client(name){
   const res=await fetch(url,{method:"POST",redirect:"error",credentials:"omit",cache:"no-store",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({...args,context:{...context,...args.context}}),signal:AbortSignal.timeout(15000)});
   if(res.url!==url||res.redirected)throw Error("DESTINATION_CHANGED");const chunks=[];let size=0;for await(const part of res.body){size+=part.byteLength;if(size>1048576)throw Error("RESPONSE_BOUND");chunks.push(part);}const raw=Buffer.concat(chunks).toString("utf8");
   receipt.calls.push({model,method,status:res.status,responseSha256:sha(raw),at:new Date().toISOString()});save();
-  if(res.status!==200){let error;try{error=JSON.parse(raw);}catch{}receipt.nativeError={name:error?.name,message:String(error?.message??"HTTP failure").slice(0,1200)};save();throw Error("NATIVE_HTTP_"+res.status);}
+  if(res.status!==200){let error;try{error=JSON.parse(raw);}catch{}receipt.nativeError={name:error?.name,message:String(error?.message??"HTTP failure").slice(0,16000)};save();throw Error("NATIVE_HTTP_"+res.status);}
   return JSON.parse(raw);
  }
  const identity=async()=>{const id=await rpc("ir.config_parameter","get_param",{key:"database.uuid"});if(id!==uuid)throw Error("UUID_CHANGED");return id;};

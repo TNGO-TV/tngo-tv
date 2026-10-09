@@ -1,3 +1,4 @@
+import {FRESH_BOOKING_COPY} from "./odoo-booking-fresh-copy-profile";
 import {PRIVATE_COPY_CANCELLATION_SHA256} from "./odoo-booking-private-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOperationRequest,parseNativeBookingOperationReceipt,type BookingOperationRequest,type NativeBookingOperationReceipt} from "../domain/booking-operations";
@@ -26,8 +27,8 @@ type ActionOptions={
  source:{get(eventId:number):Promise<NativeBookingObservation|null>};
 };
 export function createOdooOnlineBookingCancellation(options:ActionOptions){return createAction(options,ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256);}
-export function createOdooPrivateCopyBookingCancellation(options:ActionOptions){return createAction(options,PRIVATE_COPY_CANCELLATION_SHA256);}
-function createAction(options:ActionOptions,sourceSha256:string):NativeBookingExecutor & {readonly supportedKinds:readonly ["cancel"]}{
+export function createOdooPrivateCopyBookingCancellation(options:ActionOptions,freshCopy=false){return createAction(options,freshCopy?FRESH_BOOKING_COPY.cancellationSha256:PRIVATE_COPY_CANCELLATION_SHA256,freshCopy?FRESH_BOOKING_COPY.module:"tngo_booking_operations_online");}
+function createAction(options:ActionOptions,sourceSha256:string,actionModule="tngo_booking_operations_online"):NativeBookingExecutor & {readonly supportedKinds:readonly ["cancel"]}{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const fixed=descriptor(options.descriptor),{rpc,source}=options;
  if(typeof rpc!=="function"||typeof source?.get!=="function")fail("NATIVE_BOOKING_ACTION_NOT_CONFIGURED");
@@ -47,7 +48,7 @@ function createAction(options:ActionOptions,sourceSha256:string):NativeBookingEx
   if(!Array.isArray(result)||result.length!==1||!object(result[0])||result[0].res_id!==id||result[0].model!==model)fail("NATIVE_BOOKING_ACTION_CHANGED");
  }
  async function evidence(){
-  await external("tngo_booking_operations_online","cancel_test_booking","ir.actions.server",fixed.actionId);
+  await external(actionModule,"cancel_test_booking","ir.actions.server",fixed.actionId);
   await external("base","group_system","res.groups",fixed.administratorGroupId);
   await external("calendar","model_calendar_event","ir.model",fixed.modelId);
   const action=await read("ir.actions.server",fixed.actionId,["model_id","state","group_ids","code","website_published","binding_model_id","write_date"]);

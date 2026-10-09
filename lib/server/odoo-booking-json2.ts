@@ -1,3 +1,4 @@
+import {FRESH_BOOKING_COPY} from "./odoo-booking-fresh-copy-profile";
 import {PRIVATE_COPY_AVAILABILITY_SHA256,PRIVATE_COPY_EVENT_SNAPSHOT_SHA256} from "./odoo-booking-private-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOperationRequest,parseNativeBookingOperationReceipt} from "../domain/booking-operations";
@@ -42,7 +43,9 @@ type BookingJson2Options={
 export function createOdooBookingJson2(options:BookingJson2Options){const {rpc,read}=createBookingJson2(options,ORIGIN);return {rpc,read};}
 /** Explicit isolated-copy factory; shares the exact closed production contract. */
 export function createOdooBookingCopyJson2(options:BookingJson2Options){return createBookingJson2(options,"https://tngo-tv-qa-20261008.odoo.com");}
-function createBookingJson2(options:BookingJson2Options,origin:string):{rpc:OnlineBookingCancellationRpc&OnlineBookingReservationRpc;read:AppointmentReader;privateAvailability:(startUtc:string,endUtc:string)=>Promise<unknown>}{
+export function createOdooBookingFreshCopyJson2(options:BookingJson2Options){return createBookingJson2(options,FRESH_BOOKING_COPY.origin,true); }
+function createBookingJson2(options:BookingJson2Options,origin:string,freshCopy=false):{rpc:OnlineBookingCancellationRpc&OnlineBookingReservationRpc;read:AppointmentReader;privateAvailability:(startUtc:string,endUtc:string)=>Promise<unknown>}{
+ const copyUuid=freshCopy?FRESH_BOOKING_COPY.uuid:"aff2f581-1fb0-4b2d-b93a-286a0c4386bd",copyModule=freshCopy?FRESH_BOOKING_COPY.module:"tngo_booking_operations_private_copy",actionModule=freshCopy?FRESH_BOOKING_COPY.module:"tngo_booking_operations_online",typeId=freshCopy?FRESH_BOOKING_COPY.typeId:1,resourceId=freshCopy?FRESH_BOOKING_COPY.resourceId:1;
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  if(!options||typeof options.getApiKey!=="function"||Object.keys(options).some(k=>!["getApiKey","fetch","timeoutMs","cancellation","reservation","availabilityAction","eventSnapshotAction"].includes(k))
   ||options.fetch!==undefined&&typeof options.fetch!=="function"||options.timeoutMs!==undefined&&(!Number.isSafeInteger(options.timeoutMs)||options.timeoutMs<100||options.timeoutMs>15000))deny();
@@ -64,7 +67,7 @@ function createBookingJson2(options:BookingJson2Options,origin:string):{rpc:Onli
    return captured;
   }
   if(method==="run"&&fixed.availability&&stable(captured.ids)===stable([fixed.availability.actionId])){
-   if(model!=="ir.actions.server"||!exact(captured,"context ids")||!exact(context,"active_id active_ids active_model active_test allowed_company_ids tngo_booking_availability website_id")||context.active_model!=="appointment.type"||context.active_id!==1||stable(context.active_ids)!=="[1]"||stable(context.allowed_company_ids)!=="[1]"||context.website_id!==1||context.active_test!==false||!exact(context.tngo_booking_availability,"endUtc startUtc"))deny();
+   if(model!=="ir.actions.server"||!exact(captured,"context ids")||!exact(context,"active_id active_ids active_model active_test allowed_company_ids tngo_booking_availability website_id")||context.active_model!=="appointment.type"||context.active_id!==typeId||stable(context.active_ids)!==stable([typeId])||stable(context.allowed_company_ids)!=="[1]"||context.website_id!==1||context.active_test!==(freshCopy?true:false)||!exact(context.tngo_booking_availability,"endUtc startUtc"))deny();
    const {startUtc,endUtc}=context.tngo_booking_availability as Row;
    if(typeof startUtc!=="string"||typeof endUtc!=="string"||!/^\d{4}-\d\d-\d\d 00:00:00$/.test(startUtc)||!/^\d{4}-\d\d-\d\d 00:00:00$/.test(endUtc))deny();
    const a=Date.parse(startUtc.replace(" ","T")+"Z"),b=Date.parse(endUtc.replace(" ","T")+"Z");if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||b-a>31*86400000)deny();return captured;
@@ -80,7 +83,7 @@ function createBookingJson2(options:BookingJson2Options,origin:string):{rpc:Onli
    const activeId=request.kind==="cancel"?request.nativeEventId:request.mapping.appointmentTypeId;
    const base=Object.fromEntries(Object.entries(context).filter(([k])=>!["active_id","active_ids","active_model","tngo_booking"].includes(k)));
    if(!selected||captured.ids[0]!==selected.actionId||context.active_model!==modelName||context.active_id!==activeId
-    ||stable(context.active_ids)!==stable([activeId])||stable(base)!==stable(ACTION_CONTEXT)||JSON.stringify(payload).length>16000)deny();
+    ||stable(context.active_ids)!==stable([activeId])||stable(base)!==stable({...ACTION_CONTEXT,active_test:freshCopy&&request.kind==="reserve"})||JSON.stringify(payload).length>16000)deny();
    return captured;
   }
   if(!["read","search_read"].includes(method)||![stable(READ_CONTEXT),stable(ACTION_CONTEXT)].includes(stable(context)))deny();
@@ -103,9 +106,9 @@ function createBookingJson2(options:BookingJson2Options,origin:string):{rpc:Onli
      ||domain[0][0]!=="x_tngo_booking_request_key"||domain[0][1]!=="="||typeof domain[0][2]!=="string"
      ||!/^tngo:booking:operation:[a-f0-9]{64}$/.test(domain[0][2]))deny();
    }else if(model==="ir.model.data"){
-    const allowed=[...(fixed.eventSnapshot?[["tngo_booking_operations_private_copy","read_private_booking_event","ir.actions.server"]]:[]),...(fixed.availability?[["tngo_booking_operations_private_copy","read_private_booking_slots","ir.actions.server"]]:[]),
-     ...(fixed.reservation?[["tngo_booking_operations_online","reserve_test_booking","ir.actions.server"],["appointment","model_appointment_type","ir.model"]]:[]),
-     ...(fixed.cancellation?[["tngo_booking_operations_online","cancel_test_booking","ir.actions.server"],["calendar","model_calendar_event","ir.model"]]:[]),
+    const allowed=[...(fixed.eventSnapshot?[[copyModule,"read_private_booking_event","ir.actions.server"]]:[]),...(fixed.availability?[[copyModule,"read_private_booking_slots","ir.actions.server"]]:[]),
+     ...(fixed.reservation?[[actionModule,"reserve_test_booking","ir.actions.server"],["appointment","model_appointment_type","ir.model"]]:[]),
+     ...(fixed.cancellation?[[actionModule,"cancel_test_booking","ir.actions.server"],["calendar","model_calendar_event","ir.model"]]:[]),
      ...(descriptors.length?[["base","group_system","res.groups"]]:[])
     ];
     if(!allowed.some(([moduleName,name,target])=>stable(captured.domain)===stable([["module","=",moduleName],["name","=",name],["model","=",target]])))deny();
@@ -135,13 +138,13 @@ function createBookingJson2(options:BookingJson2Options,origin:string):{rpc:Onli
    const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
    const value:unknown=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
    if(method==="run"&&Object.hasOwn(body.context as Row,"tngo_booking_event_snapshot")){
-    if(!exact(value,"databaseIdentity event schemaVersion")||value.schemaVersion!==1||value.databaseIdentity!=="aff2f581-1fb0-4b2d-b93a-286a0c4386bd"
+    if(!exact(value,"databaseIdentity event schemaVersion")||value.schemaVersion!==1||value.databaseIdentity!==copyUuid
      ||!exact(value.event,"active appointment_booker_id appointment_status appointment_type_id booking_line_ids id start stop write_date")
      ||value.event.id!==(body.context as Row).active_id||typeof value.event.write_date!=="string"||!/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}$/.test(value.event.write_date))throw new CommerceError("ODOO_BOOKING_RESPONSE_INVALID",503);
     return value.event;
    }
    if(method==="run"&&Object.hasOwn(body.context as Row,"tngo_booking_availability")){
-    if(!exact(value,"assignmentId capacity databaseIdentity schemaVersion slots typeId")||value.schemaVersion!==1||value.databaseIdentity!=="aff2f581-1fb0-4b2d-b93a-286a0c4386bd"||value.typeId!==1||value.assignmentId!==1||value.capacity!==1||!Array.isArray(value.slots)||value.slots.length>5000||value.slots.some(v=>!exact(v,"capacity endsAt startsAt")||v.capacity!==1||typeof v.startsAt!=="string"||typeof v.endsAt!=="string"||!Number.isFinite(Date.parse(v.startsAt))||new Date(v.startsAt).toISOString()!==v.startsAt||!Number.isFinite(Date.parse(v.endsAt))||new Date(v.endsAt).toISOString()!==v.endsAt||v.endsAt<=v.startsAt))throw new CommerceError("ODOO_BOOKING_RESPONSE_INVALID",503);return value;
+    if(!exact(value,"assignmentId capacity databaseIdentity schemaVersion slots typeId")||value.schemaVersion!==1||value.databaseIdentity!==copyUuid||value.typeId!==typeId||value.assignmentId!==resourceId||value.capacity!==1||!Array.isArray(value.slots)||value.slots.length>5000||value.slots.some(v=>!exact(v,"capacity endsAt startsAt")||v.capacity!==1||typeof v.startsAt!=="string"||typeof v.endsAt!=="string"||!Number.isFinite(Date.parse(v.startsAt))||new Date(v.startsAt).toISOString()!==v.startsAt||!Number.isFinite(Date.parse(v.endsAt))||new Date(v.endsAt).toISOString()!==v.endsAt||v.endsAt<=v.startsAt))throw new CommerceError("ODOO_BOOKING_RESPONSE_INVALID",503);return value;
    }
    if(method==="run"){
     const payload=(body.context as Row).tngo_booking as Row;
@@ -158,12 +161,12 @@ function createBookingJson2(options:BookingJson2Options,origin:string):{rpc:Onli
  return {rpc,privateAvailability:async(startUtc,endUtc)=>{
   const configured=fixed.availability;if(!configured||configured.modelId!==3839||configured.administratorGroupId!==5)deny();const d=configured;
   async function proof(){
-   const found=await rpc("ir.model.data","search_read",{domain:[["module","=","tngo_booking_operations_private_copy"],["name","=","read_private_booking_slots"],["model","=","ir.actions.server"]],fields:["res_id","model"],limit:2,order:"id asc",context:structuredClone(READ_CONTEXT)}) as Row[];
+   const found=await rpc("ir.model.data","search_read",{domain:[["module","=",copyModule],["name","=","read_private_booking_slots"],["model","=","ir.actions.server"]],fields:["res_id","model"],limit:2,order:"id asc",context:structuredClone(READ_CONTEXT)}) as Row[];
    if(found.length!==1||found[0].res_id!==d.actionId||found[0].model!=="ir.actions.server")deny();
    const rows=await rpc("ir.actions.server","read",{ids:[d.actionId],fields:["model_id","state","group_ids","code","website_published","binding_model_id","write_date"],context:structuredClone(READ_CONTEXT)}) as Row[];
-   const row=rows[0];if(rows.length!==1||!row||!Array.isArray(row.model_id)||row.model_id[0]!==d.modelId||row.state!=="code"||stable(row.group_ids)!=="[5]"||row.website_published!==false||row.binding_model_id!==false||typeof row.code!=="string"||await sha256Hex(row.code.trim())!==PRIVATE_COPY_AVAILABILITY_SHA256)deny();return stable(row);
+   const row=rows[0];if(rows.length!==1||!row||!Array.isArray(row.model_id)||row.model_id[0]!==d.modelId||row.state!=="code"||stable(row.group_ids)!=="[5]"||row.website_published!==false||row.binding_model_id!==false||typeof row.code!=="string"||await sha256Hex(row.code.trim())!==(freshCopy?FRESH_BOOKING_COPY.availabilitySha256:PRIVATE_COPY_AVAILABILITY_SHA256))deny();return stable(row);
   }
-  const before=await proof(),value=await rpc("ir.actions.server","run",{ids:[d.actionId],context:{...structuredClone(READ_CONTEXT),active_model:"appointment.type",active_id:1,active_ids:[1],tngo_booking_availability:{startUtc,endUtc}}});if(await proof()!==before)deny();return value;
+  const before=await proof(),value=await rpc("ir.actions.server","run",{ids:[d.actionId],context:{...structuredClone(READ_CONTEXT),active_test:freshCopy?true:false,active_model:"appointment.type",active_id:typeId,active_ids:[typeId],tngo_booking_availability:{startUtc,endUtc}}});if(await proof()!==before)deny();return value;
  },read:async request=>{
   if(request.method!=="read")deny();
   if(origin!==ORIGIN&&request.model==="calendar.event"&&request.args.fields?.includes("write_date")){
@@ -174,10 +177,10 @@ function createBookingJson2(options:BookingJson2Options,origin:string):{rpc:Onli
     ||stable(request.args.context)!==stable(READ_CONTEXT)||!Array.isArray(request.args.fields)
     ||[...request.args.fields].sort().join(" ")!=="active appointment_booker_id appointment_status appointment_type_id booking_line_ids id start stop write_date")deny();
    async function proof(){
-    const found=await rpc("ir.model.data","search_read",{domain:[["module","=","tngo_booking_operations_private_copy"],["name","=","read_private_booking_event"],["model","=","ir.actions.server"]],fields:["res_id","model"],limit:2,order:"id asc",context:structuredClone(READ_CONTEXT)}) as Row[];
+    const found=await rpc("ir.model.data","search_read",{domain:[["module","=",copyModule],["name","=","read_private_booking_event"],["model","=","ir.actions.server"]],fields:["res_id","model"],limit:2,order:"id asc",context:structuredClone(READ_CONTEXT)}) as Row[];
     if(found.length!==1||found[0].res_id!==d!.actionId||found[0].model!=="ir.actions.server")deny();
     const rows=await rpc("ir.actions.server","read",{ids:[d!.actionId],fields:["model_id","state","group_ids","code","website_published","binding_model_id","write_date"],context:structuredClone(READ_CONTEXT)}) as Row[];
-    const row=rows[0];if(rows.length!==1||!row||!Array.isArray(row.model_id)||row.model_id[0]!==d!.modelId||row.state!=="code"||stable(row.group_ids)!=="[5]"||row.website_published!==false||row.binding_model_id!==false||typeof row.code!=="string"||await sha256Hex(row.code.trim())!==PRIVATE_COPY_EVENT_SNAPSHOT_SHA256)deny();return stable(row);
+    const row=rows[0];if(rows.length!==1||!row||!Array.isArray(row.model_id)||row.model_id[0]!==d!.modelId||row.state!=="code"||stable(row.group_ids)!=="[5]"||row.website_published!==false||row.binding_model_id!==false||typeof row.code!=="string"||await sha256Hex(row.code.trim())!==(freshCopy?FRESH_BOOKING_COPY.eventSnapshotSha256:PRIVATE_COPY_EVENT_SNAPSHOT_SHA256))deny();return stable(row);
    }
    const eventId=request.args.ids[0],before=await proof();
    const event=await rpc("ir.actions.server","run",{ids:[d.actionId],context:{...structuredClone(READ_CONTEXT),active_model:"calendar.event",active_id:eventId,active_ids:[eventId],tngo_booking_event_snapshot:true}});

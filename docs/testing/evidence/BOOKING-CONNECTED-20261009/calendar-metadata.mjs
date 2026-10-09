@@ -1,0 +1,3 @@
+import {client} from "./native.mjs";const {rpc,identity,receipt,finish}=await client("calendar-metadata");try{
+receipt.before=await identity();receipt.calendars=await rpc("resource.calendar","read",{ids:[1,2],fields:["name","company_id","attendance_ids"]});const ids=[...new Set(receipt.calendars.flatMap(c=>c.attendance_ids))];receipt.hours=await rpc("resource.calendar.attendance","read",{ids,fields:["calendar_id","dayofweek","hour_from","hour_to","day_period"]});receipt.resourceFields=await rpc("appointment.resource","fields_get",{allfields:["resource_id","tz","calendar_id","resource_calendar_id"],attributes:["type","relation","readonly","required"]});receipt.after=await identity();receipt.completed=true;
+}catch(e){receipt.failure=e.message;}finally{finish();}
