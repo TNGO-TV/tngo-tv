@@ -100,6 +100,13 @@ export function createCreatorStripeOdooBilling(options: { db: Database; call: Sh
     return getCustomerNativeInvoiceHistory(db, accountUserId);
   }
 
+  /** One invoice, errors not swallowed (operator/acceptance diagnostics on the test site). */
+  async function syncInvoice(accountUserId: string, invoiceId: string) {
+    const source = await owned(accountUserId, invoiceId);
+    const posted = await post(source);
+    return { posted: Boolean(posted), ...(await observeNativeCreatorInvoice(db, reader, invoiceId)) };
+  }
+
   async function download(accountUserId: string, invoiceId: string) {
     const source = await owned(accountUserId, invoiceId);
     const found = await located(source);
@@ -108,6 +115,6 @@ export function createCreatorStripeOdooBilling(options: { db: Database; call: Sh
     if (partnerId !== found.partnerId) fail("CREATOR_DOCUMENT_CHANGED");
     return { bytes: await office.documentBytes(id(found.invoice.id), found.partnerId, "invoice"), filename: `tngo-creator-test-invoice-${invoiceId}.pdf` };
   }
-  return { post, reader, invoiceHistory, download };
+  return { post, reader, invoiceHistory, syncInvoice, download };
 }
 export type CreatorStripeOdooBilling = ReturnType<typeof createCreatorStripeOdooBilling>;

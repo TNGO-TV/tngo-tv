@@ -149,7 +149,10 @@ try {
   let listed;
   for (let i = 0; i < 10; i++) { listed = await invoices(); if (listed.body?.records?.[0]?.native?.reconciliation === "matched") break; await page.waitForTimeout(3000); }
   const record = listed.body?.records?.[0];
-  if (record?.native?.reconciliation !== "matched") throw new Error("Odoo invoice not recorded: " + JSON.stringify(listed).slice(0, 400));
+  if (record?.native?.reconciliation !== "matched") {
+    const sync = record ? await page.evaluate(async id => { const r = await fetch("/api/account/invoices", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "observe_native", invoiceId: id }) }); return { status: r.status, body: await r.json().catch(() => null) }; }, record.invoiceId) : null;
+    throw new Error("Odoo invoice not recorded: " + JSON.stringify({ listed: listed.body?.records, sync }).slice(0, 500));
+  }
   const pdf = await page.evaluate(async id => { const r = await fetch(`/api/account/invoices/${encodeURIComponent(id)}/document`, { method: "POST" }); const b = new Uint8Array(await r.arrayBuffer()); return { status: r.status, size: b.length, magic: String.fromCharCode(...b.slice(0, 5)) }; }, record.invoiceId);
   if (pdf.status !== 200 || pdf.magic !== "%PDF-") throw new Error("Creator invoice PDF unavailable: " + JSON.stringify(pdf));
   const [odooOrder] = await odoo("sale.order", "search_read", { domain: [["client_order_ref", "=", "tngo:creator:" + record.invoiceId]], fields: ["name", "state", "invoice_ids", "amount_total"] });
