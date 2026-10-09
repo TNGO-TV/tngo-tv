@@ -1,0 +1,577 @@
+{
+  "recordedAt": "2026-10-09T01:25:12.086Z",
+  "origin": "https://tngo-tv-qa-20261008.odoo.com",
+  "expectedDatabaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "loader": "integrations/odoo-candidate/catalog-service/file-store.js#readVpsApiKey",
+  "credentialCreated": false,
+  "credentialDisclosed": false,
+  "cookiesUsed": false,
+  "productionConfigurationChanged": false,
+  "operations": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "res.company",
+      "method": "search_read",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "ir.cron",
+      "method": "read",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "ir.actions.server",
+      "method": "read",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "res.users",
+      "method": "read",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.provider",
+      "method": "search_read",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.transaction",
+      "method": "search_count",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "redirected": false
+    }
+  ],
+  "uuidBefore": true,
+  "companies": [
+    {
+      "id": 1,
+      "parent_id": false
+    },
+    {
+      "id": 2,
+      "parent_id": false
+    },
+    {
+      "id": 3,
+      "parent_id": false
+    },
+    {
+      "id": 4,
+      "parent_id": false
+    }
+  ],
+  "cron": [
+    {
+      "id": 19,
+      "active": false,
+      "user_id": [
+        1,
+        "OdooBot"
+      ],
+      "ir_actions_server_id": [
+        225,
+        "Payment: Run Post-processing"
+      ],
+      "interval_number": 1,
+      "interval_type": "days"
+    }
+  ],
+  "cronAction": [
+    {
+      "id": 225,
+      "model_id": [
+        1998,
+        "Payment Transaction"
+      ],
+      "state": "code",
+      "code": "model._cron_post_process()"
+    }
+  ],
+  "rootCompanies": [
+    {
+      "id": 1,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "company_ids": [
+        2,
+        4,
+        3,
+        1
+      ],
+      "active": false
+    }
+  ],
+  "providers": [
+    {
+      "id": 1,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        989,
+        "Payment Provider: Adyen"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 2,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        990,
+        "Payment Provider: Amazon Payment Services"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 3,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        991,
+        "Payment Provider: AsiaPay"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 4,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        992,
+        "Payment Provider: Authorize.Net"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 5,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        993,
+        "Payment Provider: Buckaroo"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 6,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        995,
+        "Payment Provider: Demo"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 7,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        996,
+        "Payment Provider: DPO"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 8,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        997,
+        "Payment Provider: ECPay"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 9,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        998,
+        "Payment Provider: Flutterwave"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 10,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        999,
+        "Payment Provider: Iyzico"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 11,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1000,
+        "Payment Provider: Mercado Pago"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 12,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1001,
+        "Payment Provider: Mollie"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 13,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1002,
+        "Payment Provider: Nuvei"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 14,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "custom",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        994,
+        "Payment Provider: Custom Payment Modes"
+      ],
+      "module_state": "installed",
+      "payment_method_ids": [
+        1
+      ]
+    },
+    {
+      "id": 15,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1003,
+        "Payment Provider: Paymob"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 16,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1004,
+        "Payment Provider: Paypal"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 17,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1005,
+        "Payment Provider: PayU"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 18,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1006,
+        "Payment Provider: Razorpay"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 19,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1007,
+        "Payment Provider: Redsys"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 20,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1008,
+        "Payment Provider: Sepa Direct Debit"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 21,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1009,
+        "Payment Provider: Stripe"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 22,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1010,
+        "Payment Provider: Toss Payments"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 23,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "custom",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        994,
+        "Payment Provider: Custom Payment Modes"
+      ],
+      "module_state": "installed",
+      "payment_method_ids": [
+        2
+      ]
+    },
+    {
+      "id": 24,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1011,
+        "Payment Provider: Worldline"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 25,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "none",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        1012,
+        "Payment Provider: Xendit"
+      ],
+      "module_state": "uninstalled",
+      "payment_method_ids": []
+    },
+    {
+      "id": 26,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "code": "custom",
+      "active": true,
+      "is_live": false,
+      "is_published": false,
+      "module_id": [
+        190,
+        "Delivery Costs"
+      ],
+      "module_state": "installed",
+      "payment_method_ids": [
+        3
+      ]
+    }
+  ],
+  "eligibilitySince": "2026-10-08 01:25:13",
+  "eligiblePostProcessingCount": 0,
+  "eligibleTransactionVisibility": "Existing API executor/company1 context; no claim of broader root visibility",
+  "uuidAfter": true,
+  "nativeWrites": 0
+}
