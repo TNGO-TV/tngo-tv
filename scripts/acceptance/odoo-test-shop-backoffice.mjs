@@ -64,6 +64,8 @@ try {
       const [tid] = await call("product.template", "create", { vals_list: [{ name: "TNGO Creator monthly plan (test)", type: "service", default_code: "TNGO-CREATOR-USD100", sale_ok: true, purchase_ok: false, invoice_policy: "order", list_price: 100, company_id: 1 }] });
       t = { id: tid };
     }
+    // The Stripe plan price is a flat USD 100 with no tax; keep Odoo's invoice equal to what Stripe charged.
+    await call("product.template", "write", { ids: [t.id], vals: { taxes_id: [[6, 0, []]] } });
     const item = await one("product.pricelist.item", [["pricelist_id", "=", pricelist.id], ["product_tmpl_id", "=", t.id]], ["id"]);
     if (!item) await call("product.pricelist.item", "create", { vals_list: [{ pricelist_id: pricelist.id, applied_on: "1_product", product_tmpl_id: t.id, compute_price: "fixed", fixed_price: 100 }] });
     const variants = await call("product.product", "search_read", { domain: [["product_tmpl_id", "=", t.id]], fields: ["id", "default_code"] });

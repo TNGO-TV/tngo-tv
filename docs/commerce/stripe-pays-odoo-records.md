@@ -56,5 +56,9 @@ Code: `lib/server/creator-stripe-odoo.ts`, `lib/server/test-site-billing.ts`.
 3. **Partial refunds** are shown on the order but need a manual credit note.
 4. **Catalogue freshness.** The shop hides a catalogue older than 24 hours; a
    scheduled export is needed outside the test site.
-5. **Delivery choice.** One configured delivery method is applied automatically;
+5. **Tax.** Stripe charges a flat USD 100 Creator plan and the Odoo-quoted shop
+   total. On the test copy the Creator plan product carries no tax so the Odoo
+   invoice equals the Stripe charge. Production tax treatment (for example VAT on
+   the plan) must be decided and then reflected in the Stripe price.
+6. **Delivery choice.** One configured delivery method is applied automatically;
    the multi-carrier selection screens are not used in this flow.
