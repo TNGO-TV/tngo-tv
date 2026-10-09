@@ -27,10 +27,13 @@ function account(user:Customer){
  * All native identities and source hashes are derived on the authenticated server. */
 export function createInstructorBookingRequests(options:{
  db:Database;read:AppointmentReader;availability:Availability;
- mappings:{get(accountUserId:string,instructorChannelId:string):Promise<AppointmentOfferingMapping|null>};
+ mappings:{get(accountUserId:string,instructorChannelId:string):Promise<AppointmentOfferingMapping|null>;readiness?(accountUserId:string,instructorChannelId:string):Promise<{reserve:boolean;cancel:boolean}>};
+ execution?:{kind:"protected_vps"};
  native?:NativeBookingExecutor;now?:()=>number;
 }){
  const {db}=options,now=options.now??Date.now;
+ const queued=options.execution?.kind==="protected_vps";
+ if(options.execution&&(!queued||options.native||typeof options.mappings.readiness!=="function"))fail("BOOKING_EXECUTION_CONFIGURATION_INVALID",500);
  const instructor=(id:string,bySlug=false)=>db.prepare(`
   SELECT c.id,c.slug,c.version AS channelVersion,w.version AS workspaceVersion,p.version AS profileVersion
   FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id
@@ -50,6 +53,8 @@ export function createInstructorBookingRequests(options:{
   if(!same(await mapping(request.accountUserId,request.mapping.instructorChannelId),request.mapping)
    ||request.accountScope!==await instructorBookingAccountScope(request.accountUserId,request.mapping.instructorChannelId,request.mapping.mappingRevision))fail("BOOKING_AUTHORITY_CHANGED");
   if(request.kind==="reserve"&&!await instructor(request.mapping.instructorChannelId))fail("INSTRUCTOR_NOT_FOUND",404);
+  if(queued){const readiness=await options.mappings.readiness!(request.accountUserId,request.mapping.instructorChannelId);
+   if(readiness[request.kind]!==true)fail("BOOKING_OFFERING_NOT_READY");}
   account(user);
  }
  function source(m:AppointmentOfferingMapping,id:number){
@@ -64,7 +69,7 @@ export function createInstructorBookingRequests(options:{
   await authority(request);
   return {bookingId:result.id};
  }
- const journal=createInstructorBookingOperations({db,native:options.native,now,assertCurrentAuthority:authority,observeReceipt:observe});
+ const journal=createInstructorBookingOperations({db,native:options.native,requireReviewedMapping:queued,now,assertCurrentAuthority:authority,observeReceipt:observe});
  async function existing(user:Customer,input:Record<string,unknown>,kind:"reserve"|"cancel"){
   const row=await db.prepare("SELECT id,request_json AS request FROM instructor_booking_operations WHERE organization_id='org_tngo' AND account_user_id=? AND request_key=?")
    .bind(user.accountUserId,input.requestId).first<{id:string;request:string}>();
