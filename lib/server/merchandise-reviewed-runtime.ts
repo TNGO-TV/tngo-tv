@@ -1,10 +1,11 @@
+import type {createOdooMerchandiseJson2} from "./odoo-merchandise-json2";
 import {CommerceError} from "../domain/commerce-policy";
 import {getCustomerContext} from "./customer-context";
 import {createMerchandiseAccountMappings} from "./merchandise-account-mappings";
 import {createProtectedMerchandiseRuntime} from "./merchandise-protected-runtime";
 /** Captures one reviewed customer revision per request. Registry reads always use raw DB;
  * commerce writes assert its exact receipt before and after in the same atomic batch. */
-export async function createReviewedMerchandiseRuntime(options:Omit<Parameters<typeof createProtectedMerchandiseRuntime>[0],"approvedAccount">){
+export async function createReviewedMerchandiseRuntime(options:Omit<Parameters<typeof createProtectedMerchandiseRuntime>[0],"approvedAccount">,transportFactory?:typeof createOdooMerchandiseJson2,nativeOrigin?:Parameters<typeof createProtectedMerchandiseRuntime>[2]){
  const raw=options.db,send=options.fetch??fetch,identity=getCustomerContext()?.user?structuredClone(getCustomerContext()!.user!):null;
  function scope(){const c=getCustomerContext();if(!identity||!c?.clerkSessionPresent||identity.provider!=="clerk"||JSON.stringify(c.user)!==JSON.stringify(identity))throw new CommerceError("PAYMENT_ACCOUNT_REQUIRED",403);}
  scope();const mappings=createMerchandiseAccountMappings({db:raw}),captured=await mappings.capture(identity!.accountUserId);scope();
@@ -20,7 +21,7 @@ export async function createReviewedMerchandiseRuntime(options:Omit<Parameters<t
  };
  const runtime=createProtectedMerchandiseRuntime({...options,db:guardedDb,fetch:guardedFetch,approvedAccount:async account=>{
   if(account!==identity!.accountUserId)throw new CommerceError("PAYMENT_ACCOUNT_REQUIRED",403);await check();return structuredClone(captured.approvedAccount);
- }});
+ }},transportFactory,nativeOrigin);
  function guarded<T extends object>(service:T):T{
   return Object.fromEntries(Object.entries(service).map(([name,method])=>[name,typeof method!=="function"?method:async(...args:unknown[])=>{await check();const result=await Reflect.apply(method,service,args);await check();return result;}])) as T;
  }

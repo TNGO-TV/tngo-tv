@@ -21,8 +21,9 @@ const crypto=await load("lib/server/crypto.ts");
 const requests=await load("lib/server/request.ts",{getD1:()=>f.db,getCustomerContext:()=>({user:current?{accountUserId:current}:null}),...crypto});
 const body=await load("lib/server/odoo-bridge-body.ts");
 const http=await load("lib/server/merchandise-http.ts",{getD1:()=>f.db,getCustomerContext:()=>({user:current?{accountUserId:current}:null}),...requests,...body,...f.policy,createMerchandiseCommerce:()=>configured?f.service:f.api.createMerchandiseCommerce({db:f.db,resolve:async lines=>lines.map(line=>({...f.source,...line}))})});
-const cart=await load("app/api/account/merchandise/cart/route.ts",http),orders=await load("app/api/account/merchandise/orders/route.ts",http),order=await load("app/api/account/merchandise/orders/[orderId]/route.ts",{...http,...f.policy});
-const invoice=await load("app/api/account/merchandise/orders/[orderId]/invoice/route.ts",http);
+const customerRoutes=await load("lib/server/merchandise-customer-routes.ts",f.policy);
+const cart=await load("app/api/account/merchandise/cart/route.ts",{...http,...customerRoutes}),orders=await load("app/api/account/merchandise/orders/route.ts",{...http,...customerRoutes}),order=await load("app/api/account/merchandise/orders/[orderId]/route.ts",{...http,...customerRoutes,...f.policy});
+const invoice=await load("app/api/account/merchandise/orders/[orderId]/invoice/route.ts",{...http,...customerRoutes});
 const server=createServer(async(req,res)=>{
  try{
   const base="http://127.0.0.1:"+server.address().port,url=new URL(req.url,base);let response;

@@ -77,3 +77,13 @@ test("lost native acknowledgement and changed independent proof never repeat pro
   const f=fixture();change(f);await assert.rejects(f.bridge.process(f.input));assert.equal(runs(f).length,1);
  }
 });
+
+test("isolated processing accepts only the selected copy return host and production remains pinned",async()=>{
+ const copy="https://tngo-tv-qa-20261008.odoo.com",f=fixture();
+ f.bridge=createOdooOnlineProcessingBridge(f.rpc,config,f.stripeRead,binding,copy);
+ await assert.rejects(f.bridge.process(f.input),{code:"NATIVE_CHECKOUT_PROCESSING_UNVERIFIED"});
+ f.result.returnUrl=f.result.returnUrl.replace("https://tngo-tv.odoo.com",copy);
+ assert.deepEqual(await f.bridge.process(f.input),f.result);
+ await assert.rejects(createOdooOnlineProcessingBridge(f.rpc,config,f.stripeRead,binding).process(f.input),{code:"NATIVE_CHECKOUT_PROCESSING_UNVERIFIED"});
+ assert.throws(()=>createOdooOnlineProcessingBridge(f.rpc,config,f.stripeRead,binding,"https://foreign.test"));
+});

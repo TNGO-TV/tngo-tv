@@ -18,7 +18,7 @@ const exact=(v:unknown,keys:string):v is Record<string,unknown>=>!!v&&typeof v==
 function fail(code="REFUND_RUNTIME_CONFIGURATION_INVALID",status=503):never{throw new CommerceError(code,status);}
 /** Per-request owner runtime. Captures current owner and target mapping, uses fixed
  * test-only transports, and installs no credentials, native actions or configuration. */
-export async function createProtectedMerchandiseRefundRuntime(options:{db:D1DatabaseSession;accountUserId:string;configuration:Configuration;getOdooKey:()=>Promise<string>;getStripeTestKey:()=>Promise<string>;creditLineKeySecret?:Uint8Array;fetch?:typeof fetch}){
+export async function createProtectedMerchandiseRefundRuntime(options:{db:D1DatabaseSession;accountUserId:string;configuration:Configuration;getOdooKey:()=>Promise<string>;getStripeTestKey:()=>Promise<string>;creditLineKeySecret?:Uint8Array;fetch?:typeof fetch},transportFactory:typeof createOdooMerchandiseJson2=createOdooMerchandiseJson2){
  if(typeof window!=="undefined")fail("SERVER_ONLY",403);
  if(!exact(options.configuration,"origin providerId stripeAccountId publishableKey delivery refund"+(options.configuration?.credit===undefined?"":" credit"))||typeof options.getOdooKey!=="function"||typeof options.getStripeTestKey!=="function"||options.fetch!==undefined&&typeof options.fetch!=="function")fail();
  if(options.configuration.credit===undefined?options.creditLineKeySecret!==undefined:!(options.creditLineKeySecret instanceof Uint8Array)||options.creditLineKeySecret.length!==32)fail();
@@ -34,7 +34,7 @@ export async function createProtectedMerchandiseRefundRuntime(options:{db:D1Data
   try{await authority.assertCurrent();}catch(error){await response.body?.cancel().catch(()=>{});throw error;}return response;
  };
  const credential=(read:()=>Promise<string>)=>async()=>{await authority.assertCurrent();const key=await read();await authority.assertCurrent();return key;};
- const rpc=createOdooMerchandiseJson2({getApiKey:credential(odooKey),fetch:protectedFetch,onlineDelivery:fixed.delivery,onlineRefund:fixed.refund,...(fixed.credit?{onlineCredit:fixed.credit}:{})});
+ const rpc=transportFactory({getApiKey:credential(odooKey),fetch:protectedFetch,onlineDelivery:fixed.delivery,onlineRefund:fixed.refund,...(fixed.credit?{onlineCredit:fixed.credit}:{})});
  const stripeRead=createMerchandiseStripeRead({getTestKey:credential(stripeKey),fetch:protectedFetch});
  const guardedDb={prepare:raw.prepare.bind(raw),batch:async<T=unknown>(statements:D1PreparedStatement[])=>{
   await authority.assertCurrent();

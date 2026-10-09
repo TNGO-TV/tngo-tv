@@ -16,7 +16,7 @@ const exact=(v:unknown,keys:string):v is Record<string,unknown>=>!!v&&typeof v==
 /** Per-request protected composition, with fixed transports and installed private action descriptors.
  * It neither discovers credentials nor installs configuration or native actions. */
 export function createProtectedMerchandiseRuntime(options:{db:D1DatabaseSession;configuration:Configuration;getOdooKey:()=>Promise<string>;getStripeTestKey:()=>Promise<string>;
- approvedAccount:(account:string)=>Promise<ApprovedAccount|null>;fetch?:typeof fetch;resolve?:typeof resolveMerchandiseLines}){
+ approvedAccount:(account:string)=>Promise<ApprovedAccount|null>;fetch?:typeof fetch;resolve?:typeof resolveMerchandiseLines},transportFactory:typeof createOdooMerchandiseJson2=createOdooMerchandiseJson2,nativeOrigin:Parameters<typeof createOdooOnlineProcessingBridge>[4]="https://tngo-tv.odoo.com"){
  if(typeof window!=="undefined")fail("SERVER_ONLY",403);
  if(!exact(options.configuration,"origin providerId stripeAccountId publishableKey delivery checkout processing completion")||typeof options.getOdooKey!=="function"||typeof options.getStripeTestKey!=="function"||typeof options.approvedAccount!=="function")fail();
  const fixed=structuredClone(options.configuration),getOdooKey=options.getOdooKey,getStripeTestKey=options.getStripeTestKey,approvedAccount=options.approvedAccount,send=options.fetch??fetch;
@@ -30,10 +30,10 @@ export function createProtectedMerchandiseRuntime(options:{db:D1DatabaseSession;
  scope();
  const protectedFetch:typeof fetch=async(input,init)=>{scope();const result=await send(input,init);try{scope();}catch(error){await result.body?.cancel().catch(()=>{});throw error;}return result;};
  const credentials=(loader:()=>Promise<string>)=>async()=>{scope();const key=await loader();scope();return key;};
- const rpc=createOdooMerchandiseJson2({getApiKey:credentials(getOdooKey),fetch:protectedFetch,onlineDelivery:fixed.delivery,onlineCheckout:fixed.checkout,onlineProcessing:fixed.processing,onlineCompletion:fixed.completion});
+ const rpc=transportFactory({getApiKey:credentials(getOdooKey),fetch:protectedFetch,onlineDelivery:fixed.delivery,onlineCheckout:fixed.checkout,onlineProcessing:fixed.processing,onlineCompletion:fixed.completion});
  const stripeRead=createMerchandiseStripeRead({getTestKey:credentials(getStripeTestKey),fetch:protectedFetch});
  const binding={stripeAccountId:fixed.stripeAccountId,publishableKey:fixed.publishableKey};
- const processing=createOdooOnlineProcessingBridge(rpc,fixed.processing,stripeRead,binding);
+ const processing=createOdooOnlineProcessingBridge(rpc,fixed.processing,stripeRead,binding,nativeOrigin);
  async function mapped(account:string){
   scope(account);const record=await approvedAccount(account);scope(account);
   if(!record)throw new CommerceError("PAYMENT_CUSTOMER_BINDING_REQUIRED",409);

@@ -8,7 +8,7 @@ const exact=(v:unknown,keys:string):v is Record<string,unknown>=>!!v&&typeof v==
 type Runtime=Awaited<ReturnType<typeof createProtectedMerchandiseRefundRuntime>>;
 /** Only trusted server composition can configure refund dispatch. Browser inputs
  * contain reviewed app identity and amounts, never native/provider selectors. */
-export function createMerchandiseRefundHttp(compose?:(db:D1DatabaseSession,origin:string,account:string)=>Runtime|Promise<Runtime>){
+export function createMerchandiseRefundHttp(compose?:(db:D1DatabaseSession,origin:string,account:string)=>Runtime|Promise<Runtime>,database:()=>D1DatabaseSession=()=>getD1().withSession("first-primary")){
  return async(request:Request)=>{
   try{
    if(request.method!=="POST")return Response.json({code:"METHOD_NOT_ALLOWED"},{status:405,headers:{...headers,allow:"POST"}});
@@ -23,7 +23,7 @@ export function createMerchandiseRefundHttp(compose?:(db:D1DatabaseSession,origi
    if(!keys||!exact(body,keys)||typeof body.accountUserId!=="string"||!/^clerk:user_[A-Za-z0-9]{1,180}$/.test(body.accountUserId))throw new CommerceError("REFUND_REQUEST_INVALID",400);
    if(action!=="begin"&&(typeof body.operationId!=="string"||!/^merch_refund_[a-f0-9]{64}$/.test(body.operationId)))throw new CommerceError("REFUND_REQUEST_INVALID",400);
    if(!compose)throw new CommerceError("NATIVE_REFUND_NOT_CONFIGURED",503);
-   const runtime=await compose(getD1().withSession("first-primary"),url.origin,body.accountUserId);
+   const runtime=await compose(database(),url.origin,body.accountUserId);
    if(runtime.origin!==url.origin)throw new CommerceError("REFUND_ORIGIN_INVALID",400);
    let result;
    if(action==="begin"){const {action:_action,accountUserId,...input}=body;void _action;result=await runtime.refunds.begin(accountUserId as string,input);}

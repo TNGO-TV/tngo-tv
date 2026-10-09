@@ -9,7 +9,7 @@ const positive=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)>0;
 type Runtime=Awaited<ReturnType<typeof createProtectedMerchandiseRefundRuntime>>;
 /** Explicit owner allocation and draft approval; every native selector stays in
  * retained server journals. The default exported route remains unconfigured. */
-export function createMerchandiseCreditHttp(compose?:(db:D1DatabaseSession,origin:string,account:string)=>Runtime|Promise<Runtime>){
+export function createMerchandiseCreditHttp(compose?:(db:D1DatabaseSession,origin:string,account:string)=>Runtime|Promise<Runtime>,database:()=>D1DatabaseSession=()=>getD1().withSession("first-primary")){
  return async(request:Request)=>{
   try{
    if(request.method!=="POST")return Response.json({code:"METHOD_NOT_ALLOWED"},{status:405,headers:{...headers,allow:"POST"}});
@@ -26,7 +26,7 @@ export function createMerchandiseCreditHttp(compose?:(db:D1DatabaseSession,origi
     if(typeof body.refundOperationId!=="string"||!/^merch_refund_[a-f0-9]{64}$/.test(body.refundOperationId)||!positive(body.expectedRefundVersion))throw new CommerceError("CREDIT_REQUEST_INVALID",400);
    }else if(typeof body.creditOperationId!=="string"||!/^merch_credit_[a-f0-9]{64}$/.test(body.creditOperationId)||action!=="get"&&!positive(body.expectedVersion))throw new CommerceError("CREDIT_REQUEST_INVALID",400);
    if(!compose)throw new CommerceError("NATIVE_CREDIT_NOT_CONFIGURED",503);
-   const runtime=await compose(getD1().withSession("first-primary"),url.origin,body.accountUserId);
+   const runtime=await compose(database(),url.origin,body.accountUserId);
    if(runtime.origin!==url.origin)throw new CommerceError("CREDIT_ORIGIN_INVALID",400);
    if(!runtime.credits)throw new CommerceError("NATIVE_CREDIT_NOT_CONFIGURED",503);
    const account=body.accountUserId;let result;

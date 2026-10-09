@@ -31,7 +31,8 @@ test("actual customer merchandise HTTP rejects anonymous, foreign-origin, oversi
  const requests=await load("lib/server/request.ts",{getD1:()=>f.db,getCustomerContext:()=>({user:current?{accountUserId:current}:null}),...crypto});
  const body=await load("lib/server/odoo-bridge-body.ts");
  const http=await load("lib/server/merchandise-http.ts",{getD1:()=>f.db,getCustomerContext:()=>({user:current?{accountUserId:current}:null}),...requests,...body,...f.policy,createMerchandiseCommerce:()=>f.service});
- const route=await load("app/api/account/merchandise/cart/route.ts",http);
+ const customerRoutes=await load("lib/server/merchandise-customer-routes.ts",f.policy);
+ const route=await load("app/api/account/merchandise/cart/route.ts",{...http,...customerRoutes});
  const url="https://fixture.test/api/account/merchandise/cart";
  const get=()=>route.GET(new Request(url));
  current=null;assert.equal((await get()).status,401);current=account;

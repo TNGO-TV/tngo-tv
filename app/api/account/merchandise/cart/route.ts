@@ -1,3 +1,5 @@
-import { merchandiseRequest } from "../../../../../lib/server/merchandise-http";
-export const GET=(request:Request)=>merchandiseRequest(request,(service,account)=>service.cart(account));
-export const PUT=(request:Request)=>merchandiseRequest(request,(service,account,input)=>service.saveCart(account,input));
+import {merchandiseRequest} from "../../../../../lib/server/merchandise-http";
+import {createMerchandiseCustomerRoutes} from "../../../../../lib/server/merchandise-customer-routes";
+const routes=createMerchandiseCustomerRoutes(merchandiseRequest).cart;
+export const GET=routes.GET;
+export const PUT=routes.PUT;

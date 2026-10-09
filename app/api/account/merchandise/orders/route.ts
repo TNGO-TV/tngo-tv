@@ -1,3 +1,5 @@
-import { merchandiseRequest } from "../../../../../lib/server/merchandise-http";
-export const POST=(request:Request)=>merchandiseRequest(request,(service,account,input)=>service.prepare(account,input));
-export const GET=(request:Request)=>merchandiseRequest(request,(service,account)=>service.orders(account));
+import {merchandiseRequest} from "../../../../../lib/server/merchandise-http";
+import {createMerchandiseCustomerRoutes} from "../../../../../lib/server/merchandise-customer-routes";
+const routes=createMerchandiseCustomerRoutes(merchandiseRequest).orders;
+export const POST=routes.POST;
+export const GET=routes.GET;

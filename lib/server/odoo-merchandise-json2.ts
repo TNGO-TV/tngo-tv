@@ -219,7 +219,15 @@ function invoiceBinary(value:unknown):unknown{
 }
 /** Fixed merchandise JSON-2 contracts, supplied only by protected server composition.
  * No runtime credential loader, arbitrary endpoint/model/method, automatic retry or activation. */
-export function createOdooMerchandiseJson2(options:{getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number;onlineDelivery?:OdooOnlineDeliveryDescriptor;onlineCheckout?:OdooOnlineCheckoutDescriptor;onlineProcessing?:OdooOnlineProcessingDescriptor;onlineCompletion?:OdooOnlineCheckoutDescriptor;onlineRefund?:OdooOnlineRefundDescriptor;onlineCredit?:OdooOnlineCreditDescriptor}):OdooMerchandiseJson2Rpc{
+export type OdooMerchandiseJson2Options={getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number;onlineDelivery?:OdooOnlineDeliveryDescriptor;onlineCheckout?:OdooOnlineCheckoutDescriptor;onlineProcessing?:OdooOnlineProcessingDescriptor;onlineCompletion?:OdooOnlineCheckoutDescriptor;onlineRefund?:OdooOnlineRefundDescriptor;onlineCredit?:OdooOnlineCreditDescriptor};
+export function createOdooMerchandiseJson2(options:OdooMerchandiseJson2Options):OdooMerchandiseJson2Rpc{
+ return merchandiseJson2(options,ORIGIN);
+}
+/** Separate fixed test-copy destination; the caller must attest the current database UUID. */
+export function createOdooTestCopyMerchandiseJson2(options:OdooMerchandiseJson2Options):OdooMerchandiseJson2Rpc{
+ return merchandiseJson2(options,"https://tngo-tv-qa-20261008.odoo.com");
+}
+function merchandiseJson2(options:OdooMerchandiseJson2Options,origin:string):OdooMerchandiseJson2Rpc{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  if(!options||typeof options.getApiKey!=="function"||Object.keys(options).some(key=>!["getApiKey","fetch","timeoutMs","onlineDelivery","onlineCheckout","onlineProcessing","onlineCompletion","onlineRefund","onlineCredit"].includes(key))||(options.fetch!==undefined&&typeof options.fetch!=="function")||(options.timeoutMs!==undefined&&(!Number.isSafeInteger(options.timeoutMs)||options.timeoutMs<100||options.timeoutMs>15000)))throw new CommerceError("ODOO_MERCHANDISE_CONFIGURATION_INVALID",500);
  const online=options.onlineDelivery===undefined?undefined:validateOnlineDeliveryDescriptor(options.onlineDelivery);
@@ -233,7 +241,7 @@ export function createOdooMerchandiseJson2(options:{getApiKey:()=>Promise<string
  const send=options.fetch??fetch;
  return async(model,method,args)=>{
   if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
-  const validated=await validate(model,method,args,online,checkout,processing,completion,refund,credit),endpoint=ORIGIN+"/json/2/"+model+"/"+method;
+  const validated=await validate(model,method,args,online,checkout,processing,completion,refund,credit),endpoint=origin+"/json/2/"+model+"/"+method;
   let key:string;try{key=await options.getApiKey();}catch{throw new CommerceError("ODOO_MERCHANDISE_CREDENTIAL_UNAVAILABLE",503);}
   if(typeof key!=="string"||!/^[A-Za-z0-9._~+/=-]{1,4096}$/.test(key))throw new CommerceError("ODOO_MERCHANDISE_CREDENTIAL_UNAVAILABLE",503);
   const receiptRead=model==="sale.order"&&Array.isArray(validated.fields)&&validated.fields.includes("x_tngo_delivery_confirmation");

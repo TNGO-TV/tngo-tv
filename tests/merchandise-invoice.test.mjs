@@ -96,7 +96,8 @@ test("invoice HTTP returns a private attachment and rejects anonymous, origin, q
  const crypto=await load("lib/server/crypto.ts"),body=await load("lib/server/odoo-bridge-body.ts");
  const requests=await load("lib/server/request.ts",{getD1:()=>f.db,getCustomerContext:()=>({user:current?{accountUserId:current}:null}),...crypto});
  const http=await load("lib/server/merchandise-http.ts",{getD1:()=>f.db,getCustomerContext:()=>({user:current?{accountUserId:current}:null}),...requests,...body,...f.policy,createMerchandiseCommerce:()=>f.service});
- const route=await load("app/api/account/merchandise/orders/[orderId]/invoice/route.ts",http),url="https://fixture.test/api/account/merchandise/orders/"+order.orderId+"/invoice";
+ const customerRoutes=await load("lib/server/merchandise-customer-routes.ts",f.policy);
+ const route=await load("app/api/account/merchandise/orders/[orderId]/invoice/route.ts",{...http,...customerRoutes}),url="https://fixture.test/api/account/merchandise/orders/"+order.orderId+"/invoice";
  const call=(value=input,origin="https://fixture.test",suffix="",contentType="application/json")=>route.POST(new Request(url+suffix,{method:"POST",headers:{"content-type":contentType,origin},body:typeof value==="string"?value:JSON.stringify(value)}),{params:Promise.resolve({orderId:order.orderId})});
  assert.equal(route.GET,undefined);
  current=null;assert.equal((await call()).status,401);current=account;

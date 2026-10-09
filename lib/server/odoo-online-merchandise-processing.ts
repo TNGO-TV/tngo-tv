@@ -35,8 +35,9 @@ export async function validateNativeCheckoutProcessingContext(preparation:unknow
  return input;
 }
 /** Explicit claim then process; no scheduling, automatic retry or public credential exposure. */
-export function createOdooOnlineProcessingBridge(rpc:OdooOnlineCheckoutRpc,descriptor:OdooOnlineProcessingDescriptor,stripeRead:MerchandiseStripeRead,binding:{stripeAccountId:string;publishableKey:string}){
+export function createOdooOnlineProcessingBridge(rpc:OdooOnlineCheckoutRpc,descriptor:OdooOnlineProcessingDescriptor,stripeRead:MerchandiseStripeRead,binding:{stripeAccountId:string;publishableKey:string},nativeOrigin:"https://tngo-tv.odoo.com"|"https://tngo-tv-qa-20261008.odoo.com"="https://tngo-tv.odoo.com"){
  if(typeof window!=="undefined")fail("SERVER_ONLY");
+ if(!["https://tngo-tv.odoo.com","https://tngo-tv-qa-20261008.odoo.com"].includes(nativeOrigin))fail("MERCHANDISE_PROVIDER_BINDING_REQUIRED");
  if(typeof stripeRead!=="function")fail("MERCHANDISE_PROVIDER_PROOF_REQUIRED");
  if(!exact(binding,"stripeAccountId publishableKey")||!id(binding.stripeAccountId,"acct")||!id(binding.publishableKey,"pk_test"))fail("MERCHANDISE_PROVIDER_BINDING_REQUIRED");
  const bound=Object.freeze({...binding});
@@ -75,7 +76,7 @@ export function createOdooOnlineProcessingBridge(rpc:OdooOnlineCheckoutRpc,descr
   if(v.nativeOrderId!==e.nativeOrderId||v.transactionId!==input.transactionId||!id(v.paymentIntentId,"pi")||v.mode!=="test"||typeof v.clientSecret!=="string"||v.clientSecret.length>512||!v.clientSecret.startsWith(v.paymentIntentId+"_secret_")||v.publishableKey!==bound.publishableKey||!["requires_payment_method","requires_confirmation","requires_action","processing","succeeded"].includes(String(v.status)))fail("NATIVE_CHECKOUT_PROCESSING_UNVERIFIED");
   let url:URL;try{url=new URL(String(v.returnUrl));}catch{fail("NATIVE_CHECKOUT_PROCESSING_UNVERIFIED");}
   const u=url!;
-  if(u.origin!=="https://tngo-tv.odoo.com"||u.username||u.password||u.pathname!=="/payment/stripe/return"||u.hash||[...u.searchParams].length!==1||u.searchParams.get("reference")!==e.operationKey)fail("NATIVE_CHECKOUT_PROCESSING_UNVERIFIED");
+  if(u.origin!==nativeOrigin||u.username||u.password||u.pathname!=="/payment/stripe/return"||u.hash||[...u.searchParams].length!==1||u.searchParams.get("reference")!==e.operationKey)fail("NATIVE_CHECKOUT_PROCESSING_UNVERIFIED");
   await verifyMerchandiseStripePayment(proof,{reference:e.operationKey,providerReference:v.paymentIntentId,totalMinor:e.totalMinor,currency:"USD"},false);
   const independentlyRead=await stripeRead("/v1/payment_intents/"+v.paymentIntentId);
   if(!object(independentlyRead)||independentlyRead.id!==v.paymentIntentId||independentlyRead.livemode!==false||independentlyRead.customer!==input.stripeCustomerId||independentlyRead.amount!==e.totalMinor||independentlyRead.currency!=="usd"||independentlyRead.description!==e.operationKey||independentlyRead.client_secret!==v.clientSecret||independentlyRead.status!==v.status)fail("NATIVE_CHECKOUT_PROCESSING_UNVERIFIED");
