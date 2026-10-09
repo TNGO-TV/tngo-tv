@@ -459,3 +459,31 @@ test('source-read races reconcile only exact acknowledged receipts and preserve 
     assert.equal(f.raw.prepare("SELECT count(*) n FROM audit_events WHERE action='odoo.newsletter.reconciled'").get().n, competing === 'none' ? 0 : 1);
   }
 });
+
+test('Task 8: preferences become one Odoo mailing contact on the TNGO list, opted in then out', async t => {
+  const f = await fixture(t);
+  const odoo = { partners: [], contacts: [], lists: [], subs: [], next: 500 };
+  const call = async (model, method, body) => {
+    const v = body.vals_list?.[0];
+    const by = (rows, domain) => rows.filter(r => domain.every(([k, , val]) => (Array.isArray(r[k]) ? r[k][0] : r[k]) === val));
+    if (method === 'search_read') return by({ 'res.partner': odoo.partners, 'mailing.contact': odoo.contacts, 'mailing.list': odoo.lists, 'mailing.subscription': odoo.subs }[model], body.domain);
+    if (method === 'create') {
+      const row = { id: odoo.next++, ...v };
+      if (model === 'mailing.contact') { odoo.contacts.push(row); for (const [, l] of v.list_ids) odoo.subs.push({ id: odoo.next++, contact_id: row.id, list_id: l, opt_out: false }); }
+      else ({ 'res.partner': odoo.partners, 'mailing.list': odoo.lists, 'mailing.subscription': odoo.subs }[model]).push(row);
+      return [row.id];
+    }
+    if (model === 'mailing.subscription' && method === 'write') { for (const id of body.ids) Object.assign(odoo.subs.find(s => s.id === id), body.vals); return true; }
+    throw new Error('unexpected ' + model + '.' + method);
+  };
+  const api = await load('lib/server/odoo-newsletter-mailing.ts', { ...f.delivery });
+  const mailing = api.createOdooNewsletterMailing({ db: f.db, call, claim: (_k, task) => task(), listName: 'TNGO newsletter (test)' });
+  assert.equal((await f.preference({ subscribed: true, consentConfirmed: true })).status, 201);
+  assert.deepEqual((await mailing.deliverPending()).map(r => r.ok), [true]);
+  assert.equal(odoo.lists.length, 1); assert.equal(odoo.contacts.length, 1); assert.equal(odoo.contacts[0].email, 'person@example.test');
+  assert.equal(odoo.subs.length, 1); assert.equal(odoo.subs[0].opt_out, false);
+  assert.deepEqual(await mailing.deliverPending(), [], 'delivered once');
+  assert.equal((await f.preference({ subscribed: false, consentConfirmed: false }, 'newsletter-request-0002')).status, 201);
+  assert.deepEqual((await mailing.deliverPending()).map(r => r.ok), [true]);
+  assert.equal(odoo.contacts.length, 1, 'same contact'); assert.equal(odoo.subs.length, 1); assert.equal(odoo.subs[0].opt_out, true);
+});

@@ -4,6 +4,9 @@ import { env } from "cloudflare:workers";
 import { TEST_CUSTOMER_ORIGIN } from "./clerk-customer";
 import { ODOO_TEST_COPY, createOdooClaims, createPinnedOdooCall } from "./merchandise-stripe-odoo";
 import { createCreatorStripeOdooBilling } from "./creator-stripe-odoo";
+import { createOdooEnquiryCrm } from "./odoo-enquiry-crm";
+import { createOdooNewsletterMailing } from "./odoo-newsletter-mailing";
+import type { TngoEnquiryRouting } from "./tngo-enquiry-routing";
 
 export function workerSettings(): Record<string, string | undefined> {
   // Unit-test harnesses load modules without the Worker environment.
@@ -15,4 +18,20 @@ export function testSiteCreatorBilling(settings: Record<string, string | undefin
   const pricelistId = Number(settings.TNGO_SHOP_ODOO_PRICELIST_ID), journalId = Number(settings.TNGO_SHOP_ODOO_JOURNAL_ID);
   if (!apiKey || ![pricelistId, journalId].every(value => Number.isSafeInteger(value) && value > 0)) return undefined;
   return createCreatorStripeOdooBilling({ db, call: createPinnedOdooCall({ ...ODOO_TEST_COPY, apiKey }), pricelistId, journalId, claim: createOdooClaims(db) });
+}
+
+/** Test site only: routed enquiries go straight into the Odoo test copy's CRM. */
+export function testSiteEnquiryCrm(settings: Record<string, string | undefined>, origin: string, db: D1Database | D1DatabaseSession, routing: TngoEnquiryRouting | null) {
+  if (settings.TNGO_ENVIRONMENT !== "test" || origin !== TEST_CUSTOMER_ORIGIN || !routing) return undefined;
+  const apiKey = settings.ODOO_TEST_COPY_API_KEY?.trim() ?? "";
+  if (!apiKey) return undefined;
+  return createOdooEnquiryCrm({ db, call: createPinnedOdooCall({ ...ODOO_TEST_COPY, apiKey }), routing, claim: createOdooClaims(db) });
+}
+
+/** Test site only: newsletter preferences go straight into the Odoo test copy's mailing list. */
+export function testSiteNewsletterMailing(settings: Record<string, string | undefined>, origin: string, db: D1Database | D1DatabaseSession) {
+  if (settings.TNGO_ENVIRONMENT !== "test" || origin !== TEST_CUSTOMER_ORIGIN) return undefined;
+  const apiKey = settings.ODOO_TEST_COPY_API_KEY?.trim() ?? "";
+  if (!apiKey) return undefined;
+  return createOdooNewsletterMailing({ db, call: createPinnedOdooCall({ ...ODOO_TEST_COPY, apiKey }), claim: createOdooClaims(db), listName: "TNGO newsletter (test)" });
 }

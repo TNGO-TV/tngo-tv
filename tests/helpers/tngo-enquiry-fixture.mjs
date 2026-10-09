@@ -67,7 +67,7 @@ export async function createTngoEnquiryFixture(t, { enabled = 'true', channel = 
   } };
   const helper = await loadTngoTestModule('lib/server/tngo-enquiries.ts', { getD1: () => db, ...testDomain, ...testCrypto, apiError: testRequest.apiError });
   const env = { TNGO_ODOO_CRM_INTAKE_ENABLED: enabled, TNGO_ODOO_CRM_ROUTES_JSON: routing === null ? undefined : JSON.stringify(routing) };
-  const route = await loadTngoTestModule('app/api/v1/tngo-enquiries/route.ts', { env, ...testDomain, ...testRouting, ...helper, ...testRequest });
+  const route = await loadTngoTestModule('app/api/v1/tngo-enquiries/route.ts', { env, ...testDomain, ...testRouting, ...helper, ...testRequest, testSiteEnquiryCrm: () => undefined, workerSettings: () => ({}), getD1: () => ({ withSession: () => db }) });
   const post = (changes = {}, key = 'synthetic-enquiry-key-0001', options = {}) => {
     const headers = { origin: 'https://tngotv.com', 'content-type': 'application/json', 'idempotency-key': key, 'cf-connecting-ip': '192.0.2.42', ...options.headers };
     return route.POST(new Request('https://tngotv.com/api/v1/tngo-enquiries', { method: 'POST', headers,

@@ -17,6 +17,13 @@ take("STRIPE_TEST_WEBHOOK_SECRET", env.TEST_STRIPE_WEBHOOK_SECRET, /^whsec_[A-Za
 take("ODOO_TEST_COPY_API_KEY", env.TEST_ODOO_API_KEY, /^[A-Za-z0-9_-]{20,200}$/, "Odoo test copy key");
 // Per-deploy token for pushing the Odoo product catalogue into the test site.
 take("TNGO_ODOO_CATALOG_TOKEN", env.TEST_CATALOG_TOKEN, /^[a-f0-9]{64}$/, "Catalogue token");
+// Enquiry routing receipt read from the Odoo test copy during this deploy (teams and stages).
+if (env.TEST_CRM_ROUTES_JSON) {
+  try { const routes = JSON.parse(env.TEST_CRM_ROUTES_JSON); if (routes.schemaVersion !== 1 || !Array.isArray(routes.routes)) throw new Error(); }
+  catch { console.error("CRM routing receipt: not valid JSON. Nothing was configured."); process.exit(1); }
+  out.TNGO_ODOO_CRM_ROUTES_JSON = env.TEST_CRM_ROUTES_JSON;
+  out.TNGO_ODOO_CRM_INTAKE_ENABLED = "true";
+}
 if (out.CLERK_PUBLISHABLE_KEY && out.CLERK_SECRET_KEY) out.TNGO_CLERK_ENABLED = "true";
 if (out.STRIPE_TEST_SECRET_KEY && out.STRIPE_TEST_WEBHOOK_SECRET) out.STRIPE_TEST_CHECKOUT_ENABLED = "true";
 process.stdout.write(JSON.stringify(out));
