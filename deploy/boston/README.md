@@ -25,16 +25,17 @@ not on the internet; open it through an SSH tunnel.
 3. `deploy/boston/remote-deploy.sh` installs dependencies (only if the lockfile
    changed), builds, restarts the preview and checks it answers on loopback only.
 
-Until the four secrets exist, the workflow skips without doing anything.
+Until the `BOSTON_SSH_KEY` secret exists, the workflow skips without doing anything.
+Boston's address and public SSH host keys are written in the workflow itself.
 
 ## One-time setup (owner)
 
 1. On Boston, as root (`ssh …` then `su -`), save `setup-boston.sh` and run
    `bash setup-boston.sh <boston-hostname-or-ip>`. It only adds TNGO pieces.
-2. In GitHub → `tngo-tv` → Settings → Secrets and variables → Actions, add:
-   `BOSTON_HOST`, `BOSTON_PORT`, `BOSTON_KNOWN_HOSTS` (values printed by the
-   script) and `BOSTON_SSH_KEY` (the private key shown with `cat` on the server —
-   copy it straight from the terminal into GitHub, never into a chat).
+2. In GitHub → `tngo-tv` → Settings → Secrets and variables → Actions, add one
+   secret, `BOSTON_SSH_KEY`: the private key shown on the server with
+   `cat /root/tngo-boston-deploy-key`. Copy it straight from the terminal into
+   GitHub, never into a chat.
 3. Delete the server copy of the private key: `shred -u /root/tngo-boston-deploy-key`.
 
 ## Viewing the preview
