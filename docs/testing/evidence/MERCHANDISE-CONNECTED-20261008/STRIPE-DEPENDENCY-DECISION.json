@@ -70,12 +70,22 @@
     "syntheticOnly": false
   },
   "eligibleTransactions": {
-    "observedCount": 0,
-    "contextCompanyIds": [
+    "observedCounts": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    "since": "2026-10-08 01:37:00",
+    "recordedAt": "2026-10-09T01:36:59.235Z",
+    "existingExecutorId": 2,
+    "existingExecutorCompanyMembership": [
+      2,
+      4,
+      3,
       1
     ],
-    "since": "2026-10-08 01:25:13",
-    "otherCompanies": "Not queried; no claim of zero elsewhere"
+    "queries": "Separate existing-authority company contexts, exact cron domain + company filter; no records or PII returned"
   },
   "neutralization": {
     "databaseFlagPreventsInstallHook": "No demonstrated official check",
@@ -100,5 +110,20 @@
   },
   "decision": "Standard dependency installation has unavoidable verified job/default-method/multi-company effects outside current no-jobs/company1 test boundary. Keep module1009/provider21/cron19 untouched. A scope change would have to explicitly cover these exact effects; no generic approval request is issued.",
   "rollbackLimits": "Uninstall/reset may clear provider code/publication and archive methods, but cannot undo any job work or external effect already executed. Enable-then-restore is not a safe substitute for preserving the boundary throughout installation.",
-  "unpaidAcceptance": "Shared HTTP and real private native shipping confirmation completed independently; no paid checkout, fulfilment or complete Task12 acceptance claimed."
+  "unpaidAcceptance": "Shared HTTP and real private native shipping confirmation completed independently; no paid checkout, fulfilment or complete Task12 acceptance claimed.",
+  "expiration": {
+    "nativeParameter": "database.expiration_date",
+    "observedValue": "2026-10-10 03:56:04",
+    "interpretation": "Native configuration value; no extension or independent guarantee of SaaS copy retention"
+  },
+  "approvalProposal": {
+    "status": "Prepared only; no installation or activation authorized by this record",
+    "requestedAdditionalScope": "Permit supported payment_stripe module1009 installation on this exact replacement database, including its unavoidable provider21 update, default card/brand activation, creation of Stripe provider records for companies2/3/4, and activation of root postprocessingcron19/action225.",
+    "subsequentPaidTestScope": "Use existing approved TEST-only Stripe account/keys/customer mapping for a newly prepared synthetic company1 merchandise fixture; keep native/application live mode disabled and publicationfalse. Existing runtime paid proof and receipt/ownership checks remain required.",
+    "excluded": "No production change, live key/payment, Stripe Connect onboarding, new external account, webhook creation without separately demonstrated need, mail activation, access/ACL/role change, DNS, new copy or copied business record mutation.",
+    "knownRisk": "Cron19 is global root processing with no company/is_live/synthetic restriction. All four observed eligible counts are zero now; later state can change. Standard install commits hooks and does not demonstrably preserve disabled jobs throughout. SaaS-specific suppression is unverified.",
+    "cleanup": "Record all install-generated provider/method IDs; return synthetic stock tozero, cancel/archive synthetic records, retain native and application receipts. Restore cron19inactive and previous provider/method configuration through supported operations when the approved test ends; a module uninstall/reset must be assessed against remaining dependent modules.",
+    "rollbackLimit": "Restoration cannot undo work already performed by a job or external provider. No enable-then-restore experiment is permitted under the current hold.",
+    "credentialPrerequisite": "Actual approved test secret/restricted key, matching test publishable key/account/customer binding must be supplied through protected loaders. Current Odoo loader is not a Stripe loader; no credential elsewhere has been asserted absent or searched."
+  }
 }

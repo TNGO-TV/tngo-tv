@@ -1,0 +1,186 @@
+{
+  "recordedAt": "2026-10-09T01:36:59.235Z",
+  "origin": "https://tngo-tv-qa-20261008.odoo.com",
+  "expectedDatabaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "loader": "integrations/odoo-candidate/catalog-service/file-store.js#readVpsApiKey",
+  "credentialCreated": false,
+  "credentialDisclosed": false,
+  "cookiesUsed": false,
+  "productionConfigurationChanged": false,
+  "operations": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "companyScope": [
+        1
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "res.users",
+      "method": "context_get",
+      "companyScope": [
+        1
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "res.users",
+      "method": "read",
+      "companyScope": [
+        1
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.transaction",
+      "method": "search_count",
+      "companyScope": [
+        1
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.provider",
+      "method": "search_read",
+      "companyScope": [
+        1
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.transaction",
+      "method": "search_count",
+      "companyScope": [
+        2
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.provider",
+      "method": "search_read",
+      "companyScope": [
+        2
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.transaction",
+      "method": "search_count",
+      "companyScope": [
+        3
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.provider",
+      "method": "search_read",
+      "companyScope": [
+        3
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.transaction",
+      "method": "search_count",
+      "companyScope": [
+        4
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.provider",
+      "method": "search_read",
+      "companyScope": [
+        4
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "companyScope": [
+        1
+      ],
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "companyScope": [
+        1
+      ],
+      "status": 200,
+      "redirected": false
+    }
+  ],
+  "uuidBefore": true,
+  "existingExecutor": {
+    "id": 2,
+    "company_id": [
+      2,
+      "Custom Nation"
+    ],
+    "company_ids": [
+      2,
+      4,
+      3,
+      1
+    ]
+  },
+  "eligibilitySince": "2026-10-08 01:37:00",
+  "aggregateCounts": [
+    {
+      "companyId": 1,
+      "eligibleCount": 0,
+      "readSucceeded": true,
+      "stripePlaceholders": [
+        {
+          "id": 21,
+          "company_id": [
+            1,
+            "TNGo Media"
+          ],
+          "code": "none",
+          "module_state": "uninstalled"
+        }
+      ]
+    },
+    {
+      "companyId": 2,
+      "eligibleCount": 0,
+      "readSucceeded": true,
+      "stripePlaceholders": []
+    },
+    {
+      "companyId": 3,
+      "eligibleCount": 0,
+      "readSucceeded": true,
+      "stripePlaceholders": []
+    },
+    {
+      "companyId": 4,
+      "eligibleCount": 0,
+      "readSucceeded": true,
+      "stripePlaceholders": []
+    }
+  ],
+  "expirationParameter": "2026-10-10 03:56:04",
+  "expirationInterpretation": "Existing native parameter, no extension requested",
+  "uuidAfter": true,
+  "nativeWrites": 0,
+  "rootOrSudoUsed": false,
+  "permissionChanges": false
+}
