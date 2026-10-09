@@ -1,0 +1,7 @@
+{
+  "path": "/home/ammosync/.tngo-odoo/backups/next15-command-source-only-20261009T012331Z/CONNECTED-DATABASE-RECEIPT.json",
+  "sha256": "4c2eaff9d9b03a5b792091f70ab6a0dc9191c40bf4f842d7036794f06849bdf5",
+  "sourceReceiptSha256": "c501ab29fb7df99204bb1930ec1f5d0c50c16358aff11cab77a688e79cdeca78",
+  "sourceRevision": "075768bbc8fd2cc1093ead28cb39b0438a742c2b",
+  "databaseRestore": "pass"
+}

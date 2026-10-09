@@ -103,6 +103,7 @@ try{
  assert.equal(duplicate.status,409);assert.equal((await duplicate.json()).code,"DELIVERY_CHANGED");
  const replay=await call(routes.order.GET,request(orderPath),order.orderId);assert.equal(replay.status,"quoted");
  assert.equal(result.nativeCalls.filter(c=>c.path==="/json/2/ir.actions.server/run").length,before);result.checks.push("Repeated applied confirmation refused; shared HTTP read retained quote without repeating native action");
+ const unsigned=await routes.order.GET(request(orderPath),{params:Promise.resolve({orderId:order.orderId})});assert.equal(unsigned.status,401);result.unauthenticatedStatus=unsigned.status;
  const denied=await as(foreign,()=>routes.order.GET(request(orderPath),{params:Promise.resolve({orderId:order.orderId})}));assert.equal(denied.status,403);result.secondAccountStatus=denied.status;
  result.paymentOperations=raw.prepare("SELECT count(*) n FROM merchandise_payment_operations").get().n;assert.equal(result.paymentOperations,0);
  result.nativeOrderId=JSON.parse(raw.prepare("SELECT native_json FROM merchandise_orders WHERE id=?").get(order.orderId).native_json).nativeOrderId;
