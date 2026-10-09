@@ -39,9 +39,9 @@ export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:stri
  */
 export function testSiteShopRuntime(source:Record<string,string|undefined>,origin:string,db:D1DatabaseSession){
  if(source.TNGO_ENVIRONMENT!=="test"||origin!==TEST_CUSTOMER_ORIGIN)return undefined;
- const odooKey=source.ODOO_TEST_COPY_API_KEY?.trim(),stripeKey=source.STRIPE_TEST_SECRET_KEY?.trim();
+ const odooKey=source.ODOO_TEST_COPY_API_KEY?.trim(),stripeKey=source.STRIPE_TEST_SECRET_KEY?.trim()??"";
  const pricelistId=Number(source.TNGO_SHOP_ODOO_PRICELIST_ID),carrierId=Number(source.TNGO_SHOP_ODOO_CARRIER_ID),journalId=Number(source.TNGO_SHOP_ODOO_JOURNAL_ID);
- if(!odooKey||!/^(?:sk|rk)_test_/.test(stripeKey??"")||![pricelistId,carrierId,journalId].every(value=>Number.isSafeInteger(value)&&value>0))return undefined;
+ if(!odooKey||!/^(?:sk|rk)_test_/.test(stripeKey)||![pricelistId,carrierId,journalId].every(value=>Number.isSafeInteger(value)&&value>0))return undefined;
  const gateway=createStripeOdooMerchandiseGateway({call:createPinnedOdooCall({...ODOO_TEST_COPY,apiKey:odooKey}),stripe:createShopStripe(stripeKey),config:{pricelistId,carrierId,journalId,returnOrigin:origin}});
  return {origin,commerce:createMerchandiseCommerce({db,gateway:asMerchandiseGateway(gateway)})};
 }
