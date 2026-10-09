@@ -39,7 +39,7 @@ export function createCreatorTestCopySubscriptionReader(options:{read:(r:Creator
    ||m.schemaVersion!==1||m.organizationId!=="org_tngo"||m.companyId!==1||m.websiteId!==1||m.mode!=="test"
    ||m.subscriptionId!==source.subscriptionId||m.accountUserId!==source.accountUserId
    ||![m.nativeOrderId,m.partnerId,m.productId,m.currencyId,m.pricelistId,m.planId,m.revision].every(positive)
-   ||m.nativeOrderId!==26||m.partnerId!==62||m.planId!==3||m.pricelistId!==5)fail("CREATOR_RECURRING_MAPPING_INVALID",503);
+   ||m.nativeOrderId!==26||m.partnerId!==64||m.planId!==3||m.pricelistId!==5)fail("CREATOR_RECURRING_MAPPING_INVALID",503);
   const reads:{request:CreatorRecurringRead;value:unknown}[]=[];
   async function read(model:Model,id:number){
    const request:CreatorRecurringRead={model,method:"read",args:{ids:[id],fields:CREATOR_TEST_COPY_RECURRING_FIELDS[model],context:{allowed_company_ids:[1],website_id:1,active_test:false}}};
@@ -51,7 +51,7 @@ export function createCreatorTestCopySubscriptionReader(options:{read:(r:Creator
   const order=await read("sale.order",m.nativeOrderId),website=await read("website",1),partner=await read("res.partner",m.partnerId),
    product=await read("product.product",m.productId),currency=await read("res.currency",m.currencyId),pricelist=await read("product.pricelist",m.pricelistId),plan=await read("sale.subscription.plan",m.planId);
   if(ref(order.company_id)!==1||(order.website_id!==false&&ref(order.website_id)!==1)||ref(website.company_id)!==1||ref(order.partner_id)!==m.partnerId||ref(order.currency_id)!==m.currencyId
-   ||ref(order.pricelist_id)!==m.pricelistId||ref(order.plan_id)!==m.planId||order.is_subscription!==true||order.client_order_ref!=="TNGO-QA-T10-20261008-UI01-NATIVE-ONLY"
+   ||ref(order.pricelist_id)!==m.pricelistId||ref(order.plan_id)!==m.planId||order.is_subscription!==true||order.client_order_ref!=="TNGO-QA-T10-20261009-NATIVE-ONLY"
    ||(partner.company_id!==false&&ref(partner.company_id)!==1)||partner.active!==true
    ||ref(product.company_id)!==1||ref(product.product_tmpl_id)!==2886||product.active!==true||product.sale_ok!==true||product.type!=="service"||product.recurring_invoice!==true||!same(product.taxes_id,[])
    ||currency.active!==true||currency.name!=="USD"||currency.decimal_places!==2||nativeUsdMinor(currency.rounding)!==1

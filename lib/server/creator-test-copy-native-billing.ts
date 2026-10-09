@@ -7,7 +7,7 @@ import {CREATOR_TEST_COPY_RECURRING_FIELDS,type CreatorRecurringRead} from "./cr
 import type {CreatorTestCopyInvoiceRead} from "./creator-test-copy-invoice-reader";
 import {createCreatorTestCopyNativeOwnership} from "./creator-test-copy-native-ownership";
 type Database=D1Database|D1DatabaseSession;
-const UUID="aff2f581-1fb0-4b2d-b93a-286a0c4386bd",CONTEXT={allowed_company_ids:[1] as [1],website_id:1 as const,active_test:false as const};
+const UUID="7b5caf59-f1b2-4360-ad45-d40e02741794",CONTEXT={allowed_company_ids:[1] as [1],website_id:1 as const,active_test:false as const};
 const ref=(v:unknown)=>Array.isArray(v)?v[0]:v;
 function fail(code="CREATOR_COPY_NATIVE_CHANGED"):never{throw new CommerceError(code,409);}
 /** Native unpaid billing source; never manufactures a provider event or grants access. */
@@ -39,22 +39,22 @@ export function createCreatorTestCopyNativeBilling(options:{db:Database;subscrip
    if(!Array.isArray(value)||value.length!==1||value[0]?.id!==id)fail();reads.push({kind,request,value:structuredClone(value)});return value[0] as Record<string,unknown>;
   }
   const sub=(model:keyof typeof CREATOR_TEST_COPY_RECURRING_FIELDS,id:number)=>read("subscription",model,id,CREATOR_TEST_COPY_RECURRING_FIELDS[model]);
-  const order=await sub("sale.order",26),partner=await sub("res.partner",62),product=await sub("product.product",2886),currency=await sub("res.currency",1),plan=await sub("sale.subscription.plan",3),price=await sub("product.pricelist",5),website=await sub("website",1),sale=await sub("sale.order.line",26);
-  if(ref(order.company_id)!==1||order.website_id!==false&&ref(order.website_id)!==1||ref(website.company_id)!==1||ref(order.partner_id)!==62||ref(order.currency_id)!==1||ref(order.plan_id)!==3||ref(order.pricelist_id)!==5
-   ||order.client_order_ref!=="TNGO-QA-T10-20261008-UI01-NATIVE-ONLY"||order.is_subscription!==true||stable(order.order_line)!=="[26]"||order.payment_token_id!==false
+  const order=await sub("sale.order",26),partner=await sub("res.partner",64),product=await sub("product.product",2886),currency=await sub("res.currency",1),plan=await sub("sale.subscription.plan",3),price=await sub("product.pricelist",5),website=await sub("website",1),sale=await sub("sale.order.line",26);
+  if(ref(order.company_id)!==1||order.website_id!==false&&ref(order.website_id)!==1||ref(website.company_id)!==1||ref(order.partner_id)!==64||ref(order.currency_id)!==1||ref(order.plan_id)!==3||ref(order.pricelist_id)!==5
+   ||order.client_order_ref!=="TNGO-QA-T10-20261009-NATIVE-ONLY"||order.is_subscription!==true||stable(order.order_line)!=="[26]"||order.payment_token_id!==false
    ||partner.active!==true||partner.company_id!==false&&ref(partner.company_id)!==1||ref(product.company_id)!==1||ref(product.product_tmpl_id)!==2886||product.active!==true||product.sale_ok!==true||product.type!=="service"||product.recurring_invoice!==true||stable(product.taxes_id)!=="[]"
    ||currency.active!==true||currency.name!=="USD"||currency.decimal_places!==2||nativeUsdMinor(currency.rounding)!==1||plan.active!==true||ref(plan.company_id)!==1||plan.billing_period_value!==1||plan.billing_period_unit!=="month"||plan.billing_first_day!==false
    ||price.active!==true||ref(price.company_id)!==1||ref(price.currency_id)!==1||ref(sale.order_id)!==26||ref(sale.product_id)!==2886||sale.product_uom_qty!==1||sale.recurring_invoice!==true||ref(sale.subscription_plan_id)!==3||stable(sale.tax_ids)!=="[]"
    ||[order.amount_total,order.amount_untaxed,sale.price_unit,sale.price_subtotal,sale.price_total].some(v=>nativeUsdMinor(v)!==10000)||nativeUsdMinor(order.amount_tax)!==0)fail();
   const links=await read("invoice","sale.order",26,["id","company_id","website_id","partner_id","currency_id","client_order_ref","invoice_ids","order_line"]);
-  if(ref(links.company_id)!==1||ref(links.partner_id)!==62||stable(links.order_line)!=="[26]"||!Array.isArray(links.invoice_ids)||![10,14].every(id=>(links.invoice_ids as unknown[]).includes(id)))fail();
+  if(ref(links.company_id)!==1||ref(links.partner_id)!==64||stable(links.order_line)!=="[26]"||!Array.isArray(links.invoice_ids)||![10,14].every(id=>(links.invoice_ids as unknown[]).includes(id)))fail();
   const invoices=[];
   for(const [id,lineId] of [[10,27],[14,35]]){
    const invoice=await read("invoice","account.move",id,["id","company_id","website_id","partner_id","currency_id","move_type","state","payment_state","name","ref","invoice_line_ids","amount_total","amount_residual","amount_tax","write_date","reversed_entry_id","invoice_pdf_report_id","invoice_date"]);
    const line=await read("invoice","account.move.line",lineId,["id","move_id","company_id","partner_id","currency_id","product_id","quantity","price_unit","price_subtotal","price_total","display_type","tax_ids","write_date","sale_line_ids"]);
-   if(ref(invoice.company_id)!==1||invoice.website_id!==false&&ref(invoice.website_id)!==1||ref(invoice.partner_id)!==62||ref(invoice.currency_id)!==1||invoice.move_type!=="out_invoice"||invoice.state!=="posted"||invoice.payment_state!=="not_paid"
+   if(ref(invoice.company_id)!==1||invoice.website_id!==false&&ref(invoice.website_id)!==1||ref(invoice.partner_id)!==64||ref(invoice.currency_id)!==1||invoice.move_type!=="out_invoice"||invoice.state!=="posted"||invoice.payment_state!=="not_paid"
     ||stable(invoice.invoice_line_ids)!==stable([lineId])||invoice.reversed_entry_id!==false||nativeUsdMinor(invoice.amount_total)!==10000||nativeUsdMinor(invoice.amount_residual)!==10000||nativeUsdMinor(invoice.amount_tax)!==0
-    ||ref(line.move_id)!==id||ref(line.company_id)!==1||ref(line.partner_id)!==62||ref(line.currency_id)!==1||ref(line.product_id)!==2886||line.quantity!==1||line.display_type!=="product"||stable(line.tax_ids)!=="[]"||stable(line.sale_line_ids)!=="[26]"
+    ||ref(line.move_id)!==id||ref(line.company_id)!==1||ref(line.partner_id)!==64||ref(line.currency_id)!==1||ref(line.product_id)!==2886||line.quantity!==1||line.display_type!=="product"||stable(line.tax_ids)!=="[]"||stable(line.sale_line_ids)!=="[26]"
     ||[line.price_unit,line.price_subtotal,line.price_total].some(v=>nativeUsdMinor(v)!==10000))fail();
    invoices.push({nativeInvoiceId:id,number:invoice.name,state:invoice.state,paymentState:invoice.payment_state,totalMinor:10000,residualMinor:10000,currency:"USD",storedPdfAvailable:invoice.invoice_pdf_report_id!==false,invoiceDate:invoice.invoice_date});
   }

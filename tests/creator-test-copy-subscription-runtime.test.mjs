@@ -86,7 +86,7 @@ test("QA transport captures dependencies and request before asynchronous credent
  const transport=f.deps.createCreatorTestCopySubscriptionTransport(options);
  options.getApiKey=async()=>assert.fail("mutated credential callback");options.fetch=async()=>assert.fail("mutated fetch");
  f.runtimeControl.onCredential=()=>{input.model="res.users";input.method="write";input.args.ids=[999];input.args.context.website_id=2;input.args.fields=["password"];};
- assert.deepEqual(await transport.read(input),[{id:1,company_id:1}]);assert.equal(f.requests.length,1);assert.equal(f.requests[0].url,"https://tngo-tv-qa-20261008.odoo.com/json/2/website/read");assert.equal(f.count(),0);
+ assert.deepEqual(await transport.read(input),[{id:1,company_id:1}]);assert.equal(f.requests.length,1);assert.equal(f.requests[0].url,"https://tngo-tv-qa-20261009.odoo.com/json/2/website/read");assert.equal(f.count(),0);
 });
 test("QA transport rejects a response attributed to production",async t=>{
  const f=await creatorTestCopyRuntimeFixture(t);f.runtimeControl.response=()=>{const response=Response.json([]);Object.defineProperty(response,"url",{value:"https://tngo-tv.odoo.com/json/2/sale.order/read"});return response;};
