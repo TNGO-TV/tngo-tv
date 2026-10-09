@@ -45,7 +45,7 @@ test("a resource-based offering books the resource, not a user", async () => {
   const odoo = fakeOdoo();
   const executor = api.createStandardBookingExecutor({ call: odoo.call, claim: (_k, task) => task() });
   await executor.execute({ ...reserve, mapping: { ...mapping, scheduleBasedOn: "resources", assignmentId: 8 } }, "s".repeat(64));
-  assert.equal(odoo.events[0].user_id, undefined);
+  assert.equal(odoo.events[0].user_id, false);
   assert.deepEqual(odoo.events[0].booking_line_ids[0][2], { appointment_resource_id: 8, capacity_reserved: 1, capacity_used: 1 });
 });
 

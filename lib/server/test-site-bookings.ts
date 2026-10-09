@@ -52,7 +52,8 @@ export function createStandardBookingExecutor(options: { call: ShopOdooCall; cla
       }
       const created = await call("calendar.event", "create", { vals_list: [{
         name: "TNGO instructor session (test)", appointment_type_id: m.appointmentTypeId, appointment_booker_id: m.customerPartnerId,
-        partner_ids: [[6, 0, [m.customerPartnerId]]], ...(m.scheduleBasedOn === "users" ? { user_id: m.assignmentId } : {}), start: odooTime(request.startsAt), stop: odooTime(request.endsAt),
+        partner_ids: [[6, 0, [m.customerPartnerId]]], // Resource bookings carry no staff user (Odoo would otherwise default the API user as organiser).
+        user_id: m.scheduleBasedOn === "users" ? m.assignmentId : false, start: odooTime(request.startsAt), stop: odooTime(request.endsAt),
         appointment_status: "booked", description: `<p>Booked in the TNGO app ${marker(request.operationKey)}</p>`,
         booking_line_ids: [[0, 0, { ...(m.scheduleBasedOn === "users" ? { appointment_user_id: m.assignmentId } : { appointment_resource_id: m.assignmentId }), capacity_reserved: request.capacity, capacity_used: request.capacity }]],
       }], context: quiet }) as unknown[];
