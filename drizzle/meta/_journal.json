@@ -491,6 +491,13 @@
       "when": 1791417600019,
       "tag": "0069_odoo_backoffice_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "6",
+      "when": 1791417600020,
+      "tag": "0070_sponsor_billing_orders",
+      "breakpoints": true
     }
   ]
 }

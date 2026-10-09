@@ -58,6 +58,13 @@ try {
     const rows = await call("product.pricelist.item", "search_read", { domain: [["pricelist_id", "=", row.id]], fields: ["id", "fixed_price", "applied_on", "compute_price", "product_tmpl_id", "product_id"] });
     return { id: row.id, currency: row.currency_id, items: rows };
   });
+  await step("sponsorship-product", async () => {
+    let t = await one("product.template", [["default_code", "=", "TNGO-SPONSORSHIP"], ["active", "in", [true, false]]], ["id"]);
+    if (!t) { const [tid] = await call("product.template", "create", { vals_list: [{ name: "TNGO sponsorship (test)", type: "service", default_code: "TNGO-SPONSORSHIP", sale_ok: true, purchase_ok: false, invoice_policy: "order", list_price: 0, company_id: 1 }] }); t = { id: tid }; }
+    // The owner sets each sponsorship price; no tax on the test copy so Odoo's total equals the Stripe charge.
+    await call("product.template", "write", { ids: [t.id], vals: { taxes_id: [[6, 0, []]] } });
+    return { template: t.id };
+  });
   await step("creator-plan-product", async () => {
     let t = await one("product.template", [["default_code", "=", "TNGO-CREATOR-USD100"], ["active", "in", [true, false]]], ["id", "active", "list_price"]);
     if (!t) {

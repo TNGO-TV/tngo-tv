@@ -19,11 +19,11 @@ type ObservationRow={id:string;sequence:number;source_sha256:string;source_updat
  observation_json:string;allocation_json:string};
 export const ADVERTISING_ACCOUNTING_TOPIC="tngo.odoo.advertising.accounting.inactive";
 const ownerSql="EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))";
-const sponsorSql=`EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id
+export const sponsorSql=`EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id
  JOIN channel_memberships m ON m.channel_id=c.id AND m.organization_id=c.organization_id
  WHERE c.id=? AND c.organization_id='org_tngo' AND c.verification_status='verified' AND c.publishing_status='active' AND w.status='active'
  AND m.account_user_id=? AND m.status='active' AND m.role='brand_admin')`;
-const reviewSql=`EXISTS(SELECT 1 FROM partner_messages p JOIN audit_events a ON a.entity_id=p.id AND a.organization_id=p.organization_id
+export const reviewSql=`EXISTS(SELECT 1 FROM partner_messages p JOIN audit_events a ON a.entity_id=p.id AND a.organization_id=p.organization_id
  JOIN outbox_events o ON o.aggregate_id=p.id AND o.organization_id=p.organization_id AND o.topic='homepage.partner_message.changed'
  WHERE p.id=? AND p.organization_id='org_tngo' AND p.version=? AND p.status IN ('active','scheduled') AND p.deleted_at IS NULL
  AND a.entity_type='partner_message' AND a.action IN ('partner_message.created','partner_message.updated','partner_message.activated','partner_message.scheduled')
@@ -32,7 +32,7 @@ const reviewSql=`EXISTS(SELECT 1 FROM partner_messages p JOIN audit_events a ON 
  AND json_extract(a.payload_json,'$.publicationReview.rightsConfirmed')=1 AND json_extract(a.payload_json,'$.publicationReview.disclosureConfirmed')=1
  AND json_extract(o.payload_json,'$.version')=p.version)`;
 function fail(code:string,status=409):never{throw new CommerceError(code,status);}
-async function owner(db:Database,user:WriteActor):Promise<string>{
+export async function owner(db:Database,user:WriteActor):Promise<string>{
  if("requestId" in user)return (await advertisingRequestAuthority(db,user.requestId)).request.requestedByEmail;
  if(typeof window!=="undefined"||!advertisingAccount(user?.accountUserId)||!ownerIdentityAllowed(user.email,user.accountUserId)
   ||!await db.prepare("SELECT 1 AS allowed WHERE "+ownerSql).bind(user.email).first())fail("ADVERTISING_OWNER_REQUIRED",403);
