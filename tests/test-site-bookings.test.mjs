@@ -41,6 +41,14 @@ test("a reservation creates one Odoo event with the booking line, and replays fi
   assert.equal((await executor.lookup(reserve, "s".repeat(64))).nativeEventId, 300);
 });
 
+test("a resource-based offering books the resource, not a user", async () => {
+  const odoo = fakeOdoo();
+  const executor = api.createStandardBookingExecutor({ call: odoo.call, claim: (_k, task) => task() });
+  await executor.execute({ ...reserve, mapping: { ...mapping, scheduleBasedOn: "resources", assignmentId: 8 } }, "s".repeat(64));
+  assert.equal(odoo.events[0].user_id, undefined);
+  assert.deepEqual(odoo.events[0].booking_line_ids[0][2], { appointment_resource_id: 8, capacity_reserved: 1, capacity_used: 1 });
+});
+
 test("a cancellation marks the customer's own event cancelled and never touches another", async () => {
   const odoo = fakeOdoo();
   const executor = api.createStandardBookingExecutor({ call: odoo.call, claim: (_k, task) => task() });

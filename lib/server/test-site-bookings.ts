@@ -44,7 +44,6 @@ export function createStandardBookingExecutor(options: { call: ShopOdooCall; cla
       const existing = await find(request);
       if (existing) return receipt(request, requestSha256, existing);
       const m = request.mapping;
-      if (m.scheduleBasedOn !== "users") fail("BOOKING_OFFERING_UNSUPPORTED");
       if (request.kind === "cancel") {
         const [event] = await call("calendar.event", "read", { ids: [request.nativeEventId!], fields: ["id", "appointment_booker_id", "appointment_type_id"], context: { ...quiet, active_test: false } }) as Row[];
         if (!event || idOf(event.appointment_booker_id) !== m.customerPartnerId || idOf(event.appointment_type_id) !== m.appointmentTypeId) fail("NATIVE_BOOKING_SCOPE_CHANGED");
@@ -53,9 +52,9 @@ export function createStandardBookingExecutor(options: { call: ShopOdooCall; cla
       }
       const created = await call("calendar.event", "create", { vals_list: [{
         name: "TNGO instructor session (test)", appointment_type_id: m.appointmentTypeId, appointment_booker_id: m.customerPartnerId,
-        partner_ids: [[6, 0, [m.customerPartnerId]]], user_id: m.assignmentId, start: odooTime(request.startsAt), stop: odooTime(request.endsAt),
+        partner_ids: [[6, 0, [m.customerPartnerId]]], ...(m.scheduleBasedOn === "users" ? { user_id: m.assignmentId } : {}), start: odooTime(request.startsAt), stop: odooTime(request.endsAt),
         appointment_status: "booked", description: `<p>Booked in the TNGO app ${marker(request.operationKey)}</p>`,
-        booking_line_ids: [[0, 0, { appointment_user_id: m.assignmentId, capacity_reserved: request.capacity, capacity_used: request.capacity }]],
+        booking_line_ids: [[0, 0, { ...(m.scheduleBasedOn === "users" ? { appointment_user_id: m.assignmentId } : { appointment_resource_id: m.assignmentId }), capacity_reserved: request.capacity, capacity_used: request.capacity }]],
       }], context: quiet }) as unknown[];
       return receipt(request, requestSha256, idOf(created[0]));
     });
@@ -63,7 +62,7 @@ export function createStandardBookingExecutor(options: { call: ShopOdooCall; cla
   return { supportedKinds: ["reserve", "cancel"], lookup, execute, recoverClaimed: execute };
 }
 
-/** One QA appointment type serves every verified instructor on the test site. */
+/** One QA appointment type and resource serve every verified instructor on the test site. */
 export function testSiteBookingComposition(settings: Record<string, string | undefined>, db: Database): BookingAppComposition | undefined {
   if (settings.TNGO_ENVIRONMENT !== "test") return undefined;
   const apiKey = settings.ODOO_TEST_COPY_API_KEY?.trim() ?? "";
@@ -78,7 +77,7 @@ export function testSiteBookingComposition(settings: Record<string, string | und
       if (!channel) return null;
       const customerPartnerId = await office.partnerFor(accountUserId, true);
       return { schemaVersion: 1, organizationId: "org_tngo", companyId: 1, websiteId: 1, appointmentTypeId: typeId, customerPartnerId: customerPartnerId!,
-        customerAccountUserId: accountUserId, instructorChannelId, scheduleBasedOn: "users", assignmentId: staffId, mappingRevision: 1 };
+        customerAccountUserId: accountUserId, instructorChannelId, scheduleBasedOn: "resources", assignmentId: staffId, mappingRevision: 1 };
     },
     async readiness() { return { reserve: true, cancel: true }; },
   };
