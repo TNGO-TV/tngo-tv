@@ -175,7 +175,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
    :db.prepare("SELECT json(CASE WHEN NOT EXISTS(SELECT 1 FROM merchandise_shipping WHERE order_id=?) THEN \'{}\' ELSE \'delivery conflict\' END)").bind(id);
   row=await transition(account,row,"checkout_pending",{},crypto.randomUUID(),[noPaymentGuard(id),deliveryGuard]);
   try{
-   const result=await gateway.checkout(account,quote,"tngo:merchandise:checkout:"+id,true);
+   const result=await gateway.checkout(account,quote,"tngo:merchandise:checkout:"+id,true,basket);
    if(!result)return getOrder(account,id);
    await transition(account,row,"payment_pending",{checkout:result});
   }catch(error){if(error instanceof CommerceError)throw error;throw new CommerceError("NATIVE_OUTCOME_UNKNOWN",503);}
@@ -192,7 +192,7 @@ export function createMerchandiseCommerce(options:{db:Database;gateway?:OdooMerc
   if(operation&&row.status==="quoted"&&!paymentGuards)throw new CommerceError("PAYMENT_CONFIRMATION_REQUIRED",409);
   if(paymentGuards&&(!operation||row.status!=="quoted"))throw new CommerceError("PAYMENT_ORDER_CHANGED",409);
   const delivery=await shipping.read(account,id);if(delivery&&delivery.state!=="applied")throw new CommerceError("DELIVERY_REVIEW_REQUIRED",409);
-  const quote=JSON.parse(row.native_json) as NativeMerchandiseQuote,evidence=await gateway.settlement(account,quote);
+  const quote=JSON.parse(row.native_json) as NativeMerchandiseQuote,evidence=await gateway.settlement(account,quote,row.checkout_json?JSON.parse(row.checkout_json) as NativeMerchandiseCheckout:null);
   const previous=row.settlement_json?JSON.parse(row.settlement_json) as NativeMerchandiseSettlement:null;
   if(previous&&(previous.paid&&!evidence.paid||evidence.refundedMinor<previous.refundedMinor))throw new CommerceError("NATIVE_EVIDENCE_REGRESSED",409);
   if(evidence.grossMinor!==quote.totalMinor||evidence.nativeOrderId!==quote.nativeOrderId||evidence.currency!=="USD")throw new CommerceError("NATIVE_EVIDENCE_CHANGED",409);

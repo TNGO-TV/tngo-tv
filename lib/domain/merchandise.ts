@@ -9,7 +9,9 @@ export type NativeMerchandiseQuote = {
  deliveryAddressFingerprint?:string;
  lines: Array<{productId:number;quantity:number;unitPriceMinor:number}>;
 };
-export type NativeMerchandiseCheckout = { transactionId:number; reference:string; url:string; expiresAt:string; providerId:number; mode:"test" };
+export type NativeMerchandiseCheckout = { transactionId:number; reference:string; url:string; expiresAt:string; providerId:number; mode:"test";
+ /** Set when Stripe Checkout runs in the app and Odoo is only the back office. */
+ stripeSessionId?:string };
 export type NativeMerchandiseSettlement = {
  nativeOrderId:number; revision:string; currency:"USD"; grossMinor:number; paid:boolean; disputed:boolean; refundedMinor:number;
  paymentTransactionId:number|null; invoiceIds:number[]; creditNoteIds:number[];

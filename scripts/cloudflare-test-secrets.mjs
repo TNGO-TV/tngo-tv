@@ -13,6 +13,10 @@ take("CLERK_PUBLISHABLE_KEY", env.TEST_CLERK_PUBLISHABLE_KEY, /^pk_test_[A-Za-z0
 take("CLERK_SECRET_KEY", env.TEST_CLERK_SECRET_KEY, /^sk_test_[A-Za-z0-9_]+$/, "Clerk secret key");
 take("STRIPE_TEST_SECRET_KEY", env.TEST_STRIPE_SECRET_KEY, /^(sk|rk)_test_[A-Za-z0-9_]+$/, "Stripe secret key");
 take("STRIPE_TEST_WEBHOOK_SECRET", env.TEST_STRIPE_WEBHOOK_SECRET, /^whsec_[A-Za-z0-9+/=_]+$/, "Stripe webhook secret");
+// Odoo TEST copy key: the app pins it to tngo-tv-qa-20261009.odoo.com and checks the database UUID.
+take("ODOO_TEST_COPY_API_KEY", env.TEST_ODOO_API_KEY, /^[A-Za-z0-9_-]{20,200}$/, "Odoo test copy key");
+// Per-deploy token for pushing the Odoo product catalogue into the test site.
+take("TNGO_ODOO_CATALOG_TOKEN", env.TEST_CATALOG_TOKEN, /^[a-f0-9]{64}$/, "Catalogue token");
 if (out.CLERK_PUBLISHABLE_KEY && out.CLERK_SECRET_KEY) out.TNGO_CLERK_ENABLED = "true";
 if (out.STRIPE_TEST_SECRET_KEY && out.STRIPE_TEST_WEBHOOK_SECRET) out.STRIPE_TEST_CHECKOUT_ENABLED = "true";
 process.stdout.write(JSON.stringify(out));

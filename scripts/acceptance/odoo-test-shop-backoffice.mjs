@@ -59,7 +59,8 @@ try {
     return { id: row.id, currency: row.currency_id, items: rows };
   });
   const carrier = await step("carrier", async () => {
-    const c = (await call("delivery.carrier", "read", { ids: [1], fields: ["name", "delivery_type", "fixed_price", "product_id", "is_published", "website_id", "company_id", "active"] }))[0];
+    let c = (await call("delivery.carrier", "read", { ids: [1], fields: ["name", "delivery_type", "fixed_price", "product_id", "is_published", "website_id", "company_id", "active"] }))[0];
+    if (c.delivery_type === "fixed" && c.fixed_price !== 5) { await call("delivery.carrier", "write", { ids: [1], vals: { fixed_price: 5 } }); c = { ...c, fixed_price: 5 }; }
     return { fixed: c.fixed_price, published: c.is_published, website: c.website_id, company: c.company_id };
   });
   const run = Date.now().toString(36);

@@ -10,6 +10,8 @@ export const TEST = Object.freeze({
   name: "tngo-tv-test",
   d1: { binding: "DB", database_name: "tngo-tv-test", database_id: "a0993dfe-58e8-4121-b29c-7c368e64c58c" },
   r2: { binding: "BUCKET", bucket_name: "tngo-tv-test" },
+  // Odoo test copy records the shop uses: USD price list, delivery method, bank journal.
+  shop: { TNGO_SHOP_ODOO_PRICELIST_ID: "7", TNGO_SHOP_ODOO_CARRIER_ID: "1", TNGO_SHOP_ODOO_JOURNAL_ID: "14" },
 });
 const PRODUCTION = Object.freeze({ name: "tngo-tv", d1: "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5", r2: "tngo-tv" });
 
@@ -23,7 +25,7 @@ export function toTestConfig(config) {
   if (!out.d1_databases.some(db => db.binding === "DB")) out.d1_databases.push({ ...TEST.d1 });
   out.r2_buckets = (out.r2_buckets ?? []).map(b => b.binding === "BUCKET" ? { ...b, ...TEST.r2 } : b);
   if (!out.r2_buckets.some(b => b.binding === "BUCKET")) out.r2_buckets.push({ ...TEST.r2 });
-  out.vars = { ...(out.vars ?? {}), TNGO_ENVIRONMENT: "test" };
+  out.vars = { ...(out.vars ?? {}), TNGO_ENVIRONMENT: "test", ...TEST.shop };
   assertIsolated(out);
   return out;
 }

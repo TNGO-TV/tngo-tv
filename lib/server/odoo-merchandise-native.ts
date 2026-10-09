@@ -179,7 +179,7 @@ function merchandiseGateway(transport:OdooMerchandiseTransport,privateFixture?:P
   await requireTestProvider(transport.testProviderId);
   await requireMerchandiseTestStripe({read:transport.stripeRead,stripeAccountId:transport.stripeAccountId,stripeCustomerId:mapped.stripeCustomerId});
  }
- async function checkout(account:string,quote:NativeMerchandiseQuote,reference:string,allowCreate:boolean):Promise<NativeMerchandiseCheckout|null>{
+ async function checkout(account:string,quote:NativeMerchandiseQuote,reference:string,allowCreate:boolean,_basket?:MerchandiseLine[]):Promise<NativeMerchandiseCheckout|null>{
   const mapped=await customer(account);
   if(mapped.partnerId!==quote.partnerId||mapped.shippingPartnerId!==quote.shippingPartnerId)fail("NATIVE_CUSTOMER_CHANGED");
   const found=await search("payment.transaction",[["company_id","=",1],["partner_id","=",mapped.partnerId],["sale_order_ids","in",[quote.nativeOrderId]],["reference","=",reference]],["id"]);
@@ -206,7 +206,7 @@ function merchandiseGateway(transport:OdooMerchandiseTransport,privateFixture?:P
   if(url.protocol!=="https:"||url.username||url.password||!transport.checkoutOrigins.includes(url.origin)||!Number.isFinite(expires)||expires<=Date.now()||new Date(expires).toISOString()!==result.expiresAt)fail("NATIVE_CHECKOUT_URL_INVALID");
   return {transactionId:result.transactionId,reference,url:url.toString(),expiresAt:result.expiresAt,providerId,mode:"test"};
  }
- async function settlement(account:string,quote:NativeMerchandiseQuote):Promise<NativeMerchandiseSettlement>{
+ async function settlement(account:string,quote:NativeMerchandiseQuote,_checkout?:NativeMerchandiseCheckout|null):Promise<NativeMerchandiseSettlement>{
   const observed:Array<{model:string;selection:number[]|unknown[];fields:string[];search:boolean;rows:Row[]}>=[];
   const snapshot=(values:Row[])=>JSON.stringify(values.toSorted((a,b)=>id(a.id)-id(b.id)));
   async function observedRead(model:string,selection:number[],fields:string[]){

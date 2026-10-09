@@ -51,8 +51,11 @@ jobs:
           TEST_CLERK_SECRET_KEY: ${{ secrets.TEST_CLERK_SECRET_KEY }}
           TEST_STRIPE_SECRET_KEY: ${{ secrets.TEST_STRIPE_SECRET_KEY }}
           TEST_STRIPE_WEBHOOK_SECRET: ${{ secrets.TEST_STRIPE_WEBHOOK_SECRET }}
+          TEST_ODOO_API_KEY: ${{ secrets.TEST_ODOO_API_KEY }}
         run: |
           set -o pipefail
+          # Fresh catalogue-push token for this deploy (test Worker only, never stored elsewhere).
+          TEST_CATALOG_TOKEN=$(openssl rand -hex 32); export TEST_CATALOG_TOKEN
           enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
           step() { echo "== $1" | tee -a deploy.log; }
           run() { "$@" 2>&1 | tee -a deploy.log; }
@@ -77,7 +80,9 @@ jobs:
           for i in $(seq 1 12); do code=$(curl -s -o /dev/null -w '%{http_code}' "$url/" || true); [ "$code" != 000 ] && [ "$code" -lt 500 ] && break; sleep 5; done
           echo "Home page HTTP $code at $url" | tee -a deploy.log
           [ "$code" != 000 ] && [ "$code" -lt 500 ] || fail "health check HTTP $code"
-          printf 'URL %s\nHTTP %s\nCommit %s\n' "$url" "$code" "$GITHUB_SHA" | enc > sum.txt
+          step catalogue
+          if [ -n "$TEST_ODOO_API_KEY" ]; then run node scripts/acceptance/odoo-test-catalog-push.mjs || fail catalogue; fi
+          { printf 'URL %s\nHTTP %s\nCommit %s\n' "$url" "$code" "$GITHUB_SHA"; grep '^CATALOG_PUSH ' deploy.log | tail -n 1 | cut -c1-600; } | enc > sum.txt
           echo "::notice title=Cloudflare test deploy::$(cat sum.txt)"
 
   # End-to-end acceptance on the test site. Runs after a deploy whose commit

@@ -30,6 +30,11 @@ declare global {
       STRIPE_TEST_CHECKOUT_ENABLED?: string;
       /** "test" only on the isolated tngo-tv-test Worker. */
       TNGO_ENVIRONMENT?: string;
+      /** Isolated test site only: API key for the pinned Odoo test copy (shop back office). */
+      ODOO_TEST_COPY_API_KEY?: string;
+      TNGO_SHOP_ODOO_PRICELIST_ID?: string;
+      TNGO_SHOP_ODOO_CARRIER_ID?: string;
+      TNGO_SHOP_ODOO_JOURNAL_ID?: string;
     }
   }
 }
