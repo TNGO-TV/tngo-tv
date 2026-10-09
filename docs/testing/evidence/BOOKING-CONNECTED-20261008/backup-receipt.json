@@ -1,0 +1,120 @@
+{
+  "createdAt": "2026-10-09T06:15:34.787190+00:00",
+  "sourceCommit": "490c4b1a8dc47e43af0df7b054751e4e208dd5c7",
+  "backupDirectory": "/home/ammosync/.tngo-odoo/backups/next15-templates-connected-booking-20261009T061530Z",
+  "archiveScope": "Committed source plus entire connected evidence directory; this receipt was generated after the archives and is stored alongside them. Credentials, node_modules, generated test cache and dirty build cache are excluded.",
+  "archives": {
+    "source.bundle": {
+      "sha256": "1ec241388eaa7db35dee73e767d7ea52729664d1d077a7e19564bf350fc9c417",
+      "bytes": 145070191
+    },
+    "source.tar.gz": {
+      "sha256": "b7bfc75058d30a8599a764812c818c823230cf866b0d332c4b708b655a46ee34",
+      "bytes": 64468212
+    },
+    "evidence.tar.gz": {
+      "sha256": "2beb7e895a19430d8a3fe6d39f84985be668c15dd2682fc61df436d68c890d93",
+      "bytes": 796569
+    },
+    "evidence-manifest.json": {
+      "sha256": "b61bea93a18ca128e3478efd7d6613292193d700b231f33d042bc60ed5d15545",
+      "bytes": 10043
+    }
+  },
+  "verification": {
+    "bundleVerified": true,
+    "restoredCommit": "490c4b1a8dc47e43af0df7b054751e4e208dd5c7",
+    "cleanRestoredCheckout": true,
+    "sourceFilesCompared": 2238,
+    "evidenceFilesCompared": 104,
+    "evidenceByteIdentical": true,
+    "credentialAbsentFromEvidence": true
+  },
+  "databases": [
+    {
+      "file": "connected-final.sqlite",
+      "sha256": "920d461a449b69dea761a9082459b0b2d51acff822275326cf5ca395707f5805",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_28dd2bb9d2317824985bbee2ace4343e12c36c94e98f4e148e26b1719dea8059",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "connected-lossless.sqlite",
+      "sha256": "e8e35b2e3935a7d83658966acb9995de3b9bd0c95b290386bdf267cc7a93d31d",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_f2c868b20ea591884c85f7c5fee9a61e271381f33d810570797571a762763b32",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "connected-organizer.sqlite",
+      "sha256": "b310f225124f1f934e24b842a76232e28cd5fc822bc742e2e8f06f3988aa587b",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_6d25eff4f41e863714eea34b29b4fea6133924bc28af5bde36d812cf42de2a99",
+          "reserve",
+          "confirmed",
+          5
+        ],
+        [
+          "booking_op_ce4c5ad8c2b5003d001271f0a57b3695c1d435083b207bffd32c910d8622e575",
+          "cancel",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "connected-shape.sqlite",
+      "sha256": "539c2e4d20a58187c020b2aff135aa11e1b4b599ce238cc5bd1d7355cdb467c3",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_181c194e2ce0dcdcc79615b6b6afd9c8b94938ad0079f1994dd1a5e8a6772fcc",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "connected-utc.sqlite",
+      "sha256": "a60591d72f01b96a54fdc22c14b1c616ee44f288f41caf3d4e0ca5bc6131c648",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_bd8f346cf058a040f12afe1ae9baa01a1af3b484d65145b45fa4fe0c28b1eb08",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "connected.sqlite",
+      "sha256": "4eadd05354077d6474514cbca0085df7db7bc3a810b8ef4141d2a37ab7055b4b",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_e8f509befd95bc06909523fdf3efcb74c8d967a62b904b1664bb9fd5b1ffefd6",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    }
+  ],
+  "acceptance": "Incomplete: cancellation outcome unknown; fixture restoration and Los Angeles compatibility pending. No further native calls after access hold."
+}
