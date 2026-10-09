@@ -1,0 +1,47 @@
+{
+  "recordedAt": "2026-10-09T00:26:38.617796+00:00",
+  "sourceRevision": "69155a5365bb5d9f64cb2632f57ce94d4a9a4733",
+  "replacementUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "fixedNativeOrigin": "https://tngo-tv-qa-20261008.odoo.com",
+  "tests": {
+    "pass": 6,
+    "fail": 0,
+    "skip": 0,
+    "scope": "New application caller with synthetic provider/native responses and isolated SQLite; fresh invoice paired receipt+replay, PDF/history, recurring paired receipt+replay, account/UUID rejection"
+  },
+  "exactFileLint": "pass",
+  "nonincrementalTypecheck": "pass",
+  "typecheckNote": "TypeScript source unchanged after passing check; final test-only assertion strengthened and focused suite/lint rerun",
+  "productionTransportsUnchanged": true,
+  "nativeCalls": 0,
+  "liveExecution": false,
+  "credentialOrAccessCreated": false,
+  "fullSuiteRerun": false,
+  "files": {
+    "lib/server/creator-test-copy-application.ts": "6586ced2e5a12ccffcf67ac6f8244ff8d7dd3076ecb6c2816a7b1d7e9f4c0133",
+    "lib/server/creator-test-copy-invoice-transport.ts": "efa132f6dbd1304fc520cddac185b28d53b180ee7a0b19c4227350e51a5a8231",
+    "lib/server/creator-test-copy-document-transport.ts": "bc0bdaf4256eadd99e08db98ea29d74982485f09024ed2311b05ca12416db810",
+    "tests/creator-test-copy-application.test.mjs": "1bc880e6299e23a83d76526e5508a75728406d54dd7dc899ad7f26148cafbd18"
+  },
+  "logs": {
+    "task10-app-focused": "fdd880c0823e568948a096aa00abb3ce5ff52d9ad72b0c79d56f1bccbd29bf9f",
+    "task10-app-lint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task10-app-types": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "remainingExecutionBindings": [
+    "Existing authenticated secure credential/executor",
+    "Trusted assertEnvironment(rawDb) deriving native and durable app DB UUID plus current access/expiry",
+    "Fresh source-bound invoice/recurring mappings and actual replacement record IDs"
+  ],
+  "applicationApi": {
+    "factory": "createCreatorTestCopyApplication",
+    "options": "db, origin, getApiKey, invoiceMappings, assertEnvironment, optional fetch/timeoutMs",
+    "methods": [
+      "observeSubscription(subscriptionId,revision)",
+      "observeInvoice(invoiceId)",
+      "downloadInvoice(invoiceId)",
+      "invoiceHistory()"
+    ],
+    "authority": "Per-request current Clerk account; observe/download ownership checked; external native actions not enabled"
+  }
+}
