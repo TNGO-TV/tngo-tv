@@ -1,0 +1,96 @@
+{
+  "origin": "https://tngo-tv-qa-20261009.odoo.com",
+  "uuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "ids": {
+    "customer": 64,
+    "plan": 3,
+    "pricelist": 5,
+    "productTemplate": 2886,
+    "product": 2886,
+    "currency": 1,
+    "order": 26,
+    "saleLine": 26,
+    "invoices": [
+      10,
+      14
+    ],
+    "invoiceWizard0": 7,
+    "invoiceWizard1": 8,
+    "closeReason": 11,
+    "closeWizard": 1
+  },
+  "reference": "TNGO-QA-T10-20261009-NATIVE-ONLY",
+  "finalOrder": [
+    {
+      "id": 26,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "website_id": false,
+      "partner_id": [
+        64,
+        "TNGO QA Task10 20261009 Native Customer"
+      ],
+      "currency_id": [
+        1,
+        "USD"
+      ],
+      "state": "sale",
+      "subscription_state": "3_progress",
+      "start_date": "2026-10-09",
+      "end_date": "2026-12-08",
+      "next_invoice_date": "2026-12-09",
+      "invoice_ids": [
+        10,
+        14
+      ],
+      "payment_token_id": false
+    }
+  ],
+  "finalInvoices": [
+    {
+      "id": 10,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "partner_id": [
+        64,
+        "TNGO QA Task10 20261009 Native Customer"
+      ],
+      "state": "posted",
+      "payment_state": "not_paid",
+      "amount_total": 100,
+      "amount_residual": 100,
+      "amount_tax": 0,
+      "invoice_line_ids": [
+        27
+      ],
+      "invoice_pdf_report_id": false
+    },
+    {
+      "id": 14,
+      "company_id": [
+        1,
+        "TNGo Media"
+      ],
+      "partner_id": [
+        64,
+        "TNGO QA Task10 20261009 Native Customer"
+      ],
+      "state": "posted",
+      "payment_state": "not_paid",
+      "amount_total": 100,
+      "amount_residual": 100,
+      "amount_tax": 0,
+      "invoice_line_ids": [
+        35
+      ],
+      "invoice_pdf_report_id": false
+    }
+  ],
+  "finalOutgoingMail": 0,
+  "finalUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "nativeWindowFinishedAt": "2026-10-09T07:40:31.055Z"
+}
