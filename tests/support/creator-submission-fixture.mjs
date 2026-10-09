@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { insert, load } from '../helpers/studios-fixture.mjs';
+import { payCreatorChannel } from './creator-paid-subscription-fixture.mjs';
 
 const vtt = 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nPrivate fixture captions.';
-async function fixture(t, { channelType = 'manufacturer' } = {}) {
+async function fixture(t, { channelType = 'manufacturer', paid = true } = {}) {
   const raw = new DatabaseSync(':memory:'); t.after(() => raw.close()); raw.exec('PRAGMA foreign_keys=ON');
   for (const file of (await readdir(new URL('../../drizzle/', import.meta.url))).filter(name => /^\d.*\.sql$/.test(name)).sort()) {
     raw.exec(await readFile(new URL(`../../drizzle/${file}`, import.meta.url), 'utf8'));
@@ -18,6 +19,7 @@ async function fixture(t, { channelType = 'manufacturer' } = {}) {
   if (channelType === 'creator') {
     insert(raw, 'channels', { ...channel,organization_id:'org_tngo',name:'Member Creator Channel',channel_type:'creator',verification_status:'pending',publishing_status:'draft' });
     insert(raw, 'channel_studio_workspaces', { channel_id:channel.id,organization_id:'org_tngo',status:'active',terms_version:'fixture_terms',created_by:'owner@fixture.test',updated_by:'owner@fixture.test' });
+    if (paid) payCreatorChannel(raw, channel.id);
   }
   for (const role of ['brand_viewer','brand_editor','brand_admin']) {
     insert(raw, 'channel_invitations', { id:`invite_${role}`,organization_id:'org_tngo',channel_id:channel.id,invited_email:`${role}@fixture.test`,role,token_sha256:role.padEnd(64,'a'),status:'accepted',accepted_by:`${role}@fixture.test`,accepted_at:'2026-10-07T00:00:00Z' });
@@ -36,6 +38,7 @@ async function fixture(t, { channelType = 'manufacturer' } = {}) {
   const deps={getD1:()=>db,getCustomerContext:()=>null,ownerIdentityAllowed:actor=>actor==='owner@fixture.test'};
   Object.assign(deps,await load('lib/server/crypto.ts',deps),await load('lib/server/request.ts',deps));
   Object.assign(deps,await load('lib/server/brand-studio.ts',deps));
+  Object.assign(deps,await load('lib/server/creator-entitlement.ts',deps));
   Object.assign(deps,await load('lib/server/creator-submissions.ts',deps));
   const collection=await load('app/api/brand-studio/channels/[slug]/submissions/route.ts',deps);
   const detail=await load('app/api/brand-studio/channels/[slug]/submissions/[submissionId]/route.ts',deps);

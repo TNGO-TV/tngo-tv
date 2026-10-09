@@ -1,4 +1,5 @@
 import { getD1 } from "../../db";
+import { creatorPaidEntitlementBinds, creatorPaidEntitlementSql, getCreatorEntitlement } from "./creator-entitlement";
 import { BrandStudioInputError, channelAuditStatement, type BrandStudioChannel, type BrandStudioPrincipal } from "./brand-studio";
 import { sha256Hex } from "./crypto";
 import { actorUserId } from "./request";
@@ -188,6 +189,9 @@ function mutationAuthority(scope: Scope, request: Request) {
       AND membership.role IN ('brand_editor','brand_admin'))`,
     binds: [scope.channel.id, scope.channel.id, scope.principal.actor, actorUserId(request), scope.channel.role] };
 }
+async function creatorChannelRequiresPayment(db: D1Database, channelId: string) {
+  return Boolean(await db.prepare("SELECT 1 AS creator FROM channels WHERE id=? AND organization_id='org_tngo' AND channel_type='creator'").bind(channelId).first());
+}
 function guardSql() { return `EXISTS (SELECT 1 FROM creator_submissions WHERE id=? AND organization_id='org_tngo' AND channel_id=? AND mutation_id=?)`; }
 function revisionStatement(db: D1Database, id: string, revision: number, data: Content, hash: string, actor: string, now: string, channelId: string, mutationId: string) {
   return db.prepare(`INSERT INTO creator_submission_revisions
@@ -249,12 +253,20 @@ export async function mutateCreatorSubmission(scope: Scope, request: Request, id
     if (mustBeReady && !item(row).readiness.readyToSubmit) throw new BrandStudioInputError("SUBMISSION_NOT_READY", "Resolve playback, rights and caption readiness before continuing.", 409);
     if (action === "approve" && !item(row).readiness.submittedMediaMatches) throw new BrandStudioInputError("SUBMISSION_MEDIA_CHANGED", "Media or rights changed after submission. Request a new revision.", 409);
     if (action === "approve" && row.releaseConsentReady !== 1) throw new BrandStudioInputError("SUBMISSION_RELEASE_CONSENT_REQUIRED", "Record explicit public release consent on the upload before marking it ready for Studio release.", 409);
+    // Creator channels are a paid service: submitting for review needs a paid current period.
+    const paidGuard = action === "submit"
+      ? ` AND (NOT EXISTS (SELECT 1 FROM channels paid_channel WHERE paid_channel.id=creator_submissions.channel_id AND paid_channel.organization_id='org_tngo' AND paid_channel.channel_type='creator') OR ${creatorPaidEntitlementSql})`
+      : "";
+    const paidBinds = action === "submit" ? [...creatorPaidEntitlementBinds(scope.channel.id)] : [];
+    if (action === "submit" && await creatorChannelRequiresPayment(db, scope.channel.id) && !(await getCreatorEntitlement(db, scope.channel.id)).active) {
+      throw new BrandStudioInputError("CREATOR_SUBSCRIPTION_REQUIRED", "An active, paid USD 100 monthly Creator subscription is required before submitting films for review. Open Account → Billing to start or renew it.", 402);
+    }
     const status = action === "submit" ? "submitted" : action === "approve" ? "approved" : "changes_requested";
     const currentMedia = `EXISTS (SELECT 1 ${mediaJoins} WHERE media.id=creator_submissions.media_id AND media.organization_id=creator_submissions.organization_id AND media.channel_id=creator_submissions.channel_id AND ${rightsSql} AND ${playbackSql} ${action === "approve" ? "AND upload.public_release_confirmed=1" : ""} AND ${fingerprintSql}=?)`;
     statements.push(db.prepare(`UPDATE creator_submissions SET status=?,version=version+1,updated_by=?,updated_at=?,mutation_id=?,
       ${action === "submit" ? "submitted_revision=draft_revision,submitted_at=?,submitted_media_fingerprint=?,reviewed_at=NULL,review_note=''" : "reviewed_at=?,review_note=?"}
-      WHERE id=? AND organization_id='org_tngo' AND channel_id=? AND version=? AND status=? AND ${authority.clause} ${mustBeReady ? `AND ${currentMedia}` : ""}`)
-      .bind(status, scope.principal.actor, now, mutationId, ...(action === "submit" ? [now, row.mediaFingerprint] : [now, reviewNote]), id, scope.channel.id, row.version, row.status, ...authority.binds, ...(mustBeReady ? [row.mediaFingerprint] : [])));
+      WHERE id=? AND organization_id='org_tngo' AND channel_id=? AND version=? AND status=? AND ${authority.clause} ${mustBeReady ? `AND ${currentMedia}` : ""}${paidGuard}`)
+      .bind(status, scope.principal.actor, now, mutationId, ...(action === "submit" ? [now, row.mediaFingerprint] : [now, reviewNote]), id, scope.channel.id, row.version, row.status, ...authority.binds, ...(mustBeReady ? [row.mediaFingerprint] : []), ...paidBinds));
     statements.push(db.prepare(`INSERT INTO creator_submission_events (id,submission_id,revision,action,actor_email,review_note,media_fingerprint,created_at)
       SELECT ?,?,?,?,?,?,?,? WHERE ${guardSql()}`).bind(`submission_event_${crypto.randomUUID()}`, id, row.draftRevision, status, scope.principal.actor, action === "submit" ? "" : reviewNote, action === "submit" ? row.mediaFingerprint : row.submittedMediaFingerprint, now, id, scope.channel.id, mutationId));
   }

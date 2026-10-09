@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { insert } from './helpers/studios-fixture.mjs';
+import { payCreatorChannel } from './support/creator-paid-subscription-fixture.mjs';
 import { createCombinedBetaJourney, responseBody as body } from './support/combined-beta-journey-fixture.mjs';
 
 const studio = 'app/api/academy-studio/courses/';
@@ -174,6 +175,8 @@ test('one migrated database and actual account context connect authoring, learni
       { action, version: item.version, ...fields }, { slug: 'journey-creator', submissionId: item.id }), status);
     item = (await patch('creator', 'save', { title: 'First exact creator cut', captionStatus: 'provided',
       captionText: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nSynthetic captions.' })).item;
+    await patch('creator', 'submit', {}, 402);
+    payCreatorChannel(f.raw, 'journey_creator');
     item = (await patch('creator', 'submit')).item;
     await patch('creator', 'approve', { reviewNote: 'A creator cannot self approve.' }, 403);
     item = (await patch('owner', 'approve', { reviewNote: 'Private exact revision review; separate release required.' })).item;

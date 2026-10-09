@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-type Publication={version:number;status:string;seriesTitle:string;videoFormat:string;submissionVersion:number;releaseVersion:number;submissionRevision:number|null;title:string;synopsis:string;ready:boolean;retainedOriginalReady:boolean;profilePublished:boolean;watchPath:string};
+type Publication={version:number;status:string;seriesTitle:string;videoFormat:string;submissionVersion:number;releaseVersion:number;submissionRevision:number|null;title:string;synopsis:string;ready:boolean;retainedOriginalReady:boolean;subscriptionActive?:boolean;profilePublished:boolean;watchPath:string};
 async function request(path:string,body?:unknown,signal?:AbortSignal) {
  const response=await fetch(path,{method:body?"POST":"GET",cache:"no-store",signal,headers:{"accept":"application/json",...(body?{"content-type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const data=await response.json() as {publication?:Publication;message?:string;error?:string|{message?:string}};
@@ -38,6 +38,7 @@ export function CreatorReleasePanel({submissionId,blocked=false}:{submissionId:s
    {!state.profilePublished&&<p>Publish the reviewed Creator profile before releasing films.</p>}
    {!state.ready&&<p>A current approved submission, media, captions and release rights are required.</p>}
    {!state.retainedOriginalReady&&<p>Retain and verify this exact original before publishing. Open the channel upload workspace to archive the original video.</p>}
+   {state.subscriptionActive===false&&<p>This Creator's USD 100 monthly subscription is not paid for the current period. Release becomes available once it is active again.</p>}
    {blocked&&<p>Save or discard your submission edits before changing its release.</p>}
    <fieldset disabled={busy||blocked}>
     <label htmlFor="creator-release-series">Series (optional)</label><input id="creator-release-series" maxLength={100} value={series} onChange={event=>{setSeries(event.target.value);setReviewed(false);}}/>

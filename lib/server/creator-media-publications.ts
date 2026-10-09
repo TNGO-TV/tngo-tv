@@ -1,6 +1,7 @@
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement } from "./brand-studio";
 import { creatorPublicationMedia, getCreatorReleaseCandidate } from "./creator-submissions";
+import { creatorPaidEntitlementBinds, creatorPaidEntitlementSql, getCreatorEntitlement } from "./creator-entitlement";
 import { getCreatorPublicProfile, getPublishedCreatorProfile } from "./creator-public-profiles";
 import { shortFormEligibleSql } from "./short-form-video";
 import { creatorRetainedOriginalSql, creatorPublicationFingerprintSql, getCreatorPublicationCustody } from "./creator-media-custody";
@@ -18,16 +19,17 @@ async function context(submissionId: string) {
 }
 export async function getCreatorPublication(submissionId: string) {
  const scope=await context(submissionId);
- const [candidate,publication,identity,custody]=await Promise.all([
+ const [candidate,publication,identity,custody,entitlement]=await Promise.all([
   getCreatorReleaseCandidate(scope.channelId,submissionId),
   getD1().prepare("SELECT version,status,series_title AS seriesTitle,video_format AS videoFormat FROM creator_media_publications WHERE media_id=? AND organization_id='org_tngo'").bind(scope.mediaId).first<Publication>(),
   getPublishedCreatorProfile(scope.slug),
   getCreatorPublicationCustody(scope.channelId,scope.mediaId),
+  getCreatorEntitlement(getD1(),scope.channelId),
  ]);
  return { version:publication?.version??0,status:publication?.status??"draft",seriesTitle:publication?.seriesTitle??"",videoFormat:publication?.videoFormat??"film",
   submissionVersion:candidate.row.version,releaseVersion:scope.releaseVersion,submissionRevision:candidate.row.submittedRevision,
   title:candidate.row.submittedTitle??candidate.row.title,synopsis:candidate.row.submittedSynopsis??candidate.row.synopsis,
-  ready:Boolean(identity && candidate.ready && custody),retainedOriginalReady:Boolean(custody),profilePublished:Boolean(identity),watchPath:`/watch/films/${encodeURIComponent(scope.mediaId)}` };
+  ready:Boolean(identity && candidate.ready && custody && entitlement.active),retainedOriginalReady:Boolean(custody),subscriptionActive:entitlement.active,profilePublished:Boolean(identity),watchPath:`/watch/films/${encodeURIComponent(scope.mediaId)}` };
 }
 export async function reviewCreatorPublication(submissionId: string,actor: string,request: Request,input: Input) {
  if (!input || typeof input!=="object" || Array.isArray(input)) error("CREATOR_RELEASE_INVALID","Send the exact release details.",400);
@@ -49,6 +51,7 @@ export async function reviewCreatorPublication(submissionId: string,actor: strin
  if(publishing && (!identity || !candidate.ready)) error("CREATOR_RELEASE_NOT_READY","Publish the reviewed Creator profile and approve the exact ready submission before release.");
  const custodyFingerprint=publishing?await getCreatorPublicationCustody(scope.channelId,scope.mediaId):null;
  if(publishing && !custodyFingerprint) error("CREATOR_ORIGINAL_REQUIRED","Retain and verify this exact original before publishing.");
+ if(publishing && !(await getCreatorEntitlement(db,scope.channelId)).active) error("CREATOR_SUBSCRIPTION_REQUIRED","This Creator's USD 100 monthly subscription must be active and paid for the current period before release.",402);
  const media=creatorPublicationMedia;
  const guard=`EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))
  AND EXISTS(SELECT 1 FROM creator_submissions s WHERE s.id=? AND s.organization_id='org_tngo' AND s.channel_id=? AND s.version=?)
@@ -62,8 +65,10 @@ export async function reviewCreatorPublication(submissionId: string,actor: strin
     AND w.status='active' AND p.status='published' AND p.version=?)
    AND EXISTS(SELECT 1 FROM creator_submissions s WHERE s.id=? AND s.status='approved' AND s.submitted_revision=? AND s.submitted_media_fingerprint=?)
    AND EXISTS(SELECT 1 ${media.joins} WHERE media.id=? AND media.channel_id=? AND media.organization_id='org_tngo'
-    AND ${media.rightsSql} AND ${media.playbackSql} AND upload.public_release_confirmed=1 AND ${media.fingerprintSql}=? AND ${creatorRetainedOriginalSql} AND ${creatorPublicationFingerprintSql}=? ${format==="short_form"?"AND "+shortFormEligibleSql("asset"):""})`;
+    AND ${media.rightsSql} AND ${media.playbackSql} AND upload.public_release_confirmed=1 AND ${media.fingerprintSql}=? AND ${creatorRetainedOriginalSql} AND ${creatorPublicationFingerprintSql}=? ${format==="short_form"?"AND "+shortFormEligibleSql("asset"):""})
+   AND ${creatorPaidEntitlementSql}`;
   guardBinds.push(scope.channelId,scope.channelVersion,profile!.version,submissionId,candidate.row.submittedRevision!,candidate.row.submittedMediaFingerprint!,scope.mediaId,scope.channelId,candidate.row.submittedMediaFingerprint!,custodyFingerprint!);
+  guardBinds.push(...creatorPaidEntitlementBinds(scope.channelId));
  }
  const now=new Date().toISOString(),token=crypto.randomUUID();
  let write:D1PreparedStatement;
