@@ -1,3 +1,5 @@
+import {createCreatorTestCopyNativeBilling} from "./creator-test-copy-native-billing";
+import {createCreatorTestCopySubscriptionTransport} from "./creator-test-copy-subscription-transport";
 import {CommerceError} from "../domain/commerce-policy";
 import {getCreatorSubscriptionBilling} from "./creator-subscriptions";
 import {getCustomerContext} from "./customer-context";
@@ -55,6 +57,7 @@ export async function createCreatorTestCopyApplication(options:CreatorTestCopyAp
  };
  const transportOptions={getApiKey:credential,fetch:fetchNative,...(timeoutMs===undefined?{}:{timeoutMs})};
  const recurring=createCreatorTestCopyRuntime({db,...transportOptions});
+ const nativeBilling=createCreatorTestCopyNativeBilling({db,subscriptionRead:createCreatorTestCopySubscriptionTransport(transportOptions).read,invoiceRead:createCreatorTestCopyInvoiceTransport(transportOptions)});
  const mappings={get:async(invoiceId:string)=>{await environment();const mapping=await mappingGet(invoiceId);await environment();return mapping;}};
  const ownership={get:async(id:string)=>{await environment();const current=await ownershipRepository.current(id);await environment();
   if(!current)return null;const prior=ownershipSnapshots.get(id);if(prior&&prior!==current.snapshot)fail("CREATOR_MAPPING_CHANGED");
@@ -67,10 +70,11 @@ export async function createCreatorTestCopyApplication(options:CreatorTestCopyAp
   if(!source||source.accountUserId!==identity!.accountUserId)fail("CREATOR_INVOICE_NOT_FOUND",404);return source;
  }
  return Object.freeze({origin,
+  async observeNativeBilling(){await environment();const result=await nativeBilling.observe(identity!.accountUserId);await environment();return result;},
   async subscriptionBilling(){await environment();const result=await getCreatorSubscriptionBilling(db,identity!);await environment();return result;},
   async observeSubscription(subscriptionId:string,revision:number){await environment();const result=await recurring.observeAccount(subscriptionId,revision);await environment();return result;},
   async observeInvoice(invoiceId:string){await owned(invoiceId);await environment();const result=await observeNativeCreatorInvoice(db,invoices,invoiceId);await owned(invoiceId);await environment();return result;},
-  async downloadInvoice(invoiceId:string){await owned(invoiceId);await environment();const result=await documents.download(identity!.accountUserId,invoiceId);await environment();return result;},
-  async invoiceHistory(){await environment();const result=await getCustomerNativeInvoiceHistory(db,identity!.accountUserId);await environment();return result;},
+  async downloadInvoice(invoiceId:string){if(invoiceId.startsWith("native_copy_invoice_")){await environment();return nativeBilling.document(identity!.accountUserId,invoiceId);}await owned(invoiceId);await environment();const result=await documents.download(identity!.accountUserId,invoiceId);await environment();return result;},
+  async invoiceHistory(){await environment();const result=await nativeBilling.history(identity!.accountUserId)??await getCustomerNativeInvoiceHistory(db,identity!.accountUserId);await environment();return result;},
  });
 }

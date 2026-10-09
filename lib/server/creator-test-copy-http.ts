@@ -31,7 +31,7 @@ export function createCreatorTestCopyHttp(options:CreatorTestCopyApplicationOpti
    if(request.method==="POST")return invoices.POST(request);
    return Response.json({code:"METHOD_NOT_ALLOWED"},{status:405,headers:{...headers,allow:"GET, POST"}});
   }
-  const document=/^\/api\/account\/invoices\/(in_[A-Za-z0-9_]{1,180})\/document$/.exec(target.pathname);
+  const document=/^\/api\/account\/invoices\/((?:in_[A-Za-z0-9_]{1,180}|native_copy_invoice_[a-f0-9]{64}))\/document$/.exec(target.pathname);
   if(document){
    if(request.method!=="POST")return Response.json({code:"METHOD_NOT_ALLOWED"},{status:405,headers:{...headers,allow:"POST"}});
    return createCreatorInvoiceDocumentHttp({db,download:async(_account,invoiceId)=>(await compose(getDatabase(),target.origin)).downloadInvoice(invoiceId)})(request,document[1]);

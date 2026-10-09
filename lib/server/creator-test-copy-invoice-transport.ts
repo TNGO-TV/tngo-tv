@@ -10,7 +10,7 @@ const FIELDS:Record<string,readonly string[]>={
  "product.product":["id","company_id","product_tmpl_id"],
  "res.currency":["id","name","rounding","decimal_places"],
  "account.move":["id","company_id","website_id","partner_id","currency_id","move_type","state","payment_state","name","ref",
-  "invoice_line_ids","amount_total","amount_residual","amount_tax","write_date","reversed_entry_id"],
+  "invoice_line_ids","amount_total","amount_residual","amount_tax","write_date","reversed_entry_id","invoice_pdf_report_id","invoice_date"],
  "account.move.line":["id","move_id","company_id","partner_id","currency_id","product_id","quantity","price_unit",
   "price_subtotal","price_total","display_type","tax_ids","write_date","sale_line_ids"],
 };

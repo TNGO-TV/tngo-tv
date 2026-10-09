@@ -32,6 +32,11 @@ async function POST(request:Request) {
   const input=await readOdooBridgeJson(request,2048);
   if(!input||typeof input!=="object"||Array.isArray(input))throw new CommerceError("INVALID_SUBSCRIPTION_REQUEST");
   const value=input as Record<string,unknown>,db=database();
+  if(value.action==="observe_native_billing"&&compose){
+   if(Object.keys(value).join(" ")!=="action")throw new CommerceError("INVALID_SUBSCRIPTION_REQUEST");
+   const runtime=await compose(db,new URL(request.url).origin);if(runtime.origin!==new URL(request.url).origin)throw new CommerceError("ORIGIN_FORBIDDEN",403);
+   return Response.json(await runtime.observeNativeBilling(),{headers});
+  }
   if(value.action==="observe_native"&&compose){
    if(Object.keys(value).sort().join(" ")!=="action expectedRevision subscriptionId"||typeof value.subscriptionId!=="string"||!Number.isSafeInteger(value.expectedRevision)||Number(value.expectedRevision)<1)throw new CommerceError("INVALID_SUBSCRIPTION_REQUEST");
    const runtime=await compose(db,new URL(request.url).origin);if(runtime.origin!==new URL(request.url).origin)throw new CommerceError("ORIGIN_FORBIDDEN",403);
