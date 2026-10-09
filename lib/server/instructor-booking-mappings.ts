@@ -1,6 +1,6 @@
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOfferingMapping,type BookingOperationRequest} from "../domain/booking-operations";
-import {BOOKING_MAPPING_EVIDENCE_TTL_MS,bookingMappingCanonical,bookingMappingSha256,bookingMappingEvidenceSha256,parseBookingMappingEvidence,type BookingMappingEvidence} from "../domain/booking-mappings";
+import {BOOKING_MAPPING_EVIDENCE_TTL_MS,bookingMappingCanonical,bookingMappingSha256,bookingMappingEvidenceSha256,parseBookingMappingEvidence,parsePrivateCopyBookingMappingEvidence,type BookingMappingEvidence} from "../domain/booking-mappings";
 import {getCustomerContext} from "./customer-context";
 import {sha256Hex} from "./crypto";
 type Database=D1Database|D1DatabaseSession;
@@ -21,17 +21,23 @@ function version(v:unknown):v is number{return Number.isSafeInteger(v)&&Number(v
 const idFor=(account:string,channel:string)=>sha256Hex(JSON.stringify(["tngo-booking-mapping-v1",account,channel])).then(v=>"booking_mapping_"+v);
 /** Exact reviewed account/Instructor bindings. Native customer contacts and offering
  * records remain Odoo-owned. Protected bridge verification does not create them. */
-export function createInstructorBookingMappings({db,now=Date.now}:{db:Database;now?:()=>number}){
+type MappingOptions={db:Database;now?:()=>number};
+export function createInstructorBookingMappings(options:MappingOptions){return createMappings(options,false);}
+export function createPrivateCopyInstructorBookingMappings(options:MappingOptions){return createMappings(options,true);}
+function createMappings({db,now=Date.now}:MappingOptions,privateCopy:boolean){
+ const parseEvidence=privateCopy?parsePrivateCopyBookingMappingEvidence:parseBookingMappingEvidence;
+ const evidenceHash=privateCopy?async(value:unknown)=>sha256Hex(bookingMappingCanonical(parseEvidence(value))):bookingMappingEvidenceSha256;
  if(typeof window!=="undefined")fail("SERVER_ONLY",403);
  const read=(id:string)=>db.prepare("SELECT * FROM instructor_booking_mappings WHERE id=? AND organization_id='org_tngo'").bind(id).first<Row>();
  async function validate(row:Row){
   let mapping:BookingOperationRequest["mapping"],evidence:BookingMappingEvidence|null=null;
-  try{mapping=parseBookingOfferingMapping(JSON.parse(row.mapping_json));if(row.native_evidence_json)evidence=parseBookingMappingEvidence(JSON.parse(row.native_evidence_json));}
+  try{mapping=parseBookingOfferingMapping(JSON.parse(row.mapping_json));if(row.native_evidence_json)evidence=parseEvidence(JSON.parse(row.native_evidence_json));}
   catch{fail("BOOKING_MAPPING_CORRUPT",503);}
+  if(privateCopy&&(mapping.appointmentTypeId!==1||mapping.assignmentId!==1||mapping.customerPartnerId!==61||mapping.scheduleBasedOn!=="resources"))fail("PRIVATE_COPY_FIXTURE_CHANGED");
   if(mapping.customerAccountUserId!==row.account_user_id||mapping.instructorChannelId!==row.instructor_channel_id
    ||mapping.customerPartnerId!==row.native_partner_id||mapping.mappingRevision!==row.mapping_revision
    ||await bookingMappingSha256(mapping)!==row.mapping_sha256||row.id!==await idFor(row.account_user_id,row.instructor_channel_id)
-   ||!email(row.account_email)||evidence&&(await bookingMappingEvidenceSha256(evidence)!==row.native_evidence_sha256
+   ||!email(row.account_email)||evidence&&(await evidenceHash(evidence)!==row.native_evidence_sha256
     ||evidence.mappingSha256!==row.mapping_sha256||evidence.observedAt!==row.verified_at
     ||evidence.policy.scheduleBasedOn!==mapping.scheduleBasedOn||!evidence.policy.assignmentIds.includes(mapping.assignmentId)))
    fail("BOOKING_MAPPING_CORRUPT",503);
@@ -111,12 +117,12 @@ export function createInstructorBookingMappings({db,now=Date.now}:{db:Database;n
  async function verify(id:string,expectedVersion:number,input:unknown){
   if(!version(expectedVersion))fail("BOOKING_MAPPING_INVALID",400);
   const before=await read(id);if(!before)fail("BOOKING_MAPPING_NOT_FOUND",404);
-  const {mapping}=await validate(before),proof=parseBookingMappingEvidence(input);
+  const {mapping}=await validate(before),proof=parseEvidence(input);
   if(before.version!==expectedVersion||before.status==="revoked"||proof.mappingSha256!==before.mapping_sha256
    ||proof.policy.scheduleBasedOn!==mapping.scheduleBasedOn||!proof.policy.assignmentIds.includes(mapping.assignmentId))fail("BOOKING_MAPPING_CHANGED");
   if(Date.parse(proof.observedAt)<now()-60000||Date.parse(proof.observedAt)>now()+5000)fail("BOOKING_MAPPING_EVIDENCE_EXPIRED");
   return write(before,{...before,status:"verified",native_evidence_json:bookingMappingCanonical(proof),
-   native_evidence_sha256:await bookingMappingEvidenceSha256(proof),verified_at:proof.observedAt,version:before.version+1,updated_at:stamp(before)},null);
+   native_evidence_sha256:await evidenceHash(proof),verified_at:proof.observedAt,version:before.version+1,updated_at:stamp(before)},null);
  }
  async function binding(account:string,channel:string){
   const row=await read(await idFor(account,channel));if(!row)return null;

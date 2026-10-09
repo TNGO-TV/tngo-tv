@@ -1,0 +1,229 @@
+TAP version 13
+# (node:2601400) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: closed native reads verify exact reviewed mapping, policy and both pinned actions
+ok 1 - closed native reads verify exact reviewed mapping, policy and both pinned actions
+  ---
+  duration_ms: 48.484953
+  type: 'test'
+  ...
+# Subtest: actual unsupported native policies disable reservation without inventing prices or form answers
+    # Subtest: has_payment_step
+    ok 1 - has_payment_step
+      ---
+      duration_ms: 20.673955
+      type: 'test'
+      ...
+    # Subtest: question_ids
+    ok 2 - question_ids
+      ---
+      duration_ms: 10.706564
+      type: 'test'
+      ...
+    # Subtest: max_bookings
+    ok 3 - max_bookings
+      ---
+      duration_ms: 8.319926
+      type: 'test'
+      ...
+    # Subtest: staff_user_ids
+    ok 4 - staff_user_ids
+      ---
+      duration_ms: 9.146659
+      type: 'test'
+      ...
+    # Subtest: website_published
+    ok 5 - website_published
+      ---
+      duration_ms: 5.824978
+      type: 'test'
+      ...
+    # Subtest: active
+    ok 6 - active
+      ---
+      duration_ms: 4.532365
+      type: 'test'
+      ...
+    1..6
+ok 2 - actual unsupported native policies disable reservation without inventing prices or form answers
+  ---
+  duration_ms: 60.14818
+  type: 'test'
+  ...
+# Subtest: wrong native company/customer/assignment and corrupted descriptor never verify
+    # Subtest: website:1 company_id
+    ok 1 - website:1 company_id
+      ---
+      duration_ms: 0.927173
+      type: 'test'
+      ...
+    # Subtest: res.partner:41 company_id
+    ok 2 - res.partner:41 company_id
+      ---
+      duration_ms: 0.710133
+      type: 'test'
+      ...
+    # Subtest: res.partner:41 active
+    ok 3 - res.partner:41 active
+      ---
+      duration_ms: 0.553642
+      type: 'test'
+      ...
+    # Subtest: res.users:21 company_id
+    ok 4 - res.users:21 company_id
+      ---
+      duration_ms: 0.490921
+      type: 'test'
+      ...
+    # Subtest: appointment.type:31 staff_user_ids
+    ok 5 - appointment.type:31 staff_user_ids
+      ---
+      duration_ms: 0.530922
+      type: 'test'
+      ...
+    # Subtest: ir.actions.server:802 code
+    ok 6 - ir.actions.server:802 code
+      ---
+      duration_ms: 4.090903
+      type: 'test'
+      ...
+    # Subtest: ir.actions.server:801 website_published
+    ok 7 - ir.actions.server:801 website_published
+      ---
+      duration_ms: 2.219397
+      type: 'test'
+      ...
+    # Subtest: ir.actions.server:802 group_ids
+    ok 8 - ir.actions.server:802 group_ids
+      ---
+      duration_ms: 1.108504
+      type: 'test'
+      ...
+    1..8
+ok 3 - wrong native company/customer/assignment and corrupted descriptor never verify
+  ---
+  duration_ms: 11.335836
+  type: 'test'
+  ...
+# Subtest: native policy or action changes between reads reject the complete evidence
+    # Subtest: appointment.type:31
+    ok 1 - appointment.type:31
+      ---
+      duration_ms: 7.770645
+      type: 'test'
+      ...
+    # Subtest: ir.actions.server:802
+    ok 2 - ir.actions.server:802
+      ---
+      duration_ms: 3.24087
+      type: 'test'
+      ...
+    1..2
+ok 4 - native policy or action changes between reads reject the complete evidence
+  ---
+  duration_ms: 11.238216
+  type: 'test'
+  ...
+# Subtest: resource policy uses exact native capacity/shareability and rejects duplicate assignments
+ok 5 - resource policy uses exact native capacity/shareability and rejects duplicate assignments
+  ---
+  duration_ms: 3.603591
+  type: 'test'
+  ...
+# (node:2601401) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: private evidence cannot activate production readiness and rejects publication or expanded booking policies
+ok 6 - private evidence cannot activate production readiness and rejects publication or expanded booking policies
+  ---
+  duration_ms: 1.289144
+  type: 'test'
+  ...
+# Subtest: production JSON2 never accepts the private native availability method
+ok 7 - production JSON2 never accepts the private native availability method
+  ---
+  duration_ms: 0.882193
+  type: 'test'
+  ...
+# Subtest: private fixed-copy transport verifies UUID before reads and refuses changed identity and expanded type
+ok 8 - private fixed-copy transport verifies UUID before reads and refuses changed identity and expanded type
+  ---
+  duration_ms: 5.579848
+  type: 'test'
+  ...
+# Subtest: copy availability verifies the exact read-only action before and after returning lossless UTC instants
+ok 9 - copy availability verifies the exact read-only action before and after returning lossless UTC instants
+  ---
+  duration_ms: 24.748648
+  type: 'test'
+  ...
+# (node:2601407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: same real handler factories complete availability, reserve, persisted reload, cancel and restored slot with isolated native session transport
+ok 10 - same real handler factories complete availability, reserve, persisted reload, cancel and restored slot with isolated native session transport
+  ---
+  duration_ms: 863.148905
+  type: 'test'
+  ...
+# Subtest: second account cannot see, cancel or replay another account's persisted booking
+ok 11 - second account cannot see, cancel or replay another account's persisted booking
+  ---
+  duration_ms: 386.011588
+  type: 'test'
+  ...
+# Subtest: native and application database replacement mismatch rejects before any native access or local operation
+ok 12 - native and application database replacement mismatch rejects before any native access or local operation
+  ---
+  duration_ms: 651.382736
+  type: 'test'
+  ...
+# Subtest: same hostname never authorizes an old binding, expired copy, or production app origin
+ok 13 - same hostname never authorizes an old binding, expired copy, or production app origin
+  ---
+  duration_ms: 310.17996
+  type: 'test'
+  ...
+# Subtest: lost native acknowledgement reconciles retained exact receipt after app reload without another native effect
+ok 14 - lost native acknowledgement reconciles retained exact receipt after app reload without another native effect
+  ---
+  duration_ms: 371.588533
+  type: 'test'
+  ...
+# Subtest: mapping revocation disables both public readiness and mutation using existing reviewed store
+ok 15 - mapping revocation disables both public readiness and mutation using existing reviewed store
+  ---
+  duration_ms: 353.936198
+  type: 'test'
+  ...
+# Subtest: account or environment change during native read withholds response and makes no reservation
+ok 16 - account or environment change during native read withholds response and makes no reservation
+  ---
+  duration_ms: 689.048736
+  type: 'test'
+  ...
+# Subtest: environment change after native commit never reports application confirmation or retries automatically
+ok 17 - environment change after native commit never reports application confirmation or retries automatically
+  ---
+  duration_ms: 340.574425
+  type: 'test'
+  ...
+# Subtest: shared route restrictions reject foreign origin, oversized or native-identity injection and unknown routes
+ok 18 - shared route restrictions reject foreign origin, oversized or native-identity injection and unknown routes
+  ---
+  duration_ms: 315.097255
+  type: 'test'
+  ...
+# Subtest: changed pinned action fails closed through actual adapters before native run
+ok 19 - changed pinned action fails closed through actual adapters before native run
+  ---
+  duration_ms: 335.094888
+  type: 'test'
+  ...
+1..19
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4902.89232

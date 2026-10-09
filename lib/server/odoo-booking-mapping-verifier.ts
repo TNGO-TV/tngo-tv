@@ -1,7 +1,8 @@
+import {PRIVATE_COPY_RESERVATION_SHA256,PRIVATE_COPY_CANCELLATION_SHA256} from "./odoo-booking-private-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOfferingMapping} from "../domain/booking-operations";
-import {bookingMappingCanonical,bookingMappingSha256,bookingPolicySupportsReserve,parseBookingOfferingPolicy,parseBookingMappingEvidence} from "../domain/booking-mappings";
-import {createOdooBookingJson2} from "./odoo-booking-json2";
+import {bookingMappingCanonical,bookingMappingSha256,bookingPolicySupportsReserve,parseBookingOfferingPolicy,parseBookingMappingEvidence,parsePrivateCopyBookingMappingEvidence,privateCopyBookingPolicySupportsReserve} from "../domain/booking-mappings";
+import {createOdooBookingJson2,createOdooBookingCopyJson2} from "./odoo-booking-json2";
 import {ONLINE_BOOKING_RESERVATION_SOURCE_SHA256} from "./odoo-online-booking-reservation";
 import {ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256} from "./odoo-online-booking-cancellation";
 import {sha256Hex} from "./crypto";
@@ -16,12 +17,14 @@ function fail():never{throw new CommerceError("NATIVE_BOOKING_MAPPING_UNVERIFIED
 function ids(v:unknown):number[]{if(!Array.isArray(v)||v.length>1000||v.some(n=>!positive(n))||new Set(v).size!==v.length)fail();return v as number[];}
 /** Read-only verification of an owner-reviewed mapping and the exact installed
  * native action identities. It never creates a contact, offering, action or grant. */
-export function createOdooBookingMappingVerifier(options:Options){
+export function createOdooBookingMappingVerifier(options:Options){return createMappingVerifier(options,createOdooBookingJson2);}
+export function createOdooBookingCopyMappingVerifier(options:Options){return createMappingVerifier(options,createOdooBookingCopyJson2,true);}
+function createMappingVerifier(options:Options,createTransport:typeof createOdooBookingJson2,privateCopy=false){
  const {now=Date.now,...transportOptions}=options;
  if(typeof now!=="function")fail();
  const fixed={reservation:transportOptions.reservation===undefined?undefined:structuredClone(transportOptions.reservation),
   cancellation:transportOptions.cancellation===undefined?undefined:structuredClone(transportOptions.cancellation)};
- const {read,rpc}=createOdooBookingJson2({...transportOptions,...fixed});
+ const {read,rpc}=createTransport({...transportOptions,...fixed});
  async function one(model:Parameters<typeof read>[0]["model"],id:number,fields:string[]){
   const rows=await read({model,method:"read",args:{ids:[id],fields,context:structuredClone(READ_CONTEXT)}});
   if(!Array.isArray(rows)||rows.length!==1||!object(rows[0])||rows[0].id!==id)fail();return rows[0] as Row;
@@ -31,7 +34,7 @@ export function createOdooBookingMappingVerifier(options:Options){
   const moduleName=kind==="reservation"?"appointment":"calendar",modelName=kind==="reservation"?"appointment.type":"calendar.event",
    actionName=kind==="reservation"?"reserve_test_booking":"cancel_test_booking",
    modelXml=kind==="reservation"?"model_appointment_type":"model_calendar_event",
-   hash=kind==="reservation"?ONLINE_BOOKING_RESERVATION_SOURCE_SHA256:ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256;
+   hash=privateCopy?(kind==="reservation"?PRIVATE_COPY_RESERVATION_SHA256:PRIVATE_COPY_CANCELLATION_SHA256):(kind==="reservation"?ONLINE_BOOKING_RESERVATION_SOURCE_SHA256:ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256);
   for(const [moduleValue,name,model,id] of [
    ["tngo_booking_operations_online",actionName,"ir.actions.server",d.actionId],
    ["base","group_system","res.groups",d.administratorGroupId],[moduleName,modelXml,"ir.model",d.modelId]]){
@@ -50,13 +53,15 @@ export function createOdooBookingMappingVerifier(options:Options){
  }
  return {async verify(input:unknown){
   const mapping=parseBookingOfferingMapping(input);
+  if(privateCopy&&(mapping.appointmentTypeId!==1||mapping.assignmentId!==1||mapping.customerPartnerId!==61||mapping.scheduleBasedOn!=="resources"))fail();
   async function snapshot(){
    const website=await one("website",1,["id","company_id"]);
    const offering=await one("appointment.type",mapping.appointmentTypeId,["id","active","website_id","website_published","schedule_based_on",
-    "staff_user_ids","resource_ids","manage_capacity","has_payment_step","question_ids","max_bookings","appointment_duration","min_schedule_hours","max_schedule_days","write_date"]);
+    "staff_user_ids","resource_ids","manage_capacity","has_payment_step","question_ids","max_bookings","appointment_duration","min_schedule_hours","max_schedule_days","write_date",...(privateCopy?["appointment_tz"]:[])]);
    const assignment=await one(mapping.scheduleBasedOn==="users"?"res.users":"appointment.resource",mapping.assignmentId,
     ["id","active","company_id",...(mapping.scheduleBasedOn==="resources"?["capacity","shareable"]:[])]);
    const partner=await one("res.partner",mapping.customerPartnerId,["id","active","company_id"]);
+   if(privateCopy&&offering.appointment_tz!=="UTC")fail();
    if(ref(website.company_id)!==1||ref(offering.website_id)!==1||offering.schedule_based_on!==mapping.scheduleBasedOn
     ||typeof offering.active!=="boolean"||typeof offering.website_published!=="boolean"
     ||assignment.active!==true||ref(assignment.company_id)!==1||partner.active!==true||partner.company_id!==false&&ref(partner.company_id)!==1
@@ -72,9 +77,9 @@ export function createOdooBookingMappingVerifier(options:Options){
   }
   const before=await snapshot(),after=await snapshot();
   if(bookingMappingCanonical(before)!==bookingMappingCanonical(after))fail();
-  return parseBookingMappingEvidence({schemaVersion:1,mappingSha256:await bookingMappingSha256(mapping),observedAt:new Date(now()).toISOString(),
+  return (privateCopy?parsePrivateCopyBookingMappingEvidence:parseBookingMappingEvidence)({schemaVersion:1,mappingSha256:await bookingMappingSha256(mapping),observedAt:new Date(now()).toISOString(),
    nativeSourceSha256:await sha256Hex(bookingMappingCanonical({mapping,native:after})),policy:after.policy,
    reservationActionSha256:after.reservation?.codeSha256??null,cancellationActionSha256:after.cancellation?.codeSha256??null,
-   reserveSupported:!!after.reservation&&bookingPolicySupportsReserve(after.policy),cancelSupported:!!after.cancellation&&after.policy.offeringActive});
+   reserveSupported:!!after.reservation&&(privateCopy?privateCopyBookingPolicySupportsReserve(after.policy):bookingPolicySupportsReserve(after.policy)),cancelSupported:!!after.cancellation&&after.policy.offeringActive});
  }};
 }

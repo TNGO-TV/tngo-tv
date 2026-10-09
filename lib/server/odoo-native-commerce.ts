@@ -1,7 +1,7 @@
 import {createInstructorBookingRequests} from "./instructor-booking-requests";
 import { CommerceError } from "../domain/commerce-policy";
 import { createOdooAppointmentReader } from "./odoo-appointment-reader";
-import { createOdooAppointmentAvailability } from "./odoo-appointment-availability";
+import { createOdooAppointmentAvailability,createOdooPrivateCopyAppointmentAvailability } from "./odoo-appointment-availability";
 import { observeInstructorBooking, observeInstructorBookingUsage } from "./instructor-bookings";
 import { createNativeCreatorInvoiceReader } from "./odoo-native-invoice-reader";
 import { observeNativeCreatorInvoice } from "./odoo-native-invoices";
@@ -16,9 +16,12 @@ type AvailabilityOptions=Parameters<typeof createOdooAppointmentAvailability>[0]
 type UsageReader=Parameters<typeof observeInstructorBookingUsage>[1];
 /** Reuses existing scoped readers and durable receipt writers. Trusted server composition only.
  * No default key, provider transport, cron, public RPC, reservation or posting is enabled. */
-export function createTngoNativeCommerceInterface(options:{
+type NativeCommerceOptions={
  db:Database;bookingRequests?:Omit<Parameters<typeof createInstructorBookingRequests>[0],"db">;bookingPayments?:BookingPaymentOptions;appointments?:AppointmentOptions;availability?:AvailabilityOptions;invoices?:InvoiceOptions;measurements?:UsageReader;
-}){
+};
+export function createTngoNativeCommerceInterface(options:NativeCommerceOptions){return createNativeCommerce(options,false);}
+export function createTngoPrivateCopyNativeCommerceInterface(options:NativeCommerceOptions){return createNativeCommerce(options,true);}
+function createNativeCommerce(options:NativeCommerceOptions,privateCopy:boolean){
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const requests=options.bookingRequests?createInstructorBookingRequests({...options.bookingRequests,db:options.db}):null;
  const queued=options.bookingRequests?.execution?.kind==="protected_vps";
@@ -30,7 +33,7 @@ export function createTngoNativeCommerceInterface(options:{
  const payments=options.bookingPayments&&appointments?createBookingPaymentReader({...options.bookingPayments,
   read:createBookingPaymentTransport(options.bookingPayments),bookings:appointments}):null;
  const invoices=options.invoices?createNativeCreatorInvoiceReader(options.invoices):null;
- const availability=options.availability?createOdooAppointmentAvailability(options.availability):null;
+ const availability=options.availability?(privateCopy?createOdooPrivateCopyAppointmentAvailability:createOdooAppointmentAvailability)(options.availability):null;
  return {
   capabilities:Object.freeze({companyId:1,websiteId:1,mode:"test",nativeInvoicePosting:"not_enabled",
    bookingPaymentObservation:payments?"configured":"not_configured",bookingObservation:appointments?"configured":"not_configured",bookingAvailability:availability?"configured":"not_configured",invoiceObservation:invoices?"configured":"not_configured",

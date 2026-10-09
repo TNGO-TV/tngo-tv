@@ -1,3 +1,4 @@
+import {PRIVATE_COPY_AVAILABILITY_SHA256} from "./odoo-booking-private-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOperationRequest,parseNativeBookingOperationReceipt} from "../domain/booking-operations";
 import {sha256Hex} from "./crypto";
@@ -11,7 +12,7 @@ const READ_CONTEXT={allowed_company_ids:[1],website_id:1,active_test:false};
 const ACTION_CONTEXT={...READ_CONTEXT,mail_create_nosubscribe:true,mail_create_nolog:true,tracking_disable:true,mail_notify_force_send:false,calendar_no_mail:true};
 const FIELDS:Record<string,readonly string[]>={
  "website":["id","company_id"],
- "appointment.type":["id","active","website_id","website_published","schedule_based_on","staff_user_ids","resource_ids","manage_capacity","has_payment_step","write_date","question_ids","max_bookings","appointment_duration","min_schedule_hours","max_schedule_days"],
+ "appointment.type":["id","active","website_id","website_published","schedule_based_on","staff_user_ids","resource_ids","manage_capacity","has_payment_step","write_date","question_ids","max_bookings","appointment_duration","min_schedule_hours","max_schedule_days","appointment_tz"],
  "res.users":["id","active","company_id"],
  "appointment.resource":["id","active","company_id","capacity","shareable"],
  "res.partner":["id","active","company_id"],
@@ -23,7 +24,7 @@ const FIELDS:Record<string,readonly string[]>={
  "ir.model.data":["id","res_id","model"],
 };
 const object=(v:unknown):v is Row=>!!v&&typeof v==="object"&&!Array.isArray(v);
-const exact=(v:unknown,keys:string)=>object(v)&&Object.keys(v).sort().join(" ")===keys;
+const exact=(v:unknown,keys:string):v is Row=>object(v)&&Object.keys(v).sort().join(" ")===keys;
 const positive=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)>0;
 const ids=(v:unknown,max=100):v is number[]=>Array.isArray(v)&&v.length>0&&v.length<=max&&v.every(positive)&&new Set(v).size===v.length;
 const stable=(v:unknown):string=>JSON.stringify(v,(_key,item)=>object(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
@@ -34,14 +35,19 @@ function descriptor(v:unknown):Readonly<OnlineBookingCancellationDescriptor>{
 }
 /** One closed booking transport. No generic ORM create/write, arbitrary native action,
  * configurable host, secret discovery, implicit retry or live activation. */
-export function createOdooBookingJson2(options:{
+type BookingJson2Options={
  getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number;
- cancellation?:OnlineBookingCancellationDescriptor;reservation?:OnlineBookingCancellationDescriptor;
-}):{rpc:OnlineBookingCancellationRpc&OnlineBookingReservationRpc;read:AppointmentReader}{
+ cancellation?:OnlineBookingCancellationDescriptor;reservation?:OnlineBookingCancellationDescriptor;availabilityAction?:OnlineBookingCancellationDescriptor;
+};
+export function createOdooBookingJson2(options:BookingJson2Options){const {rpc,read}=createBookingJson2(options,ORIGIN);return {rpc,read};}
+/** Explicit isolated-copy factory; shares the exact closed production contract. */
+export function createOdooBookingCopyJson2(options:BookingJson2Options){return createBookingJson2(options,"https://tngo-tv-qa-20261008.odoo.com");}
+function createBookingJson2(options:BookingJson2Options,origin:string):{rpc:OnlineBookingCancellationRpc&OnlineBookingReservationRpc;read:AppointmentReader;privateAvailability:(startUtc:string,endUtc:string)=>Promise<unknown>}{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
- if(!options||typeof options.getApiKey!=="function"||Object.keys(options).some(k=>!["getApiKey","fetch","timeoutMs","cancellation","reservation"].includes(k))
+ if(!options||typeof options.getApiKey!=="function"||Object.keys(options).some(k=>!["getApiKey","fetch","timeoutMs","cancellation","reservation","availabilityAction"].includes(k))
   ||options.fetch!==undefined&&typeof options.fetch!=="function"||options.timeoutMs!==undefined&&(!Number.isSafeInteger(options.timeoutMs)||options.timeoutMs<100||options.timeoutMs>15000))deny();
- const fixed={cancellation:options.cancellation===undefined?undefined:descriptor(options.cancellation),reservation:options.reservation===undefined?undefined:descriptor(options.reservation)};
+ if(options.availabilityAction!==undefined&&origin===ORIGIN)deny();
+ const fixed={availability:options.availabilityAction===undefined?undefined:descriptor(options.availabilityAction),cancellation:options.cancellation===undefined?undefined:descriptor(options.cancellation),reservation:options.reservation===undefined?undefined:descriptor(options.reservation)};
  if(fixed.cancellation&&fixed.reservation&&(fixed.cancellation.actionId===fixed.reservation.actionId||fixed.cancellation.modelId===fixed.reservation.modelId
   ||fixed.cancellation.administratorGroupId!==fixed.reservation.administratorGroupId))deny();
  const descriptors=Object.values(fixed).filter((v):v is Readonly<OnlineBookingCancellationDescriptor>=>!!v);
@@ -49,6 +55,12 @@ export function createOdooBookingJson2(options:{
  async function validate(model:string,method:string,args:Row){
   if(!Object.hasOwn(FIELDS,model)||!object(args)||!object(args.context))deny();
   const captured=structuredClone(args),context=captured.context as Row;
+  if(method==="run"&&fixed.availability&&stable(captured.ids)===stable([fixed.availability.actionId])){
+   if(model!=="ir.actions.server"||!exact(captured,"context ids")||!exact(context,"active_id active_ids active_model active_test allowed_company_ids tngo_booking_availability website_id")||context.active_model!=="appointment.type"||context.active_id!==1||stable(context.active_ids)!=="[1]"||stable(context.allowed_company_ids)!=="[1]"||context.website_id!==1||context.active_test!==false||!exact(context.tngo_booking_availability,"endUtc startUtc"))deny();
+   const {startUtc,endUtc}=context.tngo_booking_availability as Row;
+   if(typeof startUtc!=="string"||typeof endUtc!=="string"||!/^\d{4}-\d\d-\d\d 00:00:00$/.test(startUtc)||!/^\d{4}-\d\d-\d\d 00:00:00$/.test(endUtc))deny();
+   const a=Date.parse(startUtc.replace(" ","T")+"Z"),b=Date.parse(endUtc.replace(" ","T")+"Z");if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||b-a>31*86400000)deny();return captured;
+  }
   if(method==="run"){
    if(model!=="ir.actions.server"||!exact(captured,"context ids")||!ids(captured.ids,1)
     ||!exact(context,"active_id active_ids active_model active_test allowed_company_ids calendar_no_mail mail_create_nolog mail_create_nosubscribe mail_notify_force_send tngo_booking tracking_disable website_id")
@@ -67,6 +79,7 @@ export function createOdooBookingJson2(options:{
   if(!exact(captured,method==="read"?"context fields ids":"context domain fields limit order"))deny();
   const fields=captured.fields;
   if(!Array.isArray(fields)||fields.length<1||fields.length>24||new Set(fields).size!==fields.length||fields.some(k=>typeof k!=="string"||!FIELDS[model].includes(k)))deny();
+  if(origin===ORIGIN&&fields.includes("appointment_tz"))deny();
   if(method==="read"){
    if(!ids(captured.ids))deny();
    const selectedIds=captured.ids;
@@ -82,7 +95,7 @@ export function createOdooBookingJson2(options:{
      ||domain[0][0]!=="x_tngo_booking_request_key"||domain[0][1]!=="="||typeof domain[0][2]!=="string"
      ||!/^tngo:booking:operation:[a-f0-9]{64}$/.test(domain[0][2]))deny();
    }else if(model==="ir.model.data"){
-    const allowed=[
+    const allowed=[...(fixed.availability?[["tngo_booking_operations_private_copy","read_private_booking_slots","ir.actions.server"]]:[]),
      ...(fixed.reservation?[["tngo_booking_operations_online","reserve_test_booking","ir.actions.server"],["appointment","model_appointment_type","ir.model"]]:[]),
      ...(fixed.cancellation?[["tngo_booking_operations_online","cancel_test_booking","ir.actions.server"],["calendar","model_calendar_event","ir.model"]]:[]),
      ...(descriptors.length?[["base","group_system","res.groups"]]:[])
@@ -94,7 +107,7 @@ export function createOdooBookingJson2(options:{
  }
  const rpc:Rpc=async(model,method,args)=>{
   if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
-  const body=await validate(model,method,args),endpoint=ORIGIN+"/json/2/"+model+"/"+method;
+  const body=await validate(model,method,args),endpoint=origin+"/json/2/"+model+"/"+method;
   let key:string;try{key=await getKey();}catch{throw new CommerceError("ODOO_BOOKING_CREDENTIAL_UNAVAILABLE",503);}
   if(typeof key!=="string"||!/^[A-Za-z0-9._~+/=-]{1,4096}$/.test(key))throw new CommerceError("ODOO_BOOKING_CREDENTIAL_UNAVAILABLE",503);
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout),maximum=262144;
@@ -113,6 +126,9 @@ export function createOdooBookingJson2(options:{
    finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
    const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
    const value:unknown=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+   if(method==="run"&&Object.hasOwn(body.context as Row,"tngo_booking_availability")){
+    if(!exact(value,"assignmentId capacity databaseIdentity schemaVersion slots typeId")||value.schemaVersion!==1||value.databaseIdentity!=="aff2f581-1fb0-4b2d-b93a-286a0c4386bd"||value.typeId!==1||value.assignmentId!==1||value.capacity!==1||!Array.isArray(value.slots)||value.slots.length>5000||value.slots.some(v=>!exact(v,"capacity endsAt startsAt")||v.capacity!==1||typeof v.startsAt!=="string"||typeof v.endsAt!=="string"||!Number.isFinite(Date.parse(v.startsAt))||new Date(v.startsAt).toISOString()!==v.startsAt||!Number.isFinite(Date.parse(v.endsAt))||new Date(v.endsAt).toISOString()!==v.endsAt||v.endsAt<=v.startsAt))throw new CommerceError("ODOO_BOOKING_RESPONSE_INVALID",503);return value;
+   }
    if(method==="run"){
     const payload=(body.context as Row).tngo_booking as Row;
     return parseNativeBookingOperationReceipt(value,parseBookingOperationRequest(payload.request),payload.requestSha256 as string);
@@ -125,7 +141,16 @@ export function createOdooBookingJson2(options:{
   }catch(error){if(error instanceof CommerceError)throw error;throw new CommerceError(controller.signal.aborted?"ODOO_BOOKING_TIMEOUT":"ODOO_BOOKING_NATIVE_UNAVAILABLE",503);}
   finally{clearTimeout(timer);controller.abort();}
  };
- return {rpc,read:async request=>{
+ return {rpc,privateAvailability:async(startUtc,endUtc)=>{
+  const configured=fixed.availability;if(!configured||configured.modelId!==3839||configured.administratorGroupId!==5)deny();const d=configured;
+  async function proof(){
+   const found=await rpc("ir.model.data","search_read",{domain:[["module","=","tngo_booking_operations_private_copy"],["name","=","read_private_booking_slots"],["model","=","ir.actions.server"]],fields:["res_id","model"],limit:2,order:"id asc",context:structuredClone(READ_CONTEXT)}) as Row[];
+   if(found.length!==1||found[0].res_id!==d.actionId||found[0].model!=="ir.actions.server")deny();
+   const rows=await rpc("ir.actions.server","read",{ids:[d.actionId],fields:["model_id","state","group_ids","code","website_published","binding_model_id","write_date"],context:structuredClone(READ_CONTEXT)}) as Row[];
+   const row=rows[0];if(rows.length!==1||!row||!Array.isArray(row.model_id)||row.model_id[0]!==d.modelId||row.state!=="code"||stable(row.group_ids)!=="[5]"||row.website_published!==false||row.binding_model_id!==false||typeof row.code!=="string"||await sha256Hex(row.code.trim())!==PRIVATE_COPY_AVAILABILITY_SHA256)deny();return stable(row);
+  }
+  const before=await proof(),value=await rpc("ir.actions.server","run",{ids:[d.actionId],context:{...structuredClone(READ_CONTEXT),active_model:"appointment.type",active_id:1,active_ids:[1],tngo_booking_availability:{startUtc,endUtc}}});if(await proof()!==before)deny();return value;
+ },read:async request=>{
   if(request.method!=="read")deny();
   return rpc(request.model,request.method,request.args);
  }};

@@ -1,3 +1,4 @@
+import {PRIVATE_COPY_CANCELLATION_SHA256} from "./odoo-booking-private-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOperationRequest,parseNativeBookingOperationReceipt,type BookingOperationRequest,type NativeBookingOperationReceipt} from "../domain/booking-operations";
 import {sha256Hex} from "./crypto";
@@ -20,10 +21,13 @@ function descriptor(value:OnlineBookingCancellationDescriptor){
 }
 /** Installed, owner-configured XML action only. No generic action runner, credential
  * loader, event mapping creation, automatic reservation, or SaaS activation. */
-export function createOdooOnlineBookingCancellation(options:{
+type ActionOptions={
  rpc:OnlineBookingCancellationRpc;descriptor:OnlineBookingCancellationDescriptor;
  source:{get(eventId:number):Promise<NativeBookingObservation|null>};
-}):NativeBookingExecutor & {readonly supportedKinds:readonly ["cancel"]}{
+};
+export function createOdooOnlineBookingCancellation(options:ActionOptions){return createAction(options,ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256);}
+export function createOdooPrivateCopyBookingCancellation(options:ActionOptions){return createAction(options,PRIVATE_COPY_CANCELLATION_SHA256);}
+function createAction(options:ActionOptions,sourceSha256:string):NativeBookingExecutor & {readonly supportedKinds:readonly ["cancel"]}{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const fixed=descriptor(options.descriptor),{rpc,source}=options;
  if(typeof rpc!=="function"||typeof source?.get!=="function")fail("NATIVE_BOOKING_ACTION_NOT_CONFIGURED");
@@ -50,7 +54,7 @@ export function createOdooOnlineBookingCancellation(options:{
   const model=await read("ir.model",fixed.modelId,["model"]);
   if(ref(action.model_id)!==fixed.modelId||model.model!=="calendar.event"||action.state!=="code"
    ||JSON.stringify(action.group_ids)!==JSON.stringify([fixed.administratorGroupId])||action.website_published!==false||action.binding_model_id!==false
-   ||typeof action.write_date!=="string"||typeof action.code!=="string"||await sha256Hex(action.code.trim())!==ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256)fail("NATIVE_BOOKING_ACTION_CHANGED");
+   ||typeof action.write_date!=="string"||typeof action.code!=="string"||await sha256Hex(action.code.trim())!==sourceSha256)fail("NATIVE_BOOKING_ACTION_CHANGED");
   return JSON.stringify(action);
  }
  async function current(request:BookingOperationRequest){

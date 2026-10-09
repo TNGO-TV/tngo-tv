@@ -1,0 +1,12 @@
+[
+  {
+    "path": "orm/fields_temporal.py",
+    "sha256": "b3284c89b0110dfbde721b37e6ddc42380c7cf2e66c763f00264ec83985e3798",
+    "snippet": "    def to_string(value: date | typing.Literal[False]) -> str | typing.Literal[False]:\n        \"\"\"\n        Convert a :class:`date` or :class:`datetime` object to a string.\n\n        :param value: value to convert.\n        :return: a string representing ``value`` in the server's date format, if ``value`` is of\n            type :class:`datetime`, the hours, minute, seconds, tzinfo will be truncated.\n        \"\"\"\n        return value.strftime(DATE_FORMAT) if value else False\n\n    def convert_to_cache(self, value, records, validate=True):\n        return self.to_date(value)\n\n    def convert_to_export(self, value, record):\n        return self.to_date(value) or ''\n\n    def convert_to_display_name(self, value, record):\n        return Date.to_string(value)\n\n\nclass Datetime(BaseDate[datetime]):"
+  },
+  {
+    "path": "orm/fields_temporal.py",
+    "sha256": "b3284c89b0110dfbde721b37e6ddc42380c7cf2e66c763f00264ec83985e3798",
+    "snippet": "    def to_string(value: datetime | typing.Literal[False]) -> str | typing.Literal[False]:\n        \"\"\"Convert a :class:`datetime` or :class:`date` object to a string.\n\n        :param value: value to convert.\n        :type value: datetime or date\n        :return: a string representing ``value`` in the server's datetime format,\n            if ``value`` is of type :class:`date`,\n            the time portion will be midnight (00:00:00).\n        \"\"\"\n        return value.strftime(DATETIME_FORMAT) if value else False\n\n    def expression_getter(self, field_expr: str) -> Callable[[BaseModel], typing.Any]:\n        if field_expr == self.name:\n            return self.__get__\n        _fname, property_name = parse_field_expr(field_expr)\n        get_property = self._expression_property_getter(property_name)\n\n        def getter(record):\n            dt = self.__get__(record)\n            if not dt:\n                return False"
+  }
+]

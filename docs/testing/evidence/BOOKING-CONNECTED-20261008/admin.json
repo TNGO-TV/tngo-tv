@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-09T01:00:32.233Z",
+  "origin": "https://tngo-tv-qa-20261008.odoo.com",
+  "readOnly": true,
+  "calls": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "res.users",
+      "method": "context_get",
+      "status": 200
+    },
+    {
+      "model": "res.users",
+      "method": "has_group",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    }
+  ],
+  "before": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "uid": 2,
+  "admin": true,
+  "after": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd"
+}

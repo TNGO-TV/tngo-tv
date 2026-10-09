@@ -1,0 +1,9 @@
+# Fixed private copy booking profile
+
+This data-only Odoo 20 package is for the existing neutralized replacement database `aff2f581-1fb0-4b2d-b93a-286a0c4386bd` only. It updates the two installed test booking actions and adds one read-only availability action. It grants no access, creates no users, binds no public actions, and activates no payments, mail, or jobs. Never install it on production.
+
+The profile requires website/company 1, synthetic appointment type/resource 1, customer 61, an unpublished active offering configured to UTC, one non-shareable unit-capacity resource, and `max_bookings=1`. Reservation uses native locks and checks both native availability and occupied booking-line capacity. Resource events explicitly omit an organizer, matching the observed native resource-booking form. Cancellation keeps exact event, participant, assignment, operation and receipt checks.
+
+Availability must use the pinned read-only action. Odoo 20 JSON serialization formats datetime wall-clock values without preserving their timezone offset. Merely setting the offering or request context to UTC did not make raw `calendar_get_available_slots` output lossless in the observed database. The helper normalizes native aware instants before returning explicit ISO UTC strings, rejects subsecond values, and checks the fixed private fixture. Raw serialized appointment timestamps are not accepted as evidence of UTC.
+
+Production action XML and production caller defaults remain separate. Private mapping evidence is rejected by the production parser. Current action hashes are strict; old failed acceptance databases are preserved rather than upgrading their evidence through a hash whitelist. The executable installation and acceptance receipts are in `docs/testing/evidence/BOOKING-CONNECTED-20261008`. SQLite files are retained and backed up on the VPS, with their hashes recorded separately.
