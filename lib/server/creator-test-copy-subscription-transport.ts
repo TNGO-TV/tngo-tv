@@ -1,5 +1,5 @@
 import {CommerceError} from "../domain/commerce-policy";
-import {CREATOR_RECURRING_FIELDS,type CreatorRecurringRead} from "./creator-native-subscription-reader";
+import {CREATOR_TEST_COPY_RECURRING_FIELDS,type CreatorRecurringRead} from "./creator-test-copy-subscription-reader";
 import {creatorPostingCanonical} from "./creator-native-posting";
 const ORIGIN="https://tngo-tv-qa-20261008.odoo.com",CONTEXT={allowed_company_ids:[1],website_id:1,active_test:false};
 function fail(code:string,status=503):never{throw new CommerceError(code,status);}
@@ -12,9 +12,9 @@ export function createCreatorTestCopySubscriptionTransport(options:{getApiKey:()
  const getApiKey=options.getApiKey,fetchNative=options.fetch??fetch,timeoutMs=options.timeoutMs;
  return Object.freeze({async read(request:CreatorRecurringRead):Promise<unknown>{
   let input:CreatorRecurringRead;try{input=structuredClone(request);}catch{fail("CREATOR_RECURRING_OPERATION_NOT_ALLOWED",400);}
-  if(!input||Object.keys(input).sort().join(" ")!=="args method model"||!Object.hasOwn(CREATOR_RECURRING_FIELDS,input.model)||input.method!=="read"
+  if(!input||Object.keys(input).sort().join(" ")!=="args method model"||!Object.hasOwn(CREATOR_TEST_COPY_RECURRING_FIELDS,input.model)||input.method!=="read"
    ||!input.args||Object.keys(input.args).sort().join(" ")!=="context fields ids"||!Array.isArray(input.args.ids)||input.args.ids.length!==1||!Number.isSafeInteger(input.args.ids[0])||input.args.ids[0]<1
-   ||creatorPostingCanonical(input.args.context)!==creatorPostingCanonical(CONTEXT)||creatorPostingCanonical(input.args.fields)!==creatorPostingCanonical(CREATOR_RECURRING_FIELDS[input.model])
+   ||creatorPostingCanonical(input.args.context)!==creatorPostingCanonical(CONTEXT)||creatorPostingCanonical(input.args.fields)!==creatorPostingCanonical(CREATOR_TEST_COPY_RECURRING_FIELDS[input.model])
    ||input.model==="website"&&input.args.ids[0]!==1)fail("CREATOR_RECURRING_OPERATION_NOT_ALLOWED",400);
   let key:string;try{key=await getApiKey();}catch{fail("CREATOR_RECURRING_CREDENTIAL_UNAVAILABLE");}
   if(typeof key!=="string"||!/^[A-Za-z0-9._~+/=-]{1,4096}$/.test(key))fail("CREATOR_RECURRING_CREDENTIAL_UNAVAILABLE");

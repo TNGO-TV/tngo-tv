@@ -2,7 +2,7 @@ import {CommerceError} from "../domain/commerce-policy";
 import {getCustomerContext} from "./customer-context";
 import {creatorPostingCanonical} from "./creator-native-posting";
 import {createCreatorTestCopySubscriptionTransport} from "./creator-test-copy-subscription-transport";
-import {createCreatorRecurringSubscriptionService} from "./creator-native-subscription-service";
+import {createCreatorTestCopySubscriptionService} from "./creator-test-copy-subscription-service";
 type Database=D1Database|D1DatabaseSession;
 export type CreatorTestCopyRuntimeOptions={db:Database;getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number};
 function fail(code:string,status=403):never{throw new CommerceError(code,status);}
@@ -27,7 +27,7 @@ export function createCreatorTestCopyRuntime(options:CreatorTestCopyRuntimeOptio
   }
   const transport=createCreatorTestCopySubscriptionTransport({getApiKey:async()=>{authority();const key=await getApiKey();authority();return key;},fetch:async(input,init)=>{authority();const response=await fetchNative(input,init);try{authority();}catch(error){await response.body?.cancel().catch(()=>{});throw error;}return response;},...(timeoutMs===undefined?{}:{timeoutMs})});
   const guardedDb={prepare:db.prepare.bind(db),batch:async<T=unknown>(statements:D1PreparedStatement[])=>{authority();const result=await db.batch<T>(statements);authority();return result;}} as Database;
-  const service=createCreatorRecurringSubscriptionService({db:guardedDb,read:async request=>{
+  const service=createCreatorTestCopySubscriptionService({db:guardedDb,read:async request=>{
    authority();const value=await transport.read(structuredClone(request));authority();return value;
   }});
   const result=await (owner?service.observeOwner(subscriptionId,revision):service.observeAccount(subscriptionId,revision));

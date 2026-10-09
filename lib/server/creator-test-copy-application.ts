@@ -5,17 +5,18 @@ import {creatorPostingCanonical} from "./creator-native-posting";
 import {createCreatorTestCopyRuntime} from "./creator-test-copy-subscription-runtime";
 import {createCreatorTestCopyInvoiceTransport} from "./creator-test-copy-invoice-transport";
 import {createCreatorTestCopyDocumentTransport} from "./creator-test-copy-document-transport";
-import {createNativeCreatorInvoiceReader} from "./odoo-native-invoice-reader";
+import {createCreatorTestCopyInvoiceReader} from "./creator-test-copy-invoice-reader";
+import {createCreatorRecurringMappings} from "./creator-native-subscription-mappings";
 import {createCommittedCreatorInvoiceSource} from "./odoo-creator-invoice-source";
 import {observeNativeCreatorInvoice,getCustomerNativeInvoiceHistory} from "./odoo-native-invoices";
-import {createCreatorInvoiceDocumentReader} from "./creator-invoice-document-reader";
+import {createCreatorTestCopyDocumentReader} from "./creator-test-copy-document-reader";
 import {createCreatorInvoiceDocuments} from "./creator-invoice-documents";
 type Database=D1Database|D1DatabaseSession;
 export const CREATOR_TEST_COPY_UUID="aff2f581-1fb0-4b2d-b93a-286a0c4386bd";
 export type CreatorTestCopyEnvironmentProof={nativeDatabaseUuid:string;applicationDatabaseUuid:string};
 export type CreatorTestCopyApplicationOptions={
  db:Database;origin:string;getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number;
- invoiceMappings:Parameters<typeof createNativeCreatorInvoiceReader>[0]["mappings"];
+ invoiceMappings:Parameters<typeof createCreatorTestCopyInvoiceReader>[0]["mappings"];
  /** Trusted executor checks the authenticated native UUID and this DB's durable binding.
   * It must check durable metadata and current access/expiry, never accept request labels. */
  assertEnvironment:(db:Database)=>Promise<CreatorTestCopyEnvironmentProof>;
@@ -43,8 +44,10 @@ export async function createCreatorTestCopyApplication(options:CreatorTestCopyAp
   return proof;
  }
  await environment();
+ const ownershipRepository=createCreatorRecurringMappings({db:raw}),ownershipSnapshots=new Map<string,string>();
  const db={prepare:raw.prepare.bind(raw),batch:async<T=unknown>(statements:D1PreparedStatement[])=>{
-  await environment();const results=await raw.batch<T>(statements);await environment();return results;
+  await environment();const guards=[...ownershipSnapshots].map(([id,snapshot])=>ownershipRepository.guard(id,snapshot));
+  const results=await raw.batch<T>([...guards,...statements,...guards]);await environment();return guards.length?results.slice(guards.length,-guards.length):results;
  }} as Database;
  const credential=async()=>{await environment();const key=await getApiKey();await environment();return key;};
  const fetchNative:typeof fetch=async(input,init)=>{await environment();const response=await send(input,init);
@@ -53,8 +56,12 @@ export async function createCreatorTestCopyApplication(options:CreatorTestCopyAp
  const transportOptions={getApiKey:credential,fetch:fetchNative,...(timeoutMs===undefined?{}:{timeoutMs})};
  const recurring=createCreatorTestCopyRuntime({db,...transportOptions});
  const mappings={get:async(invoiceId:string)=>{await environment();const mapping=await mappingGet(invoiceId);await environment();return mapping;}};
- const invoices=createNativeCreatorInvoiceReader({mappings,read:createCreatorTestCopyInvoiceTransport(transportOptions)});
- const reader=createCreatorInvoiceDocumentReader({mappings,invoices,read:createCreatorTestCopyDocumentTransport(transportOptions)});
+ const ownership={get:async(id:string)=>{await environment();const current=await ownershipRepository.current(id);await environment();
+  if(!current)return null;const prior=ownershipSnapshots.get(id);if(prior&&prior!==current.snapshot)fail("CREATOR_MAPPING_CHANGED");
+  ownershipSnapshots.set(id,current.snapshot);return current.receipt.mapping;
+ }};
+ const invoices=createCreatorTestCopyInvoiceReader({mappings,ownership,read:createCreatorTestCopyInvoiceTransport(transportOptions)});
+ const reader=createCreatorTestCopyDocumentReader({mappings,invoices,read:createCreatorTestCopyDocumentTransport(transportOptions)});
  const documents=createCreatorInvoiceDocuments({db,reader}),sources=createCommittedCreatorInvoiceSource({db});
  async function owned(invoiceId:string){session();const source=await sources.get(invoiceId);session();
   if(!source||source.accountUserId!==identity!.accountUserId)fail("CREATOR_INVOICE_NOT_FOUND",404);return source;
