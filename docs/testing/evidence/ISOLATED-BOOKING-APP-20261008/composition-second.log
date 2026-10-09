@@ -1,0 +1,140 @@
+TAP version 13
+# (node:2239702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: same real handler factories complete availability, reserve, persisted reload, cancel and restored slot with isolated native session transport
+not ok 1 - same real handler factories complete availability, reserve, persisted reload, cancel and restored slot with isolated native session transport
+  ---
+  duration_ms: 631.293577
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"code":"BOOKING_REQUEST_UNAVAILABLE"}
+    
+    503 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 503
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:71:28)
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:74:17)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: second account cannot see, cancel or replay another account's persisted booking
+not ok 2 - second account cannot see, cancel or replay another account's persisted booking
+  ---
+  duration_ms: 403.336979
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:85:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"code":"BOOKING_REQUEST_UNAVAILABLE"}
+    
+    503 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 503
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:71:28)
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:86:36)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: native and application database replacement mismatch rejects before any native access or local operation
+ok 3 - native and application database replacement mismatch rejects before any native access or local operation
+  ---
+  duration_ms: 669.66462
+  type: 'test'
+  ...
+# Subtest: same hostname never authorizes an old binding, expired copy, or production app origin
+ok 4 - same hostname never authorizes an old binding, expired copy, or production app origin
+  ---
+  duration_ms: 308.10681
+  type: 'test'
+  ...
+# Subtest: lost native acknowledgement reconciles retained exact receipt after app reload without another native effect
+not ok 5 - lost native acknowledgement reconciles retained exact receipt after app reload without another native effect
+  ---
+  duration_ms: 377.895334
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"code":"BOOKING_REQUEST_UNAVAILABLE"}
+    
+    503 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 503
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:71:28)
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:100:15)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: mapping revocation disables both public readiness and mutation using existing reviewed store
+ok 6 - mapping revocation disables both public readiness and mutation using existing reviewed store
+  ---
+  duration_ms: 312.246388
+  type: 'test'
+  ...
+# Subtest: account or environment change during native read withholds response and makes no reservation
+ok 7 - account or environment change during native read withholds response and makes no reservation
+  ---
+  duration_ms: 598.80391
+  type: 'test'
+  ...
+# Subtest: environment change after native commit never reports application confirmation or retries automatically
+ok 8 - environment change after native commit never reports application confirmation or retries automatically
+  ---
+  duration_ms: 331.115043
+  type: 'test'
+  ...
+# Subtest: shared route restrictions reject foreign origin, oversized or native-identity injection and unknown routes
+ok 9 - shared route restrictions reject foreign origin, oversized or native-identity injection and unknown routes
+  ---
+  duration_ms: 325.99347
+  type: 'test'
+  ...
+# Subtest: changed pinned action fails closed through actual adapters before native run
+not ok 10 - changed pinned action fails closed through actual adapters before native run
+  ---
+  duration_ms: 305.788159
+  type: 'test'
+  location: '/srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:118:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"code":"BOOKINGS_UNAVAILABLE"}
+    
+    503 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 503
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:71:28)
+    TestContext.<anonymous> (file:///srv/ammosync/workspaces/tngo-next15-templates-20261008/tests/isolated-booking-app.test.mjs:119:205)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 6
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4537.790627

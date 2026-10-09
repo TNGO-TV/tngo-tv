@@ -36,6 +36,7 @@ export async function instructorBookingFixture(t){
  sha256Hex:f.deps.sha256Hex,getCustomerContext:f.deps.getCustomerContext});
  const dependencies={...service,getD1:()=>f.db,getCustomerContext:f.deps.getCustomerContext,requireSameOrigin:f.deps.requireSameOrigin,
  CommerceError:f.deps.CommerceError,OdooBridgeBodyError:f.deps.OdooBridgeBodyError,readOdooBridgeJson:f.deps.readOdooBridgeJson};
+ Object.assign(dependencies,await load("lib/server/booking-app-http.ts",dependencies));
  const routes={customer:await load("app/api/account/bookings/route.ts",dependencies),
  instructor:await load("app/api/academy-studio/bookings/route.ts",dependencies)};
  const request=(body,origin="https://tngo.tv",query="")=>new Request("https://tngo.tv/api/account/bookings"+query,{
