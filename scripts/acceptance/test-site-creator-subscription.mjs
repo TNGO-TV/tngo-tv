@@ -174,7 +174,7 @@ try {
   const [{ stripe_customer_id: customer }] = await d1("SELECT stripe_customer_id FROM creator_subscriptions WHERE id=?", [sub.id]);
   const charges = await stripe("/v1/charges?limit=1&customer=" + encodeURIComponent(customer));
   const refund = await stripe("/v1/refunds", { charge: charges.data[0].id });
-  note("stripe-refund", { refund: refund.id, status: refund.status, webhookEvents: events });
+  note("stripe-refund", { refund: refund.id, status: refund.status, refundWebhookSubscribed: events.includes("charge.refunded") || events.includes("*") });
   let refunded;
   for (let i = 0; i < 15; i++) { await page.waitForTimeout(4000); refunded = (await invoices()).body?.records?.[0]; if (refunded?.native?.refundedMinor === 10000) break; }
   if (refunded?.native?.refundedMinor !== 10000) throw new Error("Refund not recorded in Odoo: " + JSON.stringify(refunded?.native ?? refunded).slice(0, 300));
