@@ -39,7 +39,10 @@ try {
   const product = await step("product", async () => {
     const t = (await call("product.template", "read", { ids: [productTemplate], fields: ["name", "is_published", "website_id", "invoice_policy", "product_variant_id", "taxes_id", "list_price"] }))[0];
     if (!t.is_published) await call("product.template", "write", { ids: [productTemplate], vals: { is_published: true } });
-    return { variant: t.product_variant_id[0], invoicePolicy: t.invoice_policy, taxes: t.taxes_id, listPrice: t.list_price };
+    const variants = await call("product.product", "search_read", { domain: [["product_tmpl_id", "=", productTemplate], ["active", "in", [true, false]]], fields: ["id", "active", "company_id", "default_code"] });
+    let variant = t.product_variant_id?.[0] ?? variants.find(v => v.active)?.id;
+    if (!variant && variants.length) { await call("product.product", "write", { ids: [variants[0].id], vals: { active: true } }); variant = variants[0].id; }
+    return { variant, variants, invoicePolicy: t.invoice_policy, taxes: t.taxes_id, listPrice: t.list_price };
   });
   const pricelist = await step("usd-pricelist", async () => {
     let row = await one("product.pricelist", [["name", "=", "TNGO USD (test)"], ["company_id", "in", [1, false]]], ["id", "currency_id"]);
