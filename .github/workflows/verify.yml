@@ -43,7 +43,11 @@ jobs:
           enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
           if [ "$status" -ne 0 ]; then
             # Failing test names and assertion lines first, then the tail.
-            grep -nE '^\s*not ok|AssertionError|error TS|could not finish|failed \(|[1-9][0-9]* errors?' verify.log | grep -v ' 0 errors' | head -n 80 | enc > fails.txt
+            {
+              # ESLint errors with their file, then failing tests and type errors.
+              awk '/^\/.*\.(ts|tsx|mjs|js|cjs)$/{file=$0} /^ +[0-9]+:[0-9]+ +error /{print file": "$0}' verify.log
+              grep -nE '^\s*not ok|AssertionError|error TS|could not finish|failed \(|[1-9][0-9]* errors?' verify.log | grep -v ' 0 errors'
+            } | head -n 80 | enc > fails.txt
             echo "::error title=Verify failures::$(cat fails.txt)"
             tail -n 60 verify.log | enc > tail.txt
             echo "::error title=Verify tail::$(cat tail.txt)"
