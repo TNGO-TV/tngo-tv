@@ -71,6 +71,18 @@ try {
     const variants = await call("product.product", "search_read", { domain: [["product_tmpl_id", "=", t.id]], fields: ["id", "default_code"] });
     return { template: t.id, variants };
   });
+  await step("stripe-journal-outstanding-accounts", async () => {
+    // Registered payments post to outstanding receipts/payments so the invoice balance closes
+    // when Stripe's payment is recorded; bank reconciliation of payouts happens later.
+    const find = async name => (await call("account.account", "search_read", { domain: [["name", "ilike", name], ["company_ids", "in", [1]]], fields: ["id", "code", "name"], limit: 1 }))[0] ?? null;
+    const receipts = await find("Outstanding Receipts"), payments = await find("Outstanding Payments");
+    const lines = await call("account.payment.method.line", "search_read", { domain: [["journal_id", "=", 14]], fields: ["id", "payment_type", "payment_account_id", "name"] });
+    for (const line of lines) {
+      const target = line.payment_type === "inbound" ? receipts : payments;
+      if (target && !line.payment_account_id) await call("account.payment.method.line", "write", { ids: [line.id], vals: { payment_account_id: target.id } });
+    }
+    return { receipts: receipts?.code, payments: payments?.code, lines: (await call("account.payment.method.line", "search_read", { domain: [["journal_id", "=", 14]], fields: ["payment_type", "payment_account_id"] })).map(l => [l.payment_type, l.payment_account_id?.[1] ?? null]) };
+  });
   const carrier = await step("carrier", async () => {
     let c = (await call("delivery.carrier", "read", { ids: [1], fields: ["name", "delivery_type", "fixed_price", "product_id", "is_published", "website_id", "company_id", "active"] }))[0];
     if (c.delivery_type === "fixed" && c.fixed_price !== 5) { await call("delivery.carrier", "write", { ids: [1], vals: { fixed_price: 5 } }); c = { ...c, fixed_price: 5 }; }
