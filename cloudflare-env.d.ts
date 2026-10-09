@@ -28,6 +28,8 @@ declare global {
       STRIPE_TEST_SECRET_KEY?: string;
       STRIPE_TEST_WEBHOOK_SECRET?: string;
       STRIPE_TEST_CHECKOUT_ENABLED?: string;
+      /** "test" only on the isolated tngo-tv-test Worker. */
+      TNGO_ENVIRONMENT?: string;
     }
   }
 }

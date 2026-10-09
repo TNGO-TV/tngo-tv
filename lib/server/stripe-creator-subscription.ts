@@ -1,4 +1,4 @@
-import { requireStripeTestApiKey, stripeTestConfigurationStatus } from "./stripe-academy";
+import { accountSiteOrigin, requireStripeTestApiKey, stripeTestConfigurationStatus } from "./stripe-academy";
 import { CommerceError } from "../domain/commerce-policy";
 export const CREATOR_SUBSCRIPTION_PLAN_ID = "creator-usd100-monthly-v1";
 export const CREATOR_STRIPE_API_VERSION = "2025-06-30.basil";
@@ -44,7 +44,7 @@ export async function createCreatorStripeCheckout(input: { id: string; accountUs
     tngo_channel_id: input.channelId, tngo_organization_id: "org_tngo", tngo_company_id: "1", tngo_website_id: "1",
     tngo_plan_id: CREATOR_SUBSCRIPTION_PLAN_ID };
   const body = new URLSearchParams({
-    mode: "subscription", success_url: "https://tngo.tv/account/billing", cancel_url: "https://tngo.tv/account/billing",
+    mode: "subscription", success_url: accountSiteOrigin() + "/account/billing", cancel_url: accountSiteOrigin() + "/account/billing",
     client_reference_id: input.id, customer_email: input.email,
     "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "10000",
     "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][recurring][interval_count]": "1",

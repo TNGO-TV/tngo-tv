@@ -79,3 +79,40 @@ jobs:
           [ "$code" != 000 ] && [ "$code" -lt 500 ] || fail "health check HTTP $code"
           printf 'URL %s\nHTTP %s\nCommit %s\n' "$url" "$code" "$GITHUB_SHA" | enc > sum.txt
           echo "::notice title=Cloudflare test deploy::$(cat sum.txt)"
+
+  # End-to-end acceptance on the test site. Runs after a deploy whose commit
+  # message contains "[acceptance]". Test mode only: Clerk development users,
+  # Stripe test card, tngo-tv-test database.
+  acceptance:
+    needs: deploy
+    if: contains(github.event.head_commit.message, '[acceptance]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser test tools (outside the app lockfile)
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1 @playwright/test@1 @clerk/testing@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          cp "$GITHUB_WORKSPACE/scripts/acceptance/test-site-creator-subscription.mjs" .
+      - name: Creator USD 100 subscription journey (Task 10)
+        env:
+          TEST_CLERK_PUBLISHABLE_KEY: ${{ secrets.TEST_CLERK_PUBLISHABLE_KEY }}
+          TEST_CLERK_SECRET_KEY: ${{ secrets.TEST_CLERK_SECRET_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RUN_ID: ${{ github.run_id }}${{ github.run_attempt }}
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          set +e
+          node test-site-creator-subscription.mjs 2>&1 | tee run.log
+          status=${PIPESTATUS[0]}
+          ev=$(grep '^ACCEPTANCE_EVIDENCE ' run.log | tail -n 1 | cut -c21- | sed 's/%/%25/g')
+          if [ "$status" -eq 0 ]; then echo "::notice title=Task 10 acceptance PASS::$ev"; else
+            [ -n "$ev" ] || ev=$(tail -n 20 run.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+            echo "::error title=Task 10 acceptance FAIL::$ev"; fi
+          exit "$status"

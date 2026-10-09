@@ -1,0 +1,126 @@
+// Task 10 end-to-end acceptance on the ISOLATED test site (tngo-tv-test).
+// Real browser, real Clerk development sign-in, real Stripe TEST checkout
+// (published test card), real webhook, real D1 test database. No live money,
+// no production database, no tngo.tv.
+//
+// Env: TEST_CLERK_PUBLISHABLE_KEY, TEST_CLERK_SECRET_KEY, CLOUDFLARE_API_TOKEN,
+//      TEST_SITE (default https://tngo-tv-test.zenas-capetown.workers.dev), RUN_ID
+import { chromium } from "playwright";
+import { clerk, clerkSetup, setupClerkTestingToken } from "@clerk/testing/playwright";
+
+const SITE = process.env.TEST_SITE ?? "https://tngo-tv-test.zenas-capetown.workers.dev";
+const D1_ID = "a0993dfe-58e8-4121-b29c-7c368e64c58c";
+const PRODUCTION_D1 = "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5";
+const run = (process.env.RUN_ID ?? String(Date.now())).replace(/[^A-Za-z0-9]/g, "").slice(-12);
+const email = `tngo-qa-${run}+clerk_test@example.com`;
+const evidence = { site: SITE, run, email, steps: [] };
+const note = (step, detail = {}) => { evidence.steps.push({ step, at: new Date().toISOString(), ...detail }); console.log(`[acceptance] ${step}`, JSON.stringify(detail)); };
+
+if (new URL(SITE).hostname !== "tngo-tv-test.zenas-capetown.workers.dev") throw new Error("Acceptance runs only against the isolated test site.");
+if (D1_ID === PRODUCTION_D1) throw new Error("Refusing production database.");
+for (const key of ["TEST_CLERK_PUBLISHABLE_KEY", "TEST_CLERK_SECRET_KEY", "CLOUDFLARE_API_TOKEN"]) if (!process.env[key]) throw new Error(`${key} missing`);
+if (!process.env.TEST_CLERK_SECRET_KEY.startsWith("sk_test_")) throw new Error("Clerk secret key must be test mode.");
+process.env.CLERK_PUBLISHABLE_KEY = process.env.TEST_CLERK_PUBLISHABLE_KEY;
+process.env.CLERK_SECRET_KEY = process.env.TEST_CLERK_SECRET_KEY;
+
+async function clerkApi(path, init = {}) {
+  const response = await fetch("https://api.clerk.com/v1" + path, { ...init,
+    headers: { authorization: `Bearer ${process.env.CLERK_SECRET_KEY}`, "content-type": "application/json", ...(init.headers ?? {}) } });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(`Clerk ${path} ${response.status} ${JSON.stringify(body?.errors?.map(e => e.code) ?? body)}`);
+  return body;
+}
+let accountId;
+async function d1(sql, params = []) {
+  accountId ??= (await (await fetch("https://api.cloudflare.com/client/v4/accounts", { headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } })).json()).result?.[0]?.id;
+  if (!accountId) throw new Error("Cloudflare account not visible to token");
+  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${D1_ID}/query`, {
+    method: "POST", headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, "content-type": "application/json" },
+    body: JSON.stringify({ sql, params }) });
+  const body = await response.json();
+  if (!response.ok || !body.success) throw new Error(`D1 ${response.status} ${JSON.stringify(body.errors ?? body)}`);
+  return body.result?.[0]?.results ?? [];
+}
+
+// 1. Synthetic Clerk development user (email verified by the backend API).
+const user = await clerkApi("/users", { method: "POST", body: JSON.stringify({ email_address: [email], skip_password_requirement: true, first_name: "TNGO", last_name: `QA ${run}` }) });
+const accountUserId = `clerk:${user.id}`;
+note("clerk-user-created", { userId: user.id });
+
+// 2. Synthetic verified Creator channel on the TEST database only.
+const now = new Date().toISOString(), channel = `qa_creator_${run}`, invite = `qa_invite_${run}`, member = `qa_member_${run}`;
+await d1("INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')");
+await d1("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'creator','verified','active')", [channel, `qa-creator-${run}`, `QA Creator ${run} (test)`]);
+await d1("INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by) VALUES(?,'org_tngo','active','qa_terms','qa-acceptance','qa-acceptance')", [channel]);
+await d1("INSERT INTO channel_invitations(id,organization_id,channel_id,invited_email,role,token_sha256,status,expires_at,invited_by,accepted_by,accepted_at) VALUES(?,'org_tngo',?,?,'brand_admin',?,'accepted','2099-01-01T00:00:00Z','qa-acceptance',?,?)",
+  [invite, channel, email, run.padEnd(64, "0").slice(0, 64).toLowerCase().replace(/[^0-9a-f]/g, "a"), email, now]);
+await d1("INSERT INTO channel_memberships(id,organization_id,channel_id,user_email,account_user_id,role,status,invitation_id,invited_by,invited_at,activated_by,activated_at) VALUES(?,'org_tngo',?,?,?,'brand_admin','active',?,'qa-acceptance',?,'qa-acceptance',?)",
+  [member, channel, email, accountUserId, invite, now, now]);
+note("test-creator-seeded", { channel });
+
+// 3. Real browser: Clerk test sign-in, then the billing page.
+await clerkSetup();
+const browser = await chromium.launch();
+const page = await browser.newPage();
+const api = () => page.evaluate(async () => { const r = await fetch("/api/account/subscription", { cache: "no-store" }); return { status: r.status, body: await r.json() }; });
+try {
+  await setupClerkTestingToken({ page });
+  await page.goto(SITE + "/sign-in");
+  await clerk.signIn({ page, signInParams: { strategy: "email_code", identifier: email } });
+  await page.goto(SITE + "/account/billing");
+  await page.getByRole("heading", { name: "Creator subscription" }).waitFor();
+  const before = await api();
+  if (before.status !== 200 || !before.body.canStart || !before.body.checkoutConfigured) throw new Error("Billing not ready: " + JSON.stringify({ status: before.status, canStart: before.body.canStart, checkoutConfigured: before.body.checkoutConfigured, eligible: before.body.eligible }));
+  note("signed-in-billing-ready", { eligible: before.body.eligible });
+
+  // Entitlement before payment: no paid period.
+  const unpaid = await d1("SELECT count(*) AS n FROM creator_subscriptions WHERE channel_id=? AND status='active'", [channel]);
+  if (unpaid[0].n !== 0) throw new Error("Unexpected active subscription before checkout");
+
+  // 4. Stripe TEST checkout with the published test card.
+  await page.getByRole("checkbox").check();
+  await Promise.all([page.waitForURL(/checkout\.stripe\.com/, { timeout: 60000 }), page.getByRole("button", { name: "Start test subscription" }).click()]);
+  note("stripe-checkout-opened");
+  await page.locator("#cardNumber").fill("4242424242424242");
+  await page.locator("#cardExpiry").fill("12/34");
+  await page.locator("#cardCvc").fill("123");
+  await page.locator("#billingName").fill(`TNGO QA ${run}`);
+  const country = page.locator("#billingCountry");
+  if (await country.count()) await country.selectOption("US");
+  const zip = page.locator("#billingPostalCode");
+  if (await zip.count() && await zip.isVisible()) await zip.fill("10001");
+  await Promise.all([page.waitForURL(SITE + "/account/billing", { timeout: 120000 }), page.locator("button[type=submit]").click()]);
+  note("returned-from-stripe");
+
+  // 5. Webhook-driven activation, verified through the app API and the test DB.
+  let state;
+  for (let i = 0; i < 40; i++) {
+    state = (await api()).body;
+    if (state.subscriptions?.[0]?.status === "active") break;
+    await page.waitForTimeout(3000);
+  }
+  const sub = state.subscriptions?.[0];
+  if (sub?.status !== "active") throw new Error("Subscription did not become active: " + JSON.stringify(sub));
+  const paid = sub.invoices.find(i => i.status === "paid");
+  if (!paid || paid.paidMinor !== 10000) throw new Error("No verified USD 100 paid invoice: " + JSON.stringify(sub.invoices));
+  const row = (await d1(`SELECT s.status, s.cancel_at_period_end, i.status AS invoice, i.paid_minor FROM creator_subscriptions s JOIN creator_subscription_invoices i ON i.id=s.latest_invoice_id WHERE s.channel_id=?`, [channel]))[0];
+  note("subscription-active-paid", { subscriptionId: sub.id, periodEnd: sub.periodEnd, db: row });
+
+  // 6. Cancel at period end through the UI; access continues until period end.
+  await page.getByRole("button", { name: "Cancel at period end" }).click();
+  await page.getByText("Cancellation is confirmed").waitFor({ timeout: 60000 });
+  const after = (await api()).body.subscriptions[0];
+  if (!after.cancelAtPeriodEnd || after.status !== "active") throw new Error("Cancellation not recorded as period-end: " + JSON.stringify(after));
+  const cancelled = (await d1("SELECT cancel_at_period_end FROM creator_subscriptions WHERE id=?", [sub.id]))[0];
+  note("cancel-at-period-end-confirmed", { cancelAtPeriodEnd: after.cancelAtPeriodEnd, db: cancelled, accessUntil: after.periodEnd });
+  evidence.result = "PASS";
+} catch (error) {
+  evidence.result = "FAIL";
+  evidence.error = String(error?.message ?? error).slice(0, 600);
+  evidence.lastUrl = page.url();
+  try { evidence.pageText = (await page.locator("body").innerText()).slice(0, 600); } catch { /* page gone */ }
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  console.log("ACCEPTANCE_EVIDENCE " + JSON.stringify(evidence));
+}
