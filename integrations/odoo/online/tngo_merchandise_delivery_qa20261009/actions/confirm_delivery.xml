@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="confirm_private_copy_delivery" model="ir.actions.server">
+    <field name="name">TNGo confirm fixed private-copy delivery</field>
+    <field name="model_id" ref="delivery.model_choose_delivery_carrier"/>
+    <field name="state">code</field>
+    <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    <field name="code"><![CDATA[
+# Fixed TNGo test-delivery transaction. No imports, raw SQL or elevated record access.
+def integer(value):
+    return isinstance(value, int) and not isinstance(value, bool) and 0 < value <= 9007199254740991
+
+def digest(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+def minor(value):
+    amount = value * 100
+    rounded = round(amount)
+    if amount < 0 or amount > 9007199254740991 or abs(amount - rounded) > 0.000001:
+        raise UserError("INVALID_DELIVERY_AMOUNT")
+    return int(rounded)
+
+def revision(value):
+    return value.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+def operation(value, prefix):
+    if not isinstance(value, str) or not value.startswith(prefix + ":"):
+        return False
+    suffix = value[len(prefix) + 1:]
+    return 1 <= len(suffix) <= 10 and suffix.isascii() and suffix.isdigit() and not suffix.startswith("0")
+
+def address_values(address):
+    return [address.id, address.company_id.id or None, address.parent_id.id or None,
+        address.active, address.name, address.street, address.street2 or "", address.city,
+        address.zip, address.country_id.id, address.state_id.id or None, revision(address.write_date)]
+
+def order_values(order):
+    lines = []
+    for line in order.order_line.sorted("id"):
+        if not integer(line.product_uom_qty) and (not isinstance(line.product_uom_qty, float) or line.product_uom_qty != int(line.product_uom_qty) or not integer(int(line.product_uom_qty))):
+            raise UserError("NATIVE_LINES_CHANGED")
+        lines.append([line.id, order.id, line.product_id.id, int(line.product_uom_qty),
+            minor(line.price_unit), minor(line.price_subtotal), minor(line.price_tax),
+            minor(line.price_total), bool(line.is_delivery)])
+    return [order.id, order.company_id.id, order.website_id.id, order.partner_id.id,
+        order.partner_shipping_id.id, order.client_order_ref, order.state, order.currency_id.name,
+        minor(order.amount_untaxed), minor(order.amount_tax), minor(order.amount_total),
+        revision(order.write_date), lines]
+
+def assert_applied(order, expected, address_snapshot):
+    lines = order.order_line.filtered("is_delivery")
+    if (order.carrier_id.id != expected["carrierId"] or len(lines) != 1
+        or lines.product_id != order.carrier_id.product_id or lines.product_uom_qty != 1
+        or minor(lines.price_unit) != expected["deliveryPriceMinor"]
+        or address_values(order.partner_shipping_id) != address_snapshot):
+        raise UserError("NATIVE_DELIVERY_SELECTION_CHANGED")
+
+def assert_scope(order, wizard, carrier, expected):
+    reference = order.client_order_ref or ""
+    identifier = reference.removeprefix("tngo:merchandise:merch_")
+    prefix = "tngo:merchandise:shipping:merch_" + identifier
+    if (not reference.startswith("tngo:merchandise:merch_") or not digest(identifier)
+        or not operation(expected["operationKey"], prefix)
+        or not order.x_tngo_merchandise_test_order
+        or order.company_id.id != 1 or order.website_id.id != 1
+        or order.partner_id.id != expected["partnerId"] or order.partner_shipping_id.id != expected["shippingPartnerId"]
+        or order.currency_id.name != "USD" or order.state not in ("draft", "sent")
+        or wizard.order_id != order or wizard.partner_id != order.partner_id
+        or wizard.carrier_id != carrier or wizard.company_id != order.company_id
+        or wizard.currency_id != order.currency_id):
+        raise UserError("NATIVE_DELIVERY_ORDER_CHANGED")
+    if order.transaction_ids.filtered(lambda tx: tx.state not in ("cancel", "error")):
+        raise UserError("NATIVE_DELIVERY_PAYMENT_STARTED")
+    if (not carrier.active or carrier.website_published or carrier.company_id.id != 1
+        or carrier.website_id.id != 1 or carrier not in wizard.available_carrier_ids
+        or not order.partner_shipping_id.active or order.partner_shipping_id.company_id.id not in (False, 1)
+        or (order.partner_shipping_id != order.partner_id and order.partner_shipping_id.parent_id != order.partner_id)):
+        raise UserError("NATIVE_DELIVERY_RATE_CHANGED")
+    return prefix
+
+if not user.has_group("base.group_system"):
+    raise UserError("NATIVE_DELIVERY_ACCESS_DENIED")
+if env["ir.config_parameter"].get_param("database.uuid") != "7b5caf59-f1b2-4360-ad45-d40e02741794":
+    raise UserError("PRIVATE_COPY_DATABASE_CHANGED")
+
+if (env.context.get("allowed_company_ids") != [1] or not all(integer(company) for company in env.context.get("allowed_company_ids", []))
+    or not integer(env.context.get("website_id")) or env.context.get("website_id") != 1):
+    raise UserError("INVALID_DELIVERY_SCOPE")
+if (not record or len(records or record) != 1 or env.context.get("active_model") != "choose.delivery.carrier"
+    or env.context.get("active_id") != record.id or env.context.get("active_ids") != [record.id]):
+    raise UserError("INVALID_DELIVERY_REQUEST")
+payload = env.context.get("tngo_delivery")
+if not isinstance(payload, dict) or set(payload) != {"expected", "requestSha256", "orderSnapshot", "addressSnapshot"} or len(str(payload)) > 24000:
+    raise UserError("INVALID_DELIVERY_REQUEST")
+expected = payload["expected"]
+keys = {"wizardId", "nativeOrderId", "partnerId", "shippingPartnerId", "carrierId",
+    "carrierRevision", "orderRevision", "addressRevision", "wizardRevision",
+    "orderFingerprint", "addressFingerprint", "deliveryPriceMinor", "currency",
+    "companyId", "websiteId", "operationKey", "mode"}
+if not isinstance(expected, dict) or set(expected) not in (keys, keys | {"previousConfirmation"}):
+    raise UserError("INVALID_DELIVERY_REQUEST")
+if any(not integer(expected[key]) for key in ("wizardId", "nativeOrderId", "partnerId", "shippingPartnerId", "carrierId")):
+    raise UserError("INVALID_DELIVERY_REQUEST")
+if (not integer(expected["companyId"]) or not integer(expected["websiteId"])
+    or expected["companyId"] != 1 or expected["websiteId"] != 1 or expected["currency"] != "USD" or expected["mode"] != "test"):
+    raise UserError("INVALID_DELIVERY_SCOPE")
+if (not isinstance(expected["deliveryPriceMinor"], int) or isinstance(expected["deliveryPriceMinor"], bool)
+    or not 0 <= expected["deliveryPriceMinor"] <= 9007199254740991
+    or any(not digest(value) for value in (payload["requestSha256"], expected["orderFingerprint"], expected["addressFingerprint"]))):
+    raise UserError("INVALID_DELIVERY_REQUEST")
+wizard = record
+wizard.ensure_one()
+if wizard.id != expected["wizardId"]:
+    raise UserError("NATIVE_DELIVERY_RATE_CHANGED")
+order = env["sale.order"].browse(expected["nativeOrderId"]).exists()
+if not order:
+    raise UserError("NATIVE_DELIVERY_ORDER_CHANGED")
+order.check_access("write")
+wizard.check_access("write")
+# These ORM helpers execute inside this action's transaction, never over a separate RPC.
+# A contending lock fails; it does not apply a competing selection.
+order.lock_for_update()
+wizard.lock_for_update()
+order.invalidate_recordset()
+wizard.invalidate_recordset()
+order.order_line.lock_for_update()
+partners = env["res.partner"].browse(sorted(set([expected["partnerId"], expected["shippingPartnerId"]]))).exists()
+if len(partners) != len(set([expected["partnerId"], expected["shippingPartnerId"]])):
+    raise UserError("NATIVE_DELIVERY_ORDER_CHANGED")
+partners.lock_for_update()
+carrier = env["delivery.carrier"].browse(expected["carrierId"]).exists()
+if not carrier:
+    raise UserError("NATIVE_DELIVERY_RATE_CHANGED")
+carrier.lock_for_update()
+order.transaction_ids.lock_for_update()
+order.order_line.invalidate_recordset()
+partners.invalidate_recordset()
+carrier.invalidate_recordset()
+order.transaction_ids.invalidate_recordset()
+order.invalidate_recordset()
+wizard.invalidate_recordset()
+if (order.partner_id != env.ref("tngo_merchandise_fixture_20261009.customer")
+    or order.partner_shipping_id != env.ref("tngo_merchandise_fixture_20261009.shipping")
+    or order.pricelist_id != env.ref("tngo_merchandise_fixture_20261009.pricelist")
+    or carrier != env.ref("tngo_merchandise_fixture_20261009.carrier")
+    or order.order_line.filtered(lambda line: not line.is_delivery).product_id != env.ref("tngo_merchandise_fixture_20261009.product")):
+    raise UserError("PRIVATE_COPY_FIXTURE_CHANGED")
+prefix = assert_scope(order, wizard, carrier, expected)
+receipt = order.x_tngo_delivery_confirmation
+history = []
+replayed = False
+if receipt:
+    if not isinstance(receipt, dict) or set(receipt) not in ({"operationKey", "requestSha256", "request", "result"}, {"operationKey", "requestSha256", "request", "result", "history"}):
+        raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+    history = receipt.get("history", [])
+    if not isinstance(history, list):
+        raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+    entries = history + [{key: value for key, value in receipt.items() if key != "history"}]
+    if len(entries) > 100:
+        raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+    seen = set()
+    for entry in entries:
+        if (not isinstance(entry, dict) or set(entry) != {"operationKey", "requestSha256", "request", "result"}
+            or not operation(entry["operationKey"], prefix) or not digest(entry["requestSha256"])
+            or entry["operationKey"] in seen or not isinstance(entry["request"], dict)
+            or set(entry["request"]) != {"expected", "requestSha256", "orderSnapshot", "addressSnapshot"}
+            or entry["request"]["requestSha256"] != entry["requestSha256"]
+            or not isinstance(entry["request"]["expected"], dict)
+            or entry["request"]["expected"].get("operationKey") != entry["operationKey"]
+            or entry["request"]["expected"].get("nativeOrderId") != order.id
+            or entry["result"] != {"operationKey": entry["operationKey"], "nativeOrderId": order.id, "applied": True, "mode": "test"}):
+            raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+        seen.add(entry["operationKey"])
+    if receipt["operationKey"] == expected["operationKey"]:
+        if receipt["request"] != payload:
+            raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+        assert_applied(order, expected, payload["addressSnapshot"])
+        action = receipt["result"]
+        replayed = True
+    elif (expected.get("previousConfirmation") != {key: receipt[key] for key in ("operationKey", "requestSha256")}
+        or expected["operationKey"] in seen or len(entries) >= 100):
+        raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+    else:
+        history = entries
+elif expected.get("previousConfirmation"):
+    raise UserError("NATIVE_DELIVERY_IDEMPOTENCY_CONFLICT")
+if not replayed:
+    if (revision(order.write_date) != expected["orderRevision"]
+        or revision(order.partner_shipping_id.write_date) != expected["addressRevision"]
+        or revision(carrier.write_date) != expected["carrierRevision"]
+        or revision(wizard.write_date) != expected["wizardRevision"]
+        or order_values(order) != payload["orderSnapshot"]
+        or address_values(order.partner_shipping_id) != payload["addressSnapshot"]):
+        raise UserError("NATIVE_DELIVERY_RATE_CHANGED")
+    wizard.update_price()
+    if minor(wizard.delivery_price) != expected["deliveryPriceMinor"]:
+        raise UserError("NATIVE_DELIVERY_RATE_CHANGED")
+    wizard.button_confirm()
+    order.invalidate_recordset()
+    wizard.invalidate_recordset()
+    partners.invalidate_recordset()
+    carrier.invalidate_recordset()
+    order.transaction_ids.invalidate_recordset()
+    assert_scope(order, wizard, carrier, expected)
+    if order.state != payload["orderSnapshot"][6]:
+        raise UserError("NATIVE_DELIVERY_ORDER_CHANGED")
+    assert_applied(order, expected, payload["addressSnapshot"])
+    result = {"operationKey": expected["operationKey"], "nativeOrderId": order.id, "applied": True, "mode": "test"}
+    saved = {"operationKey": expected["operationKey"], "requestSha256": payload["requestSha256"], "request": payload, "result": result}
+    if history:
+        saved["history"] = history
+    order.write({"x_tngo_delivery_confirmation": saved})
+    action = result
+    ]]></field>
+  </record>
+</odoo>

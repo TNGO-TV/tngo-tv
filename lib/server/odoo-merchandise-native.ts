@@ -42,9 +42,16 @@ export function createOdooMerchandiseGateway(transport:OdooMerchandiseTransport)
 /** Private catalogue acceptance only: independently attested fixed replacement, exact
  * synthetic identities, actual unpublished flags. Production factory stays publication-gated. */
 export function createOdooPrivateCopyMerchandiseGateway(transport:OdooMerchandiseTransport,fixture:PrivateCopyMerchandiseFixture,assertDatabaseUuid:()=>Promise<string>){
+ return privateCopyGateway(transport,fixture,assertDatabaseUuid,"aff2f581-1fb0-4b2d-b93a-286a0c4386bd");
+}
+/** Activated 9 October copy; older acceptance factory and its journal remain historical. */
+export function createOdooCurrentPrivateCopyMerchandiseGateway(transport:OdooMerchandiseTransport,fixture:PrivateCopyMerchandiseFixture,assertDatabaseUuid:()=>Promise<string>){
+ return privateCopyGateway(transport,fixture,assertDatabaseUuid,"7b5caf59-f1b2-4360-ad45-d40e02741794");
+}
+function privateCopyGateway(transport:OdooMerchandiseTransport,fixture:PrivateCopyMerchandiseFixture,assertDatabaseUuid:()=>Promise<string>,expectedUuid:string){
  if(!fixture||Object.keys(fixture).sort().join(" ")!=="carrierId partnerId pricelistId productId shippingPartnerId"||!Object.values(fixture).every(integer)||typeof assertDatabaseUuid!=="function")fail("PRIVATE_COPY_FIXTURE_INVALID");
  const fixed=structuredClone(fixture),rpc=transport.rpc,customer=transport.customer;
- const attest=async()=>{if(await assertDatabaseUuid()!=="aff2f581-1fb0-4b2d-b93a-286a0c4386bd")fail("PRIVATE_COPY_DATABASE_CHANGED");};
+ const attest=async()=>{if(await assertDatabaseUuid()!==expectedUuid)fail("PRIVATE_COPY_DATABASE_CHANGED");};
  return merchandiseGateway({...transport,checkoutOrigins:[],createTestCheckout:undefined,testProviderId:undefined,stripeRead:undefined,
   rpc:async(model,method,args)=>{await attest();if((model.startsWith("payment.")&&(model!=="payment.transaction"||method!=="search_read"||JSON.stringify(args.fields)!=='["state"]'))||model==="account.move"||model==="stock.picking")fail("PRIVATE_COPY_UNPAID_ONLY");const value=await rpc(model,method,args);await attest();return value;},
   customer:async account=>{await attest();const value=await customer(account);await attest();if(!value||value.partnerId!==fixed.partnerId||value.shippingPartnerId!==fixed.shippingPartnerId||value.pricelistId!==fixed.pricelistId)fail("PRIVATE_COPY_CUSTOMER_CHANGED");return value;}

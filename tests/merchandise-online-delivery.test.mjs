@@ -4,7 +4,7 @@ import fs from "node:fs";
 import {createHash} from "node:crypto";
 import {load} from "./helpers/studios-fixture.mjs";
 const policy=await load("lib/domain/commerce-policy.ts");
-const {createOdooOnlineDeliveryBridge,verifyOnlineDeliveryReceipt,ONLINE_DELIVERY_SOURCE_SHA256}=await load("lib/server/odoo-online-merchandise-delivery.ts",policy);
+const {createOdooOnlineDeliveryBridge,createOdooCurrentPrivateCopyDeliveryBridge,CURRENT_PRIVATE_COPY_DELIVERY_SOURCE_SHA256,verifyOnlineDeliveryReceipt,ONLINE_DELIVERY_SOURCE_SHA256}=await load("lib/server/odoo-online-merchandise-delivery.ts",policy);
 const code=fs.readFileSync("integrations/odoo/online/tngo_merchandise_delivery_online/actions/confirm_delivery.xml","utf8").match(/<!\[CDATA\[([\s\S]*?)\]\]>/)[1].trim();
 const digest=value=>createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const config={actionId:800,modelId:90,administratorGroupId:5};
@@ -144,4 +144,16 @@ test("protected Online bridge composes through the fixed authenticated JSON2 HTT
  assert.equal(httpCalls.filter(c=>c.url.endsWith("/run")).length,1);
  assert.ok(httpCalls.some(c=>c.body.fields?.includes("x_tngo_merchandise_test_order")));
  assert.equal(httpCalls.some(c=>c.url.includes("tngo_confirm_delivery")),false);
+});
+
+test("activated delivery bridge pins fresh module/source and refuses historical action source",async()=>{
+ const currentCode=fs.readFileSync("integrations/odoo/online/tngo_merchandise_delivery_qa20261009/actions/confirm_delivery.xml","utf8").match(/<!\[CDATA\[([\s\S]*?)\]\]>/)[1].trim();
+ assert.equal(createHash("sha256").update(currentCode).digest("hex"),CURRENT_PRIVATE_COPY_DELIVERY_SOURCE_SHA256);
+ const f=fixture();f.action.code=currentCode;
+ assert.deepEqual(await createOdooCurrentPrivateCopyDeliveryBridge(f.rpc,config)(f.expected),f.result);
+ const lookup=f.calls.find(c=>c.model==="ir.model.data");
+ assert.deepEqual(lookup.args.domain,[["module","=","tngo_merchandise_delivery_qa20261009"],["name","=","confirm_private_copy_delivery"],["model","=","ir.actions.server"]]);
+ const old=fixture();
+ await rejects(createOdooCurrentPrivateCopyDeliveryBridge(old.rpc,config)(old.expected),"NATIVE_ONLINE_ACTION_CHANGED");
+ assert.equal(old.calls.filter(c=>c.method==="run").length,0);
 });

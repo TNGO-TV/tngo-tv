@@ -45,7 +45,7 @@ const reference=(value:unknown,checkout=false)=>typeof value==="string"&&new Reg
 const canonical=(value:Row)=>JSON.stringify(Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b))));
 function validateDomain(model:string,input:unknown){
  if(model==="ir.model.data"){
-  const allowed=[["tngo_merchandise_delivery_copy_online","confirm_private_copy_delivery","ir.actions.server"],["tngo_merchandise_credit_online","claim_test_credit","ir.actions.server"],["tngo_merchandise_credit_online","apply_test_credit","ir.actions.server"],["tngo_merchandise_refund_online","claim_test_refund","ir.actions.server"],["tngo_merchandise_refund_online","process_test_refund","ir.actions.server"],["tngo_merchandise_completion_online","record_test_checkout","ir.actions.server"],["tngo_merchandise_processing_online","claim_test_checkout","ir.actions.server"],["tngo_merchandise_processing_online","process_test_checkout","ir.actions.server"],["tngo_merchandise_checkout_online","prepare_test_checkout","ir.actions.server"],["tngo_merchandise_delivery_online","confirm_test_delivery","ir.actions.server"],["base","group_system","res.groups"]];
+  const allowed=[["tngo_merchandise_delivery_qa20261009","confirm_private_copy_delivery","ir.actions.server"],["tngo_merchandise_delivery_copy_online","confirm_private_copy_delivery","ir.actions.server"],["tngo_merchandise_credit_online","claim_test_credit","ir.actions.server"],["tngo_merchandise_credit_online","apply_test_credit","ir.actions.server"],["tngo_merchandise_refund_online","claim_test_refund","ir.actions.server"],["tngo_merchandise_refund_online","process_test_refund","ir.actions.server"],["tngo_merchandise_completion_online","record_test_checkout","ir.actions.server"],["tngo_merchandise_processing_online","claim_test_checkout","ir.actions.server"],["tngo_merchandise_processing_online","process_test_checkout","ir.actions.server"],["tngo_merchandise_checkout_online","prepare_test_checkout","ir.actions.server"],["tngo_merchandise_delivery_online","confirm_test_delivery","ir.actions.server"],["base","group_system","res.groups"]];
   if(!allowed.some(([module,name,recordModel])=>JSON.stringify(input)===JSON.stringify([["module","=",module],["name","=",name],["model","=",recordModel]])))deny();
   return;
  }
@@ -226,6 +226,10 @@ export function createOdooMerchandiseJson2(options:OdooMerchandiseJson2Options):
 /** Separate fixed test-copy destination; the caller must attest the current database UUID. */
 export function createOdooTestCopyMerchandiseJson2(options:OdooMerchandiseJson2Options):OdooMerchandiseJson2Rpc{
  return merchandiseJson2(options,"https://tngo-tv-qa-20261008.odoo.com");
+}
+/** Separately pinned activated copy; never accepts an origin supplied by a request. */
+export function createOdooCurrentTestCopyMerchandiseJson2(options:OdooMerchandiseJson2Options):OdooMerchandiseJson2Rpc{
+ return merchandiseJson2(options,"https://tngo-tv-qa-20261009.odoo.com");
 }
 function merchandiseJson2(options:OdooMerchandiseJson2Options,origin:string):OdooMerchandiseJson2Rpc{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);

@@ -1,0 +1,52 @@
+{
+  "baseRevision": "3c139a44fab8b523ef383a257ca3a7a507da8bba",
+  "nativeCalls": 0,
+  "installed": false,
+  "checks": [
+    {
+      "name": "focused",
+      "exitCode": 0,
+      "seconds": 1.526,
+      "command": [
+        "node",
+        "--test",
+        "tests/merchandise-private-copy.test.mjs",
+        "tests/merchandise-json2.test.mjs",
+        "tests/merchandise-online-delivery.test.mjs"
+      ],
+      "logSha256": "b2ef387da468e99100b5da5af2663c6e78d33351b581cc70c12e243f2f0fb5e0"
+    },
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "seconds": 9.642,
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "seconds": 1.552,
+      "command": [
+        "node",
+        "node_modules/eslint/bin/eslint.js",
+        "lib/server/odoo-merchandise-native.ts",
+        "lib/server/odoo-merchandise-json2.ts",
+        "lib/server/odoo-online-merchandise-delivery.ts",
+        "tests/merchandise-private-copy.test.mjs",
+        "tests/merchandise-json2.test.mjs",
+        "tests/merchandise-online-delivery.test.mjs"
+      ],
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "focusedPassed": 72,
+  "canonicalFullPass": false,
+  "nativeIds": "None assigned; require fresh metadata and fixture receipt after exclusive booking/Commerce windows."
+}

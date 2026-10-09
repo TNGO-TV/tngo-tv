@@ -4,7 +4,7 @@ import {load} from "./helpers/studios-fixture.mjs";
 const policy=await load("lib/domain/commerce-policy.ts");
 const domain=await load("lib/domain/merchandise.ts",policy);
 const online=await load("lib/server/odoo-online-merchandise-delivery.ts",policy);
-const {createOdooMerchandiseJson2}=await load("lib/server/odoo-merchandise-json2.ts",{...policy,...domain,...online});
+const {createOdooMerchandiseJson2,createOdooCurrentTestCopyMerchandiseJson2,createOdooTestCopyMerchandiseJson2}=await load("lib/server/odoo-merchandise-json2.ts",{...policy,...domain,...online});
 const descriptor={actionId:800,modelId:90,administratorGroupId:5};
 const context={allowed_company_ids:[1],website_id:1,mail_create_nosubscribe:true,mail_create_nolog:true,tracking_disable:true};
 const reference="tngo:merchandise:merch_"+"a".repeat(64);
@@ -118,4 +118,14 @@ test("malformed binary envelope sizes, content and extra metadata reject",async 
  for(const [name,value] of [["mismatch",{content,size:size+1}],["bool size",{content,size:true}],["null",null],["raw object",{content}],["extra",{content,size,url:"https://foreign.test/"}],["invalid base64",{content:"!!!!",size:3}],["control name",{content,size,filename:"file\n.pdf"}],["negative",{content,size:-1}]]){
   await t.test(name,async()=>{const f=fixture([{id:321,invoice_pdf_report_file:value}]);await rejects(f.rpc("account.move","read",{ids:[321],fields:["invoice_pdf_report_file"],context}),"ODOO_MERCHANDISE_RESPONSE_INVALID");});
  }
+});
+
+test("activated-copy transport preserves distinct origins and rejects redirected native responses",async()=>{
+ const calls=[],options={getApiKey:async()=>"synthetic-key-only",fetch:async(url)=>{calls.push(url);return Response.json([{id:11,company_id:[1,"Synthetic"],active:true}]);}};
+ await createOdooCurrentTestCopyMerchandiseJson2(options)("product.pricelist","read",read);
+ await createOdooTestCopyMerchandiseJson2(options)("product.pricelist","read",read);
+ assert.deepEqual(calls,["https://tngo-tv-qa-20261009.odoo.com/json/2/product.pricelist/read","https://tngo-tv-qa-20261008.odoo.com/json/2/product.pricelist/read"]);
+ const response=Response.json([{id:11,company_id:[1,"Synthetic"],active:true}]);
+ Object.defineProperty(response,"url",{value:"https://tngo-tv-qa-20261008.odoo.com/json/2/product.pricelist/read"});
+ await rejects(createOdooCurrentTestCopyMerchandiseJson2({...options,fetch:async()=>response})("product.pricelist","read",read),"ODOO_MERCHANDISE_NATIVE_UNAVAILABLE");
 });
