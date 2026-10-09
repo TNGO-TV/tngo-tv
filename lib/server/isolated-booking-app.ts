@@ -28,10 +28,11 @@ function fail(code="ISOLATED_BOOKING_NOT_CONFIGURED",status=503):never{throw new
  * credential loaders and global runtimes are never replaced. No listener starts. */
 export function createIsolatedBookingApp(options:IsolatedBookingAppOptions){
  if(typeof window!=="undefined")fail("SERVER_ONLY",403);
- if(!options||Object.keys(options).some(k=>!["binding","sessionPost","transportKind","getApiKey","fetch","assertDatabaseIdentity","availabilityAction","assertScope","recordExchange","reservation","cancellation","timeoutMs","now","appOrigin","db","assertEnvironment","authenticate"].includes(k))
+ if(!options||Object.keys(options).some(k=>!["binding","sessionPost","transportKind","getApiKey","fetch","assertDatabaseIdentity","availabilityAction","eventSnapshotAction","assertScope","recordExchange","reservation","cancellation","timeoutMs","now","appOrigin","db","assertEnvironment","authenticate"].includes(k))
   ||typeof options.appOrigin!=="string"||typeof options.authenticate!=="function"||typeof options.assertEnvironment!=="function"
   ||typeof options.db?.prepare!=="function"||typeof options.db?.batch!=="function"
-  ||options.binding?.databaseIdentity!==ISOLATED_BOOKING_DATABASE_UUID||!options.reservation||!options.cancellation)fail();
+  ||options.binding?.databaseIdentity!==ISOLATED_BOOKING_DATABASE_UUID||!options.reservation||!options.cancellation
+  ||options.transportKind==="json2"&&!options.eventSnapshotAction)fail();
  let origin:URL;try{origin=new URL(options.appOrigin);}catch{fail();}
  if(origin.origin!==options.appOrigin||origin.username||origin.password||origin.search||origin.hash
   ||["tngo.tv","www.tngo.tv","tngotv.com","www.tngotv.com","tngo-tv.odoo.com","tngo-tv-qa-20261008.odoo.com"].includes(origin.hostname)
@@ -39,10 +40,11 @@ export function createIsolatedBookingApp(options:IsolatedBookingAppOptions){
  const {db,appOrigin,authenticate,assertEnvironment,assertScope}=options;
  const now=options.now??Date.now,binding=Object.freeze(structuredClone(options.binding));
  const availabilityAction=options.transportKind==="json2"&&options.availabilityAction?Object.freeze(structuredClone(options.availabilityAction)):undefined;
+ const eventSnapshotAction=options.transportKind==="json2"&&options.eventSnapshotAction?Object.freeze(structuredClone(options.eventSnapshotAction)):undefined;
  const reservation=Object.freeze(structuredClone(options.reservation)),cancellation=Object.freeze(structuredClone(options.cancellation));
  // Validate the complete closed transport configuration now, without a call.
  function createTransport(scope:typeof assertScope){
-  if(options.transportKind==="json2")return createOdooBookingIsolatedJson2({binding,getApiKey:options.getApiKey,fetch:options.fetch,availabilityAction,assertDatabaseIdentity:options.assertDatabaseIdentity,assertScope:scope,recordExchange:options.recordExchange,reservation,cancellation,timeoutMs:options.timeoutMs,now});
+  if(options.transportKind==="json2")return createOdooBookingIsolatedJson2({binding,getApiKey:options.getApiKey,fetch:options.fetch,availabilityAction,eventSnapshotAction,assertDatabaseIdentity:options.assertDatabaseIdentity,assertScope:scope,recordExchange:options.recordExchange,reservation,cancellation,timeoutMs:options.timeoutMs,now});
   return createOdooBookingIsolatedSession({binding,sessionPost:options.sessionPost,assertScope:scope,recordExchange:options.recordExchange,reservation,cancellation,timeoutMs:options.timeoutMs,now});
  }
  createTransport(assertScope);
