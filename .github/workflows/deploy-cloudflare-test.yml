@@ -1,0 +1,69 @@
+# Deploys TNGO to its ISOLATED Cloudflare test environment:
+#   Worker  tngo-tv-test (workers.dev only, no tngo.tv routes)
+#   D1      tngo-tv-test        R2  tngo-tv-test
+# Production (Worker tngo-tv, D1 tngo-tv, R2 tngo-tv, tngo.tv) is never touched;
+# scripts/cloudflare-test-config.mjs refuses any config that references it.
+#
+# Needs ONE repository secret: CLOUDFLARE_API_TOKEN (Workers Scripts edit,
+# D1 edit, Workers R2 Storage edit). Until it exists, runs skip cleanly.
+name: Deploy TNGO test (Cloudflare)
+
+on:
+  push:
+    branches:
+      - claude/integrate-lanes-20261009
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-tngo-test
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check Cloudflare token
+        id: token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::CLOUDFLARE_API_TOKEN is not set yet. Nothing was deployed."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ready == 'true'
+        with:
+          node-version: "22"
+
+      - name: Install, build, isolate config, migrate, deploy, check
+        if: steps.token.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
+          step() { echo "== $1" | tee -a deploy.log; }
+          run() { "$@" 2>&1 | tee -a deploy.log; }
+          fail() { tail -n 60 deploy.log | enc > tail.txt; echo "::error title=Cloudflare test deploy failed ($1)::$(cat tail.txt)"; exit 1; }
+          step install;   run npm run install:ci || fail install
+          step build;     run npm run build || fail build
+          step isolate;   cfg=$(node scripts/cloudflare-test-config.mjs dist) || fail isolate
+          echo "Worker config: $cfg" | tee -a deploy.log
+          step migrate;   run npx wrangler d1 migrations apply tngo-tv-test --remote --config deploy/cloudflare-test/wrangler.migrations.json || fail migrate
+          step deploy;    run npx wrangler deploy --config "$cfg" || fail deploy
+          url=$(grep -oE 'https://tngo-tv-test\.[a-z0-9-]+\.workers\.dev' deploy.log | tail -n 1)
+          [ -n "$url" ] || fail "no workers.dev URL"
+          step check
+          code=000
+          for i in $(seq 1 12); do code=$(curl -s -o /dev/null -w '%{http_code}' "$url/" || true); [ "$code" != 000 ] && [ "$code" -lt 500 ] && break; sleep 5; done
+          echo "Home page HTTP $code at $url" | tee -a deploy.log
+          [ "$code" != 000 ] && [ "$code" -lt 500 ] || fail "health check HTTP $code"
+          printf 'URL %s\nHTTP %s\nCommit %s\n' "$url" "$code" "$GITHUB_SHA" | enc > sum.txt
+          echo "::notice title=Cloudflare test deploy::$(cat sum.txt)"
