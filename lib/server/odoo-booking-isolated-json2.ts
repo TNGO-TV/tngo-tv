@@ -29,7 +29,7 @@ function createIsolatedJson2(options:IsolatedBookingJson2Options,freshCopy:boole
   const routeUrl=url.replace(origin,APPOINTMENT_TEST_COPY_ORIGIN);
   const model=/^https:\/\/tngo-tv-qa-20261008\.odoo\.com\/json\/2\/([a-z][a-z0-9_.]*)\/(read|search_read|run|calendar_get_available_slots)$/.exec(routeUrl);
   const available=/^https:\/\/tngo-tv-qa-20261008\.odoo\.com\/appointment\/([1-9][0-9]*)\/get_availability_data$/.exec(routeUrl);
-  if(!init||init.method!=="POST"||init.redirect!=="error"||init.credentials!=="omit"||init.cache!=="no-store"||typeof init.body!=="string"||!init.signal||!model&&!available)fail();
+  if(!init||init.method!=="POST"||!["error","manual"].includes(String(init.redirect))||![undefined,"omit"].includes(init.credentials)||init.cache!=="no-store"||typeof init.body!=="string"||!init.signal||!model&&!available)fail();
   const incoming=JSON.parse(init.body),call:AppointmentSessionCall=model?{kind:"model",model:model[1],method:model[2],args:incoming}:{kind:"availability",typeId:Number(available![1]),params:incoming.params};
   async function authorize(){clock();if(init!.signal!.aborted)fail("APPOINTMENT_COPY_TIMEOUT");if(await options.assertDatabaseIdentity()!==binding.databaseIdentity)fail("APPOINTMENT_COPY_IDENTITY_CHANGED");await options.assertScope(binding,structuredClone(call));clock();if(init!.signal!.aborted)fail("APPOINTMENT_COPY_TIMEOUT");}
   await authorize();const response=await send(input,init),maximum=model?262144:1048576;

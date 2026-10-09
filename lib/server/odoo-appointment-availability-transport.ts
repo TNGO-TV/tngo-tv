@@ -28,7 +28,9 @@ export function createOdooAppointmentAvailabilityTransport(options:{fetch?:typeo
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),options.timeoutMs??8000);
   try{
    const r=await send(endpoint,{method:"POST",headers:{"content-type":"application/json","accept":"application/json"},
-    body:JSON.stringify({jsonrpc:"2.0",method:"call",params,id}),redirect:"error",credentials:"omit",cache:"no-store",signal:controller.signal});
+    body:JSON.stringify({jsonrpc:"2.0",method:"call",params,id}),
+    // Workers fetch supports neither redirect:"error" nor credentials; a redirect is refused by the status check below and no cookie is ever sent.
+    redirect:"manual",cache:"no-store",signal:controller.signal});
    if(r.redirected||r.url&&r.url!==endpoint||r.status!==200||!/^application\/json(?:;|$)/i.test(r.headers.get("content-type")??""))
     throw new CommerceError("NATIVE_AVAILABILITY_UNAVAILABLE",503);
    const declared=r.headers.get("content-length");

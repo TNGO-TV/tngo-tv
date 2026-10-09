@@ -25,7 +25,7 @@ export function createOdooBookingIsolatedSession(options:{binding:AppointmentCop
  clock();
  const send:typeof fetch=async(input,init)=>{
   const logicalUrl=typeof input==="string"?input:input instanceof URL?input.href:input.url;
-  if(!init||init.method!=="POST"||init.redirect!=="error"||init.credentials!=="omit"||init.cache!=="no-store"||typeof init.body!=="string"||!init.signal)fail();
+  if(!init||init.method!=="POST"||!["error","manual"].includes(String(init.redirect))||![undefined,"omit"].includes(init.credentials)||init.cache!=="no-store"||typeof init.body!=="string"||!init.signal)fail();
   const signal=init.signal;clock();if(signal.aborted)fail("APPOINTMENT_COPY_TIMEOUT");
   async function bounded<T>(effect:()=>Promise<T>):Promise<T>{
    if(signal.aborted)fail("APPOINTMENT_COPY_TIMEOUT");let cancel:()=>void=()=>{};

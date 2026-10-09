@@ -124,7 +124,7 @@ test("public transport calls only observed native availability route with fixed 
  let call;const read=transport({fetch:async(url,init)=>{call={url,init};return Response.json({jsonrpc:"2.0",id:"tngo-appointment-availability",result:{slots:[]}});}});
  assert.deepEqual(await read(q),{slots:[]});assert.equal(call.url,"https://tngo-tv.odoo.com/appointment/31/get_availability_data");
  const b=JSON.parse(call.init.body);assert.equal(b.params.timezone,"UTC");assert.equal(b.params.filter_staff_user_ids,"[21]");
- assert.deepEqual(b.params.asked_month,[10,2026]);assert.equal(call.init.credentials,"omit");assert.equal(call.init.redirect,"error");
+ assert.deepEqual(b.params.asked_month,[10,2026]);assert.equal(call.init.credentials,undefined);assert.equal(call.init.redirect,"manual");
  assert.equal(call.init.headers.authorization,undefined);assert.equal(call.init.headers.cookie,undefined);
  assert.equal(b.params.invite_token,undefined);
 });
