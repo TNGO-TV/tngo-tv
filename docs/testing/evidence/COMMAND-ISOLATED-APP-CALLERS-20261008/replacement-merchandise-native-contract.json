@@ -1,0 +1,121 @@
+{
+  "recordedAt": "2026-10-09T00:46:57.327Z",
+  "origin": "https://tngo-tv-qa-20261008.odoo.com",
+  "expectedDatabaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "loader": "integrations/odoo-candidate/catalog-service/file-store.js#readVpsApiKey",
+  "credentialCreated": false,
+  "credentialDisclosed": false,
+  "cookiesUsed": false,
+  "productionConfigurationChanged": false,
+  "operations": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "ir.model.data",
+      "method": "search_read",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "sale.order",
+      "method": "fields_get",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.provider",
+      "method": "search_read",
+      "status": 500,
+      "redirected": false
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "payment.provider",
+      "method": "fields_get",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "redirected": false
+    }
+  ],
+  "existingLoaderRead": "pass",
+  "authenticatedDatabaseUuidVerified": true,
+  "existingActionXmlIds": [],
+  "missingActionXmlIds": [
+    "tngo_merchandise_delivery_online.confirm_test_delivery",
+    "tngo_merchandise_checkout_online.prepare_test_checkout",
+    "tngo_merchandise_processing_online.claim_test_checkout",
+    "tngo_merchandise_processing_online.process_test_checkout",
+    "tngo_merchandise_completion_online.record_test_checkout",
+    "tngo_merchandise_refund_online.claim_test_refund",
+    "tngo_merchandise_refund_online.process_test_refund",
+    "tngo_merchandise_credit_online.claim_test_credit",
+    "tngo_merchandise_credit_online.apply_test_credit"
+  ],
+  "requiredReceiptFields": {
+    "x_tngo_merchandise_test_order": {
+      "present": false
+    },
+    "x_tngo_delivery_confirmation": {
+      "present": false
+    },
+    "x_tngo_checkout_preparation": {
+      "present": false
+    },
+    "x_tngo_checkout_processing": {
+      "present": false
+    },
+    "x_tngo_checkout_recording": {
+      "present": false
+    },
+    "x_tngo_refund_claims": {
+      "present": false
+    },
+    "x_tngo_credit_claims": {
+      "present": false
+    }
+  },
+  "preflightIncomplete": true,
+  "providerFieldPresence": {
+    "id": {
+      "present": true,
+      "type": "integer"
+    },
+    "company_id": {
+      "present": true,
+      "type": "many2one"
+    },
+    "company_ids": {
+      "present": false
+    },
+    "code": {
+      "present": true,
+      "type": "selection"
+    },
+    "state": {
+      "present": false
+    },
+    "is_published": {
+      "present": true,
+      "type": "boolean"
+    },
+    "website_published": {
+      "present": false
+    }
+  },
+  "finalDatabaseUuidVerified": true,
+  "nativeWrites": 0
+}

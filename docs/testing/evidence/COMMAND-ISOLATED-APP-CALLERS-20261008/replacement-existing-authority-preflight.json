@@ -1,0 +1,27 @@
+{
+  "recordedAt": "2026-10-09T00:44:40.984Z",
+  "origin": "https://tngo-tv-qa-20261008.odoo.com",
+  "expectedDatabaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+  "loader": "integrations/odoo-candidate/catalog-service/file-store.js#readVpsApiKey",
+  "credentialCreated": false,
+  "credentialDisclosed": false,
+  "cookiesUsed": false,
+  "productionConfigurationChanged": false,
+  "operations": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "redirected": false
+    },
+    {
+      "model": "website",
+      "method": "read",
+      "status": 200,
+      "redirected": false
+    }
+  ],
+  "existingLoaderRead": "pass",
+  "authenticatedDatabaseUuidVerified": true,
+  "websiteOneCompanyOneVerified": true
+}
