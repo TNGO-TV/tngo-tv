@@ -48,6 +48,8 @@ try {
   await safe("contactFields", async () => Object.keys(await json2("mailing.contact", "fields_get", { attributes: ["type"] })).filter(k => /^(name|email|list_ids|subscription_ids|opt_out|country_id|tag_ids)$/.test(k)));
   await safe("subscriptionFields", async () => Object.keys(await json2("mailing.subscription", "fields_get", { attributes: ["type"] })).filter(k => /^(contact_id|list_id|opt_out|opt_out_datetime)$/.test(k)));
   await safe("leadCount", () => json2("crm.lead", "search_count", { domain: [] }));
+  await safe("crmStages", async () => (await json2("crm.stage", "search_read", { domain: [], fields: ["id", "name", "sequence", "team_ids", "team_id", "is_won"], order: "sequence asc, id asc", limit: 30 })).map(st => `${st.id}:${st.name}:${st.sequence}:${JSON.stringify(st.team_ids ?? st.team_id ?? null)}:${st.is_won ? "won" : ""}`));
+  await safe("tngoLeadRefs", async () => (await json2("crm.lead", "search_read", { domain: [["x_tngo_enquiry_ref", "!=", false]], fields: ["id", "x_tngo_enquiry_ref", "team_id", "stage_id"], limit: 5 })).map(l => `${l.id}:${l.x_tngo_enquiry_ref}:${l.team_id?.[1] ?? ""}:${l.stage_id?.[1] ?? ""}`));
   out.result = "PASS";
 } catch (error) {
   out.result = "FAIL";
