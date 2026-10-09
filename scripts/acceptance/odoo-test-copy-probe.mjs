@@ -29,6 +29,19 @@ try {
   out.companies = companies.map(c => `${c.id}:${c.name}`);
   out.mailServers = await json2("ir.mail_server", "search_count", { domain: [["active", "=", true]] });
   out.activeCrons = await json2("ir.cron", "search_count", { domain: [["active", "=", true]] });
+  // Shop back office (read-only): what the test site can sell and how payment is recorded.
+  const safe = async (label, fn) => { try { out[label] = await fn(); } catch (e) { out[label] = "ERR " + String(e.message ?? e).slice(0, 160); } };
+  const ctx = { context: { allowed_company_ids: [1] } };
+  await safe("productCount", () => json2("product.template", "search_count", { domain: [["sale_ok", "=", true], ["company_id", "in", [1, false]]], ...ctx }));
+  await safe("products", async () => (await json2("product.template", "search_read", { domain: [["sale_ok", "=", true], ["company_id", "in", [1, false]]],
+    fields: ["id", "name", "list_price", "type", "is_storable", "is_published", "website_id", "company_id", "categ_id", "write_date"], limit: 25, order: "id asc", ...ctx }))
+    .map(p => [p.id, p.name.slice(0, 40), p.list_price, p.type, p.is_storable ? "stock" : "", p.is_published ? "pub" : "", p.website_id?.[0] ?? "", p.company_id?.[0] ?? "", p.categ_id?.[1]?.slice(0, 30)].join("|")));
+  await safe("websites", async () => (await json2("website", "search_read", { domain: [], fields: ["id", "name", "company_id"], limit: 10 })).map(w => `${w.id}:${w.name}:${w.company_id?.[0]}`));
+  await safe("carriers", async () => (await json2("delivery.carrier", "search_read", { domain: [], fields: ["id", "name", "delivery_type", "company_id", "is_published"], limit: 15, ...ctx })).map(c => `${c.id}:${c.name}:${c.delivery_type}:${c.company_id?.[0] ?? ""}`));
+  await safe("journals", async () => (await json2("account.journal", "search_read", { domain: [["company_id", "=", 1], ["type", "in", ["bank", "cash", "credit"]]], fields: ["id", "name", "type", "code", "currency_id"], limit: 15, ...ctx })).map(j => `${j.id}:${j.code}:${j.name}:${j.type}:${j.currency_id?.[1] ?? ""}`));
+  await safe("paymentProviders", async () => (await json2("payment.provider", "search_read", { domain: [], fields: ["id", "code", "state", "company_id"], limit: 20 })).filter(p => p.state !== "disabled").map(p => `${p.id}:${p.code}:${p.state}:${p.company_id?.[0]}`));
+  await safe("currency", async () => (await json2("res.company", "read", { ids: [1], fields: ["currency_id"] }))[0]?.currency_id?.[1]);
+  await safe("modules", async () => (await json2("ir.module.module", "search_read", { domain: [["state", "=", "installed"], ["name", "in", ["website_sale", "sale_stock", "delivery", "account_payment", "payment_stripe", "sale_management", "stock"]]], fields: ["name"] })).map(m => m.name));
   out.result = "PASS";
 } catch (error) {
   out.result = "FAIL";
