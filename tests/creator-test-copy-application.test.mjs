@@ -4,7 +4,7 @@ import {creatorDocumentFixture} from "./support/creator-invoice-document-fixture
 import {load} from "./helpers/studios-fixture.mjs";
 async function fixture(t){
  const f=await creatorDocumentFixture(t),deps={...f.deps};
- for(const file of ["creator-native-posting","creator-native-subscription-source","creator-native-subscription-reader","creator-native-subscription-mappings","creator-native-subscription-observation","creator-native-subscription-service","creator-test-copy-subscription-transport","creator-test-copy-subscription-runtime","creator-test-copy-invoice-transport","creator-test-copy-document-transport","creator-test-copy-application"])
+ for(const file of ["creator-native-posting","creator-native-subscription-source","creator-native-subscription-reader","creator-native-subscription-mappings","creator-native-subscription-observation","creator-native-subscription-service","creator-test-copy-subscription-transport","creator-test-copy-subscription-runtime","creator-test-copy-invoice-transport","creator-test-copy-document-transport","creator-test-copy-application","creator-test-copy-http"])
   Object.assign(deps,await load("lib/server/"+file+".ts",deps));
  const uuid=deps.CREATOR_TEST_COPY_UUID,control={nativeDatabaseUuid:uuid,applicationDatabaseUuid:uuid,keys:0,calls:[],onFetch:null};
  const options={db:f.db,origin:"https://qa-app.example.test",invoiceMappings:f.options.mappings,
@@ -58,7 +58,39 @@ test("same replacement application caller reaches approved recurring mapping and
  f.raw.prepare("INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('copy_owner','org_tngo',?,'owner','active')").run(owner.email);
  const source=await d.createCommittedCreatorRecurringSource({db:f.db}).get(f.created.subscriptionId),mappings=d.createCreatorRecurringMappings({db:f.db});
  await d.withCustomerContext({user:owner,clerkSessionPresent:true,canUseOwnerMembership:true},()=>mappings.provision({subscriptionId:f.created.subscriptionId,expectedRevision:0,sourceSha256:source.sourceSha256,requestId:"copy-app-mapping-001",reason:"Synthetic replacement application mapping",mapping:{schemaVersion:1,organizationId:"org_tngo",companyId:1,websiteId:1,mode:"test",subscriptionId:f.created.subscriptionId,accountUserId:account,nativeOrderId:701,partnerId:401,productId:301,currencyId:2,pricelistId:201,planId:101,revision:1}}));
- await f.asUser(async()=>{const app=await f.make();assert.deepEqual(await app.observeSubscription(f.created.subscriptionId,1),{status:"observed",replayed:false,disposition:"requires_lifecycle_reconciliation"});assert.equal((await app.observeSubscription(f.created.subscriptionId,1)).replayed,true);});
+ await f.asUser(async()=>{const app=await f.make();assert.deepEqual(await app.observeSubscription(f.created.subscriptionId,1),{status:"observed",replayed:false,disposition:"requires_lifecycle_reconciliation"});assert.equal((await app.observeSubscription(f.created.subscriptionId,1)).replayed,true);
+  const dispatch=d.createCreatorTestCopyHttp(f.options),response=await dispatch(new Request(f.options.origin+"/api/account/subscription",{method:"POST",headers:{origin:f.options.origin,"content-type":"application/json"},body:JSON.stringify({action:"observe_native",subscriptionId:f.created.subscriptionId,expectedRevision:1})}));assert.equal(response.status,200);assert.equal((await response.json()).replayed,true);
+ });
  assert.equal(f.raw.prepare("SELECT count(*) n FROM audit_events WHERE action='creator.native_subscription.observed'").get().n,1);
  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_entitlements").get().n,0);
+});
+
+function httpRequest(f,path,body,method){return new Request(f.options.origin+path,{method:method??(body===undefined?"GET":"POST"),headers:{origin:f.options.origin,...(body===undefined?{}:{"content-type":"application/json"})},...(body===undefined?{}:{body:JSON.stringify(body)})});}
+test("isolated HTTP invokes same account invoice observation, history and PDF handlers",async t=>{
+ const f=await fixture(t),dispatch=f.deps.createCreatorTestCopyHttp(f.options);
+ f.invoice.write_date=new Date(Date.parse(f.invoice.write_date.replace(" ","T")+"Z")+1000).toISOString().slice(0,19).replace("T"," ");
+ await f.asUser(async()=>{
+  const observed=await dispatch(httpRequest(f,"/api/account/invoices",{action:"observe_native",invoiceId:f.remote.invoice.id}));assert.equal(observed.status,200);assert.equal((await observed.json()).replayed,false);
+  const history=await dispatch(httpRequest(f,"/api/account/invoices"));assert.equal(history.status,200);assert.equal((await history.json()).records[0].native.number,"TEST/2026/001");
+  const pdf=await dispatch(httpRequest(f,"/api/account/invoices/"+f.remote.invoice.id+"/document",undefined,"POST"));assert.equal(pdf.status,200);assert.equal(pdf.headers.get("content-type"),"application/pdf");assert.deepEqual(Buffer.from(await pdf.arrayBuffer()),f.bytes);
+  assert.equal((await dispatch(httpRequest(f,"/api/account/subscription"))).status,200);
+ });
+});
+test("isolated HTTP rejects spoofed selectors, oversized bodies and unsupported lifecycle before native reads",async t=>{
+ const f=await fixture(t),dispatch=f.deps.createCreatorTestCopyHttp(f.options);
+ assert.equal((await dispatch(httpRequest(f,"/api/account/invoices"))).status,401);
+ await f.asUser(async()=>{
+  for(const [path,body,status] of [["/api/account/invoices",{action:"observe_native",invoiceId:f.remote.invoice.id,nativeInvoiceId:501},400],["/api/account/subscription",{action:"observe_native",subscriptionId:f.created.subscriptionId,expectedRevision:1,databaseUuid:f.deps.CREATOR_TEST_COPY_UUID},400],["/api/account/subscription",{action:"cancel",subscriptionId:f.created.subscriptionId},503],["/api/account/subscription",{action:"start",acceptedTerms:"unused"},503],["/api/account/invoices",{action:"observe_native",invoiceId:"in_"+"x".repeat(3000)},413]])assert.equal((await dispatch(httpRequest(f,path,body))).status,status);
+  assert.equal((await dispatch(httpRequest(f,"/api/account/invoices?accountUserId=clerk:user_foreign"))).status,400);
+  assert.equal((await dispatch(httpRequest(f,"/api/account/invoices",undefined,"DELETE"))).status,405);
+  assert.equal((await dispatch(httpRequest(f,"/api/account/billing"))).status,404);
+  assert.equal((await dispatch(new Request("https://foreign.example.test/api/account/invoices"))).status,403);
+ });assert.equal(f.control.calls.length,0);assert.equal(f.control.keys,0);
+});
+test("isolated HTTP rejects stale copy proof and cross-account invoice without global provider fallback",async t=>{
+ const f=await fixture(t),dispatch=f.deps.createCreatorTestCopyHttp(f.options);
+ await f.deps.withCustomerContext({user:{...f.user,accountUserId:"clerk:user_foreign"},clerkSessionPresent:true},async()=>{assert.equal((await dispatch(httpRequest(f,"/api/account/invoices",{action:"observe_native",invoiceId:f.remote.invoice.id}))).status,404);});
+ f.control.applicationDatabaseUuid="old-copy";
+ await f.asUser(async()=>{assert.equal((await dispatch(httpRequest(f,"/api/account/invoices",{action:"observe_native",invoiceId:f.remote.invoice.id}))).status,409);});
+ assert.equal(f.control.calls.length,0);assert.equal(f.control.keys,0);
 });
