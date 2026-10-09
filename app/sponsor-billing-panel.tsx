@@ -14,9 +14,10 @@ const messages: Record<string, string> = {
   SPONSOR_PAYMENT_UNVERIFIED: "The payment could not be verified. Nothing was recorded.",
   ODOO_SYNC_BUSY: "Odoo is being updated for this bill. Try again in a moment.",
 };
-async function call(endpoint: string, method: string, body?: unknown) {
+type Json = Record<string, unknown>;
+async function call(endpoint: string, method: string, body?: unknown): Promise<Json> {
   const response = await fetch(endpoint, { method, cache: "no-store", headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
-  const value = await response.json().catch(() => ({}));
+  const value = await response.json().catch(() => ({})) as Json;
   if (!response.ok) throw Object.assign(new Error(String(value.code ?? "FAILED")), { code: String(value.code ?? "FAILED"), status: response.status });
   return value;
 }
@@ -30,8 +31,8 @@ export function SponsorBillingPanel({ owner = false }: { owner?: boolean }) {
   const [message, setMessage] = useState(""), [sponsor, setSponsor] = useState(""), [amount, setAmount] = useState("");
   const load = useCallback(async () => {
     try {
-      const value = await call(endpoint, "GET"); setBills(value.records);
-      if (owner) { const options = await call("/api/studio/advertising-accounting", "GET").catch(() => ({})); setReviewed(options.reviewed ?? []); setSponsors(options.sponsors ?? []); }
+      const value = await call(endpoint, "GET"); setBills(value.records as Bill[]);
+      if (owner) { const options = await call("/api/studio/advertising-accounting", "GET").catch((): Json => ({})); setReviewed((options.reviewed as Reviewed[] | undefined) ?? []); setSponsors((options.sponsors as Sponsor[] | undefined) ?? []); }
     } catch (reason) { if ((reason as { status?: number }).status === 404) setHidden(true); else setError("Sponsor billing could not load. Refresh to try again."); }
   }, [endpoint, owner]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -70,7 +71,7 @@ export function SponsorBillingPanel({ owner = false }: { owner?: boolean }) {
     {bills === null ? <p role="status">Loading…</p> : !bills.length ? <p>No sponsorship invoices yet.</p> : <ul className="adAccountingRecords">{bills.map(bill => <li key={bill.id}>
       <h3>{bill.headline}</h3>
       <p><strong>{money(bill.totalMinor ?? bill.amountMinor)}</strong> USD · {labels[bill.status] ?? bill.status}{bill.refundedMinor ? ` · refunded ${money(bill.refundedMinor)}` : ""}</p>
-      {!owner && bill.status === "quoted" && <button disabled={busy} onClick={async () => { const result = await act("pay", { id: bill.id }, "Opening secure test checkout…"); if (result?.checkoutUrl) window.location.assign(result.checkoutUrl); }}>Pay with card (test)</button>}
+      {!owner && bill.status === "quoted" && <button disabled={busy} onClick={async () => { const result = await act("pay", { id: bill.id }, "Opening secure test checkout…"); if (typeof result?.checkoutUrl === "string") window.location.assign(result.checkoutUrl); }}>Pay with card (test)</button>}
       {!owner && bill.checkoutUrl && <p><a href={bill.checkoutUrl} rel="noreferrer">Open test checkout</a></p>}
       {["payment_pending", "paid", "partially_refunded", "refunded"].includes(bill.status) && <button disabled={busy} onClick={() => void act("refresh", { id: bill.id }, "Payment status checked.")}>Refresh payment status</button>}
       {!owner && bill.invoice && <button disabled={busy} onClick={() => void download(bill.id, "invoice")}>Download invoice PDF</button>}

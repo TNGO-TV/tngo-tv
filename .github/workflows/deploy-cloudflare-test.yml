@@ -314,3 +314,21 @@ jobs:
           [ -n "$ev" ] || ev=$(tail -n 20 run.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
           if [ "$status" -eq 0 ]; then echo "::notice title=Task 8 booking acceptance PASS::$ev"; else echo "::error title=Task 8 booking acceptance FAIL::$ev"; fi
           exit "$status"
+
+  # Task 1 read-only domain inventory (commit message contains "[domains]").
+  domains:
+    if: contains(github.event.head_commit.message, '[domains]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: DNS, TLS and HTTP per hostname (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          bash scripts/acceptance/domain-inventory.sh | tee domains.log
+          # What Cloudflare serves on each zone (Worker routes and custom domains), read-only.
+          acct=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/domains" | jq -c '[.result[]? | {hostname, service, environment}]' | sed 's/^/CUSTOM_DOMAINS /' | tee -a domains.log
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones?per_page=50" | jq -c '[.result[]? | {name, status}]' | sed 's/^/ZONES /' | tee -a domains.log
+          echo "::notice title=Domain inventory::$(sed 's/%/%25/g' domains.log | awk 'BEGIN{ORS="%0A"}{print}')"
