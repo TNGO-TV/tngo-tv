@@ -1,0 +1,21 @@
+{
+  "artifactCheck": "pass",
+  "actions": {
+    "cancel_booking.xml": "2abdee3d4a18cc0bd3948c6a40c939bbd12f99db1d38c92ec0573caaacb5b78a",
+    "read_event.xml": "45d013a71cfbad6bc2b951b34c54bcf921d974b5c60baee58ece9d7e491536fd",
+    "read_slots.xml": "d2eee2ea0439819b8bd3e2f54bfdf5c3a47634c2282de5155890301e94bd0017",
+    "reserve_booking.xml": "9623d30970fe8a174d45a7851e00330c33c471aafd8ad8a3de1486248e4f403d"
+  },
+  "sourceFiles": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "__manifest__.py": "31616e50e0e462a2356b7c24541941728bbb0aa8931d023efa7754e15bab9688",
+    "actions/cancel_booking.xml": "35a1923b111ed342f726301bc5742af78505bee6873a90dcffbe7db0b44929a5",
+    "actions/read_event.xml": "d03711a8dd54fdb9a57811afe3380fa1c0512552cc4a5998ec16a986f0624af2",
+    "actions/read_slots.xml": "9df96a9e2fcd1c87931d59e92071839196ffe2fb768440098561454e5eb01ffb",
+    "actions/reserve_booking.xml": "67049988c89ad7d6d0b4c55392f2b0bfbd2f302eb1b2d0a548c7dad10f898bfa",
+    "models/event_fields.xml": "abbb8c908ebe11302de9b9498a8885701793c734a3f91e98c60bddb2103355c8",
+    "models/fixture.xml": "681f6b0f064cddd4fc4e4a6bf7264f1abee4deb2c0e409258508ecd79883f7f4"
+  },
+  "zipSha256": "303fb687cfab59dbeb6fee7cce03c1942730d1342b32077ef67dc8b8cc410639",
+  "nativeReexecution": false
+}
