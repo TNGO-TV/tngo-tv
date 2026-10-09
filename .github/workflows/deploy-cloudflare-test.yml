@@ -64,7 +64,7 @@ jobs:
           step migrate;   run npx wrangler d1 migrations apply tngo-tv-test --remote --config deploy/cloudflare-test/wrangler.migrations.json || fail migrate
           step deploy;    run npx wrangler deploy --config "$cfg" || fail deploy
           step settings
-          node scripts/cloudflare-test-secrets.mjs > test-secrets.json || fail settings
+          node scripts/cloudflare-test-secrets.mjs > test-secrets.json 2>> deploy.log || fail settings
           if [ "$(node -e 'console.log(Object.keys(require("./test-secrets.json")).length)')" != 0 ]; then
             run npx wrangler secret bulk test-secrets.json --name tngo-tv-test || { rm -f test-secrets.json; fail settings; }
           else echo "No test settings supplied yet" | tee -a deploy.log; fi
