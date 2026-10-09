@@ -1,0 +1,17 @@
+{
+  "status": "prepared only; no native execution",
+  "sourceFiles": {
+    "docs/testing/evidence/MERCHANDISE-CURRENT-COPY-SOURCE-20261009/setup/current-copy-merchandise-preflight.mjs": "8541294dfc36cd6c970ce8556ff60ead9566a725e0eb37643c4898846b589426",
+    "docs/testing/evidence/MERCHANDISE-CURRENT-COPY-SOURCE-20261009/setup/current-copy-merchandise-install.mjs": "499e6ccf30b1ee6900136ef653df8ac372e1c65bf400e2328d07764e8441ad9b",
+    "docs/testing/evidence/MERCHANDISE-CURRENT-COPY-SOURCE-20261009/setup/current-copy-merchandise-private-fixture.mjs": "72499a3dc41b2e91df13695630ded7f52ed184e03d064a977095c1b29cdb676b",
+    "docs/testing/evidence/MERCHANDISE-CURRENT-COPY-SOURCE-20261009/setup/current-copy-merchandise-fixture-restoration.mjs": "5e6994a4fc51353acc2ee65140bd58a4e85af6663d70c50a0c87fb51cca76261",
+    "docs/testing/evidence/MERCHANDISE-CURRENT-COPY-SOURCE-20261009/setup/current-copy-merchandise-install-artifact.json": "d4967b95e0c0d423f2605ce8a41c6a65244b453333d2ff49b5ee7978c9a69ad0",
+    "docs/testing/evidence/MERCHANDISE-CURRENT-COPY-SOURCE-20261009/setup/current-copy-merchandise-base.zip": "fa8edb96f008c8a086b20789307353c32d3d351935fb78735be490eab7418506",
+    "docs/testing/evidence/MERCHANDISE-CURRENT-COPY-SOURCE-20261009/setup/current-copy-merchandise-private.zip": "a9adcc4a8ab876d302380d7ebfd247abbac2256da45651cf62ce8016471fee2a"
+  },
+  "nativeWindow": "Templates, then Commerce, then Command merchandise",
+  "installation": "ordinary supported native ZIP import of two reviewed modules; no missing dependency installation permitted",
+  "fixture": "new synthetic records, USD and country and stock location discovered from fresh target; immutable receipt required; stock quantity 10 on new product only",
+  "restoration": "requires successful fresh connected receipt and exact created IDs; cancel unpaid draft, restore new product stock to zero, archive only synthetic fixture; retain histories",
+  "schema": "two admin-only sale.order manual fields, two private unbound server actions; no access changes, no jobs, no payments"
+}
