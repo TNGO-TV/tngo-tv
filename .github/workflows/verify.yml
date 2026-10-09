@@ -1,0 +1,51 @@
+# Runs TNGO's standard checks (type-check, lint, production build, full tests)
+# on GitHub's machines for every push to a TNGO work branch. Nothing is deployed,
+# no secrets are used and no production data is touched.
+name: Verify TNGO
+
+on:
+  push:
+    branches:
+      - "codex/**"
+      - "claude/**"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies (locked)
+        run: npm run install:ci
+
+      - name: Type-check, lint, build and test
+        run: |
+          set +e
+          node scripts/cloud-verify.mjs 2>&1 | tee verify.log
+          status=${PIPESTATUS[0]}
+          enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
+          if [ "$status" -ne 0 ]; then
+            # Failing test names and assertion lines first, then the tail.
+            grep -nE '^\s*not ok|AssertionError|error TS|Error:|✖|failed \(' verify.log | head -n 80 | enc > fails.txt
+            echo "::error title=Verify failures::$(cat fails.txt)"
+            tail -n 60 verify.log | enc > tail.txt
+            echo "::error title=Verify tail::$(cat tail.txt)"
+          else
+            grep -E '^# (tests|pass|fail|skipped|todo|duration_ms)' verify.log | tail -n 8 | enc > sum.txt
+            echo "::notice title=Verify summary::$(cat sum.txt)"
+          fi
+          exit "$status"
