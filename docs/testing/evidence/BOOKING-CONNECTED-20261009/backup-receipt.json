@@ -1,0 +1,138 @@
+{
+  "createdAt": "2026-10-09T07:34:58.143443+00:00",
+  "sourceCommit": "f65f1caeb5d9d11e93ab3fe027e7eca202aa36f0",
+  "backupDirectory": "/home/ammosync/.tngo-odoo/backups/next15-templates-fresh-booking-20261009T073453Z",
+  "archiveScope": "Committed source plus complete old/new connected evidence, including seven SQLite databases. Existing credentials, node_modules and generated caches excluded. This receipt is generated after archives and retained alongside them.",
+  "archives": {
+    "source.bundle": {
+      "sha256": "3f06a6666f67832dae418c7d0650660e693dde08f6e06c1abb313715e0213c55",
+      "bytes": 145194297
+    },
+    "source.tar.gz": {
+      "sha256": "173a6852ef3bf0c7f8c1b38ee454ae5631b171d6d78b3eb91f75659e792f92f3",
+      "bytes": 64577374
+    },
+    "evidence.tar.gz": {
+      "sha256": "b0613edbc78ac54188c0ac94fc0f9f4c086cd9e4114d83f120ea11874423aa02",
+      "bytes": 1009993
+    },
+    "evidence-manifest.json": {
+      "sha256": "4a5392e755f2ca3dcacc94efcc4ff9ac05191ff22514fd8988a1dd95c6c68bb0",
+      "bytes": 19098
+    }
+  },
+  "verification": {
+    "bundleVerified": true,
+    "restoredCommit": "f65f1caeb5d9d11e93ab3fe027e7eca202aa36f0",
+    "cleanRestoredCheckout": true,
+    "sourceFilesCompared": 2305,
+    "evidenceFilesCompared": 155,
+    "evidenceByteIdentical": true
+  },
+  "databases": [
+    {
+      "file": "BOOKING-CONNECTED-20261008/connected-final.sqlite",
+      "sha256": "920d461a449b69dea761a9082459b0b2d51acff822275326cf5ca395707f5805",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_28dd2bb9d2317824985bbee2ace4343e12c36c94e98f4e148e26b1719dea8059",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "BOOKING-CONNECTED-20261008/connected-lossless.sqlite",
+      "sha256": "e8e35b2e3935a7d83658966acb9995de3b9bd0c95b290386bdf267cc7a93d31d",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_f2c868b20ea591884c85f7c5fee9a61e271381f33d810570797571a762763b32",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "BOOKING-CONNECTED-20261008/connected-organizer.sqlite",
+      "sha256": "b310f225124f1f934e24b842a76232e28cd5fc822bc742e2e8f06f3988aa587b",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_6d25eff4f41e863714eea34b29b4fea6133924bc28af5bde36d812cf42de2a99",
+          "reserve",
+          "confirmed",
+          5
+        ],
+        [
+          "booking_op_ce4c5ad8c2b5003d001271f0a57b3695c1d435083b207bffd32c910d8622e575",
+          "cancel",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "BOOKING-CONNECTED-20261008/connected-shape.sqlite",
+      "sha256": "539c2e4d20a58187c020b2aff135aa11e1b4b599ce238cc5bd1d7355cdb467c3",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_181c194e2ce0dcdcc79615b6b6afd9c8b94938ad0079f1994dd1a5e8a6772fcc",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "BOOKING-CONNECTED-20261008/connected-utc.sqlite",
+      "sha256": "a60591d72f01b96a54fdc22c14b1c616ee44f288f41caf3d4e0ca5bc6131c648",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_bd8f346cf058a040f12afe1ae9baa01a1af3b484d65145b45fa4fe0c28b1eb08",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "BOOKING-CONNECTED-20261008/connected.sqlite",
+      "sha256": "4eadd05354077d6474514cbca0085df7db7bc3a810b8ef4141d2a37ab7055b4b",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_e8f509befd95bc06909523fdf3efcb74c8d967a62b904b1664bb9fd5b1ffefd6",
+          "reserve",
+          "outcome_unknown",
+          3
+        ]
+      ]
+    },
+    {
+      "file": "BOOKING-CONNECTED-20261009/connected-la.sqlite",
+      "sha256": "285fc6da3ff91839dfaa09ae3dc453d00fe64d130dee50a3deb91848740e0fe5",
+      "quickCheck": "ok",
+      "operations": [
+        [
+          "booking_op_2b496ca6a7b2919604277a1dd26066a3f12aa91fe0cfa451fc1b0934c5b0de42",
+          "reserve",
+          "confirmed",
+          3
+        ],
+        [
+          "booking_op_778629d084ecf82532118c20dca1d63fc71c31f389826219b0b240e1657be4fe",
+          "cancel",
+          "confirmed",
+          3
+        ]
+      ]
+    }
+  ],
+  "acceptance": "Fresh native reserve, cancellation, both histories, exact restored hour and fixture archival verified. Rebooking is source regression only. Historical old-copy unknown cancellation remains unresolved."
+}
