@@ -13,6 +13,9 @@ take("CLERK_PUBLISHABLE_KEY", env.TEST_CLERK_PUBLISHABLE_KEY, /^pk_test_[A-Za-z0
 take("CLERK_SECRET_KEY", env.TEST_CLERK_SECRET_KEY, /^sk_test_[A-Za-z0-9_]+$/, "Clerk secret key");
 take("STRIPE_TEST_SECRET_KEY", env.TEST_STRIPE_SECRET_KEY, /^(sk|rk)_test_[A-Za-z0-9_]+$/, "Stripe secret key");
 take("STRIPE_TEST_WEBHOOK_SECRET", env.TEST_STRIPE_WEBHOOK_SECRET, /^whsec_[A-Za-z0-9+/=_]+$/, "Stripe webhook secret");
+// QA instructor session on the Odoo test copy (free bookings).
+take("TNGO_TEST_APPOINTMENT_TYPE_ID", env.TEST_APPOINTMENT_TYPE_ID, /^[1-9][0-9]{0,9}$/, "Appointment type id");
+take("TNGO_TEST_APPOINTMENT_STAFF_ID", env.TEST_APPOINTMENT_STAFF_ID, /^[1-9][0-9]{0,9}$/, "Appointment staff id");
 // QA studio owner (a Clerk development user created for the test site).
 take("TNGO_CLERK_OWNER_USER_ID", env.TEST_OWNER_USER_ID, /^user_[A-Za-z0-9]+$/, "QA owner user id");
 // Odoo TEST copy key: the app pins it to tngo-tv-qa-20261009.odoo.com and checks the database UUID.

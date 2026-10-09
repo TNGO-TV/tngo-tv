@@ -29,7 +29,13 @@ export const ODOO_TEST_COPY = Object.freeze({
 });
 const ALLOWED: Record<string, readonly string[]> = {
   "ir.config_parameter": ["get_param"],
-  "res.partner": ["search_read", "create"],
+  "res.partner": ["search_read", "create", "read"],
+  "website": ["read"],
+  "appointment.type": ["read", "search_read"],
+  "calendar.event": ["read", "search_read", "create", "write"],
+  "appointment.booking.line": ["read"],
+  "res.users": ["read", "search_read"],
+  "appointment.resource": ["read"],
   "res.country": ["search_read"],
   "product.product": ["search_read"],
   "crm.lead": ["search_read", "create"],

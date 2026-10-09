@@ -4,6 +4,8 @@ import {requireSameOrigin} from "./request";
 import {CommerceError} from "../domain/commerce-policy";
 import {readOdooBridgeJson,OdooBridgeBodyError} from "./odoo-bridge-body";
 import {createTngoNativeCommerceInterface} from "./odoo-native-commerce";
+import {testSiteBookingComposition} from "./test-site-bookings";
+import {workerSettings} from "./test-site-billing";
 import {createInstructorAvailability} from "./instructor-availability";
 import {getCustomerBookings,getInstructorBookings,requestBookingCancellation} from "./instructor-bookings";
 export type BookingAppComposition={db:D1Database|D1DatabaseSession;native:ReturnType<typeof createTngoNativeCommerceInterface>;now?:()=>number};
@@ -13,7 +15,11 @@ const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&
 /** The production routes and explicitly mounted isolated caller share these exact
  * boundaries. The default remains unconfigured; no environment or key discovery. */
 export function createBookingAppHttp(compose:()=>BookingAppComposition|Promise<BookingAppComposition>=()=>{
- const db=getD1().withSession("first-primary");return {db,get native(){return createTngoNativeCommerceInterface({db});}};
+ const db=getD1().withSession("first-primary");
+ // Isolated test site only: free bookings against the Odoo test copy's Appointments.
+ let test:BookingAppComposition|undefined;try{test=testSiteBookingComposition(workerSettings(),db);}catch{/* not configured */}
+ if(test)return test;
+ return {db,get native(){return createTngoNativeCommerceInterface({db});}};
 }){
 /** Only local identifiers and a prior account-scope token cross this public boundary. */
 async function operationsPOST(request:Request){

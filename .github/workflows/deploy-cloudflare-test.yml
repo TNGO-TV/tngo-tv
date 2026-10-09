@@ -68,6 +68,7 @@ jobs:
           step deploy;    run npx wrangler deploy --config "$cfg" || fail deploy
           step settings
           if [ -n "$TEST_CLERK_SECRET_KEY" ]; then TEST_OWNER_USER_ID=$(node scripts/acceptance/clerk-test-owner.mjs 2>> deploy.log) || fail "qa owner"; export TEST_OWNER_USER_ID; fi
+          if [ -n "$TEST_ODOO_API_KEY" ]; then appt=$(node scripts/acceptance/odoo-test-appointment.mjs 2>> deploy.log) && { TEST_APPOINTMENT_TYPE_ID=${appt% *}; TEST_APPOINTMENT_STAFF_ID=${appt#* }; export TEST_APPOINTMENT_TYPE_ID TEST_APPOINTMENT_STAFF_ID; } || echo "No QA appointment type yet" | tee -a deploy.log; fi
           if [ -n "$TEST_ODOO_API_KEY" ]; then TEST_CRM_ROUTES_JSON=$(node scripts/acceptance/odoo-test-crm-routing.mjs 2>> deploy.log) || fail "crm routing"; export TEST_CRM_ROUTES_JSON; fi
           node scripts/cloudflare-test-secrets.mjs > test-secrets.json 2>> deploy.log || fail settings
           if [ "$(node -e 'console.log(Object.keys(require("./test-secrets.json")).length)')" != 0 ]; then

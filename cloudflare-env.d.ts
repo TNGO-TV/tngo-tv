@@ -35,6 +35,8 @@ declare global {
       TNGO_SHOP_ODOO_PRICELIST_ID?: string;
       TNGO_SHOP_ODOO_CARRIER_ID?: string;
       TNGO_SHOP_ODOO_JOURNAL_ID?: string;
+      TNGO_TEST_APPOINTMENT_TYPE_ID?: string;
+      TNGO_TEST_APPOINTMENT_STAFF_ID?: string;
     }
   }
 }

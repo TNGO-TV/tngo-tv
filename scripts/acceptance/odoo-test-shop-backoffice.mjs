@@ -58,6 +58,18 @@ try {
     const rows = await call("product.pricelist.item", "search_read", { domain: [["pricelist_id", "=", row.id]], fields: ["id", "fixed_price", "applied_on", "compute_price", "product_tmpl_id", "product_id"] });
     return { id: row.id, currency: row.currency_id, items: rows };
   });
+  await step("appointment-type", async () => {
+    const [staff] = await call("res.users", "search_read", { domain: [["share", "=", false], ["active", "=", true]], fields: ["id", "name"], order: "id asc", limit: 1 });
+    let t = await one("appointment.type", [["name", "=", "TNGO instructor session (test)"], ["active", "in", [true, false]]], ["id"]);
+    const vals = { name: "TNGO instructor session (test)", appointment_tz: "UTC", appointment_duration: 1, schedule_based_on: "users", staff_user_ids: [[6, 0, [staff.id]]],
+      website_id: 1, is_published: true, active: true, min_schedule_hours: 1, max_schedule_days: 60 };
+    if (!t) {
+      const [tid] = await call("appointment.type", "create", { vals_list: [{ ...vals, slot_ids: [1, 2, 3, 4, 5].map(day => [0, 0, { weekday: String(day), start_hour: 9, end_hour: 17 }]) }] });
+      t = { id: tid };
+    } else await call("appointment.type", "write", { ids: [t.id], vals });
+    const [check] = await call("appointment.type", "read", { ids: [t.id], fields: ["id", "website_published", "schedule_based_on", "staff_user_ids", "has_payment_step", "appointment_tz", "slot_ids"] });
+    return { type: t.id, staff: staff.id, staffName: staff.name, check };
+  });
   await step("sponsorship-product", async () => {
     let t = await one("product.template", [["default_code", "=", "TNGO-SPONSORSHIP"], ["active", "in", [true, false]]], ["id"]);
     if (!t) { const [tid] = await call("product.template", "create", { vals_list: [{ name: "TNGO sponsorship (test)", type: "service", default_code: "TNGO-SPONSORSHIP", sale_ok: true, purchase_ok: false, invoice_policy: "order", list_price: 0, company_id: 1 }] }); t = { id: tid }; }

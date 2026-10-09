@@ -1,6 +1,8 @@
 import { CommerceError } from "../domain/commerce-policy";
 import type { NativeAvailabilityQuery,NativeAvailabilityRead } from "./odoo-appointment-availability";
 const ORIGIN="https://tngo-tv.odoo.com",MAX_BYTES=1048576;
+/** Odoo databases this public read may target: production, or the isolated test copy. */
+const ORIGINS=[ORIGIN,"https://tngo-tv-qa-20261009.odoo.com"];
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 function query(q:NativeAvailabilityQuery){
  if(!object(q)||Object.keys(q).sort().join(" ")!=="assignmentId capacity month scheduleBasedOn typeId year"
@@ -10,14 +12,14 @@ function query(q:NativeAvailabilityQuery){
 }
 /** Fixed public read route found in the installed Odoo appointment client. No bearer
  * credential, session cookie, invite token, native write method or arbitrary URL. */
-export function createOdooAppointmentAvailabilityTransport(options:{fetch?:typeof fetch;timeoutMs?:number}={}):NativeAvailabilityRead{
+export function createOdooAppointmentAvailabilityTransport(options:{fetch?:typeof fetch;timeoutMs?:number;origin?:string}={}):NativeAvailabilityRead{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
- if(Object.keys(options).some(k=>!["fetch","timeoutMs"].includes(k))||options.fetch!==undefined&&typeof options.fetch!=="function"
+ if(Object.keys(options).some(k=>!["fetch","timeoutMs","origin"].includes(k))||options.origin!==undefined&&!ORIGINS.includes(options.origin)||options.fetch!==undefined&&typeof options.fetch!=="function"
   ||options.timeoutMs!==undefined&&(!Number.isSafeInteger(options.timeoutMs)||options.timeoutMs<100||options.timeoutMs>15000))
   throw new CommerceError("APPOINTMENT_TRANSPORT_INVALID",500);
  const send=options.fetch??fetch;
  return async q=>{
-  query(q);const endpoint=ORIGIN+"/appointment/"+q.typeId+"/get_availability_data";
+  query(q);const endpoint=(options.origin??ORIGIN)+"/appointment/"+q.typeId+"/get_availability_data";
   const id="tngo-appointment-availability";
   const params={asked_capacity:q.capacity,asked_month:[q.month,q.year],timezone:"UTC",
    filter_appointment_type_ids:JSON.stringify([q.typeId]),filter_staff_user_ids:JSON.stringify(q.scheduleBasedOn==="users"?[q.assignmentId]:[]),
