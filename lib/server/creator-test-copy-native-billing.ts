@@ -16,13 +16,13 @@ export function createCreatorTestCopyNativeBilling(options:{db:Database;subscrip
  async function history(accountUserId:string){
   if(!await ownership.hasBinding())return null;
   const approved=await ownership.capture(accountUserId);await approved.assertCurrent();
-  const row=await options.db.prepare("SELECT a.payload_json AS payload,o.payload_json AS paired FROM audit_events a LEFT JOIN outbox_events o ON o.id=a.id AND o.organization_id=a.organization_id AND o.topic='tngo.odoo.creator.copy-native-billing.inactive' WHERE a.organization_id='org_tngo' AND a.entity_type='creator_copy_native_billing' AND a.entity_id=? ORDER BY a.created_at DESC,a.id DESC LIMIT 1").bind(accountUserId).first<{payload:string;paired:string|null}>();
+  const row=await options.db.prepare("SELECT a.payload_json AS payload,o.payload_json AS paired,o.available_at AS observedAt FROM audit_events a LEFT JOIN outbox_events o ON o.id=a.id AND o.organization_id=a.organization_id AND o.topic='tngo.odoo.creator.copy-native-billing.inactive' WHERE a.organization_id='org_tngo' AND a.entity_type='creator_copy_native_billing' AND a.entity_id=? ORDER BY a.created_at DESC,a.id DESC LIMIT 1").bind(accountUserId).first<{payload:string;paired:string|null;observedAt:string}>();
   if(!row)return {authority:"odoo" as const,mode:"test" as const,sourceKind:"odoo_native_unpaid",records:[],hasMore:false};
-  if(row.payload!==row.paired)fail("CREATOR_COPY_BILLING_RECEIPT_INVALID");const value=JSON.parse(row.payload);
+  if(row.payload!==row.paired||!Number.isFinite(Date.parse(row.observedAt))||new Date(row.observedAt).toISOString()!==row.observedAt)fail("CREATOR_COPY_BILLING_RECEIPT_INVALID");const value=JSON.parse(row.payload);
   if(value.databaseUuid!==UUID||value.accountUserId!==accountUserId||value.sourceKind!=="odoo_native_unpaid"||value.ownershipReceiptSha256!==approved.receiptSha256||value.native?.accessGranted!==false||!Array.isArray(value.native.invoices))fail("CREATOR_COPY_BILLING_RECEIPT_INVALID");
   const records=[];for(const invoice of value.native.invoices){
    const invoiceId="native_copy_invoice_"+await sha256Hex(stable([UUID,accountUserId,invoice.nativeInvoiceId]));
-   records.push({invoiceId,status:"observed" as const,native:{...invoice,reconciliation:"pending",refundedMinor:0,observedAt:null}});
+   records.push({invoiceId,status:"observed" as const,native:{...invoice,reconciliation:"pending",refundedMinor:0,observedAt:row.observedAt}});
   }
   await approved.assertCurrent();return {authority:"odoo" as const,mode:"test" as const,sourceKind:"odoo_native_unpaid",records,hasMore:false};
  }
