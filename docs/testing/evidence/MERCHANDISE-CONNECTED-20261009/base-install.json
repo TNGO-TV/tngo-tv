@@ -1,0 +1,168 @@
+{
+  "recordedAt": "2026-10-09T07:42:41.186Z",
+  "origin": "https://tngo-tv-qa-20261009.odoo.com",
+  "uuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "operations": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "ir.model.data",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.model.fields",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "base.import.module",
+      "method": "create",
+      "status": 200
+    },
+    {
+      "model": "base.import.module",
+      "method": "get_dependencies_to_install_names",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "base.import.module",
+      "method": "import_module",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "ir.model.data",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.actions.server",
+      "method": "read",
+      "status": 200
+    },
+    {
+      "model": "ir.model.fields",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.module.module",
+      "method": "search_read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    }
+  ],
+  "created": [],
+  "publicationChanged": false,
+  "externalActivation": false,
+  "outcome": "installed_verified",
+  "artifact": {
+    "module": "tngo_merchandise_delivery_online",
+    "actionXmlid": "confirm_test_delivery",
+    "codeSha256": "7ae3eaecd30002638edc7b92a084a3974e47735be9be4e6bd90c7c0371edef2e",
+    "zip": ".sites-runtime/current-copy-merchandise-base.zip",
+    "zipSha256": "fa8edb96f008c8a086b20789307353c32d3d351935fb78735be490eab7418506",
+    "files": {
+      "integrations/odoo/online/tngo_merchandise_delivery_online/README.md": "32cafb569c04c58ccfdc44a5235897d0fed902d639bc98b57a1b3884c7f91be4",
+      "integrations/odoo/online/tngo_merchandise_delivery_online/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "integrations/odoo/online/tngo_merchandise_delivery_online/__manifest__.py": "d68c14ecc0b93ab4442fe55bf8f79ea151e91e408334f4a322632dba92a621d8",
+      "integrations/odoo/online/tngo_merchandise_delivery_online/actions/confirm_delivery.xml": "54fd7706637acb2464aba82f3258d70c0ae7190628bf31b84d6ba8841a7aaaeb",
+      "integrations/odoo/online/tngo_merchandise_delivery_online/models/order_fields.xml": "91122793479f6de941d69b9a6efb5c7de60c8c2f1b3e3b9562732ad8a07c9ee1"
+    }
+  },
+  "metadata": {
+    "administratorGroupId": 5,
+    "saleOrderModelId": 5777,
+    "deliveryWizardModelId": 5801
+  },
+  "uuidBefore": true,
+  "prestate": [],
+  "fieldPrestate": [],
+  "wizardCreateAttempted": true,
+  "wizardId": 3,
+  "dependencies": [],
+  "importAttempted": true,
+  "importResult": {
+    "type": "ir.actions.act_url",
+    "target": "self",
+    "url": "/odoo"
+  },
+  "action": {
+    "id": 1549,
+    "model_id": [
+      5801,
+      "Delivery Method Selection Wizard"
+    ],
+    "state": "code",
+    "group_ids": [
+      5
+    ],
+    "binding_model_id": false,
+    "website_published": false,
+    "codeSha256": "7ae3eaecd30002638edc7b92a084a3974e47735be9be4e6bd90c7c0371edef2e"
+  },
+  "descriptor": {
+    "actionId": 1549,
+    "modelId": 5801,
+    "administratorGroupId": 5
+  },
+  "fields": [
+    {
+      "id": 31749,
+      "name": "x_tngo_delivery_confirmation",
+      "model": "sale.order",
+      "ttype": "json",
+      "state": "manual",
+      "groups": [
+        5
+      ],
+      "copied": false,
+      "store": true,
+      "readonly": true
+    },
+    {
+      "id": 31747,
+      "name": "x_tngo_merchandise_test_order",
+      "model": "sale.order",
+      "ttype": "boolean",
+      "state": "manual",
+      "groups": [
+        5
+      ],
+      "copied": false,
+      "store": true,
+      "readonly": false
+    }
+  ],
+  "module": [
+    {
+      "id": 1594,
+      "name": "tngo_merchandise_delivery_online",
+      "state": "installed",
+      "installed_version": "20.0.1.0.0"
+    }
+  ],
+  "uuidAfter": true
+}

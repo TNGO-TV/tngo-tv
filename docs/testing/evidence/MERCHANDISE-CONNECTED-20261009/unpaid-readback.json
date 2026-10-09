@@ -1,0 +1,224 @@
+{
+  "recordedAt": "2026-10-09T07:48:16.106Z",
+  "origin": "https://tngo-tv-qa-20261009.odoo.com",
+  "uuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "operations": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    },
+    {
+      "model": "sale.order",
+      "method": "read",
+      "status": 200
+    },
+    {
+      "model": "sale.order.line",
+      "method": "read",
+      "status": 200
+    },
+    {
+      "model": "product.product",
+      "method": "read",
+      "status": 200
+    },
+    {
+      "model": "delivery.carrier",
+      "method": "read",
+      "status": 200
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200
+    }
+  ],
+  "created": [],
+  "publicationChanged": false,
+  "externalActivation": false,
+  "outcome": "verified_unpaid",
+  "connectedReceipt": "/srv/ammosync/workspaces/tngo-next15-integration-20261008/.sites-runtime/task12-current-copy-connected-20261009074545491/connected.json",
+  "applicationTotals": {
+    "subtotalMinor": 5000,
+    "taxMinor": 0,
+    "shippingMinor": 500,
+    "totalMinor": 5500,
+    "currency": "USD"
+  },
+  "uuidBefore": true,
+  "order": {
+    "id": 27,
+    "state": "draft",
+    "company_id": [
+      1,
+      "TNGo Media"
+    ],
+    "website_id": [
+      1,
+      "TNGo TV"
+    ],
+    "partner_id": [
+      65,
+      "TNGo QA private delivery 7b5caf59 customer"
+    ],
+    "partner_shipping_id": [
+      66,
+      "TNGo QA private delivery 7b5caf59 customer, TNGo QA private delivery 7b5caf59 recipient"
+    ],
+    "client_order_ref": "tngo:merchandise:merch_9a948f84b2e006eea77de183590c5713179950572a112f4388177e323092cb7e",
+    "currency_id": [
+      1,
+      "USD"
+    ],
+    "pricelist_id": [
+      6,
+      "TNGo QA private delivery 7b5caf59 USD (USD)"
+    ],
+    "order_line": [
+      27,
+      28
+    ],
+    "amount_untaxed": 55,
+    "amount_total": 55,
+    "amount_tax": 0,
+    "carrier_id": [
+      2,
+      "TNGo QA private delivery 7b5caf59 fixed carrier"
+    ],
+    "transaction_ids": [],
+    "invoice_ids": [],
+    "picking_ids": [],
+    "x_tngo_merchandise_test_order": true,
+    "x_tngo_delivery_confirmation": {
+      "result": {
+        "mode": "test",
+        "applied": true,
+        "operationKey": "tngo:merchandise:shipping:merch_9a948f84b2e006eea77de183590c5713179950572a112f4388177e323092cb7e:4",
+        "nativeOrderId": 27
+      },
+      "request": {
+        "expected": {
+          "mode": "test",
+          "currency": "USD",
+          "wizardId": 1,
+          "carrierId": 2,
+          "companyId": 1,
+          "partnerId": 65,
+          "websiteId": 1,
+          "operationKey": "tngo:merchandise:shipping:merch_9a948f84b2e006eea77de183590c5713179950572a112f4388177e323092cb7e:4",
+          "nativeOrderId": 27,
+          "orderRevision": "2026-10-09T07:45:50.000Z",
+          "wizardRevision": "2026-10-09T07:46:21.000Z",
+          "addressRevision": "2026-10-09T07:44:48.000Z",
+          "carrierRevision": "2026-10-09T07:44:53.000Z",
+          "orderFingerprint": "7912c8a0dbc321df85b21aa9899b50fa9799e880cdddd00d5465a1ae10e812b7",
+          "shippingPartnerId": 66,
+          "addressFingerprint": "b21d1e99bfa18487d1d478fd4b65ced020c50e7a559578c6627b619a77a200b9",
+          "deliveryPriceMinor": 500
+        },
+        "orderSnapshot": [
+          27,
+          1,
+          1,
+          65,
+          66,
+          "tngo:merchandise:merch_9a948f84b2e006eea77de183590c5713179950572a112f4388177e323092cb7e",
+          "draft",
+          "USD",
+          5000,
+          0,
+          5000,
+          "2026-10-09T07:45:50.000Z",
+          [
+            [
+              27,
+              27,
+              2887,
+              2,
+              2500,
+              5000,
+              0,
+              5000,
+              false
+            ]
+          ]
+        ],
+        "requestSha256": "688100ea6717de1f9915257b64bf4ddf41861a734653adbc2db43c2d91cc8938",
+        "addressSnapshot": [
+          66,
+          1,
+          65,
+          true,
+          "TNGo QA private delivery 7b5caf59 recipient",
+          "45 Synthetic Test Street",
+          "",
+          "Test City",
+          "10001",
+          233,
+          null,
+          "2026-10-09T07:44:48.000Z"
+        ]
+      },
+      "operationKey": "tngo:merchandise:shipping:merch_9a948f84b2e006eea77de183590c5713179950572a112f4388177e323092cb7e:4",
+      "requestSha256": "688100ea6717de1f9915257b64bf4ddf41861a734653adbc2db43c2d91cc8938"
+    }
+  },
+  "lines": [
+    {
+      "id": 27,
+      "order_id": [
+        27,
+        "S00027 (tngo:merchandise:merch_9a948f84b2e006eea77de183590c5713179950572a112f4388177e323092cb7e)"
+      ],
+      "product_id": [
+        2887,
+        "TNGo QA private delivery 7b5caf59 product"
+      ],
+      "product_uom_qty": 2,
+      "price_unit": 25,
+      "price_subtotal": 50,
+      "price_total": 50,
+      "is_delivery": false
+    },
+    {
+      "id": 28,
+      "order_id": [
+        27,
+        "S00027 (tngo:merchandise:merch_9a948f84b2e006eea77de183590c5713179950572a112f4388177e323092cb7e)"
+      ],
+      "product_id": [
+        2888,
+        "TNGo QA private delivery 7b5caf59 shipping service"
+      ],
+      "product_uom_qty": 1,
+      "price_unit": 5,
+      "price_subtotal": 5,
+      "price_total": 5,
+      "is_delivery": true
+    }
+  ],
+  "products": [
+    {
+      "id": 2887,
+      "active": true,
+      "website_published": false,
+      "free_qty": 10
+    },
+    {
+      "id": 2888,
+      "active": true,
+      "website_published": false,
+      "free_qty": 0
+    }
+  ],
+  "carrier": [
+    {
+      "id": 2,
+      "active": true,
+      "website_published": false
+    }
+  ],
+  "uuidAfter": true,
+  "nativeWrites": 0
+}
