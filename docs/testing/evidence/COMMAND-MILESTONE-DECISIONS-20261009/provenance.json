@@ -63,6 +63,22 @@
     {
       "path": "docs/testing/evidence/COMMAND-BOOKING-INTEGRATION-20261009/verification.json",
       "sha256": "440ed64c004a09e5692f02cad3522eee642d22ed7cf5ab7d7b5fe59cedddbea3"
+    },
+    {
+      "path": "app/api/account/subscription/route.ts",
+      "sha256": "7f1b5df58f0594a9e88284f3c525bf1b32d5aa363a8ea66e2baed2d5912b9038"
+    },
+    {
+      "path": "app/api/account/invoices/route.ts",
+      "sha256": "beed7114dd756f2e8e628c75900473e059768637b629813902726eaa112bc1e2"
+    },
+    {
+      "path": "app/api/account/merchandise/orders/route.ts",
+      "sha256": "2f01839073213fb64f4762d245804aef5fed175ec8e7adcebfcdece8e8155cbe"
+    },
+    {
+      "path": "lib/server/creator-test-copy-http.ts",
+      "sha256": "9dab7eb6aabbc151558f3794453adc1c73cd2f4fe21c41295639e6d7a9a6648a"
     }
   ],
   "humanHistoryReview": {
