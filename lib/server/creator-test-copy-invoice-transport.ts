@@ -1,18 +1,20 @@
 import { CommerceError } from "../domain/commerce-policy";
-import type { NativeInvoiceRead } from "./odoo-native-invoice-reader";
+import type { CreatorTestCopyInvoiceRead } from "./creator-test-copy-invoice-reader";
 const ORIGIN="https://tngo-tv-qa-20261008.odoo.com";
 const MAX_BYTES=262144;
 const FIELDS:Record<string,readonly string[]>={
  website:["id","company_id"],
+ "sale.order":["id","company_id","website_id","partner_id","currency_id","client_order_ref","invoice_ids","order_line"],
+ "sale.order.line":["id","order_id","product_id"],
  "res.partner":["id","active","company_id"],
- "product.product":["id","company_id"],
+ "product.product":["id","company_id","product_tmpl_id"],
  "res.currency":["id","name","rounding","decimal_places"],
  "account.move":["id","company_id","website_id","partner_id","currency_id","move_type","state","payment_state","name","ref",
   "invoice_line_ids","amount_total","amount_residual","amount_tax","write_date","reversed_entry_id"],
  "account.move.line":["id","move_id","company_id","partner_id","currency_id","product_id","quantity","price_unit",
-  "price_subtotal","price_total","display_type","tax_ids","write_date"],
+  "price_subtotal","price_total","display_type","tax_ids","write_date","sale_line_ids"],
 };
-type Read=NativeInvoiceRead;
+type Read=CreatorTestCopyInvoiceRead;
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const exact=(v:unknown,keys:string)=>object(v)&&Object.keys(v).sort().join(" ")===keys;
 function validate(request:Read){

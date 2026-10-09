@@ -73,7 +73,7 @@ test("stalled native response body observes the bounded timeout without saving e
  await assert.rejects(f.asUser(()=>runtime.observeAccount(f.created.subscriptionId,1)),{code:"CREATOR_RECURRING_TIMEOUT"});assert.equal(cancelled,true);assert.equal(f.count(),0);
 });
 
-function websiteRead(f){return {model:"website",method:"read",args:{ids:[1],fields:[...f.deps.CREATOR_RECURRING_FIELDS.website],context:{allowed_company_ids:[1],website_id:1,active_test:false}}};}
+function websiteRead(f){return {model:"website",method:"read",args:{ids:[1],fields:[...f.deps.CREATOR_TEST_COPY_RECURRING_FIELDS.website],context:{allowed_company_ids:[1],website_id:1,active_test:false}}};}
 test("QA transport rejects expanded destinations, native operations and scope before credentials",async t=>{
  const f=await creatorTestCopyRuntimeFixture(t),factory=f.deps.createCreatorTestCopySubscriptionTransport;
  for(const extra of [{origin:"https://tngo-tv.odoo.com"},{url:"https://foreign.example.test"},{fetch:42},{timeoutMs:99}])assert.throws(()=>factory({getApiKey:f.options.getApiKey,...extra}));
