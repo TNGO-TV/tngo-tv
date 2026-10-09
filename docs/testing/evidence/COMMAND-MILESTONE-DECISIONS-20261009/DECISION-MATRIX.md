@@ -59,3 +59,5 @@ The nearest dependent increment remains the existing booking cancellation/recove
 ## Preservation
 
 d840b841 and its ancestors remain intact; source changes in this review are documentation only. Existing dirty tsconfig.tsbuildinfo and scripts/__pycache__ are preserved. The verified source backup at next15-command-source-only-20261009T061702Z and Templates six-database backup at next15-templates-connected-booking-20261009T061530Z remain unchanged. No native/provider/DNS/deployment/payment/job/access operation occurred.
+
+Source milestone update: Templates precise read-only snapshot fa4f657e is now reviewed and integrated asf02854a3. Combined behavioral validation passes and all six prior SQLite hashes remain unchanged. This is completed category A source work; helper installation/actual same-copy reconciliation and every original acceptance gap above remain separate. See COMMAND-BOOKING-REVISION-20261009/RESULT.md.
