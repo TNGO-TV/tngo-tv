@@ -38,7 +38,7 @@ export function CreatorReleasePanel({submissionId,blocked=false}:{submissionId:s
    {!state.profilePublished&&<p>Publish the reviewed Creator profile before releasing films.</p>}
    {!state.ready&&<p>A current approved submission, media, captions and release rights are required.</p>}
    {!state.retainedOriginalReady&&<p>Retain and verify this exact original before publishing. Open the channel upload workspace to archive the original video.</p>}
-   {state.subscriptionActive===false&&<p>This Creator's USD 100 monthly subscription is not paid for the current period. Release becomes available once it is active again.</p>}
+   {state.subscriptionActive===false&&<p>This Creator&apos;s USD 100 monthly subscription is not paid for the current period. Release becomes available once it is active again.</p>}
    {blocked&&<p>Save or discard your submission edits before changing its release.</p>}
    <fieldset disabled={busy||blocked}>
     <label htmlFor="creator-release-series">Series (optional)</label><input id="creator-release-series" maxLength={100} value={series} onChange={event=>{setSeries(event.target.value);setReviewed(false);}}/>
