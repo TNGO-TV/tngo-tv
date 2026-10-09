@@ -1,0 +1,604 @@
+{
+  "startedAt": "2026-10-09T07:29:25.052Z",
+  "origin": "https://tngo-tv-qa-20261009.odoo.com",
+  "expectedUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "calls": [
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:29:26.955Z"
+    },
+    {
+      "model": "calendar.event",
+      "method": "search_read",
+      "status": 200,
+      "responseSha256": "2e95624a337a6af94a2f625357efaa4c19b70f3b769e196dd49119bd180a625c",
+      "at": "2026-10-09T07:29:27.726Z"
+    },
+    {
+      "model": "ir.actions.server",
+      "method": "run",
+      "status": 200,
+      "responseSha256": "88e118f0c9ba70fd87e384fcc68cab91a7d5d0070226786cb24d5eb1c00bfb93",
+      "at": "2026-10-09T07:29:28.501Z"
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:29:29.377Z"
+    },
+    {
+      "model": "appointment.type",
+      "method": "read",
+      "status": 200,
+      "responseSha256": "5250f4d7fcbc70c172d35ac06f3ac149ee0f253cd466f9ed69c46bc1aa0f4eb3",
+      "at": "2026-10-09T07:29:30.180Z"
+    },
+    {
+      "model": "appointment.type",
+      "method": "write",
+      "status": 200,
+      "responseSha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "at": "2026-10-09T07:29:30.419Z"
+    },
+    {
+      "model": "appointment.type",
+      "method": "read",
+      "status": 200,
+      "responseSha256": "22885bfdff8e1f7bfcae7f8b973158c59b4a564b2bdd6ecdd2aa20ba628c6ac2",
+      "at": "2026-10-09T07:29:31.560Z"
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:29:32.318Z"
+    },
+    {
+      "model": "appointment.resource",
+      "method": "read",
+      "status": 200,
+      "responseSha256": "34ed1081165c81901ff09fb7258e3ab54a46880c7c82c4aa473765ad67a08ad8",
+      "at": "2026-10-09T07:29:33.030Z"
+    },
+    {
+      "model": "appointment.resource",
+      "method": "write",
+      "status": 200,
+      "responseSha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "at": "2026-10-09T07:29:33.247Z"
+    },
+    {
+      "model": "appointment.resource",
+      "method": "read",
+      "status": 200,
+      "responseSha256": "22885bfdff8e1f7bfcae7f8b973158c59b4a564b2bdd6ecdd2aa20ba628c6ac2",
+      "at": "2026-10-09T07:29:33.850Z"
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:29:35.179Z"
+    },
+    {
+      "model": "res.partner",
+      "method": "read",
+      "status": 200,
+      "responseSha256": "597f22ae047367d500bc154445071bb11523f8077019366ac1ac38f4e6e390e9",
+      "at": "2026-10-09T07:29:35.354Z"
+    },
+    {
+      "model": "res.partner",
+      "method": "write",
+      "status": 200,
+      "responseSha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "at": "2026-10-09T07:29:36.089Z"
+    },
+    {
+      "model": "res.partner",
+      "method": "read",
+      "status": 200,
+      "responseSha256": "f76c7f8342c9d40802485f8cf412c64471c7c33f6d18080089a9302c973c370e",
+      "at": "2026-10-09T07:29:36.654Z"
+    },
+    {
+      "model": "mail.mail",
+      "method": "search_count",
+      "status": 200,
+      "responseSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "at": "2026-10-09T07:29:37.299Z"
+    },
+    {
+      "model": "ir.config_parameter",
+      "method": "get_param",
+      "status": 200,
+      "responseSha256": "7a5282770d9232c1a16030c6aa11f532481e1888c64ffac27a91a31eb5b4e265",
+      "at": "2026-10-09T07:29:37.948Z"
+    }
+  ],
+  "before": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "exactEventId": 1,
+  "historyProof": [
+    {
+      "phase": "persisted customer history",
+      "at": "2026-10-09T07:11:53.940Z",
+      "value": {
+        "bookings": [
+          {
+            "id": "instructor_77638d0c5b4e1058e79fae86dd6c83590fb1ebd7a9001e978a18f49da883e0f6",
+            "status": "booked",
+            "startsAt": "2026-10-12T17:00:00.000Z",
+            "endsAt": "2026-10-12T18:00:00.000Z",
+            "observedAt": "2026-10-09T07:11:53.926Z",
+            "cancellation": "not_requested",
+            "cancellationRequestedAt": null,
+            "canRequestCancellation": true,
+            "measuredBytes": null,
+            "measurementCount": 0,
+            "dataPricing": {
+              "status": "unpriced",
+              "tariffId": null,
+              "amountMinor": null
+            },
+            "monthlyFeeMinor": 0,
+            "platformRateBasisPoints": 1800,
+            "paymentStatus": "not_required",
+            "payment": null,
+            "grossMinor": null,
+            "allocation": null
+          }
+        ],
+        "hasMore": false,
+        "reservation": "not_connected",
+        "dataTariff": null,
+        "accountingAuthority": "odoo"
+      }
+    },
+    {
+      "phase": "paired instructor history",
+      "at": "2026-10-09T07:11:53.941Z",
+      "value": {
+        "bookings": [
+          {
+            "id": "instructor_77638d0c5b4e1058e79fae86dd6c83590fb1ebd7a9001e978a18f49da883e0f6",
+            "status": "booked",
+            "startsAt": "2026-10-12T17:00:00.000Z",
+            "endsAt": "2026-10-12T18:00:00.000Z",
+            "observedAt": "2026-10-09T07:11:53.926Z",
+            "cancellation": "not_requested",
+            "cancellationRequestedAt": null,
+            "canRequestCancellation": true,
+            "measuredBytes": null,
+            "measurementCount": 0,
+            "dataPricing": {
+              "status": "unpriced",
+              "tariffId": null,
+              "amountMinor": null
+            },
+            "monthlyFeeMinor": 0,
+            "platformRateBasisPoints": 1800,
+            "paymentStatus": "not_required",
+            "payment": null,
+            "grossMinor": null,
+            "allocation": null
+          }
+        ],
+        "hasMore": false,
+        "reservation": "not_connected",
+        "dataTariff": null,
+        "accountingAuthority": "odoo"
+      }
+    },
+    {
+      "phase": "reservation replay",
+      "at": "2026-10-09T07:12:19.309Z",
+      "value": {
+        "id": "booking_op_2b496ca6a7b2919604277a1dd26066a3f12aa91fe0cfa451fc1b0934c5b0de42",
+        "kind": "reserve",
+        "status": "confirmed",
+        "version": 3,
+        "bookingId": "instructor_77638d0c5b4e1058e79fae86dd6c83590fb1ebd7a9001e978a18f49da883e0f6",
+        "bookingStatus": "booked",
+        "errorCode": null,
+        "canReconcile": false
+      }
+    },
+    {
+      "phase": "persisted cancelled customer history",
+      "at": "2026-10-09T07:17:15.845Z",
+      "value": {
+        "bookings": [
+          {
+            "id": "instructor_77638d0c5b4e1058e79fae86dd6c83590fb1ebd7a9001e978a18f49da883e0f6",
+            "status": "cancelled",
+            "startsAt": "2026-10-12T17:00:00.000Z",
+            "endsAt": "2026-10-12T18:00:00.000Z",
+            "observedAt": "2026-10-09T07:17:15.830Z",
+            "cancellation": "confirmed",
+            "cancellationRequestedAt": null,
+            "canRequestCancellation": false,
+            "measuredBytes": null,
+            "measurementCount": 0,
+            "dataPricing": {
+              "status": "unpriced",
+              "tariffId": null,
+              "amountMinor": null
+            },
+            "monthlyFeeMinor": 0,
+            "platformRateBasisPoints": 1800,
+            "paymentStatus": "not_required",
+            "payment": null,
+            "grossMinor": null,
+            "allocation": null
+          }
+        ],
+        "hasMore": false,
+        "reservation": "not_connected",
+        "dataTariff": null,
+        "accountingAuthority": "odoo"
+      }
+    },
+    {
+      "phase": "persisted cancelled instructor history",
+      "at": "2026-10-09T07:17:15.846Z",
+      "value": {
+        "bookings": [
+          {
+            "id": "instructor_77638d0c5b4e1058e79fae86dd6c83590fb1ebd7a9001e978a18f49da883e0f6",
+            "status": "cancelled",
+            "startsAt": "2026-10-12T17:00:00.000Z",
+            "endsAt": "2026-10-12T18:00:00.000Z",
+            "observedAt": "2026-10-09T07:17:15.830Z",
+            "cancellation": "confirmed",
+            "cancellationRequestedAt": null,
+            "canRequestCancellation": false,
+            "measuredBytes": null,
+            "measurementCount": 0,
+            "dataPricing": {
+              "status": "unpriced",
+              "tariffId": null,
+              "amountMinor": null
+            },
+            "monthlyFeeMinor": 0,
+            "platformRateBasisPoints": 1800,
+            "paymentStatus": "not_required",
+            "payment": null,
+            "grossMinor": null,
+            "allocation": null
+          }
+        ],
+        "hasMore": false,
+        "reservation": "not_connected",
+        "dataTariff": null,
+        "accountingAuthority": "odoo"
+      }
+    },
+    {
+      "phase": "native capacity restored",
+      "at": "2026-10-09T07:17:41.193Z",
+      "value": {
+        "instructor": {
+          "slug": "creator-subscription-fixture",
+          "name": "Reviewed instructor"
+        },
+        "accountScope": "7522510b3e701b63c7da06c9cba436f6b685233393c7e7d8fd48b54e30f5d021",
+        "status": "available",
+        "timezone": "America/Los_Angeles",
+        "startUtc": "2026-10-12T00:00:00.000Z",
+        "endUtc": "2026-10-13T00:00:00.000Z",
+        "observedAt": "2026-10-09T07:17:41.192Z",
+        "capacity": 1,
+        "slots": [
+          {
+            "startsAt": "2026-10-12T18:00:00.000Z",
+            "endsAt": "2026-10-12T19:00:00.000Z",
+            "capacity": 1
+          }
+        ],
+        "canReserve": true
+      }
+    },
+    {
+      "phase": "reopened cancelled customer history",
+      "at": "2026-10-09T07:21:15.031Z",
+      "value": {
+        "bookings": [
+          {
+            "id": "instructor_77638d0c5b4e1058e79fae86dd6c83590fb1ebd7a9001e978a18f49da883e0f6",
+            "status": "cancelled",
+            "startsAt": "2026-10-12T17:00:00.000Z",
+            "endsAt": "2026-10-12T18:00:00.000Z",
+            "observedAt": "2026-10-09T07:17:15.830Z",
+            "cancellation": "confirmed",
+            "cancellationRequestedAt": null,
+            "canRequestCancellation": false,
+            "measuredBytes": null,
+            "measurementCount": 0,
+            "dataPricing": {
+              "status": "unpriced",
+              "tariffId": null,
+              "amountMinor": null
+            },
+            "monthlyFeeMinor": 0,
+            "platformRateBasisPoints": 1800,
+            "paymentStatus": "not_required",
+            "payment": null,
+            "grossMinor": null,
+            "allocation": null
+          }
+        ],
+        "hasMore": false,
+        "reservation": "not_connected",
+        "dataTariff": null,
+        "accountingAuthority": "odoo"
+      }
+    },
+    {
+      "phase": "reopened cancelled instructor history",
+      "at": "2026-10-09T07:21:15.033Z",
+      "value": {
+        "bookings": [
+          {
+            "id": "instructor_77638d0c5b4e1058e79fae86dd6c83590fb1ebd7a9001e978a18f49da883e0f6",
+            "status": "cancelled",
+            "startsAt": "2026-10-12T17:00:00.000Z",
+            "endsAt": "2026-10-12T18:00:00.000Z",
+            "observedAt": "2026-10-09T07:17:15.830Z",
+            "cancellation": "confirmed",
+            "cancellationRequestedAt": null,
+            "canRequestCancellation": false,
+            "measuredBytes": null,
+            "measurementCount": 0,
+            "dataPricing": {
+              "status": "unpriced",
+              "tariffId": null,
+              "amountMinor": null
+            },
+            "monthlyFeeMinor": 0,
+            "platformRateBasisPoints": 1800,
+            "paymentStatus": "not_required",
+            "payment": null,
+            "grossMinor": null,
+            "allocation": null
+          }
+        ],
+        "hasMore": false,
+        "reservation": "not_connected",
+        "dataTariff": null,
+        "accountingAuthority": "odoo"
+      }
+    },
+    {
+      "phase": "native capacity restored with active record context",
+      "at": "2026-10-09T07:21:40.385Z",
+      "value": {
+        "instructor": {
+          "slug": "creator-subscription-fixture",
+          "name": "Reviewed instructor"
+        },
+        "accountScope": "7522510b3e701b63c7da06c9cba436f6b685233393c7e7d8fd48b54e30f5d021",
+        "status": "available",
+        "timezone": "America/Los_Angeles",
+        "startUtc": "2026-10-12T00:00:00.000Z",
+        "endUtc": "2026-10-13T00:00:00.000Z",
+        "observedAt": "2026-10-09T07:21:40.383Z",
+        "capacity": 1,
+        "slots": [
+          {
+            "startsAt": "2026-10-12T17:00:00.000Z",
+            "endsAt": "2026-10-12T18:00:00.000Z",
+            "capacity": 1
+          },
+          {
+            "startsAt": "2026-10-12T18:00:00.000Z",
+            "endsAt": "2026-10-12T19:00:00.000Z",
+            "capacity": 1
+          }
+        ],
+        "canReserve": true
+      }
+    }
+  ],
+  "restorationEvidenceSha256": "a1b8f590e32094ed8e35334b5a94d5ec6e7b9b6cc0ed52c82e5722fb9c941cbd",
+  "native": [
+    {
+      "id": 1,
+      "active": false,
+      "appointment_status": "cancelled",
+      "appointment_type_id": [
+        3,
+        "TNGo private booking acceptance 20261009"
+      ],
+      "appointment_booker_id": [
+        63,
+        "TNGo private booking acceptance 20261009"
+      ],
+      "booking_line_ids": [],
+      "write_date": "2026-10-09 07:15:27",
+      "x_tngo_booking_test": true,
+      "x_tngo_booking_request_key": "tngo:booking:operation:2b496ca6a7b2919604277a1dd26066a3f12aa91fe0cfa451fc1b0934c5b0de42",
+      "x_tngo_booking_reservation": {
+        "result": {
+          "kind": "reserve",
+          "mode": "test",
+          "status": "booked",
+          "operationKey": "tngo:booking:operation:2b496ca6a7b2919604277a1dd26066a3f12aa91fe0cfa451fc1b0934c5b0de42",
+          "nativeEventId": 1,
+          "requestSha256": "4d0f0b329254c8f895ae524a68b1dec701a9051cd34896d24d18e67fa66ef11d",
+          "schemaVersion": 1
+        },
+        "request": {
+          "kind": "reserve",
+          "mode": "test",
+          "endsAt": "2026-10-12T18:00:00.000Z",
+          "mapping": {
+            "companyId": 1,
+            "websiteId": 1,
+            "assignmentId": 3,
+            "schemaVersion": 1,
+            "organizationId": "org_tngo",
+            "mappingRevision": 1,
+            "scheduleBasedOn": "resources",
+            "appointmentTypeId": 3,
+            "customerPartnerId": 63,
+            "instructorChannelId": "creator_subscription_fixture",
+            "customerAccountUserId": "clerk:user_learnerbooking"
+          },
+          "capacity": 1,
+          "startsAt": "2026-10-12T17:00:00.000Z",
+          "bookingId": null,
+          "companyId": 1,
+          "requestId": "fresh_booking_20261009_la_0708",
+          "websiteId": 1,
+          "accountScope": "7522510b3e701b63c7da06c9cba436f6b685233393c7e7d8fd48b54e30f5d021",
+          "operationKey": "tngo:booking:operation:2b496ca6a7b2919604277a1dd26066a3f12aa91fe0cfa451fc1b0934c5b0de42",
+          "accountUserId": "clerk:user_learnerbooking",
+          "nativeEventId": null,
+          "schemaVersion": 1,
+          "nativeRevision": null,
+          "organizationId": "org_tngo",
+          "nativeSourceSha256": null,
+          "availabilitySourceSha256": "e06ea8998f80226979f959c6da8cce3e581732299c5849525bfc32806989ea2a"
+        },
+        "requestSha256": "4d0f0b329254c8f895ae524a68b1dec701a9051cd34896d24d18e67fa66ef11d"
+      },
+      "x_tngo_booking_cancellation": {
+        "result": {
+          "kind": "cancel",
+          "mode": "test",
+          "status": "cancelled",
+          "operationKey": "tngo:booking:operation:778629d084ecf82532118c20dca1d63fc71c31f389826219b0b240e1657be4fe",
+          "nativeEventId": 1,
+          "requestSha256": "c9539a5574caff66429ac1295d620149696ab705f0a03c9844bb32c48905f658",
+          "schemaVersion": 1
+        },
+        "request": {
+          "kind": "cancel",
+          "mode": "test",
+          "endsAt": "2026-10-12T18:00:00.000Z",
+          "mapping": {
+            "companyId": 1,
+            "websiteId": 1,
+            "assignmentId": 3,
+            "schemaVersion": 1,
+            "organizationId": "org_tngo",
+            "mappingRevision": 1,
+            "scheduleBasedOn": "resources",
+            "appointmentTypeId": 3,
+            "customerPartnerId": 63,
+            "instructorChannelId": "creator_subscription_fixture",
+            "customerAccountUserId": "clerk:user_learnerbooking"
+          },
+          "capacity": 1,
+          "startsAt": "2026-10-12T17:00:00.000Z",
+          "bookingId": "instructor_77638d0c5b4e1058e79fae86dd6c83590fb1ebd7a9001e978a18f49da883e0f6",
+          "companyId": 1,
+          "requestId": "fresh_cancel_20261009_la_0708",
+          "websiteId": 1,
+          "accountScope": "7522510b3e701b63c7da06c9cba436f6b685233393c7e7d8fd48b54e30f5d021",
+          "operationKey": "tngo:booking:operation:778629d084ecf82532118c20dca1d63fc71c31f389826219b0b240e1657be4fe",
+          "accountUserId": "clerk:user_learnerbooking",
+          "nativeEventId": 1,
+          "schemaVersion": 1,
+          "nativeRevision": "2026-10-09T07:10:05.893Z",
+          "organizationId": "org_tngo",
+          "nativeSourceSha256": "1058c01424c6ffceaa1eea89ea859ed4806b0bddc92095c1ec60294c1fb89493",
+          "availabilitySourceSha256": null
+        },
+        "requestSha256": "c9539a5574caff66429ac1295d620149696ab705f0a03c9844bb32c48905f658"
+      }
+    }
+  ],
+  "preciseFinal": {
+    "schemaVersion": 1,
+    "databaseIdentity": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+    "event": {
+      "id": 1,
+      "active": false,
+      "appointment_type_id": [
+        3,
+        "TNGo private booking acceptance 20261009"
+      ],
+      "appointment_booker_id": [
+        63,
+        "TNGo private booking acceptance 20261009"
+      ],
+      "appointment_status": "cancelled",
+      "start": "2026-10-12 17:00:00",
+      "stop": "2026-10-12 18:00:00",
+      "booking_line_ids": [
+        1
+      ],
+      "write_date": "2026-10-09 07:15:27.806232"
+    }
+  },
+  "cleanup": [
+    {
+      "model": "appointment.type",
+      "id": 3,
+      "before": {
+        "id": 3,
+        "name": "TNGo private booking acceptance 20261009",
+        "active": true,
+        "website_id": [
+          1,
+          "TNGo TV"
+        ],
+        "website_published": false,
+        "appointment_tz": "America/Los_Angeles"
+      },
+      "writeAttempted": true,
+      "after": {
+        "id": 3,
+        "active": false
+      }
+    },
+    {
+      "model": "appointment.resource",
+      "id": 3,
+      "before": {
+        "id": 3,
+        "name": "TNGo private booking acceptance 20261009",
+        "active": true,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ]
+      },
+      "writeAttempted": true,
+      "after": {
+        "id": 3,
+        "active": false
+      }
+    },
+    {
+      "model": "res.partner",
+      "id": 63,
+      "before": {
+        "id": 63,
+        "name": "TNGo private booking acceptance 20261009",
+        "active": true,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ]
+      },
+      "writeAttempted": true,
+      "after": {
+        "id": 63,
+        "active": false
+      }
+    }
+  ],
+  "outgoingMailCount": 0,
+  "after": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "completed": true,
+  "endedAt": "2026-10-09T07:29:37.948Z"
+}

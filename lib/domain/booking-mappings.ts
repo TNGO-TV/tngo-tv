@@ -1,3 +1,4 @@
+import {FRESH_BOOKING_COPY} from "../server/odoo-booking-fresh-copy-profile";
 import {PRIVATE_COPY_RESERVATION_SHA256,PRIVATE_COPY_CANCELLATION_SHA256} from "../server/odoo-booking-private-copy-profile";
 import {CommerceError} from "./commerce-policy";
 import {parseBookingOfferingMapping} from "./booking-operations";
@@ -33,18 +34,18 @@ export function bookingPolicySupportsReserve(value:BookingOfferingPolicy){
  const p=parseBookingOfferingPolicy(value);
  return p.offeringActive&&p.websitePublished&&p.assignmentIds.length===1&&!p.hasPaymentStep&&p.questionCount===0&&p.maxBookings===0;
 }
-export function privateCopyBookingPolicySupportsReserve(value:BookingOfferingPolicy){
- const p=parseBookingOfferingPolicy(value);return p.offeringActive&&!p.websitePublished&&p.scheduleBasedOn==="resources"&&p.assignmentIds.length===1&&p.assignmentIds[0]===1&&!p.hasPaymentStep&&p.questionCount===0&&p.maxBookings===1&&!p.manageCapacity&&p.assignmentCapacity===1&&!p.shareable;
+export function privateCopyBookingPolicySupportsReserve(value:BookingOfferingPolicy,freshCopy=false){
+ const p=parseBookingOfferingPolicy(value);return p.offeringActive&&!p.websitePublished&&p.scheduleBasedOn==="resources"&&p.assignmentIds.length===1&&p.assignmentIds[0]===(freshCopy?FRESH_BOOKING_COPY.resourceId:1)&&!p.hasPaymentStep&&p.questionCount===0&&p.maxBookings===1&&!p.manageCapacity&&p.assignmentCapacity===1&&!p.shareable;
 }
 export function parseBookingMappingEvidence(v:unknown):BookingMappingEvidence{return parseEvidence(v,false);}
-export function parsePrivateCopyBookingMappingEvidence(v:unknown):BookingMappingEvidence{return parseEvidence(v,true);}
-function parseEvidence(v:unknown,privateCopy:boolean):BookingMappingEvidence{
+export function parsePrivateCopyBookingMappingEvidence(v:unknown,freshCopy=false):BookingMappingEvidence{return parseEvidence(v,true,freshCopy);}
+function parseEvidence(v:unknown,privateCopy:boolean,freshCopy=false):BookingMappingEvidence{
  if(!exact(v,"cancelSupported cancellationActionSha256 mappingSha256 nativeSourceSha256 observedAt policy reservationActionSha256 reserveSupported schemaVersion"))fail();
  const e=v as Record<string,unknown>,policy=parseBookingOfferingPolicy(e.policy);
  if(e.schemaVersion!==1||!digest(e.mappingSha256)||!digest(e.nativeSourceSha256)||!instant(e.observedAt)
-  ||e.reservationActionSha256!==null&&e.reservationActionSha256!==(privateCopy?PRIVATE_COPY_RESERVATION_SHA256:ONLINE_BOOKING_RESERVATION_SOURCE_SHA256)
-  ||e.cancellationActionSha256!==null&&e.cancellationActionSha256!==(privateCopy?PRIVATE_COPY_CANCELLATION_SHA256:ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256)
-  ||e.reserveSupported!==(e.reservationActionSha256!==null&&(privateCopy?privateCopyBookingPolicySupportsReserve(policy):bookingPolicySupportsReserve(policy)))
+  ||e.reservationActionSha256!==null&&e.reservationActionSha256!==(privateCopy?(freshCopy?FRESH_BOOKING_COPY.reservationSha256:PRIVATE_COPY_RESERVATION_SHA256):ONLINE_BOOKING_RESERVATION_SOURCE_SHA256)
+  ||e.cancellationActionSha256!==null&&e.cancellationActionSha256!==(privateCopy?(freshCopy?FRESH_BOOKING_COPY.cancellationSha256:PRIVATE_COPY_CANCELLATION_SHA256):ONLINE_BOOKING_CANCELLATION_SOURCE_SHA256)
+  ||e.reserveSupported!==(e.reservationActionSha256!==null&&(privateCopy?privateCopyBookingPolicySupportsReserve(policy,freshCopy):bookingPolicySupportsReserve(policy)))
   ||e.cancelSupported!==(e.cancellationActionSha256!==null&&policy.offeringActive))fail();
  return {...structuredClone(e),policy} as BookingMappingEvidence;
 }

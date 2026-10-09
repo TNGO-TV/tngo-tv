@@ -5,11 +5,11 @@ import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {load} from "./helpers/studios-fixture.mjs";
 const deps={...await load("lib/domain/commerce-policy.ts"),...await load("lib/server/crypto.ts")};
-Object.assign(deps,await load("lib/domain/booking-operations.ts",deps));
-const {createOdooOnlineBookingReservation,ONLINE_BOOKING_RESERVATION_SOURCE_SHA256}=await load("lib/server/odoo-online-booking-reservation.ts",deps);
+Object.assign(deps,await load("lib/domain/booking-operations.ts",deps),await load("lib/server/odoo-booking-fresh-copy-profile.ts"),await load("lib/server/odoo-booking-private-copy-profile.ts"));
+const {createOdooOnlineBookingReservation,createOdooPrivateCopyBookingReservation,ONLINE_BOOKING_RESERVATION_SOURCE_SHA256}=await load("lib/server/odoo-online-booking-reservation.ts",deps);
 const code=fs.readFileSync("integrations/odoo/online/tngo_booking_operations_online/actions/reserve_booking.xml","utf8").match(/<!\[CDATA\[([\s\S]*?)\]\]>/)[1].trim();
 const hash=v=>createHash("sha256").update(JSON.stringify(v)).digest("hex");
-function fixture(){
+function fixture(fresh=false){
  const mapping={schemaVersion:1,organizationId:"org_tngo",companyId:1,websiteId:1,appointmentTypeId:301,customerPartnerId:101,
   customerAccountUserId:"clerk:user_example",instructorChannelId:"instructor_example",scheduleBasedOn:"users",assignmentId:201,mappingRevision:1};
  const request={schemaVersion:1,organizationId:"org_tngo",companyId:1,websiteId:1,mode:"test",
@@ -20,7 +20,7 @@ function fixture(){
   customerAccountUserId:request.accountUserId,instructorChannelId:mapping.instructorChannelId,assignmentId:201,scheduleBasedOn:"users",mappingRevision:1,
   status:"booked",startsAt:request.startsAt,endsAt:request.endsAt,sourceUpdatedAt:"2026-10-08T00:00:00.000Z",sourceSha256:"e".repeat(64),
   observedAt:"2026-10-08T00:00:00.000Z",payment:"not_required",nativeCurrency:null,grossMinor:null};
- const action={id:802,model_id:[92,"Appointment"],state:"code",group_ids:[5],code,website_published:false,binding_model_id:false,write_date:"2026-10-08 00:00:00"};
+ const action={id:802,model_id:[92,"Appointment"],state:"code",group_ids:[5],code:fresh?fs.readFileSync("integrations/odoo/online/tngo_booking_operations_copy_20261009/actions/reserve_booking.xml","utf8").match(/<!\[CDATA\[([\s\S]*?)\]\]>/)[1].trim():code,website_published:false,binding_model_id:false,write_date:"2026-10-08 00:00:00"};
  const f={request,mapping:structuredClone(mapping),source,action,rows:[],calls:[],mutations:0,loseAck:false,omitReceipt:false,onCall:null,onSource:null,resultChange:null};
  f.sha=()=>hash(deps.parseBookingOperationRequest(f.request));
  f.rpc=async(model,method,args)=>{
@@ -47,7 +47,7 @@ function fixture(){
   assert.ok(row,"Unexpected native model "+model);assert.deepEqual(args.ids,[row.id]);
   return [Object.fromEntries(["id",...args.fields].map(k=>[k,structuredClone(row[k])]))];
  };
- f.bridge=createOdooOnlineBookingReservation({rpc:f.rpc,descriptor:{actionId:802,modelId:92,administratorGroupId:5},
+ f.bridge=(fresh?options=>createOdooPrivateCopyBookingReservation(options,true):createOdooOnlineBookingReservation)({rpc:f.rpc,descriptor:{actionId:802,modelId:92,administratorGroupId:5},
   mappings:{get:async(account,channel)=>{assert.equal(account,"clerk:user_example");assert.equal(channel,"instructor_example");return structuredClone(f.mapping);}},
   source:async(r,id)=>{assert.equal(id,401);assert.equal(r.mapping.customerPartnerId,101);if(f.onSource)await f.onSource();return structuredClone(f.source);}});
  return f;
@@ -111,4 +111,19 @@ test("JSONB key order and later native confirmation preserve immutable original 
 test("native source changes during receipt verification leave outcome unconfirmed",async()=>{
  const f=fixture();let reads=0;f.onSource=async()=>{if(++reads===2)f.source.sourceSha256="f".repeat(64);};
  await rejects(f.bridge.execute(f.request,f.sha()),"NATIVE_BOOKING_SOURCE_CHANGED");assert.equal(f.mutations,1);
+});
+
+test("fresh reservation filters archived availability but keeps inactive receipt lookups and strict transport guards",async()=>{
+ const {createOdooBookingFreshCopyJson2}=await load("lib/server/odoo-booking-json2.ts",deps);
+ for(const fresh of [false,true]){
+  const f=fixture(fresh);await f.bridge.execute(f.request,f.sha());
+  const run=f.calls.find(c=>c.method==="run");assert.equal(run.args.context.active_test,fresh);
+  assert.ok(f.calls.filter(c=>c.method!=="run").every(c=>c.args.context.active_test===false));
+  if(fresh){
+   let sends=0;const t=createOdooBookingFreshCopyJson2({reservation:{actionId:802,modelId:92,administratorGroupId:5},getApiKey:async()=>"synthetic",fetch:async()=>{sends++;return Response.json(f.rows[0].x_tngo_booking_reservation.result);}});
+   assert.equal((await t.rpc(run.model,run.method,run.args)).status,"booked");assert.equal(sends,1);
+   const historicalContext=structuredClone(run.args);historicalContext.context.active_test=false;
+   await assert.rejects(t.rpc(run.model,run.method,historicalContext));assert.equal(sends,1);
+  }
+ }
 });

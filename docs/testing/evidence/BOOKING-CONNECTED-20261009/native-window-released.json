@@ -1,0 +1,67 @@
+{
+  "releasedAt": "2026-10-09T07:30:04.172457+00:00",
+  "nativeWindow": "released",
+  "uuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  "nativeEventId": 1,
+  "bothNativeReceiptsVerified": true,
+  "cleanup": [
+    {
+      "model": "appointment.type",
+      "id": 3,
+      "before": {
+        "id": 3,
+        "name": "TNGo private booking acceptance 20261009",
+        "active": true,
+        "website_id": [
+          1,
+          "TNGo TV"
+        ],
+        "website_published": false,
+        "appointment_tz": "America/Los_Angeles"
+      },
+      "writeAttempted": true,
+      "after": {
+        "id": 3,
+        "active": false
+      }
+    },
+    {
+      "model": "appointment.resource",
+      "id": 3,
+      "before": {
+        "id": 3,
+        "name": "TNGo private booking acceptance 20261009",
+        "active": true,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ]
+      },
+      "writeAttempted": true,
+      "after": {
+        "id": 3,
+        "active": false
+      }
+    },
+    {
+      "model": "res.partner",
+      "id": 63,
+      "before": {
+        "id": 63,
+        "name": "TNGo private booking acceptance 20261009",
+        "active": true,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ]
+      },
+      "writeAttempted": true,
+      "after": {
+        "id": 63,
+        "active": false
+      }
+    }
+  ],
+  "outgoingMailCount": 0,
+  "remaining": "Source commit and backup only; no further native calls planned. Rebooking regression is source-only; no second reservation was made."
+}

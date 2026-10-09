@@ -1,3 +1,4 @@
+import {FRESH_BOOKING_COPY} from "./odoo-booking-fresh-copy-profile";
 import {PRIVATE_COPY_RESERVATION_SHA256} from "./odoo-booking-private-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
 import {parseBookingOfferingMapping,parseBookingOperationRequest,parseNativeBookingOperationReceipt,type BookingOperationRequest} from "../domain/booking-operations";
@@ -24,8 +25,8 @@ type ActionOptions={
  source(request:BookingOperationRequest,eventId:number):Promise<NativeBookingObservation|null>;
 };
 export function createOdooOnlineBookingReservation(options:ActionOptions){return createAction(options,ONLINE_BOOKING_RESERVATION_SOURCE_SHA256);}
-export function createOdooPrivateCopyBookingReservation(options:ActionOptions){return createAction(options,PRIVATE_COPY_RESERVATION_SHA256);}
-function createAction(options:ActionOptions,sourceSha256:string):NativeBookingExecutor & {readonly supportedKinds:readonly ["reserve"]}{
+export function createOdooPrivateCopyBookingReservation(options:ActionOptions,freshCopy=false){return createAction(options,freshCopy?FRESH_BOOKING_COPY.reservationSha256:PRIVATE_COPY_RESERVATION_SHA256,freshCopy?FRESH_BOOKING_COPY.module:"tngo_booking_operations_online",freshCopy);}
+function createAction(options:ActionOptions,sourceSha256:string,actionModule="tngo_booking_operations_online",freshCopy=false):NativeBookingExecutor & {readonly supportedKinds:readonly ["reserve"]}{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);
  const {rpc}=options,value=options.descriptor;
  if(!object(value)||keys(value)!=="actionId administratorGroupId modelId"||!Object.values(value).every(positive)
@@ -51,7 +52,7 @@ function createAction(options:ActionOptions,sourceSha256:string):NativeBookingEx
   if(!Array.isArray(rows)||rows.length!==1||!object(rows[0])||rows[0].res_id!==id||rows[0].model!==model)fail("NATIVE_BOOKING_ACTION_CHANGED");
  }
  async function evidence(){
-  await xmlid("tngo_booking_operations_online","reserve_test_booking","ir.actions.server",fixed.actionId);
+  await xmlid(actionModule,"reserve_test_booking","ir.actions.server",fixed.actionId);
   await xmlid("base","group_system","res.groups",fixed.administratorGroupId);
   await xmlid("appointment","model_appointment_type","ir.model",fixed.modelId);
   const action=await one("ir.actions.server",fixed.actionId,["model_id","state","group_ids","code","website_published","binding_model_id","write_date"]);
@@ -101,7 +102,7 @@ function createAction(options:ActionOptions,sourceSha256:string):NativeBookingEx
    const request=await capture(input,sha),proof=await evidence(),previous=await receipt(request,sha);
    if(previous){if(await evidence()!==proof)fail("NATIVE_BOOKING_ACTION_CHANGED");return previous;}
    await authority(request);if(await evidence()!==proof)fail("NATIVE_BOOKING_ACTION_CHANGED");
-   const result=await rpc("ir.actions.server","run",{ids:[fixed.actionId],context:{...structuredClone(CONTEXT),
+   const result=await rpc("ir.actions.server","run",{ids:[fixed.actionId],context:{...structuredClone(CONTEXT),active_test:freshCopy,
     active_model:"appointment.type",active_id:request.mapping.appointmentTypeId,active_ids:[request.mapping.appointmentTypeId],
     tngo_booking:{request,requestSha256:sha}}});
    const parsed=parseNativeBookingOperationReceipt(result,request,sha),saved=await receipt(request,sha);

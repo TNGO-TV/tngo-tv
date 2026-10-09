@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {load} from "./helpers/studios-fixture.mjs";
 const deps={};
-for(const file of ["lib/domain/commerce-policy.ts","lib/server/crypto.ts","lib/server/odoo-booking-private-copy-profile.ts","lib/domain/booking-operations.ts","lib/server/odoo-online-booking-reservation.ts","lib/server/odoo-online-booking-cancellation.ts","lib/domain/booking-mappings.ts","lib/server/odoo-booking-json2.ts","lib/server/odoo-appointment-availability-transport.ts","lib/server/odoo-booking-isolated-session.ts","lib/server/odoo-booking-isolated-json2.ts","lib/server/odoo-appointment-reader.ts"])Object.assign(deps,await load(file,deps));
+for(const file of ["lib/domain/commerce-policy.ts","lib/server/crypto.ts","lib/server/odoo-booking-private-copy-profile.ts","lib/server/odoo-booking-fresh-copy-profile.ts","lib/domain/booking-operations.ts","lib/server/odoo-online-booking-reservation.ts","lib/server/odoo-online-booking-cancellation.ts","lib/domain/booking-mappings.ts","lib/server/odoo-booking-json2.ts","lib/server/odoo-appointment-availability-transport.ts","lib/server/odoo-booking-isolated-session.ts","lib/server/odoo-booking-isolated-json2.ts","lib/server/odoo-appointment-reader.ts"])Object.assign(deps,await load(file,deps));
 const origin="https://tngo-tv-qa-20261008.odoo.com",uuid="aff2f581-1fb0-4b2d-b93a-286a0c4386bd",context={allowed_company_ids:[1],website_id:1,active_test:false};
 const proof={schemaVersion:1,mappingSha256:"a".repeat(64),nativeSourceSha256:"b".repeat(64),observedAt:new Date().toISOString(),policy:{offeringActive:true,websitePublished:false,scheduleBasedOn:"resources",assignmentIds:[1],manageCapacity:false,hasPaymentStep:false,questionCount:0,maxBookings:1,durationMinutes:60,minScheduleHours:1,maxScheduleDays:31,assignmentCapacity:1,shareable:false},reservationActionSha256:deps.PRIVATE_COPY_RESERVATION_SHA256,cancellationActionSha256:deps.PRIVATE_COPY_CANCELLATION_SHA256,reserveSupported:true,cancelSupported:true};
 test("private evidence cannot activate production readiness and rejects publication or expanded booking policies",()=>{
@@ -79,4 +79,30 @@ test("precise snapshot rejects helper drift, wrong identity/event, missing preci
 test("a native revision change within one second is still rejected during a shared booking observation",async()=>{
  const f=revisionFixture();f.state.secondRevision="2026-10-09 01:46:37.124456";
  await assert.rejects(f.reader.get(3),e=>e.code==="NATIVE_BOOKING_SOURCE_CHANGED");assert.equal(f.state.runs,2);
+});
+
+test("fresh copy has a separate UUID/hash/fixture profile and cannot accept old private evidence",()=>{
+ const p=deps.FRESH_BOOKING_COPY;assert.equal(p.uuid,"7b5caf59-f1b2-4360-ad45-d40e02741794");assert.deepEqual([p.typeId,p.resourceId,p.customerId],[3,3,63]);
+ const fresh={...proof,policy:{...proof.policy,assignmentIds:[p.resourceId]},reservationActionSha256:p.reservationSha256,cancellationActionSha256:p.cancellationSha256};
+ assert.equal(deps.parsePrivateCopyBookingMappingEvidence(fresh,true).reserveSupported,true);
+ assert.throws(()=>deps.parsePrivateCopyBookingMappingEvidence(fresh));assert.throws(()=>deps.parsePrivateCopyBookingMappingEvidence(proof,true));assert.throws(()=>deps.parseBookingMappingEvidence(fresh));
+});
+test("fresh isolated caller rejects old origin or UUID before credential/network access",()=>{
+ let calls=0;const p=deps.FRESH_BOOKING_COPY,options={binding:{origin:p.origin,databaseIdentity:p.uuid,neutralizationReceiptSha256:"a".repeat(64),accessScopeReceiptSha256:"b".repeat(64),validUntil:new Date(Date.now()+60000).toISOString()},getApiKey:async()=>{calls++;return "synthetic";},assertDatabaseIdentity:async()=>p.uuid,assertScope:async()=>{},recordExchange:async()=>{},fetch:async()=>{calls++;throw Error("network");}};
+ assert.ok(deps.createOdooBookingFreshIsolatedJson2(options));
+ for(const change of [{origin},{databaseIdentity:uuid}])assert.throws(()=>deps.createOdooBookingFreshIsolatedJson2({...options,binding:{...options.binding,...change}}));
+ assert.throws(()=>deps.createOdooBookingIsolatedJson2(options));assert.equal(calls,0);
+});
+
+test("fresh availability excludes archived cancelled events while historical profile remains unchanged",async()=>{
+ const p=deps.FRESH_BOOKING_COPY,code=readFileSync("integrations/odoo/online/tngo_booking_operations_copy_20261009/actions/read_slots.xml","utf8").match(/<!\[CDATA\[([\s\S]*?)\]\]>/)[1].trim();let runs=0;
+ const send=async(url,init)=>{assert.equal(new URL(url).origin,p.origin);const args=JSON.parse(init.body);let value;
+  if(url.endsWith("ir.model.data/search_read")){assert.equal(args.domain[0][2],p.module);value=[{id:190003,res_id:1547,model:"ir.actions.server"}];}
+  else if(url.endsWith("ir.actions.server/read")){assert.equal(args.context.active_test,false);value=[{id:1547,model_id:[3839,"Type"],state:"code",group_ids:[5],code,website_published:false,binding_model_id:false,write_date:"2026-10-09 07:05:00"}];}
+  else{assert.ok(url.endsWith("ir.actions.server/run"));assert.equal(args.context.active_test,true);assert.equal(args.context.active_id,p.typeId);runs++;value={schemaVersion:1,databaseIdentity:p.uuid,typeId:p.typeId,assignmentId:p.resourceId,capacity:1,slots:[{startsAt:"2026-10-12T17:00:00.000Z",endsAt:"2026-10-12T18:00:00.000Z",capacity:1}]};}
+  return Response.json(value);
+ };
+ const t=deps.createOdooBookingFreshCopyJson2({getApiKey:async()=>"synthetic",fetch:send,availabilityAction:{actionId:1547,modelId:3839,administratorGroupId:5}});
+ assert.equal((await t.privateAvailability("2026-10-01 00:00:00","2026-11-01 00:00:00")).slots.length,1);assert.equal(runs,1);
+ await assert.rejects(t.rpc("ir.actions.server","run",{ids:[1547],context:{...context,active_model:"appointment.type",active_id:p.typeId,active_ids:[p.typeId],tngo_booking_availability:{startUtc:"2026-10-01 00:00:00",endUtc:"2026-11-01 00:00:00"}}}));assert.equal(runs,1);
 });

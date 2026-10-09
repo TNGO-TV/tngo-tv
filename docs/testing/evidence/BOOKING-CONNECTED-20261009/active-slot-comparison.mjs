@@ -1,0 +1,4 @@
+import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {client} from "./native.mjs";
+const setup=JSON.parse(readFileSync(new URL("install-corrected.json",import.meta.url))),{rpc,identity,receipt,finish}=await client("active-slot-comparison");try{
+receipt.before=await identity();for(const active_test of [false,true]){receipt[String(active_test)]=await rpc("ir.actions.server","run",{ids:[setup.created.find(x=>x.name==="read_private_booking_slots").res_id],context:{active_test,active_model:"appointment.type",active_id:setup.fixture.typeId,active_ids:[setup.fixture.typeId],tngo_booking_availability:{startUtc:"2026-10-12 00:00:00",endUtc:"2026-10-13 00:00:00"}}});}receipt.after=await identity();receipt.completed=true;
+}catch(e){receipt.failure=e.message;}finally{finish();}
