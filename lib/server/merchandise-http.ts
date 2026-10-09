@@ -6,7 +6,7 @@ import { CommerceError } from "../domain/commerce-policy";
 import { env } from "cloudflare:workers";
 import { createMerchandiseCommerce } from "./merchandise-commerce";
 import { TEST_CUSTOMER_ORIGIN } from "./clerk-customer";
-import { ODOO_TEST_COPY, asMerchandiseGateway, createPinnedOdooCall, createShopStripe, createStripeOdooMerchandiseGateway } from "./merchandise-stripe-odoo";
+import { ODOO_TEST_COPY, asMerchandiseGateway, createOdooClaims, createPinnedOdooCall, createShopStripe, createStripeOdooMerchandiseGateway } from "./merchandise-stripe-odoo";
 export const merchandiseHeaders={"cache-control":"private, no-store","referrer-policy":"no-referrer"};
 export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:string)=>{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}|Promise<{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}>,database:()=>D1DatabaseSession=()=>getD1().withSession("first-primary")){
  return async function merchandiseRequest(request:Request,callback:(service:ReturnType<typeof createMerchandiseCommerce>,account:string,input:unknown)=>Promise<unknown>){
@@ -42,7 +42,7 @@ export function testSiteShopRuntime(source:Record<string,string|undefined>,origi
  const odooKey=source.ODOO_TEST_COPY_API_KEY?.trim(),stripeKey=source.STRIPE_TEST_SECRET_KEY?.trim()??"";
  const pricelistId=Number(source.TNGO_SHOP_ODOO_PRICELIST_ID),carrierId=Number(source.TNGO_SHOP_ODOO_CARRIER_ID),journalId=Number(source.TNGO_SHOP_ODOO_JOURNAL_ID);
  if(!odooKey||!/^(?:sk|rk)_test_/.test(stripeKey)||![pricelistId,carrierId,journalId].every(value=>Number.isSafeInteger(value)&&value>0))return undefined;
- const gateway=createStripeOdooMerchandiseGateway({call:createPinnedOdooCall({...ODOO_TEST_COPY,apiKey:odooKey}),stripe:createShopStripe(stripeKey),config:{pricelistId,carrierId,journalId,returnOrigin:origin}});
+ const gateway=createStripeOdooMerchandiseGateway({call:createPinnedOdooCall({...ODOO_TEST_COPY,apiKey:odooKey}),stripe:createShopStripe(stripeKey),config:{pricelistId,carrierId,journalId,returnOrigin:origin},claim:createOdooClaims(db)});
  return {origin,commerce:createMerchandiseCommerce({db,gateway:asMerchandiseGateway(gateway)})};
 }
 function workerSettings():Record<string,string|undefined>{

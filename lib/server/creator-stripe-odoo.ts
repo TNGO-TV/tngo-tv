@@ -8,7 +8,7 @@ import { sha256Hex } from "./crypto";
 import { createCommittedCreatorInvoiceSource, type CreatorInvoiceSource } from "./odoo-creator-invoice-source";
 import { getCustomerNativeInvoiceHistory, observeNativeCreatorInvoice } from "./odoo-native-invoices";
 import type { NativeInvoiceObservation } from "./odoo-native-invoice-reader";
-import { createOdooSalesBackoffice, type ShopOdooCall } from "./merchandise-stripe-odoo";
+import { createOdooSalesBackoffice, type OdooClaim, type ShopOdooCall } from "./merchandise-stripe-odoo";
 type Database = D1Database | D1DatabaseSession;
 export const CREATOR_PLAN_PRODUCT_CODE = "TNGO-CREATOR-USD100";
 function fail(code: string, status = 409): never { throw new CommerceError(code, status); }
@@ -16,9 +16,9 @@ const id = (value: unknown) => { const result = Array.isArray(value) ? value[0] 
 const minor = (value: unknown) => { if (typeof value !== "number" || !Number.isFinite(value) || value < 0) fail("NATIVE_AMOUNT_INVALID"); return Math.round(value * 100); };
 const iso = (value: unknown) => { if (typeof value !== "string" || !/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d/.test(value)) fail("NATIVE_REVISION_INVALID"); return new Date(value.slice(0, 19).replace(" ", "T") + "Z").toISOString(); };
 
-export function createCreatorStripeOdooBilling(options: { db: Database; call: ShopOdooCall; pricelistId: number; journalId: number }) {
+export function createCreatorStripeOdooBilling(options: { db: Database; call: ShopOdooCall; pricelistId: number; journalId: number; claim?: OdooClaim }) {
   const { db, call, pricelistId } = options;
-  const office = createOdooSalesBackoffice({ call, journalId: options.journalId });
+  const office = createOdooSalesBackoffice({ call, journalId: options.journalId, claim: options.claim });
   const sources = createCommittedCreatorInvoiceSource({ db });
   const reference = (invoiceId: string) => "tngo:creator:" + invoiceId;
   let product: Promise<number> | null = null;
@@ -30,6 +30,9 @@ export function createCreatorStripeOdooBilling(options: { db: Database; call: Sh
   /** Idempotent: order -> confirm -> invoice -> post -> Stripe payment -> (full refund) credit note. */
   async function post(source: CreatorInvoiceSource) {
     if (!settled(source)) return null;
+    return office.claim("creator:" + source.invoiceId, () => record(source));
+  }
+  async function record(source: CreatorInvoiceSource) {
     const partnerId = await office.partnerFor(source.accountUserId, true);
     let order = await office.findOrder(reference(source.invoiceId));
     let orderId: number;

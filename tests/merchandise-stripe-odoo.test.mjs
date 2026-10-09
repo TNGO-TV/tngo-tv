@@ -41,7 +41,7 @@ async function harness(t) {
   const odoo = fakeOdooSales(shop.OdooCallError), stripe = fakeStripe();
   const source = { storefront: "books", storefrontKey: "field-manual", productId: 11, channelId: null, title: "Field manual", kind: "physical_book", revision: stamp, unitPriceMinor: 2500, currency: "USD" };
   const resolve = async lines => lines.map(line => ({ ...source, ...line }));
-  const gateway = shop.createStripeOdooMerchandiseGateway({ call: odoo.call, stripe, config: { pricelistId: 7, carrierId: 1, journalId: 14, returnOrigin: "https://tngo-tv-test.zenas-capetown.workers.dev" } });
+  const gateway = shop.createStripeOdooMerchandiseGateway({ call: odoo.call, stripe, config: { pricelistId: 7, carrierId: 1, journalId: 14, returnOrigin: "https://tngo-tv-test.zenas-capetown.workers.dev" }, claim: shop.createOdooClaims(f.db) });
   const api = await load("lib/server/merchandise-commerce.ts", { ...policy, ...domain, ...cryptoHelpers, ...shippingModule, resolveMerchandiseLines: resolve });
   const service = api.createMerchandiseCommerce({ db: f.db, gateway: shop.asMerchandiseGateway(gateway), resolve });
   // Odoo reports pricelist_id on orders it created.

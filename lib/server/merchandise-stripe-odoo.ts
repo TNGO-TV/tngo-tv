@@ -125,9 +125,24 @@ export function createShopStripe(apiKey: string, fetchImpl: typeof fetch = fetch
 
 const COUNTRIES = ["US", "ZA", "GB", "CA", "AU", "NZ", "NA", "BW"] as const;
 
+export type OdooClaim = <T>(key: string, task: () => Promise<T>) => Promise<T>;
+/** Serializes Odoo writes per subject across Worker isolates (D1 table odoo_backoffice_claims). */
+export function createOdooClaims(db: D1Database | D1DatabaseSession, ttlSeconds = 90): OdooClaim {
+  return async (key, task) => {
+    const token = crypto.randomUUID(), now = Math.floor(Date.now() / 1000);
+    await db.prepare("INSERT INTO odoo_backoffice_claims(claim_key,token,expires_at) VALUES(?,?,?) ON CONFLICT(claim_key) DO UPDATE SET token=excluded.token,expires_at=excluded.expires_at WHERE odoo_backoffice_claims.expires_at<?")
+      .bind(key, token, now + ttlSeconds, now).run();
+    const row = await db.prepare("SELECT token FROM odoo_backoffice_claims WHERE claim_key=?").bind(key).first<{ token: string }>();
+    if (row?.token !== token) fail("ODOO_SYNC_BUSY", 409);
+    try { return await task(); }
+    finally { await db.prepare("DELETE FROM odoo_backoffice_claims WHERE claim_key=? AND token=?").bind(key, token).run().catch(() => undefined); }
+  };
+}
+const unclaimed: OdooClaim = (_key, task) => task();
+
 /** Standard Odoo sales back office: customer, invoice, payment record, credit note, PDF. */
-export function createOdooSalesBackoffice(options: { call: ShopOdooCall; journalId: number }) {
-  const { call, journalId } = options;
+export function createOdooSalesBackoffice(options: { call: ShopOdooCall; journalId: number; claim?: OdooClaim }) {
+  const { call, journalId } = options, claim = options.claim ?? unclaimed;
   if (!integer(journalId)) fail("SHOP_NOT_CONFIGURED", 503);
   const context = { allowed_company_ids: [1], company_id: 1, website_id: 1, mail_create_nosubscribe: true, mail_create_nolog: true, tracking_disable: true };
   const active = (model: string, recordIds: number[]) => ({ ...context, active_model: model, active_ids: recordIds, active_id: recordIds[0] });
@@ -137,12 +152,15 @@ export function createOdooSalesBackoffice(options: { call: ShopOdooCall; journal
 
   async function partnerFor(account: string, allowCreate: boolean) {
     const ref = "tngo:account:" + (await merchandiseAccountScope(account)).slice(0, 40);
-    const found = await search("res.partner", [["ref", "=", ref], ["company_id", "in", [1, false]], ["parent_id", "=", false]], ["id"], 2);
-    if (found.length > 1) fail("NATIVE_CUSTOMER_AMBIGUOUS");
-    if (found.length) return id(found[0].id);
-    if (!allowCreate) return null;
+    const lookup = async () => {
+      const found = await search("res.partner", [["ref", "=", ref], ["company_id", "in", [1, false]], ["parent_id", "=", false]], ["id"], 2);
+      if (found.length > 1) fail("NATIVE_CUSTOMER_AMBIGUOUS");
+      return found.length ? id(found[0].id) : null;
+    };
+    const existing = await lookup();
+    if (existing || !allowCreate) return existing;
     // No email is stored, so Odoo cannot mail the customer from these flows.
-    return create("res.partner", { name: "TNGO customer " + ref.slice(13, 21), ref, company_id: 1 });
+    return claim("partner:" + ref, async () => await lookup() ?? create("res.partner", { name: "TNGO customer " + ref.slice(13, 21), ref, company_id: 1 }));
   }
   async function findOrder(reference: string) {
     const found = await search("sale.order", [["client_order_ref", "=", reference], ["company_id", "=", 1]], ["id", "partner_id", "state"], 2);
@@ -226,15 +244,15 @@ export function createOdooSalesBackoffice(options: { call: ShopOdooCall; journal
     if (!bytes || bytes.byteLength < 5 || String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") fail("NATIVE_INVOICE_DOCUMENT_INVALID");
     return bytes;
   }
-  return { context, active, read, search, create, partnerFor, findOrder, orderInvoices, invoiceOrder, registerPayment, generatePdf, credits, creditFullRefund, documentBytes };
+  return { claim, context, active, read, search, create, partnerFor, findOrder, orderInvoices, invoiceOrder, registerPayment, generatePdf, credits, creditFullRefund, documentBytes };
 }
 
-export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall; stripe: ShopStripe; config: ShopBackofficeConfig }) {
+export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall; stripe: ShopStripe; config: ShopBackofficeConfig; claim?: OdooClaim }) {
   const { call, stripe, config } = options;
   for (const value of [config.pricelistId, config.carrierId, config.journalId]) if (!integer(value)) fail("SHOP_NOT_CONFIGURED", 503);
   const returnOrigin = new URL(config.returnOrigin);
   if (returnOrigin.protocol !== "https:" || returnOrigin.origin !== config.returnOrigin) fail("SHOP_NOT_CONFIGURED", 503);
-  const office = createOdooSalesBackoffice({ call, journalId: config.journalId });
+  const office = createOdooSalesBackoffice({ call, journalId: config.journalId, claim: options.claim });
   const { context, read, search, partnerFor, findOrder } = office;
 
   async function readQuote(orderId: number, reference: string, partnerId: number, basket: MerchandiseLine[]): Promise<NativeMerchandiseQuote> {
@@ -362,7 +380,7 @@ export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall
     const partnerId = await partnerFor(account, false);
     if (partnerId !== quoted.partnerId) fail("NATIVE_CUSTOMER_CHANGED");
     const paid = await stripePayment(checkoutState, quoted);
-    if (paid && !paid.disputed) await settleInOdoo(quoted, paid);
+    if (paid && !paid.disputed) await office.claim("merch:" + quoted.reference, () => settleInOdoo(quoted, paid));
     const [order] = await read("sale.order", [quoted.nativeOrderId], ["state", "invoice_ids", "picking_ids", "write_date", "client_order_ref", "amount_total"]);
     if (!order || order.client_order_ref !== quoted.reference) fail("NATIVE_ORDER_CHANGED");
     const invoices = (await read("account.move", ids(order.invoice_ids), ["move_type", "state", "payment_state", "amount_total"])).filter(row => row.move_type === "out_invoice" && row.state === "posted");

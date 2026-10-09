@@ -14,7 +14,7 @@ async function harness(t, down = false) {
   const odoo = fakeOdooSales(shop.OdooCallError);
   const api = await load("lib/server/creator-stripe-odoo.ts", { ...f.deps, ...policy, ...cryptoHelpers, createOdooSalesBackoffice: shop.createOdooSalesBackoffice });
   const call = down ? async () => { throw new shop.OdooCallError(503, "down"); } : odoo.call;
-  const billing = api.createCreatorStripeOdooBilling({ db: f.db, call, pricelistId: 7, journalId: 14 });
+  const billing = api.createCreatorStripeOdooBilling({ db: f.db, claim: shop.createOdooClaims(f.db), call, pricelistId: 7, journalId: 14 });
   const list = () => f.asUser(() => billing.invoiceHistory(f.user.accountUserId));
   return { ...f, odoo, billing, list };
 }
@@ -54,4 +54,16 @@ test("Odoo being unavailable leaves the invoice listed as not linked instead of 
   const h = await harness(t, true);
   const result = await h.list();
   assert.equal(result.records.length, 1); assert.equal(result.records[0].status, "not_linked");
+});
+
+test("concurrent invoice lists create one Odoo customer and one order", async t => {
+  const h = await harness(t);
+  const results = await Promise.allSettled([h.list(), h.list(), h.list()]);
+  assert.ok(results.every(r => r.status === "fulfilled"));
+  assert.equal(h.odoo.db["res.partner"].length, 1);
+  assert.equal(h.odoo.db["sale.order"].length, 1);
+  assert.equal(h.odoo.db["account.move"].length, 1);
+  const [record] = (await h.list()).records;
+  assert.equal(record.native.reconciliation, "matched");
+  assert.equal(h.raw.prepare("SELECT count(*) n FROM odoo_backoffice_claims").get().n, 0, "claims are released");
 });

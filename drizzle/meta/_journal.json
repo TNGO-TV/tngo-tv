@@ -484,6 +484,13 @@
       "when": 1791417600018,
       "tag": "0068_merchandise_refund_credit_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "6",
+      "when": 1791417600019,
+      "tag": "0069_odoo_backoffice_claims",
+      "breakpoints": true
     }
   ]
 }
