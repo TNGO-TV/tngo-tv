@@ -116,3 +116,25 @@ jobs:
             [ -n "$ev" ] || ev=$(tail -n 20 run.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
             echo "::error title=Task 10 acceptance FAIL::$ev"; fi
           exit "$status"
+
+  # Read-only probe of the Odoo test copy (commit message contains "[odoo]").
+  odoo-probe:
+    if: contains(github.event.head_commit.message, '[odoo]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Probe Odoo test copy (read-only)
+        env:
+          TEST_ODOO_API_KEY: ${{ secrets.TEST_ODOO_API_KEY }}
+        run: |
+          set +e
+          node scripts/acceptance/odoo-test-copy-probe.mjs 2>&1 | tee probe.log
+          status=${PIPESTATUS[0]}
+          ev=$(grep '^ODOO_PROBE ' probe.log | tail -n 1 | cut -c12- | sed 's/%/%25/g')
+          [ -n "$ev" ] || ev=$(tail -n 15 probe.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+          if [ "$status" -eq 0 ]; then echo "::notice title=Odoo test copy probe::$ev"; else echo "::error title=Odoo test copy probe FAIL::$ev"; fi
+          exit "$status"
