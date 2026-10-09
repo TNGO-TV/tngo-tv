@@ -1,0 +1,1172 @@
+{
+  "recordedAt": "2026-10-09T07:05:25.589711+00:00",
+  "sourceRevision": "cb2792e80e1ec321771cf9dec92d4a4ec5f2d151",
+  "verificationStatus": "Focused caller and integration verification; last full canonical applies to 820b4982264952779fb7d37b901dd7f0c898bf33 only",
+  "canonicalFullPass": false,
+  "focusedIntegration": {
+    "recordedAt": "2026-10-09T00:49:04.012095+00:00",
+    "sourceRevision": "ee7c7e6337fd89a5dfe085ec710bf67a3f885da3",
+    "task12Source": "49ee254c0bded83d66f96227062962d6a24916c7",
+    "bookingIntegration": "6ce90d225ec0000288f731650ebd69f59ac232e7",
+    "creatorHttpIntegration": "47af38af",
+    "integrationFocused": {
+      "pass": 19,
+      "fail": 0,
+      "scope": "new booking and Creator application/HTTP tests after actual route conflict resolution; synthetic native boundaries"
+    },
+    "nonincrementalTypecheck": "pass",
+    "lastFullCanonicalRevision": "820b4982264952779fb7d37b901dd7f0c898bf33",
+    "currentFullCanonicalClaim": false,
+    "actualAuthorityRead": {
+      "replacement-existing-authority-preflight": {
+        "path": "/srv/ammosync/workspaces/tngo-next15-integration-20261008/docs/testing/evidence/COMMAND-ISOLATED-APP-CALLERS-20261008/replacement-existing-authority-preflight.json",
+        "sha256": "171e95747cdd2ba3f7bbe6a84fbfbe0d055c9fabd6ef75bd53e3529d9804c645"
+      },
+      "replacement-merchandise-native-contract": {
+        "path": "/srv/ammosync/workspaces/tngo-next15-integration-20261008/docs/testing/evidence/COMMAND-ISOLATED-APP-CALLERS-20261008/replacement-merchandise-native-contract.json",
+        "sha256": "d8cc93b0efbe858864ac2e89221f984245e2bc7ab624da49aed263cca263b8d9"
+      }
+    },
+    "logsSha256": {
+      "command-app-caller-integration": "ecff7ddfdd0fafe737056c9b2cb57bb211341b1b2fb3e0a20d324527565153c4",
+      "command-app-caller-integration-types": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "deployed": false,
+    "mountedInHostedApp": false,
+    "nativeWrites": 0,
+    "technicalAcceptance": "8/15 unchanged"
+  },
+  "nativeUnpaidIntegration": {
+    "sourceRevision": "935b5c33ec0b2d4e10d38d404f85cec9f1040ee2",
+    "scope": "Task10 compatibility and native-unpaid integration; unchanged connected native acceptance not rerun",
+    "regressions": {
+      "tests": 29,
+      "passed": 29,
+      "failed": 0
+    },
+    "types": "pass",
+    "lint": "pass",
+    "lintPaths": [
+      "lib/server/creator-subscription-http.ts",
+      "lib/server/creator-test-copy-application.ts",
+      "lib/server/creator-test-copy-document-reader.ts",
+      "lib/server/creator-test-copy-http.ts",
+      "lib/server/creator-test-copy-invoice-reader.ts",
+      "lib/server/creator-test-copy-invoice-transport.ts",
+      "lib/server/creator-test-copy-native-billing.ts",
+      "lib/server/creator-test-copy-native-ownership.ts",
+      "lib/server/creator-test-copy-subscription-reader.ts",
+      "lib/server/creator-test-copy-subscription-runtime.ts",
+      "lib/server/creator-test-copy-subscription-service.ts",
+      "lib/server/creator-test-copy-subscription-transport.ts",
+      "scripts/acceptance/creator-replacement-connected.mjs"
+    ],
+    "logs": [
+      {
+        "path": "docs/testing/evidence/COMMAND-ISOLATED-APP-CALLERS-20261008/command-native-unpaid-integration.log.gz",
+        "uncompressedSha256": "e1c2f147627f9db0e66e230d599138ce5aa0394bddbfbd135337933f5951c7d8"
+      },
+      {
+        "path": "docs/testing/evidence/COMMAND-ISOLATED-APP-CALLERS-20261008/command-native-unpaid-types.log.gz",
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "docs/testing/evidence/COMMAND-ISOLATED-APP-CALLERS-20261008/command-native-unpaid-lint.log.gz",
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "canonicalFullPass": false,
+    "lastFullCanonicalRevision": "820b4982264952779fb7d37b901dd7f0c898bf33"
+  },
+  "merchandiseConnected": {
+    "focusedTests": {
+      "total": 65,
+      "passed": 65,
+      "failed": 0
+    },
+    "types": "pass",
+    "lint": "pass",
+    "actualConnectedUnpaid": "pass",
+    "nativeDeliveryActionsExecuted": 1,
+    "nativeOrderId": 27,
+    "canonicalFullPass": false,
+    "connectedReceiptSha256": "54e172fe50461614cfcf80acbd4382913399a7ac5fc7954d9d8c59b9d8b487c8"
+  },
+  "currentCopyMerchandiseSource": {
+    "baseRevision": "3c139a44fab8b523ef383a257ca3a7a507da8bba",
+    "nativeCalls": 0,
+    "installed": false,
+    "checks": [
+      {
+        "name": "focused",
+        "exitCode": 0,
+        "seconds": 1.526,
+        "command": [
+          "node",
+          "--test",
+          "tests/merchandise-private-copy.test.mjs",
+          "tests/merchandise-json2.test.mjs",
+          "tests/merchandise-online-delivery.test.mjs"
+        ],
+        "logSha256": "b2ef387da468e99100b5da5af2663c6e78d33351b581cc70c12e243f2f0fb5e0"
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 0,
+        "seconds": 9.642,
+        "command": [
+          "node",
+          "node_modules/typescript/bin/tsc",
+          "--noEmit",
+          "--incremental",
+          "false"
+        ],
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "lint",
+        "exitCode": 0,
+        "seconds": 1.552,
+        "command": [
+          "node",
+          "node_modules/eslint/bin/eslint.js",
+          "lib/server/odoo-merchandise-native.ts",
+          "lib/server/odoo-merchandise-json2.ts",
+          "lib/server/odoo-online-merchandise-delivery.ts",
+          "tests/merchandise-private-copy.test.mjs",
+          "tests/merchandise-json2.test.mjs",
+          "tests/merchandise-online-delivery.test.mjs"
+        ],
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "focusedPassed": 72,
+    "canonicalFullPass": false,
+    "nativeIds": "None assigned; require fresh metadata and fixture receipt after exclusive booking/Commerce windows."
+  },
+  "currentCopyMerchandiseRunner": {
+    "status": "source preparation; not executed against native",
+    "runner": "scripts/acceptance/merchandise-current-copy-connected.mjs",
+    "runnerSha256": "0883cf4bb68771501ef49b10d1986a0b9d09a113bb9b9e1228253574ebc377e4",
+    "fixedOrigin": "https://tngo-tv-qa-20261009.odoo.com",
+    "fixedDatabaseUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+    "checks": [
+      "separate fresh receipt filenames; origin and UUID verified on each receipt before SQLite or native calls",
+      "historical runner and journals unchanged",
+      "new-copy factory and exact action source validation",
+      "fresh immutable account/fixture/UUID SQLite binding",
+      "quote GET after actual SQLite close/reopen",
+      "no payment configured; repeat delivery confirmation refused without another native action"
+    ],
+    "verification": [
+      "node --check passed",
+      "changed runner ESLint passed"
+    ],
+    "nativeCalls": 0
+  },
+  "activatedCopyPreflight": {
+    "recordedAt": "2026-10-09T06:46:00.333Z",
+    "origin": "https://tngo-tv-qa-20261009.odoo.com",
+    "expectedDatabaseUuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
+    "loader": "integrations/odoo-candidate/catalog-service/file-store.js#readVpsApiKey",
+    "credentialCreated": false,
+    "credentialDisclosed": false,
+    "cookiesUsed": false,
+    "productionConfigurationChanged": false,
+    "operations": [
+      {
+        "model": "ir.config_parameter",
+        "method": "search_read",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "website",
+        "method": "read",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "res.company",
+        "method": "read",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "res.users",
+        "method": "context_get",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "ir.mail_server",
+        "method": "search_read",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "ir.cron",
+        "method": "search_count",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "ir.cron",
+        "method": "search_read",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "payment.provider",
+        "method": "search_read",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "ir.module.module",
+        "method": "search_read",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "mail.mail",
+        "method": "search_count",
+        "status": 200,
+        "redirected": false
+      },
+      {
+        "model": "ir.config_parameter",
+        "method": "search_read",
+        "status": 200,
+        "redirected": false
+      }
+    ],
+    "existingLoaderRead": "pass",
+    "parameters": [
+      {
+        "id": 2,
+        "key": "database.uuid",
+        "value": "7b5caf59-f1b2-4360-ad45-d40e02741794"
+      },
+      {
+        "id": 48,
+        "key": "database.expiration_date",
+        "value": "2026-10-13 06:34:14"
+      },
+      {
+        "id": 49,
+        "key": "database.expiration_reason",
+        "value": "trial"
+      },
+      {
+        "id": 134,
+        "key": "database.is_neutralized",
+        "value": "True"
+      }
+    ],
+    "authenticatedDatabaseUuidVerified": true,
+    "website": [
+      {
+        "id": 1,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "domain": false
+      }
+    ],
+    "company": [
+      {
+        "id": 1,
+        "name": "TNGo Media",
+        "currency_id": [
+          38,
+          "ZAR"
+        ]
+      }
+    ],
+    "websiteOneCompanyOneVerified": true,
+    "executorContext": {
+      "lang": "en_US",
+      "tz": "America/Los_Angeles",
+      "uid": 2
+    },
+    "mailServers": [
+      {
+        "id": 1,
+        "name": "Sales Custom Nation",
+        "active": false,
+        "smtp_host": "mail.customnation.co.za",
+        "smtp_port": 587
+      },
+      {
+        "id": 2,
+        "name": "neutralization - disable emails",
+        "active": true,
+        "smtp_host": "invalid",
+        "smtp_port": 1025
+      }
+    ],
+    "cronTotal": 92,
+    "activeCrons": [
+      {
+        "id": 1,
+        "name": "Base: Auto-vacuum internal data",
+        "active": true,
+        "user_id": [
+          1,
+          "OdooBot"
+        ],
+        "ir_actions_server_id": [
+          32,
+          "Base: Auto-vacuum internal data"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Publisher: Update Notification",
+        "active": true,
+        "user_id": [
+          1,
+          "OdooBot"
+        ],
+        "ir_actions_server_id": [
+          136,
+          "Publisher: Update Notification"
+        ]
+      }
+    ],
+    "companyOneProviders": [
+      {
+        "id": 1,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Adyen",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 2,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Amazon Payment Services",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 3,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Asiapay",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 4,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Authorize.net",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 5,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Buckaroo",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 6,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Demo",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 7,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "DPO Pay",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 8,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "ECPay",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 9,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Flutterwave",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 10,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Iyzico",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 11,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Mercado Pago",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 12,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Mollie",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 13,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Nuvei",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 14,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Pay on Invoice",
+        "code": "custom",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 15,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Paymob",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 16,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "PayPal",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 17,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "PayU",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 18,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Razorpay",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 19,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Redsys",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 20,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "SEPA Direct Debit",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 21,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Stripe",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 22,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Toss Payments",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 23,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Wire Transfer",
+        "code": "custom",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 24,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Worldline",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 25,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Xendit",
+        "code": "none",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      },
+      {
+        "id": 26,
+        "company_id": [
+          1,
+          "TNGo Media"
+        ],
+        "name": "Cash on Delivery",
+        "code": "custom",
+        "active": true,
+        "is_live": false,
+        "is_published": false
+      }
+    ],
+    "stripeModule": [
+      {
+        "id": 1009,
+        "name": "payment_stripe",
+        "state": "uninstalled"
+      }
+    ],
+    "outgoingMailCount": 0,
+    "uuidAfter": [
+      {
+        "id": 2,
+        "key": "database.uuid",
+        "value": "7b5caf59-f1b2-4360-ad45-d40e02741794"
+      }
+    ],
+    "identityStable": true,
+    "nativeWrites": 0,
+    "oldIdsOrMappingReused": false,
+    "limitations": [
+      "New copy metadata only; no synthetic fixture created and no action installed.",
+      "Expiration is observed configuration, not guaranteed SaaS lifetime.",
+      "No secret, mail content, customer record or provider credential values requested.",
+      "No deployment, DNS, account-access, scheduler or payment configuration change."
+    ]
+  },
+  "bookingRevisionIntegration": {
+    "sourceRevision": "f02854a33c6c9b85d48bee80e0ab3eb1f360b653",
+    "canonicalFullPass": false,
+    "nativeCalls": 0,
+    "checks": [
+      {
+        "name": "focused-js",
+        "exitCode": 0,
+        "durationSeconds": 5.83,
+        "command": [
+          "node",
+          "--test",
+          "tests/booking-private-copy.test.mjs",
+          "tests/booking-json2.test.mjs",
+          "tests/isolated-booking-app.test.mjs",
+          "tests/booking-mapping-verifier.test.mjs",
+          "tests/booking-online-cancellation.test.mjs"
+        ],
+        "log": "docs/testing/evidence/COMMAND-BOOKING-REVISION-20261009/focused-js.log",
+        "sha256": "1d4043c8d2270bbc544819baed94c76c092d04b6a50925e481d50d5630f94da3"
+      },
+      {
+        "name": "native-source-python",
+        "exitCode": 0,
+        "durationSeconds": 0.072,
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-p",
+          "odoo_private_booking_revision_test.py"
+        ],
+        "log": "docs/testing/evidence/COMMAND-BOOKING-REVISION-20261009/native-source-python.log",
+        "sha256": "5610bb341ae4df72930d9f88afd8d925eec567770a8ccf6387603ee214544c29"
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 0,
+        "durationSeconds": 9.45,
+        "command": [
+          "node",
+          "node_modules/typescript/bin/tsc",
+          "--noEmit",
+          "--incremental",
+          "false"
+        ],
+        "log": "docs/testing/evidence/COMMAND-BOOKING-REVISION-20261009/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "lint",
+        "exitCode": 0,
+        "durationSeconds": 1.115,
+        "command": [
+          "node",
+          "node_modules/eslint/bin/eslint.js",
+          "lib/server/odoo-booking-json2.ts",
+          "lib/server/odoo-booking-isolated-json2.ts",
+          "lib/server/isolated-booking-app.ts",
+          "lib/server/odoo-booking-private-copy-profile.ts",
+          "tests/booking-private-copy.test.mjs",
+          "tests/isolated-booking-app.test.mjs"
+        ],
+        "log": "docs/testing/evidence/COMMAND-BOOKING-REVISION-20261009/lint.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "focusedTests": {
+      "javascriptPassed": 98,
+      "pythonPassed": 4,
+      "failed": 0
+    },
+    "databasePreservation": [
+      {
+        "file": "connected-final.sqlite",
+        "sha256": "920d461a449b69dea761a9082459b0b2d51acff822275326cf5ca395707f5805",
+        "unchanged": true
+      },
+      {
+        "file": "connected-lossless.sqlite",
+        "sha256": "e8e35b2e3935a7d83658966acb9995de3b9bd0c95b290386bdf267cc7a93d31d",
+        "unchanged": true
+      },
+      {
+        "file": "connected-organizer.sqlite",
+        "sha256": "b310f225124f1f934e24b842a76232e28cd5fc822bc742e2e8f06f3988aa587b",
+        "unchanged": true
+      },
+      {
+        "file": "connected-shape.sqlite",
+        "sha256": "539c2e4d20a58187c020b2aff135aa11e1b4b599ce238cc5bd1d7355cdb467c3",
+        "unchanged": true
+      },
+      {
+        "file": "connected-utc.sqlite",
+        "sha256": "a60591d72f01b96a54fdc22c14b1c616ee44f288f41caf3d4e0ca5bc6131c648",
+        "unchanged": true
+      },
+      {
+        "file": "connected.sqlite",
+        "sha256": "4eadd05354077d6474514cbca0085df7db7bc3a810b8ef4141d2a37ab7055b4b",
+        "unchanged": true
+      }
+    ],
+    "unchangedNativeMutationActions": {
+      "reserve_booking.xml": "83ed544346f637cede199e6fee2d12a6374b568254a58b05b08e930c04eadfbc",
+      "cancel_booking.xml": "6608bc8a0b3d5609d53e421acf67dc93f74d77804018362a3809d9fbd7b11b2e"
+    },
+    "sourceMilestone": "Complete: reviewed and integrated precise private event snapshot, existing stale-revision/ownership guards verified. Native installation and acceptance not performed."
+  },
+  "bookingIntegration": {
+    "sourceRevision": "3005d7d70cf30c7efdc73f131652e92305d6cf22",
+    "canonicalFullPass": false,
+    "nativeCalls": 0,
+    "checks": [
+      {
+        "name": "focused",
+        "exitCode": 0,
+        "durationSeconds": 9.643,
+        "log": "docs/testing/evidence/COMMAND-BOOKING-INTEGRATION-20261009/focused.log",
+        "sha256": "6f825c3a9528ac74f47173461b6204daa41e7ad5f676a39563772fc9ad4479b6",
+        "command": [
+          "node",
+          "--test",
+          "tests/booking-private-copy.test.mjs",
+          "tests/isolated-booking-app.test.mjs",
+          "tests/booking-json2.test.mjs",
+          "tests/booking-mapping-verifier.test.mjs",
+          "tests/instructor-booking-mappings.test.mjs",
+          "tests/odoo-appointment-availability.test.mjs",
+          "tests/booking-online-reservation.test.mjs",
+          "tests/booking-online-cancellation.test.mjs",
+          "tests/odoo-native-commerce-bookings.integration.test.mjs"
+        ]
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 127,
+        "durationSeconds": 0.007,
+        "log": "docs/testing/evidence/COMMAND-BOOKING-INTEGRATION-20261009/typecheck-initial-path-error.log",
+        "sha256": "614564c016920af2299244ead52ccb57873524a027812eb59a7d3887af080fab",
+        "command": [
+          "bash",
+          "scripts/sites-env.sh",
+          "--",
+          "tsc",
+          "--noEmit",
+          "--incremental",
+          "false"
+        ],
+        "diagnosis": "Direct shell invocation lacked project node_modules/.bin in PATH; no source defect inferred."
+      },
+      {
+        "name": "lint",
+        "exitCode": 2,
+        "durationSeconds": 0.138,
+        "log": "docs/testing/evidence/COMMAND-BOOKING-INTEGRATION-20261009/lint-initial-path-error.log",
+        "sha256": "6b54bd3cdb7d47f974e85ee74f8bf1164db3d2be4da2892d40a6e2b970726df6",
+        "command": [
+          "bash",
+          "scripts/sites-env.sh",
+          "--",
+          "eslint",
+          "lib/domain/booking-mappings.ts",
+          "lib/server/instructor-booking-mappings.ts",
+          "lib/server/isolated-booking-app.ts",
+          "lib/server/odoo-appointment-availability.ts",
+          "lib/server/odoo-booking-json2.ts",
+          "lib/server/odoo-booking-mapping-verifier.ts",
+          "lib/server/odoo-native-commerce.ts",
+          "lib/server/odoo-online-booking-cancellation.ts",
+          "lib/server/odoo-online-booking-reservation.ts",
+          "tests/isolated-booking-app.test.mjs",
+          "lib/server/odoo-booking-isolated-json2.ts",
+          "lib/server/odoo-booking-private-copy-profile.ts",
+          "tests/booking-private-copy.test.mjs"
+        ],
+        "diagnosis": "Direct shell invocation lacked project node_modules/.bin in PATH; no source defect inferred."
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 0,
+        "durationSeconds": 9.366,
+        "log": "docs/testing/evidence/COMMAND-BOOKING-INTEGRATION-20261009/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": [
+          "node",
+          "node_modules/typescript/bin/tsc",
+          "--noEmit",
+          "--incremental",
+          "false"
+        ]
+      },
+      {
+        "name": "lint",
+        "exitCode": 0,
+        "durationSeconds": 1.066,
+        "log": "docs/testing/evidence/COMMAND-BOOKING-INTEGRATION-20261009/lint.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": [
+          "node",
+          "node_modules/eslint/bin/eslint.js",
+          "lib/domain/booking-mappings.ts",
+          "lib/server/instructor-booking-mappings.ts",
+          "lib/server/isolated-booking-app.ts",
+          "lib/server/odoo-appointment-availability.ts",
+          "lib/server/odoo-booking-json2.ts",
+          "lib/server/odoo-booking-mapping-verifier.ts",
+          "lib/server/odoo-native-commerce.ts",
+          "lib/server/odoo-online-booking-cancellation.ts",
+          "lib/server/odoo-online-booking-reservation.ts",
+          "tests/isolated-booking-app.test.mjs",
+          "lib/server/odoo-booking-isolated-json2.ts",
+          "lib/server/odoo-booking-private-copy-profile.ts",
+          "tests/booking-private-copy.test.mjs"
+        ]
+      }
+    ],
+    "focusedTests": {
+      "passed": 177,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "bookingDatabaseBackup": {
+    "createdAt": "2026-10-09T06:15:34.787190+00:00",
+    "sourceCommit": "490c4b1a8dc47e43af0df7b054751e4e208dd5c7",
+    "backupDirectory": "/home/ammosync/.tngo-odoo/backups/next15-templates-connected-booking-20261009T061530Z",
+    "archiveScope": "Committed source plus entire connected evidence directory; this receipt was generated after the archives and is stored alongside them. Credentials, node_modules, generated test cache and dirty build cache are excluded.",
+    "archives": {
+      "source.bundle": {
+        "sha256": "1ec241388eaa7db35dee73e767d7ea52729664d1d077a7e19564bf350fc9c417",
+        "bytes": 145070191
+      },
+      "source.tar.gz": {
+        "sha256": "b7bfc75058d30a8599a764812c818c823230cf866b0d332c4b708b655a46ee34",
+        "bytes": 64468212
+      },
+      "evidence.tar.gz": {
+        "sha256": "2beb7e895a19430d8a3fe6d39f84985be668c15dd2682fc61df436d68c890d93",
+        "bytes": 796569
+      },
+      "evidence-manifest.json": {
+        "sha256": "b61bea93a18ca128e3478efd7d6613292193d700b231f33d042bc60ed5d15545",
+        "bytes": 10043
+      }
+    },
+    "verification": {
+      "bundleVerified": true,
+      "restoredCommit": "490c4b1a8dc47e43af0df7b054751e4e208dd5c7",
+      "cleanRestoredCheckout": true,
+      "sourceFilesCompared": 2238,
+      "evidenceFilesCompared": 104,
+      "evidenceByteIdentical": true,
+      "credentialAbsentFromEvidence": true
+    },
+    "databases": [
+      {
+        "file": "connected-final.sqlite",
+        "sha256": "920d461a449b69dea761a9082459b0b2d51acff822275326cf5ca395707f5805",
+        "quickCheck": "ok",
+        "operations": [
+          [
+            "booking_op_28dd2bb9d2317824985bbee2ace4343e12c36c94e98f4e148e26b1719dea8059",
+            "reserve",
+            "outcome_unknown",
+            3
+          ]
+        ]
+      },
+      {
+        "file": "connected-lossless.sqlite",
+        "sha256": "e8e35b2e3935a7d83658966acb9995de3b9bd0c95b290386bdf267cc7a93d31d",
+        "quickCheck": "ok",
+        "operations": [
+          [
+            "booking_op_f2c868b20ea591884c85f7c5fee9a61e271381f33d810570797571a762763b32",
+            "reserve",
+            "outcome_unknown",
+            3
+          ]
+        ]
+      },
+      {
+        "file": "connected-organizer.sqlite",
+        "sha256": "b310f225124f1f934e24b842a76232e28cd5fc822bc742e2e8f06f3988aa587b",
+        "quickCheck": "ok",
+        "operations": [
+          [
+            "booking_op_6d25eff4f41e863714eea34b29b4fea6133924bc28af5bde36d812cf42de2a99",
+            "reserve",
+            "confirmed",
+            5
+          ],
+          [
+            "booking_op_ce4c5ad8c2b5003d001271f0a57b3695c1d435083b207bffd32c910d8622e575",
+            "cancel",
+            "outcome_unknown",
+            3
+          ]
+        ]
+      },
+      {
+        "file": "connected-shape.sqlite",
+        "sha256": "539c2e4d20a58187c020b2aff135aa11e1b4b599ce238cc5bd1d7355cdb467c3",
+        "quickCheck": "ok",
+        "operations": [
+          [
+            "booking_op_181c194e2ce0dcdcc79615b6b6afd9c8b94938ad0079f1994dd1a5e8a6772fcc",
+            "reserve",
+            "outcome_unknown",
+            3
+          ]
+        ]
+      },
+      {
+        "file": "connected-utc.sqlite",
+        "sha256": "a60591d72f01b96a54fdc22c14b1c616ee44f288f41caf3d4e0ca5bc6131c648",
+        "quickCheck": "ok",
+        "operations": [
+          [
+            "booking_op_bd8f346cf058a040f12afe1ae9baa01a1af3b484d65145b45fa4fe0c28b1eb08",
+            "reserve",
+            "outcome_unknown",
+            3
+          ]
+        ]
+      },
+      {
+        "file": "connected.sqlite",
+        "sha256": "4eadd05354077d6474514cbca0085df7db7bc3a810b8ef4141d2a37ab7055b4b",
+        "quickCheck": "ok",
+        "operations": [
+          [
+            "booking_op_e8f509befd95bc06909523fdf3efcb74c8d967a62b904b1664bb9fd5b1ffefd6",
+            "reserve",
+            "outcome_unknown",
+            3
+          ]
+        ]
+      }
+    ],
+    "acceptance": "Incomplete: cancellation outcome unknown; fixture restoration and Los Angeles compatibility pending. No further native calls after access hold."
+  },
+  "recoveryAccess": {
+    "recordedAt": "2026-10-09T06:07:25.658Z",
+    "origin": "https://tngo-tv-qa-20261008.odoo.com",
+    "expectedDatabaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
+    "loader": "integrations/odoo-candidate/catalog-service/file-store.js#readVpsApiKey",
+    "credentialCreated": false,
+    "credentialDisclosed": false,
+    "cookiesUsed": false,
+    "productionConfigurationChanged": false,
+    "operations": [
+      {
+        "model": "ir.config_parameter",
+        "method": "search_read",
+        "status": 404,
+        "redirected": false
+      }
+    ],
+    "existingLoaderRead": "pass",
+    "parameters": null,
+    "authenticatedDatabaseUuidVerified": false,
+    "publicOrigin": {
+      "status": 404,
+      "redirected": false,
+      "location": null,
+      "contentType": "text/html",
+      "title": null,
+      "unavailableIndicators": [],
+      "normalizedTextExcerpt": ""
+    },
+    "nativeWrites": 0
+  },
+  "baseCheckpoint": {
+    "receipt": "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T235210Z/CHECKPOINT-RECEIPT.json",
+    "receiptSha256": "eb9395bbe422640302e0a3f5a42e9c51dd504440c1efc8026e825da9a3c8b42f",
+    "sourceRevision": "795c940647f7605322bc0d7f97acc2e7a02b1530",
+    "bundle": "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T235210Z/integration/source.bundle",
+    "bundleSha256": "e9e1f1b70d443d4910d2c63da969d6e548da70ca8fc2d25b32c7a160942b8123"
+  },
+  "deltaBundle": {
+    "path": "/home/ammosync/.tngo-odoo/backups/next15-command-source-only-20261009T070521Z/source.delta.bundle",
+    "sha256": "a07bb2e2ec2acfec48c031029ad5decfbc814f987b4506be6f1de24d82222c51",
+    "requiresBaseBundle": true
+  },
+  "sourceArchive": {
+    "path": "/home/ammosync/.tngo-odoo/backups/next15-command-source-only-20261009T070521Z/source.tar.gz",
+    "sha256": "f54c29030873f111ae544c73354c27f9cd01de9f4c47fba310ee824f7775263b",
+    "trackedFilesVerified": 3330
+  },
+  "restore": {
+    "path": "/home/ammosync/.tngo-odoo/backups/next15-command-source-only-20261009T070521Z/restore-verification.git",
+    "exactHead": "cb2792e80e1ec321771cf9dec92d4a4ec5f2d151",
+    "fsck": "pass",
+    "archiveGitBlobComparison": "pass"
+  },
+  "generatedCachePreservation": [
+    {
+      "relativePath": "tsconfig.tsbuildinfo",
+      "sha256": "1c9c524572302b4abfd2367e4c9d11db9617d67674eb6853de361eeab98898cf"
+    },
+    {
+      "relativePath": "scripts/__pycache__/capture-broadcast-original.cpython-314.pyc",
+      "sha256": "31a08ab73874b89e7ebfba2cf6030492d499d938c58f4716fe39508f2643bb90"
+    },
+    {
+      "relativePath": "scripts/__pycache__/capture-owner-recovery.cpython-314.pyc",
+      "sha256": "53b68c1a2e29b549bdd4df1e781625695961893cf7257a8f35a67e23a2307048"
+    },
+    {
+      "relativePath": "scripts/__pycache__/broadcast-backup-custody.cpython-314.pyc",
+      "sha256": "40005d362ccb480e8fd08f851bbb0d4f8cf50ab096cb9686c6dc503ea5d911df"
+    },
+    {
+      "relativePath": "tests/__pycache__/odoo_online_booking_action_test.cpython-314.pyc",
+      "sha256": "f8bb33e6c1561dac2d5c6ae281bd3fe81428fceef7850bfe67c09ed915a03e5c"
+    },
+    {
+      "relativePath": "tests/__pycache__/odoo_private_booking_revision_test.cpython-314.pyc",
+      "sha256": "a02a3e64f621e159be21818ee47d1b11a07c784b5b1948c09ebc6ae7135efe49"
+    }
+  ],
+  "priorBackupReceiptHashes": {
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-checkout-accounting-20261008T200827Z/CHECKPOINT-RECEIPT.json": "ab55fcd5ea87477f4f9ffe069070223a3c36f20040d392258ceac329205f2918",
+    "/home/ammosync/.tngo-odoo/backups/next15-social-advertising-reviewed-20261008T103300Z/CHECKPOINT-RECEIPT.json": "05ff75a6cf8a96072356a1a4dd8db632821d15033447227d6a22ecce804845f8",
+    "/home/ammosync/.tngo-odoo/backups/commerce-refund-credits-20261008T220123Z/CHECKPOINT-RECEIPT.json": "a1696b50a15171f2200d83cc7e65930a7eefce7633d342204ef40de97ece6cba",
+    "/home/ammosync/.tngo-odoo/backups/commerce-recurring-mappings-20261008T193829Z/CHECKPOINT-RECEIPT.json": "6f28c3e1854a3d1184656484ed6b88a7c56e7bebb8cc3a4857f3c91a1458a4b7",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-credit-source-20261008T213635Z/CHECKPOINT-RECEIPT.json": "77ee1e3e255565c5d820cf197f1efd4dacac05ca9e356ee024c02c0866dc4c7e",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T233541Z/CHECKPOINT-RECEIPT.json": "83c5b7ef7effb0d22e91288fd5a7cdaaa9415461d32f1d69a326ed9df407cd9c",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-refund-primitive-20261008T204336Z/CHECKPOINT-RECEIPT.json": "1a0ef3f3bea6c14e620c68b616c940d3f3ec012044ea6c7e8c689a2469fe78a9",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T191716Z/CHECKPOINT-RECEIPT.json": "74f6ad77c3d61204718b6bc45f734f98e74266c98a5ff6e7d39e8c5461fd7ead",
+    "/home/ammosync/.tngo-odoo/backups/commerce-completed-provider-20261008T223931Z/CHECKPOINT-RECEIPT.json": "65d8dcb3feee01fc1b44cf5e5d3dc1f81e7ac49045f3cc9b7296f1e29ac10da4",
+    "/home/ammosync/.tngo-odoo/backups/commerce-native-subscription-20261008T185615Z/CHECKPOINT-RECEIPT.json": "44ddf5473512b8534220e12eb064abf67f96eb074b03626e5f9b3e6c7a3df8d4",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-flares-reviewed-20261008T093348Z/CHECKPOINT-RECEIPT.json": "221a2890b28a4d38348e1f3fa417c967937660b909f7c51be59274ade255c0e3",
+    "/home/ammosync/.tngo-odoo/backups/commerce-refund-receipt-guard-20261008T213722Z/CHECKPOINT-RECEIPT.json": "980bf24a7c8a5d6af14e391cc464984fdbf8e8a5387476b2cebc89d6d646002e",
+    "/home/ammosync/.tngo-odoo/backups/commerce-settlement-bridge-20261008T183825Z/CHECKPOINT-RECEIPT.json": "74434a7a3f5ac66fab7141deae15da97f2be4ffcc7b1322200dc14e46338c1d3",
+    "/home/ammosync/.tngo-odoo/backups/next15-media-capture-control-20261008T185321Z/CHECKPOINT-RECEIPT.json": "4e8b03c0818d1fa2c5057f98eaca122642495757bbfaf91e5df8105a43f4149f",
+    "/home/ammosync/.tngo-odoo/backups/commerce-native-unpaid-20261009T010206Z/CHECKPOINT-RECEIPT.json": "abace7db60268c1f5bb298dffd5a5bb6942c2be0b8b3e45ec054ffc493b38d82",
+    "/home/ammosync/.tngo-odoo/backups/commerce-refund-accounting-20261008T191131Z/CHECKPOINT-RECEIPT.json": "356357c01c289ad10c222cea354300e2e1421854bf8c8150051e02725dcc18f5",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-isolated-booking-app-20261009T003710Z/CHECKPOINT-RECEIPT.json": "707d058c885f3711a9e29f798e6f2a3bf986136aaa9c9cf44d31186b2a28587a",
+    "/home/ammosync/.tngo-odoo/backups/next15-advertising-capture-online20-20261008T133217Z/CHECKPOINT-RECEIPT.json": "fc8a6a97f6999f4a1df2ee463586f5a1099c62f6a153d339fed6267f3044ffd3",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T211211Z/CHECKPOINT-RECEIPT.json": "abff8aa80f3d73eeeafebb89021d90504476041e1d820bdbc1a3515a8c99633f",
+    "/home/ammosync/.tngo-odoo/backups/commerce-payment-operations-20261008T200331Z/CHECKPOINT-RECEIPT.json": "b69cf947af77e12b6195056e88000866abe2504fb48af0f6c4943fb3524035bb",
+    "/home/ammosync/.tngo-odoo/backups/next15-reviewed-checkpoint-20261008T084027Z/CHECKPOINT-RECEIPT.json": "aa6ca3823ab56243c71be170547d5c581d91544cfb13943f71447aeda3b1531c",
+    "/home/ammosync/.tngo-odoo/backups/next15-creator-checkpoint-20261008T040112Z/CHECKPOINT-RECEIPT.json": "f583685a8949048ec8f5b7a32e6824dee6cd813487eeb31060a6454dcd4a6490",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-charge-guard-20261008T201606Z/CHECKPOINT-RECEIPT.json": "8cec5c85cbb04fea93044e1d07fd5af09f1fc8cba5863da5f301b7b71200ccb4",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-resumed-20261008T183724Z/CHECKPOINT-RECEIPT.json": "101378ec35271774b98354f1317f149b38b3ad077b78da1db9cf75eb5424ebb5",
+    "/home/ammosync/.tngo-odoo/backups/next15-checkpoint-20261008T034601Z/CHECKPOINT-RECEIPT.json": "e3144535f4bade7071c9c1862914f6ae8df255437d752a71bef5f884dd386ca5",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-checkout-processing-20261008T193236Z/CHECKPOINT-RECEIPT.json": "2f17c25a9a86a099407740d68e3f709a50be96b85b07f5cf77ecced39aff1f97",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-checkout-preparation-20261008T190753Z/CHECKPOINT-RECEIPT.json": "bc65013ddb02badfec6c9a669dfc1d94d2ea3e85fd60384a724cd7856cb3f3fb",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T215618Z/CHECKPOINT-RECEIPT.json": "3d80b295ffd04beb672875b4e883466051895ef4594f55e17e11d6204af0cc15",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T205142Z/CHECKPOINT-RECEIPT.json": "344c99f7c18bcdee0de9cf8a0f3d5b676dec3dc678618dc4dccc4556f5ea76a1",
+    "/home/ammosync/.tngo-odoo/backups/commerce-refund-prior-bindings-20261008T212419Z/CHECKPOINT-RECEIPT.json": "4331756405b91b9da7b511fb6b387711c7f577187fedca115a5f33b1bc30f217",
+    "/home/ammosync/.tngo-odoo/backups/next15-merchandise-dispute-native20-20261008T135614Z/CHECKPOINT-RECEIPT.json": "8d46f5f9fd423750000328e77ac708d644022e6ea1863c5e0aae3d9962336237",
+    "/home/ammosync/.tngo-odoo/backups/next15-invoice-advertising-reselection-20261008T114440Z/CHECKPOINT-RECEIPT.json": "419e7af992ff65e5e408c3b263a391ef1b807df64a76923b28488dfbeaec94fe",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T222925Z/CHECKPOINT-RECEIPT.json": "3eebbfc3dd7cc03e0d7975a1f8f7900042592d2f45b9cfcb72491cade23292d9",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T213439Z/CHECKPOINT-RECEIPT.json": "8b985ce95ca773dc7d078e281a547a7f06871b0898cf297aa3390be01bb1a9d0",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T194701Z/CHECKPOINT-RECEIPT.json": "1940a2a32b3b26c2bc20579fcec5606bf5f03e11ba4f8d9ec857b1eec31bbb4f",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T190757Z/CHECKPOINT-RECEIPT.json": "10cc66501436fb0ff456d665556d12783a83f9a7be6d50e75bf47245427f01ff",
+    "/home/ammosync/.tngo-odoo/backups/commerce-refund-native-source-20261008T210406Z/CHECKPOINT-RECEIPT.json": "0fb82676e2f7410f0dbc45414e8be491116289ce2f6e020df90c62c4ef6c8f0e",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-isolated-session-20261008T234411Z/CHECKPOINT-RECEIPT.json": "2a5f7033cd4c148ff50461bfb25307eab83e9119b2e24388669b77f4b2b3974b",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-checkout-completion-20261008T194445Z/CHECKPOINT-RECEIPT.json": "a390880a2bc424042bfaeaf0ba1861a28972608e3cf4b9ee5e9d51eefa1debd8",
+    "/home/ammosync/.tngo-odoo/backups/next15-booking-creator-custody-progress-20261008T150022Z/CHECKPOINT-RECEIPT.json": "c3e18b290441944ce28a6738d060dd3e6209a15858b7754c4a7415a08af4832c",
+    "/home/ammosync/.tngo-odoo/backups/next15-commerce-flares-checkpoint-20261008T091613Z/CHECKPOINT-RECEIPT.json": "db67b5694a9b98bc4e11df5dcd642378aca06ab517cf45822577627f5a990121",
+    "/home/ammosync/.tngo-odoo/backups/next15-booking-creator-custody-verified-20261008T151807Z/CHECKPOINT-RECEIPT.json": "605d114c4caace35afb275a484fe65f547cc2296871c78d162d7c2161da1a545",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T202106Z/CHECKPOINT-RECEIPT.json": "3a5b97c206ed08ceef70fb9521fb24771938067610f5fece0920e41b21b1fef0",
+    "/home/ammosync/.tngo-odoo/backups/next15-command-integrated-20261008T235210Z/CHECKPOINT-RECEIPT.json": "eb9395bbe422640302e0a3f5a42e9c51dd504440c1efc8026e825da9a3c8b42f",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-credit-primitive-20261008T211303Z/CHECKPOINT-RECEIPT.json": "d0e3d1b1dd961499c88b3821e6d40ea4b17c20f8632b3b63f3a169745125bb42",
+    "/home/ammosync/.tngo-odoo/backups/next15-shipping-availability-reviewed-20261008T111631Z/CHECKPOINT-RECEIPT.json": "bd2cc64fc3cb7520c9c1fdf2d42372d323b79f2aeb20aa019694d4004ff9ed73",
+    "/home/ammosync/.tngo-odoo/backups/next15-booking-online20-20261008T121724Z/CHECKPOINT-RECEIPT.json": "1350d002a77eadb961b302c2f8a482b342c108e795f679c802ba013d471b8745",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-credit-accounting-20261008T220242Z/CHECKPOINT-RECEIPT.json": "53a5972be2e8b8e73f8ebe13fddaac4158e57992170981264a44570d2fbfb9ab",
+    "/home/ammosync/.tngo-odoo/backups/next15-templates-native-refund-20261008T202206Z/CHECKPOINT-RECEIPT.json": "9fff9eb40594fa1dd74b7b135c7f1d60775c51f6fc9a86f363befb314dc67caf",
+    "/home/ammosync/.tngo-odoo/backups/commerce-refund-operations-20261008T211500Z/CHECKPOINT-RECEIPT.json": "7378291a559a5e129d438119bb45f1ee37c8bfc8b528aec5c850323c82aff85a",
+    "/home/ammosync/.tngo-odoo/backups/commerce-refund-finalized-20261008T222926Z/CHECKPOINT-RECEIPT.json": "9137b2abc533c7a5315b713660b9eec2923a1912111ac29b187192896ef7c22d",
+    "/home/ammosync/.tngo-odoo/backups/next15-pre-pipeline-cleanup-20261008T155510Z/CHECKPOINT-RECEIPT.json": "85b943f43b39a5c66b6a7f45f2e3fe5f76151473c0bb27780d73c4e548425594",
+    "/home/ammosync/.tngo-odoo/backups/commerce-account-mappings-20261008T203915Z/CHECKPOINT-RECEIPT.json": "21fa312088debc3a4eaf9cc516dcb0bcf1a541e8c81644515ebc9ea009bf1df0",
+    "/home/ammosync/.tngo-odoo/backups/commerce-recurring-runtime-20261008T202643Z/CHECKPOINT-RECEIPT.json": "595f31bd199896474707223fc3a2ceef53108c8edd4df8876a0f9a4e158fe975"
+  },
+  "sourceDirtyInventory": [
+    " M tsconfig.tsbuildinfo",
+    "?? scripts/__pycache__/broadcast-backup-custody.cpython-314.pyc",
+    "?? scripts/__pycache__/capture-broadcast-original.cpython-314.pyc",
+    "?? scripts/__pycache__/capture-owner-recovery.cpython-314.pyc",
+    "?? tests/__pycache__/odoo_online_booking_action_test.cpython-314.pyc",
+    "?? tests/__pycache__/odoo_private_booking_revision_test.cpython-314.pyc"
+  ],
+  "scope": "Assigned integration Git source and committed evidence only; existing VPS backup destination. No production databases, credentials, media-provider state or off-host destination. Generated caches preserved separately.",
+  "deployed": false,
+  "olderBackupsPreserved": true
+}
