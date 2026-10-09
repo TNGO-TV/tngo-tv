@@ -10,8 +10,9 @@ export function createCreatorInvoiceDocumentHttp(options:Parameters<typeof creat
   if(!user)return Response.json({code:"ACCOUNT_REQUIRED"},{status:401,headers});
   try{
    if(requireSameOrigin(request))throw new CommerceError("ORIGIN_FORBIDDEN",403);
-   if(request.method!=="POST"||new URL(request.url).search||request.headers.get("content-length")&&!/^0$/.test(request.headers.get("content-length")!)
-    ||request.body!==null)throw new CommerceError("CREATOR_DOCUMENT_REQUEST_INVALID",400);
+   if(request.method!=="POST"||new URL(request.url).search||request.headers.get("content-length")&&!/^0$/.test(request.headers.get("content-length")!))throw new CommerceError("CREATOR_DOCUMENT_REQUEST_INVALID",400);
+   // Workers give even an empty POST a body stream; only actual content is refused.
+   if(request.body!==null&&(await request.arrayBuffer()).byteLength>0)throw new CommerceError("CREATOR_DOCUMENT_REQUEST_INVALID",400);
    const document=await download(user.accountUserId,invoiceId);
    return new Response(document.bytes,{headers:{...headers,"content-type":"application/pdf","content-length":String(document.bytes.byteLength),
     "content-disposition":'attachment; filename="'+document.filename+'"',"content-security-policy":"default-src 'none'; sandbox"}});
