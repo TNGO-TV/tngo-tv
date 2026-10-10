@@ -44,7 +44,7 @@ if (await odoo("ir.config_parameter", "get_param", { key: "database.uuid" }) !==
 const now = new Date().toISOString(), channel = `qa_sponsor_${run}`;
 await d1("INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')");
 await d1("INSERT OR IGNORE INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('qa_owner_membership','org_tngo',?,'owner','active')", [OWNER_EMAIL]);
-const sponsor = await clerkApi("/users", { method: "POST", body: JSON.stringify({ email_address: [sponsorEmail], skip_password_requirement: true, first_name: "TNGO", last_name: `Sponsor ${run}` }) });
+const sponsor = await clerkApi("/users", { method: "POST", body: JSON.stringify({ email_address: [sponsorEmail], skip_password_requirement: true, first_name: "TNGO", last_name: "Sponsor QA" }) });
 await d1("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'manufacturer','verified','active')", [channel, `qa-sponsor-${run}`, `QA Sponsor ${run} (test)`]);
 await d1("INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by) VALUES(?,'org_tngo','active','qa_terms','qa-acceptance','qa-acceptance')", [channel]);
 await d1("INSERT INTO channel_invitations(id,organization_id,channel_id,invited_email,role,token_sha256,status,expires_at,invited_by,accepted_by,accepted_at) VALUES(?,'org_tngo',?,?,'brand_admin',?,'accepted','2099-01-01T00:00:00Z','qa-acceptance',?,?)",

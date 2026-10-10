@@ -45,7 +45,7 @@ async function odoo(model, method, body) {
 }
 
 if (await odoo("ir.config_parameter", "get_param", { key: "database.uuid" }) !== ODOO_UUID) throw new Error("Unexpected Odoo database");
-const user = await clerkApi("/users", { method: "POST", body: JSON.stringify({ email_address: [email], skip_password_requirement: true, first_name: "TNGO", last_name: `Shop ${run}` }) });
+const user = await clerkApi("/users", { method: "POST", body: JSON.stringify({ email_address: [email], skip_password_requirement: true, first_name: "TNGO", last_name: "Shop QA" }) });
 note("clerk-user-created", { userId: user.id });
 
 await clerkSetup();

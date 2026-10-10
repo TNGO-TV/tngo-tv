@@ -62,7 +62,7 @@ async function odoo(model, method, body) {
 }
 
 // 1. Synthetic Clerk development user (email verified by the backend API).
-const user = await clerkApi("/users", { method: "POST", body: JSON.stringify({ email_address: [email], skip_password_requirement: true, first_name: "TNGO", last_name: `QA ${run}` }) });
+const user = await clerkApi("/users", { method: "POST", body: JSON.stringify({ email_address: [email], skip_password_requirement: true, first_name: "TNGO", last_name: "Creator QA" }) });
 const accountUserId = `clerk:${user.id}`;
 note("clerk-user-created", { userId: user.id });
 

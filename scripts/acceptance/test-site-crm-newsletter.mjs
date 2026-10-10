@@ -66,7 +66,7 @@ try {
 
   // 2. Signed-in newsletter sign-up -> Odoo mailing contact; then opt out.
   const user = await (await fetch("https://api.clerk.com/v1/users", { method: "POST", headers: { authorization: `Bearer ${process.env.CLERK_SECRET_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ email_address: [email], skip_password_requirement: true, first_name: "TNGO", last_name: `CRM ${run}` }) })).json();
+    body: JSON.stringify({ email_address: [email], skip_password_requirement: true, first_name: "TNGO", last_name: "CRM QA" }) })).json();
   if (!user.id) throw new Error("Clerk user not created");
   await clerkSetup(); await setupClerkTestingToken({ page });
   await page.goto(SITE + "/sign-in");
