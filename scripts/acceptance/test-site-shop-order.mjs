@@ -23,7 +23,7 @@ process.env.CLERK_SECRET_KEY = process.env.TEST_CLERK_SECRET_KEY;
 async function clerkApi(path, init = {}) {
   const response = await fetch("https://api.clerk.com/v1" + path, { ...init, headers: { authorization: `Bearer ${process.env.CLERK_SECRET_KEY}`, "content-type": "application/json" } });
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(`Clerk ${path} ${response.status}`);
+  if (!response.ok) throw new Error(`Clerk ${path} ${response.status} ${JSON.stringify(body?.errors?.map(e => [e.code, e.long_message]) ?? body).slice(0, 300)}`);
   return body;
 }
 async function stripe(path, body) {

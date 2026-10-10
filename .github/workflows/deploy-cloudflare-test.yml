@@ -373,3 +373,19 @@ jobs:
           msg=$(sed 's/%/%25/g' apply.log | awk 'BEGIN{ORS="%0A"}{print}')
           if [ "$status" -eq 0 ]; then echo "::notice title=Domains applied::$msg"; else echo "::error title=Domains apply FAIL::$msg"; fi
           exit "$status"
+
+  # Read-only: Clerk development instance user count (commit message contains "[clerk-count]").
+  clerk-count:
+    if: contains(github.event.head_commit.message, '[clerk-count]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Count users on the Clerk test instance (read-only)
+        env:
+          TEST_CLERK_SECRET_KEY: ${{ secrets.TEST_CLERK_SECRET_KEY }}
+        run: |
+          h="Authorization: Bearer $TEST_CLERK_SECRET_KEY"
+          total=$(curl -s -H "$h" https://api.clerk.com/v1/users/count | jq -c .)
+          qa=$(curl -s -H "$h" "https://api.clerk.com/v1/users?limit=500&query=clerk_test" | jq '[.[] | .email_addresses[0].email_address | select(test("^tngo-.*\\+clerk_test@example\\.com$"))] | length')
+          probe=$(curl -s -H "$h" -H "Content-Type: application/json" -X POST https://api.clerk.com/v1/users -d '{"email_address":["tngo-probe-'"$GITHUB_RUN_ID"'+clerk_test@example.com"],"skip_password_requirement":true}' | jq -c '{id, errors:[.errors[]? | {code, long_message}]}')
+          echo "::notice title=Clerk test instance::total=$total qaUsers=$qa createProbe=$probe"
