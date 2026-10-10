@@ -10,7 +10,7 @@ const production = { name: "tngo-tv", main: "index.js", routes: [{ pattern: "tng
 test("test config replaces every production binding and removes routes", () => {
   const out = toTestConfig(production);
   assert.equal(out.name, "tngo-tv-test");
-  assert.equal(out.routes, undefined);
+  assert.deepEqual(out.routes, [{ pattern: "tngotv.com", custom_domain: true }]);
   assert.equal(out.workers_dev, true);
   assert.deepEqual(out.d1_databases, [TEST.d1]);
   assert.deepEqual(out.r2_buckets, [TEST.r2]);
@@ -25,6 +25,9 @@ test("isolation check refuses any production reference", () => {
   assert.throws(() => assertIsolated({ ...ok, d1_databases: production.d1_databases }), /production D1/);
   assert.throws(() => assertIsolated({ ...ok, r2_buckets: production.r2_buckets }), /production R2/);
   assert.throws(() => assertIsolated({ ...ok, routes: production.routes }), /hostname/);
+  assert.throws(() => assertIsolated({ ...ok, routes: [{ pattern: "tngo.tv", custom_domain: true }] }), /hostname/);
+  assert.throws(() => assertIsolated({ ...ok, routes: [{ pattern: "studio.tngo.tv", custom_domain: true }] }), /hostname/);
+  assert.throws(() => assertIsolated({ ...ok, routes: [{ pattern: "evil.example", custom_domain: true }] }), /hostname/);
 });
 
 test("migration config targets only the test database", () => {

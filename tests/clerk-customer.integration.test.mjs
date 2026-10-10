@@ -521,7 +521,9 @@ test("isolated test Worker admits accounts only with test keys and the test envi
   }
   const lookalike = await handler.handleCustomerAuthentication(new Request("https://tngo-tv-test.evil.workers.dev/account/billing"), { ...testKeys, TNGO_ENVIRONMENT: "test" }, async () => { throw new Error("lookalike reached page"); });
   assert.equal(lookalike.status, 403);
-  assert.equal(handler.TEST_CUSTOMER_ORIGIN, origin);
+  assert.equal(handler.TEST_CUSTOMER_ORIGIN, "https://tngotv.com");
+  assert.deepEqual([...handler.TEST_SITE_ORIGINS], ["https://tngotv.com", origin]);
+  for (const forbidden of ["https://tngo.tv", "https://www.tngotv.com", "https://tngotv.com.evil.test"]) assert.equal(handler.isTestSiteOrigin(forbidden), false, forbidden);
 });
 
 test("merchandise and booking return paths retain known destinations without opening redirects",()=>{

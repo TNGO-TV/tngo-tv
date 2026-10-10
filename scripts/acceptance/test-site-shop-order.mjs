@@ -8,7 +8,7 @@
 import { chromium } from "playwright";
 import { clerk, clerkSetup, setupClerkTestingToken } from "@clerk/testing/playwright";
 
-const SITE = "https://tngo-tv-test.zenas-capetown.workers.dev";
+const SITE = "https://tngotv.com";
 const ODOO_HOST = "tngo-tv-qa-20261009.odoo.com", ODOO_UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
 const run = (process.env.RUN_ID ?? String(Date.now())).replace(/[^A-Za-z0-9]/g, "").slice(-12);
 const email = `tngo-shop-${run}+clerk_test@example.com`;

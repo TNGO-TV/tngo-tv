@@ -4,11 +4,11 @@
 // no production database, no tngo.tv.
 //
 // Env: TEST_CLERK_PUBLISHABLE_KEY, TEST_CLERK_SECRET_KEY, CLOUDFLARE_API_TOKEN,
-//      TEST_SITE (default https://tngo-tv-test.zenas-capetown.workers.dev), RUN_ID
+//      TEST_SITE (default https://tngotv.com), RUN_ID
 import { chromium } from "playwright";
 import { clerk, clerkSetup, setupClerkTestingToken } from "@clerk/testing/playwright";
 
-const SITE = process.env.TEST_SITE ?? "https://tngo-tv-test.zenas-capetown.workers.dev";
+const SITE = process.env.TEST_SITE ?? "https://tngotv.com";
 const D1_ID = "a0993dfe-58e8-4121-b29c-7c368e64c58c";
 const PRODUCTION_D1 = "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5";
 const run = (process.env.RUN_ID ?? String(Date.now())).replace(/[^A-Za-z0-9]/g, "").slice(-12);
@@ -16,7 +16,7 @@ const email = `tngo-qa-${run}+clerk_test@example.com`;
 const evidence = { site: SITE, run, email, steps: [] };
 const note = (step, detail = {}) => { evidence.steps.push({ step, at: new Date().toISOString(), ...detail }); console.log(`[acceptance] ${step}`, JSON.stringify(detail)); };
 
-if (new URL(SITE).hostname !== "tngo-tv-test.zenas-capetown.workers.dev") throw new Error("Acceptance runs only against the isolated test site.");
+if (new URL(SITE).hostname !== "tngotv.com") throw new Error("Acceptance runs only against the isolated test site.");
 if (D1_ID === PRODUCTION_D1) throw new Error("Refusing production database.");
 for (const key of ["TEST_CLERK_PUBLISHABLE_KEY", "TEST_CLERK_SECRET_KEY", "CLOUDFLARE_API_TOKEN", "TEST_STRIPE_SECRET_KEY", "TEST_ODOO_API_KEY"]) if (!process.env[key]) throw new Error(`${key} missing`);
 if (!process.env.TEST_CLERK_SECRET_KEY.startsWith("sk_test_")) throw new Error("Clerk secret key must be test mode.");

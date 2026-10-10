@@ -5,7 +5,7 @@ import { OdooBridgeBodyError, readOdooBridgeJson } from "./odoo-bridge-body";
 import { CommerceError } from "../domain/commerce-policy";
 import { env } from "cloudflare:workers";
 import { createMerchandiseCommerce } from "./merchandise-commerce";
-import { TEST_CUSTOMER_ORIGIN } from "./clerk-customer";
+import { isTestSiteOrigin } from "./clerk-customer";
 import { ODOO_TEST_COPY, asMerchandiseGateway, createOdooClaims, createPinnedOdooCall, createShopStripe, createStripeOdooMerchandiseGateway } from "./merchandise-stripe-odoo";
 export const merchandiseHeaders={"cache-control":"private, no-store","referrer-policy":"no-referrer"};
 export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:string)=>{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}|Promise<{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}>,database:()=>D1DatabaseSession=()=>getD1().withSession("first-primary")){
@@ -38,7 +38,7 @@ export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:stri
  * shop, and only against the pinned Odoo test copy.
  */
 export function testSiteShopRuntime(source:Record<string,string|undefined>,origin:string,db:D1DatabaseSession){
- if(source.TNGO_ENVIRONMENT!=="test"||origin!==TEST_CUSTOMER_ORIGIN)return undefined;
+ if(source.TNGO_ENVIRONMENT!=="test"||!isTestSiteOrigin(origin))return undefined;
  const odooKey=source.ODOO_TEST_COPY_API_KEY?.trim(),stripeKey=source.STRIPE_TEST_SECRET_KEY?.trim()??"";
  const pricelistId=Number(source.TNGO_SHOP_ODOO_PRICELIST_ID),carrierId=Number(source.TNGO_SHOP_ODOO_CARRIER_ID),journalId=Number(source.TNGO_SHOP_ODOO_JOURNAL_ID);
  if(!odooKey||!/^(?:sk|rk)_test_/.test(stripeKey)||![pricelistId,carrierId,journalId].every(value=>Number.isSafeInteger(value)&&value>0))return undefined;

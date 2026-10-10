@@ -56,7 +56,7 @@ type StripeCheckoutSessionEnvelope = {
 /** Customer-facing site origin for provider return links. The isolated test
  * Worker returns customers to itself; every other environment uses tngo.tv. */
 export function accountSiteOrigin() {
-  return env.TNGO_ENVIRONMENT === "test" ? "https://tngo-tv-test.zenas-capetown.workers.dev" : "https://tngo.tv";
+  return env.TNGO_ENVIRONMENT === "test" ? "https://tngotv.com" : "https://tngo.tv";
 }
 
 function configuredStripeApiKey() {
