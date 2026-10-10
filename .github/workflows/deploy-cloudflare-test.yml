@@ -389,3 +389,22 @@ jobs:
           qa=$(curl -s -H "$h" "https://api.clerk.com/v1/users?limit=500&query=clerk_test" | jq '[.[] | .email_addresses[0].email_address | select(test("^tngo-.*\\+clerk_test@example\\.com$"))] | length')
           probe=$(curl -s -H "$h" -H "Content-Type: application/json" -X POST https://api.clerk.com/v1/users -d '{"email_address":["tngo-probe-'"$GITHUB_RUN_ID"'+clerk_test@example.com"],"skip_password_requirement":true}' | jq -c '{id, errors:[.errors[]? | {code, long_message}]}')
           echo "::notice title=Clerk test instance::total=$total qaUsers=$qa createProbe=$probe"
+
+  # Read-only: confirms the Mux API token secrets exist and authenticate (commit message contains "[mux-check]").
+  # Prints only lengths, never the values.
+  mux-check:
+    if: contains(github.event.head_commit.message, '[mux-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check Mux token (read-only)
+        env:
+          MUX_TOKEN_ID: ${{ secrets.MUX_TOKEN_ID }}
+          MUX_TOKEN_SECRET: ${{ secrets.MUX_TOKEN_SECRET }}
+        run: |
+          id=$(printf %s "$MUX_TOKEN_ID" | tr -d '[:space:]'); sec=$(printf %s "$MUX_TOKEN_SECRET" | tr -d '[:space:]')
+          shape="idLength=${#id} secretLength=${#sec}"
+          if [ -z "$id" ] || [ -z "$sec" ]; then echo "::notice title=Mux check::$shape result=MISSING_SECRET"; exit 0; fi
+          code=$(curl -s -o /tmp/mux.json -w '%{http_code}' -u "$id:$sec" "https://api.mux.com/video/v1/assets?limit=1")
+          detail=$(jq -c '{assets:(.data|length?), error:.error}' /tmp/mux.json 2>/dev/null)
+          echo "::notice title=Mux check::$shape http=$code $detail"
