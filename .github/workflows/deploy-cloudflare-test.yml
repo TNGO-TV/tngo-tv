@@ -580,10 +580,11 @@ jobs:
       - name: Upload captures to Figma
         run: |
           git fetch -q origin review-capture && mkdir cap && git archive origin/review-capture | tar -x -C cap
+          git fetch -q origin figma-assets && mkdir assets && git archive origin/figma-assets | tar -x -C assets
           ok=0; bad=""
           for row in $(jq -c '.[]' .github/figma-uploads.json); do
             url=$(echo "$row" | jq -r .url); f=$(echo "$row" | jq -r .file)
-            case "$f" in repo:*) src="${f#repo:}";; *) src="cap/$f";; esac
+            case "$f" in repo:*) src="${f#repo:}";; asset:*) src="assets/${f#asset:}";; *) src="cap/$f";; esac
             case "$src" in *.webp) convert "$src" -quality 88 "/tmp/up-$$.jpg" && src="/tmp/up-$$.jpg";; esac
             case "$src" in *.png) ct=image/png;; *.webp) ct=image/webp;; *.svg) ct=image/svg+xml;; *) ct=image/jpeg;; esac
             code=$(curl -s -o /dev/null -w '%{http_code}' -F "file=@$src;type=$ct" "$url")
