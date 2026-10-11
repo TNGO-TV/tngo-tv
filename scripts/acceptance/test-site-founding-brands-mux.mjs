@@ -138,7 +138,8 @@ void hidden;
 const approved = JSON.parse(await readFile(new URL("../../data/mux-approved-originals.json", import.meta.url), "utf8")).approved ?? [];
 note("approved-originals", { approved: approved.length, featured: featured.length });
 const candidates = await prod(`SELECT ma.id, ma.storage_key AS storageKey, ma.filename, ma.byte_size AS bytes,
-    CASE WHEN ma.video_provider = 'cloudflare_stream' THEN ma.provider_asset_id END AS streamUid, ocm.id AS mediaId
+    CASE WHEN ma.video_provider = 'cloudflare_stream' THEN ma.provider_asset_id END AS streamUid, ocm.id AS mediaId,
+    (SELECT p.preview_path FROM official_channel_media_playback p WHERE p.media_id = ocm.id AND p.source_kind = 'public_site_asset') AS publicPath
   FROM official_channel_media ocm JOIN media_assets ma ON ma.id = ocm.archive_asset_id
   WHERE ocm.channel_id IN (${channelIds}) AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
     AND ocm.release_status = 'public_preview' AND ocm.id IN (${inList(featured)}) GROUP BY ma.id`);
@@ -193,6 +194,12 @@ for (const film of films) {
     // Cloudflare Stream already holds (an MP4 download behind a short-lived signed token).
     try { url = await streamDownloadUrl(film.streamUid); statuses.push("stream:ok"); }
     catch (error) { statuses.push("stream:" + String(error.message).slice(0, 120)); }
+  }
+  if (!url && /^\/[a-z0-9/_-]+\.mp4$/.test(film.publicPath ?? "")) {
+    // Already public on tngo.tv as a site file (no Stream copy exists).
+    const candidate = `https://tngo.tv${film.publicPath}`;
+    const probe = await fetch(candidate, { headers: { range: "bytes=0-0" } }); await probe.arrayBuffer().catch(() => {});
+    statuses.push(`site:${probe.status}`); if (probe.ok) url = candidate;
   }
   if (!url) { unreadable.push({ asset: film.id, statuses }); continue; }
   const created = await mux("/video/v1/assets", { method: "POST", body: JSON.stringify({
