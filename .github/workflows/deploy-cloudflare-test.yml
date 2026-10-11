@@ -507,6 +507,29 @@ jobs:
           d=$(node -e 'const v=require("./audit.json").vulnerabilities||{};console.log(Object.values(v).map(x=>x.name+"@"+x.range+" "+x.severity+" direct:"+x.isDirect+" fix:"+(typeof x.fixAvailable==="object"?x.fixAvailable.name+"@"+x.fixAvailable.version+(x.fixAvailable.isSemVerMajor?"(major)":""):x.fixAvailable)+" via:"+x.via.map(y=>typeof y==="string"?y:y.title+" "+(y.url||"")).join("|").slice(0,200)).join(" ;; "))')
           echo "::notice title=Audit::$d"
 
+  # Dependency security update (commit message contains "[deps-fix]"): next 16.4.0 and
+  # non-breaking audit fixes. Pushes the updated package files to the deps-fix branch only.
+  deps-fix:
+    if: contains(github.event.head_commit.message, '[deps-fix]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Update and audit
+        run: |
+          npm install --no-audit --no-fund --save-exact next@16.4.0 > install.log 2>&1 || { echo "::error title=deps-fix::$(tail -c 800 install.log | tr '\n' ' ')"; exit 1; }
+          npm audit fix --omit=dev --no-fund > fix.log 2>&1 || true
+          npm audit --omit=dev --json > audit.json 2>/dev/null || true
+          a=$(node -e 'const v=require("./audit.json");console.log(JSON.stringify(v.metadata?.vulnerabilities), Object.values(v.vulnerabilities||{}).map(x=>x.name+" "+x.severity).join(", "))')
+          echo "::notice title=After update::$a; $(git diff --stat -- package.json package-lock.json | tail -n1)"
+          git config user.name "tngo-deps-bot" && git config user.email "actions@users.noreply.github.com"
+          git checkout -q -b deps-fix && git add package.json package-lock.json && git commit -qm "Security: next 16.4.0 and audit fixes" && git push -qf origin deps-fix
+
   # Task 1 read-only domain inventory (commit message contains "[domains]").
   domains:
     if: contains(github.event.head_commit.message, '[domains]')
