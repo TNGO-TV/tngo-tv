@@ -119,7 +119,8 @@ function presignGet(bucket, key, seconds = 6 * 3600, extra = {}) {
   return `https://${host}${path}?${canonicalQuery}&X-Amz-Signature=${createHmac("sha256", signingKey).update(toSign).digest("hex")}`;
 }
 
-const films = await testDb(`SELECT ma.id, ma.storage_key AS storageKey, ma.filename, ma.byte_size AS bytes, ma.video_provider AS provider
+const films = await testDb(`SELECT ma.id, ma.storage_key AS storageKey, ma.filename, ma.byte_size AS bytes, ma.video_provider AS provider,
+    (SELECT prod_uid.provider_asset_id FROM media_assets prod_uid WHERE prod_uid.id = ma.id AND prod_uid.video_provider = 'cloudflare_stream') AS streamUid
   FROM official_channel_media ocm JOIN media_assets ma ON ma.id = ocm.archive_asset_id
   WHERE ocm.channel_id IN (${channelIds}) AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
     AND ocm.release_status = 'public_preview' AND ma.archive_provider = 'r2_owned' AND ma.storage_key IS NOT NULL
@@ -131,11 +132,33 @@ for (let page = 1; page < 50; page++) {
   if (assets.length < 100) break;
 }
 let sent = 0; const unreadable = [];
+async function streamDownloadUrl(uid) {
+  if (!/^[a-f0-9]{32}$/.test(uid)) throw new Error("bad uid");
+  const base = `/accounts/${accountId}/stream/${uid}`;
+  let downloads = await cf(`${base}/downloads`).catch(() => ({}));
+  if (!downloads?.default) downloads = await cf(`${base}/downloads`, { method: "POST", body: "{}" });
+  for (let i = 0; i < 80 && downloads.default?.status !== "ready"; i++) { await sleep(15000); downloads = await cf(`${base}/downloads`); }
+  if (downloads.default?.status !== "ready") throw new Error("download not ready " + downloads.default?.status);
+  const token = (await cf(`${base}/token`, { method: "POST", body: JSON.stringify({ downloadable: true, exp: Math.floor(Date.now() / 1000) + 6 * 3600 }) })).token;
+  const url = new URL(downloads.default.url);
+  url.pathname = url.pathname.replace(uid, token);
+  const probe = await fetch(url, { headers: { range: "bytes=0-0" } });
+  await probe.arrayBuffer().catch(() => {});
+  if (!probe.ok) throw new Error("download link " + probe.status);
+  return url.toString();
+}
 // Diagnostic: what the original buckets hold under the ingest prefix (names only).
 for (const bucket of ORIGINAL_BUCKETS) {
-  const r = await fetch(presignGet(bucket, "", 600, { "list-type": "2", "max-keys": "5", prefix: "private-ingest/" }));
+  const r = await fetch(presignGet(bucket, "", 600, { "list-type": "2", "max-keys": "5" }));
   const xml = await r.text();
   note("bucket-sample", { bucket, status: r.status, keys: [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map(m => m[1]).slice(0, 5), count: (xml.match(/<KeyCount>(\d+)/) ?? [])[1] });
+}
+// Start any Stream MP4 renditions up front so they prepare in parallel.
+for (const film of films) {
+  if (existing.has(film.id) || !/^[a-f0-9]{32}$/.test(film.streamUid ?? "")) continue;
+  const base = `/accounts/${accountId}/stream/${film.streamUid}/downloads`;
+  try { const d = await cf(base); if (!d?.default) await cf(base, { method: "POST", body: "{}" }); }
+  catch (error) { try { await cf(base, { method: "POST", body: "{}" }); } catch (e) { note("stream-download-start-failed", { asset: film.id, reason: String(e.message).slice(0, 160) }); } }
 }
 for (const film of films) {
   if (existing.has(film.id)) continue;
@@ -146,6 +169,12 @@ for (const film of films) {
     await head.arrayBuffer().catch(() => {});
     statuses.push(`${bucket}:${head.status}`);
     if (head.ok) { url = candidate; break; }
+  }
+  if (!url && film.streamUid) {
+    // The retained original is not in this account's R2. Use the best rendition
+    // Cloudflare Stream already holds (an MP4 download behind a short-lived signed token).
+    try { url = await streamDownloadUrl(film.streamUid); statuses.push("stream:ok"); }
+    catch (error) { statuses.push("stream:" + String(error.message).slice(0, 120)); }
   }
   if (!url) { unreadable.push({ asset: film.id, statuses }); continue; }
   const created = await mux("/video/v1/assets", { method: "POST", body: JSON.stringify({

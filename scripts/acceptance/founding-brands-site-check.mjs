@@ -28,7 +28,7 @@ try {
     const response = await page.goto(`${SITE}/brands/${slug}`, { waitUntil: "networkidle", timeout: 60000 }).catch(e => { problem(`${slug}: page did not load (${e.message.slice(0, 80)})`); return null; });
     result.pageStatus = response?.status();
     if (response?.status() !== 200) { problem(`${slug}: page returned ${response?.status()}`); continue; }
-    result.heading = (await page.locator("h1").first().textContent().catch(() => ""))?.trim().slice(0, 80);
+    result.title = (await page.title()).slice(0, 80);
     await page.screenshot({ path: `brand-${slug}.png`, fullPage: false });
 
     const media = await page.evaluate(async slug => {
@@ -39,6 +39,7 @@ try {
     result.api = media.status;
     result.counts = media.body?.counts;
     const playable = items.filter(i => i.mediaKind === "video" && i.playbackStatus === "ready" && i.playbackEndpoint);
+    result.staticFilms = items.filter(i => i.mediaKind === "video" && i.playbackStatus === "ready" && !i.playbackEndpoint).length;
     result.playableFilms = playable.length;
     if (!playable.length) { problem(`${slug}: no playable films (${JSON.stringify(media.body?.counts)})`); continue; }
 
@@ -51,24 +52,24 @@ try {
     result.provider = manifestUrl.startsWith("https://stream.mux.com/") ? "mux" : manifestUrl.includes("cloudflarestream.com") ? "cloudflare_stream" : "unknown";
     result.descriptorStatus = descriptor.status;
     if (descriptor.status !== 200 || !manifestUrl) { problem(`${slug}: playback descriptor ${descriptor.status} ${JSON.stringify(descriptor.body).slice(0, 120)}`); continue; }
-    const manifest = await fetch(manifestUrl);
+    const manifest = await fetch(manifestUrl, { signal: AbortSignal.timeout(20000) });
     const text = await manifest.text();
     result.manifest = { status: manifest.status, hls: text.startsWith("#EXTM3U"), renditions: (text.match(/#EXT-X-STREAM-INF/g) ?? []).length };
     if (!result.manifest.hls) problem(`${slug}: manifest not HLS (${manifest.status})`);
 
     // Play it in the browser with hls.js-capable Chromium via a bare page on the same origin.
-    const played = await page.evaluate(async url => {
+    const played = await Promise.race([new Promise(resolve => setTimeout(() => resolve({ error: "timed out" }), 45000)), page.evaluate(async url => {
       const video = document.createElement("video"); video.muted = true; document.body.append(video);
       if (!window.Hls) {
         await new Promise((resolve, reject) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"; s.onload = resolve; s.onerror = reject; document.head.append(s); });
       }
       const hls = new window.Hls(); hls.loadSource(url); hls.attachMedia(video);
-      await video.play().catch(() => {});
+      video.play().catch(() => {});
       const start = Date.now();
       while (video.currentTime < 2 && Date.now() - start < 20000) await new Promise(r => setTimeout(r, 250));
       const out = { seconds: Math.round(video.currentTime * 10) / 10, width: video.videoWidth, height: video.videoHeight };
       hls.destroy(); video.remove(); return out;
-    }, manifestUrl).catch(e => ({ error: String(e.message).slice(0, 120) }));
+    }, manifestUrl).catch(e => ({ error: String(e.message).slice(0, 120) }))]);
     result.played = played;
     if (!(played.seconds >= 2)) problem(`${slug}: video did not play (${JSON.stringify(played)})`);
   }
