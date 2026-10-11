@@ -190,7 +190,7 @@ export function OfficialMediaLibrary({
         });
         if (!response.ok) throw new Error("playback unavailable");
         const descriptor = (await response.json()) as { kind?: string; manifestUrl?: string };
-        if (descriptor.kind !== "stream_hls" || !descriptor.manifestUrl?.startsWith("https://customer-")) {
+        if (descriptor.kind !== "stream_hls" || !(descriptor.manifestUrl?.startsWith("https://customer-") || descriptor.manifestUrl?.startsWith("https://stream.mux.com/"))) {
           throw new Error("invalid playback descriptor");
         }
         source = descriptor.manifestUrl;

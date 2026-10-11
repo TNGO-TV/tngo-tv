@@ -315,6 +315,33 @@ jobs:
           if [ "$status" -eq 0 ]; then echo "::notice title=Task 8 booking acceptance PASS::$ev"; else echo "::error title=Task 8 booking acceptance FAIL::$ev"; fi
           exit "$status"
 
+  # Founding brands on the test site with Mux video (commit message contains "[brands-mux]").
+  # Reads production records and originals only; writes the test database, the test Worker's
+  # Mux signing key secrets, and Mux assets.
+  brands-mux:
+    needs: deploy
+    if: contains(github.event.head_commit.message, '[brands-mux]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Copy founding brands to the test site and send their films to Mux
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MUX_TOKEN_ID: ${{ secrets.MUX_TOKEN_ID }}
+          MUX_TOKEN_SECRET: ${{ secrets.MUX_TOKEN_SECRET }}
+        run: |
+          set +e
+          node scripts/acceptance/test-site-founding-brands-mux.mjs 2>&1 | tee run.log
+          status=${PIPESTATUS[0]}
+          ev=$(grep '^BRANDS_MUX_EVIDENCE ' run.log | tail -n 1 | cut -c21- | sed 's/%/%25/g')
+          [ -n "$ev" ] || ev=$(tail -n 20 run.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+          if [ "$status" -eq 0 ]; then echo "::notice title=Founding brands on Mux PASS::$ev"; else echo "::error title=Founding brands on Mux FAIL::$ev"; fi
+          exit "$status"
+
   # Task 1 read-only domain inventory (commit message contains "[domains]").
   domains:
     if: contains(github.event.head_commit.message, '[domains]')

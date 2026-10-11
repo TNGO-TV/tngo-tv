@@ -14,7 +14,7 @@ const eligible = `EXISTS (
     ON metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id
       AND metadata.provider_asset_id=asset.provider_asset_id
   WHERE asset.id=media.archive_asset_id AND asset.organization_id=media.organization_id
-    AND asset.status='ready' AND asset.video_provider='cloudflare_stream'
+    AND asset.status='ready' AND asset.video_provider IN ('cloudflare_stream','mux')
     AND asset.stream_access_policy='signed_required'
     AND metadata.width>0 AND metadata.height>0 AND metadata.width*16=metadata.height*9
     AND metadata.duration_ms>0 AND metadata.duration_ms<=180000
@@ -32,12 +32,12 @@ const selectable = `EXISTS (
     AND media.public_approved_at IS NOT NULL AND media.automatic_publish=0 AND media.automatic_syndication=0
     AND (
       (playback.playback_status='public_preview_ready' AND playback.source_kind='public_site_asset' AND playback.preview_path LIKE '/%')
-      OR (playback.playback_status='stream_ready' AND playback.source_kind='cloudflare_stream' AND EXISTS (
+      OR (playback.playback_status='stream_ready' AND playback.source_kind IN ('cloudflare_stream','mux') AND EXISTS (
         SELECT 1 FROM media_assets asset JOIN media_uploads upload
           ON upload.asset_id=asset.id AND upload.organization_id=asset.organization_id
           AND upload.channel_id=media.channel_id AND upload.target_media_id=media.id
         WHERE asset.id=media.archive_asset_id AND asset.organization_id=media.organization_id
-          AND asset.status='ready' AND asset.video_provider='cloudflare_stream'
+          AND asset.status='ready' AND asset.video_provider IN ('cloudflare_stream','mux')
           AND asset.stream_access_policy='signed_required' AND asset.provider_asset_id IS NOT NULL
           AND upload.rights_confirmed=1 AND upload.public_release_confirmed=1
           AND upload.music_rights_status IN ('none','owned','licensed')
@@ -63,7 +63,7 @@ export function shortFormPublicationReadySql(mediaAlias: string) {
         AND length(trim(disclosure.disclosure_text, ${whitespace}))>0)
     AND EXISTS (SELECT 1 FROM official_channel_media_playback playback
       WHERE playback.media_id=${mediaAlias}.id AND playback.playback_status='stream_ready'
-        AND playback.source_kind='cloudflare_stream')`;
+        AND playback.source_kind IN ('cloudflare_stream','mux'))`;
 }
 const shortFormSelectable = `${selectable} AND EXISTS (SELECT 1 FROM official_channel_media media
   WHERE media.id=? AND media.channel_id=? AND media.organization_id='org_tngo'

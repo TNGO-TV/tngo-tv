@@ -3,7 +3,10 @@ import { shortFormEligibleSql } from "./short-form-video";
 import { getD1 } from "../../db";
 import { isExcludedMarketingVideo } from "../domain/original-video-selection";
 import { isAllowedFoundingBrandArtwork } from "../domain/founding-brand-media-review";
-import { streamPlaybackConfigured } from "./cloudflare-stream";
+import { streamPlaybackConfigured as cloudflareStreamConfigured } from "./cloudflare-stream";
+import { muxPlaybackConfigured } from "./mux-playback";
+
+const streamPlaybackConfigured = () => cloudflareStreamConfigured() || muxPlaybackConfigured();
 import { getVerifiedBrandChannel, getVerifiedFoundingBrandChannels } from "./founding-brand-channels";
 
 export type PublicWatchFilm = {
@@ -54,10 +57,10 @@ const publicFilmSelect = `
      )
     JOIN official_channel_media_playback playback
       ON playback.media_id = ocm.id AND playback.playback_status = 'stream_ready'
-     AND playback.source_kind = 'cloudflare_stream'
+     AND playback.source_kind IN ('cloudflare_stream', 'mux')
     JOIN media_assets ma
       ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
-     AND ma.status = 'ready' AND ma.video_provider = 'cloudflare_stream'
+     AND ma.status = 'ready' AND ma.video_provider = playback.source_kind
      AND ma.stream_access_policy = 'signed_required' AND ma.provider_asset_id IS NOT NULL
     JOIN media_uploads upload
       ON upload.organization_id = ocm.organization_id AND upload.channel_id = ocm.channel_id

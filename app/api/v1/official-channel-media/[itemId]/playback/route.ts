@@ -4,6 +4,7 @@ import {
   createStreamPlaybackToken,
   streamSignedHlsUrl,
 } from "../../../../../../lib/server/cloudflare-stream";
+import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
 import { apiError } from "../../../../../../lib/server/request";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 
@@ -13,7 +14,7 @@ export async function GET(_request: Request, context: RouteContext) {
   const { itemId } = await context.params;
   const media = await getD1()
     .prepare(`
-      SELECT ma.provider_asset_id AS providerAssetId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
+      SELECT ma.provider_asset_id AS providerAssetId, ma.video_provider AS videoProvider, ma.id AS assetId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
@@ -23,10 +24,10 @@ export async function GET(_request: Request, context: RouteContext) {
       JOIN official_channel_media_playback playback
        ON playback.media_id = ocm.id
        AND playback.playback_status = 'stream_ready'
-       AND playback.source_kind = 'cloudflare_stream'
+       AND playback.source_kind IN ('cloudflare_stream', 'mux')
       JOIN media_assets ma
        ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
-       AND ma.status = 'ready' AND ma.video_provider = 'cloudflare_stream'
+       AND ma.status = 'ready' AND ma.video_provider = playback.source_kind
        AND ma.stream_access_policy = 'signed_required'
        AND ma.provider_asset_id IS NOT NULL
       JOIN media_uploads upload
@@ -46,15 +47,22 @@ export async function GET(_request: Request, context: RouteContext) {
       LIMIT 1
     `)
     .bind(itemId)
-    .first<{ providerAssetId: string; channelSlug: string; id: string; sourcePath: string; sourceFilename: string; archiveFilename: string; archiveSha256: string }>();
+    .first<{ providerAssetId: string; videoProvider: string; assetId: string; channelSlug: string; id: string; sourcePath: string; sourceFilename: string; archiveFilename: string; archiveSha256: string }>();
   if (!media?.providerAssetId || isExcludedMarketingVideo(media) || !await getVerifiedBrandChannel(media.channelSlug)) {
     return apiError("OFFICIAL_MEDIA_NOT_PLAYABLE", "This official-channel film is still being prepared.", 404);
   }
 
   try {
-    const token = await createStreamPlaybackToken(media.providerAssetId);
+    let manifestUrl: string;
+    if (media.videoProvider === "mux") {
+      const mux = await issueMuxPlayback(getD1(), media.assetId);
+      if (!mux) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
+      manifestUrl = mux;
+    } else {
+      manifestUrl = streamSignedHlsUrl(await createStreamPlaybackToken(media.providerAssetId));
+    }
     return Response.json(
-      { kind: "stream_hls", manifestUrl: streamSignedHlsUrl(token) },
+      { kind: "stream_hls", manifestUrl },
       {
         headers: {
           "cache-control": "no-store",

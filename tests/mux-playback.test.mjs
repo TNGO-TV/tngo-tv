@@ -1,0 +1,50 @@
+// Mux signed playback: a short-lived RS256 token from the Worker-held signing key,
+// scoped to one playback id, and only for assets recorded as ready and signed.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { generateKeyPairSync, createVerify } from "node:crypto";
+import { load } from "./helpers/studios-fixture.mjs";
+
+const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const pkcs8 = privateKey.export({ type: "pkcs8", format: "der" }).toString("base64");
+const env = { MUX_SIGNING_KEY_ID: "SigningKey0123456789", MUX_SIGNING_PRIVATE_KEY: pkcs8 };
+const mux = await load("lib/server/mux-playback.ts", { env });
+const playbackId = "PlaybackAbc0123456789xyz";
+
+const decode = part => JSON.parse(Buffer.from(part, "base64url").toString());
+
+test("the token is RS256, scoped to the playback id, and expires in two hours", async () => {
+  const now = Date.UTC(2026, 9, 11, 12);
+  const token = await mux.signMuxPlaybackToken(playbackId, mux.muxSigningKey(), "v", now);
+  const [header, payload, signature] = token.split(".");
+  assert.deepEqual(decode(header), { alg: "RS256", typ: "JWT", kid: env.MUX_SIGNING_KEY_ID });
+  assert.deepEqual(decode(payload), { sub: playbackId, aud: "v", exp: now / 1000 + 7200, kid: env.MUX_SIGNING_KEY_ID });
+  const verify = createVerify("RSA-SHA256"); verify.update(`${header}.${payload}`);
+  assert.equal(verify.verify(publicKey, Buffer.from(signature, "base64url")), true, "Mux can verify it with the public key");
+});
+
+test("the manifest URL is a stream.mux.com HLS address carrying the token", async () => {
+  const url = mux.muxSignedHlsUrl(playbackId, "a.b.c");
+  assert.equal(url, `https://stream.mux.com/${playbackId}.m3u8?token=a.b.c`);
+  assert.equal(mux.isMuxManifestUrl(url), true);
+  assert.equal(mux.isMuxManifestUrl("https://evil.example/x.m3u8"), false);
+  assert.throws(() => mux.muxSignedHlsUrl("../x", "t"), /MUX_PLAYBACK_ID_INVALID/);
+});
+
+test("playback is issued only for a ready, signed Mux record", async () => {
+  const rows = { asset_ready: { playbackId }, asset_bad: { playbackId: "x" } };
+  const db = { prepare: sql => ({ bind: id => ({ first: async () => {
+    assert.match(sql, /status = 'ready' AND playback_policy = 'signed'/);
+    return rows[id] ?? null;
+  } }) }) };
+  const url = await mux.issueMuxPlayback(db, "asset_ready");
+  assert.ok(url.startsWith(`https://stream.mux.com/${playbackId}.m3u8?token=`));
+  assert.equal(await mux.issueMuxPlayback(db, "asset_missing"), null);
+  assert.equal(await mux.issueMuxPlayback(db, "asset_bad"), null, "a malformed id is never signed");
+});
+
+test("without a signing key nothing is configured or issued", async () => {
+  const bare = await load("lib/server/mux-playback.ts", { env: {} });
+  assert.equal(bare.muxPlaybackConfigured(), false);
+  assert.equal(await bare.issueMuxPlayback({ prepare() { throw new Error("not reached"); } }, "asset_ready"), null);
+});

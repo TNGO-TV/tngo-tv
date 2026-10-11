@@ -5,6 +5,7 @@ import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 import { streamPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
+import { muxPlaybackConfigured } from "../../../../../../lib/server/mux-playback";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -53,9 +54,12 @@ export async function GET(_request: Request, context: RouteContext) {
              playback.playback_status AS playbackStatus,
              playback.preview_path AS previewPlaybackPath,
              playback.source_kind AS playbackSourceKind,
-             ma.filename AS archiveFilename,
+             ma.filename AS archiveFilename, ma.video_provider AS videoProvider,
              CASE WHEN ma.status = 'ready'
-                        AND ma.video_provider = 'cloudflare_stream'
+                        AND ma.video_provider = playback.source_kind
+                        AND (ma.video_provider = 'cloudflare_stream' OR EXISTS (
+                          SELECT 1 FROM media_asset_mux_playback mux
+                          WHERE mux.asset_id = ma.id AND mux.status = 'ready' AND mux.playback_policy = 'signed'))
                         AND ma.stream_access_policy = 'signed_required'
                         AND ma.provider_asset_id IS NOT NULL
                         AND ocm.public_approved_at IS NOT NULL
@@ -99,7 +103,7 @@ export async function GET(_request: Request, context: RouteContext) {
     .bind(slug)
     .all<Record<string, unknown>>();
 
-  const streamPlaybackAvailable = streamPlaybackConfigured();
+  const providerConfigured = { cloudflare_stream: streamPlaybackConfigured(), mux: muxPlaybackConfigured() } as Record<string, boolean>;
   const approvedProfileHero = configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
     ? configured.hero.image : null;
   const items = result.results.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
@@ -112,9 +116,9 @@ export async function GET(_request: Request, context: RouteContext) {
     const streamReady =
       item.mediaKind === "video" &&
       item.playbackStatus === "stream_ready" &&
-      item.playbackSourceKind === "cloudflare_stream" &&
+      (item.playbackSourceKind === "cloudflare_stream" || item.playbackSourceKind === "mux") &&
       Number(item.streamAssetReady) === 1 &&
-      streamPlaybackAvailable;
+      providerConfigured[String(item.playbackSourceKind)] === true;
     const playbackReady = staticReady || streamReady;
     const mediaKind = item.mediaKind === "video" ? "video" : "image";
     const editorialArtwork = typeof item.editorialArtworkPath === "string" &&

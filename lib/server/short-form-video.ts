@@ -1,7 +1,7 @@
 /** Internal SQL aliases only. Never pass request input to this builder. */
 export function shortFormEligibleSql(assetAlias: string) {
   if (!/^[a-z_]+$/.test(assetAlias)) throw new Error("Invalid internal asset alias");
-  return `(${assetAlias}.status='ready' AND ${assetAlias}.video_provider='cloudflare_stream'
+  return `(${assetAlias}.status='ready' AND ${assetAlias}.video_provider IN ('cloudflare_stream','mux')
     AND ${assetAlias}.stream_access_policy='signed_required' AND EXISTS (
       SELECT 1 FROM media_asset_video_metadata verified_video
       WHERE verified_video.asset_id=${assetAlias}.id
