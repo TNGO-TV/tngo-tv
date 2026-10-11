@@ -474,6 +474,23 @@ jobs:
             review/report.json
           retention-days: 14
 
+  # READ-ONLY production inventory before a release (commit message contains "[prod-inventory]").
+  prod-inventory:
+    if: contains(github.event.head_commit.message, '[prod-inventory]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Inventory the production Worker and database (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node scripts/acceptance/production-inventory.mjs | tee run.log
+          echo "::notice title=Production inventory::$(grep '^PROD_INVENTORY ' run.log | cut -c16- | sed 's/%/%25/g')"
+
   # Task 1 read-only domain inventory (commit message contains "[domains]").
   domains:
     if: contains(github.event.head_commit.message, '[domains]')
