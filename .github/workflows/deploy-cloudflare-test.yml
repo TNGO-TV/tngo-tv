@@ -584,6 +584,7 @@ jobs:
           for row in $(jq -c '.[]' .github/figma-uploads.json); do
             url=$(echo "$row" | jq -r .url); f=$(echo "$row" | jq -r .file)
             case "$f" in repo:*) src="${f#repo:}";; *) src="cap/$f";; esac
+            case "$src" in *.webp) convert "$src" -quality 88 "/tmp/up-$$.jpg" && src="/tmp/up-$$.jpg";; esac
             case "$src" in *.png) ct=image/png;; *.webp) ct=image/webp;; *.svg) ct=image/svg+xml;; *) ct=image/jpeg;; esac
             code=$(curl -s -o /dev/null -w '%{http_code}' -F "file=@$src;type=$ct" "$url")
             [ "$code" = 200 ] && ok=$((ok+1)) || bad="$bad $f:$code"
