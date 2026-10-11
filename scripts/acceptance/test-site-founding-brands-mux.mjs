@@ -13,7 +13,7 @@
 import { createHash, createHmac, createPrivateKey } from "node:crypto";
 
 const PROD_D1 = "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5", TEST_D1 = "a0993dfe-58e8-4121-b29c-7c368e64c58c";
-const ORIGINALS_BUCKET = "tngo-tv", TEST_WORKER = "tngo-tv-test";
+const ORIGINAL_BUCKETS = ["tngo-tv", "tngo-media"], TEST_WORKER = "tngo-tv-test";
 const BRANDS = ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-stocks"];
 const cfToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
 const muxAuth = "Basic " + Buffer.from(`${process.env.MUX_TOKEN_ID?.trim()}:${process.env.MUX_TOKEN_SECRET?.trim()}`).toString("base64");
@@ -104,12 +104,12 @@ let tokenId;
 for (const path of ["/user/tokens/verify", `/accounts/${accountId}/tokens/verify`]) { try { tokenId = (await cf(path)).id; break; } catch {} }
 if (!tokenId) throw new Error("Could not identify the Cloudflare token for R2 read links");
 const r2Secret = createHash("sha256").update(cfToken).digest("hex");
-function presignGet(key, seconds = 6 * 3600) {
+function presignGet(bucket, key, seconds = 6 * 3600, extra = {}) {
   const host = `${accountId}.r2.cloudflarestorage.com`, now = new Date();
   const date = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""), day = date.slice(0, 8);
   const scope = `${day}/auto/s3/aws4_request`;
-  const path = `/${ORIGINALS_BUCKET}/` + key.split("/").map(encodeURIComponent).join("/");
-  const query = new URLSearchParams({ "X-Amz-Algorithm": "AWS4-HMAC-SHA256", "X-Amz-Credential": `${tokenId}/${scope}`, "X-Amz-Date": date, "X-Amz-Expires": String(seconds), "X-Amz-SignedHeaders": "host" });
+  const path = `/${bucket}/` + (key ? key.split("/").map(encodeURIComponent).join("/") : "");
+  const query = new URLSearchParams({ "X-Amz-Algorithm": "AWS4-HMAC-SHA256", "X-Amz-Credential": `${tokenId}/${scope}`, "X-Amz-Date": date, "X-Amz-Expires": String(seconds), "X-Amz-SignedHeaders": "host", ...extra });
   query.sort();
   const canonicalQuery = query.toString().replace(/\+/g, "%20");
   const canonical = ["GET", path, canonicalQuery, `host:${host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n");
@@ -130,19 +130,30 @@ for (let page = 1; page < 50; page++) {
   for (const asset of assets) if (asset.passthrough) existing.set(asset.passthrough, asset);
   if (assets.length < 100) break;
 }
-let sent = 0;
+let sent = 0; const unreadable = [];
+// Diagnostic: what the original buckets hold under the ingest prefix (names only).
+for (const bucket of ORIGINAL_BUCKETS) {
+  const r = await fetch(presignGet(bucket, "", 600, { "list-type": "2", "max-keys": "5", prefix: "private-ingest/" }));
+  const xml = await r.text();
+  note("bucket-sample", { bucket, status: r.status, keys: [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map(m => m[1]).slice(0, 5), count: (xml.match(/<KeyCount>(\d+)/) ?? [])[1] });
+}
 for (const film of films) {
   if (existing.has(film.id)) continue;
-  const url = presignGet(film.storageKey);
-  const head = await fetch(url, { headers: { range: "bytes=0-0" } });
-  if (!head.ok) { note("original-unreadable", { asset: film.id, status: head.status }); continue; }
-  await head.arrayBuffer().catch(() => {});
+  let url = null; const statuses = [];
+  for (const bucket of ORIGINAL_BUCKETS) {
+    const candidate = presignGet(bucket, film.storageKey);
+    const head = await fetch(candidate, { headers: { range: "bytes=0-0" } });
+    await head.arrayBuffer().catch(() => {});
+    statuses.push(`${bucket}:${head.status}`);
+    if (head.ok) { url = candidate; break; }
+  }
+  if (!url) { unreadable.push({ asset: film.id, statuses }); continue; }
   const created = await mux("/video/v1/assets", { method: "POST", body: JSON.stringify({
     inputs: [{ url }], playback_policies: ["signed"], video_quality: "basic", passthrough: film.id,
     meta: { external_id: film.id, title: String(film.filename).slice(0, 100) } }) });
   existing.set(film.id, created); sent++;
 }
-note("sent-to-mux", { films: films.length, newlySent: sent, alreadyAtMux: films.length - sent });
+note("sent-to-mux", { films: films.length, newlySent: sent, unreadable: unreadable.length, firstUnreadable: unreadable[0] });
 
 // ---- 4. Wait for encoding, then record playback in the TEST database ----
 const deadline = Date.now() + 40 * 60 * 1000;
