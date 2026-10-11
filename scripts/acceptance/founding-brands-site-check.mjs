@@ -11,7 +11,7 @@ const BRANDS = ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-sto
 const evidence = { site: SITE, brands: {}, problems: [] };
 const problem = text => { evidence.problems.push(text); console.log("[check] PROBLEM", text); };
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" }); // real Chrome plays H.264 films
 const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
 const consoleErrors = [];
 page.on("pageerror", e => consoleErrors.push(String(e.message).slice(0, 160)));

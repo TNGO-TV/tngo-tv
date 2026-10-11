@@ -119,10 +119,23 @@ function presignGet(bucket, key, seconds = 6 * 3600, extra = {}) {
   return `https://${host}${path}?${canonicalQuery}&X-Amz-Signature=${createHmac("sha256", signingKey).update(toSign).digest("hex")}`;
 }
 
+// Owner decision: each brand shows its three featured films (the template layout).
+// The brand's other films stay as private drafts on the test site so the team can
+// practise uploading and publishing them.
+const { readFile } = await import("node:fs/promises");
+const config = await readFile(new URL("../../lib/domain/manufacturer-channels.ts", import.meta.url), "utf8");
+const featured = [...config.matchAll(/featuredVideoIds:\s*\[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/"(official_media_[a-f0-9]+)"/g)].map(x => x[1]));
+if (featured.length < 4) throw new Error("Featured films not found in the channel configuration");
+const hidden = await testDb(`UPDATE official_channel_media SET inclusion_status='source_alias_private', release_status='draft_only'
+  WHERE channel_id IN (${channelIds}) AND media_kind='video' AND inclusion_status='included_public' AND id NOT IN (${inList(featured)})`);
+note("featured-only", { featured: featured.length, otherFilmsMadePrivateDrafts: (await testDb(`SELECT count(*) AS n FROM official_channel_media
+  WHERE channel_id IN (${channelIds}) AND media_kind='video' AND release_status='draft_only' AND id NOT IN (${inList(featured)})`))[0].n });
+void hidden;
 const films = await testDb(`SELECT ma.id, ma.storage_key AS storageKey, ma.filename, ma.byte_size AS bytes, ma.video_provider AS provider,
     (SELECT prod_uid.provider_asset_id FROM media_assets prod_uid WHERE prod_uid.id = ma.id AND prod_uid.video_provider = 'cloudflare_stream') AS streamUid
   FROM official_channel_media ocm JOIN media_assets ma ON ma.id = ocm.archive_asset_id
   WHERE ocm.channel_id IN (${channelIds}) AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
+    AND ocm.id IN (${inList(featured)})
     AND ocm.release_status = 'public_preview' AND ma.archive_provider = 'r2_owned' AND ma.storage_key IS NOT NULL
     AND ma.status IN ('ready', 'archive_validated') GROUP BY ma.id`);
 const existing = new Map();
