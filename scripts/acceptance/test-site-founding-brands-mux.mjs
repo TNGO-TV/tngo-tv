@@ -133,12 +133,16 @@ const hidden = await testDb(`UPDATE official_channel_media SET inclusion_status=
 note("featured-only", { featured: featured.length, otherFilmsMadePrivateDrafts: (await testDb(`SELECT count(*) AS n FROM official_channel_media
   WHERE channel_id IN (${channelIds}) AND media_kind='video' AND release_status='draft_only' AND id NOT IN (${inList(featured)})`))[0].n });
 void hidden;
-// Featured films read from PRODUCTION (read-only): the films that will play on tngo.tv.
-const films = await prod(`SELECT ma.id, ma.storage_key AS storageKey, ma.filename, ma.byte_size AS bytes,
+// Only films cleared in data/mux-approved-originals.json (brand originals, no Custom Nation or
+// Tactical Nation edits) are sent. Featured films read from PRODUCTION (read-only).
+const approved = JSON.parse(await readFile(new URL("../../data/mux-approved-originals.json", import.meta.url), "utf8")).approved ?? [];
+note("approved-originals", { approved: approved.length, featured: featured.length });
+const candidates = await prod(`SELECT ma.id, ma.storage_key AS storageKey, ma.filename, ma.byte_size AS bytes,
     CASE WHEN ma.video_provider = 'cloudflare_stream' THEN ma.provider_asset_id END AS streamUid, ocm.id AS mediaId
   FROM official_channel_media ocm JOIN media_assets ma ON ma.id = ocm.archive_asset_id
   WHERE ocm.channel_id IN (${channelIds}) AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
     AND ocm.release_status = 'public_preview' AND ocm.id IN (${inList(featured)}) GROUP BY ma.id`);
+const films = candidates.filter(film => approved.includes(film.mediaId));
 const existing = new Map();
 for (let page = 1; page < 50; page++) {
   const assets = await mux(`/video/v1/assets?limit=100&page=${page}`);
@@ -216,6 +220,6 @@ for (const film of films) {
 const tally = Object.values(results).reduce((acc, s) => ({ ...acc, [s]: (acc[s] ?? 0) + 1 }), {});
 note("mux-status", tally);
 note("mux-ready-films", { films: mapping });
-evidence.result = mapping.length === films.length && films.length > 0 ? "PASS" : "INCOMPLETE";
+evidence.result = mapping.length === films.length ? (films.length ? "PASS" : "NOTHING_APPROVED_YET") : "INCOMPLETE";
 console.log("BRANDS_MUX_EVIDENCE " + JSON.stringify(evidence));
-if (evidence.result !== "PASS") process.exitCode = 1;
+if (evidence.result === "INCOMPLETE") process.exitCode = 1;
