@@ -548,6 +548,27 @@ jobs:
           node scripts/acceptance/production-featured-only.mjs | tee run.log
           echo "::notice title=Featured only on tngo.tv::$(grep '^FEATURED_ONLY ' run.log | cut -c15-)"
 
+  # Read-only screenshots of live tngo.tv pages for the Figma designs (commit message contains "[capture-pages]").
+  capture-pages:
+    if: contains(github.event.head_commit.message, '[capture-pages]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Capture
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e/capture" && cp scripts/acceptance/capture-pages.mjs "$RUNNER_TEMP/e2e/" && cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1 >/dev/null && npx playwright install --with-deps chrome >/dev/null
+          node capture-pages.mjs | tee run.log
+          echo "::notice title=Capture::$(grep '^CAPTURE ' run.log | cut -c9-)"
+          cd capture && git init -q && git checkout -q -b review-capture && git config user.name "tngo-review-bot" && git config user.email "actions@users.noreply.github.com"
+          git add . && git commit -qm "Live page captures" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" review-capture
+
   # Task 1 read-only domain inventory (commit message contains "[domains]").
   domains:
     if: contains(github.event.head_commit.message, '[domains]')
