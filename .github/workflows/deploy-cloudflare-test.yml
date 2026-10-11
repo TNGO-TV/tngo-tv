@@ -437,12 +437,15 @@ jobs:
           ls review/*.wav >/dev/null 2>&1 || exit 0
           python3 -m pip install --user -q faster-whisper > pip.log 2>&1 || { echo "::error title=Speech install::$(tail -c 600 pip.log | tr '\n' ' ')"; exit 1; }
           python3 - <<'PY' > speech.log 2>&1 || { echo "::error title=Speech review::$(tail -c 900 speech.log | tr '\n' ' ')"; exit 1; }
-          import glob, json, os, re
+          import glob, json, os, re, wave
+          import numpy as np
           from faster_whisper import WhisperModel
           model = WhisperModel("small.en", compute_type="int8")
           out = {}
           for wav in sorted(glob.glob("review/*.wav")):
-              segments, _ = model.transcribe(wav, vad_filter=True)
+              with wave.open(wav) as w:
+                  audio = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+              segments, _ = model.transcribe(audio, vad_filter=True)
               text = " ".join(s.text.strip() for s in segments)
               media = os.path.basename(wav)[:-4]
               hits = re.findall(r"[^.]{0,60}(?:nation|custom|tactical)[^.]{0,60}", text, re.I)
