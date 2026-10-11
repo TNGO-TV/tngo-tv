@@ -5,7 +5,6 @@ import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 import { streamPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
-import { muxPlaybackConfigured } from "../../../../../../lib/server/mux-playback";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -103,7 +102,8 @@ export async function GET(_request: Request, context: RouteContext) {
     .bind(slug)
     .all<Record<string, unknown>>();
 
-  const providerConfigured = { cloudflare_stream: streamPlaybackConfigured(), mux: muxPlaybackConfigured() } as Record<string, boolean>;
+  // Signed playback is available when Cloudflare Stream or Mux signing is configured.
+  const streamPlaybackAvailable = streamPlaybackConfigured();
   const approvedProfileHero = configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
     ? configured.hero.image : null;
   const items = result.results.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
@@ -118,7 +118,7 @@ export async function GET(_request: Request, context: RouteContext) {
       item.playbackStatus === "stream_ready" &&
       (item.playbackSourceKind === "cloudflare_stream" || item.playbackSourceKind === "mux") &&
       Number(item.streamAssetReady) === 1 &&
-      providerConfigured[String(item.playbackSourceKind)] === true;
+      streamPlaybackAvailable;
     const playbackReady = staticReady || streamReady;
     const mediaKind = item.mediaKind === "video" ? "video" : "image";
     const editorialArtwork = typeof item.editorialArtworkPath === "string" &&

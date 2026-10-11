@@ -56,9 +56,12 @@ export function assertStreamProviderConfigured() {
   }
 }
 
+/** Signed playback is configured: Cloudflare Stream, or Mux signing (see mux-playback.ts). */
 export function streamPlaybackConfigured() {
   const customerCode = env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "";
-  return /^[a-z0-9]{6,64}$/.test(customerCode);
+  const muxSigningKeyId = env.MUX_SIGNING_KEY_ID?.trim() ?? "";
+  return /^[a-z0-9]{6,64}$/.test(customerCode)
+    || (/^[A-Za-z0-9]{10,80}$/.test(muxSigningKeyId) && (env.MUX_SIGNING_PRIVATE_KEY?.trim().length ?? 0) > 100);
 }
 
 function streamRequestFailureCode(operation: StreamOperation, providerCode: unknown) {

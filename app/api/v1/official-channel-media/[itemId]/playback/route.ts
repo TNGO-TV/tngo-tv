@@ -59,7 +59,8 @@ export async function GET(_request: Request, context: RouteContext) {
       if (!mux) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
       manifestUrl = mux;
     } else {
-      manifestUrl = streamSignedHlsUrl(await createStreamPlaybackToken(media.providerAssetId));
+      const token = await createStreamPlaybackToken(media.providerAssetId);
+      manifestUrl = streamSignedHlsUrl(token);
     }
     return Response.json(
       { kind: "stream_hls", manifestUrl },

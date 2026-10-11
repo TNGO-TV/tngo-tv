@@ -3,10 +3,7 @@ import { shortFormEligibleSql } from "./short-form-video";
 import { getD1 } from "../../db";
 import { isExcludedMarketingVideo } from "../domain/original-video-selection";
 import { isAllowedFoundingBrandArtwork } from "../domain/founding-brand-media-review";
-import { streamPlaybackConfigured as cloudflareStreamConfigured } from "./cloudflare-stream";
-import { muxPlaybackConfigured } from "./mux-playback";
-
-const streamPlaybackConfigured = () => cloudflareStreamConfigured() || muxPlaybackConfigured();
+import { streamPlaybackConfigured } from "./cloudflare-stream";
 import { getVerifiedBrandChannel, getVerifiedFoundingBrandChannels } from "./founding-brand-channels";
 
 export type PublicWatchFilm = {
