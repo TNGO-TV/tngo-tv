@@ -36,6 +36,9 @@ jobs:
     if: contains(github.event.head_commit.message, '[release-tngo]')
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    permissions:
+      contents: write
+      checks: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -150,6 +153,12 @@ jobs:
           echo "::notice title=After release - pages::$pages"
           echo "::notice title=After release - brands::$brands"
           echo "::notice title=After release - demos::$demo"
+          if ls player-*.png >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/shots" && cp player-*.png "$RUNNER_TEMP/shots/" && cd "$RUNNER_TEMP/shots"
+            git init -q && git checkout -q -b review-site && git config user.name "tngo-review-bot" && git config user.email "actions@users.noreply.github.com"
+            git add . && git commit -qm "Player screenshots ($GITHUB_SHA)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" review-site
+            cd "$RUNNER_TEMP/e2e"
+          fi
           if [ -n "$fail" ]; then
             cd "$GITHUB_WORKSPACE"
             npx wrangler versions deploy "$PREVIOUS_VERSION@100%" --name tngo-tv --message "Automatic rollback:$fail" --yes 2>&1 | tail -n 5

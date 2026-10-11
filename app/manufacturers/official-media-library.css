@@ -1071,3 +1071,21 @@
 .officialFilmVersions button:disabled { opacity: .6; cursor: default; }
 .officialArchiveHeading{padding:24px 0 20px;border-top:1px solid var(--border);margin-top:16px}.officialArchiveHeading h2{font-size:28px;margin:0 0 8px}.officialArchiveHeading p{color:var(--muted);font-size:13px;margin:0}.officialMediaBody .officialVideoCategory{display:inline-block;color:var(--accent);font-size:10px;margin:8px 0;letter-spacing:.3px}.officialLibrary .discoveryFilter>label{min-width:0}.officialLibrary .discoveryFilter>label:has(select){flex:1 1 180px}
 .officialLibraryArchiveLink{display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid var(--border);background:var(--panel);padding:28px;margin-top:24px}.officialLibraryArchiveLink h2{margin:0 0 10px}.officialLibraryArchiveLink p{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.officialLibraryArchiveLink a{display:inline-flex;align-items:center;gap:20px;padding:14px 18px;background:var(--accent);color:var(--deep);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}@media(max-width:700px){.officialLibraryArchiveLink{align-items:flex-start;flex-direction:column;padding:22px}}
+
+/* The whole player (picture, controls, title) fits the screen: the picture never
+   pushes the controls off-screen, landscape films keep 16:9, and portrait reels get
+   a tall stage centred in the player instead of a small letterbox. */
+.officialPlayerStage {
+  max-height: calc(100dvh - 260px);
+  margin-inline: auto;
+}
+.officialPlayerStage.portrait {
+  aspect-ratio: 9 / 16;
+  height: calc(100dvh - 260px);
+  max-width: 100%;
+  width: auto;
+}
+@media (max-width: 700px) {
+  .officialPlayerStage { max-height: calc(100dvh - 210px); }
+  .officialPlayerStage.portrait { height: calc(100dvh - 210px); }
+}

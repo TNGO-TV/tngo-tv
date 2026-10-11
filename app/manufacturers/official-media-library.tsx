@@ -71,6 +71,8 @@ export function OfficialMediaLibrary({
   const [playerPlaying, setPlayerPlaying] = useState(false);
   const [playerCurrentTime, setPlayerCurrentTime] = useState(0);
   const [playerDuration, setPlayerDuration] = useState(0);
+  // Portrait films (phone-shot reels) get a tall stage so nothing is shrunk or cut off.
+  const [playerPortrait, setPlayerPortrait] = useState(false);
   const [playerMuted, setPlayerMuted] = useState(false);
   const [playerPhase, setPlayerPhase] = useState<PlayerPhase>("loading");
   const [playerCanPlay, setPlayerCanPlay] = useState(false);
@@ -234,6 +236,7 @@ export function OfficialMediaLibrary({
     setPlayerPlaying(false);
     setPlayerCurrentTime(0);
     setPlayerDuration(0);
+    setPlayerPortrait(item.orientation === "portrait");
     setPlayerMuted(false);
     setPlayerCanPlay(false);
     setPlayerPhase("loading");
@@ -446,7 +449,7 @@ export function OfficialMediaLibrary({
             </header>
             <div
               ref={playerStageRef}
-              className={`officialPlayerStage ${playerPhase}`}
+              className={`officialPlayerStage ${playerPhase}${playerPortrait ? " portrait" : ""}`}
               aria-busy={playerPhase === "loading" || playerPhase === "buffering"}
             >
               {playerPhase !== "error" ? (
@@ -458,7 +461,7 @@ export function OfficialMediaLibrary({
                     onLoadStart={() => {
                       if (!playerStoppingRef.current && !playerCanPlay) setPlayerPhase("loading");
                     }}
-                    onLoadedMetadata={(event) => setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
+                    onLoadedMetadata={(event) => { setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0); setPlayerPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth); }}
                     onCanPlay={(event) => {
                       if (playerStoppingRef.current) return;
                       setPlayerCanPlay(true);

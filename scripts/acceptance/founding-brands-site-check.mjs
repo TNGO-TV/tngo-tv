@@ -71,7 +71,24 @@ try {
       hls.destroy(); video.remove(); return out;
     }, manifestUrl).catch(e => ({ error: String(e.message).slice(0, 120) }))]);
     result.played = played;
-    if (!(played.seconds >= 2)) problem(`${slug}: video did not play (${JSON.stringify(played)})`);
+
+    // The real thing: press the site's own Play button and watch the TNGO player.
+    await page.goto(`${SITE}/watch?channel=${slug}`, { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
+    const play = page.locator('button[aria-label$="in the TNGO player"]').first();
+    if (await play.count()) {
+      await play.click();
+      const sitePlayer = await page.waitForFunction(() => { const v = document.querySelector(".officialPlayerStage video"); return v && v.currentTime > 2 ? true : null; }, null, { timeout: 25000 }).then(() => "playing").catch(() => "not playing");
+      const box = await page.evaluate(() => {
+        const stage = document.querySelector(".officialPlayerStage"), dialog = document.querySelector(".officialPlayer"), v = stage?.querySelector("video");
+        const r = stage?.getBoundingClientRect(), d = dialog?.getBoundingClientRect();
+        return { video: v ? `${v.videoWidth}x${v.videoHeight}` : null, stage: r ? `${Math.round(r.width)}x${Math.round(r.height)}` : null,
+          playerFitsScreen: d ? d.top >= 0 && d.bottom <= innerHeight + 1 && dialog.scrollHeight <= dialog.clientHeight + 1 : null, seconds: v ? Math.round(v.currentTime) : 0 };
+      });
+      result.sitePlayer = { state: sitePlayer, ...box };
+      await page.screenshot({ path: `player-${SITE.includes("tngotv") ? "test" : "live"}-${slug}.png` });
+      if (sitePlayer !== "playing") problem(`${slug}: the site's player did not play (${JSON.stringify(box)})`);
+      else if (box.playerFitsScreen === false) problem(`${slug}: the player does not fit the screen (${JSON.stringify(box)})`);
+    } else problem(`${slug}: no Play button on the watch page`);
   }
 } finally {
   evidence.pageErrors = consoleErrors.slice(0, 5);
