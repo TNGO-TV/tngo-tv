@@ -315,9 +315,9 @@ jobs:
           if [ "$status" -eq 0 ]; then echo "::notice title=Task 8 booking acceptance PASS::$ev"; else echo "::error title=Task 8 booking acceptance FAIL::$ev"; fi
           exit "$status"
 
-  # Founding brands on the test site with Mux video (commit message contains "[brands-mux]").
-  # Reads production records and originals only; writes the test database, the test Worker's
-  # Mux signing key secrets, and Mux assets.
+  # Founding brands (commit message contains "[brands-mux]"). Copies the brand records to the
+  # test database (production read only), keeps Mux off the test Worker, and sends the featured
+  # films to Mux for the main site. No database is written with Mux data here.
   brands-mux:
     needs: deploy
     if: contains(github.event.head_commit.message, '[brands-mux]')
@@ -328,7 +328,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Copy founding brands to the test site and send their films to Mux
+      - name: Copy founding brands to the test site; send featured films to Mux for tngo.tv
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           MUX_TOKEN_ID: ${{ secrets.MUX_TOKEN_ID }}

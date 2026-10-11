@@ -1,16 +1,17 @@
-// Founding brands on the ISOLATED test site, with video through Mux.
-//  1. Copies the four founding brand channels and their approved public media records
-//     from the production database into the test database. Production is only READ
-//     (every production statement must be a SELECT); rows already in test are kept.
-//  2. Sends each brand film's retained original (production R2, read through a
-//     short-lived signed GET link) to Mux with a SIGNED playback policy. A film that
+// Founding brands and Mux.
+//  1. Copies the four founding brand channels and their public media records from the
+//     production database into the TEST database (production is only READ; rows already
+//     in test are kept). On the test site only the three featured films per brand stay
+//     public; the others become private drafts for the team to practise publishing.
+//  2. Mux is linked to the main site (tngo.tv) only: removes any Mux key from the test
+//     Worker and revokes the signing key that was made for it.
+//  3. Sends each featured film (read from production) to Mux with SIGNED playback, from
+//     its retained R2 original or, if absent, Cloudflare Stream's MP4 rendition. A film
 //     Mux already holds (matched by its TNGO asset id) is never sent twice.
-//  3. When Mux has encoded it, records the Mux playback id in the TEST database and
-//     marks the film's playback as Mux.
-//  4. Makes sure the test Worker holds a Mux signing key (created once, stored only as
-//     Worker secrets; the private key is never printed).
+//  4. Waits for encoding and reports the Mux ids. No database is written with Mux data:
+//     tngo.tv records them in its own release.
 // Env: CLOUDFLARE_API_TOKEN, MUX_TOKEN_ID, MUX_TOKEN_SECRET
-import { createHash, createHmac, createPrivateKey } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 
 const PROD_D1 = "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5", TEST_D1 = "a0993dfe-58e8-4121-b29c-7c368e64c58c";
 const ORIGINAL_BUCKETS = ["tngo-tv", "tngo-media"], TEST_WORKER = "tngo-tv-test";
@@ -81,22 +82,23 @@ for (const [table, sql] of plan) {
   note("copied", { table, rows: rows.length, failed: failed.length, firstFailure: failed[0] });
 }
 
-// ---- 2. Mux signing key on the test Worker (created once) ----
+// ---- 2. Mux belongs to the main site only: the test Worker holds no Mux key ----
 async function mux(path, init = {}) {
   const r = await fetch(`https://api.mux.com${path}`, { ...init, headers: { authorization: muxAuth, "content-type": "application/json", ...init.headers } });
+  if (r.status === 204) return null;
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Mux ${init.method ?? "GET"} ${path.split("?")[0]} ${r.status} ${JSON.stringify(body.error ?? body).slice(0, 300)}`);
   return body.data;
 }
 const secretNames = (await cf(`/accounts/${accountId}/workers/scripts/${TEST_WORKER}/secrets`)).map(s => s.name);
-if (!secretNames.includes("MUX_SIGNING_KEY_ID") || !secretNames.includes("MUX_SIGNING_PRIVATE_KEY")) {
-  const key = await mux("/system/v1/signing-keys", { method: "POST" });
-  const pem = Buffer.from(key.private_key, "base64").toString("utf8");
-  const pkcs8 = createPrivateKey(pem).export({ type: "pkcs8", format: "der" }).toString("base64");
-  for (const [name, text] of [["MUX_SIGNING_PRIVATE_KEY", pkcs8], ["MUX_SIGNING_KEY_ID", key.id]])
-    await cf(`/accounts/${accountId}/workers/scripts/${TEST_WORKER}/secrets`, { method: "PUT", body: JSON.stringify({ name, text, type: "secret_text" }) });
-  note("signing-key-created", { keyId: key.id });
-} else note("signing-key-present");
+for (const name of ["MUX_SIGNING_KEY_ID", "MUX_SIGNING_PRIVATE_KEY"]) if (secretNames.includes(name)) {
+  await cf(`/accounts/${accountId}/workers/scripts/${TEST_WORKER}/secrets/${name}`, { method: "DELETE" });
+  note("test-worker-mux-secret-removed", { name });
+}
+// The signing key made earlier for the test site; its private half lived only on the test Worker.
+const TEST_SIGNING_KEY = "01ky3jy7wxBLBqSjTARuSJK5cX1TZi8HnYNUmSJ027XIo";
+try { await mux(`/system/v1/signing-keys/${TEST_SIGNING_KEY}`, { method: "DELETE" }); note("test-signing-key-revoked"); }
+catch (error) { note("test-signing-key-revoke", { result: String(error.message).slice(0, 100) }); }
 
 // ---- 3. Send originals to Mux ----
 // R2 S3 credentials derive from the API token: access key = token id, secret = SHA-256 of the token.
@@ -131,13 +133,12 @@ const hidden = await testDb(`UPDATE official_channel_media SET inclusion_status=
 note("featured-only", { featured: featured.length, otherFilmsMadePrivateDrafts: (await testDb(`SELECT count(*) AS n FROM official_channel_media
   WHERE channel_id IN (${channelIds}) AND media_kind='video' AND release_status='draft_only' AND id NOT IN (${inList(featured)})`))[0].n });
 void hidden;
-const films = await testDb(`SELECT ma.id, ma.storage_key AS storageKey, ma.filename, ma.byte_size AS bytes, ma.video_provider AS provider,
-    (SELECT prod_uid.provider_asset_id FROM media_assets prod_uid WHERE prod_uid.id = ma.id AND prod_uid.video_provider = 'cloudflare_stream') AS streamUid
+// Featured films read from PRODUCTION (read-only): the films that will play on tngo.tv.
+const films = await prod(`SELECT ma.id, ma.storage_key AS storageKey, ma.filename, ma.byte_size AS bytes,
+    CASE WHEN ma.video_provider = 'cloudflare_stream' THEN ma.provider_asset_id END AS streamUid, ocm.id AS mediaId
   FROM official_channel_media ocm JOIN media_assets ma ON ma.id = ocm.archive_asset_id
   WHERE ocm.channel_id IN (${channelIds}) AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
-    AND ocm.id IN (${inList(featured)})
-    AND ocm.release_status = 'public_preview' AND ma.archive_provider = 'r2_owned' AND ma.storage_key IS NOT NULL
-    AND ma.status IN ('ready', 'archive_validated') GROUP BY ma.id`);
+    AND ocm.release_status = 'public_preview' AND ocm.id IN (${inList(featured)}) GROUP BY ma.id`);
 const existing = new Map();
 for (let page = 1; page < 50; page++) {
   const assets = await mux(`/video/v1/assets?limit=100&page=${page}`);
@@ -197,9 +198,10 @@ for (const film of films) {
 }
 note("sent-to-mux", { films: films.length, newlySent: sent, unreadable: unreadable.length, firstUnreadable: unreadable[0] });
 
-// ---- 4. Wait for encoding, then record playback in the TEST database ----
+// ---- 4. Wait for encoding. Nothing is written to any database here: the main site
+// records these Mux playback ids when the release to tngo.tv is made.
 const deadline = Date.now() + 40 * 60 * 1000;
-const results = {};
+const results = {}, mapping = [];
 for (const film of films) {
   let asset = existing.get(film.id);
   if (!asset) continue;
@@ -208,26 +210,12 @@ for (const film of films) {
   if (asset.status !== "ready") continue;
   let playback = asset.playback_ids?.find(p => p.policy === "signed");
   if (!playback) playback = await mux(`/video/v1/assets/${asset.id}/playback-ids`, { method: "POST", body: JSON.stringify({ policy: "signed" }) });
-  const now = new Date().toISOString(), durationMs = Math.max(1, Math.round(Number(asset.duration ?? 0) * 1000));
   const track = asset.tracks?.find(t => t.type === "video");
-  await testDb(`INSERT INTO media_asset_mux_playback (asset_id, mux_asset_id, playback_id, playback_policy, status, duration_ms, aspect_ratio, updated_at)
-    VALUES (?, ?, ?, 'signed', 'ready', ?, ?, ?) ON CONFLICT(asset_id) DO UPDATE SET mux_asset_id=excluded.mux_asset_id, playback_id=excluded.playback_id,
-    status='ready', duration_ms=excluded.duration_ms, aspect_ratio=excluded.aspect_ratio, updated_at=excluded.updated_at`,
-    [film.id, asset.id, playback.id, durationMs, asset.aspect_ratio ?? null, now]);
-  await testDb(`UPDATE media_assets SET video_provider='mux', provider_asset_id=?, status='ready', stream_access_policy='signed_required', duration_ms=?, updated_at=? WHERE id=?`,
-    [asset.id, durationMs, now, film.id]);
-  if (track?.max_width && track?.max_height)
-    await testDb(`INSERT INTO media_asset_video_metadata (asset_id, organization_id, provider_asset_id, width, height, duration_ms, verified_at) VALUES (?, 'org_tngo', ?, ?, ?, ?, ?)
-      ON CONFLICT(asset_id) DO UPDATE SET provider_asset_id=excluded.provider_asset_id, width=excluded.width, height=excluded.height, duration_ms=excluded.duration_ms, verified_at=excluded.verified_at`,
-      [film.id, asset.id, track.max_width, track.max_height, durationMs, now]);
-  await testDb(`UPDATE official_channel_media_playback SET source_kind='mux', playback_status='stream_ready', version=version+1, updated_at=?
-    WHERE media_id IN (SELECT id FROM official_channel_media WHERE archive_asset_id=?) AND NOT (source_kind='mux' AND playback_status='stream_ready')`, [now, film.id]);
+  mapping.push({ media: film.mediaId, asset: film.id, mux: asset.id, playback: playback.id, seconds: Math.round(Number(asset.duration ?? 0)), size: track ? `${track.max_width}x${track.max_height}` : null });
 }
 const tally = Object.values(results).reduce((acc, s) => ({ ...acc, [s]: (acc[s] ?? 0) + 1 }), {});
 note("mux-status", tally);
-const [summary] = await testDb(`SELECT count(*) AS films, sum(p.source_kind='mux' AND p.playback_status='stream_ready') AS muxReady FROM official_channel_media ocm
-  JOIN official_channel_media_playback p ON p.media_id=ocm.id WHERE ocm.channel_id IN (${channelIds}) AND ocm.media_kind='video' AND ocm.inclusion_status='included_public'`);
-note("test-site-films", summary);
-evidence.result = (tally.ready ?? 0) > 0 && !tally.errored ? "PASS" : "INCOMPLETE";
+note("mux-ready-films", { films: mapping });
+evidence.result = mapping.length === films.length && films.length > 0 ? "PASS" : "INCOMPLETE";
 console.log("BRANDS_MUX_EVIDENCE " + JSON.stringify(evidence));
 if (evidence.result !== "PASS") process.exitCode = 1;
