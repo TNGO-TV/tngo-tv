@@ -569,6 +569,25 @@ jobs:
           cd capture && git init -q && git checkout -q -b review-capture && git config user.name "tngo-review-bot" && git config user.email "actions@users.noreply.github.com"
           git add . && git commit -qm "Live page captures" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" review-capture
 
+  # Uploads live-page captures into the TNGO Page Designs Figma file using single-use,
+  # ten-minute upload links listed in .github/figma-uploads.json ("[figma-upload]").
+  figma-upload:
+    if: contains(github.event.head_commit.message, '[figma-upload]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload captures to Figma
+        run: |
+          git fetch -q origin review-capture && mkdir cap && git archive origin/review-capture | tar -x -C cap
+          ok=0; bad=""
+          for row in $(jq -c '.[]' .github/figma-uploads.json); do
+            url=$(echo "$row" | jq -r .url); f=$(echo "$row" | jq -r .file)
+            code=$(curl -s -o /dev/null -w '%{http_code}' -F "file=@cap/$f;type=image/jpeg" "$url")
+            [ "$code" = 200 ] && ok=$((ok+1)) || bad="$bad $f:$code"
+          done
+          echo "::notice title=Figma upload::uploaded $ok; failed:$bad"
+
   # Task 1 read-only domain inventory (commit message contains "[domains]").
   domains:
     if: contains(github.event.head_commit.message, '[domains]')
