@@ -128,7 +128,7 @@ function BrandPreview({ values, focus }: { values: Values; focus: (s: string) =>
     <Section name="actions" focus={focus} className="demoActions"><span>Watch Videos</span><span>About</span><span>Contact</span><span className="demoAccentButton">Shop Now ↗</span><small>{text(values, "website")}</small></Section>
     <Section name="films" focus={focus}><h4>Feature Videos</h4><Films titles={list(values, "films")} /><p className="demoMore">Full media library →</p></Section>
     <Section name="photos" focus={focus}><h4>Photographs</h4><div className="demoPhotos"><i /><i /><i /></div></Section>
-    <Section name="contact" focus={focus}><h4>Contact {name}</h4><div className="demoChips">{list(values, "enquiries").filter(Boolean).map((e, i) => <span key={i}>{e}</span>)}</div><small>Your team's email addresses are never shown.</small></Section>
+    <Section name="contact" focus={focus}><h4>Contact {name}</h4><div className="demoChips">{list(values, "enquiries").filter(Boolean).map((e, i) => <span key={i}>{e}</span>)}</div><small>Your team&rsquo;s email addresses are never shown.</small></Section>
   </div>;
 }
 
@@ -144,7 +144,7 @@ function CreatorPreview({ values, focus }: { values: Values; focus: (s: string) 
       <p className="demoStatus"><span>Uploaded</span>→<span>Rights confirmed</span>→<span>Reviewed</span>→<span className="on">Live</span></p></Section>
     <Section name="collab" focus={focus}><h4>Brand collaborations</h4>
       <div className="demoCollab"><b>{list(values, "films")[0] || "Your film"}</b><span>submitted to</span><b>{text(values, "brand") || "a brand"}</b><span className="demoPill">Awaiting brand approval</span></div>
-      <small>Approved films appear on the brand's channel, credited to you and labelled as sponsored where they are.</small></Section>
+      <small>Approved films appear on the brand&rsquo;s channel, credited to you and labelled as sponsored where they are.</small></Section>
   </div>;
 }
 
