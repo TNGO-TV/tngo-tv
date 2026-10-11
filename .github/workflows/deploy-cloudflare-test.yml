@@ -435,8 +435,8 @@ jobs:
         if: always()
         run: |
           ls review/*.wav >/dev/null 2>&1 || exit 0
-          pip install -q faster-whisper >/dev/null 2>&1
-          python3 - <<'PY'
+          python3 -m pip install --user -q faster-whisper > pip.log 2>&1 || { echo "::error title=Speech install::$(tail -c 600 pip.log | tr '\n' ' ')"; exit 1; }
+          python3 - <<'PY' > speech.log 2>&1 || { echo "::error title=Speech review::$(tail -c 900 speech.log | tr '\n' ' ')"; exit 1; }
           import glob, json, os, re
           from faster_whisper import WhisperModel
           model = WhisperModel("small.en", compute_type="int8")
@@ -451,6 +451,7 @@ jobs:
           json.dump(out, open("review/speech.json", "w"), indent=2)
           print("SPEECH_REVIEW " + json.dumps({k: {"words": v["words"], "mentions": v["mentions"]} for k, v in out.items()}))
           PY
+          echo "::notice title=Speech review::$(grep '^SPEECH_REVIEW' speech.log | cut -c15-)"
       - name: Publish contact sheets to the review-originals branch (images and report only)
         if: always()
         run: |
