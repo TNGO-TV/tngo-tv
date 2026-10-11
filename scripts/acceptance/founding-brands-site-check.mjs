@@ -1,0 +1,81 @@
+// Read-only public check of the four founding brand channels on one site
+// (tngotv.com or tngo.tv). A real browser opens each brand page; the public media
+// API is read; for every brand one film's playback descriptor is requested and its
+// HLS manifest fetched, and the browser plays a few seconds of video.
+// Nothing is signed in, submitted or changed. Usage: node founding-brands-site-check.mjs https://tngotv.com
+import { chromium } from "playwright";
+
+const SITE = new URL(process.argv[2] ?? "https://tngotv.com").origin;
+if (!["https://tngotv.com", "https://tngo.tv"].includes(SITE)) throw new Error("Only tngotv.com or tngo.tv");
+const BRANDS = ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-stocks"];
+const evidence = { site: SITE, brands: {}, problems: [] };
+const problem = text => { evidence.problems.push(text); console.log("[check] PROBLEM", text); };
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+const consoleErrors = [];
+page.on("pageerror", e => consoleErrors.push(String(e.message).slice(0, 160)));
+try {
+  const home = await page.goto(SITE + "/", { waitUntil: "domcontentloaded" });
+  evidence.home = { status: home?.status(), title: await page.title() };
+  const brandsPage = await page.goto(SITE + "/brands", { waitUntil: "domcontentloaded" });
+  evidence.brandsIndex = { status: brandsPage?.status() };
+  if (brandsPage?.status() !== 200) problem(`/brands returned ${brandsPage?.status()}`);
+
+  for (const slug of BRANDS) {
+    const result = {};
+    evidence.brands[slug] = result;
+    const response = await page.goto(`${SITE}/brands/${slug}`, { waitUntil: "networkidle", timeout: 60000 }).catch(e => { problem(`${slug}: page did not load (${e.message.slice(0, 80)})`); return null; });
+    result.pageStatus = response?.status();
+    if (response?.status() !== 200) { problem(`${slug}: page returned ${response?.status()}`); continue; }
+    result.heading = (await page.locator("h1").first().textContent().catch(() => ""))?.trim().slice(0, 80);
+    await page.screenshot({ path: `brand-${slug}.png`, fullPage: false });
+
+    const media = await page.evaluate(async slug => {
+      const r = await fetch(`/api/v1/channels/${slug}/official-media`, { cache: "no-store" });
+      return { status: r.status, body: await r.json().catch(() => null) };
+    }, slug);
+    const items = media.body?.items ?? [];
+    result.api = media.status;
+    result.counts = media.body?.counts;
+    const playable = items.filter(i => i.mediaKind === "video" && i.playbackStatus === "ready" && i.playbackEndpoint);
+    result.playableFilms = playable.length;
+    if (!playable.length) { problem(`${slug}: no playable films (${JSON.stringify(media.body?.counts)})`); continue; }
+
+    const film = playable[0];
+    const descriptor = await page.evaluate(async endpoint => {
+      const r = await fetch(endpoint, { cache: "no-store" });
+      return { status: r.status, body: await r.json().catch(() => null) };
+    }, film.playbackEndpoint);
+    const manifestUrl = descriptor.body?.manifestUrl ?? "";
+    result.provider = manifestUrl.startsWith("https://stream.mux.com/") ? "mux" : manifestUrl.includes("cloudflarestream.com") ? "cloudflare_stream" : "unknown";
+    result.descriptorStatus = descriptor.status;
+    if (descriptor.status !== 200 || !manifestUrl) { problem(`${slug}: playback descriptor ${descriptor.status} ${JSON.stringify(descriptor.body).slice(0, 120)}`); continue; }
+    const manifest = await fetch(manifestUrl);
+    const text = await manifest.text();
+    result.manifest = { status: manifest.status, hls: text.startsWith("#EXTM3U"), renditions: (text.match(/#EXT-X-STREAM-INF/g) ?? []).length };
+    if (!result.manifest.hls) problem(`${slug}: manifest not HLS (${manifest.status})`);
+
+    // Play it in the browser with hls.js-capable Chromium via a bare page on the same origin.
+    const played = await page.evaluate(async url => {
+      const video = document.createElement("video"); video.muted = true; document.body.append(video);
+      if (!window.Hls) {
+        await new Promise((resolve, reject) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"; s.onload = resolve; s.onerror = reject; document.head.append(s); });
+      }
+      const hls = new window.Hls(); hls.loadSource(url); hls.attachMedia(video);
+      await video.play().catch(() => {});
+      const start = Date.now();
+      while (video.currentTime < 2 && Date.now() - start < 20000) await new Promise(r => setTimeout(r, 250));
+      const out = { seconds: Math.round(video.currentTime * 10) / 10, width: video.videoWidth, height: video.videoHeight };
+      hls.destroy(); video.remove(); return out;
+    }, manifestUrl).catch(e => ({ error: String(e.message).slice(0, 120) }));
+    result.played = played;
+    if (!(played.seconds >= 2)) problem(`${slug}: video did not play (${JSON.stringify(played)})`);
+  }
+} finally {
+  evidence.pageErrors = consoleErrors.slice(0, 5);
+  await browser.close();
+}
+evidence.result = evidence.problems.length ? "FAIL" : "PASS";
+console.log("SITE_CHECK_EVIDENCE " + JSON.stringify(evidence));
+if (evidence.problems.length) process.exitCode = 1;
