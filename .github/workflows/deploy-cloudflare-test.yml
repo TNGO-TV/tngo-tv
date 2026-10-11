@@ -530,6 +530,24 @@ jobs:
           git config user.name "tngo-deps-bot" && git config user.email "actions@users.noreply.github.com"
           git checkout -q -b deps-fix && git add package.json package-lock.json && git commit -qm "Security: next 16.4.0 and audit fixes" && git push -qf origin deps-fix
 
+  # Owner decision: tngo.tv shows only the three featured films per founding brand
+  # (commit message contains "[prod-featured-only]"). Reversible; prints the exact list.
+  prod-featured-only:
+    if: contains(github.event.head_commit.message, '[prod-featured-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Make the non-featured founding-brand films private drafts on tngo.tv
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node scripts/acceptance/production-featured-only.mjs | tee run.log
+          echo "::notice title=Featured only on tngo.tv::$(grep '^FEATURED_ONLY ' run.log | cut -c15-)"
+
   # Task 1 read-only domain inventory (commit message contains "[domains]").
   domains:
     if: contains(github.event.head_commit.message, '[domains]')
