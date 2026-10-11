@@ -77,6 +77,7 @@ for (const film of films) {
       "-vf", "scale=320:-2,tile=5x3:padding=4:color=black", "-frames:v", "1", `review/${film.brand}--${film.media}.jpg`]);
     // Audio: a spoken or sung "Custom Nation" cannot be seen; record whether there is a soundtrack.
     entry.hasAudio = video.input && execFileSync("ffprobe", ["-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name", "-of", "csv=p=0", file], { encoding: "utf8" }).trim().length > 0;
+    if (entry.hasAudio) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", file, "-vn", "-ac", "1", "-ar", "16000", `review/${film.media}.wav`]);
     execFileSync("rm", ["-f", file]);
   } catch (error) { entry.flags.push("could not inspect: " + String(error.message).slice(0, 160)); }
 }

@@ -431,11 +431,31 @@ jobs:
           [ -n "$ev" ] || ev=$(tail -n 20 run.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
           echo "::notice title=Originals review::$ev"
           exit "$status"
+      - name: Listen for spoken mentions (speech-to-text of each soundtrack)
+        if: always()
+        run: |
+          ls review/*.wav >/dev/null 2>&1 || exit 0
+          pip install -q faster-whisper >/dev/null 2>&1
+          python3 - <<'PY'
+          import glob, json, os, re
+          from faster_whisper import WhisperModel
+          model = WhisperModel("small.en", compute_type="int8")
+          out = {}
+          for wav in sorted(glob.glob("review/*.wav")):
+              segments, _ = model.transcribe(wav, vad_filter=True)
+              text = " ".join(s.text.strip() for s in segments)
+              media = os.path.basename(wav)[:-4]
+              hits = re.findall(r"[^.]{0,60}(?:nation|custom|tactical)[^.]{0,60}", text, re.I)
+              out[media] = {"words": len(text.split()), "mentions": hits, "transcript": text[:4000]}
+              os.remove(wav)
+          json.dump(out, open("review/speech.json", "w"), indent=2)
+          print("SPEECH_REVIEW " + json.dumps({k: {"words": v["words"], "mentions": v["mentions"]} for k, v in out.items()}))
+          PY
       - name: Publish contact sheets to the review-originals branch (images and report only)
         if: always()
         run: |
           ls review/*.jpg >/dev/null 2>&1 || exit 0
-          mkdir -p "$RUNNER_TEMP/out" && cp review/*.jpg review/report.json "$RUNNER_TEMP/out/"
+          mkdir -p "$RUNNER_TEMP/out" && cp review/*.jpg review/*.json "$RUNNER_TEMP/out/"
           cd "$RUNNER_TEMP/out"
           git init -q && git checkout -q -b review-originals
           git config user.name "tngo-review-bot" && git config user.email "actions@users.noreply.github.com"
