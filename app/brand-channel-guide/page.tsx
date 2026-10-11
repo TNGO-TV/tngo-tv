@@ -22,7 +22,7 @@ export default function BrandChannelGuide() {
         <p className="setupEyebrow">THE BRAND CHANNEL HANDBOOK</p>
         <h1>Your brand.<br />Ready to watch.</h1>
         <p className="setupLead">One consistent channel. Your identity, your films, your audience. Here’s what to prepare before you open Studio.</p>
-        <div className="setupActions"><Link className="setupButton" href="/brand-studio">Open Brand Studio <span aria-hidden="true">↗</span></Link><a className="setupTextLink" href="#artwork">Get the artwork sizes ↓</a></div>
+        <div className="setupActions"><Link className="setupButton" href="/brand-studio">Open Brand Studio <span aria-hidden="true">↗</span></Link><a className="setupTextLink" href="#artwork">Get the artwork sizes ↓</a><Link className="setupTextLink" href="/demo/brand">Try the channel demo →</Link></div>
         <p className="setupHeroNote">Already invited? Sign in with the email on your invitation.</p>
       </div>
       <figure className="setupChannelPreview" aria-labelledby="setup-preview-caption">

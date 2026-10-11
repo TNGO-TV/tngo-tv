@@ -19,7 +19,7 @@ export default async function BrandDirectoryPage() {
     <main className="brandDirectory">
       <header className="brandDirectoryIntro">
         <div><h1>Brands</h1></div>
-        <div><a href="/brand-channel-guide">Brand channel setup guide →</a><p><Link href="/enquire?intent=brand">Start a TNGo brand-channel enquiry →</Link></p></div>
+        <div><a href="/brand-channel-guide">Brand channel setup guide →</a><p><Link href="/demo/brand">See your channel in the demo →</Link></p><p><Link href="/enquire?intent=brand">Start a TNGo brand-channel enquiry →</Link></p></div>
       </header>
       {result.status === "rejected" && <p role="status">Brand channels could not load. <Link href="/brands">Retry directory</Link></p>}
       <section id="brand-search" tabIndex={-1} aria-label="Verified brand channels">
