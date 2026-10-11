@@ -83,7 +83,8 @@ jobs:
           npm audit --omit=dev --json > audit.json 2>/dev/null || true
           a=$(node -e 'const r=require("./audit.json").metadata?.vulnerabilities||{};console.log(JSON.stringify(r))')
           h=$(curl -sSI https://tngo.tv/ | grep -iE '^(strict-transport-security|x-content-type-options|x-frame-options|content-security-policy|referrer-policy):' | cut -c1-80 | tr '\r\n' '  ')
-          echo "::notice title=Security checks::production dependencies $a; tngo.tv headers: $h"
+          d=$(node -e 'const v=require("./audit.json").vulnerabilities||{};console.log(Object.values(v).filter(x=>["critical","high"].includes(x.severity)).map(x=>x.name+"@"+x.range+" "+x.severity+" fix:"+(typeof x.fixAvailable==="object"?x.fixAvailable.name+"@"+x.fixAvailable.version:x.fixAvailable)+" via:"+x.via.map(y=>typeof y==="string"?y:y.title).join("|").slice(0,120)).join(" ;; "))')
+          echo "::notice title=Security checks::production dependencies $a; $d; tngo.tv headers: $h"
           node -e 'const v=require("./audit.json").metadata?.vulnerabilities||{};if((v.critical||0)>0){console.log("critical vulnerabilities");process.exit(1)}' || { echo "::error title=Release refused::critical dependency vulnerability"; exit 1; }
 
       - name: 3. Back up the production database to Boston and prove it restores

@@ -491,6 +491,22 @@ jobs:
           node scripts/acceptance/production-inventory.mjs | tee run.log
           echo "::notice title=Production inventory::$(grep '^PROD_INVENTORY ' run.log | cut -c16- | sed 's/%/%25/g')"
 
+  # Dependency audit report (commit message contains "[audit]"). Read-only.
+  audit:
+    if: contains(github.event.head_commit.message, '[audit]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Audit production dependencies
+        run: |
+          npm audit --omit=dev --json > audit.json 2>/dev/null || true
+          d=$(node -e 'const v=require("./audit.json").vulnerabilities||{};console.log(Object.values(v).map(x=>x.name+"@"+x.range+" "+x.severity+" direct:"+x.isDirect+" fix:"+(typeof x.fixAvailable==="object"?x.fixAvailable.name+"@"+x.fixAvailable.version+(x.fixAvailable.isSemVerMajor?"(major)":""):x.fixAvailable)+" via:"+x.via.map(y=>typeof y==="string"?y:y.title+" "+(y.url||"")).join("|").slice(0,200)).join(" ;; "))')
+          echo "::notice title=Audit::$d"
+
   # Task 1 read-only domain inventory (commit message contains "[domains]").
   domains:
     if: contains(github.event.head_commit.message, '[domains]')
