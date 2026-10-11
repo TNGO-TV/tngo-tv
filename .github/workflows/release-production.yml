@@ -1,0 +1,158 @@
+# Releases the verified build to PRODUCTION (tngo.tv), only when a commit message on the
+# integration branch contains "[release-tngo]" (owner instruction, 11 October 2026).
+#
+#  1. Refuses unless the same commit passed the full verify suite.
+#  2. Checks tngo.tv as it is now (baseline).
+#  3. Backs up the production database to the Boston VPS (owner requirement: VPS backup),
+#     proves the backup restores, and records a Time Travel bookmark for instant restore.
+#  4. Applies the pending database migrations (additive only).
+#  5. Uploads the new code as a new Worker version and switches tngo.tv to it. Routes,
+#     custom domains and secrets of tngo.tv are not touched.
+#  6. Checks tngo.tv again in a real browser. If anything that worked before now fails,
+#     tngo.tv is switched straight back to the previous version.
+name: Release TNGO to tngo.tv
+
+on:
+  push:
+    branches:
+      - claude/integrate-lanes-20261009
+
+concurrency:
+  group: tngo-production-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: read
+
+env:
+  BOSTON_HOST: 2.25.250.28
+  BOSTON_KNOWN_HOSTS: |
+    2.25.250.28 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPQ1+jEERUfhJC534znFkrnMBkdeviM7yf7G6o5gNgPkWssjeq+EmmGFBwAh3cPl3ahHHOxYYV4mu6QpkkgK+50=
+    2.25.250.28 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFEOIBmpqdPkp0oqyM9wOcPcUVgWp+ePcsMUO74uGr5X
+
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[release-tngo]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 1. Require a passing verify for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            r=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs" --jq '.check_runs[] | select(.name=="verify") | "\(.status)/\(.conclusion)"')
+            case "$r" in completed/success) echo "verify passed"; exit 0;; completed/*) echo "::error title=Release refused::verify did not pass ($r)"; exit 1;; esac
+            sleep 30
+          done
+          echo "::error title=Release refused::verify did not finish"; exit 1
+
+      - name: Install browser checks (outside the app lockfile)
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1 >/dev/null
+          npx playwright install --with-deps chrome chromium >/dev/null
+          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,founding-brands-site-check,demo-tours-check}.mjs .
+
+      - name: 2. Baseline check of tngo.tv as it is now
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          node public-pages-check.mjs https://tngo.tv > before-pages.log 2>&1 || true
+          grep '^PUBLIC_PAGES ' before-pages.log | cut -c14- > before-pages.json
+          node founding-brands-site-check.mjs https://tngo.tv > before-brands.log 2>&1 && echo pass > before-brands.txt || echo fail > before-brands.txt
+          echo "::notice title=Before release::pages $(node -e 'const r=require("./before-pages.json");console.log(r.result, JSON.stringify(Object.fromEntries(Object.entries(r.pages).map(([k,v])=>[k,v.status]))))') brands=$(cat before-brands.txt)"
+
+      - name: Install and build
+        run: |
+          sudo apt-get install -y -qq sqlite3 >/dev/null 2>&1 || true
+          npm run install:ci
+          npm run build
+          cfg=$(node scripts/cloudflare-production-config.mjs dist)
+          echo "CFG=$cfg" >> "$GITHUB_ENV"
+          echo "::notice title=Production config::$(node -e 'const c=require(process.argv[1]);console.log(JSON.stringify({name:c.name,db:c.d1_databases,bucket:c.r2_buckets,images:c.images,assets:!!c.assets,vars:Object.keys(c.vars||{}),flags:c.compatibility_flags}))' "$PWD/$cfg")"
+
+      - name: Security checks (dependencies and response headers)
+        run: |
+          npm audit --omit=dev --json > audit.json 2>/dev/null || true
+          a=$(node -e 'const r=require("./audit.json").metadata?.vulnerabilities||{};console.log(JSON.stringify(r))')
+          h=$(curl -sSI https://tngo.tv/ | grep -iE '^(strict-transport-security|x-content-type-options|x-frame-options|content-security-policy|referrer-policy):' | cut -c1-80 | tr '\r\n' '  ')
+          echo "::notice title=Security checks::production dependencies $a; tngo.tv headers: $h"
+          node -e 'const v=require("./audit.json").metadata?.vulnerabilities||{};if((v.critical||0)>0){console.log("critical vulnerabilities");process.exit(1)}' || { echo "::error title=Release refused::critical dependency vulnerability"; exit 1; }
+
+      - name: 3. Back up the production database to Boston and prove it restores
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BOSTON_SSH_KEY: ${{ secrets.BOSTON_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ); echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p backup
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          bookmark=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/d1/database/1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5/time_travel/bookmark" | jq -r '.result.bookmark')
+          prev=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/deployments" | jq -r '.result.deployments[0].versions[0].version_id')
+          echo "PREVIOUS_VERSION=$prev" >> "$GITHUB_ENV"; echo "BOOKMARK=$bookmark" >> "$GITHUB_ENV"
+          npx wrangler d1 export tngo-tv --remote --output "backup/tngo-tv-d1-$stamp.sql" --config deploy/cloudflare-production/wrangler.migrations.json
+          git archive --format=tar.gz -o "backup/tngo-tv-source-$stamp.tar.gz" HEAD
+          # Restore proof: load the export into an empty database and compare with production.
+          sqlite3 restore.db < "backup/tngo-tv-d1-$stamp.sql"
+          live=$(npx wrangler d1 execute tngo-tv --remote --json --config deploy/cloudflare-production/wrangler.migrations.json --command "SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%') t, (SELECT count(*) FROM channels) c, (SELECT count(*) FROM official_channel_media) m, (SELECT count(*) FROM media_assets) a, (SELECT count(*) FROM d1_migrations) g" | jq -c '.[0].results[0]')
+          restored=$(sqlite3 -json restore.db "SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%') t, (SELECT count(*) FROM channels) c, (SELECT count(*) FROM official_channel_media) m, (SELECT count(*) FROM media_assets) a, (SELECT count(*) FROM d1_migrations) g" | jq -c '.[0]')
+          echo "live=$live restored=$restored"
+          [ "$live" = "$restored" ] || { echo "::error title=Backup restore check failed::live=$live restored=$restored"; exit 1; }
+          ( cd backup && sha256sum * > SHA256SUMS && printf 'release %s\nprevious_worker_version %s\ntime_travel_bookmark %s\nrestore_check live=%s restored=%s\n' "$GITHUB_SHA" "$prev" "$bookmark" "$live" "$restored" > MANIFEST.txt )
+          install -d -m 700 ~/.ssh; printf '%s\n' "$BOSTON_SSH_KEY" > ~/.ssh/boston; chmod 600 ~/.ssh/boston
+          printf '%s\n' "$BOSTON_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh_b() { ssh -i ~/.ssh/boston -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes tngo@"$BOSTON_HOST" "$@"; }
+          ssh_b "install -d -m 700 /srv/tngo/backups/release-$stamp"
+          scp -i ~/.ssh/boston -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes backup/* tngo@"$BOSTON_HOST":/srv/tngo/backups/release-$stamp/
+          ssh_b "cd /srv/tngo/backups/release-$stamp && sha256sum -c SHA256SUMS"
+          echo "::notice title=Backup saved on Boston::/srv/tngo/backups/release-$stamp (database export, source, checksums verified on Boston). Restore check: live=$live restored=$restored. Time Travel bookmark $bookmark. Previous Worker version $prev."
+
+      - name: 4. Apply pending database migrations (additive)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npx wrangler d1 migrations apply tngo-tv --remote --config deploy/cloudflare-production/wrangler.migrations.json 2>&1 | tail -n 40 | tee migrate.log
+          echo "::notice title=Migrations::$(grep -cE '0(05|06|07)[0-9]_' migrate.log) migration lines; $(tail -n 3 migrate.log | tr '\n' ' ' | cut -c1-300)"
+
+      - name: 5. Upload the new version and switch tngo.tv to it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          npx wrangler versions upload --config "$CFG" --message "TNGO release ${GITHUB_SHA::12}" 2>&1 | tee upload.log
+          ver=$(grep -oE 'Worker Version ID: [0-9a-f-]{36}' upload.log | tail -n1 | awk '{print $4}')
+          [ -n "$ver" ] || { echo "::error title=Upload failed::$(tail -n 15 upload.log | tr '\n' ' ' | cut -c1-600)"; exit 1; }
+          echo "NEW_VERSION=$ver" >> "$GITHUB_ENV"
+          npx wrangler versions deploy "$ver@100%" --name tngo-tv --message "TNGO release ${GITHUB_SHA::12}" --yes 2>&1 | tail -n 15
+          sleep 20
+
+      - name: 6. Check tngo.tv again; switch back automatically if anything regressed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          fail=""
+          node public-pages-check.mjs https://tngo.tv before-pages.json > after-pages.log 2>&1 || fail="$fail pages"
+          node founding-brands-site-check.mjs https://tngo.tv > after-brands.log 2>&1 || { [ "$(cat before-brands.txt)" = pass ] && fail="$fail brands"; }
+          node demo-tours-check.mjs https://tngo.tv > after-demo.log 2>&1 || fail="$fail demos"
+          pages=$(grep '^PUBLIC_PAGES ' after-pages.log | cut -c14- | sed 's/%/%25/g')
+          brands=$(grep '^SITE_CHECK_EVIDENCE ' after-brands.log | cut -c21- | cut -c1-1500 | sed 's/%/%25/g')
+          demo=$(grep '^DEMO_CHECK_EVIDENCE ' after-demo.log | cut -c21- | cut -c1-800 | sed 's/%/%25/g')
+          echo "::notice title=After release - pages::$pages"
+          echo "::notice title=After release - brands::$brands"
+          echo "::notice title=After release - demos::$demo"
+          if [ -n "$fail" ]; then
+            cd "$GITHUB_WORKSPACE"
+            npx wrangler versions deploy "$PREVIOUS_VERSION@100%" --name tngo-tv --message "Automatic rollback:$fail" --yes 2>&1 | tail -n 5
+            echo "::error title=Release rolled back::Regressed:$fail. tngo.tv is back on version $PREVIOUS_VERSION. Database migrations are additive and stay applied; backup /srv/tngo/backups/release-$STAMP."
+            exit 1
+          fi
+          echo "::notice title=Release complete::tngo.tv now runs ${GITHUB_SHA::12} (version $NEW_VERSION). Previous version $PREVIOUS_VERSION. Backup /srv/tngo/backups/release-$STAMP."

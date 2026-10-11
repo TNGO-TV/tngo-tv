@@ -3,7 +3,7 @@
 // skipped, and the page fits a phone screen without sideways scrolling.
 import { chromium } from "playwright";
 const SITE = new URL(process.argv[2] ?? "https://tngotv.com").origin;
-if (SITE !== "https://tngotv.com") throw new Error("Demo checks run on the test site only");
+if (!["https://tngotv.com", "https://tngo.tv"].includes(SITE)) throw new Error("Demo checks run on tngotv.com or tngo.tv only");
 const evidence = { site: SITE, demos: {}, problems: [] };
 const problem = t => { evidence.problems.push(t); console.log("[demo] PROBLEM", t); };
 const browser = await chromium.launch();
