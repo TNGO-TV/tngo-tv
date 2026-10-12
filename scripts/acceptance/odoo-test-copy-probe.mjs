@@ -29,6 +29,9 @@ try {
   const companies = await json2("res.company", "search_read", { domain: [], fields: ["id", "name"], limit: 10 });
   out.companies = companies.map(c => `${c.id}:${c.name}`);
   out.mailServers = await json2("ir.mail_server", "search_count", { domain: [["active", "=", true]] });
+  out.neutralized = await json2("ir.config_parameter", "get_param", { key: "database.is_neutralized" });
+  out.mailServerDetail = (await json2("ir.mail_server", "search_read", { domain: [["active", "=", true]], fields: ["name", "smtp_host", "smtp_port", "from_filter"], limit: 5 })).map(m => `${m.name}|${m.smtp_host}|${m.smtp_port}|${m.from_filter ?? ""}`);
+  out.cronNames = (await json2("ir.cron", "search_read", { domain: [["active", "=", true]], fields: ["name"], limit: 10 })).map(c => c.name);
   out.activeCrons = await json2("ir.cron", "search_count", { domain: [["active", "=", true]] });
   // Shop back office (read-only): what the test site can sell and how payment is recorded.
   const safe = async (label, fn) => { try { out[label] = await fn(); } catch (e) { out[label] = "ERR " + String(e.message ?? e).slice(0, 160); } };
