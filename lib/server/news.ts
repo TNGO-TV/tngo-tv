@@ -1,0 +1,29 @@
+import { getD1 } from "../../db";
+import { HEADLINE_SERIES, type NewsArticleRecord } from "../domain/news";
+
+const COLUMNS = `slug, series, headline, blurb, lead_story AS leadStory, edition_date AS editionDate,
+  hero_image_url AS heroImageUrl, image_alt AS imageAlt, image_credit AS imageCredit,
+  published_at AS publishedAt, updated_at AS updatedAt`;
+
+export async function listNewsArticles(options: { limit?: number; series?: string } = {}): Promise<NewsArticleRecord[]> {
+  const limit = Math.min(Math.max(Math.trunc(options.limit ?? 20) || 20, 1), 50);
+  const db = getD1();
+  const statement = options.series
+    ? db.prepare(`SELECT ${COLUMNS} FROM news_articles WHERE series = ? ORDER BY edition_date DESC, published_at DESC LIMIT ?`).bind(options.series, limit)
+    : db.prepare(`SELECT ${COLUMNS} FROM news_articles ORDER BY edition_date DESC, published_at DESC LIMIT ?`).bind(limit);
+  return ((await statement.all()).results ?? []) as NewsArticleRecord[];
+}
+
+export async function getNewsArticle(slug: string): Promise<NewsArticleRecord | null> {
+  return (await getD1().prepare(`SELECT ${COLUMNS}, body_json AS bodyJson FROM news_articles WHERE slug = ?`).bind(slug).first()) as NewsArticleRecord | null;
+}
+
+/** The Monday headline article: the newest Monday MUSE edition. */
+export async function getLatestHeadlineArticle(): Promise<NewsArticleRecord | null> {
+  return (await listNewsArticles({ series: HEADLINE_SERIES, limit: 1 }))[0] ?? null;
+}
+
+export async function listNewsSlugs(): Promise<string[]> {
+  const rows = (await getD1().prepare("SELECT slug FROM news_articles ORDER BY edition_date DESC LIMIT 500").all()).results ?? [];
+  return rows.map(row => String((row as { slug: string }).slug));
+}

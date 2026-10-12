@@ -7,6 +7,8 @@ import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } fr
 import handler from "vinext/server/app-router-entry";
 
 import { handleCustomerAuthentication } from "../lib/server/clerk-customer";
+import { syncNewsFromNotion, triggersNewsSync } from "../lib/server/news-sync";
+import { isIndexableNewsPath } from "../lib/domain/news";
 
 interface Env extends OwnerBackupEnv {
   CLERK_PUBLISHABLE_KEY?: string;
@@ -24,6 +26,8 @@ interface Env extends OwnerBackupEnv {
   STRIPE_TEST_SECRET_KEY?: string;
   STRIPE_TEST_WEBHOOK_SECRET?: string;
   STRIPE_TEST_CHECKOUT_ENABLED?: string;
+  NOTION_TOKEN?: string;
+  TNGO_ENVIRONMENT?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -44,6 +48,15 @@ interface ExecutionContext {
 // dangerouslyAllowSVG: true in next.config.js and uncomment below:
 // const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
 
+/** Imports approved TNGO News from Notion in the background, at most once per interval. */
+function syncNews(env: Env, minIntervalSeconds: number) {
+  if (!env.NOTION_TOKEN) return Promise.resolve();
+  return syncNewsFromNotion({
+    db: env.DB, token: env.NOTION_TOKEN, minIntervalSeconds,
+    mode: env.TNGO_ENVIRONMENT === "test" ? "test" : "live",
+  }).catch(() => undefined);
+}
+
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const serviceEntry = serviceEntryRedirect(request);
@@ -55,6 +68,7 @@ const worker = {
     const backup = await ownerBackup(request, env);
     if (backup) return backup;
     const url = new URL(request.url);
+    if (request.method === "GET" && triggersNewsSync(url.pathname)) ctx.waitUntil(syncNews(env, 15 * 60));
 
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
@@ -69,12 +83,18 @@ const worker = {
 
     const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
     const headers = new Headers(response.headers);
-    headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
+    // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
+    if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers,
     });
+  },
+
+  /** Monday-morning cron (configured on the live Worker): import newly approved articles. */
+  async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(syncNews(env, 10 * 60));
   },
 };
 

@@ -166,3 +166,24 @@ jobs:
             exit 1
           fi
           echo "::notice title=Release complete::tngo.tv now runs ${GITHUB_SHA::12} (version $NEW_VERSION). Previous version $PREVIOUS_VERSION. Backup /srv/tngo/backups/release-$STAMP."
+
+      - name: 7. TNGO News settings (Notion connection and Monday-morning import schedule)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          set -o pipefail
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          api="https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv"
+          # Monday 04:00-10:00 UTC (06:00-12:00 SAST), every 30 minutes. Existing schedules are kept.
+          current=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/schedules" | jq -c '[.result.schedules[]? | {cron}]')
+          wanted=$(jq -cn --argjson cur "$current" '$cur + [{cron:"*/30 4-9 * * 1"},{cron:"0 10 * * 1"}] | unique_by(.cron)')
+          curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" "$api/schedules" --data "$wanted" | jq -r '"::notice title=News schedule::" + ([.result.schedules[].cron] | join(", "))'
+          if [ -n "$NOTION_TOKEN" ]; then
+            # The token goes straight from the GitHub secret into the Worker's hosted secret; it is never printed.
+            jq -n --arg t "$NOTION_TOKEN" '{name:"NOTION_TOKEN",text:$t,type:"secret_text"}' \
+              | curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" "$api/secrets" --data @- >/dev/null
+            echo "::notice title=News::Notion connection saved on tngo.tv. Approved articles import on Monday mornings, on visits to /news, and with Import now in Studio."
+          else
+            echo "::warning title=News::NOTION_TOKEN is not set in GitHub secrets yet, so tngo.tv cannot read the TNGO Newsroom. Pages and feeds are live and will fill once it is added."
+          fi

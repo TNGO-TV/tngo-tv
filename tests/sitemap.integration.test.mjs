@@ -38,7 +38,7 @@ test('sitemap reuses real publication gates and excludes unpublished/private rec
 });
 
 test('sitemap canonicalizes, deduplicates and includes only public destinations supplied by eligibility services',async()=>{
-  const {default:sitemap}=await load('app/sitemap.ts',{
+  const {default:sitemap}=await load('app/sitemap.ts',{listNewsSlugs:async()=>['monday-muse-2026-10-12'],
     getVerifiedFoundingBrandChannels:async()=>[{channelPath:'/manufacturers/pof-usa'},{channelPath:'/manufacturers/pof-usa'}],
     listPublishedAcademyCourseSlugs:async()=>[{slug:'approved & reviewed'}],
   });
@@ -46,8 +46,9 @@ test('sitemap canonicalizes, deduplicates and includes only public destinations 
   assert.equal(urls.length,new Set(urls).size);
   assert.ok(urls.includes('https://tngo.tv/academy/courses/approved%20%26%20reviewed'));
   assert.ok(urls.includes('https://tngo.tv/manufacturers/pof-usa/library'));
+  assert.ok(urls.includes('https://tngo.tv/news')&&urls.includes('https://tngo.tv/news/monday-muse-2026-10-12'),'published news is discoverable');
   for(const url of urls){assert.equal(new URL(url).origin,'https://tngo.tv');assert.doesNotMatch(url,/studio|account|checkout|learn\/|academy\/library|preview|upcoming|activate|\/tv$/);}
-  const failed=await load('app/sitemap.ts',{getVerifiedFoundingBrandChannels:async()=>{throw Error('Unavailable');},listPublishedAcademyCourseSlugs:async()=>[]});
+  const failed=await load('app/sitemap.ts',{listNewsSlugs:async()=>['monday-muse-2026-10-12'],getVerifiedFoundingBrandChannels:async()=>{throw Error('Unavailable');},listPublishedAcademyCourseSlugs:async()=>[]});
   await assert.rejects(()=>failed.default(),/Unavailable/,'a failed eligibility query must not return stale or fabricated records');
 });
 
@@ -93,7 +94,7 @@ test('Creators links only to currently eligible example channels, including a ca
 test('metadata route responses serialize canonical public XML and private robots exclusions',async()=>{
   const {handleMetadataRouteRequest}=await import('../node_modules/vinext/dist/server/metadata-route-response.js');
   const {launchManufacturerChannels}=await load('lib/domain/manufacturer-channels.ts');
-  const sitemapModule=await load('app/sitemap.ts',{
+  const sitemapModule=await load('app/sitemap.ts',{listNewsSlugs:async()=>['monday-muse-2026-10-12'],
     getVerifiedFoundingBrandChannels:async()=>launchManufacturerChannels,
     listPublishedAcademyCourseSlugs:async()=>[],
   });
@@ -121,7 +122,7 @@ test('metadata route responses serialize canonical public XML and private robots
 test('serialized sitemap does not fabricate catalogue entries on empty or failed eligibility',async()=>{
   const {handleMetadataRouteRequest}=await import('../node_modules/vinext/dist/server/metadata-route-response.js');
   for(const state of ['empty','brand-failed','course-failed']){
-    const routeModule=await load('app/sitemap.ts',{
+    const routeModule=await load('app/sitemap.ts',{listNewsSlugs:async()=>['monday-muse-2026-10-12'],
       getVerifiedFoundingBrandChannels:async()=>{if(state==='brand-failed')throw Error('Fixture eligibility failure');return [];},
       listPublishedAcademyCourseSlugs:async()=>{if(state==='course-failed')throw Error('Fixture eligibility failure');return [];},
     });

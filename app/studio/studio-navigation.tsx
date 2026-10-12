@@ -10,6 +10,7 @@ const areas = [
   { label: "Odoo", href: "/studio/odoo", paths: ["odoo"] },
   { label: "Commerce", href: "/studio/commerce", paths: ["commerce", "merchandise"] },
   { label: "Homepage", href: "/studio/homepage", paths: ["homepage"] },
+  { label: "News", href: "/studio/news", paths: ["news"] },
   { label: "Brands", href: "/studio/brands", paths: ["brands", "hardy", "enquiries"] },
   { label: "Academy", href: "/studio/academy", paths: ["academy", "academy-layout"] },
   { label: "Live events", href: "/studio/broadcasts", paths: ["broadcasts"] },

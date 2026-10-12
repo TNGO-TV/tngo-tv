@@ -505,6 +505,13 @@
       "when": 1791417600021,
       "tag": "0071_media_asset_mux_playback",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1791417600022,
+      "tag": "0072_news_articles",
+      "breakpoints": true
     }
   ]
 }
