@@ -189,3 +189,41 @@ jobs:
           else
             echo "::warning title=News::NOTION_TOKEN is not set in GitHub secrets yet, so tngo.tv cannot read the TNGO Newsroom. Pages and feeds are live and will fill once it is added."
           fi
+
+  # Connect TNGO News to Notion on tngo.tv without a full release (commit message contains "[news-connect]").
+  # Saves NOTION_TOKEN as the Worker's hosted secret, checks Notion access read-only, then
+  # triggers one background import and reports its result. Code and routes are unchanged.
+  news-connect:
+    if: contains(github.event.head_commit.message, '[news-connect]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Save the Notion connection on tngo.tv and test it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          set -o pipefail
+          if [ -z "$NOTION_TOKEN" ]; then echo "::error title=News::NOTION_TOKEN is not in this project's GitHub secrets yet."; exit 1; fi
+          # 1. Can the key see the Syndication list and the Newsroom? (read-only; counts only)
+          q=$(curl -sS -X POST https://api.notion.com/v1/data_sources/3f025575-9254-4084-ba96-81353f9b8b39/query \
+            -H "Authorization: Bearer $NOTION_TOKEN" -H "Notion-Version: 2025-09-03" -H "content-type: application/json" --data '{"page_size":50}')
+          if echo "$q" | jq -e '.object=="error"' >/dev/null; then
+            echo "::error title=Notion access::The key cannot read the Monday MUSE Syndication list: $(echo "$q" | jq -r '.code + " — " + .message' | cut -c1-200). Connect the integration to the page that contains that list."; exit 1
+          fi
+          counts=$(echo "$q" | jq -c '[.results[].properties.Status.select.name] | group_by(.) | map({(.[0]):length}) | add')
+          page=$(curl -sS -o /dev/null -w '%{http_code}' https://api.notion.com/v1/blocks/ac54a8ebc25647d09ae0b4fb03b2b13f/children?page_size=1 -H "Authorization: Bearer $NOTION_TOKEN" -H "Notion-Version: 2025-09-03")
+          echo "::notice title=Notion access::Syndication list readable. Rows by status: $counts. 12 October edition page readable: $([ "$page" = 200 ] && echo yes || echo "no (HTTP $page)")"
+          # 2. Save it as tngo.tv's hosted secret (never printed).
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          jq -n --arg t "$NOTION_TOKEN" '{name:"NOTION_TOKEN",text:$t,type:"secret_text"}' \
+            | curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/secrets" --data @- >/dev/null
+          echo "::notice title=News::Notion connection saved on tngo.tv."
+          # 3. Trigger a background import by visiting the news feed, then read the import record.
+          sleep 15
+          curl -fsS -o /dev/null https://tngo.tv/api/v1/news?limit=1
+          sleep 25
+          rec=$(curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" \
+            "https://api.cloudflare.com/client/v4/accounts/$acct/d1/database/1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5/query" \
+            --data '{"sql":"SELECT last_attempt_at, last_success_at, last_error, last_imported, (SELECT COUNT(*) FROM news_articles) AS articles FROM news_sync_state"}' | jq -c '.result[0].results')
+          echo "::notice title=First import on tngo.tv::$rec"
