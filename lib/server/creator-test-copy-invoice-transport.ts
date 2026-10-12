@@ -1,6 +1,6 @@
 import { CommerceError } from "../domain/commerce-policy";
 import type { CreatorTestCopyInvoiceRead } from "./creator-test-copy-invoice-reader";
-const ORIGIN="https://tngo-tv-qa-20261009.odoo.com";
+const ORIGIN="https://tngo-tv-test-12102026.odoo.com";
 const MAX_BYTES=262144;
 const FIELDS:Record<string,readonly string[]>={
  website:["id","company_id"],

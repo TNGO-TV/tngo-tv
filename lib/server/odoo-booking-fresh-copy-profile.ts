@@ -1,6 +1,6 @@
 /** Separately pinned activated copy. IDs discovered by import readback; old profile unchanged. */
 export const FRESH_BOOKING_COPY=Object.freeze({
- "origin": "https://tngo-tv-qa-20261009.odoo.com",
+ "origin": "https://tngo-tv-test-12102026.odoo.com",
  "uuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
  "module": "tngo_booking_operations_copy_20261009",
  "typeId": 3,

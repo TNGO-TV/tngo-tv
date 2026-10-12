@@ -25,7 +25,7 @@ export type ShopBackofficeConfig = { pricelistId: number; carrierId: number; jou
 
 /** The only Odoo database the isolated test site may use. */
 export const ODOO_TEST_COPY = Object.freeze({
-  origin: "https://tngo-tv-qa-20261009.odoo.com", database: "tngo-tv-qa-20261009", uuid: "7b5caf59-f1b2-4360-ad45-d40e02741794",
+  origin: "https://tngo-tv-test-12102026.odoo.com", database: "tngo-tv-test-12102026", uuid: "7b5caf59-f1b2-4360-ad45-d40e02741794",
 });
 const ALLOWED: Record<string, readonly string[]> = {
   "ir.config_parameter": ["get_param"],

@@ -2,7 +2,7 @@ import { CommerceError } from "../domain/commerce-policy";
 import type { NativeAvailabilityQuery,NativeAvailabilityRead } from "./odoo-appointment-availability";
 const ORIGIN="https://tngo-tv.odoo.com",MAX_BYTES=1048576;
 /** Odoo databases this public read may target: production, or the isolated test copy. */
-const ORIGINS=[ORIGIN,"https://tngo-tv-qa-20261009.odoo.com"];
+const ORIGINS=[ORIGIN,"https://tngo-tv-test-12102026.odoo.com"];
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 function query(q:NativeAvailabilityQuery){
  if(!object(q)||Object.keys(q).sort().join(" ")!=="assignmentId capacity month scheduleBasedOn typeId year"

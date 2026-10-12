@@ -18,7 +18,7 @@ export async function creatorTestCopyRuntimeFixture(t){
  const requests=[],runtimeControl={credentials:0,onCredential:null,onFetch:null,response:null};
  const options={db:f.db,getApiKey:async()=>{runtimeControl.credentials++;await runtimeControl.onCredential?.();return "synthetic_recurring_runtime_key";},fetch:async(url,init)=>{
   const target=new URL(url),model=target.pathname.split("/")[3],args=JSON.parse(init.body);requests.push({url,method:init.method,model,args});
-  assert.equal(target.origin,"https://tngo-tv-qa-20261009.odoo.com");assert.equal(target.pathname,"/json/2/"+model+"/read");assert.equal(init.method,"POST");assert.equal(init.redirect,"error");assert.equal(init.cache,"no-store");assert.equal(init.credentials,"omit");assert.equal(init.headers.authorization,"Bearer synthetic_recurring_runtime_key");
+  assert.equal(target.origin,"https://tngo-tv-test-12102026.odoo.com");assert.equal(target.pathname,"/json/2/"+model+"/read");assert.equal(init.method,"POST");assert.equal(init.redirect,"error");assert.equal(init.cache,"no-store");assert.equal(init.credentials,"omit");assert.equal(init.headers.authorization,"Bearer synthetic_recurring_runtime_key");
   assert.deepEqual(args.context,{allowed_company_ids:[1],website_id:1,active_test:false});assert.deepEqual(args.fields,[...deps.CREATOR_TEST_COPY_RECURRING_FIELDS[model]]);assert.equal(args.ids.length,1);
   await runtimeControl.onFetch?.(model,args);if(runtimeControl.response)return runtimeControl.response(model,args);
   return Response.json([Object.fromEntries(args.fields.map(k=>[k,structuredClone(f.rows[model][k])]))]);

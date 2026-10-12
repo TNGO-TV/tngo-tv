@@ -6,7 +6,7 @@ export const APPOINTMENT_TEST_COPY_ORIGIN="https://tngo-tv-qa-20261008.odoo.com"
 // Local adapter marker only: not a credential, never sent to the session executor.
 const LOCAL_MARKER="isolated-session-validation-only";
 type Row=Record<string,unknown>;
-export type AppointmentCopyBinding={origin:typeof APPOINTMENT_TEST_COPY_ORIGIN|"https://tngo-tv-qa-20261009.odoo.com";databaseIdentity:string;neutralizationReceiptSha256:string;accessScopeReceiptSha256:string;validUntil:string};
+export type AppointmentCopyBinding={origin:typeof APPOINTMENT_TEST_COPY_ORIGIN|"https://tngo-tv-test-12102026.odoo.com";databaseIdentity:string;neutralizationReceiptSha256:string;accessScopeReceiptSha256:string;validUntil:string};
 export type AppointmentSessionCall={kind:"model";model:string;method:string;args:Row}|{kind:"availability";typeId:number;params:Row};
 export type AppointmentSessionPost=(input:{url:string;body:string;signal:AbortSignal;maximumBytes:number})=>Promise<{destinationUrl:string;databaseIdentity:string;status:number;contentType:string;redirected:boolean;body:string}>;
 export type AppointmentSessionEvidence={protocol:"odoo-session-jsonrpc";origin:string;databaseIdentity:string;destinationUrl:string;logicalUrl:string;kind:"model"|"availability";model:string|null;method:string;requestSha256:string;responseSha256:string;neutralizationReceiptSha256:string;accessScopeReceiptSha256:string;observedAt:string};

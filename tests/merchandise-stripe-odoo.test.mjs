@@ -165,5 +165,5 @@ test("pinned Odoo transport verifies the database and refuses other methods; Str
   const wrong = shop.createPinnedOdooCall({ origin: "https://odoo.example.test", database: "db1", uuid: "other", apiKey: "k".repeat(40), fetch });
   await assert.rejects(wrong("res.partner", "search_read", {}), e => e.code === "ODOO_DATABASE_MISMATCH");
   assert.throws(() => shop.createShopStripe("sk_live_abc"), e => e.code === "STRIPE_TEST_KEY_REQUIRED");
-  assert.equal(shop.ODOO_TEST_COPY.origin, "https://tngo-tv-qa-20261009.odoo.com");
+  assert.equal(shop.ODOO_TEST_COPY.origin, "https://tngo-tv-test-12102026.odoo.com");
 });

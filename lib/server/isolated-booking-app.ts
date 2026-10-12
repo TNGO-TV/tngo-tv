@@ -39,7 +39,7 @@ function createBookingApp(options:IsolatedBookingAppOptions,freshCopy:boolean){
   ||options.transportKind==="json2"&&!options.eventSnapshotAction)fail();
  let origin:URL;try{origin=new URL(options.appOrigin);}catch{fail();}
  if(origin.origin!==options.appOrigin||origin.username||origin.password||origin.search||origin.hash
-  ||["tngo.tv","www.tngo.tv","tngotv.com","www.tngotv.com","tngo-tv.odoo.com","tngo-tv-qa-20261008.odoo.com","tngo-tv-qa-20261009.odoo.com"].includes(origin.hostname)
+  ||["tngo.tv","www.tngo.tv","tngotv.com","www.tngotv.com","tngo-tv.odoo.com","tngo-tv-qa-20261008.odoo.com","tngo-tv-test-12102026.odoo.com"].includes(origin.hostname)
   ||origin.protocol!=="https:"&&!(origin.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(origin.hostname)))fail();
  const {db,appOrigin,authenticate,assertEnvironment,assertScope}=options;
  const now=options.now??Date.now,binding=Object.freeze(structuredClone(options.binding));

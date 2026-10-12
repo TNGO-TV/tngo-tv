@@ -23,7 +23,7 @@ export async function creatorTestCopyApplicationFixture(t){
  const options={db:f.db,origin:"https://qa-app.example.test",invoiceMappings:f.options.mappings,
   assertEnvironment:async db=>{assert.equal(db,f.db);return {nativeDatabaseUuid:control.nativeDatabaseUuid,applicationDatabaseUuid:control.applicationDatabaseUuid};},
   getApiKey:async()=>{control.keys++;return "synthetic_copy_key";},fetch:async(url,init)=>{
-   assert.equal(new URL(url).origin,"https://tngo-tv-qa-20261009.odoo.com");assert.equal(init.credentials,"omit");assert.equal(init.redirect,"error");assert.equal(init.method,"POST");
+   assert.equal(new URL(url).origin,"https://tngo-tv-test-12102026.odoo.com");assert.equal(init.credentials,"omit");assert.equal(init.redirect,"error");assert.equal(init.method,"POST");
    const model=new URL(url).pathname.split("/")[3],args=JSON.parse(init.body);control.calls.push({model,args});await control.onFetch?.();
    return Response.json(args.ids.map(id=>f.native.get(model+":"+id)).filter(Boolean).map(row=>Object.fromEntries(args.fields.map(key=>[key,row[key]]))));
   }};

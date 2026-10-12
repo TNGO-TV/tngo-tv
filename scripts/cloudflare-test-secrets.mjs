@@ -18,7 +18,7 @@ take("TNGO_TEST_APPOINTMENT_TYPE_ID", env.TEST_APPOINTMENT_TYPE_ID, /^[1-9][0-9]
 take("TNGO_TEST_APPOINTMENT_STAFF_ID", env.TEST_APPOINTMENT_STAFF_ID, /^[1-9][0-9]{0,9}$/, "Appointment staff id");
 // QA studio owner (a Clerk development user created for the test site).
 take("TNGO_CLERK_OWNER_USER_ID", env.TEST_OWNER_USER_ID, /^user_[A-Za-z0-9]+$/, "QA owner user id");
-// Odoo TEST copy key: the app pins it to tngo-tv-qa-20261009.odoo.com and checks the database UUID.
+// Odoo TEST copy key: the app pins it to tngo-tv-test-12102026.odoo.com and checks the database UUID.
 take("ODOO_TEST_COPY_API_KEY", env.TEST_ODOO_API_KEY, /^[A-Za-z0-9_-]{20,200}$/, "Odoo test copy key");
 // Per-deploy token for pushing the Odoo product catalogue into the test site.
 take("TNGO_ODOO_CATALOG_TOKEN", env.TEST_CATALOG_TOKEN, /^[a-f0-9]{64}$/, "Catalogue token");

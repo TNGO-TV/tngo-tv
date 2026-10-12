@@ -52,10 +52,10 @@ async function stripe(path, body) {
   return value;
 }
 async function odoo(model, method, body) {
-  const url = new URL(`/json/2/${model}/${method}`, "https://tngo-tv-qa-20261009.odoo.com");
-  if (url.host !== "tngo-tv-qa-20261009.odoo.com") throw new Error("Refusing non-test Odoo host");
+  const url = new URL(`/json/2/${model}/${method}`, "https://tngo-tv-test-12102026.odoo.com");
+  if (url.host !== "tngo-tv-test-12102026.odoo.com") throw new Error("Refusing non-test Odoo host");
   const response = await fetch(url, { method: "POST", redirect: "error", body: JSON.stringify({ context: { allowed_company_ids: [1] }, ...body }),
-    headers: { authorization: `Bearer ${process.env.TEST_ODOO_API_KEY?.trim()}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-qa-20261009" } });
+    headers: { authorization: `Bearer ${process.env.TEST_ODOO_API_KEY?.trim()}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-test-12102026" } });
   const text = await response.text();
   if (!response.ok) throw new Error(`${model}.${method} ${response.status}: ${text.slice(0, 200)}`);
   return JSON.parse(text);

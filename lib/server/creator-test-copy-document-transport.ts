@@ -1,6 +1,6 @@
 import { CommerceError } from "../domain/commerce-policy";
 import {CREATOR_DOCUMENT_MOVE_FIELDS,CREATOR_DOCUMENT_ATTACHMENT_FIELDS,MAX_CREATOR_INVOICE_BYTES,type CreatorDocumentRead} from "./creator-invoice-document-reader";
-const ORIGIN="https://tngo-tv-qa-20261009.odoo.com";
+const ORIGIN="https://tngo-tv-test-12102026.odoo.com";
 const MAX_BYTES=Math.ceil(MAX_CREATOR_INVOICE_BYTES/3)*4+16384;
 const FIELDS:Record<string,readonly string[]>={
  "account.move":[...CREATOR_DOCUMENT_MOVE_FIELDS,"invoice_pdf_report_file"],

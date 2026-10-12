@@ -3,7 +3,7 @@
 // standard Odoo methods. Refuses any other host. Never sends email (the synthetic
 // customer has no email address).
 // Env: TEST_ODOO_API_KEY
-const HOST = "tngo-tv-qa-20261009.odoo.com";
+const HOST = "tngo-tv-test-12102026.odoo.com";
 const ORIGIN = `https://${HOST}`;
 const EXPECTED_UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
 const key = process.env.TEST_ODOO_API_KEY?.trim();
@@ -14,7 +14,7 @@ async function call(model, method, body = {}) {
   const url = new URL(`/json/2/${model}/${method}`, ORIGIN);
   if (url.host !== HOST) throw new Error("Refusing non-test Odoo host");
   const response = await fetch(url, { method: "POST", redirect: "error",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-qa-20261009" },
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-test-12102026" },
     body: JSON.stringify({ context: ctx, ...body }) });
   const text = await response.text();
   if (!response.ok) { let m = text; try { m = JSON.parse(text).message; } catch { /* raw */ } throw new Error(`${model}.${method} ${response.status}: ${String(m).slice(0, 220)}`); }

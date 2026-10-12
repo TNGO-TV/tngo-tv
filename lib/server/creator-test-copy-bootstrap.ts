@@ -5,7 +5,7 @@ import {CREATOR_TEST_COPY_UUID} from "./creator-test-copy-application";
 import {createCreatorTestCopyHttp} from "./creator-test-copy-http";
 import {createCreatorTestCopyNativeOwnership} from "./creator-test-copy-native-ownership";
 type Database=D1Database|D1DatabaseSession;
-const NATIVE="https://tngo-tv-qa-20261009.odoo.com";
+const NATIVE="https://tngo-tv-test-12102026.odoo.com";
 const headers={"cache-control":"private, no-store","referrer-policy":"no-referrer","x-content-type-options":"nosniff"};
 export type CreatorTestCopyPrivateBinding={runtimeId:string;origin:string;accountUserId:string;expiresAt:string};
 type Options={db:Database;binding:CreatorTestCopyPrivateBinding;getApiKey:()=>Promise<string>;fetch?:typeof fetch;timeoutMs?:number};
@@ -29,7 +29,7 @@ export function createCreatorTestCopyBootstrap(options:Options){
  const db=options.db,binding=Object.freeze({...options.binding}),getApiKey=options.getApiKey,send=options.fetch??fetch,timeout=options.timeoutMs??8000;
  let url:URL;try{url=new URL(binding.origin);}catch{fail("CREATOR_PRIVATE_CONFIGURATION_INVALID");}
  if(url.protocol!=="https:"||url.origin!==binding.origin||url.username||url.password
-  ||["tngo.tv","tngotv.com","tngo-tv.zenas-capetown.chatgpt.site","tngo-tv-qa-20261009.odoo.com"].includes(url.hostname)
+  ||["tngo.tv","tngotv.com","tngo-tv.zenas-capetown.chatgpt.site","tngo-tv-test-12102026.odoo.com"].includes(url.hostname)
   ||typeof binding.runtimeId!=="string"||!/^creator_private_[A-Za-z0-9_-]{16,100}$/.test(binding.runtimeId)
   ||typeof binding.accountUserId!=="string"||!/^clerk:user_[A-Za-z0-9]{1,180}$/.test(binding.accountUserId)
   ||typeof binding.expiresAt!=="string"||!Number.isFinite(Date.parse(binding.expiresAt))||new Date(binding.expiresAt).toISOString()!==binding.expiresAt)fail("CREATOR_PRIVATE_CONFIGURATION_INVALID");

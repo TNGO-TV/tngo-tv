@@ -1,7 +1,7 @@
 // Read-only probe of the Odoo TEST copy. Refuses any other host (the same key
 // also works on live Odoo, so the host is pinned and checked on every call).
 // Env: TEST_ODOO_API_KEY
-const HOST = "tngo-tv-qa-20261009.odoo.com";
+const HOST = "tngo-tv-test-12102026.odoo.com";
 const ORIGIN = `https://${HOST}`;
 const EXPECTED_UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
 const key = process.env.TEST_ODOO_API_KEY?.trim();
@@ -11,7 +11,7 @@ export async function json2(model, method, body = {}) {
   const url = new URL(`/json/2/${model}/${method}`, ORIGIN);
   if (url.host !== HOST) throw new Error("Refusing non-test Odoo host");
   const response = await fetch(url, { method: "POST", redirect: "error",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-qa-20261009" },
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-test-12102026" },
     body: JSON.stringify(body) });
   const text = await response.text();
   if (!response.ok) throw new Error(`${model}.${method} HTTP ${response.status}: ${text.slice(0, 300)}`);

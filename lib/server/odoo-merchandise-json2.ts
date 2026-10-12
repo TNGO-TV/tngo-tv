@@ -229,7 +229,7 @@ export function createOdooTestCopyMerchandiseJson2(options:OdooMerchandiseJson2O
 }
 /** Separately pinned activated copy; never accepts an origin supplied by a request. */
 export function createOdooCurrentTestCopyMerchandiseJson2(options:OdooMerchandiseJson2Options):OdooMerchandiseJson2Rpc{
- return merchandiseJson2(options,"https://tngo-tv-qa-20261009.odoo.com");
+ return merchandiseJson2(options,"https://tngo-tv-test-12102026.odoo.com");
 }
 function merchandiseJson2(options:OdooMerchandiseJson2Options,origin:string):OdooMerchandiseJson2Rpc{
  if(typeof window!=="undefined")throw new CommerceError("SERVER_ONLY",403);

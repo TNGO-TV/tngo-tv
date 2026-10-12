@@ -1,14 +1,14 @@
 // Prints the enquiry routing receipt for the isolated test site, read from the Odoo
 // TEST copy: each TNGO enquiry route -> its CRM team and that team's first open stage.
 // Read-only. Env: TEST_ODOO_API_KEY
-const HOST = "tngo-tv-qa-20261009.odoo.com", UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
+const HOST = "tngo-tv-test-12102026.odoo.com", UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
 const key = process.env.TEST_ODOO_API_KEY?.trim();
 if (!key) throw new Error("TEST_ODOO_API_KEY missing");
 async function odoo(model, method, body) {
   const url = new URL(`/json/2/${model}/${method}`, `https://${HOST}`);
   if (url.host !== HOST) throw new Error("Refusing non-test Odoo host");
   const response = await fetch(url, { method: "POST", redirect: "error", body: JSON.stringify({ context: { allowed_company_ids: [1] }, ...body }),
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-qa-20261009" } });
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-test-12102026" } });
   const text = await response.text();
   if (!response.ok) throw new Error(`${model}.${method} ${response.status}: ${text.slice(0, 200)}`);
   return JSON.parse(text);

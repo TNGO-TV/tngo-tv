@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { clerk, clerkSetup, setupClerkTestingToken } from "@clerk/testing/playwright";
 
 const SITE = "https://tngotv.com", D1_ID = "a0993dfe-58e8-4121-b29c-7c368e64c58c";
-const ODOO_HOST = "tngo-tv-qa-20261009.odoo.com", ODOO_UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
+const ODOO_HOST = "tngo-tv-test-12102026.odoo.com", ODOO_UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
 const run = (process.env.RUN_ID ?? String(Date.now())).replace(/[^A-Za-z0-9]/g, "").slice(-12);
 const email = `tngo-crm-${run}+clerk_test@example.com`;
 const evidence = { site: SITE, run, steps: [] };
@@ -19,7 +19,7 @@ async function odoo(model, method, body) {
   const url = new URL(`/json/2/${model}/${method}`, `https://${ODOO_HOST}`);
   if (url.host !== ODOO_HOST) throw new Error("Refusing non-test Odoo host");
   const response = await fetch(url, { method: "POST", redirect: "error", body: JSON.stringify({ context: { allowed_company_ids: [1] }, ...body }),
-    headers: { authorization: `Bearer ${process.env.TEST_ODOO_API_KEY.trim()}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-qa-20261009" } });
+    headers: { authorization: `Bearer ${process.env.TEST_ODOO_API_KEY.trim()}`, "content-type": "application/json", "x-odoo-database": "tngo-tv-test-12102026" } });
   const text = await response.text();
   if (!response.ok) throw new Error(`${model}.${method} ${response.status}: ${text.slice(0, 200)}`);
   return JSON.parse(text);

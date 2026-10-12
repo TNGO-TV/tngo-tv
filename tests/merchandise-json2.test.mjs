@@ -124,7 +124,7 @@ test("activated-copy transport preserves distinct origins and rejects redirected
  const calls=[],options={getApiKey:async()=>"synthetic-key-only",fetch:async(url)=>{calls.push(url);return Response.json([{id:11,company_id:[1,"Synthetic"],active:true}]);}};
  await createOdooCurrentTestCopyMerchandiseJson2(options)("product.pricelist","read",read);
  await createOdooTestCopyMerchandiseJson2(options)("product.pricelist","read",read);
- assert.deepEqual(calls,["https://tngo-tv-qa-20261009.odoo.com/json/2/product.pricelist/read","https://tngo-tv-qa-20261008.odoo.com/json/2/product.pricelist/read"]);
+ assert.deepEqual(calls,["https://tngo-tv-test-12102026.odoo.com/json/2/product.pricelist/read","https://tngo-tv-qa-20261008.odoo.com/json/2/product.pricelist/read"]);
  const response=Response.json([{id:11,company_id:[1,"Synthetic"],active:true}]);
  Object.defineProperty(response,"url",{value:"https://tngo-tv-qa-20261008.odoo.com/json/2/product.pricelist/read"});
  await rejects(createOdooCurrentTestCopyMerchandiseJson2({...options,fetch:async()=>response})("product.pricelist","read",read),"ODOO_MERCHANDISE_NATIVE_UNAVAILABLE");
