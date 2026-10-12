@@ -90,7 +90,7 @@ jobs:
           [ "$code" != 000 ] && [ "$code" -lt 500 ] || fail "health check HTTP $code"
           step catalogue
           if [ -n "$odoo_ok" ]; then run node scripts/acceptance/odoo-test-catalog-push.mjs || fail catalogue; fi
-          { printf 'URL %s\nHTTP %s\nCommit %s\n' "$url" "$code" "$GITHUB_SHA"; grep '^CATALOG_PUSH ' deploy.log | tail -n 1 | cut -c1-600; } | enc > sum.txt
+          { printf 'URL %s\nHTTP %s\nCommit %s\n' "$url" "$code" "$GITHUB_SHA"; { grep '^CATALOG_PUSH ' deploy.log || true; } | tail -n 1 | cut -c1-600; } | enc > sum.txt
           echo "::notice title=Cloudflare test deploy::$(cat sum.txt)"
 
   # End-to-end acceptance on the test site. Runs after a deploy whose commit
