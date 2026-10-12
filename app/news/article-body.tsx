@@ -32,7 +32,7 @@ export function ArticleBody({ blocks }: { blocks: NewsBlock[] }) {
     }
     afterHeading = -1;
     if (block.type === "quote") return <blockquote key={index}><Spans spans={block.spans} /></blockquote>;
-    if (block.type === "hr") return <hr key={index} />;
+    if (block.type !== "ul" && block.type !== "ol") return <hr key={index} />;
     const List = block.type;
     return <List key={index}>{block.items.map((item, i) => <li key={i}><Spans spans={item} /></li>)}</List>;
   })}</div>;
