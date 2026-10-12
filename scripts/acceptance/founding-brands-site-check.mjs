@@ -17,6 +17,10 @@ const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
 await page.addInitScript(() => { try { sessionStorage.setItem("tngo-age-confirmed", "yes"); } catch {} });
 const consoleErrors = [];
 page.on("pageerror", e => consoleErrors.push(String(e.message).slice(0, 160)));
+page.on("console", m => { if (m.type() === "error" || m.type() === "warning") consoleErrors.push(`${m.type()}: ${m.text().slice(0, 200)}`); });
+const videoNet = [];
+page.on("response", r => { const u = r.url(); if (/stream\.mux\.com|cloudflarestream|playback/.test(u) && videoNet.length < 25) videoNet.push(`${r.status()} ${u.replace(/token=[^&]+/, "token=…").slice(0, 140)}`); });
+page.on("requestfailed", r => { const u = r.url(); if (/mux|stream|playback/.test(u) && videoNet.length < 25) videoNet.push(`FAILED ${r.failure()?.errorText} ${u.replace(/token=[^&]+/, "token=…").slice(0, 140)}`); });
 try {
   const home = await page.goto(SITE + "/", { waitUntil: "domcontentloaded" });
   evidence.home = { status: home?.status(), title: await page.title() };
@@ -93,7 +97,8 @@ try {
     } else problem(`${slug}: no Play button on the watch page`);
   }
 } finally {
-  evidence.pageErrors = consoleErrors.slice(0, 5);
+  evidence.pageErrors = consoleErrors.slice(0, 12);
+  evidence.videoNetwork = videoNet;
   await browser.close();
 }
 evidence.result = evidence.problems.length ? "FAIL" : "PASS";
