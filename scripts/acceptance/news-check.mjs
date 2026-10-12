@@ -67,6 +67,12 @@ if (latest.status === 200) {
   if (evidence.checks.article.canonical !== latestBody.url) problem("article canonical is not its tngo.tv URL");
   if (!evidence.checks.article.jsonLd) problem("article has no NewsArticle JSON-LD");
   if (!evidence.checks.article.sitemap) problem("article is missing from the sitemap");
+  if (latestBody.image) {
+    const path = new URL(latestBody.image.src).pathname + new URL(latestBody.image.src).search;
+    const photo = await get(path.replace("w=1920", "w=640"), { headers: { accept: "image/webp,*/*" } });
+    evidence.checks.photo = { status: photo.status, type: photo.headers.get("content-type"), bytes: (await photo.arrayBuffer()).byteLength, cache: photo.headers.get("cache-control"), srcset: html.includes("640w") && html.includes("1920w") };
+    if (photo.status !== 200 || !/^image\//.test(evidence.checks.photo.type ?? "")) problem("headline photo did not load");
+  }
 }
 
 // Screenshots for a person to look at.
@@ -77,6 +83,10 @@ try {
     await page.addInitScript(() => { try { sessionStorage.setItem("tngo-age-confirmed", "yes"); } catch {} });
     await page.goto(SITE + (latest.status === 200 ? `/news/${latestBody.slug}` : "/news"), { waitUntil: "networkidle", timeout: 60000 });
     await page.screenshot({ path: `news-${LIVE ? "live" : "test"}-${name}.png`, fullPage: false });
+    if (name === "desktop") {
+      evidence.checks.layout = await page.evaluate(() => { const img = document.querySelector(".newsHero img"); if (!img) return null; const r = img.getBoundingClientRect(); return { shown: `${Math.round(r.width)}x${Math.round(r.height)}`, ratio: Math.round((r.width / r.height) * 100) / 100, natural: `${img.naturalWidth}x${img.naturalHeight}` }; });
+      await page.goto(SITE + "/news", { waitUntil: "networkidle" }); await page.screenshot({ path: `news-${LIVE ? "live" : "test"}-index.png` });
+    }
     await page.close();
   }
 } finally { await browser.close(); }
