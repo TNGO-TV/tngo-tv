@@ -69,7 +69,12 @@ jobs:
           step settings
           if [ -n "$TEST_CLERK_SECRET_KEY" ]; then TEST_OWNER_USER_ID=$(node scripts/acceptance/clerk-test-owner.mjs 2>> deploy.log) || fail "qa owner"; export TEST_OWNER_USER_ID; fi
           if [ -n "$TEST_ODOO_API_KEY" ]; then appt=$(node scripts/acceptance/odoo-test-appointment.mjs 2>> deploy.log) && { TEST_APPOINTMENT_TYPE_ID=${appt% *}; TEST_APPOINTMENT_STAFF_ID=${appt#* }; export TEST_APPOINTMENT_TYPE_ID TEST_APPOINTMENT_STAFF_ID; } || echo "No QA appointment type yet" | tee -a deploy.log; fi
-          if [ -n "$TEST_ODOO_API_KEY" ]; then TEST_CRM_ROUTES_JSON=$(node scripts/acceptance/odoo-test-crm-routing.mjs 2>> deploy.log) || fail "crm routing"; export TEST_CRM_ROUTES_JSON; fi
+          # The Odoo QA copy is a time-limited trial; when it is gone the site still deploys, without Odoo test routing.
+          odoo_ok=""
+          if [ -n "$TEST_ODOO_API_KEY" ]; then
+            if TEST_CRM_ROUTES_JSON=$(node scripts/acceptance/odoo-test-crm-routing.mjs 2>> deploy.log); then export TEST_CRM_ROUTES_JSON; odoo_ok=1
+            else echo "::warning title=Odoo QA unavailable::The Odoo QA database did not answer (it may have expired). The test site deployed without Odoo CRM routing and catalogue push."; fi
+          fi
           node scripts/cloudflare-test-secrets.mjs > test-secrets.json 2>> deploy.log || fail settings
           if [ "$(node -e 'console.log(Object.keys(require("./test-secrets.json")).length)')" != 0 ]; then
             run npx wrangler secret bulk test-secrets.json --name tngo-tv-test || { rm -f test-secrets.json; fail settings; }
@@ -84,7 +89,7 @@ jobs:
           echo "Home page HTTP $code at $url" | tee -a deploy.log
           [ "$code" != 000 ] && [ "$code" -lt 500 ] || fail "health check HTTP $code"
           step catalogue
-          if [ -n "$TEST_ODOO_API_KEY" ]; then run node scripts/acceptance/odoo-test-catalog-push.mjs || fail catalogue; fi
+          if [ -n "$odoo_ok" ]; then run node scripts/acceptance/odoo-test-catalog-push.mjs || fail catalogue; fi
           { printf 'URL %s\nHTTP %s\nCommit %s\n' "$url" "$code" "$GITHUB_SHA"; grep '^CATALOG_PUSH ' deploy.log | tail -n 1 | cut -c1-600; } | enc > sum.txt
           echo "::notice title=Cloudflare test deploy::$(cat sum.txt)"
 
