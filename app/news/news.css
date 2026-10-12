@@ -38,7 +38,7 @@
 .newsBody a{color:var(--text);text-decoration-color:var(--accent);text-underline-offset:3px}
 .newsBody a:hover{color:var(--accent)}
 .newsBody h2{font-family:var(--body);font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);border-top:2px solid var(--accent);padding-top:14px;margin:56px 0 20px}
-.newsBody h3{font-size:26px;line-height:1.25;color:var(--text);margin:40px 0 12px}
+.newsBody h3{font-family:var(--body);font-size:26px;font-weight:800;line-height:1.25;letter-spacing:-.005em;color:var(--text);margin:44px 0 12px}
 .newsBody h3.newsSourcesHeading,.newsBody h4.newsSourcesHeading{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--subdued);margin:22px 0 8px}
 .newsBody .newsStandfirst{font-size:20px;line-height:1.55;color:var(--text);margin-bottom:10px}
 .newsBody .newsDateline{font-size:13px;color:var(--muted);letter-spacing:.02em;margin-bottom:22px}

@@ -62,7 +62,7 @@ jobs:
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1 >/dev/null
           npx playwright install --with-deps chrome chromium >/dev/null
-          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,founding-brands-site-check,demo-tours-check}.mjs .
+          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,founding-brands-site-check,demo-tours-check,news-check}.mjs .
 
       - name: 2. Baseline check of tngo.tv as it is now
         run: |
@@ -147,6 +147,8 @@ jobs:
           node public-pages-check.mjs https://tngo.tv before-pages.json > after-pages.log 2>&1 || fail="$fail pages"
           node founding-brands-site-check.mjs https://tngo.tv > after-brands.log 2>&1 || { [ "$(cat before-brands.txt)" = pass ] && fail="$fail brands"; }
           node demo-tours-check.mjs https://tngo.tv > after-demo.log 2>&1 || fail="$fail demos"
+          node news-check.mjs https://tngo.tv > after-news.log 2>&1 || fail="$fail news"
+          echo "::notice title=After release - news::$(grep '^NEWS_CHECK_EVIDENCE ' after-news.log | cut -c21- | cut -c1-1200 | sed 's/%/%25/g')"
           pages=$(grep '^PUBLIC_PAGES ' after-pages.log | cut -c14- | sed 's/%/%25/g')
           brands=$(grep '^SITE_CHECK_EVIDENCE ' after-brands.log | cut -c21- | cut -c1-1500 | sed 's/%/%25/g')
           demo=$(grep '^DEMO_CHECK_EVIDENCE ' after-demo.log | cut -c21- | cut -c1-800 | sed 's/%/%25/g')
