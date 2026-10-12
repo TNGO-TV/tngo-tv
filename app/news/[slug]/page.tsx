@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { getNewsArticle } from "../../../lib/server/news";
 import {
   CANONICAL_ORIGIN, NEWS_DEFAULT_IMAGE, articlePath, canonicalArticleUrl, displayEditionDate,
@@ -60,7 +61,7 @@ export default async function NewsArticlePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article>
         <header className="newsMasthead">
-          <a className="newsBack" href="/news">← News</a>
+          <Link className="newsBack" href="/news">← News</Link>
           <p className="newsKicker">{masthead}</p>
           <h1>{article.headline}</h1>
           {!hasDateLine && <p className="newsDate"><time dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time></p>}
@@ -74,7 +75,7 @@ export default async function NewsArticlePage({ params }: Props) {
         <ArticleBody blocks={blocks} />
       </article>
       <footer className="newsArticleFoot">
-        <a href="/news">More from TNGO News →</a>
+        <Link href="/news">More from TNGO News →</Link>
       </footer>
     </main>
   );

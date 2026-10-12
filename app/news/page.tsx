@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { listNewsArticles } from "../../lib/server/news";
 import { NEWS_DEFAULT_IMAGE, articlePath, displayEditionDate, isIndexableNewsPath, seriesMasthead } from "../../lib/domain/news";
 
@@ -30,7 +31,7 @@ export default async function NewsIndexPage() {
         <h1>News</h1>
         <p>The week in shooting sports, hunting and the firearms and defence industry. The Monday MUSE leads every Monday; every story links its sources.</p>
       </header>
-      {result.status === "rejected" && <p role="status">News could not load. <a href="/news">Try again</a></p>}
+      {result.status === "rejected" && <p role="status">News could not load. <Link href="/news">Try again</Link></p>}
       {result.status === "fulfilled" && !lead && <p className="newsEmpty">The first edition is on its way. Check back on Monday morning.</p>}
       {lead && (
         <a className="newsLeadCard" href={articlePath(lead.slug)}>

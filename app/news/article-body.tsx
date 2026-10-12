@@ -13,24 +13,33 @@ function Spans({ spans }: { spans: NewsSpan[] }) {
 
 const allItalic = (spans: NewsSpan[]) => spans.length > 0 && spans.every(span => span.i || !span.t.trim());
 
-/** Renders a stored article. After a story heading, the first italic paragraph is the
- *  standfirst and the next is the dateline, as written in the Newsroom. */
-export function ArticleBody({ blocks }: { blocks: NewsBlock[] }) {
+/** After a story heading, the first italic paragraph is the standfirst and the next is the dateline. */
+export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
+  const roles: Array<string | undefined> = [];
   let afterHeading = -1;
+  for (const block of blocks) {
+    if (block.type === "h2" || block.type === "h3" || block.type === "h4") { afterHeading = 0; roles.push(undefined); continue; }
+    if (block.type === "p") {
+      const italic = allItalic(block.spans);
+      roles.push(italic && afterHeading === 0 ? "newsStandfirst" : italic && afterHeading === 1 ? "newsDateline" : undefined);
+      afterHeading = italic && afterHeading >= 0 && afterHeading < 2 ? afterHeading + 1 : -1;
+      continue;
+    }
+    afterHeading = -1; roles.push(undefined);
+  }
+  return roles;
+}
+
+/** Renders a stored article, keeping the Newsroom's headings, italics, links and lists. */
+export function ArticleBody({ blocks }: { blocks: NewsBlock[] }) {
+  const roles = paragraphRoles(blocks);
   return <div className="newsBody">{blocks.map((block, index) => {
     if (block.type === "h2" || block.type === "h3" || block.type === "h4") {
-      afterHeading = 0;
       const sources = /^sources$/i.test(block.spans.map(s => s.t).join("").trim());
       const Tag = block.type;
       return <Tag key={index} className={sources ? "newsSourcesHeading" : undefined}><Spans spans={block.spans} /></Tag>;
     }
-    if (block.type === "p") {
-      const italic = allItalic(block.spans);
-      const role = italic && afterHeading === 0 ? "newsStandfirst" : italic && afterHeading === 1 ? "newsDateline" : undefined;
-      afterHeading = italic && afterHeading >= 0 && afterHeading < 2 ? afterHeading + 1 : -1;
-      return <p key={index} className={role}><Spans spans={block.spans} /></p>;
-    }
-    afterHeading = -1;
+    if (block.type === "p") return <p key={index} className={roles[index]}><Spans spans={block.spans} /></p>;
     if (block.type === "quote") return <blockquote key={index}><Spans spans={block.spans} /></blockquote>;
     if (block.type !== "ul" && block.type !== "ol") return <hr key={index} />;
     const List = block.type;

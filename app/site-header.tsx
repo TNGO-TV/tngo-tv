@@ -35,7 +35,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
       <nav id="primary-navigation" className={`sitePrimaryNav ${menuOpen ? "isOpen" : ""}`} aria-label="Primary navigation" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) closeMenu(); }}>
         <a href="/watch" aria-current={pathname.startsWith("/watch") ? "page" : undefined} className={home ? "isFeaturedDestination" : undefined}>Watch</a>
         <a href="/academy" aria-current={pathname.startsWith("/academy") ? "page" : undefined}>Learn</a>
-        <a href="/news" aria-current={pathname.startsWith("/news") ? "page" : undefined}>News</a>
+        <Link prefetch={false} href="/news" aria-current={pathname.startsWith("/news") ? "page" : undefined}>News</Link>
         <a href="/account/community" aria-current={pathname === "/account/community" ? "page" : undefined}>Community</a>
         <details className="siteDiscover" ref={discover}>
           <summary>Explore <span aria-hidden="true">⌄</span></summary>

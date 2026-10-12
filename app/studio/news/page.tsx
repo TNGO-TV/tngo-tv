@@ -24,7 +24,17 @@ export default function NewsStudioPage() {
     setWorkspace(data);
   }, []);
 
-  useEffect(() => { load().catch(error => setMessage(error.message)); }, [load]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/studio/news/import", { cache: "no-store", signal: controller.signal })
+      .then(async response => {
+        const data = await response.json() as Workspace & { message?: string };
+        if (!response.ok) throw new Error(data.message || "News could not load.");
+        if (!controller.signal.aborted) setWorkspace(data);
+      })
+      .catch(error => { if (!controller.signal.aborted) setMessage(error.message); });
+    return () => controller.abort();
+  }, []);
 
   async function importNow() {
     setBusy(true); setMessage("Importing approved articles from the TNGO Newsroom…");
