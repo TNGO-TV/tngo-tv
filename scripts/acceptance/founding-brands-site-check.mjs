@@ -67,13 +67,15 @@ try {
     const played = await Promise.race([new Promise(resolve => setTimeout(() => resolve({ error: "timed out" }), 45000)), page.evaluate(async url => {
       const video = document.createElement("video"); video.muted = true; document.body.append(video);
       if (!window.Hls) {
-        await new Promise((resolve, reject) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"; s.onload = resolve; s.onerror = reject; document.head.append(s); });
+        await new Promise((resolve, reject) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.7.0/dist/hls.min.js"; s.onload = resolve; s.onerror = reject; document.head.append(s); });
       }
-      const hls = new window.Hls(); hls.loadSource(url); hls.attachMedia(video);
+      const hls = new window.Hls({ enableWorker: true }); const errs = [];
+      hls.on(window.Hls.Events.ERROR, (_e, d) => { if (errs.length < 4) errs.push(`${d.fatal ? "FATAL " : ""}${d.type}/${d.details}${d.error ? " " + String(d.error.message ?? d.error).slice(0, 80) : ""}${d.response ? " http" + d.response.code : ""}`); });
+      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(url)); hls.attachMedia(video);
       video.play().catch(() => {});
       const start = Date.now();
       while (video.currentTime < 2 && Date.now() - start < 20000) await new Promise(r => setTimeout(r, 250));
-      const out = { seconds: Math.round(video.currentTime * 10) / 10, width: video.videoWidth, height: video.videoHeight };
+      const out = { seconds: Math.round(video.currentTime * 10) / 10, width: video.videoWidth, height: video.videoHeight, errors: errs, mediaError: video.error ? `${video.error.code} ${video.error.message}` : null };
       hls.destroy(); video.remove(); return out;
     }, manifestUrl).catch(e => ({ error: String(e.message).slice(0, 120) }))]);
     result.played = played;
