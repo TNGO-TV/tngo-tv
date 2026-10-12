@@ -6,7 +6,7 @@ import {resolve} from "node:path";
 import {createHash} from "node:crypto";
 import {load,insert} from "../../tests/helpers/studios-fixture.mjs";
 import {readVpsApiKey} from "../../integrations/odoo-candidate/catalog-service/file-store.js";
-const UUID="7b5caf59-f1b2-4360-ad45-d40e02741794",NATIVE="https://tngo-tv-test-12102026.odoo.com",APP="https://qa-app.example.test";
+const UUID="6321c716-9d7d-4ff7-beaa-c5753b20bdae",NATIVE="https://tngo-tv-test-12102026.odoo.com",APP="https://qa-app.example.test";
 const run=new Date().toISOString().replace(/[^0-9]/g,"");
 const dir=resolve(".sites-runtime/task10-connected-"+run);await mkdir(dir,{recursive:true,mode:0o700});
 const filename=resolve(dir,"app.sqlite"),raw=new DatabaseSync(filename);raw.exec("PRAGMA foreign_keys=ON");

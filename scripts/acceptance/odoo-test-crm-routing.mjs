@@ -1,7 +1,7 @@
 // Prints the enquiry routing receipt for the isolated test site, read from the Odoo
 // TEST copy: each TNGO enquiry route -> its CRM team and that team's first open stage.
 // Read-only. Env: TEST_ODOO_API_KEY
-const HOST = "tngo-tv-test-12102026.odoo.com", UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
+const HOST = "tngo-tv-test-12102026.odoo.com", UUID = "6321c716-9d7d-4ff7-beaa-c5753b20bdae";
 const key = process.env.TEST_ODOO_API_KEY?.trim();
 if (!key) throw new Error("TEST_ODOO_API_KEY missing");
 async function odoo(model, method, body) {

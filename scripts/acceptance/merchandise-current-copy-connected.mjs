@@ -7,7 +7,7 @@ import {resolve} from "node:path";
 import {createHash} from "node:crypto";
 import {load,insert} from "../../tests/helpers/studios-fixture.mjs";
 import {readVpsApiKey} from "../../integrations/odoo-candidate/catalog-service/file-store.js";
-const UUID="7b5caf59-f1b2-4360-ad45-d40e02741794",NATIVE="https://tngo-tv-test-12102026.odoo.com",APP="https://tngo-tv-testing.zenas-capetown.chatgpt.site";
+const UUID="6321c716-9d7d-4ff7-beaa-c5753b20bdae",NATIVE="https://tngo-tv-test-12102026.odoo.com",APP="https://tngo-tv-testing.zenas-capetown.chatgpt.site";
 const fixtureReceipt=JSON.parse(await readFile(".sites-runtime/evidence/current-copy-merchandise-private-fixture.json","utf8"));
 const installed=JSON.parse(await readFile(".sites-runtime/evidence/current-copy-merchandise-private-install.json","utf8"));
 assert.equal(fixtureReceipt.outcome,"prepared_private");assert.equal(installed.outcome,"installed_verified");

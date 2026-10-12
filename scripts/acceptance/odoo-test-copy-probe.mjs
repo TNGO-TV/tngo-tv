@@ -3,7 +3,7 @@
 // Env: TEST_ODOO_API_KEY
 const HOST = "tngo-tv-test-12102026.odoo.com";
 const ORIGIN = `https://${HOST}`;
-const EXPECTED_UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
+const EXPECTED_UUID = "6321c716-9d7d-4ff7-beaa-c5753b20bdae";
 const key = process.env.TEST_ODOO_API_KEY?.trim();
 if (!key) throw new Error("TEST_ODOO_API_KEY missing");
 
@@ -21,8 +21,7 @@ export async function json2(model, method, body = {}) {
 const out = {};
 try {
   out.uuid = await json2("ir.config_parameter", "get_param", { key: "database.uuid" });
-  // Read-only, host-pinned: a new copy's identity is reported so it can be pinned after review.
-  out.uuidMatches = out.uuid === EXPECTED_UUID;
+  if (out.uuid !== EXPECTED_UUID) throw new Error(`Unexpected database ${out.uuid}`);
   out.expiration = await json2("ir.config_parameter", "get_param", { key: "database.expiration_date" });
   out.expirationReason = await json2("ir.config_parameter", "get_param", { key: "database.expiration_reason" });
   out.version = (await (await fetch(`${ORIGIN}/web/webclient/version_info`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json()).result?.server_version;

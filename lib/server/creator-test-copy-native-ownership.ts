@@ -4,7 +4,7 @@ import {sha256Hex} from "./crypto";
 import {creatorPostingCanonical} from "./creator-native-posting";
 const stable=creatorPostingCanonical;
 type Database=D1Database|D1DatabaseSession;
-const UUID="7b5caf59-f1b2-4360-ad45-d40e02741794",TOPIC="tngo.odoo.creator.copy-native-ownership.inactive";
+const UUID="6321c716-9d7d-4ff7-beaa-c5753b20bdae",TOPIC="tngo.odoo.creator.copy-native-ownership.inactive";
 const OWNER="EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))";
 type Binding={schemaVersion:1;databaseUuid:string;accountUserId:string;partnerId:64;nativeOrderId:26;revision:number;status:"active"|"revoked";actorAccountUserId:string;actorEmail:string;requestId:string;reason:string;previousSha256:string|null;createdAt:string};
 const account=(v:unknown):v is string=>typeof v==="string"&&/^clerk:user_[A-Za-z0-9]{1,180}$/.test(v);

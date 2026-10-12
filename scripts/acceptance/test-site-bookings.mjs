@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { clerk, clerkSetup, setupClerkTestingToken } from "@clerk/testing/playwright";
 
 const SITE = "https://tngotv.com", D1_ID = "a0993dfe-58e8-4121-b29c-7c368e64c58c";
-const ODOO_HOST = "tngo-tv-test-12102026.odoo.com", ODOO_UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
+const ODOO_HOST = "tngo-tv-test-12102026.odoo.com", ODOO_UUID = "6321c716-9d7d-4ff7-beaa-c5753b20bdae";
 const OWNER_EMAIL = "tngo-qa-owner+clerk_test@example.com";
 const run = (process.env.RUN_ID ?? String(Date.now())).replace(/[^A-Za-z0-9]/g, "").slice(-12);
 const email = `tngo-booker-${run}+clerk_test@example.com`;

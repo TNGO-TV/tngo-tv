@@ -7,7 +7,7 @@ import {CREATOR_TEST_COPY_RECURRING_FIELDS,type CreatorRecurringRead} from "./cr
 import type {CreatorTestCopyInvoiceRead} from "./creator-test-copy-invoice-reader";
 import {createCreatorTestCopyNativeOwnership} from "./creator-test-copy-native-ownership";
 type Database=D1Database|D1DatabaseSession;
-const UUID="7b5caf59-f1b2-4360-ad45-d40e02741794",CONTEXT={allowed_company_ids:[1] as [1],website_id:1 as const,active_test:false as const};
+const UUID="6321c716-9d7d-4ff7-beaa-c5753b20bdae",CONTEXT={allowed_company_ids:[1] as [1],website_id:1 as const,active_test:false as const};
 const ref=(v:unknown)=>Array.isArray(v)?v[0]:v;
 function fail(code="CREATOR_COPY_NATIVE_CHANGED"):never{throw new CommerceError(code,409);}
 /** Native unpaid billing source; never manufactures a provider event or grants access. */

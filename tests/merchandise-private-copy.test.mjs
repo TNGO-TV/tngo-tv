@@ -31,7 +31,7 @@ test("activated copy profile rejects historical database before any native acces
  const before=f.calls.length;
  await assert.rejects(f.native.createOdooCurrentPrivateCopyMerchandiseGateway(f.transport,profile,async()=>UUID).quote(...args),e=>e.code==="PRIVATE_COPY_DATABASE_CHANGED");
  assert.equal(f.calls.length,before);
- const current="7b5caf59-f1b2-4360-ad45-d40e02741794";
+ const current="6321c716-9d7d-4ff7-beaa-c5753b20bdae";
  const gateway=f.native.createOdooCurrentPrivateCopyMerchandiseGateway(f.transport,profile,async()=>current);
  const draft=await gateway.quote(...args);assert.equal(draft.stage,"awaiting_delivery");
  assert.equal((await gateway.shippingChoices(account,draft,args[2])).length,1);

@@ -2,7 +2,7 @@
 // "TNGO USD (test)" price list) and pushes them as the shop catalogue of the
 // isolated test site. Read-only towards Odoo. Refuses any other Odoo host or site.
 // Env: TEST_ODOO_API_KEY, TEST_CATALOG_TOKEN, TEST_SITE (optional)
-const HOST = "tngo-tv-test-12102026.odoo.com", UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794", PRICELIST = 7;
+const HOST = "tngo-tv-test-12102026.odoo.com", UUID = "6321c716-9d7d-4ff7-beaa-c5753b20bdae", PRICELIST = 7;
 const SITE = process.env.TEST_SITE ?? "https://tngo-tv-test.zenas-capetown.workers.dev";
 if (new URL(SITE).hostname !== "tngo-tv-test.zenas-capetown.workers.dev") throw new Error("Catalogue push only to the isolated test site.");
 const key = process.env.TEST_ODOO_API_KEY?.trim(), token = process.env.TEST_CATALOG_TOKEN?.trim();

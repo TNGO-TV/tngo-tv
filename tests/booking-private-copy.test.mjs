@@ -82,7 +82,7 @@ test("a native revision change within one second is still rejected during a shar
 });
 
 test("fresh copy has a separate UUID/hash/fixture profile and cannot accept old private evidence",()=>{
- const p=deps.FRESH_BOOKING_COPY;assert.equal(p.uuid,"7b5caf59-f1b2-4360-ad45-d40e02741794");assert.deepEqual([p.typeId,p.resourceId,p.customerId],[3,3,63]);
+ const p=deps.FRESH_BOOKING_COPY;assert.equal(p.uuid,"6321c716-9d7d-4ff7-beaa-c5753b20bdae");assert.deepEqual([p.typeId,p.resourceId,p.customerId],[3,3,63]);
  const fresh={...proof,policy:{...proof.policy,assignmentIds:[p.resourceId]},reservationActionSha256:p.reservationSha256,cancellationActionSha256:p.cancellationSha256};
  assert.equal(deps.parsePrivateCopyBookingMappingEvidence(fresh,true).reserveSupported,true);
  assert.throws(()=>deps.parsePrivateCopyBookingMappingEvidence(fresh));assert.throws(()=>deps.parsePrivateCopyBookingMappingEvidence(proof,true));assert.throws(()=>deps.parseBookingMappingEvidence(fresh));

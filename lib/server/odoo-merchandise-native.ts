@@ -46,7 +46,7 @@ export function createOdooPrivateCopyMerchandiseGateway(transport:OdooMerchandis
 }
 /** Activated 9 October copy; older acceptance factory and its journal remain historical. */
 export function createOdooCurrentPrivateCopyMerchandiseGateway(transport:OdooMerchandiseTransport,fixture:PrivateCopyMerchandiseFixture,assertDatabaseUuid:()=>Promise<string>){
- return privateCopyGateway(transport,fixture,assertDatabaseUuid,"7b5caf59-f1b2-4360-ad45-d40e02741794");
+ return privateCopyGateway(transport,fixture,assertDatabaseUuid,"6321c716-9d7d-4ff7-beaa-c5753b20bdae");
 }
 function privateCopyGateway(transport:OdooMerchandiseTransport,fixture:PrivateCopyMerchandiseFixture,assertDatabaseUuid:()=>Promise<string>,expectedUuid:string){
  if(!fixture||Object.keys(fixture).sort().join(" ")!=="carrierId partnerId pricelistId productId shippingPartnerId"||!Object.values(fixture).every(integer)||typeof assertDatabaseUuid!=="function")fail("PRIVATE_COPY_FIXTURE_INVALID");

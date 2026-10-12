@@ -5,7 +5,7 @@
 // Env: TEST_ODOO_API_KEY
 const HOST = "tngo-tv-test-12102026.odoo.com";
 const ORIGIN = `https://${HOST}`;
-const EXPECTED_UUID = "7b5caf59-f1b2-4360-ad45-d40e02741794";
+const EXPECTED_UUID = "6321c716-9d7d-4ff7-beaa-c5753b20bdae";
 const key = process.env.TEST_ODOO_API_KEY?.trim();
 if (!key) throw new Error("TEST_ODOO_API_KEY missing");
 const ctx = { allowed_company_ids: [1], website_id: 1, mail_create_nosubscribe: true, mail_create_nolog: true, tracking_disable: true };
