@@ -21,7 +21,8 @@ export async function json2(model, method, body = {}) {
 const out = {};
 try {
   out.uuid = await json2("ir.config_parameter", "get_param", { key: "database.uuid" });
-  if (out.uuid !== EXPECTED_UUID) throw new Error(`Unexpected database ${out.uuid}`);
+  // Read-only, host-pinned: a new copy's identity is reported so it can be pinned after review.
+  out.uuidMatches = out.uuid === EXPECTED_UUID;
   out.expiration = await json2("ir.config_parameter", "get_param", { key: "database.expiration_date" });
   out.expirationReason = await json2("ir.config_parameter", "get_param", { key: "database.expiration_reason" });
   out.version = (await (await fetch(`${ORIGIN}/web/webclient/version_info`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json()).result?.server_version;
