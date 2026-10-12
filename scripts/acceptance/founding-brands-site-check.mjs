@@ -13,6 +13,8 @@ const problem = text => { evidence.problems.push(text); console.log("[check] PRO
 
 const browser = await chromium.launch({ channel: "chrome" }); // real Chrome plays H.264 films
 const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+// Answer the age question the way a visitor does (stored for the session), so the player can be used.
+await page.addInitScript(() => { try { sessionStorage.setItem("tngo-age-confirmed", "yes"); } catch {} });
 const consoleErrors = [];
 page.on("pageerror", e => consoleErrors.push(String(e.message).slice(0, 160)));
 try {
