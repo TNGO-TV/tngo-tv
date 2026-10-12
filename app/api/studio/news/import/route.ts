@@ -5,7 +5,7 @@ import { newsSyncStatus, syncNewsFromNotion } from "../../../../../lib/server/ne
 import { listNewsArticles } from "../../../../../lib/server/news";
 
 export const dynamic = "force-dynamic";
-type NewsEnv = { NOTION_TOKEN?: string; TNGO_ENVIRONMENT?: string };
+type NewsEnv = { NOTION_TOKEN?: string; TNGO_ENVIRONMENT?: string; BUCKET: R2Bucket };
 
 export async function GET(request: Request) {
   const auth = await requireStudioOwner(request);
@@ -24,6 +24,7 @@ export async function POST(request: Request) {
   const result = await syncNewsFromNotion({
     db: getD1(), token: settings.NOTION_TOKEN, minIntervalSeconds: 20,
     mode: settings.TNGO_ENVIRONMENT === "test" ? "test" : "live",
+    storeImage: async (key, bytes, contentType) => { await settings.BUCKET.put(key, bytes, { httpMetadata: { contentType } }); },
   });
   if (!result.ran) return Response.json({ error: "BUSY", message: "An import started moments ago. Try again in a few seconds." }, { status: 409 });
   return Response.json(result, { status: result.error ? 502 : 200, headers: { "cache-control": "no-store" } });

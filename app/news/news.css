@@ -1,12 +1,16 @@
 /* TNGO News: index, article and Monday MUSE edition pages. */
+/* Photo rule: every news photo is 16:9 everywhere. Width follows the column, height follows
+   the width, so a photo only scales between the lead story, side cards and article page. */
+.newsCardImage,.newsHero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--deep)}
+.newsCard .newsCardImage{border:1px solid var(--border)}
 .newsIndex,.newsArticle{background:var(--page);color:var(--text);padding:56px var(--page-gutter) 96px}
 .newsKicker{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
 .newsIndexHead{max-width:760px;margin-bottom:40px}
 .newsIndexHead h1{font-size:clamp(44px,6vw,72px);font-weight:400;line-height:1;margin:0 0 16px;text-transform:uppercase;letter-spacing:.01em}
 .newsIndexHead p:last-child{color:var(--muted);font-size:17px;line-height:1.65;margin:0}
 .newsEmpty{color:var(--muted);border:1px solid var(--border);padding:24px;max-width:760px}
-.newsLeadCard{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;background:var(--panel);border:1px solid var(--border);color:inherit;text-decoration:none;margin-bottom:28px;overflow:hidden}
-.newsLeadCard img{width:100%;height:100%;min-height:300px;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--deep)}
+.newsLeadCard{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:0;background:var(--panel);border:1px solid var(--border);color:inherit;text-decoration:none;margin-bottom:28px;overflow:hidden}
+
 .newsLeadCard>div{padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;justify-content:center}
 .newsLeadCard h2{font-size:clamp(26px,2.6vw,38px);line-height:1.15;margin:10px 0 14px}
 .newsLeadCard p{color:var(--muted);line-height:1.65;margin:0 0 20px}
@@ -17,7 +21,7 @@
 .newsLeadCard:focus-visible,.newsCard:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .newsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
 .newsCard{display:flex;flex-direction:column;gap:10px;color:inherit;text-decoration:none}
-.newsCard img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--border);background:var(--deep)}
+
 .newsCard h2{font-size:20px;line-height:1.25;margin:0}
 .newsCard p:not(.newsCardMeta){color:var(--muted);font-size:14px;line-height:1.6;margin:0}
 .newsFeedLink{margin-top:48px;font-size:13px}.newsFeedLink a{color:var(--muted)}
@@ -51,5 +55,5 @@
 .newsBody code{font-size:.9em;background:var(--raised);padding:1px 5px}
 .newsArticleFoot{max-width:760px;margin:56px auto 0;border-top:1px solid var(--border);padding-top:24px}
 .newsArticleFoot a{color:var(--accent);font-weight:800;text-decoration:none}
-@media(max-width:800px){.newsLeadCard{grid-template-columns:1fr}.newsLeadCard img{min-height:0}.newsBody{font-size:17px}.newsBody h3{font-size:22px}.newsBody .newsStandfirst{font-size:18px}}
+@media(max-width:800px){.newsLeadCard{grid-template-columns:1fr}.newsBody{font-size:17px}.newsBody h3{font-size:22px}.newsBody .newsStandfirst{font-size:18px}}
 @media(max-width:480px){.newsIndex,.newsArticle{padding:36px 16px 72px}}

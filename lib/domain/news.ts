@@ -1,3 +1,5 @@
+import { heroImagePath } from "./news-image";
+
 // TNGO News: editorial articles imported from the TNGO Newsroom in Notion.
 // Monday MUSE is the first series; further series are added to NEWS_SERIES.
 // Only rows the editor sets to Approved are imported. Draft and Hold rows are
@@ -126,7 +128,8 @@ export function notionBlocksToArticle(blocks: NotionBlock[], options: { masthead
 }
 
 // ---------- Notion row → article ----------
-type NotionProperty = { type?: string; title?: unknown; rich_text?: unknown; url?: string | null; date?: { start?: string } | null; select?: { name?: string } | null };
+type NotionFile = { type?: string; file?: { url?: string }; external?: { url?: string } };
+type NotionProperty = { type?: string; title?: unknown; rich_text?: unknown; url?: string | null; date?: { start?: string } | null; select?: { name?: string } | null; files?: NotionFile[] };
 export type NotionRow = { id: string; last_edited_time?: string; properties: Record<string, NotionProperty> };
 
 const text = (p?: NotionProperty) => plainText(spansFrom(p?.title ?? p?.rich_text));
@@ -134,7 +137,7 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type NewsRowFields = {
   rowId: string; series: string; slug: string; headline: string; blurb: string; leadStory: string;
-  editionDate: string; editionPageId: string; heroImageUrl: string | null; imageAlt: string; imageCredit: string;
+  editionDate: string; editionPageId: string; heroImageUrl: string | null; heroFileUrl: string | null; imageAlt: string; imageCredit: string;
   status: string; sourceEditedAt: string | null;
 };
 
@@ -152,6 +155,8 @@ export function parseNewsRow(row: NotionRow, series: string): { ok: true; fields
   const editionDate = String(p["Edition date"]?.date?.start ?? "").slice(0, 10);
   const editionPageId = notionPageIdFromUrl(p["Edition page"]?.url);
   const hero = safeHref(p["Hero image URL"]?.url ?? undefined);
+  const file = (p["Hero image"]?.files ?? [])[0];
+  const heroFile = safeHref(file?.file?.url ?? file?.external?.url);
   if (!headline) return { ok: false, reason: "Headline is empty" };
   if (!SLUG_PATTERN.test(slug) || slug.length > 100) return { ok: false, reason: "Slug must be lower-case words joined by hyphens" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(editionDate)) return { ok: false, reason: "Edition date is missing" };
@@ -164,6 +169,7 @@ export function parseNewsRow(row: NotionRow, series: string): { ok: true; fields
       blurb: text(p["Blurb"]).slice(0, 600),
       leadStory: text(p["Lead story"]).slice(0, 300),
       heroImageUrl: hero ?? null,
+      heroFileUrl: heroFile ?? null,
       imageAlt: text(p["Image alt text"]).slice(0, 300),
       imageCredit: text(p["Image credit"]).slice(0, 300),
       status: p["Status"]?.select?.name ?? "",
@@ -176,6 +182,7 @@ export function parseNewsRow(row: NotionRow, series: string): { ok: true; fields
 export type NewsArticleRecord = {
   slug: string; series: string; headline: string; blurb: string; leadStory: string; editionDate: string;
   heroImageUrl: string | null; imageAlt: string; imageCredit: string; publishedAt: string; updatedAt: string; bodyJson?: string;
+  heroImageKey?: string | null; heroWidth?: number | null; heroHeight?: number | null;
 };
 export type NewsFeedItem = {
   slug: string; series: string; headline: string; blurb: string; leadStory: string; editionDate: string; url: string;
@@ -190,7 +197,7 @@ export function toFeedItem(a: NewsArticleRecord): NewsFeedItem {
   return {
     slug: a.slug, series: a.series, headline: a.headline, blurb: a.blurb, leadStory: a.leadStory,
     editionDate: a.editionDate, url: canonicalArticleUrl(a.slug),
-    image: a.heroImageUrl ? { src: a.heroImageUrl, alt: a.imageAlt || a.headline, credit: a.imageCredit } : null,
+    image: a.heroImageKey ? { src: `${CANONICAL_ORIGIN}${heroImagePath(a.heroImageKey, 1920)}`, alt: a.imageAlt || a.headline, credit: a.imageCredit } : null,
     publishedAt: a.publishedAt,
   };
 }
@@ -206,6 +213,9 @@ export function displayEditionDate(date: string) {
 
 // ---------- indexing, CORS, RSS ----------
 /** Only the news section of the live site is indexable. The test site stays noindex everywhere. */
+/** Local address of an article's headline photo, or the TNGO default. */
+export const articleImage = (a: Pick<NewsArticleRecord, "heroImageKey">, width?: number) => a.heroImageKey ? heroImagePath(a.heroImageKey, width) : NEWS_DEFAULT_IMAGE;
+
 export function isIndexableNewsPath(hostname: string, pathname: string) {
   return hostname === "tngo.tv" && /^\/news(\/|$)/.test(pathname) && pathname !== "/news/latest";
 }

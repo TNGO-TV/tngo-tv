@@ -8,8 +8,12 @@ import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { load } from "./helpers/studios-fixture.mjs";
 
-const news = await load("lib/domain/news.ts");
-const sync = await load("lib/server/news-sync.ts", news);
+const images = await load("lib/domain/news-image.ts");
+const news = await load("lib/domain/news.ts", images);
+const sync = await load("lib/server/news-sync.ts", { ...news, ...images });
+
+/** A PNG header of the given pixel size (enough for the photo check). */
+const png = (w, h) => { const b = new Uint8Array(64); b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]); new DataView(b.buffer).setUint32(16, w); new DataView(b.buffer).setUint32(20, h); return b; };
 
 const rt = (text, extra = {}) => ({ plain_text: text, href: extra.href ?? null, annotations: { italic: !!extra.italic, bold: !!extra.bold } });
 const block = (type, parts, extra = {}) => ({ id: extra.id ?? crypto.randomUUID(), type, has_children: !!extra.children, [type]: { rich_text: parts } });
@@ -61,7 +65,9 @@ const row = (status, extra = {}) => ({
     "Edition date": { date: { start: "2026-10-12" } },
     "Edition page": { url: "https://app.notion.com/p/ac54a8ebc25647d09ae0b4fb03b2b13f" },
     "Hero image URL": { url: extra.hero ?? null },
-    "Image alt text": { rich_text: [] }, "Image credit": { rich_text: [] },
+    "Image alt text": { rich_text: extra.alt === "" ? [] : [rt("A rifle on a bipod at a long-range match")] },
+    "Image credit": { rich_text: [rt("TNGO / photographer")] },
+    "Hero image": { files: extra.noPhoto ? [] : [{ type: "file", file: { url: extra.photoUrl ?? "https://files.notion.test/hero-1920x1080.png" } }] },
     Status: { select: { name: status } },
   },
 });
@@ -75,17 +81,20 @@ test("rows are validated before anything is published", () => {
 
 function database() {
   const raw = new DatabaseSync(":memory:");
-  return readFile(new URL("../drizzle/0072_news_articles.sql", import.meta.url), "utf8").then(sql => {
-    raw.exec(sql);
+  return Promise.all(["0072_news_articles", "0073_news_hero_images"].map(f => readFile(new URL(`../drizzle/${f}.sql`, import.meta.url), "utf8"))).then(files => {
+    for (const sql of files) raw.exec(sql);
     class S { constructor(q, a = []) { this.q = q; this.a = a; } bind(...a) { return new S(this.q, a); } async run() { return { meta: { changes: Number(raw.prepare(this.q).run(...this.a).changes) } }; } async first() { return raw.prepare(this.q).get(...this.a) ?? null; } }
     return { raw, db: { prepare: q => new S(q) } };
   });
 }
 
+const storedImages = [];
+const storeImage = async (key, bytes, type) => { storedImages.push({ key, size: bytes.length, type }); };
+
 function notion(rowsByStatus) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
-    calls.push({ url, method: init.method ?? "GET", body: init.body ? JSON.parse(init.body) : undefined, auth: init.headers.authorization });
+    calls.push({ url, method: init.method ?? "GET", body: init.body ? JSON.parse(init.body) : undefined, auth: init.headers?.authorization });
     if (url.includes("/data_sources/")) {
       const filter = JSON.parse(init.body).filter;
       const wanted = filter.or ? filter.or.map(f => f.select.equals) : [filter.select.equals];
@@ -93,6 +102,7 @@ function notion(rowsByStatus) {
     }
     if (url.includes("/blocks/")) return Response.json({ results: PAGE, has_more: false, next_cursor: null });
     if (url.includes("/pages/") && init.method === "PATCH") return Response.json({ object: "page" });
+    if (url.startsWith("https://files.notion.test/")) { const [w, h] = url.match(/(\d+)x(\d+)/).slice(1).map(Number); return new Response(png(w, h), { headers: { "content-type": "image/png" } }); }
     return Response.json({ message: "unexpected" }, { status: 400 });
   };
   return { calls, fetchImpl };
@@ -102,19 +112,24 @@ test("live import: only Approved rows, published by slug, written back to Notion
   const { raw, db } = await database();
   const rows = [row("Approved"), row("Draft", { id: "d1", slug: "monday-muse-2026-10-19" }), row("Hold", { id: "h1", slug: "monday-muse-2026-10-26" })];
   const { calls, fetchImpl } = notion(rows);
-  const first = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 900, fetchImpl, now: () => new Date("2026-10-12T04:00:00Z") });
+  const first = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 900, fetchImpl, storeImage, now: () => new Date("2026-10-12T04:00:00Z") });
   assert.deepEqual(first.imported, ["monday-muse-2026-10-12"]);
   assert.equal(calls[0].body.filter.select.equals, "Approved", "Notion is asked for Approved rows only");
   const patch = calls.find(c => c.method === "PATCH");
-  assert.deepEqual(patch.body.properties, { Status: { select: { name: "Published" } }, "Live URL": { url: "https://tngo.tv/news/monday-muse-2026-10-12" } });
+  assert.equal(patch.body.properties.Status.select.name, "Published");
+  assert.deepEqual(patch.body.properties["Live URL"], { url: "https://tngo.tv/news/monday-muse-2026-10-12" });
+  assert.match(storedImages.at(-1).key, /^news\/hero\/monday-muse-2026-10-12\/[0-9a-f]{16}\.png$/, "the photo is copied into TNGO storage");
+  assert.equal(calls.find(c => c.url.startsWith("https://files.notion.test/")).auth, undefined, "the Notion key is never sent to the photo host");
+  const saved = raw.prepare("SELECT hero_image_key k, hero_width w, hero_height h FROM news_articles").get();
+  assert.deepEqual([saved.w, saved.h], [1920, 1080]); assert.ok(saved.k);
   assert.equal(raw.prepare("SELECT COUNT(*) n FROM news_articles").get().n, 1);
   assert.doesNotMatch(raw.prepare("SELECT body_json b FROM news_articles").get().b, /Internal notes/);
 
   // Within 15 minutes a second on-demand sync does nothing.
-  const again = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 900, fetchImpl, now: () => new Date("2026-10-12T04:05:00Z") });
+  const again = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 900, fetchImpl, storeImage, now: () => new Date("2026-10-12T04:05:00Z") });
   assert.equal(again.ran, false);
   // Later, re-approving the same row updates the article and never duplicates it; first publication time is kept.
-  const later = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 900, fetchImpl, now: () => new Date("2026-10-12T05:00:00Z") });
+  const later = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 900, fetchImpl, storeImage, now: () => new Date("2026-10-12T05:00:00Z") });
   assert.deepEqual(later.imported, ["monday-muse-2026-10-12"]);
   const stored = raw.prepare("SELECT COUNT(*) n, MIN(published_at) p, MAX(updated_at) u FROM news_articles").get();
   assert.deepEqual([stored.n, stored.p, stored.u], [1, "2026-10-12T04:00:00.000Z", "2026-10-12T05:00:00.000Z"]);
@@ -124,7 +139,7 @@ test("live import: only Approved rows, published by slug, written back to Notion
 test("test site imports read-only and never changes Notion", async () => {
   const { raw, db } = await database();
   const { calls, fetchImpl } = notion([row("Published"), row("Draft", { id: "d1", slug: "monday-muse-2026-10-19" })]);
-  const result = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "test", minIntervalSeconds: 900, fetchImpl });
+  const result = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "test", minIntervalSeconds: 900, fetchImpl, storeImage });
   assert.deepEqual(result.imported, ["monday-muse-2026-10-12"]);
   assert.ok(!calls.some(c => c.method === "PATCH"), "no write-back from the test site");
   assert.ok(!JSON.stringify(calls.map(c => c.body)).includes("Draft"), "Draft rows are never requested");
@@ -133,12 +148,41 @@ test("test site imports read-only and never changes Notion", async () => {
 
 test("without a token nothing runs", async () => {
   const { raw, db } = await database();
-  const result = await sync.syncNewsFromNotion({ db, token: "", mode: "live", minIntervalSeconds: 0, fetchImpl: () => { throw Error("must not call Notion"); } });
+  const result = await sync.syncNewsFromNotion({ db, token: "", mode: "live", minIntervalSeconds: 0, storeImage, fetchImpl: () => { throw Error("must not call Notion"); } });
   assert.equal(result.ran, false); raw.close();
 });
 
+test("photo standard: no photo, wrong shape or too small sends the row back to Hold with the reason", async () => {
+  for (const [extra, reason] of [
+    [{ noPhoto: true }, /Add the headline photo/],
+    [{ photoUrl: "https://files.notion.test/square-1080x1080.png" }, /must be landscape 16:9/],
+    [{ photoUrl: "https://files.notion.test/small-1280x720.png" }, /at least 1600×900/],
+    [{ alt: "" }, /Image alt text/],
+  ]) {
+    const { raw, db } = await database();
+    const { calls, fetchImpl } = notion([row("Approved", extra)]);
+    const result = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 0, fetchImpl, storeImage });
+    assert.deepEqual(result.imported, []);
+    const patch = calls.find(c => c.method === "PATCH");
+    assert.equal(patch.body.properties.Status.select.name, "Hold");
+    assert.match(patch.body.properties["Site notes"].rich_text[0].text.content, reason);
+    assert.equal(raw.prepare("SELECT COUNT(*) n FROM news_articles").get().n, 0, "nothing is published without a valid photo");
+    raw.close();
+  }
+});
+
+test("photo sizes are read from JPEG, PNG and WebP headers", () => {
+  assert.deepEqual(images.readImageInfo(png(1920, 1080)), { type: "image/png", width: 1920, height: 1080 });
+  const jpeg = new Uint8Array(40); jpeg.set([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0, 0, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x04, 0x38, 0x07, 0x80]);
+  assert.deepEqual(images.readImageInfo(jpeg), { type: "image/jpeg", width: 1920, height: 1080 });
+  const webp = new Uint8Array(40); webp.set([...Buffer.from("RIFF"), 0, 0, 0, 0, ...Buffer.from("WEBPVP8X"), 10, 0, 0, 0, 0, 0, 0, 0, 0x7f, 0x07, 0x00, 0x37, 0x04, 0x00]);
+  assert.deepEqual(images.readImageInfo(webp), { type: "image/webp", width: 1920, height: 1080 });
+  assert.equal(images.heroProblem({ type: "image/jpeg", width: 2000, height: 1125 }, 900000), null);
+  assert.match(images.heroProblem({ type: "image/jpeg", width: 1600, height: 1200 }, 900000), /16:9/);
+});
+
 test("public feed exposes only public fields and the canonical tngo.tv URL", () => {
-  const item = news.toFeedItem({ slug: "monday-muse-2026-10-12", series: "monday-muse", headline: "H", blurb: "B", leadStory: "L", editionDate: "2026-10-12", heroImageUrl: null, imageAlt: "", imageCredit: "", publishedAt: "2026-10-12T04:00:00.000Z", updatedAt: "x", bodyJson: "[]" });
+  const item = news.toFeedItem({ slug: "monday-muse-2026-10-12", series: "monday-muse", headline: "H", blurb: "B", leadStory: "L", editionDate: "2026-10-12", heroImageUrl: null, heroImageKey: null, imageAlt: "", imageCredit: "", publishedAt: "2026-10-12T04:00:00.000Z", updatedAt: "x", bodyJson: "[]" });
   assert.deepEqual(Object.keys(item).sort(), ["blurb", "editionDate", "headline", "image", "leadStory", "publishedAt", "series", "slug", "url"]);
   assert.equal(item.url, "https://tngo.tv/news/monday-muse-2026-10-12"); assert.equal(item.image, null);
 });

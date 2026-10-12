@@ -2,7 +2,15 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { listNewsArticles } from "../../lib/server/news";
-import { NEWS_DEFAULT_IMAGE, articlePath, displayEditionDate, isIndexableNewsPath, seriesMasthead } from "../../lib/domain/news";
+import { NEWS_DEFAULT_IMAGE, articleImage, articlePath, displayEditionDate, isIndexableNewsPath, seriesMasthead, type NewsArticleRecord } from "../../lib/domain/news";
+import { heroSrcSet } from "../../lib/domain/news-image";
+
+/** One shape everywhere (16:9): the same photo scales between the lead and the side cards, never re-framed. */
+function CardImage({ article, sizes, lazy }: { article: NewsArticleRecord; sizes: string; lazy?: boolean }) {
+  const alt = article.heroImageKey ? (article.imageAlt || article.headline) : "";
+  return <img className="newsCardImage" src={articleImage(article, 1280)} srcSet={article.heroImageKey ? heroSrcSet(article.heroImageKey) : undefined}
+    sizes={sizes} alt={alt} width={1600} height={900} loading={lazy ? "lazy" : undefined} decoding="async" />;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "News | TNGO TV",
     description: DESCRIPTION,
     alternates: { canonical: "https://tngo.tv/news", types: { "application/rss+xml": "https://tngo.tv/news/rss.xml" } },
-    openGraph: { title: "TNGO News", description: DESCRIPTION, url: "https://tngo.tv/news", type: "website", images: [{ url: NEWS_DEFAULT_IMAGE, width: 1200, height: 630 }] },
+    openGraph: { title: "TNGO News", description: DESCRIPTION, url: "https://tngo.tv/news", type: "website", images: [{ url: NEWS_DEFAULT_IMAGE, width: 1920, height: 1080 }] },
     robots: { index, follow: index, googleBot: { index, follow: index } },
   };
 }
@@ -35,7 +43,7 @@ export default async function NewsIndexPage() {
       {result.status === "fulfilled" && !lead && <p className="newsEmpty">The first edition is on its way. Check back on Monday morning.</p>}
       {lead && (
         <a className="newsLeadCard" href={articlePath(lead.slug)}>
-          <img src={lead.heroImageUrl ?? NEWS_DEFAULT_IMAGE} alt={lead.heroImageUrl ? (lead.imageAlt || lead.headline) : ""} />
+          <CardImage article={lead} sizes="(max-width: 800px) 100vw, 56vw" />
           <div>
             <p className="newsCardMeta"><span>{seriesMasthead(lead.series)}</span><time dateTime={lead.editionDate}>{displayEditionDate(lead.editionDate)}</time></p>
             <h2>{lead.headline}</h2>
@@ -48,7 +56,7 @@ export default async function NewsIndexPage() {
         <section className="newsGrid" aria-label="Earlier editions">
           {rest.map(article => (
             <a key={article.slug} className="newsCard" href={articlePath(article.slug)}>
-              <img src={article.heroImageUrl ?? NEWS_DEFAULT_IMAGE} alt={article.heroImageUrl ? (article.imageAlt || article.headline) : ""} loading="lazy" />
+              <CardImage article={article} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" lazy />
               <p className="newsCardMeta"><span>{seriesMasthead(article.series)}</span><time dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time></p>
               <h2>{article.headline}</h2>
               {article.blurb && <p>{article.blurb}</p>}

@@ -512,6 +512,13 @@
       "when": 1791417600022,
       "tag": "0072_news_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1791417600023,
+      "tag": "0073_news_hero_images",
+      "breakpoints": true
     }
   ]
 }

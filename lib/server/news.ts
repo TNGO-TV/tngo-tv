@@ -2,7 +2,8 @@ import { getD1 } from "../../db";
 import { HEADLINE_SERIES, type NewsArticleRecord } from "../domain/news";
 
 const COLUMNS = `slug, series, headline, blurb, lead_story AS leadStory, edition_date AS editionDate,
-  hero_image_url AS heroImageUrl, image_alt AS imageAlt, image_credit AS imageCredit,
+  hero_image_url AS heroImageUrl, hero_image_key AS heroImageKey, hero_width AS heroWidth, hero_height AS heroHeight,
+  image_alt AS imageAlt, image_credit AS imageCredit,
   published_at AS publishedAt, updated_at AS updatedAt`;
 
 export async function listNewsArticles(options: { limit?: number; series?: string } = {}): Promise<NewsArticleRecord[]> {

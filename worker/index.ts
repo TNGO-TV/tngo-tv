@@ -54,6 +54,7 @@ function syncNews(env: Env, minIntervalSeconds: number) {
   return syncNewsFromNotion({
     db: env.DB, token: env.NOTION_TOKEN, minIntervalSeconds,
     mode: env.TNGO_ENVIRONMENT === "test" ? "test" : "live",
+    storeImage: async (key, bytes, contentType) => { await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } }); },
   }).catch(() => undefined);
 }
 
