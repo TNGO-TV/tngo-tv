@@ -405,6 +405,47 @@ jobs:
           if [ "$status" -eq 0 ]; then echo "::notice title=Demo check PASS::$ev"; else echo "::error title=Demo check FAIL::$ev"; fi
           exit "$status"
 
+  # TNGO News check (commit message contains "[news-check]"). Read-only, both sites.
+  news-check:
+    needs: deploy
+    if: contains(github.event.head_commit.message, '[news-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          cp "$GITHUB_WORKSPACE/scripts/acceptance/news-check.mjs" .
+      - name: Store a labelled layout sample on the TEST site only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/acceptance/news-test-sample.mjs
+      - name: Check news pages, feeds, CORS and indexing
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          fail=0
+          for site in https://tngotv.com https://tngo.tv; do
+            node news-check.mjs "$site" > "run-${site#https://}.log" 2>&1 || fail=1
+            ev=$(grep '^NEWS_CHECK_EVIDENCE ' "run-${site#https://}.log" | tail -n 1 | cut -c21- | cut -c1-1800 | sed 's/%/%25/g')
+            [ -n "$ev" ] || ev=$(tail -n 15 "run-${site#https://}.log" | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+            echo "::notice title=News check ${site#https://}::$ev"
+          done
+          if ls news-*.png >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/shots" && cp news-*.png "$RUNNER_TEMP/shots/" && cd "$RUNNER_TEMP/shots"
+            git init -q && git checkout -q -b review-news && git config user.name "tngo-review-bot" && git config user.email "actions@users.noreply.github.com"
+            git add . && git commit -qm "News screenshots ($GITHUB_SHA)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" review-news
+          fi
+          exit $fail
+
   # Originals review of the featured founding-brand films (commit message contains "[originals-review]").
   # Read-only. Contact sheets and on-screen text check for Custom Nation / Tactical Nation edits.
   originals-review:
