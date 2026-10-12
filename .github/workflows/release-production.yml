@@ -264,6 +264,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/scripts/acceptance/founding-brands-site-check.mjs" .
           s=0; node founding-brands-site-check.mjs https://tngo.tv > brands.log 2>&1 || s=$?
           echo "::notice title=Brand players on tngo.tv::$(grep '^SITE_CHECK_EVIDENCE ' brands.log | cut -c21- | cut -c1-1800 | sed 's/%/%25/g')"
+          echo "::notice title=Player diagnostics::$(grep '^SITE_CHECK_EVIDENCE ' brands.log | cut -c21- | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const e=JSON.parse(s);console.log(JSON.stringify({errors:e.pageErrors,net:e.videoNetwork}).slice(0,3000))}catch{console.log("none")}})' | sed 's/%/%25/g')"
           [ -n "$(grep '^SITE_CHECK_EVIDENCE ' brands.log)" ] || echo "::warning title=Brand check output::$(tail -n 12 brands.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')"
           if ls player-*.png brand-*.png >/dev/null 2>&1; then
             mkdir -p "$RUNNER_TEMP/shots" && cp player-*.png brand-*.png "$RUNNER_TEMP/shots/" 2>/dev/null; cd "$RUNNER_TEMP/shots"
