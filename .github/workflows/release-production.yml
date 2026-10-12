@@ -231,7 +231,7 @@ jobs:
   # Switch the approved founding-brand films on tngo.tv to Mux (commit message contains "[mux-switch]").
   # Time Travel bookmark first; any film that does not play from Mux is put back automatically.
   mux-switch:
-    if: contains(github.event.head_commit.message, '[mux-switch]')
+    if: contains(github.event.head_commit.message, '[mux-switch]') || contains(github.event.head_commit.message, '[players-check]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -242,6 +242,7 @@ jobs:
         with:
           node-version: "22"
       - name: Switch approved films to Mux and check each one plays
+        if: contains(github.event.head_commit.message, '[mux-switch]')
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           MUX_TOKEN_ID: ${{ secrets.MUX_TOKEN_ID }}
@@ -261,7 +262,7 @@ jobs:
           npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1 >/dev/null
           npx playwright install --with-deps chrome chromium >/dev/null
           cp "$GITHUB_WORKSPACE/scripts/acceptance/founding-brands-site-check.mjs" .
-          node founding-brands-site-check.mjs https://tngo.tv > brands.log 2>&1; s=$?
+          s=0; node founding-brands-site-check.mjs https://tngo.tv > brands.log 2>&1 || s=$?
           echo "::notice title=Brand players on tngo.tv::$(grep '^SITE_CHECK_EVIDENCE ' brands.log | cut -c21- | cut -c1-1800 | sed 's/%/%25/g')"
           [ -n "$(grep '^SITE_CHECK_EVIDENCE ' brands.log)" ] || echo "::warning title=Brand check output::$(tail -n 12 brands.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')"
           if ls player-*.png brand-*.png >/dev/null 2>&1; then
