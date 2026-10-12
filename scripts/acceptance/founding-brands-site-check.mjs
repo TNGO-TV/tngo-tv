@@ -19,7 +19,7 @@ const consoleErrors = [];
 page.on("pageerror", e => consoleErrors.push(String(e.message).slice(0, 160)));
 page.on("console", m => { if (m.type() === "error" || m.type() === "warning") consoleErrors.push(`${m.type()}: ${m.text().slice(0, 200)}`); });
 const videoNet = [];
-page.on("response", r => { const u = r.url(); if (/stream\.mux\.com|cloudflarestream|playback/.test(u) && videoNet.length < 25) videoNet.push(`${r.status()} ${u.replace(/token=[^&]+/, "token=…").slice(0, 140)}`); });
+page.on("response", r => { const u = r.url(); if ((r.status() >= 400 || /stream\.mux\.com\/[^/]+\/rendition|\.m3u8/.test(u)) && videoNet.length < 25) videoNet.push(`${r.status()} ${u.replace(/token=[^&]+/, "token=…").slice(0, 160)}`); });
 page.on("requestfailed", r => { const u = r.url(); if (/mux|stream|playback/.test(u) && videoNet.length < 25) videoNet.push(`FAILED ${r.failure()?.errorText} ${u.replace(/token=[^&]+/, "token=…").slice(0, 140)}`); });
 try {
   const home = await page.goto(SITE + "/", { waitUntil: "domcontentloaded" });
