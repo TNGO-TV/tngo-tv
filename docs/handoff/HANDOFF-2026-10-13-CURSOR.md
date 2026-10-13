@@ -100,7 +100,14 @@ for all four brands, on desktop; then check phone width.
 8. Two more Grayboe originals from the owner: review (no Custom Nation/Tactical Nation content)
    with `[originals-review]`, add to `data/mux-approved-originals.json`, send to Mux.
 
-## 5b. THE APP — ESSENTIAL (owner, 13 Oct). Run in parallel with §5 items 2–5.
+## 0. TIMELINE (owner, 13 Oct) — follow this order
+1. Finish §1 + §5 items 2–7 (the 7 website prompts), one at a time.
+2. Then the App (§5b): catch it up to the website.
+3. **Saturday 17 Oct: website + app ready for testing.**
+4. Then full checks again + automated repeat testing (§5c).
+5. Then invites to brands, creators, instructors, advertisers.
+
+## 5b. THE APP — ESSENTIAL (owner, 13 Oct). Starts after the 7 website steps.
 Current state: `mobile/` is an Expo / React Native **fixture preview** only (Catalogue, Watch,
 Library, Lesson, Account on synthetic accounts and one bundled test video). No real sign-in,
 API, films, payments; no store builds; no TV app. Read `mobile/README.md` and
@@ -118,6 +125,17 @@ Work, in order:
 5. Payments stay Stripe TEST only; follow app-store rules for digital purchases (ask owner).
 6. TV app (Android TV / Apple TV) after phone is accepted; full TNGO wordmark on TV.
 Acceptance: owner installs on his own phone, signs in, plays a founding-brand film.
+
+## 5c. Repeat testing ("1000 test runs") — build after the App
+- Customer journeys as Playwright tests (age gate, sign up/in, brand page, play a film on
+  desktop + phone sizes, Flares, News, Academy course, Stripe TEST checkout, studio upload
+  rules, sign out). Run each 1000 times with `--repeat-each` in a GitHub Actions job
+  (`[soak-test]`), split across parallel workers; report pass rate, slowest steps, failures
+  with screenshots. Target **tngotv.com only**, with test accounts.
+- Load test with k6 (or Artillery): ramp to many simultaneous viewers on tngotv.com pages and
+  the playback API. Never load-test tngo.tv without the owner's go-ahead.
+- App: same journeys with Maestro on an Android emulator in CI, repeated.
+- Gate before invites: ≥99.9% pass, no data leaks between accounts, no paid Stripe calls.
 
 ## 6. Waiting on the owner
 - Apple Developer account (paid, his name) and Google Play Console account, for app builds.
