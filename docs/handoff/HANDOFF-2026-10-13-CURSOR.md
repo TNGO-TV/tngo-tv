@@ -100,7 +100,27 @@ for all four brands, on desktop; then check phone width.
 8. Two more Grayboe originals from the owner: review (no Custom Nation/Tactical Nation content)
    with `[originals-review]`, add to `data/mux-approved-originals.json`, send to Mux.
 
+## 5b. THE APP — ESSENTIAL (owner, 13 Oct). Run in parallel with §5 items 2–5.
+Current state: `mobile/` is an Expo / React Native **fixture preview** only (Catalogue, Watch,
+Library, Lesson, Account on synthetic accounts and one bundled test video). No real sign-in,
+API, films, payments; no store builds; no TV app. Read `mobile/README.md` and
+`docs/app-readiness/CONTRACT.md`, `STORE-OPERATIONS.md`, `DEVICE-ACCEPTANCE.md`.
+Work, in order:
+1. Mobile API contract on the site: read-only catalogue/brand/film endpoints + signed playback
+   (reuse `/api/v1/official-channel-media/{id}/playback`, Mux signed HLS via expo-video).
+2. Real sign-in with Clerk in the app (`@clerk/expo`, tokens in expo-secure-store). Test site
+   tngotv.com first; no production keys in the repo.
+3. Restyle to the Figma design (phone frames on "02 Brand page"): Films → Stories → Flares,
+   icon-only player controls, Up next, lingo (Flip/Hit/Miss/Bunker), Plus Jakarta Sans.
+   App icon = **G mark only**.
+4. Installable test builds for the owner's phone via EAS internal distribution (Android APK
+   first; iOS needs the owner's Apple Developer account — ask him, never handle his password).
+5. Payments stay Stripe TEST only; follow app-store rules for digital purchases (ask owner).
+6. TV app (Android TV / Apple TV) after phone is accepted; full TNGO wordmark on TV.
+Acceptance: owner installs on his own phone, signs in, plays a founding-brand film.
+
 ## 6. Waiting on the owner
+- Apple Developer account (paid, his name) and Google Play Console account, for app builds.
 - 12 Oct Monday MUSE: photo + alt + credit, then Approved.
 - Brand kit choices on Figma page "05 TNGO brand kit": icon option A/B per signature icon;
   names for Stories and Follow; whether Miss = dislike.
