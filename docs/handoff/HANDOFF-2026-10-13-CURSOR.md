@@ -103,7 +103,9 @@ for all four brands, on desktop; then check phone width.
 ## 6. Waiting on the owner
 - 12 Oct Monday MUSE: photo + alt + credit, then Approved.
 - Brand kit choices on Figma page "05 TNGO brand kit": icon option A/B per signature icon;
-  app icon lime line yes/no; names for Stories and Follow; whether Miss = dislike.
+  names for Stories and Follow; whether Miss = dislike.
+- DECIDED 13 Oct: the app icon (phone home screen, app stores, browser tab) is the **G mark
+  only**, not the full TNGO wordmark. Use the G for all app icons and favicons.
 - Grayboe originals.
 
 ## 7. Don'ts
