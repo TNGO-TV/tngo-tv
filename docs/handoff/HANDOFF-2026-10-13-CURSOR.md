@@ -106,6 +106,8 @@ for all four brands, on desktop; then check phone width.
   names for Stories and Follow; whether Miss = dislike.
 - DECIDED 13 Oct: the app icon (phone home screen, app stores, browser tab) is the **G mark
   only**, not the full TNGO wordmark. Use the G for all app icons and favicons.
+  Inside the site/app: small spaces (phone header, small tiles) use the G; where there is
+  room (laptop/desktop header, TV app, splash screens) show the full TNGO wordmark.
 - Grayboe originals.
 
 ## 7. Don'ts
