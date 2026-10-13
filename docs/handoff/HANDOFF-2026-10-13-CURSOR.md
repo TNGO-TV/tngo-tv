@@ -126,6 +126,15 @@ Work, in order:
 6. TV app (Android TV / Apple TV) after phone is accepted; full TNGO wordmark on TV.
 Acceptance: owner installs on his own phone, signs in, plays a founding-brand film.
 
+## 5d. PostHog (owner has credits) — set up alongside the App, ready for Saturday testing
+- Website (posthog-js) and App (posthog-react-native), one PostHog project for TNGO; EU cloud.
+- Product analytics + funnels (brand page → Play → watched to end; sign-up; Flares), session
+  replay with all inputs masked, error tracking (player failures), feature flags (roll out
+  Flares etc. per brand), surveys for testers. Later: per-brand performance reports.
+- Use anonymous IDs only; never send names, emails or other personal data. Key goes in
+  hosted settings via CI, never in source. Test site and live site as separate environments.
+- Owner action: create the PostHog project and add its project key as a GitHub secret.
+
 ## 5c. Repeat testing ("1000 test runs") — build after the App
 - Customer journeys as Playwright tests (age gate, sign up/in, brand page, play a film on
   desktop + phone sizes, Flares, News, Academy course, Stripe TEST checkout, studio upload
