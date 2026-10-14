@@ -65,7 +65,7 @@ test('official library exposes an accessible permalink only when the server supp
   const item={id:'film',title:'Approved film',description:'Approved synopsis',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'stream_hls',playbackEndpoint:'/api/v1/official-channel-media/film/playback',previewPlaybackPath:null,cardArtworkPath:null,watchPagePath:eligible?'/watch/films/film':null};
   const library={channel:{name:'Verified brand',disclosure:'Official disclosure'},counts:{videos:1,playableVideos:1,pendingVideos:0,images:0},items:[item]};
   const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{
-   ShortFormRail:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary,useState:initial=>[stateIndex++===4?library:initial,()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useRef:initial=>({current:initial}),
+   ShortFormRail:()=>null,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary,useState:initial=>[stateIndex++===4?library:initial,()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useRef:initial=>({current:initial}),
   });
   const html=renderToStaticMarkup(React.createElement(OfficialMediaLibrary,{view:'library',slug:'verified-brand',brandName:'Verified brand',disclosure:'Official disclosure'}));
   assert.equal(html.includes('href="/watch/films/film"'),eligible);
@@ -80,7 +80,7 @@ async function renderGallery(items,options={}) {
  const library={channel:{name:'Verified brand',disclosure:'Official disclosure'},counts:{videos:0,playableVideos:0,pendingVideos:0,images:items.filter(item=>item.mediaKind==='image').length},items};
  let stateIndex=0;
  const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{
-  ShortFormRail:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary,
+  ShortFormRail:()=>null,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary,
   useState:initial=>[stateIndex++===4?library:initial,()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useRef:initial=>({current:initial}),
  });
  return renderToStaticMarkup(React.createElement(OfficialMediaLibrary,{view:'channel',slug:'verified-brand',brandName:'Verified brand',disclosure:'Official disclosure',...options}));
@@ -120,15 +120,23 @@ test('an empty channel gallery disappears when every available photograph is its
  assert.match(html,/href="\/brands\/verified-brand\/library">Full media library/);
 });
 
-test('Brand Product videos share the existing Featured primary section with distinct accessible rails',async()=>{
- const item=(id,category)=>({id,title:id,description:'',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'static_mp4',previewPlaybackPath:'/fixture.mp4',cardArtworkPath:null,showOnChannel:true,selectionVersion:1,videoCategory:category});
- const html=await renderGallery([item('feature','general'),item('product','product'),item('lesson','instructional'),item('experience','general')],{userExperienceIds:['experience']});
- assert.equal((html.match(/data-video-section=/g)||[]).length,3);
- assert.match(html,/data-video-section="featured" role="group" aria-label="Featured and Product videos"/);
- assert.doesNotMatch(html,/data-video-section="product"/);
- assert.match(html,/id="verified-brand-featured-videos"/);assert.match(html,/id="verified-brand-product-videos"/);
- assert.match(html,/<h2>Product Videos<\/h2>/);
- assert.match(html,/data-video-section="instructional"/);assert.match(html,/data-video-section="experiences"/);
+test('brand channel shows Films and Stories and hides an empty row',async()=>{
+ const item=(id,extra)=>({id,title:id,description:'',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'static_mp4',previewPlaybackPath:'/fixture.mp4',cardArtworkPath:null,showOnChannel:true,selectionVersion:1,videoCategory:'general',...extra});
+ const html=await renderGallery([
+  item('wide-film'),
+  item('phone-story',{orientation:'portrait',shortForm:true}),
+  item('not-ready',{playbackStatus:'preparing',playbackKind:null,previewPlaybackPath:null}),
+ ]);
+ assert.match(html,/id="verified-brand-films"/);
+ assert.match(html,/<h2>Films<\/h2>/);
+ assert.match(html,/id="verified-brand-stories"/);
+ assert.match(html,/<h2>Stories<\/h2>/);
+ assert.match(html,/wide film/);
+ assert.match(html,/phone story/);
+ assert.doesNotMatch(html,/not ready|Feature Videos|Product Videos|Instructional Videos|User Experiences/);
+ const filmsOnly=await renderGallery([item('wide-film')]);
+ assert.match(filmsOnly,/<h2>Films<\/h2>/);
+ assert.doesNotMatch(filmsOnly,/<h2>Stories<\/h2>/);
 });
 
 test("Creator watch page uses its own public channel, scoped playback and reviewed caption endpoints",async()=>{

@@ -20,7 +20,7 @@ const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
 const videoLibrary=await load('lib/domain/brand-video-library.ts');
 const {selectPublicGalleryImages}=await load('lib/domain/public-image-gallery.ts');
 const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
-const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
+const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
 const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,HomePhotoCredit:()=>null});
 const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});

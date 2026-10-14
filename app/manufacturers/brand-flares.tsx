@@ -1,0 +1,88 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Flare = {
+  id: string;
+  body: string;
+  alt: string;
+  imagePath: string;
+  counts: { hit: number; miss: number; bunker: number; flip: number };
+};
+
+const actorStorageKey = "tngo-flare-actor";
+
+function actorKey() {
+  const existing = window.localStorage.getItem(actorStorageKey);
+  if (existing && /^[A-Za-z0-9_-]{16,80}$/.test(existing)) return existing;
+  const created = crypto.randomUUID().replaceAll("-", "");
+  window.localStorage.setItem(actorStorageKey, created);
+  return created;
+}
+
+function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2 };
+  if (name === "hit") return <svg {...common}><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" /></svg>;
+  if (name === "miss") return <svg {...common}><path d="M8 10V6a2 2 0 0 1 4 0v6M12 12V5a2 2 0 0 1 4 0v8M8 10H6a2 2 0 0 0-2 2l2 7h8l2-5" /></svg>;
+  if (name === "bunker") return <svg {...common}><path d="M6 4h12v16l-6-3-6 3z" /></svg>;
+  return <svg {...common}><path d="M4 12h10M10 7l5 5-5 5M14 12h6" /></svg>;
+}
+
+export function BrandFlares({ slug, brandName }: { slug: string; brandName: string }) {
+  const [items, setItems] = useState<Flare[] | null>(null);
+  const [mine, setMine] = useState<Record<string, string[]>>({});
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares`, { cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() as Promise<{ items?: Flare[] }> : { items: [] })
+      .then((payload) => { if (active) setItems(payload.items ?? []); })
+      .catch(() => { if (active) setItems([]); });
+    return () => { active = false; };
+  }, [slug]);
+
+  if (!items?.length) return null;
+
+  async function react(id: string, kind: "hit" | "miss" | "bunker" | "flip") {
+    const response = await fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/reactions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ kind, actorKey: actorKey() }),
+    });
+    if (!response.ok) return;
+    const payload = await response.json() as { counts: Flare["counts"]; mine: string[] };
+    setItems((current) => current?.map((item) => item.id === id ? { ...item, counts: payload.counts } : item) ?? current);
+    setMine((current) => ({ ...current, [id]: payload.mine }));
+  }
+
+  async function flip(item: Flare) {
+    const url = `${window.location.origin}/brands/${encodeURIComponent(slug)}#flare-${item.id}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: brandName, text: item.body, url }); } catch { /* The viewer closed the share sheet. */ }
+    } else {
+      await navigator.clipboard.writeText(url);
+    }
+    await react(item.id, "flip");
+  }
+
+  return (
+    <section className="flareBoard" aria-label={`${brandName} Flares`}>
+      <header className="officialFilmSectionHead"><div><h2>Flares</h2></div><p>Posts from {brandName}.</p></header>
+      <div className="flareGrid">
+        {items.map((item) => (
+          <article className="flareCard" id={`flare-${item.id}`} key={item.id}>
+            <img src={item.imagePath} alt={item.alt} />
+            <p>{item.body}</p>
+            <div className="flareActions" role="group" aria-label={`Reactions for ${item.body}`}>
+              <button type="button" aria-pressed={mine[item.id]?.includes("hit") || false} onClick={() => void react(item.id, "hit")}><FlareIcon name="hit" />Hit</button>
+              <button type="button" aria-pressed={mine[item.id]?.includes("miss") || false} onClick={() => void react(item.id, "miss")}><FlareIcon name="miss" />Miss</button>
+              <button type="button" aria-pressed={mine[item.id]?.includes("bunker") || false} onClick={() => void react(item.id, "bunker")}><FlareIcon name="bunker" />Bunker</button>
+              <button type="button" onClick={() => void flip(item)}><FlareIcon name="flip" />Flip</button>
+            </div>
+            <small>{item.counts.hit} Hit · {item.counts.miss} Miss · {item.counts.bunker} Bunker · {item.counts.flip} Flip</small>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

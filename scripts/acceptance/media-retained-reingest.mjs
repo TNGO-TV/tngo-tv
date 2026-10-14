@@ -55,10 +55,10 @@ p=Path(sys.argv[1]);print(json.dumps(m.verify_original_custody(json.loads((p/'da
   let route,ctx,url,body;
   if(kind==="brand"){
    f.raw.exec("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)VALUES('channel_fixture','org_tngo','fixture','Fixture','manufacturer','verified','active'); INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by)VALUES('channel_fixture','org_tngo','active','terms_v1','owner@example.com','owner@example.com');");
-   route=await f.load("app/api/brand-studio/channels/[slug]/stream-uploads/route.ts",{getD1:()=>f.db,...await f.load("lib/domain/media-intake.ts"),...f.service,...f.provider,BrandStudioInputError:InputError,brandStudioError:errorResponse,
+   route=await f.load("app/api/brand-studio/channels/[slug]/stream-uploads/route.ts",{getD1:()=>f.db,...await f.load("lib/domain/media-intake.ts"),...await f.load("lib/domain/upload-standard.ts"),...f.service,...f.provider,BrandStudioInputError:InputError,brandStudioError:errorResponse,
     requireBrandChannel:async()=>({principal:{actor:scope.actor,organizationId:scope.organizationId},channel:{id:scope.id,slug:"fixture",name:"Fixture",role:"owner"}}),assertStreamProviderConfigured:()=>{},STREAM_ALLOWED_ORIGINS:["tngo.tv"],readBoundedJson:r=>r.json(),sha256Hex:digest,requestId:()=>crypto.randomUUID(),apiError,channelAuditStatement:async()=>f.db.prepare("SELECT 1")});
    ctx={params:Promise.resolve({slug:"fixture"})};url="https://tngo.tv/api/brand-studio/channels/fixture/stream-uploads";
-   body={...input,byteSize:restored.length,title:"Restored fixture",contentCategory:"product_overview",rightsOwner:"Fixture",rightsConfirmed:true,musicRightsStatus:"none",publicReleaseConfirmed:false,durationSeconds:60,orientation:"landscape",originalId:fresh.id};
+   body={...input,byteSize:restored.length,title:"Restored fixture",contentCategory:"product_overview",rightsOwner:"Fixture",rightsConfirmed:true,musicRightsStatus:"none",publicReleaseConfirmed:false,durationSeconds:60,width:1920,height:1080,orientation:"landscape",originalId:fresh.id};
   }else{
    f.raw.exec(`INSERT INTO organization_memberships(id,organization_id,user_email,role,status)VALUES('academy_owner','org_tngo','owner@example.com','owner','active');
     INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)VALUES('academy','org_tngo','academy','Academy','academy','verified','active');

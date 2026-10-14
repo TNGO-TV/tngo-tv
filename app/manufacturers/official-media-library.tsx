@@ -2,7 +2,8 @@
 
 import Hls from "hls.js";
 import { ShortFormRail } from "./short-form-rail";
-import { BRAND_VIDEO_CATEGORIES, brandVideoCategory, brandPageShelves } from "../../lib/domain/brand-video-library";
+import { BrandFlares } from "./brand-flares";
+import { BRAND_VIDEO_CATEGORIES, brandVideoCategory } from "../../lib/domain/brand-video-library";
 import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { selectPublicGalleryImages } from "../../lib/domain/public-image-gallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -50,8 +51,6 @@ export function OfficialMediaLibrary({
   brandName,
   disclosure,
   view = "library",
-  initialFeaturedIds,
-  userExperienceIds,
   excludeImagePaths,
 }: {
   slug: string;
@@ -209,17 +208,34 @@ export function OfficialMediaLibrary({
       if (disposed) return;
       if (!source) throw new Error("missing playback source");
 
-      if (activeVideo.item.playbackKind === "stream_hls" && !video.canPlayType("application/vnd.apple.mpegurl")) {
-        if (!Hls.isSupported()) throw new Error("hls unsupported");
+      // Chrome can report that it "maybe" plays a playlist and then reject the
+      // file. Use hls.js whenever it can manage the stream. Native playback is
+      // only for browsers that actually play HLS themselves, such as Safari.
+      if (activeVideo.item.playbackKind === "stream_hls" && Hls.isSupported()) {
         const hls = new Hls({ enableWorker: true });
         hlsRef.current = hls;
+        let mediaRecovered = false;
         hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (data.fatal && !disposed) failPlayer();
+          if (data.fatal && !disposed) {
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+              mediaRecovered = true;
+              hls.recoverMediaError();
+              return;
+            }
+            failPlayer();
+          }
         });
         hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source as string));
         hls.attachMedia(video);
         return;
       }
+
+      if (activeVideo.item.playbackKind === "stream_hls" && video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = source;
+        video.load();
+        return;
+      }
+      if (activeVideo.item.playbackKind === "stream_hls") throw new Error("hls unsupported");
 
       video.src = source;
       video.load();
@@ -308,14 +324,16 @@ export function OfficialMediaLibrary({
   const videos = useMemo(() => filmGroups.map(group => group.primary), [filmGroups]);
   const groupFor = (item: MediaItem) => filmGroups.find(group => group.variants.some(variant => variant.id === item.id));
   const images = useMemo(() => selectPublicGalleryImages(library?.items ?? [], { view, excludeImagePaths }), [library, view, excludeImagePaths]);
-  const shelves = useMemo(() => brandPageShelves(filmGroups, initialFeaturedIds, userExperienceIds, library?.capabilities), [filmGroups, initialFeaturedIds, userExperienceIds, library?.capabilities]);
   const browseAll = !query.trim() && !sectionFilter && !categoryFilter;
   const shortFormVideos = videos.filter(item => item.shortForm && isPlaybackReady(item));
   const filteredShortFormVideos = shortFormVideos.filter(item => `${cleanTitle(item.title)} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (!categoryFilter || brandVideoCategory(item.videoCategory) === categoryFilter) && (!sectionFilter || (item.channelSection || item.collection || "Official films") === sectionFilter));
 
   const videoSections = useMemo(() => {
+    // Channel pages draw Films, Stories and Flares instead of these shelves.
+    // The shelf list itself stays unconditional so Play is not treated as part of drawing the page.
+    if (view !== "library") return [];
     const sections = new Map<string, MediaItem[]>();
-    for (const item of view === "channel" ? [] : videos.filter(item => !item.shortForm)) {
+    for (const item of videos.filter(item => !item.shortForm)) {
       const variants = filmGroups.find(group => group.primary.id === item.id)?.variants ?? [item];
       if (!variants.some(variant => `${cleanTitle(variant.title)} ${variant.description}`.toLowerCase().includes(query.trim().toLowerCase()))) continue;
       if (categoryFilter && !variants.some(variant => brandVideoCategory(variant.videoCategory) === categoryFilter)) continue;
@@ -323,16 +341,12 @@ export function OfficialMediaLibrary({
       if (sectionFilter && section !== sectionFilter) continue;
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
-    return [
-      ...(view === "channel" && (shelves.featured.length || shelves.product.length) ? [{ section: "Feature Videos", items: shelves.featured, kind: "featured" }] : []),
-      ...(view === "channel" && shelves.product.length ? [{ section: "Product Videos", items: shelves.product, kind: "product" }] : []),
-      ...(view === "channel" && shelves.instructional.length ? [{ section: "Instructional Videos", items: shelves.instructional, kind: "instructional" }] : []),
-      ...(view === "channel" && shelves.experiences.length ? [{ section: "User Experiences", items: shelves.experiences, kind: "experiences" }] : []),
-      ...[...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" })),
-    ];
-  }, [videos, filmGroups, query, sectionFilter, categoryFilter, browseAll, shelves, view]);
+    return [...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" as "featured" | "product" | "instructional" | "experiences" | "library" }));
+  }, [videos, filmGroups, query, sectionFilter, categoryFilter, browseAll, view]);
 
-  const viewingQueue = videoSections.flatMap(({ items }) => items.filter(isPlaybackReady));
+  const channelFilms = view === "channel" ? videos.filter((item) => isPlaybackReady(item) && !item.shortForm && item.orientation !== "portrait") : [];
+  const channelStories = view === "channel" ? videos.filter((item) => isPlaybackReady(item) && (item.shortForm || item.orientation === "portrait")) : [];
+  const viewingQueue = (view === "channel" ? [...channelFilms, ...channelStories] : videoSections.flatMap(({ items }) => items)).filter(isPlaybackReady);
   const currentIndex = activeVideo ? viewingQueue.findIndex(item => groupFor(item)?.variants.some(variant => variant.id === activeVideo.item.id)) : -1;
   const nextFilm = currentIndex >= 0 ? viewingQueue[currentIndex + 1] : undefined;
 
@@ -361,6 +375,9 @@ export function OfficialMediaLibrary({
         {videoSections.length === 0 && filteredShortFormVideos.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); setCategoryFilter(""); }}>Clear filters</button></div>}
       </div>}
       {view === "library" && <ShortFormRail items={filteredShortFormVideos} brandName={brandName} />}
+      {view === "channel" && channelFilms.length > 0 && <FormatRow slug={slug} kind="films" title="Films" items={channelFilms} brandName={brandName} groupFor={groupFor} openVideo={openVideo} />}
+      {view === "channel" && channelStories.length > 0 && <FormatRow slug={slug} kind="stories" title="Stories" items={channelStories} brandName={brandName} groupFor={groupFor} openVideo={openVideo} />}
+      {view === "channel" && <BrandFlares slug={slug} brandName={brandName} />}
       {videoSections.filter(section => section.kind !== "product").map((primary, sectionIndex) => (
         <div key={primary.kind + primary.section} data-video-section={primary.kind} role={primary.kind === "featured" ? "group" : undefined} aria-label={primary.kind === "featured" ? "Featured and Product videos" : undefined}>
         {(primary.kind === "featured" ? videoSections.filter(section => section.kind === "featured" || section.kind === "product") : [primary]).filter(section => section.items.length > 0).map(({section, items, kind}) => (
@@ -422,8 +439,6 @@ export function OfficialMediaLibrary({
         </div>
       ))}
 
-      {view === "channel" && <ShortFormRail items={shelves.shortForm} brandName={brandName} title="Flares" />}
-
       {view === "channel" && library && (videos.length > 0 || library.counts.images > 0) && <div className="officialLibraryArchiveLink"><a href={`/brands/${encodeURIComponent(slug)}/library`}>Full media library <span aria-hidden="true">→</span></a></div>}
       {images.length > 0 && (
         <section className="officialStillSection">
@@ -483,8 +498,13 @@ export function OfficialMediaLibrary({
                       if (playerPlayIntentRef.current) {
                         playerPlayIntentRef.current = false;
                         void event.currentTarget.play().catch(() => {
-                          // Browser policy may require the visible control as a fallback.
-                          setPlayerPlaying(false);
+                          // The Play click is over by the time the film is ready.
+                          // Start muted so the picture still runs, then the viewer
+                          // can turn sound on.
+                          const media = event.currentTarget;
+                          media.muted = true;
+                          setPlayerMuted(true);
+                          void media.play().catch(() => setPlayerPlaying(false));
                         });
                       }
                     }}
@@ -513,7 +533,23 @@ export function OfficialMediaLibrary({
                       setPlayerPhase("ready");
                       if (activeVideo) captureProductEvent("film_watched_to_end", { brand_slug: slug, film_id: activeVideo.item.id });
                     }}
-                    onError={failPlayer}
+                    onError={(event) => {
+                      if (playerStoppingRef.current || hlsRef.current) return;
+                      const media = event.currentTarget;
+                      const source = media.currentSrc;
+                      if (media.error?.code === 4 && activeVideo.item.playbackKind === "stream_hls" && Hls.isSupported() && source.startsWith("https://")) {
+                        const hls = new Hls({ enableWorker: true });
+                        hlsRef.current = hls;
+                        hls.on(Hls.Events.ERROR, (_hlsEvent, data) => {
+                          if (data.fatal && !playerStoppingRef.current) failPlayer();
+                        });
+                        hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source));
+                        media.removeAttribute("src");
+                        hls.attachMedia(media);
+                        return;
+                      }
+                      failPlayer();
+                    }}
                     playsInline
                     preload="metadata"
                   >
@@ -530,7 +566,7 @@ export function OfficialMediaLibrary({
                       aria-label={playerPlaying ? "Pause film" : "Play film"}
                       disabled={!playerCanPlay}
                     >
-                      <i>{playerPlaying ? "Ⅱ" : "▶"}</i>
+                      <PlayerIcon name={playerPlaying ? "pause" : "play"} />
                     </button>
                     <time>{formatTime(playerCurrentTime)} / {formatTime(playerDuration)}</time>
                     <input
@@ -543,8 +579,8 @@ export function OfficialMediaLibrary({
                       aria-label="Seek through film"
                       disabled={!playerCanPlay || playerDuration <= 0}
                     />
-                    <button type="button" onClick={toggleMute} aria-label={playerMuted ? "Unmute film" : "Mute film"} disabled={!playerCanPlay}>{playerMuted ? "Muted" : "Sound"}</button>
-                    <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>{fullscreen ? "Exit full" : "Full"}</button>
+                    <button type="button" onClick={toggleMute} aria-label={playerMuted ? "Unmute film" : "Mute film"} disabled={!playerCanPlay}><PlayerIcon name={playerMuted ? "muted" : "sound"} /></button>
+                    <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}><PlayerIcon name={fullscreen ? "exit" : "full"} /></button>
                   </div>
                 </>
               ) : (
@@ -559,6 +595,12 @@ export function OfficialMediaLibrary({
                 </>
               )}
             </div>
+            <div className="officialPlayerNext">
+              {nextFilm ? <>
+                <div><span>Up next</span><strong>{cleanTitle(nextFilm.title)}</strong></div>
+                <button type="button" onClick={() => openVideo(nextFilm, nextFilm.cardArtworkPath)}>Watch next <span aria-hidden="true">→</span></button>
+              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGO"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
+            </div>
             <footer className="officialPlayerMeta">
               <div>
                 <span>{brandName} · Official film</span>
@@ -568,18 +610,61 @@ export function OfficialMediaLibrary({
                 {playerStatus}. {disclosure}
               </p>
             </footer>
-            <div className="officialPlayerNext">
-              {nextFilm ? <>
-                <div><span>NEXT FILM</span><strong>{cleanTitle(nextFilm.title)}</strong></div>
-                <button type="button" onClick={() => openVideo(nextFilm, nextFilm.cardArtworkPath)}>Watch next <span aria-hidden="true">→</span></button>
-              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGO"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
-            </div>
           </section>
         </div>
       )}
     </section>
     </>
   );
+}
+
+function FormatRow({
+  slug,
+  kind,
+  title,
+  items,
+  brandName,
+  groupFor,
+  openVideo,
+}: {
+  slug: string;
+  kind: "films" | "stories";
+  title: string;
+  items: MediaItem[];
+  brandName: string;
+  groupFor: (item: MediaItem) => { title: string; variants: MediaItem[] } | undefined;
+  openVideo: (item: MediaItem, artwork: string | null, trigger?: HTMLButtonElement) => void;
+}) {
+  return (
+    <section className={`officialFilmSection officialFormat-${kind}`} id={`${slug}-${kind}`} aria-label={`${brandName} ${title}`}>
+      <header className="officialFilmSectionHead"><div><h2>{title}</h2></div></header>
+      <div className="officialVideoGrid">
+        {items.map((item) => {
+          const displayTitle = cleanTitle(groupFor(item)?.title ?? item.title);
+          const artwork = item.cardArtworkPath;
+          return (
+            <article className="officialFilmReady" key={item.id}>
+              <button className="officialMediaVisual" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
+                {artwork ? <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
+                <span className="officialPlayCue" aria-hidden="true"><i>▶</i></span>
+              </button>
+              <div className="officialMediaBody"><h3>{displayTitle}</h3>{item.description && <p>{item.description}</p>}</div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PlayerIcon({ name }: { name: "play" | "pause" | "sound" | "muted" | "full" | "exit" }) {
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (name === "play") return <svg {...common}><path d="M8 5v14l11-7z" fill="currentColor" stroke="none" /></svg>;
+  if (name === "pause") return <svg {...common}><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none" /></svg>;
+  if (name === "sound") return <svg {...common}><path d="M4 10v4h3l4 4V6L7 10H4zM16 9a4 4 0 0 1 0 6" /></svg>;
+  if (name === "muted") return <svg {...common}><path d="M4 10v4h3l4 4V6L7 10H4zM16 10l4 4M20 10l-4 4" /></svg>;
+  if (name === "full") return <svg {...common}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>;
+  return <svg {...common}><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>;
 }
 
 function cleanTitle(title: string) {

@@ -7,6 +7,7 @@ import {
   type DirectStreamQueueResult,
 } from "../../lib/client/stream-upload-pipeline";
 import type { UploadProgress } from "../../lib/client/media-upload-pipeline";
+import { uploadStandardProblem } from "../../lib/domain/upload-standard";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
@@ -243,8 +244,10 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       setError("Confirm a title, runtime and landscape, portrait or square format for every film.");
       return;
     }
-    if (shortFormUpload && videos.some(video => !video.width || !video.height || video.width * 16 !== video.height * 9 || !video.durationSeconds || video.durationSeconds > 180)) {
-      setError("Short-form video must be 9:16 portrait and no longer than 3 minutes. Export a suitable original and try again."); return;
+    const formatProblem = videos.map((video) => uploadStandardProblem(shortFormUpload ? "story" : "film", video.width, video.height, video.durationSeconds)).find(Boolean);
+    if (formatProblem) {
+      setError(formatProblem);
+      return;
     }
     setWorking(true);
     setError("");
@@ -346,8 +349,8 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         <div className="bsEmpty"><b>Viewer access is read-only.</b><span>A channel editor, channel administrator or TNGO owner can add original media.</span></div>
       ) : (
         <>
-          <label className="bsUploadFormat">Upload format<select value={shortFormUpload ? "short_form" : "standard"} disabled={working || inspectingFiles} onChange={event => setShortFormUpload(event.target.value === "short_form")}><option value="standard">Standard video</option><option value="short_form">Short-form video · 9:16 portrait</option></select></label>
-          {shortFormUpload && <div className="bsUploaderNotice"><b>1080 × 1920 recommended · up to 3 minutes</b><span>Upload your portrait original. When processing finishes, choose Short-form video in its library settings. The processor confirms its dimensions; public review is still required.</span></div>}
+          <label className="bsUploadFormat">Upload format<select value={shortFormUpload ? "story" : "film"} disabled={working || inspectingFiles} onChange={event => setShortFormUpload(event.target.value === "story")}><option value="film">Film · 16:9, at least 1920×1080</option><option value="story">Story · 9:16, at least 1080×1920, up to 3 minutes</option></select></label>
+          <div className="bsUploaderNotice"><b>{shortFormUpload ? "Stories are portrait." : "Films are landscape."}</b><span>{shortFormUpload ? "Export 9:16, at least 1080×1920, and keep it to 3 minutes. Anything else is refused with the size you exported." : "Export 16:9, at least 1920×1080. Anything else is refused with the size you exported."}</span></div>
           <label className="bsUploadDrop">
             <input
               ref={inputRef}
@@ -396,7 +399,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
             <div className="bsUploaderNotice"><b>Rights review remains separate.</b><span>Your files are prepared privately in Stream. A channel administrator or TNGO owner must record the legal declarations before distribution planning.</span></div>
           )}
 
-          <div className="bsUploaderSafety"><b>No automatic publication</b><span>{isOwner ? "Cloudflare prepares a private stream after transfer. Public release still requires a separate owner decision." : "Cloudflare prepares each film privately. TNGO review and every publishing decision remain separate."}</span></div>
+          <div className="bsUploaderSafety"><b>Vetted businesses publish here</b><span>Tick the rights box. When playback is ready, Publish now puts the film live. TNGO can still take it down. Academy course videos stay on TNGO review. Nothing is syndicated automatically.</span></div>
           <button className="bsUploadStart" type="submit" disabled={working || inspectingFiles || videos.length === 0 || videos.some((video) => !video.title.trim() || !video.durationSeconds || video.durationSeconds > 14_400 || !video.orientation) || !rightsOwner.trim()}>{working ? "Transferring securely to Cloudflare…" : videos.length === 1 ? "Upload one private film" : `Upload ${videos.length} private films`}</button>
           {working && <button className="bsUploadCancel" type="button" onClick={() => uploadControllerRef.current?.abort()}>Cancel active transfers</button>}
         </>

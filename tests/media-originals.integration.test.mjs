@@ -138,14 +138,14 @@ test("real Brand create handler requires retained original and creates private l
   f.raw.exec(`INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)VALUES('channel_fixture','org_tngo','fixture','Fixture','manufacturer','verified','active');
     INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by)VALUES('channel_fixture','org_tngo','active','terms_v1','owner@example.com','owner@example.com');`);
   const route=await load("app/api/brand-studio/channels/[slug]/stream-uploads/route.ts",{
-    getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),...f.provider,...f.service,
+    getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),...await load("lib/domain/upload-standard.ts"),...f.provider,...f.service,
     BrandStudioInputError:InputError,brandStudioError:e=>Response.json({error:e.code,message:e.message},{status:e.status??500}),
     requireBrandChannel:async()=>({principal:{actor:scope.actor,organizationId:scope.organizationId},channel:{id:scope.id,slug:"fixture",name:"Fixture",role:"owner"}}),
     STREAM_ALLOWED_ORIGINS:(await load("lib/server/cloudflare-stream.ts")).STREAM_ALLOWED_ORIGINS,
     assertStreamProviderConfigured:()=>{},readBoundedJson:r=>r.json(),sha256Hex:digest,requestId:()=>crypto.randomUUID(),
     apiError:(error,message,status)=>Response.json({error,message},{status}),channelAuditStatement:async()=>f.db.prepare("SELECT 1"),
   });
-  const body={...input,byteSize:16,title:"Retained fixture",contentCategory:"product_overview",rightsOwner:"Fixture",rightsConfirmed:true,musicRightsStatus:"none",publicReleaseConfirmed:true,durationSeconds:60,orientation:"landscape"};
+  const body={...input,byteSize:16,title:"Retained fixture",contentCategory:"product_overview",rightsOwner:"Fixture",rightsConfirmed:true,musicRightsStatus:"none",publicReleaseConfirmed:true,durationSeconds:60,width:1920,height:1080,orientation:"landscape"};
   const key=crypto.randomUUID(),ctx={params:Promise.resolve({slug:"fixture"})};
   const request=value=>new Request("https://tngo.tv/api/brand-studio/channels/fixture/stream-uploads",{method:"POST",headers:{"idempotency-key":key,"content-type":"application/json"},body:JSON.stringify(value)});
   const rejected=await route.POST(request(body),ctx);assert.equal(rejected.status,409);assert.equal((await rejected.json()).error,"ORIGINAL_REQUIRED");assert.equal(f.counts().providerCalls,0);
