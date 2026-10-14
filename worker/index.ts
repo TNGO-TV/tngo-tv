@@ -1,3 +1,4 @@
+import { applySecurityHeaders } from "./security-headers";
 import { merchandiseReturnRedirect } from "./merchandise-return";
 import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
@@ -60,32 +61,38 @@ function syncNews(env: Env, minIntervalSeconds: number) {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const secure = (response: Response) => {
+      const headers = new Headers(response.headers);
+      applySecurityHeaders(headers, request);
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    };
     const serviceEntry = serviceEntryRedirect(request);
-    if (serviceEntry) return serviceEntry;
+    if (serviceEntry) return secure(serviceEntry);
     const legacy = legacyWebsiteRedirect(request);
-    if (legacy) return legacy;
+    if (legacy) return secure(legacy);
     const paymentReturn = merchandiseReturnRedirect(request);
-    if (paymentReturn) return paymentReturn;
+    if (paymentReturn) return secure(paymentReturn);
     const backup = await ownerBackup(request, env);
-    if (backup) return backup;
+    if (backup) return secure(backup);
     const url = new URL(request.url);
     if (request.method === "GET" && triggersNewsSync(url.pathname)) ctx.waitUntil(syncNews(env, 15 * 60));
 
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
-      return handleImageOptimization(request, {
+      return secure(await handleImageOptimization(request, {
         fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
         transformImage: async (body, { width, format, quality }) => {
           const result = await env.IMAGES.input(body).transform(width > 0 ? { width } : {}).output({ format, quality });
           return result.response();
         },
-      }, allowedWidths);
+      }, allowedWidths));
     }
 
     const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
     const headers = new Headers(response.headers);
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
+    applySecurityHeaders(headers, request);
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

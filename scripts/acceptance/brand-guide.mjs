@@ -5,7 +5,7 @@ import {stripTypeScriptTypes} from 'node:module';
 import {resolve} from 'node:path';
 const root=process.cwd(),scratch=resolve(root,'.sites-runtime/brand-guide'),evidence=resolve(root,process.argv[2]||'docs/testing/evidence/BRAND-GUIDE');
 const origin='http://127.0.0.1:5197';
-const fontPaths=['/studio/portal/Inter.ttf','/studio/portal/BarlowCondensed-SemiBold.ttf'];
+const fontPaths=['/fonts/PlusJakartaSans-Variable.ttf','/fonts/PlusJakartaSans-Italic-Variable.ttf'];
 const styles=['app/globals.css','app/legal/legal.css','app/v11.css','app/broadcast.css','app/brand-typography.css','app/manufacturers/brand-channel-standard.css','app/brand-channel-guide/setup-guide.css'];
 const domainSource=await readFile(resolve(root,'lib/domain/channel-studio.ts'),'utf8');
 const {CHANNEL_ARTWORK_SPECS,channelArtworkTemplatePath}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(domainSource)).toString('base64'));
@@ -35,14 +35,15 @@ try{for(const width of [320,390,768,1440]){
  return route.abort();});
  await page.goto(origin+'/brand-channel-guide');await page.locator('h1').waitFor();
  const fonts=await page.evaluate(async()=>{
-  const faces=await Promise.all([document.fonts.load('400 16px Inter'),document.fonts.load('600 32px "Barlow Condensed"')]);
+  const faces=await Promise.all([document.fonts.load('400 16px "Plus Jakarta Sans"'),document.fonts.load('700 32px "Plus Jakarta Sans"')]);
   await document.fonts.ready;
   const family=selector=>getComputedStyle(document.querySelector(selector)).fontFamily.split(',')[0].trim().replaceAll('"','').replaceAll("'",'');
   return {loaded:faces.map(group=>group.length>0&&group.every(face=>face.status==='loaded')),heading:family('.brandSetupGuide h1'),sectionHeading:family('.brandSetupGuide h2'),body:family('.setupLead'),control:family('.setupButton'),footer:family('.legalFooter a')};
  });
- assert.deepEqual(fonts.loaded,[true,true]);assert.equal(fonts.heading,'Barlow Condensed');assert.equal(fonts.sectionHeading,'Barlow Condensed');
- for(const role of ['body','control','footer'])assert.equal(fonts[role],'Inter');
- assert.deepEqual([...fontRequests].sort(),[...fontPaths].sort());
+ assert.deepEqual(fonts.loaded,[true,true]);
+ for(const role of ['heading','sectionHeading','body','control','footer'])assert.equal(fonts[role],'Plus Jakarta Sans');
+ assert.ok(fontRequests.has('/fonts/PlusJakartaSans-Variable.ttf'));
+ assert.ok([...fontRequests].every(path=>fontPaths.includes(path)));
  assert.equal(await page.locator('table').count(),0);assert.equal(await page.locator('.setupAsset').count(),3);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  const broken=await page.locator('.setupNavigation a').evaluateAll(a=>a.filter(x=>!document.getElementById(x.hash.slice(1))).length);assert.equal(broken,0);
