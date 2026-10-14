@@ -519,6 +519,13 @@
       "when": 1791417600023,
       "tag": "0073_news_hero_images",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1791417600024,
+      "tag": "0074_brand_flares",
+      "breakpoints": true
     }
   ]
 }

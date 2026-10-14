@@ -11,7 +11,7 @@ const templates: readonly PageTemplate[] = [
     { id: "featured", title: "Featured & Product videos", description: "Two independent rails for selected films and product stories. Premium supports twelve placements in each.", format: "video" },
     { id: "instructional", title: "Instructional videos", description: "Help your audience understand and use your products.", format: "video" },
     { id: "experiences", title: "User experiences", description: "Share customer stories selected for your channel.", format: "video" },
-    { id: "flares", title: "Flares", description: "Your approved portrait films and short updates.", format: "video" },
+    { id: "flares", title: "Flares", description: "4:5 photo posts on your brand message board.", format: "text" },
     { id: "about", title: "About & contact", description: "Your story, official links and contact routes.", format: "text" },
   ] },
   { kind: "creator", label: "Creator", summary: "A consistent home for your films, series and creative work.", visibility: "reviewed-public", sections: [

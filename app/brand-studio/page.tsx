@@ -5,6 +5,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { channelTypeLabel, channelVerificationLabel } from "../../lib/domain/channel-studio";
 import ChannelAppearance from "./channel-appearance";
 import ChannelMediaUploader from "./brand-media-uploader";
+import { BrandFlareComposer } from "./brand-flare-composer";
 import BrandMediaRightsEditor from "./brand-media-rights-editor";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
 import { BrandVideoCategoryEditor } from "./brand-video-category";
@@ -852,6 +853,7 @@ export default function BrandStudioPage() {
             onComplete={() => loadChannel(selectedSlug)}
           />
         )}
+        {selectedAccess && <BrandFlareComposer channelSlug={selectedSlug} canPost={canAdminister && (selectedChannelType === "manufacturer" || selectedChannelType === "business") && selectedIsVerified && selectedPublishingStatus === "active"} />}
 
         <section className="bsPanel bsLibrary" id="library">
           {selectedChannelType === "manufacturer" && <div className="bsVideoShelfGuide"><h2>Your channel’s video sections</h2><p>Choose up to three videos per section: Featured Videos, Instructional Videos and Short-form videos. A fourth selection moves the oldest in that section to your public library. Empty sections are hidden.</p></div>}
@@ -914,6 +916,11 @@ export default function BrandStudioPage() {
                     return "Provider processing status checked. Review the current media readiness below.";
                   })} />}
                   {isVideo && selectedChannelType === "manufacturer" && <BrandVideoCategoryEditor key={`${media.id}:${media.videoCategoryVersion ?? 0}`} channelSlug={selectedSlug} mediaId={media.id} category={media.videoCategory} videoFormat={media.videoFormat} shortFormEligible={Boolean(media.shortFormEligible)} shortFormSelectionReady={Boolean(media.shortFormSelectionReady)} reconcileUploadId={media.directStream && media.uploadId ? media.uploadId : undefined} version={media.videoCategoryVersion} showOnChannel={media.showOnChannel} canFeature={media.releaseStatus === "public_preview" && Boolean(media.publicApprovedAt) && ["stream_ready", "public_preview_ready"].includes(media.playbackStatus ?? "")} canEdit={canEdit} onSaved={() => loadChannel(selectedSlug)} />}
+                  {canAdminister && isVideo && (selectedChannelType === "manufacturer" || selectedChannelType === "business") && selectedIsVerified && selectedPublishingStatus === "active" && (
+                    media.releaseStatus === "public_preview"
+                      ? <button type="button" onClick={() => void runMutation(`takedown-${media.id}`, async () => { await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "takedown" }) }); await loadChannel(selectedSlug); return "The film was taken down. It is no longer on the public page."; })}>Take down</button>
+                      : <button type="button" onClick={() => void runMutation(`publish-${media.id}`, async () => { await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "publish" }) }); await loadChannel(selectedSlug); return "The film is live. TNGO can still take it down."; })}>Publish now</button>
+                  )}
                   {canAdminister && Boolean(media.uploadId) && isVideo && (
                     <BrandMediaRightsEditor
                       media={media}

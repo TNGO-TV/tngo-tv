@@ -1,6 +1,7 @@
 import { requireOriginalReceipt } from "../../../../../../lib/server/media-originals";
 import { submitOriginalToStream } from "../../../../../../lib/server/video-provider-adapters";
 import { getD1 } from "../../../../../../db";
+import { videoUploadProblem } from "../../../../../../lib/domain/upload-standard";
 import {
   MEDIA_UPLOAD_MAX_BYTES,
   MEDIA_UPLOAD_MAX_PARTS,
@@ -397,6 +398,10 @@ export async function POST(request: Request, context: RouteContext) {
           "The selected format does not match the inspected video dimensions.",
         );
       }
+    }
+    const standardProblem = videoUploadProblem(width, height, measuredDurationSeconds);
+    if (standardProblem) {
+      throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", standardProblem);
     }
     const durationMs = Math.round(measuredDurationSeconds * 1000);
     if (!/^[a-f0-9]{64}$/.test(clientFingerprintSha256)) {
