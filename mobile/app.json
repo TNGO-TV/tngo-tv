@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "TNGO Preview",
+    "name": "TNGO",
     "slug": "tngo-mobile",
     "version": "0.1.0",
     "scheme": "tngo-preview",
@@ -34,10 +34,11 @@
         }
       ],
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-font"
     ],
     "extra": {
-      "dataMode": "fixture",
+      "dataMode": "test-site",
       "releaseReady": false
     }
   }

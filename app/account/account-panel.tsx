@@ -5,6 +5,7 @@
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from "@clerk/react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
+import { captureProductEvent } from "../../lib/client/product-analytics";
 import { NewsletterPreferences } from "./newsletter-preferences";
 
 type AccountPanelProps = {
@@ -127,12 +128,24 @@ export function AccountNavigation() {
   return enabled ? <SignedAccountNavigation /> : <><a href="/account">My account</a><a className="join" href="/sign-up">Join TNGO</a></>;
 }
 
+let signUpEventSent = false;
+
+function SignUpCompleted() {
+  const { isSignedIn } = useAuth();
+  useEffect(() => {
+    if (!isSignedIn || signUpEventSent) return;
+    signUpEventSent = true;
+    captureProductEvent("sign_up_completed", {});
+  }, [isSignedIn]);
+  return null;
+}
+
 export function AccountPanel({ mode, returnTo }: AccountPanelProps) {
   const destination = safeAccountReturnTo(returnTo);
   const query = `?return_to=${encodeURIComponent(destination)}`;
   return <>
     {mode === "sign-in" ? <SignIn routing="hash" signUpUrl={`/sign-up${query}`} forceRedirectUrl={destination} signUpForceRedirectUrl={destination} />
-      : mode === "sign-up" ? <SignUp routing="hash" signInUrl={`/sign-in${query}`} forceRedirectUrl={destination} signInForceRedirectUrl={destination} />
+      : mode === "sign-up" ? <><SignUp routing="hash" signInUrl={`/sign-in${query}`} forceRedirectUrl={destination} signInForceRedirectUrl={destination} /><SignUpCompleted /></>
         : <SignedInAccount returnTo={destination} />}
   </>;
 }
