@@ -13,7 +13,7 @@ What you can do in this build:
 
 Stripe stays in test mode. This build cannot charge a card. Buying a film inside an app store still needs the owner's decision.
 
-Payments, names and emails are not sent to analytics. PostHog, when the project key is saved as a GitHub secret named `POSTHOG_PROJECT_KEY`, runs in the EU and masks inputs. Surveys the owner creates in that PostHog project can appear for testers. An answer that contains an email address is dropped.
+Payments, names and emails are not sent to analytics. PostHog, when the project key is saved as a GitHub secret named `POSTHOG_PROJECT_KEY`, runs in the US and masks inputs. Surveys the owner creates in that PostHog project can appear for testers. An answer that contains an email address is dropped.
 
 ## Run the preview on a computer
 

@@ -1,6 +1,6 @@
 /** Anonymous product analytics. Names, emails and other personal data are dropped. */
 
-export const POSTHOG_EU_HOST = "https://eu.i.posthog.com";
+export const POSTHOG_US_HOST = "https://us.i.posthog.com";
 
 export const ANALYTICS_EVENTS = [
   "brand_page_viewed",
@@ -20,14 +20,14 @@ export type AnalyticsEnvironment = "test" | "live";
 
 export type AnalyticsConfig =
   | { enabled: false }
-  | { enabled: true; host: typeof POSTHOG_EU_HOST; projectKey: string; environment: AnalyticsEnvironment };
+  | { enabled: true; host: typeof POSTHOG_US_HOST; projectKey: string; environment: AnalyticsEnvironment };
 
 export function publicAnalyticsConfig(env: { POSTHOG_PROJECT_KEY?: string; TNGO_ENVIRONMENT?: string }): AnalyticsConfig {
   const key = env.POSTHOG_PROJECT_KEY?.trim() ?? "";
   if (!PROJECT_KEY.test(key)) return { enabled: false };
   return {
     enabled: true,
-    host: POSTHOG_EU_HOST,
+    host: POSTHOG_US_HOST,
     projectKey: key,
     environment: env.TNGO_ENVIRONMENT === "test" ? "test" : "live",
   };

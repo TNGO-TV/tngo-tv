@@ -4,13 +4,13 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { publicAnalyticsConfig, sanitizeAnalyticsProperties } from "../lib/domain/product-analytics.ts";
 
-test("analytics stays off until a project key is configured, and the host is EU", () => {
+test("analytics stays off until a project key is configured, and the host is the US cloud", () => {
   assert.deepEqual(publicAnalyticsConfig({}), { enabled: false });
   assert.deepEqual(publicAnalyticsConfig({ POSTHOG_PROJECT_KEY: "phx_personalkey" }), { enabled: false });
   const config = publicAnalyticsConfig({ POSTHOG_PROJECT_KEY: "phc_publicproject", TNGO_ENVIRONMENT: "test" });
   assert.equal(config.enabled, true);
   if (config.enabled) {
-    assert.equal(config.host, "https://eu.i.posthog.com");
+    assert.equal(config.host, "https://us.i.posthog.com");
     assert.equal(config.environment, "test");
     assert.equal(config.projectKey, "phc_publicproject");
   }
@@ -57,10 +57,12 @@ test("the website and the app ask PostHog to mask inputs and stay anonymous", as
   ]);
   assert.match(site, /maskAllInputs: true/);
   assert.match(site, /person_profiles: "identified_only"/);
-  assert.match(site, /api_host: POSTHOG_EU_HOST/);
+  assert.match(site, /api_host: POSTHOG_US_HOST/);
+  assert.match(site, /ui_host: "https:\/\/us\.posthog\.com"/);
+  assert.doesNotMatch(site + app, /eu\.i\.posthog\.com|eu\.posthog\.com/);
   assert.doesNotMatch(site, /posthog\.identify/);
   assert.match(app, /maskAllTextInputs: true/);
-  assert.match(app, /host: POSTHOG_EU_HOST/);
+  assert.match(app, /host: POSTHOG_US_HOST/);
   assert.match(app, /flares-\$\{brandSlug\}/);
   assert.match(phone, /PostHogSurveyProvider/);
   assert.match(layout, /<SiteAnalytics \/>/);

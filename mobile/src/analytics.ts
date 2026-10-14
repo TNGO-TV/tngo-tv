@@ -1,20 +1,20 @@
-import { POSTHOG_EU_HOST, redactCaptureProperties, sanitizeAnalyticsProperties, isAnalyticsEvent } from "../../lib/domain/product-analytics.ts";
+import { POSTHOG_US_HOST, redactCaptureProperties, sanitizeAnalyticsProperties, isAnalyticsEvent } from "../../lib/domain/product-analytics.ts";
 import PostHog from "posthog-react-native";
 
 const BRAND_SLUG = /^[a-z0-9-]{1,80}$/;
 
 let client: PostHog | null = null;
 
-/** Loads the EU project from the test site. The key is not stored in the app source. */
+/** Loads the US project from the test site. The key is not stored in the app source. */
 export async function startAppAnalytics(origin: string) {
   try {
     const response = await fetch(new URL("/api/mobile/v1/analytics", origin), { cache: "no-store" });
     if (!response.ok) return null;
     const config = await response.json() as { enabled?: boolean; host?: string; projectKey?: string; environment?: string };
-    if (!config.enabled || config.host !== POSTHOG_EU_HOST || !config.projectKey?.startsWith("phc_")) return null;
+    if (!config.enabled || config.host !== POSTHOG_US_HOST || !config.projectKey?.startsWith("phc_")) return null;
     const { default: PostHogClient } = await import("posthog-react-native");
     client = new PostHogClient(config.projectKey, {
-      host: POSTHOG_EU_HOST,
+      host: POSTHOG_US_HOST,
       captureAppLifecycleEvents: true,
       enableSessionReplay: true,
       capturePushNotificationSubscriptions: false,
