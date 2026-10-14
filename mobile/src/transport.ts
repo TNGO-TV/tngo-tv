@@ -32,10 +32,11 @@ export function createTransport(
         signal?: AbortSignal;
         body?: unknown;
         idempotencyKey?: string;
+        auth?: "required" | "optional";
       } = {},
     ): Promise<T> {
       if (
-        !/^\/api\/mobile\/v1\/[a-z0-9/-]+$/.test(path) ||
+        !/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path) ||
         path.includes("..") ||
         path.includes("//")
       )
@@ -51,7 +52,7 @@ export function createTransport(
         const bearer = await token();
         if (current !== generation || controller.signal.aborted)
           throw new AppError("CANCELLED");
-        if (!bearer) throw new AppError("AUTH_REQUIRED");
+        if (!bearer && options.auth !== "optional") throw new AppError("AUTH_REQUIRED");
         if (options.body !== undefined && !options.idempotencyKey)
           throw new AppError("CONFLICT");
         const response = await send(new URL(path, base), {
@@ -62,7 +63,7 @@ export function createTransport(
           signal: controller.signal,
           headers: {
             Accept: "application/json",
-            Authorization: `Bearer ${bearer}`,
+            ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
             ...(options.body === undefined
               ? {}
               : {

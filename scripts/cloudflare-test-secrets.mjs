@@ -29,6 +29,16 @@ if (env.TEST_CRM_ROUTES_JSON) {
   out.TNGO_ODOO_CRM_ROUTES_JSON = env.TEST_CRM_ROUTES_JSON;
   out.TNGO_ODOO_CRM_INTAKE_ENABLED = "true";
 }
+// Same PostHog project as the live site. The test Worker already sets TNGO_ENVIRONMENT=test.
+// A personal key (phx_) is refused. The value is never printed.
+if (env.TEST_POSTHOG_PROJECT_KEY) {
+  const posthogKey = env.TEST_POSTHOG_PROJECT_KEY.trim();
+  if (!/^phc_[A-Za-z0-9]+$/.test(posthogKey)) {
+    console.error("PostHog project key: not a PostHog project key. Nothing was configured.");
+    process.exit(1);
+  }
+  out.POSTHOG_PROJECT_KEY = posthogKey;
+}
 if (out.CLERK_PUBLISHABLE_KEY && out.CLERK_SECRET_KEY) out.TNGO_CLERK_ENABLED = "true";
 if (out.STRIPE_TEST_SECRET_KEY && out.STRIPE_TEST_WEBHOOK_SECRET) out.STRIPE_TEST_CHECKOUT_ENABLED = "true";
 process.stdout.write(JSON.stringify(out));

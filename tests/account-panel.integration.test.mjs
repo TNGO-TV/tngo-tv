@@ -66,6 +66,7 @@ async function harness(initial = {}) {
     clearTimeout: id => timers.delete(id),
     AbortController,
     fetch: (url, options) => new Promise((resolve, reject) => requests.push({ url, options, resolve, reject })),
+    captureProductEvent: () => {},
   });
   function expand(node) {
     if (Array.isArray(node)) return node.map(expand);

@@ -126,6 +126,16 @@ test("clear during token retrieval prevents request and error body is never expo
   assert.equal(sent, false);
 });
 
+test("public catalogue reads do not require a token and film ids may include underscores", async () => {
+  const api = createTransport("https://tngotv.com", async () => null, async (url, options) => {
+    assert.equal(options.headers.Authorization, undefined);
+    assert.equal(url.pathname, "/api/mobile/v1/films/official_media_film");
+    return Response.json({ ok: true });
+  });
+  assert.deepEqual(await api.request("/api/mobile/v1/films/official_media_film", (value) => value, { auth: "optional" }), { ok: true });
+  await assert.rejects(api.request("/api/mobile/v1/library", (value) => value), { code: "AUTH_REQUIRED" });
+});
+
 test("invalid JSON is a safe contract error and test cue boundaries are exact",async()=>{
  const {captionAt}=await import('../src/captions.ts');
  assert.equal(captionAt(0),'TNGO playback systems test.');

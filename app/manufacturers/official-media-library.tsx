@@ -6,6 +6,7 @@ import { BRAND_VIDEO_CATEGORIES, brandVideoCategory, brandPageShelves } from "..
 import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { selectPublicGalleryImages } from "../../lib/domain/public-image-gallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { captureProductEvent } from "../../lib/client/product-analytics";
 
 type PlayerPhase = "loading" | "ready" | "buffering" | "error";
 
@@ -82,7 +83,13 @@ export function OfficialMediaLibrary({
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const playerStoppingRef = useRef(false);
   const playerPlayIntentRef = useRef(false);
+  const activeVideoRef = useRef<{ id: string } | null>(null);
+  const playCapturedRef = useRef(false);
   const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    captureProductEvent("brand_page_viewed", { brand_slug: slug });
+  }, [slug]);
 
   useEffect(() => {
     const syncFullscreen = () => setFullscreen(Boolean(playerStageRef.current) && document.fullscreenElement === playerStageRef.current);
@@ -106,11 +113,13 @@ export function OfficialMediaLibrary({
 
   const failPlayer = useCallback(() => {
     if (playerStoppingRef.current) return;
+    const filmId = activeVideoRef.current?.id;
     teardownPlayer();
     setPlayerPlaying(false);
     setPlayerCanPlay(false);
     setPlayerPhase("error");
-  }, [teardownPlayer]);
+    if (filmId) captureProductEvent("player_failed", { brand_slug: slug, film_id: filmId });
+  }, [slug, teardownPlayer]);
 
   const closePlayer = useCallback(() => {
     teardownPlayer();
@@ -227,6 +236,11 @@ export function OfficialMediaLibrary({
       teardownPlayer(video);
     };
   }, [activeVideo, failPlayer, teardownPlayer]);
+
+  useEffect(() => {
+    activeVideoRef.current = activeVideo ? { id: activeVideo.item.id } : null;
+    playCapturedRef.current = false;
+  }, [activeVideo]);
 
   function openVideo(item: MediaItem, artwork: string | null, trigger?: HTMLButtonElement) {
     if (!isPlaybackReady(item)) return;
@@ -478,6 +492,10 @@ export function OfficialMediaLibrary({
                     onPlaying={() => {
                       setPlayerPlaying(true);
                       setPlayerPhase("ready");
+                      if (activeVideo && !playCapturedRef.current) {
+                        playCapturedRef.current = true;
+                        captureProductEvent("film_play_started", { brand_slug: slug, film_id: activeVideo.item.id });
+                      }
                     }}
                     onPause={() => setPlayerPlaying(false)}
                     onWaiting={() => {
@@ -493,6 +511,7 @@ export function OfficialMediaLibrary({
                     onEnded={() => {
                       setPlayerPlaying(false);
                       setPlayerPhase("ready");
+                      if (activeVideo) captureProductEvent("film_watched_to_end", { brand_slug: slug, film_id: activeVideo.item.id });
                     }}
                     onError={failPlayer}
                     playsInline

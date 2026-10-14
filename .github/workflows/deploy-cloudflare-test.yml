@@ -52,6 +52,7 @@ jobs:
           TEST_STRIPE_SECRET_KEY: ${{ secrets.TEST_STRIPE_SECRET_KEY }}
           TEST_STRIPE_WEBHOOK_SECRET: ${{ secrets.TEST_STRIPE_WEBHOOK_SECRET }}
           TEST_ODOO_API_KEY: ${{ secrets.TEST_ODOO_API_KEY }}
+          TEST_POSTHOG_PROJECT_KEY: ${{ secrets.POSTHOG_PROJECT_KEY }}
         run: |
           set -o pipefail
           # Fresh catalogue-push token for this deploy (test Worker only, never stored elsewhere).

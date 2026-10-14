@@ -190,6 +190,27 @@ jobs:
             echo "::warning title=News::NOTION_TOKEN is not set in GitHub secrets yet, so tngo.tv cannot read the TNGO Newsroom. Pages and feeds are live and will fill once it is added."
           fi
 
+      - name: 8. Product analytics (PostHog, EU, anonymous)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          POSTHOG_PROJECT_KEY: ${{ secrets.POSTHOG_PROJECT_KEY }}
+        run: |
+          set -o pipefail
+          if [ -z "$POSTHOG_PROJECT_KEY" ]; then
+            echo "::notice title=PostHog::The project key is not in GitHub secrets yet. Analytics stays off until the owner adds it."
+            exit 0
+          fi
+          case "$POSTHOG_PROJECT_KEY" in
+            phc_*) ;;
+            *) echo "::warning title=PostHog::The GitHub secret is not a project key, so it was not saved."; exit 0 ;;
+          esac
+          # The key goes straight from the GitHub secret into the Worker's hosted secret. It is never printed.
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          jq -n --arg t "$POSTHOG_PROJECT_KEY" '{name:"POSTHOG_PROJECT_KEY",text:$t,type:"secret_text"}' \
+            | curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" \
+              "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/secrets" --data @- >/dev/null
+          echo "::notice title=PostHog::Anonymous EU analytics saved on tngo.tv. Names and emails are not sent."
+
   # Connect TNGO News to Notion on tngo.tv without a full release (commit message contains "[news-connect]").
   # Saves NOTION_TOKEN as the Worker's hosted secret, checks Notion access read-only, then
   # triggers one background import and reports its result. Code and routes are unchanged.

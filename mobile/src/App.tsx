@@ -1,416 +1,355 @@
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  AppState,
-  Button,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import {
-  NavigationContainer,
-  useIsFocused,
-  DarkTheme,
-} from "@react-navigation/native";
-import {
-  createNativeStackNavigator,
-  type NativeStackScreenProps,
-} from "@react-navigation/native-stack";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Image, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { NavigationContainer, DarkTheme } from "@react-navigation/native";
+import { createNativeStackNavigator, type NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { useNetworkState } from "expo-network";
+import { useFonts } from "expo-font";
 import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
-import { captionAt } from "./captions";
-import { fixtureAccounts, fixtureAPI } from "./fixtures";
-import { AppError, errorMessage } from "./contracts";
-import type { Account, Course, Film, Lesson, MobileAPI } from "./contracts";
+import { useNetworkState } from "expo-network";
+import { useAuth } from "@clerk/expo";
+import { PostHogSurveyProvider, type PostHog } from "posthog-react-native";
+import { PreparedClerkProvider } from "./auth-preparation.tsx";
+import { FixtureApp } from "./fixture-app.tsx";
+import { createTransport } from "./transport.ts";
+import { AppError, errorMessage } from "./contracts.ts";
+import { parseBrand, parseBrands, parseFilm, parseManifest, type BrandCard, type BrandPage, type FilmPage, type FlareCard } from "./catalogue.ts";
+import { appMode, TEST_SITE, testClerkKey } from "./runtime.ts";
+import { captureAppEvent, flaresFlagEnabled, startAppAnalytics } from "./analytics.ts";
+import { TestSignIn } from "./sign-in.tsx";
+import { colors, styles } from "./theme.ts";
+
 type Routes = {
-  Catalogue: undefined;
+  Home: undefined;
+  Brand: { slug: string };
   Watch: { id: string };
-  Library: undefined;
-  Lesson: { courseId: string; lessonId: string };
+  Flare: { brand: string; flare: FlareCard };
   Account: undefined;
 };
 const Stack = createNativeStackNavigator<Routes>();
-const Session = createContext<{
-  api: MobileAPI;
-  account: Account | null;
-  setAccount: (account: Account | null) => void;
-  connected: boolean;
-} | null>(null);
-function useSession() {
-  const session = useContext(Session);
-  if (!session) throw Error("Session missing");
-  return session;
+const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.page, card: colors.page, text: colors.text, primary: colors.accent } };
+
+function useGate() {
+  const [loaded, error] = useFonts({
+    PlusJakarta: require("../assets/fonts/PlusJakartaSans-Regular.ttf"),
+    PlusJakartaSemi: require("../assets/fonts/PlusJakartaSans-SemiBold.ttf"),
+  });
+  return loaded || Boolean(error);
 }
-function Frame({
-  title,
-  children,
+
+export default function App() {
+  const ready = useGate();
+  if (!ready) return null;
+  if (appMode() === "fixture") return <FixtureApp />;
+  const clerkKey = testClerkKey();
+  if (clerkKey) {
+    return (
+      <PreparedClerkProvider>
+        <SignedTestApp />
+      </PreparedClerkProvider>
+    );
+  }
+  return <TestApp token={async () => null} signedIn={false} clerkReady={false} signOut={async () => {}} />;
+}
+
+function SignedTestApp() {
+  const { getToken, isSignedIn, signOut } = useAuth();
+  return (
+    <TestApp
+      clerkReady
+      signedIn={Boolean(isSignedIn)}
+      token={() => getToken()}
+      signOut={() => signOut()}
+    />
+  );
+}
+
+function TestApp({
+  token,
+  signedIn,
+  clerkReady,
+  signOut,
 }: {
-  title: string;
-  children: React.ReactNode;
+  token: () => Promise<string | null>;
+  signedIn: boolean;
+  clerkReady: boolean;
+  signOut: () => Promise<void>;
 }) {
-  const { connected } = useSession();
+  const network = useNetworkState();
+  const connected = network.isConnected !== false && network.isInternetReachable !== false;
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
+  const api = useMemo(() => createTransport(TEST_SITE, () => tokenRef.current()), []);
+  const [analytics, setAnalytics] = useState<PostHog | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void startAppAnalytics(TEST_SITE).then((started) => {
+      if (alive) setAnalytics(started);
+    });
+    return () => { alive = false; };
+  }, []);
+  const navigation = (
+      <NavigationContainer theme={theme}>
+        <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: colors.page }, headerTintColor: colors.text, headerTitleStyle: { fontFamily: "PlusJakartaSemi" } }}>
+          <Stack.Screen name="Home" options={{ title: "Brands" }}>{(props) => <Home {...props} api={api} connected={connected} />}</Stack.Screen>
+          <Stack.Screen name="Brand" options={{ title: "Brand" }}>{(props) => <Brand {...props} api={api} connected={connected} analytics={analytics} />}</Stack.Screen>
+          <Stack.Screen name="Watch" options={{ title: "Film" }}>{(props) => <Watch {...props} api={api} connected={connected} />}</Stack.Screen>
+          <Stack.Screen name="Flare" options={{ title: "Flare" }} component={FlareScreen} />
+          <Stack.Screen name="Account" options={{ title: "Account" }}>{(props) => <Account {...props} signedIn={signedIn} clerkReady={clerkReady} signOut={signOut} />}</Stack.Screen>
+        </Stack.Navigator>
+      </NavigationContainer>
+  );
+  return (
+    <SafeAreaProvider>
+      {analytics ? <PostHogSurveyProvider client={analytics}>{navigation}</PostHogSurveyProvider> : navigation}
+    </SafeAreaProvider>
+  );
+}
+
+type Api = ReturnType<typeof createTransport>;
+
+function Mark() {
+  return <Image source={require("../assets/icon.png")} style={styles.mark} accessibilityLabel="TNGO" />;
+}
+
+function Screen({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      <Text style={styles.label}>
-        FIXTURE PREVIEW · NO LIVE ACCOUNT OR CONTENT
-      </Text>
-      <Text accessibilityRole="header" style={styles.heading}>
-        {title}
-      </Text>
-      {!connected && (
-        <Text accessibilityRole="alert" style={styles.notice}>
-          Offline. Reconnect and use Retry. Changes are not queued.
-        </Text>
-      )}
+      <Mark />
+      <Text accessibilityRole="header" style={styles.heading}>{title}</Text>
       {children}
     </ScrollView>
   );
 }
+
 function Failure({ error, retry }: { error: unknown; retry: () => void }) {
   return (
     <View>
-      <Text accessibilityRole="alert" style={styles.text}>
-        {error instanceof AppError
-          ? errorMessage[error.code]
-          : "Unable to load. Please try again."}
-      </Text>
-      <Button title="Retry" onPress={retry} />
+      <Text accessibilityRole="alert" style={styles.text}>{error instanceof AppError ? errorMessage[error.code] : "Unable to load. Please try again."}</Text>
+      <Pressable accessibilityRole="button" onPress={retry}><Text style={styles.word}>Retry</Text></Pressable>
     </View>
   );
 }
-function useLoad<T>(load: (signal: AbortSignal) => Promise<T>) {
-  const [state, setState] = useState<{ value?: T; error?: unknown }>({});
-  const [attempt, retry] = useState(0);
-  const focused = useIsFocused();
+
+function Home({ navigation, api, connected }: NativeStackScreenProps<Routes, "Home"> & { api: Api; connected: boolean }) {
+  const [brands, setBrands] = useState<BrandCard[] | null>(null);
+  const [error, setError] = useState<unknown>();
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!focused) return;
+    if (!connected) { setError(new AppError("OFFLINE")); return; }
     const controller = new AbortController();
-    let current = true;
-    setState({});
-    load(controller.signal)
-      .then((value) => {
-        if (current) setState({ value });
-      })
-      .catch((error) => {
-        if (current) setState({ error });
-      });
-    return () => {
-      current = false;
-      controller.abort();
-    };
-  }, [load, attempt, focused]);
-  return { ...state, retry: () => retry((value) => value + 1) };
-}
-function Catalogue({
-  navigation,
-}: NativeStackScreenProps<Routes, "Catalogue">) {
-  const { api } = useSession();
-  const load = useMemo(
-    () => (signal: AbortSignal) => api.catalogue(signal),
-    [api],
-  );
-  const data = useLoad<Film[]>(load);
+    api.request("/api/mobile/v1/catalogue", parseBrands, { signal: controller.signal, auth: "optional" })
+      .then((value) => { setBrands(value); setError(undefined); })
+      .catch((reason) => setError(reason));
+    return () => controller.abort();
+  }, [api, attempt, connected]);
   return (
-    <Frame title="Watch and learn">
-      <Button
-        title="My library"
-        onPress={() => navigation.navigate("Library")}
-      />
-      <Button title="Account" onPress={() => navigation.navigate("Account")} />
-      {data.error ? (
-        <Failure error={data.error} retry={data.retry} />
-      ) : !data.value ? (
-        <Text style={styles.text}>Loading catalogue…</Text>
-      ) : (
-        data.value.map((film) => (
-          <View style={styles.card} key={film.id}>
-            <Text style={styles.title}>{film.title}</Text>
-            <Text style={styles.text}>{film.description}</Text>
-            <Button
-              title="Watch test clip"
-              onPress={() => navigation.navigate("Watch", { id: film.id })}
-            />
-          </View>
-        ))
-      )}
-    </Frame>
+    <Screen title="Brands">
+      <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Account")}><Text style={styles.label}>ACCOUNT</Text></Pressable>
+      {error ? <Failure error={error} retry={() => setAttempt((value) => value + 1)} /> : !brands ? <Text style={styles.text}>Loading brands…</Text> : brands.map((brand) => (
+        <Pressable key={brand.slug} style={styles.card} accessibilityRole="button" onPress={() => navigation.navigate("Brand", { slug: brand.slug })}>
+          <Text style={styles.title}>{brand.name}</Text>
+        </Pressable>
+      ))}
+    </Screen>
   );
 }
-function Watch({ route }: NativeStackScreenProps<Routes, "Watch">) {
-  if (route.params.id !== "system-test")
-    return (
-      <Frame title="Film unavailable">
-        <Text style={styles.text}>
-          This film is not in the fixture catalogue.
-        </Text>
-      </Frame>
-    );
-  return <FixturePlayer />;
-}
-function FixturePlayer() {
-  const { connected } = useSession();
-  const focused = useIsFocused();
-  const [captions, setCaptions] = useState(true);
-  const [retry, setRetry] = useState(0);
-  const player = useVideoPlayer(
-    { assetId: require("../assets/system-test.mp4"), useCaching: false },
-    (p) => {
-      p.timeUpdateEventInterval = 0.25;
-      p.staysActiveInBackground = false;
-    },
-  );
-  const { status } = useEvent(player, "statusChange", {
-    status: player.status,
-  });
-  const timing = useEvent(player, "timeUpdate");
-  const currentTime = timing?.currentTime ?? 0;
+
+function Brand({ route, navigation, api, connected, analytics }: NativeStackScreenProps<Routes, "Brand"> & { api: Api; connected: boolean; analytics: PostHog | null }) {
+  const [brand, setBrand] = useState<BrandPage | null>(null);
+  const [error, setError] = useState<unknown>();
+  const [attempt, setAttempt] = useState(0);
+  const [flaresOn, setFlaresOn] = useState(false);
   useEffect(() => {
-    if (!focused || !connected) player.pause();
-  }, [focused, connected, player]);
+    captureAppEvent("brand_page_viewed", { brand_slug: route.params.slug });
+  }, [route.params.slug]);
   useEffect(() => {
-    const listener = AppState.addEventListener("change", (state) => {
-      if (state !== "active") player.pause();
-    });
-    return () => listener.remove();
-  }, [player]);
+    let alive = true;
+    void flaresFlagEnabled(route.params.slug).then((on) => { if (alive) setFlaresOn(on); });
+    return () => { alive = false; };
+  }, [analytics, route.params.slug]);
   useEffect(() => {
-    if (retry > 0)
-      void player
-        .replaceAsync({
-          assetId: require("../assets/system-test.mp4"),
-          useCaching: false,
-        })
-        .catch(() => {});
-  }, [retry, player]);
+    if (!connected) { setError(new AppError("OFFLINE")); return; }
+    const controller = new AbortController();
+    api.request(`/api/mobile/v1/brands/${route.params.slug}`, parseBrand, { signal: controller.signal, auth: "optional" })
+      .then((value) => { setBrand(value); setError(undefined); })
+      .catch((reason) => setError(reason));
+    return () => controller.abort();
+  }, [api, attempt, connected, route.params.slug]);
   return (
-    <Frame title="Player connection check">
-      <Text style={styles.text}>
-        Synthetic bundled media for development only. No offline video feature.
-      </Text>
-      <VideoView
-        style={styles.video}
-        player={player}
-        nativeControls
-        fullscreenOptions={{ enable: true }}
-        allowsPictureInPicture={false}
-        accessibilityLabel="Synthetic test video player"
-      />
-      {captions && <Text style={styles.caption}>{captionAt(currentTime)}</Text>}
-      <Button
-        title={
-          captions ? "Hide English test captions" : "Show English test captions"
-        }
-        onPress={() => setCaptions(!captions)}
-      />
-      <Text style={styles.text}>
-        Test captions use the existing system-test VTT. In this fixture, inline
-        captions are outside native fullscreen. Real films require reviewed
-        embedded subtitle tracks.
-      </Text>
-      {status === "error" && (
-        <Failure
-          error={new AppError("UNAVAILABLE")}
-          retry={() => setRetry((value) => value + 1)}
-        />
-      )}
-      <Button
-        title="Restart test clip"
-        disabled={!connected}
-        onPress={() => {
-          player.currentTime = 0;
-          player.play();
-        }}
-      />
-    </Frame>
-  );
-}
-function Library({ navigation }: NativeStackScreenProps<Routes, "Library">) {
-  const { api } = useSession();
-  const load = useMemo(
-    () => (signal: AbortSignal) => api.library(signal),
-    [api],
-  );
-  const data = useLoad<Course[]>(load);
-  return (
-    <Frame title="My library">
-      {data.error ? (
-        <Failure error={data.error} retry={data.retry} />
-      ) : !data.value ? (
-        <Text style={styles.text}>Loading library…</Text>
-      ) : data.value.length === 0 ? (
-        <Text style={styles.text}>
-          No fixture courses belong to this account.
-        </Text>
-      ) : (
-        data.value.map((course) => (
-          <View style={styles.card} key={course.id}>
-            <Text style={styles.title}>{course.title}</Text>
-            <Text style={styles.text}>
-              {course.percent}% complete · percentage only, no timecode resume
-            </Text>
-            <Button
-              title="Open demo lesson"
-              onPress={() =>
-                navigation.navigate("Lesson", {
-                  courseId: course.id,
-                  lessonId: course.lessonId,
-                })
-              }
-            />
-          </View>
-        ))
-      )}
-    </Frame>
-  );
-}
-function LessonScreen({ route }: NativeStackScreenProps<Routes, "Lesson">) {
-  const { api } = useSession();
-  const { courseId, lessonId } = route.params;
-  const load = useMemo(
-    () => (signal: AbortSignal) => api.lesson(courseId, lessonId, signal),
-    [api, courseId, lessonId],
-  );
-  const data = useLoad<Lesson>(load);
-  const [message, setMessage] = useState("");
-  const [pending, setPending] = useState(false);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  return (
-    <Frame title="Demo lesson">
-      {data.error ? (
-        <Failure error={data.error} retry={data.retry} />
-      ) : !data.value ? (
-        <Text style={styles.text}>Loading lesson…</Text>
-      ) : (
+    <Screen title={brand?.name ?? "Brand"}>
+      {error ? <Failure error={error} retry={() => setAttempt((value) => value + 1)} /> : !brand ? <Text style={styles.text}>Loading…</Text> : (
         <>
-          <Text style={styles.title}>{data.value.title}</Text>
-          <Text style={styles.text}>{data.value.body}</Text>
-          <Button
-            title={pending ? "Saving…" : "Mark demo lesson complete"}
-            disabled={pending}
-            onPress={async () => {
-              setPending(true);
-              try {
-                await api.progress(courseId, 100);
-                if (mounted.current)
-                  setMessage(
-                    "100% complete in this demo session. No timecode is saved.",
-                  );
-              } catch (error) {
-                if (mounted.current)
-                  setMessage(
-                    error instanceof AppError
-                      ? errorMessage[error.code]
-                      : "Save failed. Try again.",
-                  );
-              } finally {
-                if (mounted.current) setPending(false);
-              }
-            }}
-          />
-          <Text accessibilityLiveRegion="polite" style={styles.text}>
-            {message}
-          </Text>
+          {brand.disclosure ? <Text style={styles.text}>{brand.disclosure}</Text> : null}
+          <Rail title="Films" empty={brand.films.length === 0}>
+            {brand.films.map((film) => (
+              <Pressable key={film.id} accessibilityRole="button" onPress={() => navigation.navigate("Watch", { id: film.id })}>
+                {film.artworkPath ? <Image source={{ uri: TEST_SITE + film.artworkPath }} style={styles.posterFilm} /> : <View style={styles.posterFilm} />}
+                <Text style={styles.title}>{film.title}</Text>
+              </Pressable>
+            ))}
+          </Rail>
+          <Rail title="Stories" empty={brand.stories.length === 0}>
+            {brand.stories.map((film) => (
+              <Pressable key={film.id} accessibilityRole="button" onPress={() => navigation.navigate("Watch", { id: film.id })}>
+                {film.artworkPath ? <Image source={{ uri: TEST_SITE + film.artworkPath }} style={styles.posterStory} /> : <View style={styles.posterStory} />}
+                <Text style={styles.title}>{film.title}</Text>
+              </Pressable>
+            ))}
+          </Rail>
+          <Rail title="Flares" empty={!flaresOn || brand.flares.length === 0}>
+            {brand.flares.map((flare) => (
+              <Pressable key={flare.id} accessibilityRole="button" onPress={() => { captureAppEvent("flare_viewed", { brand_slug: brand.slug }); navigation.navigate("Flare", { brand: brand.slug, flare }); }}>
+                <Image source={{ uri: TEST_SITE + flare.imagePath }} style={styles.posterFlare} />
+                <Text style={styles.title}>{flare.title}</Text>
+              </Pressable>
+            ))}
+          </Rail>
         </>
       )}
-    </Frame>
+    </Screen>
   );
 }
-function AccountScreen() {
-  const { account, setAccount } = useSession();
+
+function Rail({ title, empty, children }: { title: string; empty: boolean; children: React.ReactNode }) {
+  if (empty) return null;
   return (
-    <Frame title="Account">
-      <Text style={styles.text}>
-        {account?.displayName ?? "Signed out of the demo"}
-      </Text>
-      <Text style={styles.text}>
-        Real sign-in and account deletion are not connected in this preview.
-        Switching demo accounts clears navigation, player and session data.
-      </Text>
-      {fixtureAccounts
-        .filter((candidate) => candidate.id !== account?.id)
-        .map((candidate) => (
-          <Button
-            key={candidate.id}
-            title={`Use ${candidate.displayName}`}
-            onPress={() => setAccount(candidate)}
-          />
-        ))}
-      {account && (
-        <Button title="Sign out of demo" onPress={() => setAccount(null)} />
+    <View style={styles.row}>
+      <Text style={styles.label}>{title.toUpperCase()}</Text>
+      <ScrollView horizontal contentContainerStyle={{ gap: 12 }}>{children}</ScrollView>
+    </View>
+  );
+}
+
+function Watch({ route, navigation, api, connected }: NativeStackScreenProps<Routes, "Watch"> & { api: Api; connected: boolean }) {
+  const [page, setPage] = useState<FilmPage | null>(null);
+  const [manifest, setManifest] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>();
+  const [attempt, setAttempt] = useState(0);
+  const [reaction, setReaction] = useState<"hit" | "miss" | "bunker" | null>(null);
+  useEffect(() => {
+    if (!connected) { setError(new AppError("OFFLINE")); return; }
+    const controller = new AbortController();
+    api.request(`/api/mobile/v1/films/${route.params.id}`, parseFilm, { signal: controller.signal, auth: "optional" })
+      .then(async (film) => {
+        setPage(film);
+        const playback = await api.request(film.film.playbackPath, parseManifest, { signal: controller.signal, auth: "optional" });
+        setManifest(playback);
+        setError(undefined);
+      })
+      .catch((reason) => setError(reason));
+    return () => controller.abort();
+  }, [api, attempt, connected, route.params.id]);
+  return (
+    <Screen title={page?.film.title ?? "Film"}>
+      {error ? <Failure error={error} retry={() => setAttempt((value) => value + 1)} /> : !page || !manifest ? <Text style={styles.text}>Loading film…</Text> : (
+        <Player
+          manifest={manifest}
+          portrait={page.film.row === "stories"}
+          onPlay={() => captureAppEvent("film_play_started", { brand_slug: page.brandSlug, film_id: page.film.id })}
+          onEnd={() => captureAppEvent("film_watched_to_end", { brand_slug: page.brandSlug, film_id: page.film.id })}
+          onFail={() => captureAppEvent("player_failed", { brand_slug: page.brandSlug, film_id: page.film.id })}
+          onFlip={() => { if (page.film.watchPath) void Share.share({ message: `${TEST_SITE}${page.film.watchPath}` }); }}
+          flipReady={Boolean(page.film.watchPath)}
+          reaction={reaction}
+          onReaction={setReaction}
+        />
       )}
-    </Frame>
+      {page && page.upNext.length > 0 && (
+        <View style={styles.row}>
+          <Text style={styles.label}>UP NEXT</Text>
+          {page.upNext.map((item) => (
+            <Pressable key={item.id} accessibilityRole="button" onPress={() => navigation.replace("Watch", { id: item.id })}>
+              <Text style={styles.title}>{item.title}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </Screen>
   );
 }
-export default function App() {
-  const [account, setAccount] = useState<Account | null>(fixtureAccounts[0]);
-  const network = useNetworkState();
-  const connected =
-    network.isConnected !== false && network.isInternetReachable !== false;
-  const connection = useRef(connected);
-  connection.current = connected;
-  const api = useMemo(
-    () => fixtureAPI(account, () => connection.current),
-    [account],
-  );
+
+function Player({
+  manifest, portrait, onPlay, onEnd, onFail, onFlip, flipReady, reaction, onReaction,
+}: {
+  manifest: string;
+  portrait: boolean;
+  onPlay: () => void;
+  onEnd: () => void;
+  onFail: () => void;
+  onFlip: () => void;
+  flipReady: boolean;
+  reaction: "hit" | "miss" | "bunker" | null;
+  onReaction: (value: "hit" | "miss" | "bunker" | null) => void;
+}) {
+  const player = useVideoPlayer(manifest, (item) => { item.staysActiveInBackground = false; item.timeUpdateEventInterval = 0.5; });
+  const status = useEvent(player, "statusChange", { status: player.status });
+  const playingEvent = useEvent(player, "playingChange", { isPlaying: player.playing });
+  const started = useRef(false);
+  const failed = useRef(false);
+  const endRef = useRef(onEnd);
+  const failRef = useRef(onFail);
+  endRef.current = onEnd;
+  failRef.current = onFail;
+  useEffect(() => {
+    const end = player.addListener("playToEnd", () => endRef.current());
+    return () => end.remove();
+  }, [player]);
+  useEffect(() => {
+    if (status.status === "error" && !failed.current) {
+      failed.current = true;
+      failRef.current();
+    }
+  }, [status.status]);
+  const playing = playingEvent.isPlaying;
   return (
-    <SafeAreaProvider>
-      <Session.Provider value={{ api, account, setAccount, connected }}>
-        <NavigationContainer
-          key={account?.id ?? "signed-out"}
-          linking={{
-            prefixes: ["tngo-preview://"],
-            config: {
-              screens: {
-                Catalogue: "catalogue",
-                Watch: "watch/:id",
-                Library: "library",
-                Lesson: "lesson/:courseId/:lessonId",
-                Account: "account",
-              },
-            },
-          }}
-          theme={DarkTheme}
-        >
-          <Stack.Navigator>
-            <Stack.Screen name="Catalogue" component={Catalogue} />
-            <Stack.Screen name="Watch" component={Watch} />
-            <Stack.Screen name="Library" component={Library} />
-            <Stack.Screen name="Lesson" component={LessonScreen} />
-            <Stack.Screen name="Account" component={AccountScreen} />
-          </Stack.Navigator>
-        </NavigationContainer>
-      </Session.Provider>
-    </SafeAreaProvider>
+    <View style={styles.card}>
+      <VideoView style={portrait ? styles.videoStory : styles.videoFilm} player={player} nativeControls={false} allowsPictureInPicture={false} accessibilityLabel="Film player" />
+      <View style={styles.controls}>
+        <Pressable accessibilityRole="button" accessibilityLabel={playing ? "Pause" : "Play"} style={styles.control} onPress={() => {
+          if (player.playing) player.pause();
+          else { player.play(); if (!started.current) { started.current = true; onPlay(); } }
+        }}>
+          <Text style={styles.icon}>{playing ? "❚❚" : "▶"}</Text>
+        </Pressable>
+        <Word icon="↗" word="Flip" pressed={false} disabled={!flipReady} onPress={onFlip} />
+        <Word icon="+" word="Hit" pressed={reaction === "hit"} onPress={() => onReaction(reaction === "hit" ? null : "hit")} />
+        <Word icon="–" word="Miss" pressed={reaction === "miss"} onPress={() => onReaction(reaction === "miss" ? null : "miss")} />
+        <Word icon="■" word="Bunker" pressed={reaction === "bunker"} onPress={() => onReaction(reaction === "bunker" ? null : "bunker")} />
+      </View>
+      <Text style={styles.text}>Hit, Miss and Bunker stay on this phone until the Flares board is connected. Payments stay in Stripe test mode.</Text>
+    </View>
   );
 }
-const styles = StyleSheet.create({
-  page: { padding: 20, gap: 16, paddingBottom: 48 },
-  heading: { color: "#fff", fontSize: 30, fontWeight: "700" },
-  label: { color: "#ffd77a", fontSize: 14 },
-  text: { color: "#eee", fontSize: 18, lineHeight: 28 },
-  title: { color: "#fff", fontSize: 23, fontWeight: "600" },
-  card: { padding: 16, gap: 12, backgroundColor: "#202425", borderRadius: 10 },
-  notice: { color: "#ffd77a", fontSize: 18 },
-  video: { width: "100%", aspectRatio: 16 / 9 },
-  caption: {
-    backgroundColor: "#000",
-    color: "#fff",
-    fontSize: 18,
-    padding: 10,
-  },
-});
+
+function Word({ icon, word, pressed, disabled, onPress }: { icon: string; word: string; pressed: boolean; disabled?: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={word} accessibilityState={{ selected: pressed, disabled }} disabled={disabled} style={styles.control} onPress={onPress}>
+      <Text style={styles.icon}>{icon}</Text>
+      <Text style={[styles.word, pressed ? { color: colors.accent } : null]}>{word}</Text>
+    </Pressable>
+  );
+}
+
+function FlareScreen({ route }: NativeStackScreenProps<Routes, "Flare">) {
+  const flare = route.params.flare;
+  return (
+    <Screen title={flare.title}>
+      <Image source={{ uri: TEST_SITE + flare.imagePath }} style={{ width: "100%", aspectRatio: 4 / 5, backgroundColor: colors.deep }} accessibilityLabel={flare.title} />
+      {flare.description ? <Text style={styles.text}>{flare.description}</Text> : null}
+    </Screen>
+  );
+}
+
+function Account({ navigation, signedIn, clerkReady, signOut }: NativeStackScreenProps<Routes, "Account"> & { signedIn: boolean; clerkReady: boolean; signOut: () => Promise<void> }) {
+  return (
+    <Screen title="Account">
+      {clerkReady ? <TestSignIn onDone={() => navigation.navigate("Home")} /> : (
+        <Text style={styles.text}>Sign-in needs the test Clerk key on the build. Add the GitHub secret TEST_CLERK_PUBLISHABLE_KEY, then build the Android preview. Do not paste the key into chat.</Text>
+      )}
+      {signedIn && <Pressable accessibilityRole="button" onPress={() => void signOut()}><Text style={styles.word}>Sign out</Text></Pressable>}
+      <Text style={styles.text}>Stripe stays in test mode. Buying a film inside the app store still needs your decision, so this build cannot take a payment.</Text>
+      <Text style={styles.text}>The TV app comes after this phone build is accepted. Television will show the full TNGO wordmark.</Text>
+    </Screen>
+  );
+}
