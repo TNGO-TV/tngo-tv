@@ -2,20 +2,20 @@
 
 import { useEffect } from "react";
 import { bindProductAnalytics } from "../../lib/client/product-analytics";
-import { POSTHOG_EU_HOST, redactCaptureProperties, type AnalyticsConfig } from "../../lib/domain/product-analytics";
+import { POSTHOG_US_HOST, redactCaptureProperties, type AnalyticsConfig } from "../../lib/domain/product-analytics";
 
-/** Starts EU PostHog only when the Worker has a project key. People stay anonymous. */
+/** Starts US PostHog only when the Worker has a project key. People stay anonymous. */
 export function SiteAnalytics() {
   useEffect(() => {
     const controller = new AbortController();
     void fetch("/api/v1/analytics/config", { cache: "no-store", signal: controller.signal })
       .then(async (response) => (response.ok ? await response.json() as AnalyticsConfig : { enabled: false as const }))
       .then(async (config) => {
-        if (!config.enabled || config.host !== POSTHOG_EU_HOST) return;
+        if (!config.enabled || config.host !== POSTHOG_US_HOST) return;
         const posthog = (await import("posthog-js")).default;
         posthog.init(config.projectKey, {
-          api_host: POSTHOG_EU_HOST,
-          ui_host: "https://eu.posthog.com",
+          api_host: POSTHOG_US_HOST,
+          ui_host: "https://us.posthog.com",
           person_profiles: "identified_only",
           capture_pageview: true,
           capture_pageleave: true,
