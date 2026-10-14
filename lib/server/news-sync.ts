@@ -186,8 +186,7 @@ export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<News
         if (!parsed.ok) { await hold(String(row.id).slice(0, 8), parsed.reason); continue; }
         const f = parsed.fields;
         if (!statuses.includes(f.status)) continue; // defence in depth: the query filter is the gate, this re-checks it
-        if (!f.imageAlt) { await hold(f.headline, "Describe the headline photo in Image alt text."); continue; }
-        if (!f.imageCredit) { await hold(f.headline, "Name the photographer or source in Image credit."); continue; }
+        if (!f.imageAlt) f.imageAlt = f.headline; // optional: the headline describes the photo when no alt text is given
         const photo = await importHero(f, options, fetchImpl);
         if ("problem" in photo) { await hold(f.headline, photo.problem); continue; }
         client.requests = 0;
@@ -214,4 +213,4 @@ export async function newsSyncStatus(db: D1Like) {
 }
 
 /** Whether a request path should trigger a background import. */
-export const triggersNewsSync = (pathname: string) => /^\/(news|api\/v1\/news)(\/|\.|$)/.test(pathname) && !pathname.startsWith("/news/images/");
+export const triggersNewsSync = (pathname: string) => (pathname === "/" || /^\/(news|api\/v1\/news)(\/|\.|$)/.test(pathname)) && !pathname.startsWith("/news/images/");

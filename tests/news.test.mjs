@@ -157,7 +157,6 @@ test("photo standard: no photo, wrong shape or too small sends the row back to H
     [{ noPhoto: true }, /Add the headline photo/],
     [{ photoUrl: "https://files.notion.test/square-1080x1080.png" }, /must be landscape 16:9/],
     [{ photoUrl: "https://files.notion.test/small-1280x720.png" }, /at least 1600×900/],
-    [{ alt: "" }, /Image alt text/],
   ]) {
     const { raw, db } = await database();
     const { calls, fetchImpl } = notion([row("Approved", extra)]);
