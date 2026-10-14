@@ -96,7 +96,7 @@ export function useCustomerSessionEnabled() {
 }
 
 export function CustomerSession({ publishableKey, children }: { publishableKey: string; children: React.ReactNode }) {
-  return <CustomerSessionEnabled.Provider value={Boolean(publishableKey)}>{publishableKey ? <ClerkProvider publishableKey={publishableKey} signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/sign-in" appearance={{ variables: { colorPrimary: "#C5DA20", colorPrimaryForeground: "#050605", colorBackground: "#151816", colorInput: "#0B0D0C", colorInputForeground: "#F4F5EF", colorForeground: "#F4F5EF", colorMutedForeground: "#A5ADA5", colorNeutral: "#F4F5EF", borderRadius: "0.5rem", fontFamily: "Inter, var(--font-inter, Arial), sans-serif" } }}>{children}</ClerkProvider> : children}</CustomerSessionEnabled.Provider>;
+  return <CustomerSessionEnabled.Provider value={Boolean(publishableKey)}>{publishableKey ? <ClerkProvider publishableKey={publishableKey} signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/sign-in" appearance={{ variables: { colorPrimary: "#C5DA20", colorPrimaryForeground: "#050605", colorBackground: "#151816", colorInput: "#0B0D0C", colorInputForeground: "#F4F5EF", colorForeground: "#F4F5EF", colorMutedForeground: "#A5ADA5", colorNeutral: "#F4F5EF", borderRadius: "0.5rem", fontFamily: '"Plus Jakarta Sans", Arial, sans-serif' } }}>{children}</ClerkProvider> : children}</CustomerSessionEnabled.Provider>;
 }
 
 function SignedAccountNavigation() {

@@ -1,4 +1,4 @@
-// Local browser regression for the condensed face and the reported age-gate overlap.
+// Local browser regression for Plus Jakarta Sans and the reported age-gate overlap.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE || 'playwright');
@@ -14,14 +14,14 @@ try{
   for(const route of ['/','/watch','/academy','/academy/upcoming/firearms-101','/creators','/shooting-sports','/manufacturers','/manufacturers/hardy-rifles']){
    const response=await page.goto(origin+route);assert.equal(response.status(),200,route);
    await page.evaluate(()=>document.fonts.ready);
-   assert.ok(await page.evaluate(async()=>{const faces=await Promise.all([document.fonts.load('600 32px "Barlow Condensed"'),document.fonts.load('400 16px Inter')]);return faces.every(group=>group.length>0&&group.every(face=>face.status==='loaded'));}));
+   assert.ok(await page.evaluate(async()=>{const faces=await Promise.all([document.fonts.load('400 16px "Plus Jakarta Sans"'),document.fonts.load('700 32px "Plus Jakarta Sans"')]);return faces.every(group=>group.length>0&&group.every(face=>face.status==='loaded'));}));
    const audit=await page.evaluate(()=>{
     const text=[...document.querySelectorAll('body *')].filter(el=>el.getClientRects().length&&[...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()));
-    const display=text.filter(el=>getComputedStyle(el).fontFamily.includes('Barlow Condensed'));
+    const display=text.filter(el=>getComputedStyle(el).fontFamily.includes('Plus Jakarta Sans'));
     const heading=document.querySelector('.ageCard h1');
-    return {condensedTextElements:display.length,overflow:document.documentElement.scrollWidth>innerWidth+1,ageHeadingFits:!heading||heading.scrollWidth<=heading.clientWidth+1};
+    return {jakartaTextElements:display.length,overflow:document.documentElement.scrollWidth>innerWidth+1,ageHeadingFits:!heading||heading.scrollWidth<=heading.clientWidth+1};
    });
-   assert.ok(audit.condensedTextElements>0,route);assert.equal(audit.ageHeadingFits,true,route);assert.equal(audit.overflow,false,route+' horizontal overflow');
+   assert.ok(audit.jakartaTextElements>0,route);assert.equal(audit.ageHeadingFits,true,route);assert.equal(audit.overflow,false,route+' horizontal overflow');
    if(route==='/'){
     await page.screenshot({path:`${output}/age-${width}-${zoom}x.png`});
     await page.getByRole('button',{name:'I am 18 or older'}).click();
