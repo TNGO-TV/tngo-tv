@@ -1,12 +1,32 @@
 .creatorFilmLibrary { padding: 32px var(--page-gutter); border-bottom: 1px solid var(--border); }
-.creatorFilmLibrary > h2 { font-size: 30px; margin-top: 0; }
+.creatorFilmLibrary > h2 { font-family: var(--display); font-size: clamp(28px, 3vw, 40px); font-weight: 500; letter-spacing: .01em; margin: 0 0 20px; }
 .creatorFilmLibrary p { color: var(--muted); line-height: 1.7; }
-.creatorFilmGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+.creatorFeaturedRow { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, .72fr); gap: 24px; align-items: start; }
+.creatorFilmGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .creatorFilmCard { min-width: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); overflow: hidden; }
 .creatorFilmCard a { color: var(--text); text-decoration: none; }
-.creatorFilmCard img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
-.creatorFilmCard h3,.creatorFilmCard p { padding: 0 18px; overflow-wrap: anywhere; }
+.creatorFilmArt { display: block; position: relative; background: var(--raised); }
+.creatorFilmCard img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.creatorFilmCard--flare img { aspect-ratio: 9/16; }
+.creatorPlay { position: absolute; left: 16px; bottom: 16px; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: var(--accent); color: var(--deep); }
+.creatorPlayIcon { width: 18px; height: 18px; fill: currentColor; }
+.creatorPlayLabel { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.creatorFilmCard h3, .creatorFilmCard p { padding: 0 18px; overflow-wrap: anywhere; }
+.creatorFilmCard h3 { font-family: var(--display); font-size: 22px; font-weight: 500; }
 .creatorFilmCard p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.creatorFlaresGrid img { aspect-ratio: 9/16; }
-@media(max-width:900px){.creatorFilmGrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media(max-width:600px){.creatorFilmGrid{grid-template-columns:1fr;}}
+.creatorSeries { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.creatorUpNext { border: 1px solid var(--border); background: var(--panel); padding: 16px 18px; }
+.creatorUpNext h3 { margin: 0 0 8px; font-family: var(--display); font-size: 22px; font-weight: 500; }
+.creatorUpNext ol { list-style: none; margin: 0; padding: 0; }
+.creatorUpNext li + li { border-top: 1px solid var(--border); }
+.creatorUpNext a { display: flex; gap: 12px; align-items: center; padding: 12px 0; color: var(--text); text-decoration: none; }
+.creatorUpNext .creatorPlayIcon { width: 16px; height: 16px; fill: var(--accent); flex: 0 0 auto; }
+.creatorUpNext small { display: block; color: var(--muted); font-size: 12px; }
+.creatorFlaresGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .creatorFeaturedRow, .creatorFilmGrid { grid-template-columns: 1fr; }
+  .creatorFlaresGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .creatorFlaresGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

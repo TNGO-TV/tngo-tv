@@ -90,3 +90,4 @@
 .academyModule li > a { font-size: 14px; white-space: nowrap; text-decoration: underline; }
 .academyModule li > a.isLocked { color: #a71d24; ;background:var(--text)}
 @media (max-width: 760px) { .academyPaywall { padding: 22px; } .academyModule li > a { grid-column: 2; white-space: normal; } }
+.academyCoursePage .academyPaywall { border-top-color: var(--accent); }

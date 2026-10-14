@@ -45,7 +45,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
     : "/academy";
 
   return (
-    <main className="academyPage">
+    <main className="academyPage academyCoursePage">
       <section className="academyCourseHero">
         <div className="academyBreadcrumbs">
           <Link href="/academy">Academy</Link><span>→</span>

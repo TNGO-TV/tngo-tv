@@ -19,7 +19,7 @@ export default async function CreatorPage({ params }: Props) {
   const profile = await getPublishedCreatorProfile((await params).slug);
   if (!profile) notFound();
   const films = await getPublicCreatorFilms(profile.slug);
-  return <main className="officialChannelPage">
+  return <main className="officialChannelPage creatorChannel">
     <section className="brandChannelMasthead" aria-labelledby="creator-title">
       <div className="brandChannelArtwork"><picture>
         {profile.hero.mobileImage && <source media="(max-width: 600px)" srcSet={profile.hero.mobileImage} />}
