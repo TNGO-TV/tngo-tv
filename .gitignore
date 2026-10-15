@@ -12,6 +12,11 @@
 
 # testing
 /coverage
+/soak-output/
+/soak-reports/
+/playwright-report/
+/test-results/
+e2e/customer-journeys/.soak/
 
 # next.js
 /.next/
