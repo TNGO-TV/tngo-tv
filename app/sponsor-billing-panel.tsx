@@ -6,13 +6,13 @@ type Bill = { id: string; headline: string; status: string; amountMinor: number;
 type Reviewed = { messageId: string; messageVersion: number; contentSha256: string; headline: string };
 type Sponsor = { channelId: string; channelName: string; accountUserId: string; email: string };
 const money = (minor: number | null) => minor === null ? "Pending" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(minor / 100);
-const labels: Record<string, string> = { creating: "Creating in Odoo", quoted: "Ready to pay", payment_pending: "Payment pending", paid: "Paid", partially_refunded: "Partly refunded", refunded: "Refunded", disputed: "Disputed" };
+const labels: Record<string, string> = { creating: "Preparing the invoice", quoted: "Ready to pay", payment_pending: "Payment pending", paid: "Paid", partially_refunded: "Partly refunded", refunded: "Refunded", disputed: "Disputed" };
 const messages: Record<string, string> = {
   SPONSOR_MESSAGE_NOT_APPROVED: "That sponsor message is not approved at its current version.",
   SPONSOR_NOT_ELIGIBLE: "That sponsor is not an active verified channel admin.",
   SPONSOR_BILL_INVALID: "Check the sponsor, message and amount (at least $1.00).",
   SPONSOR_PAYMENT_UNVERIFIED: "The payment could not be verified. Nothing was recorded.",
-  ODOO_SYNC_BUSY: "Odoo is being updated for this bill. Try again in a moment.",
+  ODOO_SYNC_BUSY: "This bill is being updated. Try again in a moment.",
 };
 type Json = Record<string, unknown>;
 async function call(endpoint: string, method: string, body?: unknown): Promise<Json> {
@@ -56,7 +56,7 @@ export function SponsorBillingPanel({ owner = false }: { owner?: boolean }) {
   const chosen = reviewed.find(r => r.messageId === message), who = sponsors.find(s => s.channelId + "|" + s.accountUserId === sponsor);
   const cents = Math.round(Number(amount) * 100);
   return <section className="adAccounting" aria-labelledby="sponsor-billing-heading">
-    <p className="studioKicker">TEST BILLING · STRIPE PAYMENT · ODOO ACCOUNTING</p>
+    <p className="studioKicker">TEST BILLING · STRIPE PAYMENT</p>
     <h2 id="sponsor-billing-heading">{owner ? "Bill a sponsor" : "Sponsorship invoices"}</h2>
     {error && <p role="alert" className="adAccountingError">{error}</p>}{notice && <p role="status">{notice}</p>}
     {owner && <form onSubmit={event => { event.preventDefault(); if (chosen && who && cents >= 100) void act("create", { messageId: chosen.messageId, messageVersion: chosen.messageVersion, contentSha256: chosen.contentSha256,
@@ -77,6 +77,6 @@ export function SponsorBillingPanel({ owner = false }: { owner?: boolean }) {
       {!owner && bill.invoice && <button disabled={busy} onClick={() => void download(bill.id, "invoice")}>Download invoice PDF</button>}
       {!owner && bill.creditNote && <button disabled={busy} onClick={() => void download(bill.id, "credit")}>Download credit note PDF</button>}
     </li>)}</ul>}
-    <p className="adAccountingNote">Test mode only. Payments use Stripe test cards; invoices and credit notes come from Odoo.</p>
+    <p className="adAccountingNote">Test mode only. Payments use Stripe test cards. Invoices and credit notes are included with the bill.</p>
   </section>;
 }

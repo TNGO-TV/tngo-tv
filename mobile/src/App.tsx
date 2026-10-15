@@ -13,7 +13,7 @@ import { PreparedClerkProvider } from "./auth-preparation.tsx";
 import { FixtureApp } from "./fixture-app.tsx";
 import { createTransport } from "./transport.ts";
 import { AppError, errorMessage } from "./contracts.ts";
-import { parseBrand, parseBrands, parseFilm, parseManifest, type BrandCard, type BrandPage, type FilmPage, type FlareCard } from "./catalogue.ts";
+import { parseBrand, parseBrands, parseFilm, parseManifest, type BrandCard, type BrandPage, type FilmPage } from "./catalogue.ts";
 import { appMode, TEST_SITE, testClerkKey } from "./runtime.ts";
 import { captureAppEvent, flaresFlagEnabled, startAppAnalytics } from "./analytics.ts";
 import { TestSignIn } from "./sign-in.tsx";
@@ -23,7 +23,6 @@ type Routes = {
   Home: undefined;
   Brand: { slug: string };
   Watch: { id: string };
-  Flare: { brand: string; flare: FlareCard };
   Account: undefined;
 };
 const Stack = createNativeStackNavigator<Routes>();
@@ -94,7 +93,6 @@ function TestApp({
           <Stack.Screen name="Home" options={{ title: "Brands" }}>{(props) => <Home {...props} api={api} connected={connected} />}</Stack.Screen>
           <Stack.Screen name="Brand" options={{ title: "Brand" }}>{(props) => <Brand {...props} api={api} connected={connected} analytics={analytics} />}</Stack.Screen>
           <Stack.Screen name="Watch" options={{ title: "Film" }}>{(props) => <Watch {...props} api={api} connected={connected} />}</Stack.Screen>
-          <Stack.Screen name="Flare" options={{ title: "Flare" }} component={FlareScreen} />
           <Stack.Screen name="Account" options={{ title: "Account" }}>{(props) => <Account {...props} signedIn={signedIn} clerkReady={clerkReady} signOut={signOut} />}</Stack.Screen>
         </Stack.Navigator>
       </NavigationContainer>
@@ -109,7 +107,7 @@ function TestApp({
 type Api = ReturnType<typeof createTransport>;
 
 function Mark() {
-  return <Image source={require("../assets/icon.png")} style={styles.mark} accessibilityLabel="TNGO" />;
+  return <Image source={require("../assets/icon.png")} style={styles.mark} accessibilityLabel="TNGO" testID="tngo-mark" />;
 }
 
 function Screen({ title, children }: { title: string; children: React.ReactNode }) {
@@ -159,13 +157,17 @@ function Brand({ route, navigation, api, connected, analytics }: NativeStackScre
   const [brand, setBrand] = useState<BrandPage | null>(null);
   const [error, setError] = useState<unknown>();
   const [attempt, setAttempt] = useState(0);
-  const [flaresOn, setFlaresOn] = useState(false);
+  const [flaresHidden, setFlaresHidden] = useState(false);
   useEffect(() => {
     captureAppEvent("brand_page_viewed", { brand_slug: route.params.slug });
   }, [route.params.slug]);
   useEffect(() => {
+    if (flaresHidden || !brand?.flares.length) return;
+    captureAppEvent("flare_viewed", { brand_slug: brand.slug });
+  }, [brand, flaresHidden]);
+  useEffect(() => {
     let alive = true;
-    void flaresFlagEnabled(route.params.slug).then((on) => { if (alive) setFlaresOn(on); });
+    void flaresFlagEnabled(route.params.slug).then((gate) => { if (alive) setFlaresHidden(gate === false); });
     return () => { alive = false; };
   }, [analytics, route.params.slug]);
   useEffect(() => {
@@ -181,7 +183,7 @@ function Brand({ route, navigation, api, connected, analytics }: NativeStackScre
       {error ? <Failure error={error} retry={() => setAttempt((value) => value + 1)} /> : !brand ? <Text style={styles.text}>Loading…</Text> : (
         <>
           {brand.disclosure ? <Text style={styles.text}>{brand.disclosure}</Text> : null}
-          <Rail title="Films" empty={brand.films.length === 0}>
+          <Rail title="Films" testID="films-rail" empty={brand.films.length === 0}>
             {brand.films.map((film) => (
               <Pressable key={film.id} accessibilityRole="button" onPress={() => navigation.navigate("Watch", { id: film.id })}>
                 {film.artworkPath ? <Image source={{ uri: TEST_SITE + film.artworkPath }} style={styles.posterFilm} /> : <View style={styles.posterFilm} />}
@@ -189,7 +191,7 @@ function Brand({ route, navigation, api, connected, analytics }: NativeStackScre
               </Pressable>
             ))}
           </Rail>
-          <Rail title="Stories" empty={brand.stories.length === 0}>
+          <Rail title="Stories" testID="stories-rail" empty={brand.stories.length === 0}>
             {brand.stories.map((film) => (
               <Pressable key={film.id} accessibilityRole="button" onPress={() => navigation.navigate("Watch", { id: film.id })}>
                 {film.artworkPath ? <Image source={{ uri: TEST_SITE + film.artworkPath }} style={styles.posterStory} /> : <View style={styles.posterStory} />}
@@ -197,12 +199,12 @@ function Brand({ route, navigation, api, connected, analytics }: NativeStackScre
               </Pressable>
             ))}
           </Rail>
-          <Rail title="Flares" empty={!flaresOn || brand.flares.length === 0}>
+          <Rail title="Flares" testID="flares-rail" empty={flaresHidden || brand.flares.length === 0}>
             {brand.flares.map((flare) => (
-              <Pressable key={flare.id} accessibilityRole="button" onPress={() => { captureAppEvent("flare_viewed", { brand_slug: brand.slug }); navigation.navigate("Flare", { brand: brand.slug, flare }); }}>
-                <Image source={{ uri: TEST_SITE + flare.imagePath }} style={styles.posterFlare} />
+              <View key={flare.id}>
+                <Image source={{ uri: TEST_SITE + flare.imagePath }} style={styles.posterFlare} accessibilityLabel={flare.title} />
                 <Text style={styles.title}>{flare.title}</Text>
-              </Pressable>
+              </View>
             ))}
           </Rail>
         </>
@@ -211,10 +213,10 @@ function Brand({ route, navigation, api, connected, analytics }: NativeStackScre
   );
 }
 
-function Rail({ title, empty, children }: { title: string; empty: boolean; children: React.ReactNode }) {
+function Rail({ title, empty, children, testID }: { title: string; empty: boolean; children: React.ReactNode; testID?: string }) {
   if (empty) return null;
   return (
-    <View style={styles.row}>
+    <View style={styles.row} testID={testID}>
       <Text style={styles.label}>{title.toUpperCase()}</Text>
       <ScrollView horizontal contentContainerStyle={{ gap: 12 }}>{children}</ScrollView>
     </View>
@@ -317,7 +319,7 @@ function Player({
         <Word icon="–" word="Miss" pressed={reaction === "miss"} onPress={() => onReaction(reaction === "miss" ? null : "miss")} />
         <Word icon="■" word="Bunker" pressed={reaction === "bunker"} onPress={() => onReaction(reaction === "bunker" ? null : "bunker")} />
       </View>
-      <Text style={styles.text}>Hit, Miss and Bunker stay on this phone until the Flares board is connected. Payments stay in Stripe test mode.</Text>
+      <Text style={styles.text}>Flip, Hit, Miss and Bunker stay on the film player. Payments stay in Stripe test mode.</Text>
     </View>
   );
 }
@@ -328,16 +330,6 @@ function Word({ icon, word, pressed, disabled, onPress }: { icon: string; word: 
       <Text style={styles.icon}>{icon}</Text>
       <Text style={[styles.word, pressed ? { color: colors.accent } : null]}>{word}</Text>
     </Pressable>
-  );
-}
-
-function FlareScreen({ route }: NativeStackScreenProps<Routes, "Flare">) {
-  const flare = route.params.flare;
-  return (
-    <Screen title={flare.title}>
-      <Image source={{ uri: TEST_SITE + flare.imagePath }} style={{ width: "100%", aspectRatio: 4 / 5, backgroundColor: colors.deep }} accessibilityLabel={flare.title} />
-      {flare.description ? <Text style={styles.text}>{flare.description}</Text> : null}
-    </Screen>
   );
 }
 

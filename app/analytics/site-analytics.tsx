@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { bindProductAnalytics } from "../../lib/client/product-analytics";
-import { POSTHOG_US_HOST, redactCaptureProperties, type AnalyticsConfig } from "../../lib/domain/product-analytics";
+import { ACCOUNT_TEXT_MASK, POSTHOG_US_HOST, dropClickText, redactCaptureProperties, type AnalyticsConfig } from "../../lib/domain/product-analytics";
 
 /** Starts US PostHog only when the Worker has a project key. People stay anonymous. */
 export function SiteAnalytics() {
@@ -19,18 +19,21 @@ export function SiteAnalytics() {
           person_profiles: "identified_only",
           capture_pageview: true,
           capture_pageleave: true,
-          autocapture: true,
+          autocapture: { capture_copied_text: false },
           disable_session_recording: false,
           capture_exceptions: { capture_unhandled_errors: true, capture_unhandled_rejections: true, capture_console_errors: false },
           session_recording: {
             maskAllInputs: true,
-            maskTextSelector: ".accountCard, [data-clerk-component], .cl-rootBox, .cl-card, .cl-userButtonPopoverCard",
+            maskTextSelector: ACCOUNT_TEXT_MASK,
           },
           before_send: (event) => {
             delete event.$set;
             delete event.$set_once;
-            redactCaptureProperties(event.properties);
-            event.properties.environment = config.environment;
+            if (event.properties) {
+              redactCaptureProperties(event.properties);
+              dropClickText(event.properties);
+              event.properties.environment = config.environment;
+            }
             return event;
           },
         });

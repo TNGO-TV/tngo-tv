@@ -5,10 +5,10 @@ This is the TNGO phone app for Saturday testing. It talks only to the test site 
 What you can do in this build:
 
 - Browse founding brands.
-- Open Films (16:9), Stories (9:16) and Flares (4:5 photos). Flares stay hidden until the PostHog flag `flares` is on, or `flares-` plus that brand's name is on. Empty rows stay hidden.
+- Open Films (16:9), Stories (9:16) and Flares (4:5 photos) on the brand screen that is already in the app. Empty rows stay hidden. A PostHog flag named `flares`, or `flares-` plus that brand's name, can hide Flares for one brand. When the flag is not set, published Flares stay visible.
 - Play a public film. The picture comes from the same signed playback the website uses.
 - Sign in with an email code when the test Clerk key is on the build. The key is stored by Clerk in the phone's secure store.
-- Use the words under the icons: Flip, Hit, Miss and Bunker. Hit, Miss and Bunker stay on the phone until the Flares board is connected.
+- Use the words under the icons on the film player: Flip, Hit, Miss and Bunker. Stories stay 9:16. Flares stay 4:5 on the brand row.
 - The app icon is the G mark. The phone header uses the G. The full TNGO wordmark is for a later TV app, after this phone build is accepted.
 
 Stripe stays in test mode. This build cannot charge a card. Buying a film inside an app store still needs the owner's decision.
@@ -36,3 +36,19 @@ The preview build is an internal Android APK. It does not go to the Play Store. 
 3. Run the "TNGO app preview" workflow by hand. It builds an Android APK for tngotv.com and does not deploy the website.
 
 The phone build is not a store release.
+
+## Repeat the journeys
+
+Maestro flows live in `.maestro/`. They need Maestro and an Android emulator, plus an installed preview build (`com.tngotv.viewer.preview`). From this directory:
+
+```sh
+maestro test .maestro
+```
+
+The flows cover brands, account, Films, Stories and Flares on the brand row, and the words Flip, Hit, Miss and Bunker on the film player. They do not open a separate Flare screen. They do not deploy the website and they do not use an Apple account.
+
+## Flares frames
+
+Figma file `LrmLv0ZJTxj9ILILjCwULx` has the Flares listing: phone `42:573`, laptop `42:616`, and TV `42:662`. The website page at `/watch/short-form` follows those frames. Phone uses the G mark. Laptop and TV use the TNGO wordmark. The listing is 9:16 published short films.
+
+The phone app does not open a separate Flare screen. Those frames are the website listing, not a 4:5 photo with Flip, Hit, Miss and Bunker. Flares stay on the existing brand row.

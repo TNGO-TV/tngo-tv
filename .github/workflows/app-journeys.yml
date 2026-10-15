@@ -1,0 +1,25 @@
+# Repeats the phone journeys with Maestro. Does not deploy the website.
+# Skips cleanly until Maestro and an Android emulator are available.
+# iOS is not included. Do not use the owner's Apple account.
+name: TNGO app journeys
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Repeat the app journeys
+        run: |
+          if ! command -v maestro >/dev/null || ! command -v emulator >/dev/null || ! command -v adb >/dev/null; then
+            echo "::notice title=App journeys::Maestro or the Android emulator is not on this runner. The journey files are in mobile/.maestro. No phone was started."
+            exit 0
+          fi
+          maestro test mobile/.maestro

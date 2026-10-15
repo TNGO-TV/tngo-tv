@@ -1,6 +1,7 @@
 import { GET as listFoundingBrands } from "../../app/api/v1/channels/founding-brands/route";
 import { GET as listOfficialMedia } from "../../app/api/v1/channels/[slug]/official-media/route";
-import { mobileBrandRows, type PublicMediaItem } from "../domain/mobile-catalogue";
+import { listPublicFlares } from "./brand-flares";
+import { mobileBrandRows, mobilePublishedFlares, type PublicMediaItem } from "../domain/mobile-catalogue";
 
 export type BrandSummary = { slug: string; name: string };
 
@@ -21,11 +22,16 @@ export async function loadMobileBrand(slug: string, known?: readonly BrandSummar
   if (!response.ok) throw new Error("MOBILE_BRAND_UNAVAILABLE");
   const body = await response.json() as { channel?: { disclosure?: unknown; name?: unknown }; items?: unknown };
   const items = Array.isArray(body.items) ? body.items.flatMap(asPublicItem) : [];
+  const rows = mobileBrandRows(items);
+  const board = mobilePublishedFlares(await listPublicFlares(slug));
+  const seen = new Set(rows.flares.map((item) => item.id));
   return {
     slug: summary.slug,
     name: summary.name,
     disclosure: clip(body.channel?.disclosure, 500),
-    ...mobileBrandRows(items),
+    films: rows.films,
+    stories: rows.stories,
+    flares: [...board.filter((item) => !seen.has(item.id)), ...rows.flares],
   };
 }
 

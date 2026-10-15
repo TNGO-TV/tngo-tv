@@ -93,7 +93,7 @@ try{
 
  for(const width of [768,390,320]){await page.setViewportSize({width,height:900});await shot("customer-"+width);}
  await page.getByRole("button",{name:"Request cancellation",exact:true}).click();
- await page.getByRole("status").filter({hasText:"booking remains active until Odoo confirms"}).waitFor();
+ await page.getByRole("status").filter({hasText:"booking remains active until cancellation is confirmed"}).waitFor();
  await page.getByText("Cancellation requested — awaiting native confirmation.",{exact:true}).waitFor();
  await page.getByRole("heading",{name:"Confirmed",exact:true}).waitFor();
  assert.equal(await page.getByRole("button",{name:"Request cancellation",exact:true}).count(),0);

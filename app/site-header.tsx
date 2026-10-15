@@ -27,7 +27,8 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
         }
       }}>
       <a className="siteBrand" href={home ? "#top" : "/"} aria-label="TNGO TV home">
-        <img src="/branding/tngo-white.png" alt="TNGO" width="1264" height="494" />
+        <img className="siteBrandWordmark" src="/branding/tngo-white.png" alt="TNGO" width="1264" height="494" />
+        <img className="siteBrandMark" src="/branding/tngo-icon.png" alt="" width="493" height="493" />
       </a>
       <button ref={menuToggle} className="mobileNavToggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Menu"}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{menuOpen ? <path d="m6 6 12 12M6 18 18 6" /> : <path d="M4 6h16M4 12h16M4 18h16" />}</svg>

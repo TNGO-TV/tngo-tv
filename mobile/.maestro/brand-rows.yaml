@@ -1,0 +1,45 @@
+appId: com.tngotv.viewer.preview
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tngo-mark
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "POF USA"
+    commands:
+      - tapOn: "POF USA"
+- runFlow:
+    when:
+      visible: "Hardy Rifles"
+    commands:
+      - tapOn: "Hardy Rifles"
+- runFlow:
+    when:
+      visible: "Archon Firearms"
+    commands:
+      - tapOn: "Archon Firearms"
+- runFlow:
+    when:
+      visible: "Grayboe"
+    commands:
+      - tapOn: "Grayboe"
+- runFlow:
+    when:
+      visible:
+        id: films-rail
+    commands:
+      - assertVisible: FILMS
+- runFlow:
+    when:
+      visible:
+        id: stories-rail
+    commands:
+      - assertVisible: STORIES
+- runFlow:
+    when:
+      visible:
+        id: flares-rail
+    commands:
+      - assertVisible: FLARES

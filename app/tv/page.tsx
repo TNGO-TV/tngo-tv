@@ -339,7 +339,7 @@ export default function TelevisionPage() {
               <div className="tvCards">
                 {rail.items.map((item) => (
                   <button data-tv-card type="button" className="tvCard" key={`${rail.id}-${item.id}`} onClick={() => void play(item)}>
-                    <span className="cardArt"><img src="/branding/tngo-white.png" alt="" /><i>{label(item.classification)}</i></span>
+                    <span className="cardArt"><img className="cardMark" src="/branding/tngo-icon.png" alt="" /><i>{label(item.classification)}</i></span>
                     <span className="cardBody">
                       <b>{item.title}</b>
                       <small>{item.channelName} · {duration(item.durationSeconds)}</small>

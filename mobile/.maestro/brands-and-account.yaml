@@ -1,0 +1,16 @@
+appId: com.tngotv.viewer.preview
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tngo-mark
+    timeout: 20000
+- assertVisible: Brands
+- assertVisible: ACCOUNT
+- tapOn: ACCOUNT
+- extendedWaitUntil:
+    visible: Account
+    timeout: 10000
+- assertVisible: "Stripe stays in test mode"
+- back
+- assertVisible: Brands
