@@ -28,6 +28,7 @@ export function MerchandiseCart(){return <MerchandiseSession><MerchandiseCartWor
 export function MerchandiseOrder({orderId}:{orderId:string}){return <MerchandiseSession><MerchandiseOrderWorkspace key={orderId} orderId={orderId}/></MerchandiseSession>;}
 export function MerchandiseOrders(){return <MerchandiseSession><MerchandiseOrdersWorkspace/></MerchandiseSession>;}
 const money=(value:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(value/100);
+const checkoutLede="Checkout is being connected. You can review available products and save a cart. No payment is collected.";
 class RequestError extends Error{constructor(readonly code:string){super(code);}}
 async function request<T>(url:string,method="GET",body?:unknown,signal?:AbortSignal):Promise<T>{
  const response=await fetch(url,{method,cache:"no-store",signal,headers:{accept:"application/json",...(body?{"content-type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
@@ -84,17 +85,21 @@ function MerchandiseCartWorkspace(){
   catch(error){state.setNotice(message(error));if(error instanceof RequestError&&["ACCOUNT_REQUIRED","ACCOUNT_CHANGED"].includes(error.code))state.setCart(null);}
   finally{state.setBusy(false);}
  }
- return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>Your cart</h1><nav aria-label="Shop"><Link href="/shop">Continue shopping</Link><Link href="/shop/orders">Your orders</Link><Link href="/account">Your account</Link></nav>
- {state.notice&&<p role="status">{state.notice}</p>}{state.loading?<p>Loading your cart…</p>:!state.cart?<p><Link href={customerSignInPath("/shop/cart")}>Sign in</Link> to view your cart.</p>:<>
- {!state.cart.lines.length?<p>Your cart is empty.</p>:<ul className="merchCartLines">{state.cart.lines.map(line=>{
+ return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>Your cart</h1><p className="shopLede">{state.cart?.checkout==="test_configured"?"Tax and delivery are confirmed on the order before a test payment.":checkoutLede}</p>
+ {state.notice&&<p role="status">{state.notice}</p>}
+ <section className="shopSection"><h2>Saved in this cart</h2>
+ {state.loading?<p>Loading your cart…</p>:!state.cart?<p><Link href={customerSignInPath("/shop/cart")}>Sign in</Link> to view your cart.</p>:<>
+ {!state.cart.lines.length?<p>Your cart is empty.</p>:<ul className="shopRows">{state.cart.lines.map(line=>{
   const item=state.cart?.items.find(value=>value.storefront===line.storefront&&value.storefrontKey===line.storefrontKey);
-  return <li key={line.storefront+line.storefrontKey}><div><h2>{item?.title??"Product unavailable"}</h2><Link href={merchandiseStorefrontPath(line.storefront)}>View storefront</Link><p>{item?money(item.unitPriceMinor)+" each":"Price needs confirmation"}</p></div><div className="merchCartActions"><label>Quantity <input aria-label={"Quantity for "+(item?.title??line.storefrontKey)} type="number" min={1} max={20} value={line.quantity} disabled={state.busy} onChange={event=>{const quantity=Number(event.target.value);if(Number.isInteger(quantity)&&quantity>=1&&quantity<=20)void state.save(state.cart!.lines.map(value=>value===line?{...value,quantity}:value));}}/></label><button disabled={state.busy} onClick={()=>state.save(state.cart!.lines.filter(value=>value!==line))}>Remove</button></div></li>;
+  return <li className="shopRow shopLine" key={line.storefront+line.storefrontKey}><span className="shopDot" aria-hidden="true"/><div><p className="shopLineTitle">{item?.title??"Product unavailable"}</p><Link href={merchandiseStorefrontPath(line.storefront)}>View storefront</Link><p className="shopLineMeta">{item?money(item.unitPriceMinor)+" each":"Price needs confirmation"}</p><div className="merchCartActions"><label>Quantity <input aria-label={"Quantity for "+(item?.title??line.storefrontKey)} type="number" min={1} max={20} value={line.quantity} disabled={state.busy} onChange={event=>{const quantity=Number(event.target.value);if(Number.isInteger(quantity)&&quantity>=1&&quantity<=20)void state.save(state.cart!.lines.map(value=>value===line?{...value,quantity}:value));}}/></label><button disabled={state.busy} onClick={()=>state.save(state.cart!.lines.filter(value=>value!==line))}>Remove</button></div></div></li>;
  })}</ul>}
  <section className="merchSummary" aria-label="Cart total"><dl><dt>Product subtotal</dt><dd>{state.cart.subtotalMinor===null?"Unavailable":money(state.cart.subtotalMinor)}</dd><dt>Tax</dt><dd>Confirmed with order</dd><dt>Delivery</dt><dd>Confirmed with order</dd></dl>
  {state.cart.checkout==="not_configured"&&<p>Checkout is not connected yet. Your cart is saved; no order or payment has been submitted.</p>}
  <button disabled={state.busy||!state.cart.lines.length||state.cart.pricingStatus!=="current"||state.cart.checkout!=="test_configured"} onClick={prepare}>Review test order</button></section>
  </>}
- <p><button disabled={state.busy||state.loading} onClick={state.reload}>Reload cart</button></p></main>;
+ </section>
+ <p><button disabled={state.busy||state.loading} onClick={state.reload}>Reload cart</button></p>
+ <nav className="shopRows" aria-label="Shop"><Link className="shopRow" href="/shop"><span className="shopDot" aria-hidden="true"/>Continue shopping</Link><Link className="shopRow" href="/shop/orders"><span className="shopDot" aria-hidden="true"/>Your orders</Link><Link className="shopRow" href="/account"><span className="shopDot" aria-hidden="true"/>Your account</Link></nav></main>;
 }
 const orderLabels:Record<string,string>={preparing:"Preparing order",outcome_unknown:"Order confirmation pending",quoted:"Review your order",checkout_pending:"Checkout confirmation pending",payment_pending:"Payment confirmation pending",paid:"Payment verified",disputed:"Payment disputed",partially_refunded:"Partially refunded",refunded:"Refunded",awaiting_delivery:"Choose delivery",rate_pending:"Delivery price pending",rate_ready:"Review delivery price",confirmation_pending:"Delivery confirmation pending"};
 function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
@@ -165,10 +170,10 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
    else{try{const current=await request<Order>(path);if(alive.current)setOrder(current);}catch{if(alive.current)setOrder(null);}}
   }finally{if(alive.current)setBusy(false);}
  }
- return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP · TEST ORDER</p><h1>{order?orderLabels[order.status]??"Order status":"Your order"}</h1><Link href="/shop/cart">Your cart</Link>
+ return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>Your merchandise order</h1><p className="shopLede">{order&&(order.paymentVerified||order.paymentConfigured)?"Tax, delivery, and the order total shown here are the confirmed amounts for this test order.":checkoutLede}</p>
  {notice&&<p role="alert">{notice}</p>}
  {!order&&notice&&<p><button disabled={busy} onClick={reloadOrder}>Reload order</button></p>}
- {order&&<><ul className="merchCartLines">{order.items.map((item,index)=><li key={index}>{item.title} × {item.quantity}<strong>{money(item.unitPriceMinor*item.quantity)}</strong></li>)}</ul>
+ {order&&<><section className="shopSection"><h2>This order</h2><h2 className="shopStatus">{orderLabels[order.status]??"Order status"}</h2><ul className="shopRows">{order.items.map((item,index)=><li className="shopRow shopLine" key={index}><span className="shopDot" aria-hidden="true"/><div><p className="shopLineTitle">{item.title}</p><p className="shopLineMeta">{item.quantity} × {money(item.unitPriceMinor)} <strong>{money(item.unitPriceMinor*item.quantity)}</strong></p></div></li>)}</ul></section>
  {order.totals&&<section className="merchSummary"><dl><dt>Products</dt><dd>{money(order.totals.subtotalMinor)}</dd><dt>Tax</dt><dd>{money(order.totals.taxMinor)}</dd><dt>Delivery</dt><dd>{money(order.totals.shippingMinor)}</dd><dt>Total USD</dt><dd>{money(order.totals.totalMinor)}</dd></dl></section>}
  {order.delivery&&order.delivery.state!=="applied"&&<section className="merchSummary" aria-label="Delivery selection">
  <h2>Delivery address</h2><address>{order.delivery.address.name}<br/>{order.delivery.address.street}{order.delivery.address.street2&&<><br/>{order.delivery.address.street2}</>}<br/>{order.delivery.address.city} {order.delivery.address.postalCode}<br/>{order.delivery.address.country}</address>
@@ -192,14 +197,17 @@ function MerchandiseOrderWorkspace({orderId}:{orderId:string}){
  {order.settlementStatus==="held"&&<p role="status">This payment is disputed. Settlement is on hold.</p>}
  {order.paymentVerified&&<><p>Payment and invoice verified. {order.invoices.count} invoice(s).</p><section aria-label="Invoice documents"><h2>Invoices and credit notes</h2><p>PDFs are supplied by the invoice issuer when available.</p><ul className="merchDocuments">{order.documents.map(document=><li key={document.key}><button disabled={busy||!order.deliveryConfigured} onClick={()=>download(document.key)}>Download {document.label} PDF</button></li>)}</ul></section>{order.refund&&order.refund.amountMinor>0&&<p>Verified refund: {money(order.refund.amountMinor)}</p>}<h2>Delivery</h2>{order.fulfilment.length?<ul>{order.fulfilment.map((item,index)=><li key={index}>{item.state}</li>)}</ul>:<p>Delivery has not been confirmed yet.</p>}</>}
  </>}
+ <nav className="shopRows" aria-label="Shop"><Link className="shopRow" href="/shop/cart"><span className="shopDot" aria-hidden="true"/>Your cart</Link></nav>
  </main>;
 }
 
 function MerchandiseOrdersWorkspace(){
  const [orders,setOrders]=useState<Order[]|null>(null),[notice,setNotice]=useState("");
  useEffect(()=>{const controller=new AbortController();request<{orders:Order[]}>("/api/account/merchandise/orders","GET",undefined,controller.signal).then(result=>setOrders(result.orders)).catch(error=>{if(!controller.signal.aborted)setNotice(message(error));});return()=>controller.abort();},[]);
- return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>Your merchandise orders</h1><nav aria-label="Shop"><Link href="/shop">Continue shopping</Link><Link href="/shop/cart">Your cart</Link></nav>
- {notice&&<p role="alert">{notice}</p>}{orders===null&&!notice?<p>Loading your orders...</p>:orders?.length?<ul className="merchCartLines">{orders.map(order=><li key={order.orderId}><div><h2>{order.items.map(item=>item.title).join(", ")}</h2><p>{orderLabels[order.status]??"Order status"} · Test order</p></div><Link href={"/shop/orders/"+order.orderId}>View order</Link></li>)}</ul>:!notice&&<p>You have no merchandise orders yet.</p>}
+ return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>Your merchandise orders</h1><p className="shopLede">{checkoutLede}</p>
+ {notice&&<p role="alert">{notice}</p>}
+ <section className="shopSection"><h2>This account</h2>{orders===null&&!notice?<p>Loading your orders...</p>:orders?.length?<ul className="shopRows">{orders.map(order=><li className="shopRow shopLine" key={order.orderId}><span className="shopDot" aria-hidden="true"/><div><p className="shopLineTitle">{order.items.map(item=>item.title).filter(Boolean).join(", ")||(orderLabels[order.status]??"Order status")}</p><p className="shopLineMeta">{orderLabels[order.status]??"Order status"} · Test order</p><Link href={"/shop/orders/"+order.orderId}>View order</Link></div></li>)}</ul>:!notice&&<p>You have no merchandise orders yet.</p>}</section>
+ <nav className="shopRows" aria-label="Shop"><Link className="shopRow" href="/shop"><span className="shopDot" aria-hidden="true"/>Continue shopping</Link><Link className="shopRow" href="/shop/cart"><span className="shopDot" aria-hidden="true"/>Your cart</Link></nav>
  {notice&&<Link href={customerSignInPath("/account")}>Your account</Link>}
  </main>;
 }
