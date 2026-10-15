@@ -1,36 +1,94 @@
 'use client';
-import { useEffect,useState,type MouseEvent as ReactMouseEvent } from 'react';
-import type { HomepageContent,HomeSection,HomeAction } from '../lib/domain/homepage';
+import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import type { HomepageContent, HomeAction, HomeItem } from '../lib/domain/homepage';
 import { HomeMediaPlayer } from './home-media-player';
 import { HomepagePartnerSlot } from './homepage-partner-slot';
 import { SiteHeader } from './site-header';
-import { TngoAgeGate,useTngoAgeGate } from './age-gate';
-import { HomeNews } from './home-news';
-import { HomeLiveEvents } from './home-live-events';
-import { HomePhotoCredit } from './homepage-photo';
-import './destination-visual.css';
-function Heading({s}:{s:HomeSection}){return <><p className="eyebrow">{s.label}</p><h2>{s.title}</h2><p>{s.text}</p></>;}
-function Actions({actions}:{actions:HomeAction[]}){return <div className="destinationActions">{actions.map((a,i)=><a key={i} className={i===0?'primary':'ghost'} href={a.href}>{a.label}</a>)}</div>;}
-export function HomepageView({content,preview=false}:{content:HomepageContent;preview?:boolean}) {
- const enabledSectionIds = new Set(content.sections.filter(section => section.enabled).map(section => section.id));
- const {accepted,accept}=useTngoAgeGate();const [socialProfiles,setSocialProfiles]=useState<Array<{provider:string;label:string;profileUrl:string}>>([]);
- useEffect(()=>{if(preview)return;let active=true;fetch('/api/v1/tngo-socials',{cache:'no-store'}).then(r=>r.ok?r.json() as Promise<{profiles?:Array<{provider:string;label:string;profileUrl:string}>}>:null).then(r=>{if(active)setSocialProfiles(r?.profiles??[])}).catch(()=>{});return()=>{active=false}},[preview]);
- function watchFeaturedFilm(event:ReactMouseEvent<HTMLAnchorElement>){if(event.currentTarget.getAttribute('href')!=='#watch')return;const playButton=document.querySelector<HTMLButtonElement>('#watch .homePlayerPlayCue');if(!playButton)return;event.preventDefault();playButton.click();document.getElementById('watch')?.scrollIntoView({behavior:'smooth',block:'start'});}
- return <main className="homeBroadcast mediaHome" id="top">{!preview&&<TngoAgeGate accepted={accepted} onAccept={accept}/>}<SiteHeader home eventsAvailable={enabledSectionIds.has("events")}/>{content.sections.filter(s=>s.enabled).map(s=>{
- switch(s.id){
- case 'hero':return <section key={s.id} className="broadcastHero mediaStoryHero">{s.image.src&&<img className="broadcastHeroImage" src={s.image.src} alt={s.image.alt} fetchPriority="high"/>}<div className="broadcastHeroShade"/><div className="broadcastHeroCopy"><p className="eyebrow">{s.label}</p><h1>{s.title.split('\n').map((line,i,all)=><span key={i}>{i===all.length-1?<em>{line}</em>:line}{i<all.length-1&&<br/>}</span>)}</h1><p>{s.text}</p><div className="heroActions">{s.actions.map((a,i)=>(['#watch', '#explore'].includes(a.href) && !enabledSectionIds.has(a.href.slice(1))) ? null : <a key={i} className={i===0?'primary':'ghost'} href={a.href} onClick={watchFeaturedFilm}>{i===0&&<span aria-hidden="true">▶ &nbsp;</span>}{a.label}</a>)}</div></div><div className="broadcastSignature"><span>{s.detail}</span><HomePhotoCredit image={s.image}/></div></section>;
- case 'explore':return <nav key={s.id} className="mediaExploreRail" id="explore" aria-label="Explore TNGO">{s.items.map(i=><a key={i.id} href={i.href}><span>{i.label}</span><strong>{i.title}</strong><small>{i.text}</small></a>)}</nav>;
- case 'news':return <HomeNews key={s.id} section={s}/>;
- case 'events':return <HomeLiveEvents key={s.id} section={s}/>;
- case 'watch':return <section key={s.id} className="playerSection" id="watch"><div className="playerIntro"><p className="eyebrow red">{s.label}</p><h2>{s.title}</h2><p>{s.text}</p></div><HomeMediaPlayer eyebrow={s.label} title={s.detail||s.title} source={s.video||undefined} captions={s.captions||undefined} poster={s.image.src} artwork={s.image.src} sourceDisclosure={s.image.credit}/>{(s.image.creditUrl||s.image.license)&&<HomePhotoCredit image={s.image}/>}</section>;
- case 'shooting-sports':return <section key={s.id} className="homeVisualGateway homeSportsGateway" id={s.id}><div><Heading s={s}/><p className="upcomingLabel">{s.detail}</p><Actions actions={s.actions}/></div>{s.image.src&&<figure className="gatewaySportsPhoto"><img src={s.image.src} alt={s.image.alt} loading="lazy"/><HomePhotoCredit image={s.image}/></figure>}</section>;
- case 'academy':return <section key={s.id} className="mediaAcademy" id={s.id}><div><Heading s={s}/><Actions actions={s.actions}/></div><div className="mediaCourseList"><p className="eyebrow">{s.detail}</p>{s.items.map(i=><a key={i.id} href={i.href}><span><strong>{i.title}</strong><small>{i.text}</small></span><b aria-hidden="true">↗</b></a>)}</div></section>;
- case 'coming-up':return <div key={s.id}><section className="mediaComingUp" id={s.id}><div className="mediaComingHeading"><Heading s={s}/></div><div className="mediaComingList">{s.items.map(i=><article key={i.id} id={i.id}><p className="eyebrow">{i.label}</p><h3>{i.title}</h3><p>{i.text}</p><span>{i.source}</span>{i.href&&<a href={i.href}>Explore →</a>}{i.image.src&&<><img className="homeComingImage" src={i.image.src} alt={i.image.alt} loading="lazy"/><HomePhotoCredit image={i.image}/></>}</article>)}</div></section><HomepagePartnerSlot slot="home_after_origin" enabled={accepted&&!preview}/><div className="partnerPlacementPair"><HomepagePartnerSlot slot="home_after_hunting" enabled={accepted&&!preview}/><HomepagePartnerSlot slot="home_before_events" enabled={accepted&&!preview}/></div></div>;
- case 'creators':return <section key={s.id} className="mediaCreatorInvitation" id={s.id}><div><Heading s={s}/><Actions actions={s.actions}/></div><div className="mediaCreatorAside">{s.image.src&&<><img className="homeComingImage" src={s.image.src} alt={s.image.alt} loading="lazy"/><HomePhotoCredit image={s.image}/></>}<p>{s.detail}</p></div></section>;
- case 'brands':return <section key={s.id} className="mediaBrandsGateway" id={s.id}><div><Heading s={s}/><Actions actions={s.actions}/></div><div className="mediaBrandMarks" aria-label="Featured in the Brands channel">{s.items.map(i=>i.image.src&&<div className="mediaBrandMark" key={i.id}><img src={i.image.src} alt={i.image.alt||i.title} loading="lazy"/><HomePhotoCredit image={i.image}/></div>)}</div></section>;
- case 'charter':return <section key={s.id} className="mediaEditorial" id={s.id}><div><Heading s={s}/><span>{s.detail}</span></div><div className="mediaPrinciples">{s.items.map(i=><details key={i.id}><summary>{i.title}</summary><p>{i.text}</p></details>)}</div></section>;
- case 'footer':return <footer key={s.id}>{s.image.src&&<a className="brand" href="#top" aria-label="TNGO TV home"><img src={s.image.src} alt={s.image.alt}/><span>TV</span></a>}<div><HomePhotoCredit image={s.image}/><p>{s.title}</p><p className="mediaFooterMission">{s.text}</p><Actions actions={s.actions}/></div>{socialProfiles.length>0&&<nav className="officialSocials" aria-label="Official TNGO social profiles">{socialProfiles.map(p=><a key={p.provider} href={p.profileUrl}>{p.label}</a>)}</nav>}<span>{s.detail}</span></footer>;
- default:return null;
- }
- })}</main>;
+import { TngoAgeGate, useTngoAgeGate } from './age-gate';
+import './home-frame.css';
+
+function oneLine(value: string) { return value.replace(/\s*\n\s*/g, ' ').trim(); }
+function buttonLabel(label: string) { return label.replace(/\s*[↗→]\s*$/, ''); }
+function cardText(text: string) {
+  const cleaned = text.replace(/\s*[↗→]\s*$/, '').replace(/^Explore the /i, '').replace(/^Explore /i, '');
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : cleaned;
+}
+function shownDate(date: string) {
+  return date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+}
+function displayName(label: string) {
+  const small = new Set(['a', 'and', 'for', 'of', 'the']);
+  return label.split(/\s+/).filter(Boolean).map((word, index) => {
+    if (word === 'TNGO') return word;
+    const lower = word.toLowerCase();
+    if (index > 0 && small.has(lower)) return lower;
+    return `${lower.charAt(0).toUpperCase()}${lower.slice(1)}`;
+  }).join(' ');
+}
+function sentence(value: string) {
+  const trimmed = value.trim();
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+function eventLine(item: HomeItem) {
+  const dated = item.date ? item.endDate && item.endDate !== item.date ? `${shownDate(item.date)} to ${shownDate(item.endDate)}` : shownDate(item.date) : '';
+  const discipline = item.label && !/[·|]/.test(item.label) ? displayName(item.label) : '';
+  return [item.title, item.location, discipline || dated].filter(Boolean).join(' · ');
+}
+function academyLine(item: HomeItem) {
+  return item.text.includes('·') ? `${item.title} · ${item.text}` : item.title;
+}
+function chapterLine(item: HomeItem) {
+  const name = displayName(item.label) || item.title;
+  if (item.source && item.title && /origin/i.test(item.label)) return `${name} · ${item.title} ${sentence(item.source)}`.replace(/\s+/g, ' ').trim();
+  if (item.source) return `${name} · ${sentence(item.source)}`;
+  return [name, item.title].filter(Boolean).join(' · ');
+}
+function Row({ href, children }: { href?: string; children: string }) {
+  const body = <><i aria-hidden="true" />{children}</>;
+  return href ? <a className="homeFrameRow" href={href}>{body}</a> : <div className="homeFrameRow">{body}</div>;
+}
+
+export function HomepageView({ content, preview = false }: { content: HomepageContent; preview?: boolean }) {
+  const enabledSectionIds = new Set(content.sections.filter(section => section.enabled).map(section => section.id));
+  const { accepted, accept } = useTngoAgeGate();
+  const [socialProfiles, setSocialProfiles] = useState<Array<{ provider: string; label: string; profileUrl: string }>>([]);
+  useEffect(() => {
+    if (preview) return;
+    let active = true;
+    fetch('/api/v1/tngo-socials', { cache: 'no-store' }).then(r => r.ok ? r.json() as Promise<{ profiles?: Array<{ provider: string; label: string; profileUrl: string }> }> : null).then(r => { if (active) setSocialProfiles(r?.profiles ?? []); }).catch(() => {});
+    return () => { active = false; };
+  }, [preview]);
+  function watchFeaturedFilm(event: ReactMouseEvent<HTMLAnchorElement>) {
+    if (event.currentTarget.getAttribute('href') !== '#watch') return;
+    const playButton = document.querySelector<HTMLButtonElement>('#watch .homePlayerPlayCue');
+    if (!playButton) return;
+    event.preventDefault();
+    playButton.click();
+    document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function actions(items: HomeAction[]) {
+    return <div className="heroActions">{items.map((action, index) => {
+      const target = action.href.startsWith('#') ? action.href.slice(1) : '';
+      if (target && !enabledSectionIds.has(target)) return null;
+      return <a key={index} className={index === 0 ? 'primary' : 'ghost'} href={action.href} onClick={watchFeaturedFilm}>{buttonLabel(action.label)}</a>;
+    })}</div>;
+  }
+
+  return <main className="homeFrame" id="top">{!preview && <TngoAgeGate accepted={accepted} onAccept={accept} />}<SiteHeader home eventsAvailable={enabledSectionIds.has("events")}/>{content.sections.filter(section => section.enabled).map(s => {
+    switch (s.id) {
+      case 'hero': return <section key={s.id} className="homeFrameHero"><p className="eyebrow">{s.label}</p><h1>{s.title.split('\n').map((line, index, lines) => <span key={index}>{line}{index < lines.length - 1 && <br />}</span>)}</h1><p>{s.text}</p>{actions(s.actions)}{s.detail && <div className="homeFrameNote"><i aria-hidden="true" /><span>{s.detail}</span></div>}</section>;
+      case 'explore': return <section key={s.id} className="homeFrameBlock" id="explore" aria-label="Explore TNGO"><h2>{s.title || 'Explore'}</h2><div className="homeFrameCards">{s.items.map(i => <a className="homeFrameCard" key={i.id} href={i.href}><span>{i.label}</span><strong>{i.title}</strong><small>{cardText(i.text)}</small></a>)}</div></section>;
+      case 'news': return <section key={s.id} className="homeFrameBlock" id="news"><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p>{s.items.length ? <div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{[i.title, i.source].filter(Boolean).join(' · ')}</Row>)}</div> : <p>Stories will appear here when selected for publication.</p>}</section>;
+      case 'watch': return <section key={s.id} className="homeFrameBlock playerSection" id="watch"><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><HomeMediaPlayer eyebrow={s.label} title={s.detail || s.title} source={s.video || undefined} captions={s.captions||undefined} poster={s.image.src} artwork={s.image.src} sourceDisclosure={s.image.credit} /></section>;
+      case 'events': return <section key={s.id} className="homeFrameBlock" id="events"><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.detail || s.text}</p>{s.items.length ? <div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{eventLine(i)}</Row>)}</div> : <div className="homeFrameEmpty"><h3>The next event starts here.</h3><p>Confirmed dates and viewing details will appear here when announced.</p></div>}</section>;
+      case 'shooting-sports':
+      case 'creators': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p></section>;
+      case 'academy': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{academyLine(i)}</Row>)}</div></section>;
+      case 'coming-up': return <div key={s.id}><section className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{chapterLine(i)}</Row>)}</div></section><HomepagePartnerSlot slot="home_after_origin" enabled={accepted&&!preview}/><div className="partnerPlacementPair"><HomepagePartnerSlot slot="home_after_hunting" enabled={accepted&&!preview}/><HomepagePartnerSlot slot="home_before_events" enabled={accepted&&!preview}/></div></div>;
+      case 'brands': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><div className="homeFrameRows" aria-label="Featured in the Brands channel">{s.items.map(i => <Row key={i.id} href={i.href}>{i.title}</Row>)}</div></section>;
+      case 'charter': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p>{s.detail && <p className="homeFrameCommitment">{s.detail}</p>}</section>;
+      case 'footer': return <footer key={s.id} className="homeFrameFooter"><p>{s.title}</p>{socialProfiles.length > 0 && <nav className="officialSocials" aria-label="Official TNGO social profiles">{socialProfiles.map(profile => <a key={profile.provider} href={profile.profileUrl}>{profile.label}</a>)}</nav>}<p className="homeFrameLegal">{s.detail}</p></footer>;
+      default: return null;
+    }
+  })}</main>;
 }
