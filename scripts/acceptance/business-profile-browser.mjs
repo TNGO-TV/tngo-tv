@@ -35,7 +35,7 @@ async function jsx(file,bindings){
  try{return await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));}finally{delete globalThis[key];}
 }
 const publicPage=await jsx("app/businesses/[slug]/page.tsx",{...business,notFound:()=>{throw Object.assign(Error("not found"),{status:404});}});
-const css=(await Promise.all(["app/manufacturers/[slug]/official-channel.css","app/manufacturers/brand-channel-standard.css","app/manufacturers/brand-channel-masthead.css"].map(p=>readFile(resolve(root,p),"utf8")))).join("\n");
+const css=(await Promise.all(["app/public-frame.css","app/manufacturers/[slug]/official-channel.css","app/manufacturers/brand-channel-standard.css","app/manufacturers/brand-channel-masthead.css"].map(p=>readFile(resolve(root,p),"utf8")))).join("\n");
 const html=body=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/stdin.css"><style>'+css+'</style></head><body>'+body+'</body></html>';
 const server=createServer(async(req,res)=>{
  try{
