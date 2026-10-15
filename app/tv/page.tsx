@@ -3,6 +3,7 @@
 import Link from "next/link";
 import QRCode from "qrcode";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import "../watch/frame.css";
 
 type Activation = {
   deviceCode: string;
@@ -262,112 +263,119 @@ export default function TelevisionPage() {
     }
   };
 
-  return (
-    <main className="tvShell" onKeyDownCapture={handleKeys}>
-      <header className="tvHeader">
-        <Link href="/" className="tvBrand" aria-label="TNGO TV home">
-          <img src="/branding/tngo-white.png" alt="TNGO" />
-          <span>TV</span>
-        </Link>
-        <div className="tvStatus" aria-live="polite"><i className={phase} />{message}</div>
-        <span className="tvMode">PRIVATE DEVICE TEST</span>
-      </header>
+  const frameLinks = [
+    ["/watch", "Watch"],
+    ["/academy", "Academy"],
+    ["/news", "News"],
+    ["/shop", "Shop"],
+  ] as const;
 
-      {nowPlaying ? (
-        <section className="tvPlayer">
-          <button className="playerBack" onClick={() => void closePlayer()} autoFocus>← Back to browse</button>
-          <video
-            ref={videoRef}
-            src={nowPlaying.session.manifestUrl}
-            controls
-            autoPlay
-            playsInline
-            onLoadedMetadata={(event) => {
-              if (nowPlaying.item.resumePositionSeconds > 0) {
-                event.currentTarget.currentTime = nowPlaying.item.resumePositionSeconds;
-              }
-            }}
-            onTimeUpdate={() => void sendProgress(false)}
-            onPause={() => void sendProgress(false)}
-            onEnded={() => void sendProgress(true)}
-          >
-            {nowPlaying.session.captions.map((caption) => (
-              <track
-                key={caption.url}
-                kind="captions"
-                src={caption.url}
-                srcLang={caption.language}
-                label={caption.label}
-                default
-              />
-            ))}
-          </video>
-          <div className="playerMeta">
-            <span>{label(nowPlaying.item.classification)}</span>
-            <h1>{nowPlaying.item.title}</h1>
-            <p>{nowPlaying.item.disclosure}</p>
+  return (
+    <main className="tvShell framePage" onKeyDownCapture={handleKeys}>
+      <header className="frameHeader">
+        <Link href="/" className="tvBrand" aria-label="TNGO TV home">
+          <img className="frameWordmark" src="/branding/tngo-white.png" alt="TNGO" />
+          <img className="frameMark" src="/branding/tngo-icon.png" alt="" />
+        </Link>
+        <details className="frameMenu">
+          <summary>Menu</summary>
+          <nav className="frameNav" aria-label="Primary">
+            {frameLinks.map(([href, name]) => <Link key={href} href={href}>{name}</Link>)}
+          </nav>
+        </details>
+        <nav className="frameNav" aria-label="Primary">
+          {frameLinks.map(([href, name]) => <Link key={href} href={href}>{name}</Link>)}
+        </nav>
+      </header>
+      <div className="frameAccent" aria-hidden="true" />
+      <div className="frameBody">
+        <p className="frameKicker">TNGO ON TELEVISION</p>
+        <h1>Scan. Approve. Watch.</h1>
+        <p className="frameLead">Built for shooters.</p>
+        <div className="frameNote">
+          <i aria-hidden="true" />
+          <p>{activation ? activation.userCode : "Pairing code appears here."}</p>
+        </div>
+        <p className="frameStatus" role="status" aria-live="polite">{message}</p>
+        {phase === "waiting" && activation && (
+          <div className="framePair">
+            <img src={activation.qrDataUrl} alt="QR code to approve this television" />
+            <a href={activation.verificationUriComplete} target="_blank" rel="noreferrer">Open approval page</a>
+            <small>{activation.verificationUri.replace(/^https?:\/\//, "")}. The device credential stays in this television&apos;s memory and is never shown in the QR code.</small>
           </div>
-        </section>
-      ) : phase === "waiting" && activation ? (
-        <section className="tvActivation">
-          <div className="activationCopy">
-            <p className="tvKicker">CONNECT THIS TELEVISION</p>
-            <h1>Scan. Approve. Watch.</h1>
-            <p>Use the camera on your phone, or open the private approval page and enter the code.</p>
-            <a href={activation.verificationUriComplete} target="_blank" rel="noreferrer" className="tvAction">
-              Open approval page
-            </a>
-            <small>The device credential stays in this television&apos;s memory and is never shown in the QR code.</small>
-          </div>
-          <div className="activationCode">
-            <div className="qrFrame"><img src={activation.qrDataUrl} alt="QR code to approve this television" /></div>
-            <span>{activation.verificationUri.replace(/^https?:\/\//, "")}</span>
-            <strong>{activation.userCode}</strong>
-            <p><i /> Waiting for approval</p>
-          </div>
-        </section>
-      ) : phase === "ready" && catalog ? (
-        <section className="tvBrowse">
-          <div className="tvWelcome">
-            <p className="tvKicker">TNGO OWNED PLAYBACK SPINE</p>
-            <h1>Built for shooters.</h1>
-            <p>One catalogue. One viewing history. Web, mobile and television clients sharing the same owned API.</p>
-          </div>
-          {catalog.rails.length ? catalog.rails.map((rail) => (
-            <section className="tvRail" key={rail.id}>
-              <div className="tvRailHead"><h2>{rail.title}</h2><span>{rail.items.length} title</span></div>
-              <div className="tvCards">
-                {rail.items.map((item) => (
-                  <button data-tv-card type="button" className="tvCard" key={`${rail.id}-${item.id}`} onClick={() => void play(item)}>
-                    <span className="cardArt"><img className="cardMark" src="/branding/tngo-icon.png" alt="" /><i>{label(item.classification)}</i></span>
-                    <span className="cardBody">
-                      <b>{item.title}</b>
+        )}
+        {(phase === "expired" || phase === "error") && <p><button type="button" className="playerBack" onClick={() => window.location.reload()}>Create a new code</button></p>}
+
+        {nowPlaying ? (
+          <section className="frameFilms" aria-label={`Playing ${nowPlaying.item.title}`}>
+            <button className="playerBack" type="button" onClick={() => void closePlayer()} autoFocus>Back to browse</button>
+            <h2>Now playing</h2>
+            <div className="frameStage">
+              <video
+                ref={videoRef}
+                src={nowPlaying.session.manifestUrl}
+                controls
+                autoPlay
+                playsInline
+                onLoadedMetadata={(event) => {
+                  if (nowPlaying.item.resumePositionSeconds > 0) {
+                    event.currentTarget.currentTime = nowPlaying.item.resumePositionSeconds;
+                  }
+                }}
+                onTimeUpdate={() => void sendProgress(false)}
+                onPause={() => void sendProgress(false)}
+                onEnded={() => void sendProgress(true)}
+              >
+                {nowPlaying.session.captions.map((caption) => (
+                  <track
+                    key={caption.url}
+                    kind="captions"
+                    src={caption.url}
+                    srcLang={caption.language}
+                    label={caption.label}
+                    default
+                  />
+                ))}
+              </video>
+            </div>
+            <p className="frameMeta">{label(nowPlaying.item.classification)} · {nowPlaying.item.title}</p>
+            <p className="frameDisclosure">{nowPlaying.item.disclosure}</p>
+          </section>
+        ) : (
+          <section className="frameFilms">
+            <h2>Now playing</h2>
+            <p className="frameLead">{phase === "ready" ? "Choose a published film." : "A published film plays after this television is approved."}</p>
+            {phase === "ready" && catalog && catalog.rails.length > 0 ? catalog.rails.map((rail) => (
+              <div key={rail.id}>
+                <h2>{rail.title}</h2>
+                <div className="frameCards">
+                  {rail.items.map((item) => (
+                    <button data-tv-card type="button" className="frameCard tvCard" key={`${rail.id}-${item.id}`} onClick={() => void play(item)}>
+                      <span className="frameArtwork"><img className="cardMark" src="/branding/tngo-icon.png" alt="" /><span className="cardArtLabel">{label(item.classification)}</span></span>
+                      <strong>{item.title}</strong>
                       <small>{item.channelName} · {duration(item.durationSeconds)}</small>
                       {item.resumePositionSeconds > 0 && !item.completed && (
-                        <span className="progressBar"><i style={{ width: `${Math.min(100, item.resumePositionSeconds / Math.max(1, item.durationSeconds) * 100)}%` }} /></span>
+                        <span className="progressBar" aria-hidden="true"><i style={{ width: `${Math.min(100, item.resumePositionSeconds / Math.max(1, item.durationSeconds) * 100)}%` }} /></span>
                       )}
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </section>
-          )) : (
-            <div className="tvEmpty">
-              <p className="tvKicker">CATALOGUE CONNECTED</p>
-              <h2>No playable title yet.</h2>
-              <p>New TNGO programmes will appear here as they become available.</p>
-            </div>
-          )}
-        </section>
-      ) : (
-        <section className="tvLoading">
-          <div className="loadingGlyph"><i /><i /><i /></div>
-          <p className="tvKicker">TNGO TELEVISION</p>
-          <h1>{phase === "expired" ? "Code expired." : phase === "error" ? "Connection stopped." : "Starting securely."}</h1>
-          <p>{message}</p>
-          {(phase === "expired" || phase === "error") && <button onClick={() => window.location.reload()}>Create a new code</button>}
-        </section>
-      )}
+            )) : phase === "ready" && catalog ? (
+              <p className="frameLead">No playable title yet. New TNGO programmes will appear here as they become available.</p>
+            ) : (
+              <div className="frameStage" aria-hidden="true">
+                <img src="/branding/frame-play.svg" alt="" />
+                <p>Published film · 16:9</p>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+      <footer className="frameFoot">
+        <p>Built for Freedom. Built for Independence. Built for Shooters.</p>
+        <p>© 2026 TNGO TV · 18+</p>
+      </footer>
     </main>
   );
 }
