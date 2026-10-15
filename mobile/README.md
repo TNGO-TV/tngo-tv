@@ -47,8 +47,8 @@ maestro test .maestro
 
 The flows cover brands, account, Films, Stories and Flares on the brand row, and the words Flip, Hit, Miss and Bunker on the film player. They do not open a separate Flare screen. They do not deploy the website and they do not use an Apple account.
 
-## Stopped screen
+## Flares frames
 
-Figma file `LrmLv0ZJTxj9ILILjCwULx` has one page, `00 Foundations`. Its phone frames are typeface samples only (`Option A · Geist · Phone 390` through `Option D · Archivo · Phone 390`). There is no frame named Flare, and no `02 Brand page`.
+Figma file `LrmLv0ZJTxj9ILILjCwULx` has the Flares listing: phone `42:573`, laptop `42:616`, and TV `42:662`. The website page at `/watch/short-form` follows those frames. Phone uses the G mark. Laptop and TV use the TNGO wordmark. The listing is 9:16 published short films.
 
-The Flare screen is stopped. A 4:5 photo with Flip, Hit, Miss and Bunker needs that frame before it can be a phone screen. Flares stay on the existing brand row until then.
+The phone app does not open a separate Flare screen. Those frames are the website listing, not a 4:5 photo with Flip, Hit, Miss and Bunker. Flares stay on the existing brand row.

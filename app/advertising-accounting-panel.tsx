@@ -88,7 +88,7 @@ function Workspace({owner}:{owner:boolean}){
   {error&&<p role="alert" className="adAccountingError">{error}</p>}{notice&&<p role="status">{notice}</p>}
   {loading&&<p role="status">Loading advertising records…</p>}
   {data&&<>
-   <p className="adAccountingNote">Test payments · 18% of gross revenue before costs. Odoo manages invoices and taxes. Disputed payments remain held; reconciliation does not release payouts.</p>
+   <p className="adAccountingNote">Test payments · 18% of gross revenue before costs. Invoices and taxes stay on the accounting record. Disputed payments remain held; reconciliation does not release payouts.</p>
    {owner&&<section><h2>Link a reviewed placement</h2>
     <p>{data.canReconcile?"Use the reviewed placement reference on its Odoo order, then link the order for reconciliation.":"Native payment reconciliation is not connected. Saved accounting records remain available."}</p>
     <fieldset disabled={working||!data.canReconcile}>

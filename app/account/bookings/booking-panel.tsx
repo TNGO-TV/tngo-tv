@@ -62,7 +62,7 @@ export function BookingWorkspace({instructor=false}:{instructor?:boolean}){
    if(!response.ok)throw Error();const value=await response.json() as {status:string};
    if(!value||!["confirmed","pending_native"].includes(value.status))throw Error();
    if(mutation.current!==controller)return;
-   setNotice(value.status==="confirmed"?"Cancellation is confirmed in the booking record.":"Cancellation request saved. The booking remains active until Odoo confirms cancellation.");
+   setNotice(value.status==="confirmed"?"Cancellation is confirmed in the booking record.":"Cancellation request saved. The booking remains active until cancellation is confirmed.");
    await load();
   }catch{if(mutation.current===controller){setError("The cancellation request could not be confirmed. Refresh before trying again.");await load();}}
   finally{clearTimeout(timer);if(mutation.current===controller){mutation.current=null;setBusy(false);}}
@@ -76,7 +76,7 @@ export function BookingWorkspace({instructor=false}:{instructor?:boolean}){
   {notice&&<p role="status" className="billingNotice">{notice}</p>}
   {!data&&!error&&<p role="status">Loading bookings…</p>}
   {data&&<>
-   <p className="billingNotice">New booking availability is not connected yet. These records reflect verified Odoo bookings; a cancellation request is not a confirmed cancellation.</p>
+   <p className="billingNotice">New booking availability is not connected yet. These records reflect verified bookings; a cancellation request is not a confirmed cancellation.</p>
    {!data.bookings.length&&<p>No verified booking records are available for this account.</p>}
    {data.bookings.map(booking=><article className="creatorBillingRecord" key={booking.id}>
     <h3>{labels[booking.status]??"Status unavailable"}</h3>
