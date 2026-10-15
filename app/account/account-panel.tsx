@@ -63,7 +63,7 @@ function SignedInAccount({ returnTo }: { returnTo: string }) {
     catch { setProfileError("Account settings could not open. Try again."); }
   };
   return <div className="accountDetails">
-    <header className="accountIdentity"><span className="accountAvatar" aria-hidden="true">{(user.firstName || user.fullName || "T").slice(0, 1)}</span><div><p className="accountEyebrow">Your account</p><h2>{user.fullName || "TNGO member"}</h2><p>{primary?.emailAddress}</p></div></header>
+    <header className="accountIdentity ph-mask"><span className="accountAvatar ph-mask" aria-hidden="true">{(user.firstName || user.fullName || "T").slice(0, 1)}</span><div><p className="accountEyebrow">Your account</p><h2 className="ph-mask">{user.fullName || "TNGO member"}</h2><p className="ph-mask">{primary?.emailAddress}</p></div></header>
     <div className="accountDestinations">
       <a href="/academy/library"><span className="accountEyebrow">Academy</span><strong>My learning <span aria-hidden="true">↗</span></strong><span>Continue your courses, lessons and private notes.</span></a>
       <a href="/account/community"><span className="accountEyebrow">Community</span><strong>Your profile <span aria-hidden="true">↗</span></strong><span>Manage your display name and interests.</span></a>
@@ -104,7 +104,7 @@ function SignedAccountNavigation() {
   const { isLoaded, isSignedIn, user } = useUser();
   if (!isLoaded) return <a href="/account">My account</a>;
   if (!isSignedIn) return <><a href="/sign-in">Sign in</a><a className="join" href="/sign-up">Join TNGO</a></>;
-  return <a href="/account" aria-label="Your TNGO account"><span aria-hidden="true">● </span>{user.firstName || "My account"}</a>;
+  return <a className="accountVisibleName ph-mask" href="/account" aria-label="Your TNGO account"><span aria-hidden="true">● </span>{user.firstName || "My account"}</a>;
 }
 
 function ClerkSwitchAccount({ className, returnTo }: { className: string; returnTo: string }) {

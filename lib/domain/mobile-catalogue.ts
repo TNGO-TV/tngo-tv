@@ -83,7 +83,35 @@ function film(item: PublicMediaItem, row: "films" | "stories", orientation: "lan
   };
 }
 
-/** A Flare is a real 4:5 photograph. Other photos are left out. */
+export type PublishedFlare = {
+  id: string;
+  body: string;
+  alt: string;
+  imagePath: string;
+  width: number;
+  height: number;
+};
+
+/** The brand message board. Only real 4:5 photos become Flares. */
+export function mobilePublishedFlares(items: readonly PublishedFlare[]) {
+  const flares: MobileFlare[] = [];
+  for (const item of items) {
+    if (!SAFE_ID.test(item.id) || !isFourByFive(item)) continue;
+    const imagePath = publicPath(item.imagePath);
+    if (!imagePath) continue;
+    flares.push({
+      id: item.id,
+      title: clip(item.body, "Flare", 160),
+      description: clip(item.alt, "", 200),
+      row: "flares",
+      imagePath,
+      frame: "4:5",
+    });
+  }
+  return flares;
+}
+
+/** A Flare is a real 4:5 photograph. Stories stay 9:16 video. Other photos are left out. */
 export function isFourByFive(item: Pick<PublicMediaItem, "aspectRatio" | "width" | "height">) {
   if (item.aspectRatio === "4:5") return true;
   const { width, height } = item;

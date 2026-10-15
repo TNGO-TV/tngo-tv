@@ -40,7 +40,7 @@ export const defaultHomepage: HomepageContent = {schemaVersion:1,sections:[
  newItem({id:'fair',title:'Fair evaluation',text:'Our commitment is to assess products against disclosed criteria, with context and limitations explained. Brand size and advertising spend must not determine the conclusion.'}),
  newItem({id:'interests',title:'Visible interests',text:'Relevant samples, travel, affiliate interests and commercial relationships should be disclosed beside the work so viewers can judge the context.'}),
  newItem({id:'corrections',title:'Accountable reporting',text:'Material corrections should be explained and attached to the work. Send concerns or a correction request to hello@tngotv.com.'})]}),
- section('footer',{title:'Built for Freedom. Built for Independence. Built for Shooters.',text:'We champion the Second Amendment in the United States and advocate for responsible, lawful ownership worldwide.',detail:'© 2026 TNGO TV · 18+',image:image('/tngo-logo.png','TNGO'),actions:[{label:'Contact TNGO',href:'mailto:hello@tngotv.com'}]})
+ section('footer',{title:'Built for Freedom. Built for Independence. Built for Shooters.',text:'We champion the Second Amendment in the United States and advocate for responsible, lawful ownership worldwide.',detail:'© 2026 TNGO TV · 18+',image:image('/branding/tngo-icon.png','TNGO'),actions:[{label:'Contact TNGO',href:'mailto:hello@tngotv.com'}]})
 ]};
 
 export function displayDate(date:string) { return date ? new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : 'Date to be announced'; }

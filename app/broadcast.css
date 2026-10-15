@@ -33,3 +33,10 @@
 @media(max-width:900px){.destinationHero,.destinationSectionHead{grid-template-columns:1fr;gap:32px}.destinationHero{padding:52px 6vw}.destinationColumns,.destinationSteps{grid-template-columns:1fr;gap:24px}.creatorManifesto{padding:30px}.destinationHero h1{font-size:clamp(58px,10vw,88px)}.destinationSectionHead h2{margin-bottom:0}}
 @media(max-width:600px){.destinationHero,.destinationSection,.homeBroadcast .charter{padding:42px 22px}.destinationNav{padding:14px 22px;gap:8px 20px}.destinationHero h1{font-size:clamp(48px,11vw,66px)}.destinationHero .destinationLead{font-size:1.125rem}.destinationSection h2{font-size:44px}.studioChoices{grid-template-columns:1fr}.studioChoices article{padding:26px}.destinationPage .primary,.destinationPage .ghost{padding:14px 18px}.destinationSteps{gap:16px}.destinationColumns{margin:26px 0}.sportsFeature .homePlayerStage{min-height:220px}.destinationPage footer{padding:30px 22px}}
 .sportsFeature .homePlayerPosterCopy strong{font-weight:400;letter-spacing:.01em;line-height:1.08;font-size:clamp(28px,3vw,42px)}
+/* Phone header uses the G mark. Laptop and desktop keep the wordmark. */
+.siteHeader .siteBrandMark{display:none;width:40px;height:40px;object-fit:contain}
+@media(max-width:900px){
+  .siteHeader .siteBrand{width:40px;min-width:40px}
+  .siteHeader .siteBrand .siteBrandWordmark{display:none}
+  .siteHeader .siteBrand .siteBrandMark{display:block;width:40px;height:40px;min-width:40px;object-fit:contain}
+}

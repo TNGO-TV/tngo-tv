@@ -1067,6 +1067,12 @@
   z-index: 1;
 }
 
+.partnerCreativeHouseArt img.partnerHouseMark {
+  height: 72px;
+  object-fit: contain;
+  width: 72px;
+}
+
 .partnerCreativeHouseArt span {
   color: var(--accent);
   font-size: 8px;

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { captureProductEvent } from "../../lib/client/product-analytics";
 import { isFourByFive } from "../../lib/domain/mobile-catalogue";
+import { flaresRollout } from "../../lib/domain/product-analytics";
 
 type Flare = {
   id: string;
@@ -24,18 +26,45 @@ function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
 export function BrandFlares({ slug, brandName, embedded = false }: { slug: string; brandName: string; embedded?: boolean }) {
   const [items, setItems] = useState<Flare[] | null>(null);
   const [mine, setMine] = useState<Record<string, string[]>>({});
+  const [rollout, setRollout] = useState<boolean | null>(null);
 
   useEffect(() => {
+    let active = true;
+    let stop = () => {};
+    void import("posthog-js").then(({ default: posthog }) => {
+      if (!active) return;
+      const read = () => {
+        if (!active) return;
+        try { setRollout(flaresRollout((key) => posthog.getFeatureFlag(key), slug)); }
+        catch { setRollout(null); }
+      };
+      read();
+      try {
+        const unsubscribe = posthog.onFeatureFlags(read);
+        if (typeof unsubscribe === "function") stop = unsubscribe;
+      } catch { /* Analytics can be off. Published Flares stay visible. */ }
+    }).catch(() => { if (active) setRollout(null); });
+    return () => { active = false; stop(); };
+  }, [slug]);
+
+  useEffect(() => {
+    if (rollout === false) return;
     let active = true;
     fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares`, { cache: "no-store", credentials: "same-origin" })
       .then(async (response) => response.ok ? response.json() as Promise<{ items?: Flare[] }> : { items: [] })
       .then((payload) => { if (active) setItems(payload.items ?? []); })
       .catch(() => { if (active) setItems([]); });
     return () => { active = false; };
-  }, [slug]);
+  }, [slug, rollout]);
 
-  const visible = items?.filter((item) => !embedded || isFourByFive({ width: Number(item.width), height: Number(item.height) }));
-  if (!visible?.length) return null;
+  const visible = rollout === false ? [] : (items?.filter((item) => !embedded || isFourByFive({ width: Number(item.width), height: Number(item.height) })) ?? []);
+
+  useEffect(() => {
+    if (rollout === false || visible.length === 0) return;
+    captureProductEvent("flare_viewed", { brand_slug: slug });
+  }, [visible.length, rollout, slug]);
+
+  if (rollout === false || visible.length === 0) return null;
 
   async function react(id: string, kind: "hit" | "miss" | "bunker" | "flip") {
     const response = await fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/reactions`, {

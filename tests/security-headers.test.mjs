@@ -17,6 +17,7 @@ const requiredHosts = [
   "https://clerk.tngotv.com",
   "https://challenges.cloudflare.com",
   "https://img.clerk.com",
+  "https://us.i.posthog.com",
 ];
 
 test("public pages get the security headers and keep stricter policies", () => {

@@ -122,7 +122,7 @@ function NewsletterPreferenceForm({ email }: { email: string }) {
     } finally { finish(operation); }
   };
   return <section className="accountNewsletter" aria-labelledby="newsletter-heading">
-    <div><h3 id="newsletter-heading">Email updates</h3><p>Manage TNGo newsletter updates for your verified email.</p><p className="newsletterEmail">{email}</p></div>
+    <div><h3 id="newsletter-heading">Email updates</h3><p>Manage TNGo newsletter updates for your verified email.</p><p className="newsletterEmail ph-mask">{email}</p></div>
     {busy && <p role="status">{busy === "load" ? "Checking your email preference…" : busy === "save" ? "Saving your preference…" : "Checking the latest saved preference…"}</p>}
     {preference && <p className="newsletterCurrent" role="status">Current preference: <strong>{preference.subscribed ? "Subscribed" : "Unsubscribed"}</strong></p>}
     {error && <p className="newsletterNotice" role="alert">{error}</p>}

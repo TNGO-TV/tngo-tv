@@ -1,7 +1,5 @@
-import { POSTHOG_US_HOST, redactCaptureProperties, sanitizeAnalyticsProperties, isAnalyticsEvent } from "../../lib/domain/product-analytics.ts";
+import { POSTHOG_US_HOST, dropClickText, flaresRollout, redactCaptureProperties, sanitizeAnalyticsProperties, isAnalyticsEvent } from "../../lib/domain/product-analytics.ts";
 import PostHog from "posthog-react-native";
-
-const BRAND_SLUG = /^[a-z0-9-]{1,80}$/;
 
 let client: PostHog | null = null;
 
@@ -33,7 +31,10 @@ export async function startAppAnalytics(origin: string) {
       before_send: (event) => {
         delete event.$set;
         delete event.$set_once;
-        if (event.properties) redactCaptureProperties(event.properties);
+        if (event.properties) {
+          redactCaptureProperties(event.properties);
+          dropClickText(event.properties);
+        }
         return event;
       },
     });
@@ -50,15 +51,14 @@ export function captureAppEvent(event: string, properties?: unknown) {
   client.capture(event, sanitizeAnalyticsProperties(properties));
 }
 
-/** Global `flares` turns the row on everywhere. `flares-brand-slug` turns it on for one brand. */
-export async function flaresFlagEnabled(brandSlug?: string) {
-  if (!client) return false;
+/** `null` means the flag is not set, so published Flares stay visible. `false` hides them. */
+export async function flaresFlagEnabled(brandSlug?: string): Promise<boolean | null> {
+  if (!client) return null;
   try {
     await client.reloadFeatureFlagsAsync();
-    if (client.isFeatureEnabled("flares") === true) return true;
-    if (!brandSlug || !BRAND_SLUG.test(brandSlug)) return false;
-    return client.isFeatureEnabled(`flares-${brandSlug}`) === true;
+    const reader = client as PostHog & { getFeatureFlag?: (key: string) => unknown };
+    return flaresRollout((key) => reader.getFeatureFlag?.(key), brandSlug);
   } catch {
-    return false;
+    return null;
   }
 }
