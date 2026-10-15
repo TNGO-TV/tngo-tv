@@ -2,7 +2,6 @@ import { CourseVideo } from "../../course-video";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { readPublishedElearningCourse } from "../../../../lib/server/academy-elearning";
 import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
 import { getCustomerUser } from "../../../customer-auth";
 import { getAcademyCourseAccess } from "../../../../lib/server/academy-course-access";
@@ -31,10 +30,9 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
 
 export default async function AcademyCoursePage({ params }: CoursePageProps) {
   const { slug } = await params;
-  const [course, user, elearning] = await Promise.all([
+  const [course, user] = await Promise.all([
     getPublishedAcademyCourse(slug),
     getCustomerUser(),
-    readPublishedElearningCourse(slug),
   ]);
   if (!course) notFound();
   const access = user ? await getAcademyCourseAccess(course.id, user.accountUserId, user.email) : null;
@@ -66,7 +64,6 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
           <div className="academyCourseHeroCopy">
             <p className="eyebrow red">{course.academyChannelName}</p>
             <h1>{course.title}</h1>
-            {elearning && elearning.slug === course.slug ? <p className="academyElearningRecord">Course record · Odoo eLearning</p> : null}
             {course.shortDescription && <p className="academyCourseDek">{course.shortDescription}</p>}
             <div className="academyCourseMeta">
               {course.level && <span><small>Level</small>{humanize(course.level)}</span>}

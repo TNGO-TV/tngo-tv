@@ -91,4 +91,3 @@
 .academyModule li > a.isLocked { color: #a71d24; ;background:var(--text)}
 @media (max-width: 760px) { .academyPaywall { padding: 22px; } .academyModule li > a { grid-column: 2; white-space: normal; } }
 .academyCoursePage .academyPaywall { border-top-color: var(--accent); }
-.academyElearningRecord{color:var(--accent);font-size:10px;font-weight:900;letter-spacing:.12em;margin:8px 0 0;text-transform:uppercase}
