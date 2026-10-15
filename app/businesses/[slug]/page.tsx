@@ -64,21 +64,21 @@ export default async function BusinessPage({ params }: Props) {
         {profile.disclosure && <p className="frameCopyText">{profile.disclosure}</p>}
         {profile.relationshipDisclosure && <p className="frameCopyText"><b>Material relationship: </b>{profile.relationshipDisclosure}</p>}
       </section>
-      <section className="frameSection" id="business-services" aria-labelledby="business-services-heading">
-        <h2 id="business-services-heading">Products &amp; services</h2>
-        {profile.services.length > 0
-          ? profile.services.map((service, index) => <SlotRow key={index} href={service.url} title={service.title} detail={service.description} />)
-          : <SlotRow title="Published service" />}
-      </section>
-      <section className="frameSection" id="business-updates" aria-labelledby="business-updates-heading">
-        <h2 id="business-updates-heading">Stories &amp; updates</h2>
-        {profile.updates.length > 0
-          ? profile.updates.map((update, index) => <SlotRow key={index} href={update.url} title={update.title} detail={update.description} />)
-          : <SlotRow title="Published update" />}
-      </section>
+      {profile.services.length > 0 && (
+        <section className="frameSection" id="business-services" aria-labelledby="business-services-heading">
+          <h2 id="business-services-heading">Products &amp; services</h2>
+          {profile.services.map((service, index) => <SlotRow key={index} href={service.url} title={service.title} detail={service.description} />)}
+        </section>
+      )}
+      {profile.updates.length > 0 && (
+        <section className="frameSection" id="business-updates" aria-labelledby="business-updates-heading">
+          <h2 id="business-updates-heading">Stories &amp; updates</h2>
+          {profile.updates.map((update, index) => <SlotRow key={index} href={update.url} title={update.title} detail={update.description} />)}
+        </section>
+      )}
       <section className="frameSection" id="business-contact" aria-labelledby="business-contact-heading">
         <h2 id="business-contact-heading">Contact &amp; enquiries</h2>
-        <SlotRow href={profile.officialContactUrl} title={profile.officialContactUrl ? `Contact ${profile.name}` : "Contact this business"} />
+        {profile.officialContactUrl && <SlotRow href={profile.officialContactUrl} title={`Contact ${profile.name}`} />}
         {profile.websiteUrl && <SlotRow href={profile.websiteUrl} title="Visit website" />}
         <BrandSocialLinks slug={profile.slug} brandName={profile.name} />
       </section>
