@@ -17,7 +17,17 @@ function shownDate(date: string) {
   return date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 }
 function displayName(label: string) {
-  return label.split(/\s+/).filter(Boolean).map(word => word === 'TNGO' ? word : `${word.charAt(0)}${word.slice(1).toLowerCase()}`).join(' ');
+  const small = new Set(['a', 'and', 'for', 'of', 'the']);
+  return label.split(/\s+/).filter(Boolean).map((word, index) => {
+    if (word === 'TNGO') return word;
+    const lower = word.toLowerCase();
+    if (index > 0 && small.has(lower)) return lower;
+    return `${lower.charAt(0).toUpperCase()}${lower.slice(1)}`;
+  }).join(' ');
+}
+function sentence(value: string) {
+  const trimmed = value.trim();
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 function eventLine(item: HomeItem) {
   const dated = item.date ? item.endDate && item.endDate !== item.date ? `${shownDate(item.date)} to ${shownDate(item.endDate)}` : shownDate(item.date) : '';
@@ -29,8 +39,8 @@ function academyLine(item: HomeItem) {
 }
 function chapterLine(item: HomeItem) {
   const name = displayName(item.label) || item.title;
-  if (item.source && item.title && /origin/i.test(item.label)) return `${name} · ${item.title} ${item.source}`.replace(/\s+/g, ' ').trim();
-  if (item.source) return `${name} · ${item.source}`;
+  if (item.source && item.title && /origin/i.test(item.label)) return `${name} · ${item.title} ${sentence(item.source)}`.replace(/\s+/g, ' ').trim();
+  if (item.source) return `${name} · ${sentence(item.source)}`;
   return [name, item.title].filter(Boolean).join(' · ');
 }
 function Row({ href, children }: { href?: string; children: string }) {
