@@ -60,7 +60,8 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
   .creatorIdentityCopy > p { max-width: 300px; }
   .creatorRow, .creatorRecord { grid-template-columns: 1fr; gap: 14px; padding: 32px 20px; }
   .creatorFilmRow .creatorFilmCard:not(:first-child) { display: none; }
-  .creatorFilmCard { flex-basis: auto; width: 100%; }
+  .creatorFilmRow .creatorFilmCard { flex-basis: auto; width: 100%; }
+  .creatorFilmCard--story { flex-basis: 132px; width: 132px; }
   .creatorUpNext { display: block; margin-top: 16px; }
   .creatorChannel .flareCard { flex-basis: 220px; }
 }
@@ -73,5 +74,6 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
   .creatorRow { grid-template-columns: 260px minmax(0, 1fr); padding-inline: 96px; }
   .creatorRecord { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline: 96px; }
   .creatorFilmCard { flex-basis: 380px; }
+  .creatorFilmCard--story { flex-basis: 132px; width: 132px; }
   .creatorChannel .flareCard { flex-basis: 200px; }
 }
