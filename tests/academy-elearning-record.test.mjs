@@ -115,8 +115,8 @@ test("public Creator and Academy pages do not name the foundation", async () => 
   assert.match(channel, /isFourByFive/);
   assert.match(channel, /<BrandFlares/);
   assert.match(channel, /id="creator-flares"/);
-  assert.match(channel, /href="#creator-stories"/);
-  assert.doesNotMatch(channel, /id="creator-classes"|No Flares have been published/);
+  assert.match(channel, /creatorMark/);
+  assert.doesNotMatch(channel, /href="#creator-stories"|creatorSectionNav|id="creator-classes"|No Flares have been published|Hidden when|not a brand billboard/);
   assert.match(films, /id="creator-stories"/);
   assert.match(films, /creatorFilmCard--story/);
   assert.doesNotMatch(films, /creatorFilmCard--flare|>Flares</);

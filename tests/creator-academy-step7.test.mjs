@@ -33,13 +33,13 @@ const film = (id, title, shortForm = false) => ({
   watchPagePath: `/watch/films/${id}`,
 });
 
-test("creator films keep the empty sentence and do not invent a player", async () => {
+test("creator films hide empty rows and do not invent a player", async () => {
   const view = await load("app/creators/[slug]/creator-films.tsx", {
     Link: ({ children, ...props }) => React.createElement("a", props, children),
   });
   const empty = renderToStaticMarkup(React.createElement(view.CreatorFilms, { films: [] }));
-  assert.match(empty, /No films have been published on this channel yet\./);
-  assert.doesNotMatch(empty, /Flares|Stories|creatorFilmCard--story|creatorFilmCard--flare/);
+  assert.equal(empty, "");
+  assert.doesNotMatch(empty, /No films have been published|Flares|Stories|creatorFilmCard--story|creatorFilmCard--flare/);
   assert.doesNotMatch(empty, /Up next|<video|creator\.tngo\.tv/i);
 });
 
@@ -55,7 +55,9 @@ test("published creator films use a 16:9 feature, icon play, and Up next", async
   assert.match(html, /Second film/);
   assert.match(html, /href="\/watch\/films\/one"/);
   assert.match(html, /id="creator-stories"/);
-  assert.match(html, /Vertical · 9:16/);
+  assert.match(html, /9:16/);
+  assert.match(html, />Films</);
+  assert.match(html, /16:9/);
   assert.match(html, />Stories</);
   assert.match(html, /creatorFilmCard--story/);
   assert.match(html, /Short film/);
