@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { FrameFooter } from "../../frame-footer";
 import { getNewsArticle } from "../../../lib/server/news";
 import {
   CANONICAL_ORIGIN, articleImage, articlePath, canonicalArticleUrl, displayEditionDate,
@@ -41,7 +42,6 @@ export default async function NewsArticlePage({ params }: Props) {
   if (!article) notFound();
   const masthead = seriesMasthead(article.series);
   const blocks = parseBody(article.bodyJson);
-  // The Newsroom writes its own date line as the first italic paragraph; show ours only when it is absent.
   const first = blocks[0];
   const hasDateLine = first?.type === "p" && first.spans.every(span => span.i || !span.t.trim());
   const image = `${CANONICAL_ORIGIN}${articleImage(article, 1920)}`;
@@ -58,27 +58,32 @@ export default async function NewsArticlePage({ params }: Props) {
     publisher: { "@type": "Organization", name: "TNGO TV", url: CANONICAL_ORIGIN, logo: { "@type": "ImageObject", url: `${CANONICAL_ORIGIN}/branding/tngo-white.png` } },
   };
   return (
-    <main className="newsArticle">
+    <main className="framePage newsArticle">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <article>
-        <header className="newsMasthead">
-          <Link className="newsBack" href="/news">← News</Link>
-          <p className="newsKicker">{masthead}</p>
-          <h1>{article.headline}</h1>
-          {!hasDateLine && <p className="newsDate"><time dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time></p>}
-        </header>
-        {article.heroImageKey && (
+      <p className="frameKicker">{masthead}</p>
+      <h1>{article.headline}</h1>
+      <p className="frameIntro">{article.blurb || "The published story appears here."}</p>
+      {!hasDateLine && <p className="newsDate"><time dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time></p>}
+      <div className="frameArtwork">
+        {article.heroImageKey ? (
           <figure className="newsHero">
-            <img src={articleImage(article, 1280)} srcSet={heroSrcSet(article.heroImageKey)} sizes="(max-width: 800px) 100vw, 760px"
-              alt={article.imageAlt || article.headline} width={1600} height={900} fetchPriority="high" />
+            <div className="frameSlot frameWide">
+              <img src={articleImage(article, 1280)} srcSet={heroSrcSet(article.heroImageKey)} sizes="100vw"
+                alt={article.imageAlt || article.headline} width={1600} height={900} fetchPriority="high" />
+            </div>
             {article.imageCredit && <figcaption>{article.imageCredit}</figcaption>}
           </figure>
+        ) : (
+          <div className="frameSlot frameWide" role="img" aria-label="Published article image, 16:9">
+            <p className="frameSlotLabel">Published article image · 16:9</p>
+          </div>
         )}
+      </div>
+      <section className="frameSection" aria-labelledby="news-story-heading">
+        <h2 id="news-story-heading">The story</h2>
         <ArticleBody blocks={blocks} />
-      </article>
-      <footer className="newsArticleFoot">
-        <Link href="/news">More from TNGO News →</Link>
-      </footer>
+      </section>
+      <FrameFooter extra={<p className="frameLegal"><Link href="/news">More from TNGO News</Link></p>} />
     </main>
   );
 }

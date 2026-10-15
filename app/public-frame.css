@@ -1,0 +1,161 @@
+/* Shared phone, laptop and TV page frames. Header and footer chrome stay on the site. */
+.frameAccent { height: 2px; background: var(--accent); }
+.framePage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--page);
+  color: var(--text);
+  padding: 32px 48px 40px;
+}
+.frameKicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.framePage > h1 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.frameIntro, .frameCopyText {
+  margin: 0;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.frameCopyText { font-size: 15px; }
+.frameSection { display: flex; flex-direction: column; gap: 12px; padding-top: 10px; }
+.frameSection h2 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.frameArtwork { padding-top: 10px; }
+.frameSlot {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--raised);
+  color: inherit;
+  text-decoration: none;
+}
+.frameSlotLabel {
+  margin: 0;
+  width: 100%;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.frameWide { aspect-ratio: 16 / 9; }
+.frameBanner { aspect-ratio: 1344 / 588; }
+.frameSlot picture { display: block; width: 100%; height: 100%; }
+.frameSlot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.frameRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.frameRow i {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.frameRow span { min-width: 0; flex: 1; }
+.frameRow small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.identityCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 168px;
+  padding: 12px 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.identityMark {
+  display: flex;
+  align-items: center;
+  height: 144px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.identityMark img { width: 100%; height: 100%; object-fit: contain; }
+.identityCard p { margin: 0; color: var(--text); font-size: 16px; font-weight: 700; line-height: 1.2; }
+.frameFoot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 -48px -40px;
+  padding: 28px 48px 32px;
+  border: 0;
+  background: var(--deep);
+}
+.frameFoot p { margin: 0; }
+.frameMotto { color: var(--text); font-size: 16px; font-weight: 500; line-height: 1.3; }
+.frameLegal { color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.2; }
+.frameLegal a { color: inherit; }
+.framePage :is(a, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.frameVisuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 700px) {
+  .framePage { padding: 32px 20px 40px; }
+  .framePage > h1 { font-size: 36px; }
+  .frameIntro { font-size: 15px; }
+  .frameSection h2 { font-size: 22px; }
+  .frameFoot { margin: 0 -20px -40px; padding: 28px 20px 32px; }
+  .frameMotto { font-size: 14px; }
+}
+@media (min-width: 1600px) {
+  .framePage { padding: 32px 80px 40px; }
+  .framePage > h1 { font-size: 64px; }
+  .identityCard { width: 210px; }
+  .identityMark { height: 186px; }
+  .frameFoot { margin: 0 -80px -40px; padding: 28px 80px 32px; }
+}
