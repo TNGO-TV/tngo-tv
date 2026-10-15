@@ -5,7 +5,7 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 async function load(file, deps = {}) {
- if (file === "app/creators/[slug]/page.tsx") deps = { ...await load("app/manufacturers/brand-social-links.tsx", { useEffect: React.useEffect, useState: React.useState, styles: {} }), getPublicCreatorFilms: async () => [], ...await load("app/creators/[slug]/creator-films.tsx", { Link: ({ children, ...props }) => React.createElement("a", props, children) }), ...deps };
+ if (file === "app/creators/[slug]/page.tsx") deps = { ...await load("app/manufacturers/brand-social-links.tsx", { useEffect: React.useEffect, useState: React.useState, styles: {} }), getPublicCreatorFilms: async () => [], listPublicFlares: async () => [], isFourByFive: () => false, BrandFlares: () => null, ...await load("app/creators/[slug]/creator-films.tsx", { Link: ({ children, ...props }) => React.createElement("a", props, children) }), ...deps };
  const source = await readFile(file, "utf8");
  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
  const body = ast.statements.filter(node => !ts.isImportDeclaration(node)).map(node => node.getFullText(ast)).join("\n");

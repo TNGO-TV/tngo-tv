@@ -278,7 +278,7 @@ test('Brand switcher marks only the current destination and retains directory re
 });
 
 async function creators(channels,failed=false) {
- const {default:Page}=await load('app/creators/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated catalogue outage');return channels;}});
+ const {default:Page}=await load('app/creators/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated catalogue outage');return channels;},listPublishedElearningCourses:async()=>[]});
  return renderToStaticMarkup(await Page());
 }
 async function checkLocalDestinations(html) {

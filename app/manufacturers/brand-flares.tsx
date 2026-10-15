@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isFourByFive } from "../../lib/domain/mobile-catalogue";
 
 type Flare = {
   id: string;
   body: string;
   alt: string;
   imagePath: string;
+  width?: number;
+  height?: number;
   counts: { hit: number; miss: number; bunker: number; flip: number };
 };
 
@@ -28,7 +31,7 @@ function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
   return <svg {...common}><path d="M4 12h10M10 7l5 5-5 5M14 12h6" /></svg>;
 }
 
-export function BrandFlares({ slug, brandName }: { slug: string; brandName: string }) {
+export function BrandFlares({ slug, brandName, embedded = false }: { slug: string; brandName: string; embedded?: boolean }) {
   const [items, setItems] = useState<Flare[] | null>(null);
   const [mine, setMine] = useState<Record<string, string[]>>({});
 
@@ -41,7 +44,8 @@ export function BrandFlares({ slug, brandName }: { slug: string; brandName: stri
     return () => { active = false; };
   }, [slug]);
 
-  if (!items?.length) return null;
+  const visible = items?.filter((item) => !embedded || isFourByFive({ width: Number(item.width), height: Number(item.height) }));
+  if (!visible?.length) return null;
 
   async function react(id: string, kind: "hit" | "miss" | "bunker" | "flip") {
     const response = await fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/reactions`, {
@@ -67,9 +71,9 @@ export function BrandFlares({ slug, brandName }: { slug: string; brandName: stri
 
   return (
     <section className="flareBoard" aria-label={`${brandName} Flares`}>
-      <header className="officialFilmSectionHead"><div><h2>Flares</h2></div><p>Posts from {brandName}.</p></header>
+      {embedded ? null : <header className="officialFilmSectionHead"><div><h2>Flares</h2></div><p>Posts from {brandName}.</p></header>}
       <div className="flareGrid">
-        {items.map((item) => (
+        {visible.map((item) => (
           <article className="flareCard" id={`flare-${item.id}`} key={item.id}>
             <img src={item.imagePath} alt={item.alt} />
             <p>{item.body}</p>

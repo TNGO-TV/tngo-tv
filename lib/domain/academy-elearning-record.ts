@@ -1,0 +1,29 @@
+export type PublicElearningRecord = {
+  id: string;
+  slug: string;
+  title: string;
+  source: "odoo-elearning";
+};
+
+const courseSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Public label for a published TNGO course that is the same public Odoo
+ * eLearning course. Enrollment policy is ignored: joining and progress stay
+ * on TNGO. A different title, a private Odoo course, or a stale catalogue
+ * returns nothing.
+ */
+export function publicElearningRecord(
+  course: { id: string; slug: string; title: string },
+  envelope: {
+    metadataStatus: string;
+    odooMetadata: { source: string; visibility: string; title: string } | null;
+  },
+): PublicElearningRecord | null {
+  const metadata = envelope.odooMetadata;
+  if (envelope.metadataStatus !== "mapped" || !metadata) return null;
+  if (metadata.source !== "odoo_native" || metadata.visibility !== "public") return null;
+  const title = course.title.trim();
+  if (!course.id || !courseSlug.test(course.slug) || !title || metadata.title.trim() !== title) return null;
+  return { id: course.id, slug: course.slug, title, source: "odoo-elearning" };
+}
