@@ -10,16 +10,6 @@ type Flare = {
   counts: { hit: number; miss: number; bunker: number; flip: number };
 };
 
-const actorStorageKey = "tngo-flare-actor";
-
-function actorKey() {
-  const existing = window.localStorage.getItem(actorStorageKey);
-  if (existing && /^[A-Za-z0-9_-]{16,80}$/.test(existing)) return existing;
-  const created = crypto.randomUUID().replaceAll("-", "");
-  window.localStorage.setItem(actorStorageKey, created);
-  return created;
-}
-
 function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2 };
   if (name === "hit") return <svg {...common}><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" /></svg>;
@@ -34,7 +24,7 @@ export function BrandFlares({ slug, brandName }: { slug: string; brandName: stri
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares`, { cache: "no-store" })
+    fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares`, { cache: "no-store", credentials: "same-origin" })
       .then(async (response) => response.ok ? response.json() as Promise<{ items?: Flare[] }> : { items: [] })
       .then((payload) => { if (active) setItems(payload.items ?? []); })
       .catch(() => { if (active) setItems([]); });
@@ -46,8 +36,9 @@ export function BrandFlares({ slug, brandName }: { slug: string; brandName: stri
   async function react(id: string, kind: "hit" | "miss" | "bunker" | "flip") {
     const response = await fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/reactions`, {
       method: "POST",
+      credentials: "same-origin",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ kind, actorKey: actorKey() }),
+      body: JSON.stringify({ kind }),
     });
     if (!response.ok) return;
     const payload = await response.json() as { counts: Flare["counts"]; mine: string[] };

@@ -35,7 +35,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     const action = payload.action === "takedown" ? "takedown" : payload.action === "publish" ? "publish" : "";
     if (!action) throw new BrandStudioInputError("INVALID_RELEASE_ACTION", "Choose publish or takedown.");
     const row = await getD1().prepare(`
-      SELECT ocm.width AS width, ocm.height AS height, ocm.duration_ms AS durationMs,
+      SELECT metadata.width AS width, metadata.height AS height, metadata.duration_ms AS durationMs,
              ocm.release_status AS releaseStatus, ocm.inclusion_status AS inclusionStatus,
              ocm.automatic_publish AS automaticPublish, ocm.automatic_syndication AS automaticSyndication,
              mu.rights_confirmed AS rightsConfirmed, mu.public_release_confirmed AS publicReleaseConfirmed,
@@ -44,6 +44,9 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
       FROM official_channel_media ocm
       LEFT JOIN media_uploads mu ON mu.target_media_id = ocm.id AND mu.organization_id = ocm.organization_id AND mu.asset_id = ocm.archive_asset_id
       LEFT JOIN media_assets ma ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
+      LEFT JOIN media_asset_video_metadata metadata
+        ON metadata.asset_id = ma.id AND metadata.organization_id = ma.organization_id
+       AND metadata.provider_asset_id = ma.provider_asset_id
       LEFT JOIN official_channel_media_playback playback ON playback.media_id = ocm.id
       WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo' AND ocm.channel_id = ? AND ocm.media_kind = 'video'
       LIMIT 1
@@ -64,14 +67,15 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
       if (!takenDown.meta.changes) throw new BrandStudioInputError("TAKEDOWN_NOT_LIVE", "Only a live film can be taken down.", 409);
       return Response.json({ id: mediaId, status: "draft_only" }, { headers: { "cache-control": "private, no-store" } });
     }
-    const formatProblem = videoUploadProblem(row.width, row.height, row.durationMs == null ? null : row.durationMs / 1000);
-    if (formatProblem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", formatProblem);
     if (!row.rightsConfirmed || !row.publicReleaseConfirmed || !new Set(["none", "owned", "licensed"]).has(row.musicRightsStatus ?? "")) {
       throw new BrandStudioInputError("RIGHTS_TICK_REQUIRED", "Tick the rights box, confirm music rights, and confirm this version may go public.", 409);
     }
     if (row.assetStatus !== "ready" || row.playbackStatus !== "stream_ready") {
       throw new BrandStudioInputError("PUBLIC_PLAYBACK_NOT_READY", "Playback is still being prepared. Publish again when it is ready.", 409);
     }
+    // Measured by Cloudflare Stream and stored against this provider asset. The width, height and runtime saved from the browser are not used.
+    const formatProblem = videoUploadProblem(row.width, row.height, row.durationMs == null ? null : row.durationMs / 1000);
+    if (formatProblem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", formatProblem);
     const published = await getD1().prepare(`
       UPDATE official_channel_media
       SET inclusion_status = 'included_public', release_status = 'public_preview',
