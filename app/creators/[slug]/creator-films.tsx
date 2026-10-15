@@ -11,9 +11,9 @@ function PlayIcon() {
   );
 }
 
-function FilmCard({ film, flare = false }: { film: Film; flare?: boolean }) {
+function FilmCard({ film, story = false }: { film: Film; story?: boolean }) {
   return (
-    <article className={flare ? "creatorFilmCard creatorFilmCard--flare" : "creatorFilmCard"}>
+    <article className={story ? "creatorFilmCard creatorFilmCard--story" : "creatorFilmCard"}>
       <Link href={film.watchPagePath}>
         <span className="creatorFilmArt">
           <img src={film.artworkPath} alt="" />
@@ -28,15 +28,16 @@ function FilmCard({ film, flare = false }: { film: Film; flare?: boolean }) {
 }
 
 export function CreatorFilms({ films }: { films: Film[] }) {
-  const long = films.filter((film) => !film.shortForm);
-  const flares = films.filter((film) => film.shortForm);
-  const featured = long[0];
-  const upNext = long.slice(1);
+  const widescreen = films.filter((film) => !film.shortForm);
+  const stories = films.filter((film) => film.shortForm);
+  const featured = widescreen[0];
+  const upNext = widescreen.slice(1);
   return (
     <>
       <section className="creatorFilmLibrary" id="creator-films" aria-labelledby="creator-films-title">
+        <p className="eyebrow">Widescreen · 16:9</p>
         <h2 id="creator-films-title">Films &amp; series</h2>
-        {!long.length && <p>No films have been published on this channel yet.</p>}
+        {!widescreen.length && <p>No films have been published on this channel yet.</p>}
         {featured ? (
           <div className="creatorFeaturedRow">
             <FilmCard film={featured} />
@@ -62,14 +63,15 @@ export function CreatorFilms({ films }: { films: Film[] }) {
           </div>
         ) : null}
       </section>
-      <section className="creatorFilmLibrary" id="creator-flares" aria-labelledby="creator-flares-title">
-        <h2 id="creator-flares-title">Flares</h2>
-        {flares.length ? (
-          <div className="creatorFilmGrid creatorFlaresGrid">
-            {flares.map((film) => <FilmCard key={film.id} film={film} flare />)}
+      {stories.length > 0 && (
+        <section className="creatorFilmLibrary" id="creator-stories" aria-labelledby="creator-stories-title">
+          <p className="eyebrow">Vertical · 9:16</p>
+          <h2 id="creator-stories-title">Stories</h2>
+          <div className="creatorStoryRow">
+            {stories.map((film) => <FilmCard key={film.id} film={film} story />)}
           </div>
-        ) : <p>No Flares have been published on this channel yet.</p>}
-      </section>
+        </section>
+      )}
     </>
   );
 }

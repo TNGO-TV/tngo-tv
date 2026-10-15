@@ -82,6 +82,7 @@ test('Creators links only to currently eligible example channels, including a ca
     const page=await load('app/creators/page.tsx',{
       React, SiteHeader:()=>null, AgeGateBoundary:()=>null,
       getVerifiedFoundingBrandChannels:async()=>{if(state==='failed')throw Error('Unavailable');return state==='active'?[{slug:'pof-usa'},{slug:'archon-firearms'}]:[];},
+      listPublishedElearningCourses:async()=>[],
     });
     const html=renderToStaticMarkup(await page.default());
     for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/brands/${slug}"`),state==='active');

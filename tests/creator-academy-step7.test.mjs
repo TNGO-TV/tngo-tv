@@ -39,7 +39,7 @@ test("creator films keep the empty sentence and do not invent a player", async (
   });
   const empty = renderToStaticMarkup(React.createElement(view.CreatorFilms, { films: [] }));
   assert.match(empty, /No films have been published on this channel yet\./);
-  assert.match(empty, /No Flares have been published on this channel yet\./);
+  assert.doesNotMatch(empty, /Flares|Stories|creatorFilmCard--story|creatorFilmCard--flare/);
   assert.doesNotMatch(empty, /Up next|<video|creator\.tngo\.tv/i);
 });
 
@@ -54,8 +54,12 @@ test("published creator films use a 16:9 feature, icon play, and Up next", async
   assert.match(html, /aria-label="Up next"/);
   assert.match(html, /Second film/);
   assert.match(html, /href="\/watch\/films\/one"/);
-  assert.match(html, /creatorFilmCard--flare/);
+  assert.match(html, /id="creator-stories"/);
+  assert.match(html, /Vertical · 9:16/);
+  assert.match(html, />Stories</);
+  assert.match(html, /creatorFilmCard--story/);
   assert.match(html, /Short film/);
+  assert.doesNotMatch(html, /creatorFilmCard--flare|>Flares</);
   assert.doesNotMatch(html, /<video|<audio|subscribers|followers|mailto:/i);
 });
 
