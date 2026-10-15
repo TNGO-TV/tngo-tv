@@ -177,9 +177,9 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(homepage, /Watch Carbon Hunter/);
   assert.match(homepage, /watchFeaturedFilm/);
   assert.match(homepage, /playButton\.click\(\)/);
-  assert.match(homepage, /broadcastHero/);
+  assert.match(homepage, /className="homeFrame"/);
   assert.match(homepage, /carbon-hunter-poster\.jpg/);
-  assert.doesNotMatch(homepage.slice(homepage.indexOf('className="broadcastHero"'), homepage.indexOf('className="playerSection"')), /<video|autoPlay|autoplay/);
+  assert.doesNotMatch(homepage.slice(homepage.indexOf('className="homeFrame"'), homepage.indexOf('playerSection')), /<video|autoPlay|autoplay/);
   assert.match(homepage, /Built for Freedom\.[\s\S]*Built for Independence\.[\s\S]*Built for Shooters\./);
   assert.doesNotMatch(homepage, /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/);
   assert.match(styles, /\.playerSection/);
