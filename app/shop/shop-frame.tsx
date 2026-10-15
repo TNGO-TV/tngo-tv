@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
@@ -18,10 +19,10 @@ export function ShopFrame({ children }: { children: ReactNode }) {
   return (
     <div className="shopFrame">
       <header className="shopBar">
-        <a className="shopBrand" href="/" aria-label="TNGO TV home">
+        <Link className="shopBrand" href="/" aria-label="TNGO TV home">
           <img className="shopWordmark" src="/branding/tngo-white.png" alt="" width={1264} height={494} />
           <img className="shopMark" src="/branding/tngo-icon.png" alt="" width={261} height={493} />
-        </a>
+        </Link>
         <button className="shopMenu" type="button" aria-expanded={menuOpen} aria-controls="shop-menu" onClick={() => setMenuOpen((open) => !open)}>
           Menu
         </button>
