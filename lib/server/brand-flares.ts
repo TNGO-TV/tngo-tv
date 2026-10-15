@@ -9,6 +9,62 @@ type FlareRow = { id: string; body: string; alt: string; width: number; height: 
 
 const kinds = ["hit", "miss", "bunker", "flip"] as const;
 export type FlareReaction = (typeof kinds)[number];
+export const FLARE_VISITOR_COOKIE = "tngo_flare_visitor";
+/** New server-issued keys allowed for one network address in a day. */
+export const FLARE_VISITORS_PER_DAY = 8;
+/** New reaction rows one issued visitor can add in an hour. */
+export const FLARE_REACTIONS_PER_HOUR = 48;
+
+export function readFlareVisitorCookie(request: Request) {
+  const header = request.headers.get("cookie") ?? "";
+  for (const part of header.split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name !== FLARE_VISITOR_COOKIE) continue;
+    const value = rest.join("=").trim();
+    return /^[a-f0-9]{32}$/.test(value) ? value : "";
+  }
+  return "";
+}
+
+export async function flareVisitorIpHash(request: Request) {
+  const ip = (request.headers.get("cf-connecting-ip") ?? "").trim().slice(0, 64) || "unavailable";
+  return sha256Hex(`tngo-flare-visitor\n${ip}`);
+}
+
+function flareVisitorCookie(id: string, request: Request) {
+  const secure = new URL(request.url).protocol === "https:";
+  return `${FLARE_VISITOR_COOKIE}=${id}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
+}
+
+function randomVisitorId() {
+  return [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** The visitor key already issued for this browser and network address. A key the browser invents does not count. */
+export async function flareVisitorFromRequest(request: Request) {
+  const id = readFlareVisitorCookie(request);
+  if (!id) return "";
+  const ipHash = await flareVisitorIpHash(request);
+  const row = await getD1().prepare("SELECT id FROM brand_flare_visitors WHERE id = ? AND ip_hash = ?")
+    .bind(id, ipHash).first<{ id: string }>();
+  return row?.id ?? "";
+}
+
+/** Issues one HttpOnly visitor key, or keeps the key this browser was already given. */
+export async function issueFlareVisitor(request: Request) {
+  const db = getD1();
+  const current = await flareVisitorFromRequest(request);
+  if (current) return { id: current, setCookie: null as string | null };
+  const ipHash = await flareVisitorIpHash(request);
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const count = await db.prepare("SELECT COUNT(*) AS n FROM brand_flare_visitors WHERE ip_hash = ? AND created_at >= ?")
+    .bind(ipHash, since).first<{ n: number }>();
+  if (Number(count?.n ?? 0) >= FLARE_VISITORS_PER_DAY) return { id: null as string | null, setCookie: null as string | null };
+  const id = randomVisitorId();
+  await db.prepare("INSERT INTO brand_flare_visitors (id, ip_hash, created_at) VALUES (?, ?, ?)")
+    .bind(id, ipHash, new Date().toISOString()).run();
+  return { id, setCookie: flareVisitorCookie(id, request) };
+}
 
 export function flareImagePath(slug: string, id: string) {
   return `/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/image`;
@@ -51,10 +107,16 @@ export async function flareImage(slug: string, id: string) {
   `).bind(id, slug).first<{ imageKey: string }>();
 }
 
-export async function recordFlareReaction(slug: string, id: string, kind: string, actorKey: string) {
-  if (!kinds.includes(kind as FlareReaction) || !/^[A-Za-z0-9_-]{16,80}$/.test(actorKey)) return null;
-  const actorHash = await sha256Hex(actorKey);
+export async function recordFlareReaction(slug: string, id: string, kind: string, visitorId: string) {
+  if (!kinds.includes(kind as FlareReaction) || !/^[a-f0-9]{32}$/.test(visitorId)) return null;
+  const actorHash = await sha256Hex(visitorId);
   const db = getD1();
+  const issued = await db.prepare("SELECT id FROM brand_flare_visitors WHERE id = ?").bind(visitorId).first<{ id: string }>();
+  if (!issued) return null;
+  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const recent = await db.prepare("SELECT COUNT(*) AS n FROM brand_flare_reactions WHERE actor_hash = ? AND created_at >= ?")
+    .bind(actorHash, since).first<{ n: number }>();
+  if (Number(recent?.n ?? 0) >= FLARE_REACTIONS_PER_HOUR) return { limited: true as const };
   const flare = await db.prepare(`
     SELECT flare.id FROM brand_flares flare
     JOIN channels channel ON channel.id = flare.channel_id AND channel.organization_id = flare.organization_id
