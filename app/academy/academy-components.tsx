@@ -44,7 +44,7 @@ export function CourseGrid({
   return <DiscoveryFilter label="Search courses" className="academyCourseGrid" items={courses.map(course => ({ key: course.id, text: `${course.title} ${course.shortDescription} ${course.academyChannelName} ${course.instructorName ?? ""}`, content: <CourseCard course={course} /> }))} />;
 }
 
-export function CourseCard({ course, elearning = false }: { course: PublishedAcademyCourse; elearning?: boolean }) {
+export function CourseCard({ course }: { course: PublishedAcademyCourse }) {
   const summary = course.shortDescription.trim() || course.description.trim();
   const facts = courseFacts(course);
   return (
@@ -63,7 +63,6 @@ export function CourseCard({ course, elearning = false }: { course: PublishedAca
       <div className="academyCourseBody">
         <p>{course.academyChannelName}</p>
         <h3>{course.title}</h3>
-        {elearning ? <p className="academyElearningRecord">Course record · Odoo eLearning</p> : null}
         {summary && <div className="academyCourseSummary">{summary}</div>}
         {facts.length > 0 && <div className="academyCourseFacts">{facts.map((fact) => <span key={fact}>{fact}</span>)}</div>}
         {course.instructorName && <small className="academyInstructor">Instructor · {course.instructorPath ? <Link href={course.instructorPath}>{course.instructorName}</Link> : course.instructorName}</small>}

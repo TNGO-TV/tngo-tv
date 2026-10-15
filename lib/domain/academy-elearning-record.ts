@@ -8,10 +8,10 @@ export type PublicElearningRecord = {
 const courseSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * Public label for a published TNGO course that is the same public Odoo
- * eLearning course. Enrollment policy is ignored: joining and progress stay
- * on TNGO. A different title, a private Odoo course, or a stale catalogue
- * returns nothing.
+ * Whether a published TNGO course is confirmed by the foundation catalogue.
+ * Enrollment is ignored: joining and progress stay on TNGO. A different title,
+ * a private course, or a stale catalogue returns nothing. This result is not
+ * a public label.
  */
 export function publicElearningRecord(
   course: { id: string; slug: string; title: string },

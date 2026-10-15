@@ -42,9 +42,11 @@ test("published Creator renders only reviewed identity, links and updates withou
  const html = renderToStaticMarkup(await page.default(props));
  assert.match(html, /<h1[^>]*>Reviewed Creator<\/h1>/);
  assert.match(html, /Introduction &lt;script&gt;unsafe&lt;\/script&gt;/);
- assert.match(html, /No films have been published/);
+ assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/logo_on_light"/);
+ assert.match(html, /About this channel/);
+ assert.doesNotMatch(html, /No films have been published|channel_hero|Merchandise|Hidden when/);
  assert.match(html, /Published by this creator/);
- assert.match(html, /href="#creator-updates"/);
+ assert.match(html, /id="creator-updates"/);
  assert.doesNotMatch(html, /<video|verified|subscribers|followers|mailto:|private|storageKey|sourceUrl/i);
  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/creators/reviewed");
 });

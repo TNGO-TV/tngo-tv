@@ -16,11 +16,10 @@ function matchesSubject(title:string, channel:string, subject:string) {
   const text=`${title} ${channel}`.toLowerCase();
   return subject === "Precision Rifle" ? /prs|precision/.test(text) : subject === "Tactical Training" ? /prepared|castle|tactical/.test(text) : text.includes(subject.toLowerCase());
 }
-export function AcademyDiscovery({courses,unavailable,initialSubject="",elearningIds=[]}:{courses:PublishedAcademyCourse[];unavailable:boolean;initialSubject?:string;elearningIds?:readonly string[]}) {
+export function AcademyDiscovery({courses,unavailable,initialSubject=""}:{courses:PublishedAcademyCourse[];unavailable:boolean;initialSubject?:string}) {
   const [query,setQuery]=useState("");
   const [subject,setSubject]=useState<string>(academySubjects.find(s=>s.slug===initialSubject)?.name??"All subjects");
   const search=query.trim().toLowerCase();
-  const elearning=useMemo(()=>new Set(elearningIds),[elearningIds]);
   const published=useMemo(()=>courses.filter(c=>matchesSubject(c.title,c.academyChannelName,subject)&&`${c.title} ${c.shortDescription} ${c.instructorName??""} ${c.academyChannelName}`.toLowerCase().includes(search)),[courses,search,subject]);
   const planned=plannedAcademyCourses.map((course,index)=>({...course,index,subject:subjectForPlan[index]})).filter(c=>!courses.some(p=>p.slug===c.slug)).filter(c=>(subject==="All subjects"||c.subject===subject)&&`${c.title} ${c.topics.join(" ")} ${c.subject}`.toLowerCase().includes(search));
   const reset=()=>{setQuery("");setSubject("All subjects");};
@@ -39,7 +38,7 @@ export function AcademyDiscovery({courses,unavailable,initialSubject="",elearnin
       <div className="amBrowseRow"><h3>{subject === "All subjects" ? "Explore our courses" : subject}</h3>{(search||subject!=="All subjects")&&<button onClick={reset}>Clear filters</button>}</div>
       <p className="amResults" aria-live="polite">{search ? `Results for “${query.trim()}” · ` : ""}{published.length+planned.length} {published.length+planned.length===1?"course":"courses"}{subject!=="All subjects"?` in ${subject}`:""}</p>
       {unavailable&&<p className="amAvailability" role="status">Available courses could not be loaded. You can still explore the upcoming course plans below.</p>}
-      {published.length>0&&<section aria-labelledby="am-available-title"><h3 id="am-available-title">Available to learn</h3><div className="amCourseGrid">{published.map(c=><CourseCard key={c.id} course={c} elearning={elearning.has(c.id)}/>)}</div></section>}
+      {published.length>0&&<section aria-labelledby="am-available-title"><h3 id="am-available-title">Available to learn</h3><div className="amCourseGrid">{published.map(c=><CourseCard key={c.id} course={c}/>)}</div></section>}
       {planned.length>0&&<section aria-labelledby="am-upcoming-title"><div className="amRowHeading"><h3 id="am-upcoming-title">COMING SOON</h3><span></span></div><div className="amCourseGrid">{planned.map(c=><article className="amPlan" key={c.slug}>
         <Link href={`/academy/upcoming/${c.slug}`} className={`amPlanCover amCover${c.index}`} aria-label={`Explore ${c.title}`}><span>TNGO ACADEMY</span><span className="amCoverPlay" aria-hidden="true">▷</span><small className="amCoverHint">TRAILER COMING SOON</small></Link>
         <div className="amPlanBody"><p>{c.subject}</p><h4><Link href={`/academy/upcoming/${c.slug}`}>{c.title}</Link></h4><div>{planCopy[c.index]}</div><span className="amUpcomingBadge">Upcoming course</span><Link className="amPlanLink" href={`/academy/upcoming/${c.slug}`}>View course plan <span>→</span></Link></div>
