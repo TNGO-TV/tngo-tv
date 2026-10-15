@@ -45,13 +45,14 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
 .creatorUpdates a, .creatorAbout a { color: var(--text); font-size: 13px; font-weight: 500; line-height: 16px; text-decoration: none; }
 .creatorUpdates b { color: var(--accent); font-size: 13px; font-weight: 700; }
 
-.creatorChannel .flareBoard { margin: 0; background: transparent; }
+.creatorFlareNote { margin: 0 0 10px; max-width: 320px; color: var(--muted); font-size: 13px; line-height: 16px; }
+.creatorChannel .flareShelf { margin: 0; background: transparent; }
 .creatorChannel .flareGrid { display: flex; gap: 16px; overflow-x: auto; }
-.creatorChannel .flareCard { display: flex; flex: 0 0 180px; flex-direction: column; gap: 8px; }
-.creatorChannel .flareCard img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--raised); border: 1px solid var(--border); }
+.creatorChannel .flareCard--creator { display: flex; flex: 0 0 220px; flex-direction: column; gap: 8px; max-width: none; padding: 0; background: transparent; }
+.creatorChannel .flareCard--creator .flarePhoto { width: 220px; height: 275px; border: 1px solid var(--border); border-radius: 0; background: var(--raised); }
 .creatorChannel .flareActions { display: flex; gap: 14px; }
 .creatorChannel .flareActions button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: var(--text); border: 0; cursor: pointer; font-size: 11px; font-weight: 500; }
-.creatorChannel .flareActions svg { width: 16px; height: 16px; }
+.creatorChannel .flareActions button i { width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 50%; }
 
 @media (max-width: 800px) {
   body .officialChannelPage.officialChannelPage.creatorChannel h1 { font-size: 28px; line-height: 35px; }
@@ -63,7 +64,7 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
   .creatorFilmRow .creatorFilmCard { flex-basis: auto; width: 100%; }
   .creatorFilmCard--story { flex-basis: 132px; width: 132px; }
   .creatorUpNext { display: block; margin-top: 16px; }
-  .creatorChannel .flareCard { flex-basis: 220px; }
+  .creatorChannel .flareCard--creator { flex-basis: 220px; }
 }
 @media (min-width: 1600px) {
   body .officialChannelPage.officialChannelPage.creatorChannel h1 { font-size: 48px; line-height: 60px; }
@@ -75,5 +76,5 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
   .creatorRecord { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline: 96px; }
   .creatorFilmCard { flex-basis: 380px; }
   .creatorFilmCard--story { flex-basis: 132px; width: 132px; }
-  .creatorChannel .flareCard { flex-basis: 200px; }
+  .creatorChannel .flareCard--creator { flex-basis: 220px; }
 }

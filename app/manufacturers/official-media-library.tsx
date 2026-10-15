@@ -52,6 +52,9 @@ export function OfficialMediaLibrary({
   disclosure,
   view = "library",
   excludeImagePaths,
+  markSrc,
+  markAlt,
+  sharePath,
 }: {
   slug: string;
   brandName: string;
@@ -60,6 +63,9 @@ export function OfficialMediaLibrary({
   initialFeaturedIds?: readonly string[];
   userExperienceIds?: readonly string[];
   excludeImagePaths?: readonly (string | null | undefined)[];
+  markSrc?: string | null;
+  markAlt?: string;
+  sharePath?: string;
 }) {
   const [libraryAttempt, setLibraryAttempt] = useState(0);
   const [query, setQuery] = useState("");
@@ -377,7 +383,7 @@ export function OfficialMediaLibrary({
       {view === "library" && <ShortFormRail items={filteredShortFormVideos} brandName={brandName} />}
       {view === "channel" && channelFilms.length > 0 && <FormatRow slug={slug} kind="films" title="Films" items={channelFilms} brandName={brandName} groupFor={groupFor} openVideo={openVideo} />}
       {view === "channel" && channelStories.length > 0 && <FormatRow slug={slug} kind="stories" title="Stories" items={channelStories} brandName={brandName} groupFor={groupFor} openVideo={openVideo} />}
-      {view === "channel" && <BrandFlares slug={slug} brandName={brandName} />}
+      {view === "channel" && <BrandFlares slug={slug} brandName={brandName} surface="brand" sharePath={sharePath} markSrc={markSrc} markAlt={markAlt} />}
       {videoSections.filter(section => section.kind !== "product").map((primary, sectionIndex) => (
         <div key={primary.kind + primary.section} data-video-section={primary.kind} role={primary.kind === "featured" ? "group" : undefined} aria-label={primary.kind === "featured" ? "Featured and Product videos" : undefined}>
         {(primary.kind === "featured" ? videoSections.filter(section => section.kind === "featured" || section.kind === "product") : [primary]).filter(section => section.items.length > 0).map(({section, items, kind}) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flareShareFields } from "../../lib/domain/flare-share";
 import { captureProductEvent } from "../../lib/client/product-analytics";
 import { isFourByFive } from "../../lib/domain/mobile-catalogue";
 import { flaresRollout } from "../../lib/domain/product-analytics";
@@ -12,21 +13,30 @@ type Flare = {
   imagePath: string;
   width?: number;
   height?: number;
-  counts: { hit: number; miss: number; bunker: number; flip: number };
+  saved?: boolean;
 };
 
-function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
-  const common = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2 };
-  if (name === "hit") return <svg {...common}><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" /></svg>;
-  if (name === "miss") return <svg {...common}><path d="M8 10V6a2 2 0 0 1 4 0v6M12 12V5a2 2 0 0 1 4 0v8M8 10H6a2 2 0 0 0-2 2l2 7h8l2-5" /></svg>;
-  if (name === "bunker") return <svg {...common}><path d="M6 4h12v16l-6-3-6 3z" /></svg>;
-  return <svg {...common}><path d="M4 12h10M10 7l5 5-5 5M14 12h6" /></svg>;
-}
-
-export function BrandFlares({ slug, brandName, embedded = false }: { slug: string; brandName: string; embedded?: boolean }) {
+export function BrandFlares({
+  slug,
+  brandName,
+  embedded = false,
+  surface = "brand",
+  sharePath,
+  markSrc,
+  markAlt = "",
+}: {
+  slug: string;
+  brandName: string;
+  embedded?: boolean;
+  surface?: "brand" | "creator";
+  sharePath?: string;
+  markSrc?: string | null;
+  markAlt?: string;
+}) {
   const [items, setItems] = useState<Flare[] | null>(null);
   const [mine, setMine] = useState<Record<string, string[]>>({});
   const [rollout, setRollout] = useState<boolean | null>(null);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -57,7 +67,7 @@ export function BrandFlares({ slug, brandName, embedded = false }: { slug: strin
     return () => { active = false; };
   }, [slug, rollout]);
 
-  const visible = rollout === false ? [] : (items?.filter((item) => !embedded || isFourByFive({ width: Number(item.width), height: Number(item.height) })) ?? []);
+  const visible = rollout === false ? [] : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) })) ?? []);
 
   useEffect(() => {
     if (rollout === false || visible.length === 0) return;
@@ -66,47 +76,111 @@ export function BrandFlares({ slug, brandName, embedded = false }: { slug: strin
 
   if (rollout === false || visible.length === 0) return null;
 
-  async function react(id: string, kind: "hit" | "miss" | "bunker" | "flip") {
+  async function react(id: string, kind: "hit" | "miss" | "flip") {
+    if (kind !== "flip") setNotice("");
     const response = await fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/reactions`, {
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ kind }),
     });
+    if (response.status === 401) {
+      if (kind !== "flip") setNotice("Sign in to react to a Flare.");
+      return;
+    }
     if (!response.ok) return;
-    const payload = await response.json() as { counts: Flare["counts"]; mine: string[] };
-    setItems((current) => current?.map((item) => item.id === id ? { ...item, counts: payload.counts } : item) ?? current);
+    const payload = await response.json() as { mine: string[] };
     setMine((current) => ({ ...current, [id]: payload.mine }));
   }
 
+  async function bunker(item: Flare) {
+    setNotice("");
+    const response = await fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(item.id)}/bunker`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ saved: !item.saved }),
+    });
+    if (response.status === 401) {
+      setNotice("Sign in to save a Flare.");
+      return;
+    }
+    if (!response.ok) return;
+    const payload = await response.json() as { saved: boolean };
+    setItems((current) => current?.map((row) => row.id === item.id ? { ...row, saved: payload.saved } : row) ?? current);
+  }
+
   async function flip(item: Flare) {
-    const url = `${window.location.origin}/brands/${encodeURIComponent(slug)}#flare-${item.id}`;
+    const fields = flareShareFields({
+      origin: window.location.origin,
+      path: sharePath || `/brands/${encodeURIComponent(slug)}`,
+      id: item.id,
+      channelName: brandName,
+      body: item.body,
+    });
     if (navigator.share) {
-      try { await navigator.share({ title: brandName, text: item.body, url }); } catch { /* The viewer closed the share sheet. */ }
+      try { await navigator.share(fields); } catch { /* The viewer closed the share sheet. */ }
     } else {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(fields.url);
     }
     await react(item.id, "flip");
   }
 
+  const brandActions = ["hit", "miss", "reply", "flip", "bunker"] as const;
+  const creatorActions = ["flip", "hit", "miss", "bunker"] as const;
+  const actions = surface === "brand" ? brandActions : creatorActions;
+
   return (
-    <section className="flareBoard" aria-label={`${brandName} Flares`}>
-      {embedded ? null : <header className="officialFilmSectionHead"><div><h2>Flares</h2></div><p>Posts from {brandName}.</p></header>}
-      <div className="flareGrid">
+    <section className={`flareShelf flareShelf--${surface}`} aria-label={`${brandName} Flares`}>
+      {embedded ? null : (
+        <header className="flareShelfHead">
+          <div>
+            <p>From {brandName}</p>
+            <h2>Flares</h2>
+          </div>
+          <span className="flareRule" aria-hidden="true" />
+          <a href={`/watch/short-form?channel=${encodeURIComponent(slug)}`}>All Flares →</a>
+        </header>
+      )}
+      <div className={surface === "creator" ? "flareGrid" : "flareStack"}>
         {visible.map((item) => (
-          <article className="flareCard" id={`flare-${item.id}`} key={item.id}>
-            <img src={item.imagePath} alt={item.alt} />
-            <p>{item.body}</p>
+          <article className={`flareCard flareCard--${surface}`} id={`flare-${item.id}`} key={item.id}>
+            {surface === "brand" && (
+              <>
+                <div className="flareIdentity">
+                  {markSrc ? <img className="flareMark" src={markSrc} alt={markAlt} /> : <span className="flareMark" aria-hidden="true" />}
+                  <p className="flareName">{brandName} <span className="flareVerified" aria-label="Verified channel">✓</span></p>
+                </div>
+                <p className="flareBody">{item.body}</p>
+              </>
+            )}
+            <img className="flarePhoto" src={item.imagePath} alt={item.alt} />
             <div className="flareActions" role="group" aria-label={`Reactions for ${item.body}`}>
-              <button type="button" aria-pressed={mine[item.id]?.includes("hit") || false} onClick={() => void react(item.id, "hit")}><FlareIcon name="hit" />Hit</button>
-              <button type="button" aria-pressed={mine[item.id]?.includes("miss") || false} onClick={() => void react(item.id, "miss")}><FlareIcon name="miss" />Miss</button>
-              <button type="button" aria-pressed={mine[item.id]?.includes("bunker") || false} onClick={() => void react(item.id, "bunker")}><FlareIcon name="bunker" />Bunker</button>
-              <button type="button" onClick={() => void flip(item)}><FlareIcon name="flip" />Flip</button>
+              {actions.map((kind) => {
+                const pressed = kind === "bunker" ? Boolean(item.saved) : kind !== "reply" && (mine[item.id]?.includes(kind) || false);
+                const label = kind[0].toUpperCase() + kind.slice(1);
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    aria-pressed={kind === "reply" ? undefined : pressed}
+                    onClick={() => {
+                      if (kind === "reply") return;
+                      if (kind === "bunker") void bunker(item);
+                      else if (kind === "flip") void flip(item);
+                      else void react(item.id, kind);
+                    }}
+                  >
+                    {surface === "creator" ? <i aria-hidden="true" /> : null}
+                    {label}
+                  </button>
+                );
+              })}
             </div>
-            <small>{item.counts.hit} Hit · {item.counts.miss} Miss · {item.counts.bunker} Bunker · {item.counts.flip} Flip</small>
           </article>
         ))}
       </div>
+      {notice && <p role="status">{notice} <a href="/sign-in">Sign in</a></p>}
     </section>
   );
 }

@@ -68,7 +68,7 @@ export default async function OfficialBrandChannelPage({
         <a href={channel.websiteUrl || new URL(channel.contact.officialUrl).origin} target="_blank" rel="noopener noreferrer">Shop Now <span aria-hidden="true">↗</span></a>
       </nav>
       {channel.slug === "hardy-rifles" && <span id="hardy-films" />}
-      <div id="official-films"><OfficialMediaLibrary view="channel" slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} initialFeaturedIds={channel.featuredVideoIds} userExperienceIds={channel.userExperienceVideoIds} excludeImagePaths={[channel.hero.image, channel.hero.mobileImage]} /></div>
+      <div id="official-films"><OfficialMediaLibrary view="channel" slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} initialFeaturedIds={channel.featuredVideoIds} userExperienceIds={channel.userExperienceVideoIds} excludeImagePaths={[channel.hero.image, channel.hero.mobileImage]} markSrc={channel.logo.card} markAlt={channel.logo.alt} sharePath={channel.channelPath} /></div>
       {Boolean(channel.updates?.length) && <section className="brandUpdates" aria-label="Brand updates">{channel.updates?.slice(0, 3).map(update => <a key={update.url + update.title} href={update.url} target="_blank" rel="noopener noreferrer"><h2>{update.title}</h2><p>{update.description}</p><b>Read more ↗</b></a>)}</section>}
 
       <section className="officialEditorialSeparation" id="about-the-brand-channel">

@@ -1096,11 +1096,21 @@
 .officialFormat-stories .officialVideoGrid { display: flex; gap: 16px; overflow-x: auto; }
 .officialFormat-stories .officialVideoGrid article { flex: 0 0 180px; }
 .officialFormat-stories .officialMediaVisual { aspect-ratio: 9 / 16; }
-.flareBoard { margin-top: 28px; }
-.flareBoard h2 { margin: 0 0 8px; }
-.flareGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 220px)); gap: 16px; }
-.flareCard { display: flex; flex-direction: column; gap: 8px; }
-.flareCard img, .flareCard .flareFrame { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; background: var(--deep); }
-.flareActions { display: flex; gap: 8px; }
-.flareActions button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; min-height: 44px; background: transparent; color: inherit; border: 0; cursor: pointer; font-size: 11px; }
-.flareActions svg { width: 18px; height: 18px; }
+.flareShelf { margin-top: 28px; }
+.flareShelfHead { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+.flareShelfHead p { margin: 0; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.flareShelfHead h2 { margin: 4px 0 0; font-size: 24px; font-weight: 800; line-height: 1; letter-spacing: 0; text-transform: none; }
+.flareRule { flex: 1; height: 1px; background: var(--border); margin-bottom: 8px; }
+.flareShelfHead a { color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.flareStack { display: flex; flex-direction: column; gap: 16px; }
+.flareCard--brand { display: flex; flex-direction: column; gap: 12px; max-width: 420px; padding: 16px; border-radius: 14px; background: var(--raised, #1e221f); }
+.flareIdentity { display: flex; gap: 10px; align-items: center; }
+.flareMark { display: block; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--panel, #151816); }
+.flareName { margin: 0; color: var(--text); font-size: 14px; font-weight: 700; }
+.flareVerified { margin-left: 6px; color: #d5ad56; }
+.flareBody { margin: 0; color: var(--text); font-size: 15px; line-height: 1.35; }
+.flarePhoto { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; background: var(--deep); }
+.flareActions { display: flex; flex-wrap: wrap; gap: 18px; }
+.flareActions button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.flareActions button[aria-pressed="true"] { color: var(--text); }
+.flareShelf > p a { color: var(--text); }

@@ -44,7 +44,10 @@ export default async function CreatorPage({ params }: Props) {
     <CreatorFilms films={films} />
     {flares.length > 0 && <section className="creatorRow" id="creator-flares" aria-labelledby="creator-flares-title">
       <div className="creatorRowLabel"><h2 id="creator-flares-title">Flares</h2><p className="creatorRatio">4:5 photos</p></div>
-      <div className="creatorRowBody"><BrandFlares slug={profile.slug} brandName={profile.name} embedded /></div>
+      <div className="creatorRowBody">
+        <p className="creatorFlareNote">Flares are photo posts. Share is Flip, like is Hit, dislike is Miss, save is Bunker.</p>
+        <BrandFlares slug={profile.slug} brandName={profile.name} embedded surface="creator" sharePath={profile.channelPath} markSrc={profile.logo.image} markAlt={profile.logo.alt} />
+      </div>
     </section>}
     <section className="creatorRow creatorRow--panel creatorRecord">
       {profile.updates.length > 0 && <div className="creatorUpdates" id="creator-updates">

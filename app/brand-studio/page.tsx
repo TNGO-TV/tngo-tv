@@ -853,7 +853,7 @@ export default function BrandStudioPage() {
             onComplete={() => loadChannel(selectedSlug)}
           />
         )}
-        {selectedAccess && <BrandFlareComposer channelSlug={selectedSlug} canPost={canAdminister && (selectedChannelType === "manufacturer" || selectedChannelType === "business") && selectedIsVerified && selectedPublishingStatus === "active"} />}
+        {selectedAccess && <BrandFlareComposer channelSlug={selectedSlug} canApprove={Boolean(session.isOwner)} canPost={canAdminister && selectedIsVerified && selectedPublishingStatus === "active" && (selectedChannelType === "manufacturer" || selectedChannelType === "business" || selectedChannelType === "creator")} />}
 
         <section className="bsPanel bsLibrary" id="library">
           {selectedChannelType === "manufacturer" && <div className="bsVideoShelfGuide"><h2>Your channel’s video sections</h2><p>Choose up to three videos per section: Featured Videos, Instructional Videos and Short-form videos. A fourth selection moves the oldest in that section to your public library. Empty sections are hidden.</p></div>}

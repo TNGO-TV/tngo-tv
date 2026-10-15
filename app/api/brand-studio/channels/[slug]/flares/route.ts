@@ -1,19 +1,30 @@
 import { readImageInfo } from "../../../../../../lib/domain/news-image";
 import { uploadStandardProblem } from "../../../../../../lib/domain/upload-standard";
-import { vettedFlareChannel } from "../../../../../../lib/server/brand-flares";
+import { canSubmitFlare, listStudioFlares, recordPrivateFlare } from "../../../../../../lib/server/brand-flares";
 import { BrandStudioInputError, brandStudioError, requireBrandChannel } from "../../../../../../lib/server/brand-studio";
-import { getD1 } from "../../../../../../db";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 
 const maxBytes = 8 * 1024 * 1024;
+
+export async function GET(request: Request, context: { params: Promise<{ slug: string }> }) {
+  try {
+    const { slug } = await context.params;
+    const auth = await requireBrandChannel(request, slug, "brand_admin", { sameOrigin: true });
+    if (auth.response) return auth.response;
+    const items = await listStudioFlares(auth.channel.id);
+    return Response.json({ items }, { headers: { "cache-control": "private, no-store" } });
+  } catch (reason) {
+    return brandStudioError(reason);
+  }
+}
 
 export async function POST(request: Request, context: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await context.params;
     const auth = await requireBrandChannel(request, slug, "brand_admin", { sameOrigin: true });
     if (auth.response) return auth.response;
-    if (!vettedFlareChannel(auth.channel)) {
-      throw new BrandStudioInputError("FLARE_REVIEW_REQUIRED", "Only a vetted business can post a Flare. Academy course videos still wait for TNGO review.", 403);
+    if (!canSubmitFlare(auth.channel)) {
+      throw new BrandStudioInputError("FLARE_REVIEW_REQUIRED", "A signed-in creator or official channel can submit a Flare. It stays private until it is approved.", 403);
     }
     const form = await request.formData();
     const body = String(form.get("body") ?? "").trim().replace(/\s+/g, " ");
@@ -38,14 +49,18 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     if (!info || problem) throw new BrandStudioInputError("FLARE_PHOTO_REJECTED", problem ?? "Flares must be JPG, PNG or WebP photos.");
     const id = `flare_${crypto.randomUUID().replaceAll("-", "")}`;
     const imageKey = `flares/org_tngo/${auth.channel.id}/${id}`;
-    const now = new Date().toISOString();
     await getMediaBucket().put(imageKey, bytes, { httpMetadata: { contentType: info.type } });
-    await getD1().prepare(`
-      INSERT INTO brand_flares
-        (id, organization_id, channel_id, body, image_key, image_width, image_height, image_alt, rights_confirmed, status, created_by, created_at)
-      VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, 1, 'live', ?, ?)
-    `).bind(id, auth.channel.id, body, imageKey, info.width, info.height, alt, auth.principal.actor, now).run();
-    return Response.json({ id, status: "live" }, { status: 201, headers: { "cache-control": "private, no-store" } });
+    const saved = await recordPrivateFlare({
+      id,
+      channelId: auth.channel.id,
+      body,
+      alt,
+      imageKey,
+      width: info.width,
+      height: info.height,
+      actor: auth.principal.actor,
+    });
+    return Response.json(saved, { status: 201, headers: { "cache-control": "private, no-store" } });
   } catch (reason) {
     return brandStudioError(reason);
   }
