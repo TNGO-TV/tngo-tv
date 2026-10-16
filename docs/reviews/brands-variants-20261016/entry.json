@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "pof-usa",
+    "afterGate": "brandsHome",
+    "afterArrowDown": {
+      "tag": "A",
+      "label": "Browse brands"
+    },
+    "seededAfterGate": false
+  },
+  {
+    "slug": "hardy-rifles",
+    "afterGate": "brandsHome",
+    "afterArrowDown": {
+      "tag": "A",
+      "label": "Browse brands"
+    },
+    "seededAfterGate": false
+  },
+  {
+    "slug": "archon-firearms",
+    "afterGate": "brandsHome",
+    "afterArrowDown": {
+      "tag": "A",
+      "label": "Browse brands"
+    },
+    "seededAfterGate": false
+  },
+  {
+    "slug": "grayboe-rifle-stocks",
+    "afterGate": "brandsHome",
+    "afterArrowDown": {
+      "tag": "A",
+      "label": "Browse brands"
+    },
+    "seededAfterGate": false
+  }
+]

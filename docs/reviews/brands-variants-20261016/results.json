@@ -1,0 +1,1122 @@
+{
+  "kind": "actual Vinext/Miniflare pages; isolated migrated brand identities; public image API boundary fixture uses only existing repository image records; not production publication/auth proof; no video fixture",
+  "results": [
+    {
+      "slug": "pof-usa",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 520,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 672,
+          "h": 30,
+          "w": 104,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 988.75,
+          "h": 30,
+          "w": 151.453125,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1353.75,
+          "h": 30,
+          "w": 83,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 1519.75,
+          "h": 305.5,
+          "w": 390,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 1539.75,
+          "h": 126.75,
+          "w": 169,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 1861.25,
+          "h": 107,
+          "w": 390,
+          "display": "block"
+        },
+        ".brandsFooter": {
+          "y": 2056.25,
+          "h": 95,
+          "w": 390,
+          "display": "flex"
+        }
+      },
+      "pageHeight": 2151,
+      "galleryHeight": 126.75
+    },
+    {
+      "slug": "hardy-rifles",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 520,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 672,
+          "h": 30,
+          "w": 104,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 988.75,
+          "h": 30,
+          "w": 151.453125,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1353.75,
+          "h": 30,
+          "w": 111,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 1519.75,
+          "h": 305.5,
+          "w": 390,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 1539.75,
+          "h": 126.75,
+          "w": 169,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 1861.25,
+          "h": 162,
+          "w": 390,
+          "display": "block"
+        },
+        ".brandsFooter": {
+          "y": 2111.25,
+          "h": 95,
+          "w": 390,
+          "display": "flex"
+        }
+      },
+      "pageHeight": 2206,
+      "galleryHeight": 126.75
+    },
+    {
+      "slug": "archon-firearms",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 520,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 672,
+          "h": 30,
+          "w": 104,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 988.75,
+          "h": 30,
+          "w": 151.453125,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1353.75,
+          "h": 30,
+          "w": 142,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 1519.75,
+          "h": 305.5,
+          "w": 390,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 1539.75,
+          "h": 126.75,
+          "w": 169,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 1861.25,
+          "h": 107,
+          "w": 390,
+          "display": "block"
+        },
+        ".brandsFooter": {
+          "y": 2056.25,
+          "h": 95,
+          "w": 390,
+          "display": "flex"
+        }
+      },
+      "pageHeight": 2151,
+      "galleryHeight": 126.75
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 520,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 672,
+          "h": 30,
+          "w": 104,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 988.75,
+          "h": 30,
+          "w": 151.453125,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1353.75,
+          "h": 30,
+          "w": 169,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 1519.75,
+          "h": 305.5,
+          "w": 390,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 1539.75,
+          "h": 126.75,
+          "w": 169,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 1861.25,
+          "h": 89,
+          "w": 390,
+          "display": "block"
+        },
+        ".brandsFooter": {
+          "y": 2038.25,
+          "h": 95,
+          "w": 390,
+          "display": "flex"
+        }
+      },
+      "pageHeight": 2133,
+      "galleryHeight": 126.75
+    },
+    {
+      "slug": "pof-usa",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 410,
+          "h": 231
+        },
+        {
+          "w": 410,
+          "h": 231
+        },
+        {
+          "w": 410,
+          "h": 231
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 640,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 802,
+          "h": 37,
+          "w": 136.484375,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 1292.625,
+          "h": 37,
+          "w": 200.921875,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1952.625,
+          "h": 37,
+          "w": 110.296875,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 2172.625,
+          "h": 1124,
+          "w": 1440,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 2252.625,
+          "h": 474,
+          "w": 632,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 3296.625,
+          "h": 259,
+          "w": 1440,
+          "display": "flex"
+        },
+        ".brandsFooter": {
+          "y": 3748.625,
+          "h": 84,
+          "w": 1440,
+          "display": "flex"
+        }
+      },
+      "pageHeight": 3833,
+      "galleryHeight": 474
+    },
+    {
+      "slug": "hardy-rifles",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 410,
+          "h": 231
+        },
+        {
+          "w": 410,
+          "h": 231
+        },
+        {
+          "w": 410,
+          "h": 231
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 640,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 802,
+          "h": 37,
+          "w": 136.484375,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 1292.625,
+          "h": 37,
+          "w": 200.921875,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1952.625,
+          "h": 37,
+          "w": 148.484375,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 2172.625,
+          "h": 1124,
+          "w": 1440,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 2252.625,
+          "h": 474,
+          "w": 632,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 3296.625,
+          "h": 259,
+          "w": 1440,
+          "display": "flex"
+        },
+        ".brandsFooter": {
+          "y": 3748.625,
+          "h": 84,
+          "w": 1440,
+          "display": "flex"
+        }
+      },
+      "pageHeight": 3833,
+      "galleryHeight": 474
+    },
+    {
+      "slug": "archon-firearms",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 410,
+          "h": 231
+        },
+        {
+          "w": 410,
+          "h": 231
+        },
+        {
+          "w": 410,
+          "h": 231
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 640,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 802,
+          "h": 37,
+          "w": 136.484375,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 1292.625,
+          "h": 37,
+          "w": 200.921875,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1952.625,
+          "h": 37,
+          "w": 185.8125,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 2172.625,
+          "h": 1124,
+          "w": 1440,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 2252.625,
+          "h": 474,
+          "w": 632,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 3296.625,
+          "h": 233,
+          "w": 1440,
+          "display": "flex"
+        },
+        ".brandsFooter": {
+          "y": 3722.625,
+          "h": 84,
+          "w": 1440,
+          "display": "flex"
+        }
+      },
+      "pageHeight": 3807,
+      "galleryHeight": 474
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 410,
+          "h": 231
+        },
+        {
+          "w": 410,
+          "h": 231
+        },
+        {
+          "w": 410,
+          "h": 231
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 640,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 802,
+          "h": 37,
+          "w": 136.484375,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 1292.625,
+          "h": 37,
+          "w": 200.921875,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1952.625,
+          "h": 37,
+          "w": 222.015625,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 2172.625,
+          "h": 1124,
+          "w": 1440,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 2252.625,
+          "h": 474,
+          "w": 632,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 3296.625,
+          "h": 233,
+          "w": 1440,
+          "display": "flex"
+        },
+        ".brandsFooter": {
+          "y": 3722.625,
+          "h": 84,
+          "w": 1440,
+          "display": "flex"
+        }
+      },
+      "pageHeight": 3807,
+      "galleryHeight": 474
+    },
+    {
+      "slug": "pof-usa",
+      "viewport": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All filmsAll →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 688,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 688,
+          "h": 40,
+          "w": 80.203125,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 1138.25,
+          "h": 37,
+          "w": 200.921875,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1834.25,
+          "h": 37,
+          "w": 110.296875,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 2090.25,
+          "h": 1227,
+          "w": 1784,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 2090.25,
+          "h": 601.5,
+          "w": 802,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 791,
+          "h": 0,
+          "w": 0,
+          "display": "none"
+        },
+        ".brandsFooter": {
+          "y": 791,
+          "h": 0,
+          "w": 0,
+          "display": "none"
+        }
+      },
+      "pageHeight": 3317,
+      "galleryHeight": 601.5
+    },
+    {
+      "slug": "hardy-rifles",
+      "viewport": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All filmsAll →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 688,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 688,
+          "h": 40,
+          "w": 80.203125,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 1138.25,
+          "h": 37,
+          "w": 200.921875,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1834.25,
+          "h": 37,
+          "w": 148.484375,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 2090.25,
+          "h": 1227,
+          "w": 1784,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 2090.25,
+          "h": 601.5,
+          "w": 802,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 791,
+          "h": 0,
+          "w": 0,
+          "display": "none"
+        },
+        ".brandsFooter": {
+          "y": 791,
+          "h": 0,
+          "w": 0,
+          "display": "none"
+        }
+      },
+      "pageHeight": 3317,
+      "galleryHeight": 601.5
+    },
+    {
+      "slug": "archon-firearms",
+      "viewport": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All filmsAll →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 688,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 688,
+          "h": 40,
+          "w": 80.203125,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 1138.25,
+          "h": 37,
+          "w": 200.921875,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1834.25,
+          "h": 37,
+          "w": 185.8125,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 2090.25,
+          "h": 1227,
+          "w": 1784,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 2090.25,
+          "h": 601.5,
+          "w": 802,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 791,
+          "h": 0,
+          "w": 0,
+          "display": "none"
+        },
+        ".brandsFooter": {
+          "y": 791,
+          "h": 0,
+          "w": 0,
+          "display": "none"
+        }
+      },
+      "pageHeight": 3317,
+      "galleryHeight": 601.5
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "viewport": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All filmsAll →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        },
+        {
+          "text": "All Flares →",
+          "href": "#brand-flares-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 688,
+      "positions": {
+        ".brandVideoSection--films h2": {
+          "y": 688,
+          "h": 40,
+          "w": 80.203125,
+          "display": "block"
+        },
+        ".brandVideoSection--stories h2": {
+          "y": 1138.25,
+          "h": 37,
+          "w": 200.921875,
+          "display": "block"
+        },
+        ".brandFlaresSection h2": {
+          "y": 1834.25,
+          "h": 37,
+          "w": 222.015625,
+          "display": "block"
+        },
+        ".brandBaselineGallery": {
+          "y": 2090.25,
+          "h": 1227,
+          "w": 1784,
+          "display": "block"
+        },
+        ".brandGallerySlot": {
+          "y": 2090.25,
+          "h": 601.5,
+          "w": 802,
+          "display": "block"
+        },
+        ".brandBaselineAbout": {
+          "y": 791,
+          "h": 0,
+          "w": 0,
+          "display": "none"
+        },
+        ".brandsFooter": {
+          "y": 791,
+          "h": 0,
+          "w": 0,
+          "display": "none"
+        }
+      },
+      "pageHeight": 3317,
+      "galleryHeight": 601.5
+    }
+  ],
+  "errors": []
+}

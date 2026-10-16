@@ -1,0 +1,33 @@
+{
+  "kind": "Actual isolated Vinext runtime, keyboard simulation, not physical TV remote device",
+  "results": [
+    {
+      "slug": "pof-usa",
+      "film1To2To3": true,
+      "downToStories": true,
+      "backToHero": true,
+      "noTvDesktopSections": true
+    },
+    {
+      "slug": "hardy-rifles",
+      "film1To2To3": true,
+      "downToStories": true,
+      "backToHero": true,
+      "noTvDesktopSections": true
+    },
+    {
+      "slug": "archon-firearms",
+      "film1To2To3": true,
+      "downToStories": true,
+      "backToHero": true,
+      "noTvDesktopSections": true
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "film1To2To3": true,
+      "downToStories": true,
+      "backToHero": true,
+      "noTvDesktopSections": true
+    }
+  ]
+}
