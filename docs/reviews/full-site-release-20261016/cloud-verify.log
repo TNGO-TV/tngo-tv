@@ -1,0 +1,1351 @@
+[TNGO] Site identity verified. Runtime: v24.19.0 linux.
+
+[TNGO] Type-check
+
+[TNGO] Lint
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/academy/academy-banner.tsx
+  8:25  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/activate/activation-form.tsx
+  60:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/age-gate.tsx
+  79:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/brand-access/page.tsx
+  93:50  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/brand-studio/brand-media-uploader.tsx
+  109:69  warning  'isOwner' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/brand-studio/channel-appearance.tsx
+  267:28  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/brand-studio/page.tsx
+   794:40  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   798:40  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   804:76  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   889:32  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  1098:38  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/brands/brand-media.tsx
+  33:327  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/brands/brand-page-template.tsx
+  12:47   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  14:148  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/brands/brands-header.tsx
+  14:66   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  14:142  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  16:105  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  16:761  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  17:196  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/businesses/[slug]/page.tsx
+  55:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/course-studio/course-cover-panel.tsx
+  29:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/course-studio/course-studio.tsx
+  261:51  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  266:44  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/creators/[slug]/creator-films.tsx
+  20:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/creators/[slug]/page.tsx
+  32:60  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/creators/page.tsx
+  23:127  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  30:113  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  30:469  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/home-live-events.tsx
+  8:22  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/home-media-player.tsx
+  177:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/home-news.tsx
+  6:138  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  6:676  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/homepage-partner-slot.tsx
+  101:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  104:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/manufacturers/[slug]/page.tsx
+  58:89  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/manufacturers/brand-flares.tsx
+  100:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/manufacturers/official-media-library.tsx
+  345:6   warning  React Hook useMemo has an unnecessary dependency: 'browseAll'. Either exclude it or remove the dependency array                                                                                                                                                                          react-hooks/exhaustive-deps
+  398:30  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  452:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  588:43  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  648:28  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/manufacturers/short-form-rail.tsx
+  15:35  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/news/[slug]/page.tsx
+  71:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/news/page.tsx
+  14:10  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/shooting-sports/page.tsx
+  16:482  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  20:67   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/shop/shop-frame.tsx
+  23:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  24:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/site-header.tsx
+  30:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  31:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/academy-layout/page.tsx
+  15:564  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/brand-access/page.tsx
+  228:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/enquiries/page.tsx
+  113:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/homepage/page.tsx
+  10:307  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/intake/page.tsx
+  796:11   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  854:74   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  904:116  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/media-review/page.tsx
+  458:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  553:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  578:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  603:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  606:62  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  621:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/migration/page.tsx
+  314:11   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  395:105  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  409:106  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/partners/page.tsx
+  326:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/studio/studio-navigation.tsx
+  58:55  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/tv/page.tsx
+  277:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  278:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  302:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  354:54  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  368:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/watch/films/[itemId]/page.tsx
+  31:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  32:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  76:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/watch/page.tsx
+  36:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  37:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/app/watch/short-form/discovery.tsx
+  76:68  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/workspace/scratch/6c3176d5f383/tngo-brands/db/schema.ts
+  4057:4  warning  'table' is defined but never used  @typescript-eslint/no-unused-vars
+  4265:5  warning  'table' is defined but never used  @typescript-eslint/no-unused-vars
+  4377:4  warning  'table' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/lib/server/merchandise-credit-native-source.ts
+  3:42  warning  'NativeCreditRequest' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/lib/server/odoo-merchandise-native.ts
+  182:107  warning  '_basket' is defined but never used    @typescript-eslint/no-unused-vars
+  209:72   warning  '_checkout' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/scripts/acceptance/clerk-signup.mjs
+  11:9  warning  'readFile' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/scripts/acceptance/odoo-test-shop-backoffice.mjs
+  108:9   warning  'carrier' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  160:10  warning  'error' is defined but never used             @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/scripts/acceptance/test-site-creator-subscription.mjs
+  127:10  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/scripts/acceptance/test-site-founding-brands-mux.mjs
+  180:10  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/scripts/cloudflare-production-config.mjs
+  23:119  warning  '_m' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  27:29   warning  '_e' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  27:62   warning  '_p' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  27:93   warning  '_c' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  27:124  warning  '_j' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/scripts/cloudflare-test-config.mjs
+  27:119  warning  '_ignored' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/tests/academy-pricing.integration.test.mjs
+  4:10  warning  'createHash' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/tests/business-public-profiles.test.mjs
+  50:106  warning  't' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/tests/sponsor-billing.integration.test.mjs
+  26:32  warning  'key' is defined but never used  @typescript-eslint/no-unused-vars
+  33:15  warning  'id' is defined but never used   @typescript-eslint/no-unused-vars
+
+/workspace/scratch/6c3176d5f383/tngo-brands/tests/support/fake-odoo-sales.mjs
+  40:40  warning  'b' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 101 problems (0 errors, 101 warnings)
+
+
+[TNGO] Production build
+
+  vinext build  (Vite 8.0.13)
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+[1/5] analyze client references...
+[2Ktransforming...✓ 994 modules transformed.
+rendering chunks...
+✓ built in 1.97s
+[2/5] analyze server references...
+[2Ktransforming...✓ 307 modules transformed.
+rendering chunks...
+✓ built in 520ms
+[3/5] build rsc environment...
+[2Ktransforming...✓ 1003 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 2.18s
+[4/5] build client environment...
+[2Ktransforming...✓ 341 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 707ms
+[5/5] build ssr environment...
+[2Ktransforming...✓ 406 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 938ms
+[0m
+  Route (app)
+  ┌ ƒ /                                                                  
+  ├ ? /academy                                                           
+  ├ ƒ /academy/checkout/:orderId                                         
+  ├ ƒ /academy/course-preview                                            
+  ├ ƒ /academy/courses/:slug                                             
+  ├ ? /academy/firearms-101                                              
+  ├ ƒ /academy/learn/:courseId                                           
+  ├ ƒ /academy/library                                                   
+  ├ ƒ /academy/upcoming/:slug                                            
+  ├ ƒ /account                                                           
+  ├ ? /account/advertising                                               
+  ├ ƒ /account/billing                                                   
+  ├ ƒ /account/bookings                                                  
+  ├ ƒ /account/community                                                 
+  ├ ƒ /account/templates                                                 
+  ├ ? /activate                                                          
+  ├ ? /advertise                                                         
+  ├ λ /api/academy-studio/bookings                                       
+  ├ λ /api/academy-studio/courses                                        
+  ├ λ /api/academy-studio/courses/:courseId                              
+  ├ λ /api/academy-studio/courses/:courseId/commerce                     
+  ├ λ /api/academy-studio/courses/:courseId/cover                        
+  ├ λ /api/academy-studio/courses/:courseId/lessons                      
+  ├ λ /api/academy-studio/courses/:courseId/media                        
+  ├ λ /api/academy-studio/courses/:courseId/media/:uploadId              
+  ├ λ /api/academy-studio/courses/:courseId/modules                      
+  ├ λ /api/academy-studio/courses/:courseId/odoo                         
+  ├ λ /api/academy-studio/courses/:courseId/paywall                      
+  ├ λ /api/academy-studio/courses/:courseId/pricing                      
+  ├ λ /api/academy-studio/courses/:courseId/review                       
+  ├ λ /api/academy-studio/courses/:courseId/submit                       
+  ├ λ /api/academy-studio/instructors/:channelId/review                  
+  ├ λ /api/academy-studio/lessons/:lessonId                              
+  ├ λ /api/academy-studio/opportunities                                  
+  ├ λ /api/academy-studio/opportunities/:opportunityId                   
+  ├ λ /api/academy-studio/session                                        
+  ├ λ /api/academy/banners/:slot                                         
+  ├ λ /api/academy/checkout/:orderId                                     
+  ├ λ /api/academy/courses/:courseId/checkout                            
+  ├ λ /api/academy/courses/:courseId/enroll                              
+  ├ λ /api/academy/covers/:slug                                          
+  ├ λ /api/academy/learner/courses/:courseId                             
+  ├ λ /api/academy/learner/courses/:courseId/lessons/:lessonId/notes     
+  ├ λ /api/academy/learner/courses/:courseId/lessons/:lessonId/playback  
+  ├ λ /api/academy/learner/courses/:courseId/lessons/:lessonId/resume    
+  ├ λ /api/academy/learner/courses/:courseId/progress                    
+  ├ λ /api/academy/trailers/:slug                                        
+  ├ λ /api/account/access                                                
+  ├ λ /api/account/advertising                                           
+  ├ λ /api/account/billing                                               
+  ├ λ /api/account/bookings                                              
+  ├ λ /api/account/bookings/operations                                   
+  ├ λ /api/account/community-profile                                     
+  ├ λ /api/account/community-verification                                
+  ├ λ /api/account/instructors/:slug/availability                        
+  ├ λ /api/account/invoices                                              
+  ├ λ /api/account/invoices/:invoiceId/document                          
+  ├ λ /api/account/merchandise/cart                                      
+  ├ λ /api/account/merchandise/orders                                    
+  ├ λ /api/account/merchandise/orders/:orderId                           
+  ├ λ /api/account/merchandise/orders/:orderId/invoice                   
+  ├ λ /api/account/merchandise/orders/:orderId/payment                   
+  ├ λ /api/account/sponsor-billing                                       
+  ├ λ /api/account/subscription                                          
+  ├ λ /api/brand-studio/channels/:slug                                   
+  ├ λ /api/brand-studio/channels/:slug/artwork                           
+  ├ λ /api/brand-studio/channels/:slug/artwork/:slot                     
+  ├ λ /api/brand-studio/channels/:slug/business-profile                  
+  ├ λ /api/brand-studio/channels/:slug/connections/:connectionId         
+  ├ λ /api/brand-studio/channels/:slug/connections/manual                
+  ├ λ /api/brand-studio/channels/:slug/creator-profile                   
+  ├ λ /api/brand-studio/channels/:slug/destinations/:destinationId/review
+  ├ λ /api/brand-studio/channels/:slug/flares                            
+  ├ λ /api/brand-studio/channels/:slug/flares/:flareId                   
+  ├ λ /api/brand-studio/channels/:slug/merchandise                       
+  ├ λ /api/brand-studio/channels/:slug/official-media/:mediaId/library   
+  ├ λ /api/brand-studio/channels/:slug/official-media/:mediaId/playback  
+  ├ λ /api/brand-studio/channels/:slug/official-media/:mediaId/publish   
+  ├ λ /api/brand-studio/channels/:slug/plans                             
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/final-confirm       
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/owner-approve       
+  ├ λ /api/brand-studio/channels/:slug/plans/:planId/submit              
+  ├ λ /api/brand-studio/channels/:slug/public-profile                    
+  ├ λ /api/brand-studio/channels/:slug/social-links                      
+  ├ λ /api/brand-studio/channels/:slug/social-links/:linkId              
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads                    
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId          
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId/complete 
+  ├ λ /api/brand-studio/channels/:slug/stream-uploads/:uploadId/reconcile
+  ├ λ /api/brand-studio/channels/:slug/submissions                       
+  ├ λ /api/brand-studio/channels/:slug/submissions/:submissionId         
+  ├ λ /api/brand-studio/channels/:slug/youtube/start                     
+  ├ λ /api/brand-studio/invitations/accept                               
+  ├ λ /api/brand-studio/oauth/youtube/callback                           
+  ├ λ /api/brand-studio/session                                          
+  ├ λ /api/internal/broadcast-capture                                    
+  ├ λ /api/internal/media-recovery                                       
+  ├ λ /api/internal/odoo/advertising-accounting                          
+  ├ λ /api/internal/odoo/booking-operations                              
+  ├ λ /api/internal/odoo/booking-payments                                
+  ├ λ /api/internal/odoo/business-catalog                                
+  ├ λ /api/internal/odoo/catalog                                         
+  ├ λ /api/internal/odoo/creator-invoices                                
+  ├ λ /api/internal/odoo/creator-settlements                             
+  ├ λ /api/internal/odoo/enquiries                                       
+  ├ λ /api/internal/odoo/newsletter-preferences                          
+  ├ λ /api/internal/original-source/:originalId                          
+  ├ λ /api/internal/stream-source/:assetId                               
+  ├ λ /api/mobile/v1/analytics                                           
+  ├ λ /api/mobile/v1/brands                                              
+  ├ λ /api/mobile/v1/brands/:slug                                        
+  ├ λ /api/mobile/v1/catalogue                                           
+  ├ λ /api/mobile/v1/films/:filmId                                       
+  ├ λ /api/mobile/v1/films/:filmId/playback                              
+  ├ λ /api/mobile/v1/session                                             
+  ├ λ /api/studio/academy-banners                                        
+  ├ λ /api/studio/account-inventory                                      
+  ├ λ /api/studio/advertising-accounting                                 
+  ├ λ /api/studio/bootstrap                                              
+  ├ λ /api/studio/brand-access                                           
+  ├ λ /api/studio/brand-access/invitations/:invitationId                 
+  ├ λ /api/studio/brand-access/memberships/:membershipId                 
+  ├ λ /api/studio/brand-capabilities                                     
+  ├ λ /api/studio/brand-capabilities/:slug                               
+  ├ λ /api/studio/brand-enquiries                                        
+  ├ λ /api/studio/brand-enquiries/:enquiryId                             
+  ├ λ /api/studio/brand-public-profiles/:slug                            
+  ├ λ /api/studio/broadcasts                                             
+  ├ λ /api/studio/broadcasts/:eventId                                    
+  ├ λ /api/studio/broadcasts/:eventId/ingest                             
+  ├ λ /api/studio/broadcasts/destinations/:destinationId                 
+  ├ λ /api/studio/business-public-profiles/:slug                         
+  ├ λ /api/studio/channel-identities/:slug                               
+  ├ λ /api/studio/channel-workspaces                                     
+  ├ λ /api/studio/commerce                                               
+  ├ λ /api/studio/community-verification                                 
+  ├ λ /api/studio/creator-public-profiles/:slug                          
+  ├ λ /api/studio/creator-recurring-mappings                             
+  ├ λ /api/studio/creator-submissions/:submissionId/release              
+  ├ λ /api/studio/drive-migration                                        
+  ├ λ /api/studio/drive-migration/oauth/callback                         
+  ├ λ /api/studio/drive-migration/oauth/start                            
+  ├ λ /api/studio/hardy-intake                                           
+  ├ λ /api/studio/hardy-intake/items/:sourceFileId/attach-upload         
+  ├ λ /api/studio/homepage                                               
+  ├ λ /api/studio/instructor-booking-mappings                            
+  ├ λ /api/studio/instructor-booking-mappings/:mappingId                 
+  ├ λ /api/studio/media-processing/:jobId/reconcile                      
+  ├ λ /api/studio/media-processing/:jobId/submit                         
+  ├ λ /api/studio/media-recovery                                         
+  ├ λ /api/studio/media-review                                           
+  ├ λ /api/studio/media-review/:mediaId                                  
+  ├ λ /api/studio/media-uploads                                          
+  ├ λ /api/studio/media-uploads/:uploadId                                
+  ├ λ /api/studio/media-uploads/:uploadId/complete                       
+  ├ λ /api/studio/media-uploads/:uploadId/parts/:partNumber              
+  ├ λ /api/studio/media-uploads/:uploadId/rights                         
+  ├ λ /api/studio/media-uploads/:uploadId/verify-archive                 
+  ├ λ /api/studio/merchandise-account-mappings                           
+  ├ λ /api/studio/merchandise-credits                                    
+  ├ λ /api/studio/merchandise-refunds                                    
+  ├ λ /api/studio/news/import                                            
+  ├ λ /api/studio/odoo-catalog                                           
+  ├ λ /api/studio/odoo-enquiries                                         
+  ├ λ /api/studio/odoo-enquiries/reconciliation                          
+  ├ λ /api/studio/odoo-operations                                        
+  ├ λ /api/studio/official-channel-media/:mediaId/attach-upload          
+  ├ λ /api/studio/official-channel-media/:mediaId/release                
+  ├ λ /api/studio/originals                                              
+  ├ λ /api/studio/originals/:originalId                                  
+  ├ λ /api/studio/originals/:originalId/parts/:partNumber                
+  ├ λ /api/studio/overview                                               
+  ├ λ /api/studio/partner-assets                                         
+  ├ λ /api/studio/partner-assets/:assetId                                
+  ├ λ /api/studio/partner-messages                                       
+  ├ λ /api/studio/partner-messages/:messageId                            
+  ├ λ /api/studio/playback-test                                          
+  ├ λ /api/studio/programmes                                             
+  ├ λ /api/studio/schema/direct-stream                                   
+  ├ λ /api/studio/sponsor-billing                                        
+  ├ λ /api/v1/analytics/config                                           
+  ├ λ /api/v1/brand-artwork/:slug/:slot                                  
+  ├ λ /api/v1/business-artwork/:slug/:slot                               
+  ├ λ /api/v1/catalog/home                                               
+  ├ λ /api/v1/channels/:slug/contact-enquiries                           
+  ├ λ /api/v1/channels/:slug/flares                                      
+  ├ λ /api/v1/channels/:slug/flares/:flareId/image                       
+  ├ λ /api/v1/channels/:slug/flares/:flareId/reactions                   
+  ├ λ /api/v1/channels/:slug/official-media                              
+  ├ λ /api/v1/channels/:slug/social-links                                
+  ├ λ /api/v1/channels/founding-brands                                   
+  ├ λ /api/v1/creator-artwork/:slug/:slot                                
+  ├ λ /api/v1/creator-films/:itemId/captions                             
+  ├ λ /api/v1/creator-films/:itemId/playback                             
+  ├ λ /api/v1/creators/:slug/films                                       
+  ├ λ /api/v1/device-authorizations                                      
+  ├ λ /api/v1/device-authorizations/:deviceCode                          
+  ├ λ /api/v1/device-authorizations/approve                              
+  ├ λ /api/v1/homepage                                                   
+  ├ λ /api/v1/homepage/assets/:assetId                                   
+  ├ λ /api/v1/news                                                       
+  ├ λ /api/v1/news/latest                                                
+  ├ λ /api/v1/newsletter-preferences                                     
+  ├ λ /api/v1/official-channel-media/:itemId/playback                    
+  ├ λ /api/v1/official-channel-media/:itemId/source                      
+  ├ λ /api/v1/partners/:messageId/click                                  
+  ├ λ /api/v1/partners/:messageId/impression                             
+  ├ λ /api/v1/partners/assets/:assetId                                   
+  ├ λ /api/v1/partners/home                                              
+  ├ λ /api/v1/playback-sessions                                          
+  ├ λ /api/v1/playback/content/:episodeId                                
+  ├ λ /api/v1/progress                                                   
+  ├ λ /api/v1/short-form-videos                                          
+  ├ λ /api/v1/tngo-enquiries                                             
+  ├ λ /api/v1/tngo-socials                                               
+  ├ λ /api/webhooks/cloudflare-stream                                    
+  ├ λ /api/webhooks/stripe-academy                                       
+  ├ ? /brand-access                                                      
+  ├ ? /brand-channel-guide                                               
+  ├ ? /brand-studio                                                      
+  ├ ƒ /brands                                                            
+  ├ ƒ /brands/:slug                                                      
+  ├ ƒ /brands/:slug/library                                              
+  ├ ƒ /businesses/:slug                                                  
+  ├ ? /channel-access                                                    
+  ├ ? /channel-studio                                                    
+  ├ ? /course-studio                                                     
+  ├ ƒ /course-studio/bookings                                            
+  ├ ƒ /creators                                                          
+  ├ ƒ /creators/:slug                                                    
+  ├ ? /creators/example                                                  
+  ├ ? /demo                                                              
+  ├ ƒ /demo/:audience                                                    
+  ├ ? /enquire                                                           
+  ├ ? /install                                                           
+  ├ ƒ /instructors/:slug                                                 
+  ├ ? /legal                                                             
+  ├ ƒ /legal/:policy                                                     
+  ├ ƒ /manufacturers                                                     
+  ├ ƒ /manufacturers/:slug                                               
+  ├ ƒ /manufacturers/:slug/library                                       
+  ├ ƒ /manufacturers/hardy-rifles                                        
+  ├ ƒ /news                                                              
+  ├ ƒ /news/:slug                                                        
+  ├ λ /news/images/:key+                                                 
+  ├ λ /news/latest                                                       
+  ├ λ /news/rss.xml                                                      
+  ├ ? /shooting-sports                                                   
+  ├ ? /shop                                                              
+  ├ ƒ /shop/:storefront+                                                 
+  ├ ƒ /shop/cart                                                         
+  ├ ƒ /shop/orders                                                       
+  ├ ƒ /shop/orders/:orderId                                              
+  ├ ƒ /sign-in                                                           
+  ├ ƒ /sign-up                                                           
+  ├ ? /studio                                                            
+  ├ ? /studio/academy                                                    
+  ├ ? /studio/academy-layout                                             
+  ├ ? /studio/accounts                                                   
+  ├ ? /studio/brand-access                                               
+  ├ ? /studio/brands                                                     
+  ├ ? /studio/brands/capacity                                            
+  ├ ? /studio/broadcasts                                                 
+  ├ ? /studio/channel-access                                             
+  ├ ? /studio/commerce                                                   
+  ├ ƒ /studio/community-verification                                     
+  ├ ? /studio/enquiries                                                  
+  ├ ? /studio/hardy                                                      
+  ├ ? /studio/homepage                                                   
+  ├ ? /studio/intake                                                     
+  ├ ? /studio/media-review                                               
+  ├ ? /studio/merchandise                                                
+  ├ ? /studio/migration                                                  
+  ├ ? /studio/news                                                       
+  ├ ? /studio/odoo                                                       
+  ├ ? /studio/partners                                                   
+  ├ ? /studio/partners/accounting                                        
+  ├ ? /studio/processing                                                 
+  ├ ? /studio/schema/direct-stream                                       
+  ├ ? /studio/templates                                                  
+  ├ ? /tv                                                                
+  ├ ƒ /viewers/:slug                                                     
+  ├ ƒ /watch                                                             
+  ├ ƒ /watch/films/:itemId                                               
+  └ ? /watch/short-form                                                  
+
+  λ API  ƒ Dynamic  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+
+
+[TNGO] Tests
+✔ opportunity create is private, exact-retry safe and owner-only; open is audited and atomic (400.436936ms)
+✔ lesson edit persists atomically, rejects stale/foreign scope and rolls back SQL failure (183.80372ms)
+✔ lesson edit losing a lesson-version race changes neither course nor episode (182.749058ms)
+✔ session projection limits private curriculum to exact active memberships and owner sees both (185.671548ms)
+✔ opportunity audit failure rolls back opening and same request succeeds on retry (262.246575ms)
+✔ opportunity session projection exposes open global and own-course items, never other-course or drafts (259.594108ms)
+✔ lesson edit losing a course-version race leaves curriculum untouched (213.500044ms)
+✔ admin JSON POST persists private draft; GET reload and stale conflict preserve current record (362.841173ms)
+✔ admin owner denial precedes database/rate-limit reads for GET and POST (194.14057ms)
+✔ admin null JSON is a controlled input error, with no saved banner (168.43744ms)
+✔ admin rejects malformed and oversized JSON before banner writes (162.22375ms)
+✔ admin enforces rights/publication consent and ready asset validation (172.719419ms)
+✔ admin actor rate limit blocks request 21 without consuming another banner version (172.951235ms)
+✔ admin read/write database failures return controlled errors; retry remains possible (189.568715ms)
+✔ academy-programme creates only its four empty private modules and safely replays (345.810886ms)
+✔ academy-workshop creates only its four empty private modules and safely replays (224.933262ms)
+✔ academy-resource creates only its four empty private modules and safely replays (180.60227ms)
+✔ no template preserves existing empty curriculum and retry behavior (151.060233ms)
+✔ unknown, wrong-audience and malformed templates cannot create a course (173.660214ms)
+✔ module failure rolls back the entire course and retry can complete cleanly (188.725359ms)
+✔ existing account authorization is required before template creation (180.158412ms)
+✔ saved progress is applied only after metadata, is clamped to duration, and does not mark completion (125.079134ms)
+✔ pause and seek save immediately while time updates save at most every fifteen seconds (30.653933ms)
+✔ reloading the same media revision preserves the local position and resumes interrupted playback (30.074881ms)
+✔ a replaced media revision discards the old retry position and playing state (33.291333ms)
+✔ a conflict reconnect adopts the server position without overwriting the other session (31.503337ms)
+✔ a reload waits for its previous write and drops queued writes from the retired player (29.42874ms)
+✔ canceling a reload preserves the prior writer barrier until its in-flight save settles (28.562436ms)
+✔ cleanup aborts stale playback and resume loads so a previous lesson cannot replace the current session (25.588116ms)
+✔ resume fetch failure leaves the video playable without writing an uninitialised session (20.639721ms)
+✔ a stalled resume read is aborted after four seconds so it does not prevent playback (25.596898ms)
+✔ hiding or leaving a page saves the current playable lesson and removes listeners on unmount (19.526148ms)
+✔ cover upload stores private immutable artwork and uses a draft version check (302.750203ms)
+✔ cover validation rejects mismatched dimensions, MIME and missing rights before storage (193.796169ms)
+✔ cover multipart reader enforces the actual byte limit without Content-Length (205.236217ms)
+✔ cover routes check course scope before touching private storage and hide unpublished covers (18.849864ms)
+✔ a concurrent draft edit during R2 upload leaves no attached cover or orphan object (154.226711ms)
+✔ cover cannot attach unverified stored original: missing (153.792763ms)
+✔ cover cannot attach unverified stored original: corrupt (182.534463ms)
+✔ cover cannot attach unverified stored original: cross-course (185.784423ms)
+✔ lost cover write response resolves only from exact retained bytes; corruption later cannot be delivered (212.622852ms)
+✔ public classes drop the foundation name (56.896385ms)
+✔ a confirmed foundation course with the same title is the published class (0.456912ms)
+✔ invite enrollment does not hide or grant the class (0.352479ms)
+✔ a different title, a private course, or a stale catalogue stays off the page (0.210129ms)
+✔ Creator is a channel page and does not list Academy classes (73.579227ms)
+✔ public Creator and Academy pages do not name the foundation (2.435062ms)
+✔ Academy categories and banner publication use owned assets, explicit approval and stale-write protection (250.904201ms)
+✔ Academy banner edits deny unauthorised callers before storage or database access (8.480865ms)
+✔ private notes persist, reload, clear and remain editable after lesson/course completion (395.908694ms)
+✔ notes deny unsigned users, wrong origins, wrong account/email and unrelated course/lesson identifiers (300.199161ms)
+✔ each enrolled learner has an independent note and supplied identity fields grant no authority (286.038394ms)
+✔ stale edits fail without overwriting the saved note and reload supplies the current version (227.495911ms)
+✔ invalid and oversized notes fail before writing; limits include JSON escape expansion (294.554497ms)
+✔ revoked publication and paywall access deny reads and writes even at statement execution (212.549667ms)
+✔ notes schema rejects tenant/lesson reassignment, identity mutation and version bypass (238.902757ms)
+✔ private resume persists exact milliseconds, permits rewind and never reduces completion (453.013514ms)
+✔ resume positions use trusted duration and never client duration (1274.774406ms)
+✔ same-content retries are idempotent and stale writers cannot overwrite a later position (341.884645ms)
+✔ publication revision replacement resets resume and rejects stale identity even during a write (307.325846ms)
+✔ revision key also changes for asset and provider identity; opaque output exposes neither (349.864455ms)
+✔ resume denies unknown lessons, wrong origin, different account and email, and unsigned requests (336.008601ms)
+✔ each learner has separate resume; body cannot select account, enrollment, tenant or lesson (279.490601ms)
+✔ strict resume input rejects invalid positions, versions, body sizes and incomplete identities (260.294553ms)
+✔ revocation of publication, instructor, paywall, enrollment or screened media blocks writes at execution (1746.338419ms)
+✔ article lessons have no resume state (215.3646ms)
+✔ an old account writer cannot update the new account even when media and optimistic versions match (248.902024ms)
+✔ resume schema guards tenant identity and direct version/position mutation (241.727761ms)
+✔ CP3 free: create → resources/curriculum → requested changes → approval → explicit release (785.175874ms)
+✔ CP3 paid: create → resources/curriculum → requested changes → approval → explicit release (509.921114ms)
+✔ private media reservation is idempotent, quarantined, owner-reviewed and attached with version checks (469.614489ms)
+✔ media reservation rolls back if course version or destination is invalid (273.838982ms)
+✔ lesson playback uses the existing enrollment gate before media token generation (21.502538ms)
+✔ approved lesson video binds only to its original lesson and advances the draft atomically (252.814658ms)
+✔ signed playback requires approved matching media and verified provider privacy (13.286786ms)
+✔ missing Stream configuration returns an actionable unavailable response before reservation (192.824124ms)
+✔ ambiguous provider reservation failure is actionable and cannot create duplicate provider jobs (248.917795ms)
+✔ reservation inspection reads exact media only, redacts failures, never reserves or approves (124.608455ms)
+✔ reservation recovery requires current production playback while retaining identity and privacy checks (123.719968ms)
+✔ reservation inspection denies non-owners before making a provider call (7.177379ms)
+✔ original inventory uses HEAD only and separates absence, size mismatch and hash metadata (9.335503ms)
+✔ recovery refuses unfinished provider uploads without database mutation (25.96647ms)
+✔ only a matching ready private video is recovered into quarantine with the same reservation (352.930506ms)
+✔ original inventory owner denial happens before database or storage access (18.382352ms)
+✔ direct Stream accepts the Cloudflare upload host, verifies identity and enforces private origins (73.69209ms)
+✔ direct Stream refuses untrusted upload destinations before any follow-up fetch (96.584869ms)
+✔ Stream requires signed playback on all TNGO origins and repairs legacy policy on explicit secure (15.965026ms)
+✔ explicit ready direct-upload reconcile obtains missing trusted metadata instead of returning early (7.262374ms)
+✔ replacement receives independent quarantine and cannot inherit the rejected file decision (399.414875ms)
+✔ provider failure retries are delayed, capped and leave no automatic approval (231.803252ms)
+✔ recovery resumes due transient jobs and expires a lost final lease (165.134954ms)
+✔ privacy mismatch blocks approval; rejection and late results preserve exact owner decision (191.615976ms)
+✔ atomic action limits reject concurrent excess and recover after the window (137.465219ms)
+✔ reservation cap stops provider calls and rolls back excess assets; existing request resumes (178.738874ms)
+✔ owner and course access denials precede moderation; stale screening decisions fail (227.171544ms)
+✔ daily account and repeated-destination caps also apply after processing finishes (209.843558ms)
+✔ processing endpoint enforces a shared per-upload request limit (276.870696ms)
+✔ owner attaches an existing source to a native draft with provenance and exact replay without any R2 write (552.156497ms)
+✔ owner and same-origin checks deny signed-out, wrong-account and cross-origin calls before catalogue access (298.697582ms)
+✔ strict input and route scope reject foreign targets and oversized bodies (276.682581ms)
+✔ source existence, public metadata and exact observed snapshot sequence gate new attachments (256.98607ms)
+✔ missing, stale, failed-refresh, invalid and unavailable catalogue states remain truthful and cannot attach (1155.541226ms)
+✔ local attachments are one-to-one and immutable, including concurrent competing inserts (454.821961ms)
+✔ machine-only mapping is read-only catalogue provenance and same-pair adoption preserves bridge sequence (253.993589ms)
+✔ machine/local collisions are denied initially and withheld on every later reconciliation without choosing precedence (177.871332ms)
+✔ attachment reconciles missing/restricted sources and preserves replay without publishing or inventing links (198.994119ms)
+✔ a concurrent machine snapshot change is exposed after the D1 write and both conflicting mappings are withheld (194.349767ms)
+✔ native publication reader governs open paths and draft/owner withdrawal is rechecked inside mutation (667.935986ms)
+✔ bounded source options disclose truncation and retain a selected late source (241.089066ms)
+✔ source choices omit records already claimed by other owner or machine associations (253.339937ms)
+✔ schema refuses foreign company/site and direct attachment outside course/owner scope (311.599268ms)
+✔ actual partial-refund webhook retains access and durable18%remaining-gross allocation (684.040274ms)
+✔ multiple exact partial refunds revoke only when cumulative verified amount reaches full gross (290.928746ms)
+✔ different delivery events for the same immutable refund do not double deduct (338.07511ms)
+Stripe Academy webhook processing failed {
+  eventId: 'evt_fixture5',
+  eventType: 'refund.created',
+  errorType: 'WebhookTransientError'
+}
+✔ changed successful refund identity and cumulative over-refund cannot change money (297.356321ms)
+✔ partial refund keeps a dispute hold and eventual full refund still clears allocation (307.594396ms)
+Stripe Academy webhook processing failed {
+  eventId: 'evt_fixture4',
+  eventType: 'refund.created',
+  errorType: 'Error'
+}
+Stripe Academy webhook processing failed {
+  eventId: 'evt_fixture4',
+  eventType: 'refund.created',
+  errorType: 'Error'
+}
+✔ refund transaction failure and missing paired audit roll back all partial effects (520.81955ms)
+✔ lost acknowledgement converges to one applied refund and one financial snapshot (218.926019ms)
+Stripe Academy webhook processing failed {
+  eventId: 'evt_fixture5',
+  eventType: 'refund.created',
+  errorType: 'WebhookTransientError'
+}
+Stripe Academy webhook processing failed {
+  eventId: 'evt_fixture5',
+  eventType: 'refund.created',
+  errorType: 'WebhookTransientError'
+}
+Stripe Academy webhook processing failed {
+  eventId: 'evt_fixture5',
+  eventType: 'refund.created',
+  errorType: 'WebhookTransientError'
+}
+✔ missing or mismatched partial audit evidence never supplies an authoritative source (727.74783ms)
+✔ refund evidence changed between source read and accounting batch cannot be allocated (314.006634ms)
+✔ legacy full-refund source retains its original canonical shape and allocation (289.756718ms)
+✔ concurrent distinct partial refunds retry against the new version without losing or doubling money (283.749535ms)
+✔ concurrent delivery of the same refund converges to one amount and one applied receipt (328.199547ms)
+✔ full refund preserves an existing owner revocation and cannot revive access (319.40542ms)
+Stripe Academy webhook processing failed {
+  eventId: 'evt_fixture4',
+  eventType: 'refund.created',
+  errorType: 'Error'
+}
+Stripe Academy webhook processing failed {
+  eventId: 'evt_fixture4',
+  eventType: 'refund.created',
+  errorType: 'Error'
+}
+✔ skipped order compare-and-swap cannot commit either partial or full refund evidence (661.899649ms)
+✔ customer billing exposes only this account's independently verified cumulative refund (291.975037ms)
+✔ locked class → checkout → signed payment → lesson/library access → full refund → locked again (564.152924ms)
+✔ a disputed purchase and a withdrawn class cannot advertise unlocked access (382.788544ms)
+✔ owner toggles a published paywall: free enrollment, relock, purchase upgrade, preserved progress (365.712144ms)
+✔ CP3 delayed payment stays locked; failed and expired sessions permit a fresh checkout (817.096473ms)
+✔ CP3 signed payment with the wrong amount cannot unlock; progress retries never lose or decrease progress (319.439482ms)
+✔ creator pricing saves exact cents and audit evidence atomically without activating checkout (256.601305ms)
+✔ pricing rejects invalid inputs and scoped/locked access (179.699817ms)
+✔ restore binds the saved position to the actual playback revision and rejects malformed state (24.848703ms)
+✔ saves serialize, coalesce while pending, and accept backwards seeking without completion writes (1.874849ms)
+✔ ambiguous failure retries the identical version/body before flushing a newer position (1.791755ms)
+✔ conflicts and revoked access stop writes instead of refreshing over a competing session (1.135981ms)
+✔ nonfinite positions are ignored and a clamped server position is retained (0.656636ms)
+✔ closing a writer settles only its in-flight write and drops queued positions (0.519875ms)
+✔ closing an idle writer sends at most one final position and cannot be restarted (0.826106ms)
+✔ a save response for a different account cannot replace the loaded scope (2.039621ms)
+✔ account destinations stay usable on access failure and retry resolves real workspace permissions (91.501475ms)
+✔ permissions never leak across users, including a late previous-user request (34.504226ms)
+✔ a stalled request offers retry and its late result cannot replace the retry (51.20612ms)
+✔ malformed and external workspace destinations fail closed with retry (38.179583ms)
+✔ loading and signed-out states make no access calls and preserve validated auth return destinations (23.04567ms)
+✔ email verification uses provider settings and sign-out errors leave a usable retry (27.379876ms)
+✔ TV pairing is offered only after server-confirmed owner access and removed on account switch (31.12156ms)
+✔ newsletter controls mount only for verified email and bind account, email and current session (19.656756ms)
+✔ provider return links stay on tngo.tv except on the isolated test Worker (233.328389ms)
+✔ review-bound native advertising link retains one contract and 18% gross allocation on replay (1102.503782ms)
+✔ refund partition conserves allocation, disputes hold, and historical withdrawal never republishes (661.024852ms)
+✔ missing review, changed review content and browser money/scope injection fail before linkage (991.165015ms)
+✔ link commit rechecks owner authority/source (512.805367ms)
+✔ link commit rechecks sponsor authority/source (503.262009ms)
+✔ link commit rechecks review authority/source (461.105366ms)
+✔ missing link audit/outbox rolls back all state, skipped index 1 (454.181991ms)
+✔ missing link audit/outbox rolls back all state, skipped index 2 (466.075607ms)
+✔ lost committed link acknowledgement recovers exactly once (541.611352ms)
+✔ account view exact subject isolation and HTTP owner/origin/body boundaries (550.092177ms)
+✔ native scope rejects sale.order:101.company_id (465.386874ms)
+✔ native scope rejects sale.order:101.website_id (552.915731ms)
+✔ native scope rejects sale.order:101.partner_id (430.852423ms)
+✔ native scope rejects sale.order:101.client_order_ref (485.181072ms)
+✔ native scope rejects sale.order.line:201.product_id (456.921375ms)
+✔ native scope rejects account.move:501.amount_total (397.644007ms)
+✔ native scope rejects account.move.line:601.sale_line_ids (489.49804ms)
+✔ native scope rejects payment.provider:801.active (409.113487ms)
+✔ native scope rejects res.currency:2.decimal_places (462.726344ms)
+✔ native scope rejects payment.transaction:701.sale_order_ids (511.873519ms)
+✔ native scope rejects payment.transaction:701.provider_reference (392.23136ms)
+✔ unproved Stripe dispute/payment/refund evidence cannot be treated as paid (498.375508ms)
+✔ native changes during sequential reads and oversized refund searches fail closed (464.636238ms)
+✔ paid/refund evidence never regresses and immutable contracts cannot be reassigned (543.600646ms)
+✔ concurrent identical links and observation retries retain one receipt each (554.124788ms)
+✔ missing observation receipt rolls back financial state at 1 (440.024548ms)
+✔ missing observation receipt rolls back financial state at 2 (367.397358ms)
+✔ reconciliation current-owner revocation commits neither observation nor events (459.68148ms)
+✔ native ZAR transaction accounting is explicit and changes no company fiscal configuration (520.965889ms)
+✔ pending native payment produces pending accounting and no collected revenue (432.419453ms)
+✔ server-only native mappings are rechecked across reads and cannot silently switch sponsor (422.93908ms)
+✔ native refunds require a canonical strictly negative amount: 1.00 (441.198815ms)
+✔ native refunds require a canonical strictly negative amount: 0 (430.702556ms)
+✔ native refunds require a canonical strictly negative amount: -0.00 (611.522821ms)
+✔ native refunds require a canonical strictly negative amount: -1.001 (655.980208ms)
+✔ native refunds require a canonical strictly negative amount: -1e2 (685.170764ms)
+✔ native refunds require a canonical strictly negative amount: null (432.47685ms)
+✔ resolved and reopened disputes append new sequences even when native timestamps and provider snapshots repeat (472.269897ms)
+✔ refund cannot contradict parent order relation [999] (500.634342ms)
+✔ refund cannot contradict parent order relation [101,999] (516.339905ms)
+✔ refund cannot contradict parent order relation [101,101] (451.160455ms)
+✔ native child refund may inherit the verified order exclusively through source_transaction_id (460.854214ms)
+✔ dedicated commerce capability rejects catalog, CRM, browser and malformed credentials before database access (130.625703ms)
+✔ unconfigured or reused bridge capability fails closed without creating a credential (199.183543ms)
+✔ browser origins, query authority and content encoding never reach the service (34.810366ms)
+✔ declared and streamed body limits, invalid JSON and media types fail before database access (25.94797ms)
+✔ authorized fixed route dispatches to the primary-session service and returns private receipt (21.660569ms)
+✔ contract errors preserve recoverable status and unexpected diagnostics never escape (39.560114ms)
+✔ actual owner HTTP queues then VPS native reads/Worker proof commit exact accounting receipt (1146.357676ms)
+✔ duplicate concurrent owner requests share pending job; completed unchanged reconciliation can run again (842.084344ms)
+✔ refund/dispute/cleared/reopened states retain exact proof and 18 percent conservation (1040.713482ms)
+✔ pending order requires no provider calls and no fake collected revenue (702.518305ms)
+✔ lost observe acknowledgement retries durable envelope without native reread or a second ledger event (628.584111ms)
+✔ current owner revocation after queue blocks native read/commit (595.762284ms)
+✔ current review revocation after queue blocks native read/commit (548.099847ms)
+✔ current sponsor revocation after queue blocks native read/commit (496.837017ms)
+✔ owner revocation during provider proof returns no proof and commits no accounting (529.599102ms)
+✔ review changes during native reads cannot complete first link (617.33277ms)
+✔ historical accounting reconciliation continues after creative withdrawal without publishing (585.733241ms)
+✔ immutable protected sponsor mapping cannot be replaced after proof or across pending journal retry (551.816319ms)
+✔ forged RPC and account/native/provider fields are rejected before evidence reads (716.764467ms)
+✔ minimal proof excludes client secret and rejects foreign Stripe customer (528.105267ms)
+✔ observe independently refreshes provider proof and rejects stale dispute claim (637.498381ms)
+✔ individual native refund requires exact Stripe amount (558.779083ms)
+✔ individual native refund requires exact Stripe payment_intent (454.620044ms)
+✔ individual native refund requires exact Stripe charge (485.493129ms)
+✔ individual native refund requires exact Stripe status (529.532541ms)
+✔ individual native refund requires exact Stripe currency (483.652181ms)
+✔ duplicate native refund provider identity rejects before saved accounting (473.217611ms)
+✔ partial request receipt rolls back, skipped batch index 0 (449.784932ms)
+✔ partial request receipt rolls back, skipped batch index 1 (432.57815ms)
+✔ unconfigured public composition stays unavailable and never claims queued success (480.115779ms)
+✔ new reconciliation cannot mistake the previous accepted snapshot for a fresh provider observation (521.561305ms)
+✔ old completed job acknowledgement never rolls a newer dispute state back (562.445958ms)
+✔ queue SQL guards reject owner changes before commit (475.459489ms)
+✔ queue SQL guards reject source changes before commit (487.703355ms)
+✔ lost request acknowledgement recovers exactly one paired pending request (599.539929ms)
+✔ partial first-use mapping receipt rolls back and never authorizes provider proof 0 (807.564247ms)
+✔ partial first-use mapping receipt rolls back and never authorizes provider proof 1 (790.084683ms)
+✔ missing original request receipt rejects before native reads (627.875646ms)
+✔ invalid and oversized closed client responses fail without response-body passthrough (487.129126ms)
+✔ corrupt journal fails closed instead of discarding unconfirmed work (371.80374ms)
+✔ duplicate refund IDs and expired uncommitted observation cannot become accounting evidence (430.290185ms)
+✔ native payment reference must match independent Stripe intent description (390.366736ms)
+✔ actual public route exposes queued operations only with a distinct configured commerce capability (427.201912ms)
+✔ actual sponsor route excludes owner request history and same-email foreign accounts (477.209383ms)
+✔ closed native transport rejects native write before credential access (2.449473ms)
+✔ closed native transport rejects unknown model before credential access (0.27175ms)
+✔ closed native transport rejects unbounded search before credential access (0.249046ms)
+✔ closed native transport rejects wrong company before credential access (0.318599ms)
+✔ closed native transport rejects wrong site before credential access (0.3535ms)
+✔ closed native transport rejects wildcard order before credential access (0.243207ms)
+✔ closed native transport rejects unrestricted search before credential access (0.191882ms)
+✔ closed native transport rejects secret field before credential access (0.23771ms)
+✔ closed native transport rejects untrusted context before credential access (0.262236ms)
+✔ closed native transport rejects arbitrary domain before credential access (0.313231ms)
+✔ bounded read retries only twice and redacts provider errors (26.131565ms)
+✔ redirect and oversized native response fail closed (2.39984ms)
+✔ duplicate/missing/extra fields are rejected in native read result (4.663019ms)
+✔ decimal conversion rejects silent rounding and exponent money (24.273201ms)
+﹣ real protected mapping file reads exact subjects without creating credentials or changing permissions (0.663476ms) # Set TNGO_BRIDGE_TOKEN_TEST_ROOT to an existing safe non-live fixture root.
+﹣ mapping loader rejects public files, symlinks, duplicate identities and malformed tenancy (0.12248ms) # Set TNGO_BRIDGE_TOKEN_TEST_ROOT to an existing safe non-live fixture root.
+﹣ actual writable development ancestry is refused without relaxing private-file controls (5.059552ms) # This checkout is not group/other writable.
+✔ private/auth/course/media/query/foreign traffic and all writes bypass worker (36.204488ms)
+✔ offline public navigation falls back without caching response (2.20966ms)
+✔ HTTP denial and server errors stay real errors (5.356319ms)
+✔ RSC fetch is not navigation and is never cached (0.873325ms)
+✔ activation removes only old TNGO install caches without forcing live clients (1.84239ms)
+✔ evicted static cache falls back to network; missing offline cache returns network error (2.194318ms)
+✔ isolated session read preserves closed validation and records the actual destination without forwarding a bearer (55.007968ms)
+✔ public availability uses exact copy endpoint and native JSON-RPC envelope (3.534199ms)
+✔ raw call_kw action result survives without UI action cleaning (3.167439ms)
+▶ production origin, unverified/expired binding and unexpected credential options cannot configure
+  ✔ production (0.592181ms)
+  ✔ lookalike (0.127227ms)
+  ✔ missing scope (0.217019ms)
+  ✔ missing neutralization (0.253253ms)
+  ✔ missing database (0.198672ms)
+  ✔ expired (0.29925ms)
+  ✔ normalized invalid calendar date (0.243027ms)
+  ✔ new key loader (0.150421ms)
+  ✔ missing session executor (0.240544ms)
+  ✔ missing authority (0.166195ms)
+  ✔ missing actual destination recorder (0.184211ms)
+✔ production origin, unverified/expired binding and unexpected credential options cannot configure (4.294437ms)
+✔ generic writes, foreign scope, arbitrary action and broad searches reject before session access (1.423163ms)
+✔ per-call fixture authority denial and post-call revocation withhold results (2.05274ms)
+▶ wrong origin/database, redirects, errors, malformed and oversized responses fail closed
+  ✔ production destination (0.698007ms)
+  ✔ wrong database (0.642075ms)
+  ✔ redirect (0.570339ms)
+  ✔ unauthorized (0.48225ms)
+  ✔ HTML (0.501338ms)
+  ✔ oversize (0.831293ms)
+  ✔ bad JSON (0.488719ms)
+  ✔ wrong RPC ID (0.450072ms)
+  ✔ RPC error (0.562538ms)
+  ✔ extra envelope (0.405697ms)
+✔ wrong origin/database, redirects, errors, malformed and oversized responses fail closed (6.667969ms)
+✔ expiry before dispatch, after native response and during evidence persistence blocks return (10.975395ms)
+✔ stalled session, authority and evidence callbacks are bounded by adapter timeout (303.156611ms)
+✔ lost reply or missing evidence is surfaced without automatic native retry (3.373352ms)
+✔ constructor snapshots target and dependencies; callback argument mutation cannot rewrite dispatch (2.682706ms)
+✔ fixed JSON2 reads bind HTTPS TNGo host, company context and nonredirecting private request (34.387595ms)
+✔ exact reservation and cancellation are the only permitted native mutations (9.022262ms)
+▶ unconfigured action, wrong action/model/id, live mode and extra context reject before credentials
+  ✔ 0 (6.006927ms)
+  ✔ 1 (1.146647ms)
+  ✔ 2 (0.930429ms)
+  ✔ 3 (0.592171ms)
+  ✔ 4 (1.050606ms)
+  ✔ 5 (1.065368ms)
+  ✔ 6 (1.370156ms)
+  ✔ 7 (0.365478ms)
+  ✔ 8 (0.246563ms)
+  ✔ 9 (0.925922ms)
+✔ unconfigured action, wrong action/model/id, live mode and extra context reject before credentials (15.840051ms)
+✔ only fixed native fields and exact operation identity search are accepted (1.904161ms)
+▶ malformed, private-extra, foreign-id, duplicate or oversized responses never escape
+  ✔ 0 (0.531031ms)
+  ✔ 1 (1.892945ms)
+  ✔ 2 (0.613132ms)
+  ✔ 3 (0.262606ms)
+  ✔ 4 (0.239913ms)
+  ✔ 5 (0.280753ms)
+  ✔ 6 (0.332009ms)
+✔ malformed, private-extra, foreign-id, duplicate or oversized responses never escape (6.432272ms)
+✔ HTTP errors, network loss and credential errors do not retry or expose private text (8.00117ms)
+✔ response URL change, invalid action receipt and descriptor retargeting reject (1.751076ms)
+✔ captured request cannot change while protected credential retrieval awaits (1.152966ms)
+✔ closed native reads verify exact reviewed mapping, policy and both pinned actions (70.627479ms)
+▶ actual unsupported native policies disable reservation without inventing prices or form answers
+  ✔ has_payment_step (11.569985ms)
+  ✔ question_ids (9.346809ms)
+  ✔ max_bookings (21.653083ms)
+  ✔ staff_user_ids (8.874655ms)
+  ✔ website_published (7.867803ms)
+  ✔ active (8.085914ms)
+✔ actual unsupported native policies disable reservation without inventing prices or form answers (69.403519ms)
+▶ wrong native company/customer/assignment and corrupted descriptor never verify
+  ✔ website:1 company_id (1.674513ms)
+  ✔ res.partner:41 company_id (1.097734ms)
+  ✔ res.partner:41 active (1.217041ms)
+  ✔ res.users:21 company_id (0.72074ms)
+  ✔ appointment.type:31 staff_user_ids (0.908847ms)
+  ✔ ir.actions.server:802 code (3.638622ms)
+  ✔ ir.actions.server:801 website_published (4.410298ms)
+  ✔ ir.actions.server:802 group_ids (2.485617ms)
+✔ wrong native company/customer/assignment and corrupted descriptor never verify (17.828867ms)
+▶ native policy or action changes between reads reject the complete evidence
+  ✔ appointment.type:31 (9.059467ms)
+  ✔ ir.actions.server:802 (11.846036ms)
+✔ native policy or action changes between reads reject the complete evidence (21.544903ms)
+✔ resource policy uses exact native capacity/shareability and rejects duplicate assignments (14.332303ms)
+✔ Online booking cancellation XML preserves scoped receipt and rollback contracts (222.808386ms)
+✔ frozen actual XML source and exact private cancellation request are required (24.392798ms)
+✔ lost native acknowledgement reconciles only the exact stored receipt without another write (4.705432ms)
+✔ success-shaped response without persisted receipt remains unconfirmed (3.041344ms)
+▶ native source/mapping/account and test marker changes reject before mutation
+  ✔ nativeEventId (1.606183ms)
+  ✔ nativeTypeId (1.152365ms)
+  ✔ nativePartnerId (1.45507ms)
+  ✔ customerAccountUserId (0.953953ms)
+  ✔ instructorChannelId (1.044817ms)
+  ✔ assignmentId (1.043285ms)
+  ✔ mappingRevision (2.533677ms)
+  ✔ companyId (3.733371ms)
+  ✔ websiteId (1.10807ms)
+  ✔ startsAt (0.745808ms)
+  ✔ status (0.880095ms)
+  ✔ sourceSha256 (0.926794ms)
+✔ native source/mapping/account and test marker changes reject before mutation (20.040119ms)
+▶ action source/model/public binding/groups are pinned before mutation
+  ✔ code (1.468691ms)
+  ✔ model_id (1.016586ms)
+  ✔ state (0.60535ms)
+  ✔ website_published (0.74762ms)
+  ✔ binding_model_id (0.609287ms)
+  ✔ group_ids (0.889258ms)
+✔ action source/model/public binding/groups are pinned before mutation (6.413735ms)
+✔ evidence changes during private reads reject and never execute (1.46877ms)
+▶ reconciliation rejects corrupted request, result, test marker or reactivated source
+  ✔ 0 (6.55334ms)
+  ✔ 1 (11.98477ms)
+  ✔ 2 (2.614936ms)
+  ✔ 3 (4.764989ms)
+  ✔ 4 (1.898353ms)
+  ✔ 5 (2.965623ms)
+✔ reconciliation rejects corrupted request, result, test marker or reactivated source (31.863521ms)
+✔ private source changes during receipt lookup never verify stale cancellation (1.919254ms)
+✔ bad digest, reserve request and caller mutation cannot retarget captured cancellation (2.801361ms)
+✔ native JSONB key ordering preserves exact receipt reconciliation (3.791317ms)
+✔ actual journal, native reader, both guarded adapters and JSON2 compose reserve then cancel (887.021768ms)
+✔ lost JSON2 reply reconciles each exact native receipt without duplicate mutation (737.150955ms)
+▶ configured kinds are immutable and unsupported action never retrieves credentials
+  ✔ [] (667.778978ms)
+  ✔ ["cancel"] (523.17415ms)
+  ✔ ["reserve"] (631.344561ms)
+✔ configured kinds are immutable and unsupported action never retrieves credentials (1824.510444ms)
+✔ mapping revision changed after native effect prevents local confirmation and restores via exact receipt (607.708087ms)
+▶ native receipt absence and retargeted native event never become a local success
+  ✔ missing (463.077406ms)
+  ✔ retarget (497.816955ms)
+✔ native receipt absence and retargeted native event never become a local success (964.813166ms)
+✔ different authenticated account cannot use the composed operation or its native receipt (518.17861ms)
+✔ descriptor mutation after construction cannot retarget configured native actions (439.838151ms)
+✔ account revocation during protected key retrieval does not disclose or confirm a native result (531.694882ms)
+✔ closed transport failure before native dispatch recovers the same exact key with one native effect (533.25666ms)
+✔ fixed recovery refuses changed native descriptor and keeps a pre-dispatch operation unresolved (497.563179ms)
+✔ actual reservation XML enforces native capacity, replay and simulated rollback (309.310443ms)
+✔ frozen action and exact request are verified before native reservation and reconciliation (44.36353ms)
+✔ lost response uses exact native receipt with no second creation (11.031748ms)
+✔ success-shaped native result without persisted event receipt stays unconfirmed (11.762097ms)
+▶ duplicate request key records and receipt retargeting never verify
+  ✔ f=>f.rows.push({...structuredClone(f.rows[0]),id:999}) (4.035336ms)
+  ✔ f=>f.rows[0].id=999 (2.9231ms)
+  ✔ f=>f.rows[0].x_tngo_booking_test=false (7.000528ms)
+  ✔ f=>f.rows[0].x_tngo_booking_reservation.request.mapping.customerPartnerId=999 (2.889611ms)
+  ✔ f=>f.rows[0].x_tngo_booking_reservation.result.nativeEventId=999 (4.306325ms)
+  ✔ f=>f.rows[0].x_tngo_booking_reservation.result.extra=true (2.420331ms)
+  ✔ f=>f.rows[0].x_tngo_booking_request_key="other" (4.365677ms)
+✔ duplicate request key records and receipt retargeting never verify (30.878378ms)
+▶ current native account, assignment, time, status and company are checked independently
+  ✔ nativePartnerId (3.940917ms)
+  ✔ nativeTypeId (2.778838ms)
+  ✔ nativeEventId (2.64367ms)
+  ✔ companyId (2.407691ms)
+  ✔ websiteId (4.553779ms)
+  ✔ customerAccountUserId (9.511096ms)
+  ✔ instructorChannelId (2.938363ms)
+  ✔ assignmentId (3.803105ms)
+  ✔ mappingRevision (3.528119ms)
+  ✔ startsAt (9.130081ms)
+  ✔ status (5.224259ms)
+✔ current native account, assignment, time, status and company are checked independently (52.579395ms)
+✔ current mapping changes before execution or during source proof prevent confirmation (1.642947ms)
+▶ changed action identity/source/public binding never executes
+  ✔ code (2.206826ms)
+  ✔ state (0.500105ms)
+  ✔ website_published (1.437214ms)
+  ✔ group_ids (0.44826ms)
+  ✔ binding_model_id (0.405556ms)
+✔ changed action identity/source/public binding never executes (5.570204ms)
+✔ JSONB key order and later native confirmation preserve immutable original receipt (2.308516ms)
+✔ native source changes during receipt verification leave outcome unconfirmed (2.824635ms)
+✔ fresh reservation filters archived availability but keeps inactive receipt lookups and strict transport guards (105.427131ms)
+✔ protected pull/confirm commits exact native observation without a browser session and replays lost confirmation (1057.091519ms)
+✔ pull serializes concurrent attempts and preserves claim identity across recovery (673.004915ms)
+▶ claim hash, native identity, stale proof, unsupported policy and revocation reject without false confirmation
+  ✔ hash (632.498748ms)
+  ✔ claim (582.616031ms)
+  ✔ partner (606.986275ms)
+  ✔ scope (496.388533ms)
+  ✔ expiredObservation (552.002305ms)
+  ✔ expiredProof (497.600008ms)
+  ✔ revoked (505.902802ms)
+  ✔ unsupported (427.818969ms)
+✔ claim hash, native identity, stale proof, unsupported policy and revocation reject without false confirmation (4306.90506ms)
+✔ ignored operation claim receipt rolls back before any native execution can be requested (466.655969ms)
+✔ native pending instructor approval stays request rather than booked (435.12731ms)
+✔ actual booking bridge route rejects browser and unrelated capabilities before database access (543.24314ms)
+▶ mapping revocation at the atomic claim or confirmation boundary blocks the transition
+  ✔ executing (562.303969ms)
+  ✔ confirmed (476.673014ms)
+✔ mapping revocation at the atomic claim or confirmation boundary blocks the transition (1042.334222ms)
+✔ actual VPS client, protected route, JSON2 adapters and journal complete reserve then cancel (634.513324ms)
+✔ lost native reply recovers the immutable claim through native lookup without another native effect (706.397328ms)
+▶ lost confirmation before or after commit persists journal and never repeats native action
+  ✔ loseConfirm (702.050403ms)
+  ✔ confirmedThenLost (692.44889ms)
+✔ lost confirmation before or after commit persists journal and never repeats native action (1396.893345ms)
+✔ unsupported native payment policy never dispatches an action through the protected bridge (535.095786ms)
+✔ native-side mapping revocation prevents local success and keeps the native result ambiguous (537.560862ms)
+▶ bounded client rejects altered claims, oversized responses, redirects and invalid origins
+  ✔ hash (1.881267ms)
+  ✔ size (0.632811ms)
+  ✔ redirect (0.290076ms)
+  ✔ type (0.414821ms)
+✔ bounded client rejects altered claims, oversized responses, redirects and invalid origins (575.676049ms)
+✔ booking CLI accepts only explicit fixed action identity and normalized existing-route configuration (1.574256ms)
+✔ booking CLI rejects arbitrary credentials, hosts, identity substitution and incomplete descriptors before credential reads (0.714301ms)
+✔ dedicated commerce capability rejects catalog, CRM, browser and malformed credentials before database access (191.592035ms)
+✔ unconfigured or reused bridge capability fails closed without creating a credential (133.701632ms)
+✔ browser origins, query authority and content encoding never reach the service (23.869713ms)
+✔ declared and streamed body limits, invalid JSON and media types fail before database access (25.058152ms)
+✔ authorized fixed route dispatches to the primary-session service and returns private receipt (17.337413ms)
+✔ contract errors preserve recoverable status and unexpected diagnostics never escape (24.806942ms)
+✔ actual HTTP route/VPS reader/client/Worker proof/service chain commits paid booking with no native secret crossing (1160.045277ms)
+✔ refund and dispute lifecycle reuses the exact bridge proof and native source (841.883841ms)
+✔ native pending state does not request Stripe proof or fabricate revenue (672.435018ms)
+✔ lost acknowledgement retains exact envelope and retries without another native read (640.086573ms)
+✔ historical replay acknowledges its old receipt without reverting newer disputed state (503.160923ms)
+✔ financial sequence protects an old uncommitted paid proof from rolling back newer dispute (517.84465ms)
+✔ failed first journal write prevents a financial commit; rerun recovers (519.587312ms)
+✔ mapping identity is immutable across first proof retries before any payment is committed (638.612431ms)
+✔ Worker proof returns a minimal selected DTO and no provider secret or unrequested fields (670.12406ms)
+✔ Worker rechecks independent Stripe proof before accepting an observation (521.681408ms)
+✔ Worker rejects omitted, foreign and duplicated refund proof identifiers (502.309852ms)
+✔ current booking source change during Worker provider reads rejects the proof (524.284545ms)
+✔ no current booking receipt means no source/proof access (430.076059ms)
+✔ extra RPC fields, invalid tenant or account substitution cannot reach provider (440.833204ms)
+✔ uncommitted stale provider observation expires rather than getting a fresh timestamp (434.706121ms)
+✔ pending journal will not use a substituted current protected mapping (414.708264ms)
+✔ concurrent passes serialize through durable journal and converge (499.088046ms)
+✔ proof refuses a mapping that differs from an existing financial contract before provider reads (418.675529ms)
+✔ partial mapping audit/outbox failure rolls back and never reaches provider (409.780509ms)
+✔ bridge transport rejects redirects and oversized responses without exposing provider bodies (379.207757ms)
+✔ commerce client bounds a stalled response body and cancels it on timeout (482.835409ms)
+✔ malformed pending journal is retained and cannot silently start a replacement observation (483.915158ms)
+✔ fresh same-state reconciliation rechecks provider proof instead of acknowledging the prior sequence (531.000381ms)
+✔ only the exact committed observation can recover a historical acknowledgement without new provider reads (453.935648ms)
+﹣ real protected mapping file reads exact subjects without creating credentials or changing permissions (0.831864ms) # Set TNGO_BRIDGE_TOKEN_TEST_ROOT to an existing safe non-live fixture root.
+﹣ mapping loader rejects public files, symlinks, duplicate identities and malformed tenancy (0.120928ms) # Set TNGO_BRIDGE_TOKEN_TEST_ROOT to an existing safe non-live fixture root.
+﹣ existing private token reader gives commerce its own fixed token filename (0.096062ms) # Set TNGO_BRIDGE_TOKEN_TEST_ROOT to an existing safe non-live fixture root.
+﹣ actual writable development ancestry is refused without relaxing private-file controls (3.948989ms) # This checkout is not group/other writable.
+✔ actual installed native chain records payment and integer18% gross allocation through closed transport (1031.29971ms)
+✔ exact retry and lost acknowledgement persist one paired observation (561.14835ms)
+✔ atomic batches rollback partial evidence and permit recovery (471.677381ms)
+✔ concurrent identical reconciliations converge to a single payment observation (517.761446ms)
+✔ current-booking CAS rejects changed state during commit without financial events (504.406366ms)
+✔ refund partitions conserve the same gross allocation as a single full refund (427.780498ms)
+✔ dispute clear and reopen append observations even when old snapshot recurs (512.801339ms)
+✔ booking cancellation retains paid revenue and unpriced immutable data without inferring refund (456.902085ms)
+✔ native state without independent payment proof remains pending (454.814255ms)
+✔ verified native ZAR remains ZAR in financial projection and stored allocation (407.770197ms)
+✔ existing native commerce composition runs the concrete closed payment reader and ledger (377.093241ms)
+✔ customer isolation and current instructor revocation protect financial projections (419.948527ms)
+✔ rejects mapping account without persisting financial evidence (392.278388ms)
+✔ rejects mapping instructor without persisting financial evidence (448.863843ms)
+✔ rejects mapping site without persisting financial evidence (409.399459ms)
+✔ rejects native calendar booking event without persisting financial evidence (476.010711ms)
+✔ rejects native calendar booking customer without persisting financial evidence (485.791833ms)
+✔ rejects native event mixed sale lines without persisting financial evidence (429.038548ms)
+✔ rejects order line mixed native bookings without persisting financial evidence (380.156568ms)
+✔ rejects appointment product without persisting financial evidence (329.103734ms)
+✔ rejects order tenant without persisting financial evidence (321.140699ms)
+✔ rejects order site without persisting financial evidence (384.003751ms)
+✔ rejects invoice booking link without persisting financial evidence (383.439777ms)
+✔ rejects invoice account without persisting financial evidence (387.962591ms)
+✔ rejects invoice line sale relation without persisting financial evidence (482.283624ms)
+✔ rejects payment order relation without persisting financial evidence (476.746738ms)
+✔ rejects Stripe live mode without persisting financial evidence (440.072655ms)
+✔ rejects Stripe customer without persisting financial evidence (361.764798ms)
+✔ rejects Stripe native reference without persisting financial evidence (348.914069ms)
+✔ rejects incomplete native search without persisting financial evidence (291.196045ms)
+✔ rejects unverified provider without persisting financial evidence (353.363439ms)
+✔ rejects unposted invoice without persisting financial evidence (390.268823ms)
+✔ rejects noncanonical money without persisting financial evidence (420.351684ms)
+✔ native cancellation does not prove refund while exact full refund permits a canceled order (376.973615ms)
+✔ rejects explicit contradictory native refund order [999] (334.490407ms)
+✔ rejects explicit contradictory native refund order [101,999] (355.188784ms)
+✔ accepts exact child refund and rejects positive native refund amounts (326.356125ms)
+✔ native and Stripe refunds must reconcile exactly without monetary regression (390.077942ms)
+✔ native data retargeted during Stripe proof fails closed (486.536544ms)
+✔ mapping revision changed during evidence retrieval fails closed (488.714052ms)
+✔ missing paired financial receipt hides records until evidence is restored (397.015507ms)
+✔ individual Stripe refund charge must match the native child and exact original charge (343.733363ms)
+✔ individual Stripe refund payment_intent must match the native child and exact original charge (322.907012ms)
+✔ individual Stripe refund status must match the native child and exact original charge (350.683152ms)
+✔ individual Stripe refund amount must match the native child and exact original charge (340.899694ms)
+✔ individual Stripe refund currency must match the native child and exact original charge (429.224227ms)
+✔ financial identity and observations remain immutable at the database boundary (354.617718ms)
+✔ native payment transport rejects arbitrary writes, fields and cross-company scopes before credentials (303.859948ms)
+✔ closed transport rejects a response with unrequested native fields (318.999765ms)
+✔ future appointment schedule can carry payment proof without treating future schedule as a future observation (343.373588ms)
+✔ private evidence cannot activate production readiness and rejects publication or expanded booking policies (2.258642ms)
+✔ production JSON2 never accepts the private native availability method (1.127068ms)
+✔ private fixed-copy transport verifies UUID before reads and refuses changed identity and expanded type (7.803509ms)
+✔ copy availability verifies the exact read-only action before and after returning lossless UTC instants (29.029073ms)
+✔ precise private snapshot survives the shared reader and cancellation request without invented zero fractions (36.173687ms)
+✔ precise snapshot rejects helper drift, wrong identity/event, missing precision and absent descriptor (8.900638ms)
+✔ a native revision change within one second is still rejected during a shared booking observation (6.23385ms)
+✔ fresh copy has a separate UUID/hash/fixture profile and cannot accept old private evidence (0.4895ms)
+✔ fresh isolated caller rejects old origin or UUID before credential/network access (0.478995ms)
+✔ fresh availability excludes archived cancelled events while historical profile remains unchanged (2.804185ms)
+✔ brand invitations remain owner-issued, channel-scoped and one-time (7.910657ms)
+✔ server-owned default and Premium capacity are versioned, audited and do not activate billing/publication (382.913387ms)
+✔ cross-company channels, nonowners, untrusted input and stale writes cannot choose Premium (201.069901ms)
+✔ revoking owner access during the write cannot create capability or audit evidence (202.936003ms)
+✔ migration guards immutable tenant identity, version increments and owner-backed updates (225.884229ms)
+✔ audit failure rolls back the capacity change atomically (154.521033ms)
+✔ owner API rejects nonowner and cross-origin changes before resolving the channel (165.329803ms)
+✔ capacity listing is owner-only, company-scoped and paginates without trusting client plans (170.3281ms)
+✔ Archon export variants share a card while every original remains selectable (2.137224ms)
+✔ unknown films, differently numbered episodes and other brands are not merged by title (0.346219ms)
+✔ repeated IDs render once; an available version leads without changing version order (0.249397ms)
+✔ explicit short-form classification never disappears behind a standard export family (0.237499ms)
+✔ a live Flare can be Hit once, and Miss replaces Hit (89.867111ms)
+✔ a browser-invented Flare key does not count, and one visitor is limited (90.93029ms)
+✔ actual owner capacity route persists Premium without publishing or allowing editor escalation (669.345709ms)
+✔ actual Brand guard binds account identity, channel, role and request origin before selection writes (432.178502ms)
+✔ actual selection CAS and public projection preserve private media and fail after workspace suspension (374.46143ms)
+✔ small spaces use the G mark and wide headers keep the wordmark (8.141667ms)
+✔ profile conflict retains local edits and requires explicit refresh before another save (141.210153ms)
+✔ viewer has no owner controls; shared required artwork and saved review gate publishing (140.6644ms)
+✔ duplicate contact routes are rejected locally without a request (44.52071ms)
+✔ non-JSON server failure keeps draft and offers a usable error (47.653138ms)
+✔ new brand publishes approved exact assets, keeps later profile drafts private, and withdraws (449.746836ms)
+✔ stale publication is rejected and asset changes revoke exact public projection (287.461161ms)
+✔ publication race rolls back new disclosure, channel activation and audit (212.424621ms)
+✔ safe input and draft CAS reject invalid URLs, duplicate routes and stale writers (266.072073ms)
+✔ founding brand never falls back to old static presentation after withdrawal (205.644622ms)
+✔ asset readiness race cannot commit profile approval or its new disclosure (270.021257ms)
+✔ thirty approved profiles use a bounded directory query count (261.599974ms)
+✔ explicit owner disclosure edits append versions and suspended workspaces fail closed (237.985776ms)
+✔ profile HTTP routes require scoped editor or same-origin owner authorization before writes (231.779778ms)
+✔ anonymous artwork delivers only approved snapshot bytes and never exposes private storage keys (259.813245ms)
+✔ artwork approval identity cannot be redirected to different bytes (162.495484ms)
+✔ profile updates and customer stories stay bounded and destinations reject executable URLs (213.59305ms)
+✔ customer stories and updates persist privately until profile review (223.582564ms)
+✔ real replacement upload and approval preserve live artwork until explicit profile publication (376.494611ms)
+✔ hiding a replacement revokes live revisions; reapproval cannot revive an old snapshot (319.136937ms)
+✔ historical live bytes remain immutable and readiness failures still remove the profile (316.607635ms)
+✔ revision migration backfills only existing exact approvals and retains live profile (172.297593ms)
+✔ failed owner review rolls back slot revocation with its audit (304.936172ms)
+✔ Creator profile drafts require a separately verified identity and exact approved artwork before public projection (203.912904ms)
+✔ Creator publication rechecks identity verification and owner membership at transaction entry (531.249443ms)
+✔ Creator contact defaults do not relax Brand validation or enable Brand customer-video fields (247.507989ms)
+✔ suspending a Creator workspace during draft save prevents the draft and its audit (242.356957ms)
+✔ private categorisation and CAS audit leave all release fields untouched (375.733832ms)
+✔ invalid categories, versions and foreign/image identities are rejected (259.555191ms)
+✔ audit failure rolls back category write (220.581259ms)
+✔ PATCH requires scoped editor and same origin before parsing or saving (9.175777ms)
+✔ fourth selected video returns oldest selection to public library, separate instructional capacity (312.521905ms)
+✔ private and unready media cannot be selected; revoked release may be deselected (234.085203ms)
+✔ stale selection and concurrent shelf changes roll back without evictions or audits (217.695583ms)
+✔ eviction audit failure rolls back new selection and restores displaced film (202.196034ms)
+✔ fresh GET is viewer scoped, returns default own private details and exact readiness (210.164636ms)
+✔ short-form classification requires trusted current-provider metadata and never publishes private media (188.18225ms)
+✔ fourth short-form selection displaces only its oldest short-form, leaving long-form shelves intact (187.743054ms)
+✔ short-form without approved editorial cannot evict a visible selection; private classification remains available (186.188852ms)
+✔ latest blank authorship disclosure blocks short-form selection without changing standard readiness (222.749123ms)
+✔ server-owned Premium allows twelve featured and twelve Product slots without releasing media (207.047902ms)
+✔ client-supplied Premium flags cannot expand Standard selection capacity (212.596955ms)
+✔ tier change during selection rolls back the write and eviction audit (203.347267ms)
+✔ downgrade retains both shelves and explicit edits trim only the selected shelf (233.334189ms)
+✔ each shelf independently holds up to three; overflow remains in the public library (11.409664ms)
+✔ no instructional choices produce no instructional shelf; category alone does not feature a video (0.280252ms)
+✔ unready selection stays out of featured positions (0.226673ms)
+✔ selected export versions appear once and play the chosen version (0.409793ms)
+✔ ties are deterministic and input groups remain unchanged (0.439927ms)
+✔ reviewed launch cards only resolve public ready films, customer stories are unique and independent (0.611049ms)
+✔ clearing studio selections never restores the initial launch picks (0.355063ms)
+✔ Product placements are independent and Premium supports twelve of each (4.449776ms)
+✔ customer stories do not duplicate Product selections and unready films cannot take Premium places (0.569718ms)
+✔ offline backup restores exact retained objects without source spool or provider copies (1167.49729ms)
+✔ lost-ready capture restores only committed remote prefix and keeps interruption visible (705.678942ms)
+✔ backup custody rejects corrupt, missing, cross-session and contradictory evidence (976.91874ms)
+✔ actual protected route retains exact originals before supervised sink writes and source EOF (980.257407ms)
+✔ actual route revoked stops forwarding and retains local originals (749.52462ms)
+✔ actual route changed-event stops forwarding and retains local originals (643.631865ms)
+✔ actual route storage-failure stops forwarding and retains local originals (300.31284ms)
+✔ machine endpoint rejects browser credentials, origin, injected scope, and cross-session writes (389.661189ms)
+✔ immutable remote custody rejects changed replay bytes and lost authority during readback (333.834472ms)
+✔ concurrent ready, completed replay and lost-response retry enable provider exactly once (726.401616ms)
+✔ start revocation after durable attempt disables provider and records uncertainty (463.739619ms)
+✔ start changed-event after durable attempt disables provider and records uncertainty (452.901998ms)
+✔ start secret-destroyed after durable attempt disables provider and records uncertainty (353.540519ms)
+✔ start provider-failed after durable attempt disables provider and records uncertainty (377.932426ms)
+✔ pending crash marker cannot be replayed and current owner can stop before input (297.213862ms)
+✔ durable pending attempt blocks a restart after an unknown provider outcome (413.288315ms)
+✔ provider credential is unavailable before custody and rechecks authority after secret read (741.207971ms)
+✔ failed uncertainty journal write still compensates provider and keeps pending attempt non-replayable (339.472299ms)
+✔ recovery rechecks every original across the start version transition and never re-enables delivery (375.299163ms)
+✔ actual spool bytes reconcile into immutable current-event receipts without provider claims (649.469116ms)
+✔ claim replay and concurrent attempts retain one session with no implicit forwarding or renewed lease (316.240886ms)
+✔ live heartbeat requires exact version and advances legitimate start-to-forwarding event transition (281.776148ms)
+✔ expired leases never silently reacquire or authorize new receipts (321.691164ms)
+✔ live capture rejects stopped event before storage acceptance (223.825286ms)
+✔ live capture rejects provider input change before storage acceptance (205.506859ms)
+✔ live capture rejects revoked secret before storage acceptance (268.580728ms)
+✔ live capture rejects changed start claim before storage acceptance (226.919337ms)
+✔ live capture rejects inactive channel before storage acceptance (222.644088ms)
+✔ live capture rejects owner revoked before storage acceptance (215.743313ms)
+✔ post-read current-event and owner races leave no new receipt or counters (801.33914ms)
+✔ missing or substituted retained bytes cannot satisfy an original receipt (532.175309ms)
+✔ lost acknowledgement and concurrent receipt races never duplicate progress (274.116475ms)
+✔ trigger failure atomically rolls back receipt and session advancement (254.169829ms)
+✔ recovering a stopped event stores only verified prefix and cannot restore live authority (234.674916ms)
+✔ actual owner request guard rejects signed-out, cross-origin, nonowner and foreign organization (187.800408ms)
+✔ receipt chain mismatch, reordering and contradictory same-index replay fail (214.489198ms)
+✔ recovery retains interrupted history and arbitrary direct counter changes reject (216.163665ms)
+✔ actual private spool recovery accepts a truncated final line only as an ambiguous verified prefix (329.472339ms)
+✔ recovery never hides complete corrupt entries or trailing data after an EOF footer (511.355483ms)
+✔ exact receipt replay rehashes retained data instead of trusting prior successful verification (251.972291ms)
+✔ actual spool reader rejects symlinks and substituted session context without exporting paths (440.905149ms)
+✔ lease expiry after byte read and membership revocation at final SQL both fail atomically (465.948864ms)
+✔ changed claim version and forged digest cannot be substituted for the exact start operation (477.401111ms)
+✔ recovery can reverify a mixed event-version journal after a valid live transition (216.548907ms)
+✔ 0062 additive migration preserves existing broadcast rows, secrets, schema and foreign keys (171.130136ms)
+✔ ingest secret expiry rejects both new reservations and an otherwise live lease (402.458964ms)
+✔ claim mutation-time owner revocation and client-selected scope fields never create a session (169.925824ms)
+✔ a new start operation cannot acquire a second active capture until the old attempt is explicitly interrupted (188.747752ms)
+✔ outbound pending dispatch runs exact reserved source and custody-bound start once (709.628306ms)
+✔ authority loss while opening native ingress closes it without delivery or replay (317.6269ms)
+✔ malformed pending response cannot start native ingress {"reservation":{"sessionId":"invalid"}} (1.311069ms)
+✔ malformed pending response cannot start native ingress {"reservation":null,"extra":true} (0.409172ms)
+✔ malformed pending response cannot start native ingress null (0.164131ms)
+✔ lost ready response stops the owned transport and preserves exact original custody (370.19615ms)
+✔ explicit dispatch stop replay does not call provider again or erase source EOF (393.388351ms)
+✔ late dispatcher cleanup cannot disable a newer start claim on the same event (294.254353ms)
+✔ supervised actual Python spool verifies and commits each exact segment before any sink byte (455.880249ms)
+✔ executor rejects owner revoked before spawning/forwarding (259.319363ms)
+✔ executor rejects event stopped before spawning/forwarding (245.889538ms)
+✔ executor rejects secret destroyed before spawning/forwarding (196.558911ms)
+✔ executor rejects expired lease before spawning/forwarding (184.626044ms)
+✔ executor rejects changed principal before spawning/forwarding (270.231867ms)
+✔ native sink opening race rechecks current owner and emits no bytes (281.943549ms)
+✔ revocation between segments ends the child and retains the exact prefix without replay (306.50574ms)
+✔ missing durable original is rejected before sink creation (268.632273ms)
+✔ lost database acknowledgement never forwards or retries the original (230.082876ms)
+✔ partial sink failure preserves ambiguity and aborts without another write (306.436793ms)
+✔ external abort stops idle ingress and closes its child without sink activation (271.492815ms)
+✔ idle ingress detects current owner revocation through its heartbeat (383.971524ms)
+✔ replayed and foreign claimed contexts cannot open a recorder (184.255898ms)
+✔ simultaneous duplicate executor cannot replay a reserved stream (284.489389ms)
+✔ sink timeout aborts and leaves unacknowledged retained bytes (343.370013ms)
+✔ substituted segment after ledger commit is never sent (258.35565ms)
+✔ late transport open after timeout is aborted and writes no bytes (251.887141ms)
+✔ empty input produces verified EOF without opening downstream transport (342.678085ms)
+✔ source error tears down idle recorder and leaves recoverable prefix (239.292569ms)
+✔ actual loopback TCP sink receives the exact retained stream through supervised writes (290.103077ms)
+✔ low-bitrate live input is retained and forwarded before source EOF (761.757104ms)
+✔ exact immutable segment, current source binding, private credential pipe and successful native EOF (495.415085ms)
+✔ no sink bytes after owner revoked (330.389443ms)
+✔ no sink bytes after different account (263.431712ms)
+✔ no sink bytes after different organization (275.845038ms)
+✔ no sink bytes after event stopped (236.971294ms)
+✔ no sink bytes after provider input replaced (293.743097ms)
+✔ no sink bytes after secret rotated (308.230133ms)
+✔ no sink bytes after secret destroyed (273.936029ms)
+✔ no sink bytes after lease expired (241.355459ms)
+✔ authority changed while secret is resolved prevents native spawn (230.943332ms)
+✔ reject substituted private destination descriptor {"url":"rtmp://live.cloudflare.com/live/","streamKey":"synthetic_provider_key_123456789"} (267.162029ms)
+✔ reject substituted private destination descriptor {"url":"https://attacker.test/","streamKey":"synthetic_provider_key_123456789"} (220.031881ms)
+✔ reject substituted private destination descriptor {"url":"rtmps://live.cloudflare.com:443/live/","streamKey":"../escape"} (221.913794ms)
+✔ reject substituted private destination descriptor {"url":"rtmps://live.cloudflare.com:443/live/","streamKey":"synthetic_provider_key_123456789","providerInputId":"foreign"} (283.806945ms)
+✔ runtime verification failure does not read a credential or launch forwarding (295.439055ms)
+✔ substituted bytes fail before the native write (210.626656ms)
+✔ same accepted segment cannot be replayed to the open transport (225.35061ms)
+✔ prefix retained bytes never permit successful provider close before source EOF (280.397079ms)
+✔ premature native zero exit and native error are not successful provider delivery (249.435444ms)
+✔ bounded native stderr never exposes its credential diagnostic (254.195747ms)
+✔ closed instance cannot launch another ambiguous provider attempt (260.800637ms)
+✔ watchdog stops a stalled native sink on current owner loss (357.05882ms)
+✔ external abort stops the native transport (230.538247ms)
+✔ foreign context and replayed session reject before native work (277.506111ms)
+✔ event drift during receipt observation rejects a stale private descriptor (218.826147ms)
+✔ native zero exit without a single exact completion report fails closed (233.506603ms)
+✔ authority revoked after native completion denies close receipt (280.792105ms)
+✔ actual binding authorizes exact RTMPS identity and native password/token fallback without DB mutation (292.947261ms)
+✔ ingress rejects wrong path without consuming publisher identity (193.36594ms)
+✔ ingress rejects foreign action without consuming publisher identity (172.182283ms)
+✔ ingress rejects read via publisher without consuming publisher identity (167.186239ms)
+✔ ingress rejects wrong protocol without consuming publisher identity (151.625634ms)
+✔ ingress rejects invalid credential without consuming publisher identity (160.822052ms)
+✔ ingress rejects contradictory token without consuming publisher identity (161.851621ms)
+✔ ingress rejects invalid IP without consuming publisher identity (186.891646ms)
+✔ ingress rejects malformed ID without consuming publisher identity (255.817993ms)
+✔ ingress rejects unknown authority field without consuming publisher identity (182.701497ms)
+✔ simultaneous valid distinct publishers have exactly one winner and cannot replace it (183.406394ms)
+✔ native RTSP describe and setup IDs use one exact private credential with single-reader listener guard (160.044499ms)
+✔ identity loss during secret verification never grants native ingress (171.838823ms)
+✔ ingress rejects owner revocation for both publisher and private reader (187.074475ms)
+✔ ingress rejects stopped event for both publisher and private reader (155.599079ms)
+✔ ingress rejects expired secret for both publisher and private reader (190.61939ms)
+✔ ingress rejects expired lease for both publisher and private reader (200.278103ms)
+✔ watchdog observes revoked authority exactly once and closes all future authentication (346.394227ms)

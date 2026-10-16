@@ -1,0 +1,42 @@
+✔ Academy categories and banner publication use owned assets, explicit approval and stale-write protection (282.640517ms)
+✔ Academy banner edits deny unauthorised callers before storage or database access (16.954471ms)
+✔ Watch selected channel renders its real library loading state and official destination (31.477264ms)
+✔ Watch distinguishes catalogue outage from a confirmed unavailable channel and preserves retry selection (14.737039ms)
+✔ Watch unknown channel has recovery but no fabricated library; empty catalogue never fabricates published films (24.863265ms)
+✔ Homepage renders the supplied public edition and preserves the explicit outage fallback (26.659427ms)
+✔ Homepage empty news/events and unavailable featured media have honest rendered states (3.471086ms)
+✔ Homepage hero omits section links when their target is disabled and preserves enabled destinations (7.133413ms)
+✔ player initializes already-loaded metadata without replaying its metadata event and can seek (13.5824ms)
+✔ player recovers later metadata and duration changes while disabling an unknown timeline (15.67592ms)
+✔ player discards previous-source metadata and cleans up its media listeners (21.312662ms)
+✔ same-page header search closes the mobile menu and expanded Explore before following its search destination (11.095452ms)
+✔ mobile menu delegates signed-out and signed-in account actions to the same session component as the header (12.633354ms)
+✔ Escape from the focused mobile toggle closes the menu and restores toggle focus (6.257575ms)
+✔ Escape closes Explore first and then the mobile menu, restoring the corresponding control focus (7.292618ms)
+✔ Brand directory outage offers retry without suggesting an unsuccessful search (3.700583ms)
+✔ Approved Brand directory empty catalogue has no fabricated channels (3.626255ms)
+✔ Approved Brand directory retains four actual channel destinations (3.505657ms)
+✔ Brand channel page and metadata resolve eligible channels and preserve anchored navigation (8.130149ms)
+✔ Brand lookup outage propagates to the error boundary instead of becoming a false not-found (7.993383ms)
+✔ shared brand page excludes its desktop and mobile banners from channel gallery previews (9.706629ms)
+✔ Brand switcher marks only the current destination and retains directory recovery with no channels (20.396885ms)
+✔ Creators featured film reaches dedicated Watch even when the homepage Watch section is disabled (21.973113ms)
+✔ Creators preserves studio and anchored journeys while gating examples on catalogue eligibility (33.186219ms)
+✔ Shooting Sports keeps valid local destinations and accurately labels planned programming (8.435338ms)
+✔ Public metadata serializes the canonical destination and review restrictions: / (10.754145ms)
+✔ Public metadata serializes the canonical destination and review restrictions: /watch (9.27977ms)
+✔ Public metadata serializes the canonical destination and review restrictions: /creators (17.552892ms)
+✔ Public metadata serializes the canonical destination and review restrictions: /shooting-sports (10.64513ms)
+✔ Brand routes register their own error and not-found recovery boundaries (352.771132ms)
+✔ Brand recovery distinguishes a temporary failure from an unavailable channel with safe destinations (6.363651ms)
+✔ brand library page is scoped to an approved brand and renders the full-library mode (5.537305ms)
+✔ brand switcher retains the selected brand on its nested public library route (4.158367ms)
+✔ Home retains layout wrapper, persisted signed-brand destinations and directory action (3.662548ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1316.103912
