@@ -164,10 +164,13 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
     read("../contracts/tngo-platform.openapi.yaml"),
   ]);
 
+  // Home also has its own approved navigation. Check ordering only in the primary region.
+  const primaryNavigation = siteHeader.match(/<nav id="primary-navigation"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(primaryNavigation, "Primary navigation must exist");
   const expectedNavigation = ["Watch", "Learn", "Community", "Creators", "Brands", "Shooting Sports", "Events"];
   let previous = -1;
   for (const label of expectedNavigation) {
-    const position = siteHeader.indexOf(`>${label}<`);
+    const position = primaryNavigation.indexOf(`>${label}<`);
     assert.ok(position > previous, `${label} must appear in the required navigation order`);
     previous = position;
   }

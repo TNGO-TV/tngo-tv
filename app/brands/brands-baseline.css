@@ -148,3 +148,7 @@ body:has(.brandBaselineChannel)>.legalFooter,body:has(.brandBaselineChannel)>.si
 .brandVideoSection--stories,.brandFlaresSection{padding-right:96px}
 .brandBaselineHero :is(.brandVerified,h1,.brandBaselineDescription){letter-spacing:0}
 }
+
+/* Existing public onboarding destinations, outside the approved channel rows. */
+.brandsDirectoryEntry{margin-top:24px;font-size:14px;line-height:1.5}
+.brandsDirectoryEntry a{color:var(--muted);text-underline-offset:3px}

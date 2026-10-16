@@ -166,8 +166,13 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
   assert.equal((creators.match(/href="\/enquire\?intent=creator"/g) ?? []).length, 3);
   for (const path of ['/enquire?intent=teaching', '/enquire?intent=brand', '/academy', '/brands', '/course-studio', '/channel-studio']) assert.ok(creators.includes(`href="${path}"`));
   assert.doesNotMatch(creators, /mailto:creators@/);
-  const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => [] });
-  const brands = renderToStaticMarkup(await Brands());
-  assert.match(brands, /href="\/brand-channel-guide"/);
-  assert.match(brands, /href="\/enquire\?intent=brand"/);
+  for (const channels of [[], [{slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/brands/hardy-rifles'}]]) {
+    const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => channels });
+    const brands = renderToStaticMarkup(await Brands());
+    assert.match(brands, /href="\/brand-channel-guide"/);
+    assert.match(brands, /href="\/enquire\?intent=brand"/);
+    assert.match(brands, /aria-label="Brand channel information"/);
+    if (channels.length) assert.match(brands, /href="\/brands\/hardy-rifles"/);
+    else assert.match(brands, /No published brand channels are available/);
+  }
 });
