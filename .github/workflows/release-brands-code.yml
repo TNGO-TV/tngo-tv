@@ -43,6 +43,7 @@ jobs:
     timeout-minutes: 75
     env:
       PRODUCTION_ACCOUNT_ID: ${{ inputs.production_account_id }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ inputs.production_account_id }}
       PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
       EXPECTED_VERSION: ${{ inputs.expected_worker_version }}
     steps:
