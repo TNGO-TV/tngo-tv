@@ -16,7 +16,7 @@ export function BrandPageTemplate({ channel }: { channel: VerifiedFoundingBrandC
       </div>
     </section>
     <BrandMedia key={channel.slug} slug={channel.slug} brandName={channel.name} excludeImagePaths={[channel.hero.image, channel.hero.mobileImage]} />
-    <section className="brandBaselineAbout" id="brand-about"><div><h2>About {channel.name}</h2><p>{channel.description}</p></div>{channel.relationshipDisclosure && <aside><h3>Material relationship</h3><p>{channel.relationshipDisclosure}</p></aside>}</section>
+    <section className="brandBaselineAbout" id="brand-about"><div><h2>About {channel.name}</h2><p>{channel.description}</p></div>{channel.relationshipDisclosure && <aside><h3>Material relationship</h3><p><span className="brandDisclosurePhone">Material relationship: </span>{channel.relationshipDisclosure}</p></aside>}</section>
     <div id="brand-contact"><BrandContactForm baseline slug={channel.slug} brandName={channel.name} officialContactUrl={channel.contact.officialUrl} recipients={channel.contact.recipients.map(({ id, label }) => ({ id, label }))} /></div>
   </main>;
 }
