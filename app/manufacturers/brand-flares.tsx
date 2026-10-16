@@ -23,10 +23,12 @@ function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
   return <svg {...common}><path d="M4 12h10M10 7l5 5-5 5M14 12h6" /></svg>;
 }
 
-export function BrandFlares({ slug, brandName, embedded = false }: { slug: string; brandName: string; embedded?: boolean }) {
+export function BrandFlares({ slug, brandName, embedded = false, showEmpty = false }: { slug: string; brandName: string; embedded?: boolean; showEmpty?: boolean }) {
   const [items, setItems] = useState<Flare[] | null>(null);
   const [mine, setMine] = useState<Record<string, string[]>>({});
   const [rollout, setRollout] = useState<boolean | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -51,11 +53,11 @@ export function BrandFlares({ slug, brandName, embedded = false }: { slug: strin
     if (rollout === false) return;
     let active = true;
     fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares`, { cache: "no-store", credentials: "same-origin" })
-      .then(async (response) => response.ok ? response.json() as Promise<{ items?: Flare[] }> : { items: [] })
+      .then(async (response) => { if (!response.ok) throw new Error("Flares unavailable"); return response.json() as Promise<{ items?: Flare[] }>; })
       .then((payload) => { if (active) setItems(payload.items ?? []); })
-      .catch(() => { if (active) setItems([]); });
+      .catch(() => { if (active) { setItems([]); setFailed(true); } });
     return () => { active = false; };
-  }, [slug, rollout]);
+  }, [slug, rollout, attempt]);
 
   const visible = rollout === false ? [] : (items?.filter((item) => !embedded || isFourByFive({ width: Number(item.width), height: Number(item.height) })) ?? []);
 
@@ -64,7 +66,7 @@ export function BrandFlares({ slug, brandName, embedded = false }: { slug: strin
     captureProductEvent("flare_viewed", { brand_slug: slug });
   }, [visible.length, rollout, slug]);
 
-  if (rollout === false || visible.length === 0) return null;
+  if (rollout === false || visible.length === 0) return showEmpty ? <div className="brandPostsState" role="status">{failed ? <><strong>Flares unavailable</strong><p>Published posts could not load.</p><button type="button" onClick={() => { setFailed(false); setItems(null); setAttempt(value => value + 1); }}>Retry Flares</button></> : rollout === false ? <><strong>Flares unavailable</strong><p>Posts are unavailable for this channel.</p></> : items === null ? <p>Loading Flares…</p> : <><strong>No Flares published</strong><p>No published posts are available.</p></>}</div> : null;
 
   async function react(id: string, kind: "hit" | "miss" | "bunker" | "flip") {
     const response = await fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/reactions`, {
