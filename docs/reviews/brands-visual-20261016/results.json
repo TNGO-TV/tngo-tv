@@ -1,0 +1,534 @@
+{
+  "kind": "actual Vinext/Miniflare pages; isolated migrated brand identities; public image API boundary fixture uses only existing repository image records; not production publication/auth proof; no video fixture",
+  "results": [
+    {
+      "slug": "pof-usa",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 520,
+      "galleryHeight": 126.75
+    },
+    {
+      "slug": "hardy-rifles",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 520,
+      "galleryHeight": 126.75
+    },
+    {
+      "slug": "archon-firearms",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 520,
+      "galleryHeight": 126.75
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 520,
+      "galleryHeight": 126.75
+    },
+    {
+      "slug": "pof-usa",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 640,
+      "galleryHeight": 474
+    },
+    {
+      "slug": "hardy-rifles",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 640,
+      "galleryHeight": 474
+    },
+    {
+      "slug": "archon-firearms",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 640,
+      "galleryHeight": 474
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 640,
+      "galleryHeight": 474
+    },
+    {
+      "slug": "pof-usa",
+      "viewport": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 688,
+      "galleryHeight": 601.5
+    },
+    {
+      "slug": "hardy-rifles",
+      "viewport": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 688,
+      "galleryHeight": 601.5
+    },
+    {
+      "slug": "archon-firearms",
+      "viewport": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 688,
+      "galleryHeight": 601.5
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "viewport": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": 3,
+      "images": 4,
+      "allLinks": [
+        {
+          "text": "All films →",
+          "href": "#films-items"
+        },
+        {
+          "text": "All Short Stories →",
+          "href": "#stories-items"
+        }
+      ],
+      "videos": 0,
+      "hero": 688,
+      "galleryHeight": 601.5
+    }
+  ],
+  "errors": []
+}
