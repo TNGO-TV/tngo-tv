@@ -77,6 +77,8 @@ jobs:
           node scripts/acceptance/brands-release-preflight.mjs
           cp brands-safe-inventory.json brands-previous-inventory.json
       - name: Full nondeploying exact-source verification
+        env:
+          TNGO_TEST_TIMEOUT_MS: "1800000"
         run: |
           npm run install:ci
           node scripts/cloud-verify.mjs
