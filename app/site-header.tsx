@@ -30,7 +30,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
         <img className="siteBrandWordmark" src="/branding/tngo-white.png" alt="TNGO" width="1264" height="494" />
         <img className="siteBrandMark" src="/branding/tngo-icon.png" alt="" width="493" height="493" />
       </a>
-      {home && <nav className="homeFrameNav" aria-label="Home"><a href="/watch">Watch</a><a href="/brands">Brands</a><a href="/academy">Academy</a><Link prefetch={false} href="/news">News</Link><Link prefetch={false} href="/shop">Shop</Link></nav>}
+      {home && <nav className="homeFrameNav" aria-label="Home"><a href="/watch">Watch</a><Link prefetch={false} href="/brands">Brands</Link><a href="/academy">Academy</a><Link prefetch={false} href="/news">News</Link><Link prefetch={false} href="/shop">Shop</Link></nav>}
       <button ref={menuToggle} className="mobileNavToggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Menu"}>
         {home && <span className="homeFrameMenuLabel">{menuOpen ? "Close" : "Menu"}</span>}
         <svg className={home ? "homeFrameMenuIcon" : undefined} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{menuOpen ? <path d="m6 6 12 12M6 18 18 6" /> : <path d="M4 6h16M4 12h16M4 18h16" />}</svg>
