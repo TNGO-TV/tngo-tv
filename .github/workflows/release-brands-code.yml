@@ -1,6 +1,6 @@
 # PREPARATION ONLY: Command invokes after exact source and independent review PASS.
 # Manual only: review-branch pushes cannot invoke this workflow.
-name: Reviewed Brands code-only production release
+name: Reviewed TNGO full-site code-only production release
 on:
   workflow_dispatch:
     inputs:
@@ -67,10 +67,8 @@ jobs:
           [ "$(git rev-parse HEAD)" = "$SOURCE_SHA" ]
           echo "RELEASE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
           # Full verification runs directly below for this exact checkout; no absent CI-check dependency.
-          git diff --name-only 3b5517f70818b7ec4ddac7b8a074a0395cf0c72f HEAD | while IFS= read -r path; do
-            case "$path" in app/brands/*|public/brands/ui/*|app/manufacturers/brand-contact-form.tsx|app/manufacturers/brand-flares.tsx|docs/reviews/*|.github/workflows/release-brands-code.yml|scripts/acceptance/brands-placeholder-check.mjs|scripts/acceptance/brands-release-preflight.mjs) ;;
-              *) echo "::error::Unrelated path in release candidate: $path"; exit 1;; esac
-          done
+          # Full integration baseline is authorized SOURCE, not asserted current live source.
+          git merge-base --is-ancestor 3b5517f70818b7ec4ddac7b8a074a0395cf0c72f HEAD
           # URL is a recorded human/independent-review receipt; this workflow cannot judge its contents.
       - name: Read-only authenticated current inventory
         env:
@@ -88,7 +86,7 @@ jobs:
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1 >/dev/null
           npx playwright install --with-deps chrome chromium >/dev/null
-          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,brands-placeholder-check}.mjs .
+          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,brands-placeholder-check,full-site-journey-check}.mjs .
 
       - name: 2. Baseline check of tngo.tv as it is now
         if: ${{ !inputs.preflight_only }}
@@ -96,6 +94,8 @@ jobs:
           cd "$RUNNER_TEMP/e2e"
           node public-pages-check.mjs https://tngo.tv > before-pages.log 2>&1 || true
           grep '^PUBLIC_PAGES ' before-pages.log | cut -c14- > before-pages.json
+          node full-site-journey-check.mjs https://tngo.tv > before-full.log 2>&1 || true
+          cp full-site-journeys.json before-full.json
           true # old live layout is captured by public-pages baseline; new Brands template is required after release
           echo "::notice title=Before release::pages $(node -e 'const r=require("./before-pages.json");console.log(r.result, JSON.stringify(Object.fromEntries(Object.entries(r.pages).map(([k,v])=>[k,v.status]))))')"
 
@@ -121,6 +121,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/acceptance/brands-release-preflight.mjs "$CFG"
+      - name: Read-only full-site schema compatibility guard
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/acceptance/full-site-schema-check.mjs
       - name: 3. Back up the production database to Boston and prove it restores
         if: ${{ !inputs.preflight_only }}
         env:
@@ -176,6 +180,7 @@ jobs:
           cd "$RUNNER_TEMP/e2e"
           node public-pages-check.mjs https://tngo.tv before-pages.json | tee after-pages.log
           node brands-placeholder-check.mjs https://tngo.tv | tee after-brands.log
+          node full-site-journey-check.mjs https://tngo.tv | tee after-full.log
       - name: Roll back on any post-switch failure or cancellation
         if: ${{ always() && env.SWITCH_ATTEMPTED == 'true' && (failure() || cancelled()) }}
         env:
@@ -192,6 +197,7 @@ jobs:
           EXPECTED_VERSION="$PREVIOUS_VERSION" node scripts/acceptance/brands-release-preflight.mjs
           cd "$RUNNER_TEMP/e2e"
           node public-pages-check.mjs https://tngo.tv before-pages.json | tee rollback-pages.log
+          node full-site-journey-check.mjs https://tngo.tv before-full.json | tee rollback-full.log
       - name: Preserve nonsecret release evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -205,4 +211,7 @@ jobs:
             ${{ runner.temp }}/e2e/*-pages.*
             ${{ runner.temp }}/e2e/after-brands.log
             ${{ runner.temp }}/e2e/brand-*.png
+            ${{ runner.temp }}/e2e/*full*
+            ${{ runner.temp }}/e2e/full-site-journeys.json
+            ${{ runner.temp }}/e2e/full-site-*.png
           if-no-files-found: warn
