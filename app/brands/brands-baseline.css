@@ -49,3 +49,10 @@
 /* Brands supplies the approved footer links; suppress duplicate global footer chrome only on Brands channels. */
 body:has(.brandBaselineChannel)>.legalFooter,body:has(.brandBaselineChannel)>.siteFooterHelp{display:none}
 @media(max-width:700px){.brandBaselineChannel .brandContact{background:none}.brandPostsState{padding:16px;border-radius:14px;background:#1e221f}.brandPostsState strong{font-size:18px}.brandPostsState p{font-size:15px;margin-top:12px}.brandVerified{font-size:11px}.brandBaselineChannel h1{line-height:1.25}}
+.brandDescriptionTv,.brandShopPhone{display:none}
+@media(max-width:700px){.brandShopDesktop{display:none}.brandShopPhone{display:inline}.brandVideoSlot h3{margin-top:8px}.brandVideoSection--stories .brandVideoSlot{position:relative}.brandVideoSection--stories .brandVideoSlot h3{position:absolute;bottom:12px;left:12px;right:12px;margin:0;font-size:13px}}
+@media(min-width:1800px){.brandDescriptionStandard{display:none}.brandDescriptionTv{display:inline}.brandBaselineArtwork{left:-136px;bottom:auto;height:760px}.brandBaselineArtwork:after{background:linear-gradient(to bottom,transparent 340px,var(--page) 760px),linear-gradient(to right,rgba(11,13,12,.95),rgba(11,13,12,.35) 55%,transparent)}.brandVideoSection--films{position:relative}}
+@media(min-width:701px){.brandBaselineAbout>div{flex:0 1 620px}.brandBaselineAbout aside{flex:0 1 528px;width:528px;min-width:0}}
+.brandBaselineChannel .brandContact{background:var(--page)}
+@media(max-width:700px){.brandBaselineDescription{color:var(--muted)}.brandSectionEyebrow{font-size:11px;letter-spacing:0;margin-bottom:4px}.brandBaselineChannel h2{font-weight:800;line-height:1.25}}
+@media(min-width:1800px){.brandBaselineDescription{color:var(--muted)}.brandVideoSection--films h2{font-weight:800;line-height:1.25}.brandVideoSection--films>header{margin-bottom:20px}.brandVideoSection--films .brandVideoSlot h3{margin-bottom:0}.brandVideoSection--stories,.brandFlaresSection{margin-top:36px}}
