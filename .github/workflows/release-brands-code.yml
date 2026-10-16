@@ -1,0 +1,166 @@
+# PREPARATION ONLY: Command invokes after exact source and independent review PASS.
+# Manual only: review-branch pushes cannot invoke this workflow.
+name: Reviewed Brands code-only production release
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact independently approved source SHA
+        required: true
+        type: string
+      expected_worker_version:
+        description: Authenticated current Worker version selected by Command
+        required: true
+        type: string
+      review_evidence:
+        description: Immutable independent PASS receipt URL for this source
+        required: true
+        type: string
+concurrency:
+  group: tngo-production-release
+  cancel-in-progress: false
+permissions:
+  contents: read
+  checks: read
+env:
+  BOSTON_HOST: 2.25.250.28
+  BOSTON_KNOWN_HOSTS: |
+    2.25.250.28 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPQ1+jEERUfhJC534znFkrnMBkdeviM7yf7G6o5gNgPkWssjeq+EmmGFBwAh3cPl3ahHHOxYYV4mu6QpkkgK+50=
+    2.25.250.28 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFEOIBmpqdPkp0oqyM9wOcPcUVgWp+ePcsMUO74uGr5X
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      EXPECTED_VERSION: ${{ inputs.expected_worker_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require exact source and successful verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          REVIEW_EVIDENCE: ${{ inputs.review_evidence }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_VERSION" =~ ^[0-9a-f-]{36}$ ]]
+          [[ "$REVIEW_EVIDENCE" == https://* ]]
+          [ "$(git rev-parse HEAD)" = "$SOURCE_SHA" ]
+          echo "RELEASE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/check-runs" --jq '.check_runs[] | select(.name=="verify" and .status=="completed" and .conclusion=="success") | .id' | grep -q .
+          git diff --name-only 3b5517f70818b7ec4ddac7b8a074a0395cf0c72f HEAD | while IFS= read -r path; do
+            case "$path" in app/brands/*|public/brands/ui/*|app/manufacturers/brand-contact-form.tsx|app/manufacturers/brand-flares.tsx|docs/reviews/*|.github/workflows/release-brands-code.yml|scripts/acceptance/brands-placeholder-check.mjs) ;;
+              *) echo "::error::Unrelated path in release candidate: $path"; exit 1;; esac
+          done
+          # URL is a recorded human/independent-review receipt; this workflow cannot judge its contents.
+      - name: Install browser checks (outside the app lockfile)
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1 >/dev/null
+          npx playwright install --with-deps chrome chromium >/dev/null
+          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,brands-placeholder-check}.mjs .
+
+      - name: 2. Baseline check of tngo.tv as it is now
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          node public-pages-check.mjs https://tngo.tv > before-pages.log 2>&1 || true
+          grep '^PUBLIC_PAGES ' before-pages.log | cut -c14- > before-pages.json
+          true # old live layout is captured by public-pages baseline; new Brands template is required after release
+          echo "::notice title=Before release::pages $(node -e 'const r=require("./before-pages.json");console.log(r.result, JSON.stringify(Object.fromEntries(Object.entries(r.pages).map(([k,v])=>[k,v.status]))))')"
+
+      - name: Install and build
+        run: |
+          sudo apt-get install -y -qq sqlite3 >/dev/null 2>&1 || true
+          npm run install:ci
+          npm run build
+          cfg=$(node scripts/cloudflare-production-config.mjs dist)
+          node -e 'const fs=require("fs");const p=process.argv[1],c=JSON.parse(fs.readFileSync(p));c.vars={};c.keep_vars=true;fs.writeFileSync(p,JSON.stringify(c,null,2))' "$cfg"
+          echo "CFG=$cfg" >> "$GITHUB_ENV"
+          echo "::notice title=Production config::$(node -e 'const c=require(process.argv[1]);console.log(JSON.stringify({name:c.name,db:c.d1_databases,bucket:c.r2_buckets,images:c.images,assets:!!c.assets,vars:Object.keys(c.vars||{}),flags:c.compatibility_flags}))' "$PWD/$cfg")"
+
+      - name: Security checks (dependencies and response headers)
+        run: |
+          npm audit --omit=dev --json > audit.json 2>/dev/null || true
+          a=$(node -e 'const r=require("./audit.json").metadata?.vulnerabilities||{};console.log(JSON.stringify(r))')
+          h=$(curl -sSI https://tngo.tv/ | grep -iE '^(strict-transport-security|x-content-type-options|x-frame-options|content-security-policy|referrer-policy):' | cut -c1-80 | tr '\r\n' '  ')
+          d=$(node -e 'const v=require("./audit.json").vulnerabilities||{};console.log(Object.values(v).filter(x=>["critical","high"].includes(x.severity)).map(x=>x.name+"@"+x.range+" "+x.severity+" fix:"+(typeof x.fixAvailable==="object"?x.fixAvailable.name+"@"+x.fixAvailable.version:x.fixAvailable)+" via:"+x.via.map(y=>typeof y==="string"?y:y.title).join("|").slice(0,120)).join(" ;; "))')
+          echo "::notice title=Security checks::production dependencies $a; $d; tngo.tv headers: $h"
+          node -e 'const m=require("./audit.json").metadata;if(!m?.vulnerabilities)process.exit(1);const v=m.vulnerabilities;if((v.critical||0)>0){console.log("critical vulnerabilities");process.exit(1)}' || { echo "::error title=Release refused::critical dependency vulnerability"; exit 1; }
+
+      - name: 3. Back up the production database to Boston and prove it restores
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BOSTON_SSH_KEY: ${{ secrets.BOSTON_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ); echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p backup
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          bookmark=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/d1/database/1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5/time_travel/bookmark" | jq -r '.result.bookmark')
+          prev=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/deployments" | jq -r '.result.deployments[0].versions[0].version_id')
+          [ "$prev" = "$EXPECTED_VERSION" ] || { echo "::error::Live Worker differs from Command-selected baseline; abort without deployment"; exit 1; }
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/deployments" | jq -e '.result.deployments[0].versions | length == 1 and .[0].percentage == 100' >/dev/null
+          echo "PREVIOUS_VERSION=$prev" >> "$GITHUB_ENV"; echo "BOOKMARK=$bookmark" >> "$GITHUB_ENV"
+          npx wrangler d1 export tngo-tv --remote --output "backup/tngo-tv-d1-$stamp.sql" --config deploy/cloudflare-production/wrangler.migrations.json
+          git archive --format=tar.gz -o "backup/tngo-tv-source-$stamp.tar.gz" HEAD
+          # Restore proof: load the export into an empty database and compare with production.
+          sqlite3 restore.db < "backup/tngo-tv-d1-$stamp.sql"
+          live=$(npx wrangler d1 execute tngo-tv --remote --json --config deploy/cloudflare-production/wrangler.migrations.json --command "SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%') t, (SELECT count(*) FROM channels) c, (SELECT count(*) FROM official_channel_media) m, (SELECT count(*) FROM media_assets) a, (SELECT count(*) FROM d1_migrations) g" | jq -c '.[0].results[0]')
+          restored=$(sqlite3 -json restore.db "SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%') t, (SELECT count(*) FROM channels) c, (SELECT count(*) FROM official_channel_media) m, (SELECT count(*) FROM media_assets) a, (SELECT count(*) FROM d1_migrations) g" | jq -c '.[0]')
+          echo "live=$live restored=$restored"
+          [ "$live" = "$restored" ] || { echo "::error title=Backup restore check failed::live=$live restored=$restored"; exit 1; }
+          ( cd backup && sha256sum * > SHA256SUMS && printf 'release %s\nprevious_worker_version %s\ntime_travel_bookmark %s\nrestore_check live=%s restored=%s\n' "$RELEASE_SHA" "$prev" "$bookmark" "$live" "$restored" > MANIFEST.txt )
+          install -d -m 700 ~/.ssh; printf '%s\n' "$BOSTON_SSH_KEY" > ~/.ssh/boston; chmod 600 ~/.ssh/boston
+          printf '%s\n' "$BOSTON_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh_b() { ssh -i ~/.ssh/boston -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes tngo@"$BOSTON_HOST" "$@"; }
+          ssh_b "install -d -m 700 /srv/tngo/backups/release-$stamp"
+          scp -i ~/.ssh/boston -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes backup/* tngo@"$BOSTON_HOST":/srv/tngo/backups/release-$stamp/
+          ssh_b "cd /srv/tngo/backups/release-$stamp && sha256sum -c SHA256SUMS"
+          echo "::notice title=Backup saved on Boston::/srv/tngo/backups/release-$stamp (database export, source, checksums verified on Boston). Restore check: live=$live restored=$restored. Time Travel bookmark $bookmark. Previous Worker version $prev."
+
+      - name: 5. Upload the new version and switch tngo.tv to it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          npx wrangler versions upload --config "$CFG" --message "TNGO release ${RELEASE_SHA::12}" 2>&1 | tee upload.log
+          ver=$(grep -oE 'Worker Version ID: [0-9a-f-]{36}' upload.log | tail -n1 | awk '{print $4}')
+          [ -n "$ver" ] || { echo "::error title=Upload failed::$(tail -n 15 upload.log | tr '\n' ' ' | cut -c1-600)"; exit 1; }
+          echo "NEW_VERSION=$ver" >> "$GITHUB_ENV"
+          echo "SWITCH_ATTEMPTED=true" >> "$GITHUB_ENV"
+          npx wrangler versions deploy "$ver@100%" --name tngo-tv --message "TNGO release ${RELEASE_SHA::12}" --yes 2>&1 | tail -n 15
+          sleep 20
+
+      - name: Check public regression baseline and exact Brands journeys
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/e2e"
+          node public-pages-check.mjs https://tngo.tv before-pages.json | tee after-pages.log
+          node brands-placeholder-check.mjs https://tngo.tv | tee after-brands.log
+      - name: Roll back on any post-switch failure or cancellation
+        if: ${{ always() && env.SWITCH_ATTEMPTED == 'true' && (failure() || cancelled()) }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          npx wrangler versions deploy "$PREVIOUS_VERSION@100%" --name tngo-tv --message "Brands code-only rollback" --yes
+      - name: Preserve nonsecret release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brands-code-release-${{ github.run_id }}
+          path: |
+            upload.log
+            audit.json
+            ${{ runner.temp }}/e2e/*-pages.*
+            ${{ runner.temp }}/e2e/after-brands.log
+            ${{ runner.temp }}/e2e/brand-*.png
+          if-no-files-found: warn
