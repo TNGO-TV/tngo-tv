@@ -1,0 +1,20 @@
+✔ each intent uses its own consent and sends only symbolic intent and public enquiry fields (155.955702ms)
+✔ changing intent preserves entered details but requires fresh matching consent (23.639783ms)
+✔ missing route readiness stays closed while another ready intent remains selectable (56.865125ms)
+✔ failed retries reuse the same key and retain fields; a new intent receives a new key (23.138906ms)
+✔ an in-flight enquiry prevents duplicate submissions and intent changes (15.310631ms)
+✔ enquiry page validates initial intent and public CTAs preserve invited Studio entry (33.884062ms)
+✔ Version 11 migrations are additive and idempotent (17.433003ms)
+✔ Version 11 homepage implements the supplied brief and recorded adjustments (3.298963ms)
+✔ all four brand suites inherit the same responsive primary navigation (2.313954ms)
+✔ first-party homepage placements are owner-controlled and fail closed (4.322223ms)
+✔ source imports stay private while approved brand libraries are public and source-labelled (3.681155ms)
+✔ selected official stills are present and match their recorded hashes (11.439121ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.369641

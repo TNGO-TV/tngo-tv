@@ -1,0 +1,47 @@
+[
+  {
+    "viewport": "phone",
+    "width": 390,
+    "channelRows": [
+      "/brands/hardy-rifles",
+      "/brands/pof-usa",
+      "/brands/archon-firearms",
+      "/brands/grayboe-rifle-stocks"
+    ],
+    "entryLinks": [
+      "/brand-channel-guide",
+      "/enquire?intent=brand"
+    ],
+    "overflow": false
+  },
+  {
+    "viewport": "desktop",
+    "width": 1440,
+    "channelRows": [
+      "/brands/hardy-rifles",
+      "/brands/pof-usa",
+      "/brands/archon-firearms",
+      "/brands/grayboe-rifle-stocks"
+    ],
+    "entryLinks": [
+      "/brand-channel-guide",
+      "/enquire?intent=brand"
+    ],
+    "overflow": false
+  },
+  {
+    "viewport": "tv",
+    "width": 1920,
+    "channelRows": [
+      "/brands/hardy-rifles",
+      "/brands/pof-usa",
+      "/brands/archon-firearms",
+      "/brands/grayboe-rifle-stocks"
+    ],
+    "entryLinks": [
+      "/brand-channel-guide",
+      "/enquire?intent=brand"
+    ],
+    "overflow": false
+  }
+]
