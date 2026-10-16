@@ -4,6 +4,15 @@ import { useEffect } from "react";
 /** Directional focus for the existing Brands TV layout, without playback behavior. */
 export function BrandsTvFocus() {
   useEffect(() => {
+    function restoreEntry() {
+      if (!matchMedia("(min-width:1800px)").matches || document.querySelector("dialog[open]")) return;
+      if (document.activeElement === document.body || document.activeElement === document.documentElement) {
+        document.querySelector<HTMLElement>(".brandsHeader--channel .brandsHome")?.focus({ preventScroll: true });
+      }
+    }
+    const observer = new MutationObserver(restoreEntry);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
+    const entryFrame = requestAnimationFrame(restoreEntry);
     function handle(event: KeyboardEvent) {
       if (!matchMedia("(min-width:1800px)").matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
       const current = document.activeElement;
@@ -32,7 +41,7 @@ export function BrandsTvFocus() {
       if (candidates[0]) { event.preventDefault(); candidates[0].node.focus(); candidates[0].node.scrollIntoView({ block: "nearest", inline: "nearest" }); }
     }
     document.addEventListener("keydown", handle);
-    return () => document.removeEventListener("keydown", handle);
+    return () => { document.removeEventListener("keydown", handle); observer.disconnect(); cancelAnimationFrame(entryFrame); };
   }, []);
   return null;
 }

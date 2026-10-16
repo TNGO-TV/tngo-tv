@@ -44,3 +44,8 @@
 .brandBaselineSocial{gap:8px;min-height:19.5px}
 .brandBaselineSocial>a+a:before{content:'·';margin-right:8px}
 .brandGallerySlot{background:transparent}
+.brandAllLink{color:var(--muted);font-size:15px;font-weight:600;text-decoration:none}.brandAllPhone{display:none}.brandPhoneContact{display:none}.brandFollowControl{display:contents}.brandFollowError{font-size:12px;color:var(--muted);max-width:260px}.brandBaselineActions .brandFollowPreview{cursor:pointer}
+@media(max-width:700px){.brandAllDesktop{display:none}.brandAllPhone{display:inline}.brandAllLink{font-size:14px}.brandBaselineChannel .brandContactIntro,.brandBaselineChannel .brandContactActions{display:none}.brandPhoneContact{display:inline-flex;padding:11px 16px;border:1px solid var(--border);border-radius:999px;background:none;color:var(--text);font-size:14px}.brandBaselineActions .brandFollowPreview{background:none;border:1px solid var(--border)}}
+/* Brands supplies the approved footer links; suppress duplicate global footer chrome only on Brands channels. */
+body:has(.brandBaselineChannel)>.legalFooter,body:has(.brandBaselineChannel)>.siteFooterHelp{display:none}
+@media(max-width:700px){.brandBaselineChannel .brandContact{background:none}.brandPostsState{padding:16px;border-radius:14px;background:#1e221f}.brandPostsState strong{font-size:18px}.brandPostsState p{font-size:15px;margin-top:12px}.brandVerified{font-size:11px}.brandBaselineChannel h1{line-height:1.25}}

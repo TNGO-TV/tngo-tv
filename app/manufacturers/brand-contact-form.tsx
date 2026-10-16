@@ -84,7 +84,7 @@ export function BrandContactForm({
         {baseline ? <p>Your message reaches the right team. Their email addresses stay private.</p> : <a href={officialContactUrl} target="_blank" rel="noreferrer">Visit {brandName}’s contact page</a>}
       </div>
 
-      {baseline && <div className="brandContactActions"><button type="button" onClick={() => openEnquiry("Sales")}>Sales</button><button type="button" onClick={() => openEnquiry("Dealers")}>Dealers</button><button type="button" onClick={() => openEnquiry("")}>Send an enquiry</button></div>}
+      {baseline && <><button className="brandPhoneContact" type="button" onClick={() => openEnquiry("")}>Contact {brandName}</button><div className="brandContactActions"><button type="button" onClick={() => openEnquiry("Sales")}>Sales</button><button type="button" onClick={() => openEnquiry("Dealers")}>Dealers</button><button type="button" onClick={() => openEnquiry("")}>Send an enquiry</button></div></>}
       <details className="brandContactDetails" open={baseline ? expanded : undefined} onToggle={event => { if (baseline) setExpanded(event.currentTarget.open); }}>
       <summary>{baseline ? "Enquiry form" : "Send an enquiry"}</summary>
       <form className="brandContactForm" onSubmit={submitEnquiry}>
