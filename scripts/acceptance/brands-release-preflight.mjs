@@ -1,0 +1,18 @@
+// Hosted-secret read-only inventory. Never serialize raw settings or binding values.
+import {readFile,writeFile} from 'node:fs/promises';
+const token=process.env.CLOUDFLARE_API_TOKEN;if(!token)throw Error('Hosted Cloudflare credential missing');
+const cfgPath=process.argv[2];const expected=process.env.EXPECTED_VERSION;
+async function api(path){const r=await fetch('https://api.cloudflare.com/client/v4/'+path,{headers:{Authorization:'Bearer '+token}});let x;try{x=await r.json()}catch{throw Error('Cloudflare non-JSON response')};if(!r.ok||!x.success)throw Error('Cloudflare read failed HTTP '+r.status);return x.result;}
+const accounts=await api('accounts');if(accounts.length!==1)throw Error('Require unambiguous authorized Cloudflare account');const account=accounts[0].id;
+const base=`accounts/${account}/workers/scripts/tngo-tv`;
+const deploy=await api(base+'/deployments');const active=deploy.deployments[0];if(active.versions.length!==1||active.versions[0].percentage!==100)throw Error('Require one 100-percent live version');const version=active.versions[0].version_id;
+if(expected&&expected!==version)throw Error('Current Worker version changed; no switch allowed');
+const settings=await api(base+'/settings');const detail=await api(base+'/versions/'+version);
+const safeBindings=settings.bindings.map(b=>{const o={name:b.name,type:b.type};switch(b.type){case'd1':o.target=b.id;break;case'r2_bucket':o.target=b.bucket_name;if(b.jurisdiction)o.jurisdiction=b.jurisdiction;break;case'plain_text':case'secret_text':case'images':case'assets':break;default:o.unsupported=true;}return o;}).sort((a,b)=>a.name.localeCompare(b.name));
+const compatibility={date:settings.compatibility_date,flags:[...(settings.compatibility_flags??[])].sort()};
+const message=detail.annotations?.['workers/message']??detail.metadata?.annotations?.['workers/message']??'';
+const safe={account_id:account,worker:'tngo-tv',active_version:version,deployment_id:active.id,source_sha_hint:message.match(/\b[0-9a-f]{40}\b/)?.[0]??message.match(/\b[0-9a-f]{12}\b/)?.[0]??null,compatibility,bindings:safeBindings};
+if(cfgPath){const c=JSON.parse(await readFile(cfgPath,'utf8'));const generated=[];for(const b of c.d1_databases??[])generated.push({name:b.binding,type:'d1',target:b.database_id});for(const b of c.r2_buckets??[])generated.push({name:b.binding,type:'r2_bucket',target:b.bucket_name,...(b.jurisdiction?{jurisdiction:b.jurisdiction}:{})});if(c.images)generated.push({name:c.images.binding,type:'images'});if(c.assets?.binding)generated.push({name:c.assets.binding,type:'assets'});
+ const unsupported=['kv_namespaces','services','durable_objects','queues','workflows','vectorize','hyperdrive','analytics_engine_datasets','ai','browser','mtls_certificates','dispatch_namespaces'];for(const k of unsupported)if(c[k]&&(Array.isArray(c[k])?c[k].length:Object.keys(c[k]).length))throw Error('Generated unsupported binding configuration: '+k);
+ const remote=safeBindings.filter(b=>!['plain_text','secret_text'].includes(b.type));generated.sort((a,b)=>a.name.localeCompare(b.name));if(JSON.stringify(remote)!==JSON.stringify(generated))throw Error('Authenticated binding metadata mismatch; preserve config and abort');if(compatibility.date!==c.compatibility_date||JSON.stringify(compatibility.flags)!==JSON.stringify([...(c.compatibility_flags??[])].sort()))throw Error('Authenticated compatibility mismatch; abort');if(Object.keys(c.vars??{}).length||c.keep_vars!==true)throw Error('Require inherited live variables');safe.generated_match=true;}
+await writeFile('brands-safe-inventory.json',JSON.stringify(safe,null,2)+'\n');console.log(JSON.stringify(safe));
