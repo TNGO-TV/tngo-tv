@@ -12,17 +12,27 @@ export function BrandContactForm({
   brandName,
   recipients,
   officialContactUrl,
+  baseline = false,
 }: {
   slug: string;
   brandName: string;
   recipients: ReadonlyArray<ContactRecipient>;
   officialContactUrl: string;
+  baseline?: boolean;
 }) {
   const id = useId();
   const submissionKey = useRef(crypto.randomUUID());
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [reference, setReference] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const [enquiryRoute, setEnquiryRoute] = useState(recipients[0]?.id ?? "");
+  const [subject, setSubject] = useState("");
+  function openEnquiry(topic: string) {
+    setEnquiryRoute(recipients.find(recipient => /sales/i.test(recipient.id + recipient.label))?.id ?? recipients[0]?.id ?? "");
+    setSubject(topic === "Dealers" ? "Dealer enquiry" : "");
+    setExpanded(true);
+  }
 
   async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,11 +81,12 @@ export function BrandContactForm({
     <section className="brandContact" aria-labelledby={`${id}-heading`}>
       <div className="brandContactIntro">
         <h2 id={`${id}-heading`}>Contact {brandName}</h2>
-        <a href={officialContactUrl} target="_blank" rel="noreferrer">Visit {brandName}’s contact page</a>
+        {baseline ? <p>Your message reaches the right team. Their email addresses stay private.</p> : <a href={officialContactUrl} target="_blank" rel="noreferrer">Visit {brandName}’s contact page</a>}
       </div>
 
-      <details className="brandContactDetails">
-      <summary>Send an enquiry</summary>
+      {baseline && <div className="brandContactActions"><button type="button" onClick={() => openEnquiry("Sales")}>Sales</button><button type="button" onClick={() => openEnquiry("Dealers")}>Dealers</button><button type="button" onClick={() => openEnquiry("")}>Send an enquiry</button></div>}
+      <details className="brandContactDetails" open={baseline ? expanded : undefined} onToggle={event => { if (baseline) setExpanded(event.currentTarget.open); }}>
+      <summary>{baseline ? "Enquiry form" : "Send an enquiry"}</summary>
       <form className="brandContactForm" onSubmit={submitEnquiry}>
         <div className="brandContactSplit">
           <label>
@@ -90,7 +101,7 @@ export function BrandContactForm({
         <div className="brandContactSplit">
           <label>
             <span>Enquiry type</span>
-            <select name="enquiryRoute" defaultValue={recipients[0]?.id ?? ""} required>
+            <select name="enquiryRoute" value={enquiryRoute} onChange={event => setEnquiryRoute(event.target.value)} required>
               {recipients.map((recipient) => <option value={recipient.id} key={recipient.id}>{recipient.label}</option>)}
             </select>
           </label>
@@ -101,7 +112,7 @@ export function BrandContactForm({
         </div>
         <label>
           <span>Subject</span>
-          <input name="subject" maxLength={160} required />
+          <input name="subject" value={subject} onChange={event => setSubject(event.target.value)} maxLength={160} required />
         </label>
         <label>
           <span>Message</span>
