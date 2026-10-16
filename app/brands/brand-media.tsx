@@ -9,8 +9,8 @@ export function BrandVideoPlaceholders({ kind }: { kind: "films" | "stories" }) 
   const rail = useRef<HTMLDivElement>(null);
   return <section id={kind === "films" ? "brand-films" : "brand-stories"} className={"brandBaselineSection brandVideoSection brandVideoSection--" + kind} aria-labelledby={kind + "-heading"}>
     <header><div><p className="brandSectionEyebrow">{kind === "films" ? "WIDESCREEN · 16:9" : "VERTICAL · 9:16"}</p><h2 id={kind + "-heading"}>{title}</h2></div></header>
-    <div ref={rail} className="brandVideoRail" role="region" tabIndex={0} aria-label={title + " placeholders; scroll to view all three"} onKeyDown={event => { if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); rail.current?.scrollBy({ left: (event.key === "ArrowRight" ? 1 : -1) * (kind === "films" ? 312 : 160), behavior: "instant" }); } }}>
-      {[1, 2, 3].map(slot => <article className="brandVideoSlot" key={slot}><div className="brandVideoPlaceholder" role="img" aria-label={title + " video placeholder " + slot + " of 3"} /><h3>Video placeholder</h3><p>Awaiting video approval.</p></article>)}
+    <div ref={rail} className="brandVideoRail" role="region" tabIndex={0} aria-label={title + " placeholders; scroll to view all three"} onKeyDown={event => { if (event.target === event.currentTarget && (event.key === "ArrowRight" || event.key === "ArrowLeft")) { event.preventDefault(); rail.current?.scrollBy({ left: (event.key === "ArrowRight" ? 1 : -1) * (kind === "films" ? 312 : 160), behavior: "instant" }); } }}>
+      {[1, 2, 3].map(slot => <article className="brandVideoSlot" tabIndex={0} data-brand-focus aria-label={title + " placeholder " + slot + " of 3; playback unavailable"} key={slot}><div className="brandVideoPlaceholder" role="img" aria-label={title + " video placeholder " + slot + " of 3"} /><h3>Video placeholder</h3><p>Awaiting video approval.</p></article>)}
     </div>
   </section>;
 }
