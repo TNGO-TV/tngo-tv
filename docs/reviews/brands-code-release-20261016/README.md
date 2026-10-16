@@ -1,23 +1,22 @@
-# Executable Brands release preflight — supersedes initial0e7aed preparation
+# Consolidated Brands operational review candidate
 
-Application files remain IDENTICAL to independently visually passed dbb51c56f6a6bceb67436d3cefbc5450c3ab627c (application16a4d0352a5bc22ce31bac027bdb7a8bbb824c89). Follow WIP excluded. No release executed.
+Application files IDENTICAL to visualPASS dbb51c56f6a6bceb67436d3cefbc5450c3ab627c / app16a4d0352a5bc22ce31bac027bdb7a8bbb824c89. No production action executed. Supersedes operational0e7aed/d515.
 
-## Modes
-Manual workflow_dispatch only. preflight_only defaults TRUE.
-Preflight mode: authenticated read-only Worker inventory; exact pinned source checkout; npm install:ci + scripts/cloud-verify.mjs directly (no absent check-run prerequisite); production-config generation and authenticated binding/compatibility comparison; dependency audit. No upload/switch, DB export/migration or News/analytics/public-page traversal.
-Release mode: explicit FALSE, exact independent PASS receipt URL and expected current WorkerID required. Same checks, established Boston backup/restore/checksums/bookmark, upload, fresh authenticated config+version comparison immediately before switch, then12viewport actual public Brands journeys plus broad before/after public regression check. Failure/cancellation after switch attempt rolls back captured previousWorker. No pending migrations, secrets/schedules/News/analytics/Mux/domain changes.
+Manualworkflow .github/workflows/release-brands-code.yml defaults preflight_onlyTRUE. Command-only registration of this workflow on defaultmain then nativeGitHubActionsRunworkflow; main tree1d8254982bac2306ab61baa6f919f2a695041a6a contains no .github/workflows, independently confirmed byCommand. Reviewbranch push has no deploymenttrigger. Worker didnotregister/merge/dispatch.
 
-## Authenticated comparison implementation
-scripts/acceptance/brands-release-preflight.mjs uses hosted CLOUDFLARE_API_TOKEN only in memory; Cloudflare GET accounts/deployments/settings/version. Requires oneaccount, oneactive100percent version; optional/requiredrelease expectedversion.
-Emits ONLY account/Worker/deployment/version IDs, SHA-shaped sourcehint from version annotation (not proof absent exactfullSHA), compatibilitydate/flags, bindingnames/types and D1/R2 targetIDs. Never prints/serializes secret or plaintext values.
-Generated DB/R2/IMAGES/assets binding metadata must exactly match authenticated live metadata. Unknownlivebindings or unsupported generated bindingtypes abort. Compatibilitydate/flags must match. Generatedvars mustempty and keep_vars true. Drift between initialinventory and immediatelybeforeswitch aborts. Read-only job can safely expose exact mismatch without showing values.
-Sourcehint may be12chars only. Command must reconcile it with authenticated historical run/source evidence before choosing release base; no invented fullSHA.
-6isolated testsPASS: matching config/redaction; DBtarget mismatch; unknownbinding; flags drift; version drift; ambiguousaccount. YAMLparsed/allbashsyntaxPASS, JSsyntaxPASS. No productiontoken used here, no workflow run.
+## Concrete review corrections
+- Required production_account_id input pinned byCommand, not enumeration/result[0]. Read-only API validates account.id, Worker tngo-tv via explicitsettings/version paths, productionD1 uuid1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5 and nametngo-tv.
+- Authenticatedinventory emits safeIDs/sourceSHAhint/date/flags and bindingNAMES/types/targetIDs only, neverrawsettings,secret/plaintextvalues. GeneratedDB/R2/IMAGES/assets exactmetadata and compatibilitycomparison;unknownbinding abort. Emptyvars+keep_vars enforced.
+- Executes scripts/cloud-verify.mjs directly for exactsource afterinstall; absentGitHubcheckrun no longer permanentblocker.
+- Read-only preflight no codeupload/deploy, noDBexport/migration, noNews/analytics/publicjourneywrites. Release mode requires FALSE,expectedWorkerID,independentreviewreceipt. Samepreflight + establishedBostonbackup/restoreproof/checksums/bookmark.
+- Rechecks expectedactive100percentversion/config immediatelybeforeswitch.
+- Onrollback fetchliveversionfirst: onlynewours orcapturedpreviousaccepted; anythirdversion aborts instead of overwriting. Ifours,switchback; then authenticatedpreflight provesprevious100percent + public-pages regressionacceptance againstbeforebaseline. Oneconcurrencygroup protects these workflows. ExternalCloudflarechanges cannot be made transactional byWrangler; checks are immediate but not atomicwithswitch.
+- Gallery checks waitsettled4slots, eachloadednaturalWidth/height image under/brands/ or explicitNo published image assigned. Loading/unavailable states failacceptance. No merelycountingcontainers.
+- FreshTVagegate mustfocusbrandsHome thenArrowDown exactaria-labelBrowse brands; no mouse/Tabseeding.
+- gitarchiveHEAD labelledCANDIDATE-source backup. SeparatePREVIOUS-LIVE-MAPPING.json preserves authenticatedpreviousWorker/deployment/compatibility/bindings/sourcehint; neverclaims candidatearchivebacksupprevioussource. A12characterhint is notfullsourceproof; Commandreconcileshistoricalrun/fullSHA and actualinventory.
+- No pendingmigrations,News/analyticswrites,secretchanges,schedules,Muxchanges,domainchanges. FollowWIPexcluded. Followpreviewdisabled, not successfulpersistence.
 
-## Command registration/dispatch
-Command confirmed nativeGitHubActionsUIaccess. Supported GitHubconnector can create workflow-only branch/PR and merge afteroperationalreview. Worker DOES NOT register/merge.
-Register ONLY .github/workflows/release-brands-code.yml ondefaultmain through reviewedworkflow-onlycommit/PR. It checks out supplied immutable operational sourceSHA, which includes scripts; registration does not need applicationfiles. Review defaultmain triggers before mutation. Neveruseintegrationpush because inheritedtestworkflowdeploys.
-Afterregistration nativeActions→ReviewedBrands code-onlyproductionrelease→Runworkflow, preflight_onlyTRUE, source_sha=exactoperationalcandidate; expectedWorkerVersion mayempty, reviewURLmayempty. Inspectsafeinventory+verificationlogs. Once independentoperationalPASS/configbaseconfirmed, CommandrunFALSE with exactsourceSHA/expectedWorker/reviewreceipt.
-Cloudshell gh absent; GH_TOKEN/GITHUB_TOKEN/CLOUDFLARE_API_TOKEN presenceFALSE. Connector doesnotexposeworkflow_dispatch. No credentialworkaround or tokenretrievalneeded.
-
-Visualsource dbb staysunchanged. This operationalcandidate needs renewedscopedreview; no selfPASS. Preserveexistingbackuprequirements. CurrentlivepublicHardyolderrenderer; currentWorkerinventory awaitsCommand'ssafeauthenticatedpreflight, not a fictitiousliveSHA.
+## Execution/verification
+7isolatedpreflightcases PASS: matching+redaction,wrongDBbinding,unknownbinding,flagdrift,versiondrift,wrongaccount,wrongD1. JSsyntax,YAMLparse,allrunblocksbash-n PASS. Runtime hostedworkflow notyetexecuted; these tests areisolated notCloudflareauthenticationproof.
+PublicHardyread2026-10-16T22:23:16Z older renderer, noexposedsource/version. Commandhistoricalrun38824519037 source3b5517f70818b7ec4ddac7b8a074a0395cf0c72f / Workerfec378f6-f2d0-4738-aa97-822718dae707 / previousc55b3938-bd42-47ad-ae21-bd00017fb57a. Currentauthenticatedpreflight mustverifyactualstate, notassumehistory.
+SafeusagemanualpreflightTRUE source_sha=thisexactoperationalcommit,production_account_id=CommandverifiedID; expectedversion/reviewURLmayempty. AfteroperationalPASS,verification,baselineconfirmation,Command invokesFALSE with exactsource/expectedWorker/PASSreceipt. No workerreleaseauthorization.

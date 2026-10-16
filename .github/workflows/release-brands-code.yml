@@ -4,6 +4,10 @@ name: Reviewed Brands code-only production release
 on:
   workflow_dispatch:
     inputs:
+      production_account_id:
+        description: Command-verified production Cloudflare account ID (not a secret)
+        required: true
+        type: string
       preflight_only:
         description: Read-only inventory and exact-source verification; NEVER deploy
         required: true
@@ -38,6 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
+      PRODUCTION_ACCOUNT_ID: ${{ inputs.production_account_id }}
       PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
       EXPECTED_VERSION: ${{ inputs.expected_worker_version }}
     steps:
@@ -69,7 +74,9 @@ jobs:
       - name: Read-only authenticated current inventory
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node scripts/acceptance/brands-release-preflight.mjs
+        run: |
+          node scripts/acceptance/brands-release-preflight.mjs
+          cp brands-safe-inventory.json brands-previous-inventory.json
       - name: Full nondeploying exact-source verification
         run: |
           npm run install:ci
@@ -122,14 +129,15 @@ jobs:
           set -euo pipefail
           stamp=$(date -u +%Y%m%dT%H%M%SZ); echo "STAMP=$stamp" >> "$GITHUB_ENV"
           mkdir -p backup
-          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          acct="$PRODUCTION_ACCOUNT_ID"
           bookmark=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/d1/database/1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5/time_travel/bookmark" | jq -r '.result.bookmark')
           prev=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/deployments" | jq -r '.result.deployments[0].versions[0].version_id')
           [ "$prev" = "$EXPECTED_VERSION" ] || { echo "::error::Live Worker differs from Command-selected baseline; abort without deployment"; exit 1; }
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/deployments" | jq -e '.result.deployments[0].versions | length == 1 and .[0].percentage == 100' >/dev/null
           echo "PREVIOUS_VERSION=$prev" >> "$GITHUB_ENV"; echo "BOOKMARK=$bookmark" >> "$GITHUB_ENV"
           npx wrangler d1 export tngo-tv --remote --output "backup/tngo-tv-d1-$stamp.sql" --config deploy/cloudflare-production/wrangler.migrations.json
-          git archive --format=tar.gz -o "backup/tngo-tv-source-$stamp.tar.gz" HEAD
+          cp brands-previous-inventory.json backup/PREVIOUS-LIVE-MAPPING.json
+          git archive --format=tar.gz -o "backup/tngo-tv-CANDIDATE-source-$stamp.tar.gz" HEAD
           # Restore proof: load the export into an empty database and compare with production.
           sqlite3 restore.db < "backup/tngo-tv-d1-$stamp.sql"
           live=$(npx wrangler d1 execute tngo-tv --remote --json --config deploy/cloudflare-production/wrangler.migrations.json --command "SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%') t, (SELECT count(*) FROM channels) c, (SELECT count(*) FROM official_channel_media) m, (SELECT count(*) FROM media_assets) a, (SELECT count(*) FROM d1_migrations) g" | jq -c '.[0].results[0]')
@@ -173,7 +181,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          npx wrangler versions deploy "$PREVIOUS_VERSION@100%" --name tngo-tv --message "Brands code-only rollback" --yes
+          EXPECTED_VERSION= node scripts/acceptance/brands-release-preflight.mjs
+          active=$(jq -r '.active_version' brands-safe-inventory.json)
+          if [ "$active" = "$NEW_VERSION" ]; then
+            npx wrangler versions deploy "$PREVIOUS_VERSION@100%" --name tngo-tv --message "Brands code-only rollback" --yes
+          elif [ "$active" != "$PREVIOUS_VERSION" ]; then
+            echo "::error::Intervening deployment detected; refusing to overwrite it"; exit 1
+          fi
+          EXPECTED_VERSION="$PREVIOUS_VERSION" node scripts/acceptance/brands-release-preflight.mjs
+          cd "$RUNNER_TEMP/e2e"
+          node public-pages-check.mjs https://tngo.tv before-pages.json | tee rollback-pages.log
       - name: Preserve nonsecret release evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -183,6 +200,7 @@ jobs:
             upload.log
             audit.json
             brands-safe-inventory.json
+            brands-previous-inventory.json
             ${{ runner.temp }}/e2e/*-pages.*
             ${{ runner.temp }}/e2e/after-brands.log
             ${{ runner.temp }}/e2e/brand-*.png

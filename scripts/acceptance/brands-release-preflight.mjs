@@ -3,7 +3,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 const token=process.env.CLOUDFLARE_API_TOKEN;if(!token)throw Error('Hosted Cloudflare credential missing');
 const cfgPath=process.argv[2];const expected=process.env.EXPECTED_VERSION;
 async function api(path){const r=await fetch('https://api.cloudflare.com/client/v4/'+path,{headers:{Authorization:'Bearer '+token}});let x;try{x=await r.json()}catch{throw Error('Cloudflare non-JSON response')};if(!r.ok||!x.success)throw Error('Cloudflare read failed HTTP '+r.status);return x.result;}
-const accounts=await api('accounts');if(accounts.length!==1)throw Error('Require unambiguous authorized Cloudflare account');const account=accounts[0].id;
+const account=process.env.PRODUCTION_ACCOUNT_ID;if(!/^[0-9a-f]{32}$/.test(account??''))throw Error('Require Command-pinned production account ID');const actualAccount=await api('accounts/'+account);if(actualAccount.id!==account)throw Error('Pinned account validation failed');const db=await api('accounts/'+account+'/d1/database/1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5');if(db.uuid!=='1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5'||db.name!=='tngo-tv')throw Error('Pinned production D1 validation failed');
 const base=`accounts/${account}/workers/scripts/tngo-tv`;
 const deploy=await api(base+'/deployments');const active=deploy.deployments[0];if(active.versions.length!==1||active.versions[0].percentage!==100)throw Error('Require one 100-percent live version');const version=active.versions[0].version_id;
 if(expected&&expected!==version)throw Error('Current Worker version changed; no switch allowed');
