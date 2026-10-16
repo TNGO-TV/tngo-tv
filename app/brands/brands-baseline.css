@@ -137,3 +137,14 @@ body:has(.brandBaselineChannel)>.legalFooter,body:has(.brandBaselineChannel)>.si
 .brandVideoSlot:focus-visible .brandVideoPlaceholder{outline:5px solid var(--accent);outline-offset:-5px}
 }
 @media(min-width:701px){.brandBaselineAbout{align-items:flex-start}}
+
+/* Home independent c84 review: variant-specific typography and TV row bounds. */
+.brandAllLink{line-height:18px}
+@media(max-width:700px){
+.brandBaselineHero :is(.brandVerified,h1,.brandBaselineDescription){letter-spacing:0}
+.brandBaselineDescription{line-height:18px}
+}
+@media(min-width:1800px){
+.brandVideoSection--stories,.brandFlaresSection{padding-right:96px}
+.brandBaselineHero :is(.brandVerified,h1,.brandBaselineDescription){letter-spacing:0}
+}
