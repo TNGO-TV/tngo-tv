@@ -1,0 +1,58 @@
+{
+  "kind": "actual Vinext/Miniflare routes; isolated migrated and repository-seeded DB, no authenticated session or production evidence",
+  "results": [
+    {
+      "slug": "pof-usa",
+      "status": 200,
+      "mediaStatus": 200,
+      "title": "POF USA",
+      "brand": "pof-usa",
+      "films": 3,
+      "images": 4,
+      "video": 0,
+      "error": false
+    },
+    {
+      "slug": "hardy-rifles",
+      "status": 200,
+      "mediaStatus": 200,
+      "title": "Hardy Rifles",
+      "brand": "hardy-rifles",
+      "films": 3,
+      "images": 4,
+      "video": 0,
+      "error": false
+    },
+    {
+      "slug": "archon-firearms",
+      "status": 200,
+      "mediaStatus": 200,
+      "title": "Archon Firearms",
+      "brand": "archon-firearms",
+      "films": 3,
+      "images": 4,
+      "video": 0,
+      "error": false
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "status": 200,
+      "mediaStatus": 200,
+      "title": "Grayboe Rifle Stocks",
+      "brand": "grayboe-rifle-stocks",
+      "films": 3,
+      "images": 4,
+      "video": 0,
+      "error": false
+    }
+  ],
+  "contact": {
+    "created": 201,
+    "replay": 200,
+    "invalidRoute": 400,
+    "crossOrigin": 403,
+    "delivery": "not verified; receipt only"
+  },
+  "errors": [],
+  "testedApplicationCandidate": "ed0b00ea0d9e3e5073a00c52387a5200d0140906"
+}

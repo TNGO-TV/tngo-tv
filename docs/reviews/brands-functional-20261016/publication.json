@@ -1,0 +1,30 @@
+{
+  "scope": "isolated repository migration fixtures, not production inventory",
+  "results": [
+    {
+      "slug": "pof-usa",
+      "items": 0,
+      "images": 0,
+      "videos": 0
+    },
+    {
+      "slug": "hardy-rifles",
+      "items": 0,
+      "images": 0,
+      "videos": 0
+    },
+    {
+      "slug": "archon-firearms",
+      "items": 0,
+      "images": 0,
+      "videos": 0
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "items": 0,
+      "images": 0,
+      "videos": 0
+    }
+  ],
+  "testedApplicationCandidate": "ed0b00ea0d9e3e5073a00c52387a5200d0140906"
+}

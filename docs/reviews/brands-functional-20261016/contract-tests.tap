@@ -1,0 +1,252 @@
+TAP version 13
+# Subtest: server-owned default and Premium capacity are versioned, audited and do not activate billing/publication
+ok 1 - server-owned default and Premium capacity are versioned, audited and do not activate billing/publication
+  ---
+  duration_ms: 346.938503
+  type: 'test'
+  ...
+# Subtest: cross-company channels, nonowners, untrusted input and stale writes cannot choose Premium
+ok 2 - cross-company channels, nonowners, untrusted input and stale writes cannot choose Premium
+  ---
+  duration_ms: 195.643314
+  type: 'test'
+  ...
+# Subtest: revoking owner access during the write cannot create capability or audit evidence
+ok 3 - revoking owner access during the write cannot create capability or audit evidence
+  ---
+  duration_ms: 188.729079
+  type: 'test'
+  ...
+# Subtest: migration guards immutable tenant identity, version increments and owner-backed updates
+ok 4 - migration guards immutable tenant identity, version increments and owner-backed updates
+  ---
+  duration_ms: 186.888821
+  type: 'test'
+  ...
+# Subtest: audit failure rolls back the capacity change atomically
+ok 5 - audit failure rolls back the capacity change atomically
+  ---
+  duration_ms: 187.423543
+  type: 'test'
+  ...
+# Subtest: owner API rejects nonowner and cross-origin changes before resolving the channel
+ok 6 - owner API rejects nonowner and cross-origin changes before resolving the channel
+  ---
+  duration_ms: 219.203316
+  type: 'test'
+  ...
+# Subtest: capacity listing is owner-only, company-scoped and paginates without trusting client plans
+ok 7 - capacity listing is owner-only, company-scoped and paginates without trusting client plans
+  ---
+  duration_ms: 215.79607
+  type: 'test'
+  ...
+# Subtest: new brand publishes approved exact assets, keeps later profile drafts private, and withdraws
+ok 8 - new brand publishes approved exact assets, keeps later profile drafts private, and withdraws
+  ---
+  duration_ms: 470.761899
+  type: 'test'
+  ...
+# Subtest: stale publication is rejected and asset changes revoke exact public projection
+ok 9 - stale publication is rejected and asset changes revoke exact public projection
+  ---
+  duration_ms: 286.320973
+  type: 'test'
+  ...
+# Subtest: publication race rolls back new disclosure, channel activation and audit
+ok 10 - publication race rolls back new disclosure, channel activation and audit
+  ---
+  duration_ms: 229.267511
+  type: 'test'
+  ...
+# Subtest: safe input and draft CAS reject invalid URLs, duplicate routes and stale writers
+ok 11 - safe input and draft CAS reject invalid URLs, duplicate routes and stale writers
+  ---
+  duration_ms: 221.113783
+  type: 'test'
+  ...
+# Subtest: founding brand never falls back to old static presentation after withdrawal
+ok 12 - founding brand never falls back to old static presentation after withdrawal
+  ---
+  duration_ms: 168.303162
+  type: 'test'
+  ...
+# Subtest: asset readiness race cannot commit profile approval or its new disclosure
+ok 13 - asset readiness race cannot commit profile approval or its new disclosure
+  ---
+  duration_ms: 189.71587
+  type: 'test'
+  ...
+# Subtest: thirty approved profiles use a bounded directory query count
+ok 14 - thirty approved profiles use a bounded directory query count
+  ---
+  duration_ms: 208.144831
+  type: 'test'
+  ...
+# Subtest: explicit owner disclosure edits append versions and suspended workspaces fail closed
+ok 15 - explicit owner disclosure edits append versions and suspended workspaces fail closed
+  ---
+  duration_ms: 162.877649
+  type: 'test'
+  ...
+# Subtest: profile HTTP routes require scoped editor or same-origin owner authorization before writes
+ok 16 - profile HTTP routes require scoped editor or same-origin owner authorization before writes
+  ---
+  duration_ms: 188.212487
+  type: 'test'
+  ...
+# Subtest: anonymous artwork delivers only approved snapshot bytes and never exposes private storage keys
+ok 17 - anonymous artwork delivers only approved snapshot bytes and never exposes private storage keys
+  ---
+  duration_ms: 169.365763
+  type: 'test'
+  ...
+# Subtest: artwork approval identity cannot be redirected to different bytes
+ok 18 - artwork approval identity cannot be redirected to different bytes
+  ---
+  duration_ms: 169.056257
+  type: 'test'
+  ...
+# Subtest: profile updates and customer stories stay bounded and destinations reject executable URLs
+ok 19 - profile updates and customer stories stay bounded and destinations reject executable URLs
+  ---
+  duration_ms: 169.483196
+  type: 'test'
+  ...
+# Subtest: customer stories and updates persist privately until profile review
+ok 20 - customer stories and updates persist privately until profile review
+  ---
+  duration_ms: 147.171915
+  type: 'test'
+  ...
+# Subtest: real replacement upload and approval preserve live artwork until explicit profile publication
+ok 21 - real replacement upload and approval preserve live artwork until explicit profile publication
+  ---
+  duration_ms: 236.370213
+  type: 'test'
+  ...
+# Subtest: hiding a replacement revokes live revisions; reapproval cannot revive an old snapshot
+ok 22 - hiding a replacement revokes live revisions; reapproval cannot revive an old snapshot
+  ---
+  duration_ms: 192.485253
+  type: 'test'
+  ...
+# Subtest: historical live bytes remain immutable and readiness failures still remove the profile
+ok 23 - historical live bytes remain immutable and readiness failures still remove the profile
+  ---
+  duration_ms: 193.839385
+  type: 'test'
+  ...
+# Subtest: revision migration backfills only existing exact approvals and retains live profile
+ok 24 - revision migration backfills only existing exact approvals and retains live profile
+  ---
+  duration_ms: 103.014187
+  type: 'test'
+  ...
+# Subtest: failed owner review rolls back slot revocation with its audit
+ok 25 - failed owner review rolls back slot revocation with its audit
+  ---
+  duration_ms: 188.181582
+  type: 'test'
+  ...
+# Subtest: Creator profile drafts require a separately verified identity and exact approved artwork before public projection
+ok 26 - Creator profile drafts require a separately verified identity and exact approved artwork before public projection
+  ---
+  duration_ms: 164.461769
+  type: 'test'
+  ...
+# Subtest: Creator publication rechecks identity verification and owner membership at transaction entry
+ok 27 - Creator publication rechecks identity verification and owner membership at transaction entry
+  ---
+  duration_ms: 303.962899
+  type: 'test'
+  ...
+# Subtest: Creator contact defaults do not relax Brand validation or enable Brand customer-video fields
+ok 28 - Creator contact defaults do not relax Brand validation or enable Brand customer-video fields
+  ---
+  duration_ms: 141.157288
+  type: 'test'
+  ...
+# Subtest: suspending a Creator workspace during draft save prevents the draft and its audit
+ok 29 - suspending a Creator workspace during draft save prevents the draft and its audit
+  ---
+  duration_ms: 140.243413
+  type: 'test'
+  ...
+# (node:19170) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: dedicated authorization and configuration gate every database access
+ok 30 - dedicated authorization and configuration gate every database access
+  ---
+  duration_ms: 205.974061
+  type: 'test'
+  ...
+# Subtest: a committed intake is privately read, acknowledged once, and removed from pending jobs
+ok 31 - a committed intake is privately read, acknowledged once, and removed from pending jobs
+  ---
+  duration_ms: 197.848393
+  type: 'test'
+  ...
+# Subtest: invalid, foreign, future and unrelated jobs cannot expose the source envelope
+ok 32 - invalid, foreign, future and unrelated jobs cannot expose the source envelope
+  ---
+  duration_ms: 180.270316
+  type: 'test'
+  ...
+# Subtest: withdrawn, changed, unconsented or tampered source cannot be read or acknowledged
+ok 33 - withdrawn, changed, unconsented or tampered source cannot be read or acknowledged
+  ---
+  duration_ms: 991.288503
+  type: 'test'
+  ...
+# Subtest: wrong digest and version leave a valid delivery pending
+ok 34 - wrong digest and version leave a valid delivery pending
+  ---
+  duration_ms: 124.114965
+  type: 'test'
+  ...
+# Subtest: receipt and completion roll back together on failed or silently suppressed writes
+ok 35 - receipt and completion roll back together on failed or silently suppressed writes
+  ---
+  duration_ms: 565.997746
+  type: 'test'
+  ...
+# Subtest: scope injection and unbounded request data are rejected before database access
+ok 36 - scope injection and unbounded request data are rejected before database access
+  ---
+  duration_ms: 107.376635
+  type: 'test'
+  ...
+# Subtest: malformed job data and database faults never leak private values
+ok 37 - malformed job data and database faults never leak private values
+  ---
+  duration_ms: 105.57854
+  type: 'test'
+  ...
+# Subtest: more than ten older held jobs cannot hide a later eligible enquiry or mark any job delivered
+ok 38 - more than ten older held jobs cannot hide a later eligible enquiry or mark any job delivered
+  ---
+  duration_ms: 148.49039
+  type: 'test'
+  ...
+# Subtest: owner queue health gates storage, returns only counts, and sanitizes database failures
+ok 39 - owner queue health gates storage, returns only counts, and sanitizes database failures
+  ---
+  duration_ms: 105.94625
+  type: 'test'
+  ...
+# Subtest: duplicate pending jobs select one eligible event per enquiry before the batch limit
+ok 40 - duplicate pending jobs select one eligible event per enquiry before the batch limit
+  ---
+  duration_ms: 118.988827
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4755.822056
