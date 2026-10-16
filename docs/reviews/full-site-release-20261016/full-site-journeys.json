@@ -1,0 +1,437 @@
+{
+  "origin": "http://127.0.0.1:5182",
+  "scope": "Public signed-out actual routes/navigation; no authenticated/payment/delivery/playback proof",
+  "rows": [
+    {
+      "width": 1440,
+      "path": "/",
+      "status": 200,
+      "finalPath": "/",
+      "heading": "THE STORIES.\nTHE PEOPLE.\nTHE SPORT.",
+      "bodyLength": 2951,
+      "errors": [],
+      "homeBrandsNavigation": true,
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/brands",
+      "status": 200,
+      "finalPath": "/brands",
+      "heading": "Brands",
+      "bodyLength": 404,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/academy",
+      "status": 200,
+      "finalPath": "/academy",
+      "heading": "KNOW MORE.\nBE READY.",
+      "bodyLength": 1818,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/academy/firearms-101",
+      "status": 200,
+      "finalPath": "/academy/firearms-101",
+      "heading": "KNOW MORE.\nBE READY.",
+      "bodyLength": 1380,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/academy/library",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "heading": "WELCOME BACK.",
+      "bodyLength": 452,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/watch",
+      "status": 200,
+      "finalPath": "/watch",
+      "heading": "FIND YOUR NEXT FILM.",
+      "bodyLength": 640,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/watch/short-form",
+      "status": 200,
+      "finalPath": "/watch/short-form",
+      "heading": "Flares",
+      "bodyLength": 354,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/news",
+      "status": 200,
+      "finalPath": "/news",
+      "heading": "News",
+      "bodyLength": 370,
+      "errors": [],
+      "publishedArticleNavigation": "No published article link; empty state only",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/account",
+      "status": 200,
+      "finalPath": "/account",
+      "heading": "MY TNGO",
+      "bodyLength": 607,
+      "errors": [],
+      "accountLearningNavigation": true,
+      "accountLearningDestination": "/sign-in",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/sign-in",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "heading": "WELCOME BACK.",
+      "bodyLength": 452,
+      "errors": [],
+      "authAccess": "explicit-unavailable",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/sign-up",
+      "status": 200,
+      "finalPath": "/sign-up",
+      "heading": "YOUR TNGO STARTS HERE.",
+      "bodyLength": 461,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/creators",
+      "status": 200,
+      "finalPath": "/creators",
+      "heading": "GIVE YOUR\nSTORY A\nSCREEN.",
+      "bodyLength": 2953,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/shop",
+      "status": 200,
+      "finalPath": "/shop",
+      "heading": "Books & merchandise.",
+      "bodyLength": 497,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/shop/cart",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "heading": "WELCOME BACK.",
+      "bodyLength": 452,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/shop/orders",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "heading": "WELCOME BACK.",
+      "bodyLength": 452,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/advertise",
+      "status": 200,
+      "finalPath": "/advertise",
+      "heading": "Start a\nconversation.",
+      "bodyLength": 1346,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/enquire",
+      "status": 200,
+      "finalPath": "/enquire",
+      "heading": "Bring us\nyour idea.",
+      "bodyLength": 1712,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/brand-channel-guide",
+      "status": 200,
+      "finalPath": "/brand-channel-guide",
+      "heading": "Your brand.\nReady to watch.",
+      "bodyLength": 7277,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/legal/privacy",
+      "status": 200,
+      "finalPath": "/legal/privacy",
+      "heading": "Privacy & Cookies Policy",
+      "bodyLength": 10646,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/legal/terms",
+      "status": 200,
+      "finalPath": "/legal/terms",
+      "heading": "Terms of Use",
+      "bodyLength": 9435,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/demo",
+      "status": 200,
+      "finalPath": "/demo",
+      "heading": "SEE YOUR PAGE ON TNGO",
+      "bodyLength": 903,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/",
+      "status": 200,
+      "finalPath": "/",
+      "heading": "THE STORIES.\nTHE PEOPLE.\nTHE SPORT.",
+      "bodyLength": 2920,
+      "errors": [],
+      "homeBrandsNavigation": true,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/brands",
+      "status": 200,
+      "finalPath": "/brands",
+      "heading": "Brands",
+      "bodyLength": 379,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/academy",
+      "status": 200,
+      "finalPath": "/academy",
+      "heading": "KNOW MORE.\nBE READY.",
+      "bodyLength": 1757,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/academy/firearms-101",
+      "status": 200,
+      "finalPath": "/academy/firearms-101",
+      "heading": "KNOW MORE.\nBE READY.",
+      "bodyLength": 1319,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/academy/library",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "heading": "WELCOME BACK.",
+      "bodyLength": 391,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/watch",
+      "status": 200,
+      "finalPath": "/watch",
+      "heading": "FIND YOUR NEXT FILM.",
+      "bodyLength": 614,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/watch/short-form",
+      "status": 200,
+      "finalPath": "/watch/short-form",
+      "heading": "Flares",
+      "bodyLength": 293,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/news",
+      "status": 200,
+      "finalPath": "/news",
+      "heading": "News",
+      "bodyLength": 309,
+      "errors": [],
+      "publishedArticleNavigation": "No published article link; empty state only",
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/account",
+      "status": 200,
+      "finalPath": "/account",
+      "heading": "MY TNGO",
+      "bodyLength": 478,
+      "errors": [],
+      "accountLearningNavigation": true,
+      "accountLearningDestination": "/sign-in",
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/sign-in",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "heading": "WELCOME BACK.",
+      "bodyLength": 391,
+      "errors": [],
+      "authAccess": "explicit-unavailable",
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/sign-up",
+      "status": 200,
+      "finalPath": "/sign-up",
+      "heading": "YOUR TNGO STARTS HERE.",
+      "bodyLength": 400,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/creators",
+      "status": 200,
+      "finalPath": "/creators",
+      "heading": "GIVE YOUR\nSTORY A\nSCREEN.",
+      "bodyLength": 2833,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/shop",
+      "status": 200,
+      "finalPath": "/shop",
+      "heading": "Books & merchandise.",
+      "bodyLength": 478,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/shop/cart",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "heading": "WELCOME BACK.",
+      "bodyLength": 391,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/shop/orders",
+      "status": 200,
+      "finalPath": "/sign-in",
+      "heading": "WELCOME BACK.",
+      "bodyLength": 391,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/advertise",
+      "status": 200,
+      "finalPath": "/advertise",
+      "heading": "Start a\nconversation.",
+      "bodyLength": 1285,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/enquire",
+      "status": 200,
+      "finalPath": "/enquire",
+      "heading": "Bring us\nyour idea.",
+      "bodyLength": 1651,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/brand-channel-guide",
+      "status": 200,
+      "finalPath": "/brand-channel-guide",
+      "heading": "Your brand.\nReady to watch.",
+      "bodyLength": 7216,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/legal/privacy",
+      "status": 200,
+      "finalPath": "/legal/privacy",
+      "heading": "Privacy & Cookies Policy",
+      "bodyLength": 10646,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/legal/terms",
+      "status": 200,
+      "finalPath": "/legal/terms",
+      "heading": "Terms of Use",
+      "bodyLength": 9435,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/demo",
+      "status": 200,
+      "finalPath": "/demo",
+      "heading": "SEE YOUR PAGE ON TNGO",
+      "bodyLength": 842,
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "failures": []
+}
