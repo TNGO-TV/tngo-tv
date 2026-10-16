@@ -180,7 +180,7 @@ jobs:
           cd "$RUNNER_TEMP/e2e"
           node public-pages-check.mjs https://tngo.tv before-pages.json | tee after-pages.log
           node brands-placeholder-check.mjs https://tngo.tv | tee after-brands.log
-          node full-site-journey-check.mjs https://tngo.tv | tee after-full.log
+          node full-site-journey-check.mjs https://tngo.tv before-full.json --strict | tee after-full.log
       - name: Roll back on any post-switch failure or cancellation
         if: ${{ always() && env.SWITCH_ATTEMPTED == 'true' && (failure() || cancelled()) }}
         env:
