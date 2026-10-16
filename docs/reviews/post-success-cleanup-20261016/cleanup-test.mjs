@@ -1,0 +1,12 @@
+import assert from'node:assert/strict';import{cleanup}from'./post-success-cleanup.mjs';
+const nv='11111111-1111-1111-1111-111111111111',ov='22222222-2222-2222-2222-222222222222',nd='33333333-3333-3333-3333-333333333333',od='44444444-4444-4444-4444-444444444444',sha='a'.repeat(40);
+function fixture({changeAfterDelete=false,initialChanged=false,failedReceipt=false,readbackPresent=false}={}){let ds=[nd,od],vs=[nv,ov],deleted=[],guards=0;return{deleted,get guards(){return guards},api:async(path,opt={})=>{if(path.endsWith('/deployments')){guards++;const v=initialChanged||changeAfterDelete&&deleted.length?'99999999-9999-9999-9999-999999999999':nv;return{result:{deployments:ds.map((id,i)=>({id,versions:[{version_id:i===0?v:ov,percentage:100}]}))}};}if(path.includes('/versions?page='))return{result:vs.map(id=>({id}))};const id=path.split('/').at(-1);if(opt.method==='DELETE'){deleted.push(id);if(!readbackPresent){ds=ds.filter(x=>x!==id);vs=vs.filter(x=>x!==id);}return{success:true};}if(opt.allow404)return{status:ds.includes(id)||vs.includes(id)?200:404};throw Error('Unexpected operation');},github:async(path,text)=>text?'Worker Version ID: '+nv+' RELEASE_SHA: '+sha+' FULL_SITE_JOURNEYS {"failures":[]}':path.includes('/jobs/')?{run_id:1,name:'release',conclusion:'success'}:{status:'completed',conclusion:failedReceipt?'failure':'success',path:'.github/workflows/release-brands-code.yml'}};}
+const opts={newVersion:nv,sourceSha:sha,runId:'1',jobId:'2',log:()=>{}};
+let f=fixture();await cleanup({...f,...opts});assert.equal(f.deleted.length,0);
+f=fixture();await cleanup({...f,...opts,execute:true,confirmation:'VERIFIED-LIVE:'+nv});assert.deepEqual(f.deleted,[od,ov]);assert(f.guards>=4);
+f=fixture({initialChanged:true});await assert.rejects(cleanup({...f,...opts,execute:true,confirmation:'VERIFIED-LIVE:'+nv}));assert.equal(f.deleted.length,0);
+f=fixture({changeAfterDelete:true});await assert.rejects(cleanup({...f,...opts,execute:true,confirmation:'VERIFIED-LIVE:'+nv}));assert.deepEqual(f.deleted,[od]);
+f=fixture({failedReceipt:true});await assert.rejects(cleanup({...f,...opts,execute:true,confirmation:'VERIFIED-LIVE:'+nv}));assert.equal(f.deleted.length,0);
+f=fixture({readbackPresent:true});await assert.rejects(cleanup({...f,...opts,execute:true,confirmation:'VERIFIED-LIVE:'+nv}));assert.deepEqual(f.deleted,[od]);
+f=fixture();await assert.rejects(cleanup({...f,...opts,execute:true}));assert.equal(f.deleted.length,0);
+console.log('7 isolated cleanup guard cases PASS; no production calls');
