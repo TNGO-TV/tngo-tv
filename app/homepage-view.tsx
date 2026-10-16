@@ -44,6 +44,7 @@ function chapterLine(item: HomeItem) {
   return [name, item.title].filter(Boolean).join(' · ');
 }
 const signedBrandPaths: Record<string,string> = {hardy:'/brands/hardy-rifles',pof:'/brands/pof-usa',archon:'/brands/archon-firearms',grayboe:'/brands/grayboe-rifle-stocks'};
+const signedBrandNames:Record<string,string>={hardyrifles:signedBrandPaths.hardy,pofusa:signedBrandPaths.pof,archonfirearms:signedBrandPaths.archon,grayboe:signedBrandPaths.grayboe,grayboeriflestocks:signedBrandPaths.grayboe};
 function Row({ href, children }: { href?: string; children: string }) {
   const body = <><i aria-hidden="true" />{children}</>;
   return href ? <a className="homeFrameRow" href={href}>{body}</a> : <div className="homeFrameRow">{body}</div>;
@@ -86,7 +87,7 @@ export function HomepageView({ content, preview = false }: { content: HomepageCo
       case 'creators': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p></section>;
       case 'academy': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{academyLine(i)}</Row>)}</div></section>;
       case 'coming-up': return <div key={s.id}><section className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{chapterLine(i)}</Row>)}</div></section><HomepagePartnerSlot slot="home_after_origin" enabled={accepted&&!preview}/><div className="partnerPlacementPair"><HomepagePartnerSlot slot="home_after_hunting" enabled={accepted&&!preview}/><HomepagePartnerSlot slot="home_before_events" enabled={accepted&&!preview}/></div></div>;
-      case 'brands': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><div className="homeFrameRows" aria-label="Featured in the Brands channel">{s.items.map(i => <Row key={i.id} href={i.href || signedBrandPaths[i.id]}>{i.title}</Row>)}</div></section>;
+      case 'brands': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><div className="homeFrameRows" aria-label="Featured in the Brands channel">{s.items.map(i => <Row key={i.id} href={i.href || signedBrandPaths[i.id] || signedBrandNames[i.title.toLowerCase().replace(/[^a-z0-9]/g,'')]}>{i.title}</Row>)}</div>{actions(s.actions)}</section>;
       case 'charter': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p>{s.detail && <p className="homeFrameCommitment">{s.detail}</p>}</section>;
       case 'footer': return <footer key={s.id} className="homeFrameFooter"><p>{s.title}</p>{socialProfiles.length > 0 && <nav className="officialSocials" aria-label="Official TNGO social profiles">{socialProfiles.map(profile => <a key={profile.provider} href={profile.profileUrl}>{profile.label}</a>)}</nav>}<p className="homeFrameLegal">{s.detail}</p></footer>;
       default: return null;

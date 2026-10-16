@@ -6,7 +6,7 @@ import { listNewsArticles } from "../../lib/server/news";
 import { NEWS_DEFAULT_IMAGE, articleImage, articlePath, displayEditionDate, isIndexableNewsPath, seriesMasthead, type NewsArticleRecord } from "../../lib/domain/news";
 import { heroSrcSet } from "../../lib/domain/news-image";
 
-const EMPTY = "The first edition is on its way. Check back on Monday morning.";
+const EMPTY = "No articles are published yet.";
 const DESCRIPTION = "The week in shooting sports, hunting and the firearms and defence industry. The Monday MUSE leads every Monday; every story links its sources.";
 
 function CardImage({ article, sizes, lazy }: { article: NewsArticleRecord; sizes: string; lazy?: boolean }) {

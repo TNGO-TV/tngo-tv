@@ -34,10 +34,10 @@ test('Watch selected channel renders its real library loading state and official
 test('Watch distinguishes catalogue outage from a confirmed unavailable channel and preserves retry selection',async()=>{
  const html=await watch([],'hardy-rifles',true);assert.match(html,/Channels could not load/);assert.doesNotMatch(html,/This channel is unavailable/);assert.match(html,/href="\/watch\?channel=hardy-rifles">Retry channels/);
 });
-test('Watch unknown channel has recovery but no fabricated library; empty featured catalogue retains explicit clip',async()=>{
+test('Watch unknown channel has recovery but no fabricated library; empty catalogue never fabricates published films',async()=>{
  const missing=await watch([channel],'not-a-channel');assert.match(missing,/This channel is unavailable/);assert.match(missing,/Choose another film/);assert.doesNotMatch(missing,/Loading the official channel/);
- const empty=await watch([]);assert.match(empty,/Carbon Hunter/);assert.doesNotMatch(empty,/watchChannelCard|This channel is unavailable/);
- const outage=await watch([],undefined,true);assert.match(outage,/Channels could not load/);assert.match(outage,/Carbon Hunter/);
+ const empty=await watch([]);assert.match(empty,/No published channels are available/);assert.doesNotMatch(empty,/Published film|Carbon Hunter/);assert.doesNotMatch(empty,/watchChannelCard|This channel is unavailable/);
+ const outage=await watch([],undefined,true);assert.match(outage,/Channels could not load/);assert.doesNotMatch(outage,/Published film|Carbon Hunter|No published channels are available/);
 });
 test('Homepage renders the supplied public edition and preserves the explicit outage fallback',async()=>{
  const published=structuredClone(domain.defaultHomepage);published.sections.find(s=>s.id==='hero').title='Isolated published heading';
@@ -218,16 +218,16 @@ test('Brand directory outage offers retry without suggesting an unsuccessful sea
  assert.match(html,/href="\/brands">Retry directory/);
  assert.doesNotMatch(html,/No matches|Clear search|No published brand channels|type="search"/);
 });
-test('Brand directory empty catalogue offers Watch without unusable search controls',async()=>{
+test('Approved Brand directory empty catalogue has no fabricated channels',async()=>{
  const html=await directory([]);
  assert.match(html,/No published brand channels are available/);
- assert.match(html,/href="\/watch">Return to Watch/);
+ assert.doesNotMatch(html,/class="brandsDirectoryRows"/);
  assert.doesNotMatch(html,/No matches|Clear search|Retry directory|type="search"/);
 });
-test('Brand directory populated catalogue retains searchable brand names and destinations',async()=>{
+test('Approved Brand directory retains four actual channel destinations',async()=>{
  const html=await directory(launchManufacturerChannels);
- assert.match(html,/type="search"/);
- for(const brand of launchManufacturerChannels){assert.ok(html.includes(`href="${brand.channelPath}"`));assert.ok(html.includes(brand.name));}
+ assert.equal((html.match(/<a href="\/brands\//g)||[]).length,4);
+ for(const brand of launchManufacturerChannels){assert.ok(html.includes(`href="${brand.channelPath}"`));assert.ok(html.includes(brand.slug==='grayboe-rifle-stocks'?'Grayboe':brand.name));}
  assert.doesNotMatch(html,/No matches|Retry directory|No published brand channels/);
 });
 test('Brand channel page and metadata resolve eligible channels and preserve anchored navigation',async()=>{
@@ -295,7 +295,7 @@ test('Creators featured film reaches dedicated Watch even when the homepage Watc
  const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id==='watch').enabled=false;
  const home=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.doesNotMatch(home,/id="watch"/);
  const html=await creators([]);assert.match(html,/class="creatorFilmArtwork" href="\/watch"/);
- const destination=await watch([]);assert.match(destination,/Carbon Hunter/);assert.match(destination,/carbon-hunter\.mp4/);
+ const destination=await watch([]);assert.match(destination,/No published channels are available/);assert.doesNotMatch(destination,/Published film|carbon-hunter\.mp4/);
 });
 test('Creators preserves studio and anchored journeys while gating examples on catalogue eligibility',async()=>{
  for(const [channels,failed] of [[launchManufacturerChannels,false],[[],false],[[],true]]){
@@ -372,3 +372,5 @@ test('brand switcher retains the selected brand on its nested public library rou
  const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[{slug:'example',name:'Example',channelPath:'/manufacturers/example'}]}));
  assert.match(html,/<option value="\/manufacturers\/example" selected="">Example<\/option>/);
 });
+
+test('Home retains layout wrapper, persisted signed-brand destinations and directory action',()=>{const content=structuredClone(domain.defaultHomepage);const brands=content.sections.find(s=>s.id==='brands');brands.items=brands.items.map((i,n)=>({...i,id:'persisted-'+n,href:''}));const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.match(html,/class="homeFrameBody"/);for(const slug of ['pof-usa','hardy-rifles','archon-firearms','grayboe-rifle-stocks'])assert.ok(html.includes('href="/brands/'+slug+'"'));assert.ok(html.includes('href="/brands"'));});
