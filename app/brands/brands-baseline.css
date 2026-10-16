@@ -58,3 +58,81 @@ body:has(.brandBaselineChannel)>.legalFooter,body:has(.brandBaselineChannel)>.si
 @media(min-width:1800px){.brandBaselineDescription{color:var(--muted)}.brandVideoSection--films h2{font-weight:800;line-height:1.25}.brandVideoSection--films>header{margin-bottom:20px}.brandVideoSection--films .brandVideoSlot h3{margin-bottom:0}.brandVideoSection--stories,.brandFlaresSection{margin-top:36px}}
 .brandDisclosurePhone{display:none}
 @media(max-width:700px){.brandBaselineAbout aside h3{display:none}.brandDisclosurePhone{display:inline}.brandPostsState{border:0}}
+/* Exact viewport geometry from native 6:19 / 6:214 / 6:307. */
+.brandTvHint{display:none}
+.brandPostsState{display:flex;flex-direction:column;gap:14px;padding:20px 20px 18px}
+.brandPostsState strong{display:block;line-height:23px}
+.brandPostsState p{margin:0;line-height:26px}
+@media(min-width:1101px) and (max-width:1799px){
+.brandBaselineAbout>div{flex:none;width:620px}
+.brandBaselineAbout aside{flex:none;width:530px}
+.brandBaselineAbout h2{line-height:37px}
+.brandBaselineAbout>div>p{line-height:26px}
+.brandBaselineAbout aside h3{line-height:14px}
+.brandBaselineAbout aside p{line-height:20px}
+.brandBaselineChannel .brandContact h2{line-height:37px}
+.brandContactIntro p{line-height:20px}
+.brandsFooter p,.brandsFooter nav a{line-height:20px}
+}
+@media(max-width:700px){
+.brandBaselineActions :is(a,button){font-weight:700;line-height:18px}
+.brandSectionEyebrow{line-height:14px}
+.brandBaselineChannel h2{font-weight:800;line-height:30px}
+.brandVideoRail{padding-bottom:0}
+.brandVideoSection--films .brandVideoSlot h3{line-height:19px;margin:8px 0}
+.brandVideoSlot>p{line-height:15px}
+.brandVideoSection--stories .brandVideoPlaceholder{height:267px;aspect-ratio:auto}
+.brandVideoSection--stories .brandVideoSlot h3{line-height:16px}
+.brandPostsState{gap:12px;padding:16px}
+.brandPostsState strong{line-height:23px}
+.brandPostsState p{line-height:19px;margin:0}
+.brandBaselineGallery{margin-top:36px;padding:20px}
+.brandBaselineAbout{margin-top:36px;padding:0 20px}
+.brandBaselineAbout h2{font-size:20px;line-height:25px;font-weight:800}
+.brandBaselineAbout>div>p{line-height:18px}
+.brandBaselineAbout aside p{line-height:15px}
+.brandDisclosureStandard{display:none}
+.brandBaselineChannel #brand-contact{margin-top:10px;padding:0 20px}
+.brandBaselineChannel .brandContact{padding:0}
+.brandPhoneContact{font-weight:700;line-height:18px}
+.brandBaselineChannel~.brandsFooter{margin-top:36px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:24px 20px 32px;border-top:1px solid var(--border)}
+.brandsFooter p{font-weight:500;line-height:15px}
+.brandsFooter nav{margin:0;gap:0}
+.brandsFooter nav a{line-height:15px}
+.brandsFooter nav a+a:before{content:'·';margin:0 4px}
+}
+@media(min-width:1800px){
+.brandTvHint{display:block;position:absolute;top:54px;left:calc(100vw - 494px);width:398px;margin:0;color:var(--subdued);font-size:20px;font-weight:500;line-height:25px;white-space:nowrap;pointer-events:none}
+.brandAllLink--films{display:none}
+.brandVideoSection--films .brandVideoSlot h3{line-height:30px}
+.brandSectionEyebrow{line-height:14px}
+.brandBaselineChannel h2{line-height:37px}
+.brandVideoSection--films h2{line-height:40px}
+.brandVideoSection--stories .brandVideoSlot h3{line-height:23px;margin:12px 0}
+.brandVideoSection--stories .brandVideoSlot>p{line-height:20px}
+.brandBaselineGallery{margin-top:36px;padding:0 96px 0 60px}
+.brandBaselineAbout,.brandBaselineChannel #brand-contact,.brandBaselineChannel~.brandsFooter{display:none}
+}
+@media(min-width:1800px){.brandBaselineIdentity{max-width:none}.brandBaselineChannel h1{white-space:nowrap}}
+@media(min-width:1101px) and (max-width:1799px){
+.brandSectionEyebrow{line-height:14px}
+.brandBaselineSection h2{line-height:37px}
+.brandVideoSection--films .brandVideoSlot{flex-basis:410px}
+.brandVideoSlot h3{line-height:23px;margin:12px 0}
+.brandVideoSlot>p{line-height:20px}
+.brandBaselineChannel~.brandsFooter{border:0}
+}
+.brandWatchIcon{display:none}
+@media(max-width:700px){.brandVideoSection--films .brandVideoPlaceholder{border-radius:10px}}
+@media(min-width:1800px){
+.brandVerified{line-height:25px}
+.brandBaselineChannel h1{line-height:111px}
+.brandBaselineDescription{line-height:35px}
+.brandBaselineActions :is(a,button){line-height:33px;font-weight:700;min-height:69px}
+.brandPrimaryAction{gap:12px}
+.brandWatchIcon{display:block}
+.brandPrimaryAction:focus-visible{outline:4px solid var(--text);outline-offset:-4px}
+.brandVideoSection--films .brandVideoPlaceholder{border-radius:14px}
+.brandVideoSlot:focus-visible{outline:none}
+.brandVideoSlot:focus-visible .brandVideoPlaceholder{outline:5px solid var(--accent);outline-offset:-5px}
+}
