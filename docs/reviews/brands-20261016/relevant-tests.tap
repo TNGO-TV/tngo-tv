@@ -1,0 +1,102 @@
+TAP version 13
+# Subtest: Archon export variants share a card while every original remains selectable
+ok 1 - Archon export variants share a card while every original remains selectable
+  ---
+  duration_ms: 1.967274
+  type: 'test'
+  ...
+# Subtest: unknown films, differently numbered episodes and other brands are not merged by title
+ok 2 - unknown films, differently numbered episodes and other brands are not merged by title
+  ---
+  duration_ms: 0.232532
+  type: 'test'
+  ...
+# Subtest: repeated IDs render once; an available version leads without changing version order
+ok 3 - repeated IDs render once; an available version leads without changing version order
+  ---
+  duration_ms: 0.14274
+  type: 'test'
+  ...
+# Subtest: explicit short-form classification never disappears behind a standard export family
+ok 4 - explicit short-form classification never disappears behind a standard export family
+  ---
+  duration_ms: 0.252712
+  type: 'test'
+  ...
+# Subtest: a live Flare can be Hit once, and Miss replaces Hit
+ok 5 - a live Flare can be Hit once, and Miss replaces Hit
+  ---
+  duration_ms: 116.99954
+  type: 'test'
+  ...
+# Subtest: a browser-invented Flare key does not count, and one visitor is limited
+ok 6 - a browser-invented Flare key does not count, and one visitor is limited
+  ---
+  duration_ms: 95.831601
+  type: 'test'
+  ...
+# (node:13349) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: only photographs with a preview enter the gallery, retaining their original orientation and record
+ok 7 - only photographs with a preview enter the gallery, retaining their original orientation and record
+  ---
+  duration_ms: 1.772478
+  type: 'test'
+  ...
+# Subtest: stable media IDs and exact preview identities each render once in source order
+ok 8 - stable media IDs and exact preview identities each render once in source order
+  ---
+  duration_ms: 0.188437
+  type: 'test'
+  ...
+# Subtest: banner exclusion hides every preview of that stable media ID on the channel only
+ok 9 - banner exclusion hides every preview of that stable media ID on the channel only
+  ---
+  duration_ms: 0.275695
+  type: 'test'
+  ...
+# Subtest: different hosts, queries and fragments remain different image identities
+ok 10 - different hosts, queries and fragments remain different image identities
+  ---
+  duration_ms: 0.269877
+  type: 'test'
+  ...
+# Subtest: selection leaves source records, URLs and exclusion inputs unchanged
+ok 11 - selection leaves source records, URLs and exclusion inputs unchanged
+  ---
+  duration_ms: 0.370385
+  type: 'test'
+  ...
+# Subtest: the existing POF banner photograph is omitted from homepage slots and retained in the library
+ok 12 - the existing POF banner photograph is omitted from homepage slots and retained in the library
+  ---
+  duration_ms: 7.643885
+  type: 'test'
+  ...
+# Subtest: verified catalogue binds thirty configured brands and excludes unverified/disclosure-mismatched rows
+ok 13 - verified catalogue binds thirty configured brands and excludes unverified/disclosure-mismatched rows
+  ---
+  duration_ms: 35.963404
+  type: 'test'
+  ...
+# Subtest: all thirty brands render one layout with safe contact projection and relationship disclosures
+ok 14 - all thirty brands render one layout with safe contact projection and relationship disclosures
+  ---
+  duration_ms: 76.183294
+  type: 'test'
+  ...
+# Subtest: guide preserves artwork dimensions and offers one named download for every enforced template
+ok 15 - guide preserves artwork dimensions and offers one named download for every enforced template
+  ---
+  duration_ms: 52.742481
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 543.107605

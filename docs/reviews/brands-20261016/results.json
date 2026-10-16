@@ -1,0 +1,739 @@
+{
+  "kind": "isolated component browser fixture; not production Odoo/D1/auth acceptance",
+  "results": [
+    {
+      "slug": "pof-usa",
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": [
+        {
+          "w": 150,
+          "h": 267
+        },
+        {
+          "w": 150,
+          "h": 267
+        },
+        {
+          "w": 150,
+          "h": 267
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 574,
+          "scroll": 574,
+          "lastRight": 370,
+          "viewportRight": 390
+        },
+        {
+          "max": 120,
+          "scroll": 120,
+          "lastRight": 370,
+          "viewportRight": 390
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "open/Escape close verified"
+    },
+    {
+      "slug": "hardy-rifles",
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": [
+        {
+          "w": 150,
+          "h": 267
+        },
+        {
+          "w": 150,
+          "h": 267
+        },
+        {
+          "w": 150,
+          "h": 267
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 574,
+          "scroll": 574,
+          "lastRight": 370,
+          "viewportRight": 390
+        },
+        {
+          "max": 120,
+          "scroll": 120,
+          "lastRight": 370,
+          "viewportRight": 390
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "open/Escape close verified"
+    },
+    {
+      "slug": "archon-firearms",
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": [
+        {
+          "w": 150,
+          "h": 267
+        },
+        {
+          "w": 150,
+          "h": 267
+        },
+        {
+          "w": 150,
+          "h": 267
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 574,
+          "scroll": 574,
+          "lastRight": 370,
+          "viewportRight": 390
+        },
+        {
+          "max": 120,
+          "scroll": 120,
+          "lastRight": 370,
+          "viewportRight": 390
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "open/Escape close verified"
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "films": [
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        },
+        {
+          "w": 300,
+          "h": 169
+        }
+      ],
+      "stories": [
+        {
+          "w": 150,
+          "h": 267
+        },
+        {
+          "w": 150,
+          "h": 267
+        },
+        {
+          "w": 150,
+          "h": 267
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 574,
+          "scroll": 574,
+          "lastRight": 370,
+          "viewportRight": 390
+        },
+        {
+          "max": 120,
+          "scroll": 120,
+          "lastRight": 370,
+          "viewportRight": 390
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "open/Escape close verified"
+    },
+    {
+      "slug": "pof-usa",
+      "label": "laptop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "films": [
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        }
+      ],
+      "stories": [
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 1359.96875,
+          "viewportRight": 1360
+        },
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 795,
+          "viewportRight": 1360
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "not applicable"
+    },
+    {
+      "slug": "hardy-rifles",
+      "label": "laptop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "films": [
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        }
+      ],
+      "stories": [
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 1359.96875,
+          "viewportRight": 1360
+        },
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 795,
+          "viewportRight": 1360
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "not applicable"
+    },
+    {
+      "slug": "archon-firearms",
+      "label": "laptop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "films": [
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        }
+      ],
+      "stories": [
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 1359.96875,
+          "viewportRight": 1360
+        },
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 795,
+          "viewportRight": 1360
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "not applicable"
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "label": "laptop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "films": [
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        },
+        {
+          "w": 411,
+          "h": 231
+        }
+      ],
+      "stories": [
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 1359.96875,
+          "viewportRight": 1360
+        },
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 795,
+          "viewportRight": 1360
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "not applicable"
+    },
+    {
+      "slug": "pof-usa",
+      "label": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": [
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 1512,
+          "viewportRight": 1860
+        },
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 911,
+          "viewportRight": 1860
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "not applicable"
+    },
+    {
+      "slug": "hardy-rifles",
+      "label": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": [
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 1512,
+          "viewportRight": 1860
+        },
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 911,
+          "viewportRight": 1860
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "not applicable"
+    },
+    {
+      "slug": "archon-firearms",
+      "label": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": [
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 1512,
+          "viewportRight": 1860
+        },
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 911,
+          "viewportRight": 1860
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "not applicable"
+    },
+    {
+      "slug": "grayboe-rifle-stocks",
+      "label": "tv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "films": [
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        },
+        {
+          "w": 420,
+          "h": 236
+        }
+      ],
+      "stories": [
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        },
+        {
+          "w": 225,
+          "h": 400
+        }
+      ],
+      "photos": 4,
+      "videos": 0,
+      "sections": [
+        "brandBaselineHero",
+        "brand-films",
+        "brand-stories",
+        "brandBaselineSection brandFlaresSection",
+        "brandBaselineGallery",
+        "brand-about"
+      ],
+      "rails": [
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 1512,
+          "viewportRight": 1860
+        },
+        {
+          "max": 0,
+          "scroll": 0,
+          "lastRight": 911,
+          "viewportRight": 1860
+        }
+      ],
+      "contactReachable": true,
+      "phoneMenu": "not applicable"
+    }
+  ],
+  "errors": [],
+  "videoRequests": 0
+}
