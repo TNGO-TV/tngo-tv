@@ -136,3 +136,4 @@ body:has(.brandBaselineChannel)>.legalFooter,body:has(.brandBaselineChannel)>.si
 .brandVideoSlot:focus-visible{outline:none}
 .brandVideoSlot:focus-visible .brandVideoPlaceholder{outline:5px solid var(--accent);outline-offset:-5px}
 }
+@media(min-width:701px){.brandBaselineAbout{align-items:flex-start}}
