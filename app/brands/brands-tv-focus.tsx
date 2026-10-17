@@ -16,7 +16,7 @@ export function BrandsTvFocus() {
     function handle(event: KeyboardEvent) {
       if (!matchMedia("(min-width:1800px)").matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
       const current = document.activeElement;
-      if (!(current instanceof HTMLElement) || current.matches("input,select,textarea,[contenteditable=true]")) return;
+      if (!(current instanceof HTMLElement) || current.matches("input,select,textarea,[contenteditable=true]") || current.closest(".brandPlaybackSurface")) return;
       const scope = ".brandsHeader--channel, .brandBaselineChannel, .brandsFooter";
       if (!current.closest(scope)) return;
       if (event.key === "Escape" || event.key === "BrowserBack") {
@@ -29,7 +29,7 @@ export function BrandsTvFocus() {
       const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
       const origin = current.getBoundingClientRect();
       const candidates = Array.from(document.querySelectorAll<HTMLElement>(".brandsHeader--channel a[href], .brandBaselineChannel a[href], .brandBaselineChannel button:not(:disabled), .brandBaselineChannel [data-brand-focus], .brandsFooter a[href]"))
-        .filter(node => node !== current && node.getClientRects().length && !node.closest("[hidden], [inert]"))
+        .filter(node => node.tabIndex>=0 && node !== current && node.getClientRects().length && !node.closest("[hidden], [inert]"))
         .map(node => ({ node, rect: node.getBoundingClientRect() }))
         .map(item => {
           const dx = item.rect.left + item.rect.width / 2 - origin.left - origin.width / 2;

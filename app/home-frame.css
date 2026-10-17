@@ -112,7 +112,10 @@
 .homeFrame .homeFrameCommitment { color: var(--accent); font-size: 12px; font-weight: 500; line-height: 1.2; }
 .homeFrameEmpty h3 { margin-bottom: 8px; }
 
-.homeFrame .playerSection .homePlayer {
+.homeFrame .homeFramePlayer { align-items: stretch; padding: 10px 0 0; }
+.homeFrame .homeFramePlayer .homePlayerStage { width: 100%; min-height: 0; aspect-ratio: 16 / 9; }
+.homeFrame .homeFramePlayer .homePlayer {
+  width: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -121,15 +124,15 @@
   background: var(--raised);
   box-shadow: none;
 }
-.homeFrame .playerSection .playerChrome,
-.homeFrame .playerSection .playerMeta,
-.homeFrame .playerSection .homePlayerPosterIdentity,
-.homeFrame .playerSection .homePlayerPosterCopy,
-.homeFrame .playerSection .homePlayerGrid { display: none; }
-.homeFrame .playerSection .homePlayerPoster,
-.homeFrame .playerSection .homePlayerPoster::after { background: transparent; }
-.homeFrame .playerSection .homePlayerPoster { align-items: center; justify-content: center; padding: 0; }
-.homeFrame .playerSection .homePlayerPlayCue {
+.homeFrame .homeFramePlayer .playerChrome,
+.homeFrame .homeFramePlayer .playerMeta,
+.homeFrame .homeFramePlayer .homePlayerPosterIdentity,
+.homeFrame .homeFramePlayer .homePlayerPosterCopy,
+.homeFrame .homeFramePlayer .homePlayerGrid { display: none; }
+.homeFrame .homeFramePlayer .homePlayerPoster,
+.homeFrame .homeFramePlayer .homePlayerPoster::after { background: transparent; }
+.homeFrame .homeFramePlayer .homePlayerPoster { align-items: center; justify-content: center; padding: 0; }
+.homeFrame .homeFramePlayer .homePlayerPlayCue {
   inset: 0;
   width: 48px;
   height: 48px;
@@ -141,8 +144,8 @@
   border-radius: 50%;
   background: transparent;
 }
-.homeFrame .playerSection .homePlayerPlayCue span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.homeFrame .playerSection .homePlayerPlayCue i { width: 48px; height: 48px; font-size: 16px; }
+.homeFrame .homeFramePlayer .homePlayerPlayCue span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.homeFrame .homeFramePlayer .homePlayerPlayCue i { width: 48px; height: 48px; font-size: 16px; }
 
 .homeFrameFooter {
   display: flex;

@@ -152,3 +152,14 @@ body:has(.brandBaselineChannel)>.legalFooter,body:has(.brandBaselineChannel)>.si
 /* Existing public onboarding destinations, outside the approved channel rows. */
 .brandsDirectoryEntry{margin-top:24px;font-size:14px;line-height:1.5}
 .brandsDirectoryEntry a{color:var(--muted);text-underline-offset:3px}
+
+/* Restore existing public playback inside the accepted media containers. */
+.brandVideoPlaceholder{position:relative;overflow:hidden}
+.brandVideoPlay{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.brandVideoPlay img{width:100%;height:100%;display:block;object-fit:contain}
+.brandVideoPlay>span{position:absolute;left:12px;bottom:12px;background:var(--accent);color:var(--deep);padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.brandPlaybackSurface,.brandPlaybackSurface>.academyCourseVideo{width:100%;height:100%;position:relative}
+.brandPlaybackSurface video{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:auto!important}
+.brandPlaybackSurface .academyCourseVideo>p,.brandPlaybackSurface .academyCourseVideo>[role=alert]{position:absolute;bottom:44px;left:8px;right:8px;background:var(--deep);padding:8px;font-size:12px}
+.brandPlaybackClose{position:absolute;top:8px;right:8px;background:var(--deep);color:var(--text);border:1px solid var(--border);padding:6px;font-size:12px}
+.brandStaticPlaybackError{display:none}.brandPlaybackSurface[data-playback-error=true]>.brandStaticPlaybackError{display:block;position:absolute;left:8px;right:8px;bottom:44px;background:var(--deep);padding:8px}

@@ -15,7 +15,7 @@ export function BrandPageTemplate({ channel }: { channel: VerifiedFoundingBrandC
         <div className="brandBaselineSocial"><a href={website} target="_blank" rel="noopener noreferrer">{new URL(website).hostname.replace(/^www\./, "")}</a>{channel.socialLinks?.map(link => <a key={link.profileUrl} href={link.profileUrl} target="_blank" rel="noopener noreferrer" aria-label={channel.name + " on " + link.label}>{link.label}</a>)}</div>
       </div>
     </section>
-    <p className="brandTvHint" aria-label="TV controls; playback unavailable while video placeholders are displayed">◀ ▶ ▲ ▼ move · OK plays · Back returns</p>
+    <p className="brandTvHint" aria-label="TV navigation and playback controls">◀ ▶ ▲ ▼ move · OK plays · Back returns</p>
     <BrandMedia key={channel.slug} slug={channel.slug} brandName={channel.name} excludeImagePaths={[channel.hero.image, channel.hero.mobileImage]} />
     <section className="brandBaselineAbout" id="brand-about"><div><h2>About {channel.name}</h2><p>{channel.description}</p></div>{channel.relationshipDisclosure && <aside><h3>Material relationship</h3><p><span className="brandDisclosureStandard">{channel.relationshipDisclosure}</span><span className="brandDisclosurePhone">{channel.slug === "hardy-rifles" ? "Material relationship: a company related to TNGO is Hardy Rifles' U.S. distributor. This does not control TNGO editorial coverage." : "Material relationship: " + channel.relationshipDisclosure}</span></p></aside>}</section>
     <div id="brand-contact"><BrandContactForm baseline slug={channel.slug} brandName={channel.name} officialContactUrl={channel.contact.officialUrl} recipients={channel.contact.recipients.map(({ id, label }) => ({ id, label }))} /></div>
