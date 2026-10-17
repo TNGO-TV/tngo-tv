@@ -1,0 +1,1 @@
+PASS: actual component keeps landscape+portrait family variants, alternate version selection, preparing exclusion, error state, close/focus and Escape. Fixture only; no decode claim.

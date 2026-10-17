@@ -1,0 +1,284 @@
+[
+  {
+    "view": "phone",
+    "slug": "pof-usa",
+    "films": [
+      "official_media_6024ac34408be47c4bf9206f",
+      "official_media_2c2bdd092e7c4f331a94d80d",
+      "official_media_ec3af987a91644f536e934b6"
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "phone",
+    "slug": "hardy-rifles",
+    "films": [
+      null,
+      null,
+      null
+    ],
+    "stories": [
+      "official_media_93be5815878deaf09e3eb97a",
+      "official_media_a986adfae8063612b406d420",
+      "official_media_c5b23e171b1e035b473bf173"
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "phone",
+    "slug": "archon-firearms",
+    "films": [
+      "official_media_091803bdc965588b82f4c84e",
+      "official_media_676bc2ec5992524f3fafcd9c",
+      "official_media_b7051ff07af1b6cf4afeb860"
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "phone",
+    "slug": "grayboe-rifle-stocks",
+    "films": [
+      "official_media_3b077ccb673b6de06f4c89b7",
+      null,
+      null
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "phone",
+    "homePlayer": {
+      "width": 348,
+      "height": 195.75,
+      "buttonDisabled": false,
+      "source": true,
+      "overflow": false
+    }
+  },
+  {
+    "view": "desktop",
+    "slug": "pof-usa",
+    "films": [
+      "official_media_6024ac34408be47c4bf9206f",
+      "official_media_2c2bdd092e7c4f331a94d80d",
+      "official_media_ec3af987a91644f536e934b6"
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "desktop",
+    "slug": "hardy-rifles",
+    "films": [
+      null,
+      null,
+      null
+    ],
+    "stories": [
+      "official_media_93be5815878deaf09e3eb97a",
+      "official_media_a986adfae8063612b406d420",
+      "official_media_c5b23e171b1e035b473bf173"
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "desktop",
+    "slug": "archon-firearms",
+    "films": [
+      "official_media_091803bdc965588b82f4c84e",
+      "official_media_676bc2ec5992524f3fafcd9c",
+      "official_media_b7051ff07af1b6cf4afeb860"
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "desktop",
+    "slug": "grayboe-rifle-stocks",
+    "films": [
+      "official_media_3b077ccb673b6de06f4c89b7",
+      null,
+      null
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "desktop",
+    "homePlayer": {
+      "width": 1342,
+      "height": 754.875,
+      "buttonDisabled": false,
+      "source": true,
+      "overflow": false
+    }
+  },
+  {
+    "view": "tv",
+    "slug": "pof-usa",
+    "films": [
+      "official_media_6024ac34408be47c4bf9206f",
+      "official_media_2c2bdd092e7c4f331a94d80d",
+      "official_media_ec3af987a91644f536e934b6"
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "tv",
+    "slug": "hardy-rifles",
+    "films": [
+      null,
+      null,
+      null
+    ],
+    "stories": [
+      "official_media_93be5815878deaf09e3eb97a",
+      "official_media_a986adfae8063612b406d420",
+      "official_media_c5b23e171b1e035b473bf173"
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "tv",
+    "slug": "archon-firearms",
+    "films": [
+      "official_media_091803bdc965588b82f4c84e",
+      "official_media_676bc2ec5992524f3fafcd9c",
+      "official_media_b7051ff07af1b6cf4afeb860"
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "tv",
+    "slug": "grayboe-rifle-stocks",
+    "films": [
+      "official_media_3b077ccb673b6de06f4c89b7",
+      null,
+      null
+    ],
+    "stories": [
+      null,
+      null,
+      null
+    ],
+    "aspects": [
+      1.7777777777777777,
+      1.7777777777777777,
+      1.7777777777777777
+    ],
+    "images": 4,
+    "overflow": false
+  },
+  {
+    "view": "tv",
+    "homePlayer": {
+      "width": 1758,
+      "height": 988.875,
+      "buttonDisabled": false,
+      "source": true,
+      "overflow": false
+    }
+  }
+]
