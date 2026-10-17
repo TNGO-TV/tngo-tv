@@ -163,3 +163,5 @@ body:has(.brandBaselineChannel)>.legalFooter,body:has(.brandBaselineChannel)>.si
 .brandPlaybackSurface .academyCourseVideo>p,.brandPlaybackSurface .academyCourseVideo>[role=alert]{position:absolute;bottom:44px;left:8px;right:8px;background:var(--deep);padding:8px;font-size:12px}
 .brandPlaybackClose{position:absolute;top:8px;right:8px;background:var(--deep);color:var(--text);border:1px solid var(--border);padding:6px;font-size:12px}
 .brandStaticPlaybackError{display:none}.brandPlaybackSurface[data-playback-error=true]>.brandStaticPlaybackError{display:block;position:absolute;left:8px;right:8px;bottom:44px;background:var(--deep);padding:8px}
+
+.brandPlaybackVersion{position:absolute;top:8px;left:8px;max-width:calc(100% - 140px);background:var(--deep);color:var(--text);border:1px solid var(--border);padding:6px;font-size:12px}

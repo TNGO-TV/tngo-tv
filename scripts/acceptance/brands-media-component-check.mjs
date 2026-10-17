@@ -1,0 +1,17 @@
+// Isolated component regression fixtures only. No real playback or production requests.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const origin=new URL(process.argv[2]??'http://127.0.0.1:5182').origin;
+if(!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(origin))throw Error('Isolated loopback only');
+const browser=await chromium.launch();
+try{const p=await browser.newPage({viewport:{width:1440,height:1000}});const requests=[];
+const video=(id,title,orientation,playbackStatus='ready')=>({id,title,mediaKind:'video',orientation,playbackStatus,playbackKind:'stream_hls',playbackEndpoint:'/api/v1/official-channel-media/'+id+'/playback',localPreviewPath:null});
+const items=[video('control-landscape','Control Resize','landscape'),video('control-portrait','Control portrait3','portrait'),video('control-alt','Control prechod 1','landscape'),video('versatility-portrait','VERSATILITY portrait','portrait'),video('pending','Pending portrait','portrait','preparing')];
+await p.route('**/api/v1/channels/archon-firearms/official-media',r=>r.fulfill({json:{items}}));
+await p.route('**/api/v1/official-channel-media/*/playback',r=>{requests.push(new URL(r.request().url()).pathname);return r.fulfill({status:503,json:{error:'Deliberately unavailable isolated fixture'}});});
+await p.goto(origin+'/brands/archon-firearms',{waitUntil:'domcontentloaded'});await p.getByRole('button',{name:/I am 18 or older/}).click();await p.locator('dialog.age').waitFor({state:'hidden'});await p.locator('[data-media-id="control-landscape"]').waitFor();
+assert.deepEqual(await p.locator('.brandVideoSection--films [data-media-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.mediaId)),['control-landscape']);assert.deepEqual(await p.locator('.brandVideoSection--stories [data-media-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.mediaId)),['control-portrait','versatility-portrait']);assert.equal(await p.locator('[data-media-id="pending"]').count(),0);
+const card=p.locator('[data-media-id="control-landscape"]');assert.equal(await card.getAttribute('data-media-versions'),JSON.stringify(['control-landscape','control-alt']));await card.getByRole('button',{name:'Play Control Resize',exact:true}).click();await card.getByRole('combobox').selectOption('control-alt');await card.locator('video[aria-label="Control prechod 1"]').waitFor();await p.waitForFunction(()=>document.querySelector('.brandPlaybackSurface [role="alert"]'));assert(requests.some(path=>path.endsWith('/control-alt/playback')));await card.getByRole('button',{name:'Close video'}).click();assert.equal(await card.evaluate(n=>n===document.activeElement),true);
+const portrait=p.locator('[data-media-id="control-portrait"]');await portrait.getByRole('button',{name:'Play Control portrait3',exact:true}).click();await portrait.locator('video[aria-label="Control portrait3"]').waitFor();await p.waitForFunction(()=>document.querySelector('.brandPlaybackSurface [role="alert"]'));assert(requests.some(path=>path.endsWith('/control-portrait/playback')));await p.keyboard.press('Escape');await p.locator('video').waitFor({state:'detached'});assert.equal(await portrait.evaluate(n=>n===document.activeElement),true);
+console.log('PASS: actual component keeps landscape+portrait family variants, alternate version selection, preparing exclusion, error state, close/focus and Escape. Fixture only; no decode claim.');
+}finally{await browser.close();}
