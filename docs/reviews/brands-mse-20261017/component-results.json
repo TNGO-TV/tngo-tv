@@ -1,0 +1,17 @@
+{
+  "scope": "Actual Brands route/component and Hls.js, generated isolated H264 HLS fixture; no production media, requests or mutations",
+  "initial": {
+    "time": 0.521544,
+    "width": 128,
+    "height": 72,
+    "duration": 3,
+    "paused": true,
+    "sourceScheme": "blob:",
+    "nativeAdvertised": "maybe",
+    "fit": "contain"
+  },
+  "seek": true,
+  "ended": true,
+  "closeFocus": true,
+  "status": "PASS"
+}
