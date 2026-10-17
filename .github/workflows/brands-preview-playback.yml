@@ -1,0 +1,71 @@
+name: Read-only exact Brands version playback
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tngo-read-only-brands-version-playback
+  cancel-in-progress: false
+jobs:
+  playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APPLICATION_SOURCE_SHA: 40b10055a8a1cc9ce9141de243bab1ededd66ad1
+      HARNESS_SOURCE_SHA: a073caacf28ff9a0f88923be207b119121552ca4
+      EXPECTED_EXISTING_VERSION: 5a43d6f7-d265-4968-91b6-d4a5610cafb7
+      REVIEWED_PREVIEW_ORIGIN: https://5a43d6f7-tngo-tv.zenas-capetown.workers.dev
+      TNGO_BRANDS_REVIEWED_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a073caacf28ff9a0f88923be207b119121552ca4
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable harness and unchanged application
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HARNESS_SOURCE_SHA"
+          git merge-base --is-ancestor "$APPLICATION_SOURCE_SHA" HEAD
+          while IFS= read -r path; do
+            case "$path" in
+              scripts/acceptance/brands-placeholder-check.mjs|scripts/acceptance/brands-playback-readiness-check.mjs) ;;
+              *) echo "Unexpected source difference: $path"; exit 1 ;;
+            esac
+          done < <(git diff --name-only "$APPLICATION_SOURCE_SHA" HEAD)
+          printf 'Application %s; harness %s; existing version %s\n' "$APPLICATION_SOURCE_SHA" "$HARNESS_SOURCE_SHA" "$EXPECTED_EXISTING_VERSION"
+      - name: Install isolated pinned browser tools (normal certificate validation)
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe_dir="$RUNNER_TEMP/tngo-read-only-preview"
+          mkdir -p "$probe_dir"
+          npm install --prefix "$probe_dir" --no-audit --no-fund --ignore-scripts playwright@1.64.1
+          "$probe_dir/node_modules/.bin/playwright" install --with-deps chromium
+          cp scripts/acceptance/brands-placeholder-check.mjs scripts/acceptance/brands-playback-readiness-check.mjs "$probe_dir/"
+      - name: Verify bounded readiness and fail-closed error fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tngo-read-only-preview"
+          node brands-playback-readiness-check.mjs 2>&1 | tee readiness.log
+      - name: Real playback on exact existing version preview (GET-only browser)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tngo-read-only-preview"
+          node brands-placeholder-check.mjs "$REVIEWED_PREVIEW_ORIGIN" 2>&1 | tee playback.log
+      - name: Preserve safe diagnostic and screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-40b-preview-playback
+          path: |
+            ${{ runner.temp }}/tngo-read-only-preview/*.log
+            ${{ runner.temp }}/tngo-read-only-preview/*.png
+          if-no-files-found: warn
+          retention-days: 7
