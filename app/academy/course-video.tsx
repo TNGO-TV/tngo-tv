@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { createAcademyResume, type ResumeStatus } from "../../lib/client/academy-resume";
 
-type Props = { endpoint?: string; title: string; manifestUrl?: string; onReady?: () => void; poster?: string; aspectRatio?: "landscape" | "portrait"; resumeEndpoint?: string; captionsEndpoint?: string };
+type Props = { endpoint?: string; title: string; manifestUrl?: string; onReady?: () => void; poster?: string; aspectRatio?: "landscape" | "portrait"; resumeEndpoint?: string; captionsEndpoint?: string; preferMse?: boolean };
 
-export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, aspectRatio = "landscape", resumeEndpoint, captionsEndpoint }: Props) {
+export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, aspectRatio = "landscape", resumeEndpoint, captionsEndpoint, preferMse = false }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const savedPosition = useRef(0);
   const retryPosition = useRef<{ seconds: number; playing: boolean; revision: string | null } | null>(null);
@@ -70,14 +70,19 @@ export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, asp
       const retry = retryPosition.current;
       if (retry && retry.revision === revision) savedPosition.current = retry.seconds;
       else retryPosition.current = null;
-      if (element.canPlayType("application/vnd.apple.mpegurl")) element.src = source;
+      // Brands opts into the established MSE-first policy; Academy keeps its default.
+      if (!preferMse && element.canPlayType("application/vnd.apple.mpegurl")) element.src = source;
       else {
         const Hls = (await import("hls.js")).default;
         if (controller.signal.aborted) return;
-        if (!Hls.isSupported()) throw new Error("This browser cannot play this video.");
-        const hls = new Hls(); destroy = () => hls.destroy();
-        hls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal && !controller.signal.aborted) setError("Playback was interrupted. Reload the video to try again."); });
-        hls.loadSource(source); hls.attachMedia(element);
+        if (!Hls.isSupported()) {
+          if (preferMse && element.canPlayType("application/vnd.apple.mpegurl")) element.src = source;
+          else throw new Error("This browser cannot play this video.");
+        } else {
+          const hls = new Hls(); destroy = () => hls.destroy();
+          hls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal && !controller.signal.aborted) setError("Playback was interrupted. Reload the video to try again."); });
+          hls.loadSource(source); hls.attachMedia(element);
+        }
       }
       setLoading(false);
     };
@@ -91,7 +96,7 @@ export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, asp
       destroy?.();
       if (element) { element.removeAttribute("src"); element.load(); }
     };
-  }, [endpoint, manifestUrl, resumeEndpoint, attempt]);
+  }, [endpoint, manifestUrl, resumeEndpoint, attempt, preferMse]);
 
   const record = () => {
     if (video.current && mediaReady.current && session.current) {

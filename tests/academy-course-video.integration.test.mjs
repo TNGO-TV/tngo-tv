@@ -6,7 +6,8 @@ import ts from 'typescript';
 // Execute the production player and resume adapter with a native-video DOM
 // double. This checks event/lifecycle behavior without a browser or provider.
 async function load(relative, dependencies) {
-  const source = await readFile(new URL(`../${relative}`, import.meta.url), 'utf8');
+  let source = await readFile(new URL(`../${relative}`, import.meta.url), 'utf8');
+  if (dependencies.importHlsForTest) source = source.replace('await import("hls.js")', 'await importHlsForTest()');
   const file = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const body = file.statements.filter(node => !ts.isImportDeclaration(node)).map(node => node.getFullText(file)).join('\n');
   const key = `__course_video_test_${crypto.randomUUID().replaceAll('-', '')}`;
@@ -49,7 +50,7 @@ async function harness(initial = {}) {
   let props = { endpoint: playbackEndpoint, resumeEndpoint, title: 'Lesson', onReady: () => { readyCount++; }, ...initial };
   const element = {
     src: '', currentTime: 0, duration: 120, paused: true, playCalls: 0, loadCalls: 0,
-    canPlayType: () => 'probably',
+    canPlayType: () => initial.nativeSupport ?? 'probably',
     removeAttribute(name) { if (name === 'src') this.src = ''; },
     load() { this.loadCalls++; this.currentTime = 0; this.paused = true; },
     async play() { this.playCalls++; this.paused = false; },
@@ -80,8 +81,18 @@ async function harness(initial = {}) {
   // stale-response guards instead of relying on fetch to hide lifecycle races.
   const fetch = (url, options = {}) => new Promise((resolve, reject) => requests.push({ url, options, resolve, reject, answered: false }));
   const { createAcademyResume } = await load('lib/client/academy-resume.ts', { fetch, setTimeout: window.setTimeout, clearTimeout: window.clearTimeout });
+  const hlsInstances=[];
+  class FakeHls {
+    static Events={ERROR:'error'};
+    static isSupported(){return initial.hlsSupported ?? true;}
+    constructor(){this.events=new Map();this.destroyed=false;hlsInstances.push(this);}
+    on(name,callback){this.events.set(name,callback);}
+    loadSource(source){this.source=source;}
+    attachMedia(media){this.media=media;}
+    destroy(){this.destroyed=true;}
+  }
   const { CourseVideo } = await load('app/academy/course-video.tsx', {
-    h, useState, useRef, useEffect, createAcademyResume, fetch, AbortController, document, window, Date: { now: () => now },
+    h, useState, useRef, useEffect, importHlsForTest: async()=>({default:FakeHls}), createAcademyResume, fetch, AbortController, document, window, Date: { now: () => now },
   });
   function render() {
     if (closed) return tree;
@@ -103,7 +114,7 @@ async function harness(initial = {}) {
     return flush();
   }
   return {
-    render, flush, element, requests, document, window, timers, pending, response,
+    render, flush, element, requests, document, window, timers, pending, response, hlsInstances,
     get tree() { return tree; },
     get readyCount() { return readyCount; },
     get writes() { return requests.filter(request => request.options.method === 'PUT'); },
@@ -349,4 +360,25 @@ test('hiding or leaving a page saves the current playable lesson and removes lis
     ui.element.currentTime = 60; ui.window.dispatch('pagehide'); ui.document.dispatch('visibilitychange');
     assert.equal(ui.writes.length, 2);
   } finally { ui.close(); }
+});
+
+
+test('Brands opt-in chooses MSE despite native maybe, attaches the eligible descriptor and cleans up', async()=>{
+ const ui=await harness({preferMse:true,nativeSupport:'maybe',resumeEndpoint:undefined});
+ try{ui.render();assert.equal(ui.hlsInstances.length,0);await ui.response(ui.pending(playbackEndpoint),{manifestUrl:'/test/eligible.m3u8'});assert.equal(ui.hlsInstances.length,1);assert.equal(ui.element.src,'');assert.equal(ui.hlsInstances[0].source,'/test/eligible.m3u8');assert.equal(ui.hlsInstances[0].media,ui.element);assert.equal(ui.writes.length,0);ui.close();assert.equal(ui.hlsInstances[0].destroyed,true);}finally{ui.close();}
+});
+test('default Academy policy retains native playback even when MSE is available',async()=>{
+ const ui=await harness({nativeSupport:'maybe',resumeEndpoint:undefined});try{ui.render();await ui.response(ui.pending(playbackEndpoint),{manifestUrl:'/test/native.m3u8'});assert.equal(ui.element.src,'/test/native.m3u8');assert.equal(ui.hlsInstances.length,0);}finally{ui.close();}
+});
+test('Brands opt-in retains native fallback when MSE is unsupported',async()=>{
+ const ui=await harness({preferMse:true,hlsSupported:false,nativeSupport:'maybe',resumeEndpoint:undefined});try{ui.render();await ui.response(ui.pending(playbackEndpoint),{manifestUrl:'/test/native-fallback.m3u8'});assert.equal(ui.element.src,'/test/native-fallback.m3u8');assert.equal(ui.hlsInstances.length,0);}finally{ui.close();}
+});
+test('unsupported MSE and native paths show error rather than claiming ready',async()=>{
+ const ui=await harness({preferMse:true,hlsSupported:false,nativeSupport:'',resumeEndpoint:undefined});try{ui.render();await ui.response(ui.pending(playbackEndpoint),{manifestUrl:'/test/unsupported.m3u8'});assert.equal(ui.hlsInstances.length,0);assert.match(textOf(ui.tree),/temporarily unavailable/);assert.equal(ui.readyCount,0);assert.equal(ui.writes.length,0);}finally{ui.close();}
+});
+test('Brands MSE stream failure remains an error and retry retires the failed instance',async()=>{
+ const ui=await harness({preferMse:true,resumeEndpoint:undefined});try{ui.render();await ui.response(ui.pending(playbackEndpoint),{manifestUrl:'/test/stream.m3u8'});const first=ui.hlsInstances[0];first.events.get('error')('error',{fatal:true});ui.render();assert.match(textOf(ui.tree),/Playback was interrupted/);assert.equal(ui.readyCount,0);ui.click('Reload video');assert.equal(first.destroyed,true);await ui.response(ui.pending(playbackEndpoint),{manifestUrl:'/test/retry.m3u8'});assert.equal(ui.hlsInstances.length,2);assert.equal(ui.writes.length,0);}finally{ui.close();}
+});
+test('late Brands descriptor after unmount cannot attach an MSE player',async()=>{
+ const ui=await harness({preferMse:true,resumeEndpoint:undefined});try{ui.render();const request=ui.pending(playbackEndpoint);ui.close();await ui.response(request,{manifestUrl:'/test/stale.m3u8'});assert.equal(ui.hlsInstances.length,0);assert.equal(ui.element.src,'');}finally{ui.close();}
 });

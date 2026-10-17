@@ -77,6 +77,9 @@ jobs:
           node scripts/acceptance/brands-release-preflight.mjs
           cp brands-safe-inventory.json brands-previous-inventory.json
       - name: Full nondeploying exact-source verification
+        env:
+          TNGO_TEST_CONCURRENCY: "4"
+          TNGO_TEST_TIMEOUT_MS: "2100000"
         run: |
           npm run install:ci
           node scripts/cloud-verify.mjs
@@ -158,16 +161,36 @@ jobs:
           ssh_b "cd /srv/tngo/backups/release-$stamp && sha256sum -c SHA256SUMS"
           echo "::notice title=Backup saved on Boston::/srv/tngo/backups/release-$stamp (database export, source, checksums verified on Boston). Restore check: live=$live restored=$restored. Time Travel bookmark $bookmark. Previous Worker version $prev."
 
-      - name: 5. Upload the new version and switch tngo.tv to it
+      - name: 5a. Upload exact verified source without switching production
         if: ${{ !inputs.preflight_only }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          set -o pipefail
+          set -euo pipefail
           npx wrangler versions upload --config "$CFG" --message "TNGO release ${RELEASE_SHA::12}" 2>&1 | tee upload.log
           ver=$(grep -oE 'Worker Version ID: [0-9a-f-]{36}' upload.log | tail -n1 | awk '{print $4}')
           [ -n "$ver" ] || { echo "::error title=Upload failed::$(tail -n 15 upload.log | tr '\n' ' ' | cut -c1-600)"; exit 1; }
+          [[ "$ver" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || { echo "::error::Invalid uploaded version UUID"; exit 1; }
+          preview="https://${ver:0:8}-tngo-tv.zenas-capetown.workers.dev"
+          grep -Fq "$preview" upload.log || { echo "::error::Uploaded preview does not match exact version and fixed TNGO host"; exit 1; }
           echo "NEW_VERSION=$ver" >> "$GITHUB_ENV"
+          echo "PREVIEW_ORIGIN=$preview" >> "$GITHUB_ENV"
+
+      - name: 5b. Require real playback on exact uploaded version before production switch
+        if: ${{ !inputs.preflight_only }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/e2e"
+          TNGO_BRANDS_REVIEWED_PREVIEW=1 TNGO_BRANDS_PREVIEW_VERSION="$NEW_VERSION" node brands-placeholder-check.mjs "$PREVIEW_ORIGIN" 2>&1 | tee preview-brands.log
+          echo "PREVIEW_PLAYBACK_PASSED=$NEW_VERSION" >> "$GITHUB_ENV"
+
+      - name: 5c. Guard current version and settings, then switch reviewed preview to production
+        if: ${{ !inputs.preflight_only }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ "$PREVIEW_PLAYBACK_PASSED" = "$NEW_VERSION" ] || { echo "::error::Exact uploaded preview has not passed playback"; exit 1; }
           node scripts/acceptance/brands-release-preflight.mjs "$CFG"
           echo "SWITCH_ATTEMPTED=true" >> "$GITHUB_ENV"
           npx wrangler versions deploy "$ver@100%" --name tngo-tv --message "TNGO release ${RELEASE_SHA::12}" --yes 2>&1 | tail -n 15
@@ -210,6 +233,8 @@ jobs:
             brands-previous-inventory.json
             ${{ runner.temp }}/e2e/*-pages.*
             ${{ runner.temp }}/e2e/after-brands.log
+            ${{ runner.temp }}/e2e/preview-brands.log
+            ${{ runner.temp }}/e2e/home-player-*.png
             ${{ runner.temp }}/e2e/brand-*.png
             ${{ runner.temp }}/e2e/*full*
             ${{ runner.temp }}/e2e/full-site-journeys.json
