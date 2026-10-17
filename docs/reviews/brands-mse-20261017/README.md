@@ -44,3 +44,5 @@ node component-check.mjs
 ```
 
 Catalogue, descriptor and HLS fixture GETs are intercepted only in that isolated browser context. They are not genuine public records. The production release acceptance uses actual eligible public catalogue/descriptors/provider streams instead and remains mandatory.
+
+Controller delta after480d: exact full preview-output-line match; production switch uses persisted NEW_VERSION rather than upload-shell-local ver. Harness/controller keep the consistent TNGO_BRANDS_PREVIEW_VERSION name. App/player unchanged from480d.
