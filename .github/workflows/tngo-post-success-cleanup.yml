@@ -1,0 +1,61 @@
+# Separate post-success task. Register/run ONLY after Command verifies new entire site live.
+name: TNGO post-success historical deployment cleanup
+on:
+  workflow_dispatch:
+    inputs:
+      new_version:
+        description: Exact NEW verified-live Worker version UUID
+        required: true
+        type: string
+      release_source_sha:
+        description: Exact successful full-site release source SHA
+        required: true
+        type: string
+      release_run_id:
+        description: Successful full-site release Actions run ID
+        required: true
+        type: string
+      release_job_id:
+        description: Successful release job ID from that run
+        required: true
+        type: string
+      execute:
+        description: Delete historic deployments/versions after verified success
+        required: true
+        type: boolean
+        default: false
+      post_success_confirmation:
+        description: For execution, VERIFIED-LIVE followed by colon and exact NEW version UUID
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tngo-production-release
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 70492f4ad65a9e1e17e0218a83680eed3a95ab2b
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify successful NEW release and perform guarded cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PRODUCTION_ACCOUNT_ID: d7000a5708fdeb67be6e21ee40e9105e
+          CLOUDFLARE_ACCOUNT_ID: d7000a5708fdeb67be6e21ee40e9105e
+          NEW_VERSION: ${{ inputs.new_version }}
+          RELEASE_SOURCE_SHA: ${{ inputs.release_source_sha }}
+          RELEASE_RUN_ID: ${{ inputs.release_run_id }}
+          RELEASE_JOB_ID: ${{ inputs.release_job_id }}
+          EXECUTE: ${{ inputs.execute }}
+          POST_SUCCESS_CONFIRMATION: ${{ inputs.post_success_confirmation }}
+        run: node scripts/operations/tngo-post-success-cleanup.mjs
