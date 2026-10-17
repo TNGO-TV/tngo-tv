@@ -12,14 +12,14 @@ jobs:
     timeout-minutes: 15
     env:
       APPLICATION_SOURCE_SHA: 40b10055a8a1cc9ce9141de243bab1ededd66ad1
-      HARNESS_SOURCE_SHA: a073caacf28ff9a0f88923be207b119121552ca4
+      HARNESS_SOURCE_SHA: 16eddde977250c0755ea9045d0d48f1c8bbb749e
       EXPECTED_EXISTING_VERSION: 5a43d6f7-d265-4968-91b6-d4a5610cafb7
       REVIEWED_PREVIEW_ORIGIN: https://5a43d6f7-tngo-tv.zenas-capetown.workers.dev
       TNGO_BRANDS_REVIEWED_PREVIEW: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a073caacf28ff9a0f88923be207b119121552ca4
+          ref: 16eddde977250c0755ea9045d0d48f1c8bbb749e
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
