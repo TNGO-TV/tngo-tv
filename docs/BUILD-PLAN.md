@@ -55,3 +55,9 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
    notifications, comments, Bunker, settings; messages design only.
 8. **App** (`mobile/`) catches up to 1–7; Android test build.
 9. **Soak tests** on tngotv.com (Playwright 1000 runs, k6, Maestro) → owner approves one release.
+
+## After launch: TNGO Studio Cut (owner, 19 Oct)
+TNGO's own AI editing service for the firearms industry, self-hosted so no outside tool's content
+rules apply (Whisper, auto-editor, ffmpeg, PySceneDetect, YOLO reframing). Raw footage in → review
+film 16:9, Stories 9:16, Flares stills 4:5, captions and an article draft out; a human editor finishes.
+Used first for Brand Spotlight shooting days, then offered to brands and creators from their studio.
