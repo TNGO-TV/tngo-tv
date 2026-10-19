@@ -91,7 +91,7 @@ export function BrandFlares({ slug, brandName, embedded = false }: { slug: strin
 
   return (
     <section className="flareBoard" aria-label={`${brandName} Flares`}>
-      {embedded ? null : <header className="officialFilmSectionHead"><div><h2>Flares</h2></div><p>Posts from {brandName}.</p></header>}
+      {embedded ? null : <header className="officialFilmSectionHead"><div><h2>Flares</h2></div></header>}
       <div className="flareGrid">
         {visible.map((item) => (
           <article className="flareCard" id={`flare-${item.id}`} key={item.id}>
