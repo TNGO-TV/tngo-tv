@@ -1,9 +1,8 @@
-import { academySubjects } from "../../lib/domain/academy-layout";
+import { academyChannels, academyChannelPath } from "../../lib/domain/academy-layout";
 import { DiscoveryFilter } from "../discovery-filter";
 import Link from "next/link";
 import type {
   LearnerAcademyCourse,
-  OpenAcademyOpportunity,
   PublishedAcademyCourse,
 } from "../../lib/server/academy-public";
 
@@ -12,9 +11,23 @@ export function AcademySubnav() {
     <nav className="academySubnav" aria-label="Academy navigation">
       <Link href="/academy" className="academyHomeTab">Academy</Link>
       <div>
-        {academySubjects.map(subject=><Link key={subject.slug} href={subject.slug === "firearms-101" ? "/academy/upcoming/firearms-101" : `/academy?subject=${subject.slug}`}>{subject.name}</Link>)}
+        {academyChannels.map(channel=><Link key={channel.slug} href={academyChannelPath(channel.slug)}>{channel.name}</Link>)}
+        <Link href="/academy/teach">Teach on TNGO</Link>
       </div>
     </nav>
+  );
+}
+
+/** 16:9 course tile: the cover fills the tile; the title wraps to two lines. */
+export function AcademyCourseTile({ course }: { course: Pick<PublishedAcademyCourse, "slug" | "title" | "coverUrl"> }) {
+  return (
+    <Link className="acTile" href={coursePath(course.slug)}>
+      <span className="acMedia">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {course.coverUrl && <img src={course.coverUrl} alt="" loading="lazy" />}
+      </span>
+      <span className="acTitle">{course.title}</span>
+    </Link>
   );
 }
 
@@ -98,28 +111,6 @@ export function LearnerCourseGrid({ courses }: { courses: readonly LearnerAcadem
   );
 }
 
-export function OpportunitySection({ opportunities }: { opportunities: readonly OpenAcademyOpportunity[] }) {
-  if (opportunities.length === 0) return null;
-  return (
-    <section className="academyOpportunities" aria-labelledby="academy-opportunities-heading">
-      <div className="academyOpportunityIntro">
-        <p className="eyebrow red">OPEN ACADEMY OPPORTUNITIES</p>
-        <h2 id="academy-opportunities-heading">Help build useful knowledge.</h2>
-        <p>Only currently open opportunities are shown here.</p>
-      </div>
-      <div className="academyOpportunityList">
-        {opportunities.map((opportunity) => (
-          <article key={opportunity.id}>
-            <span>{humanize(opportunity.opportunityType)}</span><h3>{opportunity.title}</h3>
-            {opportunity.description && <p>{opportunity.description}</p>}
-          </article>
-        ))}
-        <Link href="/course-studio">Open Course Studio <b>↗</b></Link>
-      </div>
-    </section>
-  );
-}
-
 export function AcademyEmptyState({ eyebrow, title, copy, action }: {
   eyebrow: string;
   title: string;
@@ -135,24 +126,14 @@ export function AcademyEmptyState({ eyebrow, title, copy, action }: {
   );
 }
 
-export function AcademyInstructorCallout() {
-  return (
-    <section className="academyInstructorCallout">
-      <div><p className="eyebrow red">FOR AUTHORISED INSTRUCTORS</p><h2>Build the course in one controlled workspace.</h2></div>
-      <p>Prepare course information, organise lessons and keep review status visible inside Course Studio.</p>
-      <Link href="/course-studio">Open Course Studio <b>↗</b></Link>
-    </section>
-  );
-}
-
 export function AcademyFooter() {
   return (
     <footer className="academyFooter">
-      <Link href="/academy" aria-label="TNGO Academy home">
+      <Link href="/academy" aria-label="TNGO Academy">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/branding/tngo-white.png" alt="TNGO" /><span>ACADEMY</span>
       </Link>
-      <p>Championing the Second Amendment. Responsible ownership. Respect for lawful rights worldwide.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
+      <p>Built for Freedom. Built for Independence. Built for Shooters.</p><span>© 2026 TNGO TV · 18+</span>
     </footer>
   );
 }

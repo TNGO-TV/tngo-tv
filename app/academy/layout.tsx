@@ -3,6 +3,7 @@ import { AgeGateBoundary } from "../age-gate";
 import { SiteHeader } from "../site-header";
 import { AcademySubnav } from "./academy-components";
 import "./academy.css";
+import "./academy-v2.css";
 
 export const dynamic = "force-dynamic";
 

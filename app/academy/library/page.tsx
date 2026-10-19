@@ -30,12 +30,12 @@ export default async function AcademyLibraryPage() {
       <section className="academySection" aria-labelledby="learner-courses-heading">
         <div className="academySectionHead">
           <div><p className="eyebrow red">MY COURSES</p><h2 id="learner-courses-heading">Continue learning.</h2></div>
-          <Link className="academyTextLink" href="/academy/firearms-101">Browse Firearms 101 <b>→</b></Link>
+          <Link className="academyTextLink" href="/academy">Academy <b>→</b></Link>
         </div>
         {libraryUnavailable ? (
           <AcademyEmptyState eyebrow="LIBRARY STATUS" title="Your library is temporarily unavailable." copy="Please return soon. Course access and progress are not shown unless the current account records can be verified." />
         ) : courses.length === 0 ? (
-          <AcademyEmptyState eyebrow="YOUR LIBRARY" title="Your learning library is empty." copy="Courses associated with this account will appear here with their real access and progress status." action={{ href: "/academy/firearms-101", label: "Explore Firearms 101" }} />
+          <AcademyEmptyState eyebrow="YOUR LIBRARY" title="Your learning library is empty." copy="Courses associated with this account will appear here with their real access and progress status." action={{ href: "/academy", label: "Academy" }} />
         ) : <LearnerCourseGrid courses={courses} />}
       </section>
       <section className="academyLibraryStudio">

@@ -1,3 +1,4 @@
+import { academyChannelBySlug, academyChannelPath } from "../../../../lib/domain/academy-layout";
 import { CourseVideo } from "../../course-video";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -40,8 +41,8 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
   const duration = formatCourseDuration(course.estimatedDurationMinutes);
   const description = course.description.trim() || course.shortDescription.trim();
   const modules = [...course.modules].sort((a, b) => a.position - b.position);
-  const channelPath = course.academyChannelSlug === "firearms-101"
-    ? "/academy/firearms-101"
+  const channelPath = academyChannelBySlug(course.academyChannelSlug)
+    ? academyChannelPath(course.academyChannelSlug)
     : "/academy";
 
   return (

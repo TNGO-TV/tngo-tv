@@ -97,7 +97,7 @@ test("public Creator and Academy pages do not name the foundation", async () => 
   const [page, catalogue, discovery, cards, creators, channel, films, classes] = await Promise.all([
     readFile("app/academy/courses/[slug]/page.tsx", "utf8"),
     readFile("app/academy/page.tsx", "utf8"),
-    readFile("app/academy/academy-discovery.tsx", "utf8"),
+    readFile("app/academy/academy-channel-view.tsx", "utf8"),
     readFile("app/academy/academy-components.tsx", "utf8"),
     readFile("app/creators/page.tsx", "utf8"),
     readFile("app/creators/[slug]/page.tsx", "utf8"),

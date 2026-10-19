@@ -118,7 +118,7 @@ export async function academyStudioAccessForIdentity(
           AND (
             (
               c.channel_type = 'platform'
-              AND c.slug IN ('academy', 'firearms-101', 'range-days', 'precision-rifle', 'reloading', 'tactical-training')
+              AND c.slug IN ('academy', 'firearms-101', 'range-days', 'precision-rifle', 'reloading', 'tactical-training', 'range-day', 'competition-shooting', 'gunsmith', 'skills')
               AND c.publishing_status = 'active'
             )
             OR (
