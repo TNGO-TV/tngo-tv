@@ -68,6 +68,19 @@ Companies on the test copy: TNGo Media (`1`), Custom Nation (`2`), Shot Bonus (`
 - Courses (`slide.channel`) have **no** `company_id`; avoid setting `user_id` to a Custom Nation user (partner with `company_id=false`) — that caused Attendees / `message_partner_ids` Access Errors. Test courses leave `user_id` empty.
 - Backend UI users should work in **TNGo Media** when opening Academy courses, attendees, leads, and orders.
 
+## Teach on TNGO (Instructors CRM only)
+
+Instructor sign-up and onboarding **do not** write to D1 or any local application table.
+
+| Step | Storage |
+| --- | --- |
+| Sign-up | Creates `res.partner` (company = config) + `crm.lead` on the **Instructors** team at **New Enquiry**. Returns opaque `leadToken` (HMAC, lead id + expiry, no PII). |
+| Onboarding | Updates that lead (appends onboarding block; stage → **Instructor Fit Review**). Resolves lead via `leadToken` and/or signed-in email. |
+| Cert files | Filenames noted on the lead; files are **not** stored in TNGO D1/R2. Prefer certification links. |
+| Odoo down | API returns 503 — **no local fallback**. |
+
+Client may keep `leadToken` in `sessionStorage` only (opaque). Never store name/email/phone in our database for this flow.
+
 ## Extension points
 
 1. **New field / Studio `x_`** — add to `OdooFields` / `AcademyCustomFields` in `schema.ts`, map in `mappers.ts`, extend the fields_get contract test.
@@ -80,7 +93,7 @@ Companies on the test copy: TNGo Media (`1`), Custom Nation (`2`), Shot Bonus (`
 1. Catalogue lists published test courses (Channel tags).
 2. Free enrol → `slide.channel.partner` under company 1.
 3. Paid Stripe test → `sale.order` confirm + enrol.
-4. Teach-on-TNGO → Instructors lead on **New Enquiry** only (no mixed Sales stages in that pipeline).
+4. Teach-on-TNGO → Instructors lead on **New Enquiry** only (Odoo CRM; no D1 `academy_instructor_applications`).
 5. Open Attendees on a test course while company = TNGo Media — no multi-company Access Error.
 
 ## Related

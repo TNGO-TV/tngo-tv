@@ -11,6 +11,7 @@ type Draft = {
 };
 const empty: Draft = { displayName: "", bio: "", location: "", channel: "", courseTitle: "", courseOutline: "", modules: "", payoutCountry: "", payoutAccountHolder: "", payoutConnected: false };
 const storageKey = "tngo.teach.onboarding";
+const leadTokenKey = "tngo.teach.leadToken";
 const stepPath = (slug: string) => `/academy/teach/onboarding/${slug}`;
 
 export function TeachOnboarding({ step, account }: { step: InstructorOnboardingStep; account: { name: string; email: string } | null }) {
@@ -35,13 +36,15 @@ export function TeachOnboarding({ step, account }: { step: InstructorOnboardingS
   async function submit() {
     setStatus({ kind: "busy" });
     try {
+      let leadToken = "";
+      try { leadToken = sessionStorage.getItem(leadTokenKey) || ""; } catch { /* storage unavailable */ }
       const response = await fetch("/api/academy/instructor-onboarding", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...draft, modules: draft.modules.split("\n") }),
+        body: JSON.stringify({ ...draft, modules: draft.modules.split("\n"), leadToken: leadToken || undefined }),
       });
       const data = (await response.json().catch(() => ({}))) as { message?: string };
       if (!response.ok) return setStatus({ kind: "error", message: data.message ?? "Try again." });
-      try { sessionStorage.removeItem(storageKey); } catch { /* storage unavailable */ }
+      try { sessionStorage.removeItem(storageKey); sessionStorage.removeItem(leadTokenKey); } catch { /* storage unavailable */ }
       setStatus({ kind: "done" });
     } catch { setStatus({ kind: "error", message: "Try again." }); }
   }

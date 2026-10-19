@@ -49,6 +49,8 @@ declare global {
       ACADEMY_ODOO_CACHE_TTL_MS?: string;
       /** Bearer token for POST /api/academy/odoo/invalidate-cache */
       ACADEMY_ODOO_WEBHOOK_TOKEN?: string;
+      /** HMAC secret for Teach on TNGO lead tokens (no PII). Falls back to Odoo test key material. */
+      ACADEMY_INSTRUCTOR_LEAD_TOKEN_SECRET?: string;
       TNGO_SHOP_ODOO_PRICELIST_ID?: string;
       TNGO_SHOP_ODOO_CARRIER_ID?: string;
       TNGO_SHOP_ODOO_JOURNAL_ID?: string;

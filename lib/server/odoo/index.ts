@@ -33,7 +33,15 @@ export {
   resolveChannelTagId,
 } from "./catalogue";
 export { findOrCreatePartner, enrolPartnerInChannel, markSlideCompleted } from "./partners";
-export { createInstructorCrmLead, createAcademyEnquiryLead, expectedStagesForTeam } from "./crm";
+export {
+  createInstructorCrmLead,
+  createAcademyEnquiryLead,
+  expectedStagesForTeam,
+  findInstructorLeadByEmail,
+  findInstructorLeadById,
+  updateInstructorCrmOnboarding,
+} from "./crm";
+export type { InstructorLeadSummary } from "./crm";
 export { startOdooPaidCheckout, completeOdooPaidCheckout } from "./sales";
 
 export {
