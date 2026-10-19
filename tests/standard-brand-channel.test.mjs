@@ -21,13 +21,12 @@ test('verified catalogue binds thirty configured brands and excludes unverified/
  assert.equal((query.match(/\?/g)||[]).length,30);assert.equal(bindings.length,30);assert.equal(result.length,29);
  assert.match(query,/verification_status = 'verified'/);assert.match(query,/publishing_status = 'active'/);
 });
-test('all thirty brands render one layout with safe contact projection and relationship disclosures',async()=>{
+test('all thirty brands render the one rebuilt layout with no legacy copy, media or contact data',async()=>{
+ const {BrandPage}=await load('app/manufacturers/brand-page.tsx');
  const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{
-  launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>[...configured,...launchManufacturerChannels],notFound(){throw Error('not found');},
-  OfficialMediaLibrary:({slug})=>React.createElement('section',{'data-films':slug}),BrandSocialLinks:()=>null,
-  BrandContactForm:({recipients})=>{assert.ok(recipients.every(r=>!('email'in r)));return React.createElement('form',{'data-contact':true});}
+  BrandPage,getVerifiedFoundingBrandChannels:async()=>[...configured,...launchManufacturerChannels],notFound(){throw Error('not found');},
  });
- for(const brand of [...configured,...launchManufacturerChannels]){const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));assert.match(html,/class="officialChannelPage"/);assert.ok(html.includes(brand.name));assert.match(html,/channel sections/);assert.doesNotMatch(html,/brandChannelFounder|brandChannelVerified|brandChannelDescription/);assert.match(html,/id="official-films"/);assert.match(html,/id="contact-the-brand"/);if(brand.relationshipDisclosure)assert.ok(html.includes('Material relationship'));assert.doesNotMatch(html,/hardyHero|officialLogoSurface-brand/);}
+ for(const brand of [...configured,...launchManufacturerChannels]){const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));assert.match(html,/class="officialChannelPage brandPage"/);assert.ok(html.includes(brand.name));assert.match(html,/<h1 class="brandChannelTitle" id="brand-channel-title">/);assert.doesNotMatch(html,/brandChannelFounder|brandChannelVerified|brandChannelDescription|Material relationship|<form|<img|<video|<p\b|data-contact|data-films/);assert.ok(html.includes(`id="${brand.slug}-films"`));assert.doesNotMatch(html,/hardyHero|officialLogoSurface-brand/);}
  await assert.rejects(()=>Page({params:Promise.resolve({slug:'unknown'})}),/not found/);
 });
 test('guide preserves artwork dimensions and offers one named download for every enforced template',async()=>{

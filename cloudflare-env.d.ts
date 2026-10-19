@@ -15,6 +15,8 @@ declare global {
       TNGO_ODOO_COMMERCE_TOKEN?: string;
       TNGO_ODOO_CRM_INTAKE_ENABLED?: string;
       TNGO_ODOO_CRM_ROUTES_JSON?: string;
+      /** "apply" (default) or "self-serve". See lib/domain/creator-signup.ts. */
+      CREATOR_SIGNUP_MODE?: string;
       CLOUDFLARE_ACCOUNT_ID?: string;
       CLOUDFLARE_STREAM_API_TOKEN?: string;
       CLOUDFLARE_STREAM_WEBHOOK_SECRET?: string;

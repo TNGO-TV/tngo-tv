@@ -5,7 +5,7 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 async function load(file, deps = {}) {
- if (file === "app/creators/[slug]/page.tsx") deps = { ...await load("app/manufacturers/brand-social-links.tsx", { useEffect: React.useEffect, useState: React.useState, styles: {} }), getPublicCreatorFilms: async () => [], listPublicFlares: async () => [], isFourByFive: () => false, BrandFlares: () => null, ...await load("app/creators/[slug]/creator-films.tsx", { Link: ({ children, ...props }) => React.createElement("a", props, children) }), ...deps };
+ if (file === "app/creators/[slug]/page.tsx") deps = { ...await load("app/manufacturers/brand-social-links.tsx", { useEffect: React.useEffect, useState: React.useState, styles: {} }), getPublicCreatorFilms: async () => [], listPublicFlares: async () => [], isFourByFive: () => false, BrandFlares: () => null, ...await load("app/creators/creator-rows.tsx"), ...await load("app/creators/[slug]/creator-films.tsx", { Link: ({ children, ...props }) => React.createElement("a", props, children), ...await load("app/creators/creator-rows.tsx") }), ...deps };
  const source = await readFile(file, "utf8");
  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
  const body = ast.statements.filter(node => !ts.isImportDeclaration(node)).map(node => node.getFullText(ast)).join("\n");
@@ -41,12 +41,18 @@ test("published Creator renders only reviewed identity, links and updates withou
  const props = { params: Promise.resolve({ slug: "reviewed" }) };
  const html = renderToStaticMarkup(await page.default(props));
  assert.match(html, /<h1[^>]*>Reviewed Creator<\/h1>/);
- assert.match(html, /Introduction &lt;script&gt;unsafe&lt;\/script&gt;/);
+ assert.doesNotMatch(html, /Introduction|&lt;script&gt;|unsafe/);
  assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/logo_on_light"/);
- assert.match(html, /About this channel/);
+ assert.doesNotMatch(html, /<h2>About<\/h2>|Visit website|Reviewed news|Read more/);
+ assert.match(html, />Website</);
  assert.doesNotMatch(html, /No films have been published|channel_hero|Merchandise|Hidden when/);
- assert.match(html, /Published by this creator/);
- assert.match(html, /id="creator-updates"/);
+ assert.doesNotMatch(html, /Published by this creator|Material relationship|Creator channel|16:9|9:16|4:5/);
+ // Empty rows keep their place with neutral placeholder tiles, without labels.
+ for (const id of ["creator-films", "creator-stories", "creator-flares"]) assert.match(html, new RegExp(`id="${id}"`));
+ assert.match(html, /class="creatorTiles creatorTiles--film" data-placeholder="true" aria-hidden="true"/);
+ assert.match(html, /class="creatorTiles creatorTiles--story" data-placeholder="true"/);
+ assert.match(html, /class="creatorTiles creatorTiles--flare" data-placeholder="true"/);
+ assert.doesNotMatch(html, /id="creator-updates"|id="about-creator"/);
  assert.doesNotMatch(html, /<video|verified|subscribers|followers|mailto:|private|storageKey|sourceUrl/i);
  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/creators/reviewed");
 });

@@ -160,12 +160,13 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
     assert.match(html, /data-selector="true"/);
     assert.match(html, /To contact a manufacturer about its products/);
   }
-  const { default: Creators } = await load('app/creators/page.tsx', { SiteHeader: () => null, AgeGateBoundary: () => null,
-    getVerifiedFoundingBrandChannels: async () => [] });
+  const { default: Creators } = await load('app/creators/page.tsx', { SiteHeader: () => null, AgeGateBoundary: () => null, FrameFooter: () => null,
+    CREATOR_SIGN_UP_PATH: '/creators/sign-up', ...await load('app/creators/creator-rows.tsx', {}),
+    getCreatorHomeRows: async () => ({ channels: [], films: [], stories: [], flares: [] }) });
   const creators = renderToStaticMarkup(await Creators());
-  assert.equal((creators.match(/href="\/enquire\?intent=creator"/g) ?? []).length, 3);
-  for (const path of ['/enquire?intent=teaching', '/enquire?intent=brand', '/academy', '/brands', '/course-studio', '/channel-studio']) assert.ok(creators.includes(`href="${path}"`));
-  assert.doesNotMatch(creators, /mailto:creators@/);
+  // Creator home has one action: sign-up, which continues into creator onboarding and the Creator review queue.
+  assert.equal((creators.match(/href="\/creators\/sign-up"/g) ?? []).length, 1);
+  assert.doesNotMatch(creators, /mailto:creators@|href="\/enquire/);
   const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => [] });
   const brands = renderToStaticMarkup(await Brands());
   assert.match(brands, /href="\/brand-channel-guide"/);

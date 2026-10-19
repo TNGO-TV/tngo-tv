@@ -85,7 +85,10 @@ test("Creator is a channel page and does not list Academy classes", async () => 
   const { default: Page } = await load("app/creators/page.tsx", {
     SiteHeader: () => null,
     AgeGateBoundary: () => null,
-    getVerifiedFoundingBrandChannels: async () => [],
+    FrameFooter: () => null,
+    CREATOR_SIGN_UP_PATH: "/creators/sign-up",
+    getCreatorHomeRows: async () => ({ channels: [], films: [], stories: [], flares: [] }),
+    ...await load("app/creators/creator-rows.tsx", {}),
   });
   const html = renderToStaticMarkup(await Page());
   assert.doesNotMatch(html, /id="classes"|PUBLISHED CLASSES|No published class is listed yet/);

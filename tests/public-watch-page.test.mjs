@@ -130,7 +130,7 @@ test('an empty channel gallery disappears when every available photograph is its
  assert.match(html,/href="\/brands\/verified-brand\/library">Full media library/);
 });
 
-test('brand channel shows Films and Stories and hides an empty row',async()=>{
+test('brand channel shows Films and Stories and fills an empty row with placeholder tiles',async()=>{
  const item=(id,extra)=>({id,title:id,description:'',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'static_mp4',previewPlaybackPath:'/fixture.mp4',cardArtworkPath:null,showOnChannel:true,selectionVersion:1,videoCategory:'general',...extra});
  const html=await renderGallery([
   item('wide-film'),
@@ -138,15 +138,20 @@ test('brand channel shows Films and Stories and hides an empty row',async()=>{
   item('not-ready',{playbackStatus:'preparing',playbackKind:null,previewPlaybackPath:null}),
  ]);
  assert.match(html,/id="verified-brand-films"/);
- assert.match(html,/<h2>Films<\/h2>/);
+ assert.match(html,/<h2 id="verified-brand-films-heading">Films<\/h2>/);
  assert.match(html,/id="verified-brand-stories"/);
- assert.match(html,/<h2>Stories<\/h2>/);
+ assert.match(html,/<h2 id="verified-brand-stories-heading">Stories<\/h2>/);
+ assert.doesNotMatch(html,/brandRowTile--placeholder/);
  assert.match(html,/wide film/);
  assert.match(html,/phone story/);
  assert.doesNotMatch(html,/not ready|Feature Videos|Product Videos|Instructional Videos|User Experiences/);
  const filmsOnly=await renderGallery([item('wide-film')]);
- assert.match(filmsOnly,/<h2>Films<\/h2>/);
- assert.doesNotMatch(filmsOnly,/<h2>Stories<\/h2>/);
+ assert.match(filmsOnly,/<h2 id="verified-brand-films-heading">Films<\/h2>/);
+ // SHOW_ROW_PLACEHOLDERS: the empty Stories row keeps its place with neutral tiles only.
+ const stories=filmsOnly.slice(filmsOnly.indexOf('id="verified-brand-stories"'));
+ assert.match(stories,/^id="verified-brand-stories"[^>]*data-row-placeholders="true"/);
+ assert.match(stories,/brandRowTile--placeholder/);
+ assert.doesNotMatch(stories.slice(0,stories.indexOf('</section>')),/<h3|<img|<button/);
 });
 
 test("Creator watch page uses its own public channel, scoped playback and reviewed caption endpoints",async()=>{

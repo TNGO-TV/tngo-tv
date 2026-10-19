@@ -21,8 +21,7 @@ export function HomeMediaPlayer({
   captions,
   poster = "/branding/tngo-white.png",
   artwork,
-  sourceDisclosure,
-  pendingLabel = "Trailers coming soon",
+  pendingLabel = "",
 }: HomeMediaPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -124,18 +123,10 @@ export function HomeMediaPlayer({
     } catch { if (videoRef.current) videoRef.current.controls = true; }
   }
 
-  const stateLabel = failed
-    ? "Playback could not start. Retry, or choose another film below."
-    : source
-      ? "Ready when you are"
-      : pendingLabel;
+  const stateLabel = failed ? "Playback failed." : source ? "" : pendingLabel;
 
   return (
     <div className="homePlayer" data-player-state={failed ? "failed" : source ? "ready" : "pending"}>
-      <div className="playerChrome">
-        <span><i /> TNGO PLAYER</span>
-        <b>{source ? "READY TO WATCH" : "IN PREPARATION"}</b>
-      </div>
       <div className={`homePlayerStage ${started ? "started" : "waiting"}`} ref={stageRef}>
         {source && (
           <video
@@ -175,22 +166,22 @@ export function HomeMediaPlayer({
             <span className="homePlayerGrid" aria-hidden="true" />
             <div className="homePlayerPosterIdentity">
               <img src="/branding/tngo-white.png" alt="" />
-              <span>INDEPENDENT SIGNAL</span>
             </div>
             <div className="homePlayerPosterCopy">
               <small>{eyebrow}</small>
               <strong>{title}</strong>
-              <p>{stateLabel}</p>
+              {stateLabel && <p>{stateLabel}</p>}
             </div>
-            <button
-              className="homePlayerPlayCue"
-              type="button"
-              onClick={togglePlayback}
-              disabled={!source}
-              aria-label={source ? `${failed ? "Retry" : "Play"} ${title}` : `${title}: ${pendingLabel}`}
-            >
-              <i aria-hidden="true">▶</i><span>{source ? failed ? "Retry" : "Play" : "Soon"}</span>
-            </button>
+            {source && (
+              <button
+                className="homePlayerPlayCue"
+                type="button"
+                onClick={togglePlayback}
+                aria-label={`${failed ? "Retry" : "Play"} ${title}`}
+              >
+                <i aria-hidden="true">▶</i><span>{failed ? "Retry" : "Play"}</span>
+              </button>
+            )}
           </div>
         )}
 
@@ -220,7 +211,6 @@ export function HomeMediaPlayer({
       </div>
       <div className="playerMeta">
         <div><small>{eyebrow}</small><strong>{title}</strong></div>
-        <span>{source ? sourceDisclosure ?? "Watch on TNGO TV" : pendingLabel}</span>
       </div>
     </div>
   );

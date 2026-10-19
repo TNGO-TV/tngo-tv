@@ -3,7 +3,7 @@
 import { chromium } from "playwright";
 const SITE = "https://tngo.tv";
 const PAGES = { "brand-hardy": "/brands/hardy-rifles", "brand-pof": "/brands/pof-usa", "watch-hardy": "/watch?channel=hardy-rifles",
-  "creators": "/creators", "creator-example": "/creators/example", "academy": "/academy", "academy-firearms-101": "/academy/firearms-101",
+  "creators": "/creators", "creator-sign-up": "/creators/sign-up", "creator-onboarding": "/creators/onboarding", "academy": "/academy", "academy-firearms-101": "/academy/firearms-101",
   "brand-guide": "/brand-channel-guide", "home": "/" };
 const browser = await chromium.launch({ channel: "chrome" });
 const out = {};

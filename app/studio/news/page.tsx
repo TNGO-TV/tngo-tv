@@ -37,7 +37,7 @@ export default function NewsStudioPage() {
   }, []);
 
   async function importNow() {
-    setBusy(true); setMessage("Importing approved articles from the TNGO Newsroom…");
+    setBusy(true); setMessage("Importing…");
     try {
       const response = await fetch("/api/studio/news/import", { method: "POST" });
       const result = await response.json() as ImportResult;
@@ -59,13 +59,8 @@ export default function NewsStudioPage() {
     <main className="studioNews" style={{ maxWidth: 960, margin: "0 auto", padding: "40px 24px", color: "var(--text)" }}>
       <a href="/studio">← TNGO Studio</a>
       <h1 style={{ fontFamily: "inherit", fontSize: 34, margin: "16px 0 8px" }}>News</h1>
-      <p style={{ color: "var(--muted)", lineHeight: 1.6, maxWidth: 680 }}>
-        Articles come from the TNGO Newsroom in Notion. Only rows set to <strong>Approved</strong> are published; Draft and Hold rows are never read.
-        Approved articles are imported automatically on Monday mornings and whenever the news pages are visited (at most every 15 minutes).
-        {workspace?.mode === "test" && " This is the test site: imports here are read-only and never change Notion."}
-      </p>
       {message && <p role="status" style={{ border: "1px solid var(--border)", padding: 14, lineHeight: 1.5 }}>{message}</p>}
-      {workspace && !workspace.configured && <p role="alert">The Notion connection is not set up on this site yet (NOTION_TOKEN).</p>}
+      {workspace && !workspace.configured && <p role="alert">Notion not connected.</p>}
       <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", margin: "20px 0" }}>
         <button type="button" className="primary" disabled={busy || !workspace?.configured} onClick={importNow}>{busy ? "Importing…" : "Import now"}</button>
         <span style={{ color: "var(--muted)", fontSize: 14 }}>

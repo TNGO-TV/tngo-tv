@@ -1,9 +1,9 @@
 import { BrandFlares } from "../../manufacturers/brand-flares";
-import { BrandSocialLinks } from "../../manufacturers/brand-social-links";
 import { isFourByFive } from "../../../lib/domain/mobile-catalogue";
 import { listPublicFlares } from "../../../lib/server/brand-flares";
 import { getPublicCreatorFilms } from "../../../lib/server/public-creator-film";
 import { CreatorFilms } from "./creator-films";
+import { CreatorHero, CreatorPlaceholderTiles } from "../creator-rows";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedCreatorProfile } from "../../../lib/server/creator-public-profiles";
@@ -27,37 +27,20 @@ export default async function CreatorPage({ params }: Props) {
     flares = (await listPublicFlares(profile.slug)).filter((row) => isFourByFive({ width: Number(row.width), height: Number(row.height) }));
   } catch { flares = []; }
   return <main className="officialChannelPage creatorChannel">
+    <CreatorHero id="creator-hero-title" title={profile.name} />
     <section className="creatorIdentity" aria-labelledby="creator-title">
       <div className="creatorIdentityCard">
         <div className="creatorMark">{profile.logo.image ? <img src={profile.logo.image} alt={profile.logo.alt} /> : null}</div>
         <div className="creatorIdentityCopy">
-          <p className="creatorKicker">Creator channel</p>
-          <h1 id="creator-title">{profile.name}</h1>
-          <p>{profile.description}</p>
-          <div className="creatorIdentityLinks">
-            {profile.websiteUrl && <a href={profile.websiteUrl} target="_blank" rel="noopener noreferrer">Visit website</a>}
-            <BrandSocialLinks slug={profile.slug} brandName={profile.name} />
-          </div>
+          <h2 id="creator-title">{profile.name}</h2>
+          {profile.websiteUrl ? <div className="creatorIdentityLinks"><a href={profile.websiteUrl} target="_blank" rel="noopener noreferrer">Website</a></div> : null}
         </div>
       </div>
     </section>
     <CreatorFilms films={films} />
-    {flares.length > 0 && <section className="creatorRow" id="creator-flares" aria-labelledby="creator-flares-title">
-      <div className="creatorRowLabel"><h2 id="creator-flares-title">Flares</h2><p className="creatorRatio">4:5 photos</p></div>
-      <div className="creatorRowBody"><BrandFlares slug={profile.slug} brandName={profile.name} embedded /></div>
-    </section>}
-    <section className="creatorRow creatorRow--panel creatorRecord">
-      {profile.updates.length > 0 && <div className="creatorUpdates" id="creator-updates">
-        <h2>Updates</h2>
-        {profile.updates.map(update => <a key={update.url + update.title} href={update.url} target="_blank" rel="noopener noreferrer"><h3>{update.title}</h3><p>{update.description}</p><b>Read more</b></a>)}
-      </div>}
-      <div className="creatorAbout" id="about-creator">
-        <h2>About this channel</h2>
-        <p>{profile.description}</p>
-        {profile.disclosure ? <p>{profile.disclosure}</p> : null}
-        {profile.relationshipDisclosure ? <p><b>Material relationship: </b>{profile.relationshipDisclosure}</p> : null}
-        {profile.officialContactUrl ? <p><a href={profile.officialContactUrl} target="_blank" rel="noopener noreferrer">Contact</a></p> : null}
-      </div>
+    <section className="creatorRow" id="creator-flares" aria-labelledby="creator-flares-title">
+      <div className="creatorRowLabel"><h2 className="creatorSrOnly" id="creator-flares-title">Flares</h2></div>
+      <div className="creatorRowBody">{flares.length > 0 ? <BrandFlares slug={profile.slug} brandName={profile.name} embedded /> : <CreatorPlaceholderTiles kind="flare" />}</div>
     </section>
   </main>;
 }

@@ -374,11 +374,12 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(contactRoute, /actor_email = \?/);
   assert.match(contactRoute, /created_at >= \?\) < 100/);
   assert.match(contactRoute, /created_at >= \?\) < 30/);
-  assert.match(genericPage, /\.map\(\(\{ id, label \}\) => \(\{ id, label \}\)\)/);
+  assert.doesNotMatch(genericPage, /contact\.recipients|BrandContactForm/);
   assert.match(hardyPage, /return OfficialBrandChannelPage/);
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);
   assert.doesNotMatch(stream, /allowedOrigins:\s*\["\*"\]/);
-  assert.match(homepage, /fetch\(["']\/api\/v1\/tngo-socials["']/);
+  // Home v3.1 has no socials strip; the homepage reads only public, published endpoints.
+  assert.doesNotMatch(homepage, /\/api\/studio\//);
 });
