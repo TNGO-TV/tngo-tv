@@ -258,7 +258,7 @@ export function LearnerCourseExperience({
     <div className="academyLessonBeta">
       <section className="betaCourseContext">
         <nav className="betaBreadcrumbs" aria-label="Breadcrumb">
-          <Link href="/academy">Learn</Link><span>/</span>
+          <Link href="/academy">Academy</Link><span>/</span>
           <Link href="/academy/library">My learning</Link><span>/</span>
           <span>{payload.course.title}</span>
         </nav>

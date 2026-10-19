@@ -355,7 +355,7 @@ async function checkLocalDestinations(html) {
  }
 }
 test('Creators home uses a placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
- const html=await creators(emptyCreatorRows);assert.match(html,/class="creatorHeroMedia" data-slot="creator_hero" data-placeholder="true" aria-hidden="true"/);
+ const html=await creators(emptyCreatorRows);assert.doesNotMatch(html,/data-placeholder|creatorHeroMedia/);
  assert.doesNotMatch(html,/hardy|carbon-hunter|creatorFilmArtwork/i);
  const destination=await watch([]);assert.match(destination,/aria-label="Carbon Hunter"/);
 });
@@ -364,10 +364,10 @@ test('Creators home renders published rows and falls back to placeholder tiles p
   films:[{id:'f1',title:'A reviewed film with a long title that wraps',href:'/watch/films/f1',image:'/api/v1/creator-artwork/reviewed/channel_hero',alt:''}],stories:[],flares:[]};
  const html=await creators(published);await checkLocalDestinations(html.replace(/href="\/(?:creators\/reviewed|watch\/films\/f1)"/g,''));
  assert.match(html,/A reviewed film with a long title that wraps/);assert.doesNotMatch(html,/Reviewed Creator|creator-channels/);
- assert.equal((html.match(/data-placeholder="true"/g)??[]).length,3);
+ assert.equal((html.match(/data-placeholder="true"/g)??[]).length,0);
  for(const failed of [false,true]){
   const empty=await creators(emptyCreatorRows,failed);await checkLocalDestinations(empty);
-  assert.equal((empty.match(/data-placeholder="true"/g)??[]).length,4);
+  assert.equal((empty.match(/data-placeholder="true"/g)??[]).length,0);
   assert.match(empty,/href="\/creators\/sign-up"/);
   assert.doesNotMatch(empty,/16:9|9:16|4:5|Drafts stay private|Live payments|enquire/);
  }

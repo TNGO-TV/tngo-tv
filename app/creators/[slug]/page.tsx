@@ -3,7 +3,7 @@ import { isFourByFive } from "../../../lib/domain/mobile-catalogue";
 import { listPublicFlares } from "../../../lib/server/brand-flares";
 import { getPublicCreatorFilms } from "../../../lib/server/public-creator-film";
 import { CreatorFilms } from "./creator-films";
-import { CreatorHero, CreatorPlaceholderTiles } from "../creator-rows";
+import { CreatorHero } from "../creator-rows";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedCreatorProfile } from "../../../lib/server/creator-public-profiles";
@@ -38,9 +38,9 @@ export default async function CreatorPage({ params }: Props) {
       </div>
     </section>
     <CreatorFilms films={films} />
-    <section className="creatorRow" id="creator-flares" aria-labelledby="creator-flares-title">
+    {flares.length > 0 ? <section className="creatorRow" id="creator-flares" aria-labelledby="creator-flares-title">
       <div className="creatorRowLabel"><h2 className="creatorSrOnly" id="creator-flares-title">Flares</h2></div>
-      <div className="creatorRowBody">{flares.length > 0 ? <BrandFlares slug={profile.slug} brandName={profile.name} embedded /> : <CreatorPlaceholderTiles kind="flare" />}</div>
-    </section>
+      <div className="creatorRowBody"><BrandFlares slug={profile.slug} brandName={profile.name} embedded /></div>
+    </section> : null}
   </main>;
 }

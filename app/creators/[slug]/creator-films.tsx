@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CreatorPlaceholderTiles } from "../creator-rows";
 import type { getPublicCreatorFilms } from "../../../lib/server/public-creator-film";
 
 type Film = Awaited<ReturnType<typeof getPublicCreatorFilms>>[number];
@@ -40,26 +39,26 @@ export function CreatorFilms({ films }: { films: Film[] }) {
   const stories = films.filter((film) => film.shortForm);
   return (
     <>
-      <section className="creatorRow" id="creator-films" aria-labelledby="creator-films-title">
+      {widescreen.length > 0 ? <section className="creatorRow" id="creator-films" aria-labelledby="creator-films-title">
         <RowLabel id="creator-films-title" title="Films" />
         <div className="creatorRowBody">
           {widescreen.length > 0 ? (
             <div className="creatorFilmRow">
               {widescreen.map((film) => <FilmCard key={film.id} film={film} />)}
             </div>
-          ) : <CreatorPlaceholderTiles kind="film" />}
+          ) : null}
         </div>
-      </section>
-      <section className="creatorRow creatorRow--panel" id="creator-stories" aria-labelledby="creator-stories-title">
+      </section> : null}
+      {stories.length > 0 ? <section className="creatorRow creatorRow--panel" id="creator-stories" aria-labelledby="creator-stories-title">
         <RowLabel id="creator-stories-title" title="Stories" />
         <div className="creatorRowBody">
           {stories.length > 0 ? (
             <div className="creatorStoryRow">
               {stories.map((film) => <FilmCard key={film.id} film={film} story />)}
             </div>
-          ) : <CreatorPlaceholderTiles kind="story" />}
+          ) : null}
         </div>
-      </section>
+      </section> : null}
     </>
   );
 }
