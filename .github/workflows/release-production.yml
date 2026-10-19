@@ -34,6 +34,9 @@ env:
 jobs:
   release:
     if: contains(github.event.head_commit.message, '[release-tngo]')
+    # Owner approval gate (19 Oct 2026): add the owner as required reviewer on the "production"
+    # environment in GitHub Settings → Environments, and nothing goes live without his click.
+    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
