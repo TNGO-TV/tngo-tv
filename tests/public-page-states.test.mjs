@@ -20,11 +20,22 @@ const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
 const videoLibrary=await load('lib/domain/brand-video-library.ts');
 const {selectPublicGalleryImages}=await load('lib/domain/public-image-gallery.ts');
 const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
+const {BrandPage}=await load('app/manufacturers/brand-page.tsx');
 const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
-const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,HomePhotoCredit:()=>null});
-const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});
-const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,HomeMediaPlayer,HomeNews,HomeLiveEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}}),HomePhotoCredit:()=>null});
+const homeMedia=await load('lib/domain/home-media.ts');
+const homeNews=await load('lib/domain/home-news.ts');
+const featuredEvents=await load('lib/domain/featured-events.ts');
+const NextLink=({children,...props})=>React.createElement('a',props,children);
+const cardWheel=await load('app/home-sections/card-wheel.tsx',{...hooks,...homeMedia});
+const {MediaRow}=await load('app/home-sections/media-rows.tsx',{...homeMedia});
+const {SponsorLockup}=await load('app/home-sections/sponsor-lockup.tsx');
+const {HomeFeatures}=await load('app/home-sections/home-features.tsx',{...hooks,HOME_BRANDS:homeMedia.HOME_BRANDS,PlayIcon:cardWheel.PlayIcon,usePrefersReducedMotion:cardWheel.usePrefersReducedMotion,SponsorLockup});
+const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,Link:NextLink,SponsorLockup});
+const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...hooks,...homeMedia});
+const {FeaturedEvents}=await load('app/home-sections/featured-events.tsx',{...featuredEvents,SHOTBONUS_SPONSOR:homeNews.SHOTBONUS_SPONSOR,SponsorLockup});
+const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,FeaturedEvents,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
+const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 async function watch(channels,query,failed=false){const {default:Page}=await load('app/watch/page.tsx',{Link:({children,...props})=>React.createElement('a',props,children),SiteHeader:()=>null,AgeGateBoundary:()=>null,HomeMediaPlayer,OfficialMediaLibrary,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated service failure');return channels;}});return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));}
 
@@ -40,15 +51,28 @@ test('Watch unknown channel has recovery but no fabricated library; empty featur
  const outage=await watch([],undefined,true);assert.match(outage,/Channels could not load/);assert.match(outage,/Carbon Hunter/);
 });
 test('Homepage renders the supplied public edition and preserves the explicit outage fallback',async()=>{
- const published=structuredClone(domain.defaultHomepage);published.sections.find(s=>s.id==='hero').title='Isolated published heading';
- for(const failed of [false,true]){const {default:Home}=await load('app/page.tsx',{defaultHomepage:domain.defaultHomepage,publicHomepage:async()=>{if(failed)throw Error('Unavailable');return published;},HomepageView});const html=renderToStaticMarkup(await Home());assert.equal(html.includes('Isolated published heading'),!failed);assert.match(html,/Carbon Hunter/);}
+ const published=structuredClone(domain.defaultHomepage);Object.assign(published.sections.find(s=>s.id==='brands').image,{src:'/editorial/isolated-published.webp',alt:'Isolated published artwork'});
+ for(const failed of [false,true]){const {default:Home}=await load('app/page.tsx',{...homeServer,defaultHomepage:domain.defaultHomepage,publicHomepage:async()=>{if(failed)throw Error('Unavailable');return published;},HomepageView});const html=renderToStaticMarkup(await Home());assert.equal(html.includes('/editorial/isolated-published.webp'),!failed);assert.match(html,/Featured Events/);assert.doesNotMatch(html,/Carbon Hunter/);}
 });
-test('Homepage empty news/events and unavailable featured media have honest rendered states',()=>{
- const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id==='news').items=[];content.sections.find(s=>s.id==='events').items=[];content.sections.find(s=>s.id==='watch').video='';
- const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.match(html,/Stories will appear here when selected for publication/);assert.match(html,/Confirmed dates and viewing details will appear here when announced/);assert.match(html,/data-player-state="pending"/);assert.match(html,/disabled="" aria-label="Carbon Hunter: Trailers coming soon"/);
+test('Homepage News renders sized empty 16:9 tiles in the owner order without copy or the section explainer',()=>{
+ const content=structuredClone(domain.defaultHomepage);const news=content.sections.find(s=>s.id==='news');news.text='Isolated section explainer';
+ const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));
+ assert.ok(html.includes('id="news"'));assert.ok(!html.includes('Isolated section explainer'));
+ assert.doesNotMatch(html,/Stories will appear here|will appear here when announced|coming soon|in preparation|in development/i);
+ assert.ok((html.match(/homeNewsTile is-lead isEmpty/g)??[]).length===1);assert.equal((html.match(/homeNewsTile is-side isEmpty/g)??[]).length,homeNews.HOME_NEWS_SIDE_COUNT);assert.ok((html.match(/homeNewsTile is-row isEmpty/g)??[]).length>=4*homeNews.HOME_NEWS_ROW_SIZE);
+ const order=['news-sport','news-monday-muse','news-industry-watch','news-brand-spotlight'].map(id=>html.indexOf(`id="${id}"`));
+ assert.ok(order.every((at,i)=>at>html.indexOf('homeNewsLeadRow')&&(i===0||at>order[i-1])),'lead, then TNGO Sport News, Monday MUSE, Industry Watch, Brand Spotlight');
+ assert.match(html,/TNGO Sport News/);assert.match(html,/href="\/news"/);assert.ok(!html.includes('ISSF'));
 });
-test('Homepage hero omits section links when their target is disabled and preserves enabled destinations',()=>{
- for(const disabled of ['watch','explore']){const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id===disabled).enabled=false;const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.ok(!html.includes(`id="${disabled}"`));assert.ok(!html.includes(`href="#${disabled}"`));assert.ok(html.includes(`href="#${disabled==='watch'?'explore':'watch'}"`));if(disabled==='watch')assert.match(html,/heroActions"><a class="ghost" href="#explore">Explore/);}
+test('Homepage wheel, Features and sponsor lockups follow Home v3.1',()=>{
+ const content=structuredClone(domain.defaultHomepage);
+ const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));
+ assert.match(html,/role="tablist" aria-label="Featured"/);for(const tab of ['Films','Stories','Flares','Brands'])assert.match(html,new RegExp(`role="tab"[^>]*>${tab}<`));
+ const features=['brands','academy','creators','events'].map(id=>html.indexOf(`id="feature-${id}"`));assert.ok(features.every((at,i)=>at>-1&&(i===0||at>features[i-1])));
+ for(const brand of ['POF USA','Hardy Rifles','Archon Firearms','Grayboe'])assert.match(html,new RegExp(brand));
+ const sponsors=html.match(/rel="sponsored noopener"[^>]*><img src="\/sponsors\/shotbonus\/shotbonus-lockup\.png" alt="ShotBonus\.com"/g)??[];assert.equal(sponsors.length,2,'TNGO Sport News row and Featured Events strip');
+ const strip=html.indexOf('id="featured-events"');assert.ok(strip>features[3]&&strip<html.indexOf('id="news"'),'Featured Events sits between Features and News');
+ assert.doesNotMatch(html.slice(features[0],strip),/shotbonus-lockup/,'no lockup inside the Features blocks');
 });
 
 const Link = ({children,...props}) => React.createElement('a',props,children);
@@ -232,12 +256,12 @@ test('Brand directory populated catalogue retains searchable brand names and des
 });
 test('Brand channel page and metadata resolve eligible channels and preserve anchored navigation',async()=>{
  const brand=launchManufacturerChannels.find(c=>c.slug==='archon-firearms');
- const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');},OfficialMediaLibrary,BrandSocialLinks:()=>null,BrandContactForm:()=>null});
+ const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');}});
  const args={params:Promise.resolve({slug:brand.slug})};
  const html=renderToStaticMarkup(await Page(args));
- assert.ok(html.includes(brand.description));
- assert.match(html,/Loading the official channel/);
- for(const id of ['official-films','contact-the-brand']){assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));}
+ assert.ok(!html.includes(brand.description),'the rebuilt page carries no legacy description');
+ assert.doesNotMatch(html,/Loading the official channel|Full media library|<form/);
+ const id=`${brand.slug}-films`;assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));
  assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);
  await assert.rejects(Page({params:Promise.resolve({slug:'unknown'})}),/NOT_FOUND/);
  assert.deepEqual(await generateMetadata({params:Promise.resolve({slug:'unknown'})}),{});
@@ -249,21 +273,14 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
-test('shared brand page excludes its desktop and mobile banners from channel gallery previews',async()=>{
- const channels=launchManufacturerChannels.map((brand,index)=>({...brand,hero:{...brand.hero,...(index===0?{mobileImage:'/fixture/mobile-banner.webp'}:{})}}));
- const observed=[];
- const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{
-  getVerifiedFoundingBrandChannels:async()=>channels,notFound:()=>{throw Error('NOT_FOUND');},
-  OfficialMediaLibrary:props=>{observed.push(props);return null;},BrandSocialLinks:()=>null,BrandContactForm:()=>null,
- });
- for(const brand of channels){
-  renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));
-  const props=observed.at(-1);
-  assert.equal(props.slug,brand.slug);assert.equal(props.view,'channel');
-  assert.deepEqual(props.excludeImagePaths,[brand.hero.image,brand.hero.mobileImage]);
-  assert.deepEqual(props.initialFeaturedIds,brand.featuredVideoIds);
+test('brand pages show no photos or videos: the hero, logo and rows are empty sized surfaces',async()=>{
+ const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>launchManufacturerChannels,notFound:()=>{throw Error('NOT_FOUND');}});
+ for(const brand of launchManufacturerChannels){
+  const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));
+  assert.doesNotMatch(html,/<img|<picture|<video|<source|<iframe|Photographs/);
+  assert.ok(!html.includes(brand.hero.image));
+  assert.match(html,/class="brandChannelArtwork" data-empty="true"/);
  }
- assert.equal(observed.length,4);
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
  for(const pathname of ['/brands','/manufacturers',...launchManufacturerChannels.map(c=>c.channelPath)]){
@@ -376,4 +393,34 @@ test('brand switcher retains the selected brand on its nested public library rou
  const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{React,Link:({children,...props})=>React.createElement('a',props,children),usePathname:()=>'/manufacturers/example/library'});
  const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[{slug:'example',name:'Example',channelPath:'/manufacturers/example'}]}));
  assert.match(html,/<option value="\/manufacturers\/example" selected="">Example<\/option>/);
+});
+
+test('Featured Events list the three shotbonus.com events, link out with one label and drop past events by end date',()=>{
+ const ev=featuredEvents;assert.equal(ev.FEATURED_EVENT_LINK_LABEL,'Details');
+ assert.deepEqual(ev.FEATURED_EVENTS.map(e=>[ev.featuredEventDates(e),e.name,ev.featuredEventPlace(e),e.href]),[
+  ['Oct 21–25, 2026','Thunder in the Osage Nationals','ELR · Osage County, OK','https://shotbonus.com/events/thunder-in-the-osage-nationals'],
+  ['Nov 7–8, 2026','2026 PRS Pro Series Finale presented by Hornady','PRS · Little Rock, AR — Twisted Barrel Precision','https://shotbonus.com/events/2026-prs-pro-series-finale-presented-by-hornady'],
+  ['Nov 13–15, 2026','2026 TTG National Championship','The Tactical Games · Burnet, TX — Reveille Peak Ranch','https://shotbonus.com/events/2026-ttg-national-championship']]);
+ assert.equal(ev.featuredEventDates({startDate:'2026-10-30',endDate:'2026-11-02'}),'Oct 30 – Nov 2, 2026');
+ assert.equal(ev.upcomingFeaturedEvents(Date.parse('2026-10-19T12:00:00Z')).length,3);
+ assert.deepEqual(ev.upcomingFeaturedEvents(Date.parse('2026-10-26T12:00:00Z')).map(e=>e.id),['2026-prs-pro-series-finale-presented-by-hornady','2026-ttg-national-championship']);
+ assert.equal(ev.upcomingFeaturedEvents(Date.parse('2026-11-17T00:00:00Z')).length,0);
+ const html=renderToStaticMarkup(React.createElement(FeaturedEvents,{events:ev.FEATURED_EVENTS}));
+ assert.match(html,/<h2 id="home-featured-events-title">Featured Events<\/h2>/);assert.match(html,/Sponsored by/);
+ assert.equal((html.match(/class="homeEventLink" href="https:\/\/shotbonus\.com\/events\/[a-z0-9-]+" target="_blank" rel="noopener"/g)??[]).length,3);
+ assert.equal((html.match(/Details/g)??[]).length,6);
+ assert.equal(renderToStaticMarkup(React.createElement(FeaturedEvents,{events:[]})),'');
+});
+
+test('Homepage renders only the Home v3.1 brief, in order, with sized empty slots and the brief footer',()=>{
+ const html=renderToStaticMarkup(React.createElement(HomepageView,{content:structuredClone(domain.defaultHomepage)}));
+ const order=['class="homeWheel','id="films"','id="stories"','id="features"','id="featured-events"','id="news"','id="flares"','class="homeV3Footer"'].map(m=>html.indexOf(m));
+ assert.ok(order.every((at,i)=>at>-1&&(i===0||at>order[i-1])),order.join());
+ for(const old of [/Carbon Hunter/,/Built for Freedom/,/Second Amendment/,/Shooting Sports/,/TNGO ORIGIN/,/Install TNGO TV/,/partnerPlacement/,/homepagePartner/,/eyebrow/i,/charter/i,/coming up/i])assert.doesNotMatch(html,old);
+ const count=(re)=>(html.match(re)??[]).length;
+ assert.equal(count(/homeTile homeTile-film isEmpty/g),homeMedia.HOME_ROW_SLOTS.film);assert.equal(homeMedia.HOME_ROW_SLOTS.film,5);
+ assert.equal(count(/homeTile homeTile-story isEmpty/g),6);assert.equal(count(/homeTile homeTile-flare isEmpty/g),6);
+ for(const [id,href] of [['brands','/brands'],['academy','/academy'],['creators','/creators'],['events','/events']])assert.match(html,new RegExp(`id="feature-${id}"[\\s\\S]*?href="${href}"[^>]*>(?:<svg[\\s\\S]*?</svg>)?Watch</a>`));
+ const footer=html.slice(html.indexOf('class="homeV3Footer"'));
+ assert.match(footer,/href="\/legal\/terms">Terms</);assert.match(footer,/href="\/legal\/privacy">Privacy</);assert.match(footer,/© 2026 TNGO TV · 18\+/);
 });

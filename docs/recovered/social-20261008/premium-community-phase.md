@@ -34,7 +34,7 @@ The TNGO application owns profiles, content IDs, follows, blocks, durable discus
 
 A discussion references an existing TNGO video or event. A write authenticates the actor, checks current eligibility and room state, applies moderation, persists its result with a unique message ID, and sends approved events via a transactional outbox. Reconnect recovery uses durable cursors. Removal events reach clients and archive views. Public-safe member projections never include provider subjects, email, legal identity or verification evidence.
 
-A first feed should be chronological content from followed accounts, with editorial recommendations separated and labelled. Premium value should be measured by useful connections, returning members and constructive participation, not raw posting volume.
+A first feed should be chronological content from followed accounts. Premium value should be measured by useful connections, returning members and constructive participation, not raw posting volume.
 
 ## Transport decision
 

@@ -1104,3 +1104,106 @@
 .flareActions { display: flex; gap: 8px; }
 .flareActions button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; min-height: 44px; background: transparent; color: inherit; border: 0; cursor: pointer; font-size: 11px; }
 .flareActions svg { width: 18px; height: 18px; }
+
+/* Brand page rows: Films (16:9) → Stories (9:16) → Flares (4:5).
+   Netflix-style horizontal rows from the Figma templates 7:2 (desktop 1440), 23:2 (phone 390) and 23:96 (TV 1920).
+   Placeholder tiles (SHOW_ROW_PLACEHOLDERS) use the same frames with a plain surface fill. */
+.officialChannelPage .brandRow {
+  --brand-row-gutter: 80px;
+  --brand-row-gap: 24px;
+  --brand-row-film: 410px;
+  --brand-row-story: 225px;
+  --brand-row-flare: 318px;
+  margin: 0 calc(-1 * var(--page-gutter)) 56px;
+  padding: 0;
+  border: 0;
+  scroll-margin-top: 90px;
+}
+.officialChannelPage .brandRow:last-child { margin-bottom: 0; }
+.brandRowHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 var(--brand-row-gutter); margin-bottom: 20px; }
+body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.brandRowTrack {
+  display: flex;
+  gap: var(--brand-row-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--brand-row-gutter);
+  padding: 4px var(--brand-row-gutter) 12px;
+  scrollbar-width: none;
+}
+.brandRowTrack::-webkit-scrollbar { display: none; }
+.brandRowTile { flex: 0 0 var(--brand-row-tile); min-width: 0; display: flex; flex-direction: column; gap: 12px; scroll-snap-align: start; }
+.brandRow--films { --brand-row-tile: var(--brand-row-film); --brand-row-ratio: 16 / 9; }
+.brandRow--stories { --brand-row-tile: var(--brand-row-story); --brand-row-ratio: 9 / 16; }
+.brandRow--flares { --brand-row-tile: var(--brand-row-flare); --brand-row-ratio: 4 / 5; }
+.brandRowMedia {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--brand-row-ratio);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+button.brandRowMedia { cursor: pointer; }
+.brandRowMedia > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .25s ease; }
+button.brandRowMedia:hover > img { transform: scale(1.03); }
+.officialChannelPage .brandRowMedia:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.brandRowTile--placeholder .brandRowMedia { background: var(--raised); }
+.brandRowMedia > img[data-fits="false"] { visibility: hidden; }
+.brandRowPlay { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--deep); font-size: 13px; font-style: normal; }
+.brandRowPlay i { font-style: normal; transform: translateX(1px); }
+body .officialChannelPage.officialChannelPage .brandRowTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+.brandRow--flares .flareActions { color: var(--muted); }
+.brandRow--flares small { color: var(--subdued); font-size: 12px; }
+
+@media (max-width: 1199px) {
+  .officialChannelPage .brandRow { --brand-row-gutter: 40px; }
+}
+
+@media (max-width: 600px) {
+  .officialChannelPage .brandRow {
+    --brand-row-gutter: 20px;
+    --brand-row-gap: 12px;
+    --brand-row-film: 300px;
+    --brand-row-story: 150px;
+    --brand-row-flare: 318px;
+    margin-bottom: 40px;
+  }
+  .brandRowHead { margin-bottom: 14px; }
+  body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { font-size: 24px; }
+  body .officialChannelPage.officialChannelPage .brandRowTitle { font-size: 15px; }
+  .brandRowTile { gap: 10px; }
+  .brandRowPlay { width: 30px; height: 30px; left: 10px; bottom: 10px; font-size: 11px; }
+}
+
+/* TV and large screens (template 23:96, 1920 × 1080). */
+@media (min-width: 1680px) {
+  .officialChannelPage .brandRow {
+    --brand-row-film: 420px;
+    --brand-row-story: 236px;
+    --brand-row-flare: 336px;
+    --brand-row-gap: 28px;
+  }
+  body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { font-size: 36px; }
+  body .officialChannelPage.officialChannelPage .brandRowTitle { font-size: 20px; }
+  .officialChannelPage .brandRowMedia:focus-visible { outline-width: 4px; outline-offset: 4px; }
+}
