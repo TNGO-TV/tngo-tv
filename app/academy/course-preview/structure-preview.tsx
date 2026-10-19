@@ -48,24 +48,24 @@ export function CourseStructurePreview() {
     </label>;
   }
   return <main className="coursePreview">
-    <header className="cpHeader"><a href="/academy">TNGO <span>ACADEMY</span></a><a href="/course-studio">Open Course Studio →</a></header>
+    <header className="cpHeader"><a href="/academy">TNGO <span>ACADEMY</span></a><a href="/course-studio">Course Studio</a></header>
     <div className="cpWorkspace">
-      <aside className="cpSetup"><h1 className="cpEyebrow">COURSE SETUP</h1>
-        <label className="cpField">1. Choose your class<select value={classIndex} onChange={(event) => { setClassIndex(Number(event.target.value)); chooseScreen("trailer"); setMessage(""); }}>{classes.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}</select></label>
-        {fileSlot("cover", "2. Course cover", draft.cover)}
-        {fileSlot("trailer", "3. Course trailer", draft.trailer)}
-        <section className="cpLessonSlots"><h2>4. Lesson videos</h2>{course.lessons.map((lesson, index) => <div key={lesson}>{fileSlot(index, `${index + 1}. ${lesson}`, draft.videos[index])}</div>)}</section>
-        <label className="cpField">5. Essentials<textarea rows={3} maxLength={3000} value={draft.essentials} onChange={(event) => update({ essentials: event.target.value })} /></label>
-        <label className="cpField">6. Recommended Tools<textarea rows={3} maxLength={3000} value={draft.tools} onChange={(event) => update({ tools: event.target.value })} /></label>
+      <aside className="cpSetup"><h1 className="cpEyebrow">Course preview</h1>
+        <label className="cpField">Class<select value={classIndex} onChange={(event) => { setClassIndex(Number(event.target.value)); chooseScreen("trailer"); setMessage(""); }}>{classes.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}</select></label>
+        {fileSlot("cover", "Cover", draft.cover)}
+        {fileSlot("trailer", "Trailer", draft.trailer)}
+        <section className="cpLessonSlots"><h2>Lesson videos</h2>{course.lessons.map((lesson, index) => <div key={lesson}>{fileSlot(index, `${index + 1}. ${lesson}`, draft.videos[index])}</div>)}</section>
+        <label className="cpField">Essentials<textarea rows={3} maxLength={3000} value={draft.essentials} onChange={(event) => update({ essentials: event.target.value })} /></label>
+        <label className="cpField">Tools<textarea rows={3} maxLength={3000} value={draft.tools} onChange={(event) => update({ tools: event.target.value })} /></label>
         {message && <p role="status" className="cpMessage">{message}</p>}
       </aside>
       <section className="cpExperience" aria-label="Learner preview"><h2>{course.title}</h2>
         <div className="cpScreen">
-          {media ? <video key={media.url} src={media.url} controls playsInline preload="metadata" poster={draft.cover?.url} onError={() => setMediaError("This file cannot be played.")} aria-label={title} /> : <div className="cpScreenPlaceholder" style={draft.cover ? { backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.3)),url("${draft.cover.url}")` } : undefined}><span aria-hidden="true">▷</span><b>{title}</b></div>}
+          {media ? <video key={media.url} src={media.url} controls playsInline preload="metadata" poster={draft.cover?.url} onError={() => setMediaError("This file cannot be played.")} aria-label={title} /> : <div className="cpScreenEmpty" style={draft.cover ? { backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.3)),url("${draft.cover.url}")` } : undefined}><span aria-hidden="true">▷</span><b>{title}</b></div>}
         </div>
         {mediaError && <p role="alert" className="cpMessage">{mediaError}</p>}
         <h3 ref={lessonHeading} tabIndex={-1} className="cpCurrentTitle">{title}</h3>
-        {next < course.lessons.length && <div className="cpUpNext"><div><small>UP NEXT</small><h3>{course.lessons[next]}</h3></div><button onClick={() => { chooseScreen(next); lessonHeading.current?.focus(); }}>Continue →</button></div>}
+        {next < course.lessons.length && <div className="cpUpNext"><div><h3>{course.lessons[next]}</h3></div><button onClick={() => { chooseScreen(next); lessonHeading.current?.focus(); }}>Next</button></div>}
         <nav className="cpMenu" aria-label="Course information">{[["outline", "Course Outline"], ["essentials", "Essentials"], ["tools", "Recommended Tools"]].map(([id, label]) => <button key={id} aria-pressed={section === id} aria-controls={`cp-${id}`} onClick={() => setSection(id)}>{label}</button>)}</nav>
         <section id="cp-outline" hidden={section !== "outline"} className="cpOutline"><button aria-pressed={screen === "trailer"} onClick={() => chooseScreen("trailer")}><span>INTRO</span><b>Course trailer</b></button>{course.lessons.map((lesson, index) => <button key={lesson} aria-pressed={screen === index} onClick={() => chooseScreen(index)}><span>{String(index + 1).padStart(2, "0")}</span><b>{lesson}</b></button>)}</section>
         <section id="cp-essentials" hidden={section !== "essentials"} className="cpInformation"><h3>Essentials</h3>{draft.essentials && <p>{draft.essentials}</p>}</section>

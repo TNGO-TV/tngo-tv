@@ -100,12 +100,11 @@ test("video lessons request gated playback without embedding media credentials",
 
 test("library cards continue into the protected learner route and responsive styles are present", async () => {
   const [components, css] = await Promise.all([
-    read("../app/academy/academy-components.tsx"),
+    read("../app/academy/library/page.tsx"),
     read("../app/academy/academy.css"),
   ]);
 
-  assert.match(components, /learnerCoursePath\(course\.id\)/);
-  assert.match(components, /"\/academy\/learn\/" \+ encodeURIComponent\(courseId\)/);
+  assert.match(components, /href=\{`\/academy\/learn\/\$\{encodeURIComponent\(course\.id\)\}`\}/);
   assert.doesNotMatch(components, /Paid or invitation access is unavailable/);
   for (const className of [
     "academyEnrollment",

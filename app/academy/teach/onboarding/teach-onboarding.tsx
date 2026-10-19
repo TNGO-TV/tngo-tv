@@ -53,42 +53,42 @@ export function TeachOnboarding({ step, account }: { step: InstructorOnboardingS
   }
 
   return (
-    <div className="acOnboarding">
-      <ol className="acSteps">
+    <div className="taForm">
+      <ol className="taSteps">
         {instructorOnboardingSteps.map((s, i) => (
           <li key={s.slug} className={i === index ? "isCurrent" : i < index ? "isDone" : undefined} aria-current={i === index ? "step" : undefined}>
-            <Link href={stepPath(s.slug)}><b>{i + 1}</b>{s.name}</Link>
+            <Link href={stepPath(s.slug)}><b>{i + 1}</b><span>{s.name}</span></Link>
           </li>
         ))}
       </ol>
       {status.kind === "done" ? (
-        <div className="acForm" role="status"><h2>Submitted</h2><Link className="acButton" href="/academy">Academy</Link></div>
+        <div className="taForm" role="status"><h2>Application submitted</h2><div className="taActions"><Link className="taBtn" href="/academy">Academy</Link></div></div>
       ) : (
-        <form className="acForm" onSubmit={next}>
+        <form className="taForm" onSubmit={next}>
           <fieldset disabled={status.kind === "busy"}>
             {step === "account" && (<>
-              <h2>Account</h2>
+              <h2>Your account</h2>
               {account ? (
-                <div className="acAccount"><b>{account.name}</b><span>{account.email}</span></div>
+                <div className="taAccount"><b>{account.name}</b><span>{account.email}</span></div>
               ) : (
-                <div className="acActions">
-                  <Link className="acButton" href={`/sign-up?return_to=${returnTo}`}>Create account</Link>
-                  <Link className="acButton acButtonQuiet" href={`/sign-in?return_to=${returnTo}`}>Sign in</Link>
+                <div className="taActions">
+                  <Link className="taBtn" href={`/sign-up?return_to=${returnTo}`}>Create account</Link>
+                  <Link className="taBtn isGhost" href={`/sign-in?return_to=${returnTo}`}>Sign in</Link>
                 </div>
               )}
             </>)}
             {step === "profile" && (<>
-              <h2>Profile</h2>
+              <h2>Your profile</h2>
               <label>Display name<input value={draft.displayName} onChange={(e) => update({ displayName: e.target.value })} required minLength={2} maxLength={160} /></label>
               <label>Bio<textarea rows={5} value={draft.bio} onChange={(e) => update({ bio: e.target.value })} required minLength={10} maxLength={4000} /></label>
               <label>Location<input value={draft.location} onChange={(e) => update({ location: e.target.value })} maxLength={160} /></label>
             </>)}
             {step === "channel" && (<>
-              <h2>Channel and course</h2>
-              <fieldset className="acChips">
+              <h2>Channel and first course</h2>
+              <fieldset className="taChips">
                 <legend>Channel</legend>
                 {academyChannels.map((channel) => (
-                  <label key={channel.slug} className="acChip"><input type="radio" name="channel" value={channel.slug} checked={draft.channel === channel.slug} onChange={() => update({ channel: channel.slug })} required /><span>{channel.name}</span></label>
+                  <label key={channel.slug} className="taChip"><input type="radio" name="channel" value={channel.slug} checked={draft.channel === channel.slug} onChange={() => update({ channel: channel.slug })} required /><span>{channel.name}</span></label>
                 ))}
               </fieldset>
               <label>Course title<input value={draft.courseTitle} onChange={(e) => update({ courseTitle: e.target.value })} required minLength={3} maxLength={160} /></label>
@@ -96,14 +96,14 @@ export function TeachOnboarding({ step, account }: { step: InstructorOnboardingS
               <label>Modules<textarea rows={4} value={draft.modules} onChange={(e) => update({ modules: e.target.value })} maxLength={6000} /></label>
             </>)}
             {step === "payouts" && (<>
-              <h2>Payouts</h2>
+              <h2>Stripe payouts</h2>
               <label>Payout country<input value={draft.payoutCountry} onChange={(e) => update({ payoutCountry: e.target.value })} maxLength={120} /></label>
               <label>Account holder<input value={draft.payoutAccountHolder} onChange={(e) => update({ payoutAccountHolder: e.target.value })} maxLength={160} /></label>
-              <button type="button" className="acButton acButtonQuiet" aria-pressed={draft.payoutConnected} onClick={() => update({ payoutConnected: true })}>{draft.payoutConnected ? "Connected" : "Connect Stripe"}</button>
+              <button type="button" className="taBtn isGhost" aria-pressed={draft.payoutConnected} onClick={() => update({ payoutConnected: true })}>{draft.payoutConnected ? "Connected" : "Connect Stripe"}</button>
             </>)}
             {step === "review" && (<>
-              <h2>Review</h2>
-              <dl className="acReview">
+              <h2>Review and submit</h2>
+              <dl className="taReview">
                 <div><dt>Account</dt><dd>{account?.email ?? "—"}</dd></div>
                 <div><dt>Display name</dt><dd>{draft.displayName || "—"}</dd></div>
                 <div><dt>Channel</dt><dd>{academyChannels.find((c) => c.slug === draft.channel)?.name ?? "—"}</dd></div>
@@ -111,10 +111,10 @@ export function TeachOnboarding({ step, account }: { step: InstructorOnboardingS
                 <div><dt>Payouts</dt><dd>{draft.payoutConnected ? "Connected" : "—"}</dd></div>
               </dl>
             </>)}
-            {status.kind === "error" && <p className="acError" role="alert">{status.message}</p>}
-            <div className="acActions">
-              {previous && <Link className="acButton acButtonQuiet" href={stepPath(previous.slug)}>Back</Link>}
-              <button className="acButton" type="submit" disabled={step === "account" && !account}>{nextStep ? "Next" : "Submit"}</button>
+            {status.kind === "error" && <p className="taError" role="alert">{status.message}</p>}
+            <div className="taActions">
+              {previous && <Link className="taBtn isGhost" href={stepPath(previous.slug)}>Back</Link>}
+              <button className="taBtn" type="submit" disabled={step === "account" && !account}>{nextStep ? "Next" : "Submit"}</button>
             </div>
           </fieldset>
         </form>

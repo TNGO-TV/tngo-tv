@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { requireCustomerUser } from "../../../customer-auth";
-import { AcademyFooter } from "../../academy-components";
 import { AcademyCheckoutStatus } from "./status";
 
 type CheckoutReturnPageProps = { params: Promise<{ orderId: string }> };
@@ -17,9 +16,8 @@ export default async function AcademyCheckoutReturnPage({ params }: CheckoutRetu
   const user = await requireCustomerUser(returnTo);
 
   return (
-    <main className="academyPage academyCheckoutPage">
+    <main className="taPage academyCheckoutPage" data-academy="checkout">
       <AcademyCheckoutStatus orderId={orderId} learnerName={user.displayName} />
-      <AcademyFooter />
     </main>
   );
 }

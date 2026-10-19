@@ -5,6 +5,7 @@ import { academyChannels } from "../../../lib/domain/academy-layout";
 
 type State = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string } | { kind: "done" };
 
+/** Instructor sign-up. Field labels only; the API validates and stores the application. */
 export function TeachSignUpForm() {
   const [state, setState] = useState<State>({ kind: "idle" });
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -20,35 +21,44 @@ export function TeachSignUpForm() {
     }
   }
   if (state.kind === "done") {
-    return <div className="acForm" role="status"><h2>Application sent</h2><Link className="acButton" href="/academy/teach/onboarding/account">Continue</Link></div>;
+    return (
+      <div className="taForm" role="status">
+        <h2>Application sent</h2>
+        <div className="taActions"><Link className="taBtn" href="/academy/teach/onboarding/account">Continue</Link></div>
+      </div>
+    );
   }
   return (
-    <form className="acForm" onSubmit={submit} encType="multipart/form-data">
+    <form className="taForm" onSubmit={submit} encType="multipart/form-data" aria-labelledby="teach-title">
       <fieldset disabled={state.kind === "busy"}>
-        <label>Name<input name="name" autoComplete="name" required minLength={2} maxLength={160} /></label>
-        <label>Email<input name="email" type="email" autoComplete="email" required maxLength={320} /></label>
-        <label>Phone<input name="phone" type="tel" autoComplete="tel" required minLength={5} maxLength={40} /></label>
-        <label>Country / region<input name="country" autoComplete="country-name" required minLength={2} maxLength={120} /></label>
-        <fieldset className="acChips">
+        <div className="taPair">
+          <label>Name<input name="name" autoComplete="name" required minLength={2} maxLength={160} /></label>
+          <label>Email<input name="email" type="email" autoComplete="email" required maxLength={320} /></label>
+        </div>
+        <div className="taPair">
+          <label>Phone<input name="phone" type="tel" autoComplete="tel" required minLength={5} maxLength={40} /></label>
+          <label>Country / region<input name="country" autoComplete="country-name" required minLength={2} maxLength={120} /></label>
+        </div>
+        <fieldset className="taChips">
           <legend>Channels</legend>
           {academyChannels.map((channel) => (
-            <label key={channel.slug} className="acChip"><input type="checkbox" name="channels" value={channel.slug} /><span>{channel.name}</span></label>
+            <label key={channel.slug} className="taChip"><input type="checkbox" name="channels" value={channel.slug} /><span>{channel.name}</span></label>
           ))}
         </fieldset>
         <label>Experience<textarea name="experience" rows={5} required minLength={10} maxLength={4000} /></label>
         <label>Credentials<textarea name="credentials" rows={4} maxLength={4000} /></label>
-        <div className="acField">
+        <div className="taField">
           <span>Certifications</span>
-          <div className="acUploadRow">
-            <label className="acButton acButtonQuiet">Upload<input name="certificationFiles" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" /></label>
+          <div className="taUpload">
+            <label className="taBtn isGhost">Upload<input name="certificationFiles" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" /></label>
             <input name="certificationLinks" aria-label="Certification links" inputMode="url" maxLength={4000} />
           </div>
         </div>
         <label>Sample video<input name="sampleVideoUrl" type="url" required maxLength={500} /></label>
         <label>Social links<input name="socialLinks" inputMode="url" maxLength={4000} /></label>
-        <label className="acCheck"><input type="checkbox" name="agreed" required /><span>I agree to the instructor terms</span></label>
-        {state.kind === "error" && <p className="acError" role="alert">{state.message}</p>}
-        <button className="acButton" type="submit">Apply</button>
+        <label className="taCheck"><input type="checkbox" name="agreed" required /><span>I agree to the instructor terms</span></label>
+        {state.kind === "error" && <p className="taError" role="alert">{state.message}</p>}
+        <div className="taActions"><button className="taBtn" type="submit">Apply</button></div>
       </fieldset>
     </form>
   );

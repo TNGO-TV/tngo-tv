@@ -1,4 +1,4 @@
-import { AcademyChannelView, academyChannelMetadata } from "../academy-channel-view";
+import { AcademyChannelPage, academyChannelMetadata } from "../_ui/channel-page";
 
 export const metadata = academyChannelMetadata("gunsmith");
-export default function Page() { return <AcademyChannelView slug="gunsmith" />; }
+export default function Page() { return <AcademyChannelPage slug="gunsmith" />; }

@@ -77,7 +77,7 @@ function CheckoutStatus({ orderId, learnerName }: { orderId: string; learnerName
         <h1>{state.title}</h1>
         <dl>
           <div><dt>Account</dt><dd>{learnerName}</dd></div>
-          <div><dt>Course</dt><dd>{payload?.course.title ?? "Checking course…"}</dd></div>
+          <div><dt>Course</dt><dd>{payload?.course.title ?? "—"}</dd></div>
           <div><dt>Status</dt><dd>{payload?.order.status.replaceAll("_", " ") ?? "verifying"}</dd></div>
         </dl>
         {error && <div className="academyEnrollmentMessage" role="alert">{error}</div>}
@@ -88,7 +88,7 @@ function CheckoutStatus({ orderId, learnerName }: { orderId: string; learnerName
             <button className="academyJoinButton" type="button" onClick={() => void load()}>Check again</button>
           )}
           <Link href="/academy/library">My learning</Link>
-          {payload?.course.slug && <Link href={`/academy/courses/${encodeURIComponent(payload.course.slug)}`}>Return to course</Link>}
+          {payload?.course.slug && <Link href={`/academy/courses/${encodeURIComponent(payload.course.slug)}`}>Course</Link>}
         </div>
       </div>
     </section>

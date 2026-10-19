@@ -5,126 +5,122 @@ import test from "node:test";
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
 test("Academy navigation uses durable absolute routes", async () => {
-  const [siteHeader, homepage, components, account] = await Promise.all([
+  const [siteHeader, homepage, nav, account] = await Promise.all([
     read("../app/site-header.tsx"), Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
-    read("../app/academy/academy-components.tsx"), read("../app/account/account-panel.tsx"),
+    read("../app/academy/_ui/academy-nav.tsx"), read("../app/account/account-panel.tsx"),
   ]);
   assert.match(siteHeader, /href="\/academy"[^>]*>Learn<\/a>/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
-  assert.match(components, /academyChannels\.map\(channel=><Link key=\{channel\.slug\} href=\{academyChannelPath\(channel\.slug\)\}>/);
-  assert.match(components, /href="\/academy\/teach"/);
-  assert.doesNotMatch(components, /\/academy\/upcoming\/firearms-101/);
+  assert.match(nav, /academyChannels\.map\(\(channel\) => \{/);
+  assert.match(nav, /academyChannelPath\(channel\.slug\)/);
+  assert.match(nav, /href="\/academy\/teach"/);
+  assert.match(nav, /aria-current=\{path === "\/academy" \? "page" : undefined\}/);
+  assert.doesNotMatch(nav, /\/academy\/upcoming\/firearms-101/);
   assert.match(account, /href="\/academy\/library"/);
   assert.match(homepage, /href:'\/academy\/upcoming\/firearms-101'/);
   assert.match(homepage, /href=\{i.href\}/);
-
 });
 
-test("public Academy pages render only live catalogue records with no default channel", async () => {
-  const [layout, academy, channel, detail, components, domain] = await Promise.all([
+const academyPages = [
+  "../app/academy/page.tsx", "../app/academy/_ui/channel-page.tsx", "../app/academy/_ui/media.tsx", "../app/academy/_ui/academy-nav.tsx",
+  "../app/academy/teach/page.tsx", "../app/academy/teach/teach-sign-up-form.tsx", "../app/academy/teach/onboarding/teach-onboarding.tsx",
+  "../app/academy/teach/onboarding/[step]/page.tsx", "../app/academy/library/page.tsx", "../app/academy/courses/[slug]/page.tsx",
+  "../app/academy/upcoming/[slug]/page.tsx", "../app/academy/learn/[courseId]/page.tsx", "../app/academy/learn/[courseId]/learner-course-experience.tsx",
+  "../app/academy/course-paywall.tsx", "../app/academy/checkout/[orderId]/status.tsx", "../app/academy/course-preview/structure-preview.tsx",
+];
+
+test("public Academy pages are built from media tiles with no default channel", async () => {
+  const [layout, academy, channel, media, domain, ...channelRoutes] = await Promise.all([
     read("../app/academy/layout.tsx"),
     read("../app/academy/page.tsx"),
-    read("../app/academy/academy-channel-view.tsx"),
-    read("../app/academy/courses/[slug]/page.tsx"),
-    read("../app/academy/academy-components.tsx"),
+    read("../app/academy/_ui/channel-page.tsx"),
+    read("../app/academy/_ui/media.tsx"),
     read("../lib/domain/academy-layout.ts"),
+    ...["firearms-101", "range-day", "competition-shooting", "gunsmith", "skills"].map((slug) => read(`../app/academy/${slug}/page.tsx`)),
   ]);
-  const publicAcademy = [academy, channel, detail, components].join("\n");
-
   assert.match(layout, /<AgeGateBoundary \/>/);
   assert.match(layout, /<SiteHeader \/>/);
+  assert.match(layout, /<AcademyNav \/>/);
   assert.match(academy, /listPublishedAcademyCourses\(\)\.catch/);
-  assert.match(academy, /courses\.length > 0 &&/);
   assert.match(academy, /academyChannels\.map/);
   assert.match(academy, /href="\/academy\/teach">Teach on TNGO</);
+  assert.match(academy, /<MediaRow kind="story" count=\{6\} \/>/);
+  assert.match(academy, /<MediaRow kind="flare" count=\{5\} \/>/);
+  assert.doesNotMatch(academy, /courses\.length > 0 &&/, "rows stay visible when there are no courses");
   assert.match(channel, /academyChannelBySlug\(/);
   assert.match(channel, /if \(!channel\) notFound\(\)/);
   assert.match(channel, /listPublishedAcademyCourses\(channel\.slug\)/);
+  assert.match(channel, /<CourseFilmRow courses=\{courses\} min=\{8\} grid \/>/);
+  assert.match(media, /<EmptyTiles count=\{min - courses\.length\} \/>/);
+  assert.match(media, /src=\{course\.coverUrl\}/);
+  channelRoutes.forEach((route, index) => assert.match(route, new RegExp(`slug="${["firearms-101", "range-day", "competition-shooting", "gunsmith", "skills"][index]}"`)));
   assert.match(domain, /"Firearms 101"[\s\S]*"Range Day"[\s\S]*"Competition Shooting"[\s\S]*"Gunsmith"[\s\S]*"Skills"/);
-  assert.doesNotMatch(publicAcademy, /subject=|aria-current="page"[^>]*firearms|isSelected|defaultChannel/);
-  assert.match(components, /course\.coverUrl &&/);
-  assert.doesNotMatch(publicAcademy, /const\s+(?:courses|instructors|ratings)\s*=\s*\[/);
-  assert.doesNotMatch(publicAcademy, /const\s+lessons\s*=\s*\[\s*(?:["'{]|\[)/);
-  for (const banned of [/coming soon/i, /no commerce/i, /placeholder/i, /authori[sz]ed instructors/i, /this page/i, /in preparation/i]) {
-    assert.doesNotMatch([academy, channel, components].join("\n").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""), banned);
-  }
+  assert.doesNotMatch([academy, channel, media].join("\n"), /subject=|isSelected|defaultChannel|firearms-101/);
+});
 
-  for (const fabricated of [
-    "The four universal safety rules",
-    "Know your pistol",
-    "Northline M2",
-    "Jane Doe",
-    "John Doe",
-    "Lorem ipsum",
-    "06:14",
-  ]) {
-    assert.doesNotMatch(publicAcademy, new RegExp(fabricated, "i"));
+test("Academy media tiles use the TNGO sizes and fill their frame", async () => {
+  const css = await read("../app/academy/_ui/academy-ui.css");
+  assert.match(css, /\.taMedia\{aspect-ratio:16\/9;/);
+  assert.match(css, /\.taMedia\.isStory\{aspect-ratio:9\/16\}/);
+  assert.match(css, /\.taMedia\.isFlare\{aspect-ratio:4\/5\}/);
+  assert.match(css, /\.taMedia img\{[^}]*object-fit:cover/);
+  assert.match(css, /-webkit-line-clamp:2/);
+});
+
+test("Academy pages carry no old explanatory or empty-state copy", async () => {
+  const source = (await Promise.all(academyPages.map(read))).join("\n").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+  for (const banned of [
+    /What do you want to learn/i, /learning library is empty/i, /No courses yet/i, /temporarily unavailable/i, /Return to my library/,
+    /View course details/, /UP NEXT/, /COURSE SETUP/, /coming soon/i, /no commerce/i, /placeholder/i, /this page/i, /in preparation/i,
+    /<h2[^>]*>Channels</, /<h2[^>]*>Courses</, /ABOUT THIS COURSE/, /COURSE ACCESS/, /LEARNER COURSE/, /COURSE INSTRUCTOR/, /TEACHING ON TNGO\?/,
+  ]) assert.doesNotMatch(source, banned);
+  for (const fabricated of ["The four universal safety rules", "Know your pistol", "Northline M2", "Jane Doe", "John Doe", "Lorem ipsum"]) {
+    assert.doesNotMatch(source, new RegExp(fabricated, "i"));
   }
-  assert.doesNotMatch(publicAcademy, /\bratings?\b|\bstars?\b/i);
+  assert.doesNotMatch(source, /const\s+(?:courses|instructors|ratings)\s*=\s*\[/);
+  assert.doesNotMatch(source, /\bratings?\b|\bstars?\b/i);
 });
 
 test("course detail is published-data-driven and exposes locked lesson state honestly", async () => {
   const detail = await read("../app/academy/courses/[slug]/page.tsx");
-
-  assert.ok(
-    (detail.match(/getPublishedAcademyCourse\(slug\)/g) ?? []).length >= 2,
-    "metadata and page rendering must resolve the published course",
-  );
+  assert.ok((detail.match(/getPublishedAcademyCourse\(slug\)/g) ?? []).length >= 2, "metadata and page rendering must resolve the published course");
   assert.match(detail, /if \(!course\) notFound\(\)/);
   assert.match(detail, /\[\.\.\.course\.modules\]\.sort/);
   assert.match(detail, /\[\.\.\.module\.lessons\]\.sort/);
-  assert.match(detail, /access \? "isPreview" : "isLocked"/);
-  assert.match(detail, /Open lesson →/);
-  assert.match(detail, /Unlock class/);
-  assert.doesNotMatch(detail, /The lesson outline is not published yet\.|Published lessons\./);
+  assert.match(detail, /access \? "Open" : course\.accessModel === "free" \? "Join" : "Unlock"/);
+  assert.match(detail, /: "#course-access"/);
+  assert.match(detail, /<Media src=\{course\.coverUrl\} \/>/);
   assert.doesNotMatch(detail, /<video|<audio|autoPlay|autoplay|youtube|vimeo/i);
 });
 
 test("learner library requires identity and shows only account-backed enrollment progress", async () => {
-  const [library, components] = await Promise.all([
-    read("../app/academy/library/page.tsx"),
-    read("../app/academy/academy-components.tsx"),
-  ]);
-
+  const library = await read("../app/academy/library/page.tsx");
   assert.match(library, /export const dynamic = "force-dynamic"/);
   assert.match(library, /requireCustomerUser\("\/academy\/library"\)/);
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
-  assert.match(library, /Your learning library is empty\./);
-  assert.doesNotMatch(library, /Course access and progress are not shown unless the current account records can be verified\./);
-  assert.match(library, /<LearnerCourseGrid courses=\{courses\} \/>/);
-  assert.match(components, /course\.enrollmentStatus/);
-  assert.match(components, /course\.progressPercent/);
-  assert.match(components, /aria-label=\{progress \+ "% complete"\}/);
+  assert.match(library, /course\.progressPercent/);
+  assert.match(library, /role="progressbar"/);
+  assert.match(library, /<EmptyTiles count=\{4 - courses\.length\} \/>/);
 });
 
 test("Academy keeps marketing disclosures and imagery provenance explicit", async () => {
-  const [academy, channel, library, components, publicData, courseStudio, partnerPlacement, css] = await Promise.all([
-    read("../app/academy/page.tsx"),
-    read("../app/academy/academy-channel-view.tsx"),
-    read("../app/academy/library/page.tsx"),
-    read("../app/academy/academy-components.tsx"),
+  const [publicData, courseStudio, partnerPlacement, css, ui] = await Promise.all([
     read("../lib/server/academy-public.ts"),
     read("../app/course-studio/course-studio.tsx"),
     read("../app/homepage-partner-slot.tsx"),
     read("../app/academy/academy.css"),
+    read("../app/academy/_ui/academy-ui.css"),
   ]);
-  const academySource = [academy, channel, library, components, css, await read("../app/academy/academy-v2.css")].join("\n");
-
+  const academySource = [(await Promise.all(academyPages.map(read))).join("\n"), css, ui].join("\n");
   assert.doesNotMatch(academySource, /href="\/channel-studio"/);
-  assert.doesNotMatch(components, /Only currently open opportunities are shown here\.|FOR AUTHORISED INSTRUCTORS|No commerce|OPEN ACADEMY OPPORTUNITIES/);
   assert.match(publicData, /opportunity\.status = 'open'/);
   assert.match(courseStudio, /Sponsorship never purchases curriculum approval, a rating or editorial featuring\./);
   assert.match(partnerPlacement, /return "TNGO house message"/);
   assert.match(partnerPlacement, /return `Presented by \$\{message\.partnerName\}`/);
   assert.match(partnerPlacement, /return `Partner message · \$\{message\.partnerName\}`/);
-
-  assert.doesNotMatch(
-    academySource,
-    /googleusercontent|drive\.google|\/brands\/|\/hardy\/|carbon-hunter|tngo-system-test|\/studio\/artwork-templates|\.sites-runtime/i,
-  );
+  assert.doesNotMatch(academySource, /googleusercontent|drive\.google|\/brands\/|\/hardy\/|carbon-hunter|tngo-system-test|\/studio\/artwork-templates|\.sites-runtime/i);
   const literalSources = [...academySource.matchAll(/\bsrc=["']([^"']+)["']/g)].map((match) => match[1]);
-  assert.deepEqual([...new Set(literalSources)], ["/branding/tngo-white.png"]);
-  assert.match(components, /src=\{course\.coverUrl\}/);
+  assert.deepEqual([...new Set(literalSources)], []);
 });
 
 test("Course Studio exposes controls only at the role enforced for that course", async () => {

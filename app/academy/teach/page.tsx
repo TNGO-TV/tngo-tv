@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
-import { AcademyFooter } from "../academy-components";
+import { Media } from "../_ui/media";
 import { TeachSignUpForm } from "./teach-sign-up-form";
-import "../academy-v2.css";
 
-export const metadata: Metadata = { title: "Teach on TNGO | TNGO Academy" };
+export const metadata: Metadata = { title: "Teach on TNGO | TNGO Academy", alternates: { canonical: "/academy/teach" } };
 
 export default function TeachOnTngoPage() {
   return (
-    <main className="academyPage acTeach">
-      <div className="acWrap acTeachGrid">
-        <div className="acTeachIntro">
-          <h1 className="acHeading">Teach on TNGO</h1>
-          <div className="acHero acMedia" role="presentation" />
-        </div>
+    <main className="taPage" data-academy="teach">
+      <div className="taSplit">
+        <section className="taHero" aria-labelledby="teach-title">
+          <Media />
+          <h1 id="teach-title">Teach on TNGO</h1>
+        </section>
         <TeachSignUpForm />
       </div>
-      <AcademyFooter />
     </main>
   );
 }

@@ -1,47 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLearnerAcademyLibrary } from "../../../lib/server/academy-public";
+import { getLearnerAcademyLibrary, type LearnerAcademyCourse } from "../../../lib/server/academy-public";
 import { requireCustomerUser } from "../../customer-auth";
-import { AcademyEmptyState, AcademyFooter, LearnerCourseGrid } from "../academy-components";
+import { EmptyTiles, Media } from "../_ui/media";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "My Library | TNGO Academy",
-  description: "Your signed-in TNGO Academy courses and learning progress.",
-};
+export const metadata: Metadata = { title: "My learning | TNGO Academy" };
+
+const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(Number.isFinite(value) ? value : 0)));
 
 export default async function AcademyLibraryPage() {
   const user = await requireCustomerUser("/academy/library");
-  let courses: Awaited<ReturnType<typeof getLearnerAcademyLibrary>> = [];
-  let libraryUnavailable = false;
-  try {
-    courses = await getLearnerAcademyLibrary(user.accountUserId, user.email);
-  } catch {
-    libraryUnavailable = true;
-  }
-
+  const courses: LearnerAcademyCourse[] = await getLearnerAcademyLibrary(user.accountUserId, user.email).catch(() => []);
   return (
-    <main className="academyPage">
-      <section className="academyLibraryHero">
-        <div><p className="eyebrow red">LEARNER LIBRARY</p><h1>My learning</h1></div>
-        <div className="academySignedIn"><small>Signed in</small><b>{user.displayName}</b><span>{libraryUnavailable ? "Library status unavailable" : courses.length + " course" + (courses.length === 1 ? "" : "s")}</span></div>
-      </section>
-      <section className="academySection" aria-labelledby="learner-courses-heading">
-        <div className="academySectionHead">
-          <div><p className="eyebrow red">MY COURSES</p><h2 id="learner-courses-heading">Continue learning.</h2></div>
+    <main className="taPage" data-academy="library">
+      <header className="taHeroBar"><h1>My learning</h1><span className="taMeta">{user.displayName}</span></header>
+      <section className="taSection" aria-label="My courses">
+        <div className="taGrid">
+          {courses.map((course) => {
+            const progress = clamp(course.progressPercent);
+            return (
+              <Link key={course.enrollmentId} className="taTile" href={`/academy/learn/${encodeURIComponent(course.id)}`}>
+                <Media src={course.coverUrl} />
+                <span className="taProgress" role="progressbar" aria-label={course.title} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${progress}%` }} /></span>
+                <span className="taTitle">{course.title}</span>
+                <span className="taMeta">{progress > 0 ? "Continue" : "Start"}</span>
+              </Link>
+            );
+          })}
+          <EmptyTiles count={4 - courses.length} />
         </div>
-        {libraryUnavailable ? (
-          <AcademyEmptyState title="Your library is temporarily unavailable." />
-        ) : courses.length === 0 ? (
-          <AcademyEmptyState title="Your learning library is empty." />
-        ) : <LearnerCourseGrid courses={courses} />}
       </section>
-      <section className="academyLibraryStudio">
-        <div><h2 className="eyebrow red">TEACHING ON TNGO?</h2></div>
-        <Link href="/course-studio">Open Course Studio <b>↗</b></Link>
-      </section>
-      <AcademyFooter />
     </main>
   );
 }
