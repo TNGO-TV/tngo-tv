@@ -12,9 +12,7 @@ test("public official-media cards use a genuine compact play action without tech
   assert.match(cards, /officialPlayCue/);
   assert.match(cards, /aria-label={`Play \$\{cleanTitle\(item\.title\)\} in the TNGO player`}/);
   assert.match(cards, /officialMediaVisualPending/);
-  assert.match(cards, /Coming soon/);
-  assert.match(library, /videos\.some\(item => !isPlaybackReady\(item\)\) &&/);
-  assert.match(library, /<span>Coming soon<\/span>/);
+  assert.doesNotMatch(library, /Coming soon|Films available|View full photograph|Brand-supplied channel artwork/);
   assert.doesNotMatch(library, /pendingVideos \?\? "—"}<\/strong><span>Preparing<\/span>/);
 });
 

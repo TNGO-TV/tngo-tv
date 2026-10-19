@@ -49,13 +49,13 @@ type LibraryResponse = {
 export function OfficialMediaLibrary({
   slug,
   brandName,
-  disclosure,
   view = "library",
   excludeImagePaths,
 }: {
   slug: string;
   brandName: string;
-  disclosure: string;
+  /** Accepted for existing callers; not shown on the page. */
+  disclosure?: string;
   view?: "channel" | "library";
   initialFeaturedIds?: readonly string[];
   userExperienceIds?: readonly string[];
@@ -333,7 +333,7 @@ export function OfficialMediaLibrary({
     // The shelf list itself stays unconditional so Play is not treated as part of drawing the page.
     if (view !== "library") return [];
     const sections = new Map<string, MediaItem[]>();
-    for (const item of videos.filter(item => !item.shortForm)) {
+    for (const item of videos.filter(item => !item.shortForm && isPlaybackReady(item))) {
       const variants = filmGroups.find(group => group.primary.id === item.id)?.variants ?? [item];
       if (!variants.some(variant => `${cleanTitle(variant.title)} ${variant.description}`.toLowerCase().includes(query.trim().toLowerCase()))) continue;
       if (categoryFilter && !variants.some(variant => brandVideoCategory(variant.videoCategory) === categoryFilter)) continue;
@@ -357,17 +357,10 @@ export function OfficialMediaLibrary({
         <div>
           <h2 id={`${slug}-library-heading`}>Videos</h2>
         </div>
-        <div className="officialLibraryCount" aria-label="Official channel media totals">
-          <strong>{library ? videos.filter(isPlaybackReady).length : "—"}</strong><span>Films available</span>
-          {videos.some(item => !isPlaybackReady(item)) && <><strong>{videos.filter(item => !isPlaybackReady(item)).length}</strong><span>Coming soon</span></>}
-          {Boolean(library?.counts.images) && <><strong>{library?.counts.images}</strong><span>Photographs</span></>}
-        </div>
       </div>}
 
-      {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
-      {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable. <button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
+      {failed && <p className="officialLibraryState error"><button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
 
-      {library && videos.length === 0 && <p className="officialLibraryState" role="status">No published films are available yet.</p>}
       {view === "library" && library && videos.length > 0 && <div className="discoveryFilter">
         <label>Search films<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Film title or topic" /></label>
         <label>Video type<select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}><option value="">All video types</option>{BRAND_VIDEO_CATEGORIES.map(category => <option key={category.value} value={category.value}>{category.label}</option>)}</select></label>
@@ -385,7 +378,6 @@ export function OfficialMediaLibrary({
           {kind === "library" && (sectionIndex === 0 || videoSections[sectionIndex - 1].kind !== "library") && <div className="officialArchiveHeading"><h2>{browseAll ? "Video library" : "Browse videos"}</h2></div>}
           <header className="officialFilmSectionHead">
             <div>{view === "library" && <span>{String(sectionIndex + 1).padStart(2, "0")}</span>}<h2>{section}</h2></div>
-            {view === "library" && <p>{items.filter(isPlaybackReady).length} available now · {items.length} {items.length === 1 ? "film" : "films"}</p>}
           </header>
           <div className="officialVideoGrid">
             {items.map((item) => {
@@ -395,10 +387,8 @@ export function OfficialMediaLibrary({
               const playbackReady = isPlaybackReady(item);
               const visual = (
                 <>
-                  {artwork ? <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
-                  {playbackReady
-                    ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
-                    : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Coming soon</em></span>}
+                  {artwork && <img src={artwork} alt={cleanTitle(item.title)} />}
+                  {playbackReady && <span className="officialPlayCue" aria-hidden="true"><i>▶</i></span>}
                 </>
               );
               return (
@@ -413,22 +403,20 @@ export function OfficialMediaLibrary({
                       {visual}
                     </button>
                   ) : (
-                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={`${cleanTitle(item.title)} is a video coming soon`}>
+                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={cleanTitle(item.title)}>
                       {visual}
                     </div>
                   )}
                   <div className="officialMediaBody">
                     <h3>{displayTitle}</h3>
-                    {brandVideoCategory(item.videoCategory) !== "general" && <span className="officialVideoCategory">{BRAND_VIDEO_CATEGORIES.find(category => category.value === item.videoCategory)?.label}</span>}
                     {item.description && <p>{item.description}</p>}
                     {item.watchPagePath && <a href={item.watchPagePath} aria-label={`Open the film page for ${displayTitle}`}>Film page →</a>}
                     {group && group.variants.length > 1 && <details className="officialFilmVersions">
                       <summary>{group.variants.length} versions</summary>
                       <ul>{group.variants.map(variant => <li key={variant.id}>
-                        <button type="button" disabled={!isPlaybackReady(variant)} onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}{!isPlaybackReady(variant) ? " — unavailable" : ""}</button>
+                        <button type="button" disabled={!isPlaybackReady(variant)} onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}</button>
                       </li>)}</ul>
                     </details>}
-                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Coming soon"}</small>
                   </div>
                 </article>
               );
@@ -448,10 +436,9 @@ export function OfficialMediaLibrary({
           <div className="officialStillGrid">
             {images.map((item) => (
               <article key={item.id}>
-                <a className="officialStillVisual" href={item.localPreviewPath!} target="_blank" rel="noopener noreferrer" aria-label={`Open full photograph: ${item.description || cleanTitle(item.title)} (new tab)`}>
+                <div className="officialStillVisual">
                   <img src={item.localPreviewPath!} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" />
-                  <span className="officialPhotoOpen" aria-hidden="true">View full photograph ↗</span>
-                </a>
+                </div>
               </article>
             ))}
           </div>
@@ -470,10 +457,9 @@ export function OfficialMediaLibrary({
             role="dialog"
             aria-modal="true"
             aria-labelledby={`${activeVideo.item.id}-player-title`}
-            aria-describedby={`${activeVideo.item.id}-player-status`}
           >
             <header className="officialPlayerHead">
-              <div><b>TNGO PLAYER</b><span>Official-channel playback</span></div>
+              <div><b>TNGO PLAYER</b></div>
               <button type="button" onClick={closePlayer} aria-label="Close TNGO player" autoFocus>Close <i>×</i></button>
             </header>
             <div
@@ -587,9 +573,7 @@ export function OfficialMediaLibrary({
                 <>
                   {activeVideo.artwork && <img src={activeVideo.artwork} alt="" />}
                   <div className="officialPlayerError" role="status">
-                    <span>Playback unavailable</span>
                     <strong>This film could not be loaded</strong>
-                    <p>Check your connection and retry, or close this player to choose another film.</p>
                     <button type="button" onClick={() => { setPlayerPhase("loading"); setPlayerCanPlay(false); setActiveVideo({ ...activeVideo }); }}>Retry film</button>
                   </div>
                 </>
@@ -599,16 +583,13 @@ export function OfficialMediaLibrary({
               {nextFilm ? <>
                 <div><span>Up next</span><strong>{cleanTitle(nextFilm.title)}</strong></div>
                 <button type="button" onClick={() => openVideo(nextFilm, nextFilm.cardArtworkPath)}>Watch next <span aria-hidden="true">→</span></button>
-              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGO"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
+              </> : <><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
             </div>
             <footer className="officialPlayerMeta">
               <div>
-                <span>{brandName} · Official film</span>
+                <span>{brandName}</span>
                 <h2 id={`${activeVideo.item.id}-player-title`}>{cleanTitle(activeVideo.item.title)}</h2>
               </div>
-              <p id={`${activeVideo.item.id}-player-status`}>
-                {playerStatus}. {disclosure}
-              </p>
             </footer>
           </section>
         </div>
@@ -645,7 +626,7 @@ function FormatRow({
           return (
             <article className="officialFilmReady" key={item.id}>
               <button className="officialMediaVisual" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
-                {artwork ? <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
+                {artwork && <img src={artwork} alt={cleanTitle(item.title)} />}
                 <span className="officialPlayCue" aria-hidden="true"><i>▶</i></span>
               </button>
               <div className="officialMediaBody"><h3>{displayTitle}</h3>{item.description && <p>{item.description}</p>}</div>

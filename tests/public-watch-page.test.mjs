@@ -87,7 +87,7 @@ async function renderGallery(items,options={}) {
 }
 const photograph=(id,path,extra={})=>({id,title:id,description:'',mediaKind:'image',orientation:'landscape',localPreviewPath:path,...extra});
 
-test('channel gallery omits banners and duplicate images while full-photo links preserve the source and accessible label',async()=>{
+test('channel gallery omits banners and duplicate images and keeps accessible photographs',async()=>{
  const portrait=photograph('portrait','/fixture/portrait.webp',{orientation:'portrait',description:'Product detail'});
  const items=Object.freeze([
   Object.freeze(photograph('hero','/fixture/hero.webp')),
@@ -100,18 +100,18 @@ test('channel gallery omits banners and duplicate images while full-photo links 
  const html=await renderGallery(items,{excludeImagePaths:['/fixture/hero.webp','/fixture/mobile.webp']});
  assert.match(html,/<h2>Photographs<\/h2>/);
  assert.equal((html.match(/class="officialStillVisual"/g)||[]).length,1);
- assert.match(html,/<a class="officialStillVisual" href="\/fixture\/portrait.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full photograph: Product detail \(new tab\)"/);
+ assert.match(html,/<div class="officialStillVisual"><img src="\/fixture\/portrait.webp"/);assert.doesNotMatch(html,/Open full photograph|View full photograph/);
  assert.match(html,/<img src="\/fixture\/portrait.webp" alt="Verified brand: Product detail" loading="lazy"/);
  assert.doesNotMatch(html,/\/fixture\/(?:hero|mobile)\.webp/);
  assert.deepEqual(items,before);assert.equal(portrait.orientation,'portrait');
 });
 
-test('full library retains banner originals with accessible photograph links',async()=>{
+test('full library retains banner originals with accessible photographs',async()=>{
  const items=[photograph('hero','/fixture/hero.webp'),photograph('portrait','/fixture/portrait.webp',{orientation:'portrait'})];
  const html=await renderGallery(items,{view:'library',excludeImagePaths:['/fixture/hero.webp']});
  assert.equal((html.match(/class="officialStillVisual"/g)||[]).length,2);
- for(const item of items)assert.ok(html.includes(`href="${item.localPreviewPath}"`));
- assert.match(html,/aria-label="Open full photograph: hero \(new tab\)"/);
+ for(const item of items)assert.ok(html.includes(`src="${item.localPreviewPath}"`));
+ assert.doesNotMatch(html,/Open full photograph|View full photograph/);
 });
 
 test('an empty channel gallery disappears when every available photograph is its banner',async()=>{

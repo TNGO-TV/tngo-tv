@@ -381,7 +381,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(sourceRoute, /\n\s*410,/);
   assert.doesNotMatch(sourceRoute, /drive\.google\.com|Location|redirect/);
   assert.match(library, />Videos<\/h2>/);
-  assert.match(library, /Brand-supplied channel artwork/);
+  assert.doesNotMatch(library, /Brand-supplied channel artwork/);
   assert.doesNotMatch(library, /Owner provenance note|source records|private R2 hashing|syndicated automatically/);
   assert.doesNotMatch(library, /The master remains safely archived/);
   assert.match(library, /TNGO PLAYER/);
@@ -390,7 +390,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(library, /officialPlayCue/);
   assert.match(library, /officialPlayerControls/);
   assert.doesNotMatch(library, /officialMediaType|>Photo<|>PHOTO|\.toUpperCase\(\)\} VIDEO/);
-  assert.match(library, /Coming soon/);
+  assert.doesNotMatch(library, /Coming soon/);
   assert.match(library, /officialMediaVisualPending/);
   assert.match(library, /if \(!isPlaybackReady\(item\)\) return/);
   assert.match(library, /onError=/);
@@ -398,11 +398,8 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(library, /<video/);
   assert.doesNotMatch(library, /<video[\s\S]{0,500}\n\s+controls(?:\s|>)/);
   assert.doesNotMatch(library, /sourceUrl|Open official source/);
-  // Full-size photographs may open separately; imported source URLs stay private.
   const newTabLinks = [...library.matchAll(/<a\b[^>]*\btarget="_blank"[^>]*>/g)];
-  assert.equal(newTabLinks.length, 1);
-  assert.match(newTabLinks[0][0], /href=\{item\.localPreviewPath!\}/);
-  assert.match(newTabLinks[0][0], /rel="noopener noreferrer"/);
+  assert.equal(newTabLinks.length, 0);
   assert.match(libraryStyles, /\.officialPlayCue i[\s\S]*?height:\s*25px/);
   assert.match(libraryStyles, /\.officialPendingCue i[\s\S]*?height:\s*25px/);
   assert.match(libraryStyles, /\.officialPlayerError/);

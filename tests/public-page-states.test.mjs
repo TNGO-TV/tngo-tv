@@ -29,7 +29,7 @@ const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacture
 async function watch(channels,query,failed=false){const {default:Page}=await load('app/watch/page.tsx',{Link:({children,...props})=>React.createElement('a',props,children),SiteHeader:()=>null,AgeGateBoundary:()=>null,HomeMediaPlayer,OfficialMediaLibrary,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated service failure');return channels;}});return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));}
 
 test('Watch selected channel renders its real library loading state and official destination',async()=>{
- const html=await watch([channel],'hardy-rifles');assert.match(html,/Loading the official channel/);assert.match(html,/href="\/manufacturers\/hardy-rifles"/);assert.match(html,/href="\/watch\?channel=hardy-rifles" aria-current="page"/);
+ const html=await watch([channel],'hardy-rifles');assert.match(html,/class="officialLibrary"/);assert.match(html,/href="\/manufacturers\/hardy-rifles"/);assert.match(html,/href="\/watch\?channel=hardy-rifles" aria-current="page"/);
 });
 test('Watch distinguishes catalogue outage from a confirmed unavailable channel and preserves retry selection',async()=>{
  const html=await watch([],'hardy-rifles',true);assert.match(html,/Channels could not load/);assert.doesNotMatch(html,/This channel is unavailable/);assert.match(html,/href="\/watch\?channel=hardy-rifles">Retry channels/);
@@ -220,8 +220,7 @@ test('Brand directory outage offers retry without suggesting an unsuccessful sea
 });
 test('Brand directory empty catalogue offers Watch without unusable search controls',async()=>{
  const html=await directory([]);
- assert.match(html,/No published brand channels are available/);
- assert.match(html,/href="\/watch">Return to Watch/);
+ assert.doesNotMatch(html,/No published brand channels/);
  assert.doesNotMatch(html,/No matches|Clear search|Retry directory|type="search"/);
 });
 test('Brand directory populated catalogue retains searchable brand names and destinations',async()=>{
@@ -236,7 +235,7 @@ test('Brand channel page and metadata resolve eligible channels and preserve anc
  const args={params:Promise.resolve({slug:brand.slug})};
  const html=renderToStaticMarkup(await Page(args));
  assert.ok(html.includes(brand.description));
- assert.match(html,/Loading the official channel/);
+ assert.doesNotMatch(html,/Loading the official channel/);
  for(const id of ['official-films','contact-the-brand']){assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));}
  assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);
  await assert.rejects(Page({params:Promise.resolve({slug:'unknown'})}),/NOT_FOUND/);
@@ -362,7 +361,7 @@ test('Brand recovery distinguishes a temporary failure from an unavailable chann
 test('brand library page is scoped to an approved brand and renders the full-library mode',async()=>{
  const channel={name:'Approved Brand',slug:'approved-brand',channelPath:'/manufacturers/approved-brand',officialChannelDisclosure:'Official supplied content'};
  const props={params:Promise.resolve({slug:'approved-brand'})};
- const page=await load('app/manufacturers/[slug]/library/page.tsx',{React,Link:({children,...p})=>React.createElement('a',p,children),getVerifiedBrandChannel:async()=>channel,notFound:()=>{throw Error('not found')},OfficialMediaLibrary:p=>{assert.equal(p.view,'library');assert.equal(p.slug,channel.slug);assert.equal(p.disclosure,channel.officialChannelDisclosure);return React.createElement('section',null,'All approved films');}});
+ const page=await load('app/manufacturers/[slug]/library/page.tsx',{React,Link:({children,...p})=>React.createElement('a',p,children),getVerifiedBrandChannel:async()=>channel,notFound:()=>{throw Error('not found')},OfficialMediaLibrary:p=>{assert.equal(p.view,'library');assert.equal(p.slug,channel.slug);assert.equal(p.disclosure,undefined);return React.createElement('section',null,'All approved films');}});
  const html=renderToStaticMarkup(await page.default(props));assert.match(html,/Approved Brand video library/);assert.match(html,/href="\/manufacturers\/approved-brand"/);assert.equal((await page.generateMetadata(props)).alternates.canonical,'/manufacturers/approved-brand/library');
  const missing=await load('app/manufacturers/[slug]/library/page.tsx',{React,getVerifiedBrandChannel:async()=>null,notFound:()=>{throw Error('not found')}});await assert.rejects(()=>missing.default(props),/not found/);assert.deepEqual(await missing.generateMetadata(props),{});
 });

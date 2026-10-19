@@ -34,7 +34,6 @@ export default async function BrandDirectoryPage() {
             </div>
           </a>
         ) }))} />}
-        {result.status === "fulfilled" && channels.length === 0 && <p>No published brand channels are available. <a href="/watch">Return to Watch</a></p>}
       </section>
     </main>
   );

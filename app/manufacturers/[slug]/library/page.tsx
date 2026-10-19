@@ -14,5 +14,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BrandVideoLibraryPage({ params }: Props) {
   const channel = await getVerifiedBrandChannel((await params).slug);
   if (!channel) notFound();
-  return <main className="watchPage"><header className="watchIntro"><div><p className="eyebrow">OFFICIAL BRAND CHANNEL</p><h1>{channel.name} video library</h1></div><Link href={channel.channelPath}>Return to channel →</Link></header><OfficialMediaLibrary view="library" slug={channel.slug} brandName={channel.name} disclosure={channel.officialChannelDisclosure} /></main>;
+  return <main className="watchPage"><header className="watchIntro"><div><h1>{channel.name} video library</h1></div><Link href={channel.channelPath}>Return to channel →</Link></header><OfficialMediaLibrary view="library" slug={channel.slug} brandName={channel.name} /></main>;
 }
