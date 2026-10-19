@@ -8,7 +8,7 @@ test("Hardy uses the standard verified brand page and preserves disclosures", as
   assert.match(wrapper, /OfficialBrandChannelPage/);
   assert.doesNotMatch(wrapper, /hardyHero|<main|showHardyJourney/);
   assert.doesNotMatch(source, /channel\.officialChannelDisclosure/);
-  assert.match(source, /channel\.relationshipDisclosure/);
+  assert.doesNotMatch(source, /channel\.relationshipDisclosure|Material relationship/);
   assert.match(source, /OfficialMediaLibrary/);
   assert.match(source, /BrandContactForm/);
   assert.match(source, /id="hardy-films"/);

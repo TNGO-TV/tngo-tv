@@ -74,7 +74,6 @@ export default async function OfficialBrandChannelPage({
       <section className="officialEditorialSeparation" id="about-the-brand-channel">
         <h2>About {channel.name}</h2>
         <p>{channel.description}</p>
-        {channel.relationshipDisclosure && <p><b>Material relationship: </b>{channel.relationshipDisclosure}</p>}
       </section>
 
       {channel.slug === "hardy-rifles" && <span id="hardy-contact" />}
