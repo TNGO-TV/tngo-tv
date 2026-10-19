@@ -53,10 +53,11 @@ test('player and Watch styles fill 16:9 with cover (no letterbox) in page and fu
  assert.match(css,/\.filmPlayer \{[^}]*aspect-ratio: 16 \/ 9/);
  assert.match(css,/\.filmPlayerVideo \{[^}]*object-fit: cover/);
  assert.match(css,/\.filmPlayer:fullscreen[^{]*\{[^}]*height: 100vh/);
- assert.match(css,/\.watchMediaFilm \{ aspect-ratio: 16 \/ 9; \}/);assert.match(css,/\.watchMediaStory \{ aspect-ratio: 9 \/ 16; \}/);
- assert.match(css,/\.watchMediaFlare \{ aspect-ratio: 4 \/ 5; \}/);assert.match(css,/\.watchMedia \{[^}]*background: var\(--raised\)/);
+ assert.match(css,/\.wxMedia-film \{ aspect-ratio: 16 \/ 9; \}/);assert.match(css,/\.wxMedia-story \{ aspect-ratio: 9 \/ 16; \}/);
+ assert.match(css,/\.wxMedia-flare \{ aspect-ratio: 4 \/ 5; \}/);assert.match(css,/\.wxMedia :is\(img, video\) \{[^}]*object-fit: cover/);
+ assert.match(css,/\.wxPlayer-story \{ aspect-ratio: 9 \/ 16;/);assert.match(css,/\.wxBars-tile \{ height: 28px;/,'fixed two-line title area');
  assert.doesNotMatch(css,/text-overflow: ellipsis|line-clamp/);
- assert.match(css,/:focus-visible \{ outline: 3px solid var\(--accent\)/);
+ assert.match(css,/:focus-visible \{ outline: var\(--ring\) solid var\(--accent\)/);assert.match(css,/--ring: 4px/);
 });
 
 test('player source wires keyboard/remote controls, Retry-only errors and no visible status copy',async()=>{

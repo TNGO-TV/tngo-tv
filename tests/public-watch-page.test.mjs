@@ -16,13 +16,13 @@ async function load(file,deps={}) {
 const film={id:'official_film',title:'Approved film & story',description:'Approved synopsis <script>unsafe()</script>',channelSlug:'verified-brand',channelName:'Verified brand',disclosure:'Official channel disclosure',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',durationMs:120000};
 const props={params:Promise.resolve({itemId:film.id})};
 let moreCalls=[];
-async function page(record=film,{more=[]}={}){const rows=await load('app/watch/watch-rows.tsx',{Link:({children,...attributes})=>React.createElement('a',attributes,children)});return load('app/watch/films/[itemId]/page.tsx',{
+async function page(record=film,{more=[]}={}){const rows=await load('app/watch/watch-ui.tsx',{Link:({children,...attributes})=>React.createElement('a',attributes,children)});return load('app/watch/films/[itemId]/page.tsx',{
  getPublicWatchFilm:async id=>{assert.equal(id,film.id);return record;},notFound:()=>{throw Error('NOT_FOUND');},
- Link:({children,...attributes})=>React.createElement('a',attributes,children),WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,ShortFormViewer:()=>React.createElement('div',{'data-short-form':''}),
+ Link:({children,...attributes})=>React.createElement('a',attributes,children),WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,
  FilmActions:({title})=>React.createElement('div',{'data-actions':title},['Flip','Hit','Miss','Bunker'].map(label=>React.createElement('button',{key:label,type:'button'},label))),
- FilmRow:rows.FilmRow,TitleBars:rows.TitleBars,
+ Bars:rows.Bars,Rail:rows.Rail,Section:rows.Section,
  listPublicWatchFilms:async options=>{moreCalls.push(options);return more;},
- FilmPlayer:({endpoint,title,src,captionsEndpoint,poster})=>{assert.equal(src,undefined);assert.equal(poster,undefined,'placeholder slot: no poster photo');return React.createElement('video',{'data-endpoint':endpoint,'data-captions':captionsEndpoint,'aria-label':title});},
+ FilmPlayer:({endpoint,title,src,captionsEndpoint,poster,className})=>{assert.equal(src,undefined);assert.equal(poster,undefined,'placeholder slot: no poster photo');return React.createElement('video',{'data-endpoint':endpoint,'data-captions':captionsEndpoint,'aria-label':title,className});},
 });}
 test('permanent watch page renders one approved film and uses only the existing playback endpoint',async()=>{
  const {default:Page}=await page(film,{more:[film,{...film,id:'other_film',title:'Other approved film'},{...film,id:'other_brand_film',channelSlug:'other-brand',title:'Other brand film'}]});const html=renderToStaticMarkup(await Page(props));
@@ -157,4 +157,10 @@ test("Creator watch page uses its own public channel, scoped playback and review
  assert.match(html,/data-endpoint="\/api\/v1\/creator-films\/official_film\/playback"/);
  assert.match(html,/data-captions="\/api\/v1\/creator-films\/official_film\/captions"/);
  assert.doesNotMatch(html,/\/brands\/creator|\/official-channel-media\//);
+});
+test('a Story (9:16) uses the same Watch player at 9:16 with no extra copy',async()=>{
+ const {default:Page}=await page({...film,shortForm:true});const html=renderToStaticMarkup(await Page(props));
+ assert.match(html,/<video[^>]*class="filmPlayer wxPlayer wxPlayer-story"|<video[^>]*class="wxPlayer wxPlayer-story"/);assert.doesNotMatch(html,/data-short-form/);
+ const words=html.replace(/<h1 class="srOnly">[^<]*<\/h1>/g,' ').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean);
+ assert.deepEqual(words.filter(word=>!['Flip','Hit','Miss','Bunker'].includes(word)),[]);
 });

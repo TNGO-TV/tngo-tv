@@ -26,7 +26,7 @@ const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,
 const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});
 const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,HomeMediaPlayer,HomeNews,HomeLiveEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}}),HomePhotoCredit:()=>null});
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
-const watchRows=await load('app/watch/watch-rows.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
+const watchRows=await load('app/watch/watch-ui.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
 const {FilmPlayer}=await load('app/watch/film-player.tsx',hooks);
 const watchCalls=[];
 const listedFilm={id:'official_film_1',title:'Approved landscape film',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',shortForm:false,description:'',disclosure:'Official fixture channel'};
@@ -55,7 +55,7 @@ test('Watch selected channel filters rows to that brand and marks its chip',asyn
  watchCalls.length=0;
  const html=await watch([channel],'hardy-rifles',false,{films:[listedFilm]});
  assert.match(html,/href="\/watch\?channel=hardy-rifles" aria-label="Hardy Rifles" aria-current="page"/);assert.equal(watchCalls.at(-1).channelSlug,'hardy-rifles');
- assert.match(html,/href="\/watch\/films\/official_film_1" aria-label="Approved landscape film, Hardy Rifles"/);assert.match(html,/<h1 id="watch-feature-title" class="srOnly">Approved landscape film<\/h1>/);
+ assert.match(html,/href="\/watch\/films\/official_film_1" aria-label="Approved landscape film, Hardy Rifles"/);assert.match(html,/<h1 class="srOnly">Approved landscape film<\/h1>/);
 });
 test('Watch catalogue outage keeps the featured film and offers one Retry preserving selection',async()=>{
  const html=await watch([],'hardy-rifles',true);assert.match(html,/href="\/watch"[^>]*>Retry<\/a>/);assert.match(html,/aria-label="Carbon Hunter"/);
@@ -63,21 +63,24 @@ test('Watch catalogue outage keeps the featured film and offers one Retry preser
 });
 test('Watch unknown channel falls back to all films; empty catalogue keeps the explicit Carbon Hunter clip',async()=>{
  const missing=await watch([channel],'not-a-channel');assert.match(missing,/href="\/watch" aria-current="page"/);assert.doesNotMatch(visible(missing),placeholderCopy);
- const empty=await watch([]);assert.match(empty,/aria-label="Carbon Hunter"/);assert.doesNotMatch(empty,/watchRailFilms|watchRailStories/);
+ const empty=await watch([]);assert.match(empty,/aria-label="Carbon Hunter"/);assert.doesNotMatch(empty,/wxRail/);
 });
 test('Watch rows: 16:9 film tiles and 9:16 story tiles from real data, titles as two-line bars',async()=>{
  const html=await watch([channel],undefined,false,{films:[listedFilm,{...listedFilm,id:'official_film_2',title:'Second approved film'}],stories:[stories[0]]});
- assert.equal((html.match(/data-tv-focus=""><span class="watchMedia watchMediaFilm">/g)||[]).length,2);assert.equal((html.match(/class="watchMedia watchMediaStory"/g)||[]).length,1);
- assert.equal((html.match(/class="watchBar watchBarTitle watchBarShort"/g)||[]).length,3,'each tile has a two-line title area');
+ assert.equal((html.match(/id="watch-films"/g)||[]).length,1);const filmsRow=html.split('id="watch-films"')[1].split('</ul>')[0];assert.equal((filmsRow.match(/class="wxMedia wxMedia-film"/g)||[]).length,2);
+ const storiesRow=html.split('id="watch-stories"')[1].split('</ul>')[0];assert.equal((storiesRow.match(/class="wxMedia wxMedia-story"/g)||[]).length,1);
+ assert.equal((html.match(/class="wxBars wxBars-tile"/g)||[]).length,(html.match(/class="wxTile /g)||[]).length,'every tile has a title-bar area');assert.equal((html.match(/class="wxBar wxBarSecond"/g)||[]).length,(html.match(/class="wxTile /g)||[]).length,'two lines');
  assert.match(html,/aria-label="Second approved film, Hardy Rifles"/);assert.match(html,/href="\/watch\/short-form\?channel=hardy-rifles"/);
- const none=await watch([channel]);assert.doesNotMatch(none,/watchMediaStory/);
+ const none=await watch([channel]);assert.doesNotMatch(none,/wxMedia-story/);
 });
 test('Watch never mixes brands: each brand block holds only its own films and Stories',async()=>{
  const html=await watch([channel,pof],undefined,false,{films:[pofFilm,listedFilm],stories});
- const sections=html.split('<section class="watchBrand"').slice(1);
- assert.equal(sections.length,2);
- assert.match(sections[0],/^ aria-label="POF USA"/,'featured brand first');assert.match(sections[0],/pof_film/);assert.match(sections[0],/pof_story/);assert.doesNotMatch(sections[0],/hardy_story|official_film_1/);
- assert.match(sections[1],/^ aria-label="Hardy Rifles"/);assert.match(sections[1],/hardy_story/);assert.doesNotMatch(sections[1],/pof_/);
+ const sections=html.split('<section class="wx').slice(1).map(part=>part.split('</section>')[0]);
+ // lead brand: preview block + Films + Stories; then one block per other brand.
+ assert.equal(sections.length,4);
+ for(const part of sections.slice(0,3))assert.doesNotMatch(part,/hardy_story|official_film_1/,'lead POF sections hold no Hardy items');
+ assert.match(sections[0],/^Brand" aria-label="POF USA"/,'featured brand first');assert.match(sections[0],/pof_film/);assert.match(sections[0],/pof_story/);
+ assert.match(sections[3],/^Brand" aria-label="Hardy Rifles"/);assert.match(sections[3],/hardy_story/);assert.match(sections[3],/official_film_1/);assert.doesNotMatch(sections[3],/pof_/);
  const one=await watch([channel,pof],'pof-usa',false,{films:[pofFilm,listedFilm],stories});
  assert.doesNotMatch(one,/hardy_story|official_film_1/);assert.match(one,/pof_story/);
 });
