@@ -4,11 +4,12 @@
 // re-framed. Photos that do not meet the standard stop the article from publishing.
 
 export const HERO_RULES = Object.freeze({
-  ratio: 16 / 9,
-  ratioTolerance: 0.02, // ±2%: at most a sliver at the edges, never a visible crop
+  ratio: 16 / 9, // display frame; landscape camera photos (4:3, 3:2, 16:9) fill it
+  minRatio: 1.3,
+  maxRatio: 2.0,
   minWidth: 1600,
   minHeight: 900,
-  maxBytes: 8 * 1024 * 1024,
+  maxBytes: 25 * 1024 * 1024,
   types: ["image/jpeg", "image/png", "image/webp"] as const,
 });
 export const HERO_WIDTHS = [640, 1280, 1920] as const;
@@ -57,10 +58,10 @@ export function readImageInfo(bytes: Uint8Array): ImageInfo | null {
 /** Plain-English reason when a headline photo does not meet the standard, or null when it does. */
 export function heroProblem(info: ImageInfo | null, byteLength: number): string | null {
   if (!info) return "The headline photo must be a JPG, PNG or WebP image.";
-  if (byteLength > HERO_RULES.maxBytes) return `The headline photo is ${(byteLength / 1048576).toFixed(1)} MB; keep it under 8 MB (about 1.5 MB is ideal).`;
+  if (byteLength > HERO_RULES.maxBytes) return `The headline photo is ${(byteLength / 1048576).toFixed(1)} MB; keep it under 25 MB.`;
   const ratio = info.width / info.height;
-  if (Math.abs(ratio / HERO_RULES.ratio - 1) > HERO_RULES.ratioTolerance) {
-    return `The headline photo is ${info.width}×${info.height}; it must be landscape 16:9, for example 1920×1080.`;
+  if (ratio < HERO_RULES.minRatio || ratio > HERO_RULES.maxRatio) {
+    return `The headline photo is ${info.width}×${info.height}; use a landscape photo (for example 1920×1080 or 6000×4000).`;
   }
   if (info.width < HERO_RULES.minWidth || info.height < HERO_RULES.minHeight) {
     return `The headline photo is ${info.width}×${info.height}; it must be at least 1600×900 (1920×1080 is ideal).`;

@@ -155,7 +155,7 @@ test("without a token nothing runs", async () => {
 test("photo standard: no photo, wrong shape or too small sends the row back to Hold with the reason", async () => {
   for (const [extra, reason] of [
     [{ noPhoto: true }, /Add the headline photo/],
-    [{ photoUrl: "https://files.notion.test/square-1080x1080.png" }, /must be landscape 16:9/],
+    [{ photoUrl: "https://files.notion.test/square-1080x1080.png" }, /use a landscape photo/],
     [{ photoUrl: "https://files.notion.test/small-1280x720.png" }, /at least 1600×900/],
   ]) {
     const { raw, db } = await database();
@@ -177,7 +177,7 @@ test("photo sizes are read from JPEG, PNG and WebP headers", () => {
   const webp = new Uint8Array(40); webp.set([...Buffer.from("RIFF"), 0, 0, 0, 0, ...Buffer.from("WEBPVP8X"), 10, 0, 0, 0, 0, 0, 0, 0, 0x7f, 0x07, 0x00, 0x37, 0x04, 0x00]);
   assert.deepEqual(images.readImageInfo(webp), { type: "image/webp", width: 1920, height: 1080 });
   assert.equal(images.heroProblem({ type: "image/jpeg", width: 2000, height: 1125 }, 900000), null);
-  assert.match(images.heroProblem({ type: "image/jpeg", width: 1600, height: 1200 }, 900000), /16:9/);
+  assert.match(images.heroProblem({ type: "image/jpeg", width: 1200, height: 1600 }, 900000), /landscape/);
 });
 
 test("public feed exposes only public fields and the canonical tngo.tv URL", () => {
