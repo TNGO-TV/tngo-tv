@@ -23,7 +23,20 @@ function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
   return <svg {...common}><path d="M4 12h10M10 7l5 5-5 5M14 12h6" /></svg>;
 }
 
-export function BrandFlares({ slug, brandName, embedded = false }: { slug: string; brandName: string; embedded?: boolean }) {
+export function BrandFlares({
+  slug,
+  brandName,
+  embedded = false,
+  showPlaceholders = false,
+  placeholderTiles = 0,
+}: {
+  slug: string;
+  brandName: string;
+  embedded?: boolean;
+  /** Brand pages pass SHOW_ROW_PLACEHOLDERS: an empty Flares row then shows neutral 4:5 tiles instead of disappearing. */
+  showPlaceholders?: boolean;
+  placeholderTiles?: number;
+}) {
   const [items, setItems] = useState<Flare[] | null>(null);
   const [mine, setMine] = useState<Record<string, string[]>>({});
   const [rollout, setRollout] = useState<boolean | null>(null);
@@ -64,6 +77,18 @@ export function BrandFlares({ slug, brandName, embedded = false }: { slug: strin
     captureProductEvent("flare_viewed", { brand_slug: slug });
   }, [visible.length, rollout, slug]);
 
+  const placeholderRow = !embedded && showPlaceholders && placeholderTiles > 0 && rollout !== false && items !== null && visible.length === 0;
+  if (placeholderRow) {
+    return (
+      <section className="flareBoard brandRow brandRow--flares" id={`${slug}-flares`} aria-labelledby={`${slug}-flares-heading`} data-row-placeholders="true">
+        <header className="brandRowHead"><h2 id={`${slug}-flares-heading`}>Flares</h2></header>
+        <div className="brandRowTrack">
+          {Array.from({ length: placeholderTiles }, (_, index) => <div className="brandRowTile brandRowTile--placeholder" aria-hidden="true" key={`placeholder-${index}`}><div className="brandRowMedia" /></div>)}
+        </div>
+      </section>
+    );
+  }
+
   if (rollout === false || visible.length === 0) return null;
 
   async function react(id: string, kind: "hit" | "miss" | "bunker" | "flip") {
@@ -90,13 +115,13 @@ export function BrandFlares({ slug, brandName, embedded = false }: { slug: strin
   }
 
   return (
-    <section className="flareBoard" aria-label={`${brandName} Flares`}>
-      {embedded ? null : <header className="officialFilmSectionHead"><div><h2>Flares</h2></div><p>Posts from {brandName}.</p></header>}
-      <div className="flareGrid">
+    <section className={embedded ? "flareBoard" : "flareBoard brandRow brandRow--flares"} id={embedded ? undefined : `${slug}-flares`} aria-label={`${brandName} Flares`}>
+      {embedded ? null : <header className="brandRowHead"><h2>Flares</h2></header>}
+      <div className={embedded ? "flareGrid" : "brandRowTrack"}>
         {visible.map((item) => (
-          <article className="flareCard" id={`flare-${item.id}`} key={item.id}>
-            <img src={item.imagePath} alt={item.alt} />
-            <p>{item.body}</p>
+          <article className={embedded ? "flareCard" : "flareCard brandRowTile"} id={`flare-${item.id}`} key={item.id}>
+            {embedded ? <img src={item.imagePath} alt={item.alt} /> : <div className="brandRowMedia"><img src={item.imagePath} alt={item.alt} loading="lazy" /></div>}
+            <p className={embedded ? undefined : "brandRowTitle"}>{item.body}</p>
             <div className="flareActions" role="group" aria-label={`Reactions for ${item.body}`}>
               <button type="button" aria-pressed={mine[item.id]?.includes("hit") || false} onClick={() => void react(item.id, "hit")}><FlareIcon name="hit" />Hit</button>
               <button type="button" aria-pressed={mine[item.id]?.includes("miss") || false} onClick={() => void react(item.id, "miss")}><FlareIcon name="miss" />Miss</button>

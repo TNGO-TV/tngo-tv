@@ -9,6 +9,15 @@ import { selectPublicGalleryImages } from "../../lib/domain/public-image-gallery
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { captureProductEvent } from "../../lib/client/product-analytics";
 
+/**
+ * Brand pages draw Films, Stories and Flares rows on every channel. While a row has no real media,
+ * it shows neutral tiles at the row's aspect ratio (films 16:9, Stories 9:16, Flares 4:5).
+ * Set this to false to hide empty rows again once real media is in place.
+ */
+export const SHOW_ROW_PLACEHOLDERS = true;
+/** How many neutral tiles an empty row shows; enough to fill a 1440 px row. */
+export const BRAND_ROW_PLACEHOLDER_TILES = { films: 4, stories: 6, flares: 5 } as const;
+
 type PlayerPhase = "loading" | "ready" | "buffering" | "error";
 
 type MediaItem = {
@@ -367,7 +376,7 @@ export function OfficialMediaLibrary({
       {!library && !failed && <p className="officialLibraryState">Loading the official channel…</p>}
       {failed && <p className="officialLibraryState error">The official media library is temporarily unavailable. <button type="button" onClick={() => { setFailed(false); setLibraryAttempt(value => value + 1); }}>Retry library</button></p>}
 
-      {library && videos.length === 0 && <p className="officialLibraryState" role="status">No published films are available yet.</p>}
+      {library && videos.length === 0 && !(view === "channel" && SHOW_ROW_PLACEHOLDERS) && <p className="officialLibraryState" role="status">No published films are available yet.</p>}
       {view === "library" && library && videos.length > 0 && <div className="discoveryFilter">
         <label>Search films<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Film title or topic" /></label>
         <label>Video type<select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}><option value="">All video types</option>{BRAND_VIDEO_CATEGORIES.map(category => <option key={category.value} value={category.value}>{category.label}</option>)}</select></label>
@@ -375,9 +384,9 @@ export function OfficialMediaLibrary({
         {videoSections.length === 0 && filteredShortFormVideos.length === 0 && <div role="status"><p>No matching films.</p><button onClick={() => { setQuery(""); setSectionFilter(""); setCategoryFilter(""); }}>Clear filters</button></div>}
       </div>}
       {view === "library" && <ShortFormRail items={filteredShortFormVideos} brandName={brandName} />}
-      {view === "channel" && channelFilms.length > 0 && <FormatRow slug={slug} kind="films" title="Films" items={channelFilms} brandName={brandName} groupFor={groupFor} openVideo={openVideo} />}
-      {view === "channel" && channelStories.length > 0 && <FormatRow slug={slug} kind="stories" title="Stories" items={channelStories} brandName={brandName} groupFor={groupFor} openVideo={openVideo} />}
-      {view === "channel" && <BrandFlares slug={slug} brandName={brandName} />}
+      {view === "channel" && (channelFilms.length > 0 || (library && SHOW_ROW_PLACEHOLDERS)) && <FormatRow slug={slug} kind="films" title="Films" items={channelFilms} groupFor={groupFor} openVideo={openVideo} showPlaceholders={SHOW_ROW_PLACEHOLDERS} />}
+      {view === "channel" && (channelStories.length > 0 || (library && SHOW_ROW_PLACEHOLDERS)) && <FormatRow slug={slug} kind="stories" title="Stories" items={channelStories} groupFor={groupFor} openVideo={openVideo} showPlaceholders={SHOW_ROW_PLACEHOLDERS} />}
+      {view === "channel" && <BrandFlares slug={slug} brandName={brandName} showPlaceholders={SHOW_ROW_PLACEHOLDERS} placeholderTiles={BRAND_ROW_PLACEHOLDER_TILES.flares} />}
       {videoSections.filter(section => section.kind !== "product").map((primary, sectionIndex) => (
         <div key={primary.kind + primary.section} data-video-section={primary.kind} role={primary.kind === "featured" ? "group" : undefined} aria-label={primary.kind === "featured" ? "Featured and Product videos" : undefined}>
         {(primary.kind === "featured" ? videoSections.filter(section => section.kind === "featured" || section.kind === "product") : [primary]).filter(section => section.items.length > 0).map(({section, items, kind}) => (
@@ -623,38 +632,45 @@ function FormatRow({
   kind,
   title,
   items,
-  brandName,
   groupFor,
   openVideo,
+  showPlaceholders = false,
 }: {
   slug: string;
   kind: "films" | "stories";
   title: string;
   items: MediaItem[];
-  brandName: string;
   groupFor: (item: MediaItem) => { title: string; variants: MediaItem[] } | undefined;
   openVideo: (item: MediaItem, artwork: string | null, trigger?: HTMLButtonElement) => void;
+  showPlaceholders?: boolean;
 }) {
+  const placeholders = items.length === 0 && showPlaceholders ? BRAND_ROW_PLACEHOLDER_TILES[kind] : 0;
   return (
-    <section className={`officialFilmSection officialFormat-${kind}`} id={`${slug}-${kind}`} aria-label={`${brandName} ${title}`}>
-      <header className="officialFilmSectionHead"><div><h2>{title}</h2></div></header>
-      <div className="officialVideoGrid">
+    <section className={`officialFilmSection officialFormat-${kind} brandRow brandRow--${kind}`} id={`${slug}-${kind}`} aria-labelledby={`${slug}-${kind}-heading`} data-row-placeholders={placeholders > 0 ? "true" : undefined}>
+      <header className="brandRowHead"><h2 id={`${slug}-${kind}-heading`}>{title}</h2></header>
+      <div className="brandRowTrack">
         {items.map((item) => {
           const displayTitle = cleanTitle(groupFor(item)?.title ?? item.title);
           const artwork = item.cardArtworkPath;
           return (
-            <article className="officialFilmReady" key={item.id}>
-              <button className="officialMediaVisual" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
-                {artwork ? <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
-                <span className="officialPlayCue" aria-hidden="true"><i>▶</i></span>
+            <article className="brandRowTile" key={item.id}>
+              <button className="brandRowMedia" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
+                {artwork && <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} loading="lazy" />}
+                <span className="brandRowPlay" aria-hidden="true"><i>▶</i></span>
               </button>
-              <div className="officialMediaBody"><h3>{displayTitle}</h3>{item.description && <p>{item.description}</p>}</div>
+              <h3 className="brandRowTitle">{displayTitle}</h3>
             </article>
           );
         })}
+        {Array.from({ length: placeholders }, (_, index) => <BrandRowPlaceholder key={`placeholder-${index}`} />)}
       </div>
     </section>
   );
+}
+
+/** A neutral tile at the row's aspect ratio. It stands in for media that has not arrived; it carries no title or image. */
+export function BrandRowPlaceholder() {
+  return <div className="brandRowTile brandRowTile--placeholder" aria-hidden="true"><div className="brandRowMedia" /></div>;
 }
 
 function PlayerIcon({ name }: { name: "play" | "pause" | "sound" | "muted" | "full" | "exit" }) {
