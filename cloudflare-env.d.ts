@@ -34,6 +34,21 @@ declare global {
       TNGO_ENVIRONMENT?: string;
       /** Isolated test site only: API key for the pinned Odoo test copy (shop back office). */
       ODOO_TEST_COPY_API_KEY?: string;
+      /** Academy Odoo target: "test" (default) or "live". Live refused unless ACADEMY_ODOO_ALLOW_LIVE=true. */
+      ACADEMY_ODOO_TARGET?: string;
+      /** Must be "true" to allow live target — owner approval required. Default refuse. */
+      ACADEMY_ODOO_ALLOW_LIVE?: string;
+      ACADEMY_ODOO_LIVE_DB?: string;
+      ACADEMY_ODOO_LIVE_UUID?: string;
+      ACADEMY_ODOO_COMPANY_ID?: string;
+      ACADEMY_ODOO_COMPANY_NAME?: string;
+      ACADEMY_ODOO_WEBSITE_ID?: string;
+      ACADEMY_ODOO_CHANNEL_TAG_GROUP?: string;
+      ACADEMY_ODOO_INSTRUCTORS_TEAM?: string;
+      ACADEMY_ODOO_ACADEMY_TEAM?: string;
+      ACADEMY_ODOO_CACHE_TTL_MS?: string;
+      /** Bearer token for POST /api/academy/odoo/invalidate-cache */
+      ACADEMY_ODOO_WEBHOOK_TOKEN?: string;
       TNGO_SHOP_ODOO_PRICELIST_ID?: string;
       TNGO_SHOP_ODOO_CARRIER_ID?: string;
       TNGO_SHOP_ODOO_JOURNAL_ID?: string;

@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
+import { academyOdooAllowLive, academyOdooTarget, getAcademyOdooConfig } from "./odoo/config";
 
-/** Pinned TEST copy only. Never points at live tngo-tv.odoo.com. */
+/** Pinned TEST copy only. Never points at live tngo-tv.odoo.com by default. */
 export const ODOO_TEST_HOST = "tngo-tv-test-12102026.odoo.com";
 export const ODOO_TEST_ORIGIN = `https://${ODOO_TEST_HOST}`;
 export const ODOO_TEST_DB = "tngo-tv-test-12102026";
@@ -27,12 +28,15 @@ export function odooTestCopyConfigured(): boolean {
   return Boolean(env.ODOO_TEST_COPY_API_KEY?.trim());
 }
 
-function assertPinned(url: URL) {
-  if (url.protocol !== "https:" || url.host !== ODOO_TEST_HOST) {
-    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Refusing non-test Academy host.", 500);
+function assertPinned(url: URL, configHost: string) {
+  if (url.protocol !== "https:") {
+    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Refusing non-HTTPS Academy host.", 500);
   }
-  if (url.hostname === "tngo-tv.odoo.com") {
+  if (url.hostname === "tngo-tv.odoo.com" && (academyOdooTarget() !== "live" || !academyOdooAllowLive())) {
     throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Refusing live Academy host.", 500);
+  }
+  if (url.host !== configHost) {
+    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Refusing non-configured Academy host.", 500);
   }
 }
 
@@ -44,12 +48,13 @@ export async function odooTestCopy<T = unknown>(
   body: Record<string, unknown> = {},
   options: { timeoutMs?: number } = {},
 ): Promise<T> {
-  if (ODOO_TEST_ORIGIN !== "https://tngo-tv-test-12102026.odoo.com") {
-    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Host guard failed.", 500);
+  const config = getAcademyOdooConfig();
+  if (config.target === "live" && !academyOdooAllowLive()) {
+    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Live Academy target refused.", 500);
   }
   const key = apiKey();
-  const url = new URL(`/json/2/${model}/${method}`, ODOO_TEST_ORIGIN);
-  assertPinned(url);
+  const url = new URL(`/json/2/${model}/${method}`, config.origin);
+  assertPinned(url, config.host);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), options.timeoutMs ?? 30000);
   try {
@@ -60,12 +65,12 @@ export async function odooTestCopy<T = unknown>(
       headers: {
         authorization: `Bearer ${key}`,
         "content-type": "application/json",
-        "x-odoo-database": ODOO_TEST_DB,
+        "x-odoo-database": config.database,
       },
       body: JSON.stringify({
         context: {
-          allowed_company_ids: [1],
-          website_id: 1,
+          allowed_company_ids: [config.companyId],
+          website_id: config.websiteId,
           mail_create_nosubscribe: true,
           mail_create_nolog: true,
           tracking_disable: true,
@@ -107,8 +112,18 @@ export async function odooTestCopy<T = unknown>(
 /** One UUID check per isolate; refuses to proceed on mismatch. */
 export async function assertOdooTestCopyDb() {
   if (uuidChecked) return;
+  const config = getAcademyOdooConfig();
+  if (config.target !== "test") {
+    // Live path would need its own UUID env; refused unless explicitly allowed above.
+    if (!academyOdooAllowLive()) {
+      throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Live Academy target refused.", 500);
+    }
+  }
   const uuid = await odooTestCopy<string>("ir.config_parameter", "get_param", { key: "database.uuid" });
-  if (uuid !== ODOO_TEST_UUID) {
+  if (config.target === "test" && uuid !== ODOO_TEST_UUID) {
+    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Unexpected Academy database.", 500);
+  }
+  if (config.target === "live" && config.uuid && uuid !== config.uuid) {
     throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Unexpected Academy database.", 500);
   }
   uuidChecked = true;
