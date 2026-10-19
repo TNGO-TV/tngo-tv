@@ -40,9 +40,10 @@ export const HOME_NEWS_CATEGORIES: readonly HomeNewsCategory[] = Object.freeze([
   { id: "brand-spotlight", series: "brand-spotlight", pill: "Brand Spotlight", title: "Brand Spotlight" },
 ]);
 
-/** Tiles per category row and in the Latest grid; empty slots keep the layout. */
+/** Tiles per category row; empty slots keep the layout. */
 export const HOME_NEWS_ROW_SIZE = 6;
-export const HOME_NEWS_EDITION_COUNT = 6;
+/** Stories stacked beside the 16:9 feature at the top of News (BKFC layout). */
+export const HOME_NEWS_SIDE_COUNT = 3;
 
 export type HomeNewsStory = {
   slug: string;
@@ -55,14 +56,15 @@ export type HomeNewsStory = {
 };
 
 export type HomeNewsFeed = {
+  /** The feature: getLatestHeadlineArticle(). */
   lead: HomeNewsStory | null;
-  editions: HomeNewsStory[];
-  latest: HomeNewsStory[];
+  /** The next HOME_NEWS_SIDE_COUNT stories from listNewsArticles(), excluding the feature. */
+  side: HomeNewsStory[];
   categories: Record<HomeNewsCategoryId, HomeNewsStory[]>;
 };
 
 export const emptyHomeNewsFeed = (): HomeNewsFeed => ({
-  lead: null, editions: [], latest: [],
+  lead: null, side: [],
   categories: { "monday-muse": [], "industry-watch": [], "brand-spotlight": [], sport: [] },
 });
 
@@ -80,8 +82,7 @@ export function groupHomeNews(stories: HomeNewsStory[], headline: HomeNewsStory 
     const category = homeNewsCategoryFor(story.series);
     if (category && feed.categories[category.id].length < HOME_NEWS_ROW_SIZE) feed.categories[category.id].push(story);
   }
-  feed.editions = feed.categories["monday-muse"].slice(0, HOME_NEWS_EDITION_COUNT);
-  feed.latest = (latest ?? unique).filter(story => story.slug !== feed.lead?.slug).slice(0, HOME_NEWS_ROW_SIZE);
+  feed.side = (latest ?? unique).filter(story => story.slug !== feed.lead?.slug).slice(0, HOME_NEWS_SIDE_COUNT);
   return feed;
 }
 
