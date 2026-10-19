@@ -1,7 +1,9 @@
 /* TNGO News — index and article (Figma "TNGO TV" OuJqkqHVlyF6IQvoGm5vuC, page 05 News).
-   Laptop values are the default; phone ≤700px, TV ≥1600px. Tokens and type from app/globals.css. */
+   Laptop values are the default; phone ≤700px, TV ≥1600px. Tokens and type from app/globals.css.
+   Side margins use the site's --page-gutter so the News left edge always lines up with the shared header logo
+   (20px phone/tablet, then 4.445vw: 64px at 1440, 80px from 1800). */
 .nwPage, .nwFoot {
-  --nw-gutter: 48px; --nw-gap: 56px; --nw-bottom: 56px; --nw-h1: 52px;
+  --nw-gutter: var(--page-gutter); --nw-gap: 56px; --nw-bottom: 56px; --nw-h1: 52px;
   --nw-lead-radius: 10px; --nw-tile-radius: 8px;
   --nw-row-gap: 20px; --nw-row-h2: 28px; --nw-cards-gap: 24px; --nw-card-gap: 12px; --nw-card-date: 12px; --nw-card-title: 16px;
   --nw-sponsor-label: 11px; --nw-sponsor-logo: 24px; --nw-sponsor-gap: 10px; --nw-head-gap: 16px; --nw-rule: 24px;
@@ -47,13 +49,13 @@ a.nwCard:hover .nwCardTitle { color: var(--accent); }
 .nwArticleHead > * { max-width: var(--nw-head-max); }
 .nwEdition { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; color: var(--accent); font-size: 12px; font-weight: 500; line-height: 1.2; }
 .nwSponsorSmall { --nw-sponsor-logo: 18px; --nw-sponsor-label: 10px; gap: 8px; }
-.nwArticleHead h1 { font-family: var(--display); font-size: var(--nw-headline); font-weight: 700; line-height: 1.1; letter-spacing: 0; text-wrap: balance; }
+.nwArticleHead h1 { font-family: var(--display); font-size: max(16px, min(var(--nw-headline), calc(min(var(--nw-head-max), 100vw - 2 * var(--nw-gutter)) / 18.5))); font-weight: 700; line-height: 1.1; letter-spacing: 0; text-wrap: balance; }
 .nwBlurb { color: var(--muted); font-size: var(--nw-blurb); line-height: 1.45; }
 .nwHero { display: flex; flex-direction: column; gap: 10px; }
 .nwHeroTile { border-radius: 0; }
 .nwCredit { padding: 0 var(--nw-gutter); color: var(--muted); font-size: 12px; line-height: 1.2; }
 .nwStory { display: flex; flex-direction: column; gap: var(--nw-story-pad); padding: var(--nw-story-pad) var(--nw-gutter) var(--nw-story-bottom); }
-.nwColumn { display: flex; flex-direction: column; gap: var(--nw-body-gap); width: 100%; max-width: var(--nw-column); }
+.nwColumn { display: flex; flex-direction: column; gap: var(--nw-body-gap); width: 100%; max-width: min(var(--nw-column), calc(var(--nw-p) * 37)); } /* ~75 characters a line */
 .nwBody { display: flex; flex-direction: column; gap: var(--nw-body-gap); color: var(--muted); font-size: var(--nw-p); line-height: 1.5; }
 .nwBody :is(p, ul, ol, blockquote, hr) { margin: 0; }
 .nwBody :is(ul, ol) { padding-left: 1.2em; display: grid; gap: .4em; }
@@ -79,7 +81,7 @@ a.nwCard:hover .nwCardTitle { color: var(--accent); }
 
 @media (max-width: 700px) {
   .nwPage, .nwFoot {
-    --nw-gutter: 20px; --nw-gap: 40px; --nw-bottom: 40px; --nw-h1: 36px; --nw-lead-radius: 8px;
+    --nw-gap: 40px; --nw-bottom: 40px; --nw-h1: 36px; --nw-lead-radius: 8px;
     --nw-row-gap: 16px; --nw-row-h2: 20px; --nw-cards-gap: 12px; --nw-card-gap: 10px; --nw-card-date: 11px; --nw-card-title: 14px;
     --nw-sponsor-label: 10px; --nw-sponsor-logo: 18px; --nw-sponsor-gap: 8px; --nw-head-gap: 8px;
     --nw-headline: 20px; --nw-blurb: 15px; --nw-head-bottom: 28px;
@@ -92,8 +94,8 @@ a.nwCard:hover .nwCardTitle { color: var(--accent); }
 }
 /* Card headlines wrap to at most two lines and are never cut off, so cards are never narrower than a ~70-character
    headline needs at that size (14px: 244px, 16px: 282px, 17px: 298px, 20px: 352px, measured in Plus Jakarta Sans 700).
-   Below the four-across laptop width the rows scroll sideways, the next card peeking in. */
-@media (max-width: 1367px) {
+   Below 1400px (where four cards would drop under ~300px) the rows scroll sideways, the next card peeking in. */
+@media (max-width: 1399px) {
   .nwCards, .nwCardsMore { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(-1 * var(--nw-gutter)); padding-right: var(--nw-gutter); scrollbar-width: none; }
   .nwCards::-webkit-scrollbar { display: none; }
   .nwCards > .nwCard { flex: 0 0 320px; scroll-snap-align: start; }
@@ -103,7 +105,7 @@ a.nwCard:hover .nwCardTitle { color: var(--accent); }
 }
 @media (min-width: 1600px) {
   .nwPage, .nwFoot {
-    --nw-gutter: 80px; --nw-gap: 64px; --nw-bottom: 64px; --nw-h1: 64px; --nw-lead-radius: 12px; --nw-tile-radius: 10px;
+    --nw-gap: 64px; --nw-bottom: 64px; --nw-h1: 64px; --nw-lead-radius: 12px; --nw-tile-radius: 10px;
     --nw-row-gap: 24px; --nw-row-h2: 40px; --nw-cards-gap: 32px; --nw-card-gap: 14px; --nw-card-date: 14px; --nw-card-title: 20px;
     --nw-sponsor-label: 14px; --nw-sponsor-logo: 36px; --nw-sponsor-gap: 14px; --nw-head-gap: 24px; --nw-rule: 36px;
     --nw-headline: 56px; --nw-head-max: 1280px; --nw-blurb: 22px; --nw-head-bottom: 44px;

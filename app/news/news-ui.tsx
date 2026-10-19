@@ -61,7 +61,7 @@ export function SponsorLockup({ sponsor, className }: { sponsor: NewsSponsor; cl
   );
 }
 
-const ROW_SIZES = "(max-width: 700px) 82vw, (max-width: 1367px) 320px, (min-width: 1600px) 416px, 318px";
+const ROW_SIZES = "(max-width: 700px) 82vw, (max-width: 1399px) 320px, (min-width: 1600px) 416px, 310px";
 
 export function NewsSeriesRow({ series, articles }: { series: NewsSeries; articles: NewsArticleRecord[] }) {
   const id = `news-${series.id}`;
@@ -135,7 +135,7 @@ export function NewsStoryBody({ blocks }: { blocks: NewsBlock[] }) {
   })}</div>;
 }
 
-const MORE_SIZES = "(max-width: 700px) 82vw, (max-width: 1367px) 320px, (min-width: 1600px) 568px, 432px";
+const MORE_SIZES = "(max-width: 700px) 82vw, (max-width: 1399px) 320px, (min-width: 1600px) 568px, 432px";
 
 export function NewsArticleView({ article, series, blocks, related }: { article: NewsArticleRecord; series?: NewsSeries; blocks: NewsBlock[]; related: NewsArticleRecord[] }) {
   const opensWithDate = blocks[0]?.type === "p" && isItalicLine(blocks[0].spans);

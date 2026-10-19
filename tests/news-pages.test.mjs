@@ -109,3 +109,12 @@ test("card headlines: two lines reserved, never clamped or cut off, cards wide e
   const page = await readFile(new URL("../app/news/page.tsx", import.meta.url), "utf8");
   assert.match(page, /listNewsBySeries\(NEWS_ROW_CARDS\)/, "the lead also appears in its own series row");
 });
+
+test("margins follow the shared header gutter; headline and body measure scale with the screen", async () => {
+  const css = await readFile(new URL("../app/news/news.css", import.meta.url), "utf8");
+  assert.match(css, /--nw-gutter: var\(--page-gutter\);/, "News edge lines up with the header logo at every width");
+  assert.equal((css.match(/--nw-gutter:/g) ?? []).length, 1, "no per-breakpoint gutter that could drift from the header");
+  assert.match(css, /\.nwArticleHead h1 \{[^}]*font-size: max\(16px, min\(var\(--nw-headline\), calc\(min\(var\(--nw-head-max\), 100vw - 2 \* var\(--nw-gutter\)\) \/ 18\.5\)\)\);/, "headline sized to stay on two lines");
+  assert.match(css, /\.nwColumn \{[^}]*max-width: min\(var\(--nw-column\), calc\(var\(--nw-p\) \* 37\)\);/, "about 75 characters a line");
+  assert.match(css, /@media \(max-width: 1399px\) \{\n  \.nwCards, \.nwCardsMore \{ display: flex; overflow-x: auto;/, "rows scroll inside themselves below four-across width");
+});
