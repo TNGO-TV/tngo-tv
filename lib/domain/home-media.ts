@@ -70,7 +70,7 @@ export function catalogTiles(brand: HomeBrand, items: CatalogItem[]): { films: H
 /** Row lengths on the homepage; empty slots keep the layout at the right ratio. */
 export const HOME_ROW_SLOTS = { film: 6, story: 6, flare: 6 } as const;
 /** The wheel always draws at least this many cards so the arc stays full. */
-export const WHEEL_MIN_CARDS = 9;
+export const WHEEL_MIN_CARDS = 11;
 
 /** Repeats a list to fill the wheel; repeated cards are marked as copies. */
 export function wheelSlots<T>(items: T[], minimum = WHEEL_MIN_CARDS): Array<{ item: T | null; source: number; copy: boolean }> {

@@ -8,9 +8,40 @@ export type WheelTab = { id: string; label: string; tiles: HomeTile[] };
 export const WHEEL_STEP_MS = 3500;
 export const WHEEL_EASE_MS = 600;
 export const WHEEL_FADE_MS = 150;
-const ARC_DEGREES = 12;
-const SIDE_SCALE = 0.8;
-const VISIBLE_OFFSET = 3.5;
+/** Centre card is 1.3x the side cards; side cards are grayscale(1) brightness(.75). */
+const SIDE_SCALE = 1 / 1.3;
+export const WHEEL_EASING = 'cubic-bezier(.22,1,.36,1)';
+
+/** Arc geometry per breakpoint (Home v3.1 notes): pivot `radius` px below the centre card. */
+type WheelGeometry = { radius: number; step: number; side: number };
+const PHONE_GEOMETRY: WheelGeometry = { radius: 420, step: 16, side: 3 };
+const LAPTOP_GEOMETRY: WheelGeometry = { radius: 980, step: 15, side: 4 };
+const TV_GEOMETRY: WheelGeometry = { radius: 1300, step: 15, side: 4 };
+
+export function wheelGeometryFor(width: number): WheelGeometry {
+  if (width <= 900) return PHONE_GEOMETRY;
+  if (width >= 1600) return TV_GEOMETRY;
+  return LAPTOP_GEOMETRY;
+}
+
+function useWheelGeometry() {
+  const [geometry, setGeometry] = useState(LAPTOP_GEOMETRY);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const update = () => setGeometry(wheelGeometryFor(window.innerWidth));
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  return geometry;
+}
+
+function arcTransform(offset: number, distance: number, { radius, step }: WheelGeometry) {
+  const degrees = offset * step;
+  const angle = degrees * Math.PI / 180;
+  const x = (radius * Math.sin(angle)).toFixed(2), y = (radius * (1 - Math.cos(angle))).toFixed(2);
+  return `translate(-50%, -50%) translate(${x}px, ${y}px) rotate(${degrees.toFixed(3)}deg) scale(${(1 - (1 - SIDE_SCALE) * distance).toFixed(4)})`;
+}
 
 export function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -43,6 +74,7 @@ export function CardWheel({ tabs, initialTab, autoplay = true }: { tabs: WheelTa
   const suppressClick = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
+  const geometry = useWheelGeometry();
 
   const active = ((Math.round(position) % size) + size) % size;
   const centre = slots[active]?.item ?? null;
@@ -106,7 +138,7 @@ export function CardWheel({ tabs, initialTab, autoplay = true }: { tabs: WheelTa
   const shown = position - dragSteps;
   const transition = dragX !== null ? 'none'
     : reduced ? `opacity ${WHEEL_FADE_MS}ms linear`
-    : `transform ${WHEEL_EASE_MS}ms ease, filter ${WHEEL_EASE_MS}ms ease, opacity ${WHEEL_EASE_MS}ms ease`;
+    : `transform ${WHEEL_EASE_MS}ms ${WHEEL_EASING}, filter ${WHEEL_EASE_MS}ms ${WHEEL_EASING}, opacity ${WHEEL_EASE_MS}ms ${WHEEL_EASING}`;
 
   return <section className="homeWheel" aria-roledescription="carousel" aria-label="Featured"
     data-reduced-motion={reduced ? 'true' : 'false'} data-autoplay={running ? 'on' : 'off'}
@@ -128,10 +160,10 @@ export function CardWheel({ tabs, initialTab, autoplay = true }: { tabs: WheelTa
           const offset = ringOffset(index, shown, size);
           const distance = Math.min(Math.abs(offset), 1);
           const isCentre = index === active && dragX === null;
-          const hidden = Math.abs(offset) > VISIBLE_OFFSET;
+          const hidden = Math.abs(offset) > geometry.side + 0.5;
           const style = {
-            transform: `translate(-50%, -50%) rotate(${offset * ARC_DEGREES}deg) scale(${1 - (1 - SIDE_SCALE) * distance})`,
-            filter: `grayscale(${distance}) brightness(${1 - 0.3 * distance})`,
+            transform: arcTransform(offset, distance, geometry),
+            filter: `grayscale(${distance}) brightness(${1 - 0.25 * distance})`,
             opacity: hidden ? 0 : 1,
             zIndex: 100 - Math.round(Math.abs(offset) * 10),
             transition,

@@ -22,14 +22,15 @@ export type HomeNewsCategory = {
   sponsor?: HomeNewsSponsor;
 };
 
+/** Owner order (19 Oct 2026): lead story, then these rows and pills top to bottom; matches the News index. */
 export const HOME_NEWS_CATEGORIES: readonly HomeNewsCategory[] = Object.freeze([
-  { id: "monday-muse", series: "monday-muse", pill: "Monday MUSE", title: "Monday MUSE" },
-  { id: "industry-watch", series: "industry-watch", pill: "Industry Watch", title: "Industry Watch" },
-  { id: "brand-spotlight", series: "brand-spotlight", pill: "Brand Spotlight", title: "Brand Spotlight" },
   {
     id: "sport", series: "sport", pill: "Sport", title: "TNGO Sport News",
     sponsor: { name: "ShotBonus.com", href: "https://shotbonus.com", logo: { src: "/sponsors/shotbonus/shotbonus-lockup.png", width: 832, height: 132 } },
   },
+  { id: "monday-muse", series: "monday-muse", pill: "Monday MUSE", title: "Monday MUSE" },
+  { id: "industry-watch", series: "industry-watch", pill: "Industry Watch", title: "Industry Watch" },
+  { id: "brand-spotlight", series: "brand-spotlight", pill: "Brand Spotlight", title: "Brand Spotlight" },
 ]);
 
 /** Tiles per category row and in the Latest grid; empty slots keep the layout. */
