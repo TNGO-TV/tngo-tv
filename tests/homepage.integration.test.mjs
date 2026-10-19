@@ -42,7 +42,7 @@ test('homepage drafts stay private, publication is explicit, stale saves cannot 
  }finally{f.raw.close();}
 });
 test('homepage validates dates, links, media types and section identities',()=>{
- for(const mutate of [d=>d.sections[2].items[0].date='2026-99-99',d=>d.sections[2].items[0].date='2026-02-30',d=>d.sections[2].items[0].href='javascript:alert(1)',d=>d.sections[0].image.src='/hardy/carbon-hunter.mp4',d=>d.sections[3].video='/hardy/carbon-hunter-poster.jpg',d=>d.sections[0].id='constructor',d=>d.sections[1].id='hero']){
+ for(const mutate of [d=>d.sections[4].items[0].date='2026-99-99',d=>d.sections[4].items[0].date='2026-02-30',d=>d.sections[4].items[0].href='javascript:alert(1)',d=>d.sections[0].image.src='/hardy/carbon-hunter.mp4',d=>d.sections[3].video='/hardy/carbon-hunter-poster.jpg',d=>d.sections[0].id='constructor',d=>d.sections[1].id='hero']){
   const d=structuredClone(domain.defaultHomepage);mutate(d);assert.throws(()=>validation.validateHomepage(d),validation.HomepageInputError);
  }
 });
