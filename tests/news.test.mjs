@@ -56,6 +56,7 @@ test("an edition page becomes the article body with masthead removed and private
 });
 
 const row = (status, extra = {}) => ({
+  ...(extra.source ? { source: extra.source } : {}),
   id: extra.id ?? "3f7ba7f3-9662-8173-a642-fd6eac42cbd7", last_edited_time: "2026-10-12T01:45:00.000Z",
   properties: {
     Headline: { title: [rt(extra.headline ?? "Europe funds Ukraine's arms makers as SA's top court rules on hunting")] },
@@ -63,7 +64,8 @@ const row = (status, extra = {}) => ({
     Blurb: { rich_text: [rt("Europe backs Ukraine's defence industry…")] },
     "Lead story": { rich_text: [rt("Europe’s Ukraine funding is becoming an industrial policy")] },
     "Edition date": { date: { start: "2026-10-12" } },
-    "Edition page": { url: "https://app.notion.com/p/ac54a8ebc25647d09ae0b4fb03b2b13f" },
+    "Edition page": { url: extra.editionPage === undefined ? "https://app.notion.com/p/ac54a8ebc25647d09ae0b4fb03b2b13f" : extra.editionPage },
+    ...(extra.series ? { Series: { select: { name: extra.series } } } : {}),
     "Hero image URL": { url: extra.hero ?? null },
     "Image alt text": { rich_text: extra.alt === "" ? [] : [rt("A rifle on a bipod at a long-range match")] },
     "Image credit": { rich_text: [rt("TNGO / photographer")] },
@@ -91,14 +93,19 @@ function database() {
 const storedImages = [];
 const storeImage = async (key, bytes, type) => { storedImages.push({ key, size: bytes.length, type }); };
 
+const MUSE = "3f025575-9254-4084-ba96-81353f9b8b39";
 function notion(rowsByStatus) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     calls.push({ url, method: init.method ?? "GET", body: init.body ? JSON.parse(init.body) : undefined, auth: init.headers?.authorization });
     if (url.includes("/data_sources/")) {
-      const filter = JSON.parse(init.body).filter;
-      const wanted = filter.or ? filter.or.map(f => f.select.equals) : [filter.select.equals];
-      return Response.json({ results: rowsByStatus.filter(r => wanted.includes(r.properties.Status.select.name)), has_more: false, next_cursor: null });
+      const source = url.match(/data_sources\/([^/]+)\//)[1];
+      const query = JSON.parse(init.body).filter;
+      const [status, series] = query.and ?? [query];
+      const wanted = status.or ? status.or.map(f => f.select.equals) : [status.select.equals];
+      const results = rowsByStatus.filter(r => (r.source ?? MUSE) === source && wanted.includes(r.properties.Status.select.name)
+        && (!series || r.properties[series.property]?.select?.name === series.select.equals));
+      return Response.json({ results, has_more: false, next_cursor: null });
     }
     if (url.includes("/blocks/")) return Response.json({ results: PAGE, has_more: false, next_cursor: null });
     if (url.includes("/pages/") && init.method === "PATCH") return Response.json({ object: "page" });
@@ -114,7 +121,7 @@ test("live import: only Approved rows, published by slug, written back to Notion
   const { calls, fetchImpl } = notion(rows);
   const first = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 900, fetchImpl, storeImage, now: () => new Date("2026-10-12T04:00:00Z") });
   assert.deepEqual(first.imported, ["monday-muse-2026-10-12"]);
-  assert.equal(calls[0].body.filter.select.equals, "Approved", "Notion is asked for Approved rows only");
+  assert.equal(calls.find(c => c.url.includes(MUSE)).body.filter.select.equals, "Approved", "Notion is asked for Approved rows only");
   const patch = calls.find(c => c.method === "PATCH");
   assert.equal(patch.body.properties.Status.select.name, "Published");
   assert.deepEqual(patch.body.properties["Live URL"], { url: "https://tngo.tv/news/monday-muse-2026-10-12" });
@@ -215,4 +222,47 @@ test("worker: background sync on news requests, cron handler, and host-based ind
   assert.equal(sync.triggersNewsSync("/newsletter"), false);
   const importRoute = await readFile(new URL("../app/api/studio/news/import/route.ts", import.meta.url), "utf8");
   assert.match(importRoute, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/, "Import now is owner-only");
+});
+
+test("series: four series in News display order, Sport sponsored by ShotBonus.com, slugs carry the series prefix", () => {
+  assert.deepEqual(news.NEWS_SERIES.map(s => s.id), ["sport", "monday-muse", "industry-watch", "brand-spotlight"]);
+  assert.equal(news.seriesTitle("sport"), "TNGO Sport News sponsored by ShotBonus.com");
+  assert.equal(news.seriesTitle("monday-muse"), "TNGO Monday MUSE");
+  for (const s of news.NEWS_SERIES.filter(s => s.id !== "monday-muse")) assert.deepEqual(s.source.select, { property: "Series", equals: { "industry-watch": "Industry Watch", "brand-spotlight": "Brand Spotlight", sport: "Sport" }[s.id] });
+  assert.equal(news.seriesSlug("", "sport", "2026-10-21"), "sport-2026-10-21", "an empty slug becomes prefix-date");
+  assert.equal(news.seriesSlug("prs-finale", "sport", "2026-10-21"), "sport-prs-finale", "the prefix is added");
+  assert.equal(news.seriesSlug("sport-2026-10-21", "sport", "2026-10-21"), "sport-2026-10-21", "never doubled");
+  assert.equal(news.seriesSlug("monday-muse-2026-10-12", "monday-muse", "2026-10-12"), "monday-muse-2026-10-12", "existing Monday MUSE slugs are unchanged");
+  assert.match(news.NEWS_RSS_DESCRIPTION, /^TNGO Sport News sponsored by ShotBonus\.com, TNGO Monday MUSE, TNGO Industry Watch and TNGO Brand Spotlight:/);
+  const rss = news.buildNewsRss([{ slug: "sport-a", series: "sport", headline: "H", blurb: "x", leadStory: "", editionDate: "2026-10-21", url: "https://tngo.tv/news/sport-a", image: null, publishedAt: "2026-10-21T04:00:00Z" }]);
+  assert.match(rss, /<category>TNGO Sport News sponsored by ShotBonus\.com<\/category>/);
+});
+
+test("series: with no Edition page the row's own page is the article body", () => {
+  const parsed = news.parseNewsRow(row("Approved", { editionPage: null, slug: "", series: "Sport" }), "sport");
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.fields.editionPageId, "3f7ba7f396628173a642fd6eac42cbd7");
+  assert.equal(parsed.fields.bodyFromRow, true);
+  assert.equal(parsed.fields.slug, "sport-2026-10-12");
+  assert.equal(news.parseNewsRow(row("Approved"), "monday-muse").fields.bodyFromRow, false);
+});
+
+test("series: only Approved rows of the matching Series are imported from the shared database", async () => {
+  const { raw, db } = await database();
+  const SERIES = news.NEWS_SERIES_DATA_SOURCE;
+  const { calls, fetchImpl } = notion([
+    row("Approved"),
+    row("Approved", { source: SERIES, id: "3f7ba7f3-9662-8173-a642-fd6eac42cb01", slug: "", series: "Sport", editionPage: null }),
+    row("Approved", { source: SERIES, id: "3f7ba7f3-9662-8173-a642-fd6eac42cb02", slug: "industry-watch-2026-10-12", series: "Industry Watch" }),
+    row("Draft", { source: SERIES, id: "3f7ba7f3-9662-8173-a642-fd6eac42cb03", slug: "", series: "Sport" }),
+  ]);
+  const result = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "live", minIntervalSeconds: 0, fetchImpl, storeImage, now: () => new Date("2026-10-21T04:00:00Z") });
+  assert.deepEqual(result.imported.sort(), ["industry-watch-2026-10-12", "monday-muse-2026-10-12", "sport-2026-10-12"]);
+  const queries = calls.filter(c => c.url.includes("/data_sources/"));
+  assert.equal(queries.length, 4);
+  for (const q of queries.filter(q => !q.url.includes(MUSE))) { assert.equal(q.body.filter.and[0].select.equals, "Approved"); assert.equal(q.body.filter.and[1].property, "Series"); }
+  assert.ok(calls.some(c => c.url.includes("/blocks/3f7ba7f396628173a642fd6eac42cb01/children")), "the Sport row's own page is read for its body");
+  assert.deepEqual(raw.prepare("SELECT series FROM news_articles ORDER BY series").all().map(r => r.series), ["industry-watch", "monday-muse", "sport"]);
+  assert.ok(!calls.some(c => c.method === "PATCH" && c.url.includes("/pages/3f7ba7f3-9662-8173-a642-fd6eac42cb03")), "Draft rows are never touched");
+  raw.close();
 });

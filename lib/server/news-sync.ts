@@ -1,6 +1,8 @@
 // Imports approved TNGO News articles from the TNGO Newsroom in Notion.
-//  - Reads only rows whose Status is Approved (the editorial approval gate).
-//  - Converts the linked edition page into the stored article body.
+//  - Reads only rows whose Status is Approved (the editorial approval gate), and for
+//    series that share a database only rows whose Series matches.
+//  - Converts the linked edition page (or, when Edition page is empty, the row's own
+//    page) into the stored article body.
 //  - Upserts by slug, so a repeated import updates the article and never duplicates it.
 //  - On the live site, writes back Status → Published and Live URL → the tngo.tv page.
 //    The test site imports read-only and never changes Notion, so it cannot consume an
@@ -8,8 +10,8 @@
 // The Notion token comes from the hosted secret NOTION_TOKEN and is never logged.
 import { HERO_RULES, heroProblem, readImageInfo } from "../domain/news-image";
 import {
-  NEWS_SERIES, canonicalArticleUrl, notionBlocksToArticle, parseNewsRow,
-  type NewsRowFields, type NotionBlock, type NotionRow,
+  NEWS_SERIES, canonicalArticleUrl, notionBlocksToArticle, parseNewsRow, rowInSource,
+  type NewsRowFields, type NewsSource, type NotionBlock, type NotionRow,
 } from "../domain/news";
 
 type D1Like = {
@@ -65,18 +67,20 @@ class NotionClient {
     throw new Error("Notion is rate limiting; try again shortly.");
   }
 
-  async approvedRows(dataSourceId: string, statuses: string[]): Promise<NotionRow[]> {
+  async approvedRows(source: NewsSource, statuses: string[]): Promise<NotionRow[]> {
+    const status = statuses.length === 1
+      ? { property: "Status", select: { equals: statuses[0] } }
+      : { or: statuses.map(name => ({ property: "Status", select: { equals: name } })) };
+    const filter = source.select ? { and: [status, { property: source.select.property, select: { equals: source.select.equals } }] } : status;
     const rows: NotionRow[] = [];
     let cursor: string | undefined;
     do {
-      const page = await this.call<{ results: NotionRow[]; has_more: boolean; next_cursor: string | null }>(`/data_sources/${dataSourceId}/query`, {
+      const page = await this.call<{ results: NotionRow[]; has_more: boolean; next_cursor: string | null }>(`/data_sources/${source.dataSourceId}/query`, {
         method: "POST",
         body: {
           page_size: 50,
           start_cursor: cursor,
-          filter: statuses.length === 1
-            ? { property: "Status", select: { equals: statuses[0] } }
-            : { or: statuses.map(name => ({ property: "Status", select: { equals: name } })) },
+          filter,
           sorts: [{ property: "Edition date", direction: "descending" }],
         },
       });
@@ -177,7 +181,8 @@ export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<News
   const statuses = options.mode === "live" ? ["Approved"] : ["Approved", "Published"];
   try {
     for (const series of NEWS_SERIES) {
-      for (const row of await client.approvedRows(series.dataSourceId, statuses)) {
+      for (const row of await client.approvedRows(series.source, statuses)) {
+        if (!rowInSource(row, series.source)) continue; // another series' row: never imported, never sent to Hold
         const parsed = parseNewsRow(row, series.id);
         const hold = async (headline: string, reason: string) => {
           result.skipped.push({ headline, reason });
@@ -191,7 +196,7 @@ export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<News
         if ("problem" in photo) { await hold(f.headline, photo.problem); continue; }
         client.requests = 0;
         const body = notionBlocksToArticle(await client.blocks(f.editionPageId), { masthead: series.masthead });
-        if (!body.length) { await hold(f.headline, "The edition page has no publishable content."); continue; }
+        if (!body.length) { await hold(f.headline, f.bodyFromRow ? "Add the article to this row's page, or link it in Edition page." : "The edition page has no publishable content."); continue; }
         await saveArticle(options.db, f, JSON.stringify(body), now.toISOString(), photo.hero);
         result.imported.push(f.slug);
         if (options.mode === "live" && f.status === "Approved") {

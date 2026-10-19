@@ -1,18 +1,47 @@
 import { heroImagePath } from "./news-image";
 
 // TNGO News: editorial articles imported from the TNGO Newsroom in Notion.
-// Monday MUSE is the first series; further series are added to NEWS_SERIES.
-// Only rows the editor sets to Approved are imported. Draft and Hold rows are
-// never read into TNGO, and nothing internal (Notion ids, notes) is exposed.
+// Each series names where its rows come from (its source). Only rows the editor sets
+// to Approved are imported. Draft and Hold rows are never read into TNGO, and nothing
+// internal (Notion ids, notes) is exposed.
 
 export const CANONICAL_ORIGIN = "https://tngo.tv";
 export const NEWS_DEFAULT_IMAGE = "/branding/tngo-news-default.jpg";
 
-export type NewsSeries = { id: string; masthead: string; dataSourceId: string };
-export const NEWS_SERIES: readonly NewsSeries[] = Object.freeze([
-  { id: "monday-muse", masthead: "TNGO Monday MUSE", dataSourceId: "3f025575-9254-4084-ba96-81353f9b8b39" },
-]);
+/** "TNGO News — Series" in the TNGO Newsroom: one database, split by its Series select. */
+export const NEWS_SERIES_DATA_SOURCE = "c18593b4-2f7c-4809-8bce-357ba37a5f0b";
+
+/**
+ * Where a series' rows come from. Today every source is a Notion data source with the
+ * Monday MUSE schema, optionally narrowed to one value of a select property. A different
+ * source (for example Shot Bonus News Articles for Sport) is added as a new `kind`
+ * with its own reader, without changing the series list or the public pages.
+ */
+export type NewsSource = { kind: "notion"; dataSourceId: string; select?: { property: string; equals: string } };
+export type NewsSponsor = { name: string; url: string; logo: string; logoWidth: number; logoHeight: number };
+export type NewsSeries = { id: string; masthead: string; slugPrefix: string; source: NewsSource; sponsor?: NewsSponsor };
+
+const seriesSource = (name: string): NewsSource => ({ kind: "notion", dataSourceId: NEWS_SERIES_DATA_SOURCE, select: { property: "Series", equals: name } });
+
+/** In News display order (owner, 19 Oct): after the lead story, TNGO Sport News, then Monday MUSE, Industry Watch, Brand Spotlight. */
+export const NEWS_SERIES: readonly NewsSeries[] = Object.freeze(([
+  {
+    id: "sport", masthead: "TNGO Sport News", slugPrefix: "sport", source: seriesSource("Sport"),
+    // Official Shot Bonus lockup from shotbonus.com, unchanged (white wordmark, for dark backgrounds).
+    sponsor: { name: "ShotBonus.com", url: "https://shotbonus.com", logo: "/branding/sponsors/shotbonus-lockup.png", logoWidth: 832, logoHeight: 132 },
+  },
+  { id: "monday-muse", masthead: "TNGO Monday MUSE", slugPrefix: "monday-muse", source: { kind: "notion", dataSourceId: "3f025575-9254-4084-ba96-81353f9b8b39" } },
+  { id: "industry-watch", masthead: "TNGO Industry Watch", slugPrefix: "industry-watch", source: seriesSource("Industry Watch") },
+  { id: "brand-spotlight", masthead: "TNGO Brand Spotlight", slugPrefix: "brand-spotlight", source: seriesSource("Brand Spotlight") },
+] satisfies NewsSeries[]).map(s => Object.freeze(s)));
 export const HEADLINE_SERIES = "monday-muse";
+
+export const findSeries = (series: string) => NEWS_SERIES.find(s => s.id === series);
+
+/** Whether a row belongs to the series' source (re-checks the Notion query filter). */
+export function rowInSource(row: NotionRow, source: NewsSource) {
+  return !source.select || row.properties?.[source.select.property]?.select?.name === source.select.equals;
+}
 
 export const NEWS_FEED_ORIGINS: readonly string[] = Object.freeze([
   "https://customnation.co.za",
@@ -137,7 +166,7 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type NewsRowFields = {
   rowId: string; series: string; slug: string; headline: string; blurb: string; leadStory: string;
-  editionDate: string; editionPageId: string; heroImageUrl: string | null; heroFileUrl: string | null; imageAlt: string; imageCredit: string;
+  editionDate: string; editionPageId: string; bodyFromRow: boolean; heroImageUrl: string | null; heroFileUrl: string | null; imageAlt: string; imageCredit: string;
   status: string; sourceEditedAt: string | null;
 };
 
@@ -147,25 +176,37 @@ export function notionPageIdFromUrl(value: string | null | undefined): string | 
   return match ? match[1].toLowerCase() : null;
 }
 
-/** Reads one syndication row. Returns the reason when the row cannot be published as entered. */
+/** The article's slug: the editor's slug, or `<prefix>-<edition date>` when empty, always starting with the series prefix. */
+export function seriesSlug(slug: string, prefix: string, editionDate: string) {
+  const base = slug || editionDate;
+  return base === prefix || base.startsWith(`${prefix}-`) ? base : `${prefix}-${base}`;
+}
+
+/**
+ * Reads one row. Returns the reason when the row cannot be published as entered.
+ * When Edition page is empty the article body is the row's own Notion page
+ * (`bodyFromRow`), so an editor can write the article straight into the row.
+ */
 export function parseNewsRow(row: NotionRow, series: string): { ok: true; fields: NewsRowFields } | { ok: false; reason: string } {
   const p = row.properties ?? {};
+  const config = findSeries(series);
   const headline = text(p["Headline"]).slice(0, 200);
-  const slug = text(p["Slug"]).toLowerCase();
   const editionDate = String(p["Edition date"]?.date?.start ?? "").slice(0, 10);
-  const editionPageId = notionPageIdFromUrl(p["Edition page"]?.url);
+  const slug = seriesSlug(text(p["Slug"]).toLowerCase(), config?.slugPrefix ?? series, editionDate);
+  const linkedPage = notionPageIdFromUrl(p["Edition page"]?.url);
+  const editionPageId = linkedPage ?? notionPageIdFromUrl(row.id);
   const hero = safeHref(p["Hero image URL"]?.url ?? undefined);
   const file = (p["Hero image"]?.files ?? [])[0];
   const heroFile = safeHref(file?.file?.url ?? file?.external?.url);
   if (!headline) return { ok: false, reason: "Headline is empty" };
-  if (!SLUG_PATTERN.test(slug) || slug.length > 100) return { ok: false, reason: "Slug must be lower-case words joined by hyphens" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(editionDate)) return { ok: false, reason: "Edition date is missing" };
+  if (!SLUG_PATTERN.test(slug) || slug.length > 100) return { ok: false, reason: "Slug must be lower-case words joined by hyphens" };
   if (!editionPageId) return { ok: false, reason: "Edition page link is missing" };
   if (hero && !hero.startsWith("https://")) return { ok: false, reason: "Hero image URL must start with https://" };
   return {
     ok: true,
     fields: {
-      rowId: row.id, series, slug, headline, editionDate, editionPageId,
+      rowId: row.id, series, slug, headline, editionDate, editionPageId, bodyFromRow: !linkedPage,
       blurb: text(p["Blurb"]).slice(0, 600),
       leadStory: text(p["Lead story"]).slice(0, 300),
       heroImageUrl: hero ?? null,
@@ -191,7 +232,9 @@ export type NewsFeedItem = {
 
 export const articlePath = (slug: string) => `/news/${encodeURIComponent(slug)}`;
 export const canonicalArticleUrl = (slug: string) => `${CANONICAL_ORIGIN}${articlePath(slug)}`;
-export const seriesMasthead = (series: string) => NEWS_SERIES.find(s => s.id === series)?.masthead ?? "TNGO News";
+export const seriesMasthead = (series: string) => findSeries(series)?.masthead ?? "TNGO News";
+/** "TNGO Sport News sponsored by ShotBonus.com"; the masthead alone for unsponsored series. */
+export const seriesTitle = (series: string) => { const s = findSeries(series); return s?.sponsor ? `${s.masthead} sponsored by ${s.sponsor.name}` : seriesMasthead(series); };
 
 export function toFeedItem(a: NewsArticleRecord): NewsFeedItem {
   return {
@@ -232,6 +275,10 @@ export function newsCorsHeaders(origin: string | null): Record<string, string> {
 
 const xml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
+const listJoin = (items: string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+/** Names every series, so the feed description stays right when a series is added. */
+export const NEWS_RSS_DESCRIPTION = `${listJoin(NEWS_SERIES.map(s => seriesTitle(s.id)))}: shooting sports, hunting and the firearms industry.`;
+
 export function buildNewsRss(items: NewsFeedItem[]): string {
   const entries = items.map(item => [
     "<item>",
@@ -240,6 +287,7 @@ export function buildNewsRss(items: NewsFeedItem[]): string {
     `<guid isPermaLink="true">${xml(item.url)}</guid>`,
     `<pubDate>${new Date(item.publishedAt).toUTCString()}</pubDate>`,
     `<description>${xml(item.blurb)}</description>`,
+    `<category>${xml(seriesTitle(item.series))}</category>`,
     item.image ? `<enclosure url="${xml(item.image.src)}" type="image/jpeg" length="0"/>` : "",
     "</item>",
   ].join("")).join("\n");
@@ -249,7 +297,7 @@ export function buildNewsRss(items: NewsFeedItem[]): string {
 <title>TNGO News</title>
 <link>${CANONICAL_ORIGIN}/news</link>
 <atom:link href="${CANONICAL_ORIGIN}/news/rss.xml" rel="self" type="application/rss+xml"/>
-<description>The TNGO Monday MUSE and TNGO TV news: shooting sports, hunting and the firearms industry.</description>
+<description>${xml(NEWS_RSS_DESCRIPTION)}</description>
 <language>en</language>
 ${entries}
 </channel>
