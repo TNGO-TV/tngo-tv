@@ -35,7 +35,7 @@ test("public Academy pages render only live catalogue records and honest empty s
   assert.match(academy, /<AcademyDiscovery key=\{subject\} courses=\{courses\} unavailable=\{catalogueUnavailable\}/);
   const discovery=await read("../app/academy/academy-discovery.tsx");
   assert.doesNotMatch(discovery, /Upcoming course|TRAILER COMING SOON|COMING SOON|Explore Firearms 101/);
-  assert.match(discovery, /Available courses could not be loaded/);
+  assert.doesNotMatch(discovery, /Available courses could not be loaded|No courses match these filters|Explore the courses|Explore our courses/);
   assert.match(discovery, /published\.map\(c=><CourseCard/);
   assert.match(firearms, /<AcademyPage searchParams=/);
   assert.match(firearms, /subject:"firearms-101"/);
@@ -72,7 +72,7 @@ test("course detail is published-data-driven and exposes locked lesson state hon
   assert.match(detail, /access \? "isPreview" : "isLocked"/);
   assert.match(detail, /Open lesson →/);
   assert.match(detail, /Unlock class/);
-  assert.match(detail, /The lesson outline is not published yet\./);
+  assert.doesNotMatch(detail, /The lesson outline is not published yet\.|Published lessons\./);
   assert.doesNotMatch(detail, /<video|<audio|autoPlay|autoplay|youtube|vimeo/i);
 });
 

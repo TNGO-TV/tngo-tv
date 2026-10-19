@@ -98,17 +98,12 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
       </section>
 
       {course.hasTrailer && <section className="academyCurriculum"><h2>Course trailer</h2><CourseVideo title={`${course.title} — trailer`} endpoint={`/api/academy/trailers/${encodeURIComponent(course.slug)}`} /></section>}
-      <section className="academyCurriculum" aria-labelledby="academy-curriculum-heading">
+      {modules.length > 0 && <section className="academyCurriculum" aria-labelledby="academy-curriculum-heading">
         <div className="academySectionHead">
-          <div><p className="eyebrow red">COURSE OUTLINE</p><h2 id="academy-curriculum-heading">Published lessons.</h2></div>
+          <div><h2 className="eyebrow red" id="academy-curriculum-heading">COURSE OUTLINE</h2></div>
           {course.lessonCount > 0 && <p>{course.lessonCount + " lesson" + (course.lessonCount === 1 ? "" : "s")}</p>}
         </div>
-        {modules.length === 0 ? (
-          <div className="academyEmpty academyCurriculumEmpty">
-            <span className="academyEmptyMark" aria-hidden="true"><i /><i /><i /></span>
-            <div><h3>The lesson outline is not published yet.</h3></div>
-          </div>
-        ) : (
+        {modules.length > 0 && (
           <div className="academyModuleList">
             {modules.map((module, moduleIndex) => {
               const lessons = [...module.lessons].sort((a, b) => a.position - b.position);
@@ -140,7 +135,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
             })}
           </div>
         )}
-      </section>
+      </section>}
       <AcademyFooter />
     </main>
   );

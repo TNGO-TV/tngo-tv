@@ -21,6 +21,6 @@ export function AcademyCoursePaywall({ course, signedIn, hasAccess = false }: {
       testCheckoutAvailable={course.testCheckoutAvailable}
       signInHref={customerSignInPath(`/academy/courses/${encodeURIComponent(course.slug)}#course-access`)}
     />
-    <Link className="academyPaywallDetails" href={`/academy/courses/${encodeURIComponent(course.slug)}`}>View class details and outline →</Link>
+    <Link className="academyPaywallDetails" href={`/academy/courses/${encodeURIComponent(course.slug)}`}>View course →</Link>
   </section>;
 }

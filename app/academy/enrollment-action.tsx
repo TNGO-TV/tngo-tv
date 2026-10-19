@@ -34,7 +34,7 @@ export function AcademyEnrollmentAction({
   if (signedIn && hasAccess) {
     return <div className="academyEnrollment">
       <Link className="academyJoinButton" href={`/academy/learn/${encodeURIComponent(courseId)}`}>Continue learning</Link>
-      <Link className="academyEnrollmentSecondary" href="/academy/library">Open learner library</Link>
+      <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
     </div>;
   }
 
@@ -43,8 +43,8 @@ export function AcademyEnrollmentAction({
     if (!invitation && !signedIn && testCheckoutAvailable) {
       return (
         <div className="academyEnrollment">
-          <a className="academyJoinButton" href={signInHref} target="_top">Sign in for test checkout</a>
-          <Link className="academyEnrollmentSecondary" href="/academy/library">Open learner library</Link>
+          <a className="academyJoinButton" href={signInHref} target="_top">Sign in</a>
+          <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
         </div>
       );
     }
@@ -74,29 +74,29 @@ export function AcademyEnrollmentAction({
               router.refresh();
               return;
             }
-            throw new Error(result?.message || "Test checkout could not be opened.");
+            throw new Error(result?.message || "Checkout could not be opened.");
           }
           if (!result?.redirectUrl && result?.statusUrl?.startsWith("/academy/checkout/")) {
             window.location.assign(result.statusUrl);
             return;
           }
-          if (!result?.redirectUrl) throw new Error("Test checkout could not be opened.");
+          if (!result?.redirectUrl) throw new Error("Checkout could not be opened.");
           const destination = new URL(result.redirectUrl);
           if (destination.origin !== "https://checkout.stripe.com" || destination.username || destination.password) {
-            throw new Error("Stripe returned an invalid test checkout address.");
+            throw new Error("Checkout could not be opened.");
           }
           window.location.assign(destination.href);
         } catch (reason) {
-          setMessage(reason instanceof Error ? reason.message : "Test checkout could not be opened.");
+          setMessage(reason instanceof Error ? reason.message : "Checkout could not be opened.");
           setWorking(false);
         }
       };
       return (
         <div className="academyEnrollment">
           <button className="academyJoinButton" type="button" disabled={working} onClick={() => void checkout()}>
-            {working ? "Opening secure test checkout…" : "Open test checkout"}
+            {working ? "Opening…" : "Checkout"}
           </button>
-          <Link className="academyEnrollmentSecondary" href="/academy/library">Check my existing access</Link>
+          <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
           {message && <div className="academyEnrollmentMessage" role="alert">{message}</div>}
         </div>
       );
@@ -104,9 +104,9 @@ export function AcademyEnrollmentAction({
     return (
       <div className="academyEnrollment academyEnrollmentUnavailable">
         <button type="button" disabled>
-          {invitation ? "Invitation access unavailable" : "Test checkout not activated"}
+          Unavailable
         </button>
-        <Link href="/academy/library">Check my existing access</Link>
+        <Link href="/academy/library">My learning</Link>
       </div>
     );
   }
@@ -114,8 +114,8 @@ export function AcademyEnrollmentAction({
   if (!signedIn) {
     return (
       <div className="academyEnrollment">
-        <Link className="academyJoinButton" href={signInHref}>Sign in to join free</Link>
-        <Link className="academyEnrollmentSecondary" href="/academy/library">Open learner library</Link>
+        <Link className="academyJoinButton" href={signInHref}>Sign in</Link>
+        <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
       </div>
     );
   }
@@ -156,9 +156,9 @@ export function AcademyEnrollmentAction({
         disabled={working}
         onClick={() => void join()}
       >
-        {working ? "Joining…" : "Join free course"}
+        {working ? "Joining…" : "Join free"}
       </button>
-      <Link className="academyEnrollmentSecondary" href="/academy/library">Open learner library</Link>
+      <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
       {message && <div className="academyEnrollmentMessage" role="alert">{message}</div>}
     </div>
   );
