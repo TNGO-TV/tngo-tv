@@ -19,20 +19,20 @@ export const NEWS_SERIES_DATA_SOURCE = "c18593b4-2f7c-4809-8bce-357ba37a5f0b";
  */
 export type NewsSource = { kind: "notion"; dataSourceId: string; select?: { property: string; equals: string } };
 export type NewsSponsor = { name: string; url: string; logo: string; logoWidth: number; logoHeight: number };
-export type NewsSeries = { id: string; masthead: string; slugPrefix: string; source: NewsSource; sponsor?: NewsSponsor };
+export type NewsSeries = { id: string; masthead: string; heading: string; slugPrefix: string; source: NewsSource; sponsor?: NewsSponsor };
 
 const seriesSource = (name: string): NewsSource => ({ kind: "notion", dataSourceId: NEWS_SERIES_DATA_SOURCE, select: { property: "Series", equals: name } });
 
 /** In News display order (owner, 19 Oct): after the lead story, TNGO Sport News, then Monday MUSE, Industry Watch, Brand Spotlight. */
 export const NEWS_SERIES: readonly NewsSeries[] = Object.freeze(([
   {
-    id: "sport", masthead: "TNGO Sport News", slugPrefix: "sport", source: seriesSource("Sport"),
+    id: "sport", masthead: "TNGO Sport News", heading: "TNGO Sport News", slugPrefix: "sport", source: seriesSource("Sport"),
     // Official Shot Bonus lockup from shotbonus.com, unchanged (white wordmark, for dark backgrounds).
     sponsor: { name: "ShotBonus.com", url: "https://shotbonus.com", logo: "/branding/sponsors/shotbonus-lockup.png", logoWidth: 832, logoHeight: 132 },
   },
-  { id: "monday-muse", masthead: "TNGO Monday MUSE", slugPrefix: "monday-muse", source: { kind: "notion", dataSourceId: "3f025575-9254-4084-ba96-81353f9b8b39" } },
-  { id: "industry-watch", masthead: "TNGO Industry Watch", slugPrefix: "industry-watch", source: seriesSource("Industry Watch") },
-  { id: "brand-spotlight", masthead: "TNGO Brand Spotlight", slugPrefix: "brand-spotlight", source: seriesSource("Brand Spotlight") },
+  { id: "monday-muse", masthead: "TNGO Monday MUSE", heading: "Monday MUSE", slugPrefix: "monday-muse", source: { kind: "notion", dataSourceId: "3f025575-9254-4084-ba96-81353f9b8b39" } },
+  { id: "industry-watch", masthead: "TNGO Industry Watch", heading: "Industry Watch", slugPrefix: "industry-watch", source: seriesSource("Industry Watch") },
+  { id: "brand-spotlight", masthead: "TNGO Brand Spotlight", heading: "Brand Spotlight", slugPrefix: "brand-spotlight", source: seriesSource("Brand Spotlight") },
 ] satisfies NewsSeries[]).map(s => Object.freeze(s)));
 export const HEADLINE_SERIES = "monday-muse";
 

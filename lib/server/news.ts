@@ -1,5 +1,5 @@
 import { getD1 } from "../../db";
-import { HEADLINE_SERIES, type NewsArticleRecord } from "../domain/news";
+import { HEADLINE_SERIES, NEWS_SERIES, type NewsArticleRecord, type NewsSeries } from "../domain/news";
 
 const COLUMNS = `slug, series, headline, blurb, lead_story AS leadStory, edition_date AS editionDate,
   hero_image_url AS heroImageUrl, hero_image_key AS heroImageKey, hero_width AS heroWidth, hero_height AS heroHeight,
@@ -27,4 +27,15 @@ export async function getLatestHeadlineArticle(): Promise<NewsArticleRecord | nu
 export async function listNewsSlugs(): Promise<string[]> {
   const rows = (await getD1().prepare("SELECT slug FROM news_articles ORDER BY edition_date DESC LIMIT 500").all()).results ?? [];
   return rows.map(row => String((row as { slug: string }).slug));
+}
+
+export type NewsSeriesRow = { series: NewsSeries; articles: NewsArticleRecord[] };
+
+/** The newest stories of every series, in NEWS_SERIES order, leaving out the given slugs (e.g. the lead). */
+export async function listNewsBySeries(perSeries = 4, exclude: readonly string[] = []): Promise<NewsSeriesRow[]> {
+  return Promise.all(NEWS_SERIES.map(async series => ({
+    series,
+    articles: (await listNewsArticles({ series: series.id, limit: perSeries + exclude.length }))
+      .filter(article => !exclude.includes(article.slug)).slice(0, perSeries),
+  })));
 }
