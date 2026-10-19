@@ -36,8 +36,9 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
 1. **Homepage + basic intro** — what first-time users see; where members come for daily updates.
    Explains TNGO and its features in pictures. News block (owner, 19 Oct), in order:
    **News** (large Feature left, 3–4 sub-category stories right) → **Sport** "Sponsored by ShotBonus"
-   (3 in a row) → **Brand Spotlight** (3 in a row; written by TNGO's team to promote brands as they
-   sign on) → **Industry Watch** (3 in a row). Each has "More" to its News section. Hidden when empty.
+   (3 in a row) → **Brand Spotlight** (3 in a row; TNGO's team picks a product from a newly signed brand,
+   runs a live review and shooting day, then publishes the article plus film, Stories and Flares,
+   all linked to the brand's channel) → **Industry Watch** (3 in a row). Each has "More" to its News section. Hidden when empty.
    Homepage and Academy use a **light theme** (lime as fill/button with dark text); Watch, player,
    brand and creator channel pages stay dark.
 2. **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
