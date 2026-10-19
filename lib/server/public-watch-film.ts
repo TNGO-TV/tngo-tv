@@ -157,3 +157,36 @@ export async function getPublicBrandShortFormCandidates(channelSlug: string | nu
     film: await projectPublicWatchFilm(row, async slug => channels.get(slug) ?? null),
   })));
 }
+
+const LONG_FORM_LIMIT = 24;
+
+/**
+ * Published long-form (16:9 / landscape) films for the Watch Films row. Same publication, rights,
+ * signed-playback and approval gates as the single-film lookup; short-form (9:16) films are
+ * excluded and so is any film whose trusted dimensions are portrait.
+ */
+export async function listPublicWatchFilms(options: { channelSlug?: string | null; limit?: number } = {}): Promise<PublicWatchFilm[]> {
+  if (!streamPlaybackConfigured()) return [];
+  const limit = Math.max(1, Math.min(LONG_FORM_LIMIT, Math.floor(options.limit ?? LONG_FORM_LIMIT)));
+  const clauses = [
+    `NOT (COALESCE(video_details.video_format,'standard')='short_form' AND ${shortFormEligibleSql("ma")})`,
+    `COALESCE((SELECT CASE WHEN dims.width>=dims.height THEN 1 ELSE 0 END FROM media_asset_video_metadata dims WHERE dims.asset_id=ma.id AND dims.organization_id=ma.organization_id AND dims.provider_asset_id=ma.provider_asset_id),1)=1`,
+  ];
+  const values: string[] = [];
+  const channelSlug = typeof options.channelSlug === "string" ? options.channelSlug.trim() : "";
+  if (channelSlug) {
+    if (channelSlug.length > 120) return [];
+    clauses.push("c.slug=?"); values.push(channelSlug);
+  }
+  const rows = (await getD1().prepare(`${publicFilmSelect} AND ${clauses.join(" AND ")} ORDER BY ocm.public_approved_at DESC,ocm.id DESC LIMIT ${limit * 2}`)
+    .bind(...values).all<Record<string, unknown>>()).results;
+  if (!rows.length) return [];
+  const channels = new Map((await getVerifiedFoundingBrandChannels()).map(channel => [channel.slug, channel]));
+  const films: PublicWatchFilm[] = [];
+  for (const row of rows) {
+    const film = await projectPublicWatchFilm(row, async slug => channels.get(slug) ?? null);
+    if (film && !film.shortForm) films.push(film);
+    if (films.length === limit) break;
+  }
+  return films;
+}
