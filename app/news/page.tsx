@@ -18,10 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** News index: the newest Approved story as the lead, then one row per series. Unavailable data shows empty tiles. */
+/** News index: the newest Approved story as the lead, then one row per series with that series' newest stories (the lead included, so every series row is complete). Unavailable data shows empty tiles. */
 export default async function NewsIndexPage() {
   const lead = (await listNewsArticles({ limit: 1 }).catch(() => []))[0] ?? null;
-  const rows = await listNewsBySeries(NEWS_ROW_CARDS, lead ? [lead.slug] : [])
+  const rows = await listNewsBySeries(NEWS_ROW_CARDS)
     .catch(() => NEWS_SERIES.map(series => ({ series, articles: [] })));
   return (
     <>

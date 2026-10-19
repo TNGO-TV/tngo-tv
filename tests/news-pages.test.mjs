@@ -97,3 +97,15 @@ test("pages: no stale description, no old frame markup, shared header and footer
   assert.match(index, /listNewsBySeries\(NEWS_ROW_CARDS/);
   assert.match(story, /application\/ld\+json/);
 });
+
+test("card headlines: two lines reserved, never clamped or cut off, cards wide enough for a ~70-character headline", async () => {
+  const css = await readFile(new URL("../app/news/news.css", import.meta.url), "utf8");
+  const title = css.match(/\.nwCardTitle \{[^}]*\}/)[0];
+  assert.match(title, /min-height: 2\.6em/);
+  assert.doesNotMatch(css, /line-clamp|text-overflow|ellipsis/, "no truncation anywhere in News");
+  assert.match(css, /\.nwCards > \.nwCard \{ flex-basis: min\(82vw, 360px\); \}/, "phone cards about 82% of the screen");
+  assert.match(css, /\.nwCards > \.nwCard \{ flex: 0 0 320px;/, "tablet and small-laptop cards 320px, scrolling");
+  assert.match(css, /aspect-ratio: 16 \/ 9/);
+  const page = await readFile(new URL("../app/news/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /listNewsBySeries\(NEWS_ROW_CARDS\)/, "the lead also appears in its own series row");
+});
