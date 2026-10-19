@@ -23,7 +23,7 @@ test("the public review build is polished, reviewable and protected from indexin
   assert.match(header, />Watch<|>Academy<|>Brands</);
   assert.doesNotMatch(header, /FOUNDING PREVIEW|OWNER PREVIEW/);
   assert.doesNotMatch(header, /href="\/studio"/);
-  assert.match(homepage, /FEATURED FILM · HARDY RIFLES/);
+  assert.match(homepage, /sectionNames: Record<string,string> = \{ hero:'Card wheel', brands:'Brands', academy:'Academy', creators:'Creators', events:'Events', news:'News' \}/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS|OWNER PREVIEW/);
   assert.match(foundingBrandsApi, /channels\.map\(\(channel\) => \(\{/);
   assert.doesNotMatch(foundingBrandsApi, /id:\s*channel\.id|verificationStatus|publishingStatus/);
@@ -323,7 +323,7 @@ test("brand contact forms are bounded, first-party and keep recipient emails ser
   assert.match(route, /totalCount[\s\S]*?< 100/);
   assert.match(route, /configured\.contact\.recipients\.find/);
   assert.match(route, /verification_status = 'verified'/);
-  assert.match(genericPage, /recipients=\{channel\.contact\.recipients\.map\(\(\{ id, label \}\)/);
+  assert.doesNotMatch(genericPage, /contact\.recipients|BrandContactForm/, "the rebuilt brand page carries no contact form or recipients");
   assert.match(hardyPage, /return OfficialBrandChannelPage/);
 });
 

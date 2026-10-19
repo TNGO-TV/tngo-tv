@@ -7,12 +7,9 @@ test("Hardy uses the standard verified brand page and preserves disclosures", as
   const source = await readFile(new URL("../app/manufacturers/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(wrapper, /OfficialBrandChannelPage/);
   assert.doesNotMatch(wrapper, /hardyHero|<main|showHardyJourney/);
-  assert.match(source, /channel\.officialChannelDisclosure/);
-  assert.match(source, /channel\.relationshipDisclosure/);
-  assert.match(source, /OfficialMediaLibrary/);
-  assert.match(source, /BrandContactForm/);
-  assert.match(source, /id="hardy-films"/);
-  assert.match(source, /id="hardy-contact"/);
+  // Owner brief, 19 Oct 2026: the brand page is a clean rebuild (BrandPage), with no legacy copy, media or forms.
+  assert.match(source, /<BrandPage slug=\{channel\.slug\} name=\{channel\.name\}/);
+  assert.doesNotMatch(source, /OfficialMediaLibrary|BrandContactForm|channel\.description|Disclosure/);
 });
 
 test("Hardy manifest is allowlisted, draft-only and permanently excludes strategy", async () => {
