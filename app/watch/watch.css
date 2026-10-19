@@ -99,7 +99,8 @@
 .filmPlayer video::cue { background: rgba(5, 6, 5, .75); font-family: var(--body); }
 
 /* Watch hero: full-bleed 16:9 featured film, mark + bars + Play bottom-left. */
-.wxHero { border-radius: 0; max-height: calc(100vh - var(--site-header-height)); }
+.wxHero { aspect-ratio: 16 / 9; border-radius: 0; width: 100%; }
+/* Keep 16:9 at every laptop width: do not cap height (that flattened the hero past ~1440×900). */
 .wxHero .filmPlayerIdle { align-items: flex-start; background: linear-gradient(180deg, #131614 0%, var(--page) 100%); flex-direction: column; gap: 20px; justify-content: flex-end; padding: 0 var(--gutter) clamp(48px, 9vw, 160px); }
 .wxHero[data-phase="idle"] .filmPlayerVideo { opacity: 0; }
 .wxHeroBlock { align-items: flex-end; display: flex; gap: 16px; }
