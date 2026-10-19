@@ -23,7 +23,7 @@ export default function ChannelPageShell({ kind, name, description }: ChannelPag
         <Link prefetch={false} href="/brands/archon-firearms">Archon Firearms</Link>
         <Link prefetch={false} href="/brands/grayboe-rifle-stocks">Grayboe Rifle Stocks</Link>
         <Link prefetch={false} href="/academy">Academy</Link>
-        <Link prefetch={false} href="/creators/example">Creator</Link>
+        <Link prefetch={false} href="/creators">Creator</Link>
       </nav>
       <section className="tngoNetworkFrame" aria-label={name}>
         <div className="tngoNetworkHero" data-slot="channel_hero">{hero ? `${hero.width} × ${hero.height}` : ""}</div>
