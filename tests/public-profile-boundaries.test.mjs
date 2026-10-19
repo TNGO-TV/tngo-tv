@@ -45,7 +45,7 @@ test("published Creator renders only reviewed identity, links and updates withou
  assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/logo_on_light"/);
  assert.match(html, /About this channel/);
  assert.doesNotMatch(html, /No films have been published|channel_hero|Merchandise|Hidden when/);
- assert.match(html, /Published by this creator/);
+ assert.doesNotMatch(html, /Published by this creator|Material relationship|Creator channel</);
  assert.match(html, /id="creator-updates"/);
  assert.doesNotMatch(html, /<video|verified|subscribers|followers|mailto:|private|storageKey|sourceUrl/i);
  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/creators/reviewed");

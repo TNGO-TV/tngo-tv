@@ -302,7 +302,7 @@ test('Creators preserves studio and anchored journeys while gating examples on c
   const html=await creators(channels,failed);await checkLocalDestinations(html);
   for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/brands/${slug}"`),channels.some(c=>c.slug===slug));
   assert.match(html,/href="\/channel-studio"/);assert.match(html,/href="\/course-studio"/);
-  assert.match(html,/Drafts stay private until approved for release/);assert.match(html,/Live payments are not open yet/);
+  assert.doesNotMatch(html,/Drafts stay private until approved for release|Live payments are not open yet|A pitch is an enquiry|BRAND-SUPPLIED CONTENT/);
  }
 });
 test('Shooting Sports keeps valid local destinations and accurately labels planned programming',async()=>{

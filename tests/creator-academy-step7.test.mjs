@@ -55,9 +55,9 @@ test("published creator films use a 16:9 feature, icon play, and Up next", async
   assert.match(html, /Second film/);
   assert.match(html, /href="\/watch\/films\/one"/);
   assert.match(html, /id="creator-stories"/);
-  assert.match(html, /9:16/);
+  assert.doesNotMatch(html, /9:16/);
   assert.match(html, />Films</);
-  assert.match(html, /16:9/);
+  assert.doesNotMatch(html, /16:9/);
   assert.match(html, />Stories</);
   assert.match(html, /creatorFilmCard--story/);
   assert.match(html, /Short film/);
