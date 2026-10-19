@@ -55,7 +55,7 @@ export async function odooTestCopy<T = unknown>(
   try {
     const response = await fetch(url, {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       signal: ctrl.signal,
       headers: {
         authorization: `Bearer ${key}`,
@@ -73,18 +73,32 @@ export async function odooTestCopy<T = unknown>(
         ...body,
       }),
     });
+    if (response.status >= 300 && response.status < 400) {
+      throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Refusing redirected Academy host.", 500);
+    }
     const text = await response.text();
     if (!response.ok) {
+      let detail = text.slice(0, 160);
+      try {
+        detail = String((JSON.parse(text) as { message?: string }).message ?? detail);
+      } catch {
+        /* raw */
+      }
       throw new OdooTestCopyError(
         "ODOO_REQUEST_FAILED",
-        `${model}.${method} failed.`,
+        `${model}.${method} failed: ${detail}`,
         response.status >= 500 ? 503 : response.status,
       );
     }
     return (text ? JSON.parse(text) : null) as T;
   } catch (error) {
     if (error instanceof OdooTestCopyError) throw error;
-    throw new OdooTestCopyError("ODOO_REQUEST_FAILED", "Academy catalogue is temporarily unavailable.", 503);
+    const detail = error instanceof Error ? error.message.slice(0, 180) : "unknown";
+    throw new OdooTestCopyError(
+      "ODOO_REQUEST_FAILED",
+      `Academy catalogue is temporarily unavailable (${detail}).`,
+      503,
+    );
   } finally {
     clearTimeout(timer);
   }
