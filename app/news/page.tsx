@@ -6,7 +6,6 @@ import { listNewsArticles } from "../../lib/server/news";
 import { NEWS_DEFAULT_IMAGE, articleImage, articlePath, displayEditionDate, isIndexableNewsPath, seriesMasthead, type NewsArticleRecord } from "../../lib/domain/news";
 import { heroSrcSet } from "../../lib/domain/news-image";
 
-const EMPTY = "The first edition is on its way. Check back on Monday morning.";
 const DESCRIPTION = "The week in shooting sports, hunting and the firearms and defence industry. The Monday MUSE leads every Monday; every story links its sources.";
 
 function CardImage({ article, sizes, lazy }: { article: NewsArticleRecord; sizes: string; lazy?: boolean }) {
@@ -38,21 +37,17 @@ export default async function NewsIndexPage() {
       <p className="frameKicker">TNGO News</p>
       <h1>News</h1>
       {result.status === "rejected" && <p className="frameIntro" role="status">News could not load. <Link href="/news">Try again</Link></p>}
-      {result.status === "fulfilled" && <p className="frameIntro">{lead ? DESCRIPTION : EMPTY}</p>}
-      <div className="frameArtwork">
-        {lead ? (
+      {result.status === "fulfilled" && !lead && <p className="frameIntro">No editions yet.</p>}
+      {lead && (
+        <div className="frameArtwork">
           <a className="newsLeadCard frameSlot frameWide" href={articlePath(lead.slug)}>
             {lead.heroImageKey
               ? <CardImage article={lead} sizes="100vw" />
-              : <p className="frameSlotLabel">Lead story · 16:9</p>}
+              : <img src={NEWS_DEFAULT_IMAGE} alt={lead.headline} width={1600} height={900} decoding="async" />}
             <span className="frameVisuallyHidden">{lead.headline}</span>
           </a>
-        ) : (
-          <div className="frameSlot frameWide" role="img" aria-label="Lead story, 16:9">
-            <p className="frameSlotLabel">Lead story · 16:9</p>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
       {rest.length > 0 && (
         <section className="frameSection" aria-label="Earlier editions">
           <h2>Earlier editions</h2>

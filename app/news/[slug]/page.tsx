@@ -62,10 +62,10 @@ export default async function NewsArticlePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <p className="frameKicker">{masthead}</p>
       <h1>{article.headline}</h1>
-      <p className="frameIntro">{article.blurb || "The published story appears here."}</p>
+      {article.blurb && <p className="frameIntro">{article.blurb}</p>}
       {!hasDateLine && <p className="newsDate"><time dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time></p>}
-      <div className="frameArtwork">
-        {article.heroImageKey ? (
+      {article.heroImageKey && (
+        <div className="frameArtwork">
           <figure className="newsHero">
             <div className="frameSlot frameWide">
               <img src={articleImage(article, 1280)} srcSet={heroSrcSet(article.heroImageKey)} sizes="100vw"
@@ -73,14 +73,9 @@ export default async function NewsArticlePage({ params }: Props) {
             </div>
             {article.imageCredit && <figcaption>{article.imageCredit}</figcaption>}
           </figure>
-        ) : (
-          <div className="frameSlot frameWide" role="img" aria-label="Published article image, 16:9">
-            <p className="frameSlotLabel">Published article image · 16:9</p>
-          </div>
-        )}
-      </div>
-      <section className="frameSection" aria-labelledby="news-story-heading">
-        <h2 id="news-story-heading">The story</h2>
+        </div>
+      )}
+      <section className="frameSection" aria-label={article.headline}>
         <ArticleBody blocks={blocks} />
       </section>
       <FrameFooter extra={<p className="frameLegal"><Link href="/news">More from TNGO News</Link></p>} />
