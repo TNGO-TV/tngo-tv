@@ -20,19 +20,21 @@ async function page(record=film,{more=[]}={}){const rows=await load('app/watch/w
  getPublicWatchFilm:async id=>{assert.equal(id,film.id);return record;},notFound:()=>{throw Error('NOT_FOUND');},
  Link:({children,...attributes})=>React.createElement('a',attributes,children),WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,ShortFormViewer:()=>React.createElement('div',{'data-short-form':''}),
  FilmActions:({title})=>React.createElement('div',{'data-actions':title},['Flip','Hit','Miss','Bunker'].map(label=>React.createElement('button',{key:label,type:'button'},label))),
- FilmRow:rows.FilmRow,
+ FilmRow:rows.FilmRow,TitleBars:rows.TitleBars,
  listPublicWatchFilms:async options=>{moreCalls.push(options);return more;},
  FilmPlayer:({endpoint,title,src,captionsEndpoint,poster})=>{assert.equal(src,undefined);assert.equal(poster,undefined,'placeholder slot: no poster photo');return React.createElement('video',{'data-endpoint':endpoint,'data-captions':captionsEndpoint,'aria-label':title});},
 });}
 test('permanent watch page renders one approved film and uses only the existing playback endpoint',async()=>{
  const {default:Page}=await page(film,{more:[film,{...film,id:'other_film',title:'Other approved film'},{...film,id:'other_brand_film',channelSlug:'other-brand',title:'Other brand film'}]});const html=renderToStaticMarkup(await Page(props));
- assert.equal((html.match(/<video/g)||[]).length,1);assert.match(html,/<h1 class="watchFilmTitle">Approved film &amp; story<\/h1>/);
+ assert.equal((html.match(/<video/g)||[]).length,1);assert.match(html,/<h1 class="srOnly">Approved film &amp; story<\/h1>/);
  assert.match(html,/data-endpoint="\/api\/v1\/official-channel-media\/official_film\/playback"/);
  assert.match(html,/href="\/brands\/verified-brand"/);assert.match(html,/href="\/watch\/films\/other_film"/);
  assert.doesNotMatch(html,/href="\/watch\/films\/official_film"/,'current film is not repeated under More films');
  assert.doesNotMatch(html,/Other brand film/,'More films never mixes brands');assert.deepEqual(moreCalls.at(-1),{channelSlug:'verified-brand'});
  for(const label of ['Flip','Hit','Miss','Bunker'])assert.match(html,new RegExp(`>${label}</button>`));
  assert.doesNotMatch(html,/Official channel disclosure|Published film|16:9|Captions are published|OFFICIAL FILM|Browse films/);
+ const visibleWords=html.replace(/<h1 class="srOnly">[^<]*<\/h1>/g,' ').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean);
+ assert.deepEqual(visibleWords.filter(word=>!['Flip','Hit','Miss','Bunker','Films','All','Play'].includes(word)),[],'film page shows no copy beyond buttons and the Films heading');
  assert.doesNotMatch(html,/<script>unsafe/);assert.doesNotMatch(html,/application\/ld\+json|uploadDate|manifestUrl|provider_asset_id/);
 });
 test('watch metadata is unique, stable and contains no invented video dates or token URLs',async()=>{

@@ -4,7 +4,7 @@ import { AgeGateBoundary } from "../age-gate";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
 import { getPublicShortFormPage, listPublicWatchFilms, type PublicWatchFilm } from "../../lib/server/public-watch-film";
 import { FilmPlayer } from "./film-player";
-import { BrandChips, BrandRows, ChannelIndex, groupByBrand } from "./watch-rows";
+import { BrandChips, BrandRows, TitleBars, groupByBrand } from "./watch-rows";
 import { WatchShell } from "./watch-shell";
 import "./frame.css";
 import "./watch.css";
@@ -57,14 +57,13 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
       {featured ? <section className="watchFeature" aria-labelledby="watch-feature-title">
         <FilmPlayer className="filmPlayerHero" title={featured.title} endpoint={featured.endpoint} src={featured.src} captionsEndpoint={featured.captions}
           overlay={<div className="watchFeatureCopy">
-            <p className="watchKicker">{featured.channelName}</p>
-            <h1 id="watch-feature-title">{featured.title}</h1>
+            <h1 id="watch-feature-title" className="srOnly">{featured.title}</h1>
+            <TitleBars lines={1} size="hero" />
           </div>} />
-      </section> : <h1 className="watchHeading">{selected?.name ?? "Watch"}</h1>}
+      </section> : <h1 className="srOnly">{selected?.name ?? "Watch"}</h1>}
       <BrandChips chips={channels.map(item => ({ slug: item.slug, name: item.name }))} selected={slug} />
       {catalogue.failed || films.failed ? <p className="watchRetry"><Link href={retryHref} data-tv-focus="">Retry</Link></p> : null}
-      {!slug ? <ChannelIndex channels={channels.map(item => ({ slug: item.slug, name: item.name }))} /> : null}
-      {groupByBrand(channels, films.value, stories.value, featured?.channelSlug).map(group => <BrandRows key={group.slug} group={group} showHeading={!slug} />)}
+      {groupByBrand(channels, films.value, stories.value, featured?.channelSlug).map(group => <BrandRows key={group.slug} group={group} />)}
     </main>
   </WatchShell>;
 }

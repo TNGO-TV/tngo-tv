@@ -6,7 +6,7 @@ import { ShortFormViewer } from "../../../manufacturers/short-form-viewer";
 import { AgeGateBoundary } from "../../../age-gate";
 import { FilmPlayer } from "../../film-player";
 import { FilmActions } from "../../film-actions";
-import { FilmRow } from "../../watch-rows";
+import { FilmRow, TitleBars } from "../../watch-rows";
 import { WatchShell } from "../../watch-shell";
 import "../../frame.css";
 import "../../watch.css";
@@ -45,7 +45,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
   if (film.shortForm) return <WatchShell tv={tv}>
     <AgeGateBoundary />
     <main className="watchMain watchFilm">
-      <h1 className="watchFilmTitle">{film.title}</h1>
+      <h1 className="srOnly">{film.title}</h1>
       <ShortFormViewer id={film.id} title={film.title} channelSlug={film.channelSlug} channelName={film.channelName} playbackEndpoint={film.playbackEndpoint} captionsEndpoint={film.captionsEndpoint} catalogueEndpoint={film.catalogueEndpoint} channelPath={film.channelPath} />
       <FilmActions title={film.title} path={path} />
     </main>
@@ -57,13 +57,11 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       <FilmPlayer title={film.title} captionsEndpoint={film.captionsEndpoint}
         endpoint={film.playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`} />
       <div className="watchFilmHead">
-        <div className="watchFilmName">
-          <Link className="watchKicker" href={channelHref} data-tv-focus="">{film.channelName}</Link>
-          <h1 className="watchFilmTitle">{film.title}</h1>
-        </div>
+        <Link className="watchFilmName" href={channelHref} aria-label={film.channelName} data-tv-focus=""><span className="watchBrandMark" aria-hidden="true" /><TitleBars lines={1} size="hero" /></Link>
+        <h1 className="srOnly">{film.title}</h1>
         <FilmActions title={film.title} path={path} />
       </div>
-      <FilmRow id="watch-more-films" heading="More films" films={more} />
+      <FilmRow id="watch-more-films" films={more} />
     </main>
   </WatchShell>;
 }

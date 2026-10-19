@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "../site-header";
-import { FrameFooter } from "../frame-footer";
 import { TvFocus } from "./tv-focus";
 
 const railLinks = [
@@ -17,7 +16,7 @@ const railLinks = [
 /** Television navigation rail (10-foot layout); hidden on phone and laptop. */
 function TvRail({ current }: { current: string }) {
   return <nav className="watchTvRail" aria-label="TV navigation">
-    <Link className="watchTvBrand" href="/" aria-label="TNGO TV home" data-tv-focus=""><img src="/branding/tngo-white.png" alt="TNGO" /></Link>
+    <Link className="watchTvBrand" href="/" aria-label="TNGO TV home" data-tv-focus=""><img src="/branding/tngo-white.png" alt="" /></Link>
     {railLinks.map(([href, label, path]) => <Link key={label} href={href} aria-label={label} aria-current={href === current ? "page" : undefined} data-tv-focus="">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>
     </Link>)}
@@ -29,7 +28,6 @@ export function WatchShell({ children, tv = false, current = "/watch" }: { child
     <SiteHeader />
     <TvRail current={current} />
     {children}
-    <FrameFooter />
     <TvFocus rootId="watch-root" />
   </div>;
 }
