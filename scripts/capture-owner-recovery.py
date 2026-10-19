@@ -287,10 +287,11 @@ def seal(source,archive,key):
  hashes={str(f.relative_to(source)):digest(f) for f in source.rglob('*') if f.is_file()}
  (source/'FILE-HASHES.json').write_text(json.dumps(hashes,indent=2))
  tar=subprocess.Popen(['tar','-cf','-','-C',str(source),'.'],stdout=subprocess.PIPE)
- encrypted=subprocess.run(['gpg','--homedir',str(gh),'--batch','--no-symkey-cache','--pinentry-mode','loopback','--passphrase-file',str(key),'--symmetric','--cipher-algo','AES256','--output',str(archive)],stdin=tar.stdout,stderr=subprocess.PIPE);tar.stdout.close()
- if tar.wait()!=0 or encrypted.returncode:raise RuntimeError('Encryption failed')
+ gpg_env={**os.environ,'GPG_AGENT_INFO':'','GNUPGHOME':str(gh)}
+ encrypted=subprocess.run(['gpg','--homedir',str(gh),'--batch','--no-tty','--no-use-agent','--no-symkey-cache','--pinentry-mode','loopback','--passphrase-file',str(key),'--symmetric','--cipher-algo','AES256','--output',str(archive)],stdin=tar.stdout,stderr=subprocess.PIPE,env=gpg_env);tar.stdout.close()
+ if tar.wait()!=0 or encrypted.returncode:raise RuntimeError('Encryption failed: '+(encrypted.stderr or b'').decode('utf-8','replace')[:400])
  extraction=archive.parent/(archive.stem+'-verified');extraction.mkdir(mode=0o700)
- decrypt=subprocess.Popen(['gpg','--homedir',str(gh),'--batch','--no-symkey-cache','--pinentry-mode','loopback','--passphrase-file',str(key),'--decrypt',str(archive)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+ decrypt=subprocess.Popen(['gpg','--homedir',str(gh),'--batch','--no-tty','--no-use-agent','--no-symkey-cache','--pinentry-mode','loopback','--passphrase-file',str(key),'--decrypt',str(archive)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env={**os.environ,'GPG_AGENT_INFO':'','GNUPGHOME':str(gh)})
  unpack=subprocess.run(['tar','-xf','-','-C',str(extraction)],stdin=decrypt.stdout,stderr=subprocess.PIPE);decrypt.stdout.close()
  if unpack.returncode or decrypt.wait()!=0:raise RuntimeError('Archive restore failed')
  if any(digest(extraction/f)!=h for f,h in hashes.items()):raise RuntimeError('Decrypted hash mismatch')
