@@ -1,9 +1,9 @@
 import type { HomeNewsSponsor } from '../../lib/domain/home-news';
 
 /** "Sponsored by" + sponsor logo lockup, shared by the TNGO Sport News row and the Featured Events strip. */
-export function SponsorLockup({ sponsor, layout = 'inline' }: { sponsor?: HomeNewsSponsor; layout?: 'inline' | 'stacked' }) {
+export function SponsorLockup({ sponsor }: { sponsor?: HomeNewsSponsor }) {
   if (!sponsor) return null;
-  return <div className={`homeNewsSponsor${layout === 'stacked' ? ' isStacked' : ''}`}>
+  return <div className="homeNewsSponsor">
     <span className="homeNewsSponsorRule" aria-hidden="true" />
     <span className="homeNewsSponsorLabel">Sponsored by</span>
     <a href={sponsor.href} rel="sponsored noopener" target="_blank">

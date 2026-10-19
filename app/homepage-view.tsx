@@ -6,6 +6,8 @@ import { CardWheel } from './home-sections/card-wheel';
 import { MediaRow } from './home-sections/media-rows';
 import { HomeFeatures } from './home-sections/home-features';
 import { HomeNewsSection } from './home-sections/home-news-section';
+import { FeaturedEvents } from './home-sections/featured-events';
+import { upcomingFeaturedEvents, type FeaturedEvent } from '../lib/domain/featured-events';
 import { useHomeCatalog } from './home-sections/use-home-catalog';
 import { HomepagePartnerSlot } from './homepage-partner-slot';
 import { SiteHeader } from './site-header';
@@ -24,7 +26,7 @@ function featuredStory(section: HomeSection | undefined): HomeTile[] {
   return [{ id: `home-${section.id}`, kind: 'story', title, brand: titleCase(section.label), image: section.image.src, alt: section.image.alt, href: '/watch' }];
 }
 
-export function HomepageView({ content, news, preview = false }: { content: HomepageContent; news?: HomeNewsFeed; preview?: boolean }) {
+export function HomepageView({ content, news, events, preview = false }: { content: HomepageContent; news?: HomeNewsFeed; events?: readonly FeaturedEvent[]; preview?: boolean }) {
   const enabled = (id: string) => content.sections.find(section => section.id === id && section.enabled);
   const { accepted, accept } = useTngoAgeGate();
   const catalog = useHomeCatalog(!preview);
@@ -52,6 +54,7 @@ export function HomepageView({ content, news, preview = false }: { content: Home
     <HomepagePartnerSlot slot="home_after_origin" enabled={accepted && !preview} />
     <HomeFeatures sections={content.sections} />
     <div className="partnerPlacementPair"><HomepagePartnerSlot slot="home_after_hunting" enabled={accepted && !preview} /><HomepagePartnerSlot slot="home_before_events" enabled={accepted && !preview} /></div>
+    <FeaturedEvents events={events ?? upcomingFeaturedEvents()} />
     {newsSection && <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} title={newsSection.title.replace(/\s*\n\s*/g, ' ') || 'News'} />}
     <MediaRow id="flares" title="Flares" kind="flare" tiles={flares} slots={HOME_ROW_SLOTS.flare} />
     <footer className="homeV3Footer">

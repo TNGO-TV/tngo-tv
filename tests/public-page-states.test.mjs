@@ -26,6 +26,7 @@ const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,
 const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});
 const homeMedia=await load('lib/domain/home-media.ts');
 const homeNews=await load('lib/domain/home-news.ts');
+const featuredEvents=await load('lib/domain/featured-events.ts');
 const NextLink=({children,...props})=>React.createElement('a',props,children);
 const cardWheel=await load('app/home-sections/card-wheel.tsx',{...hooks,...homeMedia});
 const {MediaRow}=await load('app/home-sections/media-rows.tsx',{...homeMedia});
@@ -33,8 +34,9 @@ const {SponsorLockup}=await load('app/home-sections/sponsor-lockup.tsx');
 const {HomeFeatures}=await load('app/home-sections/home-features.tsx',{...hooks,homeBrand:homeMedia.homeBrand,SHOTBONUS_SPONSOR:homeNews.SHOTBONUS_SPONSOR,PlayIcon:cardWheel.PlayIcon,usePrefersReducedMotion:cardWheel.usePrefersReducedMotion,SponsorLockup});
 const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,Link:NextLink,SponsorLockup});
 const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...hooks,...homeMedia});
-const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,...homeMedia,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
-const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null};
+const {FeaturedEvents}=await load('app/home-sections/featured-events.tsx',{...featuredEvents,SHOTBONUS_SPONSOR:homeNews.SHOTBONUS_SPONSOR,SponsorLockup});
+const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,...homeMedia,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,FeaturedEvents,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
+const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 async function watch(channels,query,failed=false){const {default:Page}=await load('app/watch/page.tsx',{Link:({children,...props})=>React.createElement('a',props,children),SiteHeader:()=>null,AgeGateBoundary:()=>null,HomeMediaPlayer,OfficialMediaLibrary,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated service failure');return channels;}});return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));}
 
@@ -58,7 +60,7 @@ test('Homepage News renders sized empty 16:9 tiles in the owner order without co
  const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));
  assert.ok(html.includes('id="news"'));assert.ok(!html.includes('Isolated section explainer'));
  assert.doesNotMatch(html,/Stories will appear here|will appear here when announced|coming soon|in preparation|in development/i);
- assert.ok((html.match(/homeNewsTile is-lead isEmpty/g)??[]).length===1);assert.ok((html.match(/homeNewsTile is-row isEmpty/g)??[]).length>=4*homeNews.HOME_NEWS_ROW_SIZE);
+ assert.ok((html.match(/homeNewsTile is-lead isEmpty/g)??[]).length===1);assert.equal((html.match(/homeNewsTile is-side isEmpty/g)??[]).length,homeNews.HOME_NEWS_SIDE_COUNT);assert.ok((html.match(/homeNewsTile is-row isEmpty/g)??[]).length>=4*homeNews.HOME_NEWS_ROW_SIZE);
  const order=['news-sport','news-monday-muse','news-industry-watch','news-brand-spotlight'].map(id=>html.indexOf(`id="${id}"`));
  assert.ok(order.every((at,i)=>at>html.indexOf('homeNewsLeadRow')&&(i===0||at>order[i-1])),'lead, then TNGO Sport News, Monday MUSE, Industry Watch, Brand Spotlight');
  assert.match(html,/TNGO Sport News/);assert.match(html,/href="\/news"/);assert.ok(!html.includes('ISSF'));
@@ -70,7 +72,8 @@ test('Homepage wheel, Features and sponsor lockups follow Home v3.1',()=>{
  const features=['brands','academy','creators','events'].map(id=>html.indexOf(`id="feature-${id}"`));assert.ok(features.every((at,i)=>at>-1&&(i===0||at>features[i-1])));
  for(const brand of ['POF USA','Hardy Rifles','Archon Firearms','Grayboe'])assert.match(html,new RegExp(brand));
  const sponsors=html.match(/rel="sponsored noopener"[^>]*><img src="\/sponsors\/shotbonus\/shotbonus-lockup\.png" alt="ShotBonus\.com"/g)??[];assert.equal(sponsors.length,2,'TNGO Sport News row and Featured Events strip');
- assert.ok(html.indexOf('homeFeatureSponsor')>features[3]);
+ const strip=html.indexOf('id="featured-events"');assert.ok(strip>features[3]&&strip<html.indexOf('id="news"'),'Featured Events sits between Features and News');
+ assert.doesNotMatch(html.slice(features[0],strip),/shotbonus-lockup/,'no lockup inside the Features blocks');
  const off=structuredClone(domain.defaultHomepage);off.sections.find(s=>s.id==='hero').enabled=false;assert.doesNotMatch(renderToStaticMarkup(React.createElement(HomepageView,{content:off})),/role="tablist"/);
 });
 
@@ -394,4 +397,21 @@ test('brand switcher retains the selected brand on its nested public library rou
  const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{React,Link:({children,...props})=>React.createElement('a',props,children),usePathname:()=>'/manufacturers/example/library'});
  const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[{slug:'example',name:'Example',channelPath:'/manufacturers/example'}]}));
  assert.match(html,/<option value="\/manufacturers\/example" selected="">Example<\/option>/);
+});
+
+test('Featured Events list the three shotbonus.com events, link out with one label and drop past events by end date',()=>{
+ const ev=featuredEvents;assert.equal(ev.FEATURED_EVENT_LINK_LABEL,'View conditions');
+ assert.deepEqual(ev.FEATURED_EVENTS.map(e=>[ev.featuredEventDates(e),e.name,ev.featuredEventPlace(e),e.href]),[
+  ['Oct 21–25, 2026','Thunder in the Osage Nationals','ELR · Osage County, OK','https://shotbonus.com/events/thunder-in-the-osage-nationals'],
+  ['Nov 7–8, 2026','2026 PRS Pro Series Finale presented by Hornady','PRS · Little Rock, AR — Twisted Barrel Precision','https://shotbonus.com/events/2026-prs-pro-series-finale-presented-by-hornady'],
+  ['Nov 13–15, 2026','2026 TTG National Championship','The Tactical Games · Burnet, TX — Reveille Peak Ranch','https://shotbonus.com/events/2026-ttg-national-championship']]);
+ assert.equal(ev.featuredEventDates({startDate:'2026-10-30',endDate:'2026-11-02'}),'Oct 30 – Nov 2, 2026');
+ assert.equal(ev.upcomingFeaturedEvents(Date.parse('2026-10-19T12:00:00Z')).length,3);
+ assert.deepEqual(ev.upcomingFeaturedEvents(Date.parse('2026-10-26T12:00:00Z')).map(e=>e.id),['2026-prs-pro-series-finale-presented-by-hornady','2026-ttg-national-championship']);
+ assert.equal(ev.upcomingFeaturedEvents(Date.parse('2026-11-17T00:00:00Z')).length,0);
+ const html=renderToStaticMarkup(React.createElement(FeaturedEvents,{events:ev.FEATURED_EVENTS}));
+ assert.match(html,/<h2 id="home-featured-events-title">Featured Events<\/h2>/);assert.match(html,/Sponsored by/);
+ assert.equal((html.match(/class="homeEventLink" href="https:\/\/shotbonus\.com\/events\/[a-z0-9-]+" target="_blank" rel="noopener"/g)??[]).length,3);
+ assert.equal((html.match(/View conditions/g)??[]).length,6);
+ assert.equal(renderToStaticMarkup(React.createElement(FeaturedEvents,{events:[]})),'');
 });

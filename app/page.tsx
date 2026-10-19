@@ -3,7 +3,8 @@ import { defaultHomepage } from '../lib/domain/homepage';
 import { publicHomepage } from '../lib/server/homepage';
 import { getLatestHeadlineArticle, listNewsArticles } from '../lib/server/news';
 import { articleImage, articlePath, type NewsArticleRecord } from '../lib/domain/news';
-import { HOME_NEWS_CATEGORIES, HOME_NEWS_ROW_SIZE, emptyHomeNewsFeed, groupHomeNews, type HomeNewsFeed, type HomeNewsStory } from '../lib/domain/home-news';
+import { HOME_NEWS_CATEGORIES, HOME_NEWS_ROW_SIZE, HOME_NEWS_SIDE_COUNT, emptyHomeNewsFeed, groupHomeNews, type HomeNewsFeed, type HomeNewsStory } from '../lib/domain/home-news';
+import { upcomingFeaturedEvents } from '../lib/domain/featured-events';
 import { HomepageView } from './homepage-view';
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -17,7 +18,7 @@ function newsStory(article: NewsArticleRecord): HomeNewsStory {
 /** Published stories only: news_articles holds Approved rows and nothing else. */
 async function homeNews(): Promise<HomeNewsFeed> {
   const [latest, headline, ...series] = await Promise.allSettled([
-    listNewsArticles({ limit: HOME_NEWS_ROW_SIZE + 1 }),
+    listNewsArticles({ limit: HOME_NEWS_SIDE_COUNT + 1 }),
     getLatestHeadlineArticle(),
     ...HOME_NEWS_CATEGORIES.map(category => listNewsArticles({ series: category.series, limit: HOME_NEWS_ROW_SIZE })),
   ]);
@@ -40,5 +41,5 @@ export default async function Home() {
   } catch {
     // News keeps its empty tiles when the database is unavailable.
   }
-  return <HomepageView content={content} news={news} />;
+  return <HomepageView content={content} news={news} events={upcomingFeaturedEvents()} />;
 }
