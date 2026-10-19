@@ -1,6 +1,6 @@
 import { AcademyDiscovery } from "./academy-discovery";
 import { listOpenAcademyOpportunities, listPublishedAcademyCourses } from "../../lib/server/academy-public";
-import { AcademyFooter, AcademyInstructorCallout, OpportunitySection } from "./academy-components";
+import { AcademyFooter, OpportunitySection } from "./academy-components";
 
 export default async function AcademyPage({searchParams}:{searchParams?:Promise<{subject?:string}>}) {
   const subject=(await searchParams)?.subject ?? "";
@@ -20,7 +20,6 @@ export default async function AcademyPage({searchParams}:{searchParams?:Promise<
       <AcademyDiscovery key={subject} courses={courses} unavailable={catalogueUnavailable} initialSubject={subject} />
 
       <OpportunitySection opportunities={opportunities} />
-      <AcademyInstructorCallout />
       <AcademyFooter />
     </main>
   );

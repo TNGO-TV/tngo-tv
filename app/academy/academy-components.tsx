@@ -21,25 +21,20 @@ export function AcademySubnav() {
 export function CourseGrid({
   courses,
   emptyTitle,
-  emptyCopy,
   unavailable = false,
 }: {
   courses: readonly PublishedAcademyCourse[];
   emptyTitle: string;
-  emptyCopy: string;
+  emptyCopy?: string;
   unavailable?: boolean;
 }) {
   if (unavailable) {
     return (
-      <AcademyEmptyState
-        eyebrow="CATALOGUE STATUS"
-        title="The course catalogue is temporarily unavailable."
-        copy="Please return soon. No course listing is shown until its current publishing status can be verified."
-      />
+      <AcademyEmptyState title="The course catalogue is temporarily unavailable." />
     );
   }
   if (courses.length === 0) {
-    return <AcademyEmptyState eyebrow="COURSE CATALOGUE" title={emptyTitle} copy={emptyCopy} />;
+    return <AcademyEmptyState title={emptyTitle} />;
   }
   return <DiscoveryFilter label="Search courses" className="academyCourseGrid" items={courses.map(course => ({ key: course.id, text: `${course.title} ${course.shortDescription} ${course.academyChannelName} ${course.instructorName ?? ""}`, content: <CourseCard course={course} /> }))} />;
 }
@@ -55,7 +50,7 @@ export function CourseCard({ course }: { course: PublishedAcademyCourse }) {
           <img src={course.coverUrl} alt="" />
         ) : (
           <span className="academyCourseFallback" aria-hidden="true">
-            <small>{course.academyChannelName}</small><b>COURSE</b>
+            <small>{course.academyChannelName}</small>
           </span>
         )}
         <span className="academyCourseAccess">{accessLabel(course)}</span>
@@ -103,9 +98,7 @@ export function OpportunitySection({ opportunities }: { opportunities: readonly 
   return (
     <section className="academyOpportunities" aria-labelledby="academy-opportunities-heading">
       <div className="academyOpportunityIntro">
-        <p className="eyebrow red">OPEN ACADEMY OPPORTUNITIES</p>
-        <h2 id="academy-opportunities-heading">Help build useful knowledge.</h2>
-        <p>Only currently open opportunities are shown here.</p>
+        <h2 className="eyebrow red" id="academy-opportunities-heading">OPEN ACADEMY OPPORTUNITIES</h2>
       </div>
       <div className="academyOpportunityList">
         {opportunities.map((opportunity) => (
@@ -120,28 +113,18 @@ export function OpportunitySection({ opportunities }: { opportunities: readonly 
   );
 }
 
-export function AcademyEmptyState({ eyebrow, title, copy, action }: {
-  eyebrow: string;
+export function AcademyEmptyState({ title, action }: {
+  eyebrow?: string;
   title: string;
-  copy: string;
+  copy?: string;
   action?: { href: string; label: string };
 }) {
   return (
     <div className="academyEmpty">
       <span className="academyEmptyMark" aria-hidden="true"><i /><i /><i /></span>
-      <div><p>{eyebrow}</p><h3>{title}</h3><div>{copy}</div></div>
+      <div><h3>{title}</h3></div>
       {action && <Link href={action.href}>{action.label} <b>→</b></Link>}
     </div>
-  );
-}
-
-export function AcademyInstructorCallout() {
-  return (
-    <section className="academyInstructorCallout">
-      <div><p className="eyebrow red">FOR AUTHORISED INSTRUCTORS</p><h2>Build the course in one controlled workspace.</h2></div>
-      <p>Prepare course information, organise lessons and keep review status visible inside Course Studio.</p>
-      <Link href="/course-studio">Open Course Studio <b>↗</b></Link>
-    </section>
   );
 }
 
@@ -152,7 +135,7 @@ export function AcademyFooter() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/branding/tngo-white.png" alt="TNGO" /><span>ACADEMY</span>
       </Link>
-      <p>Championing the Second Amendment. Responsible ownership. Respect for lawful rights worldwide.</p><span>© 2026 TNGO TV · 18+ · No commerce</span>
+      <span>© 2026 TNGO TV · 18+</span>
     </footer>
   );
 }
