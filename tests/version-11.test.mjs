@@ -173,7 +173,6 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   }
   assert.match(siteHeader, /href="\/academy"[^>]*>Learn<\/a>/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
-  assert.match(homepage, /carbon-hunter-poster\.jpg/);
   assert.doesNotMatch(homepage, /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/);
   assert.match(styles, /\.playerSection/);
   assert.match(styles, /\.brandBenefits/);
@@ -190,12 +189,9 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   // Home v3.1 (thread 1) supersedes the v11 single-film frame: the featured film leads Stories, Features follow the owner order.
   assert.match(homepage, /<SiteHeader home eventsAvailable=\{false\} \/>/);
   assert.match(homepage, /<CardWheel /);
-  assert.match(homepage, /carbon-hunter\.mp4/);
+  assert.doesNotMatch(homepage, /carbon-hunter|HomepagePartnerSlot/);
   assert.match(homepage, /<HomeFeatures sections=\{content\.sections\} \/>/);
   assert.match(homepage, /<HomeNewsSection /);
-  for (const slot of ["home_after_origin", "home_after_hunting", "home_before_events"]) {
-    assert.match(homepage, new RegExp(`slot="${slot}"`));
-  }
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);
   assert.match(placements, /1_000/);

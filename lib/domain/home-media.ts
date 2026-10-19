@@ -24,14 +24,16 @@ export type HomeBrand = {
   wheelImage: string;
   /** Landscape still behind the brand card in Features (16:9 card, cover). */
   cardImage: string;
+  /** The brand's white logo, centred on its card. */
+  logo: string;
 };
 
 /** The four official brand channels, in homepage order. Images are the brands' own repo media. */
 export const HOME_BRANDS: readonly HomeBrand[] = Object.freeze([
-  { id: "pof", slug: "pof-usa", name: "POF USA", href: "/brands/pof-usa", wheelImage: "/brands/pof/media/pof-rifle-industrial.webp", cardImage: "/brands/pof/media/pof-rifle-mountain-rock.webp" },
-  { id: "hardy", slug: "hardy-rifles", name: "Hardy Rifles", href: "/brands/hardy-rifles", wheelImage: "/brands/hardy/media/hardy-project-x-key-art.webp", cardImage: "/hardy/carbon-hunter-hero.webp" },
-  { id: "archon", slug: "archon-firearms", name: "Archon Firearms", href: "/brands/archon-firearms", wheelImage: "/brands/archon/media/archon-type-b-handling-portrait.webp", cardImage: "/brands/archon/media/archon-pistol-lineup-red.webp" },
-  { id: "grayboe", slug: "grayboe-rifle-stocks", name: "Grayboe", href: "/brands/grayboe-rifle-stocks", wheelImage: "/brands/grayboe/media/grayboe-phoenix-2-forest.webp", cardImage: "/brands/grayboe/media/grayboe-phoenix-2-forest.webp" },
+  { id: "pof", slug: "pof-usa", name: "POF USA", href: "/brands/pof-usa", wheelImage: "/brands/pof/media/pof-rifle-industrial.webp", cardImage: "/brands/pof/media/pof-rifle-mountain-rock.webp", logo: "/brands/pof/pof-horizontal-white.png" },
+  { id: "hardy", slug: "hardy-rifles", name: "Hardy Rifles", href: "/brands/hardy-rifles", wheelImage: "/brands/hardy/media/hardy-project-x-key-art.webp", cardImage: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp", logo: "/hardy/hardy-logo-white.png" },
+  { id: "archon", slug: "archon-firearms", name: "Archon Firearms", href: "/brands/archon-firearms", wheelImage: "/brands/archon/media/archon-type-b-handling-portrait.webp", cardImage: "/brands/archon/media/archon-pistol-lineup-red.webp", logo: "/brands/archon/archon-wordmark-white-transparent.png" },
+  { id: "grayboe", slug: "grayboe-rifle-stocks", name: "Grayboe", href: "/brands/grayboe-rifle-stocks", wheelImage: "/brands/grayboe/media/grayboe-phoenix-2-forest.webp", cardImage: "/brands/grayboe/media/grayboe-phoenix-2-forest.webp", logo: "/brands/grayboe/grayboe-wordmark-white.png" },
 ]);
 
 export const homeBrand = (idOrSlug: string) => HOME_BRANDS.find(brand => brand.id === idOrSlug || brand.slug === idOrSlug);
@@ -67,8 +69,8 @@ export function catalogTiles(brand: HomeBrand, items: CatalogItem[]): { films: H
   return { films, stories };
 }
 
-/** Row lengths on the homepage; empty slots keep the layout at the right ratio. */
-export const HOME_ROW_SLOTS = { film: 6, story: 6, flare: 6 } as const;
+/** Row lengths on the homepage (laptop Figma: Films 5, Stories 6, Flares 6); empty slots keep the layout at the right ratio. */
+export const HOME_ROW_SLOTS = { film: 5, story: 6, flare: 6 } as const;
 /** The wheel always draws at least this many cards so the arc stays full. */
 export const WHEEL_MIN_CARDS = 11;
 

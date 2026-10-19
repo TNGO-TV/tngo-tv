@@ -60,7 +60,7 @@ test('owner API checks authorization and same origin before reading or mutating 
 test('uploaded homepage artwork is public only while referenced by a published visible section',async()=>{
  const f=await fixture();try{
  const id='asset_partner_'+'a'.repeat(32);f.raw.prepare("INSERT INTO media_assets(id,organization_id,kind,status,storage_key,filename,mime_type,created_by) VALUES(?,'org_tngo','partner_banner_image','ready','private/key','image.png','image/png','owner@example.com')").run(id);
- const draft=structuredClone(domain.defaultHomepage);draft.sections[0].image={...draft.sections[0].image,src:'/api/v1/homepage/assets/'+id};
+ const draft=structuredClone(domain.defaultHomepage);draft.sections[0].image={...draft.sections[0].image,src:'/api/v1/homepage/assets/'+id,alt:'Partner artwork'};
  await f.service.mutateHomepage({action:'save',expectedVersion:0,content:draft},'owner@example.com');
  const route=await load('app/api/v1/homepage/assets/[assetId]/route.ts',{getD1:()=>f.db,publicHomepage:f.service.publicHomepage,homepageAssetIds:validation.homepageAssetIds,getMediaBucket:()=>({get:async()=>({body:'image',size:5}),head:async()=>({size:5})})});
  const context={params:Promise.resolve({assetId:id})},request=new Request('https://tngotv.com/');

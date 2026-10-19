@@ -18,7 +18,7 @@
 }
 .homeV3 :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .homeVisuallyHidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.homeV3 ~ .legalFooter { display: none; }
+.homeV3 ~ .legalFooter, .homeV3 ~ .siteFooterHelp { display: none; }
 .homeV3 h2, .homeV3 h3 { margin: 0; font-family: var(--display); letter-spacing: 0; text-transform: none; }
 
 /* Header: G mark on small screens, wordmark on laptop and TV; accent bar underneath. */
@@ -171,7 +171,8 @@
 /* ---------- Flares + footer ---------- */
 .homeRow-flare { padding-bottom: clamp(48px, 4.45vw, 85px); }
 .homeV3Footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 0; padding: clamp(28px, 2.23vw, 43px) var(--home-gutter); border-top: 1px solid var(--border); background: var(--deep); color: var(--muted); font-size: clamp(12px, .84vw, 16px); }
-.homeV3Footer p { margin: 0 auto 0 0; }
+.homeV3Footer p { margin: 0 0 0 auto; }
+.homeV3FooterLegal { display: flex; gap: clamp(16px, 1.67vw, 32px); }
 .homeV3FooterBrand { display: block; width: 100%; }
 .homeV3FooterWordmark { display: block; width: clamp(72px, 5vw, 96px); height: auto; }
 .homeV3FooterLink { color: var(--text); text-decoration: none; }

@@ -14,7 +14,7 @@ test("Academy navigation uses durable absolute routes", async () => {
   assert.match(components, /subject.slug === "firearms-101" \? "\/academy\/upcoming\/firearms-101"/);
   assert.match(account, /href="\/academy\/library"/);
   // Home v3.1: the Academy feature block links to the durable /academy route.
-  assert.match(homepage, /section\('academy',\{title:'Academy',actions:\[\{label:'Learn',href:'\/academy'\}\]\}\)/);
+  assert.match(homepage, /section\('academy',\{title:'Academy'\}\)/);
 
 });
 

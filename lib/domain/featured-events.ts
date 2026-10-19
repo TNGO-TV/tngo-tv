@@ -15,7 +15,7 @@ export type FeaturedEvent = {
 };
 
 /** Link text on every card; pending the owner's choice. */
-export const FEATURED_EVENT_LINK_LABEL = 'View conditions';
+export const FEATURED_EVENT_LINK_LABEL = 'Details';
 
 export const FEATURED_EVENTS: readonly FeaturedEvent[] = Object.freeze([
   { id: 'thunder-in-the-osage-nationals', name: 'Thunder in the Osage Nationals', startDate: '2026-10-21', endDate: '2026-10-25', discipline: 'ELR', location: 'Osage County, OK', href: 'https://shotbonus.com/events/thunder-in-the-osage-nationals' },

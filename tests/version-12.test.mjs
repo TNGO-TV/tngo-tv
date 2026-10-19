@@ -23,7 +23,7 @@ test("the public review build is polished, reviewable and protected from indexin
   assert.match(header, />Watch<|>Academy<|>Brands</);
   assert.doesNotMatch(header, /FOUNDING PREVIEW|OWNER PREVIEW/);
   assert.doesNotMatch(header, /href="\/studio"/);
-  assert.match(homepage, /section\('watch',\{label:'HARDY RIFLES',title:'Carbon Hunter'/);
+  assert.match(homepage, /sectionNames: Record<string,string> = \{ hero:'Card wheel', brands:'Brands', academy:'Academy', creators:'Creators', events:'Events', news:'News' \}/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS|OWNER PREVIEW/);
   assert.match(foundingBrandsApi, /channels\.map\(\(channel\) => \(\{/);
   assert.doesNotMatch(foundingBrandsApi, /id:\s*channel\.id|verificationStatus|publishingStatus/);
