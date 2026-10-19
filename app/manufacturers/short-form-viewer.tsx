@@ -54,9 +54,8 @@ export function ShortFormViewer({ id, title, channelSlug, channelName, poster, p
         {previous ? <a href={previous.watchPagePath!} aria-label={`Previous video: ${previous.title}`}>↑ Previous</a> : <span aria-disabled="true">↑ Previous</span>}
         {next ? <a href={next.watchPagePath!} aria-label={`Next video: ${next.title}`}>Next ↓</a> : <span aria-disabled="true">Next ↓</span>}
       </div>
-      {queue.length > 1 && <p>Swipe up or down on the video, or use these links. When a link is focused, ↑ and ↓ also move between videos.</p>}
-      <a href="/watch/short-form">Explore short-form videos across brands →</a>
-      <a href={channelPath ?? `/brands/${encodeURIComponent(channelSlug)}/library`}>All videos from {channelName} →</a>
+      <a href="/watch/short-form">All Flares</a>
+      <a href={channelPath ?? `/brands/${encodeURIComponent(channelSlug)}/library`}>More from {channelName}</a>
     </nav>
   </section>;
 }

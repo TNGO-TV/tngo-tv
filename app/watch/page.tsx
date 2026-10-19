@@ -57,30 +57,27 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
   const failed = result.status === "rejected";
   const channels = result.status === "fulfilled" ? result.value : [];
   const selected = channels.find(item => item.slug === channel);
-  const openSlots = Math.max(0, 2 - channels.length);
   return <WatchFrame><AgeGateBoundary /><main className="watchPage">
     <p className="frameKicker">WATCH TNGO</p>
     <h1>{selected ? selected.name : "FIND YOUR NEXT FILM."}</h1>
-    {selected ? <p className="frameLead"><Link href={selected.channelPath}>Visit official channel ↗</Link></p> : <p className="frameLead">Official films. Independent voices. Built for shooters.</p>}
+    {selected ? <p className="frameLead"><Link href={selected.channelPath}>Visit channel</Link></p> : null}
     <nav className="frameRows" aria-label="Watch sections">
       <Link className="frameRow" href="/watch" aria-current={!channel ? "page" : undefined}><i aria-hidden="true" />All films</Link>
       <Link className="frameRow" href="/watch/short-form"><i aria-hidden="true" />Flares</Link>
       {channels.map(item => <Link className="frameRow" key={item.slug} href={`/watch?channel=${encodeURIComponent(item.slug)}`} aria-current={selected?.slug === item.slug ? "page" : undefined}><i aria-hidden="true" />{item.name}</Link>)}
     </nav>
-    {failed && <p className="frameStatus" role="status">Channels could not load. <Link href={channel ? `/watch?channel=${encodeURIComponent(channel)}` : "/watch"}>Retry channels</Link></p>}
-    {channel && !selected ? (!failed && <p className="frameStatus">This channel is unavailable. <Link href="/watch">Choose another film</Link></p>) : selected ? <OfficialMediaLibrary view="library" key={selected.slug} slug={selected.slug} brandName={selected.name} disclosure={selected.officialChannelDisclosure} /> : <section className="frameFilms" aria-labelledby="published-films">
-      <h2 id="published-films">Published films</h2>
+    {failed && <p className="frameStatus" role="status">Channels could not load. <Link href={channel ? `/watch?channel=${encodeURIComponent(channel)}` : "/watch"}>Retry</Link></p>}
+    {channel && !selected ? (!failed && <p className="frameStatus">Channel unavailable. <Link href="/watch">All films</Link></p>) : selected ? <OfficialMediaLibrary view="library" key={selected.slug} slug={selected.slug} brandName={selected.name} /> : <section className="frameFilms" aria-labelledby="published-films">
+      <h2 id="published-films">Films</h2>
       <div className="frameCards">
         <article className="frameCard">
           <div className="frameArtwork frameArtworkPlayer">
-            <HomeMediaPlayer eyebrow="HARDY RIFLES · OFFICIAL CHANNEL" title="Carbon Hunter" source="/hardy/carbon-hunter.mp4" captions="/hardy/carbon-hunter.vtt" poster="/hardy/carbon-hunter-poster.jpg" artwork="/hardy/carbon-hunter-hero.webp" />
-            <span className="frameArtworkLabel">Published film · 16:9</span>
+            <HomeMediaPlayer eyebrow="HARDY RIFLES" title="Carbon Hunter" source="/hardy/carbon-hunter.mp4" captions="/hardy/carbon-hunter.vtt" poster="/hardy/carbon-hunter-poster.jpg" artwork="/hardy/carbon-hunter-hero.webp" />
           </div>
           <h3>Carbon Hunter</h3>
-          <p className="frameMeta">Hardy Rifles · Official film</p>
+          <p className="frameMeta">Hardy Rifles</p>
         </article>
-        {channels.map(item => <Link key={item.slug} href={`/watch?channel=${encodeURIComponent(item.slug)}`} className="frameCard"><span className="frameArtwork"><span>Published film · 16:9</span></span><strong>{item.name}</strong><small>Official channel</small></Link>)}
-        {Array.from({ length: openSlots }, (_, index) => <article className="frameCard" key={`open-slot-${index}`} aria-label="Published film, 16:9"><span className="frameArtwork"><span>Published film · 16:9</span></span><strong>Published film</strong><small>16:9</small></article>)}
+        {channels.map(item => <Link key={item.slug} href={`/watch?channel=${encodeURIComponent(item.slug)}`} className="frameCard"><span className="frameArtwork">{item.hero?.image ? <img src={item.hero.image} alt="" loading="lazy" style={item.hero.position ? { objectPosition: item.hero.position } : undefined} /> : null}</span><strong>{item.name}</strong></Link>)}
       </div>
     </section>}
   </main></WatchFrame>;
