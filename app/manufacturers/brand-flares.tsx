@@ -70,7 +70,7 @@ export function BrandFlares({
     return () => { active = false; };
   }, [slug, rollout]);
 
-  const visible = rollout === false ? [] : (items?.filter((item) => !embedded || isFourByFive({ width: Number(item.width), height: Number(item.height) })) ?? []);
+  const visible = rollout === false ? [] : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) })) ?? []);
 
   useEffect(() => {
     if (rollout === false || visible.length === 0) return;

@@ -29,6 +29,8 @@ type MediaItem = {
   collection: string;
   localPreviewPath: string | null;
   cardArtworkPath: string | null;
+  /** A poster cut at the film's own frame, when the API provides one (e.g. a Mux thumbnail). */
+  posterPath?: string | null;
   channelSection: string | null;
   artworkDisclosure: string | null;
   playbackStatus: "ready" | "preparing";
@@ -655,7 +657,7 @@ function FormatRow({
           return (
             <article className="brandRowTile" key={item.id}>
               <button className="brandRowMedia" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
-                {artwork && <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} loading="lazy" />}
+                <RowArtwork item={item} ratio={kind === "films" ? 16 / 9 : 9 / 16} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} />
                 <span className="brandRowPlay" aria-hidden="true"><i>▶</i></span>
               </button>
               <h3 className="brandRowTitle">{displayTitle}</h3>
@@ -666,6 +668,41 @@ function FormatRow({
       </div>
     </section>
   );
+}
+
+/** How far a source may differ from its tile's aspect ratio and still fill it without a visible crop. */
+export const ROW_RATIO_TOLERANCE = 0.08;
+
+export function fitsRowRatio(width: number, height: number, ratio: number) {
+  if (!(width > 0 && height > 0)) return false;
+  return Math.abs(width / height - ratio) / ratio <= ROW_RATIO_TOLERANCE;
+}
+
+/** The poster stored beside a site-hosted film, e.g. /hardy/carbon-hunter.mp4 → /hardy/carbon-hunter-poster.jpg. */
+export function filmPosterPath(item: Pick<MediaItem, "playbackKind" | "previewPlaybackPath">) {
+  if (item.playbackKind !== "static_mp4" || !item.previewPlaybackPath?.startsWith("/")) return null;
+  return /\.(mp4|m4v|mov|webm)$/i.test(item.previewPlaybackPath) ? item.previewPlaybackPath.replace(/\.(mp4|m4v|mov|webm)$/i, "-poster.jpg") : null;
+}
+
+/**
+ * Shows the first source that already has the tile's shape: the API poster, the poster stored beside
+ * the film, then the card artwork. A source of another shape is skipped rather than cropped into the
+ * tile; when nothing fits, the tile keeps its plain surface.
+ */
+function RowArtwork({ item, ratio, alt }: { item: MediaItem; ratio: number; alt: string }) {
+  const sources = [item.posterPath, filmPosterPath(item), item.cardArtworkPath].filter((path, index, all): path is string => Boolean(path) && all.indexOf(path) === index);
+  const [attempt, setAttempt] = useState(0);
+  const [fits, setFits] = useState(false);
+  if (attempt >= sources.length) return null;
+  const next = () => { setFits(false); setAttempt((value) => value + 1); };
+  const check = (image: HTMLImageElement | null) => {
+    if (!image?.complete || image.naturalWidth === 0) return;
+    if (fitsRowRatio(image.naturalWidth, image.naturalHeight, ratio)) setFits(true);
+    else next();
+  };
+  // Hidden until its shape is confirmed, so a wrong-shaped source never shows cropped.
+  // An image already in the cache can finish before hydration, so the ref checks it as well as onLoad.
+  return <img key={sources[attempt]} ref={check} src={sources[attempt]} alt={alt} loading="lazy" data-fits={fits ? "true" : "false"} onLoad={(event) => check(event.currentTarget)} onError={next} />;
 }
 
 /** A neutral tile at the row's aspect ratio. It stands in for media that has not arrived; it carries no title or image. */

@@ -114,3 +114,23 @@ test("row tiles use the media standard: 16:9 films, 9:16 Stories, 4:5 Flares, co
   assert.match(rows, /\.brandRowTile--placeholder \.brandRowMedia \{ background: var\(--raised\); \}/);
   assert.doesNotMatch(rows, /object-fit: contain/);
 });
+
+test("tiles only show a source that already has the tile's shape, so nothing is cropped", async () => {
+  const { rows } = await renderChannel([]);
+  assert.equal(rows.fitsRowRatio(676, 1280, 9 / 16), true, "the vertical film frame fits a Story tile");
+  assert.equal(rows.fitsRowRatio(1440, 1800, 9 / 16), false, "4:5 key art is not cropped into a Story tile");
+  assert.equal(rows.fitsRowRatio(1800, 1200, 9 / 16), false, "landscape art is not cropped into a Story tile");
+  assert.equal(rows.fitsRowRatio(1920, 1080, 16 / 9), true);
+  assert.equal(rows.fitsRowRatio(1280, 542, 16 / 9), false, "2.39:1 is not cropped into a film tile");
+  assert.equal(rows.fitsRowRatio(0, 0, 16 / 9), false);
+  assert.equal(rows.filmPosterPath({ playbackKind: "static_mp4", previewPlaybackPath: "/hardy/carbon-hunter.mp4" }), "/hardy/carbon-hunter-poster.jpg");
+  assert.equal(rows.filmPosterPath({ playbackKind: "stream_hls", previewPlaybackPath: null }), null);
+  const source = await read("app/manufacturers/official-media-library.tsx");
+  const artwork = source.slice(source.indexOf("function RowArtwork"), source.indexOf("/** A neutral tile"));
+  assert.match(artwork, /\[item\.posterPath, filmPosterPath\(item\), item\.cardArtworkPath\]/);
+  assert.match(artwork, /fitsRowRatio\(image\.naturalWidth, image\.naturalHeight, ratio\)/);
+  const css = await read("app/manufacturers/official-media-library.css");
+  assert.match(css, /\.brandRowMedia > img\[data-fits="false"\] \{ visibility: hidden; \}/);
+  const flares = await read("app/manufacturers/brand-flares.tsx");
+  assert.match(flares, /items\?\.filter\(\(item\) => isFourByFive\(/, "only 4:5 Flares are drawn");
+});

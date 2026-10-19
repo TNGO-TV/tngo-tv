@@ -1155,6 +1155,7 @@ button.brandRowMedia { cursor: pointer; }
 button.brandRowMedia:hover > img { transform: scale(1.03); }
 .officialChannelPage .brandRowMedia:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .brandRowTile--placeholder .brandRowMedia { background: var(--raised); }
+.brandRowMedia > img[data-fits="false"] { visibility: hidden; }
 .brandRowPlay { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--deep); font-size: 13px; font-style: normal; }
 .brandRowPlay i { font-style: normal; transform: translateX(1px); }
 body .officialChannelPage.officialChannelPage .brandRowTitle {
