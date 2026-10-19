@@ -17,7 +17,7 @@ try {
    for(const [name,href] of [['Creators','/creators'],['Shooting Sports','/shooting-sports']])if(await nav.getByRole('link',{name,exact:true}).getAttribute('href')!==href)throw Error('bad navigation');
    if(route!=='/' && await nav.locator('[aria-current="page"]').count()!==1)throw Error('active page');
    if(width===390){await page.getByRole('button',{name:'Close menu',exact:true}).click();}
-   if(route==='/creators') {for(const name of ['Open Channel Studio →','Open Course Studio →'])await page.getByRole('link',{name,exact:true}).waitFor();}
+   if(route==='/creators') {for(const name of ['Open Channel Studio','Open Course Studio'])await page.getByRole('link',{name,exact:true}).waitFor();}
    if(route==='/shooting-sports') {if(await page.locator('video').count())throw Error('fictional sports video');await page.getByText('Channel trailer coming soon',{exact:true}).first().waitFor();}
    // Scroll each image into view so lazy assets are checked, then restore the page.
    const images=page.locator('main img');
@@ -29,8 +29,8 @@ try {
    results.push({route,width,status:response.status(),overflow:false});
   }
  }
- await page.goto('http://127.0.0.1:5173/creators');await page.getByRole('link',{name:'Open Channel Studio →',exact:true}).click();await page.waitForURL(url=>url.pathname==='/channel-studio'||url.pathname==='/sign-in',{waitUntil:'domcontentloaded'});console.log('Channel destination',page.url());results.push({journey:'Creators → Channel Studio',passed:true});
- await page.goto('http://127.0.0.1:5173/creators');await page.getByRole('link',{name:'Open Course Studio →',exact:true}).click();await page.waitForURL(url=>url.pathname==='/course-studio'||url.pathname==='/sign-in',{waitUntil:'domcontentloaded'});console.log('Course destination',page.url());results.push({journey:'Creators → Course Studio',passed:true});
+ await page.goto('http://127.0.0.1:5173/creators');await page.getByRole('link',{name:'Open Channel Studio',exact:true}).click();await page.waitForURL(url=>url.pathname==='/channel-studio'||url.pathname==='/sign-in',{waitUntil:'domcontentloaded'});console.log('Channel destination',page.url());results.push({journey:'Creators → Channel Studio',passed:true});
+ await page.goto('http://127.0.0.1:5173/creators');await page.getByRole('link',{name:'Open Course Studio',exact:true}).click();await page.waitForURL(url=>url.pathname==='/course-studio'||url.pathname==='/sign-in',{waitUntil:'domcontentloaded'});console.log('Course destination',page.url());results.push({journey:'Creators → Course Studio',passed:true});
  await page.goto('http://127.0.0.1:5173/shooting-sports');await page.getByRole('link',{name:'Explore Get PRS Ready →',exact:true}).click();await page.waitForURL('**/academy/upcoming/get-prs-ready');await page.getByRole('heading',{name:'Get PRS Ready',exact:true}).waitFor();results.push({journey:'Shooting Sports → Get PRS Ready',passed:true});
  console.log(JSON.stringify(results));writeFileSync(`${evidence}/checks.json`,JSON.stringify(results,null,2));
 }finally{await browser.close();}

@@ -163,7 +163,7 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
   const { default: Creators } = await load('app/creators/page.tsx', { SiteHeader: () => null, AgeGateBoundary: () => null,
     getVerifiedFoundingBrandChannels: async () => [] });
   const creators = renderToStaticMarkup(await Creators());
-  assert.equal((creators.match(/href="\/enquire\?intent=creator"/g) ?? []).length, 3);
+  assert.equal((creators.match(/href="\/enquire\?intent=creator"/g) ?? []).length, 2);
   for (const path of ['/enquire?intent=teaching', '/enquire?intent=brand', '/academy', '/brands', '/course-studio', '/channel-studio']) assert.ok(creators.includes(`href="${path}"`));
   assert.doesNotMatch(creators, /mailto:creators@/);
   const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => [] });
