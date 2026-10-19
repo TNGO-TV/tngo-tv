@@ -1,94 +1,56 @@
 'use client';
-import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import type { HomepageContent, HomeAction, HomeItem } from '../lib/domain/homepage';
-import { HomeMediaPlayer } from './home-media-player';
-import { HomepagePartnerSlot } from './homepage-partner-slot';
+import Link from 'next/link';
+import type { HomepageContent } from '../lib/domain/homepage';
+import { emptyHomeNewsFeed, type HomeNewsFeed } from '../lib/domain/home-news';
+import { HOME_ROW_SLOTS, brandTiles, type HomeTile } from '../lib/domain/home-media';
+import { CardWheel } from './home-sections/card-wheel';
+import { MediaRow } from './home-sections/media-rows';
+import { HomeFeatures } from './home-sections/home-features';
+import { HomeNewsSection } from './home-sections/home-news-section';
+import { FeaturedEvents } from './home-sections/featured-events';
+import { upcomingFeaturedEvents, type FeaturedEvent } from '../lib/domain/featured-events';
+import { useHomeCatalog } from './home-sections/use-home-catalog';
 import { SiteHeader } from './site-header';
 import { TngoAgeGate, useTngoAgeGate } from './age-gate';
 import './home-frame.css';
+import './home-sections/home-v3.css';
 
-function oneLine(value: string) { return value.replace(/\s*\n\s*/g, ' ').trim(); }
-function buttonLabel(label: string) { return label.replace(/\s*[↗→]\s*$/, ''); }
-function cardText(text: string) {
-  const cleaned = text.replace(/\s*[↗→]\s*$/, '').replace(/^Explore the /i, '').replace(/^Explore /i, '');
-  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : cleaned;
-}
-function shownDate(date: string) {
-  return date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
-}
-function displayName(label: string) {
-  const small = new Set(['a', 'and', 'for', 'of', 'the']);
-  return label.split(/\s+/).filter(Boolean).map((word, index) => {
-    if (word === 'TNGO') return word;
-    const lower = word.toLowerCase();
-    if (index > 0 && small.has(lower)) return lower;
-    return `${lower.charAt(0).toUpperCase()}${lower.slice(1)}`;
-  }).join(' ');
-}
-function sentence(value: string) {
-  const trimmed = value.trim();
-  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
-}
-function eventLine(item: HomeItem) {
-  const dated = item.date ? item.endDate && item.endDate !== item.date ? `${shownDate(item.date)} to ${shownDate(item.endDate)}` : shownDate(item.date) : '';
-  const discipline = item.label && !/[·|]/.test(item.label) ? displayName(item.label) : '';
-  return [item.title, item.location, discipline || dated].filter(Boolean).join(' · ');
-}
-function academyLine(item: HomeItem) {
-  return item.text.includes('·') ? `${item.title} · ${item.text}` : item.title;
-}
-function chapterLine(item: HomeItem) {
-  const name = displayName(item.label) || item.title;
-  if (item.source && item.title && /origin/i.test(item.label)) return `${name} · ${item.title} ${sentence(item.source)}`.replace(/\s+/g, ' ').trim();
-  if (item.source) return `${name} · ${sentence(item.source)}`;
-  return [name, item.title].filter(Boolean).join(' · ');
-}
-function Row({ href, children }: { href?: string; children: string }) {
-  const body = <><i aria-hidden="true" />{children}</>;
-  return href ? <a className="homeFrameRow" href={href}>{body}</a> : <div className="homeFrameRow">{body}</div>;
-}
-
-export function HomepageView({ content, preview = false }: { content: HomepageContent; preview?: boolean }) {
-  const enabledSectionIds = new Set(content.sections.filter(section => section.enabled).map(section => section.id));
+export function HomepageView({ content, news, events, preview = false }: { content: HomepageContent; news?: HomeNewsFeed; events?: readonly FeaturedEvent[]; preview?: boolean }) {
   const { accepted, accept } = useTngoAgeGate();
-  const [socialProfiles, setSocialProfiles] = useState<Array<{ provider: string; label: string; profileUrl: string }>>([]);
-  useEffect(() => {
-    if (preview) return;
-    let active = true;
-    fetch('/api/v1/tngo-socials', { cache: 'no-store' }).then(r => r.ok ? r.json() as Promise<{ profiles?: Array<{ provider: string; label: string; profileUrl: string }> }> : null).then(r => { if (active) setSocialProfiles(r?.profiles ?? []); }).catch(() => {});
-    return () => { active = false; };
-  }, [preview]);
-  function watchFeaturedFilm(event: ReactMouseEvent<HTMLAnchorElement>) {
-    if (event.currentTarget.getAttribute('href') !== '#watch') return;
-    const playButton = document.querySelector<HTMLButtonElement>('#watch .homePlayerPlayCue');
-    if (!playButton) return;
-    event.preventDefault();
-    playButton.click();
-    document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  function actions(items: HomeAction[]) {
-    return <div className="heroActions">{items.map((action, index) => {
-      const target = action.href.startsWith('#') ? action.href.slice(1) : '';
-      if (target && !enabledSectionIds.has(target)) return null;
-      return <a key={index} className={index === 0 ? 'primary' : 'ghost'} href={action.href} onClick={watchFeaturedFilm}>{buttonLabel(action.label)}</a>;
-    })}</div>;
-  }
+  const catalog = useHomeCatalog(!preview);
+  const films = catalog.films;
+  const stories = catalog.stories;
+  const flares: HomeTile[] = [];
+  const tabs = [
+    { id: 'films', label: 'Films', tiles: films },
+    { id: 'stories', label: 'Stories', tiles: stories },
+    { id: 'flares', label: 'Flares', tiles: flares },
+    { id: 'brands', label: 'Brands', tiles: brandTiles() },
+  ];
+  const initialTab = films.length >= 3 ? 'films' : 'brands';
+  const newsOn = content.sections.find(section => section.id === 'news')?.enabled !== false;
 
-  return <main className="homeFrame" id="top">{!preview && <TngoAgeGate accepted={accepted} onAccept={accept} />}<SiteHeader home eventsAvailable={enabledSectionIds.has("events")}/>{content.sections.filter(section => section.enabled).map(s => {
-    switch (s.id) {
-      case 'hero': return <section key={s.id} className="homeFrameHero"><p className="eyebrow">{s.label}</p><h1>{s.title.split('\n').map((line, index, lines) => <span key={index}>{line}{index < lines.length - 1 && <br />}</span>)}</h1><p>{s.text}</p>{actions(s.actions)}{s.detail && <div className="homeFrameNote"><i aria-hidden="true" /><span>{s.detail}</span></div>}</section>;
-      case 'explore': return <section key={s.id} className="homeFrameBlock" id="explore" aria-label="Explore TNGO"><h2>{s.title || 'Explore'}</h2><div className="homeFrameCards">{s.items.map(i => <a className="homeFrameCard" key={i.id} href={i.href}><span>{i.label}</span><strong>{i.title}</strong><small>{cardText(i.text)}</small></a>)}</div></section>;
-      case 'news': return <section key={s.id} className="homeFrameBlock" id="news"><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p>{s.items.length ? <div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{[i.title, i.source].filter(Boolean).join(' · ')}</Row>)}</div> : <p>Stories will appear here when selected for publication.</p>}</section>;
-      case 'watch': return <section key={s.id} className="homeFrameBlock playerSection" id="watch"><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><HomeMediaPlayer eyebrow={s.label} title={s.detail || s.title} source={s.video || undefined} captions={s.captions||undefined} poster={s.image.src} artwork={s.image.src} sourceDisclosure={s.image.credit} /></section>;
-      case 'events': return <section key={s.id} className="homeFrameBlock" id="events"><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.detail || s.text}</p>{s.items.length ? <div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{eventLine(i)}</Row>)}</div> : <div className="homeFrameEmpty"><h3>The next event starts here.</h3><p>Confirmed dates and viewing details will appear here when announced.</p></div>}</section>;
-      case 'shooting-sports':
-      case 'creators': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p></section>;
-      case 'academy': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{academyLine(i)}</Row>)}</div></section>;
-      case 'coming-up': return <div key={s.id}><section className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><div className="homeFrameRows">{s.items.map(i => <Row key={i.id} href={i.href}>{chapterLine(i)}</Row>)}</div></section><HomepagePartnerSlot slot="home_after_origin" enabled={accepted&&!preview}/><div className="partnerPlacementPair"><HomepagePartnerSlot slot="home_after_hunting" enabled={accepted&&!preview}/><HomepagePartnerSlot slot="home_before_events" enabled={accepted&&!preview}/></div></div>;
-      case 'brands': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p><div className="homeFrameRows" aria-label="Featured in the Brands channel">{s.items.map(i => <Row key={i.id} href={i.href}>{i.title}</Row>)}</div></section>;
-      case 'charter': return <section key={s.id} className="homeFrameBlock" id={s.id}><p className="eyebrow">{s.label}</p><h2>{oneLine(s.title)}</h2><p>{s.text}</p>{s.detail && <p className="homeFrameCommitment">{s.detail}</p>}</section>;
-      case 'footer': return <footer key={s.id} className="homeFrameFooter"><p>{s.title}</p>{socialProfiles.length > 0 && <nav className="officialSocials" aria-label="Official TNGO social profiles">{socialProfiles.map(profile => <a key={profile.provider} href={profile.profileUrl}>{profile.label}</a>)}</nav>}<p className="homeFrameLegal">{s.detail}</p></footer>;
-      default: return null;
-    }
-  })}</main>;
+  // Home v3.1 order: header, card wheel, Films, Stories, Features, Featured Events, News, Flares, footer.
+  return <main className="homeV3" id="top">
+    {!preview && <TngoAgeGate accepted={accepted} onAccept={accept} />}
+    <SiteHeader home eventsAvailable={false} />
+    <h1 className="homeVisuallyHidden">TNGO TV</h1>
+    <CardWheel key={`${initialTab}-${films.length}-${stories.length}`} tabs={tabs} initialTab={initialTab} autoplay={!preview} />
+    <MediaRow id="films" title="Films" kind="film" tiles={films} slots={HOME_ROW_SLOTS.film} />
+    <MediaRow id="stories" title="Stories" kind="story" tiles={stories} slots={HOME_ROW_SLOTS.story} />
+    <HomeFeatures sections={content.sections} />
+    <FeaturedEvents events={events ?? upcomingFeaturedEvents()} />
+    {newsOn && <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} />}
+    <MediaRow id="flares" title="Flares" kind="flare" tiles={flares} slots={HOME_ROW_SLOTS.flare} />
+    <footer className="homeV3Footer">
+      <a className="homeV3FooterBrand" href="#top" aria-label="TNGO TV home">
+        <img className="homeV3FooterWordmark" src="/branding/tngo-white.png" alt="TNGO" width="1264" height="494" />
+      </a>
+      <nav className="homeV3FooterLegal" aria-label="Legal">
+        <Link className="homeV3FooterLink" href="/legal/terms">Terms</Link>
+        <Link className="homeV3FooterLink" href="/legal/privacy">Privacy</Link>
+      </nav>
+      <p>© 2026 TNGO TV · 18+</p>
+    </footer>
+  </main>;
 }

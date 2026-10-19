@@ -9,7 +9,7 @@ test("small spaces use the G mark and wide headers keep the wordmark", async () 
     read("../app/site-header.tsx"),
     read("../app/broadcast.css"),
     read("../app/tv/page.tsx"),
-    read("../lib/domain/homepage.ts"),
+    read("../app/homepage-view.tsx"),
     read("../app/homepage-partner-slot.tsx"),
   ]);
   assert.match(header, /className="siteBrandWordmark" src="\/branding\/tngo-white\.png"/);
@@ -19,6 +19,6 @@ test("small spaces use the G mark and wide headers keep the wordmark", async () 
   assert.match(broadcast, /\.siteBrandMark\{display:block/);
   assert.match(tv, /className="tvBrand"[\s\S]*src="\/branding\/tngo-white\.png"/);
   assert.match(tv, /className="cardMark" src="\/branding\/tngo-icon\.png"/);
-  assert.match(footer, /\/branding\/tngo-icon\.png/);
+  assert.match(footer, /className="homeV3FooterWordmark" src="\/branding\/tngo-white\.png"/);
   assert.match(partner, /className="partnerHouseMark" src="\/branding\/tngo-icon\.png"/);
 });

@@ -7,8 +7,12 @@
 .brandChannelLogo--light { background: var(--text); }
 .brandChannelLogo--dark { background: var(--deep); border: 1px solid var(--border); }
 .brandChannelLogo img { width: 100%; height: 100%; object-fit: contain; }
+/* Brand page (brand-page.tsx): no photos or videos, so the hero and logo keep their frames as plain surfaces. */
+.brandChannelArtwork[data-empty="true"] { background: var(--raised); }
+.brandChannelLogo--empty { background: var(--raised); border: 1px solid var(--border); }
+.brandPageRows { padding: 48px var(--page-gutter) 72px; }
 .brandChannelName { display: flex; align-items: center; gap: 12px; min-width: 0; }
-body .officialChannelPage.officialChannelPage h1.brandChannelTitle { font-size: clamp(28px, 2.8vw, 40px); margin: 0; line-height: 1.1; overflow-wrap: anywhere; }
+body .officialChannelPage.officialChannelPage h1.brandChannelTitle { font-size: clamp(28px, 2.8vw, 40px); margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
 .brandVerifiedBullet { flex: 0 0 12px; }
 .brandChannelLinks { grid-column: 2; min-width: 0; }
 .brandWebsite { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--muted); font-size: 14px; text-decoration: none; overflow-wrap: anywhere; }
