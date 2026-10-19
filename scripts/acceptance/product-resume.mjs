@@ -45,7 +45,7 @@ try {
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   }
   await go('/watch?channel=missing');
-  await page.getByRole('link',{name:'Choose another film'}).click();await page.waitForURL('**/watch');
+  await page.locator('.frameStatus').getByRole('link',{name:'All films',exact:true}).click();await page.waitForURL('**/watch');
   await page.waitForTimeout(600);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.screenshot({path:`/tmp/tngo-resume-watch-${width}.png`});

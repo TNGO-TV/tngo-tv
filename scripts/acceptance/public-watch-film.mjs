@@ -34,7 +34,7 @@ try {for(const width of [390,1440]){
  await page.getByRole('button',{name:'Reload video'}).click();await page.waitForFunction(()=>document.querySelector('video').readyState>=2);
  await page.locator('video').evaluate(v=>v.play());await page.waitForFunction(()=>document.querySelector('video').currentTime>0);
  assert.equal(await page.getByRole('alert').count(),0);assert.equal(requests,2);
- assert.equal(await page.getByRole('link',{name:'Visit official channel ↗'}).getAttribute('href'),'/manufacturers/fixture-brand');
+ assert.equal(await page.getByRole('link',{name:'Visit channel',exact:true}).getAttribute('href'),'/manufacturers/fixture-brand');
  assert.equal(await page.getByRole('link',{name:'More from Fixture brand →'}).getAttribute('href'),'/watch?channel=fixture-brand');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.screenshot({path:resolve(evidence,`watch-${width}.png`),fullPage:true});

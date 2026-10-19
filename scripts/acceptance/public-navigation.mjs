@@ -22,8 +22,8 @@ try{
  await page.getByRole('heading',{name:'COMING SOON',exact:true}).waitFor();
  results.push({check:'Academy reset restores courses',passed:true});
  await page.goto(origin+'/watch?channel=cp2-missing');
- await page.getByText('This channel is unavailable.').waitFor();
- results.push({check:'Unknown Watch channel has recovery link',passed:await page.getByRole('link',{name:'Choose another film'}).getAttribute('href')==='/watch'});
+ await page.getByText('Channel unavailable.').waitFor();
+ results.push({check:'Unknown Watch channel has recovery link',passed:await page.locator('.frameStatus').getByRole('link',{name:'All films',exact:true}).getAttribute('href')==='/watch'});
  await page.setViewportSize({width:390,height:844});
  await page.getByRole('button',{name:'Menu',exact:true}).click();
  const nav=page.getByRole('navigation',{name:'Primary navigation',exact:true});

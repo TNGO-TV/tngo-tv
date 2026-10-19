@@ -33,7 +33,7 @@ try{for(const width of [390,1440]){
  });
  try{
   const url="http://127.0.0.1:5197/watch/short-form";
-  await page.goto(url);await page.getByRole("button",{name:"Load more videos"}).waitFor();
+  await page.goto(url);await page.getByRole("button",{name:"Load more",exact:true}).waitFor();
   assert.equal(await page.locator(".shortDiscoveryGrid li").count(),24);assert.equal(await page.locator('a[href="/watch/films/film"]').count(),0);
   await f.call("publish",{videoFormat:"short_form"});await page.reload();await page.locator('a[href="/watch/films/film"]').waitFor();
   assert.equal(await page.locator(".shortDiscoveryGrid li").count(),24);
@@ -43,18 +43,18 @@ try{for(const width of [390,1440]){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:resolve(evidence,"mixed-flares-"+width+".png"),fullPage:true});
   results.push({name:"Reviewed Brand and Creator cards share chronology and accessible mobile/desktop layout",width,passed:true});
-  await page.getByRole("button",{name:"Load more videos"}).click();await page.waitForFunction(()=>document.querySelectorAll(".shortDiscoveryGrid li").length===26);
+  await page.getByRole("button",{name:"Load more",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".shortDiscoveryGrid li").length===26);
   const hrefs=await page.locator(".shortDiscoveryCard").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
-  assert.equal(new Set(hrefs).size,26);assert.equal(await page.getByRole("button",{name:"Load more videos"}).count(),0);
+  assert.equal(new Set(hrefs).size,26);assert.equal(await page.getByRole("button",{name:"Load more",exact:true}).count(),0);
   results.push({name:"Actual mixed database pagination preserves all26 cards without duplication",width,passed:true});
   await page.goto(url+"?channel="+f.channel.slug);await page.locator('a[href="/watch/films/film"]').waitFor();assert.equal(await page.locator(".shortDiscoveryGrid li").count(),1);
-  await f.call("withdraw");await page.reload();await page.getByRole("heading",{name:"No published short-form videos yet"}).waitFor();
+  await f.call("withdraw");await page.reload();await page.getByRole("status").filter({hasText:"No Flares yet."}).waitFor();
   assert.equal(await f.getPublicCreatorPlayback("film"),null);
   results.push({name:"Exact Creator channel filter and withdrawal remove discovery and signed playback",width,passed:true});
   f.controls.outage=true;await page.goto(url);await page.getByRole("button",{name:"Try again"}).waitFor();f.controls.outage=false;
-  await page.getByRole("button",{name:"Try again"}).click();await page.getByRole("button",{name:"Load more videos"}).waitFor();
+  await page.getByRole("button",{name:"Try again"}).click();await page.getByRole("button",{name:"Load more",exact:true}).waitFor();
   assert.equal(await page.locator(".shortDiscoveryGrid li").count(),24);
-  await page.goto(url+"?channel=unknown-channel");await page.getByRole("heading",{name:"No published short-form videos yet"}).waitFor();
+  await page.goto(url+"?channel=unknown-channel");await page.getByRole("status").filter({hasText:"No Flares yet."}).waitFor();
   results.push({name:"Source outage retry and unknown-channel empty state recover without invented content",width,passed:true});
   assert.deepEqual(errors,[]);assert.ok(calls.some(c=>c.status===503));
  }finally{await context.close();f.close();}
