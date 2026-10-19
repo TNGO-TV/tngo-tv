@@ -58,7 +58,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={course.coverUrl} alt="" />
             ) : (
-              <div aria-hidden="true"><span>{course.academyChannelName}</span><strong>ACADEMY COURSE</strong></div>
+              <div aria-hidden="true"><span>{course.academyChannelName}</span></div>
             )}
           </div>
           <div className="academyCourseHeroCopy">
@@ -81,9 +81,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
         <article className="academyCourseOverview">
           <p className="eyebrow red">ABOUT THIS COURSE</p>
           <h2>Course overview.</h2>
-          {description
-            ? <p>{description}</p>
-            : <p>Additional course information has not been published.</p>}
+          {description && <p>{description}</p>}
           {course.outcomes.length > 0 && (
             <div className="academyDetailBlock">
               <h3>What the course covers</h3>
@@ -103,14 +101,12 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
       <section className="academyCurriculum" aria-labelledby="academy-curriculum-heading">
         <div className="academySectionHead">
           <div><p className="eyebrow red">COURSE OUTLINE</p><h2 id="academy-curriculum-heading">Published lessons.</h2></div>
-          <p>{course.lessonCount > 0
-            ? course.lessonCount + " lesson" + (course.lessonCount === 1 ? "" : "s") + " in this course"
-            : "No lesson count is published"}</p>
+          {course.lessonCount > 0 && <p>{course.lessonCount + " lesson" + (course.lessonCount === 1 ? "" : "s")}</p>}
         </div>
         {modules.length === 0 ? (
           <div className="academyEmpty academyCurriculumEmpty">
             <span className="academyEmptyMark" aria-hidden="true"><i /><i /><i /></span>
-            <div><p>COURSE OUTLINE</p><h3>The lesson outline is not published yet.</h3><div>Return when the course record includes an approved module and lesson structure.</div></div>
+            <div><h3>The lesson outline is not published yet.</h3></div>
           </div>
         ) : (
           <div className="academyModuleList">
@@ -120,7 +116,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
                 <article className="academyModule" key={module.id}>
                   <header>
                     <span>{String(moduleIndex + 1).padStart(2, "0")}</span>
-                    <div><small>MODULE</small><h3>{module.title}</h3>{module.summary && <p>{module.summary}</p>}</div>
+                    <div><h3>{module.title}</h3>{module.summary && <p>{module.summary}</p>}</div>
                   </header>
                   {lessons.length > 0 ? (
                     <ol>
@@ -129,7 +125,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
                         return (
                           <li key={lesson.id}>
                             <span>{String(lessonIndex + 1).padStart(2, "0")}</span>
-                            <div><small>{humanize(lesson.lessonType)}</small><h4>{lesson.title}</h4>{lesson.description && <p>{lesson.description}</p>}</div>
+                            <div><h4>{lesson.title}</h4>{lesson.description && <p>{lesson.description}</p>}</div>
                             {lessonDuration && <time>{lessonDuration}</time>}
                             <Link className={access ? "isPreview" : "isLocked"} href={access ? `/academy/learn/${encodeURIComponent(course.id)}?lesson=${encodeURIComponent(lesson.id)}` : "#course-access"}>
                               {access ? "Open lesson →" : <><i aria-hidden="true">▣</i> {course.accessModel === "free" ? "Join to open" : "Unlock class"}</>}
@@ -138,7 +134,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
                         );
                       })}
                     </ol>
-                  ) : <p className="academyModuleEmpty">No lessons are published in this module.</p>}
+                  ) : null}
                 </article>
               );
             })}
