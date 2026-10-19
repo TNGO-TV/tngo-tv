@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
  * placeholder tiles at the media standard (hero 16:9, films 16:9, Stories 9:16, Flares 4:5).
  * Placeholders carry data-slot so real media can replace them without layout changes.
  */
-export type CreatorTileKind = "channel" | "film" | "story" | "flare";
+export type CreatorTileKind = "film" | "story" | "flare";
 export type CreatorTileItem = { id: string; title: string; href: string; image: string | null; alt?: string };
 
-export const CREATOR_PLACEHOLDER_COUNTS: Record<CreatorTileKind, number> = { channel: 6, film: 4, story: 6, flare: 5 };
+export const CREATOR_PLACEHOLDER_COUNTS: Record<CreatorTileKind, number> = { film: 4, story: 6, flare: 5 };
 
 export function CreatorRow({ id, title, children, panel = false }: { id: string; title: string; children: ReactNode; panel?: boolean }) {
   return (

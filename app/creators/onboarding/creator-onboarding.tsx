@@ -17,11 +17,11 @@ import {
 
 const STORAGE_KEY = "tngo.creatorOnboarding.v1";
 const EMPTY: CreatorOnboardingInput = { channelName: "", handle: "", about: "", website: "", country: "" };
-const TITLES: Record<CreatorOnboardingStep, string> = { channel: "Your channel", about: "About you", review: "Review" };
+const TITLES: Record<CreatorOnboardingStep, string> = { channel: "Channel", about: "About", review: "Review" };
 
-type Done = { reference: string; studioPath: string | null };
+type Done = { studioPath: string | null };
 
-export function CreatorOnboarding({ mode, initialStep, consent }: { mode: CreatorSignupMode; initialStep: CreatorOnboardingStep; consent: string }) {
+export function CreatorOnboarding({ mode, initialStep }: { mode: CreatorSignupMode; initialStep: CreatorOnboardingStep }) {
   const [step, setStep] = useState<CreatorOnboardingStep>(initialStep);
   const [values, setValues] = useState<CreatorOnboardingInput>(EMPTY);
   const [handleEdited, setHandleEdited] = useState(false);
@@ -77,7 +77,7 @@ export function CreatorOnboarding({ mode, initialStep, consent }: { mode: Creato
     const value = normalizeCreatorOnboarding({ ...values });
     const found = validateCreatorOnboarding(value);
     if (Object.keys(found).length) { setErrors(found); go(found.channelName || found.handle ? "channel" : "about"); return; }
-    if (!consentConfirmed) { setFailure("Confirm to continue."); return; }
+    if (!consentConfirmed) { setFailure("Required"); return; }
     if (!submissionKey.current) submissionKey.current = `creator-${crypto.randomUUID()}`;
     setBusy(true); setFailure(""); setSignIn(false);
     try {
@@ -86,18 +86,18 @@ export function CreatorOnboarding({ mode, initialStep, consent }: { mode: Creato
         headers: { "content-type": "application/json", "idempotency-key": submissionKey.current },
         body: JSON.stringify({ ...value, consentConfirmed: true }),
       });
-      const body = await response.json().catch(() => ({})) as { reference?: string; studioPath?: string | null; message?: string; fields?: CreatorOnboardingErrors };
+      const body = await response.json().catch(() => ({})) as { studioPath?: string | null; fields?: CreatorOnboardingErrors };
       if (response.status === 401) { setSignIn(true); return; }
       if (!response.ok) {
         if (body.fields) setErrors(body.fields);
-        setFailure(body.message || "Could not save. Try again.");
+        setFailure("Try again");
         return;
       }
       try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
-      setDone({ reference: body.reference ?? "", studioPath: body.studioPath ?? null });
+      setDone({ studioPath: body.studioPath ?? null });
       requestAnimationFrame(() => heading.current?.focus());
     } catch {
-      setFailure("Could not save. Try again.");
+      setFailure("Try again");
     } finally { setBusy(false); }
   }
 
@@ -112,8 +112,7 @@ export function CreatorOnboarding({ mode, initialStep, consent }: { mode: Creato
 
   if (done) {
     return <section className="creatorOnboardingCard" aria-labelledby="creator-onboarding-title">
-      <h1 id="creator-onboarding-title" ref={heading} tabIndex={-1}>{mode === "self-serve" && done.studioPath ? "Channel created." : "Application sent."}</h1>
-      {done.reference ? <p className="creatorReference">{done.reference}</p> : null}
+      <h1 className="creatorSrOnly" id="creator-onboarding-title" ref={heading} tabIndex={-1}>{mode === "self-serve" && done.studioPath ? "Created" : "Sent"}</h1>
       <div className="creatorActions">
         {done.studioPath ? <a className="creatorPrimary" href={done.studioPath}>Open Studio</a> : <Link prefetch={false} className="creatorPrimary" href="/creators">Done</Link>}
       </div>
@@ -134,7 +133,7 @@ export function CreatorOnboarding({ mode, initialStep, consent }: { mode: Creato
     <ol className="creatorSteps" aria-label={`Step ${index + 1} of ${CREATOR_ONBOARDING_STEPS.length}`}>
       {CREATOR_ONBOARDING_STEPS.map((item, position) => <li key={item} data-done={position <= index ? "true" : undefined} />)}
     </ol>
-    <h1 id="creator-onboarding-title" ref={heading} tabIndex={-1}>{TITLES[step]}</h1>
+    <h1 className="creatorSrOnly" id="creator-onboarding-title" ref={heading} tabIndex={-1}>{TITLES[step]}</h1>
     {step === "channel" && <>
       {field("channelName", "Channel name", <input name="channelName" autoComplete="organization" maxLength={CREATOR_ONBOARDING_LIMITS.channelName} value={values.channelName} onChange={event => update("channelName", event.target.value)} {...described("channelName")} />)}
       {field("handle", "Handle", <span className="creatorHandle"><b aria-hidden="true">@</b><input name="handle" autoCapitalize="none" spellCheck={false} maxLength={CREATOR_ONBOARDING_LIMITS.handle} value={values.handle} onChange={event => { setHandleEdited(true); update("handle", event.target.value); }} {...described("handle")} /></span>)}
@@ -152,7 +151,7 @@ export function CreatorOnboarding({ mode, initialStep, consent }: { mode: Creato
         {values.website ? <><dt>Website</dt><dd>{values.website}</dd></> : null}
         {values.country ? <><dt>Country</dt><dd>{values.country}</dd></> : null}
       </dl>
-      {consent ? <label className="creatorConsent"><input type="checkbox" checked={consentConfirmed} onChange={event => { setConsentConfirmed(event.target.checked); setFailure(""); }} /><span>{consent}</span></label> : null}
+      <label className="creatorConsent"><input type="checkbox" checked={consentConfirmed} onChange={event => { setConsentConfirmed(event.target.checked); setFailure(""); }} /><span>I agree</span></label>
     </>}
     {failure ? <p className="creatorError" role="alert">{failure}</p> : null}
     {signIn ? <p className="creatorError" role="alert"><a href={CREATOR_SIGN_UP_PATH}>Sign in</a></p> : null}

@@ -23,7 +23,6 @@ function FilmCard({ film, story = false }: { film: Film; story?: boolean }) {
         </span>
         <h3><span className="creatorPlayLabel">Play</span> {film.title}</h3>
       </Link>
-      {film.seriesTitle ? <p className="creatorSeries">{film.seriesTitle}</p> : null}
     </article>
   );
 }
@@ -39,7 +38,6 @@ function RowLabel({ id, title }: { id: string; title: string }) {
 export function CreatorFilms({ films }: { films: Film[] }) {
   const widescreen = films.filter((film) => !film.shortForm);
   const stories = films.filter((film) => film.shortForm);
-  const upNext = widescreen.slice(1);
   return (
     <>
       <section className="creatorRow" id="creator-films" aria-labelledby="creator-films-title">
@@ -50,18 +48,6 @@ export function CreatorFilms({ films }: { films: Film[] }) {
               {widescreen.map((film) => <FilmCard key={film.id} film={film} />)}
             </div>
           ) : <CreatorPlaceholderTiles kind="film" />}
-          {upNext.length > 0 && (
-            <aside className="creatorUpNext" aria-label="Up next">
-              <h3>Up next</h3>
-              <ol>
-                {upNext.map((film) => (
-                  <li key={film.id}>
-                    <Link href={film.watchPagePath}>{film.title}</Link>
-                  </li>
-                ))}
-              </ol>
-            </aside>
-          )}
         </div>
       </section>
       <section className="creatorRow creatorRow--panel" id="creator-stories" aria-labelledby="creator-stories-title">

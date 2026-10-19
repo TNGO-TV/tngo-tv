@@ -54,17 +54,17 @@ export function normalizeCreatorOnboarding(input: Record<string, unknown>): Crea
 export function validateCreatorOnboarding(value: CreatorOnboardingInput, step: CreatorOnboardingStep | "all" = "all"): CreatorOnboardingErrors {
   const errors: CreatorOnboardingErrors = {};
   if (step === "channel" || step === "all") {
-    if (value.channelName.length < 2) errors.channelName = "Enter a channel name.";
-    if (value.handle.length < 2 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.handle)) errors.handle = "Enter a handle.";
-    else if (RESERVED_CREATOR_HANDLES.includes(value.handle)) errors.handle = "Choose another handle.";
+    if (value.channelName.length < 2) errors.channelName = "Required";
+    if (value.handle.length < 2 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.handle)) errors.handle = "Required";
+    else if (RESERVED_CREATOR_HANDLES.includes(value.handle)) errors.handle = "Taken";
   }
   if (step === "about" || step === "all") {
-    if (value.about.length < 10) errors.about = "Add a short introduction.";
+    if (value.about.length < 10) errors.about = "Too short";
     if (value.website) {
       try {
         const url = new URL(value.website);
-        if (url.protocol !== "https:" && url.protocol !== "http:") errors.website = "Enter a full web address.";
-      } catch { errors.website = "Enter a full web address."; }
+        if (url.protocol !== "https:" && url.protocol !== "http:") errors.website = "Invalid";
+      } catch { errors.website = "Invalid"; }
     }
   }
   return errors;

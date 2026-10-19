@@ -47,7 +47,7 @@ test("creator films keep empty rows as unlabeled placeholder tiles and do not in
   assert.doesNotMatch(empty, /Up next|<video|creator\.tngo\.tv/i);
 });
 
-test("published creator films use a 16:9 feature, icon play, and Up next", async () => {
+test("published creator films use a 16:9 feature and icon play, without Up next", async () => {
   const view = await load("app/creators/[slug]/creator-films.tsx", {
     Link: ({ children, ...props }) => React.createElement("a", props, children),
     ...await load("app/creators/creator-rows.tsx", {}),
@@ -56,7 +56,7 @@ test("published creator films use a 16:9 feature, icon play, and Up next", async
     films: [film("one", "First film"), film("two", "Second film"), film("flare", "Short film", true)],
   }));
   assert.match(html, /First film/);
-  assert.match(html, /aria-label="Up next"/);
+  assert.doesNotMatch(html, /Up next/);
   assert.match(html, /Second film/);
   assert.match(html, /href="\/watch\/films\/one"/);
   assert.match(html, /id="creator-stories"/);

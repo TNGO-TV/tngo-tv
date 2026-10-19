@@ -4,10 +4,8 @@ import { getPublishedCreatorProfiles } from "./creator-public-profiles";
 import { getPublicCreatorFilms } from "./public-creator-film";
 
 /** Public, allowlisted fields only. Every row falls back to placeholder tiles when empty. */
-export type CreatorHomeChannel = { slug: string; name: string; href: string; image: string | null; alt: string };
 export type CreatorHomeMedia = { id: string; title: string; href: string; image: string | null; alt: string };
 export type CreatorHomeRows = {
-  channels: CreatorHomeChannel[];
   films: CreatorHomeMedia[];
   stories: CreatorHomeMedia[];
   flares: CreatorHomeMedia[];
@@ -17,13 +15,9 @@ const CHANNEL_LIMIT = 12;
 const ROW_LIMIT = 12;
 
 export async function getCreatorHomeRows(): Promise<CreatorHomeRows> {
-  const rows: CreatorHomeRows = { channels: [], films: [], stories: [], flares: [] };
+  const rows: CreatorHomeRows = { films: [], stories: [], flares: [] };
   let profiles: Awaited<ReturnType<typeof getPublishedCreatorProfiles>> = [];
   try { profiles = (await getPublishedCreatorProfiles()).slice(0, CHANNEL_LIMIT); } catch { return rows; }
-  rows.channels = profiles.map(profile => ({
-    slug: profile.slug, name: profile.name, href: profile.channelPath,
-    image: profile.logo.image || profile.hero.image || null, alt: profile.logo.alt || profile.hero.alt || "",
-  }));
   await Promise.all(profiles.map(async profile => {
     try {
       for (const film of await getPublicCreatorFilms(profile.slug)) {

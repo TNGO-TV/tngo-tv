@@ -86,10 +86,18 @@ test("onboarding requires sign-in, consent, a submission key, known fields and o
   assert.equal((await server.submitCreatorOnboarding(request(valid), failing.value)).status, 429);
 });
 
-test("Become a creator leads to the shared account screen, then onboarding", async () => {
+test("Get started leads to the Clerk sign-up form only, then onboarding", async () => {
   const [home, signUp, customer, example] = await Promise.all(["app/creators/page.tsx", "app/creators/sign-up/page.tsx", "lib/auth/customer.ts", "app/creators/example/page.tsx"].map(file => readFile(file, "utf8")));
-  assert.match(home, /href=\{CREATOR_SIGN_UP_PATH\}>Become a creator</);
-  assert.match(signUp, /<AccountScreen mode="sign-up" returnTo=\{CREATOR_ONBOARDING_PATH\} \/>/);
+  assert.match(home, /href=\{CREATOR_SIGN_UP_PATH\}>Get started</);
+  assert.match(signUp, /<AccountPanel mode="sign-up" returnTo=\{CREATOR_ONBOARDING_PATH\} \/>/);
+  assert.doesNotMatch(signUp, /AccountScreen|Your TNGO starts here|Explore the Academy/);
   assert.match(customer, /"\/creators\/onboarding"/);
   assert.match(example, /redirect\("\/creators"\)/);
+});
+
+test("onboarding keeps only fields, short labels and short buttons", async () => {
+  const [client, page] = await Promise.all(["app/creators/onboarding/creator-onboarding.tsx", "app/creators/onboarding/page.tsx"].map(file => readFile(file, "utf8")));
+  assert.doesNotMatch(client + page, /Application sent|Channel created|Your channel|About you|Could not save|Confirm to continue|creatorReference|resolveTngoEnquiryRoute|\{consent\}/);
+  assert.match(client, /<span>I agree<\/span>/);
+  for (const message of Object.values(domain.validateCreatorOnboarding({ channelName: "", handle: "", about: "", website: "nope", country: "" }))) assert.ok(message.split(" ").length <= 2, message);
 });

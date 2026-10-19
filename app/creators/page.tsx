@@ -11,17 +11,16 @@ import "./creators.css";
 export const metadata: Metadata = {
   alternates: { canonical: "/creators" },
   title: "Creators | TNGO TV",
-  description: "Make films. Share what you know. Build a channel with a point of view.",
 };
 
 export const dynamic = "force-dynamic";
 
 export default async function CreatorsPage() {
-  let rows: CreatorHomeRows = { channels: [], films: [], stories: [], flares: [] };
+  let rows: CreatorHomeRows = { films: [], stories: [], flares: [] };
   try { rows = await getCreatorHomeRows(); } catch { /* every row keeps its placeholder tiles */ }
   return <><AgeGateBoundary /><SiteHeader /><main className="creatorHome">
     <CreatorHero id="creator-home-title" title="Creators">
-      <a className="creatorPrimary" href={CREATOR_SIGN_UP_PATH}>Become a creator</a>
+      <a className="creatorPrimary" href={CREATOR_SIGN_UP_PATH}>Get started</a>
     </CreatorHero>
     <CreatorRow id="creator-films" title="Films"><CreatorTiles kind="film" items={rows.films} /></CreatorRow>
     <CreatorRow id="creator-stories" title="Stories" panel><CreatorTiles kind="story" items={rows.stories} /></CreatorRow>

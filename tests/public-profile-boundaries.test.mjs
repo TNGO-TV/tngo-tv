@@ -41,9 +41,10 @@ test("published Creator renders only reviewed identity, links and updates withou
  const props = { params: Promise.resolve({ slug: "reviewed" }) };
  const html = renderToStaticMarkup(await page.default(props));
  assert.match(html, /<h1[^>]*>Reviewed Creator<\/h1>/);
- assert.match(html, /Introduction &lt;script&gt;unsafe&lt;\/script&gt;/);
+ assert.doesNotMatch(html, /Introduction|&lt;script&gt;|unsafe/);
  assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/logo_on_light"/);
- assert.match(html, /<h2>About<\/h2>/);
+ assert.doesNotMatch(html, /<h2>About<\/h2>|Visit website|Reviewed news|Read more/);
+ assert.match(html, />Website</);
  assert.doesNotMatch(html, /No films have been published|channel_hero|Merchandise|Hidden when/);
  assert.doesNotMatch(html, /Published by this creator|Material relationship|Creator channel|16:9|9:16|4:5/);
  // Empty rows keep their place with neutral placeholder tiles, without labels.
@@ -51,7 +52,7 @@ test("published Creator renders only reviewed identity, links and updates withou
  assert.match(html, /class="creatorTiles creatorTiles--film" data-placeholder="true" aria-hidden="true"/);
  assert.match(html, /class="creatorTiles creatorTiles--story" data-placeholder="true"/);
  assert.match(html, /class="creatorTiles creatorTiles--flare" data-placeholder="true"/);
- assert.match(html, /id="creator-updates"/);
+ assert.doesNotMatch(html, /id="creator-updates"|id="about-creator"/);
  assert.doesNotMatch(html, /<video|verified|subscribers|followers|mailto:|private|storageKey|sourceUrl/i);
  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/creators/reviewed");
 });
