@@ -9,7 +9,6 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
 .creatorMark { flex: 0 0 84px; width: 84px; height: 84px; overflow: hidden; background: var(--raised); border: 1px solid var(--border); }
 .creatorMark img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .creatorIdentityCopy { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
-.creatorKicker { margin: 0; color: var(--accent); font-size: 12px; font-weight: 700; line-height: 15px; letter-spacing: .04em; text-transform: uppercase; }
 .creatorIdentityCopy > p { max-width: 640px; margin: 0; color: var(--muted); font-size: 14px; line-height: 18px; }
 .creatorIdentityLinks { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
 .creatorIdentityLinks > a { color: var(--text); font-size: 14px; font-weight: 600; line-height: 18px; text-decoration: none; }
@@ -17,7 +16,6 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
 .creatorRow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; align-items: start; padding: 32px 48px; background: var(--page); border-bottom: 1px solid var(--border); }
 .creatorRow--panel { background: var(--panel); }
 .creatorRowLabel { min-width: 0; }
-.creatorRatio { margin: 6px 0 0; color: var(--accent); font-size: 12px; font-weight: 700; line-height: 15px; }
 .creatorRowBody { min-width: 0; }
 .creatorFilmRow, .creatorStoryRow { display: flex; gap: 16px; overflow-x: auto; }
 .creatorStoryRow { gap: 12px; }

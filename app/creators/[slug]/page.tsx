@@ -31,7 +31,6 @@ export default async function CreatorPage({ params }: Props) {
       <div className="creatorIdentityCard">
         <div className="creatorMark">{profile.logo.image ? <img src={profile.logo.image} alt={profile.logo.alt} /> : null}</div>
         <div className="creatorIdentityCopy">
-          <p className="creatorKicker">Creator channel</p>
           <h1 id="creator-title">{profile.name}</h1>
           <p>{profile.description}</p>
           <div className="creatorIdentityLinks">
@@ -43,7 +42,7 @@ export default async function CreatorPage({ params }: Props) {
     </section>
     <CreatorFilms films={films} />
     {flares.length > 0 && <section className="creatorRow" id="creator-flares" aria-labelledby="creator-flares-title">
-      <div className="creatorRowLabel"><h2 id="creator-flares-title">Flares</h2><p className="creatorRatio">4:5 photos</p></div>
+      <div className="creatorRowLabel"><h2 id="creator-flares-title">Flares</h2></div>
       <div className="creatorRowBody"><BrandFlares slug={profile.slug} brandName={profile.name} embedded /></div>
     </section>}
     <section className="creatorRow creatorRow--panel creatorRecord">
@@ -54,8 +53,6 @@ export default async function CreatorPage({ params }: Props) {
       <div className="creatorAbout" id="about-creator">
         <h2>About this channel</h2>
         <p>{profile.description}</p>
-        {profile.disclosure ? <p>{profile.disclosure}</p> : null}
-        {profile.relationshipDisclosure ? <p><b>Material relationship: </b>{profile.relationshipDisclosure}</p> : null}
         {profile.officialContactUrl ? <p><a href={profile.officialContactUrl} target="_blank" rel="noopener noreferrer">Contact</a></p> : null}
       </div>
     </section>

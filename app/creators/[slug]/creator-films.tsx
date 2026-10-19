@@ -27,11 +27,10 @@ function FilmCard({ film, story = false }: { film: Film; story?: boolean }) {
   );
 }
 
-function RowLabel({ id, title, ratio }: { id: string; title: string; ratio: string }) {
+function RowLabel({ id, title }: { id: string; title: string }) {
   return (
     <div className="creatorRowLabel">
       <h2 id={id}>{title}</h2>
-      <p className="creatorRatio">{ratio}</p>
     </div>
   );
 }
@@ -44,7 +43,7 @@ export function CreatorFilms({ films }: { films: Film[] }) {
     <>
       {widescreen.length > 0 && (
         <section className="creatorRow" id="creator-films" aria-labelledby="creator-films-title">
-          <RowLabel id="creator-films-title" title="Films" ratio="16:9" />
+          <RowLabel id="creator-films-title" title="Films" />
           <div className="creatorRowBody">
             <div className="creatorFilmRow">
               {widescreen.map((film) => <FilmCard key={film.id} film={film} />)}
@@ -66,7 +65,7 @@ export function CreatorFilms({ films }: { films: Film[] }) {
       )}
       {stories.length > 0 && (
         <section className="creatorRow creatorRow--panel" id="creator-stories" aria-labelledby="creator-stories-title">
-          <RowLabel id="creator-stories-title" title="Stories" ratio="9:16" />
+          <RowLabel id="creator-stories-title" title="Stories" />
           <div className="creatorStoryRow">
             {stories.map((film) => <FilmCard key={film.id} film={film} story />)}
           </div>
