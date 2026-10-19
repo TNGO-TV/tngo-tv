@@ -1,0 +1,45 @@
+# TNGO build plan — owner instruction, 19 October 2026
+
+Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier plans.
+
+## Hard rules
+1. **Nobody releases to tngo.tv.** The only release path is the "Release TNGO to tngo.tv" workflow
+   (`[release-tngo]` on `claude/integrate-lanes-20261009`), and it waits for the owner's approval
+   in GitHub. Never create, copy or run any other deploy, rollback, cleanup or version-switch workflow.
+   Never delete Worker versions or deployments.
+2. **Work on your own branch** `grok/<thread>` from `claude/integrate-lanes-20261009`. Open a pull
+   request. Command merges only owner-approved work.
+3. **Figma first.** Every page is approved by the owner in Figma before code:
+   - TNGO TV: "TNGO Page Designs" `LrmLv0ZJTxj9ILILjCwULx`
+   - Social: "TNGO SOCIAL" `GmK6DCo7cOCda91drHKmGT`
+   Never delete or rename existing Figma pages or frames; add new ones.
+4. **One page at a time**: build on tngotv.com → screenshot phone + desktop → wait for owner OK.
+5. **No AI-written copy.** No design notes, placeholders, rules, disclaimers, "this page…"
+   explanations, "no commerce" messages, floating widgets or labels like "View full photograph".
+   Real content only: brand names, film titles, buttons. Few words.
+6. **Media standard everywhere**: films 16:9, Stories 9:16, Flares 4:5. The image fills its tile
+   (no dark boxes, no letterbox). Titles wrap to two lines, never cut off.
+7. Stripe test only. Never print secrets. Never invent brand media or rights records.
+
+## Decisions already made
+- Typeface Plus Jakarta Sans; existing colour tokens in `app/globals.css`.
+- App icon = G mark only; full TNGO wordmark on laptop/TV.
+- Lingo: Flares (posts), Flip (share), Hit (like), Miss (dislike), Bunker (save).
+- PostHog on the US cloud, anonymous only.
+- News: Monday MUSE from Notion (Approved rows only); homepage shows a News row.
+
+## Build order (each step: Figma OK → code on tngotv.com → owner OK)
+1. **Homepage + basic intro** — what first-time users see; where members come for daily updates.
+   Explains TNGO and its features in pictures. Live News row.
+2. **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
+   `7:2` desktop, `23:2` phone, `23:96` TV.
+3. **Academy** — home explains its role in TNGO. Channels: Firearms 101, Range Day, Competition
+   Shooting, Gunsmith, Skills (each its own page with courses). "Teach on TNGO" → full instructor
+   sign-up form and onboarding. Firearms 101 is one channel, never the default.
+4. **Creator** — creator home, creator channel page, creator sign-up and onboarding.
+5. **News** — index and article pages.
+6. **Watch + film player** — plays Mux films on phone, desktop, TV.
+7. **Social** (TNGO SOCIAL): feed, Flare view/create, Stories, profiles, follow, search,
+   notifications, comments, Bunker, settings; messages design only.
+8. **App** (`mobile/`) catches up to 1–7; Android test build.
+9. **Soak tests** on tngotv.com (Playwright 1000 runs, k6, Maestro) → owner approves one release.
