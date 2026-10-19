@@ -1,12 +1,11 @@
 /* Creator home, shared Creator rows and creator onboarding. Tokens from app/globals.css. */
 .creatorHome { background: var(--page); color: var(--text); font-family: var(--body); }
-.creatorHero { position: relative; display: flex; align-items: flex-end; min-height: min(56.25vw, 640px); padding: 48px var(--page-gutter); overflow: hidden; background: var(--panel); }
+/* Hero: exactly 16:9 at every width; the media slot fills it, the button sits on top. */
+.creatorHero { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--panel); }
 .creatorHeroMedia { position: absolute; inset: 0; background: linear-gradient(135deg, var(--raised) 0%, var(--panel) 55%, var(--deep) 100%); }
-.creatorHeroMedia::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 6, 5, .72) 0%, rgba(5, 6, 5, .2) 60%, transparent 100%); }
-.creatorHeroMedia img { width: 100%; height: 100%; object-fit: cover; }
-.creatorHeroCopy { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 640px; }
-.creatorHome .creatorHeroCopy h1 { margin: 0; font-family: var(--display); font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: 0; text-transform: uppercase; overflow-wrap: break-word; }
-.creatorHeroCopy p { margin: 0; color: var(--muted); font-size: 18px; line-height: 1.45; }
+.creatorHeroMedia img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.creatorHeroCopy { position: absolute; left: var(--page-gutter); bottom: 48px; display: flex; gap: 12px; }
+.creatorSrOnly { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .creatorPrimary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--accent); color: var(--deep); font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .creatorPrimary:hover { filter: brightness(1.06); }
 .creatorPrimary[disabled] { opacity: .5; cursor: not-allowed; }
@@ -16,13 +15,14 @@
 
 .creatorShelf { padding: 32px var(--page-gutter); background: var(--page); }
 .creatorShelf--panel { background: var(--panel); }
-.creatorHome .creatorShelfTitle { margin: 0 0 16px; font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: 0; }
+.creatorHome .creatorShelfTitle { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: 0; }
 .creatorTiles { display: flex; gap: 16px; margin: 0; padding: 0 0 4px; overflow-x: auto; list-style: none; scrollbar-width: thin; }
 .creatorTile { flex: 0 0 auto; min-width: 0; }
+/* Laptop (701-1599px). Each tile's art holds its exact ratio; widths step per display. */
 .creatorTiles--channel .creatorTile { width: 140px; }
-.creatorTiles--film .creatorTile { width: 320px; }
-.creatorTiles--story .creatorTile { width: 160px; }
-.creatorTiles--flare .creatorTile { width: 220px; }
+.creatorTiles--film .creatorTile { width: 384px; }
+.creatorTiles--story .creatorTile { width: 200px; }
+.creatorTiles--flare .creatorTile { width: 264px; }
 .creatorTile a { display: flex; flex-direction: column; gap: 8px; color: var(--text); text-decoration: none; }
 .creatorTileArt { display: block; overflow: hidden; border-radius: 6px; background: linear-gradient(135deg, var(--raised), var(--panel)); border: 1px solid var(--border); }
 .creatorTileArt img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -36,29 +36,24 @@
 .creatorTiles--channel .creatorTileTitle { text-align: center; }
 
 @media (max-width: 700px) {
-  .creatorHero { flex-direction: column; align-items: stretch; min-height: 0; padding: 0; }
-  .creatorHeroMedia { position: relative; inset: auto; aspect-ratio: 16 / 9; }
-  .creatorHeroMedia::after { background: linear-gradient(0deg, var(--panel) 0%, transparent 40%); }
-  .creatorHeroCopy { padding: 24px 20px 32px; }
-  .creatorHome .creatorHeroCopy h1 { font-size: 28px; }
-  .creatorHeroCopy p { font-size: 16px; }
+  .creatorHeroCopy { left: 20px; bottom: 16px; }
   .creatorShelf { padding: 24px 20px; }
   .creatorTiles { gap: 12px; }
   .creatorTiles--channel .creatorTile { width: 96px; }
-  .creatorTiles--film .creatorTile { width: 280px; }
+  .creatorTiles--film .creatorTile { width: 300px; }
   .creatorTiles--story .creatorTile { width: 132px; }
-  .creatorTiles--flare .creatorTile { width: 180px; }
+  .creatorTiles--flare .creatorTile { width: 168px; }
   .creatorHome .frameFoot { padding: 28px 20px 32px; }
 }
 @media (min-width: 1600px) {
-  .creatorHome .creatorHeroCopy h1 { font-size: 64px; }
-  .creatorHeroCopy { max-width: 900px; }
-  .creatorHeroCopy p { font-size: 22px; }
-  .creatorHome .creatorShelfTitle { font-size: 32px; }
+  .creatorHeroCopy { bottom: 72px; }
+  .creatorHeroCopy .creatorPrimary { min-height: 56px; padding: 0 28px; font-size: 20px; }
+  .creatorShelf { padding-block: 40px; }
+  .creatorTiles { gap: 20px; }
   .creatorTiles--channel .creatorTile { width: 180px; }
-  .creatorTiles--film .creatorTile { width: 420px; }
-  .creatorTiles--story .creatorTile { width: 200px; }
-  .creatorTiles--flare .creatorTile { width: 280px; }
+  .creatorTiles--film .creatorTile { width: 448px; }
+  .creatorTiles--story .creatorTile { width: 240px; }
+  .creatorTiles--flare .creatorTile { width: 320px; }
 }
 
 /* Creator onboarding */

@@ -31,7 +31,7 @@ function FilmCard({ film, story = false }: { film: Film; story?: boolean }) {
 function RowLabel({ id, title }: { id: string; title: string }) {
   return (
     <div className="creatorRowLabel">
-      <h2 id={id}>{title}</h2>
+      <h2 className="creatorSrOnly" id={id}>{title}</h2>
     </div>
   );
 }

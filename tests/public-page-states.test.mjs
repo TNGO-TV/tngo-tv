@@ -293,7 +293,7 @@ async function checkLocalDestinations(html) {
  }
 }
 test('Creators home uses a placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
- const html=await creators(emptyCreatorRows);assert.match(html,/class="creatorHeroMedia" data-slot="creator_hero" aria-hidden="true"/);
+ const html=await creators(emptyCreatorRows);assert.match(html,/class="creatorHeroMedia" data-slot="creator_hero" data-placeholder="true" aria-hidden="true"/);
  assert.doesNotMatch(html,/hardy|carbon-hunter|creatorFilmArtwork/i);
  const destination=await watch([]);assert.match(destination,/Carbon Hunter/);assert.match(destination,/carbon-hunter\.mp4/);
 });
@@ -301,8 +301,8 @@ test('Creators home renders published rows and falls back to placeholder tiles p
  const published={channels:[{slug:'reviewed',name:'Reviewed Creator',href:'/creators/reviewed',image:'/api/v1/creator-artwork/reviewed/logo_on_light',alt:''}],
   films:[{id:'f1',title:'A reviewed film with a long title that wraps',href:'/watch/films/f1',image:'/api/v1/creator-artwork/reviewed/channel_hero',alt:''}],stories:[],flares:[]};
  const html=await creators(published);await checkLocalDestinations(html.replace(/href="\/(?:creators\/reviewed|watch\/films\/f1)"/g,''));
- assert.match(html,/Reviewed Creator/);assert.match(html,/A reviewed film with a long title that wraps/);
- assert.equal((html.match(/data-placeholder="true"/g)??[]).length,2);
+ assert.match(html,/A reviewed film with a long title that wraps/);assert.doesNotMatch(html,/Reviewed Creator|creator-channels/);
+ assert.equal((html.match(/data-placeholder="true"/g)??[]).length,3);
  for(const failed of [false,true]){
   const empty=await creators(emptyCreatorRows,failed);await checkLocalDestinations(empty);
   assert.equal((empty.match(/data-placeholder="true"/g)??[]).length,4);

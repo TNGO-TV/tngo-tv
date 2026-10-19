@@ -86,7 +86,7 @@ test('Creators home keeps every row with placeholder tiles and one sign-up actio
     });
     const html=renderToStaticMarkup(await page.default());
     assert.equal((html.match(/href="\/creators\/sign-up"/g)??[]).length,1);
-    for(const id of ['creator-channels','creator-films','creator-stories','creator-flares'])assert.ok(html.includes(`id="${id}"`));
+    for(const id of ['creator-films','creator-stories','creator-flares'])assert.ok(html.includes(`id="${id}"`));
     assert.equal((html.match(/data-placeholder="true"/g)??[]).length,4);
     assert.doesNotMatch(html,/16:9|9:16|4:5|Hardy|Carbon Hunter|enquire/);
   }

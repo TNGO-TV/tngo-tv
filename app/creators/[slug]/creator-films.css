@@ -1,5 +1,5 @@
 body .officialChannelPage.officialChannelPage.creatorChannel { background: var(--page); color: var(--text); }
-body .officialChannelPage.officialChannelPage.creatorChannel h1 { margin: 0; font-size: 36px; font-weight: 700; line-height: 45px; letter-spacing: 0; overflow-wrap: anywhere; }
+body .officialChannelPage.officialChannelPage.creatorChannel .creatorIdentityCopy h2 { margin: 0; font-size: 36px; font-weight: 700; line-height: 45px; letter-spacing: 0; overflow-wrap: anywhere; }
 body .officialChannelPage.officialChannelPage.creatorChannel .creatorRowLabel h2 { margin: 0; font-size: 24px; font-weight: 700; line-height: 30px; letter-spacing: 0; }
 body .officialChannelPage.officialChannelPage.creatorChannel .creatorRecord h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; line-height: 23px; letter-spacing: 0; }
 body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 19px; letter-spacing: 0; }
@@ -13,9 +13,10 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
 .creatorIdentityLinks { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
 .creatorIdentityLinks > a { color: var(--text); font-size: 14px; font-weight: 600; line-height: 18px; text-decoration: none; }
 
-.creatorRow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; align-items: start; padding: 32px 48px; background: var(--page); border-bottom: 1px solid var(--border); }
+.creatorRow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; padding: 32px 48px; background: var(--page); border-bottom: 1px solid var(--border); }
 .creatorRow--panel { background: var(--panel); }
 .creatorRowLabel { min-width: 0; }
+.creatorRowLabel:has(> .creatorSrOnly:only-child) { position: absolute; }
 .creatorRowBody { min-width: 0; }
 .creatorFilmRow, .creatorStoryRow { display: flex; gap: 16px; overflow-x: auto; }
 .creatorStoryRow { gap: 12px; }
@@ -54,7 +55,7 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
 .creatorChannel .flareActions svg { width: 16px; height: 16px; }
 
 @media (max-width: 800px) {
-  body .officialChannelPage.officialChannelPage.creatorChannel h1 { font-size: 28px; line-height: 35px; }
+  body .officialChannelPage.officialChannelPage.creatorChannel .creatorIdentityCopy h2 { font-size: 28px; line-height: 35px; }
   .creatorIdentity { padding: 28px 20px 8px; }
   .creatorIdentityCard { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
   .creatorIdentityCopy > p { max-width: 300px; }
@@ -66,12 +67,12 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
   .creatorChannel .flareCard { flex-basis: 220px; }
 }
 @media (min-width: 1600px) {
-  body .officialChannelPage.officialChannelPage.creatorChannel h1 { font-size: 48px; line-height: 60px; }
+  body .officialChannelPage.officialChannelPage.creatorChannel .creatorIdentityCopy h2 { font-size: 48px; line-height: 60px; }
   body .officialChannelPage.officialChannelPage.creatorChannel .creatorRowLabel h2 { font-size: 32px; line-height: 40px; }
   .creatorIdentity { padding-inline: 96px; }
   .creatorMark { flex-basis: 112px; width: 112px; height: 112px; }
   .creatorIdentityCopy > p { max-width: 900px; font-size: 18px; line-height: 23px; }
-  .creatorRow { grid-template-columns: 260px minmax(0, 1fr); padding-inline: 96px; }
+  .creatorRow { padding-inline: 96px; }
   .creatorRecord { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline: 96px; }
   .creatorFilmCard { flex-basis: 380px; }
   .creatorFilmCard--story { flex-basis: 132px; width: 132px; }
