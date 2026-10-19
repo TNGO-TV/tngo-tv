@@ -4,14 +4,14 @@ body .officialChannelPage.officialChannelPage.creatorChannel .creatorRowLabel h2
 body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 19px; letter-spacing: 0; }
 
 .creatorIdentity { padding: 28px var(--page-gutter) 8px; background: var(--page); }
-.creatorIdentityCard { display: flex; align-items: center; gap: 20px; padding: 20px; background: var(--panel); border-left: 4px solid var(--accent); }
+.creatorIdentityCard { display: flex; align-items: center; gap: 20px; padding: 20px; background: var(--panel); border-left: 4px solid var(--accent); min-width: 0; }
 .creatorMark { flex: 0 0 84px; width: 84px; height: 84px; overflow: hidden; background: var(--raised); border: 1px solid var(--border); }
 .creatorMark img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .creatorIdentityCopy { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
 .creatorIdentityLinks { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
-.creatorIdentityLinks > a { color: var(--text); font-size: 14px; font-weight: 600; line-height: 18px; text-decoration: none; }
+.creatorIdentityLinks > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-size: 14px; font-weight: 600; line-height: 18px; text-decoration: none; }
 
-.creatorRow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; padding: 32px var(--page-gutter); background: var(--page); border-bottom: 1px solid var(--border); }
+.creatorRow { position: relative; display: grid; overflow-x: clip; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; padding: 32px var(--page-gutter); background: var(--page); border-bottom: 1px solid var(--border); }
 .creatorRow--panel { background: var(--panel); }
 .creatorRowLabel { min-width: 0; }
 .creatorRowLabel:has(> .creatorSrOnly:only-child) { position: absolute; }

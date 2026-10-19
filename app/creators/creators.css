@@ -13,7 +13,7 @@
 :is(.creatorHome, .creatorOnboarding, .creatorChannel) :is(a, button, input, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .creatorHome .frameFoot { margin: 0; padding: 28px var(--page-gutter) 32px; }
 
-.creatorShelf { padding: 32px var(--page-gutter); background: var(--page); }
+.creatorShelf { padding: 32px var(--page-gutter); background: var(--page); overflow-x: clip; }
 .creatorShelf--panel { background: var(--panel); }
 .creatorHome .creatorShelfTitle { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: 0; }
 .creatorTiles { display: flex; gap: 16px; margin: 0; padding: 0 0 4px; overflow-x: auto; list-style: none; scrollbar-width: thin; }
@@ -74,8 +74,8 @@
 .creatorReview { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; margin: 0; padding: 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
 .creatorReview dt { color: var(--muted); font-size: 14px; }
 .creatorReview dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
-.creatorConsent { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 13px; line-height: 1.45; }
-.creatorConsent input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.creatorConsent { display: flex; gap: 12px; align-items: center; min-height: 44px; color: var(--muted); font-size: 14px; line-height: 1.45; cursor: pointer; }
+.creatorConsent input { flex: 0 0 auto; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
 .creatorActions { display: flex; flex-wrap: wrap; gap: 12px; }
 .creatorError { margin: 0; color: var(--red); font-size: 14px; }
 .creatorError a { color: inherit; }
