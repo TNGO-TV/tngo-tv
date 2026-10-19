@@ -60,7 +60,7 @@ staged temporary authority and state the exact remaining permission needed.
 - Google Drive is read-only import material, not permanent video delivery.
   Always exclude `01. Strategy` and both Grayboe
   `Letter of Demand Edco Services (Pty) Ltd .pdf` files.
-- Do not fabricate brand media or change image/video and portrait/landscape labels.
+- Do not fabricate brand media.
 - Do not change domain recovery, access policy, billing, or live infrastructure
   as a side effect of development-environment setup.
 - Release only the validated source to the existing Site through its supported
