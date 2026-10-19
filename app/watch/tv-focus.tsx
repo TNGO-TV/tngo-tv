@@ -27,6 +27,8 @@ export function nextFocusTarget<T>(current: Box, candidates: { box: Box; item: T
   return best?.item ?? null;
 }
 
+const zoneOf = (element: Element) => element.closest("[data-tv-zone]")?.getAttribute("data-tv-zone") ?? "page";
+
 /**
  * Remote and keyboard focus movement for Watch on TV. Arrow keys move between
  * [data-tv-focus] elements once one of them has focus; rows scroll the new item into view.
@@ -44,6 +46,8 @@ export function TvFocus({ rootId }: { rootId: string }) {
       if (!from) return;
       const candidates = Array.from(root.querySelectorAll<HTMLElement>("[data-tv-focus]"))
         .filter(element => element !== from && !from.contains(element) && element.getClientRects().length > 0)
+        // Up/down stays inside the current zone (the TV rail or the page), so rows never jump into the rail.
+        .filter(element => direction === "left" || direction === "right" || zoneOf(element) === zoneOf(from))
         .map(element => ({ box: element.getBoundingClientRect(), item: element }));
       const target = nextFocusTarget(from.getBoundingClientRect(), candidates, direction);
       if (!target) return;
