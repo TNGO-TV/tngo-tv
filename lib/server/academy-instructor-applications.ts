@@ -1,4 +1,5 @@
 import { getD1 } from "../../db";
+import { createInstructorCrmLead, odooTestCopyConfigured } from "./academy-odoo";
 import { getMediaBucket } from "./storage";
 import {
   certificationFileMaxBytes,
@@ -79,7 +80,27 @@ export async function createInstructorApplication(
       input.credentials, JSON.stringify(input.certificationLinks), JSON.stringify(stored), input.sampleVideoUrl,
       JSON.stringify(input.socialLinks), now, accountUserId, now, now)
     .run();
-  return { id, status: "submitted" as const };
+  let crmLeadId: number | null = null;
+  if (odooTestCopyConfigured()) {
+    try {
+      const lead = await createInstructorCrmLead({
+        name: input.name,
+        email: input.email,
+        phone: input.phone,
+        country: input.country,
+        channels: input.channels,
+        experience: input.experience,
+        credentials: input.credentials,
+        sampleVideoUrl: input.sampleVideoUrl,
+        socialLinks: input.socialLinks.join("\n"),
+        certificationLinks: input.certificationLinks,
+      });
+      crmLeadId = lead.leadId;
+    } catch {
+      /* D1 row kept; CRM write is best-effort when the test copy is up */
+    }
+  }
+  return { id, status: "submitted" as const, crmLeadId };
 }
 
 type ApplicationRow = { id: string; status: string; name: string; channelsJson: string; onboardingJson: string | null };

@@ -1,6 +1,11 @@
 import { getD1 } from "../../db";
 import { academyEnrollmentAccessPredicate } from "./academy-access";
 import { stripeTestConfigurationStatus } from "./stripe-academy";
+import {
+  getOdooPublishedCourse,
+  listOdooPublishedCourses,
+  odooTestCopyConfigured,
+} from "./academy-odoo";
 
 export type PublishedAcademyCourse = {
   id: string;
@@ -172,6 +177,13 @@ export async function listPublishedAcademyCourseSlugs() {
 }
 
 export async function listPublishedAcademyCourses(channelSlug?: string) {
+  if (odooTestCopyConfigured()) {
+    try {
+      return await listOdooPublishedCourses(channelSlug);
+    } catch {
+      /* fall through to D1 only when the test copy is unreachable */
+    }
+  }
   const channelFilter = channelSlug ? " AND academy_channel.slug = ?" : "";
   const result = await getD1()
     .prepare(`${publishedCourseSelect}${channelFilter}
@@ -205,6 +217,14 @@ export async function getPublishedAcademyCourse(
   slug: string,
   lookup: "slug" | "id" = "slug",
 ): Promise<PublishedAcademyCourseDetail | null> {
+  if (odooTestCopyConfigured()) {
+    try {
+      const fromOdoo = await getOdooPublishedCourse(slug, lookup);
+      if (fromOdoo) return fromOdoo;
+    } catch {
+      /* fall through */
+    }
+  }
   const row = await getD1()
     .prepare(`${publishedCourseSelect} AND ${lookup === "id" ? "course.programme_id" : "programme.slug"} = ?
       GROUP BY course.programme_id, programme.slug, programme.title,

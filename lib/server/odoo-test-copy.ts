@@ -1,0 +1,101 @@
+import { env } from "cloudflare:workers";
+
+/** Pinned TEST copy only. Never points at live tngo-tv.odoo.com. */
+export const ODOO_TEST_HOST = "tngo-tv-test-12102026.odoo.com";
+export const ODOO_TEST_ORIGIN = `https://${ODOO_TEST_HOST}`;
+export const ODOO_TEST_DB = "tngo-tv-test-12102026";
+export const ODOO_TEST_UUID = "6321c716-9d7d-4ff7-beaa-c5753b20bdae";
+
+export class OdooTestCopyError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly status = 503,
+  ) {
+    super(message);
+    this.name = "OdooTestCopyError";
+  }
+}
+
+function apiKey(): string {
+  const key = env.ODOO_TEST_COPY_API_KEY?.trim() ?? "";
+  if (!key) throw new OdooTestCopyError("ODOO_TEST_COPY_UNAVAILABLE", "Academy catalogue is unavailable.", 503);
+  return key;
+}
+
+export function odooTestCopyConfigured(): boolean {
+  return Boolean(env.ODOO_TEST_COPY_API_KEY?.trim());
+}
+
+function assertPinned(url: URL) {
+  if (url.protocol !== "https:" || url.host !== ODOO_TEST_HOST) {
+    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Refusing non-test Academy host.", 500);
+  }
+  if (url.hostname === "tngo-tv.odoo.com") {
+    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Refusing live Academy host.", 500);
+  }
+}
+
+let uuidChecked = false;
+
+export async function odooTestCopy<T = unknown>(
+  model: string,
+  method: string,
+  body: Record<string, unknown> = {},
+  options: { timeoutMs?: number } = {},
+): Promise<T> {
+  if (ODOO_TEST_ORIGIN !== "https://tngo-tv-test-12102026.odoo.com") {
+    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Host guard failed.", 500);
+  }
+  const key = apiKey();
+  const url = new URL(`/json/2/${model}/${method}`, ODOO_TEST_ORIGIN);
+  assertPinned(url);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), options.timeoutMs ?? 30000);
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      redirect: "error",
+      signal: ctrl.signal,
+      headers: {
+        authorization: `Bearer ${key}`,
+        "content-type": "application/json",
+        "x-odoo-database": ODOO_TEST_DB,
+      },
+      body: JSON.stringify({
+        context: {
+          allowed_company_ids: [1],
+          website_id: 1,
+          mail_create_nosubscribe: true,
+          mail_create_nolog: true,
+          tracking_disable: true,
+        },
+        ...body,
+      }),
+    });
+    const text = await response.text();
+    if (!response.ok) {
+      throw new OdooTestCopyError(
+        "ODOO_REQUEST_FAILED",
+        `${model}.${method} failed.`,
+        response.status >= 500 ? 503 : response.status,
+      );
+    }
+    return (text ? JSON.parse(text) : null) as T;
+  } catch (error) {
+    if (error instanceof OdooTestCopyError) throw error;
+    throw new OdooTestCopyError("ODOO_REQUEST_FAILED", "Academy catalogue is temporarily unavailable.", 503);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** One UUID check per isolate; refuses to proceed on mismatch. */
+export async function assertOdooTestCopyDb() {
+  if (uuidChecked) return;
+  const uuid = await odooTestCopy<string>("ir.config_parameter", "get_param", { key: "database.uuid" });
+  if (uuid !== ODOO_TEST_UUID) {
+    throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Unexpected Academy database.", 500);
+  }
+  uuidChecked = true;
+}
