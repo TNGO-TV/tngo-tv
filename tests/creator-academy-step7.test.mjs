@@ -33,19 +33,24 @@ const film = (id, title, shortForm = false) => ({
   watchPagePath: `/watch/films/${id}`,
 });
 
-test("creator films hide empty rows and do not invent a player", async () => {
+test("creator films keep empty rows as unlabeled placeholder tiles and do not invent a player", async () => {
   const view = await load("app/creators/[slug]/creator-films.tsx", {
     Link: ({ children, ...props }) => React.createElement("a", props, children),
+    ...await load("app/creators/creator-rows.tsx", {}),
   });
   const empty = renderToStaticMarkup(React.createElement(view.CreatorFilms, { films: [] }));
-  assert.equal(empty, "");
-  assert.doesNotMatch(empty, /No films have been published|Flares|Stories|creatorFilmCard--story|creatorFilmCard--flare/);
+  assert.match(empty, /id="creator-films"/);
+  assert.match(empty, /id="creator-stories"/);
+  assert.match(empty, /class="creatorTiles creatorTiles--film" data-placeholder="true" aria-hidden="true"/);
+  assert.match(empty, /class="creatorTiles creatorTiles--story" data-placeholder="true" aria-hidden="true"/);
+  assert.doesNotMatch(empty, /No films have been published|16:9|9:16|creatorFilmCard|<img/);
   assert.doesNotMatch(empty, /Up next|<video|creator\.tngo\.tv/i);
 });
 
 test("published creator films use a 16:9 feature, icon play, and Up next", async () => {
   const view = await load("app/creators/[slug]/creator-films.tsx", {
     Link: ({ children, ...props }) => React.createElement("a", props, children),
+    ...await load("app/creators/creator-rows.tsx", {}),
   });
   const html = renderToStaticMarkup(React.createElement(view.CreatorFilms, {
     films: [film("one", "First film"), film("two", "Second film"), film("flare", "Short film", true)],
@@ -55,9 +60,8 @@ test("published creator films use a 16:9 feature, icon play, and Up next", async
   assert.match(html, /Second film/);
   assert.match(html, /href="\/watch\/films\/one"/);
   assert.match(html, /id="creator-stories"/);
-  assert.match(html, /9:16/);
+  assert.doesNotMatch(html, /9:16|16:9|creatorRatio|data-placeholder/);
   assert.match(html, />Films</);
-  assert.match(html, /16:9/);
   assert.match(html, />Stories</);
   assert.match(html, /creatorFilmCard--story/);
   assert.match(html, /Short film/);

@@ -77,16 +77,18 @@ test('brand sitemap eligibility excludes inactive, unverified and incorrectly di
 });
 
 
-test('Creators links only to currently eligible example channels, including a catalogue outage',async()=>{
-  for(const state of ['active','missing','failed']){
+test('Creators home keeps every row with placeholder tiles and one sign-up action, including a catalogue outage',async()=>{
+  for(const state of ['empty','failed']){
     const page=await load('app/creators/page.tsx',{
-      React, SiteHeader:()=>null, AgeGateBoundary:()=>null,
-      getVerifiedFoundingBrandChannels:async()=>{if(state==='failed')throw Error('Unavailable');return state==='active'?[{slug:'pof-usa'},{slug:'archon-firearms'}]:[];},
+      React, SiteHeader:()=>null, AgeGateBoundary:()=>null, FrameFooter:()=>null, CREATOR_SIGN_UP_PATH:'/creators/sign-up',
+      getCreatorHomeRows:async()=>{if(state==='failed')throw Error('Unavailable');return {channels:[],films:[],stories:[],flares:[]};},
+      ...await load('app/creators/creator-rows.tsx',{React}),
     });
     const html=renderToStaticMarkup(await page.default());
-    for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/brands/${slug}"`),state==='active');
-    assert.ok(html.includes('href="/channel-studio"'));
-    assert.ok(html.includes('href="/brands"'));
+    assert.equal((html.match(/href="\/creators\/sign-up"/g)??[]).length,1);
+    for(const id of ['creator-channels','creator-films','creator-stories','creator-flares'])assert.ok(html.includes(`id="${id}"`));
+    assert.equal((html.match(/data-placeholder="true"/g)??[]).length,4);
+    assert.doesNotMatch(html,/16:9|9:16|4:5|Hardy|Carbon Hunter|enquire/);
   }
 });
 

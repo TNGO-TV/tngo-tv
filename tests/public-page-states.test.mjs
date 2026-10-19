@@ -277,10 +277,11 @@ test('Brand switcher marks only the current destination and retains directory re
  }
 });
 
-async function creators(channels,failed=false) {
- const {default:Page}=await load('app/creators/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated catalogue outage');return channels;}});
+async function creators(rows,failed=false) {
+ const {default:Page}=await load('app/creators/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null,FrameFooter:()=>null,CREATOR_SIGN_UP_PATH:'/creators/sign-up',...await load('app/creators/creator-rows.tsx'),getCreatorHomeRows:async()=>{if(failed)throw Error('Isolated catalogue outage');return rows;}});
  return renderToStaticMarkup(await Page());
 }
+const emptyCreatorRows={channels:[],films:[],stories:[],flares:[]};
 async function checkLocalDestinations(html) {
  const {access}=await import('node:fs/promises');
  for(const [,href] of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
@@ -291,18 +292,22 @@ async function checkLocalDestinations(html) {
   catch(error){if(launchManufacturerChannels.some(c=>c.channelPath===pathname)){await access(new URL('../app/manufacturers/[slug]/page.tsx',import.meta.url));}else if(pathname==='/academy/upcoming/get-prs-ready'){await access(new URL('../app/academy/upcoming/[slug]/page.tsx',import.meta.url));}else throw error;}
  }
 }
-test('Creators featured film reaches dedicated Watch even when the homepage Watch section is disabled',async()=>{
- const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id==='watch').enabled=false;
- const home=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.doesNotMatch(home,/id="watch"/);
- const html=await creators([]);assert.match(html,/class="creatorFilmArtwork" href="\/watch"/);
+test('Creators home uses a placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
+ const html=await creators(emptyCreatorRows);assert.match(html,/class="creatorHeroMedia" data-slot="creator_hero" aria-hidden="true"/);
+ assert.doesNotMatch(html,/hardy|carbon-hunter|creatorFilmArtwork/i);
  const destination=await watch([]);assert.match(destination,/Carbon Hunter/);assert.match(destination,/carbon-hunter\.mp4/);
 });
-test('Creators preserves studio and anchored journeys while gating examples on catalogue eligibility',async()=>{
- for(const [channels,failed] of [[launchManufacturerChannels,false],[[],false],[[],true]]){
-  const html=await creators(channels,failed);await checkLocalDestinations(html);
-  for(const slug of ['pof-usa','archon-firearms'])assert.equal(html.includes(`href="/brands/${slug}"`),channels.some(c=>c.slug===slug));
-  assert.match(html,/href="\/channel-studio"/);assert.match(html,/href="\/course-studio"/);
-  assert.match(html,/Drafts stay private until approved for release/);assert.match(html,/Live payments are not open yet/);
+test('Creators home renders published rows and falls back to placeholder tiles per row, including an outage',async()=>{
+ const published={channels:[{slug:'reviewed',name:'Reviewed Creator',href:'/creators/reviewed',image:'/api/v1/creator-artwork/reviewed/logo_on_light',alt:''}],
+  films:[{id:'f1',title:'A reviewed film with a long title that wraps',href:'/watch/films/f1',image:'/api/v1/creator-artwork/reviewed/channel_hero',alt:''}],stories:[],flares:[]};
+ const html=await creators(published);await checkLocalDestinations(html.replace(/href="\/(?:creators\/reviewed|watch\/films\/f1)"/g,''));
+ assert.match(html,/Reviewed Creator/);assert.match(html,/A reviewed film with a long title that wraps/);
+ assert.equal((html.match(/data-placeholder="true"/g)??[]).length,2);
+ for(const failed of [false,true]){
+  const empty=await creators(emptyCreatorRows,failed);await checkLocalDestinations(empty);
+  assert.equal((empty.match(/data-placeholder="true"/g)??[]).length,4);
+  assert.match(empty,/href="\/creators\/sign-up"/);
+  assert.doesNotMatch(empty,/16:9|9:16|4:5|Drafts stay private|Live payments|enquire/);
  }
 });
 test('Shooting Sports keeps valid local destinations and accurately labels planned programming',async()=>{
@@ -316,7 +321,7 @@ test('Shooting Sports keeps valid local destinations and accurately labels plann
 for(const [file,path,title] of [
  ['app/page.tsx','/','TNGO TV — Independent Firearms Media'],
  ['app/watch/page.tsx','/watch','Watch Films | TNGO TV'],
- ['app/creators/page.tsx','/creators','Creators & Studio | TNGO TV'],
+ ['app/creators/page.tsx','/creators','Creators | TNGO TV'],
  ['app/shooting-sports/page.tsx','/shooting-sports','Shooting Sports | TNGO TV'],
 ])test(`Public metadata serializes the canonical destination and review restrictions: ${path}`,async()=>{
  const {MetadataHead,mergeMetadata,resolveModuleMetadata}=await import('../node_modules/vinext/dist/shims/metadata.js');

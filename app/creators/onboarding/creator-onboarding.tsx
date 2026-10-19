@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   CREATOR_ONBOARDING_LIMITS,
@@ -114,7 +115,7 @@ export function CreatorOnboarding({ mode, initialStep, consent }: { mode: Creato
       <h1 id="creator-onboarding-title" ref={heading} tabIndex={-1}>{mode === "self-serve" && done.studioPath ? "Channel created." : "Application sent."}</h1>
       {done.reference ? <p className="creatorReference">{done.reference}</p> : null}
       <div className="creatorActions">
-        {done.studioPath ? <a className="creatorPrimary" href={done.studioPath}>Open Studio</a> : <a className="creatorPrimary" href="/creators">Done</a>}
+        {done.studioPath ? <a className="creatorPrimary" href={done.studioPath}>Open Studio</a> : <Link prefetch={false} className="creatorPrimary" href="/creators">Done</Link>}
       </div>
     </section>;
   }
