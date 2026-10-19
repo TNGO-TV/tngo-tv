@@ -4,7 +4,7 @@ body .officialChannelPage.officialChannelPage.creatorChannel .creatorRowLabel h2
 body .officialChannelPage.officialChannelPage.creatorChannel .creatorRecord h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; line-height: 23px; letter-spacing: 0; }
 body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 19px; letter-spacing: 0; }
 
-.creatorIdentity { padding: 28px 48px 8px; background: var(--page); }
+.creatorIdentity { padding: 28px var(--page-gutter) 8px; background: var(--page); }
 .creatorIdentityCard { display: flex; align-items: center; gap: 20px; padding: 20px; background: var(--panel); border-left: 4px solid var(--accent); }
 .creatorMark { flex: 0 0 84px; width: 84px; height: 84px; overflow: hidden; background: var(--raised); border: 1px solid var(--border); }
 .creatorMark img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -13,7 +13,7 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
 .creatorIdentityLinks { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
 .creatorIdentityLinks > a { color: var(--text); font-size: 14px; font-weight: 600; line-height: 18px; text-decoration: none; }
 
-.creatorRow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; padding: 32px 48px; background: var(--page); border-bottom: 1px solid var(--border); }
+.creatorRow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; padding: 32px var(--page-gutter); background: var(--page); border-bottom: 1px solid var(--border); }
 .creatorRow--panel { background: var(--panel); }
 .creatorRowLabel { min-width: 0; }
 .creatorRowLabel:has(> .creatorSrOnly:only-child) { position: absolute; }
@@ -69,11 +69,11 @@ body .officialChannelPage.officialChannelPage.creatorChannel h3 { margin: 0; fon
 @media (min-width: 1600px) {
   body .officialChannelPage.officialChannelPage.creatorChannel .creatorIdentityCopy h2 { font-size: 48px; line-height: 60px; }
   body .officialChannelPage.officialChannelPage.creatorChannel .creatorRowLabel h2 { font-size: 32px; line-height: 40px; }
-  .creatorIdentity { padding-inline: 96px; }
+
   .creatorMark { flex-basis: 112px; width: 112px; height: 112px; }
   .creatorIdentityCopy > p { max-width: 900px; font-size: 18px; line-height: 23px; }
-  .creatorRow { padding-inline: 96px; }
-  .creatorRecord { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline: 96px; }
+
+
   .creatorFilmCard { flex-basis: 380px; }
   .creatorFilmCard--story { flex-basis: 132px; width: 132px; }
   .creatorChannel .flareCard { flex-basis: 200px; }
