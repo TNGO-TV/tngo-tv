@@ -1,9 +1,13 @@
 'use client';
 import type { HomeSection } from '../../lib/domain/homepage';
 import { homeBrand } from '../../lib/domain/home-media';
+import { SHOTBONUS_SPONSOR } from '../../lib/domain/home-news';
 import { PlayIcon, usePrefersReducedMotion } from './card-wheel';
+import { SponsorLockup } from './sponsor-lockup';
 
-/** Features: full-bleed channel intros, in this order. */
+/** Features: full-bleed channel intros, in this order. Events is the Featured Events strip, sponsored by ShotBonus.com. */
+const FEATURE_SPONSORS: Partial<Record<string, typeof SHOTBONUS_SPONSOR>> = { events: SHOTBONUS_SPONSOR };
+
 export const FEATURE_ORDER = ['brands', 'academy', 'creators', 'events'] as const;
 
 function FeatureMedia({ section, reduced }: { section: HomeSection; reduced: boolean }) {
@@ -31,6 +35,7 @@ export function HomeFeatures({ sections }: { sections: HomeSection[] }) {
       <div className="homeFeatureBody">
         <span className="homeAccentRule" aria-hidden="true" />
         <h3 id={`feature-${section.id}-title`}>{section.title.replace(/\s*\n\s*/g, ' ')}</h3>
+        {FEATURE_SPONSORS[section.id] && <div className="homeFeatureSponsor"><SponsorLockup sponsor={FEATURE_SPONSORS[section.id]} layout="stacked" /></div>}
         <FeatureButton section={section} />
         {section.id === 'brands' && section.items.length > 0 && <ul className="homeBrandCards">
           {section.items.map(item => {

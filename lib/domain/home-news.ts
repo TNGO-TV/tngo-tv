@@ -22,11 +22,18 @@ export type HomeNewsCategory = {
   sponsor?: HomeNewsSponsor;
 };
 
+/** ShotBonus.com sponsors TNGO Sport News and the Featured Events strip (LOCKUP-SPEC: real lockup, scale by height only). */
+export const SHOTBONUS_SPONSOR: HomeNewsSponsor = Object.freeze({
+  name: "ShotBonus.com",
+  href: "https://shotbonus.com",
+  logo: Object.freeze({ src: "/sponsors/shotbonus/shotbonus-lockup.png", width: 832, height: 132 }),
+});
+
 /** Owner order (19 Oct 2026): lead story, then these rows and pills top to bottom; matches the News index. */
 export const HOME_NEWS_CATEGORIES: readonly HomeNewsCategory[] = Object.freeze([
   {
     id: "sport", series: "sport", pill: "Sport", title: "TNGO Sport News",
-    sponsor: { name: "ShotBonus.com", href: "https://shotbonus.com", logo: { src: "/sponsors/shotbonus/shotbonus-lockup.png", width: 832, height: 132 } },
+    sponsor: SHOTBONUS_SPONSOR,
   },
   { id: "monday-muse", series: "monday-muse", pill: "Monday MUSE", title: "Monday MUSE" },
   { id: "industry-watch", series: "industry-watch", pill: "Industry Watch", title: "Industry Watch" },

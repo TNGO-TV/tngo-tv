@@ -1,4 +1,6 @@
-import { HOME_NEWS_CATEGORIES, HOME_NEWS_ROW_SIZE, slots, type HomeNewsCategory, type HomeNewsFeed, type HomeNewsStory } from '../../lib/domain/home-news';
+import Link from 'next/link';
+import { SponsorLockup } from './sponsor-lockup';
+import { HOME_NEWS_CATEGORIES, HOME_NEWS_ROW_SIZE, slots, type HomeNewsFeed, type HomeNewsStory } from '../../lib/domain/home-news';
 
 function storyDate(date: string) {
   const parsed = new Date(`${date}T12:00:00Z`);
@@ -19,17 +21,6 @@ function StoryTile({ story, size = 'card' }: { story: HomeNewsStory | null; size
   </article>;
 }
 
-function Sponsor({ category }: { category: HomeNewsCategory }) {
-  const sponsor = category.sponsor;
-  if (!sponsor) return null;
-  return <div className="homeNewsSponsor">
-    <span className="homeNewsSponsorRule" aria-hidden="true" />
-    <span className="homeNewsSponsorLabel">Sponsored by</span>
-    <a href={sponsor.href} rel="sponsored noopener" target="_blank">
-      <img src={sponsor.logo.src} alt={sponsor.name} width={sponsor.logo.width} height={sponsor.logo.height} decoding="async" />
-    </a>
-  </div>;
-}
 
 /** Homepage News (owner order): 16:9 lead, then TNGO Sport News, Monday MUSE, Industry Watch, Brand Spotlight. */
 export function HomeNewsSection({ feed, title = 'News' }: { feed: HomeNewsFeed; title?: string }) {
@@ -44,11 +35,11 @@ export function HomeNewsSection({ feed, title = 'News' }: { feed: HomeNewsFeed; 
       <StoryTile story={feed.lead} size="lead" />
     </div>
     {HOME_NEWS_CATEGORIES.map(category => <div key={category.id} className="homeNewsCategory" id={`news-${category.id}`} data-series={category.series}>
-      <div className={`homeNewsCategoryHead${category.sponsor ? ' isSponsored' : ''}`}><h3>{category.title}</h3><Sponsor category={category} /></div>
+      <div className={`homeNewsCategoryHead${category.sponsor ? ' isSponsored' : ''}`}><h3>{category.title}</h3><SponsorLockup sponsor={category.sponsor} /></div>
       <div className="homeNewsCategoryTiles">
         {slots(feed.categories[category.id], HOME_NEWS_ROW_SIZE).map((story, index) => <StoryTile key={story?.slug ?? `${category.id}-${index}`} story={story} size="row" />)}
       </div>
     </div>)}
-    <div className="homeNewsMoreV3"><a className="homeButton isGhost" href="/news">View all</a></div>
+    <div className="homeNewsMoreV3"><Link className="homeButton isGhost" href="/news">View all</Link></div>
   </section>;
 }

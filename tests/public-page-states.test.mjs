@@ -24,7 +24,17 @@ const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-librar
 const domain=await load('lib/domain/homepage.ts');
 const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,HomePhotoCredit:()=>null});
 const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});
-const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,HomeMediaPlayer,HomeNews,HomeLiveEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}}),HomePhotoCredit:()=>null});
+const homeMedia=await load('lib/domain/home-media.ts');
+const homeNews=await load('lib/domain/home-news.ts');
+const NextLink=({children,...props})=>React.createElement('a',props,children);
+const cardWheel=await load('app/home-sections/card-wheel.tsx',{...hooks,...homeMedia});
+const {MediaRow}=await load('app/home-sections/media-rows.tsx',{...homeMedia});
+const {SponsorLockup}=await load('app/home-sections/sponsor-lockup.tsx');
+const {HomeFeatures}=await load('app/home-sections/home-features.tsx',{...hooks,homeBrand:homeMedia.homeBrand,SHOTBONUS_SPONSOR:homeNews.SHOTBONUS_SPONSOR,PlayIcon:cardWheel.PlayIcon,usePrefersReducedMotion:cardWheel.usePrefersReducedMotion,SponsorLockup});
+const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,Link:NextLink,SponsorLockup});
+const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...hooks,...homeMedia});
+const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,...homeMedia,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
+const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 async function watch(channels,query,failed=false){const {default:Page}=await load('app/watch/page.tsx',{Link:({children,...props})=>React.createElement('a',props,children),SiteHeader:()=>null,AgeGateBoundary:()=>null,HomeMediaPlayer,OfficialMediaLibrary,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated service failure');return channels;}});return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));}
 
@@ -40,15 +50,28 @@ test('Watch unknown channel has recovery but no fabricated library; empty featur
  const outage=await watch([],undefined,true);assert.match(outage,/Channels could not load/);assert.match(outage,/Carbon Hunter/);
 });
 test('Homepage renders the supplied public edition and preserves the explicit outage fallback',async()=>{
- const published=structuredClone(domain.defaultHomepage);published.sections.find(s=>s.id==='hero').title='Isolated published heading';
- for(const failed of [false,true]){const {default:Home}=await load('app/page.tsx',{defaultHomepage:domain.defaultHomepage,publicHomepage:async()=>{if(failed)throw Error('Unavailable');return published;},HomepageView});const html=renderToStaticMarkup(await Home());assert.equal(html.includes('Isolated published heading'),!failed);assert.match(html,/Carbon Hunter/);}
+ const published=structuredClone(domain.defaultHomepage);published.sections.find(s=>s.id==='footer').detail='Isolated published footer';
+ for(const failed of [false,true]){const {default:Home}=await load('app/page.tsx',{...homeServer,defaultHomepage:domain.defaultHomepage,publicHomepage:async()=>{if(failed)throw Error('Unavailable');return published;},HomepageView});const html=renderToStaticMarkup(await Home());assert.equal(html.includes('Isolated published footer'),!failed);assert.match(html,/Carbon Hunter/);}
 });
-test('Homepage hides empty news/events and shows no play cue for unavailable featured media',()=>{
- const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id==='news').items=[];content.sections.find(s=>s.id==='events').items=[];content.sections.find(s=>s.id==='watch').video='';
- const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.ok(!html.includes('id="news"'));assert.ok(!html.includes('id="events"'));assert.doesNotMatch(html,/Stories will appear here|will appear here when announced|coming soon/i);assert.match(html,/data-player-state="pending"/);assert.ok(!html.includes('homePlayerPlayCue'));
+test('Homepage News renders sized empty 16:9 tiles in the owner order without copy or the section explainer',()=>{
+ const content=structuredClone(domain.defaultHomepage);const news=content.sections.find(s=>s.id==='news');news.text='Isolated section explainer';
+ const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));
+ assert.ok(html.includes('id="news"'));assert.ok(!html.includes('Isolated section explainer'));
+ assert.doesNotMatch(html,/Stories will appear here|will appear here when announced|coming soon|in preparation|in development/i);
+ assert.ok((html.match(/homeNewsTile is-lead isEmpty/g)??[]).length===1);assert.ok((html.match(/homeNewsTile is-row isEmpty/g)??[]).length>=4*homeNews.HOME_NEWS_ROW_SIZE);
+ const order=['news-sport','news-monday-muse','news-industry-watch','news-brand-spotlight'].map(id=>html.indexOf(`id="${id}"`));
+ assert.ok(order.every((at,i)=>at>html.indexOf('homeNewsLeadRow')&&(i===0||at>order[i-1])),'lead, then TNGO Sport News, Monday MUSE, Industry Watch, Brand Spotlight');
+ assert.match(html,/TNGO Sport News/);assert.match(html,/href="\/news"/);assert.ok(!html.includes('ISSF'));
 });
-test('Homepage hero omits section links when their target is disabled and preserves enabled destinations',()=>{
- for(const disabled of ['watch','explore']){const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id===disabled).enabled=false;const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.ok(!html.includes(`id="${disabled}"`));assert.ok(!html.includes(`href="#${disabled}"`));assert.ok(html.includes(`href="#${disabled==='watch'?'explore':'watch'}"`));if(disabled==='watch')assert.match(html,/heroActions"><a class="ghost" href="#explore">Explore/);}
+test('Homepage wheel, Features and sponsor lockups follow Home v3.1',()=>{
+ const content=structuredClone(domain.defaultHomepage);
+ const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));
+ assert.match(html,/role="tablist" aria-label="Featured"/);for(const tab of ['Films','Stories','Flares','Brands'])assert.match(html,new RegExp(`role="tab"[^>]*>${tab}<`));
+ const features=['brands','academy','creators','events'].map(id=>html.indexOf(`id="feature-${id}"`));assert.ok(features.every((at,i)=>at>-1&&(i===0||at>features[i-1])));
+ for(const brand of ['POF USA','Hardy Rifles','Archon Firearms','Grayboe'])assert.match(html,new RegExp(brand));
+ const sponsors=html.match(/rel="sponsored noopener"[^>]*><img src="\/sponsors\/shotbonus\/shotbonus-lockup\.png" alt="ShotBonus\.com"/g)??[];assert.equal(sponsors.length,2,'TNGO Sport News row and Featured Events strip');
+ assert.ok(html.indexOf('homeFeatureSponsor')>features[3]);
+ const off=structuredClone(domain.defaultHomepage);off.sections.find(s=>s.id==='hero').enabled=false;assert.doesNotMatch(renderToStaticMarkup(React.createElement(HomepageView,{content:off})),/role="tablist"/);
 });
 
 const Link = ({children,...props}) => React.createElement('a',props,children);

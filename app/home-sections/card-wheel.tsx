@@ -76,6 +76,7 @@ export function CardWheel({ tabs, initialTab, autoplay = true }: { tabs: WheelTa
   const reduced = usePrefersReducedMotion();
   const geometry = useWheelGeometry();
 
+  const [dragStep, setDragStep] = useState(240);
   const active = ((Math.round(position) % size) + size) % size;
   const centre = slots[active]?.item ?? null;
   const running = autoplay && !stopped && !hovered && !focused && dragX === null;
@@ -98,7 +99,9 @@ export function CardWheel({ tabs, initialTab, autoplay = true }: { tabs: WheelTa
   }
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
-    drag.current = { x: event.clientX, id: event.pointerId, step: cardStep(), moved: false };
+    const step = cardStep();
+    drag.current = { x: event.clientX, id: event.pointerId, step, moved: false };
+    setDragStep(step);
   }
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const current = drag.current;
@@ -134,7 +137,7 @@ export function CardWheel({ tabs, initialTab, autoplay = true }: { tabs: WheelTa
     document.getElementById(`home-wheel-tab-${next.id}`)?.focus();
   }
 
-  const dragSteps = dragX === null ? 0 : dragX / (drag.current?.step ?? 240);
+  const dragSteps = dragX === null ? 0 : dragX / dragStep;
   const shown = position - dragSteps;
   const transition = dragX !== null ? 'none'
     : reduced ? `opacity ${WHEEL_FADE_MS}ms linear`

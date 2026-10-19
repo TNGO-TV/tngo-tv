@@ -380,5 +380,6 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);
   assert.doesNotMatch(stream, /allowedOrigins:\s*\["\*"\]/);
-  assert.match(homepage, /fetch\(["']\/api\/v1\/tngo-socials["']/);
+  // Home v3.1 has no socials strip; the homepage reads only public, published endpoints.
+  assert.doesNotMatch(homepage, /\/api\/studio\//);
 });

@@ -149,6 +149,8 @@
 .homeNewsSponsorLabel { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .18em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
 .homeNewsSponsor a { display: inline-flex; align-items: center; margin-left: -6px; }
 .homeNewsSponsor img { display: block; width: auto; height: 24px; }
+.homeNewsSponsor.isStacked .homeNewsSponsorRule { display: none; }
+.homeFeatureSponsor { margin: calc(clamp(16px, 1.67vw, 32px) * -.5) 0 clamp(16px, 1.67vw, 32px); }
 @media (min-width: 1600px) {
   .homeNewsCategoryHead.isSponsored { gap: 24px; }
   .homeNewsCategoryHead.isSponsored h3 { font-size: 40px; }
