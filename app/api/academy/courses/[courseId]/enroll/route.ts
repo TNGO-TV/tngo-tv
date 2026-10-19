@@ -7,6 +7,12 @@ import {
   requireAcademyLearner,
 } from "../../../../../../lib/server/academy-learner";
 import { requestId } from "../../../../../../lib/server/request";
+import {
+  enrolPartnerInChannel,
+  findOrCreatePartner,
+  odooTestCopyConfigured,
+  parseOdooCourseId,
+} from "../../../../../../lib/server/academy-odoo";
 
 type RouteContext = { params: Promise<{ courseId: string }> };
 
@@ -33,6 +39,36 @@ export async function POST(request: Request, context: RouteContext) {
   const { courseId: rawCourseId } = await context.params;
   const courseId = academyLearnerId(rawCourseId);
   if (!courseId) return academyLearnerCourseNotFound();
+
+  const odooChannelId = parseOdooCourseId(courseId);
+  if (odooChannelId != null && odooTestCopyConfigured()) {
+    try {
+      const email = auth.principal.actor;
+      const partnerId = await findOrCreatePartner({
+        email,
+        name: email,
+        clerkUserId: auth.principal.accountUserId,
+      });
+      const enrollmentOdooId = await enrolPartnerInChannel(partnerId, odooChannelId);
+      return Response.json(
+        {
+          enrollmentId: `odoo_enroll_${enrollmentOdooId}`,
+          courseId,
+          status: "active",
+          odooChannelPartnerId: enrollmentOdooId,
+        },
+        { status: 201, headers: { "cache-control": "no-store", "x-request-id": requestId(request) } },
+      );
+    } catch {
+      return academyLearnerError(
+        new AcademyLearnerInputError(
+          "ACADEMY_ENROLL_UNAVAILABLE",
+          "The course could not be joined.",
+          503,
+        ),
+      );
+    }
+  }
 
   try {
     const db = getD1();

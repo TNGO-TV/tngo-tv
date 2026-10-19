@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
-import AcademyPage from "../page";
-export const metadata: Metadata = {title:"Firearms 101 | TNGO Academy",description:"Safe Storage, Responsible Ownership and Critical Gun Care."};
-export default function Firearms101Page(){return <AcademyPage searchParams={Promise.resolve({subject:"firearms-101"})}/>;}
+import { AcademyChannelPage, academyChannelMetadata } from "../_ui/channel-page";
+
+export const metadata = academyChannelMetadata("firearms-101");
+export default function Page() { return <AcademyChannelPage slug="firearms-101" />; }

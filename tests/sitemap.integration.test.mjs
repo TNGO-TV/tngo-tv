@@ -6,6 +6,7 @@ import ts from 'typescript';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {seedPublishedPaidCourseWithCommerce} from './support/academy-commerce-fixture.mjs';
+import { odooD1Stubs } from "./helpers/odoo-d1-stubs.mjs";
 
 async function load(file,deps={}) {
   const source=await readFile(new URL(`../${file}`,import.meta.url),'utf8');
@@ -21,7 +22,7 @@ async function fixture(){
   for(const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(n=>/^\d.*\.sql$/.test(n)).sort())raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
   seedPublishedPaidCourseWithCommerce(raw);
   const db={prepare:sql=>({all:async()=>({results:raw.prepare(sql).all().map(row=>({...row}))})})};
-  const service=await load('lib/server/academy-public.ts',{getD1:()=>db,academyEnrollmentAccessPredicate:'1=1'});
+  const service=await load('lib/server/academy-public.ts',{getD1:()=>db,academyEnrollmentAccessPredicate:'1=1',...odooD1Stubs});
   return {raw,service};
 }
 

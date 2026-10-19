@@ -4,7 +4,7 @@ import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public
 import { getAcademyCourseAccess } from "../../../../lib/server/academy-course-access";
 import { AcademyCoursePaywall } from "../../course-paywall";
 import { requireCustomerUser } from "../../../customer-auth";
-import { AcademyFooter } from "../../academy-components";
+import { Media } from "../../_ui/media";
 import { LearnerCourseExperience } from "./learner-course-experience";
 
 type LearnerCoursePageProps = {
@@ -14,10 +14,7 @@ type LearnerCoursePageProps = {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Course learning | TNGO Academy",
-  description: "Your protected TNGO Academy course lessons and progress.",
-};
+export const metadata: Metadata = { title: "Course | TNGO Academy" };
 
 export default async function LearnerCoursePage({
   params,
@@ -32,11 +29,14 @@ export default async function LearnerCoursePage({
   if (!access) {
     const course = await getPublishedAcademyCourse(courseId, "id");
     if (!course) notFound();
-    return <main className="academyPage academyLearnPage">
-      <div className="academyLockedClass"><p className="eyebrow red">TNGO ACADEMY</p><h1>{course.title}</h1>
-        <AcademyCoursePaywall course={course} signedIn />
-      </div><AcademyFooter />
-    </main>;
+    return (
+      <main className="taPage" data-academy="locked">
+        <section className="taCourseHero">
+          <Media src={course.coverUrl} />
+          <div className="taCourseSide"><h1>{course.title}</h1><AcademyCoursePaywall course={course} signedIn /></div>
+        </section>
+      </main>
+    );
   }
 
   return (
@@ -47,7 +47,6 @@ export default async function LearnerCoursePage({
         initialLessonId={lesson}
         learnerName={user.displayName}
       />
-      <AcademyFooter />
     </main>
   );
 }

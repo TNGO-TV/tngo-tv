@@ -247,7 +247,8 @@ test("checkout price, currency, product and redirects are server authoritative",
   );
   assert.equal(requests.length, 1, "invalid caller terms must never reach Stripe");
 
-  assert.match(checkoutRouteSource, /if \(request\.body\)/);
+  assert.match(checkoutRouteSource, /contentLength > 0/);
+  assert.match(checkoutRouteSource, /content-length/);
   assert.match(checkoutRouteSource, /ACADEMY_CHECKOUT_BODY_NOT_ALLOWED/);
   assert.match(checkoutRouteSource, /course\.price_minor AS priceMinor/);
   assert.match(checkoutRouteSource, /course\.currency !== "USD"/);
@@ -265,8 +266,7 @@ test("the Stripe return page polls account-scoped state and never grants access"
 
   assert.match(checkoutPageSource, /requireCustomerUser\(returnTo\)/);
   assert.match(checkoutStatusSource, /fetch\(`\/api\/academy\/checkout\/\$\{encodeURIComponent\(orderId\)\}`/);
-  assert.match(checkoutStatusSource, /Reaching this page never grants access/);
-  assert.match(checkoutStatusSource, /verified Stripe test webhook/);
+  assert.doesNotMatch(checkoutStatusSource, /Reaching this page never grants access|NO REAL CHARGE|STRIPE TEST MODE/);
   assert.match(checkoutStatusRouteSource, /export async function GET/);
   assert.match(checkoutStatusRouteSource, /orders\.account_user_id = \?/);
   assert.match(checkoutStatusRouteSource, /orders\.user_email = \?/);

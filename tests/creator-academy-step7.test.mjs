@@ -75,18 +75,18 @@ test("academy course page matches the published-course design and leaves Odoo re
     readFile("app/academy/course-paywall.tsx", "utf8"),
     readFile("app/academy/enrollment-action.tsx", "utf8"),
   ]);
-  assert.match(page, /academyCoursePage/);
+  assert.match(page, /data-academy="course"/);
   assert.match(page, /getPublishedAcademyCourse\(slug\)/);
   assert.match(page, /if \(!course\) notFound\(\)/);
-  assert.match(page, /Open lesson →/);
-  assert.match(page, /Unlock class/);
-  assert.match(page, /The lesson outline is not published yet\./);
+  assert.match(page, /"Open"/);
+  assert.match(page, /"Unlock"/);
+  assert.doesNotMatch(page, /The lesson outline is not published yet\./);
   assert.match(page, /<AcademyCoursePaywall/);
   assert.doesNotMatch(page, /<video|<audio|youtube|vimeo|academy\.tngo\.tv|rating/i);
   assert.match(paywall, /id="course-access"/);
-  assert.match(enrollment, /Open test checkout/);
-  assert.match(enrollment, /TEST MODE/);
-  assert.match(enrollment, /no real charge/i);
+  assert.match(enrollment, /"Checkout"/);
+  assert.doesNotMatch(enrollment, /TEST MODE/);
+  assert.doesNotMatch(enrollment, /no real charge/i);
 
   const fields = new Map(academyOdooElearningCheck.map((row) => [row.field, row.decision]));
   assert.equal(fields.get("title"), "match");

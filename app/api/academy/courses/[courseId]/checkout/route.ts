@@ -14,6 +14,12 @@ import {
   createStripeTestCheckoutSession,
   stripeTestConfigurationStatus,
 } from "../../../../../../lib/server/stripe-academy";
+import {
+  odooTestCopyConfigured,
+  parseOdooCourseId,
+  startOdooPaidCheckout,
+} from "../../../../../../lib/server/academy-odoo";
+import { requestId } from "../../../../../../lib/server/request";
 
 type RouteContext = { params: Promise<{ courseId: string }> };
 
@@ -60,7 +66,8 @@ export async function POST(request: Request, context: RouteContext) {
       "A valid checkout retry key is required.",
     );
   }
-  if (request.body) {
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > 0) {
     return apiError(
       "ACADEMY_CHECKOUT_BODY_NOT_ALLOWED",
       "Checkout details are selected from the published course.",
@@ -70,6 +77,42 @@ export async function POST(request: Request, context: RouteContext) {
   const { courseId: rawCourseId } = await context.params;
   const courseId = academyLearnerId(rawCourseId);
   if (!courseId) return academyLearnerCourseNotFound();
+
+  const odooChannelId = parseOdooCourseId(courseId);
+  if (odooChannelId != null && odooTestCopyConfigured()) {
+    try {
+      const configuration = stripeTestConfigurationStatus();
+      if (!configuration.checkoutConfigured) return checkoutUnavailable();
+      const origin = new URL(request.url).origin;
+      const started = await startOdooPaidCheckout({
+        courseId,
+        email: auth.principal.actor,
+        accountUserId: auth.principal.accountUserId,
+        origin,
+      });
+      return Response.json(
+        {
+          redirectUrl: started.redirectUrl,
+          statusUrl: `/academy/checkout/${encodeURIComponent(started.orderId)}`,
+          saleOrderId: started.saleOrderId,
+        },
+        { status: 201, headers: { "cache-control": "no-store", "x-request-id": requestId(request) } },
+      );
+    } catch (error) {
+      if (error instanceof StripeAcademyError) {
+        return academyLearnerError(
+          new AcademyLearnerInputError(error.code, error.message, error.status),
+        );
+      }
+      return academyLearnerError(
+        new AcademyLearnerInputError(
+          "ACADEMY_CHECKOUT_UNAVAILABLE",
+          "Checkout is temporarily unavailable.",
+          503,
+        ),
+      );
+    }
+  }
 
   try {
     const configuration = stripeTestConfigurationStatus();

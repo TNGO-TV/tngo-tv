@@ -327,11 +327,11 @@ test('Creators home renders published rows and falls back to placeholder tiles p
   assert.doesNotMatch(empty,/16:9|9:16|4:5|Drafts stay private|Live payments|enquire/);
  }
 });
-test('Shooting Sports keeps valid local destinations and accurately labels planned programming',async()=>{
+test('Shooting Sports keeps valid local destinations and no planned-programming or disclaimer copy',async()=>{
  const {default:Page}=await load('app/shooting-sports/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null});
  const html=renderToStaticMarkup(Page());await checkLocalDestinations(html);
- assert.match(html,/CHANNEL IN DEVELOPMENT/);assert.match(html,/no broadcasts or event dates announced yet/);
- assert.match(html,/Channel trailer coming soon/);assert.match(html,/Historical image; no TNGO coverage or affiliation implied/);
+ assert.doesNotMatch(html,/IN DEVELOPMENT|coming soon|announced yet|Planned|Proposed|affiliation implied|does not buy/i);
+ assert.match(html,/CC BY 4\.0/);
  assert.doesNotMatch(html,/<video|<iframe/);
 });
 

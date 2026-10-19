@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Capture TNGO's read-only backup API; verify SQLite and every R2 byte offline."""
-import argparse,collections,datetime,hashlib,importlib.util,json,os,re,sqlite3,subprocess,time,urllib.request,urllib.error
+import argparse,collections,datetime,hashlib,importlib.util,json,os,re,sqlite3,subprocess,tempfile,time,urllib.request,urllib.error
 from pathlib import Path
 
 def digest(path):
@@ -283,19 +283,33 @@ def verify_original_custody(snapshot,manifest,source):
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):raise RuntimeError('Redirect not permitted')
 def seal(source,archive,key):
- gh=archive.parent/'gpg';gh.mkdir(mode=0o700,exist_ok=True)
- hashes={str(f.relative_to(source)):digest(f) for f in source.rglob('*') if f.is_file()}
- (source/'FILE-HASHES.json').write_text(json.dumps(hashes,indent=2))
- tar=subprocess.Popen(['tar','-cf','-','-C',str(source),'.'],stdout=subprocess.PIPE)
- encrypted=subprocess.run(['gpg','--homedir',str(gh),'--batch','--no-symkey-cache','--pinentry-mode','loopback','--passphrase-file',str(key),'--symmetric','--cipher-algo','AES256','--output',str(archive)],stdin=tar.stdout,stderr=subprocess.PIPE);tar.stdout.close()
- if tar.wait()!=0 or encrypted.returncode:raise RuntimeError('Encryption failed')
- extraction=archive.parent/(archive.stem+'-verified');extraction.mkdir(mode=0o700)
- decrypt=subprocess.Popen(['gpg','--homedir',str(gh),'--batch','--no-symkey-cache','--pinentry-mode','loopback','--passphrase-file',str(key),'--decrypt',str(archive)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
- unpack=subprocess.run(['tar','-xf','-','-C',str(extraction)],stdin=decrypt.stdout,stderr=subprocess.PIPE);decrypt.stdout.close()
- if unpack.returncode or decrypt.wait()!=0:raise RuntimeError('Archive restore failed')
- if any(digest(extraction/f)!=h for f,h in hashes.items()):raise RuntimeError('Decrypted hash mismatch')
- custody=verify_original_custody(json.loads((extraction/'database.json').read_text()),json.loads((extraction/'objects.json').read_text()),extraction)
- return {'archive':archive.name,'bytes':archive.stat().st_size,'sha256':digest(archive),'decrypted_files_match':True,'files':len(hashes),'restored_original_receipts_verified':custody['verified_originals'],'restored_original_bytes_verified':custody['verified_bytes'],'restored_legacy_originals_verified':custody['legacy_verified_originals'],'restored_legacy_original_bytes_verified':custody['legacy_verified_bytes']}
+ # Keep gpg homedir under /tmp so the agent socket path stays short (AF_UNIX ~108).
+ # cloud-verify sets TMPDIR to a deep .sites-runtime path that breaks gpg-agent.
+ gh=Path(tempfile.mkdtemp(prefix='tngo-gpg-', dir='/tmp'));os.chmod(gh,0o700)
+ try:
+  hashes={str(f.relative_to(source)):digest(f) for f in source.rglob('*') if f.is_file()}
+  (source/'FILE-HASHES.json').write_text(json.dumps(hashes,indent=2))
+  tar=subprocess.Popen(['tar','-cf','-','-C',str(source),'.'],stdout=subprocess.PIPE)
+  gpg_env={**os.environ,'GPG_AGENT_INFO':'','GNUPGHOME':str(gh)}
+  encrypted=subprocess.run(['gpg','--homedir',str(gh),'--batch','--no-tty','--no-symkey-cache','--pinentry-mode','loopback','--passphrase-file',str(key),'--symmetric','--cipher-algo','AES256','--output',str(archive)],stdin=tar.stdout,stderr=subprocess.PIPE,env=gpg_env);tar.stdout.close()
+  tar_rc=tar.wait()
+  # tar may exit 141 (SIGPIPE) once gpg closes stdin after a successful seal — that is fine.
+  if encrypted.returncode or not archive.is_file() or archive.stat().st_size<=0:
+   detail=(encrypted.stderr or b'').decode('utf-8','replace')[:600]
+   raise RuntimeError(f'Encryption failed (gpg={encrypted.returncode} tar={tar_rc}): {detail}')
+  if tar_rc not in (0,141):
+   raise RuntimeError(f'Archive packing failed (tar={tar_rc})')
+  extraction=archive.parent/(archive.stem+'-verified');extraction.mkdir(mode=0o700)
+  decrypt=subprocess.Popen(['gpg','--homedir',str(gh),'--batch','--no-tty','--no-symkey-cache','--pinentry-mode','loopback','--passphrase-file',str(key),'--decrypt',str(archive)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=gpg_env)
+  unpack=subprocess.run(['tar','-xf','-','-C',str(extraction)],stdin=decrypt.stdout,stderr=subprocess.PIPE);decrypt.stdout.close()
+  if unpack.returncode or decrypt.wait()!=0:raise RuntimeError('Archive restore failed')
+  if any(digest(extraction/f)!=h for f,h in hashes.items()):raise RuntimeError('Decrypted hash mismatch')
+  custody=verify_original_custody(json.loads((extraction/'database.json').read_text()),json.loads((extraction/'objects.json').read_text()),extraction)
+  return {'archive':archive.name,'bytes':archive.stat().st_size,'sha256':digest(archive),'decrypted_files_match':True,'files':len(hashes),'restored_original_receipts_verified':custody['verified_originals'],'restored_original_bytes_verified':custody['verified_bytes'],'restored_legacy_originals_verified':custody['legacy_verified_originals'],'restored_legacy_original_bytes_verified':custody['legacy_verified_bytes']}
+ finally:
+  subprocess.run(['rm','-rf',str(gh)],check=False)
+
+
 def capture(args):
  os.umask(0o077);args.output.mkdir(mode=0o700);source=args.output/'isolated-restore';source.mkdir(mode=0o700)
  control=json.loads(args.control.read_text());opener=urllib.request.build_opener(NoRedirect())

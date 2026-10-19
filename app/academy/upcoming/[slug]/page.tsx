@@ -1,32 +1,36 @@
-import { CoursePlanPreview } from "../../course-plan-preview";
-import Link from "next/link";
-import AcademyCoursePage, { generateMetadata as publishedMetadata } from "../../courses/[slug]/page";
 import { notFound } from "next/navigation";
+import AcademyCoursePage, { generateMetadata as publishedMetadata } from "../../courses/[slug]/page";
 import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
 import { plannedAcademyCourses } from "../../../../lib/domain/academy-planned";
-import { AcademyFooter } from "../../academy-components";
+import { Media, TeachBand } from "../../_ui/media";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const course = plannedAcademyCourses.find(item => item.slug === slug);
-  try { if(await getPublishedAcademyCourse(slug))return publishedMetadata({params}); } catch { /* Keep the announced plan metadata available. */ }
-  return { title: `${course?.title ?? "Course unavailable"} | TNGO Academy` };
+  const course = plannedAcademyCourses.find((item) => item.slug === slug);
+  try { if (await getPublishedAcademyCourse(slug)) return publishedMetadata({ params }); } catch { /* fall back to the planned title */ }
+  return { title: `${course?.title ?? "Academy"} | TNGO Academy` };
 }
 
 export default async function UpcomingCoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const course = plannedAcademyCourses.find(item => item.slug === slug);
+  const course = plannedAcademyCourses.find((item) => item.slug === slug);
   if (!course) notFound();
-  let published=false;
-  try { published=Boolean(await getPublishedAcademyCourse(slug)); } catch { /* Keep the announced plan available if catalogue access fails. */ }
-  if(published)return <AcademyCoursePage params={params} />;
-  return <main className="academyPage academyPlanPage">
-    <section className="academySection">
-      <div className="academyBreadcrumbs"><Link href="/academy">Academy</Link><span>→</span><b>{course.title}</b></div>
-      <p className="eyebrow red">COURSE IN PREPARATION</p><h1>{course.title}</h1>
-      <p>The course is being prepared. The trailer and lessons are not available to watch yet.</p>
-    </section>
-    <CoursePlanPreview title={course.title} topics={course.topics} />
-    <AcademyFooter />
-  </main>;
+  let published = false;
+  try { published = Boolean(await getPublishedAcademyCourse(slug)); } catch { /* show the planned outline */ }
+  if (published) return <AcademyCoursePage params={params} />;
+  return (
+    <main className="taPage" data-academy="planned">
+      <section className="taCourseHero">
+        <Media />
+        <div className="taCourseSide"><h1>{course.title}</h1></div>
+      </section>
+      {course.topics.length > 0 && (
+        <section className="taSection" aria-labelledby="course-outline">
+          <header className="taHead"><h2 id="course-outline">Course outline</h2></header>
+          <ol className="taOutline"><li><ol>{course.topics.map((topic) => <li key={topic}><span className="taTitle">{topic}</span></li>)}</ol></li></ol>
+        </section>
+      )}
+      <TeachBand />
+    </main>
+  );
 }

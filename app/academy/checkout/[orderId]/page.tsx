@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { requireCustomerUser } from "../../../customer-auth";
-import { AcademyFooter } from "../../academy-components";
 import { AcademyCheckoutStatus } from "./status";
 
 type CheckoutReturnPageProps = { params: Promise<{ orderId: string }> };
@@ -8,8 +7,7 @@ type CheckoutReturnPageProps = { params: Promise<{ orderId: string }> };
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Test checkout status | TNGO Academy",
-  description: "Verify a Stripe test checkout and Academy course access.",
+  title: "Checkout | TNGO Academy",
 };
 
 export default async function AcademyCheckoutReturnPage({ params }: CheckoutReturnPageProps) {
@@ -18,9 +16,8 @@ export default async function AcademyCheckoutReturnPage({ params }: CheckoutRetu
   const user = await requireCustomerUser(returnTo);
 
   return (
-    <main className="academyPage academyCheckoutPage">
+    <main className="taPage academyCheckoutPage" data-academy="checkout">
       <AcademyCheckoutStatus orderId={orderId} learnerName={user.displayName} />
-      <AcademyFooter />
     </main>
   );
 }

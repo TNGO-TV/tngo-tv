@@ -18,8 +18,8 @@ test("published course detail offers free enrollment and explicit Stripe test ch
   assert.match(paywall, /courseId=\{course\.id\}/);
   assert.match(paywall, /testCheckoutAvailable=\{course\.testCheckoutAvailable\}/);
   assert.match(enrollment, /accessModel !== "free"/);
-  assert.match(enrollment, /Sign in to join free/);
-  assert.match(enrollment, /Join free course/);
+  assert.match(enrollment, />Sign in</);
+  assert.match(enrollment, /Join free/);
   assert.match(
     enrollment,
     /\/api\/academy\/courses\/\$\{encodeURIComponent\(courseId\)\}\/enroll/,
@@ -29,11 +29,11 @@ test("published course detail offers free enrollment and explicit Stripe test ch
     /router\.push\(\`\/academy\/learn\/\$\{encodeURIComponent\(courseId\)\}\`\)/,
   );
   assert.match(enrollment, /<button type="button" disabled>/);
-  assert.match(enrollment, /Open test checkout/);
-  assert.match(enrollment, /TEST MODE/);
-  assert.match(enrollment, /no real charge/i);
-  assert.match(enrollment, /Invitation access unavailable/);
-  assert.match(enrollment, /Test checkout not activated/);
+  assert.match(enrollment, /"Checkout"/);
+  assert.doesNotMatch(enrollment, /test checkout/i);
+  assert.doesNotMatch(enrollment, /TEST MODE/);
+  assert.doesNotMatch(enrollment, /no real charge/i);
+  assert.match(enrollment, /Unavailable/);
   assert.doesNotMatch(enrollment, /paymentIntent|simulate|mock checkout/i);
 });
 
@@ -80,7 +80,7 @@ test("article lessons render as text and progress writes carry retry and optimis
   assert.match(experience, /version: progress\.version/);
   assert.match(experience, /Math\.max\(current, Math\.min\(100, requestedPercent\)\)/);
   assert.match(experience, /Mark lesson complete/);
-  assert.match(experience, /Each update checks the latest lesson version\./);
+  assert.doesNotMatch(experience, /Each update checks the latest lesson version\./);
 });
 
 test("video lessons request gated playback without embedding media credentials", async () => {
@@ -100,12 +100,11 @@ test("video lessons request gated playback without embedding media credentials",
 
 test("library cards continue into the protected learner route and responsive styles are present", async () => {
   const [components, css] = await Promise.all([
-    read("../app/academy/academy-components.tsx"),
+    read("../app/academy/library/page.tsx"),
     read("../app/academy/academy.css"),
   ]);
 
-  assert.match(components, /learnerCoursePath\(course\.id\)/);
-  assert.match(components, /"\/academy\/learn\/" \+ encodeURIComponent\(courseId\)/);
+  assert.match(components, /href=\{`\/academy\/learn\/\$\{encodeURIComponent\(course\.id\)\}`\}/);
   assert.doesNotMatch(components, /Paid or invitation access is unavailable/);
   for (const className of [
     "academyEnrollment",

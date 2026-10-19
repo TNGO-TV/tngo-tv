@@ -977,8 +977,9 @@ test("the age gate remains usable on short screens and TNGO icon assets are wire
 
   assert.match(ageGate, /<dialog\b/);
   assert.match(ageGate, /aria-modal="true"/);
-  assert.match(ageGate, /Are you 18 or older\?/);
-  assert.doesNotMatch(ageGate, /facilitate firearm/);
+  assert.match(ageGate, /Built for Freedom\./);
+  assert.match(ageGate, /I am 18 or older/);
+  assert.match(ageGate, /does not facilitate firearm/);
   assert.match(globalCss, /\.age\{[^}]*overflow-y:auto/);
   assert.match(globalCss, /@media\(max-height:640px\)/);
   assert.match(globalCss, /@media\(max-height:640px\)\{\.age\{place-items:start center\}/);
