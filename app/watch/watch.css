@@ -1,0 +1,142 @@
+/* Watch and film player. Phone, laptop and television (10-foot) layouts. */
+.watchShell { --watch-gutter: clamp(20px, 3.75vw, 72px); font-family: var(--body); }
+.watchMain { display: flex; flex-direction: column; gap: 40px; padding: 0 0 64px; }
+.watchHeading { font-size: clamp(36px, 5vw, 72px); font-weight: 700; line-height: 1.05; margin: 40px var(--watch-gutter) 0; }
+.watchKicker { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .04em; line-height: 1.2; margin: 0; text-decoration: none; text-transform: uppercase; }
+.watchRetry { margin: 0 var(--watch-gutter); }
+.watchRetry a { background: var(--raised); border-radius: 8px; color: var(--text); display: inline-block; font-weight: 600; padding: 10px 16px; text-decoration: none; }
+
+/* Focus ring: visible on every focusable Watch element, larger on TV. */
+.watchShell :is(a, button, input, [tabindex]):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.watchShell .watchTile:focus-visible { outline: none; }
+.watchShell .watchTile:focus-visible .watchMedia { box-shadow: 0 0 0 3px var(--accent); }
+
+/* Film player: always 16:9, video and poster fill the frame (cover), never letterboxed. */
+.filmPlayer { aspect-ratio: 16 / 9; background: var(--deep); border-radius: 8px; color: var(--text); isolation: isolate; overflow: hidden; position: relative; width: 100%; }
+.filmPlayer:focus { outline: none; }
+.filmPlayer:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
+.filmPlayerVideo { background: var(--deep); display: block; height: 100%; inset: 0; object-fit: cover; object-position: center; position: absolute; width: 100%; }
+.filmPlayer:fullscreen, .filmPlayer[data-fullscreen="true"] { aspect-ratio: auto; border-radius: 0; height: 100vh; height: 100dvh; width: 100vw; }
+.filmPlayer:-webkit-full-screen { aspect-ratio: auto; border-radius: 0; height: 100vh; width: 100vw; }
+.filmPlayer::backdrop { background: var(--deep); }
+.filmPlayerIdle { align-items: center; display: flex; inset: 0; justify-content: center; position: absolute; z-index: 2; }
+.filmPlayerStart, .watchTilePlay { align-items: center; background: rgba(5, 6, 5, .82); border: 0; border-radius: 999px; color: var(--text); display: inline-flex; font-size: 18px; font-weight: 600; gap: 12px; padding: 10px 22px 10px 12px; }
+.filmPlayerStart i, .watchTilePlay i { background: var(--accent); border-radius: 50%; display: block; height: 28px; width: 28px; }
+.filmPlayerRetry { background: var(--accent); border: 0; border-radius: 6px; color: var(--deep); font-size: 15px; font-weight: 700; left: 50%; padding: 10px 18px; position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 3; }
+.filmPlayer[data-phase="error"]::after { background: rgba(5, 6, 5, .45); content: ""; inset: 0; position: absolute; z-index: 1; }
+.filmPlayerSpinner { animation: filmSpin .9s linear infinite; border: 4px solid rgba(244, 245, 239, .2); border-radius: 50%; border-top-color: var(--accent); height: 56px; left: calc(50% - 28px); position: absolute; top: calc(50% - 28px); width: 56px; z-index: 3; }
+@keyframes filmSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .filmPlayerSpinner { animation-duration: 2.4s; } }
+.filmPlayerBack { background: rgba(5, 6, 5, .5); border: 0; border-radius: 50%; color: var(--text); display: grid; height: 48px; left: 24px; place-items: center; position: absolute; top: 24px; width: 48px; z-index: 4; }
+.filmPlayerControls { background: linear-gradient(transparent, rgba(5, 6, 5, .85)); bottom: 0; display: flex; flex-direction: column; gap: 8px; left: 0; opacity: 1; padding: 32px 20px 14px; position: absolute; right: 0; transition: opacity .25s; z-index: 3; }
+.filmPlayer[data-playing="true"]:not(:hover):not(:focus-within) .filmPlayerControls { opacity: 0; }
+.filmPlayerBar { align-items: center; display: flex; gap: 8px; }
+.filmPlayerBar button { background: none; border: 0; border-radius: 6px; color: var(--text); display: grid; height: 44px; place-items: center; width: 44px; }
+.filmPlayerBar button[aria-pressed="true"] { color: var(--accent); }
+.filmPlayerSpacer { flex: 1; }
+.filmPlayerScrubber { -webkit-appearance: none; appearance: none; background: linear-gradient(to right, var(--accent) var(--progress, 0%), rgba(244, 245, 239, .25) var(--progress, 0%)); border-radius: 3px; cursor: pointer; height: 5px; margin: 0; width: 100%; }
+.filmPlayerScrubber::-webkit-slider-thumb { -webkit-appearance: none; background: var(--accent); border-radius: 50%; height: 14px; width: 14px; }
+.filmPlayerScrubber::-moz-range-thumb { background: var(--accent); border: 0; border-radius: 50%; height: 14px; width: 14px; }
+.filmPlayer video::cue { background: rgba(5, 6, 5, .75); font-family: var(--body); }
+
+/* Watch featured film: full-bleed 16:9, title block bottom left. */
+.watchFeature { position: relative; }
+.filmPlayerHero { border-radius: 0; max-height: calc(100vh - var(--site-header-height)); }
+.filmPlayerHero .filmPlayerIdle { align-items: flex-start; background: linear-gradient(90deg, rgba(5, 6, 5, .7), transparent 60%), linear-gradient(transparent 45%, rgba(11, 13, 12, .95)); flex-direction: column; justify-content: flex-end; padding: 0 var(--watch-gutter) clamp(24px, 5vw, 72px); }
+.filmPlayerHero .filmPlayerStart { background: var(--accent); border-radius: 6px; color: var(--deep); font-size: 15px; font-weight: 700; padding: 10px 20px; }
+.filmPlayerHero .filmPlayerStart i { display: none; }
+.watchFeatureCopy { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.watchFeatureCopy h1 { font-size: clamp(40px, 5vw, 72px); font-weight: 700; letter-spacing: -.01em; line-height: 1.04; margin: 0; overflow-wrap: anywhere; }
+
+/* Brand chips. */
+.watchChips { display: flex; gap: 10px; margin: 0; overflow-x: auto; padding: 4px var(--watch-gutter); scrollbar-width: none; }
+.watchChips::-webkit-scrollbar { display: none; }
+.watchChips a { background: var(--raised); border-radius: 6px; color: var(--text); flex: none; font-size: 14px; font-weight: 600; padding: 10px 16px; text-decoration: none; white-space: nowrap; }
+.watchChips a[aria-current="page"] { background: var(--accent); color: var(--deep); }
+
+/* Rows: Films (16:9) and Stories (9:16). Media fill tiles; titles wrap, never truncated. */
+.watchRow { display: flex; flex-direction: column; gap: 16px; }
+.watchRowHead { align-items: baseline; display: flex; justify-content: space-between; padding: 0 var(--watch-gutter); }
+.watchRowHead h2 { font-size: clamp(24px, 2.2vw, 32px); font-weight: 700; line-height: 1.15; margin: 0; }
+.watchRowMore { color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none; }
+.watchRail { display: grid; gap: 16px; grid-auto-columns: var(--tile); grid-auto-flow: column; list-style: none; margin: 0; overflow-x: auto; padding: 4px var(--watch-gutter) 8px; scroll-padding-inline: var(--watch-gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.watchRail::-webkit-scrollbar { display: none; }
+.watchRail > li { scroll-snap-align: start; }
+.watchRailFilms { --tile: calc((100% - 2 * var(--watch-gutter) - 32px) / 3.15); }
+.watchRailStories { --tile: clamp(150px, 15vw, 240px); }
+.watchTile { color: var(--text); display: flex; flex-direction: column; gap: 6px; text-decoration: none; }
+.watchMedia { background: var(--raised); border-radius: 8px; display: block; overflow: hidden; position: relative; width: 100%; }
+.watchMediaFilm { aspect-ratio: 16 / 9; }
+.watchMediaStory { aspect-ratio: 9 / 16; }
+.watchMedia img { display: block; height: 100%; inset: 0; object-fit: cover; position: absolute; width: 100%; }
+.watchTilePlay { bottom: 12px; font-size: 13px; gap: 8px; left: 12px; padding: 5px 12px 5px 6px; position: absolute; }
+.watchTilePlay i { height: 18px; width: 18px; }
+.watchTileTitle { font-size: 16px; font-weight: 600; line-height: 1.3; margin-top: 6px; overflow-wrap: anywhere; white-space: normal; }
+.watchTileChannel { color: var(--muted); font-size: 13px; }
+
+/* Film page. */
+.watchFilm { padding: 32px var(--watch-gutter) 64px; }
+.watchFilm .watchRowHead, .watchFilm .watchRail { padding-inline: 0; }
+.watchFilm .watchRailFilms { --tile: calc((100% - 32px) / 3); }
+.watchFilmHead { align-items: center; display: flex; flex-wrap: wrap; gap: 20px; }
+.watchFilmName { display: flex; flex: 1 1 320px; flex-direction: column; gap: 8px; min-width: 0; }
+.watchFilmTitle { font-size: clamp(36px, 4.4vw, 64px); font-weight: 700; letter-spacing: -.01em; line-height: 1.05; margin: 0; overflow-wrap: anywhere; }
+.filmActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.filmActions button { background: var(--raised); border: 0; border-radius: 6px; color: var(--text); font-size: 14px; font-weight: 600; min-height: 40px; padding: 8px 18px; }
+.filmActions button:disabled { cursor: default; opacity: .7; }
+.filmActions button[aria-pressed="true"] { background: var(--accent); color: var(--deep); }
+
+/* TV rail is shown only in the television layout. */
+.watchTvRail { display: none; }
+
+@media (max-width: 760px) {
+  .watchMain { gap: 32px; }
+  .filmPlayerHero .filmPlayerIdle { background: linear-gradient(transparent 30%, rgba(11, 13, 12, .95)); }
+  .watchFeature { aspect-ratio: auto; }
+  .watchChips a { border-radius: 999px; }
+  .watchRailFilms { --tile: 78%; }
+  .watchRailStories { --tile: 40%; }
+  .watchFilm { padding-top: 0; }
+  .watchFilm > .filmPlayer { border-radius: 0; margin-inline: calc(-1 * var(--watch-gutter)); width: calc(100% + 2 * var(--watch-gutter)); }
+  .watchFilm .watchRailFilms { --tile: 82%; }
+  .watchFilmHead { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .watchFilmName { flex: none; }
+  .filmActions button { border: 1px solid var(--border); border-radius: 999px; background: transparent; }
+}
+
+/* Television / 10-foot layout: from 1920px wide, or ?tv=1 on any screen. */
+@media (min-width: 1920px) {
+  .watchShell:not(.watchNoTv) { --watch-gutter: 64px; padding-left: 112px; }
+  .watchShell .siteHeader, .watchShell .frameFoot { display: none; }
+  .watchShell .watchTvRail { align-items: center; background: var(--deep); bottom: 0; display: flex; flex-direction: column; gap: 22px; left: 0; padding: 40px 0; position: fixed; top: 0; width: 112px; z-index: 50; }
+  .watchTvRail a { border-radius: 10px; color: var(--muted); display: grid; height: 56px; place-items: center; width: 56px; }
+  .watchTvRail a[aria-current="page"] { color: var(--accent); }
+  .watchTvBrand img { height: auto; width: 64px; }
+  .watchShell :is(a, button, input, [tabindex]):focus-visible { outline-width: 4px; outline-offset: 4px; }
+  .watchShell .watchTile:focus-visible .watchMedia { box-shadow: 0 0 0 4px var(--accent); }
+  .filmPlayerHero { max-height: 100vh; }
+  .watchFeatureCopy h1 { font-size: 88px; }
+  .filmPlayerHero .filmPlayerStart { font-size: 22px; padding: 14px 30px; border-radius: 999px; }
+  .watchRowHead h2 { font-size: 36px; }
+  .watchRailFilms { --tile: calc((100% - 2 * var(--watch-gutter) - 48px) / 4.2); }
+  .watchTileTitle { font-size: 22px; }
+  .watchTileChannel { font-size: 17px; }
+  .watchChips a { font-size: 20px; padding: 14px 22px; }
+  .filmActions button { font-size: 20px; min-height: 56px; padding: 12px 26px; }
+}
+.watchTv { --watch-gutter: 64px; padding-left: 112px; }
+.watchTv .siteHeader, .watchTv .frameFoot { display: none; }
+.watchTv .watchTvRail { align-items: center; background: var(--deep); bottom: 0; display: flex; flex-direction: column; gap: 22px; left: 0; padding: 40px 0; position: fixed; top: 0; width: 112px; z-index: 50; }
+.watchTv .watchTvRail a { border-radius: 10px; color: var(--muted); display: grid; height: 56px; place-items: center; width: 56px; }
+.watchTv .watchTvRail a[aria-current="page"] { color: var(--accent); }
+.watchTv .watchTvBrand img { height: auto; width: 64px; }
+.watchTv .filmPlayerHero { max-height: 100vh; }
+.watchTv .watchRailFilms { --tile: calc((100% - 2 * var(--watch-gutter) - 48px) / 4.2); }
+
+/* Per-brand groups on Watch: each brand's films and Stories sit under its own name. */
+.watchBrand { display: flex; flex-direction: column; gap: 20px; }
+.watchBrandName { font-size: clamp(26px, 2.6vw, 40px); font-weight: 700; line-height: 1.1; margin: 0; padding: 0 var(--watch-gutter); }
+.watchRowHead h3 { font-size: clamp(18px, 1.6vw, 24px); font-weight: 600; line-height: 1.2; margin: 0; }
+@media (min-width: 1920px) { .watchBrandName { font-size: 44px; } .watchRowHead h3 { font-size: 28px; } }
+/* Flares (posts) slot standard, for rows that add Flares later. */
+.watchMediaFlare { aspect-ratio: 4 / 5; }

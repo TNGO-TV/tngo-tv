@@ -75,7 +75,6 @@ export function ShortFormDiscovery({ channel }: { channel?: string }) {
       <Link className="shortDiscoveryCard" href={item.watchPagePath} aria-label={`Watch ${item.title} by ${item.channelName}`}>
         <div className="shortDiscoveryArtwork">{item.artworkPath ? <img src={item.artworkPath} alt="" loading="lazy" /> : <span className="shortDiscoveryTitleFallback">{item.title}</span>}</div>
         <h2>{item.title}</h2>
-        <p className="shortDiscoveryAspect">9:16</p>
       </Link>
       <Link className="shortDiscoveryBrand" href={`/watch/short-form?channel=${encodeURIComponent(item.channelSlug)}`}>{item.channelName}</Link>
     </li>)}</ul></>}

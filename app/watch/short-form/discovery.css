@@ -16,7 +16,6 @@
 .shortDiscoveryArtwork img{display:block;width:100%;height:100%;object-fit:contain}
 .shortDiscoveryTitleFallback{width:100%;font:500 12px/1.3 var(--body);color:var(--muted);text-align:left;overflow-wrap:anywhere}
 .shortDiscoveryCard h2{width:100%;margin:0;font:700 16px/1.2 var(--body);letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
-.shortDiscoveryAspect{width:100%;margin:0;color:var(--muted);font:400 13px/1.3 var(--body)}
 .shortDiscoveryBrand{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;color:var(--muted);font:400 13px/1.3 var(--body);text-decoration:none;overflow-wrap:anywhere}
 .shortDiscoveryBrand:hover,.shortDiscoveryCard:hover h2{text-decoration:underline;text-underline-offset:4px}
 .shortDiscoveryState{max-width:660px;margin:16px 0;padding:28px;border:1px solid var(--border);border-radius:12px}
