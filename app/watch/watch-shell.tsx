@@ -13,10 +13,10 @@ const railLinks = [
   ["/account", "Account", "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-7 8a7 7 0 0 1 14 0"],
 ] as const;
 
-/** Television navigation rail (10-foot layout); hidden on phone and laptop. */
+/** 10-foot navigation rail (TV, >=1920px or ?tv=1): icons only; the site header is hidden there. */
 function TvRail({ current }: { current: string }) {
-  return <nav className="watchTvRail" aria-label="TV navigation">
-    <Link className="watchTvBrand" href="/" aria-label="TNGO TV home" data-tv-focus=""><img src="/branding/tngo-white.png" alt="" /></Link>
+  return <nav className="wxRailNav" aria-label="TV navigation" data-tv-zone="rail">
+    <Link className="wxRailBrand" href="/" aria-label="TNGO TV home" data-tv-focus=""><img src="/branding/tngo-white.png" alt="" /></Link>
     {railLinks.map(([href, label, path]) => <Link key={label} href={href} aria-label={label} aria-current={href === current ? "page" : undefined} data-tv-focus="">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>
     </Link>)}
@@ -24,7 +24,7 @@ function TvRail({ current }: { current: string }) {
 }
 
 export function WatchShell({ children, tv = false, current = "/watch" }: { children: ReactNode; tv?: boolean; current?: string }) {
-  return <div id="watch-root" className={`framePage watchShell${tv ? " watchTv" : ""}`}>
+  return <div id="watch-root" className={`wx${tv ? " wxTv" : ""}`}>
     <SiteHeader />
     <TvRail current={current} />
     {children}

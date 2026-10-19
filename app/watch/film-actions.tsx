@@ -15,7 +15,7 @@ export function FilmActions({ title, path }: { title: string; path: string }) {
       setFlipped(true);
     } catch { /* The viewer closed the share sheet. */ }
   };
-  return <div className="filmActions">
+  return <div className="wxActions">
     <button type="button" onClick={() => void flip()} aria-pressed={flipped} data-tv-focus="">Flip</button>
     <button type="button" disabled aria-disabled="true">Hit</button>
     <button type="button" disabled aria-disabled="true">Miss</button>
