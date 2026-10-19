@@ -20,6 +20,7 @@ const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
 const videoLibrary=await load('lib/domain/brand-video-library.ts');
 const {selectPublicGalleryImages}=await load('lib/domain/public-image-gallery.ts');
 const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
+const {BrandPage}=await load('app/manufacturers/brand-page.tsx');
 const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
 const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,HomePhotoCredit:()=>null});
@@ -232,12 +233,12 @@ test('Brand directory populated catalogue retains searchable brand names and des
 });
 test('Brand channel page and metadata resolve eligible channels and preserve anchored navigation',async()=>{
  const brand=launchManufacturerChannels.find(c=>c.slug==='archon-firearms');
- const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');},OfficialMediaLibrary,BrandSocialLinks:()=>null,BrandContactForm:()=>null});
+ const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');}});
  const args={params:Promise.resolve({slug:brand.slug})};
  const html=renderToStaticMarkup(await Page(args));
- assert.ok(html.includes(brand.description));
- assert.match(html,/Loading the official channel/);
- for(const id of ['official-films','contact-the-brand']){assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));}
+ assert.ok(!html.includes(brand.description),'the rebuilt page carries no legacy description');
+ assert.doesNotMatch(html,/Loading the official channel|Full media library|<form/);
+ const id=`${brand.slug}-films`;assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));
  assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);
  await assert.rejects(Page({params:Promise.resolve({slug:'unknown'})}),/NOT_FOUND/);
  assert.deepEqual(await generateMetadata({params:Promise.resolve({slug:'unknown'})}),{});
@@ -249,21 +250,14 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
-test('shared brand page excludes its desktop and mobile banners from channel gallery previews',async()=>{
- const channels=launchManufacturerChannels.map((brand,index)=>({...brand,hero:{...brand.hero,...(index===0?{mobileImage:'/fixture/mobile-banner.webp'}:{})}}));
- const observed=[];
- const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{
-  getVerifiedFoundingBrandChannels:async()=>channels,notFound:()=>{throw Error('NOT_FOUND');},
-  OfficialMediaLibrary:props=>{observed.push(props);return null;},BrandSocialLinks:()=>null,BrandContactForm:()=>null,
- });
- for(const brand of channels){
-  renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));
-  const props=observed.at(-1);
-  assert.equal(props.slug,brand.slug);assert.equal(props.view,'channel');
-  assert.deepEqual(props.excludeImagePaths,[brand.hero.image,brand.hero.mobileImage]);
-  assert.deepEqual(props.initialFeaturedIds,brand.featuredVideoIds);
+test('brand pages show no photos or videos: the hero, logo and rows are empty sized surfaces',async()=>{
+ const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>launchManufacturerChannels,notFound:()=>{throw Error('NOT_FOUND');}});
+ for(const brand of launchManufacturerChannels){
+  const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));
+  assert.doesNotMatch(html,/<img|<picture|<video|<source|<iframe|Photographs/);
+  assert.ok(!html.includes(brand.hero.image));
+  assert.match(html,/class="brandChannelArtwork" data-empty="true"/);
  }
- assert.equal(observed.length,4);
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
  for(const pathname of ['/brands','/manufacturers',...launchManufacturerChannels.map(c=>c.channelPath)]){

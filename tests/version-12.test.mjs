@@ -323,7 +323,7 @@ test("brand contact forms are bounded, first-party and keep recipient emails ser
   assert.match(route, /totalCount[\s\S]*?< 100/);
   assert.match(route, /configured\.contact\.recipients\.find/);
   assert.match(route, /verification_status = 'verified'/);
-  assert.match(genericPage, /recipients=\{channel\.contact\.recipients\.map\(\(\{ id, label \}\)/);
+  assert.doesNotMatch(genericPage, /contact\.recipients|BrandContactForm/, "the rebuilt brand page carries no contact form or recipients");
   assert.match(hardyPage, /return OfficialBrandChannelPage/);
 });
 

@@ -251,7 +251,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
-  assert.match(genericPage, /recipients=\{channel\.contact\.recipients\.map/);
+  assert.doesNotMatch(genericPage, /contact\.recipients/);
   assert.match(hardyPage, /return OfficialBrandChannelPage/);
   assert.doesNotMatch(genericPage, /officialTopbar|Official channel navigation/);
   assert.doesNotMatch(hardyPage, /hardyTopbar|Hardy official channel navigation/);
@@ -263,7 +263,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(globals, /min-height:44px/);
   assert.match(libraryStyles, /\.officialFilmSectionHead[\s\S]*?position:\s*static/);
   assert.match(libraryStyles, /\.officialPlayerHead[\s\S]*?position:\s*static/);
-  assert.match(genericPage, /href="#contact-the-brand"/);
+  assert.match(genericPage, /<BrandPage /);
   assert.match(hardyStyles, /grid-template-columns:repeat\(4,1fr\)/);
 });
 
