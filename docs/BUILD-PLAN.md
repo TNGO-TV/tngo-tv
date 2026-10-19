@@ -37,9 +37,10 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
    Explains TNGO and its features in pictures. Live News row.
 2. **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
    (old file `7:2` desktop, `23:2` phone, `23:96` TV — copy into "02 Brand pages").
-3. **Academy** — home explains its role in TNGO. Channels: Firearms 101, Range Day, Competition
-   Shooting, Gunsmith, Skills (each its own page with courses). "Teach on TNGO" → full instructor
-   sign-up form and onboarding. Firearms 101 is one channel, never the default.
+3. **Academy** = the entire TNGO eLearning platform (Odoo eLearning behind it); never a channel.
+   Channels inside it (owner, 19 Oct): **Firearms 101, Skills and Training, Gunsmith, Sport Shooting**,
+   plus **Specialist Courses**. Courses sit in their channel; lessons inside courses. My learning,
+   checkout and "Teach on TNGO" (instructor sign-up + onboarding → Odoo CRM lead) are part of Academy.
 4. **Creator** — creator home, creator channel page, creator sign-up and onboarding.
 5. **News** — index and article pages.
 6. **Watch + film player** — plays Mux films on phone, desktop, TV.
