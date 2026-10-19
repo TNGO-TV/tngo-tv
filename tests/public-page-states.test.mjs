@@ -22,7 +22,8 @@ const {selectPublicGalleryImages}=await load('lib/domain/public-image-gallery.ts
 const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
 const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
-const {HomeNews}=await load('app/home-news.tsx',{displayDate:domain.displayDate,HomePhotoCredit:()=>null});
+const newsPlaceholder=await load('app/news/news-placeholder.tsx');
+const {HomeNews}=await load('app/home-news.tsx',{...newsPlaceholder,displayDate:domain.displayDate,HomePhotoCredit:()=>null});
 const {HomeLiveEvents}=await load('app/home-live-events.tsx',{...hooks,displayDate:domain.displayDate,eventState:domain.eventState,HomePhotoCredit:()=>null});
 const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,HomeMediaPlayer,HomeNews,HomeLiveEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}}),HomePhotoCredit:()=>null});
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};

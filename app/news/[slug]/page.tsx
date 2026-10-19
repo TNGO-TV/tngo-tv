@@ -10,6 +10,7 @@ import {
 } from "../../../lib/domain/news";
 import { ArticleBody } from "../article-body";
 import { heroSrcSet } from "../../../lib/domain/news-image";
+import { NewsTile } from "../news-placeholder";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -64,8 +65,8 @@ export default async function NewsArticlePage({ params }: Props) {
       <h1>{article.headline}</h1>
       {article.blurb && <p className="frameIntro">{article.blurb}</p>}
       {!hasDateLine && <p className="newsDate"><time dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time></p>}
-      {article.heroImageKey && (
-        <div className="frameArtwork">
+      <div className="frameArtwork">
+        {article.heroImageKey ? (
           <figure className="newsHero">
             <div className="frameSlot frameWide">
               <img src={articleImage(article, 1280)} srcSet={heroSrcSet(article.heroImageKey)} sizes="100vw"
@@ -73,8 +74,8 @@ export default async function NewsArticlePage({ params }: Props) {
             </div>
             {article.imageCredit && <figcaption>{article.imageCredit}</figcaption>}
           </figure>
-        </div>
-      )}
+        ) : <NewsTile />}
+      </div>
       <section className="frameSection" aria-label={article.headline}>
         <ArticleBody blocks={blocks} />
       </section>

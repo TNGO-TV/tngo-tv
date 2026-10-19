@@ -5,6 +5,7 @@ import { FrameFooter } from "../frame-footer";
 import { listNewsArticles } from "../../lib/server/news";
 import { NEWS_DEFAULT_IMAGE, articleImage, articlePath, displayEditionDate, isIndexableNewsPath, seriesMasthead, type NewsArticleRecord } from "../../lib/domain/news";
 import { heroSrcSet } from "../../lib/domain/news-image";
+import { NewsIndexPlaceholder } from "./news-placeholder";
 
 const DESCRIPTION = "The week in shooting sports, hunting and the firearms and defence industry. The Monday MUSE leads every Monday; every story links its sources.";
 
@@ -37,13 +38,11 @@ export default async function NewsIndexPage() {
       <p className="frameKicker">TNGO News</p>
       <h1>News</h1>
       {result.status === "rejected" && <p className="frameIntro" role="status">News could not load. <Link href="/news">Try again</Link></p>}
-      {result.status === "fulfilled" && !lead && <p className="frameIntro">No editions yet.</p>}
+      {result.status === "fulfilled" && !lead && <NewsIndexPlaceholder />}
       {lead && (
         <div className="frameArtwork">
           <a className="newsLeadCard frameSlot frameWide" href={articlePath(lead.slug)}>
-            {lead.heroImageKey
-              ? <CardImage article={lead} sizes="100vw" />
-              : <img src={NEWS_DEFAULT_IMAGE} alt={lead.headline} width={1600} height={900} decoding="async" />}
+            {lead.heroImageKey && <CardImage article={lead} sizes="100vw" />}
             <span className="frameVisuallyHidden">{lead.headline}</span>
           </a>
         </div>
