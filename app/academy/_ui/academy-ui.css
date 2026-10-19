@@ -1,3 +1,11 @@
+/* Responsive shell: page never grows wider than the viewport; rows and the Academy nav scroll inside. */
+html{overflow-x:clip}
+.taPage{max-width:100%;min-width:0;overflow-x:clip}
+.taSection,.taHero,.taSplit,.taTeach,.taCourseHero,.taCourseSide,.taForm,.taHeroBar{min-width:0;max-width:100%}
+.taNav{max-width:100%}
+.taRow{max-width:100%;min-width:0}
+.taTile{min-width:0}
+.taTitle{overflow-wrap:anywhere;word-break:break-word}
 /* TNGO Academy (Figma "TNGO TV" OuJqkqHVlyF6IQvoGm5vuC, page 03 Academy). Tokens from app/globals.css.
    Media standard: films 16:9, Stories 9:16, Flares 4:5; media fills its tile. */
 .taPage{background:var(--page);color:var(--text);display:flex;flex-direction:column;gap:clamp(36px,3.4vw,64px);margin:0 auto;max-width:1920px;padding:clamp(20px,2.4vw,40px) var(--page-gutter) clamp(48px,4vw,80px);box-sizing:border-box;width:100%}
@@ -76,7 +84,7 @@
 .taProgress{background:var(--border);border-radius:2px;display:block;height:4px;overflow:hidden}
 .taProgress i{background:var(--accent);display:block;height:100%}
 @media(max-width:1000px){.taGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.taRow{--n:2.4}.taRow.isChannels{--n:2.6}.taRow.isStories{--n:3.4}.taRow.isFlares{--n:2.8}.taSplit{grid-template-columns:1fr}.taSplit>.taHero{position:static}.taTeach{grid-template-columns:1fr}}
-@media(max-width:600px){.taGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.taRow{--n:1.3}.taRow.isChannels{--n:1.8}.taRow.isStories{--n:2.4}.taRow.isFlares{--n:1.9}.taPair{grid-template-columns:1fr}.taSteps{gap:4px}.taSteps a{font-size:12px}.taReview div{grid-template-columns:1fr;gap:4px}.taNav .isTeach{margin-left:0}}
+@media(max-width:600px){.taUpload{grid-template-columns:1fr}.taUpload .taBtn{width:100%}.taGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.taRow{--n:1.3}.taRow.isChannels{--n:1.8}.taRow.isStories{--n:2.4}.taRow.isFlares{--n:1.9}.taPair{grid-template-columns:1fr}.taSteps{gap:4px}.taSteps a{font-size:12px}.taReview div{grid-template-columns:1fr;gap:4px}.taNav .isTeach{margin-left:0}}
 [data-academy=onboarding]>.taForm{max-width:960px}
 .taCourseHero{align-items:start;display:grid;gap:clamp(24px,3vw,56px);grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
 .taCourseSide{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
@@ -96,3 +104,6 @@
 .taOutline ol{border-top:1px solid var(--border);list-style:none;margin:0;padding:0}
 .taOutline ol li{align-items:center;border-bottom:1px solid var(--border);display:grid;gap:16px;grid-template-columns:1fr auto auto;padding:12px 0}
 @media(max-width:1000px){.taCourseHero{grid-template-columns:1fr}}
+
+@media(max-width:360px){.taPage{padding-left:16px;padding-right:16px}.taHeroBar{align-items:flex-start;flex-direction:column}.taActions{width:100%}.taActions .taBtn{flex:1;justify-content:center}.taSteps{grid-template-columns:repeat(5,minmax(0,1fr))}.taNav a{padding-left:10px;padding-right:10px}}
+@media(max-width:900px){.taNav{padding-left:max(16px,var(--page-gutter));padding-right:0}}
