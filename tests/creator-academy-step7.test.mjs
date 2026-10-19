@@ -81,8 +81,8 @@ test("academy course page matches the published-course design and leaves Odoo re
   assert.doesNotMatch(page, /<video|<audio|youtube|vimeo|academy\.tngo\.tv|rating/i);
   assert.match(paywall, /id="course-access"/);
   assert.match(enrollment, /Open test checkout/);
-  assert.match(enrollment, /TEST MODE/);
-  assert.match(enrollment, /no real charge/i);
+  assert.doesNotMatch(enrollment, /TEST MODE/);
+  assert.doesNotMatch(enrollment, /no real charge/i);
 
   const fields = new Map(academyOdooElearningCheck.map((row) => [row.field, row.decision]));
   assert.equal(fields.get("title"), "match");

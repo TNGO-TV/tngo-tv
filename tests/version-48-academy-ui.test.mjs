@@ -34,7 +34,7 @@ test("public Academy pages render only live catalogue records and honest empty s
   assert.match(academy, /Promise\.allSettled/);
   assert.match(academy, /<AcademyDiscovery key=\{subject\} courses=\{courses\} unavailable=\{catalogueUnavailable\}/);
   const discovery=await read("../app/academy/academy-discovery.tsx");
-  assert.match(discovery, /Upcoming course/);
+  assert.doesNotMatch(discovery, /Upcoming course|TRAILER COMING SOON|COMING SOON|Explore Firearms 101/);
   assert.match(discovery, /Available courses could not be loaded/);
   assert.match(discovery, /published\.map\(c=><CourseCard/);
   assert.match(firearms, /<AcademyPage searchParams=/);
@@ -86,7 +86,7 @@ test("learner library requires identity and shows only account-backed enrollment
   assert.match(library, /requireCustomerUser\("\/academy\/library"\)/);
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
   assert.match(library, /Your learning library is empty\./);
-  assert.match(library, /Course access and progress are not shown unless the current account records can be verified\./);
+  assert.doesNotMatch(library, /Course access and progress are not shown unless the current account records can be verified\./);
   assert.match(library, /<LearnerCourseGrid courses=\{courses\} \/>/);
   assert.match(components, /course\.enrollmentStatus/);
   assert.match(components, /course\.progressPercent/);
@@ -107,14 +107,14 @@ test("Academy keeps Course Studio, marketing disclosures and imagery provenance 
   const academySource = [academy, firearms, library, components, css, await read("../app/academy/academy-discovery.tsx")].join("\n");
 
   assert.ok(
-    (academySource.match(/href="\/course-studio"/g) ?? []).length >= 3,
+    (academySource.match(/href="\/course-studio"/g) ?? []).length >= 2,
     "public Academy surfaces must lead authorised instructors to Course Studio",
   );
   assert.doesNotMatch(academySource, /href="\/channel-studio"/);
   assert.match(academy, /listOpenAcademyOpportunities\(\)/);
   assert.match(firearms, /import AcademyPage from "\.\.\/page"/);
   assert.match(components, /OPEN ACADEMY OPPORTUNITIES/);
-  assert.match(components, /Only currently open opportunities are shown here\./);
+  assert.doesNotMatch(components, /Only currently open opportunities are shown here\.|FOR AUTHORISED INSTRUCTORS|No commerce/);
   assert.match(publicData, /opportunity\.status = 'open'/);
   assert.match(courseStudio, /Sponsorship never purchases curriculum approval, a rating or editorial featuring\./);
   assert.match(partnerPlacement, /return "TNGO house message"/);

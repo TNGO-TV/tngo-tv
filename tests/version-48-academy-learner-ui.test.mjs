@@ -30,8 +30,8 @@ test("published course detail offers free enrollment and explicit Stripe test ch
   );
   assert.match(enrollment, /<button type="button" disabled>/);
   assert.match(enrollment, /Open test checkout/);
-  assert.match(enrollment, /TEST MODE/);
-  assert.match(enrollment, /no real charge/i);
+  assert.doesNotMatch(enrollment, /TEST MODE/);
+  assert.doesNotMatch(enrollment, /no real charge/i);
   assert.match(enrollment, /Invitation access unavailable/);
   assert.match(enrollment, /Test checkout not activated/);
   assert.doesNotMatch(enrollment, /paymentIntent|simulate|mock checkout/i);
@@ -80,7 +80,7 @@ test("article lessons render as text and progress writes carry retry and optimis
   assert.match(experience, /version: progress\.version/);
   assert.match(experience, /Math\.max\(current, Math\.min\(100, requestedPercent\)\)/);
   assert.match(experience, /Mark lesson complete/);
-  assert.match(experience, /Each update checks the latest lesson version\./);
+  assert.doesNotMatch(experience, /Each update checks the latest lesson version\./);
 });
 
 test("video lessons request gated playback without embedding media credentials", async () => {
