@@ -265,8 +265,7 @@ test("the Stripe return page polls account-scoped state and never grants access"
 
   assert.match(checkoutPageSource, /requireCustomerUser\(returnTo\)/);
   assert.match(checkoutStatusSource, /fetch\(`\/api\/academy\/checkout\/\$\{encodeURIComponent\(orderId\)\}`/);
-  assert.match(checkoutStatusSource, /Reaching this page never grants access/);
-  assert.match(checkoutStatusSource, /verified Stripe test webhook/);
+  assert.doesNotMatch(checkoutStatusSource, /Reaching this page never grants access|NO REAL CHARGE|STRIPE TEST MODE/);
   assert.match(checkoutStatusRouteSource, /export async function GET/);
   assert.match(checkoutStatusRouteSource, /orders\.account_user_id = \?/);
   assert.match(checkoutStatusRouteSource, /orders\.user_email = \?/);
