@@ -15,22 +15,22 @@ export const emptyImage: HomeImage = {src:'',alt:'',credit:'',creditUrl:'',licen
 export const newItem = (values: Partial<HomeItem> = {}): HomeItem => ({id:values.id ?? crypto.randomUUID(),title:'New story',label:'',text:'',href:'',date:'',endDate:'',source:'',location:'',status:'scheduled',coverage:'external',liveUntil:'',image:{...emptyImage},...values});
 const image = (src:string,alt:string,credit='',creditUrl='',license='',licenseUrl=''):HomeImage => ({src,alt,credit,creditUrl,license,licenseUrl});
 const filmImage=image('/hardy/carbon-hunter-poster.jpg','A mountain journey from the film Carbon Hunter','From the official Hardy Rifles channel');
-const sportImage=image('/editorial/ipsc-rifle-world-shoot-2017.jpg','An Open division competitor at the 2017 IPSC Rifle World Shoot in Russia','Archive: 2017 IPSC Rifle World Shoot. Vadim Grishankin / Mil.ru. Image unchanged.','https://commons.wikimedia.org/wiki/File:Open_division_competitor_at_the_2017_IPSC_Rifle_World_Shoot.jpg','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
 const section=(id:string,values:Partial<HomeSection>):HomeSection=>({id,enabled:true,label:'',title:'',text:'',detail:'',image:{...emptyImage},actions:[],items:[],video:'',captions:'',...values});
+// Home v3.1: card wheel (hero), Films and Stories rows, Features (Brands, Academy, Creators, Events),
+// News and Flares. Sections no longer drawn on the homepage stay in the edition, switched off.
 export const defaultHomepage: HomepageContent = {schemaVersion:1,sections:[
- section('hero',{label:'TNGO TV',title:'THE STORIES.\nTHE PEOPLE.\nTHE SPORT.',detail:'Carbon Hunter',image:filmImage,actions:[{label:'Watch now',href:'#watch'},{label:'Explore',href:'#explore'}]}),
- section('explore',{items:[newItem({id:'watch',label:'WATCH',title:'Find your next film.',href:'/watch'}),newItem({id:'follow',label:'FOLLOW',title:'Inside the sport.',href:'/shooting-sports'}),newItem({id:'learn',label:'LEARN',title:'Take your knowledge further.',href:'/academy'})]}),
- section('news',{label:'NEWS',title:'IN THE NEWS.'}),
- section('watch',{label:'HARDY RIFLES',title:'Watch Carbon Hunter.',detail:'Carbon Hunter',image:filmImage,video:'/hardy/carbon-hunter.mp4',captions:'/hardy/carbon-hunter.vtt'}),
- section('events',{label:'EVENTS',title:'LIVE & UPCOMING.',items:[
- newItem({id:'doha',title:'ISSF World Championship',label:'RIFLE · PISTOL · SHOTGUN',date:'2026-11-01',endDate:'2026-11-14',location:'Doha, Qatar',source:'ISSF',href:'https://www.issf-sports.org/news/5192'})]}),
- section('shooting-sports',{label:'SHOOTING SPORTS',title:'BEYOND\nTHE SCORE.',image:sportImage,actions:[{label:'Shooting Sports',href:'/shooting-sports'}]}),
- section('academy',{label:'TNGO ACADEMY',title:'KNOWLEDGE\nWORTH KEEPING.',actions:[{label:'Academy',href:'/academy'}],items:[newItem({id:'firearms-101',title:'Firearms 101',href:'/academy/upcoming/firearms-101'}),newItem({id:'get-prs-ready',title:'Get PRS Ready',href:'/academy/upcoming/get-prs-ready'}),newItem({id:'reloading-beginner',title:'Reloading – Beginner',href:'/academy/upcoming/reloading-beginner'})]}),
- section('coming-up',{label:'TNGO ORIGINALS',title:'THE NEXT CHAPTER.',items:[newItem({id:'tngo-origin',label:'TNGO ORIGIN',title:'Our lens. Original stories.'}),newItem({id:'hunting-the-world',label:'HUNTING THE WORLD',title:'Out there, a story awaits.'})]}),
- section('creators',{label:'TNGO CREATORS',title:'THE NEXT STORY\nCOULD BE YOURS.',actions:[{label:'Creators',href:'/creators'},{label:'Studio',href:'/creators#studio'}]}),
- section('brands',{label:'BRANDS',title:'BEHIND THE BRANDS.',actions:[{label:'Brands',href:'/brands'}],items:[newItem({id:'hardy',title:'Hardy Rifles',image:image('/hardy/hardy-logo-white.png','Hardy Rifles')}),newItem({id:'pof',title:'POF USA',image:image('/brands/pof/pof-horizontal-white.png','POF USA')}),newItem({id:'archon',title:'Archon Firearms',image:image('/brands/archon/archon-wordmark-white-transparent.png','Archon Firearms')}),newItem({id:'grayboe',title:'Grayboe',image:image('/brands/grayboe/grayboe-wordmark-white.png','Grayboe')})]}),
+ section('hero',{title:'TNGO TV'}),
+ section('explore',{enabled:false}),
+ section('news',{title:'News'}),
+ section('watch',{label:'HARDY RIFLES',title:'Carbon Hunter',detail:'Carbon Hunter',image:filmImage,video:'/hardy/carbon-hunter.mp4',captions:'/hardy/carbon-hunter.vtt'}),
+ section('events',{title:'Events'}),
+ section('shooting-sports',{enabled:false}),
+ section('academy',{title:'Academy',actions:[{label:'Learn',href:'/academy'}]}),
+ section('coming-up',{enabled:false}),
+ section('creators',{title:'Creators',actions:[{label:'Watch',href:'/creators'}]}),
+ section('brands',{title:'Brands',image:image('/brands/pof/media/pof-compact-rifle-sunset.webp','POF USA rifle at sunset'),actions:[{label:'Watch',href:'/brands'}],items:[newItem({id:'pof',title:'POF USA',href:'/brands/pof-usa',image:image('/brands/pof/pof-horizontal-white.png','POF USA')}),newItem({id:'hardy',title:'Hardy Rifles',href:'/brands/hardy-rifles',image:image('/hardy/hardy-logo-white.png','Hardy Rifles')}),newItem({id:'archon',title:'Archon Firearms',href:'/brands/archon-firearms',image:image('/brands/archon/archon-wordmark-white-transparent.png','Archon Firearms')}),newItem({id:'grayboe',title:'Grayboe',href:'/brands/grayboe-rifle-stocks',image:image('/brands/grayboe/grayboe-wordmark-white.png','Grayboe')})]}),
  section('charter',{enabled:false}),
- section('footer',{title:'Built for Freedom. Built for Independence. Built for Shooters.',text:'We champion the Second Amendment in the United States and advocate for responsible, lawful ownership worldwide.',detail:'© 2026 TNGO TV · 18+',image:image('/branding/tngo-icon.png','TNGO'),actions:[{label:'Contact',href:'mailto:hello@tngotv.com'}]})
+ section('footer',{detail:'© 2026 TNGO TV · 18+',actions:[{label:'Privacy',href:'/legal/privacy'}]})
 ]};
 
 export function displayDate(date:string) { return date ? new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : 'Date to be announced'; }

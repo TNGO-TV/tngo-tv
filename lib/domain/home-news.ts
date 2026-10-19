@@ -1,0 +1,83 @@
+// Homepage News model. Each category is fed by one news series (news_articles.series).
+// Monday MUSE is live today; Industry Watch, Brand Spotlight and Sport plug in when their
+// series is imported from the "TNGO News — Series" Notion database. A category with no
+// stories renders correctly sized empty tiles.
+
+export type HomeNewsCategoryId = "monday-muse" | "industry-watch" | "brand-spotlight" | "sport";
+
+export type HomeNewsSponsor = {
+  name: string;
+  href: string;
+  logo: { src: string; width: number; height: number };
+};
+
+export type HomeNewsCategory = {
+  id: HomeNewsCategoryId;
+  /** The news_articles.series value that feeds this category. */
+  series: string;
+  /** Short name for the category pill. */
+  pill: string;
+  /** Row heading. */
+  title: string;
+  sponsor?: HomeNewsSponsor;
+};
+
+export const HOME_NEWS_CATEGORIES: readonly HomeNewsCategory[] = Object.freeze([
+  { id: "monday-muse", series: "monday-muse", pill: "Monday MUSE", title: "Monday MUSE" },
+  { id: "industry-watch", series: "industry-watch", pill: "Industry Watch", title: "Industry Watch" },
+  { id: "brand-spotlight", series: "brand-spotlight", pill: "Brand Spotlight", title: "Brand Spotlight" },
+  {
+    id: "sport", series: "sport", pill: "Sport", title: "TNGO Sport News",
+    sponsor: { name: "ShotBonus.com", href: "https://shotbonus.com", logo: { src: "/sponsors/shotbonus/shotbonus-lockup.png", width: 832, height: 132 } },
+  },
+]);
+
+/** Tiles per category row and in the Latest grid; empty slots keep the layout. */
+export const HOME_NEWS_ROW_SIZE = 6;
+export const HOME_NEWS_EDITION_COUNT = 6;
+
+export type HomeNewsStory = {
+  slug: string;
+  series: string;
+  headline: string;
+  date: string;
+  href: string;
+  image: string | null;
+  alt: string;
+};
+
+export type HomeNewsFeed = {
+  lead: HomeNewsStory | null;
+  editions: HomeNewsStory[];
+  latest: HomeNewsStory[];
+  categories: Record<HomeNewsCategoryId, HomeNewsStory[]>;
+};
+
+export const emptyHomeNewsFeed = (): HomeNewsFeed => ({
+  lead: null, editions: [], latest: [],
+  categories: { "monday-muse": [], "industry-watch": [], "brand-spotlight": [], sport: [] },
+});
+
+export function homeNewsCategoryFor(series: string): HomeNewsCategory | undefined {
+  return HOME_NEWS_CATEGORIES.find(category => category.series === series);
+}
+
+/** Groups published stories (newest first) into the homepage News sections. */
+export function groupHomeNews(stories: HomeNewsStory[], headline: HomeNewsStory | null, latest?: HomeNewsStory[]): HomeNewsFeed {
+  const feed = emptyHomeNewsFeed();
+  const seen = new Set<string>();
+  const unique = stories.filter(story => !seen.has(story.slug) && seen.add(story.slug));
+  feed.lead = headline ?? unique[0] ?? null;
+  for (const story of unique) {
+    const category = homeNewsCategoryFor(story.series);
+    if (category && feed.categories[category.id].length < HOME_NEWS_ROW_SIZE) feed.categories[category.id].push(story);
+  }
+  feed.editions = feed.categories["monday-muse"].slice(0, HOME_NEWS_EDITION_COUNT);
+  feed.latest = (latest ?? unique).filter(story => story.slug !== feed.lead?.slug).slice(0, HOME_NEWS_ROW_SIZE);
+  return feed;
+}
+
+/** Pads a list to a fixed length so empty slots keep their size. */
+export function slots<T>(items: T[], length: number): Array<T | null> {
+  return Array.from({ length: Math.max(length, items.length) }, (_, index) => items[index] ?? null);
+}
