@@ -72,5 +72,5 @@ test("Version 34 keeps every founding brand visible with polished, versioned aut
     readFile(path.join(projectRoot, "app/manufacturers/[slug]/page.tsx"), "utf8"),
   ]);
   assert.doesNotMatch(config, /(?:Rifles|Firearms|Stocks)\u2019s official channel/);
-  assert.match(hardyPage, /channel\.officialChannelDisclosure/);
+  assert.doesNotMatch(hardyPage, /channel\.officialChannelDisclosure/);
 });

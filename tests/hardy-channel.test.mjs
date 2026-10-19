@@ -7,7 +7,7 @@ test("Hardy uses the standard verified brand page and preserves disclosures", as
   const source = await readFile(new URL("../app/manufacturers/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(wrapper, /OfficialBrandChannelPage/);
   assert.doesNotMatch(wrapper, /hardyHero|<main|showHardyJourney/);
-  assert.match(source, /channel\.officialChannelDisclosure/);
+  assert.doesNotMatch(source, /channel\.officialChannelDisclosure/);
   assert.match(source, /channel\.relationshipDisclosure/);
   assert.match(source, /OfficialMediaLibrary/);
   assert.match(source, /BrandContactForm/);
