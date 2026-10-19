@@ -11,17 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      TARGET: b3fc72f8-44ed-430e-9228-2e3cb85ba78e
     steps:
       - name: Check the target version, then roll back
         run: |
           set -euo pipefail
           acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
           api=https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv
-          before=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/deployments" | jq -r '.result.deployments[0].versions[0].version_id')
-          created=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/versions/$TARGET" | jq -r '.result.metadata.created_on')
-          echo "::notice title=Before::live version $before; target $TARGET created $created"
-          case "$created" in 2026-10-15*) ;; *) echo "::error::target version is not from 15 Oct ($created); stopping"; exit 1;; esac
+          deps=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/deployments")
+          echo "$deps" | jq -r '.result.deployments[] | "\(.created_on) \(.versions[0].version_id) \(.annotations["workers/message"] // "")"' | head -20 | while read -r l; do echo "::notice title=Deployment::$l"; done
+          before=$(echo "$deps" | jq -r '.result.deployments[0].versions[0].version_id')
+          # The 15 Oct release by the release workflow started 23:35 UTC; take the last deployment made before 16 Oct 19:00 UTC (before Codex's work began).
+          TARGET=$(echo "$deps" | jq -r '[.result.deployments[] | select(.created_on >= "2026-10-15T23:30" and .created_on < "2026-10-16T19:00")] | sort_by(.created_on) | last | .versions[0].version_id // empty')
+          [ -n "$TARGET" ] || { echo "::error::no deployment found from the 15 Oct release; stopping"; exit 1; }
+          echo "::notice title=Before::live version $before; target $TARGET"
           [ "$before" = "$TARGET" ] && { echo "::notice::already on the target"; exit 0; }
           body=$(jq -nc --arg v "$TARGET" '{strategy:"percentage",versions:[{version_id:$v,percentage:100}],annotations:{"workers/message":"Owner-approved restore to 15 Oct release (19 Oct 2026)"}}')
           curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" "$api/deployments" --data "$body" | jq -r '.success'
