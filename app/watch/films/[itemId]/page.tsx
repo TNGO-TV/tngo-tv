@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: FilmPageProps): Promise<Metad
   const film = await getPublicWatchFilm(itemId);
   if (!film) return {};
   const title = `${film.title} | ${film.channelName} | TNGO TV`;
-  const description = film.description || film.disclosure;
+  const description = film.description || undefined;
   const url = `https://tngo.tv/watch/films/${encodeURIComponent(film.id)}`;
   const images = film.artworkPath ? [`https://tngo.tv${film.artworkPath}`] : [];
   return {

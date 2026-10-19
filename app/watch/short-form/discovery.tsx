@@ -29,9 +29,9 @@ export function ShortFormDiscovery({ channel }: { channel?: string }) {
     if (channel) query.set("channel", channel);
     if (cursor) query.set("cursor", cursor);
     const response = await fetch(`/api/v1/short-form-videos${query.size ? `?${query}` : ""}`, { signal: controller.signal, cache: "no-store" });
-    if (!response.ok) throw new Error("Videos could not load. Please try again.");
+    if (!response.ok) throw new Error("Videos could not load.");
     const result = await response.json() as DiscoveryPage;
-    if (!Array.isArray(result.items) || !(result.nextCursor === null || typeof result.nextCursor === "string")) throw new Error("Videos could not load. Please try again.");
+    if (!Array.isArray(result.items) || !(result.nextCursor === null || typeof result.nextCursor === "string")) throw new Error("Videos could not load.");
     return result;
   }, [channel]);
 
@@ -52,7 +52,7 @@ export function ShortFormDiscovery({ channel }: { channel?: string }) {
     void fetchPage(null, controller).then(result => {
       if (!controller.signal.aborted) applyPage(result, null);
     }).catch(() => {
-      if (!controller.signal.aborted) setError("Videos could not load. Please try again.");
+      if (!controller.signal.aborted) setError("Videos could not load.");
     }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [fetchPage, attempt]);
@@ -65,13 +65,13 @@ export function ShortFormDiscovery({ channel }: { channel?: string }) {
     setLoading(true);
     setError("");
     try { const result = await fetchPage(nextCursor, controller); if (!controller.signal.aborted) applyPage(result, nextCursor); }
-    catch { if (!controller.signal.aborted) setError("More videos could not load. Please try again."); }
+    catch { if (!controller.signal.aborted) setError("Videos could not load."); }
     finally { if (!controller.signal.aborted) setLoading(false); }
   }
   useEffect(() => () => active.current?.abort(), []);
 
-  return <section className="shortDiscovery" aria-label="Published short films" aria-busy={loading}>
-    {items.length > 0 && <><h2 className="shortDiscoveryHeading">Published short films</h2><ul className="shortDiscoveryGrid">{items.map(item => <li key={item.id}>
+  return <section className="shortDiscovery" aria-label="Flares" aria-busy={loading}>
+    {items.length > 0 && <><ul className="shortDiscoveryGrid">{items.map(item => <li key={item.id}>
       <Link className="shortDiscoveryCard" href={item.watchPagePath} aria-label={`Watch ${item.title} by ${item.channelName}`}>
         <div className="shortDiscoveryArtwork">{item.artworkPath ? <img src={item.artworkPath} alt="" loading="lazy" /> : <span className="shortDiscoveryTitleFallback">{item.title}</span>}</div>
         <h2>{item.title}</h2>
@@ -80,8 +80,7 @@ export function ShortFormDiscovery({ channel }: { channel?: string }) {
     </li>)}</ul></>}
     {loading && <p role="status">{items.length ? "Loading more videos…" : "Loading videos…"}</p>}
     {error && <div className="shortDiscoveryState" role="alert"><p>{error}</p><button type="button" disabled={loading} onClick={() => { if (loaded) void loadMore(); else { setLoading(true); setError(""); setAttempt(value => value + 1); } }}>Try again</button></div>}
-    {!loading && !error && loaded && items.length === 0 && !nextCursor && <div className="shortDiscoveryState"><h2>No published short-form videos yet</h2><p>{channel ? "This channel has not published any short-form videos yet." : "Videos will appear here when creators and brand channels publish them."}</p><Link href="/watch">Explore available films →</Link></div>}
-    {!loading && !error && loaded && items.length === 0 && nextCursor && <p role="status">No videos in this batch. Continue browsing.</p>}
-    {!loading && !error && nextCursor && <button className="shortDiscoveryMore" type="button" onClick={() => void loadMore()}>Load more videos</button>}
+    {!loading && !error && loaded && items.length === 0 && !nextCursor && <p className="shortDiscoveryState" role="status">No Flares yet.</p>}
+    {!loading && !error && nextCursor && <button className="shortDiscoveryMore" type="button" onClick={() => void loadMore()}>Load more</button>}
   </section>;
 }

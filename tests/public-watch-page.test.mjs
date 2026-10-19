@@ -41,7 +41,7 @@ test('watch metadata is unique, stable and contains no invented video dates or t
  assert.equal(metadata.title,'Approved film & story | Verified brand | TNGO TV');assert.equal(metadata.description,film.description);
  assert.deepEqual(metadata.openGraph.images,['https://tngo.tv'+film.artworkPath]);assert.doesNotMatch(JSON.stringify(metadata),/uploadDate|duration|manifestUrl|playback|token|robots/);
  const withoutImage=await page({...film,artworkPath:null,description:''});const absent=await withoutImage.generateMetadata(props);
- assert.deepEqual(absent.openGraph.images,[]);assert.equal(absent.twitter.card,'summary');assert.equal(absent.description,film.disclosure);
+ assert.deepEqual(absent.openGraph.images,[]);assert.equal(absent.twitter.card,'summary');assert.equal(absent.description,undefined);assert.doesNotMatch(JSON.stringify(absent),/Official channel disclosure/);
 });
 test('private, unknown and ineligible films have no metadata or player',async()=>{
  const missing=await page(null);assert.deepEqual(await missing.generateMetadata(props),{});await assert.rejects(()=>missing.default(props),/NOT_FOUND/);
