@@ -21,7 +21,9 @@ jobs:
           echo "$deps" | jq -r '.result.deployments[] | "\(.created_on) \(.versions[0].version_id) \(.annotations["workers/message"] // "")"' | head -20 | while read -r l; do echo "::notice title=Deployment::$l"; done
           before=$(echo "$deps" | jq -r '.result.deployments[0].versions[0].version_id')
           # The 15 Oct release by the release workflow started 23:35 UTC; take the last deployment made before 16 Oct 19:00 UTC (before Codex's work began).
-          TARGET=$(echo "$deps" | jq -r '[.result.deployments[] | select(.created_on >= "2026-10-15T23:30" and .created_on < "2026-10-16T19:00")] | sort_by(.created_on) | last | .versions[0].version_id // empty')
+          vers=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/versions?per_page=100")
+          echo "$vers" | jq -r '.result.items[] | "\(.metadata.created_on) \(.id) \(.annotations["workers/message"] // "") \(.annotations["workers/tag"] // "")"' | sort | tail -25 | while read -r l; do echo "::notice title=Version::$l"; done
+          TARGET=$(echo "$vers" | jq -r '[.result.items[] | select(.metadata.created_on >= "2026-10-15T23:30" and .metadata.created_on < "2026-10-16T19:00")] | sort_by(.metadata.created_on) | last | .id // empty')
           [ -n "$TARGET" ] || { echo "::error::no deployment found from the 15 Oct release; stopping"; exit 1; }
           echo "::notice title=Before::live version $before; target $TARGET"
           [ "$before" = "$TARGET" ] && { echo "::notice::already on the target"; exit 0; }
