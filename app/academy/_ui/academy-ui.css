@@ -111,7 +111,11 @@ html{overflow-x:clip}
 /* Owner-approved shared channel template, phase one (19 October 2026).
    Desktop: 1440 canvas, 80 gutters, 410×231 covers, 24 gap.
    Phone: 16 gutters, one complete tile at each horizontal snap. */
-.taReviewPage{max-width:1440px;padding:0 0 56px;gap:0}
+body:has(.taReviewPage){background:#F4F5EF}
+.taReviewPage{--page:#F4F5EF;--panel:#E8EBE3;--raised:#DCE1D7;--border:#BCC4B7;--text:#151816;--muted:#515B50;max-width:1440px;padding:0 0 56px;gap:0}
+body:has(.taReviewPage) .taNav{background:#F4F5EF;border-color:#BCC4B7}
+body:has(.taReviewPage) .taNav a{color:#515B50}
+body:has(.taReviewPage) .taNav a:first-child,body:has(.taReviewPage) .taNav a:hover{color:#151816}
 .taReviewHero{height:640px;background:var(--panel);display:flex;align-items:flex-end;padding:56px 80px;box-sizing:border-box}
 .taReviewIdentity{display:flex;flex-direction:column;gap:24px;min-width:0;max-width:100%}
 .taReviewPage h1{font-size:72px;line-height:1.05;overflow-wrap:normal}

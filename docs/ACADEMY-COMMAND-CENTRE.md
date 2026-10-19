@@ -60,7 +60,7 @@ Review frames on Academy page (desktop / phone):
 
 ## Source and verification
 
-Base c4fec34, working branch `grok/academy-command-centre`, draft PR #28.
+Base c4fec34 plus owner build-plan updates through 568f767, working branch `grok/academy-command-centre`, draft PR #28.
 Canonical names/routes/sitemap, studio selectors, Odoo configuration, bootstrap,
 and new-course scope guards now use the five approved channels. Unknown Odoo tags
 are left unassigned rather than mapped to Academy. Migration 0076 adds missing
@@ -78,3 +78,8 @@ PLAYWRIGHT_MODULE and PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH.
 The phase-one course tile has no fabricated course data, enrollment or pricing.
 Course/lesson functionality remains in the existing course routes for the next phase.
 Neither PR merge nor production release is authorized by visual-review preparation.
+
+The latest owner build plan specifies a light Academy theme. All twelve review
+frames and browser pages use light surfaces, dark text and lime buttons.
+Type-check, lint, production build and full suite passed: 3,812 passed, 24 skipped,
+zero failures. All twelve browser geometry checks passed again after the theme update.
