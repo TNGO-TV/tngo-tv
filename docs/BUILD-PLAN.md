@@ -10,7 +10,11 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
 2. **Work on your own branch** `grok/<thread>` from `claude/integrate-lanes-20261009`. Open a pull
    request. Command merges only owner-approved work.
 3. **Figma first.** Every page is approved by the owner in Figma before code:
-   - TNGO TV: "TNGO Page Designs" `LrmLv0ZJTxj9ILILjCwULx`
+   - TNGO TV: **"TNGO TV" `OuJqkqHVlyF6IQvoGm5vuC`** (new file, 19 Oct). Pages: 00 Foundations,
+     01 Homepage, 02 Brand pages, 03 Academy, 04 Creator, 05 News, 06 Watch & Player,
+     07 Shop & Account, 08 Sign in & Onboarding, 09 Studios, 10 Brand kit, 11 App, 12 TV.
+     Copy approved frames from the old file "TNGO Page Designs" `LrmLv0ZJTxj9ILILjCwULx`
+     into the matching page here; the old file is retired and will be deleted.
    - Social: "TNGO SOCIAL" `GmK6DCo7cOCda91drHKmGT`
    Never delete or rename existing Figma pages or frames; add new ones.
 4. **One page at a time**: build on tngotv.com → screenshot phone + desktop → wait for owner OK.
@@ -32,7 +36,7 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
 1. **Homepage + basic intro** — what first-time users see; where members come for daily updates.
    Explains TNGO and its features in pictures. Live News row.
 2. **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
-   `7:2` desktop, `23:2` phone, `23:96` TV.
+   (old file `7:2` desktop, `23:2` phone, `23:96` TV — copy into "02 Brand pages").
 3. **Academy** — home explains its role in TNGO. Channels: Firearms 101, Range Day, Competition
    Shooting, Gunsmith, Skills (each its own page with courses). "Teach on TNGO" → full instructor
    sign-up form and onboarding. Firearms 101 is one channel, never the default.
