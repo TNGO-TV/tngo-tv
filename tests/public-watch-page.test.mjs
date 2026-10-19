@@ -24,7 +24,7 @@ test('permanent watch page renders one approved film and uses only the existing 
  const {default:Page}=await page();const html=renderToStaticMarkup(await Page(props));
  assert.equal((html.match(/<video/g)||[]).length,1);assert.match(html,/<h1>Approved film &amp; story<\/h1>/);
  assert.match(html,/data-endpoint="\/api\/v1\/official-channel-media\/official_film\/playback"/);
- assert.match(html,/Official channel disclosure/);assert.match(html,/href="\/brands\/verified-brand"/);
+ assert.doesNotMatch(html,/Official channel disclosure|Published film|16:9|OFFICIAL FILM|SHORT-FORM VIDEO|THIS FILM|Captions are published/);assert.match(html,/href="\/brands\/verified-brand"/);
  assert.match(html,/&lt;script&gt;unsafe\(\)&lt;\/script&gt;/);assert.doesNotMatch(html,/application\/ld\+json|uploadDate|manifestUrl|provider_asset_id/);
 });
 test('watch metadata is unique, stable and contains no invented video dates or token URLs',async()=>{
@@ -33,7 +33,7 @@ test('watch metadata is unique, stable and contains no invented video dates or t
  assert.equal(metadata.title,'Approved film & story | Verified brand | TNGO TV');assert.equal(metadata.description,film.description);
  assert.deepEqual(metadata.openGraph.images,['https://tngo.tv'+film.artworkPath]);assert.doesNotMatch(JSON.stringify(metadata),/uploadDate|duration|manifestUrl|playback|token|robots/);
  const withoutImage=await page({...film,artworkPath:null,description:''});const absent=await withoutImage.generateMetadata(props);
- assert.deepEqual(absent.openGraph.images,[]);assert.equal(absent.twitter.card,'summary');assert.equal(absent.description,film.disclosure);
+ assert.deepEqual(absent.openGraph.images,[]);assert.equal(absent.twitter.card,'summary');assert.equal(absent.description,undefined);assert.doesNotMatch(JSON.stringify(absent),/Official channel disclosure/);
 });
 test('private, unknown and ineligible films have no metadata or player',async()=>{
  const missing=await page(null);assert.deepEqual(await missing.generateMetadata(props),{});await assert.rejects(()=>missing.default(props),/NOT_FOUND/);

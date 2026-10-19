@@ -32,11 +32,11 @@ test('Watch selected channel renders its real library loading state and official
  const html=await watch([channel],'hardy-rifles');assert.match(html,/class="officialLibrary"/);assert.match(html,/href="\/manufacturers\/hardy-rifles"/);assert.match(html,/href="\/watch\?channel=hardy-rifles" aria-current="page"/);
 });
 test('Watch distinguishes catalogue outage from a confirmed unavailable channel and preserves retry selection',async()=>{
- const html=await watch([],'hardy-rifles',true);assert.match(html,/Channels could not load/);assert.doesNotMatch(html,/This channel is unavailable/);assert.match(html,/href="\/watch\?channel=hardy-rifles">Retry channels/);
+ const html=await watch([],'hardy-rifles',true);assert.match(html,/Channels could not load/);assert.doesNotMatch(html,/Channel unavailable/);assert.match(html,/href="\/watch\?channel=hardy-rifles">Retry</);
 });
 test('Watch unknown channel has recovery but no fabricated library; empty featured catalogue retains explicit clip',async()=>{
- const missing=await watch([channel],'not-a-channel');assert.match(missing,/This channel is unavailable/);assert.match(missing,/Choose another film/);assert.doesNotMatch(missing,/Loading the official channel/);
- const empty=await watch([]);assert.match(empty,/Carbon Hunter/);assert.doesNotMatch(empty,/watchChannelCard|This channel is unavailable/);
+ const missing=await watch([channel],'not-a-channel');assert.match(missing,/Channel unavailable/);assert.match(missing,/href="\/watch">All films/);assert.doesNotMatch(missing,/class="officialLibrary"|This channel is unavailable|Choose another film/);
+ const empty=await watch([]);assert.match(empty,/Carbon Hunter/);assert.doesNotMatch(empty,/watchChannelCard|Channel unavailable|Published film|16:9|Official films\. Independent voices|Official channel|Official film|Ready when you are/);
  const outage=await watch([],undefined,true);assert.match(outage,/Channels could not load/);assert.match(outage,/Carbon Hunter/);
 });
 test('Homepage renders the supplied public edition and preserves the explicit outage fallback',async()=>{
