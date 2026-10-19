@@ -45,7 +45,6 @@ export function AcademyEnrollmentAction({
         <div className="academyEnrollment">
           <a className="academyJoinButton" href={signInHref} target="_top">Sign in for test checkout</a>
           <Link className="academyEnrollmentSecondary" href="/academy/library">Open learner library</Link>
-          <p>Stripe test mode only. No real charge can be made.</p>
         </div>
       );
     }
@@ -98,7 +97,6 @@ export function AcademyEnrollmentAction({
             {working ? "Opening secure test checkout…" : "Open test checkout"}
           </button>
           <Link className="academyEnrollmentSecondary" href="/academy/library">Check my existing access</Link>
-          <p>TEST MODE · Stripe-hosted checkout · no real charge.</p>
           {message && <div className="academyEnrollmentMessage" role="alert">{message}</div>}
         </div>
       );
@@ -108,11 +106,6 @@ export function AcademyEnrollmentAction({
         <button type="button" disabled>
           {invitation ? "Invitation access unavailable" : "Test checkout not activated"}
         </button>
-        <p>
-          {invitation
-            ? "Invitation enrollment is not available in this release."
-            : "This paid course is not accepting Stripe test checkouts yet. No real payment is available."}
-        </p>
         <Link href="/academy/library">Check my existing access</Link>
       </div>
     );
@@ -123,7 +116,6 @@ export function AcademyEnrollmentAction({
       <div className="academyEnrollment">
         <Link className="academyJoinButton" href={signInHref}>Sign in to join free</Link>
         <Link className="academyEnrollmentSecondary" href="/academy/library">Open learner library</Link>
-        <p>Free enrollment and progress are tied to your signed-in account.</p>
       </div>
     );
   }
@@ -167,7 +159,6 @@ export function AcademyEnrollmentAction({
         {working ? "Joining…" : "Join free course"}
       </button>
       <Link className="academyEnrollmentSecondary" href="/academy/library">Open learner library</Link>
-      <p>Free enrollment creates account-backed course progress. No checkout is involved.</p>
       {message && <div className="academyEnrollmentMessage" role="alert">{message}</div>}
     </div>
   );
