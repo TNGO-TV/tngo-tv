@@ -77,16 +77,11 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
       }}>
       <div className="ageCard">
         <img className="ageLogo" src="/branding/tngo-white.png" alt="TNGO" />
-        <p className="eyebrow">INDEPENDENT FIREARMS MEDIA</p>
-        <h1 ref={headingRef} tabIndex={-1} id="tngo-age-heading">Built for Freedom.<br />Built for Independence.<br />Built for Shooters.</h1>
-        <p>TNGO TV contains firearms-related media and is intended for viewers aged 18 and older. It does not facilitate firearm or ammunition sales.</p>
-        <button type="button" disabled={!interactive} onClick={enter}>I am 18 or older <b aria-hidden="true">→</b></button>
-        <small>This confirms your age for this browsing session. Account and creator agreements are reviewed separately.</small>
-        <nav className="agePolicies" aria-label="Policies before entry">
-          <Link href="/legal/terms">Terms of Use</Link>
-          <Link href="/legal/privacy">Privacy &amp; Cookies</Link>
-          <Link href="/legal/community">Community &amp; Content</Link>
-          <Link href="/legal">All policies</Link>
+        <h1 ref={headingRef} tabIndex={-1} id="tngo-age-heading">Are you 18 or older?</h1>
+        <button type="button" disabled={!interactive} onClick={enter}>Enter</button>
+        <nav className="agePolicies" aria-label="Policies">
+          <Link href="/legal/terms">Terms</Link>
+          <Link href="/legal/privacy">Privacy</Link>
         </nav>
       </div>
     </dialog>

@@ -171,44 +171,27 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
     assert.ok(position > previous, `${label} must appear in the required navigation order`);
     previous = position;
   }
-  assert.match(homepage, /<SiteHeader home\s+eventsAvailable=\{enabledSectionIds\.has\("events"\)\}\s*\/>/);
   assert.match(siteHeader, /href="\/academy"[^>]*>Learn<\/a>/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
-  assert.match(homepage, /Watch Carbon Hunter/);
-  assert.match(homepage, /watchFeaturedFilm/);
-  assert.match(homepage, /playButton\.click\(\)/);
-  assert.match(homepage, /className="homeFrame"/);
-  assert.match(homepage, /carbon-hunter-poster\.jpg/);
-  assert.doesNotMatch(homepage.slice(homepage.indexOf('className="homeFrame"'), homepage.indexOf('playerSection')), /<video|autoPlay|autoplay/);
-  assert.match(homepage, /Built for Freedom\.[\s\S]*Built for Independence\.[\s\S]*Built for Shooters\./);
   assert.doesNotMatch(homepage, /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/);
   assert.match(styles, /\.playerSection/);
   assert.match(styles, /\.brandBenefits/);
-  assert.match(homepage, /TNGO ORIGIN/);
-  assert.match(homepage, /Our exclusive TNGO produced original programming\. More information coming soon\./);
-  assert.match(homepage, /Trailers coming soon/);
+  assert.doesNotMatch(homepage, /coming soon|in development|IN PREPARATION/i);
   assert.match(player, /poster = "\/branding\/tngo-white\.png"/);
   assert.match(player, /poster=\{poster\}/);
   assert.match(player, /homePlayerPosterArtwork/);
   assert.match(player, /source && artwork/);
-  assert.match(homepage, /artwork=\{s.image.src\}/);
-  assert.match(homepage, /captions=\{s.captions\|\|undefined\}/);
   assert.match(player, /homePlayerPlayCue/);
   assert.match(player, /role="group" aria-label="TNGO player controls"/);
   assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
-  assert.match(homepage, /An independent home for lawful firearms businesses/);
-  assert.match(homepage, /We champion the Second Amendment in the United States/);
-  const sportsPosition = homepage.indexOf("section('shooting-sports'");
-  const huntingPosition = homepage.indexOf("id:'hunting-the-world'");
-  assert.ok(sportsPosition > -1 && huntingPosition > sportsPosition, "The default edition keeps Hunting the World after Shooting Sports");
-  assert.match(homepage.slice(sportsPosition, huntingPosition), /Expert voices/);
-  assert.doesNotMatch(homepage.slice(sportsPosition, huntingPosition), /Outdoor life/);
-  assert.match(homepage, /A dedicated channel in development exploring the world of hunting/);
-  for (const slot of ["home_after_origin", "home_after_hunting", "home_before_events"]) {
-    assert.match(homepage, new RegExp(`slot="${slot}"`));
-  }
+  // Home v3.1 (thread 1) supersedes the v11 single-film frame: the featured film leads Stories, Features follow the owner order.
+  assert.match(homepage, /<SiteHeader home eventsAvailable=\{false\} \/>/);
+  assert.match(homepage, /<CardWheel /);
+  assert.doesNotMatch(homepage, /carbon-hunter|HomepagePartnerSlot/);
+  assert.match(homepage, /<HomeFeatures sections=\{content\.sections\} \/>/);
+  assert.match(homepage, /<HomeNewsSection /);
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);
   assert.match(placements, /1_000/);
