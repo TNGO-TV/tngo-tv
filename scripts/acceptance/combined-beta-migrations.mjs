@@ -242,7 +242,16 @@ export async function rehearseCombinedBetaMigrations() {
     const existingTables = upgrade.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(table => table.name);
     const before = rowSnapshot(upgrade, existingTables);
     for (const file of files.slice(44)) upgrade.exec(file.sql);
-    assert.deepEqual(rowSnapshot(upgrade, existingTables), before, 'Every existing table and row must be preserved by upgrade');
+    const after = rowSnapshot(upgrade, existingTables);
+    const addedChannels = after.channels.filter(row => !before.channels.includes(row)).map(row => JSON.parse(row));
+    assert.deepEqual(addedChannels.map(row => row.slug).sort(), ['advanced-skills', 'firearms-101', 'gunsmith', 'skills-and-training', 'sport-shooting']);
+    for (const row of addedChannels) {
+      assert.equal(row.organization_id, 'org_tngo');
+      assert.equal(row.channel_type, 'platform');
+      assert.equal(row.publishing_status, 'active');
+    }
+    after.channels = after.channels.filter(row => before.channels.includes(row));
+    assert.deepEqual(after, before, 'Every existing table and row must be preserved by upgrade');
     assert.deepEqual(definitions(upgrade), definitions(fresh), 'Fresh and populated upgrade definitions must match');
     for (const name of ['newsletter_preferences', 'newsletter_preference_receipts', 'creator_submissions', 'creator_submission_revisions',
       'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations',

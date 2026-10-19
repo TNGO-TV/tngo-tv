@@ -135,3 +135,17 @@ OR (
 	)
 )
 BEGIN SELECT RAISE(ABORT, 'academy marketing opportunity requires owner-controlled same-tenant Academy scope'); END;
+--> statement-breakpoint
+-- Add selectable channels without renaming, moving, or retiring any existing record.
+INSERT OR IGNORE INTO channels
+ (id, organization_id, slug, name, description, channel_type, verification_status, publishing_status, version, created_at, updated_at)
+SELECT channel.id, organization.id, channel.slug, channel.name, '', 'platform', 'verified', 'active', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM organizations organization
+JOIN (
+ SELECT 'channel_firearms_101' AS id, 'firearms-101' AS slug, 'Firearms 101' AS name
+ UNION ALL SELECT 'channel_academy_skills_and_training', 'skills-and-training', 'Skills and Training'
+ UNION ALL SELECT 'channel_academy_gunsmith', 'gunsmith', 'Gunsmith'
+ UNION ALL SELECT 'channel_academy_sport_shooting', 'sport-shooting', 'Sport Shooting'
+ UNION ALL SELECT 'channel_academy_advanced_skills', 'advanced-skills', 'Advanced Skills'
+) channel
+WHERE organization.id = 'org_tngo';

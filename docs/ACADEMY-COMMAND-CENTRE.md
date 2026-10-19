@@ -1,8 +1,6 @@
-# Academy correction — 19 October 2026
+# Academy command centre — 19 October 2026
 
-## Owner direction
-
-Academy is the learning platform, never a channel. The five channels, in order:
+Academy is the entire learning platform, never a channel. Its channels, in order:
 
 1. Firearms 101 (`firearms-101`)
 2. Skills and Training (`skills-and-training`)
@@ -10,49 +8,73 @@ Academy is the learning platform, never a channel. The five channels, in order:
 4. Sport Shooting (`sport-shooting`)
 5. Advanced Skills (`advanced-skills`)
 
-Courses belong to channels; each course has a page containing its lessons.
-The owner's latest amendment permits placeholders at the exact brief dimensions.
-No invented artwork or cropping. Phone tiles are full width with sideways swipe.
-Prepare Academy home and five channel screenshots at phone and desktop sizes,
-then wait for owner approval. Do not open further chats or release to production.
+## Current phase and owner decisions
 
-## Course assignments awaiting the owner
+No courses go in until phase one is complete. Use one course placeholder for
+layout review. Do not infer destinations or move existing courses. Empty Stories
+and Flares rows are hidden. Top navigation says Academy. No invented artwork,
+no cropping, no AI-written course copy. Phone tiles occupy the full content width
+and snap one at a time. Do not open further chats or release production before
+owner approval of Academy home plus all five channel pages, phone and desktop.
 
-Read-only public inventory checked on the Odoo test copy and tngotv.com:
+Published test inventory observed, unchanged:
 
-| Course | Current channel | Destination |
+| Course | Existing channel |
+| --- | --- |
+| TNGO Test — Firearms 101 | Firearms 101 |
+| TNGO Test — Range Day | Range Day |
+| TNGO Test — Competition Shooting | Competition Shooting |
+| TNGO Test — Gunsmith | Gunsmith |
+| TNGO Test — Skills | Skills |
+
+This is the public inventory only. Private/archived Odoo records and D1 course
+associations still need an authenticated audit. Odoo tags and course assignments
+have not been changed. Old data retirement is not included in this migration.
+
+## Approved template and dimensions
+
+The new Figma file has 13 pages. The top-level metadata listing is incomplete;
+open Academy directly at `OuJqkqHVlyF6IQvoGm5vuC`, page `1:4`.
+The owner confirmed the shared brand/creator/channel template from old file
+`LrmLv0ZJTxj9ILILjCwULx`: desktop `7:2`, phone `23:2`, TV `23:96`, kit `18:2`.
+The copied template on the new file's Brand pages was reused for editable review
+frames; existing frames were preserved. The Claude artifact returns Page not found.
+
+- Desktop 1440, 80 side margins, 1280 content, 24 gap.
+- Hero 1440×640 desktop; source 2560×1440. Phone source 1080×1920.
+- Course cover tile 410×231 desktop; source 1920×1080.
+- Stories 225×400 desktop; source 1080×1920. Flares source 1080×1350.
+- Academy feature/advertising source banners 1600×500 / 1600×400.
+- Phone 390: 16 side margins, 358-wide tiles, one complete tile per snap.
+
+Review frames on Academy page (desktop / phone):
+
+| Page | Desktop | Phone |
 | --- | --- | --- |
-| TNGO Test — Range Day | Range Day | Awaiting owner |
-| TNGO Test — Competition Shooting | Competition Shooting | Awaiting owner |
-| TNGO Test — Skills | Skills | Awaiting owner |
+| Home | 35:2 | 35:102 |
+| Firearms 101 | 35:186 | 35:283 |
+| Skills and Training | 35:364 | 35:461 |
+| Gunsmith | 35:542 | 35:639 |
+| Sport Shooting | 35:720 | 35:817 |
+| Advanced Skills | 35:898 | 35:995 |
 
-TNGO Test — Firearms 101 and TNGO Test — Gunsmith already use retained channels.
-This inventory covers publicly listed courses only. Private/archived records and
-D1 associations still require an authenticated audit before any data migration.
-No course assignments, Odoo tags or hosted data have been changed.
+## Source and verification
 
-## Design evidence and pending inputs
+Base c4fec34, working branch `grok/academy-command-centre`, draft PR #28.
+Canonical names/routes/sitemap, studio selectors, Odoo configuration, bootstrap,
+and new-course scope guards now use the five approved channels. Unknown Odoo tags
+are left unassigned rather than mapped to Academy. Migration 0076 adds missing
+approved channels without moving or renaming existing records. The upgrade
+rehearsal checks preservation of all existing rows and the exact five additions.
+The mobile source contains no removed channel names or Academy channel picker.
 
-The supplied Claude artifact returns “Page not found” in a browser.
-The new Figma file currently lists only 00 Foundations. The old file contains
-Academy home v2 phone (72:1576), laptop (72:1528), channel phone (87:60), and
-channel laptop (87:105) frames, with obsolete channel names.
-The exact approved Academy brief/dimensions and design approval are unresolved.
-Do not claim that these old frames are approved for the corrected structure.
+`scripts/acceptance/academy-review.mjs` captures all twelve screenshots and checks
+HTTP success, titles, one course placeholder, no old course/channel labels,
+phone/desktop tile dimensions, full-width swipe snapping, no page overflow and
+no browser exceptions. Playwright is supplied by the acceptance environment,
+not added to the application lockfile. The script supports TEST_ORIGIN, OUTPUT,
+PLAYWRIGHT_MODULE and PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH.
 
-## Working source
-
-Base: c4fec34 on claude/integrate-lanes-20261009.
-Working branch: grok/academy-command-centre.
-
-Canonical channel definitions, routes, sitemap, course studio selectors,
-Odoo configuration and unknown-tag fallback have been updated locally.
-Unknown Odoo tags are left unassigned rather than mapped to Academy.
-A new, unapplied migration validates new courses against the five channels
-without requiring an Academy parent channel. All 21 Academy test files pass.
-Existing database migrations are historical; retirement of stored legacy channel
-records and their dependencies must follow the inventory and owner assignments.
-The current mobile source has no Academy channel UI or removed channel names.
-Its Academy experience has not been implemented or visually verified.
-
-Not deployed, merged or approved. No final review screenshots yet.
+The phase-one course tile has no fabricated course data, enrollment or pricing.
+Course/lesson functionality remains in the existing course routes for the next phase.
+Neither PR merge nor production release is authorized by visual-review preparation.

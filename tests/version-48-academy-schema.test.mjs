@@ -74,7 +74,7 @@ function seedCourseShell(db, { assignInstructor = true } = {}) {
     INSERT INTO channels
       (id, organization_id, slug, name, channel_type, verification_status, publishing_status)
     VALUES
-      ('channel_academy_test', 'org_academy_test', 'academy', 'Academy', 'academy', 'verified', 'active'),
+      ('channel_academy_test', 'org_academy_test', 'firearms-101', 'Firearms 101', 'platform', 'verified', 'active'),
       ('channel_instructor_test', 'org_academy_test', 'instructor-test', 'Test Instructor',
        'instructor', 'verified', 'active');
     INSERT INTO channel_studio_workspaces

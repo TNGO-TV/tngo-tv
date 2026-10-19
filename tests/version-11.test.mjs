@@ -164,14 +164,14 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
     read("../contracts/tngo-platform.openapi.yaml"),
   ]);
 
-  const expectedNavigation = ["Watch", "Learn", "Community", "Creators", "Brands", "Shooting Sports", "Events"];
+  const expectedNavigation = ["Watch", "Academy", "Community", "Creators", "Brands", "Shooting Sports", "Events"];
   let previous = -1;
   for (const label of expectedNavigation) {
     const position = siteHeader.indexOf(`>${label}<`);
     assert.ok(position > previous, `${label} must appear in the required navigation order`);
     previous = position;
   }
-  assert.match(siteHeader, /href="\/academy"[^>]*>Learn<\/a>/);
+  assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
   assert.doesNotMatch(homepage, /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/);
   assert.match(styles, /\.playerSection/);
