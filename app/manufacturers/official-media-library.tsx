@@ -622,7 +622,8 @@ function FormatRow({
       <div className="officialVideoGrid">
         {items.map((item) => {
           const displayTitle = cleanTitle(groupFor(item)?.title ?? item.title);
-          const artwork = item.cardArtworkPath;
+          // Stories are vertical films: use only a real portrait frame, never landscape card art.
+          const artwork = kind === "stories" ? storyPoster(item) : item.cardArtworkPath;
           return (
             <article className="officialFilmReady" key={item.id}>
               <button className="officialMediaVisual" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
@@ -636,6 +637,15 @@ function FormatRow({
       </div>
     </section>
   );
+}
+
+/** Real portrait frames taken from each brand's own vertical video, keyed by official media id. */
+const STORY_POSTERS: Readonly<Record<string, string>> = {
+  official_media_c5b23e171b1e035b473bf173: "/hardy/carbon-hunter-poster.jpg",
+};
+
+function storyPoster(item: MediaItem) {
+  return STORY_POSTERS[item.id] ?? null;
 }
 
 function PlayerIcon({ name }: { name: "play" | "pause" | "sound" | "muted" | "full" | "exit" }) {

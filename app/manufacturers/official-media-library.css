@@ -1096,6 +1096,18 @@
 .officialFormat-stories .officialVideoGrid { display: flex; gap: 16px; overflow-x: auto; }
 .officialFormat-stories .officialVideoGrid article { flex: 0 0 180px; }
 .officialFormat-stories .officialMediaVisual { aspect-ratio: 9 / 16; }
+/* Stories: 9:16 tiles filled by a portrait frame, titles wrap to two lines. */
+.officialChannelPage .officialFormat-stories .officialVideoGrid { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; }
+.officialChannelPage .officialFormat-stories .officialVideoGrid > article { flex: 0 0 225px; background: transparent; scroll-snap-align: start; }
+.officialChannelPage .officialFormat-stories .officialMediaVisual { width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 8px; background: var(--panel); }
+.officialChannelPage .officialFormat-stories .officialMediaVisual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.officialChannelPage .officialFormat-stories .officialMediaBody { padding: 12px 0 0; }
+.officialChannelPage .officialFormat-stories .officialMediaBody h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .officialChannelPage .officialFormat-stories .officialVideoGrid { gap: 10px; }
+  .officialChannelPage .officialFormat-stories .officialVideoGrid > article { flex-basis: 150px; }
+  .officialChannelPage .officialFormat-stories .officialMediaBody h3 { font-size: 14px; line-height: 1.3; }
+}
 .flareBoard { margin-top: 28px; }
 .flareBoard h2 { margin: 0 0 8px; }
 .flareGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 220px)); gap: 16px; }
