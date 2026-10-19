@@ -247,7 +247,8 @@ test("checkout price, currency, product and redirects are server authoritative",
   );
   assert.equal(requests.length, 1, "invalid caller terms must never reach Stripe");
 
-  assert.match(checkoutRouteSource, /if \(request\.body\)/);
+  assert.match(checkoutRouteSource, /contentLength > 0/);
+  assert.match(checkoutRouteSource, /content-length/);
   assert.match(checkoutRouteSource, /ACADEMY_CHECKOUT_BODY_NOT_ALLOWED/);
   assert.match(checkoutRouteSource, /course\.price_minor AS priceMinor/);
   assert.match(checkoutRouteSource, /course\.currency !== "USD"/);

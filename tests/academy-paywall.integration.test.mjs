@@ -5,6 +5,7 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import ts from 'typescript';
 import { seedPublishedPaidCourseWithCommerce } from './support/academy-commerce-fixture.mjs';
+import { odooD1Stubs } from "./helpers/odoo-d1-stubs.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -53,7 +54,7 @@ async function fixture() {
   const domain = await load('lib/domain/academy.ts');
   let session; let sessionCreates = 0;
   const providerObjects = new Map();
-  const checkout = await load('app/api/academy/courses/[courseId]/checkout/route.ts', { ...shared, ...stripe, validAcademyIdempotencyKey: domain.validAcademyIdempotencyKey,
+  const checkout = await load('app/api/academy/courses/[courseId]/checkout/route.ts', { ...shared, ...odooD1Stubs, ...stripe, validAcademyIdempotencyKey: domain.validAcademyIdempotencyKey,
     createStripeTestCheckoutSession: async input => {
       sessionCreates++;
       session = { id: `cs_test_flow${sessionCreates}12345678`, object: 'checkout.session', livemode: false, mode: 'payment', status: 'open', payment_status: 'unpaid', payment_intent: null,
@@ -66,12 +67,12 @@ async function fixture() {
   } });
   let ownerAllowed = true;
   const toggleRoute = await load('app/api/academy-studio/courses/[courseId]/paywall/route.ts', { ...shared, AcademyStudioInputError: InputError, academyStudioError: shared.academyLearnerError, readAcademyStudioJson: request => request.json(), requestId: () => 'paywall-owner-request', requireAcademyOwner: async (_request, options) => { assert.equal(options.sameOrigin, true); return ownerAllowed ? { actor: 'owner@tngo.test', response: null } : { response: apiError('FORBIDDEN', 'Owner required', 403) }; } });
-  const enrollRoute = await load('app/api/academy/courses/[courseId]/enroll/route.ts', { ...shared, requestId: () => 'paywall-enroll-request' });
+  const enrollRoute = await load('app/api/academy/courses/[courseId]/enroll/route.ts', { ...shared, ...odooD1Stubs, requestId: () => 'paywall-enroll-request' });
   const learner = await load('app/api/academy/learner/courses/[courseId]/route.ts', shared);
   const progress = await load('app/api/academy/learner/courses/[courseId]/progress/route.ts', { ...shared, readAcademyLearnerJson: request => request.json(), requestId: () => 'paywall-progress-request' });
   const playback = await load('app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts', { ...shared, getLearnerCourse: learner.GET, academyPlaybackResponse: () => { throw new Error('Article lessons must not request a media token'); } });
   const status = await load('app/api/academy/checkout/[orderId]/route.ts', shared);
-  const publicData = await load('lib/server/academy-public.ts', { ...shared, ...stripe });
+  const publicData = await load('lib/server/academy-public.ts', { ...shared, ...odooD1Stubs, ...stripe });
   const context = { params: Promise.resolve({ courseId: 'stripe_paid_course' }) };
   const request = (path, method = 'GET', extra = {}) => new Request(`https://tngotv.com${path}`, { method, headers: { origin: 'https://tngotv.com', 'x-fixture-user': 'learner', ...extra } });
   const start = key => checkout.POST(request('/checkout', 'POST', { 'idempotency-key': key }), context);

@@ -5,6 +5,7 @@ import test from "node:test";
 import ts from "typescript";
 import * as schema from "../lib/server/odoo-catalog-schema.js";
 import { seedPublishedPaidCourseWithCommerce } from "./support/academy-commerce-fixture.mjs";
+import { odooD1Stubs } from "./helpers/odoo-d1-stubs.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -67,7 +68,7 @@ async function fixture(t) {
     BrandStudioInputError: bounded.BrandStudioInputError, readBoundedJson: bounded.readBoundedJson }),
     AcademyStudioInputError: bounded.BrandStudioInputError, readAcademyStudioJson: bounded.readBoundedJson };
   const access = await load("lib/server/academy-access.ts");
-  const publicCourses = await load("lib/server/academy-public.ts", { getD1: () => db, ...access, stripeTestConfigurationStatus: () => ({ checkoutConfigured: false }) });
+  const publicCourses = await load("lib/server/academy-public.ts", { getD1: () => db, ...access, ...odooD1Stubs, stripeTestConfigurationStatus: () => ({ checkoutConfigured: false }) });
   const store = await load("lib/server/odoo-catalog-store.ts", schema);
   const service = await load("lib/server/academy-odoo-links.ts", { ...schema, ...store, ...academy, ...publicCourses,
     getD1: () => db, ownerIdentityAllowed, env: { BUCKET: bucket } });

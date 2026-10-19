@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import ts from "typescript";
 import { seedPublishedPaidCourseWithCommerce } from "./support/academy-commerce-fixture.mjs";
+import { odooD1Stubs } from "./helpers/odoo-d1-stubs.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -81,7 +82,7 @@ async function fixture(t, { article = false, lessonSeconds = 120, assetMs = 90_0
   const shared = { getD1: () => db, ...requestHelpers, ...learner, ...access, ...cryptoHelpers };
   const service = await load("lib/server/academy-lesson-resume.ts", shared);
   const route = await load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/resume/route.ts", { ...shared, ...service });
-  const enroll = await load("app/api/academy/courses/[courseId]/enroll/route.ts", shared);
+  const enroll = await load("app/api/academy/courses/[courseId]/enroll/route.ts", { ...shared, ...odooD1Stubs });
   const progress = await load("app/api/academy/learner/courses/[courseId]/progress/route.ts", shared);
   const playback = await load("lib/server/academy-playback.ts", { ...shared, ...service,
     issueRecordedVideoPlayback: async () => ({ url: "https://stream.example/signed-fixture.m3u8", expiresAt: "2099-01-01" }) });

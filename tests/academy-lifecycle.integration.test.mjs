@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import ts from 'typescript';
 import { seedPublishedPaidCourseWithCommerce } from './support/academy-commerce-fixture.mjs';
+import { odooD1Stubs } from "./helpers/odoo-d1-stubs.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -59,7 +60,7 @@ async function fixture() {
     const handler = await load(file, deps);
     return handler[method](new Request('https://tngotv.com/cp3', { method, headers: { origin: 'https://tngotv.com', 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(input) }), { params: Promise.resolve(params) });
   };
-  const publicData = await load('lib/server/academy-public.ts', { ...deps, ...await load('lib/server/academy-access.ts') });
+  const publicData = await load('lib/server/academy-public.ts', { ...deps, ...odooD1Stubs, ...await load('lib/server/academy-access.ts') });
   return { raw, route, publicData, setOwner: value => { owner = value; } };
 }
 
