@@ -185,8 +185,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(styles, /\.playerSection/);
   assert.match(styles, /\.brandBenefits/);
   assert.match(homepage, /TNGO ORIGIN/);
-  assert.match(homepage, /Our exclusive TNGO produced original programming\. More information coming soon\./);
-  assert.match(homepage, /Trailers coming soon/);
+  assert.doesNotMatch(homepage, /coming soon|in development|IN PREPARATION/i);
   assert.match(player, /poster = "\/branding\/tngo-white\.png"/);
   assert.match(player, /poster=\{poster\}/);
   assert.match(player, /homePlayerPosterArtwork/);
@@ -198,14 +197,11 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
-  assert.match(homepage, /An independent home for lawful firearms businesses/);
   assert.match(homepage, /We champion the Second Amendment in the United States/);
   const sportsPosition = homepage.indexOf("section('shooting-sports'");
   const huntingPosition = homepage.indexOf("id:'hunting-the-world'");
   assert.ok(sportsPosition > -1 && huntingPosition > sportsPosition, "The default edition keeps Hunting the World after Shooting Sports");
-  assert.match(homepage.slice(sportsPosition, huntingPosition), /Expert voices/);
   assert.doesNotMatch(homepage.slice(sportsPosition, huntingPosition), /Outdoor life/);
-  assert.match(homepage, /A dedicated channel in development exploring the world of hunting/);
   for (const slot of ["home_after_origin", "home_after_hunting", "home_before_events"]) {
     assert.match(homepage, new RegExp(`slot="${slot}"`));
   }

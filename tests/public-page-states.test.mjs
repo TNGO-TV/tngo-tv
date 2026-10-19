@@ -43,9 +43,9 @@ test('Homepage renders the supplied public edition and preserves the explicit ou
  const published=structuredClone(domain.defaultHomepage);published.sections.find(s=>s.id==='hero').title='Isolated published heading';
  for(const failed of [false,true]){const {default:Home}=await load('app/page.tsx',{defaultHomepage:domain.defaultHomepage,publicHomepage:async()=>{if(failed)throw Error('Unavailable');return published;},HomepageView});const html=renderToStaticMarkup(await Home());assert.equal(html.includes('Isolated published heading'),!failed);assert.match(html,/Carbon Hunter/);}
 });
-test('Homepage empty news/events and unavailable featured media have honest rendered states',()=>{
+test('Homepage hides empty news/events and shows no play cue for unavailable featured media',()=>{
  const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id==='news').items=[];content.sections.find(s=>s.id==='events').items=[];content.sections.find(s=>s.id==='watch').video='';
- const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.match(html,/Stories will appear here when selected for publication/);assert.match(html,/Confirmed dates and viewing details will appear here when announced/);assert.match(html,/data-player-state="pending"/);assert.match(html,/disabled="" aria-label="Carbon Hunter: Trailers coming soon"/);
+ const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.ok(!html.includes('id="news"'));assert.ok(!html.includes('id="events"'));assert.doesNotMatch(html,/Stories will appear here|will appear here when announced|coming soon/i);assert.match(html,/data-player-state="pending"/);assert.ok(!html.includes('homePlayerPlayCue'));
 });
 test('Homepage hero omits section links when their target is disabled and preserves enabled destinations',()=>{
  for(const disabled of ['watch','explore']){const content=structuredClone(domain.defaultHomepage);content.sections.find(s=>s.id===disabled).enabled=false;const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));assert.ok(!html.includes(`id="${disabled}"`));assert.ok(!html.includes(`href="#${disabled}"`));assert.ok(html.includes(`href="#${disabled==='watch'?'explore':'watch'}"`));if(disabled==='watch')assert.match(html,/heroActions"><a class="ghost" href="#explore">Explore/);}
