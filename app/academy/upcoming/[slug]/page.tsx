@@ -23,8 +23,7 @@ export default async function UpcomingCoursePage({ params }: { params: Promise<{
   return <main className="academyPage academyPlanPage">
     <section className="academySection">
       <div className="academyBreadcrumbs"><Link href="/academy">Academy</Link><span>→</span><b>{course.title}</b></div>
-      <p className="eyebrow red">COURSE IN PREPARATION</p><h1>{course.title}</h1>
-      <p>The course is being prepared. The trailer and lessons are not available to watch yet.</p>
+      <h1>{course.title}</h1>
     </section>
     <CoursePlanPreview title={course.title} topics={course.topics} />
     <AcademyFooter />

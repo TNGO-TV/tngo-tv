@@ -76,7 +76,7 @@ test("course detail is published-data-driven and exposes locked lesson state hon
   assert.match(detail, /access \? "isPreview" : "isLocked"/);
   assert.match(detail, /Open lesson →/);
   assert.match(detail, /Unlock class/);
-  assert.match(detail, /The lesson outline is not published yet\./);
+  assert.doesNotMatch(detail, /The lesson outline is not published yet\.|Published lessons\./);
   assert.doesNotMatch(detail, /<video|<audio|autoPlay|autoplay|youtube|vimeo/i);
 });
 
@@ -90,7 +90,7 @@ test("learner library requires identity and shows only account-backed enrollment
   assert.match(library, /requireCustomerUser\("\/academy\/library"\)/);
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
   assert.match(library, /Your learning library is empty\./);
-  assert.match(library, /Course access and progress are not shown unless the current account records can be verified\./);
+  assert.doesNotMatch(library, /Course access and progress are not shown unless the current account records can be verified\./);
   assert.match(library, /<LearnerCourseGrid courses=\{courses\} \/>/);
   assert.match(components, /course\.enrollmentStatus/);
   assert.match(components, /course\.progressPercent/);
@@ -111,6 +111,7 @@ test("Academy keeps marketing disclosures and imagery provenance explicit", asyn
   const academySource = [academy, channel, library, components, css, await read("../app/academy/academy-v2.css")].join("\n");
 
   assert.doesNotMatch(academySource, /href="\/channel-studio"/);
+  assert.doesNotMatch(components, /Only currently open opportunities are shown here\.|FOR AUTHORISED INSTRUCTORS|No commerce|OPEN ACADEMY OPPORTUNITIES/);
   assert.match(publicData, /opportunity\.status = 'open'/);
   assert.match(courseStudio, /Sponsorship never purchases curriculum approval, a rating or editorial featuring\./);
   assert.match(partnerPlacement, /return "TNGO house message"/);

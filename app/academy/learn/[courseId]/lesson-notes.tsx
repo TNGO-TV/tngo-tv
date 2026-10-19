@@ -79,8 +79,7 @@ export function LessonNotes({ courseId, lessonId, onDirtyChange }: { courseId: s
   };
 
   return <div className="betaNotes">
-    <label htmlFor={`lesson-notes-${lessonId}`}>My private notes</label>
-    <p>Save reminders for this lesson. Only your account can read these notes.</p>
+    <label htmlFor={`lesson-notes-${lessonId}`}>My notes</label>
     {note ? <>
       <textarea id={`lesson-notes-${lessonId}`} value={text} maxLength={10000} rows={8} onChange={(event) => { setText(event.target.value); setSaved(false); }} aria-describedby="lesson-notes-count" />
       <div className="betaNotesActions"><span id="lesson-notes-count">{text.length.toLocaleString()} / 10,000</span><button className="betaPrimaryAction" type="button" disabled={busy || !dirty || conflict} onClick={() => void save()}>{busy ? "Saving…" : "Save notes"}</button></div>

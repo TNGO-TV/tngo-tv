@@ -22,7 +22,7 @@ export default async function InstructorPage({ params }: Props) {
    </section>
    <section className="instructorCourses" id="instructor-courses" aria-labelledby="instructor-courses-heading">
      <div className="academySectionHead"><div><p className="eyebrow red">LEARN WITH {profile.displayName}</p><h2 id="instructor-courses-heading">Courses.</h2></div></div>
-     <CourseGrid courses={profile.courses} emptyTitle="No courses published yet." emptyCopy="This instructor’s courses will appear here when they are ready to join." />
+     <CourseGrid courses={profile.courses} emptyTitle="No courses yet." />
    </section>
    <section className="instructorCourses" id="instructor-availability" aria-labelledby="instructor-availability-heading">
      <div className="academySectionHead"><div><p className="eyebrow red">LEARN TOGETHER</p><h2 id="instructor-availability-heading">Available times.</h2></div></div>

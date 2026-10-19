@@ -305,11 +305,11 @@ test('Creators preserves studio and anchored journeys while gating examples on c
   assert.match(html,/Drafts stay private until approved for release/);assert.match(html,/Live payments are not open yet/);
  }
 });
-test('Shooting Sports keeps valid local destinations and accurately labels planned programming',async()=>{
+test('Shooting Sports keeps valid local destinations and no planned-programming or disclaimer copy',async()=>{
  const {default:Page}=await load('app/shooting-sports/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null});
  const html=renderToStaticMarkup(Page());await checkLocalDestinations(html);
- assert.match(html,/CHANNEL IN DEVELOPMENT/);assert.match(html,/no broadcasts or event dates announced yet/);
- assert.match(html,/Channel trailer coming soon/);assert.match(html,/Historical image; no TNGO coverage or affiliation implied/);
+ assert.doesNotMatch(html,/IN DEVELOPMENT|coming soon|announced yet|Planned|Proposed|affiliation implied|does not buy/i);
+ assert.match(html,/CC BY 4\.0/);
  assert.doesNotMatch(html,/<video|<iframe/);
 });
 

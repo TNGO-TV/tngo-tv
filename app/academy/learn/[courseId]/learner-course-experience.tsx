@@ -239,7 +239,6 @@ export function LearnerCourseExperience({
       <section className="academyLearnStatus" aria-live="polite">
         <span>LEARNER COURSE</span>
         <h1>Opening your course…</h1>
-        <p>Verifying enrollment and published lesson access.</p>
       </section>
     );
   }
@@ -249,7 +248,7 @@ export function LearnerCourseExperience({
       <section className="academyLearnStatus">
         <span>COURSE ACCESS</span>
         <h1>This course could not be opened.</h1>
-        <p>{error || "No verified enrollment record was returned."}</p>
+        {error && <p>{error}</p>}
         <div><button type="button" onClick={() => void loadCourse()}>Try again</button><Link href="/academy/library">Return to my library</Link><Link href="/academy">Browse Academy</Link></div>
       </section>
     );
@@ -280,10 +279,10 @@ export function LearnerCourseExperience({
             {selectedLesson.lessonType === "article" ? (
               selectedLesson.articleBody ? (
                 <div className="academyArticleBody">{selectedLesson.articleBody}</div>
-              ) : <div className="betaLessonUnavailable"><h2>Article unavailable</h2><p>This lesson does not include published article text.</p></div>
+              ) : <div className="betaLessonUnavailable"><h2>Article unavailable</h2></div>
             ) : selectedLesson.lessonType === "video" ? (
               <CourseVideo key={selectedLesson.id} onReady={() => setPlayableLessonId(selectedLesson.id)} title={selectedLesson.title} resumeEndpoint={`/api/academy/learner/courses/${encodeURIComponent(payload.course.id)}/lessons/${encodeURIComponent(selectedLesson.id)}/resume`} endpoint={`/api/academy/learner/courses/${encodeURIComponent(payload.course.id)}/lessons/${encodeURIComponent(selectedLesson.id)}/playback`} />
-            ) : <div className="betaLessonUnavailable"><h2>Lesson format unavailable</h2><p>This published format is not yet available in the learner experience.</p></div>}
+            ) : <div className="betaLessonUnavailable"><h2>Lesson format unavailable</h2></div>}
 
             <div className="betaLessonHeading">
               <div><p>LESSON {String(lessonNumber).padStart(2, "0")} OF {String(lessons.length).padStart(2, "0")}</p><h2>{selectedLesson.title}</h2></div>
@@ -304,14 +303,13 @@ export function LearnerCourseExperience({
               ))}
             </div>
             <section className="betaLessonDetail" id="lesson-panel-overview" role="tabpanel" aria-labelledby="lesson-tab-overview" tabIndex={0} hidden={tab !== "overview"}>
-              <p>{selectedLesson.description || payload.course.shortDescription || "No overview has been published for this lesson."}</p>
+              {(selectedLesson.description || payload.course.shortDescription) && <p>{selectedLesson.description || payload.course.shortDescription}</p>}
               {payload.course.instructorName && <div className="betaInstructor"><span>COURSE INSTRUCTOR</span><h3>{payload.course.instructorName}</h3></div>}
             </section>
             <section className="betaLessonDetail" id="lesson-panel-notes" role="tabpanel" aria-labelledby="lesson-tab-notes" tabIndex={0} hidden={tab !== "notes"}>
               <LessonNotes key={`${courseId}:${selectedLesson.id}`} courseId={courseId} lessonId={selectedLesson.id} onDirtyChange={setNotesDirty} />
             </section>
             <section className="betaLessonDetail" id="lesson-panel-transcript" role="tabpanel" aria-labelledby="lesson-tab-transcript" tabIndex={0} hidden={tab !== "transcript"}>
-              <p>{selectedLesson.lessonType === "article" ? "This is a reading lesson. The full article appears above." : "A transcript has not been published for this lesson."}</p>
             </section>
             <div className="betaNextLesson">
               <div><p>{nextLesson ? "UP NEXT" : "END OF COURSE"}</p><h3>{nextLesson?.title ?? "You’ve reached the final lesson."}</h3></div>
@@ -339,14 +337,13 @@ export function LearnerCourseExperience({
               </nav>
             </div>
             <section className="betaCoursePreparation"><h2>Before you begin</h2>
-              <details><summary>Essentials</summary><p>{payload.course.essentials?.trim() || "No required materials have been listed."}</p><p>{payload.course.prerequisites?.trim() || "No prerequisites have been listed."}</p>{payload.course.audience && <p>{payload.course.audience}</p>}</details>
-              <details><summary>Recommended Tools</summary><p>{payload.course.recommendedTools?.trim() || "No optional tools have been listed."}</p></details>
+              <details><summary>Essentials</summary>{payload.course.essentials?.trim() && <p>{payload.course.essentials.trim()}</p>}{payload.course.prerequisites?.trim() && <p>{payload.course.prerequisites.trim()}</p>}{payload.course.audience && <p>{payload.course.audience}</p>}</details>
+              {payload.course.recommendedTools?.trim() && <details><summary>Recommended Tools</summary><p>{payload.course.recommendedTools.trim()}</p></details>}
             </section>
-            <section className="betaResponsibility"><h2><LessonIcon name="shield-check" />Responsibility comes first.</h2><p>This course supports, but does not replace, in-person instruction. Follow local laws and your range’s safety rules.</p></section>
             <p className="betaLearnerIdentity">Learning as {learnerName} · <Link href="/account">My account</Link></p>
           </aside>
         </section>
-      ) : <section className="betaLessonUnavailable"><h2>No published lessons are available.</h2><p>Your enrollment is valid. Return to My learning to explore your courses.</p><Link href="/academy/library">My learning</Link></section>}
+      ) : <section className="betaLessonUnavailable"><h2>No published lessons are available.</h2><Link href="/academy/library">My learning</Link></section>}
     </div>
   );
 }
@@ -446,7 +443,6 @@ function LessonProgressControls({
         <label htmlFor={"lesson-progress-" + lesson.id}>Lesson progress <output>{target}%</output></label>
         <input id={"lesson-progress-" + lesson.id} type="range" min={current} max="100" step="10" value={target} onChange={(event) => setTarget(Number(event.target.value))} />
         <button type="button" className="betaSecondaryAction" disabled={Boolean(working) || target <= current} onClick={() => void record(target)}>{working === "save" ? "Saving…" : "Save progress"}</button>
-        <p>Save how far you’ve worked through this lesson. Each update checks the latest lesson version.</p>
       </div></details>
       {error && <div className="betaLessonError" role="alert"><p>{error}</p><button type="button" onClick={() => void onRefresh()}>Refresh course</button></div>}
     </div>

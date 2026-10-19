@@ -34,7 +34,7 @@ function CheckoutStatus({ orderId, learnerName }: { orderId: string; learnerName
         | null;
       if (sequence !== requestSequence.current) return latestPayload.current;
       if (!response.ok || !validCheckoutPayload(result, orderId)) {
-        throw new Error(typeof result?.message === "string" ? result.message : "The test checkout status is unavailable.");
+        throw new Error(typeof result?.message === "string" ? result.message : "Checkout status unavailable.");
       }
       latestPayload.current = result;
       if ((result.hasAccess || terminalWithoutAccess.has(result.order.status)) && timer.current) {
@@ -46,7 +46,7 @@ function CheckoutStatus({ orderId, learnerName }: { orderId: string; learnerName
       return result;
     } catch (reason) {
       if (sequence !== requestSequence.current) return latestPayload.current;
-      setError(reason instanceof Error ? reason.message : "The test checkout status is unavailable.");
+      setError(reason instanceof Error ? reason.message : "Checkout status unavailable.");
       return null;
     }
   }, [orderId]);
@@ -74,10 +74,7 @@ function CheckoutStatus({ orderId, learnerName }: { orderId: string; learnerName
   return (
     <section className="academyCheckoutHero">
       <div className="academyCheckoutCard">
-        <p className="eyebrow red">STRIPE TEST MODE</p>
-        <span className="academyCheckoutMode">NO REAL CHARGE</span>
         <h1>{state.title}</h1>
-        <p>{state.copy}</p>
         <dl>
           <div><dt>Account</dt><dd>{learnerName}</dd></div>
           <div><dt>Course</dt><dd>{payload?.course.title ?? "Checking course…"}</dd></div>
@@ -90,10 +87,9 @@ function CheckoutStatus({ orderId, learnerName }: { orderId: string; learnerName
           ) : (
             <button className="academyJoinButton" type="button" onClick={() => void load()}>Check again</button>
           )}
-          <Link href="/academy/library">Open learner library</Link>
+          <Link href="/academy/library">My learning</Link>
           {payload?.course.slug && <Link href={`/academy/courses/${encodeURIComponent(payload.course.slug)}`}>Return to course</Link>}
         </div>
-        <small>Reaching this page never grants access. TNGO waits for a verified Stripe test webhook.</small>
       </div>
     </section>
   );
@@ -111,11 +107,11 @@ function validCheckoutPayload(value: unknown, orderId: string): value is Checkou
 }
 
 function checkoutState(payload: CheckoutStatusPayload | null) {
-  if (!payload) return { title: "Verifying test checkout.", copy: "TNGO is checking the signed payment event. This can take a few seconds." };
-  if (payload.hasAccess) return { title: "Test payment verified.", copy: "Your test entitlement is active and the course is ready in your learner library." };
-  if (payload.order.status === "refunded") return { title: "Test payment refunded.", copy: "This test entitlement is no longer active. No real money moved." };
-  if (payload.order.status === "disputed") return { title: "Test access is on hold.", copy: "A test dispute is being reviewed. No real money moved." };
-  if (payload.order.status === "failed" || payload.order.status === "expired") return { title: "Test checkout did not complete.", copy: "You can return to the course and start a new test checkout. No real charge was made." };
-  if (payload.order.status === "paid") return { title: "Payment verified. Class unavailable.", copy: "Your test payment is recorded, but class access is currently unavailable. Return to the class for its current availability or check again shortly." };
-  return { title: "Payment confirmation pending.", copy: "Stripe has returned you to TNGO. Access appears only after the verified test webhook is processed." };
+  if (!payload) return { title: "Verifying payment" };
+  if (payload.hasAccess) return { title: "Payment verified" };
+  if (payload.order.status === "refunded") return { title: "Payment refunded" };
+  if (payload.order.status === "disputed") return { title: "Access on hold" };
+  if (payload.order.status === "failed" || payload.order.status === "expired") return { title: "Checkout incomplete" };
+  if (payload.order.status === "paid") return { title: "Class unavailable" };
+  return { title: "Payment pending" };
 }
