@@ -8,8 +8,8 @@ export function seedPublishedPaidCourseWithCommerce(db) {
     INSERT INTO channels
       (id, organization_id, slug, name, channel_type, verification_status, publishing_status)
     VALUES
-      ('stripe_academy_channel', 'org_tngo', 'academy', 'Academy',
-       'academy', 'verified', 'active'),
+      ('stripe_academy_channel', 'org_tngo', 'firearms-101', 'Firearms 101',
+       'platform', 'verified', 'active'),
       ('stripe_instructor_channel', 'org_tngo', 'stripe-instructor', 'Stripe Instructor',
        'instructor', 'verified', 'active');
     INSERT INTO channel_studio_workspaces

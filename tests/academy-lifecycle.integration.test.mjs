@@ -23,7 +23,7 @@ async function fixture() {
   raw.exec('PRAGMA foreign_keys=ON');
   for (const name of (await readdir(new URL('../drizzle/', import.meta.url))).filter(n => /^\d.*\.sql$/.test(n)).sort()) raw.exec(await readFile(new URL(`../drizzle/${name}`, import.meta.url), 'utf8'));
   seedPublishedPaidCourseWithCommerce(raw);
-  raw.exec("INSERT INTO channels (id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES ('cp3_subject','org_tngo','range-days','CP3 subject','platform','verified','active')");
+  raw.exec("INSERT INTO channels (id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES ('cp3_subject','org_tngo','skills-and-training','CP3 subject','platform','verified','active')");
   raw.exec("INSERT INTO channel_hierarchy (id,organization_id,parent_channel_id,child_channel_id) VALUES ('cp3_hierarchy','org_tngo','stripe_academy_channel','cp3_subject')");
   class Statement {
     constructor(sql, args = []) { this.sql = sql; this.args = args; }

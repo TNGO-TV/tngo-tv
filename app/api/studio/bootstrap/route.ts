@@ -9,10 +9,10 @@ import { apiError, requireActor, requireSameOrigin, requestId } from "../../../.
 import { requireStudioOwner } from "../../../../lib/server/studio";
 
 const academyChannelSeeds = [
-  { id: "channel_academy_range_day", slug: "range-day", name: "Range Day", position: 1 },
-  { id: "channel_academy_competition_shooting", slug: "competition-shooting", name: "Competition Shooting", position: 2 },
-  { id: "channel_academy_gunsmith", slug: "gunsmith", name: "Gunsmith", position: 3 },
-  { id: "channel_academy_skills", slug: "skills", name: "Skills", position: 4 },
+  { id: "channel_academy_skills_and_training", slug: "skills-and-training", name: "Skills and Training", position: 1 },
+  { id: "channel_academy_gunsmith", slug: "gunsmith", name: "Gunsmith", position: 2 },
+  { id: "channel_academy_sport_shooting", slug: "sport-shooting", name: "Sport Shooting", position: 3 },
+  { id: "channel_academy_advanced_skills", slug: "advanced-skills", name: "Advanced Skills", position: 4 },
 ] as const;
 
 const destinations = [
@@ -121,26 +121,6 @@ export async function POST(request: Request) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .bind(
-        "channel_academy",
-        "org_tngo",
-        "academy",
-        "Academy",
-        "TNGO’s parent learning channel for responsible firearms knowledge and owner education.",
-        "platform",
-        "verified",
-        "active",
-        1,
-        now,
-        now,
-      ),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO channels
-          (id, organization_id, slug, name, description, channel_type,
-           verification_status, publishing_status, version, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
-      .bind(
         "channel_firearms_101",
         "org_tngo",
         "firearms-101",
@@ -163,19 +143,6 @@ export async function POST(request: Request) {
           VALUES (?, 'org_tngo', ?, ?, '', 'platform', 'verified', 'active', 1, ?, ?)
         `)
         .bind(channel.id, channel.slug, channel.name, now, now),
-    ),
-    ...academyChannelSeeds.map((channel) =>
-      db
-        .prepare(`
-          INSERT OR IGNORE INTO channel_hierarchy
-            (id, organization_id, parent_channel_id, child_channel_id,
-             position, status, version, created_at, updated_at)
-          SELECT ?, 'org_tngo', parent.id, child.id, ?, 'active', 1, ?, ?
-          FROM channels parent, channels child
-          WHERE parent.organization_id = 'org_tngo' AND parent.slug = 'academy'
-            AND child.organization_id = 'org_tngo' AND child.slug = ?
-        `)
-        .bind(`hierarchy_academy_${channel.slug.replaceAll("-", "_")}`, channel.position, now, now, channel.slug),
     ),
     ...launchManufacturerChannels.map((channel) =>
       db
@@ -227,18 +194,6 @@ export async function POST(request: Request) {
         `)
         .bind(auth.actor, auth.actor, now, now, channel.slug),
     ),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO channel_hierarchy
-          (id, organization_id, parent_channel_id, child_channel_id,
-           position, status, version, created_at, updated_at)
-        SELECT 'hierarchy_academy_firearms_101', 'org_tngo', parent.id, child.id,
-               0, 'active', 1, ?, ?
-        FROM channels parent, channels child
-        WHERE parent.organization_id = 'org_tngo' AND parent.slug = 'academy'
-          AND child.organization_id = 'org_tngo' AND child.slug = 'firearms-101'
-      `)
-      .bind(now, now),
     ...launchManufacturerChannels.map((channel) =>
       db
         .prepare(`
@@ -344,7 +299,7 @@ export async function POST(request: Request) {
         JSON.stringify({
           destinations: destinations.length,
           channels: 3 + launchManufacturerChannels.length,
-          hierarchy: "Academy > Firearms 101",
+          platform: "Academy", channel: "Firearms 101",
           officialChannelMedia: officialChannelMedia.summary,
           partnerMessages: partnerSeeds.length,
         }),

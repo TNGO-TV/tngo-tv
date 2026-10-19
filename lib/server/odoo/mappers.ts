@@ -32,7 +32,7 @@ export function channelSlugFromTags(
     const tag = tags.find((t) => t.id === id);
     if (tag && channelTags[tag.name]) return { name: tag.name, slug: channelTags[tag.name] };
   }
-  return { name: "Academy", slug: "academy" };
+  return { name: "", slug: "" };
 }
 
 export function mapCourse(
