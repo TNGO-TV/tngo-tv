@@ -11,7 +11,7 @@ const helper = await build({entryPoints:['lib/server/public-watch-film.ts'],bund
   b.onResolve({filter:/cloudflare-stream$/},()=>({path:'stream',namespace:'fixture'}));
   b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='creator'?'export const getPublicCreatorFilm=async()=>null;':a.path==='channel'?'export const getVerifiedBrandChannel=async slug=>globalThis.__watchFixture.channel(slug);export const getVerifiedFoundingBrandChannels=async()=>globalThis.__watchFixture.catalogue();':a.path==='db'?'export const getD1=()=>globalThis.__watchFixture.db;':'export const streamPlaybackConfigured=()=>globalThis.__watchFixture.signing;',loader:'js'}));
 }}]});
-const {getPublicWatchFilm,getPublicShortFormPage,getPublicBrandShortFormCandidates}=await import('data:text/javascript;base64,'+Buffer.from(helper.outputFiles[0].text).toString('base64'));
+const {getPublicWatchFilm,getPublicShortFormPage,getPublicBrandShortFormCandidates,listPublicWatchFilms}=await import('data:text/javascript;base64,'+Buffer.from(helper.outputFiles[0].text).toString('base64'));
 
 // Minimal SQL tables isolate lookup authorization from unrelated write-time triggers.
 // Columns are checked against the repository migrations below.
@@ -151,4 +151,32 @@ test('shared-feed Brand candidates normalize timestamps and retain approved prof
   globalThis.__watchFixture.catalogue=async()=>[];
   const hidden=await getPublicBrandShortFormCandidates(null,null);assert.equal(hidden[0].film,null);
  }finally{db.close();}
+});
+
+const landscape={media_asset_video_metadata:{width:1920,height:1080,duration_ms:123000}};
+test('long-form list returns approved 16:9 films with the single-film projection and no private delivery fields',async()=>{
+ const db=fixture(landscape);try{
+  const films=await listPublicWatchFilms();
+  assert.deepEqual(films,[await getPublicWatchFilm('film')]);
+  assert.equal(films[0].shortForm,false);assert.ok(!JSON.stringify(films).includes('private-provider-id'));
+  assert.equal((await listPublicWatchFilms({channelSlug:'hardy-rifles'})).length,1);
+  assert.deepEqual(await listPublicWatchFilms({channelSlug:'missing'}),[]);
+  assert.deepEqual(await listPublicWatchFilms({channelSlug:"x' OR 1=1 --"}),[]);
+ }finally{db.close();}
+});
+test('long-form list excludes short-form (9:16) and portrait films',async()=>{
+ const shortForm=fixture({official_channel_video_details:{video_format:'short_form'}});try{assert.deepEqual(await listPublicWatchFilms(),[]);}finally{shortForm.close();}
+ const portrait=fixture();try{assert.deepEqual(await listPublicWatchFilms(),[]);portrait.exec('DELETE FROM media_asset_video_metadata');assert.equal((await listPublicWatchFilms()).length,1,'films without trusted dimensions stay listed as landscape');}finally{portrait.close();}
+});
+test('long-form list is bounded, newest first, and empty without signed playback',async()=>{
+ const db=fixture(landscape);try{
+  for(let i=0;i<30;i++)addFilm(db,'long_'+String(i).padStart(3,'0'),{official_channel_video_details:{video_format:'standard'},media_asset_video_metadata:{width:1920,height:1080},official_channel_media:{public_approved_at:'2026-10-'+String(1+(i%28)).padStart(2,'0')}});
+  const films=await listPublicWatchFilms();assert.equal(films.length,24);assert.equal(new Set(films.map(f=>f.id)).size,24);
+  assert.equal((await listPublicWatchFilms({limit:3})).length,3);
+  globalThis.__watchFixture.catalogue=async()=>[];assert.deepEqual(await listPublicWatchFilms(),[]);
+  globalThis.__watchFixture.signing=false;assert.deepEqual(await listPublicWatchFilms(),[]);
+ }finally{db.close();}
+});
+for(const [table,key,value] of gates)test(`long-form list preserves playback exclusion ${table}.${key}`,async()=>{
+ const db=fixture({...landscape,[table]:{...landscape[table],[key]:value}});try{assert.deepEqual(await listPublicWatchFilms(),[]);}finally{db.close();}
 });

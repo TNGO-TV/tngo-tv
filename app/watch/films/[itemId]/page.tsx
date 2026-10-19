@@ -1,57 +1,23 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getPublicWatchFilm } from "../../../../lib/server/public-watch-film";
-import { ShortFormViewer } from "../../../manufacturers/short-form-viewer";
-import { CourseVideo } from "../../../academy/course-video";
+import { getPublicWatchFilm, listPublicWatchFilms } from "../../../../lib/server/public-watch-film";
 import { AgeGateBoundary } from "../../../age-gate";
-import "../../frame.css";
+import { FilmPlayer } from "../../film-player";
+import { FilmActions } from "../../film-actions";
+import { Bars, Rail, Section } from "../../watch-ui";
+import { WatchShell } from "../../watch-shell";
+import "../../watch.css";
 
 export const dynamic = "force-dynamic";
-type FilmPageProps = { params: Promise<{ itemId: string }> };
-
-const frameLinks = [
-  ["/watch", "Watch"],
-  ["/academy", "Academy"],
-  ["/news", "News"],
-  ["/shop", "Shop"],
-] as const;
-
-function FrameNav() {
-  return <nav className="frameNav" aria-label="Primary">
-    {frameLinks.map(([href, label]) => <Link key={href} href={href} aria-current={href === "/watch" ? "page" : undefined}>{label}</Link>)}
-  </nav>;
-}
-
-function FilmFrame({ children }: { children: ReactNode }) {
-  return <div className="framePage">
-    <header className="frameHeader">
-      <Link className="frameBrand" href="/" aria-label="TNGO TV home">
-        <img className="frameWordmark" src="/branding/tngo-white.png" alt="TNGO" />
-        <img className="frameMark" src="/branding/tngo-icon.png" alt="" />
-      </Link>
-      <details className="frameMenu">
-        <summary>Menu</summary>
-        <FrameNav />
-      </details>
-      <FrameNav />
-    </header>
-    <div className="frameAccent" aria-hidden="true" />
-    {children}
-    <footer className="frameFoot">
-      <p>Built for Freedom. Built for Independence. Built for Shooters.</p>
-      <p>© 2026 TNGO TV · 18+</p>
-    </footer>
-  </div>;
-}
+type FilmPageProps = { params: Promise<{ itemId: string }>; searchParams?: Promise<{ tv?: string }> };
 
 export async function generateMetadata({ params }: FilmPageProps): Promise<Metadata> {
   const { itemId } = await params;
   const film = await getPublicWatchFilm(itemId);
   if (!film) return {};
   const title = `${film.title} | ${film.channelName} | TNGO TV`;
-  const description = film.description || film.disclosure;
+  const description = film.description || undefined;
   const url = `https://tngo.tv/watch/films/${encodeURIComponent(film.id)}`;
   const images = film.artworkPath ? [`https://tngo.tv${film.artworkPath}`] : [];
   return {
@@ -61,32 +27,33 @@ export async function generateMetadata({ params }: FilmPageProps): Promise<Metad
   };
 }
 
-export default async function PublicFilmPage({ params }: FilmPageProps) {
+/** More films from this film's own brand only; brands never mix. */
+async function moreFilms(id: string, channelSlug: string) {
+  try { return (await listPublicWatchFilms({ channelSlug })).filter(film => film.id !== id && film.channelSlug === channelSlug); }
+  catch { return []; }
+}
+
+export default async function PublicFilmPage({ params, searchParams }: FilmPageProps) {
   const { itemId } = await params;
+  const tv = (await searchParams)?.tv === "1";
   const film = await getPublicWatchFilm(itemId);
   if (!film) notFound();
   const channelHref = film.channelPath ?? `/brands/${encodeURIComponent(film.channelSlug)}`;
-  return <FilmFrame>
+  const path = `/watch/films/${encodeURIComponent(film.id)}`;
+  const endpoint = film.playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`;
+  const more = film.shortForm ? [] : await moreFilms(film.id, film.channelSlug);
+  // Brief: player, then brand mark + title bars with Flip/Hit/Miss/Bunker, then this brand's Films.
+  // Stories (9:16) use the same player at their own size.
+  return <WatchShell tv={tv}>
     <AgeGateBoundary />
-    <main className="watchPage">
-      <p className="frameKicker">{film.shortForm ? "SHORT-FORM VIDEO" : "OFFICIAL FILM"}</p>
-      <h1>{film.title}</h1>
-      {film.description ? <p className="frameLead">{film.description}</p> : null}
-      {film.shortForm ? <ShortFormViewer id={film.id} title={film.title} channelSlug={film.channelSlug} channelName={film.channelName} poster={film.artworkPath ?? undefined} playbackEndpoint={film.playbackEndpoint} captionsEndpoint={film.captionsEndpoint} catalogueEndpoint={film.catalogueEndpoint} channelPath={film.channelPath} /> : <section className="frameStage" aria-label={`Watch ${film.title}`}>
-        <img src="/branding/frame-play.svg" alt="" />
-        <p>Published film · 16:9</p>
-        <CourseVideo title={film.title} poster={film.artworkPath ?? undefined} endpoint={film.playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`} captionsEndpoint={film.captionsEndpoint} />
-      </section>}
-      <div className="frameGroup">
-        <p className="frameKicker">THIS FILM</p>
-        <Link className="frameRow" href={channelHref}><i aria-hidden="true" />{film.channelName} official channel</Link>
-        {film.captionsEndpoint ? <div className="frameRow"><i aria-hidden="true" /><span>Captions are published with this film</span></div> : null}
+    <main className={`wxMain wxFilm${film.shortForm ? " wxFilm-story" : ""}`}>
+      <h1 className="srOnly">{film.title}</h1>
+      <FilmPlayer className={film.shortForm ? "wxPlayer wxPlayer-story" : "wxPlayer"} title={film.title} captionsEndpoint={film.captionsEndpoint} endpoint={endpoint} />
+      <div className="wxFilmHead">
+        <Link className="wxBrandHead" href={channelHref} aria-label={film.channelName} data-tv-focus=""><span className="wxMark wxMark-film" aria-hidden="true" /><Bars lines={1} size="hero" /></Link>
+        <FilmActions title={film.title} path={path} />
       </div>
-      <p className="frameDisclosure">{film.disclosure}</p>
-      <nav className="frameRows" aria-label="More films">
-        <Link className="frameRow" href={channelHref}><i aria-hidden="true" />More from {film.channelName}</Link>
-        <Link className="frameRow" href="/watch"><i aria-hidden="true" />Browse films</Link>
-      </nav>
+      {more.length ? <Section heading="Films" more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}><Rail id="watch-more-films" films={more} /></Section> : null}
     </main>
-  </FilmFrame>;
+  </WatchShell>;
 }
