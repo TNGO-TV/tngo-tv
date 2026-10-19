@@ -183,13 +183,37 @@ test("empty input produces verified EOF without opening downstream transport",as
  assert.equal(f.state.opened,0);assert.equal(f.count(),2);
 });
 test("source error tears down idle recorder and leaves recoverable prefix",async t=>{
- const f=await setup(t),source=new PassThrough();
+ const f=await setup(t),source=new PassThrough(),original=f.coordinator.acceptReceipt;
+ // Fail the source only once the Python recorder is actually running and idle:
+ // its capture_started receipt has been committed and no input has arrived.
+ let notifyStarted;const started=new Promise(resolve=>{notifyStarted=resolve;});
+ f.coordinator.acceptReceipt=async input=>{
+  const result=await original(input);
+  if(input.receiptIndex===1)notifyStarted();
+  return result;
+ };
  const pending=f.run({source,heartbeatMs:20});
- await new Promise(resolve=>setTimeout(resolve,70));
+ await started;
  source.destroy(Error("PRIVATE_SOURCE_DIAGNOSTIC"));
  await assert.rejects(pending,error=>error.message==="CAPTURE_EXECUTOR_INTERRUPTED");
  assert.equal(f.state.opened,0);assert.equal(source.destroyed,true);
+ assert.equal(f.count(),1);
  assert.equal(f.raw.prepare("SELECT status FROM broadcast_capture_sessions").get().status,"interrupted");
+});
+test("source error during recorder startup is contained and interrupts the attempt",async t=>{
+ const f=await setup(t),source=new PassThrough();
+ let fail=null;
+ // Fail the source while the supervisor is inside its startup heartbeat, before
+ // the recorder process exists. This must not escape as an uncaught exception.
+ const heartbeat=f.coordinator.heartbeat;
+ f.coordinator.heartbeat=async input=>{
+  const result=await heartbeat(input);
+  if(fail){const now=fail;fail=null;now();}
+  return result;
+ };
+ fail=()=>source.destroy(Error("PRIVATE_SOURCE_DIAGNOSTIC"));
+ await assert.rejects(f.run({source,heartbeatMs:20}),error=>error.message==="CAPTURE_EXECUTOR_INTERRUPTED");
+ assert.equal(f.state.opened,0);assert.equal(source.destroyed,true);assert.equal(f.count(),0);
 });
 test("actual loopback TCP sink receives the exact retained stream through supervised writes",async t=>{
  const {createServer,createConnection}=await import("node:net");

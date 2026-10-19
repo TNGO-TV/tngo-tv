@@ -37,29 +37,40 @@ export async function executeSupervisedBroadcastCapture({
  if(!context||context.sourceSessionId!==claim.sessionId||context.eventId!==claim.eventId
    ||context.eventVersion!==claim.eventVersion||context.organizationId!=="org_tngo"
    ||context.channelId!=="channel_tngo_originals"||context.sourceKind!=="encoder_ingress")reject();
- const directory=path.resolve(spoolRoot),stats=await lstat(directory);
- if(!stats.isDirectory()||stats.isSymbolicLink()||(stats.mode&0o077)!==0
-   ||(typeof process.getuid==="function"&&stats.uid!==process.getuid())||await realpath(directory)!==directory)reject();
+ // Observe source failure from the first await onward. A source can fail while
+ // the supervisor is still authorising, syncing its context or spawning Python;
+ // an error emitted before a listener exists would escape as an uncaught
+ // exception carrying the source's private diagnostic and leave no teardown.
+ let sourceFailed=false,stopReady=false;
+ const sourceError=()=>{sourceFailed=true;if(stopReady)stop();};
+ source.on("error",sourceError);
+ let directory;
+ try{
+  directory=path.resolve(spoolRoot);const stats=await lstat(directory);
+  if(!stats.isDirectory()||stats.isSymbolicLink()||(stats.mode&0o077)!==0
+    ||(typeof process.getuid==="function"&&stats.uid!==process.getuid())||await realpath(directory)!==directory)reject();
+ }catch(error){source.removeListener("error",sourceError);throw error;}
  const stored={id:claim.sessionId,organization_id:context.organizationId,channel_id:context.channelId,event_id:context.eventId,
    source_event_version:context.eventVersion,provider_input_id:context.providerInputId,container:context.container,
    context_sha256:digest(canonical(context))};
  const storage=createPrivateBroadcastSpoolReader(directory);
  const controller=new AbortController();
  let latest=claim,child,sink,failed=false,terminal=false,ownsAttempt=false,notification=0,pendingSegment=null;
- let serial=Promise.resolve(),timer,killTimer,stdinError,sourceError,abortListener;
+ let serial=Promise.resolve(),timer,killTimer,stdinError,abortListener;
  const mutation=()=>({sessionId:claim.sessionId,version:latest.version,eventVersion:latest.eventVersion});
  const bounded=async operation=>{
   let deadline;
   try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("CAPTURE_EXECUTOR_TIMEOUT")),operationTimeoutMs);})]);}
   finally{clearTimeout(deadline);}
  };
- const ensureRunning=()=>{if(failed||signal?.aborted)throw Error("CAPTURE_EXECUTOR_INTERRUPTED");};
+ const ensureRunning=()=>{if(failed||sourceFailed||signal?.aborted)throw Error("CAPTURE_EXECUTOR_INTERRUPTED");};
  const stop=()=>{
   if(failed)return;
   failed=true;controller.abort();clearInterval(timer);
   source.unpipe?.(child?.stdin);source.destroy();
   if(child){child.stdin.destroy();child.stdio[4]?.destroy();child.kill("SIGTERM");killTimer=setTimeout(()=>child.kill("SIGKILL"),1000);killTimer.unref();}
  };
+ stopReady=true;
  const enqueue=operation=>{
   serial=serial.then(async()=>{ensureRunning();await operation();});
   serial.catch(stop);
@@ -145,10 +156,12 @@ export async function executeSupervisedBroadcastCapture({
    }
   });
   child.stdio[3].on("error",stop);
-  sourceError=()=>stop();stdinError=()=>stop();abortListener=()=>stop();
-  source.once("error",sourceError);child.stdin.on("error",stdinError);signal?.addEventListener("abort",abortListener,{once:true});
+  stdinError=()=>stop();abortListener=()=>stop();
+  child.stdin.on("error",stdinError);signal?.addEventListener("abort",abortListener,{once:true});
   timer=setInterval(()=>{if(!terminal&&!failed)enqueue(heartbeat);},heartbeatMs);
   timer.unref();
+  // A source already torn down without an error event would never reach EOF.
+  if(source.destroyed)stop();
   ensureRunning();source.pipe(child.stdin);
   const result=await exited;
   clearTimeout(killTimer);
@@ -177,7 +190,7 @@ export async function executeSupervisedBroadcastCapture({
   // Keep escalation to SIGKILL alive until child close; an early failure must
   // not leave a recorder process waiting on input or its private control pipe.
   if(child)child.once("close",()=>clearTimeout(killTimer));
-  if(sourceError)source.removeListener("error",sourceError);
+  source.removeListener("error",sourceError);
   // Retain the harmless stdin error handler until process teardown completes.
   if(abortListener)signal?.removeEventListener("abort",abortListener);
  }
