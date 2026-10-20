@@ -34,7 +34,13 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
 
 ## Build order (each step: Figma OK → code on tngotv.com → owner OK)
 1. **Homepage + basic intro** — what first-time users see; where members come for daily updates.
-   Explains TNGO and its features in pictures. Live News row.
+   Explains TNGO and its features in pictures. News block (owner, 19 Oct), in order:
+   **News** (large Feature left, 3–4 sub-category stories right) → **Sport** "Sponsored by ShotBonus"
+   (3 in a row) → **Brand Spotlight** (3 in a row; TNGO's team picks a product from a newly signed brand,
+   runs a live review and shooting day, then publishes the article plus film, Stories and Flares,
+   all linked to the brand's channel) → **Industry Watch** (3 in a row). Each has "More" to its News section. Hidden when empty.
+   Homepage and Academy use a **light theme** (lime as fill/button with dark text); Watch, player,
+   brand and creator channel pages stay dark.
 2. **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
    (old file `7:2` desktop, `23:2` phone, `23:96` TV — copy into "02 Brand pages").
 3. **Academy** = the entire TNGO eLearning platform (Odoo eLearning behind it); never a channel.
@@ -42,9 +48,16 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
    Advanced Skills** (five channels, each with its courses). Courses sit in their channel; lessons inside courses. My learning,
    checkout and "Teach on TNGO" (instructor sign-up + onboarding → Odoo CRM lead) are part of Academy.
 4. **Creator** — creator home, creator channel page, creator sign-up and onboarding.
-5. **News** — index and article pages.
+5. **News** — section menu; Feature, Sport (ShotBonus), Brand Spotlight, Industry Watch lists;
+   article page. Stories from Notion with a Section field. Figma page 05 News first.
 6. **Watch + film player** — plays Mux films on phone, desktop, TV.
 7. **Social** (TNGO SOCIAL): feed, Flare view/create, Stories, profiles, follow, search,
    notifications, comments, Bunker, settings; messages design only.
 8. **App** (`mobile/`) catches up to 1–7; Android test build.
 9. **Soak tests** on tngotv.com (Playwright 1000 runs, k6, Maestro) → owner approves one release.
+
+## After launch: TNGO Studio Cut (owner, 19 Oct)
+TNGO's own AI editing service for the firearms industry, self-hosted so no outside tool's content
+rules apply (Whisper, auto-editor, ffmpeg, PySceneDetect, YOLO reframing). Raw footage in → review
+film 16:9, Stories 9:16, Flares stills 4:5, captions and an article draft out; a human editor finishes.
+Used first for Brand Spotlight shooting days, then offered to brands and creators from their studio.
