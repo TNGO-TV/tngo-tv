@@ -461,7 +461,6 @@ export function OfficialMediaLibrary({
               <article key={item.id}>
                 <a className="officialStillVisual" href={item.localPreviewPath!} target="_blank" rel="noopener noreferrer" aria-label={`Open full photograph: ${item.description || cleanTitle(item.title)} (new tab)`}>
                   <img src={item.localPreviewPath!} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" />
-                  <span className="officialPhotoOpen" aria-hidden="true">View full photograph ↗</span>
                 </a>
               </article>
             ))}

@@ -22,9 +22,9 @@ export default async function CreatorsPage() {
     <CreatorHero id="creator-home-title" title="Creators">
       <a className="creatorPrimary" href={CREATOR_SIGN_UP_PATH}>Get started</a>
     </CreatorHero>
-    <CreatorRow id="creator-films" title="Films"><CreatorTiles kind="film" items={rows.films} /></CreatorRow>
-    <CreatorRow id="creator-stories" title="Stories" panel><CreatorTiles kind="story" items={rows.stories} /></CreatorRow>
-    <CreatorRow id="creator-flares" title="Flares"><CreatorTiles kind="flare" items={rows.flares} /></CreatorRow>
+    <CreatorRow id="creator-films" title="Films" empty={!rows.films.length}><CreatorTiles kind="film" items={rows.films} /></CreatorRow>
+    <CreatorRow id="creator-stories" title="Stories" panel empty={!rows.stories.length}><CreatorTiles kind="story" items={rows.stories} /></CreatorRow>
+    <CreatorRow id="creator-flares" title="Flares" empty={!rows.flares.length}><CreatorTiles kind="flare" items={rows.flares} /></CreatorRow>
     <FrameFooter />
   </main></>;
 }
