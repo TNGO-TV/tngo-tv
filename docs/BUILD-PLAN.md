@@ -41,7 +41,11 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
    all linked to the brand's channel) → **Industry Watch** (3 in a row). Each has "More" to its News section. Hidden when empty.
    Homepage and Academy use a **light theme** (lime as fill/button with dark text); Watch, player,
    brand and creator channel pages stay dark.
-2. **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
+2. **Brands space opening window** (/brands, owner 20 Oct; reference `docs/design-refs/brands-opening-carousel.png`):
+   dark; short big headline; a **curved 3D carousel** of brand tiles (each = the brand's own 16:9 hero
+   photo with its white logo centred), arrows + thin progress line below; tap a tile → that brand's
+   channel. Only signed brands appear; new brands slot in automatically.
+   **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
    (old file `7:2` desktop, `23:2` phone, `23:96` TV — copy into "02 Brand pages").
 3. **Academy** = the entire TNGO eLearning platform (Odoo eLearning behind it); never a channel.
    Channels inside it (owner, 19 Oct): **Firearms 101, Skills and Training, Gunsmith, Sport Shooting,
