@@ -9,7 +9,7 @@ test("Academy navigation uses durable absolute routes", async () => {
     read("../app/site-header.tsx"), Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
     read("../app/academy/_ui/academy-nav.tsx"), read("../app/account/account-panel.tsx"),
   ]);
-  assert.match(siteHeader, /href="\/academy"[^>]*>Learn<\/a>/);
+  assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
   assert.match(nav, /academyChannels\.map\(\(channel\) => \{/);
   assert.match(nav, /academyChannelPath\(channel\.slug\)/);
