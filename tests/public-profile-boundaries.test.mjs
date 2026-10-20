@@ -47,11 +47,8 @@ test("published Creator renders only reviewed identity, links and updates withou
  assert.match(html, />Website</);
  assert.doesNotMatch(html, /No films have been published|channel_hero|Merchandise|Hidden when/);
  assert.doesNotMatch(html, /Published by this creator|Material relationship|Creator channel|16:9|9:16|4:5/);
- // Empty rows keep their place with neutral placeholder tiles, without labels.
- for (const id of ["creator-films", "creator-stories", "creator-flares"]) assert.match(html, new RegExp(`id="${id}"`));
- assert.match(html, /class="creatorTiles creatorTiles--film" data-placeholder="true" aria-hidden="true"/);
- assert.match(html, /class="creatorTiles creatorTiles--story" data-placeholder="true"/);
- assert.match(html, /class="creatorTiles creatorTiles--flare" data-placeholder="true"/);
+ // Owner rule (19 Oct): empty rows are hidden, never filled with placeholder tiles.
+ assert.doesNotMatch(html, /data-placeholder|id="creator-films"|id="creator-stories"|id="creator-flares"/);
  assert.doesNotMatch(html, /id="creator-updates"|id="about-creator"/);
  assert.doesNotMatch(html, /<video|verified|subscribers|followers|mailto:|private|storageKey|sourceUrl/i);
  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/creators/reviewed");
