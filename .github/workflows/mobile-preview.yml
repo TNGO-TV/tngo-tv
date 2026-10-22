@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.token.outputs.ready == 'true'
         with:
-          node-version: "22"
+          node-version: "22.23.4"
 
       - name: Build an internal Android APK
         if: steps.token.outputs.ready == 'true'

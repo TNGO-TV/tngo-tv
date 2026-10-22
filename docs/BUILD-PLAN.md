@@ -24,6 +24,7 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
 6. **Media standard everywhere**: films 16:9, Stories 9:16, Flares 4:5. The image fills its tile
    (no dark boxes, no letterbox). Titles wrap to two lines, never cut off.
 7. Stripe test only. Never print secrets. Never invent brand media or rights records.
+8. **Node.js 22.23.4 or newer** (21 Oct 2026 security release). Use it for every build and test; rebuild, don't just upgrade.
 
 ## Decisions already made
 - Typeface Plus Jakarta Sans; existing colour tokens in `app/globals.css`.
