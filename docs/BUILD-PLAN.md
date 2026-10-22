@@ -1,6 +1,6 @@
 # TNGO build plan — owner instruction, 19 October 2026
 
-Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier plans.
+Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DEFAULTS.md** (decide from it; don't ask). It replaces earlier plans.
 
 ## Hard rules
 1. **Nobody releases to tngo.tv.** The only release path is the "Release TNGO to tngo.tv" workflow
