@@ -4,7 +4,7 @@
 // re-framed. Photos that do not meet the standard stop the article from publishing.
 
 export const HERO_RULES = Object.freeze({
-  ratio: 16 / 9, // display frame; landscape camera photos (4:3, 3:2, 16:9) fill it
+  ratio: 16 / 9, // original and display frame are both 16:9
   minRatio: 16 / 9 - .002,
   maxRatio: 16 / 9 + .002,
   minWidth: 1600,

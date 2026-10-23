@@ -8,8 +8,8 @@ const blank = {
   discipline: "",
   location: "",
   image: "",
-  imageWidth: 1920,
-  imageHeight: 1080,
+  imageWidth: 0,
+  imageHeight: 0,
   link: "",
   published: false,
   expectedVersion: 0,
@@ -50,8 +50,8 @@ export default function CalendarStudio() {
         setDraft({
           ...saved,
           published: saved.published === 1,
-          imageWidth: saved.imageWidth || 1920,
-          imageHeight: saved.imageHeight || 1080,
+          imageWidth: saved.imageWidth || 0,
+          imageHeight: saved.imageHeight || 0,
           expectedVersion: saved.version,
         });
       setMessage("Saved.");
@@ -94,6 +94,8 @@ export default function CalendarStudio() {
             {key}
             <input
               type="number"
+              disabled={!draft.image}
+              required={Boolean(draft.image)}
               min="1"
               value={draft[key]}
               onChange={(e) =>
@@ -123,8 +125,8 @@ export default function CalendarStudio() {
               onClick={() =>
                 setDraft({
                   ...e,
-                  imageWidth: e.imageWidth || 1920,
-                  imageHeight: e.imageHeight || 1080,
+                  imageWidth: e.imageWidth || 0,
+                  imageHeight: e.imageHeight || 0,
                   published: e.published === 1,
                   expectedVersion: e.version,
                 })
