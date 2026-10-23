@@ -1149,7 +1149,7 @@ function NewsRows({
                 items={items}
                 width={width}
                 mode="light"
-                more={() => openSite(`/news?section=${id}`)}
+                more={() => openSite(`/news#${id}`)}
                 render={(item) => {
                   const n = item as NewsItem;
                   return (

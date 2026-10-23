@@ -19,7 +19,9 @@ function CourseContent({ course, current, onLesson, light = false }: {
   course: LearnerCourse; current?: string; onLesson: (id: string) => void; light?: boolean;
 }) {
   const mode = light ? "light" : "dark";
-  const [closed, setClosed] = useState<Set<string>>(new Set());
+  const [closed, setClosed] = useState<Set<string>>(() => new Set(course.modules
+    .filter((module, index) => current ? !module.lessons.some((lesson) => lesson.id === current) : index !== 0)
+    .map((module) => module.id)));
   return <View style={{ gap: 8 }}>
     {course.modules.filter((module) => module.lessons.length).map((module) => <View key={module.id}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: !closed.has(module.id) }}
@@ -41,25 +43,29 @@ function CourseContent({ course, current, onLesson, light = false }: {
 export function LearnerCourseScreen({ api, id, onLesson, publicCourse }: { api: Api; id: string; onLesson: (id: string) => void; publicCourse: () => void }) {
   const resource = useResource(useCallback((signal) => loadLearnerCourse(api, id, signal), [api, id]));
   const course = resource.data;
-  return <View testID="learner-course-screen" style={{ paddingHorizontal: 20, paddingTop: 28, paddingBottom: 48, gap: 32 }}>
-    {resource.error ? <>
+  return <View testID="learner-course-screen">
+    {resource.error ? <View style={{ padding: 20, gap: 16 }}>
       <Failure error={resource.error} retry={resource.retry} light />
       {resource.error instanceof AppError && resource.error.code === "NOT_FOUND" && <Action label="View course" mode="light" onPress={publicCourse} />}
-    </> : !course ? <ActivityIndicator accessibilityLabel="Loading" /> : <>
-      <View style={{ gap: 14 }}>
-        {!!course.channel && <Copy kind="small" mode="light" muted>{course.channel}</Copy>}
-        <Copy kind="h2" mode="light">{course.title}</Copy>
-        {!!course.summary && <Copy mode="light" muted>{course.summary}</Copy>}
-        {!!course.instructor && <Copy kind="small" mode="light">{course.instructor}</Copy>}
+    </View> : !course ? <ActivityIndicator accessibilityLabel="Loading" /> : <>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 28, gap: 14, backgroundColor: colors.page }}>
+        {!!course.channel && <Copy kind="small" muted>{course.channel}</Copy>}
+        <Copy kind="h2">{course.title}</Copy>
+        {!!course.summary && <Copy muted>{course.summary}</Copy>}
+        {!!course.instructor && <Copy kind="small">{course.instructor}</Copy>}
       </View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48, gap: 32 }}>
       {course.outcomes.length > 0 && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">What you&apos;ll learn</Copy>
+        <View style={{ borderWidth: 1, borderColor: palette.light.border, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 24, gap: 16 }}>
         {course.outcomes.map((item, index) => <Copy key={index} mode="light">{item}</Copy>)}
+        </View>
       </View>}
       {course.modules.some((m) => m.lessons.length) && <View style={{ gap: 20 }}>
         <Copy kind="h2" mode="light">Course content</Copy><CourseContent course={course} onLesson={onLesson} light />
       </View>}
       {!!course.requirements && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">Requirements</Copy><Copy mode="light">{course.requirements}</Copy></View>}
       {!!course.description && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">Description</Copy><Copy mode="light">{course.description}</Copy></View>}
+      </View>
     </>}
   </View>;
 }
