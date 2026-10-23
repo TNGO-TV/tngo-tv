@@ -1,0 +1,1612 @@
+{
+  "capturedAt": "2026-10-23T21:56:10.201Z",
+  "network": "All external traffic aborted locally after the real test-site 403; no fake catalogue or API fixtures.",
+  "screens": [
+    {
+      "screen": "home",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "79:2582",
+      "file": "home-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "brands",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "57:2",
+      "file": "brands-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "watch",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:13256",
+      "file": "watch-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "academy",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:1842",
+      "file": "academy-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "news",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:12425",
+      "file": "news-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "account",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:13930",
+      "file": "account-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "firearms-101",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:2391",
+      "file": "firearms-101-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "skills-and-training",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:2967",
+      "file": "skills-and-training-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "gunsmith",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:9353",
+      "file": "gunsmith-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "sport-shooting",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:9929",
+      "file": "sport-shooting-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "advanced-skills",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:10505",
+      "file": "advanced-skills-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 188.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 265.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 314.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "home",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "79:2582",
+      "file": "home-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "brands",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "57:2",
+      "file": "brands-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "watch",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:13256",
+      "file": "watch-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "academy",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:1842",
+      "file": "academy-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "news",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:12425",
+      "file": "news-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "account",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:13930",
+      "file": "account-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "firearms-101",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:2391",
+      "file": "firearms-101-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "skills-and-training",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:2967",
+      "file": "skills-and-training-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "gunsmith",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:9353",
+      "file": "gunsmith-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "sport-shooting",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:9929",
+      "file": "sport-shooting-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "advanced-skills",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:10505",
+      "file": "advanced-skills-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.796875,
+            "y": 784,
+            "width": 42,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.59375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 713.390625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 790.1875,
+            "y": 784,
+            "width": 37,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 839.984375,
+            "y": 784,
+            "width": 55,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    }
+  ]
+}

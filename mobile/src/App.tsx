@@ -1,67 +1,149 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Image, Pressable, ScrollView, Share, Text, View } from "react-native";
-import { NavigationContainer, DarkTheme } from "@react-navigation/native";
-import { createNativeStackNavigator, type NativeStackScreenProps } from "@react-navigation/native-stack";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  ActivityIndicator,
+  Animated,
+  Image,
+  Linking,
+  Platform,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  Share,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import {
+  NavigationContainer,
+  DarkTheme,
+  useNavigation,
+} from "@react-navigation/native";
+import {
+  createNativeStackNavigator,
+  type NativeStackScreenProps,
+  type NativeStackNavigationProp,
+} from "@react-navigation/native-stack";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
-import { useEvent } from "expo";
-import { useVideoPlayer, VideoView } from "expo-video";
-import { useNetworkState } from "expo-network";
 import { useAuth } from "@clerk/expo";
 import { PostHogSurveyProvider, type PostHog } from "posthog-react-native";
 import { PreparedClerkProvider } from "./auth-preparation.tsx";
 import { createTransport } from "./transport.ts";
 import { AppError, errorMessage } from "./contracts.ts";
-import { parseBrand, parseBrands, parseFilm, parseManifest, type BrandCard, type BrandPage, type FilmPage } from "./catalogue.ts";
+import {
+  parseBrand,
+  parseBrands,
+  parseFilm,
+  parseManifest,
+  type BrandPage,
+  type FilmCard,
+  type FlareCard,
+} from "./catalogue.ts";
 import { TEST_SITE, testClerkKey } from "./runtime.ts";
-import { captureAppEvent, flaresFlagEnabled, startAppAnalytics } from "./analytics.ts";
+import {
+  captureAppEvent,
+  flaresFlagEnabled,
+  startAppAnalytics,
+} from "./analytics.ts";
 import { TestSignIn } from "./sign-in.tsx";
-import { colors, styles } from "./theme.ts";
+import { colors } from "./theme.ts";
+import {
+  Action,
+  Copy,
+  Mark,
+  Rail,
+  Picture,
+  Chip,
+  Tile,
+  palette,
+  type Mode,
+} from "./foundations.tsx";
+import {
+  academyChannels,
+  newsSections,
+  parseChannels,
+  parseCourses,
+  parseNews,
+  siteImage,
+  type Course,
+  type NewsItem,
+} from "./site-data.ts";
+import { Player } from "./player.tsx";
+import { useResource } from "./screen-data.ts";
 
 type Routes = {
   Home: undefined;
+  Brands: undefined;
   Brand: { slug: string };
-  Watch: { id: string };
+  Watch: undefined;
+  Player: { id: string; storyIds?: string[] };
+  Academy: undefined;
+  AcademyChannel: { slug: string };
+  News: undefined;
   Account: undefined;
 };
+type Props = NativeStackScreenProps<Routes>;
+type Api = ReturnType<typeof createTransport>;
 const Stack = createNativeStackNavigator<Routes>();
-const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.page, card: colors.page, text: colors.text, primary: colors.accent } };
-
-function useGate() {
+const tabs = ["Home", "Watch", "Brands", "Academy", "News", "Account"] as const;
+type Tab = (typeof tabs)[number];
+const theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: colors.page,
+    card: colors.page,
+    text: colors.text,
+    primary: colors.accent,
+  },
+};
+const openSite = (path: string) => {
+  if (/^\/(?!\/)/.test(path)) void Linking.openURL(TEST_SITE + path);
+};
+export default function App() {
   const [loaded, error] = useFonts({
     PlusJakarta: require("../assets/fonts/PlusJakartaSans-Regular.ttf"),
     PlusJakartaSemi: require("../assets/fonts/PlusJakartaSans-SemiBold.ttf"),
+    PlusJakartaBold: require("../assets/fonts/PlusJakartaSans-Bold.ttf"),
+    PlusJakartaMedium: require("../assets/fonts/PlusJakartaSans-Medium.ttf"),
   });
-  return loaded || Boolean(error);
-}
-
-export default function App() {
-  const ready = useGate();
-  if (!ready) return null;
-  const clerkKey = testClerkKey();
-  if (clerkKey) {
-    return (
-      <PreparedClerkProvider>
-        <SignedTestApp />
-      </PreparedClerkProvider>
-    );
-  }
-  return <TestApp token={async () => null} signedIn={false} clerkReady={false} signOut={async () => {}} />;
-}
-
-function SignedTestApp() {
-  const { getToken, isSignedIn, signOut } = useAuth();
+  if (!loaded && !error) return null;
   return (
-    <TestApp
-      clerkReady
-      signedIn={Boolean(isSignedIn)}
+    <SafeAreaProvider>
+      {testClerkKey() ? (
+        <PreparedClerkProvider>
+          <SignedApp />
+        </PreparedClerkProvider>
+      ) : (
+        <PhoneApp
+          token={async () => null}
+          signedIn={false}
+          clerkReady={false}
+          signOut={async () => {}}
+        />
+      )}
+    </SafeAreaProvider>
+  );
+}
+function SignedApp() {
+  const { getToken, isSignedIn, signOut, userId } = useAuth();
+  return (
+    <PhoneApp
+      key={userId ?? "signed-out"}
       token={() => getToken()}
+      signedIn={Boolean(isSignedIn)}
+      clerkReady
       signOut={() => signOut()}
     />
   );
 }
-
-function TestApp({
+function PhoneApp({
   token,
   signedIn,
   clerkReady,
@@ -72,271 +154,1204 @@ function TestApp({
   clerkReady: boolean;
   signOut: () => Promise<void>;
 }) {
-  const network = useNetworkState();
-  const connected = network.isConnected !== false && network.isInternetReachable !== false;
   const tokenRef = useRef(token);
   tokenRef.current = token;
-  const api = useMemo(() => createTransport(TEST_SITE, () => tokenRef.current()), []);
+  const api = useMemo(
+    () => createTransport(TEST_SITE, () => tokenRef.current()),
+    [],
+  );
   const [analytics, setAnalytics] = useState<PostHog | null>(null);
   useEffect(() => {
     let alive = true;
-    void startAppAnalytics(TEST_SITE).then((started) => {
-      if (alive) setAnalytics(started);
+    void startAppAnalytics(TEST_SITE).then((client) => {
+      if (alive) setAnalytics(client);
     });
-    return () => { alive = false; };
-  }, []);
+    return () => {
+      alive = false;
+      api.clear();
+    };
+  }, [api]);
+  const dimensions = useWindowDimensions();
+  const width =
+    Platform.OS === "web" ? Math.min(dimensions.width, 390) : dimensions.width;
+  const props = {
+    api,
+    width,
+    signedIn,
+    clerkReady,
+    signOut: async () => {
+      api.clear();
+      await signOut();
+    },
+  };
   const navigation = (
-      <NavigationContainer theme={theme}>
-        <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: colors.page }, headerTintColor: colors.text, headerTitleStyle: { fontFamily: "PlusJakartaSemi" } }}>
-          <Stack.Screen name="Home" options={{ title: "Brands" }}>{(props) => <Home {...props} api={api} connected={connected} />}</Stack.Screen>
-          <Stack.Screen name="Brand" options={{ title: "Brand" }}>{(props) => <Brand {...props} api={api} connected={connected} analytics={analytics} />}</Stack.Screen>
-          <Stack.Screen name="Watch" options={{ title: "Film" }}>{(props) => <Watch {...props} api={api} connected={connected} />}</Stack.Screen>
-          <Stack.Screen name="Account" options={{ title: "Account" }}>{(props) => <Account {...props} signedIn={signedIn} clerkReady={clerkReady} signOut={signOut} />}</Stack.Screen>
-        </Stack.Navigator>
-      </NavigationContainer>
-  );
-  return (
-    <SafeAreaProvider>
-      {analytics ? <PostHogSurveyProvider client={analytics}>{navigation}</PostHogSurveyProvider> : navigation}
-    </SafeAreaProvider>
-  );
-}
-
-type Api = ReturnType<typeof createTransport>;
-
-function Mark() {
-  return <Image source={require("../assets/icon.png")} style={styles.mark} accessibilityLabel="TNGO" testID="tngo-mark" />;
-}
-
-function Screen({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <ScrollView contentContainerStyle={styles.page}>
-      <Mark />
-      <Text accessibilityRole="header" style={styles.heading}>{title}</Text>
-      {children}
-    </ScrollView>
-  );
-}
-
-function Failure({ error, retry }: { error: unknown; retry: () => void }) {
-  return (
-    <View>
-      <Text accessibilityRole="alert" style={styles.text}>{error instanceof AppError ? errorMessage[error.code] : "Unable to load. Please try again."}</Text>
-      <Pressable accessibilityRole="button" onPress={retry}><Text style={styles.word}>Retry</Text></Pressable>
+    <View
+      style={{ flex: 1, backgroundColor: colors.deep, alignItems: "center" }}
+    >
+      <View style={{ flex: 1, width }}>
+        <NavigationContainer theme={theme}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            {tabs.map((name) => (
+              <Stack.Screen key={name} name={name}>
+                {(screen) => <Page {...screen} {...props} />}
+              </Stack.Screen>
+            ))}
+            <Stack.Screen name="Brand">
+              {(screen) => <Page {...screen} {...props} />}
+            </Stack.Screen>
+            <Stack.Screen name="AcademyChannel">
+              {(screen) => <Page {...screen} {...props} />}
+            </Stack.Screen>
+            <Stack.Screen name="Player">
+              {(screen) => <Page {...screen} {...props} />}
+            </Stack.Screen>
+          </Stack.Navigator>
+        </NavigationContainer>
+      </View>
     </View>
   );
+  return analytics ? (
+    <PostHogSurveyProvider client={analytics}>
+      {navigation}
+    </PostHogSurveyProvider>
+  ) : (
+    navigation
+  );
 }
-
-function Home({ navigation, api, connected }: NativeStackScreenProps<Routes, "Home"> & { api: Api; connected: boolean }) {
-  const [brands, setBrands] = useState<BrandCard[] | null>(null);
-  const [error, setError] = useState<unknown>();
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!connected) { setError(new AppError("OFFLINE")); return; }
-    const controller = new AbortController();
-    api.request("/api/mobile/v1/catalogue", parseBrands, { signal: controller.signal, auth: "optional" })
-      .then((value) => { setBrands(value); setError(undefined); })
-      .catch((reason) => setError(reason));
-    return () => controller.abort();
-  }, [api, attempt, connected]);
+function Status({
+  resource,
+  mode = "dark",
+}: {
+  resource: { data: unknown; error: unknown; retry: () => void };
+  mode?: Mode;
+}) {
+  if (resource.error)
+    return (
+      <View style={{ gap: 16 }}>
+        <Copy mode={mode}>
+          {resource.error instanceof AppError
+            ? errorMessage[resource.error.code]
+            : errorMessage.UNAVAILABLE}
+        </Copy>
+        <Action label="Retry" onPress={resource.retry} mode={mode} />
+      </View>
+    );
+  return resource.data === undefined ? (
+    <ActivityIndicator accessibilityLabel="Loading" color={colors.accent} />
+  ) : null;
+}
+function Page({
+  route,
+  navigation,
+  api,
+  width,
+  signedIn,
+  clerkReady,
+  signOut,
+}: Props & {
+  api: Api;
+  width: number;
+  signedIn: boolean;
+  clerkReady: boolean;
+  signOut: () => Promise<void>;
+}) {
+  const mode: Mode = ["Home", "Academy", "AcademyChannel", "News"].includes(
+    route.name,
+  )
+    ? "light"
+    : "dark";
+  const active =
+    route.name === "Brand"
+      ? "Brands"
+      : route.name === "AcademyChannel"
+        ? "Academy"
+        : route.name === "Player"
+          ? "Watch"
+          : route.name;
+  const [search, setSearch] = useState(false);
+  const [query, setQuery] = useState("");
   return (
-    <Screen title="Brands">
-      <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Account")}><Text style={styles.label}>ACCOUNT</Text></Pressable>
-      {error ? <Failure error={error} retry={() => setAttempt((value) => value + 1)} /> : !brands ? <Text style={styles.text}>Loading brands…</Text> : brands.map((brand) => (
-        <Pressable key={brand.slug} style={styles.card} accessibilityRole="button" onPress={() => navigation.navigate("Brand", { slug: brand.slug })}>
-          <Text style={styles.title}>{brand.name}</Text>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: colors.deep }}
+      edges={["top", "bottom"]}
+    >
+      <View
+        style={{
+          height: 64,
+          paddingHorizontal: 20,
+          backgroundColor: colors.deep,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={navigation.canGoBack() ? "Back" : "Home"}
+          onPress={() =>
+            navigation.canGoBack()
+              ? navigation.goBack()
+              : navigation.navigate("Home")
+          }
+        >
+          <Mark />
         </Pressable>
-      ))}
-    </Screen>
-  );
-}
-
-function Brand({ route, navigation, api, connected, analytics }: NativeStackScreenProps<Routes, "Brand"> & { api: Api; connected: boolean; analytics: PostHog | null }) {
-  const [brand, setBrand] = useState<BrandPage | null>(null);
-  const [error, setError] = useState<unknown>();
-  const [attempt, setAttempt] = useState(0);
-  const [flaresHidden, setFlaresHidden] = useState(false);
-  useEffect(() => {
-    captureAppEvent("brand_page_viewed", { brand_slug: route.params.slug });
-  }, [route.params.slug]);
-  useEffect(() => {
-    if (flaresHidden || !brand?.flares.length) return;
-    captureAppEvent("flare_viewed", { brand_slug: brand.slug });
-  }, [brand, flaresHidden]);
-  useEffect(() => {
-    let alive = true;
-    void flaresFlagEnabled(route.params.slug).then((gate) => { if (alive) setFlaresHidden(gate === false); });
-    return () => { alive = false; };
-  }, [analytics, route.params.slug]);
-  useEffect(() => {
-    if (!connected) { setError(new AppError("OFFLINE")); return; }
-    const controller = new AbortController();
-    api.request(`/api/mobile/v1/brands/${route.params.slug}`, parseBrand, { signal: controller.signal, auth: "optional" })
-      .then((value) => { setBrand(value); setError(undefined); })
-      .catch((reason) => setError(reason));
-    return () => controller.abort();
-  }, [api, attempt, connected, route.params.slug]);
-  return (
-    <Screen title={brand?.name ?? "Brand"}>
-      {error ? <Failure error={error} retry={() => setAttempt((value) => value + 1)} /> : !brand ? <Text style={styles.text}>Loading…</Text> : (
-        <>
-          {brand.disclosure ? <Text style={styles.text}>{brand.disclosure}</Text> : null}
-          <Rail title="Films" testID="films-rail" empty={brand.films.length === 0}>
-            {brand.films.map((film) => (
-              <Pressable key={film.id} accessibilityRole="button" onPress={() => navigation.navigate("Watch", { id: film.id })}>
-                {film.artworkPath ? <Image source={{ uri: TEST_SITE + film.artworkPath }} style={styles.posterFilm} /> : <View style={styles.posterFilm} />}
-                <Text style={styles.title}>{film.title}</Text>
-              </Pressable>
-            ))}
-          </Rail>
-          <Rail title="Stories" testID="stories-rail" empty={brand.stories.length === 0}>
-            {brand.stories.map((film) => (
-              <Pressable key={film.id} accessibilityRole="button" onPress={() => navigation.navigate("Watch", { id: film.id })}>
-                {film.artworkPath ? <Image source={{ uri: TEST_SITE + film.artworkPath }} style={styles.posterStory} /> : <View style={styles.posterStory} />}
-                <Text style={styles.title}>{film.title}</Text>
-              </Pressable>
-            ))}
-          </Rail>
-          <Rail title="Flares" testID="flares-rail" empty={flaresHidden || brand.flares.length === 0}>
-            {brand.flares.map((flare) => (
-              <View key={flare.id}>
-                <Image source={{ uri: TEST_SITE + flare.imagePath }} style={styles.posterFlare} accessibilityLabel={flare.title} />
-                <Text style={styles.title}>{flare.title}</Text>
-              </View>
-            ))}
-          </Rail>
-        </>
-      )}
-    </Screen>
-  );
-}
-
-function Rail({ title, empty, children, testID }: { title: string; empty: boolean; children: React.ReactNode; testID?: string }) {
-  if (empty) return null;
-  return (
-    <View style={styles.row} testID={testID}>
-      <Text style={styles.label}>{title.toUpperCase()}</Text>
-      <ScrollView horizontal contentContainerStyle={{ gap: 12 }}>{children}</ScrollView>
-    </View>
-  );
-}
-
-function Watch({ route, navigation, api, connected }: NativeStackScreenProps<Routes, "Watch"> & { api: Api; connected: boolean }) {
-  const [page, setPage] = useState<FilmPage | null>(null);
-  const [manifest, setManifest] = useState<string | null>(null);
-  const [error, setError] = useState<unknown>();
-  const [attempt, setAttempt] = useState(0);
-  const [reaction, setReaction] = useState<"hit" | "miss" | "bunker" | null>(null);
-  useEffect(() => {
-    if (!connected) { setError(new AppError("OFFLINE")); return; }
-    const controller = new AbortController();
-    api.request(`/api/mobile/v1/films/${route.params.id}`, parseFilm, { signal: controller.signal, auth: "optional" })
-      .then(async (film) => {
-        setPage(film);
-        const playback = await api.request(film.film.playbackPath, parseManifest, { signal: controller.signal, auth: "optional" });
-        setManifest(playback);
-        setError(undefined);
-      })
-      .catch((reason) => setError(reason));
-    return () => controller.abort();
-  }, [api, attempt, connected, route.params.id]);
-  return (
-    <Screen title={page?.film.title ?? "Film"}>
-      {error ? <Failure error={error} retry={() => setAttempt((value) => value + 1)} /> : !page || !manifest ? <Text style={styles.text}>Loading film…</Text> : (
-        <Player
-          manifest={manifest}
-          portrait={page.film.row === "stories"}
-          onPlay={() => captureAppEvent("film_play_started", { brand_slug: page.brandSlug, film_id: page.film.id })}
-          onEnd={() => captureAppEvent("film_watched_to_end", { brand_slug: page.brandSlug, film_id: page.film.id })}
-          onFail={() => captureAppEvent("player_failed", { brand_slug: page.brandSlug, film_id: page.film.id })}
-          onFlip={() => { if (page.film.watchPath) void Share.share({ message: `${TEST_SITE}${page.film.watchPath}` }); }}
-          flipReady={Boolean(page.film.watchPath)}
-          reaction={reaction}
-          onReaction={setReaction}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Search"
+          onPress={() => setSearch((s) => !s)}
+          style={{ minHeight: 44, justifyContent: "center" }}
+        >
+          <Copy kind="small">Search</Copy>
+        </Pressable>
+      </View>
+      {search && (
+        <TextInput
+          accessibilityLabel="Search this screen"
+          value={query}
+          onChangeText={setQuery}
+          autoFocus
+          style={{
+            backgroundColor: palette[mode].panel,
+            color: palette[mode].text,
+            margin: 20,
+            padding: 12,
+            fontFamily: "PlusJakarta",
+            fontSize: 16,
+          }}
         />
       )}
-      {page && page.upNext.length > 0 && (
-        <View style={styles.row}>
-          <Text style={styles.label}>UP NEXT</Text>
-          {page.upNext.map((item) => (
-            <Pressable key={item.id} accessibilityRole="button" onPress={() => navigation.replace("Watch", { id: item.id })}>
-              <Text style={styles.title}>{item.title}</Text>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: palette[mode].page }}
+        contentContainerStyle={{ paddingBottom: 0 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {route.name === "Brands" && (
+          <Brands
+            api={api}
+            width={width}
+            query={query}
+            onBrand={(slug) => navigation.navigate("Brand", { slug })}
+          />
+        )}
+        {route.name === "Brand" && (
+          <Brand
+            api={api}
+            slug={(route.params as Routes["Brand"]).slug}
+            width={width}
+            play={(id, storyIds) =>
+              navigation.navigate("Player", { id, storyIds })
+            }
+          />
+        )}
+        {route.name === "Home" && (
+          <Home
+            api={api}
+            width={width - 40}
+            navigate={(name) => navigation.navigate(name)}
+          />
+        )}
+        {route.name === "Watch" && (
+          <Watch
+            api={api}
+            width={width - 40}
+            query={query}
+            play={(id, storyIds) =>
+              navigation.navigate("Player", { id, storyIds })
+            }
+          />
+        )}
+        {(route.name === "Academy" || route.name === "AcademyChannel") && (
+          <Academy
+            api={api}
+            width={width - 40}
+            query={query}
+            slug={
+              route.name === "AcademyChannel"
+                ? (route.params as Routes["AcademyChannel"]).slug
+                : undefined
+            }
+            onChannel={(slug) =>
+              navigation.navigate("AcademyChannel", { slug })
+            }
+          />
+        )}
+        {route.name === "News" && (
+          <News api={api} width={width - 40} query={query} />
+        )}
+        {route.name === "Player" && (
+          <FilmPlayer
+            api={api}
+            id={(route.params as Routes["Player"]).id}
+            storyIds={(route.params as Routes["Player"]).storyIds}
+            play={(id) =>
+              navigation.replace("Player", {
+                id,
+                storyIds: (route.params as Routes["Player"]).storyIds,
+              })
+            }
+          />
+        )}
+        {route.name === "Account" && (
+          <View style={{ padding: 20, gap: 24 }}>
+            <Copy kind="h2">Account</Copy>
+            {clerkReady ? (
+              <TestSignIn onDone={() => navigation.navigate("Home")} />
+            ) : (
+              <Copy>Sign-in is unavailable.</Copy>
+            )}
+            {signedIn && (
+              <Action label="Sign out" onPress={() => void signOut()} />
+            )}
+            <Action
+              label="My learning"
+              onPress={() => openSite("/academy/my-learning")}
+              secondary
+            />
+          </View>
+        )}
+      </ScrollView>
+      <View
+        style={{
+          height: 76,
+          paddingHorizontal: 20,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          backgroundColor: colors.deep,
+        }}
+      >
+        {tabs.map((name) => (
+          <Pressable
+            key={name}
+            onPress={() => navigation.navigate(name)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active === name }}
+            accessibilityLabel={name}
+            style={{ minHeight: 44, justifyContent: "center" }}
+          >
+            <Copy
+              kind="small"
+              style={{ color: active === name ? colors.accent : colors.muted }}
+            >
+              {name}
+            </Copy>
+          </Pressable>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+function Brands({
+  api,
+  width,
+  query,
+  onBrand,
+}: {
+  api: Api;
+  width: number;
+  query: string;
+  onBrand: (slug: string) => void;
+}) {
+  const resource = useResource(
+    useCallback(
+      (signal) =>
+        api.request("/api/v1/channels/founding-brands", parseChannels, {
+          signal,
+          auth: "optional",
+        }),
+      [api],
+    ),
+  );
+  const brands = (resource.data ?? []).filter((b) =>
+    b.name.toLowerCase().includes(query.toLowerCase()),
+  );
+  const scroll = useRef<ScrollView>(null);
+  const offset = useRef(new Animated.Value(0)).current;
+  const [index, setIndex] = useState(0);
+  const cardWidth = Math.min(300, width - 90);
+  const stride = cardWidth + 24;
+  return (
+    <View>
+      <View style={{ padding: 20, paddingTop: 32 }}>
+        <Copy kind="h2">Brands</Copy>
+        <Status resource={resource} />
+      </View>
+      {brands.length > 0 && (
+        <View style={{ height: 340 }}>
+          <Animated.ScrollView
+            ref={scroll}
+            horizontal
+            snapToInterval={stride}
+            disableIntervalMomentum
+            decelerationRate="fast"
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingHorizontal: (width - cardWidth) / 2,
+              gap: 24,
+              alignItems: "center",
+            }}
+            onScroll={Animated.event(
+              [{ nativeEvent: { contentOffset: { x: offset } } }],
+              { useNativeDriver: Platform.OS !== "web" },
+            )}
+            scrollEventThrottle={16}
+            onMomentumScrollEnd={(e) =>
+              setIndex(Math.round(e.nativeEvent.contentOffset.x / stride))
+            }
+          >
+            {brands.map((brand, i) => (
+              <Animated.View
+                key={brand.slug}
+                style={{
+                  width: cardWidth,
+                  transform: [
+                    { perspective: 700 },
+                    {
+                      rotateY: offset.interpolate({
+                        inputRange: [
+                          (i - 1) * stride,
+                          i * stride,
+                          (i + 1) * stride,
+                        ],
+                        outputRange: ["-32deg", "0deg", "32deg"],
+                        extrapolate: "clamp",
+                      }),
+                    },
+                    {
+                      scale: offset.interpolate({
+                        inputRange: [
+                          (i - 1) * stride,
+                          i * stride,
+                          (i + 1) * stride,
+                        ],
+                        outputRange: [0.88, 1, 0.88],
+                        extrapolate: "clamp",
+                      }),
+                    },
+                  ],
+                }}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={brand.name}
+                  onPress={() => onBrand(brand.slug)}
+                  style={{ gap: 12, alignItems: "center" }}
+                >
+                  <View
+                    style={{
+                      width: cardWidth,
+                      aspectRatio: 16 / 9,
+                      borderRadius: 10,
+                      backgroundColor: colors.panel,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {brand.logo && (
+                      <Image
+                        source={{ uri: brand.logo }}
+                        accessibilityLabel={brand.name}
+                        resizeMode="contain"
+                        style={{ width: 120, height: 40 }}
+                      />
+                    )}
+                  </View>
+                  <Copy kind="title" lines={2}>
+                    {brand.name}
+                  </Copy>
+                </Pressable>
+              </Animated.View>
+            ))}
+          </Animated.ScrollView>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 24,
+              height: 60,
+            }}
+          >
+            <Pressable
+              accessibilityLabel="Previous brand"
+              accessibilityRole="button"
+              disabled={index <= 0}
+              onPress={() => {
+                const n = Math.max(0, index - 1);
+                setIndex(n);
+                scroll.current?.scrollTo({ x: n * stride, animated: true });
+              }}
+            >
+              <Copy>‹</Copy>
+            </Pressable>
+            <View
+              style={{ width: 160, height: 2, backgroundColor: colors.border }}
+            >
+              <View
+                style={{
+                  width: 160 / brands.length,
+                  height: 2,
+                  backgroundColor: colors.accent,
+                  marginLeft:
+                    (Math.min(index, brands.length - 1) * 160) / brands.length,
+                }}
+              />
+            </View>
+            <Pressable
+              accessibilityLabel="Next brand"
+              accessibilityRole="button"
+              disabled={index >= brands.length - 1}
+              onPress={() => {
+                const n = Math.min(brands.length - 1, index + 1);
+                setIndex(n);
+                scroll.current?.scrollTo({ x: n * stride, animated: true });
+              }}
+            >
+              <Copy>›</Copy>
+            </Pressable>
+          </View>
+        </View>
+      )}
+      {brands.length > 0 && (
+        <View style={{ padding: 20, gap: 24 }}>
+          <Copy kind="h3">Brands</Copy>
+          {brands.map((b) => (
+            <Pressable
+              key={b.slug}
+              accessibilityRole="button"
+              onPress={() => onBrand(b.slug)}
+              style={{
+                flexDirection: "row",
+                minHeight: 72,
+                alignItems: "center",
+                gap: 16,
+                padding: 16,
+                backgroundColor: colors.panel,
+                borderRadius: 12,
+              }}
+            >
+              {b.logo && (
+                <Image
+                  source={{ uri: b.logo }}
+                  resizeMode="contain"
+                  style={{ width: 96, height: 32 }}
+                />
+              )}
+              <Copy kind="title" lines={2} style={{ flex: 1 }}>
+                {b.name}
+              </Copy>
+              <Copy>›</Copy>
             </Pressable>
           ))}
         </View>
       )}
-    </Screen>
+    </View>
   );
 }
-
-function Player({
-  manifest, portrait, onPlay, onEnd, onFail, onFlip, flipReady, reaction, onReaction,
+function Brand({
+  api,
+  slug,
+  width,
+  play,
 }: {
-  manifest: string;
-  portrait: boolean;
-  onPlay: () => void;
-  onEnd: () => void;
-  onFail: () => void;
-  onFlip: () => void;
-  flipReady: boolean;
-  reaction: "hit" | "miss" | "bunker" | null;
-  onReaction: (value: "hit" | "miss" | "bunker" | null) => void;
+  api: Api;
+  slug: string;
+  width: number;
+  play: (id: string, storyIds?: string[]) => void;
 }) {
-  const player = useVideoPlayer(manifest, (item) => { item.staysActiveInBackground = false; item.timeUpdateEventInterval = 0.5; });
-  const status = useEvent(player, "statusChange", { status: player.status });
-  const playingEvent = useEvent(player, "playingChange", { isPlaying: player.playing });
-  const started = useRef(false);
-  const failed = useRef(false);
-  const endRef = useRef(onEnd);
-  const failRef = useRef(onFail);
-  endRef.current = onEnd;
-  failRef.current = onFail;
+  const resource = useResource(
+    useCallback(
+      async (signal) => {
+        const [page, channels] = await Promise.all([
+          api.request(`/api/mobile/v1/brands/${slug}`, parseBrand, {
+            signal,
+            auth: "optional",
+          }),
+          api.request("/api/v1/channels/founding-brands", parseChannels, {
+            signal,
+            auth: "optional",
+          }),
+        ]);
+        return { page, channel: channels.find((c) => c.slug === slug) };
+      },
+      [api, slug],
+    ),
+  );
+  const [flares, setFlares] = useState(true);
   useEffect(() => {
-    const end = player.addListener("playToEnd", () => endRef.current());
-    return () => end.remove();
-  }, [player]);
-  useEffect(() => {
-    if (status.status === "error" && !failed.current) {
-      failed.current = true;
-      failRef.current();
-    }
-  }, [status.status]);
-  const playing = playingEvent.isPlaying;
+    let alive = true;
+    void flaresFlagEnabled(slug).then((gate) => {
+      if (alive) setFlares(gate !== false);
+    });
+    captureAppEvent("brand_page_viewed", { brand_slug: slug });
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+  const page = resource.data?.page,
+    channel = resource.data?.channel;
   return (
-    <View style={styles.card}>
-      <VideoView style={portrait ? styles.videoStory : styles.videoFilm} player={player} nativeControls={false} allowsPictureInPicture={false} accessibilityLabel="Film player" />
-      <View style={styles.controls}>
-        <Pressable accessibilityRole="button" accessibilityLabel={playing ? "Pause" : "Play"} style={styles.control} onPress={() => {
-          if (player.playing) player.pause();
-          else { player.play(); if (!started.current) { started.current = true; onPlay(); } }
-        }}>
-          <Text style={styles.icon}>{playing ? "❚❚" : "▶"}</Text>
-        </Pressable>
-        <Word icon="↗" word="Flip" pressed={false} disabled={!flipReady} onPress={onFlip} />
-        <Word icon="+" word="Hit" pressed={reaction === "hit"} onPress={() => onReaction(reaction === "hit" ? null : "hit")} />
-        <Word icon="–" word="Miss" pressed={reaction === "miss"} onPress={() => onReaction(reaction === "miss" ? null : "miss")} />
-        <Word icon="■" word="Bunker" pressed={reaction === "bunker"} onPress={() => onReaction(reaction === "bunker" ? null : "bunker")} />
+    <View>
+      <View style={{ padding: 20 }}>
+        <Status resource={resource} />
+      </View>
+      {page && (
+        <>
+          <View style={{ padding: 20, backgroundColor: colors.panel, gap: 16 }}>
+            <View
+              style={{ flexDirection: "row", gap: 16, alignItems: "center" }}
+            >
+              {channel?.logo && (
+                <Image
+                  source={{ uri: channel.logo }}
+                  resizeMode="contain"
+                  style={{ width: 48, height: 48 }}
+                />
+              )}
+              <Copy kind="h2" style={{ flex: 1 }}>
+                {page.name}
+              </Copy>
+            </View>
+            {page.films.length > 0 && (
+              <Action label="Play" onPress={() => play(page.films[0].id)} />
+            )}
+          </View>
+          <View style={{ padding: 20, paddingTop: 32, gap: 48 }}>
+            <MediaRows
+              page={{ ...page, flares: flares ? page.flares : [] }}
+              width={width - 40}
+              play={play}
+            />
+            {channel?.description ? (
+              <View style={{ padding: 24, backgroundColor: colors.panel }}>
+                <Copy>{channel.description}</Copy>
+              </View>
+            ) : null}
+            <Copy kind="h3">Links &amp; contact</Copy>
+            <Action
+              secondary
+              label="Contact"
+              onPress={() => openSite(`/brands/${slug}`)}
+            />
+            <Footer />
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+function MediaRows({
+  page,
+  width,
+  play,
+}: {
+  page: Pick<BrandPage, "films" | "stories" | "flares">;
+  width: number;
+  play: (id: string, storyIds?: string[]) => void;
+}) {
+  return (
+    <>
+      {(["films", "stories"] as const).map((row) => (
+        <Rail
+          key={row}
+          title={row === "films" ? "Films" : "Stories"}
+          items={page[row]}
+          width={width}
+          render={(item) => {
+            const f = item as FilmCard;
+            return (
+              <Tile
+                title={f.title}
+                uri={siteImage(f.artworkPath)}
+                width={width}
+                ratio={row === "films" ? 16 / 9 : 9 / 16}
+                onPress={() =>
+                  play(
+                    f.id,
+                    row === "stories"
+                      ? page.stories.map((story) => story.id)
+                      : undefined,
+                  )
+                }
+              />
+            );
+          }}
+        />
+      ))}
+      <Rail
+        title="Flares"
+        items={page.flares}
+        width={width}
+        render={(item) => {
+          const f = item as FlareCard;
+          return (
+            <Tile
+              title={f.title}
+              uri={siteImage(f.imagePath)}
+              ratio={4 / 5}
+              width={width}
+              onPress={() =>
+                void Share.share({ message: TEST_SITE + f.imagePath })
+              }
+            />
+          );
+        }}
+      />
+    </>
+  );
+}
+function Watch({
+  api,
+  width,
+  query,
+  play,
+}: {
+  api: Api;
+  width: number;
+  query: string;
+  play: (id: string, storyIds?: string[]) => void;
+}) {
+  const resource = useResource(
+    useCallback(
+      async (signal) => {
+        const brands = await api.request(
+          "/api/mobile/v1/catalogue",
+          parseBrands,
+          { signal, auth: "optional" },
+        );
+        const pages = await Promise.all(
+          brands.map((b) =>
+            api.request(`/api/mobile/v1/brands/${b.slug}`, parseBrand, {
+              signal,
+              auth: "optional",
+            }),
+          ),
+        );
+        return {
+          films: pages.flatMap((p) => p.films),
+          stories: pages.flatMap((p) => p.stories),
+          flares: pages.flatMap((p) => p.flares),
+        };
+      },
+      [api],
+    ),
+  );
+  const [row, setRow] = useState<"films" | "stories" | "flares" | null>(null);
+  const data = resource.data;
+  return (
+    <View style={{ padding: 20, gap: 32 }}>
+      <Copy kind="h2">Watch</Copy>
+      <View style={{ flexDirection: "row", gap: 24 }}>
+        {(["films", "stories", "flares"] as const).map((r) => (
+          <Pressable
+            key={r}
+            onPress={() => setRow(row === r ? null : r)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: row === r }}
+          >
+            <Copy
+              kind="nav"
+              style={{ color: row === r ? colors.accent : colors.text }}
+            >
+              {r[0].toUpperCase() + r.slice(1)}
+            </Copy>
+          </Pressable>
+        ))}
+      </View>
+      <Status resource={resource} />
+      {data && (
+        <MediaRows
+          width={width}
+          play={play}
+          page={{
+            films:
+              row && row !== "films"
+                ? []
+                : data.films.filter((f) =>
+                    f.title.toLowerCase().includes(query.toLowerCase()),
+                  ),
+            stories:
+              row && row !== "stories"
+                ? []
+                : data.stories.filter((f) =>
+                    f.title.toLowerCase().includes(query.toLowerCase()),
+                  ),
+            flares:
+              row && row !== "flares"
+                ? []
+                : data.flares.filter((f) =>
+                    f.title.toLowerCase().includes(query.toLowerCase()),
+                  ),
+          }}
+        />
+      )}
+    </View>
+  );
+}
+function Academy({
+  api,
+  width,
+  query,
+  slug,
+  onChannel,
+}: {
+  api: Api;
+  width: number;
+  query: string;
+  slug?: string;
+  onChannel: (slug: string) => void;
+}) {
+  const resource = useResource(
+    useCallback(
+      (signal) =>
+        api.request("/api/academy/odoo/catalog", parseCourses, {
+          signal,
+          auth: "optional",
+        }),
+      [api],
+    ),
+  );
+  const [price, setPrice] = useState<"all" | "free" | "paid">("all");
+  const [priceOpen, setPriceOpen] = useState(false);
+  const courses = (resource.data ?? []).filter(
+    (c) =>
+      (!slug || c.channel === slug) &&
+      (price === "all" || c.accessModel === price) &&
+      c.title.toLowerCase().includes(query.toLowerCase()),
+  );
+  return (
+    <View style={{ padding: 20, paddingTop: 32, gap: 32 }}>
+      <Copy kind="h2" mode="light">
+        {academyChannels.find((c) => c[0] === slug)?.[1] ?? "Academy"}
+      </Copy>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 12 }}
+      >
+        {academyChannels.map(([id, name]) => (
+          <Chip
+            key={id}
+            selected={id === slug}
+            mode="light"
+            label={name}
+            onPress={() => onChannel(id)}
+          />
+        ))}
+      </ScrollView>
+      {Boolean(resource.data?.length) && (
+        <View style={{ gap: 12, alignItems: "flex-start" }}>
+          <Chip
+            label={
+              price === "all"
+                ? "Price ▾"
+                : price === "free"
+                  ? "Free ▾"
+                  : "Paid ▾"
+            }
+            selected={price !== "all"}
+            onPress={() => setPriceOpen((value) => !value)}
+          />
+          {priceOpen && (
+            <View style={{ flexDirection: "row", gap: 12 }}>
+              {(["all", "free", "paid"] as const).map((value) => (
+                <Chip
+                  key={value}
+                  label={
+                    value === "all" ? "All" : value === "free" ? "Free" : "Paid"
+                  }
+                  selected={price === value}
+                  mode="light"
+                  onPress={() => {
+                    setPrice(value);
+                    setPriceOpen(false);
+                  }}
+                />
+              ))}
+            </View>
+          )}
+        </View>
+      )}
+      <Status resource={resource} mode="light" />
+      {academyChannels
+        .filter(([id]) => !slug || slug === id)
+        .map(([id, name]) => (
+          <Rail
+            key={id}
+            title={slug ? "Courses" : name}
+            mode="light"
+            items={courses.filter((c) => c.channel === id)}
+            width={width}
+            more={slug ? undefined : () => onChannel(id)}
+            render={(item) => {
+              const c = item as Course;
+              return (
+                <Tile
+                  title={c.title}
+                  label={c.accessModel === "free" ? "Free" : undefined}
+                  mode="light"
+                  width={width}
+                  uri={
+                    TEST_SITE +
+                    `/api/academy/covers/${encodeURIComponent(c.slug)}`
+                  }
+                  onPress={() =>
+                    openSite(`/academy/courses/${encodeURIComponent(c.slug)}`)
+                  }
+                />
+              );
+            }}
+          />
+        ))}
+      <Action
+        label="My learning"
+        secondary
+        mode="light"
+        onPress={() => openSite("/academy/my-learning")}
+      />
+      <Action
+        label="Teach on TNGO"
+        mode="light"
+        onPress={() => openSite("/academy/teach")}
+      />
+      <Footer legal />
+    </View>
+  );
+}
+function NewsRows({
+  news,
+  width,
+  section,
+}: {
+  news: NewsItem[];
+  width: number;
+  section?: string;
+}) {
+  return (
+    <>
+      {newsSections
+        .filter(([id]) => !section || id === section)
+        .map(([id, name]) => {
+          const items = news.filter((n) => n.series === id);
+          if (id === "monday-muse" && items.length) {
+            const first = items[0];
+            return (
+              <View key={id} style={{ gap: 24 }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <Copy kind="h3" mode="light">
+                    News
+                  </Copy>
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel="More News"
+                    onPress={() => openSite("/news")}
+                  >
+                    <Copy kind="nav" mode="light">
+                      More
+                    </Copy>
+                  </Pressable>
+                </View>
+                <Tile
+                  title={first.title}
+                  label={first.date}
+                  uri={first.image}
+                  width={width}
+                  mode="light"
+                  onPress={() => openSite(first.path)}
+                />
+                {items.slice(1, 5).map((item) => (
+                  <Pressable
+                    key={item.slug}
+                    accessibilityRole="link"
+                    onPress={() => openSite(item.path)}
+                    style={{ flexDirection: "row", gap: 16 }}
+                  >
+                    <Picture
+                      uri={item.image}
+                      alt={item.title}
+                      ratio={16 / 9}
+                      width={128}
+                    />
+                    <View style={{ flex: 1, gap: 8 }}>
+                      <Copy kind="title" mode="light" lines={2}>
+                        {item.title}
+                      </Copy>
+                      {Boolean(item.date) && (
+                        <Copy kind="small" mode="light" muted>
+                          {item.date}
+                        </Copy>
+                      )}
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            );
+          }
+          return items.length ? (
+            <View key={id} style={{ gap: 16 }}>
+              <Rail
+                title={name === "Feature" ? "News" : name}
+                sponsor={id === "sport" ? "Sponsored by ShotBonus" : undefined}
+                items={items}
+                width={width}
+                mode="light"
+                more={() => openSite(`/news?series=${id}`)}
+                render={(item) => {
+                  const n = item as NewsItem;
+                  return (
+                    <Tile
+                      title={n.title}
+                      label={n.date}
+                      uri={n.image}
+                      width={width}
+                      mode="light"
+                      onPress={() => openSite(n.path)}
+                    />
+                  );
+                }}
+              />
+            </View>
+          ) : null;
+        })}
+    </>
+  );
+}
+function News({
+  api,
+  width,
+  query,
+}: {
+  api: Api;
+  width: number;
+  query: string;
+}) {
+  const resource = useResource(
+    useCallback(
+      (signal) =>
+        api.request("/api/v1/news", parseNews, { signal, auth: "optional" }),
+      [api],
+    ),
+  );
+  const [section, setSection] = useState<string>();
+  return (
+    <View style={{ padding: 20, gap: 32 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
+        {newsSections.map(([id, name]) => (
+          <Pressable
+            key={id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: id === section }}
+            onPress={() => setSection(id === section ? undefined : id)}
+          >
+            <Copy kind="nav" mode="light">
+              {name}
+            </Copy>
+          </Pressable>
+        ))}
+      </View>
+      <Status resource={resource} mode="light" />
+      {resource.data && (
+        <NewsRows
+          news={resource.data.filter((n) =>
+            n.title.toLowerCase().includes(query.toLowerCase()),
+          )}
+          width={width}
+          section={section}
+        />
+      )}
+      <Footer />
+    </View>
+  );
+}
+function Home({
+  api,
+  width,
+  navigate,
+}: {
+  api: Api;
+  width: number;
+  navigate: (name: Tab) => void;
+}) {
+  const resource = useResource(
+    useCallback(
+      (signal) =>
+        api.request("/api/v1/news", parseNews, { signal, auth: "optional" }),
+      [api],
+    ),
+  );
+  // The integration API does not yet expose the approved Home media sections.
+  // Keep absent media hidden rather than creating replacement marketing cards.
+  return (
+    <View>
+      <View style={{ padding: 20, paddingVertical: 56, gap: 32 }}>
+        <Status resource={resource} mode="light" />
+        {resource.data && <NewsRows news={resource.data} width={width} />}
+      </View>
+      <View style={{ padding: 20, gap: 24 }}>
+        <Action label="Join" mode="light" onPress={() => navigate("Account")} />
+        <Footer />
       </View>
     </View>
   );
 }
-
-function Word({ icon, word, pressed, disabled, onPress }: { icon: string; word: string; pressed: boolean; disabled?: boolean; onPress: () => void }) {
+function Footer({ legal = false }: { legal?: boolean }) {
+  const navigation = useNavigation<NativeStackNavigationProp<Routes>>();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={word} accessibilityState={{ selected: pressed, disabled }} disabled={disabled} style={styles.control} onPress={onPress}>
-      <Text style={styles.icon}>{icon}</Text>
-      <Text style={[styles.word, pressed ? { color: colors.accent } : null]}>{word}</Text>
-    </Pressable>
+    <View
+      style={{
+        marginHorizontal: -20,
+        paddingHorizontal: 20,
+        paddingVertical: legal ? 40 : 20,
+        backgroundColor: legal ? colors.deep : colors.page,
+      }}
+    >
+      {legal ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
+          {[
+            ["Terms", "/terms"],
+            ["Privacy", "/privacy"],
+            ["Contact", "/contact"],
+          ].map(([label, path]) => (
+            <React.Fragment key={path}>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => openSite(path)}
+              >
+                <Copy kind="small" muted>
+                  {label}
+                </Copy>
+              </Pressable>
+              <Copy kind="small" muted>
+                ·
+              </Copy>
+            </React.Fragment>
+          ))}
+          <Copy kind="small" muted>
+            © TNGO
+          </Copy>
+        </View>
+      ) : (
+        <View style={{ gap: 24, alignItems: "flex-start" }}>
+          {tabs
+            .filter((name) => name !== "Account")
+            .map((name) => (
+              <Pressable
+                key={name}
+                accessibilityRole="link"
+                onPress={() => navigation.navigate(name)}
+              >
+                <Copy kind="nav" muted>
+                  {name}
+                </Copy>
+              </Pressable>
+            ))}
+        </View>
+      )}
+    </View>
   );
 }
 
-function Account({ navigation, signedIn, clerkReady, signOut }: NativeStackScreenProps<Routes, "Account"> & { signedIn: boolean; clerkReady: boolean; signOut: () => Promise<void> }) {
+function FilmPlayer({
+  api,
+  id,
+  play,
+  storyIds,
+}: {
+  api: Api;
+  id: string;
+  storyIds?: string[];
+  play: (id: string, storyIds?: string[]) => void;
+}) {
+  const resource = useResource(
+    useCallback(
+      async (signal) => {
+        const page = await api.request(
+          `/api/mobile/v1/films/${id}`,
+          parseFilm,
+          { signal, auth: "optional" },
+        );
+        const manifest = await api.request(
+          page.film.playbackPath,
+          parseManifest,
+          { signal, auth: "optional" },
+        );
+        return { page, manifest };
+      },
+      [api, id],
+    ),
+  );
+  const data = resource.data;
+  const [failed, setFailed] = useState(false);
+  const gesture = PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) =>
+      Boolean(storyIds?.length) &&
+      Math.abs(g.dy) > 40 &&
+      Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderRelease: (_, g) => {
+      const index = storyIds?.indexOf(id) ?? -1;
+      const next = storyIds?.[index + (g.dy < -60 ? 1 : g.dy > 60 ? -1 : 0)];
+      if (next && next !== id) play(next);
+    },
+  });
   return (
-    <Screen title="Account">
-      {clerkReady ? <TestSignIn onDone={() => navigation.navigate("Home")} /> : (
-        <Text style={styles.text}>Sign-in is unavailable.</Text>
+    <View {...gesture.panHandlers} style={{ padding: 20, gap: 24 }}>
+      <Status resource={resource} />
+      {data && (
+        <>
+          <Copy kind="h2">{data.page.film.title}</Copy>
+          <Player
+            key={id}
+            manifest={data.manifest}
+            portrait={data.page.film.row === "stories"}
+            onPlay={() =>
+              captureAppEvent("film_play_started", {
+                film_id: id,
+                brand_slug: data.page.brandSlug,
+              })
+            }
+            onEnd={() =>
+              captureAppEvent("film_watched_to_end", {
+                film_id: id,
+                brand_slug: data.page.brandSlug,
+              })
+            }
+            onFail={() => setFailed(true)}
+            onFlip={() =>
+              void Share.share({
+                message: TEST_SITE + data.page.film.watchPath,
+              })
+            }
+            flipReady={Boolean(data.page.film.watchPath)}
+            reaction={null}
+            onReaction={() => {}}
+          />
+          {failed && (
+            <Action
+              label="Retry playback"
+              onPress={() => {
+                setFailed(false);
+                resource.retry();
+              }}
+            />
+          )}
+          {data.page.upNext.length > 0 && <Copy kind="h3">More films</Copy>}
+          {data.page.upNext.map((f) => (
+            <Action
+              key={f.id}
+              label={f.title}
+              secondary
+              onPress={() => play(f.id)}
+            />
+          ))}
+        </>
       )}
-      {signedIn && <Pressable accessibilityRole="button" onPress={() => void signOut()}><Text style={styles.word}>Sign out</Text></Pressable>}
-    </Screen>
+    </View>
   );
 }

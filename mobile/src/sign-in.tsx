@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Button, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { useAuth, useSignIn, useSignUp } from "@clerk/expo";
 import { captureAppEvent } from "./analytics.ts";
-import { styles } from "./theme.ts";
+import { Action, Copy } from "./foundations.tsx";
+import { colors, styles } from "./theme.ts";
 
 /** Email code sign-in for the test site. The address is not sent to analytics. */
 export function TestSignIn({ onDone }: { onDone: () => void }) {
@@ -13,13 +14,14 @@ export function TestSignIn({ onDone }: { onDone: () => void }) {
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
   if (isSignedIn) {
     return (
       <View style={styles.card}>
-        <Text style={styles.title}>Signed in</Text>
-        <Button title="Continue" onPress={onDone} />
+        <Copy kind="h3">Signed in</Copy>
+        <Action label="Continue" onPress={onDone} />
       </View>
     );
   }
@@ -30,7 +32,9 @@ export function TestSignIn({ onDone }: { onDone: () => void }) {
     if (creating) {
       const created = await signUp.create({ emailAddress: address });
       if (created.error) {
-        setMessage("Could not start the account. Check the email and try again.");
+        setMessage(
+          "Could not start the account. Check the email and try again.",
+        );
         return;
       }
       const sentCode = await signUp.verifications.sendEmailCode();
@@ -39,7 +43,9 @@ export function TestSignIn({ onDone }: { onDone: () => void }) {
         return;
       }
     } else {
-      const sentCode = await signIn.emailCode.sendCode({ emailAddress: address });
+      const sentCode = await signIn.emailCode.sendCode({
+        emailAddress: address,
+      });
       if (sentCode.error) {
         setMessage("Could not send a code. Check the email and try again.");
         return;
@@ -52,7 +58,9 @@ export function TestSignIn({ onDone }: { onDone: () => void }) {
   async function confirmCode() {
     setMessage("");
     if (creating) {
-      const verified = await signUp.verifications.verifyEmailCode({ code: code.trim() });
+      const verified = await signUp.verifications.verifyEmailCode({
+        code: code.trim(),
+      });
       if (verified.error) {
         setMessage("That code was not accepted.");
         return;
@@ -83,34 +91,65 @@ export function TestSignIn({ onDone }: { onDone: () => void }) {
     onDone();
   }
 
+  async function submit() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await (sent ? confirmCode() : sendCode());
+    } catch {
+      setMessage("Sign-in is unavailable. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{creating ? "Create an account" : "Sign in"}</Text>
+      <Copy kind="h3">{creating ? "Create an account" : "Sign in"}</Copy>
       <TextInput
+        editable={!busy && !sent}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="email-address"
         placeholder="Email"
-        placeholderTextColor="#707A72"
+        placeholderTextColor={colors.muted}
         style={styles.input}
         accessibilityLabel="Email"
       />
       {sent && (
         <TextInput
+          editable={!busy}
           value={code}
           onChangeText={setCode}
           keyboardType="number-pad"
           placeholder="Email code"
-          placeholderTextColor="#707A72"
+          placeholderTextColor={colors.muted}
           style={styles.input}
           accessibilityLabel="Email code"
         />
       )}
-      <Button title={sent ? "Enter code" : "Email me a code"} onPress={sent ? confirmCode : sendCode} />
-      <Button title={creating ? "I already have an account" : "Create an account"} onPress={() => { setCreating(!creating); setSent(false); setCode(""); }} />
-      {message ? <Text accessibilityRole="alert" style={styles.text}>{message}</Text> : null}
+      <Action
+        label={sent ? "Enter code" : "Email me a code"}
+        disabled={busy}
+        onPress={() => void submit()}
+      />
+      <Action
+        secondary
+        disabled={busy}
+        label={creating ? "I already have an account" : "Create an account"}
+        onPress={() => {
+          setCreating(!creating);
+          setSent(false);
+          setCode("");
+        }}
+      />
+      {message ? (
+        <Text accessibilityRole="alert" style={styles.text}>
+          {message}
+        </Text>
+      ) : null}
     </View>
   );
 }

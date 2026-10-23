@@ -1,64 +1,45 @@
 # TNGO phone app
 
-This is the TNGO phone app. It talks only to the test site at https://tngotv.com. It does not change https://tngo.tv.
+Expo 56 / React Native 0.85, phone only, using https://tngotv.com. Draft PR #30 remains incomplete. This source does not change https://tngo.tv.
 
-What you can do in this build:
+The native navigation includes Home, Brands, brand channels, Watch/player, Academy and its five channels, News, and Account. Published rows come from the website's APIs. Empty rows have no replacement content; film, Story and Flare shapes remain 16:9, 9:16 and 4:5. Artwork with a different shape is omitted. Brand logos on dark tiles remain the permitted fallback until signed film stills are available. There is no bundled catalogue or offline video.
 
-- Browse founding brands.
-- Open Films (16:9), Stories (9:16) and Flares (4:5 photos) on the brand screen that is already in the app. Empty rows stay hidden. A PostHog flag named `flares`, or `flares-` plus that brand's name, can hide Flares for one brand. When the flag is not set, published Flares stay visible.
-- Play a public film. The picture comes from the same signed playback the website uses.
-- Sign in with an email code when the test Clerk key is on the build. The key is stored by Clerk in the phone's secure store.
-- Use the words under the icons on the film player: Flip, Hit, Miss and Bunker. Stories stay 9:16. Flares stay 4:5 on the brand row.
-- The app icon is the G mark. The phone header uses the G. The full TNGO wordmark is for a later TV app, after this phone build is accepted.
+The G mark is the app icon and app-bar mark. Shared colours and Plus Jakarta Sans follow 00 Foundations. Foundation search/bottom-bar icon exports are still blocked; the current text controls are not a completed visual match. Home's full approved media sections, creator channel discovery, native Academy course/lesson/learning/checkout, news articles, offline owned lessons and persisted Hit/Miss/Bunker remain incomplete. Current course, article and My learning links open the test website; that is not native acceptance.
 
-Stripe stays in test mode. This build cannot charge a card. Buying a film inside an app store still needs the owner's decision.
+Clerk email-code authentication is enabled only with a development publishable key. Clerk's native secure token cache holds the session. The app has no provider signing keys and accepts server-issued signed playback. Stripe stays in test mode; there is no in-app payment implementation.
 
-Payments, names and emails are not sent to analytics. PostHog, when the project key is saved as a GitHub secret named `POSTHOG_PROJECT_KEY`, runs in the US and masks inputs. Surveys the owner creates in that PostHog project can appear for testers. An answer that contains an email address is dropped.
+## Local checks
 
-## Run the preview on a computer
-
-From this directory, with Node **22.23.4** (`mobile/.nvmrc`):
+Use Node **22.23.4** from `.nvmrc` for installation and every check:
 
 ```sh
+node -v
 npm ci
 npm run typecheck
 npm test
 npm run export
 ```
 
-The app has no bundled catalogue, invented accounts, courses, lessons, or offline video. It always reads tngotv.com. Empty content rows stay hidden. Local verification uses injected HTTP responses; it does not send account messages or publish content.
+Metro watches the repository's shared analytics policy. Keep `mobile/` inside this repository. `react-native-web` supports cloud browser inspection; a browser preview is not an installed-device result. At 1440px the phone app remains a centred 390px canvas; this does not add an App desktop layout.
 
-Metro watches `../lib/domain` because the phone and website share the anonymous analytics policy. Keep the repository layout intact when building.
+## Android setup
 
-## Install it on an Android phone
+The latest code-phase brief authorizes an internal Android preview build, but no GitHub workflow execution or edits. The build is blocked until these prerequisites exist:
 
-The preview build is an internal Android APK. It does not go to the Play Store. iOS needs the owner's Apple Developer account; do not share that password.
+1. In the owner's Expo organization, select/create `tngo-mobile`. Set its public identifiers in `expo.owner` and `expo.extra.eas.projectId` in `app.json`. Both are currently absent.
+2. Store an Expo access token with access to that project as the GitHub secret `EXPO_TOKEN` for a separately approved workflow, or supply it securely to the cloud build environment for a direct build. Never put it in source or chat.
+3. Set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` to the development publishable key for the same instance as tngotv.com in the EAS preview environment. The existing workflow maps GitHub secret `TEST_CLERK_PUBLISHABLE_KEY` to that variable. Enable Clerk native applications and email-code authentication. Never supply a Clerk secret key to the app.
+4. Configure the preview Android keystore in EAS. No Play Store or Apple password is needed for an internal APK.
+5. Run `eas build --platform android --profile preview --non-interactive` only once those prerequisites are available. The preview profile pins Node 22.23.4 and builds an internal APK. Wait for a successful build and attach the completed APK link to PR #30. A queued build or a skipped workflow is not an APK.
 
-1. In the owner's Expo account or organization, create or select the `tngo-mobile` project. Link its project ID in `expo.extra.eas.projectId` and its account/organization in `expo.owner`. These are public identifiers. Neither is currently configured in `app.json`.
-2. Create an Expo access token with access to that project and save it directly as the repository's GitHub Actions secret `EXPO_TOKEN`. Do not share the token or an account password in chat.
-3. Save the **publishable** key from the same Clerk development instance used by tngotv.com as `TEST_CLERK_PUBLISHABLE_KEY`. Enable that instance's native application support and email-code sign-in/sign-up. The app rejects live keys and stores its session in the phone secure store. Do not put a Clerk secret key in the app.
-4. Configure the preview Android signing credentials in EAS before a non-interactive build. EAS can generate and manage the keystore; no Play Store or Apple account is needed for an internal APK.
-5. After screen approval, the owner must explicitly approve the Android test workflow/build. The existing `TNGO app preview` workflow currently selects floating Node 22; it needs an approved update to 22.23.4 before use. No workflow was edited or run for this checkpoint. The EAS profiles themselves pin Node 22.23.4.
-6. An approved build uses `eas build --platform android --profile preview`. Wait for successful completion before sharing its install link. The existing workflow uses `--no-wait`, which only queues a build and is not proof that an installable APK exists.
+No EAS build has been attempted in the code-phase work. iOS credentials have not been verified and no iOS build is claimed.
 
-The app contains no Mux signing keys. tngotv.com must issue signed playback and thumbnail URLs after its existing publication and rights checks. These provider credentials stay on the server. Stripe remains test-only; the app has no payment entrypoint.
+## Device acceptance
 
-Setup references: [Expo CI prerequisites](https://docs.expo.dev/build/building-on-ci/) and [Clerk Expo setup](https://clerk.com/docs/expo/getting-started/quickstart).
+Maestro flows in `.maestro/` require an installed preview APK, Maestro and an Android emulator/device. The brand-film flow requires `TNGO_BRAND_NAME` and `TNGO_FILM_TITLE` from the real published catalogue. It must reach actual playback; no conditional content skips remain.
 
-The phone build is not a store release.
+The learning flow requires an enrolled learner, email/code supplied securely for that execution, and real course/lesson titles. It intentionally requires the native learning and lesson screens, which are not implemented yet. It cannot pass merely by opening the website. Do not run it as if that dependency were complete.
 
-## Repeat the journeys
+The existing GitHub app-journeys job can report success when tooling is absent. Only a recorded Maestro run against an installed APK counts as execution. No such execution is claimed here.
 
-Maestro flows live in `.maestro/`. They need Maestro and an Android emulator, plus an installed preview build (`com.tngotv.viewer.preview`). From this directory:
-
-```sh
-maestro test .maestro
-```
-
-The flows cover brands, account, Films, Stories and Flares on the brand row, and the words Flip, Hit, Miss and Bunker on the film player. They do not open a separate Flare screen. They do not deploy the website and they do not use an Apple account.
-
-## Flares frames
-
-Figma file `LrmLv0ZJTxj9ILILjCwULx` has the Flares listing: phone `42:573`, laptop `42:616`, and TV `42:662`. The website page at `/watch/short-form` follows those frames. Phone uses the G mark. Laptop and TV use the TNGO wordmark. The listing is 9:16 published short films.
-
-The phone app does not open a separate Flare screen. Those frames are the website listing, not a 4:5 photo with Flip, Hit, Miss and Bunker. Flares stay on the existing brand row.
+Review evidence and exact outstanding requirements are in `review/code-phase/README.md`.

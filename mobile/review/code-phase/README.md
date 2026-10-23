@@ -1,0 +1,65 @@
+# App code-phase evidence — incomplete, draft PR #30
+
+Read together with the current PR description, which records the final tested commit and command outcomes. No screen in this batch is claimed to have passed native/Figma acceptance.
+
+## Scope and source
+
+Branch `codex/app`, integration base `963f08d77592f07e6e023361d61fae79c60c4309`. Read AGENTS.md, BUILD-PLAN.md, OWNER-DEFAULTS.md, mobile/README.md, docs/prompts/CODE-PHASE.md, the Brand and Academy specs, and RELEASE-RUNBOOK.md from Library `libfile_e438f5e6d7b08191903476e7df29064e`. There is no separate App spec file in docs/specs at this base.
+
+The ten outdated Academy App phone frames were synchronized from their specified web masters before implementation. `academy-master-map.json` records the exact mapping. Existing App roots were preserved; old content remains hidden, masters were not edited, and no desktop/TV App layouts were added. `figma/` contains retained inline image results from get_design_context, not running-app screenshots. Home's reference image is the retained post-sponsor-correction capture. The ten Academy images were inspected after synchronization.
+
+## Browser evidence — offline state only
+
+The 22 captures below are the actual Expo web export at 390×844 and 1440×844. At 1440, the phone canvas remains 390px wide and centred. They are not native emulator or device screenshots. All external requests were aborted locally after the test site returned HTTP 403; no fixture catalogue or substitute media was supplied. This checks navigation, error handling, gutters and absence of invented content. It does not verify populated media rows, playback, authentication, or exact approved layouts.
+
+`browser-evidence.json` records capture times, viewport sizes, mark/tab bounds and browser errors. The final browser run found no JavaScript page errors and no bottom-tab overflow. Visual inspection found the expected missing-content states and outstanding icon/layout dependencies below. None is labelled checked.
+
+| Screen | Figma | 390 capture | 1440 capture |
+| --- | --- | --- | --- |
+| Home | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=79-2582) | [Offline browser](screenshots/home-390-final.png) | [Offline browser](screenshots/home-1440-final.png) |
+| Brands | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=57-2) | [Offline browser](screenshots/brands-390-final.png) | [Offline browser](screenshots/brands-1440-final.png) |
+| Watch | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13256) | [Offline browser](screenshots/watch-390-final.png) | [Offline browser](screenshots/watch-1440-final.png) |
+| Academy | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-1842) | [Offline browser](screenshots/academy-390-final.png) | [Offline browser](screenshots/academy-1440-final.png) |
+| News | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-12425) | [Offline browser](screenshots/news-390-final.png) | [Offline browser](screenshots/news-1440-final.png) |
+| Account | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13930) | [Offline browser](screenshots/account-390-final.png) | [Offline browser](screenshots/account-1440-final.png) |
+| Firearms 101 | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-2391) | [Offline browser](screenshots/firearms-101-390-final.png) | [Offline browser](screenshots/firearms-101-1440-final.png) |
+| Skills and Training | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-2967) | [Offline browser](screenshots/skills-and-training-390-final.png) | [Offline browser](screenshots/skills-and-training-1440-final.png) |
+| Gunsmith | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-9353) | [Offline browser](screenshots/gunsmith-390-final.png) | [Offline browser](screenshots/gunsmith-1440-final.png) |
+| Sport Shooting | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-9929) | [Offline browser](screenshots/sport-shooting-390-final.png) | [Offline browser](screenshots/sport-shooting-1440-final.png) |
+| Advanced Skills | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-10505) | [Offline browser](screenshots/advanced-skills-390-final.png) | [Offline browser](screenshots/advanced-skills-1440-final.png) |
+
+## Blocked / incomplete
+
+- **Remote access:** read-only GETs to `https://tngotv.com/api/v1/homepage`, `/api/v1/news`, `/api/academy/odoo/catalog`, `/api/mobile/v1/catalogue`, and `/api/v1/channels/founding-brands` returned HTTP 403. Per OWNER-DEFAULTS.md, no alternative route or retry was used. Subsequent browser captures deliberately prevent external traffic.
+- **Shared API dependencies:** the integration Home endpoint still exposes the old six-section document, not the approved Home media sections. The Odoo catalog endpoint is explicitly a diagnostic containing ID, slug, title, channel, access model and price only. It does not expose the new master fields, native learner library or owned-lesson offline entitlement/download contract. Existing learner routes use the older D1 model. The App does not duplicate Odoo course/enrolment state to fill those gaps. Native course/lesson/learning/checkout/teaching and offline save are incomplete; current links open the test website. Creator discovery/profile and native news article/calendar data are also not integrated.
+- **Foundation assets:** `curl -fLsS` GET of the Figma Search SVG asset for shared Icon/Search (61:80) returned HTTP 403. No download retry or alternative route was used. Search and bottom navigation currently use text controls; exact shared icons are unfinished. Temporary asset URLs are not retained here.
+- **Media:** previous approved evidence reported no signed 2560×1440 film still or 1080×1920 Story still exposed for POF USA, Hardy Rifles, Archon Firearms or Grayboe. Current availability cannot be revalidated after the 403. No timestamp has been selected for any of the four. Logos on dark tiles are the permitted fallback; no hero photos or rights records were invented.
+- **Clerk:** the development publishable key is absent in this cloud build environment. Real email-code authentication, account details and owned learning acceptance have not run. GitHub secret values were not read.
+- **Android:** `expo.owner` and `expo.extra.eas.projectId` are unset; EXPO_TOKEN is not present in this cloud build environment. No EAS build was started and no APK exists from this work. mobile/README.md gives exact setup steps without requesting passwords.
+- **iOS:** credentials are not verified; no iOS build was attempted. Hermes export is not an installable build.
+- **Native journeys:** Maestro and adb are unavailable, and no preview APK is installed. The Maestro files require actual content/playback and have no conditional content skips. The learning flow cannot pass before its native route is implemented. A green app-journeys badge with missing tooling is not execution.
+- **Interactions:** Hit/Miss/Bunker are disabled until native persistence is integrated; no local-only success is simulated. Search filters only the currently loaded screen. Course/article/My learning links currently leave the native app for the test site.
+- **Review gates:** Command rejected the prior head `8869cb4` in PR comment 6375283237. This work does not resolve the missing native evidence, APK or owner acceptance. No workflow was edited or run. GitHub CI has not been substituted for local tests or claimed green. The draft is not merge-ready.
+- **Lighthouse:** no public page was deployed or changed by this branch. The test-site 403 prevents a meaningful live public-page score; no score is claimed from the offline browser preview.
+
+The remaining assigned screens have no native acceptance capture:
+
+| Screen | Figma | Exact missing evidence / implementation |
+| --- | --- | --- |
+| Brand channel | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=79-3455) | Implemented route; real catalogue/media access and native capture unavailable. |
+| Creator channel | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-1350) | Native discovery/profile integration remains incomplete. |
+| Course | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11000) | Native Odoo course detail contract/integration missing; opens website. |
+| Lesson | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11333) | Owned lesson player, progress and offline save missing. |
+| My learning | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11633) | Native owned library missing; opens website. |
+| Academy checkout | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11913) | Native test-only commerce integration missing. |
+| Teach on TNGO | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-12105) | Native form integration missing; opens website. |
+| News article | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-12915) | Native article body integration missing; opens website. |
+| Player | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13668) | Signed playback cannot be accepted without real media/device; actions incomplete. |
+| Sign in | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14111) | Clerk development key, native UI comparison and real authentication missing. |
+| Email verification | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14268) | Same Clerk dependency; no real code/session acceptance. |
+
+## Verification method
+
+All Node commands use 22.23.4. The final PR body records the exact commit and outcomes of `npm run lint`, `npm test`, `node scripts/cloud-verify.mjs`, mobile type-check/tests, and Android/iOS/web exports. A first full test run exposed an obsolete narrow-tile source assertion and an inadvertently removed survey provider. The row-contract test replaced the obsolete assertion; the provider was restored. Both affected test files passed before the final full run. The initial failed run is not counted as a pass.
+
+No deployment, merge, integration/main push, workflow edit/dispatch, production data change, library publication or sharing change was performed.

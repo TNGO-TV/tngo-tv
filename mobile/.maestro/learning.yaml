@@ -1,0 +1,36 @@
+appId: com.tngotv.viewer.preview
+# Requires a real enrolled learner and a valid email code supplied at execution.
+# Native learning is blocked by the shared Odoo API dependency.
+# This acceptance flow fails until the route exists; no conditional skips.
+---
+- launchApp
+- tapOn: Account
+- tapOn: Email
+- inputText: "${TNGO_TEST_EMAIL}"
+- tapOn: Email me a code
+- extendedWaitUntil:
+    visible: Email code
+    timeout: 20000
+- tapOn: Email code
+- inputText: "${TNGO_TEST_EMAIL_CODE}"
+- tapOn: Enter code
+- extendedWaitUntil:
+    visible: Home
+    timeout: 20000
+- tapOn: Account
+- tapOn: My learning
+- extendedWaitUntil:
+    visible:
+      id: my-learning-screen
+    timeout: 20000
+- tapOn: "${TNGO_COURSE_TITLE}"
+- tapOn: "${TNGO_LESSON_TITLE}"
+- extendedWaitUntil:
+    visible:
+      id: lesson-player
+    timeout: 20000
+- tapOn: Play
+- extendedWaitUntil:
+    visible: Pause
+    timeout: 20000
+- takeScreenshot: owned-lesson-playing

@@ -1,6 +1,12 @@
 import { AppError } from "./contracts.ts";
 import type { ErrorCode } from "./contracts.ts";
-const statusCodes: Partial<Record<number, ErrorCode>> = {401:"AUTH_REQUIRED",403:"FORBIDDEN",404:"NOT_FOUND",409:"CONFLICT",429:"RATE_LIMITED"};
+const statusCodes: Partial<Record<number, ErrorCode>> = {
+  401: "AUTH_REQUIRED",
+  403: "FORBIDDEN",
+  404: "NOT_FOUND",
+  409: "CONFLICT",
+  429: "RATE_LIMITED",
+};
 /** No production client instantiated. No cookie or device-token fallback. */
 export function createTransport(
   origin: string,
@@ -36,7 +42,7 @@ export function createTransport(
       } = {},
     ): Promise<T> {
       if (
-        !/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path) ||
+        !allowedPath(path, options.body !== undefined) ||
         path.includes("..") ||
         path.includes("//")
       )
@@ -52,7 +58,8 @@ export function createTransport(
         const bearer = await token();
         if (current !== generation || controller.signal.aborted)
           throw new AppError("CANCELLED");
-        if (!bearer && options.auth !== "optional") throw new AppError("AUTH_REQUIRED");
+        if (!bearer && options.auth !== "optional")
+          throw new AppError("AUTH_REQUIRED");
         if (options.body !== undefined && !options.idempotencyKey)
           throw new AppError("CONFLICT");
         const response = await send(new URL(path, base), {
@@ -77,11 +84,16 @@ export function createTransport(
               : JSON.stringify(options.body),
         });
         if (current !== generation) throw new AppError("CANCELLED");
-        if (!response.ok) throw new AppError(statusCodes[response.status] ?? "UNAVAILABLE");
+        if (!response.ok)
+          throw new AppError(statusCodes[response.status] ?? "UNAVAILABLE");
         if (!response.headers.get("content-type")?.includes("application/json"))
           throw new AppError("INVALID_RESPONSE");
         let data: unknown;
-        try { data = await response.json(); } catch { throw new AppError("INVALID_RESPONSE"); }
+        try {
+          data = await response.json();
+        } catch {
+          throw new AppError("INVALID_RESPONSE");
+        }
         if (current !== generation || controller.signal.aborted)
           throw new AppError("CANCELLED");
         try {
@@ -101,4 +113,15 @@ export function createTransport(
       }
     },
   };
+}
+
+/** Read the website's public endpoints; writes retain the existing mobile contract. */
+export function allowedPath(path: string, write = false) {
+  if (/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path)) return true;
+  if (write) return false;
+  return [
+    /^\/api\/v1\/channels\/founding-brands$/,
+    /^\/api\/v1\/news$/,
+    /^\/api\/academy\/odoo\/catalog$/,
+  ].some((pattern) => pattern.test(path));
 }

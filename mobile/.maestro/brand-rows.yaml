@@ -1,45 +1,28 @@
 appId: com.tngotv.viewer.preview
+# Supply a published brand and film from the test site's real catalogue.
+# Missing content fails this flow; it must never turn into a skipped success.
 ---
 - launchApp
 - extendedWaitUntil:
     visible:
       id: tngo-mark
     timeout: 20000
-- runFlow:
-    when:
-      visible: "POF USA"
-    commands:
-      - tapOn: "POF USA"
-- runFlow:
-    when:
-      visible: "Hardy Rifles"
-    commands:
-      - tapOn: "Hardy Rifles"
-- runFlow:
-    when:
-      visible: "Archon Firearms"
-    commands:
-      - tapOn: "Archon Firearms"
-- runFlow:
-    when:
-      visible: "Grayboe"
-    commands:
-      - tapOn: "Grayboe"
-- runFlow:
-    when:
-      visible:
-        id: films-rail
-    commands:
-      - assertVisible: FILMS
-- runFlow:
-    when:
-      visible:
-        id: stories-rail
-    commands:
-      - assertVisible: STORIES
-- runFlow:
-    when:
-      visible:
-        id: flares-rail
-    commands:
-      - assertVisible: FLARES
+- tapOn: Brands
+- extendedWaitUntil:
+    visible: "${TNGO_BRAND_NAME}"
+    timeout: 20000
+- tapOn: "${TNGO_BRAND_NAME}"
+- scrollUntilVisible:
+    element:
+      id: films-rail
+    direction: DOWN
+- assertVisible: Films
+- tapOn: "${TNGO_FILM_TITLE}"
+- extendedWaitUntil:
+    visible: Film player
+    timeout: 20000
+- tapOn: Play
+- extendedWaitUntil:
+    visible: Pause
+    timeout: 20000
+- takeScreenshot: brand-film-playing

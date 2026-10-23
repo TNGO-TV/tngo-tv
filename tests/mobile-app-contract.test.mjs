@@ -49,25 +49,21 @@ test("mobile playback reuses the official signed route", async () => {
   assert.doesNotMatch(source, /rights_confirmed\s*=\s*1/);
 });
 
-test("the phone catalogue includes the Flares board and keeps Stories portrait", async () => {
-  const [server, phone, theme] = await Promise.all([
-    read("../lib/server/mobile-catalogue.ts"),
-    read("../mobile/src/App.tsx"),
-    read("../mobile/src/theme.ts"),
+test("the phone consumes the server row contract without changing media shapes", async () => {
+  const { parseBrand } = await import("../mobile/src/catalogue.ts");
+  const rows = mobileBrandRows([
+    { id: "official_media_film", title: "Range day", description: "", mediaKind: "video", orientation: "landscape", shortForm: false, playbackStatus: "ready", playbackKind: "stream_hls" },
+    { id: "official_media_story", title: "Behind the scenes", description: "", mediaKind: "video", orientation: "portrait", shortForm: true, playbackStatus: "ready", playbackKind: "stream_hls" },
   ]);
-  assert.match(server, /listPublicFlares/);
-  assert.match(server, /mobilePublishedFlares/);
-  assert.match(phone, /testID="flares-rail"/);
-  assert.match(phone, /testID="stories-rail"/);
-  assert.match(phone, /styles\.posterFlare/);
-  assert.doesNotMatch(phone, /name="Flare"/);
-  assert.match(theme, /posterStory: \{ width: 140, aspectRatio: 9 \/ 16/);
-  assert.match(theme, /posterFlare: \{ width: 160, aspectRatio: 4 \/ 5/);
-  assert.match(phone, /word="Flip"/);
-  assert.match(phone, /word="Hit"/);
-  assert.match(phone, /word="Miss"/);
-  assert.match(phone, /word="Bunker"/);
-  assert.doesNotMatch(phone, /empty=\{!flaresOn/);
+  const flares = mobilePublishedFlares([
+    { id: "flare_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", body: "Range day", alt: "On the range", imagePath: "/api/v1/channels/pof-usa/flares/flare_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/image", width: 1080, height: 1350 },
+  ]);
+  const page = parseBrand({ slug: "pof-usa", name: "POF USA", ...rows, flares });
+  assert.deepEqual(page.films.map(f => [f.id, f.row, f.orientation]), [["official_media_film", "films", "landscape"]]);
+  assert.deepEqual(page.stories.map(f => [f.id, f.row, f.orientation]), [["official_media_story", "stories", "portrait"]]);
+  assert.equal(page.flares[0].frame, "4:5");
+  assert.equal(page.flares[0].imagePath, flares[0].imagePath);
+  assert.deepEqual(parseBrand({ slug: "pof-usa", name: "POF USA", films: [], stories: [], flares: [] }).films, []);
 });
 
 test("the phone build stays on the test site and the G mark", async () => {
