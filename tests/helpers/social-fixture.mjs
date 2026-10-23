@@ -9,5 +9,5 @@ export async function socialFixture(){
  const profiles=[];for(const [i,name] of ['A','B','C'].entries()){user={...user,accountUserId:'account-'+i};profiles.push(await service.saveSocialProfile(request,{name,bio:'',type:'brand',verified:1}));}
  const image=(profile,flare=null,position=0)=>{const id=crypto.randomUUID();raw.prepare('INSERT INTO social_images(id,profile_id,flare_id,position,object_key,width,height,created_at) VALUES(?,?,?,?,?,1080,1350,?)').run(id,profile,flare,position,'social/'+id,new Date().toISOString());return id;};
  const create=async(profile,extra={})=>service.saveSocialFlare(profile,{caption:'',tags:[],status:'published',images:[{id:image(profile),alt:''}],...extra});
- return {raw,service,domain,profiles,image,create,setUser:value=>{user=value;}};
+ return {raw,db,service,domain,profiles,image,create,setUser:value=>{user=value;}};
 }
