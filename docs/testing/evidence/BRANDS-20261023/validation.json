@@ -51,5 +51,27 @@
   },
   "runtime": "v22.23.4",
   "base": "c0b6ec7fcee518d34e7b5c7cdce2ac2798f3904e",
-  "scope": "Cloud-local only; see README for validation sequence and blocked hosted checks"
+  "scope": "Cloud-local only; see README for validation sequence and blocked hosted checks",
+  "lighthouseCiFollowup": {
+    "runtime": "v22.23.4",
+    "scores": {
+      "brands": 93,
+      "pof-usa": 91,
+      "hardy-rifles": 90,
+      "archon-firearms": 90,
+      "grayboe": 91
+    },
+    "logs": {
+      "install": "fea366056c0e13bf0a7fa5ab2c9d959b3e2e8d6b6edef420b5f04ad167c80cdf",
+      "build": "cbbbf0fcdc7681628bfe871727f913fb90834f48d0081f4ed9e34ed556056c54",
+      "lint": "2c1c0e95d98a09226b722527dd95c4e59242af7437e263d297f1a27a50f221f8",
+      "tsc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "focused": "f13e3c1d4544b278bf78e93de2e900bbf92b272445b167abb18dcfd00da9e8a0",
+      "ci": "3f46a6e4d6cfd493b15955d47541fecdd81ce0240d85a88480e7c431a35e690f",
+      "browser": "80994610e56db15c833c933d7f67929d27ff0777c37683cc2f88fe19802a193b"
+    },
+    "scope": "Fresh disposable local D1 and Worker; 12 focused tests, full lint, typecheck and production build. Complete test suite reruns in the automatic PR verifier.",
+    "publicWidthsChecked": 35,
+    "screenshotsInspected": 20
+  }
 }

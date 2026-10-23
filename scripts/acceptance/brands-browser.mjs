@@ -38,6 +38,9 @@ try{
    await page.goto(root+screen.path,{waitUntil:"load"});
    await page.locator(".age").waitFor({state:"detached"});
    await page.evaluate(()=>document.fonts.ready);
+   const fontFiles=await page.evaluate(()=>performance.getEntriesByType("resource").map(entry=>new URL(entry.name).pathname).filter(path=>path.startsWith("/fonts/")));
+   assert.ok(fontFiles.length>=3,"Brands preloads its three font weights");
+   assert.ok(fontFiles.every(path=>/^\/fonts\/PlusJakartaSans-Brands-(400|700|800)(-Latin)?\.woff2$/.test(path)),"Brands downloads only three static weights");
    await page.locator("h1").filter({hasText:screen.name}).waitFor();
    assert.equal(await page.locator("main h1").textContent(),screen.name);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,"no document overflow");

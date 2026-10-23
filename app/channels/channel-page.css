@@ -24,7 +24,7 @@
 .channelRow--story .channelTile>img{aspect-ratio:9/16}
 .channelRow--flare .channelTile>img{aspect-ratio:4/5}
 .channelTile h3,.channelCaption{margin:0;font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;min-height:2.5em}
-.channelTile p:not(.channelCaption){margin:0;font-size:14px;font-weight:500;color:var(--muted);line-height:1.4}
+.channelTile p:not(.channelCaption){margin:0;font-size:14px;font-weight:400;color:var(--muted);line-height:1.4}
 .channelAbout{padding:24px;background:var(--panel);border:1px solid var(--border);content-visibility:auto;contain-intrinsic-size:auto 144px}
 .channelAbout p{margin:16px 0 0;font-size:16px;line-height:1.5;white-space:pre-line}
 .channelLinks{content-visibility:auto;contain-intrinsic-size:auto 140px}

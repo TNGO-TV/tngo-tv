@@ -96,5 +96,47 @@
         "sha256": "5a18f6ef42589c93d6ef6b5f66cd0ea081391df1aa2eb6447b24c79116effcd3"
       }
     ]
+  },
+  "brandsFonts": {
+    "source": "public/fonts/PlusJakartaSans-Variable.ttf",
+    "method": "fontTools 4.61.1 instantiateVariableFont at 400, 700, 800; WOFF2 full Unicode plus Latin subsets. No remaining variable axis. Brands-only CSS alias preserves other routes.",
+    "files": [
+      {
+        "path": "public/fonts/PlusJakartaSans-Brands-400.woff2",
+        "weight": 400,
+        "bytes": 30120,
+        "sha256": "9795e2a9e2106a2d71fd20d5bd3656046fea295b4bfb7e227550317a3e55c2e2"
+      },
+      {
+        "path": "public/fonts/PlusJakartaSans-Brands-400-Latin.woff2",
+        "weight": 400,
+        "bytes": 10116,
+        "sha256": "71c049b218cd99762ca93dfecb7e4913667409a714c8fd9f50c6f904c60d91d7"
+      },
+      {
+        "path": "public/fonts/PlusJakartaSans-Brands-700.woff2",
+        "weight": 700,
+        "bytes": 31168,
+        "sha256": "c2566979e8d8ffa9953e1cd8b10e64972cf4fc3ae81e7760d8a7d7c73d491504"
+      },
+      {
+        "path": "public/fonts/PlusJakartaSans-Brands-700-Latin.woff2",
+        "weight": 700,
+        "bytes": 10520,
+        "sha256": "867b0891ddb6191d5aa05286e45b281b1bdc407fe9c592a56f0f75b7c6edf2e0"
+      },
+      {
+        "path": "public/fonts/PlusJakartaSans-Brands-800.woff2",
+        "weight": 800,
+        "bytes": 30312,
+        "sha256": "14f24f9e81eaf26cf09c20f0512c8fa7a15b9ec5578803fc94d3aba53796832b"
+      },
+      {
+        "path": "public/fonts/PlusJakartaSans-Brands-800-Latin.woff2",
+        "weight": 800,
+        "bytes": 10204,
+        "sha256": "eb8a456d175c12105dfdd9c9a974a5f8b4d73195b716a7f846d22a958204786e"
+      }
+    ]
   }
 }
