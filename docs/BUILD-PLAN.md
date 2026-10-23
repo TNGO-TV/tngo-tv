@@ -21,7 +21,7 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DE
    (node `60:2`).** Use its components (Header, Phone top/bottom bar, Button, Tab, Tile 16:9/9:16/4:5,
    Row header with More/Sponsored, Brand tile, Brand carousel, Icons), the "TNGO colour" variables
    (Dark mode for Watch/player/brand/creator, Light mode for Homepage/Academy) and the "TNGO/…" text
-   styles. No new colours, fonts or sizes. Header is always dark; menu is Home · Watch · Brands · Academy · News.
+   styles. No new colours, fonts or sizes. **Never scale an instance** (no K-tool / rescale): pick the Device variant (Desktop 1440 · Phone 390 · TV 1920) of Header, Brand carousel and Channel banner, and only resize width on rows/tiles. Header is always dark; menu is Home · Watch · Brands · Academy · News.
 4. **One page at a time**: build on tngotv.com → screenshot phone + desktop → wait for owner OK.
 5. **No AI-written copy.** No design notes, placeholders, rules, disclaimers, "this page…"
    explanations, "no commerce" messages, floating widgets or labels like "View full photograph".
