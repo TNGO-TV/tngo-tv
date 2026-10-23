@@ -533,6 +533,13 @@
       "when": 1791417600025,
       "tag": "0075_brand_flare_visitors",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "6",
+      "when": 1792792800000,
+      "tag": "0076_social_phase1",
+      "breakpoints": true
     }
   ]
 }
