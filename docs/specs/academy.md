@@ -51,3 +51,17 @@ The Homepage is for marketing; courses are where the revenue comes from. Odoo eL
 
 ## Rule
 Odoo is the system of record. Never duplicate course, lesson, price or enrolment data in TNGO. TNGO stores only its own additions (notes, hotspots, PiP, checkpoints, transcripts), each keyed to the Odoo `slide.slide` id.
+
+## Free access (owner, 23 Oct)
+- **Every course has an intro video.** It is required, free to everyone, and no longer than 2:00. Studio rejects a longer upload. It plays in the Buy card ("Watch intro · free") and is the first row of the outline.
+  - Odoo: a preview lesson (`slide.slide`, is_preview = true) at sequence 0, tagged "intro".
+- **First lesson free** is an instructor switch in Studio. When it is on, the course page shows a "Watch lesson 1 free" button and a Free label on lesson 1.
+  - Odoo: is_preview on the first lesson.
+- The instructor can also mark any other lesson free, and can require sign-in for free lessons. A sign-in creates an Odoo CRM lead.
+
+## Instructor controls (Course Studio, 138:4347)
+These sit in addition to the controls already listed under "Course Studio" above:
+- Intro video upload, with the 2:00 limit
+- First lesson free switch
+- Mark any lesson free
+- Sign-in needed for free lessons
