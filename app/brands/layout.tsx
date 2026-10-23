@@ -1,3 +1,6 @@
+import { env } from "cloudflare:workers";
+import { clerkConfiguration, type ClerkEnvironment } from "../../lib/server/clerk-configuration";
+import { AccountNavigation } from "../account/account-panel";
 import { AgeGateBoundary } from "../age-gate";
 import { TvFocus } from "../watch/tv-focus";
 import { BrandsNavigation } from "./brands-navigation";
@@ -9,6 +12,6 @@ export default function BrandsLayout({children}:Readonly<{children:React.ReactNo
     <AgeGateBoundary/>
     {/* Upgrade the server-rendered gate before hydration; avoid repainting its heading after JS loads. */}
     <script dangerouslySetInnerHTML={{__html:"(()=>{const d=document.querySelector('#brands-root dialog.age');if(d instanceof HTMLDialogElement&&!d.matches(':modal')){d.close();d.showModal();}})();"}}/>
-    <BrandsNavigation/>{children}<TvFocus rootId="brands-root"/>
+    <BrandsNavigation accountNavigation={clerkConfiguration(env as ClerkEnvironment).enabled ? <AccountNavigation/> : undefined}/>{children}<TvFocus rootId="brands-root"/>
   </div>;
 }

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FoundationsHeader } from "./foundations-header";
 import { AccountNavigation } from "./account/account-panel";
 
 type SiteHeaderProps = { home?: boolean; eventsAvailable?: boolean; foundations?: boolean };
@@ -19,14 +20,7 @@ export function SiteHeader({ home = false, eventsAvailable = false, foundations 
     if (discover.current) discover.current.open = false;
   }
 
-  if (foundations) return <header className="siteHeader foundationsHeader">
-    <Link prefetch={false} className="siteBrand" href="/" aria-label="TNGO TV home" data-tv-focus=""><img src="/branding/tngo-white-160.webp" alt="TNGO" width="80" height="60"/></Link>
-    <nav aria-label="Primary navigation" className="foundationsMenu">
-      {[["/","Home"],["/watch","Watch"],["/brands","Brands"],["/academy","Academy"],["/news","News"]].map(([href,label])=><a href={href} key={href} data-tv-focus="" aria-current={(href==="/"?pathname===href:pathname.startsWith(href))?"page":undefined}>{label}</a>)}
-    </nav>
-    <div className="foundationsActions"><Link prefetch={false} className="foundationsSearch" href="/brands#brand-search" aria-label="Browse brands" data-tv-focus=""><span className="foundationsIcon" style={{maskImage:"url(/branding/foundations/search.png)"}} aria-hidden="true"/></Link>
-    <div className="foundationsAccount"><AccountNavigation/></div></div>
-  </header>;
+  if (foundations) return <FoundationsHeader accountNavigation={<AccountNavigation/>}/>;
 
   return (
     <header className={home ? "siteHeader homeFrameHeader" : "siteHeader"} onKeyDown={(event) => {

@@ -15,6 +15,18 @@ async function load(file,deps={}) {
  try{return await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);}finally{delete globalThis[key];}
 }
 const hooks={useEffect:React.useEffect,useState:React.useState,useRef:React.useRef,useCallback:React.useCallback,useMemo:React.useMemo};
+test('public shell omits disabled account runtime and keeps configured children inside its provider',async()=>{
+ const Enabled=React.createContext(false);let enabled=false,calls=0;
+ const Probe=({label})=>React.createElement('span',null,`${label}:${React.useContext(Enabled)}`);
+ const {default:Root}=await load('app/layout.tsx',{
+  env:{},clerkConfiguration:()=>({enabled,publishableKey:'pk_test_fixture'}),
+  CustomerSession:({publishableKey,children})=>{calls++;assert.equal(publishableKey,'pk_test_fixture');return React.createElement(Enabled.Provider,{value:true},children);},
+  PolicyFooter:()=>React.createElement(Probe,{label:'footer'}),AppLifecycle:()=>null,SiteAnalytics:()=>null,
+ });
+ const render=()=>renderToStaticMarkup(React.createElement(Root,null,React.createElement(Probe,{label:'page'})));
+ assert.match(render(),/page:false.*footer:false/);assert.equal(calls,0);
+ enabled=true;assert.match(render(),/page:true.*footer:true/);assert.equal(calls,1);
+});
 const {HomeMediaPlayer}=await load('app/home-media-player.tsx',hooks);
 const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
 const videoLibrary=await load('lib/domain/brand-video-library.ts');

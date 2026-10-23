@@ -73,5 +73,26 @@
     "scope": "Fresh disposable local D1 and Worker; 12 focused tests, full lint, typecheck and production build. Complete test suite reruns in the automatic PR verifier.",
     "publicWidthsChecked": 35,
     "screenshotsInspected": 20
+  },
+  "publicShellFollowup": {
+    "runtime": "v22.23.4",
+    "scores": {
+      "brands": 93,
+      "pof-usa": 93,
+      "hardy-rifles": 92,
+      "archon-firearms": 93,
+      "grayboe": 92
+    },
+    "logs": {
+      "build": "e730a47381b13f68f022b0a6788101ef925a3b8e2ef1ea1c7f46277b5cc9f238",
+      "lint": "82adca57dea5f52891911805fafe0d07ab4ddff4555da4a8584de2306eeef2d1",
+      "tsc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests": "635b044c4d909e8e453582ab33b730b66f8d1bc713f0e31b6b9df41f42109e38",
+      "ci": "1bf8344e0bb3b739d99babf06701eb7c01049fc69605c2e41c2f4b90ebbd809f",
+      "browser": "80994610e56db15c833c933d7f67929d27ff0777c37683cc2f88fe19802a193b",
+      "screenshot-comparison": "218e35327d3f262e17c51f3573062e6663a4a48403ed1a851c877630c15bae75"
+    },
+    "publicWidthsChecked": 35,
+    "scope": "45 account/public-shell tests; three static font weights and no disabled account SDK downloads; 19 screenshots byte-identical to inspected prior captures, updated Grayboe TV screenshot inspected again."
   }
 }
