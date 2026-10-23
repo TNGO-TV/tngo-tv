@@ -1,5 +1,7 @@
 # Social B verification scope
 
+Historical checkpoint below. Current truthful verification provenance and the later SOCIAL-05 correction are in [../SOCIAL-REVIEW/VERIFICATION.md](../SOCIAL-REVIEW/VERIFICATION.md). The earlier failed/pending full-run wording below is superseded by that recorded completed result.
+
 Status: draft, not accepted for release. Messages are not implemented.
 
 Same saved cloud workspace, Node 22.23.4. Recovered source checkpoints: affa456, c8f07ca, c3d5f43, ab65318, d2539aa, b0b07e7. Draft PR32 contains Part A; draft PR33 contains Part B and depends on PR32.
