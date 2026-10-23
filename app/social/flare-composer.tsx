@@ -16,7 +16,8 @@ export function FlareComposer() {
     const [pictures, setPictures] = useState<Picture[]>([]), [selected, setSelected] = useState(0), [caption, setCaption] = useState(''), [visibility, setVisibility] = useState('public'), [tags, setTags] = useState({ brand: '', product: '', people: '' }), [draft, setDraft] = useState<{
         id: string;
         version: number;
-    } | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [saved, setSaved] = useState(false), [width, setWidth] = useState(350);
+    } | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [saved, setSaved] = useState(false), [width, setWidth] = useState(350), [mode, setMode] = useState<'view'|'create'>('create');
+    const saving = useRef(false);
     const surface = useRef<HTMLDivElement>(null), pointers = useRef(new Map<number, {
         x: number;
         y: number;
@@ -46,11 +47,11 @@ export function FlareComposer() {
         p.bitmap?.close();
     } }, []);
     const picture = pictures[selected], height = width * 5 / 4;
-    const update = (change: Partial<Picture>) => { setSaved(false); setPictures(old => old.map((p, i) => i === selected ? { ...p, ...change, id: change.zoom !== undefined || change.x !== undefined || change.y !== undefined ? undefined : p.id } : p)); };
+    const update = (change: Partial<Picture>) => { if (saving.current) return; setSaved(false); setPictures(old => old.map((p, i) => i === selected ? { ...p, ...change, id: change.zoom !== undefined || change.x !== undefined || change.y !== undefined ? undefined : p.id } : p)); };
     const geometry = (p: Picture) => { const w = p.bitmap?.width ?? 1080, h = p.bitmap?.height ?? 1350, scale = Math.max(width / w, height / h) * p.zoom; return { w, h, scale, dx: Math.max(0, (w * scale - width) / 2), dy: Math.max(0, (h * scale - height) / 2) }; };
-    const move = (x: number, y: number, zoom = picture?.zoom ?? 1) => { if (!picture)
+    const move = (x: number, y: number, zoom = picture?.zoom ?? 1) => { if (saving.current || mode === 'view' || !picture)
         return; const g = geometry({ ...picture, zoom }); update({ zoom, x: Math.max(-g.dx, Math.min(g.dx, x)), y: Math.max(-g.dy, Math.min(g.dy, y)) }); };
-    const add = async (files: FileList | null) => { if (!files)
+    const add = async (files: FileList | null) => { if (saving.current || !files)
         return; if (files.length + pictures.length > 10) {
         setError('MAXIMUM_10_IMAGES');
         return;
@@ -79,7 +80,7 @@ export function FlareComposer() {
     finally {
         setBusy(false);
     } };
-    const reorder = (index: number, direction: number) => { const next = index + direction; if (next < 0 || next >= pictures.length)
+    const reorder = (index: number, direction: number) => { if (saving.current) return; const next = index + direction; if (next < 0 || next >= pictures.length)
         return; setPictures(old => { const copy = [...old]; [copy[index], copy[next]] = [copy[next], copy[index]]; return copy; }); setSelected(next); setSaved(false); };
     const upload = async (p: Picture) => { if (p.id)
         return p.id; let bitmap = p.bitmap, close = false; if (!bitmap) {
@@ -98,17 +99,18 @@ export function FlareComposer() {
         };
     }; if (!response.ok)
         throw new Error(result.error); return result.image.id as string; };
-    const save = async (status: 'draft' | 'published') => { if (busy)
-        return; setBusy(true); setError(''); try {
+    const save = async (status: 'draft' | 'published') => { if (saving.current || busy)
+        return; saving.current = true; setBusy(true); setError(''); const snapshot = pictures; try {
         const images: Array<{
             id: string;
             alt: string;
         }> = [];
-        for (const p of pictures)
+        for (const p of snapshot)
             images.push({ id: await upload(p), alt: p.alt });
         const { flare } = await socialApi('flares', { ...draft, caption, visibility, status, images, tags: Object.entries(tags).flatMap(([type, value]) => value.split(',').map(s => s.trim()).filter(Boolean).map(value => ({ type, value }))) });
         setDraft({ id: flare.id, version: flare.version });
-        setPictures(old => old.map((p, i) => ({ ...p, id: images[i].id })));
+        const uploaded = new Map(snapshot.map((p, i) => [p.key, { picture: p, id: images[i].id }]));
+        setPictures(old => old.map(p => { const match = uploaded.get(p.key); return match && match.picture.zoom === p.zoom && match.picture.x === p.x && match.picture.y === p.y ? { ...p, id: match.id } : p; }));
         if (status === 'published')
             location.assign('/social/flares/' + flare.id);
         else
@@ -118,10 +120,10 @@ export function FlareComposer() {
         setError((e as Error).message);
     }
     finally {
-        setBusy(false);
+        saving.current = false; setBusy(false);
     } };
     const resetGesture = () => { const values = [...pointers.current.values()]; gesture.current = values.length ? { x: values[0].x, y: values[0].y, distance: values.length > 1 ? Math.hypot(values[1].x - values[0].x, values[1].y - values[0].y) : 0 } : null; };
-    return <><div className="socialTitle"><Link className="socialPill" href="/social">Cancel</Link><h1>Create Flare</h1></div><div className="socialComposer"><div ref={surface} className="socialCrop" tabIndex={0} role="img" aria-label="Crop picture: drag or pinch. Arrow keys position; plus and minus zoom." onKeyDown={e => { if (!picture)
+    return <><div className="socialTitle"><Link className="socialPill" href="/social">Cancel</Link><h1>Create Flare</h1></div><div className="socialTabs" role="tablist" aria-label="Flare editor"><button role="tab" aria-selected={mode==='view'} className={mode==='view'?'active':''} onClick={()=>setMode('view')}>View</button><button role="tab" aria-selected={mode==='create'} className={mode==='create'?'active':''} onClick={()=>setMode('create')}>Create</button></div><fieldset disabled={busy} className="socialComposer socialComposerFields" aria-busy={busy}><div ref={surface} className="socialCrop" tabIndex={0} role="img" aria-label="Crop picture: drag or pinch. Arrow keys position; plus and minus zoom." onKeyDown={e => { if (saving.current || mode === 'view' || !picture)
         return; const moves: Record<string, [
         number,
         number
@@ -132,8 +134,8 @@ export function FlareComposer() {
     else if (e.key === '+' || e.key === '-') {
         e.preventDefault();
         move(picture.x, picture.y, Math.max(1, Math.min(5, picture.zoom + (e.key === '+' ? 0.1 : -0.1))));
-    } }} onPointerDown={e => { if (!picture)
-        return; e.currentTarget.setPointerCapture(e.pointerId); pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); resetGesture(); }} onPointerMove={e => { if (!pointers.current.has(e.pointerId) || !picture)
+    } }} onPointerDown={e => { if (saving.current || mode === 'view' || !picture)
+        return; e.currentTarget.setPointerCapture(e.pointerId); pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); resetGesture(); }} onPointerMove={e => { if (saving.current || mode === 'view' || !pointers.current.has(e.pointerId) || !picture)
         return; pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); const values = [...pointers.current.values()], old = gesture.current; if (old) {
         if (values.length > 1) {
             const d = Math.hypot(values[1].x - values[0].x, values[1].y - values[0].y);
@@ -142,6 +144,6 @@ export function FlareComposer() {
         }
         else
             move(picture.x + values[0].x - old.x, picture.y + values[0].y - old.y);
-    } resetGesture(); }} onPointerUp={e => { pointers.current.delete(e.pointerId); resetGesture(); }} onPointerCancel={e => { pointers.current.delete(e.pointerId); resetGesture(); }}>{picture ? <img src={picture.url} alt={picture.alt} draggable={false} style={{ width: geometry(picture).w * geometry(picture).scale, height: geometry(picture).h * geometry(picture).scale, transform: `translate(calc(-50% + ${picture.x}px),calc(-50% + ${picture.y}px))` }}/> : <label className="socialPill">Upload<input type="file" accept="image/*" multiple disabled={busy} onChange={e => add(e.target.files)}/></label>}{picture && <span className="socialCropHint">Drag · Pinch</span>}</div><div className="socialImageStrip"><label className="socialAddImage"><span className="socialAdd">+</span><span>Add image</span><input type="file" accept="image/*" multiple disabled={busy || pictures.length >= 10} onChange={e => add(e.target.files)}/></label>{pictures.map((p, i) => <div key={p.key} draggable onDragStart={e => e.dataTransfer.setData('text/plain', String(i))} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/plain')); if (!Number.isInteger(from) || from < 0 || from >= pictures.length)
-        return; setPictures(old => { const copy = [...old]; const [item] = copy.splice(from, 1); copy.splice(i, 0, item); return copy; }); setSelected(i); }}><button className="socialThumb" aria-pressed={i === selected} aria-label={'Select image ' + (i + 1)} onClick={() => setSelected(i)}><img src={p.url} alt={p.alt}/></button><div className="socialActions"><button className="socialPill" disabled={i === 0} aria-label={'Move image ' + (i + 1) + ' left'} onClick={() => reorder(i, -1)}>‹</button><button className="socialPill" disabled={i === pictures.length - 1} aria-label={'Move image ' + (i + 1) + ' right'} onClick={() => reorder(i, 1)}>›</button><button className="socialPill" aria-label={'Remove image ' + (i + 1)} onClick={() => { setPictures(old => old.filter((_, n) => n !== i)); setSelected(0); }}>×</button></div></div>)}</div><small>{pictures.length} / 10</small><div className="socialForm"><label>Caption<textarea maxLength={2200} rows={2} value={caption} onChange={e => { setCaption(e.target.value); setSaved(false); }}/></label>{(['brand', 'product', 'people'] as const).map(type => <label key={type}>Tag {type}<input maxLength={500} value={tags[type]} onChange={e => { setTags({ ...tags, [type]: e.target.value }); setSaved(false); }}/></label>)}{picture && <label>Alt text<textarea maxLength={500} value={picture.alt} onChange={e => update({ alt: e.target.value })}/></label>}<label>Visibility<select value={visibility} onChange={e => setVisibility(e.target.value)}><option value="public">Public</option><option value="followers">Followers</option></select></label></div>{error && <p role="alert">{error.replaceAll('_', ' ')}</p>}{saved && <p role="status">Draft saved</p>}</div><div className="socialPublish"><button disabled={busy} className="socialPill outline" onClick={() => save('draft')}>Save draft</button><button disabled={busy || !pictures.length} className="socialPill primary" onClick={() => save('published')}>{busy ? 'Saving…' : 'Publish Flare'}</button></div></>;
+    } resetGesture(); }} onPointerUp={e => { pointers.current.delete(e.pointerId); resetGesture(); }} onPointerCancel={e => { pointers.current.delete(e.pointerId); resetGesture(); }}>{picture ? <img src={picture.url} alt={picture.alt} draggable={false} style={{ width: geometry(picture).w * geometry(picture).scale, height: geometry(picture).h * geometry(picture).scale, transform: `translate(calc(-50% + ${picture.x}px),calc(-50% + ${picture.y}px))` }}/> : <label className="socialPill">Upload<input type="file" accept="image/*" multiple disabled={busy} onChange={e => add(e.target.files)}/></label>}{picture && <span className="socialCropHint">Drag · Pinch</span>}</div><div hidden={mode==='view'} className="socialImageStrip"><label className="socialAddImage"><span className="socialAdd">+</span><span>Add image</span><input type="file" accept="image/*" multiple disabled={busy || pictures.length >= 10} onChange={e => add(e.target.files)}/></label>{pictures.map((p, i) => <div key={p.key} draggable={!busy} onDragStart={e => { if(saving.current) {e.preventDefault();return;} e.dataTransfer.setData('text/plain', String(i)); }} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if(saving.current) return; const from = Number(e.dataTransfer.getData('text/plain'));  if (!Number.isInteger(from) || from < 0 || from >= pictures.length)
+        return; setPictures(old => { const copy = [...old]; const [item] = copy.splice(from, 1); copy.splice(i, 0, item); return copy; }); setSelected(i); setSaved(false); }}><button className="socialThumb" aria-pressed={i === selected} aria-label={'Select image ' + (i + 1)} onClick={() => setSelected(i)}><img src={p.url} alt={p.alt}/></button><div className="socialActions"><button className="socialPill" disabled={i === 0} aria-label={'Move image ' + (i + 1) + ' left'} onClick={() => reorder(i, -1)}>‹</button><button className="socialPill" disabled={i === pictures.length - 1} aria-label={'Move image ' + (i + 1) + ' right'} onClick={() => reorder(i, 1)}>›</button><button className="socialPill" aria-label={'Remove image ' + (i + 1)} onClick={() => { if(saving.current) return; setSaved(false); setPictures(old => old.filter((_, n) => n !== i)); setSelected(0); }}>×</button></div></div>)}</div><small>{pictures.length} / 10</small>{mode==='view'&&caption&&<p className="socialCaption">{caption}</p>}<div hidden={mode==='view'} className="socialForm"><label>Caption<textarea maxLength={2200} rows={2} value={caption} onChange={e => { setCaption(e.target.value); setSaved(false); }}/></label>{(['brand', 'product', 'people'] as const).map(type => <label key={type}>Tag {type}<input maxLength={500} value={tags[type]} onChange={e => { setTags({ ...tags, [type]: e.target.value }); setSaved(false); }}/></label>)}{picture && <label>Alt text<textarea maxLength={500} value={picture.alt} onChange={e => update({ alt: e.target.value })}/></label>}<div className="socialTabs" role="group" aria-label="Visibility">{(['public','followers'] as const).map(value=><button type="button" key={value} aria-pressed={visibility===value} className={visibility===value?'active':''} onClick={()=>{setVisibility(value);setSaved(false);}}>{value==='public'?'Public':'Followers'}</button>)}</div></div>{error && <p role="alert">{error.replaceAll('_', ' ')}</p>}{saved && <p role="status">Draft saved</p>}</fieldset><div className="socialPublish"><button disabled={busy} className="socialPill outline" onClick={() => save('draft')}>Save draft</button><button disabled={busy || !pictures.length} className="socialPill primary" onClick={() => save('published')}>{busy ? 'Saving…' : 'Publish Flare'}</button></div></>;
 }
