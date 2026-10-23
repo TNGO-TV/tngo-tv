@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-23T22:54:14.354Z",
+  "capturedAt": "2026-10-23T23:02:30.413Z",
   "network": "All external traffic aborted locally after the real test-site 403; no fake catalogue or API fixtures.",
   "screens": [
     {
@@ -1755,14 +1755,13 @@
       "pageErrors": []
     }
   ],
+  "runtimeSourceCommit": "b4cd02d7a96b0ca63979b6eaeb4f163055388a39",
   "inspection": {
-    "identicalToPreviouslyInspected": 20,
+    "identicalToPreviouslyInspected": 22,
     "freshlyInspected": [
       "advanced-skills-1440-final.png",
-      "advanced-skills-390-final.png",
-      "sport-shooting-1440-final.png",
-      "sport-shooting-390-final.png"
+      "sport-shooting-1440-final.png"
     ],
-    "finding": "Only horizontal category menu scroll positions differ. All are offline browser states, not native or Figma acceptance."
+    "finding": "Differences confined to category menu scroll position. Offline browser states only; no native or Figma acceptance claimed."
   }
 }

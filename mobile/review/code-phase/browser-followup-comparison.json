@@ -22,11 +22,17 @@
   {
     "file": "advanced-skills-1440-final.png",
     "identicalToInspectedPrevious": false,
-    "sha256": "8be7d562eca134cb00b21649a48d34b8b3fb94b841a452f1f0e31ca5994e165f"
+    "sha256": "b38514270d3a2caacb0ac51a0d5bf98a4df6e790ea98531be16014d98cbb0c35",
+    "pixelDifferenceBounds": [
+      713,
+      176,
+      895,
+      203
+    ]
   },
   {
     "file": "advanced-skills-390-final.png",
-    "identicalToInspectedPrevious": false,
+    "identicalToInspectedPrevious": true,
     "sha256": "67eecf54047541020eb46fa8d369adb794b86761c0ea9d2e4493402711f27eb0"
   },
   {
@@ -102,11 +108,17 @@
   {
     "file": "sport-shooting-1440-final.png",
     "identicalToInspectedPrevious": false,
-    "sha256": "d00a798dd3e208517add293141ae48e47f8cb1b9c5e7470a9334a2623482aca3"
+    "sha256": "a51a0f037ae102528184219d29102eb973262f7cf5649ea51e339b81da4327cd",
+    "pixelDifferenceBounds": [
+      545,
+      200,
+      665,
+      203
+    ]
   },
   {
     "file": "sport-shooting-390-final.png",
-    "identicalToInspectedPrevious": false,
+    "identicalToInspectedPrevious": true,
     "sha256": "76c54d672ba1a0b5c9249c64108fc1960676bf7bfcb7eb0d74c7ee26d09cccb0"
   },
   {
