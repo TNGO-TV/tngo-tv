@@ -193,6 +193,14 @@ test("Photo standard rejects every ratio that would require cropping or letterbo
     null,
   );
 });
+test("nonconforming published photos stay out of tiles and structured data", () => {
+  const original = { ...article, heroWidth: 6000, heroHeight: 4000 };
+  assert.equal(news.hasNewsPhoto(original), false);
+  assert.equal(render(React.createElement(ui.NewsTile, { article: original, sizes: "100vw" })), "");
+  assert.equal(ui.newsArticleJsonLd(original).image, undefined);
+  assert.equal(news.hasNewsPhoto(article), true);
+  assert.equal(ui.newsArticleJsonLd(article).image.length, 1);
+});
 test("native phone gutters and full tile swipe use Foundations typography and two-line titles", async () => {
   const css = (
     await readFile(

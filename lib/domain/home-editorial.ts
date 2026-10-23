@@ -12,7 +12,9 @@ export type HomeMediaRecord = {
 };
 export const publicTitle = (value: string) =>
   Boolean(value.trim()) &&
-  !/\b(test|demo|example|sample|fixture|placeholder)\b/i.test(value);
+  !/^(?:tngo\s+)?(?:test|demo|example|sample|fixture|placeholder)(?:[\s:_—-]|$)/i.test(
+    value.trim(),
+  );
 export function localOrHttps(value: string): boolean {
   return /^\/(?!\/)[^\s\\]*$/.test(value) || /^https:\/\/[^\s]+$/.test(value);
 }

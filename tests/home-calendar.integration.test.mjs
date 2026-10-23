@@ -134,6 +134,7 @@ test("calendar: invalid dates, script URLs, wrong media shape, fake names and in
   for (const change of [
     { date: "2099-02-30" },
     { link: "javascript:alert(1)" },
+    { image: "https://club.org/photo.jpg", imageWidth: -1920, imageHeight: -1080 },
     {
       image: "https://club.org/square.jpg",
       imageWidth: 1080,
@@ -290,4 +291,9 @@ test("Spotlight can use explicit approved article links without changing the Not
     result.flares.map((s) => s.id),
     ["one"],
   );
+});
+test("fixture title rejection does not hide genuine published product test reviews", () => {
+  assert.equal(media.publicTitle("TNGO Test — Range Day"), false);
+  assert.equal(media.publicTitle("Demo channel"), false);
+  assert.equal(media.publicTitle("A field test of the new rifle"), true);
 });

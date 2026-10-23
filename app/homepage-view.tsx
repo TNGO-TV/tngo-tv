@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  academyChannelBySlug,
+  academyChannelPath,
+} from "../lib/domain/academy-layout";
 import { EditorialTvNavigation } from "./editorial/tv-navigation";
 import { HomeBottomNav } from "./editorial/home-bottom-nav";
 import type { HomepageContent } from "../lib/domain/homepage";
@@ -57,7 +61,7 @@ const channels = [
 ] as const;
 const formats = [
   ["films", "Films", "/watch"],
-  ["stories", "Stories", "/watch?format=stories"],
+  ["stories", "Stories", "/watch/short-form"],
   ["flares", "Flares", "/watch?format=flares"],
 ] as const;
 const opportunities = [
@@ -183,13 +187,13 @@ export function HomepageView({
             <div>
               <span className="edLabel">Flares</span>
               {screen.title && <h2>{screen.title}</h2>}
-              <div className="edHomeActions">
+              <div className="edHomeActions edFlareActions">
                 {["Hit", "Miss", "Flip", "Bunker"].map((label) => (
                   <Link
                     prefetch={false}
                     href="/watch?format=flares"
                     key={label}
-                    className="edButton edOutline"
+                    className="edFlareAction"
                   >
                     {label}
                   </Link>
@@ -235,7 +239,11 @@ export function HomepageView({
                   prefetch={false}
                   className="edCard"
                   key={id}
-                  href={`/academy?channel=${id}`}
+                  href={
+                    academyChannelBySlug(id)
+                      ? academyChannelPath(id)
+                      : "/academy"
+                  }
                 >
                   <Media item={get(`academy-${id}`)!} />
                   <h3>{title}</h3>

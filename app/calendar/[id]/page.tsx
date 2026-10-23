@@ -30,7 +30,7 @@ export default async function EventPage({ params }: Props) {
   return (
     <div id="ed-surface">
       <EditorialHeader />
-      <main className="edPage">
+      <main className="edPage edArticlePage">
         <article className="edSection edArticle">
           <Link prefetch={false} href="/calendar">
             Sporting calendar

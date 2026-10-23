@@ -216,3 +216,46 @@
     padding-block: 24px;
   }
 }
+@media (min-width: 701px) {
+  .edHomeIntro {
+    grid-template-columns: minmax(0, 600fr) minmax(0, 648fr);
+  }
+  .edHomeFormat-stories .edMedia {
+    width: min(50%, 211px);
+  }
+  .edHomeFormat-flares .edMedia {
+    width: min(72%, 303px);
+  }
+  .edHomeApp > div:last-child {
+    width: 640px;
+    max-width: 100%;
+  }
+}
+.edHomeApp .edFlareActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  width: min(100%, 608px);
+  gap: 16px;
+}
+.edHomeApp .edFlareAction {
+  padding: 16px;
+  background: var(--raised);
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.edHomeApp h2 {
+  font-size: 48px;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+}
+@media (max-width: 700px) {
+  .edHomeApp .edFlareActions {
+    grid-template-columns: 1fr;
+  }
+  .edHomeApp h2 {
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+  }
+}

@@ -244,6 +244,10 @@ export type NewsArticleRecord = {
   heroImageUrl: string | null; imageAlt: string; imageCredit: string; publishedAt: string; updatedAt: string; bodyJson?: string;
   heroImageKey?: string | null; heroWidth?: number | null; heroHeight?: number | null;
 };
+/** Display only a real photograph whose original shape is already 16:9. */
+export function hasNewsPhoto(a: Pick<NewsArticleRecord, 'heroImageKey' | 'heroWidth' | 'heroHeight'>): boolean {
+  return Boolean(a.heroImageKey && a.heroWidth && a.heroHeight && Math.abs(a.heroWidth / a.heroHeight - 16 / 9) < .002);
+}
 export type NewsFeedItem = {
   slug: string; series: string; headline: string; blurb: string; leadStory: string; editionDate: string; url: string;
   image: { src: string; alt: string; credit: string } | null; publishedAt: string;

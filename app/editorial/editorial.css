@@ -306,7 +306,6 @@
   .edSection {
     padding-inline: 80px;
   }
-  .edHeader,
   .edFooter {
     padding-inline: 80px;
   }
@@ -499,4 +498,43 @@
 .edHomeAcademy:has(> .edCard:nth-child(4):last-child) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.edFooter a:focus-visible,.edBottom a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.edFooter a:focus-visible,
+.edBottom a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.edTabs {
+  flex-direction: row;
+}
+.edPage > nav.edTabs {
+  padding-block: 24px;
+}
+.edNewsLatest .edNewsCard > a:not(:has(.edMedia)) {
+  display: block;
+}
+@media (min-width: 701px) {
+  .edNewsLatest .edNewsCard > a {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .edHeader {
+    gap: 24px;
+    padding-inline: 40px;
+  }
+  .edHeader > nav,
+  .edAccount {
+    display: none;
+  }
+  .edSearch {
+    margin-left: auto;
+  }
+}
+.edArticlePage > .edSection {
+  padding: 80px;
+}
+@media (max-width: 700px) {
+  .edArticlePage > .edSection {
+    padding: 20px;
+  }
+}

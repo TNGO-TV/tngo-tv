@@ -5,11 +5,7 @@ import { HomeNewsSection } from "../home-sections/home-news-section";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { listCalendarEvents } from "../../lib/server/calendar";
 import { CalendarSection } from "../calendar/calendar-ui";
-import {
-  NEWS_DEFAULT_IMAGE,
-  NEWS_SECTIONS,
-  isIndexableNewsPath,
-} from "../../lib/domain/news";
+import { NEWS_SECTIONS, isIndexableNewsPath } from "../../lib/domain/news";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "TNGO News",
       url: "https://tngo.tv/news",
       type: "website",
-      images: [{ url: NEWS_DEFAULT_IMAGE, width: 1920, height: 1080 }],
     },
     robots: { index, follow: index, googleBot: { index, follow: index } },
   };

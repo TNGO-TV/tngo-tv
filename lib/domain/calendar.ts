@@ -33,6 +33,8 @@ export const eventHasImage = (event: CalendarEvent) =>
     localOrHttps(event.image) &&
     event.imageWidth &&
     event.imageHeight &&
+    event.imageWidth > 0 &&
+    event.imageHeight > 0 &&
     Math.abs(event.imageWidth / event.imageHeight - 16 / 9) < 0.002,
   );
 export function validateCalendarEvent(

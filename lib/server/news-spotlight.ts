@@ -94,7 +94,12 @@ export async function spotlightMedia(
       )
       .map((url) => url.hash.slice(7)),
   ]);
-  const reviewFilm = review ?? (!article.reviewFilmId ? stories.find((f) => f && f.channelSlug === slug && !f.shortForm) : null) ?? null;
+  const reviewFilm =
+    review ??
+    (!article.reviewFilmId
+      ? stories.find((f) => f && f.channelSlug === slug && !f.shortForm)
+      : null) ??
+    null;
   return {
     review:
       reviewFilm?.channelSlug === slug && !reviewFilm.shortForm

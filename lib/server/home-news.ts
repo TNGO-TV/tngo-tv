@@ -1,6 +1,7 @@
 import { listNewsArticles } from "./news";
 import {
   articleImage,
+  hasNewsPhoto,
   articlePath,
   NEWS_SECTIONS,
   type NewsArticleRecord,
@@ -22,13 +23,7 @@ export function homeNewsStory(a: NewsArticleRecord): HomeNewsStory {
     headline: a.headline,
     date: a.editionDate,
     href: articlePath(a.slug),
-    image:
-      a.heroImageKey &&
-      a.heroWidth &&
-      a.heroHeight &&
-      Math.abs(a.heroWidth / a.heroHeight - 16 / 9) < 0.002
-        ? articleImage(a, 1280)
-        : null,
+    image: hasNewsPhoto(a) ? articleImage(a, 1280) : null,
     alt: a.imageAlt || a.headline,
   };
 }

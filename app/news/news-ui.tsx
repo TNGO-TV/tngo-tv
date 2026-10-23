@@ -14,6 +14,7 @@ import type {
 } from "../../lib/domain/news";
 import {
   CANONICAL_ORIGIN,
+  hasNewsPhoto,
   articleImage,
   articlePath,
   canonicalArticleUrl,
@@ -35,13 +36,7 @@ export function NewsTile({
   eager?: boolean;
   className?: string;
 }) {
-  if (
-    !article?.heroImageKey ||
-    !article.heroWidth ||
-    !article.heroHeight ||
-    Math.abs(article.heroWidth / article.heroHeight - 16 / 9) > 0.002
-  )
-    return null;
+  if (!article?.heroImageKey || !hasNewsPhoto(article)) return null;
   return (
     <span className={className ? `edMedia ${className}` : "edMedia"}>
       <img
@@ -235,7 +230,7 @@ export function NewsArticleView({
 }) {
   const review = spotlight?.review;
   return (
-    <main className="edPage">
+    <main className="edPage edArticlePage">
       <article className="edSection edArticle">
         <Link prefetch={false} href="/news">
           News
@@ -340,7 +335,9 @@ export function newsArticleJsonLd(article: NewsArticleRecord) {
     description: article.blurb || undefined,
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
-    image: [`${CANONICAL_ORIGIN}${articleImage(article, 1920)}`],
+    image: hasNewsPhoto(article)
+      ? [`${CANONICAL_ORIGIN}${articleImage(article, 1920)}`]
+      : undefined,
     articleSection: seriesTitle(article.series),
     mainEntityOfPage: canonicalArticleUrl(article.slug),
     author: { "@type": "Organization", name: "TNGO TV", url: CANONICAL_ORIGIN },

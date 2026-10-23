@@ -7,6 +7,7 @@ import { publicNewsArticle } from "../../../lib/server/home-news";
 import { getNewsArticle, listNewsArticles } from "../../../lib/server/news";
 import {
   CANONICAL_ORIGIN,
+  hasNewsPhoto,
   articleImage,
   articlePath,
   canonicalArticleUrl,
@@ -45,22 +46,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "TNGO TV",
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
-      images: [
-        {
-          url: image,
-          width: 1280,
-          height: 720,
-          alt: article.heroImageKey
-            ? article.imageAlt || article.headline
-            : "TNGO",
-        },
-      ],
+      images: hasNewsPhoto(article)
+        ? [
+            {
+              url: image,
+              width: 1280,
+              height: 720,
+              alt: article.heroImageKey
+                ? article.imageAlt || article.headline
+                : "TNGO",
+            },
+          ]
+        : [],
     },
     twitter: {
-      card: "summary_large_image",
+      card: hasNewsPhoto(article) ? "summary_large_image" : "summary",
       title: article.headline,
       description: article.blurb || undefined,
-      images: [image],
+      images: hasNewsPhoto(article) ? [image] : [],
     },
     robots: {
       index,

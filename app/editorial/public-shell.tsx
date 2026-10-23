@@ -8,10 +8,17 @@ export const PUBLIC_NAV = [
   ["Academy", "/academy"],
   ["News", "/news"],
 ] as const;
-/** Native Foundations Header: desktop/TV 88px; phone 64px. */
+/** Device-native Foundations Header. */
 export function EditorialHeader({ active = "News" }: { active?: string }) {
   return (
     <>
+      <link
+        rel="preload"
+        href="/fonts/PlusJakartaSans-Variable.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin="anonymous"
+      />
       <AgeGateBoundary />
       <header className="edHeader">
         <Link
