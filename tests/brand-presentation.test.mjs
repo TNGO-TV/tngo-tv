@@ -89,3 +89,44 @@ test("Flare derivatives keep the whole source and recheck takedowns before readi
  assert.deepEqual(transform,{width:640,fit:"scale-down"});assert.equal(output.format,"image/webp");
  live=false;assert.equal((await GET(request,context)).status,404);assert.equal(reads,1);
 });
+
+ test("published replacement and new-brand logos use responsive versioned artwork, with no brand allowlist",()=>{
+  for(const slug of ["pof-usa","new-signed-brand"])for(const slot of ["logo_on_dark","logo_on_light","compact_mark"]){
+   const path=`/api/v1/brand-artwork/${slug}/${slot}?v=approved%3A7`;
+   const image=domain.optimizedBrandLogo(path);
+   assert.equal(image.src,path+"&w=240");
+   assert.deepEqual(image.srcSet.split(", "),[96,160,240,480,720].map(w=>`${path}&w=${w} ${w}w`));
+   assert.notEqual(domain.optimizedBrandLogo(path.replace("%3A7","%3A8")).src,image.src);
+  }
+  assert.equal(domain.optimizedBrandLogo("https://outside.invalid/logo.png").srcSet,undefined);
+ });
+ test("logo derivatives recheck approval, version and retained bytes before using the existing image binding",async()=>{
+  const bytes=await (await import("node:fs/promises")).readFile("public/brands/logos/pof-240.webp");
+  let asset={channelId:"owned",storageKey:"private/logo",mimeType:"image/png",byteSize:bytes.length,sha256:"a".repeat(64),version:"approved:7"};
+  let reads=0,transforms=0,integrity=true;
+  const binding={input:stream=>({transform:options=>{
+   transforms++;assert.deepEqual(options,{width:240,fit:"scale-down"});
+   return{output:async options=>{
+    assert.deepEqual(options,{format:"image/webp",quality:90});
+    assert.deepEqual(Buffer.from(await new Response(stream).arrayBuffer()),bytes);
+    return{response:()=>new Response(bytes,{headers:{"content-type":"image/webp"}})};
+   }};
+  }})};
+  const env={IMAGES:binding};
+  const {GET}=await load("app/api/v1/brand-artwork/[slug]/[slot]/route.ts",{
+   ...domain,env,getPublishedBrandArtwork:async()=>asset,getMediaBucket:()=>({}),
+   readRetainedImage:async(_bucket,identity)=>{reads++;assert.equal(identity.metadata.channel,"owned");assert.equal(identity.sha256,asset.sha256);if(!integrity)throw Error("integrity");return{bytes,size:bytes.length,httpEtag:'"original"'};},
+  });
+  const get=(query="?v=approved%3A7&w=240",slot="logo_on_dark")=>GET(new Request("https://tngo.local/artwork"+query),{params:Promise.resolve({slug:"new-signed-brand",slot})});
+  const response=await get();assert.equal(response.status,200);assert.equal(response.headers.get("content-type"),"image/webp");
+  assert.equal(response.headers.get("cache-control"),"public, max-age=0, must-revalidate");assert.match(response.headers.get("etag"),/-webp-240-90/);
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),bytes);
+  for(const query of ["?w=0","?w=123","?w=NaN","?w=", "?v=old&w=240"])assert.ok([400,404].includes((await get(query)).status));
+  assert.equal((await get("?w=240","channel_hero")).status,400);assert.equal(reads,1);
+  integrity=false;assert.equal((await get()).status,503);assert.equal(transforms,1);integrity=true;
+  env.IMAGES=undefined;const original=await get();assert.equal(original.status,200);assert.equal(original.headers.get("content-type"),"image/png");assert.equal(original.headers.get("cache-control"),"no-store");
+  env.IMAGES={input:()=>{throw Error("provider unavailable");}};assert.equal((await get()).status,503);
+  env.IMAGES=binding;asset={...asset,version:"approved:8",sha256:"b".repeat(64)};
+  assert.equal((await get()).status,404);const replacement=await get("?v=approved%3A8&w=240");assert.equal(replacement.status,200);assert.notEqual(replacement.headers.get("etag"),response.headers.get("etag"));
+  const before=reads;asset=null;assert.equal((await get("?w=240")).status,404);assert.equal(reads,before);
+ });

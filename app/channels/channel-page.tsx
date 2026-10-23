@@ -12,16 +12,15 @@ export type ChannelPageProps={
 /** Shared Foundations ChannelPage. Data adapters choose the content; layout is never copied. */
 export function ChannelPage({slug,name,logo,logoSrcSet,banner,phoneBanner,films,stories,flares,about,links,kind="brand",actions}:ChannelPageProps){
   return <main className="channelPage" data-channel={slug}>
-    {banner&&<link rel="preload" as="image" href={banner.image} imageSrcSet={banner.srcSet} imageSizes="100vw" media={phoneBanner?"(min-width:768px)":undefined} fetchPriority="high"/>}
+    {banner&&<link rel="preload" as="image" href={banner.image} imageSrcSet={banner.srcSet} imageSizes="100vw" media="(min-width:768px)" fetchPriority="high"/>}
     {phoneBanner&&<link rel="preload" as="image" href={phoneBanner.image} imageSrcSet={phoneBanner.srcSet} imageSizes="100vw" media="(max-width:767px)" fetchPriority="high"/>}
-    {!banner&&logo&&<link rel="preload" as="image" href={logo} imageSrcSet={logoSrcSet} imageSizes="(max-width:767px) 120px, 240px" media={phoneBanner?"(min-width:768px)":undefined}/>}
-    <section className={`channelBanner ${phoneBanner?"hasPortrait":banner?"hasLandscape":"hasLogoOnly"}`} aria-labelledby="channel-name">
-      {!banner&&logo&&<div className="channelBannerLogo"><img src={logo} srcSet={logoSrcSet} sizes="(max-width:767px) 120px, 240px" alt="" width="240" height="80" loading="eager"/></div>}
-      {banner&&<picture>
+    {logo&&(!banner||!phoneBanner)&&<link rel="preload" as="image" href={logo} imageSrcSet={logoSrcSet} imageSizes="(max-width:767px) 120px, 240px" media={!banner&&!phoneBanner?undefined:banner?"(max-width:767px)":"(min-width:768px)"}/>}
+    <section className={`channelBanner ${phoneBanner?"hasPortrait":"hasLogoOnly"}`} aria-labelledby="channel-name">
+      {(banner||phoneBanner||logo)&&<picture className="channelBannerPicture">
         {phoneBanner&&<source media="(max-width:767px)" srcSet={phoneBanner.srcSet||phoneBanner.image} sizes="100vw"/>}
-        <img src={banner.image} srcSet={banner.srcSet} sizes="100vw" alt="" width="2560" height="1440" fetchPriority="high" loading="eager"/>
+        {banner&&<source media="(min-width:768px)" srcSet={banner.srcSet||banner.image} sizes="100vw"/>}
+        <img className={`channelBannerImage ${!banner?"desktopLogo":""} ${!phoneBanner?"phoneLogo":""} ${!logo?"withoutLogo":""}`} src={logo} srcSet={logoSrcSet} sizes="(max-width:767px) 120px, 240px" alt="" width="2560" height="1440" fetchPriority="high" loading="eager"/>
       </picture>}
-      {!banner&&phoneBanner&&<picture className="channelPortraitOnly"><img src={phoneBanner.image} srcSet={phoneBanner.srcSet} sizes="100vw" alt="" width="1080" height="1920" fetchPriority="high"/></picture>}
       <div className="channelIdentity">
         <div className="channelIdentityName">{logo&&<img className="channelMark" src={logo} srcSet={logoSrcSet} sizes="(max-width:767px) 48px, 72px" alt="" width="72" height="72"/>}<h1 id="channel-name">{name}</h1></div>
         <div className="channelActions">{actions||<>{kind==="brand"&&<BrandFollow slug={slug}/>}<ChannelPlay item={films[0]||stories[0]} stories={stories}/></>}</div>

@@ -1,7 +1,17 @@
 /** Public presentation accepts real, correctly shaped assets only. */
 export const BRAND_IMAGE_WIDTHS = [320, 640, 960, 1280, 1920, 2560] as const;
-/** Lossless WebP derivatives of existing repository logos; published replacements pass through. */
+export const BRAND_LOGO_WIDTHS = [96, 160, 240, 480, 720] as const;
+/** Published artwork uses the same reviewed-asset route for every signed brand. */
 export function optimizedBrandLogo(source: string) {
+  if (/^\/api\/v1\/brand-artwork\/[^/?]+\/(logo_on_dark|logo_on_light|compact_mark)(?:\?|$)/.test(source)) {
+    const url = new URL(source, "https://tngo.local");
+    const derivative = (width: number) => {
+      url.searchParams.set("w", String(width));
+      return url.pathname + url.search;
+    };
+    return { src: derivative(240), srcSet: BRAND_LOGO_WIDTHS.map(width => `${derivative(width)} ${width}w`).join(", ") };
+  }
+  // Existing retained repository assets have prebuilt lossless derivatives.
   const names: Record<string,string> = {
     "/brands/pof/pof-horizontal-white.png":"pof", "/hardy/hardy-logo-white.png":"hardy",
     "/brands/archon/archon-wordmark-white-transparent.png":"archon", "/brands/grayboe/grayboe-wordmark-white.png":"grayboe",

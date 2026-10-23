@@ -21,7 +21,7 @@ Public checks cover 360, 390, 430, 768, 1024, 1440 and 1920 widths: horizontal o
 ## Decisions from the approved frames and owner defaults
 
 - Existing brand logos on dark tiles/banners are the expressly permitted fallback while real, correctly shaped media is unavailable. No dimension labels or Figma Slot tags reach public pages.
-- Exact 16:9 films, 9:16 Stories and 4:5 Flares qualify. Wrong-shape records are excluded, never cropped or padded. Phone banners use a real Story when available, otherwise the entire landscape still with identity beneath it.
+- Exact 16:9 films, 9:16 Stories and 4:5 Flares qualify. Wrong-shape records are excluded, never cropped or padded. Phone banners use a real Story when available, otherwise the authentic logo on dark; landscape stills are selected only at 768px and above. See the later Command correction receipt below.
 - New verified, published brands enter the directory through the existing profile authority. Pending, withdrawn and unverified profiles cannot enter through this presentation adapter.
 - Existing publication/rights authority is checked before serving stills or cached HTML. Versioned edge caches reuse bytes; browser responses revalidate so withdrawals are not trapped behind an immutable browser cache. This deliberately prioritizes revocation over the spec's literal immutable-browser suggestion.
 - Stills use signed Mux thumbnails, WebP widths 320–2560 and a deterministic first-second time bounded to half the film duration. No per-brand production still time is claimed: there are no eligible local films to inspect. Strong-frame selection remains a media acceptance item when actual brand records are available.
@@ -53,3 +53,7 @@ All 15 main screenshots were visually inspected against the approved device fram
 - Hosted configured Lighthouse remains unverified: the isolated audit has no Clerk/PostHog keys or published media. The new permitted `brands-lighthouse` job in `verify.yml` enforces >=90 on all five built local pages on every PR, uploads full reports, and uses only disposable local D1 state. It does not stand in for hosted provider acceptance.
 
 Not merged, integrated, published or deployed. Owner/Command review and the runbook's hosted journeys remain separate gates.
+
+## Command corrections: BRANDS-03 / BRANDS-04
+
+[Current correction scope and evidence](COMMAND-CORRECTIONS.md) supersedes the earlier phone fallback and four-logo-only optimization. [All 56 banner combinations](banner-regression/viewport-results.json) include request-level checks; approved-logo screenshots are in that directory. Earlier validation totals above are historical, not a claim about the correction head. The PR records current-head verification. Hosted withdrawal, populated Figma, real-media performance and provider acceptance remain held.

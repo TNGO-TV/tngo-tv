@@ -335,7 +335,8 @@ test('brands without approved playable media show real logos and hide the media 
  for(const brand of launchManufacturerChannels){
   const html=renderToStaticMarkup(await BrandPage({channel:brand}));
   assert.match(html,/<img/);assert.match(html,/hasLogoOnly/);
-  assert.doesNotMatch(html,/<picture|<video|<source|<iframe|channelRow|placeholder/);
+  assert.doesNotMatch(html,/<video|<source|<iframe|channelRow|placeholder/);
+  assert.match(html,/channelBannerImage desktopLogo phoneLogo/);
   assert.ok(!html.includes(brand.hero.image));
  }
 });

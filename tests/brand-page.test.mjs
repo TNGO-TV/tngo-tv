@@ -45,9 +45,16 @@ test("Academy uses the same component with Courses instead of Films",()=>{
  const html=render({kind:"academy",films:[{id:"approved",title:"Approved course",href:"/academy/course"}]});
  assert.match(html,/>Courses<\/h2>/);assert.doesNotMatch(html,/>Films<\/h2>/);
 });
-test("landscape fallback remains separate from a supplied portrait source",()=>{
- const banner={id:"asset",title:"",image:"/image.webp",srcSet:"/image.webp 1920w",width:1920,height:1080};
- assert.match(render({banner}),/channelBanner hasLandscape/);
- const html=render({banner,phoneBanner:{...banner,image:"/portrait.webp",srcSet:"/portrait.webp 1080w"}});
- assert.match(html,/channelBanner hasPortrait/);assert.match(html,/<source media="\(max-width:767px\)" srcSet="\/portrait.webp 1080w"/);
+test("banner and logo preloads match the device for all media combinations",()=>{
+ const landscape={id:"asset",title:"",image:"/landscape.webp",srcSet:"/landscape.webp 1920w",width:1920,height:1080};
+ const portrait={...landscape,image:"/portrait.webp",srcSet:"/portrait.webp 1080w",width:1080,height:1920};
+ for(const banner of [undefined,landscape]) for(const phoneBanner of [undefined,portrait]) for(const logo of [undefined,"/logo.webp"]){
+  const html=render({banner,phoneBanner,logo});
+  assert.match(html,phoneBanner?/channelBanner hasPortrait/:/channelBanner hasLogoOnly/);
+  assert.equal(html.includes('media="(min-width:768px)" srcSet="/landscape.webp 1920w"'),Boolean(banner));
+  assert.equal(html.includes('media="(max-width:767px)" srcSet="/portrait.webp 1080w"'),Boolean(phoneBanner));
+  assert.doesNotMatch(html,/<img[^>]+src="\/(landscape|portrait)\.webp"/,'media is only selected by a matching source');
+  if(banner)assert.match(html,/<link[^>]+imageSrcSet="\/landscape.webp 1920w"[^>]+media="\(min-width:768px\)"/);
+  if(phoneBanner)assert.match(html,/<link[^>]+imageSrcSet="\/portrait.webp 1080w"[^>]+media="\(max-width:767px\)"/);
+ }
 });
