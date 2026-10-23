@@ -1,155 +1,110 @@
-import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
-import { useAuth, useSignIn, useSignUp } from "@clerk/expo";
-import { captureAppEvent } from "./analytics.ts";
-import { Action, Copy } from "./foundations.tsx";
-import { colors, styles } from "./theme.ts";
+import { useRef, useState } from "react";
+import { StyleSheet, TextInput, View } from "react-native";
+import { useSignIn } from "@clerk/expo";
+import { Action, Copy, type as typography } from "./foundations.tsx";
+import { colors } from "./theme.ts";
+import { sendEmailCode, verifyEmailCode } from "./email-code.ts";
 
-/** Email code sign-in for the test site. The address is not sent to analytics. */
-export function TestSignIn({ onDone }: { onDone: () => void }) {
-  const { isSignedIn } = useAuth();
-  const { signIn } = useSignIn();
-  const { signUp } = useSignUp();
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-
-  if (isSignedIn) {
-    return (
-      <View style={styles.card}>
-        <Copy kind="h3">Signed in</Copy>
-        <Action label="Continue" onPress={onDone} />
-      </View>
-    );
-  }
-
-  async function sendCode() {
-    setMessage("");
-    const address = email.trim();
-    if (creating) {
-      const created = await signUp.create({ emailAddress: address });
-      if (created.error) {
-        setMessage(
-          "Could not start the account. Check the email and try again.",
-        );
-        return;
-      }
-      const sentCode = await signUp.verifications.sendEmailCode();
-      if (sentCode.error) {
-        setMessage("Could not send a code. Try again.");
-        return;
-      }
-    } else {
-      const sentCode = await signIn.emailCode.sendCode({
-        emailAddress: address,
-      });
-      if (sentCode.error) {
-        setMessage("Could not send a code. Check the email and try again.");
-        return;
-      }
-    }
-    setSent(true);
-    setMessage("Check your email for the code.");
-  }
-
-  async function confirmCode() {
-    setMessage("");
-    if (creating) {
-      const verified = await signUp.verifications.verifyEmailCode({
-        code: code.trim(),
-      });
-      if (verified.error) {
-        setMessage("That code was not accepted.");
-        return;
-      }
-      const finished = await signUp.finalize();
-      if (finished.error || signUp.status !== "complete") {
-        setMessage("That code did not finish the account. Request a new one.");
-        return;
-      }
-      captureAppEvent("sign_up_completed", {});
-      onDone();
-      return;
-    }
-    const verified = await signIn.emailCode.verifyCode({ code: code.trim() });
-    if (verified.error) {
-      setMessage("That code was not accepted.");
-      return;
-    }
-    if (signIn.status !== "complete") {
-      setMessage("Finish signing in on tngotv.com.");
-      return;
-    }
-    const finished = await signIn.finalize();
-    if (finished.error) {
-      setMessage("Sign-in did not finish. Request a new code.");
-      return;
-    }
-    onDone();
-  }
-
-  async function submit() {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await (sent ? confirmCode() : sendCode());
-    } catch {
-      setMessage("Sign-in is unavailable. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
+/** Figma 82:14111 / 82:14268. No session or successful state is simulated. */
+export function EmailSignInForm({
+  sent = false, email, code, busy = false, unavailable = false, message = "",
+  onEmail, onCode, onSubmit, onResend,
+}: {
+  sent?: boolean; email: string; code: string; busy?: boolean;
+  unavailable?: boolean; message?: string;
+  onEmail: (value: string) => void; onCode: (value: string) => void;
+  onSubmit: () => void; onResend: () => void;
+}) {
   return (
-    <View style={styles.card}>
-      <Copy kind="h3">{creating ? "Create an account" : "Sign in"}</Copy>
-      <TextInput
-        editable={!busy && !sent}
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        placeholder="Email"
-        placeholderTextColor={colors.muted}
-        style={styles.input}
-        accessibilityLabel="Email"
-      />
-      {sent && (
-        <TextInput
-          editable={!busy}
-          value={code}
-          onChangeText={setCode}
-          keyboardType="number-pad"
-          placeholder="Email code"
-          placeholderTextColor={colors.muted}
-          style={styles.input}
-          accessibilityLabel="Email code"
-        />
-      )}
-      <Action
-        label={sent ? "Enter code" : "Email me a code"}
-        disabled={busy}
-        onPress={() => void submit()}
-      />
-      <Action
-        secondary
-        disabled={busy}
-        label={creating ? "I already have an account" : "Create an account"}
-        onPress={() => {
-          setCreating(!creating);
-          setSent(false);
-          setCode("");
-        }}
-      />
-      {message ? (
-        <Text accessibilityRole="alert" style={styles.text}>
-          {message}
-        </Text>
-      ) : null}
+    <View style={form.content} testID={sent ? "email-verification-screen" : "sign-in-screen"}>
+      <Copy kind="h2">{sent ? "Email verification" : "Sign in"}</Copy>
+      <View style={{ gap: 24 }}>
+        {sent ? (
+          <TextInput
+            key="verification-code"
+            editable={!busy && !unavailable}
+            value={code}
+            onChangeText={onCode}
+            keyboardType="number-pad"
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            placeholder="Verification code"
+            placeholderTextColor={colors.text}
+            accessibilityLabel="Verification code"
+            style={form.input}
+            onSubmitEditing={onSubmit}
+          />
+        ) : (
+          <TextInput
+            key="email-address"
+            editable={!busy && !unavailable}
+            value={email}
+            onChangeText={onEmail}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            autoComplete="email"
+            textContentType="emailAddress"
+            placeholder="Email address"
+            placeholderTextColor={colors.text}
+            accessibilityLabel="Email address"
+            style={form.input}
+            onSubmitEditing={onSubmit}
+          />
+        )}
+        <View style={{ gap: 12 }}>
+          <Action label={sent ? "Verify" : "Continue"} disabled={busy || unavailable} onPress={onSubmit} />
+          {sent && <Action label="Resend code" raised disabled={busy || unavailable} onPress={onResend} />}
+        </View>
+      </View>
+      {Boolean(message) && <View accessibilityRole="alert"><Copy kind="small">{message}</Copy></View>}
     </View>
   );
 }
+
+export function UnavailableSignIn() {
+  return <EmailSignInForm email="" code="" unavailable message="Sign-in is unavailable."
+    onEmail={() => {}} onCode={() => {}} onSubmit={() => {}} onResend={() => {}} />;
+}
+
+/** Clerk's email-code flow, using only the configured development instance. */
+export function EmailSignIn({ onDone }: { onDone: () => void }) {
+  const { signIn } = useSignIn();
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const pending = useRef(false);
+
+  async function sendCode() {
+    const error = await sendEmailCode(signIn, email);
+    if (error) { setMessage(error); return; }
+    setCode("");
+    setSent(true);
+  }
+  async function confirmCode() {
+    const error = await verifyEmailCode(signIn, code);
+    if (error) { setMessage(error); return; }
+    onDone();
+  }
+  async function perform(operation: () => Promise<void>) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setMessage("");
+    try { await operation(); }
+    catch { setMessage("Sign-in is unavailable. Try again."); }
+    finally { pending.current = false; setBusy(false); }
+  }
+  return <EmailSignInForm sent={sent} email={email} code={code} busy={busy} message={message}
+    onEmail={setEmail} onCode={setCode}
+    onSubmit={() => void perform(sent ? confirmCode : sendCode)}
+    onResend={() => void perform(sendCode)} />;
+}
+
+const form = StyleSheet.create({
+  content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48, gap: 32 },
+  input: { ...typography.nav, color: colors.text, textAlign: "center", borderWidth: 1.5,
+    borderColor: colors.border, borderRadius: 999, paddingHorizontal: 24, paddingVertical: 14, minHeight: 49 },
+});

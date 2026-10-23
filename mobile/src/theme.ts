@@ -4,6 +4,7 @@ export const colors = {
   page: "#0B0D0C",
   deep: "#050605",
   panel: "#151816",
+  raised: "#1E221F",
   accent: "#C5DA20",
   text: "#F4F5EF",
   muted: "#A5ADA5",

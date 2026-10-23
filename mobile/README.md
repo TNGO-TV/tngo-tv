@@ -2,11 +2,11 @@
 
 Expo 56 / React Native 0.85, phone only, using https://tngotv.com. Draft PR #30 remains incomplete. This source does not change https://tngo.tv.
 
-The native navigation includes Home, Brands, brand channels, Watch/player, Academy and its five channels, News, and Account. Published rows come from the website's APIs. Empty rows have no replacement content; film, Story and Flare shapes remain 16:9, 9:16 and 4:5. Artwork with a different shape is omitted. Brand logos on dark tiles remain the permitted fallback until signed film stills are available. There is no bundled catalogue or offline video.
+The native navigation includes Home, Brands, brand channels, Watch/player, Academy and its five channels, News, Account and Sign in. Published rows come from the website's APIs. Empty rows have no replacement content; film, Story and Flare shapes remain 16:9, 9:16 and 4:5. Artwork with a different shape is omitted. Brand logos on dark tiles remain the permitted fallback until signed film stills are available. There is no bundled catalogue or offline video.
 
 The G mark is the app icon and app-bar mark. Shared colours and Plus Jakarta Sans follow 00 Foundations. Foundation search/bottom-bar icon exports are still blocked; the current text controls are not a completed visual match. Home's full approved media sections, creator channel discovery, native Academy course/lesson/learning/checkout, news articles, offline owned lessons and persisted Hit/Miss/Bunker remain incomplete. Current course, article and My learning links open the test website; that is not native acceptance.
 
-Clerk email-code authentication is enabled only with a development publishable key. Clerk's native secure token cache holds the session. The app has no provider signing keys and accepts server-issued signed playback. Stripe stays in test mode; there is no in-app payment implementation.
+Sign in and email verification use the approved form geometry and Continue / Verify / Resend code actions. Account reads the signed-in name and email from Clerk. Clerk email-code authentication is enabled only with a development publishable key. Clerk's native secure token cache holds the session. The app has no provider signing keys and accepts server-issued signed playback. Stripe stays in test mode; there is no in-app payment implementation.
 
 ## Local checks
 

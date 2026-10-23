@@ -6,11 +6,11 @@ Read together with the current PR description, which records the final tested co
 
 Branch `codex/app`, integration base `963f08d77592f07e6e023361d61fae79c60c4309`. Read AGENTS.md, BUILD-PLAN.md, OWNER-DEFAULTS.md, mobile/README.md, docs/prompts/CODE-PHASE.md, the Brand and Academy specs, and RELEASE-RUNBOOK.md from Library `libfile_e438f5e6d7b08191903476e7df29064e`. There is no separate App spec file in docs/specs at this base.
 
-The ten outdated Academy App phone frames were synchronized from their specified web masters before implementation. `academy-master-map.json` records the exact mapping. Existing App roots were preserved; old content remains hidden, masters were not edited, and no desktop/TV App layouts were added. `figma/` contains retained inline image results from get_design_context, not running-app screenshots. Home's reference image is the retained post-sponsor-correction capture. The ten Academy images were inspected after synchronization.
+The ten outdated Academy App phone frames were synchronized from their specified web masters before implementation. `academy-master-map.json` records the exact mapping. Existing App roots were preserved; old content remains hidden, masters were not edited, and no desktop/TV App layouts were added. `figma/` contains retained inline image results from get_design_context, not running-app screenshots. Home's reference image is the retained post-sponsor-correction capture. The ten Academy images were inspected after synchronization. `academy-master-recheck.json` records a subsequent read-only comparison: all ten copied subtrees match their current masters in node types, names, dimensions, relative positions, text and text-style IDs. No further Figma edit was needed.
 
 ## Browser evidence — offline state only
 
-The 22 captures below are the actual Expo web export at 390×844 and 1440×844. At 1440, the phone canvas remains 390px wide and centred. They are not native emulator or device screenshots. All external requests were aborted locally after the test site returned HTTP 403; no fixture catalogue or substitute media was supplied. This checks navigation, error handling, gutters and absence of invented content. It does not verify populated media rows, playback, authentication, or exact approved layouts.
+The 24 captures below are the actual Expo web export at 390×844 and 1440×844. At 1440, the phone canvas remains 390px wide and centred. They are not native emulator or device screenshots. All external requests were aborted locally after the test site returned HTTP 403; no fixture catalogue or substitute media was supplied. This checks navigation, error handling, gutters and absence of invented content. It does not verify populated media rows, playback, authentication, or exact approved layouts.
 
 `browser-evidence.json` records capture times, viewport sizes, mark/tab bounds and browser errors. The final browser run found no JavaScript page errors and no bottom-tab overflow. Visual inspection found the expected missing-content states and outstanding icon/layout dependencies below. None is labelled checked.
 
@@ -22,6 +22,7 @@ The 22 captures below are the actual Expo web export at 390×844 and 1440×844. 
 | Academy | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-1842) | [Offline browser](screenshots/academy-390-final.png) | [Offline browser](screenshots/academy-1440-final.png) |
 | News | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-12425) | [Offline browser](screenshots/news-390-final.png) | [Offline browser](screenshots/news-1440-final.png) |
 | Account | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13930) | [Offline browser](screenshots/account-390-final.png) | [Offline browser](screenshots/account-1440-final.png) |
+| Sign in | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14111) | [Unavailable browser](screenshots/sign-in-390-final.png) | [Unavailable browser](screenshots/sign-in-1440-final.png) |
 | Firearms 101 | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-2391) | [Offline browser](screenshots/firearms-101-390-final.png) | [Offline browser](screenshots/firearms-101-1440-final.png) |
 | Skills and Training | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-2967) | [Offline browser](screenshots/skills-and-training-390-final.png) | [Offline browser](screenshots/skills-and-training-1440-final.png) |
 | Gunsmith | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-9353) | [Offline browser](screenshots/gunsmith-390-final.png) | [Offline browser](screenshots/gunsmith-1440-final.png) |
@@ -55,11 +56,15 @@ The remaining assigned screens have no native acceptance capture:
 | Teach on TNGO | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-12105) | Native form integration missing; opens website. |
 | News article | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-12915) | Native article body integration missing; opens website. |
 | Player | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13668) | Signed playback cannot be accepted without real media/device; actions incomplete. |
-| Sign in | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14111) | Clerk development key, native UI comparison and real authentication missing. |
-| Email verification | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14268) | Same Clerk dependency; no real code/session acceptance. |
+| Sign in | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14111) | Email form updated and unavailable-state browser captures retained; development key and native/real authentication still missing. |
+| Email verification | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14268) | Verification form and resend action updated; Clerk dependency prevents real code/session acceptance and a runtime verification capture. |
 
 ## Verification method
 
 All Node commands use 22.23.4. The final PR body records the exact commit and outcomes of `npm run lint`, `npm test`, `node scripts/cloud-verify.mjs`, mobile type-check/tests, and Android/iOS/web exports. A first full test run exposed an obsolete narrow-tile source assertion and an inadvertently removed survey provider. The row-contract test replaced the obsolete assertion; the provider was restored. Both affected test files passed before the final full run. The initial failed run is not counted as a pass.
 
 No deployment, merge, integration/main push, workflow edit/dispatch, production data change, library publication or sharing change was performed.
+
+## Authentication follow-up
+
+The email form now uses the Sign in and Email verification frames, with the shared button typography, full-width rounded fields, Continue, Verify and Resend code. Account reads real Clerk name/email only when signed in. Missing account data is hidden. The Maestro flow now requires the actual authenticated account marker before My learning; the always-visible Home tab is no longer used as authentication evidence. Four additional unit tests cover blank input, rejected codes, additional-factor status, failed finalization and provider-message redaction. These are unit tests, not real authentication acceptance. Shared icon exports, native Academy routes and both device journeys remain blocked/incomplete as above.

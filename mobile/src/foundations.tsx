@@ -45,7 +45,7 @@ export const type = StyleSheet.create({
   h3: { fontFamily: "PlusJakartaBold", fontSize: 24, lineHeight: 28.8 },
   title: { fontFamily: "PlusJakartaBold", fontSize: 18, lineHeight: 22.5 },
   body: { fontFamily: "PlusJakarta", fontSize: 16, lineHeight: 24 },
-  small: { fontFamily: "PlusJakarta", fontSize: 14, lineHeight: 19.6 },
+  small: { fontFamily: "PlusJakartaMedium", fontSize: 14, lineHeight: 19.6 },
   nav: { fontFamily: "PlusJakartaBold", fontSize: 15, lineHeight: 18 },
 });
 export function Copy({
@@ -80,12 +80,14 @@ export function Action({
   label,
   onPress,
   secondary = false,
+  raised = false,
   disabled = false,
   mode = "dark",
 }: {
   label: string;
   onPress: () => void;
   secondary?: boolean;
+  raised?: boolean;
   disabled?: boolean;
   mode?: Mode;
 }) {
@@ -103,13 +105,13 @@ export function Action({
         borderRadius: 999,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: secondary ? palette[mode].page : colors.accent,
-        borderWidth: secondary ? 1.5 : 0,
+        backgroundColor: raised ? colors.raised : secondary ? palette[mode].page : colors.accent,
+        borderWidth: secondary && !raised ? 1.5 : 0,
         borderColor: palette[mode].border,
         opacity: disabled ? 0.5 : 1,
       }}
     >
-      <Copy kind="nav" mode={secondary ? mode : "light"}>
+      <Copy kind="nav" mode={secondary || raised ? mode : "light"}>
         {label}
       </Copy>
     </Pressable>

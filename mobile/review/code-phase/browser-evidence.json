@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-23T21:56:10.201Z",
+  "capturedAt": "2026-10-23T22:19:46.560Z",
   "network": "All external traffic aborted locally after the real test-site 403; no fake catalogue or API fixtures.",
   "screens": [
     {
@@ -30,16 +30,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -48,7 +48,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -57,18 +57,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -103,16 +103,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -121,7 +121,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -130,18 +130,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -176,16 +176,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -194,7 +194,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -203,18 +203,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -249,16 +249,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -267,7 +267,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -276,18 +276,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -322,16 +322,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -340,7 +340,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -349,18 +349,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -395,16 +395,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -413,7 +413,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -422,18 +422,91 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "sign-in",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:14111",
+      "file": "sign-in-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
             "height": 44
           }
         }
@@ -468,16 +541,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -486,7 +559,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -495,18 +568,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -541,16 +614,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -559,7 +632,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -568,18 +641,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -614,16 +687,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -632,7 +705,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -641,18 +714,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -687,16 +760,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -705,7 +778,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -714,18 +787,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -760,16 +833,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 73.796875,
+            "x": 73.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 128.59375,
+            "x": 128.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -778,7 +851,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 188.390625,
+            "x": 187.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -787,18 +860,18 @@
         {
           "name": "News",
           "box": {
-            "x": 265.1875,
+            "x": 263.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 314.984375,
+            "x": 313.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -833,16 +906,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -851,7 +924,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -860,18 +933,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -906,16 +979,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -924,7 +997,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -933,18 +1006,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -979,16 +1052,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -997,7 +1070,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1006,18 +1079,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -1052,16 +1125,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -1070,7 +1143,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1079,18 +1152,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -1125,16 +1198,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -1143,7 +1216,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1152,18 +1225,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -1198,16 +1271,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -1216,7 +1289,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1225,18 +1298,91 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "screen": "sign-in",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:14111",
+      "file": "sign-in-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
             "height": 44
           }
         }
@@ -1271,16 +1417,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -1289,7 +1435,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1298,18 +1444,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -1344,16 +1490,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -1362,7 +1508,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1371,18 +1517,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -1417,16 +1563,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -1435,7 +1581,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1444,18 +1590,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -1490,16 +1636,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -1508,7 +1654,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1517,18 +1663,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }
@@ -1563,16 +1709,16 @@
         {
           "name": "Watch",
           "box": {
-            "x": 598.796875,
+            "x": 598.1875,
             "y": 784,
-            "width": 42,
+            "width": 43,
             "height": 44
           }
         },
         {
           "name": "Brands",
           "box": {
-            "x": 653.59375,
+            "x": 653.375,
             "y": 784,
             "width": 47,
             "height": 44
@@ -1581,7 +1727,7 @@
         {
           "name": "Academy",
           "box": {
-            "x": 713.390625,
+            "x": 712.5625,
             "y": 784,
             "width": 64,
             "height": 44
@@ -1590,18 +1736,18 @@
         {
           "name": "News",
           "box": {
-            "x": 790.1875,
+            "x": 788.75,
             "y": 784,
-            "width": 37,
+            "width": 38,
             "height": 44
           }
         },
         {
           "name": "Account",
           "box": {
-            "x": 839.984375,
+            "x": 838.9375,
             "y": 784,
-            "width": 55,
+            "width": 56,
             "height": 44
           }
         }

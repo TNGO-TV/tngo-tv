@@ -5,19 +5,25 @@ appId: com.tngotv.viewer.preview
 ---
 - launchApp
 - tapOn: Account
-- tapOn: Email
+- tapOn: Sign in
+- tapOn: Email address
 - inputText: "${TNGO_TEST_EMAIL}"
-- tapOn: Email me a code
+- tapOn: Continue
 - extendedWaitUntil:
-    visible: Email code
+    visible: Verification code
     timeout: 20000
-- tapOn: Email code
+- tapOn: Verification code
 - inputText: "${TNGO_TEST_EMAIL_CODE}"
-- tapOn: Enter code
+- tapOn: Verify
 - extendedWaitUntil:
-    visible: Home
+    notVisible:
+      id: email-verification-screen
     timeout: 20000
 - tapOn: Account
+- extendedWaitUntil:
+    visible:
+      id: account-profile
+    timeout: 20000
 - tapOn: My learning
 - extendedWaitUntil:
     visible:

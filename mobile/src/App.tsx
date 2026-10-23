@@ -31,7 +31,7 @@ import {
 } from "@react-navigation/native-stack";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
-import { useAuth } from "@clerk/expo";
+import { useAuth, useUser } from "@clerk/expo";
 import { PostHogSurveyProvider, type PostHog } from "posthog-react-native";
 import { PreparedClerkProvider } from "./auth-preparation.tsx";
 import { createTransport } from "./transport.ts";
@@ -51,7 +51,7 @@ import {
   flaresFlagEnabled,
   startAppAnalytics,
 } from "./analytics.ts";
-import { TestSignIn } from "./sign-in.tsx";
+import { EmailSignIn, UnavailableSignIn } from "./sign-in.tsx";
 import { colors } from "./theme.ts";
 import {
   Action,
@@ -87,6 +87,7 @@ type Routes = {
   AcademyChannel: { slug: string };
   News: undefined;
   Account: undefined;
+  SignIn: undefined;
 };
 type Props = NativeStackScreenProps<Routes>;
 type Api = ReturnType<typeof createTransport>;
@@ -133,12 +134,14 @@ export default function App() {
 }
 function SignedApp() {
   const { getToken, isSignedIn, signOut, userId } = useAuth();
+  const { user } = useUser();
   return (
     <PhoneApp
       key={userId ?? "signed-out"}
       token={() => getToken()}
       signedIn={Boolean(isSignedIn)}
       clerkReady
+      profile={{ name: user?.fullName ?? "", email: user?.primaryEmailAddress?.emailAddress ?? "" }}
       signOut={() => signOut()}
     />
   );
@@ -148,11 +151,13 @@ function PhoneApp({
   signedIn,
   clerkReady,
   signOut,
+  profile,
 }: {
   token: () => Promise<string | null>;
   signedIn: boolean;
   clerkReady: boolean;
   signOut: () => Promise<void>;
+  profile?: { name: string; email: string };
 }) {
   const tokenRef = useRef(token);
   tokenRef.current = token;
@@ -179,6 +184,7 @@ function PhoneApp({
     width,
     signedIn,
     clerkReady,
+    profile,
     signOut: async () => {
       api.clear();
       await signOut();
@@ -203,6 +209,9 @@ function PhoneApp({
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
             <Stack.Screen name="Player">
+              {(screen) => <Page {...screen} {...props} />}
+            </Stack.Screen>
+            <Stack.Screen name="SignIn">
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
           </Stack.Navigator>
@@ -248,12 +257,14 @@ function Page({
   signedIn,
   clerkReady,
   signOut,
+  profile,
 }: Props & {
   api: Api;
   width: number;
   signedIn: boolean;
   clerkReady: boolean;
   signOut: () => Promise<void>;
+  profile?: { name: string; email: string };
 }) {
   const mode: Mode = ["Home", "Academy", "AcademyChannel", "News"].includes(
     route.name,
@@ -267,7 +278,7 @@ function Page({
         ? "Academy"
         : route.name === "Player"
           ? "Watch"
-          : route.name;
+          : route.name === "SignIn" ? "Account" : route.name;
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
   return (
@@ -305,6 +316,16 @@ function Page({
           <Copy kind="small">Search</Copy>
         </Pressable>
       </View>
+      {(route.name === "Account" || route.name === "SignIn") && (
+        <View style={{ backgroundColor: colors.deep, paddingHorizontal: 20, paddingVertical: 16, flexDirection: "row", justifyContent: "space-between" }}>
+          {tabs.filter((name) => name !== "Account").map((name) => (
+            <Pressable key={name} accessibilityRole="tab" accessibilityLabel={name} onPress={() => navigation.navigate(name)} style={{ alignItems: "center", gap: 8 }}>
+              <Copy kind="nav" muted style={{ fontFamily: "PlusJakartaSemi" }}>{name}</Copy>
+              <View style={{ width: 24, height: 3 }} />
+            </Pressable>
+          ))}
+        </View>
+      )}
       {search && (
         <TextInput
           accessibilityLabel="Search this screen"
@@ -392,22 +413,25 @@ function Page({
             }
           />
         )}
+        {route.name === "SignIn" && (clerkReady
+          ? <EmailSignIn onDone={() => navigation.navigate("Home")} />
+          : <UnavailableSignIn />)}
         {route.name === "Account" && (
-          <View style={{ padding: 20, gap: 24 }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48, gap: 32 }}>
             <Copy kind="h2">Account</Copy>
-            {clerkReady ? (
-              <TestSignIn onDone={() => navigation.navigate("Home")} />
-            ) : (
-              <Copy>Sign-in is unavailable.</Copy>
-            )}
-            {signedIn && (
-              <Action label="Sign out" onPress={() => void signOut()} />
+            {signedIn && profile && (
+              <View style={{ gap: 16 }} testID="account-profile">
+                {Boolean(profile.name) && <Copy kind="h3">{profile.name}</Copy>}
+                {Boolean(profile.email) && <Copy kind="small">{profile.email}</Copy>}
+              </View>
             )}
             <Action
               label="My learning"
-              onPress={() => openSite("/academy/my-learning")}
-              secondary
+              onPress={() => signedIn ? openSite("/academy/my-learning") : navigation.navigate("SignIn")}
             />
+            {signedIn
+              ? <Action label="Sign out" raised onPress={() => void signOut()} />
+              : <Action label="Sign in" onPress={() => navigation.navigate("SignIn")} />}
           </View>
         )}
       </ScrollView>
