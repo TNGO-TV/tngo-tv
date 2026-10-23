@@ -21,6 +21,9 @@ declare global {
       CLOUDFLARE_STREAM_API_TOKEN?: string;
       CLOUDFLARE_STREAM_WEBHOOK_SECRET?: string;
       CLOUDFLARE_STREAM_CUSTOMER_CODE?: string;
+      MUX_TOKEN_ID?: string;
+      MUX_TOKEN_SECRET?: string;
+      CLERK_WEBHOOK_SECRET?: string;
       MUX_SIGNING_KEY_ID?: string;
       MUX_SIGNING_PRIVATE_KEY?: string;
       TNGO_SOCIAL_TOKEN_KEK_V1?: string;

@@ -1,5 +1,6 @@
 import { getPublishedInstructorProfile } from '../../../../lib/server/instructor-public-profiles';
 import { renderSocialImage } from '../../../../lib/server/social-images';
+import { communityReport,handleSocialCommunity } from '../../../../lib/server/social-community';
 import { getD1 } from '../../../../db';
 import { getMediaBucket } from '../../../../lib/server/storage';
 import { requireStudioOwner } from '../../../../lib/server/studio';
@@ -14,6 +15,7 @@ type Context = {
 async function route(request: Request, context: Context): Promise<Response> {
     const { path } = await context.params;
     const [area, target, operation] = path, url = new URL(request.url), write = request.method !== 'GET';
+    if (['stories','story-source','comments','notifications','settings','onboarding','export'].includes(area)) return handleSocialCommunity(request,path);
     if (area === 'moderation') {
         const auth = await requireStudioOwner(request, { sameOrigin: write });
         if (auth.response)
@@ -21,7 +23,7 @@ async function route(request: Request, context: Context): Promise<Response> {
         return socialReply(async () => {
             const db = getD1();
             if (!write) {
-                const rows = await db.prepare("SELECT r.*,p.name target_name FROM social_reports r JOIN social_profiles p ON p.id=r.target_profile_id WHERE r.status='pending' ORDER BY r.created_at LIMIT 100").all();
+                const rows = await db.prepare("SELECT r.*,p.name target_name,c.flare_id comment_flare_id,c.story_id comment_story_id FROM social_reports r JOIN social_profiles p ON p.id=r.target_profile_id LEFT JOIN social_comments c ON r.target_type='comment' AND c.id=r.target_id WHERE r.status='pending' ORDER BY r.created_at LIMIT 100").all();
                 return { reports: rows.results ?? [] };
             }
             const input = await socialJson(request), action = String(input.action);
@@ -42,8 +44,9 @@ async function route(request: Request, context: Context): Promise<Response> {
                     statements.push(db.prepare("UPDATE social_profiles SET status='banned',updated_at=? WHERE id=?").bind(now(), report.target_id));
                 else if (report.target_type === 'flare')
                     statements.push(db.prepare("UPDATE social_flares SET status='removed',updated_at=? WHERE id=?").bind(now(), report.target_id));
-                else
-                    throw new SocialError('INVALID_TARGET');
+                else if(report.target_type==='story') statements.push(db.prepare("UPDATE social_stories SET status='removed' WHERE id=?").bind(report.target_id));
+                else if(report.target_type==='comment') statements.push(db.prepare("UPDATE social_comments SET status='removed',body='',updated_at=? WHERE id=?").bind(now(),report.target_id));
+                else throw new SocialError('INVALID_TARGET');
             }
             statements.push(db.prepare("UPDATE social_reports SET status=?,resolved_by=?,resolved_at=? WHERE id=? AND status='pending'").bind(action === 'accept' ? 'accepted' : action === 'remove' ? 'removed' : 'banned', auth.actor, now(), target));
             await db.batch(statements);
@@ -137,8 +140,7 @@ async function route(request: Request, context: Context): Promise<Response> {
             }
             return { image: { id: imageId, width: clean.width, height: clean.height, alt: '', position: 0 } };
         }
-        if (area === 'reports' && request.method === 'POST')
-            return reportSocial(viewer.id, await socialJson(request));
+        if (area === 'reports' && request.method === 'POST'){const input=await socialJson(request);return ['story','comment'].includes(String(input.targetType))?communityReport(viewer.id,input):reportSocial(viewer.id,input);}
         throw new SocialError('NOT_FOUND', 404);
     });
 }
