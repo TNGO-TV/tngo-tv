@@ -52,3 +52,11 @@ frame before you post. If any item fails, fix it and keep going; don't stop to r
 - No written copy, no test/demo names, no invented paragraphs.
 - Matches the layout the owner described in BUILD-PLAN.md section by section.
 Your report is one line per frame: link + "checked". Nothing else.
+
+## Do exactly what you are told (owner, 23 Oct)
+- Do only the work in your prompt. Do not invent tasks, pages, variants or "improvements" nobody asked for.
+- Never rebuild, replace or "redo" a master frame Command or the owner set. Build on it.
+- "Stop work on X" means stop. Don't add more versions of X.
+- Stay on your own Figma page(s). Don't build other threads' pages anywhere.
+- If an instruction seems to conflict, follow the newest prompt from Command. Don't make up your own rule.
+- Anything outside your prompt gets moved to Archive and redone at your cost in time.
