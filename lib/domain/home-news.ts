@@ -1,7 +1,7 @@
 // Homepage News model. Each category is fed by one news series (news_articles.series).
 // Monday MUSE is live today; Industry Watch, Brand Spotlight and Sport plug in when their
 // series is imported from the "TNGO News — Series" Notion database. A category with no
-// stories renders correctly sized empty tiles.
+// published stories is hidden.
 
 export type HomeNewsCategoryId = "monday-muse" | "industry-watch" | "brand-spotlight" | "sport";
 
@@ -32,18 +32,18 @@ export const SHOTBONUS_SPONSOR: HomeNewsSponsor = Object.freeze({
 /** Owner order (19 Oct 2026): lead story, then these rows and pills top to bottom; matches the News index. */
 export const HOME_NEWS_CATEGORIES: readonly HomeNewsCategory[] = Object.freeze([
   {
-    id: "sport", series: "sport", pill: "Sport", title: "TNGO Sport News",
+    id: "sport", series: "sport", pill: "Sport", title: "Sport",
     sponsor: SHOTBONUS_SPONSOR,
   },
   { id: "monday-muse", series: "monday-muse", pill: "Monday MUSE", title: "Monday MUSE" },
-  { id: "industry-watch", series: "industry-watch", pill: "Industry Watch", title: "Industry Watch" },
   { id: "brand-spotlight", series: "brand-spotlight", pill: "Brand Spotlight", title: "Brand Spotlight" },
+  { id: "industry-watch", series: "industry-watch", pill: "Industry Watch", title: "Industry Watch" },
 ]);
 
-/** Tiles per category row; empty slots keep the layout. */
-export const HOME_NEWS_ROW_SIZE = 6;
-/** Stories stacked beside the 16:9 feature at the top of News (BKFC layout). */
-export const HOME_NEWS_SIDE_COUNT = 3;
+/** Published stories per homepage section. */
+export const HOME_NEWS_ROW_SIZE = 3;
+/** Four latest stories beside the 16:9 Feature. */
+export const HOME_NEWS_SIDE_COUNT = 4;
 
 export type HomeNewsStory = {
   slug: string;

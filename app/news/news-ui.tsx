@@ -1,168 +1,332 @@
 // TNGO News: index and article building blocks (Figma "TNGO TV", page 05 News).
 // Text is only headings, Notion story content and "sponsored by"; empty slots are plain 16:9 tiles.
-import type { NewsArticleRecord, NewsBlock, NewsSeries, NewsSpan, NewsSponsor } from "../../lib/domain/news";
-import { CANONICAL_ORIGIN, articleImage, articlePath, canonicalArticleUrl, displayEditionDate, seriesTitle } from "../../lib/domain/news";
+import Link from "next/link";
+import "../watch/watch.css";
+import { FilmPlayer } from "../watch/film-player";
+import { RowHeading } from "../editorial/public-shell";
+import type { SpotlightMedia } from "../../lib/server/news-spotlight";
+import type {
+  NewsArticleRecord,
+  NewsBlock,
+  NewsSeries,
+  NewsSpan,
+  NewsSponsor,
+} from "../../lib/domain/news";
+import {
+  CANONICAL_ORIGIN,
+  articleImage,
+  articlePath,
+  canonicalArticleUrl,
+  displayEditionDate,
+  seriesTitle,
+} from "../../lib/domain/news";
 import { heroSrcSet } from "../../lib/domain/news-image";
 
-export const NEWS_ROW_CARDS = 4;
+export const NEWS_ROW_CARDS = 3;
 export const NEWS_MORE_CARDS = 3;
-
-/** A 16:9 tile. Any landscape photo (4:3, 3:2, 16:9) fills it with object-fit: cover; no photo leaves it empty. */
-export function NewsTile({ article, sizes, eager, className }: { article?: NewsArticleRecord | null; sizes: string; eager?: boolean; className?: string }) {
-  const key = article?.heroImageKey;
+export function NewsTile({
+  article,
+  sizes,
+  eager,
+  className,
+}: {
+  article?: NewsArticleRecord | null;
+  sizes: string;
+  eager?: boolean;
+  className?: string;
+}) {
+  if (
+    !article?.heroImageKey ||
+    !article.heroWidth ||
+    !article.heroHeight ||
+    Math.abs(article.heroWidth / article.heroHeight - 16 / 9) > 0.002
+  )
+    return null;
   return (
-    <span className={className ? `nwTile ${className}` : "nwTile"} aria-hidden={key ? undefined : true}>
-      {key && article && <img src={articleImage(article, 1280)} srcSet={heroSrcSet(key)} sizes={sizes}
-        alt={article.imageAlt || article.headline} width={1600} height={900}
-        loading={eager ? undefined : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />}
+    <span className={className ? `edMedia ${className}` : "edMedia"}>
+      <img
+        src={articleImage(article, 1280)}
+        srcSet={heroSrcSet(article.heroImageKey)}
+        sizes={sizes}
+        alt={article.imageAlt || article.headline}
+        width={article.heroWidth || 1920}
+        height={article.heroHeight || 1080}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
+      />
     </span>
   );
 }
-
-export function NewsCard({ article, sizes }: { article: NewsArticleRecord; sizes: string }) {
+export function NewsCard({
+  article,
+  sizes,
+}: {
+  article: NewsArticleRecord;
+  sizes: string;
+}) {
   return (
-    <a className="nwCard" href={articlePath(article.slug)}>
+    <a className="edCard" href={articlePath(article.slug)}>
       <NewsTile article={article} sizes={sizes} />
-      <time className="nwCardDate" dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time>
-      <h3 className="nwCardTitle">{article.headline}</h3>
+      <h3>{article.headline}</h3>
+      <time className="edMeta" dateTime={article.editionDate}>
+        {displayEditionDate(article.editionDate)}
+      </time>
     </a>
   );
 }
-
-/** An empty card: tile and text bars, decorative only. */
-export function NewsEmptyCard() {
-  return (
-    <div className="nwCard nwCardEmpty" aria-hidden="true">
-      <span className="nwTile" />
-      <span className="nwBar nwBarDate" />
-      <span className="nwBar nwBarTitle" />
-      <span className="nwBar nwBarTitle nwBarShort" />
+export function NewsCards({
+  articles,
+  count,
+  sizes,
+  className,
+}: {
+  articles: NewsArticleRecord[];
+  count: number;
+  sizes: string;
+  className?: string;
+}) {
+  return articles.length ? (
+    <div className={`edGrid ${className ?? ""}`}>
+      {articles.slice(0, count).map((a) => (
+        <NewsCard key={a.slug} article={a} sizes={sizes} />
+      ))}
     </div>
-  );
+  ) : null;
 }
-
-export function NewsCards({ articles, count, sizes, className }: { articles: NewsArticleRecord[]; count: number; sizes: string; className?: string }) {
+export function SponsorLockup({
+  sponsor,
+}: {
+  sponsor: NewsSponsor;
+  className?: string;
+}) {
   return (
-    <div className={className ? `nwCards ${className}` : "nwCards"}>
-      {articles.slice(0, count).map(article => <NewsCard key={article.slug} article={article} sizes={sizes} />)}
-      {Array.from({ length: Math.max(count - articles.length, 0) }, (_, i) => <NewsEmptyCard key={`empty-${i}`} />)}
-    </div>
-  );
-}
-
-export function SponsorLockup({ sponsor, className }: { sponsor: NewsSponsor; className?: string }) {
-  return (
-    <span className={className ? `nwSponsor ${className}` : "nwSponsor"}>
-      <span className="nwSponsorLabel">sponsored by</span>
-      <a className="nwSponsorLogo" href={sponsor.url} rel="sponsored noopener" target="_blank">
-        <img src={sponsor.logo} width={sponsor.logoWidth} height={sponsor.logoHeight} alt={sponsor.name} />
+    <span className="edSponsor">
+      <span>Sponsored by</span>
+      <a href={sponsor.url} rel="sponsored noopener" target="_blank">
+        <img
+          src={sponsor.logo}
+          width={sponsor.logoWidth}
+          height={sponsor.logoHeight}
+          alt="ShotBonus"
+        />
       </a>
     </span>
   );
 }
-
-const ROW_SIZES = "(max-width: 700px) 82vw, (max-width: 1399px) 320px, (min-width: 1600px) 416px, 310px";
-
-export function NewsSeriesRow({ series, articles }: { series: NewsSeries; articles: NewsArticleRecord[] }) {
-  const id = `news-${series.id}`;
-  return (
-    <section className="nwSeries" aria-labelledby={id} data-series={series.id}>
-      <div className={series.sponsor ? "nwSeriesHead nwSeriesHeadSponsored" : "nwSeriesHead"}>
-        <h2 id={id}>{series.heading}</h2>
-        {series.sponsor && <><span className="nwRule" aria-hidden="true" /><SponsorLockup sponsor={series.sponsor} /></>}
-      </div>
-      <NewsCards articles={articles} count={NEWS_ROW_CARDS} sizes={ROW_SIZES} />
-    </section>
-  );
-}
-
-export function NewsIndexView({ lead, rows }: { lead: NewsArticleRecord | null; rows: Array<{ series: NewsSeries; articles: NewsArticleRecord[] }> }) {
-  return (
-    <main className="nwPage nwIndex">
-      <div className="nwTitle">
-        <h1>News</h1>
-        {lead
-          ? <a className="nwLead" href={articlePath(lead.slug)}><NewsTile article={lead} sizes="100vw" eager /><span className="frameVisuallyHidden">{lead.headline}</span></a>
-          : <NewsTile className="nwLead" sizes="100vw" />}
-      </div>
-      {rows.map(row => <NewsSeriesRow key={row.series.id} series={row.series} articles={row.articles} />)}
-    </main>
-  );
-}
-
 // ---------- article body ----------
 function Spans({ spans }: { spans: NewsSpan[] }) {
-  return <>{spans.map((span, index) => {
-    let node: React.ReactNode = span.t;
-    if (span.c) node = <code>{node}</code>;
-    if (span.i) node = <em>{node}</em>;
-    if (span.b) node = <strong>{node}</strong>;
-    if (span.href) node = <a href={span.href} rel="noopener" target="_blank">{node}</a>;
-    return <span key={index}>{node}</span>;
-  })}</>;
+  return (
+    <>
+      {spans.map((span, index) => {
+        let node: React.ReactNode = span.t;
+        if (span.c) node = <code>{node}</code>;
+        if (span.i) node = <em>{node}</em>;
+        if (span.b) node = <strong>{node}</strong>;
+        if (span.href)
+          node = (
+            <a href={span.href} rel="noopener" target="_blank">
+              {node}
+            </a>
+          );
+        return <span key={index}>{node}</span>;
+      })}
+    </>
+  );
 }
 
-export const isItalicLine = (spans: NewsSpan[]) => spans.length > 0 && spans.every(span => span.i || !span.t.trim());
+export const isItalicLine = (spans: NewsSpan[]) =>
+  spans.length > 0 && spans.every((span) => span.i || !span.t.trim());
 
 /** Roles for paragraphs: the opening italic line is the date line; after a story heading the first italic paragraph is the standfirst and the next the dateline. */
 export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
   const roles: Array<string | undefined> = [];
   let afterHeading = -1;
   blocks.forEach((block, index) => {
-    if (block.type === "h2" || block.type === "h3" || block.type === "h4") { afterHeading = 0; roles.push(undefined); return; }
-    if (block.type === "p") {
-      const italic = isItalicLine(block.spans);
-      if (index === 0 && italic) { roles.push("nwDateLine"); return; }
-      roles.push(italic && afterHeading === 0 ? "nwStandfirst" : italic && afterHeading === 1 ? "nwDateline" : undefined);
-      afterHeading = italic && afterHeading >= 0 && afterHeading < 2 ? afterHeading + 1 : -1;
+    if (block.type === "h2" || block.type === "h3" || block.type === "h4") {
+      afterHeading = 0;
+      roles.push(undefined);
       return;
     }
-    afterHeading = -1; roles.push(undefined);
+    if (block.type === "p") {
+      const italic = isItalicLine(block.spans);
+      if (index === 0 && italic) {
+        roles.push("nwDateLine");
+        return;
+      }
+      roles.push(
+        italic && afterHeading === 0
+          ? "nwStandfirst"
+          : italic && afterHeading === 1
+            ? "nwDateline"
+            : undefined,
+      );
+      afterHeading =
+        italic && afterHeading >= 0 && afterHeading < 2 ? afterHeading + 1 : -1;
+      return;
+    }
+    afterHeading = -1;
+    roles.push(undefined);
   });
   return roles;
 }
 
 export function NewsStoryBody({ blocks }: { blocks: NewsBlock[] }) {
   const roles = paragraphRoles(blocks);
-  return <div className="nwBody">{blocks.map((block, index) => {
-    if (block.type === "h2") return <div key={index} className="nwSectionHead"><span className="nwSectionRule" aria-hidden="true" /><h2><Spans spans={block.spans} /></h2></div>;
-    if (block.type === "h3" || block.type === "h4") return <h3 key={index}><Spans spans={block.spans} /></h3>;
-    if (block.type === "p") return <p key={index} className={roles[index]}><Spans spans={block.spans} /></p>;
-    if (block.type === "quote") return <blockquote key={index}><Spans spans={block.spans} /></blockquote>;
-    if (block.type !== "ul" && block.type !== "ol") return <hr key={index} />;
-    const List = block.type;
-    return <List key={index}>{block.items.map((item, i) => <li key={i}><Spans spans={item} /></li>)}</List>;
-  })}</div>;
+  return (
+    <div className="edBody nwBody">
+      {blocks.map((block, index) => {
+        if (block.type === "h2")
+          return (
+            <div key={index} className="nwSectionHead">
+              <span className="nwSectionRule" aria-hidden="true" />
+              <h2>
+                <Spans spans={block.spans} />
+              </h2>
+            </div>
+          );
+        if (block.type === "h3" || block.type === "h4")
+          return (
+            <h3 key={index}>
+              <Spans spans={block.spans} />
+            </h3>
+          );
+        if (block.type === "p")
+          return (
+            <p key={index} className={roles[index]}>
+              <Spans spans={block.spans} />
+            </p>
+          );
+        if (block.type === "quote")
+          return (
+            <blockquote key={index}>
+              <Spans spans={block.spans} />
+            </blockquote>
+          );
+        if (block.type !== "ul" && block.type !== "ol")
+          return <hr key={index} />;
+        const List = block.type;
+        return (
+          <List key={index}>
+            {block.items.map((item, i) => (
+              <li key={i}>
+                <Spans spans={item} />
+              </li>
+            ))}
+          </List>
+        );
+      })}
+    </div>
+  );
 }
 
-const MORE_SIZES = "(max-width: 700px) 82vw, (max-width: 1399px) 320px, (min-width: 1600px) 568px, 432px";
-
-export function NewsArticleView({ article, series, blocks, related }: { article: NewsArticleRecord; series?: NewsSeries; blocks: NewsBlock[]; related: NewsArticleRecord[] }) {
-  const opensWithDate = blocks[0]?.type === "p" && isItalicLine(blocks[0].spans);
+const MORE_SIZES = "(max-width:700px) calc(100vw - 40px),33vw";
+export function NewsArticleView({
+  article,
+  series,
+  blocks,
+  related,
+  spotlight,
+}: {
+  article: NewsArticleRecord;
+  series?: NewsSeries;
+  blocks: NewsBlock[];
+  related: NewsArticleRecord[];
+  spotlight?: SpotlightMedia;
+}) {
+  const review = spotlight?.review;
   return (
-    <main className="nwPage nwArticle">
-      <header className="nwArticleHead">
-        <p className="nwEdition">
-          <span>{series?.masthead ?? "TNGO News"}</span>
-          {series?.sponsor && <SponsorLockup sponsor={series.sponsor} className="nwSponsorSmall" />}
-        </p>
+    <main className="edPage">
+      <article className="edSection edArticle">
+        <Link prefetch={false} href="/news">
+          News
+        </Link>
+        {review && (
+          <FilmPlayer
+            className="edArticleFilm"
+            title={review.title}
+            endpoint={
+              review.playbackEndpoint ??
+              `/api/v1/official-channel-media/${encodeURIComponent(review.id)}/playback`
+            }
+            captionsEndpoint={review.captionsEndpoint}
+          />
+        )}
         <h1>{article.headline}</h1>
-        {article.blurb && <p className="nwBlurb">{article.blurb}</p>}
-      </header>
-      <figure className="nwHero">
-        <NewsTile article={article} sizes="100vw" eager className="nwHeroTile" />
-        {article.heroImageKey && article.imageCredit && <figcaption className="nwCredit">{article.imageCredit}</figcaption>}
-      </figure>
-      <div className="nwStory">
-        <article className="nwColumn" aria-label={article.headline}>
-          {!opensWithDate && <p className="nwDateLine"><time dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time></p>}
-          <NewsStoryBody blocks={blocks} />
-        </article>
-        <section className="nwMore" aria-labelledby="news-more">
-          <h2 id="news-more">More from TNGO News</h2>
-          <NewsCards articles={related} count={NEWS_MORE_CARDS} sizes={MORE_SIZES} className="nwCardsMore" />
+        <time className="edMeta" dateTime={article.editionDate}>
+          {displayEditionDate(article.editionDate)}
+        </time>
+        {!review && <NewsTile article={article} sizes="100vw" eager />}
+        {article.imageCredit && <p className="edMeta">{article.imageCredit}</p>}
+        <NewsStoryBody blocks={blocks} />
+        {spotlight?.brandHref && (
+          <nav className="edArticleLinks" aria-label="Brand Spotlight">
+            {review && (
+              <a href={`/watch/films/${encodeURIComponent(review.id)}`}>
+                Review film
+              </a>
+            )}
+            {spotlight.stories.length > 0 && (
+              <a href="#spotlight-stories">Stories</a>
+            )}
+            {spotlight.flares.length > 0 && (
+              <a href="#spotlight-flares">Flares</a>
+            )}
+            <a href={spotlight.brandHref}>Brand channel</a>
+          </nav>
+        )}
+      </article>
+      {spotlight && spotlight.stories.length > 0 && (
+        <section className="edSection edPortrait" id="spotlight-stories">
+          <h2>Stories</h2>
+          <div className="edGrid">
+            {spotlight.stories.map((s) => (
+              <a
+                className="edCard"
+                href={`/watch/films/${encodeURIComponent(s.id)}`}
+                key={s.id}
+              >
+                {s.artworkPath && (
+                  <span className="edMedia">
+                    <img src={s.artworkPath} alt={s.title} loading="lazy" />
+                  </span>
+                )}
+                <h3>{s.title}</h3>
+              </a>
+            ))}
+          </div>
         </section>
-      </div>
+      )}
+      {spotlight && spotlight.flares.length > 0 && (
+        <section className="edSection edFlares" id="spotlight-flares">
+          <h2>Flares</h2>
+          <div className="edGrid">
+            {spotlight.flares.map((f) => (
+              <a
+                className="edCard"
+                href={`${spotlight.brandHref}#flares`}
+                key={f.id}
+              >
+                <span className="edMedia">
+                  <img
+                    src={f.imagePath}
+                    alt={f.alt}
+                    width={f.width}
+                    height={f.height}
+                    loading="lazy"
+                  />
+                </span>
+                {f.body && <h3>{f.body}</h3>}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      {related.length > 0 && (
+        <section className="edSection edRelated">
+          <RowHeading title="Related stories" href="/news" />
+          <NewsCards articles={related} count={3} sizes={MORE_SIZES} />
+        </section>
+      )}
     </main>
   );
 }
@@ -180,7 +344,14 @@ export function newsArticleJsonLd(article: NewsArticleRecord) {
     articleSection: seriesTitle(article.series),
     mainEntityOfPage: canonicalArticleUrl(article.slug),
     author: { "@type": "Organization", name: "TNGO TV", url: CANONICAL_ORIGIN },
-    publisher: { "@type": "Organization", name: "TNGO TV", url: CANONICAL_ORIGIN, logo: { "@type": "ImageObject", url: `${CANONICAL_ORIGIN}/branding/tngo-white.png` } },
+    publisher: {
+      "@type": "Organization",
+      name: "TNGO TV",
+      url: CANONICAL_ORIGIN,
+      logo: {
+        "@type": "ImageObject",
+        url: `${CANONICAL_ORIGIN}/branding/tngo-white.png`,
+      },
+    },
   };
 }
-

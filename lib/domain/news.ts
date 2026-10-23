@@ -164,7 +164,20 @@ export type NotionRow = { id: string; last_edited_time?: string; properties: Rec
 const text = (p?: NotionProperty) => plainText(spansFrom(p?.title ?? p?.rich_text));
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+export const NEWS_SECTIONS = [
+  { id: "feature", title: "Feature" },
+  { id: "sport", title: "Sport" },
+  { id: "brand-spotlight", title: "Brand Spotlight" },
+  { id: "industry-watch", title: "Industry Watch" },
+] as const;
+export type NewsSection = typeof NEWS_SECTIONS[number]["id"];
+export function newsSection(value: unknown): NewsSection {
+  const name = String(value ?? "").trim().toLowerCase().replaceAll(" ", "-");
+  return NEWS_SECTIONS.find(s => s.id === name)?.id ?? "feature";
+}
+
 export type NewsRowFields = {
+  section: NewsSection; subCategory: string; reviewFilmId: string | null; brandSlug: string | null; storyIds: string[]; flareIds: string[];
   rowId: string; series: string; slug: string; headline: string; blurb: string; leadStory: string;
   editionDate: string; editionPageId: string; bodyFromRow: boolean; heroImageUrl: string | null; heroFileUrl: string | null; imageAlt: string; imageCredit: string;
   status: string; sourceEditedAt: string | null;
@@ -207,6 +220,11 @@ export function parseNewsRow(row: NotionRow, series: string): { ok: true; fields
     ok: true,
     fields: {
       rowId: row.id, series, slug, headline, editionDate, editionPageId, bodyFromRow: !linkedPage,
+      storyIds: text(p["Story IDs"]).split(/[,\s]+/).filter(id=>/^[a-zA-Z0-9_-]{1,160}$/.test(id)).slice(0,20),
+      flareIds: text(p["Flare IDs"]).split(/[,\s]+/).filter(id=>/^[a-zA-Z0-9_-]{1,160}$/.test(id)).slice(0,20),
+      section: newsSection(p["Section"]?.select?.name), subCategory: text(p["Sub-category"]).slice(0,100),
+      reviewFilmId: /^[a-zA-Z0-9_-]{1,160}$/.test(text(p["Review film ID"])) ? text(p["Review film ID"]) : null,
+      brandSlug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text(p["Brand slug"])) ? text(p["Brand slug"]) : null,
       blurb: text(p["Blurb"]).slice(0, 600),
       leadStory: text(p["Lead story"]).slice(0, 300),
       heroImageUrl: hero ?? null,
@@ -221,6 +239,7 @@ export function parseNewsRow(row: NotionRow, series: string): { ok: true; fields
 
 // ---------- public shapes ----------
 export type NewsArticleRecord = {
+  section?: NewsSection; subCategory?: string; reviewFilmId?: string | null; brandSlug?: string | null; storyIdsJson?: string; flareIdsJson?: string;
   slug: string; series: string; headline: string; blurb: string; leadStory: string; editionDate: string;
   heroImageUrl: string | null; imageAlt: string; imageCredit: string; publishedAt: string; updatedAt: string; bodyJson?: string;
   heroImageKey?: string | null; heroWidth?: number | null; heroHeight?: number | null;
