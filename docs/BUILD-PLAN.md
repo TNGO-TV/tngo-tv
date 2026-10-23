@@ -39,7 +39,7 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DE
 - News: Monday MUSE from Notion (Approved rows only); homepage shows a News row.
 
 ## Build order (each step: Figma OK → code on tngotv.com → owner OK)
-1. **Homepage + basic intro** — what first-time users see; where members come for daily updates.
+1. **Homepage + basic intro** — section structure is set in Figma 01 Homepage `77:457` (desktop) and `78:560` (phone): Hero → Who TNGO is → Channels (Brands, Creators, Academy, News) → How it works (Films, Stories, Flares) → Flares + app → News block → Opportunities (Brands, Instructors, Creators) → Academy → Join → Footer. Build on these frames; do not drop sections. — what first-time users see; where members come for daily updates.
    Explains TNGO and its features in pictures. News block (owner, 19 Oct), in order:
    **News** (large Feature left, 3–4 sub-category stories right) → **Sport** "Sponsored by ShotBonus"
    (3 in a row) → **Brand Spotlight** (3 in a row; TNGO's team picks a product from a newly signed brand,
