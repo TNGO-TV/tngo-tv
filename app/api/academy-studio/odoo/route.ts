@@ -8,7 +8,7 @@ async function handle(request: Request, write: boolean) {
     const rawId = url.searchParams.get("course");
     const id = Number(rawId);
     if (rawId !== null && (!Number.isSafeInteger(id) || id <= 0)) throw new AcademyStudioInputError("ACADEMY_COURSE_INVALID", "Invalid course.", 400);
-    const result = write ? await mutateStudioCourse(auth.principal, id, await readAcademyStudioJson<Record<string, unknown>>(request, 32000))
+    const result = write ? await mutateStudioCourse(auth.principal, id, await readAcademyStudioJson<Record<string, unknown>>(request, 262144))
       : !rawId ? { courses: await studioCourses(auth.principal) }
       : url.searchParams.get("view") === "students" ? { students: await studioStudents(auth.principal, id) }
       : url.searchParams.get("view") === "analytics" ? await studioAnalytics(auth.principal, id, url.searchParams.get("from") ?? new Date().toISOString().slice(0, 7) + "-01")

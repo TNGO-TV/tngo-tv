@@ -6,7 +6,7 @@ async function handle(request: Request, context: Context, write: boolean) {
   if (auth.response) return auth.response;
   try {
     const { courseId, lessonId } = await context.params;
-    const result = write ? await submitQuiz(courseId, lessonId, auth.principal.actor, (await readAcademyLearnerJson<{ answers: unknown }>(request, 4096)).answers) : await lessonContent(courseId, lessonId, auth.principal.actor);
+    const result = write ? await submitQuiz(courseId, lessonId, auth.principal.actor, await readAcademyLearnerJson(request, 32768)) : await lessonContent(courseId, lessonId, auth.principal.actor);
     return Response.json(result, { headers: { "cache-control": "private, no-store" } });
   } catch (error) { return academyLearnerError(error); }
 }

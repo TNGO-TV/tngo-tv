@@ -18,7 +18,7 @@ export function PreviewContent({ courseId, lessonId, lessonType, title }: { cour
   return <section className="acLessonMain">
     {["document", "slides"].includes(lessonType) && <LessonDocument source={`${base}/file`} title={title} slides={lessonType === "slides"} />}
     {lessonType === "infographic" && <LessonImage source={`${base}/file`} title={title} />}
-    {lessonType === "quiz" && content && <LessonQuiz content={content} endpoint={`${base}/content`} onPassed={() => {}} />}
+    {lessonType === "quiz" && content && <LessonQuiz assessment={content.assessment} endpoint={`${base}/content`} onPassed={() => {}} />}
     {lessonType === "article" && content?.article && <p className="acArticle">{content.article}</p>}
     {content?.resources.length ? <section><h2>Resources</h2>{content.resources.map((resource) => <p key={resource.id}><a href={resource.href} target="_blank" rel="noreferrer">{resource.name}</a></p>)}</section> : null}
     {error && <p role="alert">{error}</p>}

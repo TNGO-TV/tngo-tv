@@ -11,8 +11,9 @@ const lessonTypes=['video','slides','document','quiz','article'];
 const lessons=lessonTypes.map((lessonType,index)=>({id:`odoo_slide_${index+1}`,slug:lessonType,title:`Fixture ${lessonType}`,description:'',lessonType,durationMs:lessonType==='video'?120000:null,position:index,previewAvailable:true,isIntro:index===0,progress:{status:'not_started',percent:0,version:0},playback:null}));
 course.modules=[{id:'odoo_section_1',title:'Fixture module',position:0,lessons}];
 const learner={course,enrollment:{id:'odoo_enroll_1',status:'active',progressPercent:20,enrolledAt:'2026-10-23',completedAt:null,version:0},commerce:{configured:false,mode:'test',paidAccessAvailable:false}};
-const questions=[{id:1,question:'Question',sequence:1}],answers=[{id:11,question_id:[1,'Question'],text_value:'Answer A',is_correct:true},{id:12,question_id:[1,'Question'],text_value:'Answer B',is_correct:false}];
-const studio={channel:{id:1,name:course.title,is_published:false},quizzes:[{lessonId:4,questions,answers}],lessons:lessons.map((l,i)=>({id:i+1,name:l.title,slide_category:l.lessonType,is_category:false,is_preview:i<2,completion_time:l.durationMs?l.durationMs/3600000:0,sequence:i,tags:i===0?['intro']:[]})),product:{id:3,name:course.title,list_price:100,currency_id:[5,'ZAR']}};
+const answers=[{id:11,question_id:[1,'Question'],text_value:'Answer A',is_correct:true},{id:12,question_id:[1,'Question'],text_value:'Answer B',is_correct:false}];
+const assessment={version:1,revision:'a'.repeat(64),policy:{passMark:75,maxAttempts:2},questions:[{id:1,title:'Question',kind:'single',points:1,answers:answers.map(a=>({id:a.id,title:a.text_value})),correct:[11]}]};
+const studio={channel:{id:1,name:course.title,is_published:false},assessmentAvailable:true,quizzes:[{lessonId:4,...assessment}],lessons:lessons.map((l,i)=>({id:i+1,name:l.title,slide_category:l.lessonType,is_category:false,is_preview:i<2,completion_time:l.durationMs?l.durationMs/3600000:0,sequence:i,tags:i===0?['intro']:[]})),product:{id:3,name:course.title,list_price:100,currency_id:[5,'ZAR']}};
 const certificate={id:1,title:course.title,issuedAt:'2026-10-23',score:100,downloadUrl:'/certificate.pdf'};
 const payload={course,learner,studio,certificate};
 const stubs={
@@ -27,9 +28,10 @@ await build({stdin:{contents:`import React from 'react';import{createRoot}from'r
 const css=['app/globals.css','app/v11.css','app/broadcast.css','app/brand-typography.css','app/academy/academy.css','app/academy/_ui/academy-ui.css','app/academy/_ui/course-style.css'].map(p=>readFileSync(resolve(root,p),'utf8').replace('@import "tailwindcss";','')).join('\n')+readFileSync(bundle+'/fixture.css','utf8');
 const {chromium}=await import(process.env.TNGO_PLAYWRIGHT_MODULE || 'playwright');const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',headless:true,args:['--no-sandbox']});const results=[];let page;
 try{for(const width of [390,1440,1920]){
- const context=await browser.newContext({viewport:{width,height:900}});page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));let confirmed=false;
+ const context=await browser.newContext({viewport:{width,height:900}});page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));let confirmed=false;const quizRequests=[];let loseQuizResponse=true;
  await context.route('**/*',async route=>{const req=route.request(),url=new URL(req.url());if(url.hostname!=='127.0.0.1')return route.abort();
  if(url.pathname==='/ui')return route.fulfill({contentType:'text/html',body:`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body><div id="root"></div><script>window.__fixture=${JSON.stringify(payload)}</script><script type="module" src="/fixture.js"></script></body></html>`});
+ if(url.pathname==='/quiz-image.png')return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});
  if(url.pathname==='/pdf.worker.mjs')return route.fulfill({contentType:'text/javascript',body:readFileSync(resolve(root,'node_modules/pdfjs-dist/build/pdf.worker.min.mjs'))});
  if(url.pathname.endsWith('/file'))return route.fulfill({contentType:'application/pdf',body:pdfFixture(url.pathname.includes('odoo_slide_3'))});
  if(url.pathname==='/fixture.js')return route.fulfill({contentType:'text/javascript',body:readFileSync(bundle+'/fixture.js')});
@@ -45,24 +47,38 @@ try{for(const width of [390,1440,1920]){
  if(url.pathname.endsWith('/notes'))return route.fulfill({json:{notes:[]}});
  if(url.pathname.endsWith('/forum'))return route.fulfill({json:{available:true,posts:[]}});
  if(url.pathname.endsWith('/captions'))return route.fulfill({json:{cues:[{start:1,end:2.5,text:'Hello'}]}});
- if(url.pathname.endsWith('/content')){if(req.method()==='POST'){const passed=req.postDataJSON().answers[0]===11;return route.fulfill({json:{passed,score:passed?100:0,passMark:100,attempts:1}});}return route.fulfill({json:{resources:[{id:1,name:'Fixture resource',href:'/certificate.pdf'}],questions:[{id:1,title:'Question',answers:answers.map(a=>({id:a.id,title:a.text_value}))}],interactions:[],article:url.pathname.includes("odoo_slide_5")?"Private fixture article body.":null}});}
+ if(url.pathname.endsWith('/content')){
+  const mode=new URL(page.url()).searchParams.get('screen');const kind=mode?.startsWith('quiz-')?mode.slice(5):'single';const native=structuredClone(assessment);const q=native.questions[0];q.kind=kind;delete q.correct;
+  if(kind==='true_false')q.answers=[{id:11,title:'True'},{id:12,title:'False'}];
+  if(kind==='tap_image'){q.image=3;q.imageUrl='/quiz-image.png';q.answers=[];}
+  if(kind==='checkpoint'){q.videoSlideId=1;q.timestampMs=5000;q.videoEndpoint='/api/fixture-video';}
+  if(req.method()==='POST'){const input=req.postDataJSON();if(mode==='quiz'&&width===390){quizRequests.push(input);if(loseQuizResponse){loseQuizResponse=false;return route.abort('failed');}}const a=input.answers[0];const passed=kind==='multiple'?a.answerIds?.length===2:kind==='ordering'?a.answerIds?.join(',')==='12,11':kind==='tap_image'?a.point?.x>=.25&&a.point?.x<=.75:a.answerIds?.[0]===11;return route.fulfill({json:{passed,completed:passed,score:passed?100:0,passMark:75,attempts:1,points:passed?1:0,totalPoints:1,pointsAwarded:passed?10:0,canRetry:!passed}});}
+  return route.fulfill({json:{assessment:native,resources:[{id:1,name:'Fixture resource',href:'/certificate.pdf'}],questions:native.questions,interactions:[],article:url.pathname.includes("odoo_slide_5")?"Private fixture article body.":null}});
+ }
  if(url.pathname==='/api/academy/learner/courses/odoo_1')return route.fulfill({json:learner});
  return route.fulfill({status:503,json:{message:'Provider unavailable in isolated component check'}});
  });
  const capture=async(name)=>{await page.evaluate(()=>document.fonts.ready);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:`${out}/${name}-${width}.png`,fullPage:true});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);results.push({name,width,overflow,errors:[...errors]});assert.equal(overflow,false,name+' overflow');assert.deepEqual(errors,[]);};
- for(const mode of ['catalogue','course','learning','checkout','certificate','video','slides','document','quiz','studio','preview-video','preview-slides','preview-document','preview-quiz','preview-article']){
+ for(const mode of ['catalogue','course','learning','checkout','certificate','video','slides','document','quiz','quiz-multiple','quiz-true_false','quiz-ordering','quiz-tap_image','quiz-checkpoint','studio','preview-video','preview-slides','preview-document','preview-quiz','preview-article']){
   confirmed=false;await page.goto('http://127.0.0.1/ui?screen='+mode);await page.locator('main,.acLesson').waitFor();await page.waitForTimeout(250);
   if(mode.endsWith('slides')||mode.endsWith('document')){await page.locator('.acPdfPage canvas').waitFor();await page.waitForFunction(()=>document.querySelector('.acPdfPage canvas')?.width>1000);await page.getByRole('button',{name:'Next',exact:true}).click();await page.getByLabel(mode.endsWith('slides')?'Slide':'Page',{exact:true}).selectOption('1');}
   if(mode==='studio'){
    await page.getByRole('heading',{name:'Free access',exact:true}).waitFor();await capture('studio-outline');
    await page.locator('.osOutline ol button').filter({hasText:'Fixture quiz'}).click();await page.getByRole('heading',{name:'Quiz builder'}).waitFor();await capture('studio-quiz');
+   for(const kind of ['multiple','true_false','tap_image','ordering','checkpoint']){await page.getByLabel('Question type',{exact:true}).selectOption(kind);await capture('studio-quiz-'+kind);}
    for(const tab of ['Pricing','Students','Analytics']){await page.getByRole('button',{name:tab,exact:true}).click();await page.waitForTimeout(100);await capture('studio-'+tab.toLowerCase());}
   }else{
+   if(mode==='quiz-multiple'){await page.getByRole('checkbox',{name:'Answer A',exact:true}).check();await page.getByRole('checkbox',{name:'Answer B',exact:true}).check();}
+   if(mode==='quiz-true_false')await page.getByRole('radio',{name:'True',exact:true}).check();
+   if(mode==='quiz-ordering'){await page.getByRole('button',{name:'Move step 2 up',exact:true}).click();await page.getByRole('button',{name:'Confirm order',exact:true}).click();}
+   if(mode==='quiz-tap_image'){const point=page.getByRole('button',{name:'Select image point'});await point.focus();await point.press('Enter');await page.getByText('X 50% · Y 50%',{exact:true}).waitFor();await point.press('ArrowRight');await page.getByText('X 51% · Y 50%',{exact:true}).waitFor();await point.press('ArrowLeft');}
+   if(mode==='quiz-checkpoint'){assert.equal(await page.getByRole('radio',{name:'Answer A',exact:true}).isDisabled(),true);await page.locator('video').evaluate(v=>{v.currentTime=5;v.dispatchEvent(new Event('timeupdate',{bubbles:true}));});await page.getByRole('radio',{name:'Answer A',exact:true}).check();}
    await capture(mode);
+   if(mode.startsWith('quiz-')){await page.getByRole('button',{name:'Submit',exact:true}).click();await page.getByRole('heading',{name:'Passed',exact:true}).waitFor();}
    if(mode==='video'){for(const tab of ['My notes','Transcript','Resources','Q&A']){await page.getByRole('tab',{name:tab,exact:true}).click();await capture('player-'+tab.toLowerCase().replaceAll(' ','-').replace('&','and'));}}
    if(mode==='quiz'){
-    await page.getByRole('radio',{name:'Answer B',exact:true}).check();await page.getByRole('button',{name:'Submit',exact:true}).click();await page.getByRole('heading',{name:'Not passed',exact:true}).waitFor();await capture('quiz-fail');
-    await page.getByRole('button',{name:'Retry',exact:true}).click();await page.getByRole('radio',{name:'Answer A',exact:true}).check();await page.getByRole('button',{name:'Submit',exact:true}).click();await page.getByRole('heading',{name:'Passed',exact:true}).waitFor();await capture('quiz-pass');
+    await page.getByRole('radio',{name:'Answer B',exact:true}).check();await page.getByRole('button',{name:'Submit',exact:true}).click();if(width===390){await page.getByRole('alert').waitFor();assert.equal(await page.getByRole('radio',{name:'Answer B',exact:true}).isDisabled(),true);await page.getByRole('button',{name:'Retry submission',exact:true}).click();assert.deepEqual(quizRequests[0],quizRequests[1]);}await page.getByRole('heading',{name:'Not passed',exact:true}).waitFor();await capture('quiz-fail');
+    await page.getByRole('button',{name:'Retry',exact:true}).click();await page.getByRole('radio',{name:'Answer A',exact:true}).check();await page.getByRole('button',{name:'Submit',exact:true}).click();await page.getByRole('heading',{name:'Passed',exact:true}).waitFor();await capture('quiz-pass');if(width===390)assert.notEqual(quizRequests[1].requestKey,quizRequests[2].requestKey);
    }
    if(mode==='checkout'){await page.goto('http://127.0.0.1/ui?screen=checkout&payment_intent=pi_unit');await page.getByRole('heading',{name:'Payment confirmed'}).waitFor();assert.equal(confirmed,true);await capture('confirmation');}
    if(mode==='course'&&width===390)assert.equal(await page.locator('.acMobileBuy').evaluate(e=>getComputedStyle(e).position),'fixed');

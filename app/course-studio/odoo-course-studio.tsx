@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { studioCourse, studioAnalytics } from "../../lib/server/odoo/studio";
 import "./odoo-course-studio.css";
+import { QuizBuilder } from "./quiz-builder";
 type Course = Awaited<ReturnType<typeof studioCourse>>;
 type Analytics = Awaited<ReturnType<typeof studioAnalytics>>;
 type Student = { id: number; partner_id: [number, string]; completion: number; member_status: string };
@@ -63,22 +64,8 @@ export default function OdooCourseStudio({ initialCourseId }: { initialCourseId:
     </aside><section className="osPanel osEditor">
       {tab === "Pricing" && course.product && <form onSubmit={(event) => { event.preventDefault(); void mutate({ action: "pricing", price: Number(price) }); }}><h2>Pricing</h2><h3>{course.product.name}</h3><label>Price · {course.product.currency_id[1]}<input type="number" min={0} step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} required /></label><button disabled={working}>Save price</button></form>}
       {tab === "Students" && <><h2>Students</h2>{students.map((student) => <div key={student.id} className="osStudent"><span>{student.partner_id[1]}</span><progress max={100} value={student.completion} aria-label={`${student.partner_id[1]} progress`} /><span>{Math.round(student.completion)}%</span></div>)}</>}
-      {["Outline", "Lesson editor"].includes(tab) && lesson && <><h2>{lesson.name}</h2>{!lesson.is_category && <label className="osCheck"><input type="checkbox" checked={Boolean(lesson.is_preview)} disabled={working || lesson.tags.includes("intro")} onChange={(event) => void mutate({ action: "preview", lessonId: lesson.id, free: event.target.checked })} />Free lesson</label>}{lesson.slide_category === "video" && <button disabled={working} onClick={() => void mutate({ action: "intro", lessonId: lesson.id })}>Use as intro</button>}{lesson.slide_category === "quiz" && <QuizBuilder key={lesson.id} quiz={course.quizzes.find((quiz) => quiz.lessonId === lesson.id)} onSave={(input) => mutate({ ...input, action: "question", lessonId: lesson.id })} working={working} />}</>}
+      {["Outline", "Lesson editor"].includes(tab) && lesson && <><h2>{lesson.name}</h2>{!lesson.is_category && <label className="osCheck"><input type="checkbox" checked={Boolean(lesson.is_preview)} disabled={working || lesson.tags.includes("intro")} onChange={(event) => void mutate({ action: "preview", lessonId: lesson.id, free: event.target.checked })} />Free lesson</label>}{lesson.slide_category === "video" && <button disabled={working} onClick={() => void mutate({ action: "intro", lessonId: lesson.id })}>Use as intro</button>}{lesson.slide_category === "quiz" && <QuizBuilder media={course.lessons} key={`${lesson.id}:${course.quizzes.find((quiz) => quiz.lessonId === lesson.id)?.revision ?? "unavailable"}`} quiz={course.quizzes.find((quiz) => quiz.lessonId === lesson.id)} onSave={(input) => mutate({ ...input, action: "question", lessonId: lesson.id })} working={working} />}</>}
     </section></div>}</>}{error && <p role="alert">{error}</p>}</main>;
-}
-function QuizBuilder({ onSave, working, quiz }: { onSave: (input: object) => Promise<void>; working: boolean; quiz: Course["quizzes"][number] | undefined }) {
-  const [questionId, setQuestionId] = useState<number | undefined>();
-  const [question, setQuestion] = useState("");
-  const [answers, setAnswers] = useState(["", ""]);
-  const [correct, setCorrect] = useState(0);
-  const edit = (id?: number) => {
-    const item = quiz?.questions.find((entry) => entry.id === id);
-    const choices = quiz?.answers.filter((answer) => answer.question_id[0] === id) ?? [];
-    setQuestionId(item?.id); setQuestion(item?.question ?? "");
-    setAnswers(choices.length ? choices.map((answer) => answer.text_value) : ["", ""]);
-    setCorrect(Math.max(0, choices.findIndex((answer) => answer.is_correct)));
-  };
-  return <><nav aria-label="Quiz questions">{quiz?.questions.map((item) => <button key={item.id} disabled={working} aria-current={questionId === item.id ? "step" : undefined} onClick={() => edit(item.id)}>{item.question}</button>)}<button disabled={working} onClick={() => edit()}>Add question</button></nav><form onSubmit={(event) => { event.preventDefault(); void onSave({ questionId, question, answers, correct }); }}><h3>Quiz builder</h3><label>Question<textarea value={question} onChange={(event) => setQuestion(event.target.value)} required maxLength={2000} /></label>{answers.map((answer, index) => <label key={index}>Answer {index + 1}<input value={answer} required maxLength={2000} onChange={(event) => setAnswers(answers.map((item, at) => at === index ? event.target.value : item))} /><span className="osCheck"><input type="radio" name="correct" checked={correct === index} onChange={() => setCorrect(index)} />Correct answer</span></label>)}<button type="button" disabled={answers.length >= 20 || working} onClick={() => setAnswers([...answers, ""])}>Add answer</button><button disabled={working}>Save question</button></form></>;
 }
 function IntroUpload({ courseId, lessonId, onComplete }: { courseId: number; lessonId?: number; onComplete: () => void }) {
   const [message, setMessage] = useState("");

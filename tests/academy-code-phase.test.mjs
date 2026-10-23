@@ -77,21 +77,16 @@ test('lesson membership gate refuses unrelated slides and generic quiz completio
   assert.equal(await noAccess.odooLearnerCourse('odoo_1', 'outsider@fixture.test'), null);
 });
 
-test('quiz validation never exposes answer keys and rejects answers from another question', async () => {
-  let writes = 0;
+test('quiz submission authorizes the native lesson and delegates one atomic assessment', async () => {
+  const calls = [];
   const service = await load('lib/server/odoo/lesson-content.ts', {
     authorizeOdooLesson: async () => ({ slideId: 2, lesson: { lessonType: 'quiz' } }), learnerPartner: async () => 4, AcademyLearnerInputError: InputError,
-    odooTestCopy: async (model, method) => {
-      if (method !== 'search_read') { writes++; return [8]; }
-      if (model === 'slide.question') return [{ id: 1, question: 'Question', sequence: 1 }];
-      if (model === 'slide.answer') return [{ id: 11, question_id: [1, ''], text_value: 'Answer A', is_correct: true }, { id: 12, question_id: [1, ''], text_value: 'Answer B', is_correct: false }];
-      return [];
-    },
+    nativeQuizSubmit: async (...args) => { calls.push(args); return { passed: true, completed: true, attempts: 1 }; },
+    odooTestCopy: async () => { throw Error('unsafe direct progress RPC'); },
   });
-  await assert.rejects(service.submitQuiz('odoo_1', 'odoo_slide_2', 'learner@fixture.test', [99]), error => error.status === 400);
-  assert.equal(writes, 0);
-  assert.deepEqual(await service.submitQuiz('odoo_1', 'odoo_slide_2', 'learner@fixture.test', [12]), { passed: false, score: 0, passMark: 100, attempts: 1 });
-  assert.deepEqual(await service.submitQuiz('odoo_1', 'odoo_slide_2', 'learner@fixture.test', [11]), { passed: true, score: 100, passMark: 100, attempts: 1 });
+  const input = { answers: [{ questionId: 1, answerIds: [11] }], revision: 'a'.repeat(64), requestKey: '11111111-1111-4111-8111-111111111111' };
+  assert.equal((await service.submitQuiz('odoo_1', 'odoo_slide_2', 'learner@fixture.test', input)).passed, true);
+  assert.deepEqual(calls, [[2, 4, input]]);
 });
 
 test('embedded payment validates Stripe test mode, account, partner, order and tax-inclusive total', async () => {
@@ -182,12 +177,13 @@ test('free preview policy rejects paid lessons and enforces required sign-in bef
   assert.equal(reads, 0);
 });
 
-test('preview quiz grading is read-only and cannot grant course progress', async () => {
-  const methods = [];
+test('preview quiz delegates to the read-only native operation without a learner or progress writes', async () => {
+  const calls = [];
   const service = await load('lib/server/odoo/lesson-content.ts', {
-    AcademyLearnerInputError: InputError,
-    odooTestCopy: async (model, method) => { methods.push(method); return model === 'slide.question' ? [{ id: 1 }] : [{ id: 11, question_id: [1, ''], is_correct: true }]; },
+    nativeQuizSubmit: async (...args) => { calls.push(args); return { passed: true, completed: false, attempts: 0, pointsAwarded: 0 }; },
+    odooTestCopy: async () => { throw Error('unsafe direct progress RPC'); },
   });
-  assert.equal((await service.gradePreviewQuiz(2, [11])).passed, true);
-  assert.deepEqual(methods, ['search_read', 'search_read']);
+  const input = { answers: [{ questionId: 1, answerIds: [11] }], revision: 'a'.repeat(64) };
+  assert.equal((await service.gradePreviewQuiz(2, input)).completed, false);
+  assert.deepEqual(calls, [[2, null, input]]);
 });

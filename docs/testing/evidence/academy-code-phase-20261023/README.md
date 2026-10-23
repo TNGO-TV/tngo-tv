@@ -1,5 +1,7 @@
 # Academy code evidence — 23 October 2026
 
+**Historical baseline below.** PR 36 review corrections and current evidence are in [REVISION-NOTES.md](REVISION-NOTES.md). The original scores, counts and captures below do not certify the revised source.
+
 **Draft implementation evidence, not a completion certificate or merge approval.** The latest individual brief and `docs/specs/academy.md` define the scope. No production deployment, provider write, migration application or workflow execution was performed. Work is on `codex/academy`, based on integration `963f08d7`.
 
 ## Evidence boundaries
@@ -36,7 +38,7 @@ The failing reports identify the shared render-blocking `index-DRnV12b1.css` bun
 - Public cover images render only when their original shape matches the required tile; missing/incompatible images are omitted instead of cropped or padded. Public fixture/demo titles are filtered out. The dark shared header is opted into by Academy without changing other pages' menus.
 - Checkout creates the native Odoo sale order and uses only Stripe's embedded Payment Element. Test keys, the explicit test-checkout flag and test Odoo target are required. Confirmation re-reads Stripe and verifies account, native partner, order reference, amount, currency, charge and test mode before enrolment. Only two-decimal currencies are enabled; unsupported currency configuration fails closed.
 - Studio Analytics uses native orders/refunds/enrolments and D1 preview view counts. Revenue/refunds/enrolments/purchases use the selected period; active students and lesson completion/pass rates reflect native current/lifetime progress. Funnel percentages compare aggregate view/purchase counts, not a deduplicated cohort. No fake figures are substituted for absent data.
-- The player uses a dark theme as required by BUILD-PLAN; Academy catalogues, course purchase, learning, checkout and Studio use the existing light tokens. The shared header remains dark.
+- The player uses a dark theme as required by BUILD-PLAN; Academy catalogues, course purchase, learning and checkout use the existing light tokens. The earlier claim that Studio also used light tokens was incorrect; Studio remains dark pending reconciliation with the current approved masters and the Figma quota hold. The shared header remains dark.
 
 ## Blocked / incomplete acceptance
 

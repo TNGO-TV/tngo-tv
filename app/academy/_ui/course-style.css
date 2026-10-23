@@ -56,3 +56,8 @@ body:has(.acLight){background:var(--paper)}
 .acNotes label{display:flex;flex-direction:column;gap:8px}.acNotes textarea{width:100%}.acLessonTabs button{white-space:nowrap;flex:none}.acLessonMain a{color:var(--accent)}
 
 .acSlideLayout{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:20px}.acPdfPage{position:relative;min-width:0}.acPdfPage canvas{display:block;width:100%;height:auto}.acPdfText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.acSlideList{list-style:none;padding:0;margin:0;max-height:480px;overflow:auto;display:grid;gap:8px}.acSlideList button{width:100%;text-align:left}.acSlideList [aria-current=page]{border-color:var(--accent)}@media(max-width:600px){.acSlideLayout{grid-template-columns:minmax(0,1fr)}.acSlideList{display:flex;overflow-x:auto}.acSlideList button{white-space:nowrap}}
+
+.acQuizImage{max-width:100%;position:relative}.acQuizImage button{display:block;width:100%;padding:0;border:0;position:relative;background:none}.acQuizImage img{display:block;width:100%;height:auto}.acQuizImage span{position:absolute;transform:translate(-50%,-50%);font-size:24px;color:var(--ink);background:var(--accent);border-radius:50%;line-height:1;width:24px;height:24px}.acQuizOrder{padding-left:24px}.acQuizOrder li{display:flex;align-items:center;gap:12px;margin:12px 0}.acQuizOrder li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+
+.acQuiz input{accent-color:var(--accent)}
+.acQuiz legend{margin-bottom:16px}

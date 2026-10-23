@@ -4,7 +4,7 @@ import { AcademyStudioInputError, type AcademyStudioPrincipal } from "../academy
 import { getAcademyOdooConfig } from "./config";
 import { invalidateCatalogueCache } from "./catalogue";
 import { OdooFields, type OdooSlideSlideRow, type OdooSlideChannelRow } from "./schema";
-import { readQuiz } from "./lesson-content";
+import { assessmentAvailable, nativeQuiz, nativeQuizSave } from "./assessment";
 
 function invalid(message = "Invalid course change."): never { throw new AcademyStudioInputError("ACADEMY_STUDIO_INVALID", message, 400); }
 function forbidden(): never { throw new AcademyStudioInputError("ACADEMY_STUDIO_ACCESS_REQUIRED", "Course access required.", 403); }
@@ -23,8 +23,9 @@ export async function studioCourse(principal: AcademyStudioPrincipal, channelId:
   const lessons = await odooTestCopy<OdooSlideSlideRow[]>("slide.slide", "search_read", { domain: [["channel_id", "=", channelId]], fields: [...OdooFields["slide.slide"]], order: "sequence,id", limit: 1000 });
   const tags = await odooTestCopy<Array<{ id: number; name: string }>>("slide.tag", "search_read", { domain: [["id", "in", [...new Set(lessons.flatMap((lesson) => lesson.tag_ids ?? []))]]], fields: ["id", "name"], limit: 500 });
   const product = channel.product_id ? (await odooTestCopy<Array<{ id: number; name: string; list_price: number; currency_id: [number, string] }>>("product.product", "search_read", { domain: [["id", "=", channel.product_id[0]]], fields: ["id", "name", "list_price", "currency_id"], limit: 1 }))[0] : null;
-  const quizzes = await Promise.all(lessons.filter((lesson) => lesson.slide_category === "quiz").map(async (lesson) => ({ lessonId: lesson.id, ...await readQuiz(lesson.id) })));
-  return { channel, quizzes, lessons: lessons.map((lesson) => ({ ...lesson, tags: tags.filter((tag) => lesson.tag_ids?.includes(tag.id)).map((tag) => tag.name) })), product };
+  const canAssess = await assessmentAvailable();
+  const quizzes = canAssess ? await Promise.all(lessons.filter((lesson) => lesson.slide_category === "quiz").map(async (lesson) => ({ lessonId: lesson.id, ...await nativeQuiz(lesson.id, null, true) }))) : [];
+  return { channel, quizzes, assessmentAvailable: canAssess, lessons: lessons.map((lesson) => ({ ...lesson, tags: tags.filter((tag) => lesson.tag_ids?.includes(tag.id)).map((tag) => tag.name) })), product };
 }
 async function tagId(name: string) {
   const tag = (await odooTestCopy<Array<{ id: number }>>("slide.tag", "search_read", { domain: [["name", "=", name]], fields: ["id"], limit: 1 }))[0];
@@ -68,15 +69,7 @@ export async function mutateStudioCourse(principal: AcademyStudioPrincipal, chan
     await odooTestCopy("slide.channel", "write", { ids: [channelId], vals: { enroll: input.price > 0 ? "payment" : "public" } });
   } else if (input.action === "question") {
     if (!lesson || lesson.slide_category !== "quiz") invalid();
-    const answers = input.answers;
-    if (!Array.isArray(answers) || answers.length < 2 || answers.length > 20 || typeof input.correct !== "number" || !Number.isSafeInteger(input.correct) || input.correct < 0 || input.correct >= answers.length) invalid();
-    const quiz = await readQuiz(lesson.id);
-    const vals = { question: text(input.question, 2000), answer_ids: answers.map((answer, index) => [0, 0, { text_value: text(answer, 2000), is_correct: index === input.correct, sequence: index }]) };
-    if (input.questionId !== undefined) {
-      if (!quiz.questions.some((question) => question.id === input.questionId)) invalid();
-      const previousAnswers = quiz.answers.filter((answer) => answer.question_id[0] === input.questionId);
-      await odooTestCopy("slide.question", "write", { ids: [input.questionId], vals: { ...vals, answer_ids: [...previousAnswers.map((answer) => [2, answer.id]), ...vals.answer_ids] } });
-    } else await odooTestCopy("slide.question", "create", { vals_list: [{ slide_id: lesson.id, sequence: quiz.questions.length + 1, ...vals }] });
+    await nativeQuizSave(lesson.id, principal.actor, input.definition);
   } else invalid();
   invalidateCatalogueCache();
   return studioCourse(principal, channelId);

@@ -3,10 +3,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { InteractiveLesson } from "./interactive-lesson";
 import { LessonDocument, LessonImage } from "./lesson-document";
+import { LessonQuiz } from "./lesson-quiz";
+import type { QuizDefinition } from "../../../../lib/domain/academy-assessment";
+export { LessonQuiz } from "./lesson-quiz";
 import type { odooLearnerCourse } from "../../../../lib/server/odoo/learning";
 
 type Course = NonNullable<Awaited<ReturnType<typeof odooLearnerCourse>>>;
-export type LessonContent = { resources: Array<{ id: number; name: string; href: string }>; questions: Array<{ id: number; title: string; answers: Array<{ id: number; title: string }> }>; article: string | null; interactions: Array<{ id: string; kind: string; startMs: number; endMs: number; payload: Record<string, unknown> }> };
+export type LessonContent = { assessment: QuizDefinition | null; resources: Array<{ id: number; name: string; href: string }>; questions: Array<{ id: number; title: string; answers: Array<{ id: number; title: string }> }>; article: string | null; interactions: Array<{ id: string; kind: string; startMs: number; endMs: number; payload: Record<string, unknown> }> };
 type Note = { id: string; kind: "note" | "bookmark"; timestampMs: number; body: string; version: number };
 const timeLabel = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 async function read<T>(url: string, body?: object): Promise<T> {
@@ -79,7 +82,7 @@ export function OdooLessonPlayer({ initial, initialLessonId }: { initial: Course
       {["document", "slides"].includes(lesson.lessonType) && <LessonDocument key={lesson.id} source={`${base}/file`} title={lesson.title} slides={lesson.lessonType === "slides"} />}
       {lesson.lessonType === "infographic" && <LessonImage key={lesson.id} source={`${base}/file`} title={lesson.title} />}
       {lesson.lessonType === "article" && content?.article && <p className="acArticle">{content.article}</p>}
-      {lesson.lessonType === "quiz" && content && <LessonQuiz key={lesson.id} content={content} endpoint={`${base}/content`} onPassed={() => void refresh()} />}
+      {lesson.lessonType === "quiz" && content && <LessonQuiz key={lesson.id} assessment={content.assessment} endpoint={`${base}/content`} onPassed={() => void refresh()} />}
       <div className="acLessonTitle"><h1>{lesson.title}</h1>{lesson.lessonType !== "quiz" && <button disabled={working || lesson.progress.status === "completed"} onClick={() => void complete()}>{lesson.progress.status === "completed" ? "Completed" : "Mark complete"}</button>}</div>
       {lesson.lessonType === "video" && <div className="acPlayerControls"><button disabled={working} onClick={() => { setTab("My notes"); document.getElementById("odoo-note")?.focus(); }}>Note at {timeLabel(seconds)}</button><button disabled={working} onClick={() => void save("bookmark")}>Bookmark</button></div>}
       <div className="acLessonTabs" role="tablist" aria-label="Lesson details">{tabs.map((name) => <button key={name} role="tab" id={`ac-tab-${name.replaceAll(" ", "-")}`} aria-selected={tab === name} tabIndex={tab === name ? 0 : -1} onKeyDown={(event) => {
@@ -98,21 +101,4 @@ export function OdooLessonPlayer({ initial, initialLessonId }: { initial: Course
       {error && <p role="alert">{error}</p>}
     </article><aside className="acLessonOutline"><h2>Course content</h2>{course.course.modules.map((module) => <section key={module.id}><h3>{module.title}</h3>{module.lessons.map((item) => <button key={item.id} aria-current={item.id === lesson.id ? "step" : undefined} onClick={() => select(item.id)}><span>{item.title}</span><small>{item.progress.status === "completed" ? "Completed" : item.lessonType === "video" && item.durationMs ? timeLabel(item.durationMs / 1000) : item.lessonType}</small></button>)}</section>)}</aside></div>
   </div>;
-}
-export function LessonQuiz({ content, endpoint, onPassed }: { content: LessonContent; endpoint: string; onPassed: () => void }) {
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [result, setResult] = useState<{ passed: boolean; score: number; passMark: number; attempts: number } | null>(null);
-  const [working, setWorking] = useState(false);
-  const [error, setError] = useState("");
-  const question = content.questions[index];
-  const submit = async () => {
-    setWorking(true); setError("");
-    try { const outcome = await read<NonNullable<typeof result>>(endpoint, { answers: content.questions.map((item) => answers[item.id]) }); setResult(outcome); if (outcome.passed) onPassed(); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "Submit failed"); }
-    finally { setWorking(false); }
-  };
-  if (result) return <section className="acQuizResult"><h2>{result.passed ? "Passed" : "Not passed"}</h2><strong>{result.score}%</strong><p>Pass mark · {result.passMark}%</p>{result.attempts > 0 && <p>Attempts · {result.attempts}</p>}{!result.passed && <button onClick={() => { setResult(null); setAnswers({}); setIndex(0); }}>Retry</button>}</section>;
-  if (!question) return null;
-  return <section className="acQuiz"><p>{index + 1} / {content.questions.length}</p><h2>{question.title}</h2><fieldset aria-label={question.title}>{question.answers.map((answer) => <label key={answer.id}><input type="radio" name={`question-${question.id}`} checked={answers[question.id] === answer.id} onChange={() => setAnswers({ ...answers, [question.id]: answer.id })} />{answer.title}</label>)}</fieldset><div className="acPlayerControls"><button disabled={index === 0 || working} onClick={() => setIndex((value) => value - 1)}>Previous</button>{index < content.questions.length - 1 ? <button disabled={!answers[question.id]} onClick={() => setIndex((value) => value + 1)}>Next</button> : <button disabled={working || content.questions.some((item) => !answers[item.id])} onClick={() => void submit()}>Submit</button>}</div>{error && <p role="alert">{error}</p>}</section>;
 }
