@@ -11,6 +11,5 @@ appId: com.tngotv.viewer.preview
 - extendedWaitUntil:
     visible: Account
     timeout: 10000
-- assertVisible: "Stripe stays in test mode"
 - back
 - assertVisible: Brands

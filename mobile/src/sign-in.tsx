@@ -72,7 +72,7 @@ export function TestSignIn({ onDone }: { onDone: () => void }) {
       return;
     }
     if (signIn.status !== "complete") {
-      setMessage("This account needs another step that this test build does not handle yet.");
+      setMessage("Finish signing in on tngotv.com.");
       return;
     }
     const finished = await signIn.finalize();
@@ -85,8 +85,7 @@ export function TestSignIn({ onDone }: { onDone: () => void }) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{creating ? "Create a test account" : "Sign in"}</Text>
-      <Text style={styles.text}>This build uses the tngotv.com test site. It cannot charge a card.</Text>
+      <Text style={styles.title}>{creating ? "Create an account" : "Sign in"}</Text>
       <TextInput
         value={email}
         onChangeText={setEmail}

@@ -10,11 +10,10 @@ import { useNetworkState } from "expo-network";
 import { useAuth } from "@clerk/expo";
 import { PostHogSurveyProvider, type PostHog } from "posthog-react-native";
 import { PreparedClerkProvider } from "./auth-preparation.tsx";
-import { FixtureApp } from "./fixture-app.tsx";
 import { createTransport } from "./transport.ts";
 import { AppError, errorMessage } from "./contracts.ts";
 import { parseBrand, parseBrands, parseFilm, parseManifest, type BrandCard, type BrandPage, type FilmPage } from "./catalogue.ts";
-import { appMode, TEST_SITE, testClerkKey } from "./runtime.ts";
+import { TEST_SITE, testClerkKey } from "./runtime.ts";
 import { captureAppEvent, flaresFlagEnabled, startAppAnalytics } from "./analytics.ts";
 import { TestSignIn } from "./sign-in.tsx";
 import { colors, styles } from "./theme.ts";
@@ -39,7 +38,6 @@ function useGate() {
 export default function App() {
   const ready = useGate();
   if (!ready) return null;
-  if (appMode() === "fixture") return <FixtureApp />;
   const clerkKey = testClerkKey();
   if (clerkKey) {
     return (
@@ -319,7 +317,6 @@ function Player({
         <Word icon="–" word="Miss" pressed={reaction === "miss"} onPress={() => onReaction(reaction === "miss" ? null : "miss")} />
         <Word icon="■" word="Bunker" pressed={reaction === "bunker"} onPress={() => onReaction(reaction === "bunker" ? null : "bunker")} />
       </View>
-      <Text style={styles.text}>Flip, Hit, Miss and Bunker stay on the film player. Payments stay in Stripe test mode.</Text>
     </View>
   );
 }
@@ -337,11 +334,9 @@ function Account({ navigation, signedIn, clerkReady, signOut }: NativeStackScree
   return (
     <Screen title="Account">
       {clerkReady ? <TestSignIn onDone={() => navigation.navigate("Home")} /> : (
-        <Text style={styles.text}>Sign-in needs the test Clerk key on the build. Add the GitHub secret TEST_CLERK_PUBLISHABLE_KEY, then build the Android preview. Do not paste the key into chat.</Text>
+        <Text style={styles.text}>Sign-in is unavailable.</Text>
       )}
       {signedIn && <Pressable accessibilityRole="button" onPress={() => void signOut()}><Text style={styles.word}>Sign out</Text></Pressable>}
-      <Text style={styles.text}>Stripe stays in test mode. Buying a film inside the app store still needs your decision, so this build cannot take a payment.</Text>
-      <Text style={styles.text}>The TV app comes after this phone build is accepted. Television will show the full TNGO wordmark.</Text>
     </Screen>
   );
 }

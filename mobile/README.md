@@ -1,6 +1,6 @@
 # TNGO phone app
 
-This is the TNGO phone app for Saturday testing. It talks only to the test site at https://tngotv.com. It does not change https://tngo.tv.
+This is the TNGO phone app. It talks only to the test site at https://tngotv.com. It does not change https://tngo.tv.
 
 What you can do in this build:
 
@@ -17,23 +17,33 @@ Payments, names and emails are not sent to analytics. PostHog, when the project 
 
 ## Run the preview on a computer
 
-From this directory, with Node 22.13 or newer:
+From this directory, with Node **22.23.4** (`mobile/.nvmrc`):
 
 ```sh
 npm ci
 npm run typecheck
 npm test
+npm run export
 ```
 
-Set `EXPO_PUBLIC_TNGO_DATA=fixture` to use the offline preview and its bundled test clip instead of tngotv.com.
+The app has no bundled catalogue, invented accounts, courses, lessons, or offline video. It always reads tngotv.com. Empty content rows stay hidden. Local verification uses injected HTTP responses; it does not send account messages or publish content.
+
+Metro watches `../lib/domain` because the phone and website share the anonymous analytics policy. Keep the repository layout intact when building.
 
 ## Install it on an Android phone
 
 The preview build is an internal Android APK. It does not go to the Play Store. iOS needs the owner's Apple Developer account; do not share that password.
 
-1. Add a GitHub secret named `EXPO_TOKEN` (from an Expo account).
-2. The test Clerk publishable key should already be the GitHub secret `TEST_CLERK_PUBLISHABLE_KEY`. Do not paste it into chat.
-3. Run the "TNGO app preview" workflow by hand. It builds an Android APK for tngotv.com and does not deploy the website.
+1. In the owner's Expo account or organization, create or select the `tngo-mobile` project. Link its project ID in `expo.extra.eas.projectId` and its account/organization in `expo.owner`. These are public identifiers. Neither is currently configured in `app.json`.
+2. Create an Expo access token with access to that project and save it directly as the repository's GitHub Actions secret `EXPO_TOKEN`. Do not share the token or an account password in chat.
+3. Save the **publishable** key from the same Clerk development instance used by tngotv.com as `TEST_CLERK_PUBLISHABLE_KEY`. Enable that instance's native application support and email-code sign-in/sign-up. The app rejects live keys and stores its session in the phone secure store. Do not put a Clerk secret key in the app.
+4. Configure the preview Android signing credentials in EAS before a non-interactive build. EAS can generate and manage the keystore; no Play Store or Apple account is needed for an internal APK.
+5. After screen approval, the owner must explicitly approve the Android test workflow/build. The existing `TNGO app preview` workflow currently selects floating Node 22; it needs an approved update to 22.23.4 before use. No workflow was edited or run for this checkpoint. The EAS profiles themselves pin Node 22.23.4.
+6. An approved build uses `eas build --platform android --profile preview`. Wait for successful completion before sharing its install link. The existing workflow uses `--no-wait`, which only queues a build and is not proof that an installable APK exists.
+
+The app contains no Mux signing keys. tngotv.com must issue signed playback and thumbnail URLs after its existing publication and rights checks. These provider credentials stay on the server. Stripe remains test-only; the app has no payment entrypoint.
+
+Setup references: [Expo CI prerequisites](https://docs.expo.dev/build/building-on-ci/) and [Clerk Expo setup](https://clerk.com/docs/expo/getting-started/quickstart).
 
 The phone build is not a store release.
 
