@@ -19,17 +19,17 @@ export function ChannelPage({slug,name,logo,logoSrcSet,banner,phoneBanner,films,
       {(banner||phoneBanner||logo)&&<picture className="channelBannerPicture">
         {phoneBanner&&<source media="(max-width:767px)" srcSet={phoneBanner.srcSet||phoneBanner.image} sizes="100vw"/>}
         {banner&&<source media="(min-width:768px)" srcSet={banner.srcSet||banner.image} sizes="100vw"/>}
-        <img className={`channelBannerImage ${!banner?"desktopLogo":""} ${!phoneBanner?"phoneLogo":""} ${!logo?"withoutLogo":""}`} src={logo} srcSet={logoSrcSet} sizes="(max-width:767px) 120px, 240px" alt="" width="2560" height="1440" fetchPriority="high" loading="eager"/>
+        <img className={`channelBannerImage ${!banner?"desktopLogo":""} ${!phoneBanner?"phoneLogo":""} ${!logo?"withoutLogo":""}`} src={logo} srcSet={logoSrcSet} sizes="(max-width:767px) 120px, 240px" alt="" width="2560" height="1440" loading="eager"/>
       </picture>}
       <div className="channelIdentity">
         <div className="channelIdentityName">{logo&&<img className="channelMark" src={logo} srcSet={logoSrcSet} sizes="(max-width:767px) 48px, 72px" alt="" width="72" height="72"/>}<h1 id="channel-name">{name}</h1></div>
-        <div className="channelActions">{actions||<>{kind==="brand"&&<BrandFollow slug={slug}/>}<ChannelPlay item={films[0]||stories[0]} stories={stories}/></>}</div>
+        <div className="channelActions">{actions||<>{kind==="brand"&&<BrandFollow slug={slug}/>}{(films.length>0||stories.length>0)&&<ChannelPlay item={films[0]||stories[0]} stories={stories}/>}</>}</div>
       </div>
     </section>
     <div className="channelContent">
-      <ChannelRow title={kind==="academy"?"Courses":"Films"} kind="film" items={films} slug={slug}/>
-      <ChannelRow title="Stories" kind="story" items={stories} slug={slug}/>
-      <ChannelFlares items={flares} slug={slug} name={name}/>
+      {films.length>0&&<ChannelRow title={kind==="academy"?"Courses":"Films"} kind="film" items={films} slug={slug}/>}
+      {stories.length>0&&<ChannelRow title="Stories" kind="story" items={stories} slug={slug}/>}
+      {flares.length>0&&<ChannelFlares items={flares} slug={slug} name={name}/>}
       {about&&<section className="channelAbout" aria-labelledby="channel-about"><h2 id="channel-about">About</h2><p>{about}</p></section>}
       {links.length>0&&<section className="channelLinks" aria-labelledby="channel-links"><h2 id="channel-links">Links &amp; contact</h2><div>{links.map(link=><a key={link.href} href={link.href} rel={link.href.startsWith("https:")?"noopener noreferrer":undefined} data-tv-focus="">{link.label}</a>)}</div></section>}
     </div>

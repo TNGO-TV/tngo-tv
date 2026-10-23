@@ -58,3 +58,9 @@ test("banner and logo preloads match the device for all media combinations",()=>
   if(phoneBanner)assert.match(html,/<link[^>]+imageSrcSet="\/portrait.webp 1080w"[^>]+media="\(max-width:767px\)"/);
  }
 });
+
+test("empty channels omit client media boundaries before hydration",async()=>{
+ const reject=()=>{throw Error("Empty media must not create a client boundary");};
+ const {ChannelPage}=await load("app/channels/channel-page.tsx",{ChannelRow:reject,ChannelFlares:reject,ChannelPlay:reject,BrandFollow:()=>null});
+ assert.doesNotThrow(()=>renderToStaticMarkup(React.createElement(ChannelPage,empty)));
+});

@@ -50,6 +50,7 @@ try{
    const content=await page.locator(screen.key==="brands"?".brandsList":".channelContent").evaluate(e=>({left:parseFloat(getComputedStyle(e).paddingLeft),right:parseFloat(getComputedStyle(e).paddingRight)}));
    if(width<768)assert.deepEqual(content,{left:20,right:20});
    assert.equal(await page.locator(".channelRow").count(),0,"local catalogue contains no published, playable media");
+   if(screen.key!=="brands")assert.equal(await page.evaluate(()=>performance.getEntriesByType("resource").some(entry=>/\/assets\/channel-media[^/]*\.js/.test(entry.name))),false,"empty channels do not download the media-row client module");
    assert.equal(await page.locator("main").getByText(/placeholder|TNGO Test|16:9|1200×1200|^Title$|^Label$/i).count(),0);
    const broken=await page.locator("main img").evaluateAll(images=>images.filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute("src")));
    assert.deepEqual(broken,[]);

@@ -23,3 +23,9 @@ This reuses the [existing Images binding API](https://developers.cloudflare.com/
 ## Acceptance still held
 
 Hosted withdrawal, populated Figma comparison, real-media performance and provider acceptance remain held. The prior hosted read failure was not retried or routed around. The local preview has no qualifying published brand media or Mux signing configuration, and no Cloudflare Images/Clerk/PostHog configuration. Native brand marks, landscape/banner stills and portrait Story stills remain unavailable for local verification. Public screenshots demonstrate the authentic-logo/empty-row state only; age-gate Lighthouse results do not demonstrate banner <2s or playback <1s.
+
+## Performance gate follow-up
+
+The first correction CI run (40042100883, c67f467) scored 91/91/92/90/89, so it did not pass the unchanged 90-point gate. Its artifact download returned HTTP 403; the available job log provided those scores. No alternate download route was attempted.
+
+The shared server component now omits empty media rows/Play before creating client boundaries, and the logo fallback retains normal image priority while real media keeps device-specific high-priority preloads. This preserves the empty-row presentation while avoiding the media-row JavaScript request and hydration on empty channels. The browser check now asserts that the module is not downloaded in this state. Focused regressions: 73 passed. A fresh local cold-start audit passed 93/93/94/93/93, CLS 0; see correction-local-lighthouse.json. Current-head CI and full-suite receipts are recorded in the PR. No threshold, audit conditions or workflow was changed.

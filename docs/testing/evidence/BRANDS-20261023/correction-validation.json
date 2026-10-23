@@ -9,7 +9,8 @@
       "# fail 0",
       "# skipped 23",
       "# duration_ms 416628.48499"
-    ]
+    ],
+    "scope": "Initial correction c67f467; final-head complete-suite result is in the PR"
   },
   "lint": {
     "sha256": "0d7a0480b627d543c5c3c5d875a9291b59a7b7a6df423111a4114988de395ae3",
@@ -38,5 +39,28 @@
     "Real-media performance",
     "Provider acceptance; no configured Images binding in isolated preview"
   ],
-  "workflowChanges": []
+  "workflowChanges": [],
+  "performanceFollowup": {
+    "focusedTests": 73,
+    "localLighthouseScores": [
+      93,
+      93,
+      94,
+      93,
+      93
+    ],
+    "emptyRowsOmittedBeforeClientBoundary": true,
+    "mediaClientModuleAbsentInEmptyPageCheck": true,
+    "threshold": 90,
+    "workflowChanges": [],
+    "publicViewportCases": 35,
+    "publicCaptures": 20,
+    "unchangedFromC67f467": 16,
+    "changedCapturesInspected": [
+      "docs/testing/evidence/BRANDS-20261023/grayboe-1920.png",
+      "docs/testing/evidence/BRANDS-20261023/grayboe-1440.png",
+      "docs/testing/evidence/BRANDS-20261023/grayboe-390.png",
+      "docs/testing/evidence/BRANDS-20261023/pof-usa-1440.png"
+    ]
+  }
 }
