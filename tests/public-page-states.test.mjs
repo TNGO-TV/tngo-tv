@@ -108,6 +108,26 @@ test('Homepage renders only explicitly published, correctly shaped D1 slot media
  assert.match(render([item]),/id="channels"/);assert.match(render([item]),/approved.webp/);
  assert.doesNotMatch(render([{...item,published:0}]),/id="channels"/);assert.doesNotMatch(render([{...item,width:1000}]),/id="channels"/);
 });
+test('Homepage download slots retain their identity when optional icon or store links are absent',async()=>{
+ const media=(slot,extra={})=>({slot,image:'/unit-only-media.png',muxPlaybackId:null,width:slot==='app-screen'?390:slot==='app-icon'?100:300,height:slot==='app-screen'?844:100,title:'',alt:'',href:'/download',published:1,...extra});
+ const cases=[
+  ['missing icon',[media('app-store'),media('google-play')],['app-store','google-play']],
+  ['icon without href',[media('app-icon',{href:''}),media('app-store'),media('google-play')],['app-store','google-play']],
+  ['unpublished icon',[media('app-icon',{published:0}),media('app-store')],['app-store']],
+  ['only App Store',[media('app-store')],['app-store']],
+  ['only Google Play',[media('google-play')],['google-play']],
+  ['all slots',[media('app-icon'),media('app-store'),media('google-play')],['app-icon','app-store','google-play']],
+  ['only icon',[media('app-icon')],['app-icon']],
+ ];
+ for(const [name,badges,expected] of cases){
+  const html=renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage,media:[media('app-screen'),...badges]}));
+  assert.deepEqual([...html.matchAll(/<a\b[^>]*data-slot="([^"]+)"/g)].map(match=>match[1]),expected,name);
+ }
+ const css=await readFile(new URL('../app/home-sections/home-approved.css',import.meta.url),'utf8');
+ assert.doesNotMatch(css,/\.edAppBadges[^{}]*:first-child/,'optional media must never inherit geometry from DOM position');
+ assert.match(css,/\.edAppBadges\s*>\s*a\[data-slot="app-icon"\]\s*\{\s*width:\s*64px/);
+ assert.match(css,/\.edAppBadges\s*>\s*a\[data-slot="app-icon"\]\s+\.edMedia\s*\{\s*aspect-ratio:\s*1\s*;/);
+});
 
 const Link = ({children,...props}) => React.createElement('a',props,children);
 function findElement(tree,predicate){

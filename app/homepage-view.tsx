@@ -203,7 +203,7 @@ export function HomepageView({
                 {["app-icon", "app-store", "google-play"].map((slot) => {
                   const m = get(slot);
                   return m && m.href ? (
-                    <a key={slot} href={m.href}>
+                    <a key={slot} href={m.href} data-slot={slot}>
                       <Media item={m} />
                     </a>
                   ) : null;

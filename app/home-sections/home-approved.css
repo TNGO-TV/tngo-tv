@@ -94,13 +94,13 @@
 .edAppBadges > a {
   width: 156px;
 }
-.edAppBadges > a:first-child {
+.edAppBadges > a[data-slot="app-icon"] {
   width: 64px;
 }
 .edAppBadges .edMedia {
   aspect-ratio: 3/1;
 }
-.edAppBadges > a:first-child .edMedia {
+.edAppBadges > a[data-slot="app-icon"] .edMedia {
   aspect-ratio: 1;
 }
 .edOpportunity {

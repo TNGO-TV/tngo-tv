@@ -43,7 +43,7 @@ Calendar management is `/studio/calendar`, protected by the existing owner Studi
 
 - Node 22.23.4; `npm test`: 3,816 passed, 23 skipped, zero failures on the earlier implementation.
 - Corrected full `node scripts/cloud-verify.mjs`: type-check, lint, production build and complete suite passed — **3,818 passed, 23 skipped, zero failures**. Concurrency 4; timeout 2,400,000ms.
-- Final Studio-only guard stopped assuming image dimensions. Final-source type-check, `npm run lint` (125 warnings, zero errors), `npm run build` and 16 focused calendar/news/font tests passed after it. `validation.json` distinguishes these runs; no final-source full-suite rerun is implied.
+- The final follow-up stopped assuming image dimensions in Studio and corrected a comment in `lib/domain/news-image.ts`; the public import-validation values were unchanged. Final-source type-check, `npm run lint` (125 warnings, zero errors), `npm run build` and 16 focused calendar/news/font tests passed after it. `validation.json` distinguishes these runs; no final-source full-suite rerun is implied.
 - Fifteen responsive screenshots: all five public routes at 390/1440/1920 return 200 with no horizontal overflow or browser page errors. `browser-semantics.json` additionally checks native hero dimensions, missing-photo metadata, empty-media hiding and month navigation. `tv-keyboard.json` checks arrow movement with a visible 3px focus outline on all five routes.
 
 ## Lighthouse mobile — local, three cold runs
@@ -70,3 +70,11 @@ The original, licensed Plus Jakarta Sans variable TTFs remain intact. WOFF2 file
 - Figma component context/screenshots were accessible; temporary static asset downloads returned HTTP 403. Existing repository TNGO/ShotBonus wordmarks and navigation glyphs were reused. This is an asset-download limitation, not a Figma-file access failure.
 - The existing root policy and install-help footer remains below the page footer. It belongs to the shared application shell and is not a newly invented Homepage section.
 - No test-site deployment is authorized in this lane. Test-site screenshots and actual tngotv.com Lighthouse acceptance remain for Command after the owner-approved merge. Local Lighthouse reports are labelled with their loopback origin. The local transport proxy adds only compression, matching Cloudflare's edge transport; it does not remove application code or substitute responses.
+
+## Command HOME-01 correction
+
+The original app badge CSS selected the first rendered link as the square icon. If the icon was missing, unpublished or lacked a link, a 3:1 store badge could therefore become square. Links now carry their actual `data-slot`; only `app-icon` receives the existing 64×64 icon geometry. Store badges retain 156×52 on desktop/TV and 135×45 on phone, regardless of which other slots render. No substitute assets were added.
+
+The page-state regression covers missing icon, icon without href, unpublished icon, each store alone, all slots and icon alone. All 36 page-state tests passed. `home-01-slot-geometry.json` records 21 computed-layout cases (seven states × 390/1440/1920) using the actual renderer and CSS, with all image requests blocked. These are isolated test records, not published content, screenshots, assets or database seeds. Existing screenshots remain pinned to `f37d1bf8`; they do not demonstrate a populated app section. Missing media, owner Studio browser acceptance, exact asset parity, the shared-shell footer and served-site acceptance remain blocked.
+
+HOME-01 follow-up checks: Node 22.23.4, type-check, lint (125 warnings / zero errors) and production build passed. The complete suite and Lighthouse were not rerun for this bounded slot-geometry fix; exact-head CI remains a separate pending gate after push.
