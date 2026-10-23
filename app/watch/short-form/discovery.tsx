@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Rail } from "../watch-ui";
 
 type ShortFormItem = {
   id: string;
@@ -11,6 +11,7 @@ type ShortFormItem = {
   channelName: string;
   watchPagePath: string;
   artworkPath: string | null;
+  thumbnailPath?: string;
   durationMs: number;
 };
 type DiscoveryPage = { items: ShortFormItem[]; nextCursor: string | null };
@@ -70,17 +71,12 @@ export function ShortFormDiscovery({ channel }: { channel?: string }) {
   }
   useEffect(() => () => active.current?.abort(), []);
 
-  return <section className="shortDiscovery" aria-label="Flares" aria-busy={loading}>
-    {items.length > 0 && <><ul className="shortDiscoveryGrid">{items.map(item => <li key={item.id}>
-      <Link className="shortDiscoveryCard" href={item.watchPagePath} aria-label={`Watch ${item.title} by ${item.channelName}`}>
-        <div className="shortDiscoveryArtwork">{item.artworkPath ? <img src={item.artworkPath} alt="" loading="lazy" /> : <span className="shortDiscoveryTitleFallback">{item.title}</span>}</div>
-        <h2>{item.title}</h2>
-      </Link>
-      <Link className="shortDiscoveryBrand" href={`/watch/short-form?channel=${encodeURIComponent(item.channelSlug)}`}>{item.channelName}</Link>
-    </li>)}</ul></>}
-    {loading && <p role="status">{items.length ? "Loading more videos…" : "Loading videos…"}</p>}
-    {error && <div className="shortDiscoveryState" role="alert"><p>{error}</p><button type="button" disabled={loading} onClick={() => { if (loaded) void loadMore(); else { setLoading(true); setError(""); setAttempt(value => value + 1); } }}>Try again</button></div>}
-    {!loading && !error && loaded && items.length === 0 && !nextCursor && <p className="shortDiscoveryState" role="status">No Flares yet.</p>}
-    {!loading && !error && nextCursor && <button className="shortDiscoveryMore" type="button" onClick={() => void loadMore()}>Load more</button>}
+  const visible = items.filter(item => item.thumbnailPath);
+  return <section className="wxSection" aria-label="Stories" aria-busy={loading}>
+    <Rail items={visible.slice(0,12).map(item => ({id:item.id,title:item.title,channelName:item.channelName,kind:"story",image:item.thumbnailPath!,responsive:true,href:`/watch/films/${encodeURIComponent(item.id)}`}))} />
+    {visible.length > 12 ? <Rail items={visible.slice(12).map(item => ({id:item.id,title:item.title,channelName:item.channelName,kind:"story",image:item.thumbnailPath!,responsive:true,href:`/watch/films/${encodeURIComponent(item.id)}`}))} /> : null}
+    {loading ? <span role="status" aria-label="Loading" className="filmPlayerSpinner" /> : null}
+    {error ? <button className="wxRetry" disabled={loading} onClick={() => { if (loaded && nextCursor) void loadMore(); else { setLoading(true); setError(""); setAttempt(value => value + 1); } }}>Retry</button> : null}
+    {!loading && !error && nextCursor ? <button className="wxRetry" onClick={() => { setItems([]); void loadMore(); }}>More</button> : null}
   </section>;
 }

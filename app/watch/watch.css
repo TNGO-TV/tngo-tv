@@ -1,85 +1,86 @@
-/*
- * Watch + film player, built to the brief (Figma "06 Watch & Player").
- * Layout only: media slots, mark slots and grey title bars. Sizes: films 16:9, Stories 9:16,
- * Flares 4:5; media fill their tile (cover, never letterboxed). Phone <=760px, laptop, TV >=1920px or .wxTv.
- */
-.wx {
-  --gutter: clamp(20px, 3.75vw, 80px); --gap: 16px;
-  --film-w: calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3); --story-w: calc(var(--film-w) * .55);
-  --tile-bg: var(--panel); --bar: #333a35; --bar-soft: #262b27; --ring: 3px;
-  background: var(--page); color: var(--text); font-family: var(--body); min-height: 100vh;
-}
+/* Foundations 60:2; Watch 82:13101 / 82:13256 / 82:13426. */
+.wx { --gutter: 80px; --gap: 24px; --ring: 3px; background: var(--page); color: var(--text); font-family: var(--body); min-height: 100dvh; }
 .srOnly { border: 0; clip: rect(0 0 0 0); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
-.wxMain { display: flex; flex-direction: column; gap: 48px; padding: 0 0 72px; }
 .wx :is(a, button, input, [tabindex]):focus-visible { outline: var(--ring) solid var(--accent); outline-offset: 3px; }
-.wx .wxTile:focus-visible { outline: none; }
-.wx .wxTile:focus-visible .wxMedia { box-shadow: 0 0 0 var(--ring) var(--accent); }
-
-/* Title bars: a fixed two-line area under every tile. */
-.wxBars { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.wxBar { background: var(--bar); border-radius: 3px; display: block; height: 6px; width: 100%; }
-.wxBarSecond { width: 60%; }
-.wxBars-tile { height: 28px; margin-top: 12px; }
-.wxBars-head { width: clamp(140px, 16vw, 240px); }
-.wxBars-head .wxBar { height: 10px; }
-.wxBars-hero { gap: 12px; width: min(560px, 60vw); }
-.wxBarKicker { height: 6px; width: 72px; }
-.wxBars-hero .wxBarMain { background: var(--bar); border-radius: 4px; height: clamp(28px, 3vw, 44px); }
-
-/* Mark slots stand in for brand logos. */
-.wxMark { background: var(--deep); border-radius: 6px; display: block; flex: none; height: 28px; width: 28px; box-shadow: inset 0 0 0 1px var(--raised); }
-.wxMark-hero { height: clamp(56px, 6vw, 88px); width: clamp(112px, 11vw, 160px); box-shadow: inset 0 0 0 10px var(--deep); background: var(--raised); }
-.wxMark-film { height: 58px; width: 100px; box-shadow: inset 0 0 0 10px var(--deep); background: var(--raised); }
-
-/* Play pill (tiles and film-player idle). */
-.wxPlay, .filmPlayerStart { align-items: center; background: rgba(5, 6, 5, .85); border: 0; border-radius: 999px; color: var(--text); display: inline-flex; font-weight: 600; gap: 8px; }
-.wxPlay { bottom: 12px; font-size: 13px; left: 12px; padding: 5px 12px 5px 6px; position: absolute; }
-.wxPlay i, .filmPlayerStart i { background: var(--accent); border-radius: 50%; display: block; flex: none; height: 18px; width: 18px; }
-
-/* Tiles: media always fill the tile. */
-.wxTile { color: inherit; display: block; text-decoration: none; }
-.wxTile-film { width: var(--film-w); }
-.wxTile-story { width: var(--story-w); }
-.wxTile-flare { width: calc(var(--story-w) * 1.25); }
-.wxMedia { background: var(--tile-bg); border-radius: 8px; display: block; overflow: hidden; position: relative; width: 100%; }
+.wxHeader { height: 88px; background: var(--deep); display: flex; align-items: center; gap: 48px; padding: 0 64px; position: sticky; top: 0; z-index: 90; }
+.wx .wxLogo { min-width: 80px; width: 80px; height: 60px; display: flex; }
+.wxLogo img { object-fit: contain; width: 80px; height: 60px; }
+.wxLogo .wxIcon { display: none; }
+.wxNavigation { display: flex; align-items: center; gap: 32px; flex: 1; }
+.wxNavigation a, .wxTabs a { color: var(--muted); font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; position: relative; padding-block: 8px 11px; }
+.wxNavigation a[aria-current], .wxTabs a[aria-current] { color: var(--text); }
+.wxNavigation a[aria-current]::after, .wxTabs a[aria-current]::after { content: ""; position: absolute; bottom: 0; left: calc(50% - 12px); width: 24px; height: 3px; border-radius: 2px; background: var(--accent); }
+.wxHeaderActions { display: flex; align-items: center; gap: 16px; }
+.wxSearch { color: var(--text); display: grid; place-items: center; width: 24px; height: 40px; }
+.wxButton { padding: 9px 16px; border: 1.5px solid var(--border); border-radius: 999px; color: var(--text); font-size: 15px; line-height: 1.2; font-weight: 700; text-decoration: none; }
+.wxJoin { background: var(--accent); border-color: var(--accent); color: var(--deep); }
+.wxMain { display: flex; flex-direction: column; gap: 48px; padding: 48px var(--gutter); }
+.wxMain > h1 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -.5px; }
+.wxTabs { display: flex; gap: 24px; }
+.wxSection { display: flex; flex-direction: column; gap: 16px; min-width: 0; scroll-margin-top: 112px; }
+.wxSection:nth-of-type(n+3) { content-visibility: auto; contain-intrinsic-size: auto 500px; }
+.wxHead { display: flex; align-items: center; justify-content: space-between; }
+.wxHead h2 { font-size: 24px; line-height: 1.2; font-weight: 700; margin: 0; }
+.wxMore { color: var(--accent); font-weight: 600; font-size: 15px; text-decoration: none; }
+.wxRail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 3); gap: 24px; list-style: none; padding: 0; margin: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.wxRail-story { grid-auto-columns: calc((100% - 96px) / 5); }
+.wxRail-flare { grid-auto-columns: calc((100% - 72px) / 4); }
+.wxRail > li { min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.wxTile { color: var(--text); text-decoration: none; display: flex; flex-direction: column; gap: 12px; }
+.wxMedia { display: block; width: 100%; position: relative; border-radius: 10px; overflow: hidden; }
 .wxMedia-film { aspect-ratio: 16 / 9; }
 .wxMedia-story { aspect-ratio: 9 / 16; }
 .wxMedia-flare { aspect-ratio: 4 / 5; }
-.wxMedia :is(img, video) { height: 100%; inset: 0; object-fit: cover; position: absolute; width: 100%; }
+.wxMedia img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.wxTitle { font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; white-space: normal; }
+.wxMeta { font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--muted); }
+.wxRetry { color: var(--accent); align-self: flex-start; }
+.wxFilmIdentity { display: flex; flex-direction: column; gap: 12px; margin-top: -36px; }
+.wxFilmIdentity h1 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.wxFilmIdentity a { color: var(--muted); font-size: 14px; text-decoration: none; }
+.wxActions { display: flex; flex-wrap: wrap; gap: 12px; }
+.wxActions button, .wxExternalControls button { background: var(--raised); color: var(--text); border: 0; border-radius: 999px; padding: 14px 24px; font-size: 15px; font-weight: 700; line-height: 1.2; }
+.wxActions button:first-child, .wxActions button[aria-pressed="true"] { background: var(--accent); color: var(--deep); }
+.wxActions button:disabled { opacity: .6; }
+.wxExternalControls { display: flex; align-items: center; gap: 24px; }
+.wxExternalControls button:first-child { background: transparent; padding: 0; width: 24px; }
+.wxExternalControls button[aria-pressed="true"] { color: var(--accent); }
+.wxPlayerGroup { display: flex; flex-direction: column; gap: 48px; }
+.wxBottom { display: none; }
+.wxStory { position: fixed; inset: 0; background: var(--deep); z-index: 91; display: grid; place-items: center; touch-action: pan-x; }
+.wxStory .filmPlayer { aspect-ratio: 9 / 16; height: min(100dvh, 177.7778vw); width: auto; max-width: 100vw; border-radius: 0; }
+.wxStoryClose, .wxStoryNext, .wxStoryPrevious { position: absolute; z-index: 5; background: var(--raised); border: 0; color: var(--text); border-radius: 999px; padding: 12px 18px; }
+.wxStoryClose { top: 20px; right: 20px; text-decoration: none; }
+.wxStoryNext { right: 20px; top: 50%; }
+.wxStoryPrevious { left: 20px; top: 50%; }
+@media (max-width: 1199px) and (min-width: 768px) {
+ .wx { --gutter: 40px; } .wxHeader { padding-inline: 32px; gap: 24px; } .wxNavigation { gap: 20px; }
+ .wxRail { grid-auto-columns: calc((100% - 24px) / 2); } .wxRail-story { grid-auto-columns: calc((100% - 48px) / 3); }
+}
+@media (max-width: 767px) {
+ .wx { --gutter: 20px; padding-bottom: 76px; } .wxHeader { height: 125px; padding: 0 20px; gap: 0; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 64px 61px; }
+ .wx .wxLogo { min-width: 0; width: 53px; height: 40px; } .wxLogo .wxWordmark { display: none; } .wxLogo .wxIcon { display: block; width: 40px; height: 40px; }
+ .wxNavigation { grid-column: 1 / -1; grid-row: 2; gap: 0; justify-content: space-between; } .wxHeaderActions { grid-column: 2; grid-row: 1; } .wxSignIn, .wxJoin { display: none; }
+ .wxMain { padding-block: 24px 48px; gap: 32px; } .wxRail { grid-auto-columns: 100%; } .wxSection { scroll-margin-top: 149px; }
+ .wxBottom { position: fixed; bottom: 0; left: 0; right: 0; height: 76px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--deep); z-index: 90; }
+ .wxBottom a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; color: var(--muted); text-decoration: none; } .wxBottom a[aria-current] { color: var(--accent); }
+ .wxActions { flex-direction: column; } .wxFilmIdentity { margin-top: -20px; } .wxPlayerGroup { gap: 32px; }
+ .wxExternalControls { gap: 24px; } .wxExternalControls button { padding: 14px 20px; }
+}
+@media (max-width: 374px) { .wxBottom a { font-size: 12px; } .wxNavigation a { font-size: 14px; } }
+@media (min-width: 1920px) { .wx { --ring: 4px; } }
+.wxTv { --ring: 4px; }
 
-/* Rails, heads, sections. */
-.wxRail { align-items: flex-start; display: flex; gap: var(--gap); list-style: none; margin: 0; overflow-x: auto; padding: 4px var(--gutter) 8px; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
-.wxRail::-webkit-scrollbar { display: none; }
-.wxRail > li { flex: none; scroll-snap-align: start; }
-.wxSection, .wxBrand { display: flex; flex-direction: column; gap: 16px; }
-.wxHead { align-items: center; display: flex; justify-content: space-between; padding: 0 var(--gutter); }
-.wxHead h2 { font-size: clamp(22px, 1.9vw, 30px); font-weight: 700; line-height: 1.2; margin: 0; }
-.wxBrandHead { align-items: center; color: inherit; display: flex; gap: 12px; text-decoration: none; }
-.wxMore { border-radius: 6px; color: var(--muted); display: grid; height: 32px; place-items: center; width: 32px; }
-
-/* Chips: All plus placeholder brand chips. */
-.wxChips { display: flex; gap: 8px; overflow-x: auto; padding: 4px var(--gutter); scrollbar-width: none; }
-.wxChips::-webkit-scrollbar { display: none; }
-.wxChips a { align-items: center; background: var(--raised); border-radius: 6px; color: var(--text); display: inline-flex; flex: none; font-size: 14px; font-weight: 600; height: 40px; justify-content: center; min-width: 48px; padding: 0 16px; text-decoration: none; }
-.wxChips a[aria-current="page"] { background: var(--accent); color: var(--deep); }
-.wxChipBar { width: 140px; }
-.wxChipBar:nth-child(3n) { width: 112px; }
-.wxChipBar:nth-child(4n) { width: 168px; }
-.wxChipBar i { background: var(--bar); border-radius: 3px; display: block; height: 6px; width: 70%; }
-.wxChipBar[aria-current="page"] i { background: var(--deep); }
-.wxRetry { margin: 0; padding: 0 var(--gutter); }
-.wxRetry a { background: var(--accent); border-radius: 6px; color: var(--deep); display: inline-block; font-weight: 700; padding: 10px 18px; text-decoration: none; }
-
-/* Film player: 16:9 (Stories 9:16), video fills the frame (cover). */
+/* Film player: 16:9 (Stories 9:16), with the complete source frame visible. */
 .filmPlayer { aspect-ratio: 16 / 9; background: var(--panel); border-radius: 10px; color: var(--text); isolation: isolate; overflow: hidden; position: relative; width: 100%; }
 .filmPlayer:focus { outline: none; }
 .filmPlayer:focus-visible { box-shadow: 0 0 0 var(--ring) var(--accent); }
-.filmPlayerVideo { background: transparent; display: block; height: 100%; inset: 0; object-fit: cover; object-position: center; position: absolute; width: 100%; }
+.filmPlayerVideo { background: transparent; display: block; height: 100%; inset: 0; object-fit: contain; object-position: center; position: absolute; width: 100%; }
 .filmPlayer:fullscreen, .filmPlayer[data-fullscreen="true"] { aspect-ratio: auto; border-radius: 0; height: 100vh; height: 100dvh; width: 100vw; }
 .filmPlayer:-webkit-full-screen { aspect-ratio: auto; border-radius: 0; height: 100vh; width: 100vw; }
 .filmPlayer::backdrop { background: var(--deep); }
 .filmPlayerIdle { align-items: center; display: flex; inset: 0; justify-content: center; position: absolute; z-index: 2; }
-.filmPlayerStart { font-size: 18px; gap: 12px; padding: 8px 22px 8px 10px; }
+.filmPlayerStart { display: inline-flex; align-items: center; background: var(--accent); color: var(--deep); border: 0; border-radius: 999px; font-size: 18px; gap: 12px; padding: 8px 22px 8px 10px; }
 .filmPlayerStart i { height: 26px; width: 26px; }
 .filmPlayerRetry { background: var(--accent); border: 0; border-radius: 6px; color: var(--deep); font-size: 15px; font-weight: 700; left: 50%; padding: 10px 18px; position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 3; }
 .filmPlayer[data-phase="error"], .filmPlayer[data-phase="loading"] { background: var(--deep); }
@@ -97,80 +98,3 @@
 .filmPlayerScrubber::-webkit-slider-thumb { -webkit-appearance: none; background: var(--accent); border-radius: 50%; height: 14px; width: 14px; }
 .filmPlayerScrubber::-moz-range-thumb { background: var(--accent); border: 0; border-radius: 50%; height: 14px; width: 14px; }
 .filmPlayer video::cue { background: rgba(5, 6, 5, .75); font-family: var(--body); }
-
-/* Watch hero: full-bleed 16:9 featured film, mark + bars + Play bottom-left. */
-.wxHero { aspect-ratio: 16 / 9; border-radius: 0; width: 100%; }
-/* Keep 16:9 at every laptop width: do not cap height (that flattened the hero past ~1440×900). */
-.wxHero .filmPlayerIdle { align-items: flex-start; background: linear-gradient(180deg, #131614 0%, var(--page) 100%); flex-direction: column; gap: 20px; justify-content: flex-end; padding: 0 var(--gutter) clamp(48px, 9vw, 160px); }
-.wxHero[data-phase="idle"] .filmPlayerVideo { opacity: 0; }
-.wxHeroBlock { align-items: flex-end; display: flex; gap: 16px; }
-.wxHero .filmPlayerStart { background: var(--accent); border-radius: 6px; color: var(--deep); font-size: 14px; font-weight: 700; padding: 10px 20px; }
-.wxHero .filmPlayerStart i { display: none; }
-
-/* Film page: contained player, brand head + actions, this brand's Films. */
-.wxFilm { padding-top: 24px; }
-.wxFilm > .filmPlayer { margin: 0 auto; width: calc(100% - 2 * var(--gutter)); }
-.wxPlayer-story { aspect-ratio: 9 / 16; max-height: calc(100vh - var(--site-header-height) - 48px); width: auto !important; }
-.wxFilmHead { align-items: center; display: flex; gap: 24px; justify-content: space-between; padding: 0 var(--gutter); }
-.wxFilmHead .wxBrandHead { gap: 14px; }
-.wxFilmHead .wxBars-hero { width: min(350px, 40vw); }
-.wxFilmHead .wxBars-hero .wxBarMain { height: 28px; }
-.wxActions { display: flex; flex-wrap: wrap; gap: 8px; }
-.wxActions button { background: var(--raised); border: 0; border-radius: 6px; color: var(--text); font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 16px; }
-.wxActions button[aria-pressed="true"] { background: var(--accent); color: var(--deep); }
-.wxActions button:disabled { cursor: default; }
-.wxFilm .wxSection { --film-w: calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3); }
-
-/* TV rail (hidden off TV). */
-.wxRailNav { display: none; }
-
-/* Phone. */
-@media (max-width: 760px) {
-  .wx { --gutter: 20px; --gap: 12px; --film-w: calc(100vw - 2 * var(--gutter) - 32px); --story-w: calc((100vw - 2 * var(--gutter) - var(--gap)) / 2); }
-  .wxMain { gap: 36px; }
-  .wxHero { aspect-ratio: 1 / 1; max-height: none; }
-  .wxHero .filmPlayerIdle { padding-bottom: 28px; gap: 16px; }
-  .wxHeroBlock { align-items: flex-start; flex-direction: column; gap: 16px; width: 100%; }
-  .wxBars-hero { width: 100%; }
-  .wxHero .filmPlayerStart { border-radius: 999px; }
-  .wxChips a { border-radius: 999px; }
-  .wxChips .wxChipBar { background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
-  .wxSection .wxRail .wxTile-story, .wxBrand .wxRail .wxTile-story { width: var(--story-w); }
-  .wxFilm { padding-top: 0; }
-  .wxFilm > .filmPlayer { border-radius: 0; width: 100%; }
-  .wxFilmHead { align-items: flex-start; flex-direction: column; }
-  .wxFilmHead .wxBars-hero { width: calc(100vw - 2 * var(--gutter) - 114px); }
-  .wxFilm .wxSection { --film-w: calc(100vw - 2 * var(--gutter) - 32px); }
-}
-
-/* Television / 10-foot: from 1920px wide, or ?tv=1. Icon rail replaces the header; larger focus ring. */
-@media (min-width: 1920px) {
-  .wx { --gutter: 64px; --gap: 24px; --film-w: 428px; --story-w: 135px; --ring: 4px; padding-left: 136px; }
-  .wx .siteHeader { display: none; }
-  .wxRailNav { align-items: center; background: #0e100f; bottom: 0; display: flex; flex-direction: column; gap: 12px; left: 0; padding: 48px 0; position: fixed; top: 0; width: 136px; z-index: 50; }
-  .wxRailNav a { border-radius: 12px; color: var(--text); display: grid; height: 60px; place-items: center; width: 60px; }
-  .wxRailNav a[aria-current="page"] { color: var(--accent); }
-  .wxRailBrand img { height: auto; width: 76px; }
-  .wxHero { aspect-ratio: auto; height: 62vh; max-height: none; }
-  .wxHero .filmPlayerIdle { justify-content: flex-start; padding: 150px var(--gutter) 0; }
-  .wxHeroBlock { align-items: flex-start; flex-direction: column; gap: 20px; }
-  .wxMark-hero { height: 80px; width: 170px; }
-  .wxBars-hero { width: 520px; }
-  .wxHero .filmPlayerStart { border-radius: 999px; font-size: 26px; gap: 12px; padding: 14px 32px; }
-  .wxHero .filmPlayerStart i { background: none; border-bottom: 10px solid transparent; border-left: 16px solid var(--deep); border-radius: 0; border-top: 10px solid transparent; display: block; height: 0; width: 0; }
-  .wxPlay { display: none; }
-  .wxMedia-story { aspect-ratio: auto; height: 240px; }
-  .wxBars-tile { height: 32px; }
-  .wxBar { height: 8px; }
-  .wxHead h2 { font-size: 36px; }
-  .wxChips a { font-size: 22px; height: 56px; padding: 0 24px; }
-  .wxActions button { font-size: 20px; min-height: 56px; padding: 0 26px; }
-  .wx .wxTile:focus-visible .wxMedia, .wx .wxTile:focus .wxMedia { box-shadow: 0 0 0 4px var(--accent); }
-}
-.wxTv { --gutter: 64px; --gap: 24px; --film-w: 428px; --story-w: 135px; --ring: 4px; padding-left: 136px; }
-.wxTv .siteHeader { display: none; }
-.wxTv .wxRailNav { align-items: center; background: #0e100f; bottom: 0; display: flex; flex-direction: column; gap: 12px; left: 0; padding: 48px 0; position: fixed; top: 0; width: 136px; z-index: 50; }
-.wxTv .wxRailNav a { border-radius: 12px; color: var(--text); display: grid; height: 60px; place-items: center; width: 60px; }
-.wxTv .wxRailNav a[aria-current="page"] { color: var(--accent); }
-.wxTv .wxRailBrand img { height: auto; width: 76px; }
-.wxTv .wxPlay { display: none; }
