@@ -46,8 +46,7 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
     if (accepted || !interactive || !dialog) return;
     // The server renders a visible, non-interactive entry surface. Upgrade it
     // to a native modal after hydration so the rest of the document is inert.
-    dialog.close();
-    dialog.showModal();
+    if (!dialog.matches(":modal")) { dialog.close(); dialog.showModal(); }
     headingRef.current?.focus({ preventScroll: true });
     return () => dialog.close();
   }, [accepted, interactive]);
@@ -76,7 +75,7 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
         }
       }}>
       <div className="ageCard">
-        <img className="ageLogo" src="/branding/tngo-white.png" alt="TNGO" />
+        <img className="ageLogo" src="/branding/tngo-white-380.webp" width={380} height={149} alt="TNGO" />
         <p className="eyebrow">INDEPENDENT FIREARMS MEDIA</p>
         <h1 ref={headingRef} tabIndex={-1} id="tngo-age-heading">Built for Freedom.<br />Built for Independence.<br />Built for Shooters.</h1>
         <p>TNGO TV contains firearms-related media and is intended for viewers aged 18 and older. It does not facilitate firearm or ammunition sales.</p>

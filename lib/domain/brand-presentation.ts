@@ -1,0 +1,31 @@
+/** Public presentation accepts real, correctly shaped assets only. */
+export const BRAND_IMAGE_WIDTHS = [320, 640, 960, 1280, 1920, 2560] as const;
+/** Lossless WebP derivatives of existing repository logos; published replacements pass through. */
+export function optimizedBrandLogo(source: string) {
+  const names: Record<string,string> = {
+    "/brands/pof/pof-horizontal-white.png":"pof", "/hardy/hardy-logo-white.png":"hardy",
+    "/brands/archon/archon-wordmark-white-transparent.png":"archon", "/brands/grayboe/grayboe-wordmark-white.png":"grayboe",
+  };
+  const name=names[source];
+  return name ? {src:`/brands/logos/${name}-240.webp`,srcSet:`/brands/logos/${name}-240.webp 240w, /brands/logos/${name}-720.webp ${name==="hardy"?494:720}w`} : {src:source,srcSet:undefined};
+}
+export function realBrandText(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const text = value.trim();
+  return /\b(test|demo|example|sample|fixture|placeholder|lorem)\b/i.test(text) ? "" : text;
+}
+export function exactMediaShape(width: number, height: number, shape: "film" | "story" | "flare") {
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) return false;
+  return shape === "film" ? width * 9 === height * 16 : shape === "story" ? width * 16 === height * 9 : width * 5 === height * 4;
+}
+export function brandStillPath(slug: string, id: string, version: string, width = 1280) {
+  return `/api/v1/brand-still/${encodeURIComponent(slug)}?item=${encodeURIComponent(id)}&v=${encodeURIComponent(version)}&width=${width}`;
+}
+export function brandStillSet(slug: string, id: string, version: string) {
+  return BRAND_IMAGE_WIDTHS.map(width => `${brandStillPath(slug, id, version, width)} ${width}w`).join(", ");
+}
+
+export type BrandMediaTile = {
+  id: string; title: string; label?: string; image: string; srcSet?: string;
+  href: string; width: number; height: number; playbackEndpoint?: string;
+};

@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../../lib/server/founding-brand-channels";
 import { BrandPage } from "../brand-page";
 
-export const dynamic = "force-dynamic";
-
 async function findChannel(slug: string) {
   const channels = await getVerifiedFoundingBrandChannels();
   return channels.find((candidate) => candidate.slug === slug);
@@ -34,5 +32,5 @@ export default async function OfficialBrandChannelPage({
   const { slug } = await params;
   const channel = await findChannel(slug);
   if (!channel) notFound();
-  return <BrandPage slug={channel.slug} name={channel.name} shopUrl={channel.websiteUrl || new URL(channel.contact.officialUrl).origin} />;
+  return <BrandPage channel={channel} />;
 }

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountNavigation } from "./account/account-panel";
 
-type SiteHeaderProps = { home?: boolean; eventsAvailable?: boolean };
+type SiteHeaderProps = { home?: boolean; eventsAvailable?: boolean; foundations?: boolean };
 
-export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeaderProps) {
+export function SiteHeader({ home = false, eventsAvailable = false, foundations = false }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const discover = useRef<HTMLDetailsElement>(null);
@@ -18,6 +18,15 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
     setMenuOpen(false);
     if (discover.current) discover.current.open = false;
   }
+
+  if (foundations) return <header className="siteHeader foundationsHeader">
+    <Link prefetch={false} className="siteBrand" href="/" aria-label="TNGO TV home" data-tv-focus=""><img src="/branding/tngo-white-160.webp" alt="TNGO" width="80" height="60"/></Link>
+    <nav aria-label="Primary navigation" className="foundationsMenu">
+      {[["/","Home"],["/watch","Watch"],["/brands","Brands"],["/academy","Academy"],["/news","News"]].map(([href,label])=><a href={href} key={href} data-tv-focus="" aria-current={(href==="/"?pathname===href:pathname.startsWith(href))?"page":undefined}>{label}</a>)}
+    </nav>
+    <div className="foundationsActions"><Link prefetch={false} className="foundationsSearch" href="/brands#brand-search" aria-label="Browse brands" data-tv-focus=""><span className="foundationsIcon" style={{maskImage:"url(/branding/foundations/search.png)"}} aria-hidden="true"/></Link>
+    <div className="foundationsAccount"><AccountNavigation/></div></div>
+  </header>;
 
   return (
     <header className={home ? "siteHeader homeFrameHeader" : "siteHeader"} onKeyDown={(event) => {
@@ -51,7 +60,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
         </details>
         <div className="mobileAccountActions"><AccountNavigation /></div>
       </nav>
-      <Link className="siteSearch" href="/brands#brand-search" aria-label="Search brands" onClick={closeMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search brands</span></Link>
+      <Link className="siteSearch" href="/brands#brand-search" aria-label="Browse brands" onClick={closeMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search brands</span></Link>
       <div className="headActions"><AccountNavigation /></div>
     </header>
   );

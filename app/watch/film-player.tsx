@@ -16,6 +16,8 @@ export type FilmPlayerProps = {
   className?: string;
   /** Shown over the poster until playback starts (e.g. title block on Watch). */
   overlay?: ReactNode;
+  /** Use only when this player is mounted by an explicit Play/tile gesture. */
+  startOnMount?: boolean;
 };
 
 type Phase = "idle" | "loading" | "ready" | "error";
@@ -71,7 +73,7 @@ function Icon({ name }: { name: "play" | "pause" | "sound" | "muted" | "captions
   return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, className, overlay }: FilmPlayerProps) {
+export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, className, overlay, startOnMount = false }: FilmPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);
@@ -111,7 +113,7 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
         if (!Hls.isSupported()) {
           if (!element.canPlayType("application/vnd.apple.mpegurl")) throw new Error("FILM_HLS_UNSUPPORTED");
           element.src = source;
-          await element.play().catch(() => {});
+          await element.play().catch(() => { if (!abort.signal.aborted) setPhase("ready"); });
           return;
         }
         const hls = new Hls({ capLevelToPlayerSize: true });
@@ -120,11 +122,17 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
         hls.loadSource(source);
         hls.attachMedia(element);
       }
-      await element.play().catch(() => {});
+      await element.play().catch(() => { if (!abort.signal.aborted) setPhase("ready"); });
     } catch {
       if (!abort.signal.aborted) setPhase("error");
     }
   }, [endpoint, src, teardown]);
+
+  useEffect(() => {
+    if (!startOnMount) return;
+    const frame = requestAnimationFrame(() => void start());
+    return () => cancelAnimationFrame(frame);
+  }, [startOnMount, start]);
 
   useEffect(() => () => {
     teardown();

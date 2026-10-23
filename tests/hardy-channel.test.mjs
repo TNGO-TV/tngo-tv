@@ -7,8 +7,8 @@ test("Hardy uses the standard verified brand page and preserves disclosures", as
   const source = await readFile(new URL("../app/manufacturers/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(wrapper, /OfficialBrandChannelPage/);
   assert.doesNotMatch(wrapper, /hardyHero|<main|showHardyJourney/);
-  // Owner brief, 19 Oct 2026: the brand page is a clean rebuild (BrandPage), with no legacy copy, media or forms.
-  assert.match(source, /<BrandPage slug=\{channel\.slug\} name=\{channel\.name\}/);
+  // Approved channels use the shared layout; data filtering happens in the presentation adapter.
+  assert.match(source, /<BrandPage channel=\{channel\}/);
   assert.doesNotMatch(source, /OfficialMediaLibrary|BrandContactForm|channel\.description|Disclosure/);
 });
 

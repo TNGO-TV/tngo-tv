@@ -329,7 +329,7 @@ function projectPublishedBrand({ channel, snapshot }: {
     id: channel.id, slug: channel.slug, name: snapshot.name, description: snapshot.draft.description, websiteUrl: snapshot.draft.websiteUrl, updates: snapshot.draft.updates, ...(kind === "business" ? { services: snapshot.draft.services ?? [] } : {}), userExperienceVideoIds: snapshot.draft.userExperienceVideoIds, verificationStatus: "verified" as const, publishingStatus: "active" as const, relationshipDisclosure: snapshot.disclosures.filter(d => d.kind !== "official_channel_authorship").map(d => d.text).join(" "), officialChannelDisclosure: snapshot.disclosures.find(d => d.kind === "official_channel_authorship")!.text, channelPath: `/${kind === "business" ? "businesses" : kind === "creator" ? "creators" : "brands"}/${channel.slug}`, hero: {
       image: url("channel_hero"), mobileImage: url("channel_hero_mobile"), alt: art("channel_hero").alt, position: "center"
     }, logo: {
-      hero: url("logo_on_light"), card: url("logo_on_light"), compact: url(logoSlot("compact_mark")), alt: art("logo_on_light").alt, surface: "light" as const
+      hero: url(kind === "manufacturer" ? logoSlot("logo_on_dark") : "logo_on_light"), card: url("logo_on_light"), compact: url(logoSlot("compact_mark")), alt: art("logo_on_light").alt, surface: "light" as const
     }, contact: {
       officialUrl: snapshot.draft.officialContactUrl, recipients: snapshot.draft.recipients
     }

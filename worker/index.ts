@@ -2,6 +2,8 @@ import { applySecurityHeaders } from "./security-headers";
 import { merchandiseReturnRedirect } from "./merchandise-return";
 import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
+import { withBrandPageCache } from "./brand-page-cache";
+declare const __TNGO_BRANDS_BUILD__: string;
 import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
@@ -88,7 +90,10 @@ const worker = {
       }, allowedWidths));
     }
 
-    const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
+    const response = await withBrandPageCache(request, env.DB, typeof caches === "undefined" ? undefined : (caches as CacheStorage & {default?:Cache}).default,
+      typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development",
+      () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx))),
+      promise => ctx.waitUntil(promise));
     const headers = new Headers(response.headers);
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");

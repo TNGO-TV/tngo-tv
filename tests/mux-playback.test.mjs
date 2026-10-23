@@ -31,6 +31,15 @@ test("the manifest URL is a stream.mux.com HLS address carrying the token", asyn
   assert.throws(() => mux.muxSignedHlsUrl("../x", "t"), /MUX_PLAYBACK_ID_INVALID/);
 });
 
+test("signed thumbnails carry the chosen still time and width in the signed claims", async () => {
+  const token = await mux.signMuxPlaybackToken(playbackId, mux.muxSigningKey(), "t", Date.UTC(2026,9,23), {width:2560,time:1});
+  const [header,payload,signature]=token.split(".");
+  const claims=decode(payload);
+  assert.equal(claims.aud,"t");assert.equal(claims.width,2560);assert.equal(claims.time,1);assert.equal(claims.fit_mode,"preserve");
+  const verify=createVerify("RSA-SHA256");verify.update(`${header}.${payload}`);
+  assert.equal(verify.verify(publicKey,Buffer.from(signature,"base64url")),true);
+});
+
 test("playback is issued only for a ready, signed Mux record", async () => {
   const rows = { asset_ready: { playbackId }, asset_bad: { playbackId: "x" } };
   const db = { prepare: sql => ({ bind: id => ({ first: async () => {

@@ -1,0 +1,55 @@
+{
+  "npmTest": {
+    "logSha256": "6290900292b2c55616e7b29c9ec697688b46a118ddec46dc4d096069c0cf4e8a",
+    "summary": [
+      "# tests 3842",
+      "# pass 3819",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 23",
+      "# duration_ms 551309.445695"
+    ]
+  },
+  "cloudVerify": {
+    "logSha256": "8fb8b2da73f0023f4f29d4eeb3a518c5008696b1eea5f2ea82ce39388048a76a",
+    "summary": [
+      "# tests 3843",
+      "# pass 3820",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 23",
+      "# duration_ms 1019062.880087"
+    ]
+  },
+  "followup": {
+    "logSha256": "be089f9bd2994a60d3db430e5159c2ec25193773afea0717fda0a22a05e9c72e",
+    "summary": [
+      "# tests 51",
+      "# pass 51",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# duration_ms 1912.82547"
+    ]
+  },
+  "profiles": {
+    "logSha256": "488d6d2f55a45af2e85d4c679d3f529cdf6c88d95bfcb63387d34ae3e2f601a4",
+    "summary": [
+      "# tests 4",
+      "# pass 4",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# duration_ms 733.594846",
+      "# tests 45",
+      "# pass 45",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# duration_ms 5278.100608"
+    ]
+  },
+  "runtime": "v22.23.4",
+  "base": "c0b6ec7fcee518d34e7b5c7cdce2ac2798f3904e",
+  "scope": "Cloud-local only; see README for validation sequence and blocked hosted checks"
+}

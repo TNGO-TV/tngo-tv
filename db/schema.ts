@@ -17,6 +17,18 @@ const createdAt = () =>
 const updatedAt = () =>
   text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`);
 
+export const brandChannelFollows = sqliteTable("brand_channel_follows", {
+  organizationId: text("organization_id").notNull().default("org_tngo"),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "cascade" }),
+  accountUserId: text("account_user_id").notNull(),
+  createdAt: createdAt(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.channelId, table.accountUserId] }),
+  index("brand_channel_follows_account").on(table.accountUserId, table.organizationId),
+  check("brand_channel_follows_org", sql`${table.organizationId} = 'org_tngo'`),
+  check("brand_channel_follows_account", sql`${table.accountUserId} GLOB 'clerk:user_*'`),
+]);
+
 export const organizations = sqliteTable(
   "organizations",
   {

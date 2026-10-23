@@ -1,21 +1,14 @@
-import { SiteHeader } from "../site-header";
 import { AgeGateBoundary } from "../age-gate";
-import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
-import { BrandChannelSwitcher } from "../manufacturers/brand-channel-switcher";
-import "../manufacturers/manufacturers.css";
-
-export const dynamic = "force-dynamic";
-
-export default async function BrandsDirectoryLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
-  const channels = await getVerifiedFoundingBrandChannels().catch(() => []);
-  return (
-    <>
-      <AgeGateBoundary />
-      <SiteHeader />
-      <BrandChannelSwitcher channels={channels.map(({ slug, name, channelPath }) => ({ slug, name, channelPath }))} />
-      {children}
-    </>
-  );
+import { TvFocus } from "../watch/tv-focus";
+import { BrandsNavigation } from "./brands-navigation";
+import "./brands.css";
+export default function BrandsLayout({children}:Readonly<{children:React.ReactNode}>){
+  return <div id="brands-root" className="brandsSpace">
+    <link rel="preconnect" href="https://stream.mux.com" crossOrigin="anonymous"/>
+    <link rel="preload" as="font" href="/fonts/PlusJakartaSans-Latin.woff2" type="font/woff2" crossOrigin="anonymous"/>
+    <AgeGateBoundary/>
+    {/* Upgrade the server-rendered gate before hydration; avoid repainting its heading after JS loads. */}
+    <script dangerouslySetInnerHTML={{__html:"(()=>{const d=document.querySelector('#brands-root dialog.age');if(d instanceof HTMLDialogElement&&!d.matches(':modal')){d.close();d.showModal();}})();"}}/>
+    <BrandsNavigation/>{children}<TvFocus rootId="brands-root"/>
+  </div>;
 }
