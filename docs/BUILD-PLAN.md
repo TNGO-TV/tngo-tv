@@ -3,7 +3,7 @@
 Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DEFAULTS.md** (decide from it; don't ask). It replaces earlier plans.
 
 ## Hard rules
-1. **Nobody releases to tngo.tv.** The only release path is the "Release TNGO to tngo.tv" workflow
+1. **Only the owner or Dot (owner's release manager, 23 Oct; see docs/RELEASE-RUNBOOK.md) releases to tngo.tv.** The only release path is the "Release TNGO to tngo.tv" workflow
    (`[release-tngo]` on `claude/integrate-lanes-20261009`), and it waits for the owner's approval
    in GitHub. Never create, copy or run any other deploy, rollback, cleanup or version-switch workflow.
    Never delete Worker versions or deployments.
