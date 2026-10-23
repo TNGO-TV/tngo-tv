@@ -33,16 +33,13 @@ const film = (id, title, shortForm = false) => ({
   watchPagePath: `/watch/films/${id}`,
 });
 
-test("creator films keep empty rows as unlabeled placeholder tiles and do not invent a player", async () => {
+test("creator films hide empty rows entirely and do not invent a player", async () => {
   const view = await load("app/creators/[slug]/creator-films.tsx", {
     Link: ({ children, ...props }) => React.createElement("a", props, children),
     ...await load("app/creators/creator-rows.tsx", {}),
   });
   const empty = renderToStaticMarkup(React.createElement(view.CreatorFilms, { films: [] }));
-  assert.match(empty, /id="creator-films"/);
-  assert.match(empty, /id="creator-stories"/);
-  assert.match(empty, /class="creatorTiles creatorTiles--film" data-placeholder="true" aria-hidden="true"/);
-  assert.match(empty, /class="creatorTiles creatorTiles--story" data-placeholder="true" aria-hidden="true"/);
+  assert.doesNotMatch(empty, /id="creator-films"|id="creator-stories"|data-placeholder/);
   assert.doesNotMatch(empty, /No films have been published|16:9|9:16|creatorFilmCard|<img/);
   assert.doesNotMatch(empty, /Up next|<video|creator\.tngo\.tv/i);
 });

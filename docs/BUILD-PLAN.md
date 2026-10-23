@@ -1,6 +1,6 @@
 # TNGO build plan — owner instruction, 19 October 2026
 
-Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier plans.
+Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DEFAULTS.md** (decide from it; don't ask). It replaces earlier plans.
 
 ## Hard rules
 1. **Nobody releases to tngo.tv.** The only release path is the "Release TNGO to tngo.tv" workflow
@@ -17,6 +17,11 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
      into the matching page here; the old file is retired and will be deleted.
    - Social: "TNGO SOCIAL" `GmK6DCo7cOCda91drHKmGT`
    Never delete or rename existing Figma pages or frames; add new ones.
+   **Design system (22 Oct): every frame is built from "00 Foundations" → "Design System — components"
+   (node `60:2`).** Use its components (Header, Phone top/bottom bar, Button, Tab, Tile 16:9/9:16/4:5,
+   Row header with More/Sponsored, Brand tile, Brand carousel, Icons), the "TNGO colour" variables
+   (Dark mode for Watch/player/brand/creator, Light mode for Homepage/Academy) and the "TNGO/…" text
+   styles. No new colours, fonts or sizes. **Never scale an instance** (no K-tool / rescale): pick the Device variant (Desktop 1440 · Phone 390 · TV 1920) of Header, Brand carousel and Channel banner, and only resize width on rows/tiles. Header is always dark; menu is Home · Watch · Brands · Academy · News.
 4. **One page at a time**: build on tngotv.com → screenshot phone + desktop → wait for owner OK.
 5. **No AI-written copy.** No design notes, placeholders, rules, disclaimers, "this page…"
    explanations, "no commerce" messages, floating widgets or labels like "View full photograph".
@@ -24,6 +29,7 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
 6. **Media standard everywhere**: films 16:9, Stories 9:16, Flares 4:5. The image fills its tile
    (no dark boxes, no letterbox). Titles wrap to two lines, never cut off.
 7. Stripe test only. Never print secrets. Never invent brand media or rights records.
+8. **Node.js 22.23.4 or newer** (21 Oct 2026 security release). Use it for every build and test; rebuild, don't just upgrade.
 
 ## Decisions already made
 - Typeface Plus Jakarta Sans; existing colour tokens in `app/globals.css`.
@@ -33,7 +39,7 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
 - News: Monday MUSE from Notion (Approved rows only); homepage shows a News row.
 
 ## Build order (each step: Figma OK → code on tngotv.com → owner OK)
-1. **Homepage + basic intro** — what first-time users see; where members come for daily updates.
+1. **Homepage + basic intro** — section structure is set in Figma 01 Homepage `77:457` (desktop) and `78:560` (phone): Hero → Who TNGO is → Channels (Brands, Creators, Academy, News) → How it works (Films, Stories, Flares) → Flares + app → News block → Opportunities (Brands, Instructors, Creators) → Academy → Join → Footer. Build on these frames; do not drop sections. — what first-time users see; where members come for daily updates.
    Explains TNGO and its features in pictures. News block (owner, 19 Oct), in order:
    **News** (large Feature left, 3–4 sub-category stories right) → **Sport** "Sponsored by ShotBonus"
    (3 in a row) → **Brand Spotlight** (3 in a row; TNGO's team picks a product from a newly signed brand,
@@ -41,7 +47,11 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first. It replaces earlier 
    all linked to the brand's channel) → **Industry Watch** (3 in a row). Each has "More" to its News section. Hidden when empty.
    Homepage and Academy use a **light theme** (lime as fill/button with dark text); Watch, player,
    brand and creator channel pages stay dark.
-2. **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
+2. **Brands space opening window** (/brands, owner 20 Oct; reference `docs/design-refs/brands-opening-carousel.png`):
+   dark; short big headline; a **curved 3D carousel** of brand tiles (each = the brand's own 16:9 hero
+   photo with its white logo centred), arrows + thin progress line below; tap a tile → that brand's
+   channel. Only signed brands appear; new brands slot in automatically.
+   **Brand pages** — one standard: Films → Stories → Flares rows (Netflix-style), template frames
    (old file `7:2` desktop, `23:2` phone, `23:96` TV — copy into "02 Brand pages").
 3. **Academy** = the entire TNGO eLearning platform (Odoo eLearning behind it); never a channel.
    Channels inside it (owner, 19 Oct): **Firearms 101, Skills and Training, Gunsmith, Sport Shooting,
