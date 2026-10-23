@@ -16,7 +16,7 @@ const additions = [
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
   '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
   '0053_creator_subscription_lifecycle', '0054_business_public_profiles', '0055_creator_media_publications',
-  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting', '0061_instructor_booking_payments', '0062_broadcast_original_capture', '0063_instructor_booking_operations', '0064_instructor_booking_mappings', '0065_broadcast_capture_control_attempts', '0066_merchandise_payment_operations', '0067_merchandise_refund_operations', '0068_merchandise_refund_credit_operations', '0069_odoo_backoffice_claims', '0070_sponsor_billing_orders', '0071_media_asset_mux_playback', '0072_news_articles', '0073_news_hero_images', '0074_brand_flares', '0075_brand_flare_visitors',
+  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting', '0061_instructor_booking_payments', '0062_broadcast_original_capture', '0063_instructor_booking_operations', '0064_instructor_booking_mappings', '0065_broadcast_capture_control_attempts', '0066_merchandise_payment_operations', '0067_merchandise_refund_operations', '0068_merchandise_refund_credit_operations', '0069_odoo_backoffice_claims', '0070_sponsor_billing_orders', '0071_media_asset_mux_playback', '0072_news_articles', '0073_news_hero_images', '0074_brand_flares', '0075_brand_flare_visitors', '0076_social_phase1', '0077_social_stories_comments_settings',
 ];
 const newTables = [
   'newsletterPreferences', 'newsletterPreferenceReceipts',
