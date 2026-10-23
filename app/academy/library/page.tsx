@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLearnerAcademyLibrary, type LearnerAcademyCourse } from "../../../lib/server/academy-public";
 import { requireCustomerUser } from "../../customer-auth";
-import { EmptyTiles, Media } from "../_ui/media";
+import { Media } from "../_ui/media";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ export default async function AcademyLibraryPage() {
   return (
     <main className="taPage" data-academy="library">
       <header className="taHeroBar"><h1>My learning</h1><span className="taMeta">{user.displayName}</span></header>
-      <section className="taSection" aria-label="My courses">
+      {courses.length > 0 && <section className="taSection" aria-label="My courses">
         <div className="taGrid">
           {courses.map((course) => {
             const progress = clamp(course.progressPercent);
@@ -29,9 +29,8 @@ export default async function AcademyLibraryPage() {
               </Link>
             );
           })}
-          <EmptyTiles count={4 - courses.length} />
         </div>
-      </section>
+      </section>}
     </main>
   );
 }

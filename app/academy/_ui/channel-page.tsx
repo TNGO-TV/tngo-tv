@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { academyChannelBySlug, academyChannelPath, academyChannels } from "../../../lib/domain/academy-layout";
 import { Media } from "./media";
-import { AcademyReviewHero, CoursePlaceholder } from "./review-layout";
+import { AcademyReviewHero } from "./review-layout";
 
 export function academyChannelMetadata(slug: string): Metadata {
   const channel = academyChannelBySlug(slug);
@@ -16,10 +16,6 @@ export function AcademyChannelPage({ slug }: { slug: string }) {
   return (
     <main className="taPage taReviewPage" data-academy="channel" data-channel={channel.slug}>
       <AcademyReviewHero title={channel.name} />
-      <section className="taSection" id="courses" aria-labelledby="channel-courses">
-        <header className="taHead"><h2 id="channel-courses">Courses</h2></header>
-        <CoursePlaceholder />
-      </section>
       <section className="taSection" aria-labelledby="more-channels">
         <header className="taHead"><h2 id="more-channels">More channels</h2></header>
         <div className="taRow" tabIndex={0} aria-label="More Academy channels">

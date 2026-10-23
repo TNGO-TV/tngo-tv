@@ -11,6 +11,10 @@ import { getAcademyOdooConfig } from "./config";
 
 export { parseOdooCourseId, courseId, courseSlug };
 
+// Keep test-copy fixtures out of every public catalogue and direct course route.
+const isRealOdooCourse = (row: OdooSlideChannelRow) =>
+  Boolean(row.name.trim()) && !/\b(test|demo|example|sample|fixture)\b/i.test(row.name);
+
 async function loadTags(): Promise<OdooTagRow[]> {
   return cacheRemember("odoo:tags", () =>
     odooTestCopy<OdooTagRow[]>(OdooModels.slideChannelTag, "search_read", {
@@ -54,7 +58,7 @@ export async function listOdooPublishedCourses(channelSlug?: string): Promise<Pu
   await assertOdooTestCopyDb();
   const [channels, tags] = await Promise.all([loadChannels(), loadTags()]);
   const out: PublishedAcademyCourse[] = [];
-  for (const channel of channels) {
+  for (const channel of channels.filter(isRealOdooCourse)) {
     const mapped = mapCourse(
       channel,
       tags,
@@ -78,7 +82,7 @@ export async function getOdooPublishedCourseWithMux(slugOrId: string, lookup: "s
   } else {
     channel = (await loadChannels()).find((c) => courseSlug(c) === slugOrId || courseId(c.id) === slugOrId);
   }
-  if (!channel) return null;
+  if (!channel || !isRealOdooCourse(channel)) return null;
   const tags = await loadTags();
   const base = mapCourse(channel, tags, channel.product_id ? await productPriceMinor(channel.product_id[0]) : null);
   const slides = await odooTestCopy<OdooSlideSlideRow[]>(OdooModels.slideSlide, "search_read", {

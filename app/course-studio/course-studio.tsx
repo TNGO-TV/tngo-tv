@@ -1,5 +1,4 @@
 "use client";
-import { plannedAcademyCourses } from "../../lib/domain/academy-planned";
 import { createStudioTemplateDraft, listStudioTemplates } from "../../lib/domain/studio-templates/index.js";
 
 import Link from "next/link";
@@ -356,7 +355,6 @@ function Courses({ data, selected, setSelected, perform, working, initialTemplat
       {canCreate && <form className="csPanel csForm" onSubmit={submitNew}><header><div><p>NEW PRIVATE STUDIO</p><h2>Create a course</h2></div><span>Nothing public</span></header><div className="csFormGrid">
         <label className="wide">Learning structure<select value={templateId} disabled={working === "create-course"} onChange={event => setTemplateId(event.target.value)}><option value="">Start with an empty curriculum</option>{listStudioTemplates({ audience: "academy" }).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         {template && <div className="wide csTemplatePreview" aria-live="polite"><p>{template.guidancePrompt}</p><strong>Your starting outline</strong><ol>{template.sections.map(section => <li key={section.title}>{section.title}</li>)}</ol><p>Creating the course adds these empty modules. Add your own lessons and materials afterwards.</p></div>}
-        <label className="wide">Start from an announced course (optional)<select defaultValue="" onChange={event=>{const planned=plannedAcademyCourses.find(c=>c.slug===event.target.value);const form=event.currentTarget.form;if(planned&&form){(form.elements.namedItem('title') as HTMLInputElement).value=planned.title;(form.elements.namedItem('shortDescription') as HTMLTextAreaElement).value=`${planned.title}. ${planned.topics.length?planned.topics.join(', '):'Course details and learning outcomes in preparation.'}`;const category=planned.slug==='reloading-beginner'?'reloading':planned.slug==='get-prs-ready'?'precision-rifle':planned.slug==='firearms-101'?'firearms-101':'tactical-training';const channel=data.academyChannels.find(c=>c.slug===category);if(channel)(form.elements.namedItem('academyChannelId') as unknown as {value:string}).value=channel.id;}}}><option value="">Choose a course template</option>{plannedAcademyCourses.map(c=><option value={c.slug} key={c.slug}>{c.title}</option>)}</select></label>
         <label className="wide">Course title<input name="title" required minLength={4} maxLength={140} placeholder="Real course title" /></label>
         <label className="wide">Short description<textarea name="shortDescription" required minLength={20} maxLength={240} rows={2} /></label>
         <label>Academy channel<select name="academyChannelId" required>{data.academyChannels.map((channel) => <option key={channel.id} value={channel.id}>{channel.name}</option>)}</select></label>

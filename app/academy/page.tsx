@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { academyChannels, academyChannelPath } from "../../lib/domain/academy-layout";
-import { AcademyReviewHero, CoursePlaceholder } from "./_ui/review-layout";
+import { AcademyReviewHero } from "./_ui/review-layout";
 import { Media } from "./_ui/media";
 
 export const metadata: Metadata = { title: "Academy | TNGO TV", alternates: { canonical: "/academy" } };
@@ -19,10 +19,6 @@ export default function AcademyHomePage() {
             </Link>
           ))}
         </div>
-      </section>
-      <section className="taSection" aria-labelledby="academy-courses">
-        <header className="taHead"><h2 id="academy-courses">Courses</h2></header>
-        <CoursePlaceholder />
       </section>
     </main>
   );

@@ -77,6 +77,10 @@ type CourseRow = Omit<PublishedAcademyCourse, "coverUrl" | "lessonCount" | "pric
   coverAssetId?: string | null;
 };
 
+// Owner defaults: technical fixtures never become public course inventory.
+const isRealAcademyCourse = (row: { title: string }) =>
+  Boolean(row.title.trim()) && !/\b(test|demo|example|sample|fixture)\b/i.test(row.title);
+
 function safeStringArray(value: string): string[] {
   try {
     const parsed = JSON.parse(value) as unknown;
@@ -170,10 +174,10 @@ const publishedCourseSelect = `
 // Reuse the catalogue's publication/rights/instructor gates, without its UI limit.
 export async function listPublishedAcademyCourseSlugs() {
   const result = await getD1()
-    .prepare(`SELECT slug FROM (${publishedCourseSelect}
+    .prepare(`SELECT slug, title FROM (${publishedCourseSelect}
       GROUP BY course.programme_id, programme.slug) ORDER BY slug`)
-    .all<{ slug: string }>();
-  return result.results;
+    .all<{ slug: string; title: string }>();
+  return result.results.filter(isRealAcademyCourse).map(({ slug }) => ({ slug }));
 }
 
 export async function listPublishedAcademyCourses(channelSlug?: string) {
@@ -196,7 +200,7 @@ export async function listPublishedAcademyCourses(channelSlug?: string) {
       LIMIT 60`)
     .bind(...(channelSlug ? [channelSlug] : []))
     .all<CourseRow>();
-  return result.results.map(publicCourse);
+  return result.results.filter(isRealAcademyCourse).map(publicCourse);
 }
 
 /** Same publication, rights and commerce gates as the catalogue; fixed instructor scope. */
@@ -210,7 +214,7 @@ export async function listPublishedAcademyCoursesByInstructor(instructorSlug: st
     ORDER BY course.published_at DESC, programme.title ASC
     LIMIT 60
   `).bind(instructorSlug).all<CourseRow>();
-  return result.results.map(publicCourse);
+  return result.results.filter(isRealAcademyCourse).map(publicCourse);
 }
 
 export async function getPublishedAcademyCourse(
@@ -235,7 +239,7 @@ export async function getPublishedAcademyCourse(
       LIMIT 1`)
     .bind(slug)
     .first<CourseRow & { outcomesJson?: string; audience?: string; prerequisites?: string }>();
-  if (!row) return null;
+  if (!row || !isRealAcademyCourse(row)) return null;
 
   const courseMeta = await getD1()
     .prepare(`
@@ -420,7 +424,7 @@ export async function getLearnerAcademyLibrary(accountUserId: string, email: str
       progressPercent: number;
       enrolledAt: string;
     }>();
-  return result.results.map((row) => ({
+  return result.results.filter(isRealAcademyCourse).map((row) => ({
     ...publicCourse(row),
     enrollmentId: row.enrollmentId,
     enrollmentStatus: row.enrollmentStatus,

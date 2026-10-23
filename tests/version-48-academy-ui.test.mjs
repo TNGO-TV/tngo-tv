@@ -38,8 +38,8 @@ test("phase-one Academy uses the five channels and no live course inventory", as
   assert.doesNotMatch(home + channel, /listPublishedAcademyCourses|MediaRow/);
   assert.match(home, /academyChannels\.map/);
   assert.match(channel, /if \(!channel\) notFound\(\)/);
-  assert.equal((home.match(/<CoursePlaceholder \/>/g) || []).length, 1);
-  assert.equal((channel.match(/<CoursePlaceholder \/>/g) || []).length, 1);
+  assert.doesNotMatch(home, /CoursePlaceholder/);
+  assert.doesNotMatch(channel, /CoursePlaceholder/);
 });
 
 test("Academy media tiles use the TNGO sizes and fill their frame", async () => {
@@ -84,7 +84,7 @@ test("learner library requires identity and shows only account-backed enrollment
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
   assert.match(library, /course\.progressPercent/);
   assert.match(library, /role="progressbar"/);
-  assert.match(library, /<EmptyTiles count=\{4 - courses\.length\} \/>/);
+  assert.doesNotMatch(library, /EmptyTiles/);
 });
 
 test("Academy keeps marketing disclosures and imagery provenance explicit", async () => {

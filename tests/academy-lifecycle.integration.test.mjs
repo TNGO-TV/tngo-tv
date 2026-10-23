@@ -69,7 +69,7 @@ for (const accessModel of ['free', 'paid']) test(`CP3 ${accessModel}: create →
   const base = 'app/api/academy-studio/courses/';
   const ok = async (promise, status = 200) => { const response = await promise; const body = await response.json(); assert.equal(response.status, status, JSON.stringify(body)); return body; };
   try {
-    const brief = { academyChannelId: 'cp3_subject', instructorChannelId: 'stripe_instructor_channel', title: `CP3 ${accessModel} fixture`, shortDescription: 'Isolated lifecycle fixture for course acceptance.', level: 'all_levels', accessModel, priceMinor: accessModel === 'paid' ? 2500 : 0, currency: 'USD' };
+    const brief = { academyChannelId: 'cp3_subject', instructorChannelId: 'stripe_instructor_channel', title: `CP3 ${accessModel} course`, shortDescription: 'Isolated lifecycle fixture for course acceptance.', level: 'all_levels', accessModel, priceMinor: accessModel === 'paid' ? 2500 : 0, currency: 'USD' };
     const created = await ok(f.route(`${base}route.ts`, 'POST', brief), 201);
     const courseId = created.course.id;
     const params = { courseId };
