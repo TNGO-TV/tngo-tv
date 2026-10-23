@@ -6,7 +6,7 @@ import {
 import type { PublishedAcademyCourse, PublishedAcademyCourseDetail } from "../academy-public";
 import { OdooFields, OdooModels, type OdooSlideChannelRow, type OdooSlideSlideRow, type OdooTagRow } from "./schema";
 import { cacheRemember, cacheInvalidate } from "./cache";
-import { courseId, courseSlug, mapCourse, mapModules, parseOdooCourseId } from "./mappers";
+import { courseId, courseSlug, mapCourse, mapModules, parseOdooCourseId, stripHtml } from "./mappers";
 import { getAcademyOdooConfig } from "./config";
 
 export { parseOdooCourseId, courseId, courseSlug };
@@ -29,8 +29,9 @@ async function loadChannels(domain: unknown[] = [["is_published", "=", true]]): 
   const key = `odoo:channels:${JSON.stringify(domain)}`;
   return cacheRemember(key, () =>
     odooTestCopy<OdooSlideChannelRow[]>(OdooModels.slideChannel, "search_read", {
-      domain,
+      domain: [...domain, ["visibility", "=", "public"], "|", ["website_id", "=", false], ["website_id", "=", getAcademyOdooConfig().websiteId]],
       fields: [...OdooFields["slide.channel"]],
+      context: { bin_size: true, allowed_company_ids: [getAcademyOdooConfig().companyId], website_id: getAcademyOdooConfig().websiteId },
       limit: 60,
       order: "id asc",
     }),
@@ -49,6 +50,13 @@ async function productPriceMinor(productId: number | null): Promise<number | nul
   return Math.round(Number(price) * 100);
 }
 
+async function productCurrency(productId: number | null): Promise<string | null> {
+  if (!productId) return null;
+  const product = (await odooTestCopy<Array<{ currency_id: false | [number, string] }>>("product.product", "search_read", { domain: [["id", "=", productId]], fields: ["currency_id"], limit: 1 }))[0];
+  const code = product?.currency_id ? product.currency_id[1] : null;
+  return code && /^[A-Z]{3}$/.test(code) ? code : null;
+}
+
 export function invalidateCatalogueCache(): number {
   return cacheInvalidate("odoo:");
 }
@@ -63,6 +71,7 @@ export async function listOdooPublishedCourses(channelSlug?: string): Promise<Pu
       channel,
       tags,
       channel.product_id ? await productPriceMinor(channel.product_id[0]) : null,
+      await productCurrency(channel.product_id ? channel.product_id[0] : null),
     );
     if (channelSlug && mapped.academyChannelSlug !== channelSlug) continue;
     out.push(mapped);
@@ -84,19 +93,29 @@ export async function getOdooPublishedCourseWithMux(slugOrId: string, lookup: "s
   }
   if (!channel || !isRealOdooCourse(channel)) return null;
   const tags = await loadTags();
-  const base = mapCourse(channel, tags, channel.product_id ? await productPriceMinor(channel.product_id[0]) : null);
+  const base = mapCourse(channel, tags, channel.product_id ? await productPriceMinor(channel.product_id[0]) : null, await productCurrency(channel.product_id ? channel.product_id[0] : null));
   const slides = await odooTestCopy<OdooSlideSlideRow[]>(OdooModels.slideSlide, "search_read", {
     domain: [["channel_id", "=", channel.id], ["is_published", "=", true]],
     fields: [...OdooFields["slide.slide"]],
     limit: 200,
     order: "sequence asc, id asc",
   });
-  const modules = mapModules(slides);
+  const tagIds = [...new Set(slides.flatMap((slide) => slide.tag_ids ?? []))];
+  const slideTags = tagIds.length ? await odooTestCopy<Array<{ id: number; name: string }>>("slide.tag", "search_read", {
+    domain: [["id", "in", tagIds]], fields: ["id", "name"], limit: 200,
+  }) : [];
+  const requirements = channel.prerequisite_channel_ids?.length ? await loadChannels([["id", "in", channel.prerequisite_channel_ids], ["is_published", "=", true]]) : [];
+  const reviews = await odooTestCopy<Array<{ id: number; rating: number; feedback: string; partner_id: false | [number, string] }>>("rating.rating", "search_read", {
+    domain: [["res_model", "=", "slide.channel"], ["res_id", "=", channel.id], ["consumed", "=", true], ["is_internal", "=", false]], fields: ["id", "rating", "feedback", "partner_id"], order: "rated_on desc", limit: 30,
+  });
+  const modules = mapModules(slides.map((slide) => ({ ...slide, tagNames: slideTags.filter((tag) => slide.tag_ids?.includes(tag.id)).map((tag) => tag.name) })));
   return {
     ...base,
+    faq: [...(channel.description_html || "").matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi)].map((match) => ({ question: stripHtml(match[1]), answer: stripHtml(match[2]) })).filter((item) => item.question && item.answer),
     outcomes: [] as string[],
     audience: "",
-    prerequisites: "",
+    prerequisites: requirements.filter(isRealOdooCourse).map((item) => item.name).join(" · "),
+    reviews: reviews.map((review) => ({ id: String(review.id), rating: review.rating, feedback: stripHtml(review.feedback), author: review.partner_id ? review.partner_id[1] : "" })),
     essentials: "",
     recommendedTools: "",
     hasTrailer: false,
@@ -136,6 +155,8 @@ export async function getOdooPublishedCourse(
     essentials: detail.essentials,
     recommendedTools: detail.recommendedTools,
     hasTrailer: detail.hasTrailer,
+    reviews: detail.reviews,
+    faq: detail.faq,
     modules: detail.modules.map((module) => ({
       id: module.id,
       title: module.title,
@@ -149,6 +170,8 @@ export async function getOdooPublishedCourse(
         lessonType: lesson.lessonType,
         durationMs: lesson.durationMs,
         previewAvailable: lesson.previewAvailable,
+        isIntro: lesson.isIntro,
+        requiresSignIn: lesson.requiresSignIn,
         position: lesson.position,
       })),
     })),

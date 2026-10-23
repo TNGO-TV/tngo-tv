@@ -1,3 +1,4 @@
+import { odooLearnerLibrary } from "./odoo/learning";
 import { getD1 } from "../../db";
 import { academyEnrollmentAccessPredicate } from "./academy-access";
 import { stripeTestConfigurationStatus } from "./stripe-academy";
@@ -28,6 +29,8 @@ export type PublishedAcademyCourse = {
 };
 
 export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
+  faq?: Array<{ question: string; answer: string }>;
+  reviews?: Array<{ id: string; rating: number; feedback: string; author: string }>;
   outcomes: string[];
   audience: string;
   prerequisites: string;
@@ -47,6 +50,8 @@ export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
       lessonType: string;
       durationMs: number | null;
       previewAvailable: boolean;
+      isIntro?: boolean;
+      requiresSignIn?: boolean;
       position: number;
     }>;
   }>;
@@ -351,6 +356,7 @@ export async function listOpenAcademyOpportunities(channelSlug?: string) {
 export async function getLearnerAcademyLibrary(accountUserId: string, email: string) {
   if (!accountUserId.trim()) return [];
   const normalizedEmail = email.trim().toLowerCase();
+  if (odooTestCopyConfigured()) return odooLearnerLibrary(normalizedEmail);
   const result = await getD1()
     .prepare(`
       SELECT course.programme_id AS id, programme.slug, programme.title, course.cover_asset_id AS coverAssetId,

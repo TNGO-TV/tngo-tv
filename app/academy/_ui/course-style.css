@@ -1,0 +1,58 @@
+/* Academy masters: Foundations course card, light catalogue and course pages. */
+body:has(.acLight){background:var(--paper)}
+.acLight{--page:var(--paper);--panel:var(--paper);--raised:var(--paper);--text:var(--ink);--muted:var(--subdued);--border:var(--subdued);padding:40px 64px 64px;gap:40px;min-height:calc(100vh - 150px)}
+.acLight h1{font-size:48px;line-height:1.15}
+.acLight h2{font-size:32px}
+.acCourseRow,.acCourseGrid{display:grid;gap:24px;min-width:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+.acCourseRow{--ac-visible:min(3,var(--ac-cards,3));grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--ac-visible) - 1)*24px)/var(--ac-visible));overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain}
+.acCourseCard{display:flex;flex-direction:column;gap:12px;min-width:0;scroll-snap-align:start}
+.acCourseLink{color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:16px}
+.acCourseCard .taTitle{font-size:18px;line-height:1.5;margin:0}
+.acCourseCard .taMeta{font-size:14px;font-weight:400}
+.acCourseCard .taPrice{font-size:24px;margin-top:auto}
+.acCourseCard .taMedia{background:none;border-radius:8px}
+.acCourseCard .taBtn{margin-top:auto}
+.acProgress{appearance:none;border:0;background:var(--border);border-radius:4px;width:100%;height:6px;overflow:hidden}
+.acProgress::-webkit-progress-bar{background:var(--border)}
+.acProgress::-webkit-progress-value{background:var(--accent)}
+.acProgress::-moz-progress-bar{background:var(--accent)}
+.acFilters{display:flex;gap:16px;flex-wrap:wrap}
+.acFilters label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700}
+.acFilters select{min-height:44px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:inherit;background:var(--page);max-width:100%}
+.acLight :is(a,button,select):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.acLight .taMeta,.acLight .taProse p,.acLight .taProse li{color:var(--ink)}
+.acSales{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start;gap:32px}
+.acSalesMain{min-width:0;display:flex;flex-direction:column;gap:40px}
+.acSalesTitle{display:flex;flex-direction:column;gap:16px}
+.acSalesTitle p{margin:0}
+.acBuyCard{border:1px solid var(--border);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:20px;position:sticky;top:112px}
+.acBuyCard .taBuy{align-items:stretch}
+.acBuyCard .academyEnrollment{flex-direction:column;align-items:stretch}
+.acBuyCard .academyEnrollmentSecondary{display:none}
+.acMobileBuy{display:none}
+.acCertificateList{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.acCertificateList li{border:1px solid var(--border);padding:24px;border-radius:8px;display:flex;gap:24px;justify-content:space-between}
+@media(min-width:1700px){.acCourseGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.acCourseRow{--ac-visible:min(4,var(--ac-cards,4))}}
+@media(max-width:1000px){.acSales{grid-template-columns:minmax(0,1fr) 320px}.acLight{padding-inline:32px}}
+@media(max-width:600px){
+.acLight{padding:24px 20px 48px;gap:32px}.acLight h1{font-size:32px}.acLight h2{font-size:24px}
+.acCourseRow,.acCourseGrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px}
+.acFilters{gap:12px}.acFilters label{flex-direction:column;align-items:flex-start;flex:1;min-width:0}.acFilters select{width:100%;padding:8px}
+.acSales{display:flex;flex-direction:column;gap:32px}.acSalesMain{display:contents}.acSalesTitle{order:0}.acBuyCard{order:1;position:static;width:100%;padding:20px}.acSalesMain>.taSection{order:2;width:100%}
+.acLight[data-academy=course]{padding-bottom:112px}.acMobileBuy{display:block;position:fixed;bottom:0;left:0;right:0;z-index:80;background:var(--paper);color:var(--ink);padding:16px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--border)}
+.acMobileBuy .taBuy{flex-direction:row;align-items:center;justify-content:space-between}.acMobileBuy .academyEnrollmentSecondary{display:none}.acMobileBuy .taPrice{font-size:24px}.acCertificateList li{padding:20px;flex-direction:column;gap:16px}
+}
+
+.acCheckout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}.acCheckoutPanel{border:1px solid var(--border);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:24px;min-width:0}.acCheckoutPanel h2{margin:0}.acOrderTotals{margin:0;display:grid;gap:16px}.acOrderTotals div{display:flex;justify-content:space-between;gap:16px}.acOrderTotals dd{margin:0}@media(max-width:600px){.acCheckout{grid-template-columns:1fr;gap:24px}.acCheckoutPanel{padding:20px}}
+
+.acPlayerControls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block:12px}.acPlayerControls :is(button,select,a),.acLesson button{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;min-height:44px;padding:10px 16px;text-decoration:none}.acPlayerControls label{display:flex;align-items:center;gap:8px}.acPlayerControls input{width:70px;background:var(--panel);color:var(--text);border:1px solid var(--border);min-height:44px}.acLesson{padding:32px 64px 64px;color:var(--text);background:var(--page)}.acLessonHeader{display:flex;align-items:center;gap:24px;margin-bottom:24px}.acLessonHeader>a{color:inherit;font-size:18px;text-decoration:none;margin-right:auto}.acLessonHeader progress{accent-color:var(--accent);max-width:180px}.acLessonGrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px}.acLessonMain{min-width:0}.acLessonTitle{display:flex;justify-content:space-between;gap:24px;align-items:center}.acLessonTitle h1{font-size:32px;line-height:1.3}.acLessonTabs{display:flex;overflow-x:auto;gap:8px;margin:24px 0}.acLessonTabs [aria-selected=true]{border-bottom:3px solid var(--accent)}.acLessonOutline{border:1px solid var(--border);padding:24px;border-radius:12px}.acLessonOutline h2{font-size:24px}.acLessonOutline h3{font-size:16px}.acLessonOutline button{width:100%;display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;margin-bottom:8px}.acLessonOutline [aria-current=step]{border-color:var(--accent)}.acLessonOutline small{color:var(--muted)}.acNotes{display:flex;flex-direction:column;gap:16px}.acNotes textarea{background:var(--panel);color:var(--text);border:1px solid var(--border);min-height:160px;padding:16px;font-size:16px}.acNotes article{border-block-end:1px solid var(--border);padding:16px 0}.acNotes article p,.acArticle{white-space:pre-wrap}.acDocument iframe{width:100%;aspect-ratio:4/5;border:0}.acSlides iframe{width:100%;aspect-ratio:16/9;border:0}.acQuiz,.acQuizResult{border:1px solid var(--border);border-radius:12px;padding:32px}.acQuizResult strong{font-size:48px}.acQuiz fieldset{border:0;padding:0;display:flex;flex-direction:column;gap:16px}.acQuiz label{display:flex;gap:12px;align-items:center;min-height:48px}.acLesson :is(button,a,input,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:3px}.acLesson button:disabled{opacity:.5}@media(max-width:900px){.acLesson{padding:24px 20px 48px}.acLessonGrid{grid-template-columns:1fr}.acLessonHeader{flex-wrap:wrap}.acLessonTitle{align-items:flex-start;flex-direction:column;gap:12px}.acLessonTitle h1{font-size:24px}.acLessonOutline{padding:20px}.acQuiz,.acQuizResult{padding:20px}}@media(min-width:1700px){.acLessonGrid{grid-template-columns:minmax(0,1fr) 440px}}
+
+.acVerifiedMedia{display:block;width:100%;border-radius:8px;overflow:hidden}.acVerifiedMedia img{display:block;width:100%;height:100%;object-fit:contain}.acTranscript input{display:block;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:12px;min-height:44px;width:100%}
+
+.acInteractiveVideo{position:relative}.acHotspot{position:absolute;max-width:40%;background:var(--accent)!important;color:var(--deep)!important}.acSecondVideo{position:absolute;right:16px;top:16px;width:30%;border:1px solid var(--border)}.acSecondVideo .acPlayerControls{display:none}.acCheckpoint{position:absolute;inset:12% 12% auto;background:var(--panel);border:1px solid var(--border);padding:24px;border-radius:12px;display:flex;flex-direction:column;gap:12px;max-height:75%;overflow:auto}.acCheckpoint h2{font-size:20px;margin:0}.acSecondVideo .academyCourseVideo>p{font-size:12px}
+
+.foundationsHeader{padding-inline:64px;background:var(--deep)}@media(max-width:900px){.foundationsHeader{padding-inline:20px}}
+
+.acNotes label{display:flex;flex-direction:column;gap:8px}.acNotes textarea{width:100%}.acLessonTabs button{white-space:nowrap;flex:none}.acLessonMain a{color:var(--accent)}
+
+.acSlideLayout{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:20px}.acPdfPage{position:relative;min-width:0}.acPdfPage canvas{display:block;width:100%;height:auto}.acPdfText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.acSlideList{list-style:none;padding:0;margin:0;max-height:480px;overflow:auto;display:grid;gap:8px}.acSlideList button{width:100%;text-align:left}.acSlideList [aria-current=page]{border-color:var(--accent)}@media(max-width:600px){.acSlideLayout{grid-template-columns:minmax(0,1fr)}.acSlideList{display:flex;overflow-x:auto}.acSlideList button{white-space:nowrap}}

@@ -1,25 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { academyChannels, academyChannelPath } from "../../lib/domain/academy-layout";
-import { AcademyReviewHero } from "./_ui/review-layout";
-import { Media } from "./_ui/media";
+import { listPublishedAcademyCourses } from "../../lib/server/academy-source";
+import { AcademyCatalogue } from "./_ui/catalogue";
 
 export const metadata: Metadata = { title: "Academy | TNGO TV", alternates: { canonical: "/academy" } };
-
-export default function AcademyHomePage() {
-  return (
-    <main className="taPage taReviewPage" data-academy="home">
-      <AcademyReviewHero title="TNGO Academy" home />
-      <section className="taSection" id="channels" aria-labelledby="academy-channels">
-        <header className="taHead"><h2 id="academy-channels">Channels</h2></header>
-        <div className="taRow isChannels" tabIndex={0} aria-label="Academy channels">
-          {academyChannels.map((channel) => (
-            <Link key={channel.slug} className="taTile" href={academyChannelPath(channel.slug)}>
-              <Media /><span className="taTitle">{channel.name}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </main>
-  );
+export default async function AcademyHomePage() {
+  const courses = await listPublishedAcademyCourses();
+  return <main className="taPage acLight" data-academy="home"><h1>Academy</h1><AcademyCatalogue courses={courses} /></main>;
 }

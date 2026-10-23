@@ -30,13 +30,14 @@ const academyPages = [
   "../app/academy/course-paywall.tsx", "../app/academy/checkout/[orderId]/status.tsx", "../app/academy/course-preview/structure-preview.tsx",
 ];
 
-test("phase-one Academy uses the five channels and no live course inventory", async () => {
+test("Academy catalogues use published inventory and the five approved channels", async () => {
   const routes = ["firearms-101", "skills-and-training", "gunsmith", "sport-shooting", "advanced-skills"];
   const home = await read("../app/academy/page.tsx");
   const channel = await read("../app/academy/_ui/channel-page.tsx");
   for (const slug of routes) assert.match(await read(`../app/academy/${slug}/page.tsx`), new RegExp(`slug="${slug}"`));
-  assert.doesNotMatch(home + channel, /listPublishedAcademyCourses|MediaRow/);
-  assert.match(home, /academyChannels\.map/);
+  assert.match(home + channel, /listPublishedAcademyCourses/);
+  assert.doesNotMatch(home + channel, /MediaRow/);
+  assert.match(await read("../app/academy/_ui/catalogue.tsx"), /academyChannels\.filter/);
   assert.match(channel, /if \(!channel\) notFound\(\)/);
   assert.doesNotMatch(home, /CoursePlaceholder/);
   assert.doesNotMatch(channel, /CoursePlaceholder/);
@@ -62,7 +63,7 @@ test("Academy pages carry no old explanatory or empty-state copy", async () => {
     assert.doesNotMatch(source, new RegExp(fabricated, "i"));
   }
   assert.doesNotMatch(source, /const\s+(?:courses|instructors|ratings)\s*=\s*\[/);
-  assert.doesNotMatch(source, /\bratings?\b|\bstars?\b/i);
+  assert.match(await read("../app/academy/courses/[slug]/page.tsx"), /course\.reviews && course\.reviews\.length > 0/);
 });
 
 test("course detail is published-data-driven and exposes locked lesson state honestly", async () => {
@@ -73,7 +74,7 @@ test("course detail is published-data-driven and exposes locked lesson state hon
   assert.match(detail, /\[\.\.\.module\.lessons\]\.sort/);
   assert.match(detail, /access \? "Open" : course\.accessModel === "free" \? "Join" : "Unlock"/);
   assert.match(detail, /: "#course-access"/);
-  assert.match(detail, /<Media src=\{course\.coverUrl\} \/>/);
+  assert.match(detail, /className="acBuyCard"/);
   assert.doesNotMatch(detail, /<video|<audio|autoPlay|autoplay|youtube|vimeo/i);
 });
 
@@ -83,7 +84,7 @@ test("learner library requires identity and shows only account-backed enrollment
   assert.match(library, /requireCustomerUser\("\/academy\/library"\)/);
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
   assert.match(library, /course\.progressPercent/);
-  assert.match(library, /role="progressbar"/);
+  assert.match(library, /progress=\{course\.progressPercent\}/);
   assert.doesNotMatch(library, /EmptyTiles/);
 });
 

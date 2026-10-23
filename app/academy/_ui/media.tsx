@@ -1,17 +1,12 @@
+import { AcademyMediaImage } from "./media-image";
 import Link from "next/link";
 
 export type MediaKind = "film" | "story" | "flare";
 
-const kindClass: Record<MediaKind, string> = { film: "taMedia", story: "taMedia isStory", flare: "taMedia isFlare" };
-
-/** A media frame at the TNGO standard size. With no source it is an empty tile of the same size. */
+/** Missing or wrongly shaped media is omitted instead of cropped. */
 export function Media({ kind = "film", src }: { kind?: MediaKind; src?: string | null }) {
-  return (
-    <span className={kindClass[kind]} aria-hidden={src ? undefined : true}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt="" loading="lazy" />}
-    </span>
-  );
+  if (!src) return null;
+  return <AcademyMediaImage src={src} ratio={kind === "film" ? 16 / 9 : kind === "story" ? 9 / 16 : 4 / 5} />;
 }
 
 /** Empty catalogue positions are never rendered on the site. */

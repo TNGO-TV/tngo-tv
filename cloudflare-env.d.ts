@@ -22,6 +22,8 @@ declare global {
       CLOUDFLARE_STREAM_WEBHOOK_SECRET?: string;
       CLOUDFLARE_STREAM_CUSTOMER_CODE?: string;
       MUX_SIGNING_KEY_ID?: string;
+      MUX_TOKEN_ID?: string;
+      MUX_TOKEN_SECRET?: string;
       MUX_SIGNING_PRIVATE_KEY?: string;
       TNGO_SOCIAL_TOKEN_KEK_V1?: string;
       YOUTUBE_OAUTH_CLIENT_ID?: string;
@@ -30,6 +32,7 @@ declare global {
       GOOGLE_DRIVE_OAUTH_CLIENT_SECRET?: string;
       SOCIAL_DISPATCH_ENABLED?: string;
       STRIPE_TEST_SECRET_KEY?: string;
+      STRIPE_TEST_PUBLISHABLE_KEY?: string;
       STRIPE_TEST_WEBHOOK_SECRET?: string;
       STRIPE_TEST_CHECKOUT_ENABLED?: string;
       /** "test" only on the isolated tngo-tv-test Worker. */

@@ -105,8 +105,8 @@ html{overflow-x:clip}
 .taOutline ol li{align-items:center;border-bottom:1px solid var(--border);display:grid;gap:16px;grid-template-columns:1fr auto auto;padding:12px 0}
 @media(max-width:1000px){.taCourseHero{grid-template-columns:1fr}}
 
-@media(max-width:360px){.taPage{padding-left:16px;padding-right:16px}.taHeroBar{align-items:flex-start;flex-direction:column}.taActions{width:100%}.taActions .taBtn{flex:1;justify-content:center}.taSteps{grid-template-columns:repeat(5,minmax(0,1fr))}.taNav a{padding-left:10px;padding-right:10px}}
-@media(max-width:900px){.taNav{padding-left:max(16px,var(--page-gutter));padding-right:0}}
+@media(max-width:360px){.taPage{padding-left:20px;padding-right:20px}.taHeroBar{align-items:flex-start;flex-direction:column}.taActions{width:100%}.taActions .taBtn{flex:1;justify-content:center}.taSteps{grid-template-columns:repeat(5,minmax(0,1fr))}.taNav a{padding-left:10px;padding-right:10px}}
+@media(max-width:900px){.taNav{padding-left:max(20px,var(--page-gutter));padding-right:0}}
 
 /* Owner-approved shared channel template, phase one (19 October 2026).
    Desktop: 1440 canvas, 80 gutters, 410×231 covers, 24 gap.
@@ -129,9 +129,9 @@ body:has(.taReviewPage) .taNav a:first-child,body:has(.taReviewPage) .taNav a:ho
 .taReviewPage .taTile{gap:12px}
 @media(max-width:1000px){.taReviewHero{padding:40px 32px}.taReviewPage>.taSection{padding:40px 32px}.taReviewPage h1{font-size:56px}}
 @media(max-width:600px){
- .taReviewHero{height:520px;padding:32px 16px}
+ .taReviewHero{height:520px;padding:32px 20px}
  .taReviewPage h1{font-size:36px;line-height:1.15}
- .taReviewPage>.taSection{padding:36px 16px;gap:16px}
+ .taReviewPage>.taSection{padding:36px 20px;gap:16px}
  .taReviewPage .taHead h2{font-size:24px}
  .taReviewPage .taRow{grid-auto-columns:100%;gap:24px}
  .taReviewPage .taMedia{aspect-ratio:16/9}

@@ -4,6 +4,7 @@ import { SiteHeader } from "../site-header";
 import { AcademyNav } from "./_ui/academy-nav";
 import "./academy.css";
 import "./_ui/academy-ui.css";
+import "./_ui/course-style.css";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default function AcademyLayout({ children }: Readonly<{ children: React.R
   return (
     <>
       <AgeGateBoundary />
-      <SiteHeader />
+      <SiteHeader foundations />
       <AcademyNav />
       {children}
     </>
