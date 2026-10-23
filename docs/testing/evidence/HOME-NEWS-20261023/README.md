@@ -39,6 +39,25 @@ The public Watch reader may return a landscape channel hero for a short-form vid
 
 Calendar management is `/studio/calendar`, protected by the existing owner Studio layout and owner-only API with same-origin writes, bounded bodies, validation, optimistic edit versions and audit receipts. No public add/edit route exists.
 
+## Verification
+
+- Node 22.23.4; `npm test`: 3,816 passed, 23 skipped, zero failures on the earlier implementation.
+- Corrected full `node scripts/cloud-verify.mjs`: type-check, lint, production build and complete suite passed — **3,818 passed, 23 skipped, zero failures**. Concurrency 4; timeout 2,400,000ms.
+- Final Studio-only guard stopped assuming image dimensions. Final-source type-check, `npm run lint` (125 warnings, zero errors), `npm run build` and 16 focused calendar/news/font tests passed after it. `validation.json` distinguishes these runs; no final-source full-suite rerun is implied.
+- Fifteen responsive screenshots: all five public routes at 390/1440/1920 return 200 with no horizontal overflow or browser page errors. `browser-semantics.json` additionally checks native hero dimensions, missing-photo metadata, empty-media hiding and month navigation. `tv-keyboard.json` checks arrow movement with a visible 3px focus outline on all five routes.
+
+## Lighthouse mobile — local, three cold runs
+
+Three fixed, fresh-profile runs per page on the final built app, using Lighthouse mobile defaults and the existing age gate. The loopback transport adds Brotli/gzip only to model edge compression; **these are not tngotv.com scores**. No application responses, code, auth gates or media were removed for measurement. All runs and raw reports are retained. The per-page performance median is reported, including lower individual runs; it does not mean every run scored 90. The earlier single pass is retained separately in `lighthouse-initial-scores.json` and `lighthouse-{screen}.json`.
+
+| Screen | Runs 1 / 2 / 3 | Median performance | Accessibility | Median-run report |
+|---|---|---|---|---|
+| homepage | 89 / 90 / 91 | 90 | 100 | [JSON](lighthouse-run2-homepage.json) |
+| news | 92 / 90 / 91 | 91 | 100 | [JSON](lighthouse-run3-news.json) |
+| article | 91 / 90 / 91 | 91 | 100 | [JSON](lighthouse-run1-article.json) |
+| calendar | 90 / 90 / 90 | 90 | 100 | [JSON](lighthouse-run2-calendar.json) |
+| event | 90 / 90 / 81 | 90 | 100 | [JSON](lighthouse-run1-event.json) |
+
 ## Font transport
 
 The original, licensed Plus Jakarta Sans variable TTFs remain intact. WOFF2 files were losslessly generated from them, preserving all 1,188 glyphs, glyph order, family and variable axes; `font-conversion.json` records sizes and hashes. No typeface, glyph subset, weight, colour or font size changed.

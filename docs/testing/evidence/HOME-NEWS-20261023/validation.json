@@ -1,0 +1,48 @@
+{
+  "node": "22.23.4",
+  "implementation": "bdfb4bf",
+  "deployment": false,
+  "liveDataChanges": false,
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 3816,
+      "skipped": 23,
+      "failed": 0,
+      "note": "Earlier implementation pass; superseded by the full verification rerun below."
+    },
+    {
+      "command": "TNGO_TEST_CONCURRENCY=4 TNGO_TEST_TIMEOUT_MS=2400000 node scripts/cloud-verify.mjs",
+      "passed": 3818,
+      "skipped": 23,
+      "failed": 0,
+      "note": "Type-check, lint, production build and full test suite passed on the corrected public implementation, before the final Studio-only image dimension guard."
+    },
+    {
+      "command": "tsc --noEmit --incremental false; npm run lint; npm run build; focused calendar/news/typeface tests",
+      "source": "bdfb4bf",
+      "passed": true,
+      "focusedTests": 16,
+      "lintErrors": 0,
+      "lintWarnings": 125,
+      "note": "Final Studio guard requires actual dimensions rather than defaulting to 1920x1080. No public layout changed."
+    }
+  ],
+  "browser": {
+    "screens": 5,
+    "widths": [
+      390,
+      1440,
+      1920
+    ],
+    "requests": 15,
+    "statuses": [
+      200
+    ],
+    "horizontalOverflow": false,
+    "pageErrors": 0,
+    "tvKeyboardPages": 5,
+    "semanticsWidths": 3
+  },
+  "acceptance": "Blocked: populated source media, authenticated Studio session, shared shell visual alignment and live-site verification; Lighthouse results are separate loopback evidence."
+}
