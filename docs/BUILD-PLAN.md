@@ -17,6 +17,11 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DE
      into the matching page here; the old file is retired and will be deleted.
    - Social: "TNGO SOCIAL" `GmK6DCo7cOCda91drHKmGT`
    Never delete or rename existing Figma pages or frames; add new ones.
+   **Design system (22 Oct): every frame is built from "00 Foundations" → "Design System — components"
+   (node `60:2`).** Use its components (Header, Phone top/bottom bar, Button, Tab, Tile 16:9/9:16/4:5,
+   Row header with More/Sponsored, Brand tile, Brand carousel, Icons), the "TNGO colour" variables
+   (Dark mode for Watch/player/brand/creator, Light mode for Homepage/Academy) and the "TNGO/…" text
+   styles. No new colours, fonts or sizes. Header is always dark; menu is Home · Watch · Brands · Academy · News.
 4. **One page at a time**: build on tngotv.com → screenshot phone + desktop → wait for owner OK.
 5. **No AI-written copy.** No design notes, placeholders, rules, disclaimers, "this page…"
    explanations, "no commerce" messages, floating widgets or labels like "View full photograph".
