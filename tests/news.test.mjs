@@ -189,7 +189,7 @@ test("photo sizes are read from JPEG, PNG and WebP headers", () => {
 
 test("public feed exposes only public fields and the canonical tngo.tv URL", () => {
   const item = news.toFeedItem({ slug: "monday-muse-2026-10-12", series: "monday-muse", headline: "H", blurb: "B", leadStory: "L", editionDate: "2026-10-12", heroImageUrl: null, heroImageKey: null, imageAlt: "", imageCredit: "", publishedAt: "2026-10-12T04:00:00.000Z", updatedAt: "x", bodyJson: "[]" });
-  assert.deepEqual(Object.keys(item).sort(), ["blurb", "editionDate", "headline", "image", "leadStory", "publishedAt", "series", "slug", "url"]);
+  assert.deepEqual(Object.keys(item).sort(), ["blurb", "editionDate", "headline", "image", "leadStory", "publishedAt", "section", "series", "slug", "subCategory", "url"]);
   assert.equal(item.url, "https://tngo.tv/news/monday-muse-2026-10-12"); assert.equal(item.image, null);
 });
 

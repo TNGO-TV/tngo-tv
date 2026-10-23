@@ -249,7 +249,7 @@ export function hasNewsPhoto(a: Pick<NewsArticleRecord, 'heroImageKey' | 'heroWi
   return Boolean(a.heroImageKey && a.heroWidth && a.heroHeight && Math.abs(a.heroWidth / a.heroHeight - 16 / 9) < .002);
 }
 export type NewsFeedItem = {
-  slug: string; series: string; headline: string; blurb: string; leadStory: string; editionDate: string; url: string;
+  slug: string; series: string; section: NewsSection; subCategory: string; headline: string; blurb: string; leadStory: string; editionDate: string; url: string;
   image: { src: string; alt: string; credit: string } | null; publishedAt: string;
 };
 
@@ -261,7 +261,7 @@ export const seriesTitle = (series: string) => { const s = findSeries(series); r
 
 export function toFeedItem(a: NewsArticleRecord): NewsFeedItem {
   return {
-    slug: a.slug, series: a.series, headline: a.headline, blurb: a.blurb, leadStory: a.leadStory,
+    slug: a.slug, series: a.series, section: newsSection(a.section), subCategory: typeof a.subCategory === "string" ? a.subCategory : "", headline: a.headline, blurb: a.blurb, leadStory: a.leadStory,
     editionDate: a.editionDate, url: canonicalArticleUrl(a.slug),
     image: a.heroImageKey ? { src: `${CANONICAL_ORIGIN}${heroImagePath(a.heroImageKey, 1920)}`, alt: a.imageAlt || a.headline, credit: a.imageCredit } : null,
     publishedAt: a.publishedAt,
