@@ -18,7 +18,7 @@
 .wxMain > h1 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -.5px; }
 .wxTabs { display: flex; gap: 24px; }
 .wxSection { display: flex; flex-direction: column; gap: 16px; min-width: 0; scroll-margin-top: 112px; }
-.wxSection:nth-of-type(n+3) { content-visibility: auto; contain-intrinsic-size: auto 500px; }
+.wxDeferredRow { min-width: 0; min-height: 1px; scroll-margin-top: 149px; }
 .wxHead { display: flex; align-items: center; justify-content: space-between; }
 .wxHead h2 { font-size: 24px; line-height: 1.2; font-weight: 700; margin: 0; }
 .wxMore { color: var(--accent); font-weight: 600; font-size: 15px; text-decoration: none; }

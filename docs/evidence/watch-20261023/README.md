@@ -17,7 +17,7 @@ All six Figma source screenshots and their design context were read. The three l
 
 ## Implemented
 
-- Watch format tabs and separate Films, Stories and Flares rows, up to 12 items per row with working More pagination. Brand and creator video sources retain their publication, rights, profile and custody checks. Flares retain verified active channel and rights-backed publication eligibility.
+- Watch format tabs and separate Films, Stories and Flares rows, up to 12 items per row with working More pagination. Only the first two populated rows are server-built; a third Flares row is fetched and constructed near view. Brand and creator video sources retain their publication, rights, profile and custody checks. Flares retain verified active channel and rights-backed publication eligibility.
 - Neutral title bars, blank media tiles and the unconditional Carbon Hunter fallback were removed. Titles and channel names come from records. Only trusted 16:9 / 9:16 thumbnails and 4:5 Flare images are shown; other slots are omitted.
 - Responsive full-width phone tiles, 20px gutters, horizontal snapping, Foundations token values and typography, plus desktop/TV rows from the referenced frames.
 - Existing signed Mux film playback and lazy hls.js; external captions/fullscreen controls; requested fullscreen on phone landscape; Story next/previous tap and vertical swipe; TV arrow focus (including the first remote keypress) and Back.
@@ -49,3 +49,26 @@ The SQL/API tests independently exercise viewer isolation, origin/auth/publicati
 - Creator publication readiness currently permits Cloudflare Stream in the existing Creator pipeline. This change preserves that reviewed gate; it does not migrate creator ingestion, review or rights records to Mux.
 - Mux posters use WebP/srcset. Stream posters and Flare image requests use width-only WebP/AVIF transformations when the existing IMAGES binding is configured, with original-format fallback when it is absent. That binding and populated-media speed acceptance are unverified here. Previously downloaded public images can remain in a viewer’s browser cache after withdrawal; catalogue/page checks remove withdrawn links.
 - Lighthouse enforcement in a workflow belongs to the Brands lane; no workflow was changed here. The owner alone approves merge/release. Command must independently review these limits and the actual populated screens before approval.
+
+
+## Command review correction: staged rows
+
+[Command's review](https://github.com/zenascapetown-code/tngo-tv/pull/31#issuecomment-6375911393) correctly identified that CSS `content-visibility` did not defer either the third source query or row construction. That rule has been removed.
+
+- When Films and Stories both have renderable items on their selected pages, `watchCatalogue` does not call the Flare data source or return any Flare items. The server renders only those two rows and a one-pixel, content-free viewport anchor. The client receives only the channel and page for the deferred row.
+- `DeferredFlares` waits until that anchor is within 300px of the viewport before requesting `/api/v1/watch/flares`. Only then does it construct the Flare section and tiles. The endpoint rechecks the existing publication/channel gates, returns at most 12 items, preserves channel/page in More, and disables response caching.
+- If either earlier row is empty, lacks usable thumbnails, fails, or has no items on the requested page, Flares remains eligible for the first two server-built rows. Empty deferred results remove the anchor without displaying a row. Errors expose Retry; unmount cancels pending requests. Older TV browsers use a scroll/resize proximity check when IntersectionObserver is absent.
+- The anonymous HTML cache build key advances so an eventual approved deployment cannot select the old all-rows HTML. No database migration or existing eligibility gate changed in this correction.
+
+Changed-code verification on Node **22.23.4**: **43/43** targeted catalogue/API/SSR/cache/page-state tests; the five new service/API tests passed again after a lint-only test-variable rename; TypeScript passed; changed-file ESLint passed (0 errors, four pre-existing warnings in the page-state test file); production build passed.
+
+[Deferred-row browser results](deferred-rows-browser.json): **7/7** isolated Chromium scenarios pass. Populated third-row checks at 390/1440/1920 assert zero API requests and zero third-row tiles before intersection, then exactly one request and a constructed row. Additional cases cover empty, Retry, no-IntersectionObserver fallback, and abort on unmount. The harness uses isolated responses and deliberately tall first rows to control intersection timing. It is regression evidence, not a populated Figma comparison, media acceptance, or speed measurement. No test-content screenshots were taken.
+
+Reproduce with Node 22.23.4:
+
+```sh
+node --test tests/watch-deferred-rows.test.mjs tests/public-page-states.test.mjs tests/watch-cache.test.mjs
+TNGO_PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node scripts/acceptance/watch-deferred-rows.mjs
+```
+
+The prior exact-head Verify result and empty-state Lighthouse 94 belong to `f0fae8e`; they are not a claim about populated acceptance or a later commit. The PR records verification for its current head separately. All six populated comparisons, real signed playback/captions/persistence/startup, populated Lighthouse >=90, actual image conversion, orientation/TV hardware input, and the Figma asset 403 remain unresolved. Migration slots 76/77 still need Command's cross-lane coordination before any eventual integration. No merge or release approval is implied.

@@ -12,7 +12,7 @@ export async function cachedWatch(request: Request, db: D1Database, cache: Cache
   try { revision = (await db.prepare("SELECT version FROM watch_public_revision WHERE id=1").first<{ version: number }>())?.version; }
   catch { return load(); }
   if (!Number.isSafeInteger(revision)) return load();
-  const url = new URL(request.url); url.searchParams.sort(); url.searchParams.set("__watch_revision", String(revision)); url.searchParams.set("__watch_build", "20261023-1");
+  const url = new URL(request.url); url.searchParams.sort(); url.searchParams.set("__watch_revision", String(revision)); url.searchParams.set("__watch_build", "20261023-2");
   const key = new Request(url, { headers: { accept: "text/html" } });
   const deliver = (response: Response) => {
     const headers = new Headers(response.headers); headers.set("cache-control", "private, no-store");

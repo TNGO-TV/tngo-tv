@@ -5,21 +5,29 @@ import { getPublicFlaresPage } from "./public-flares";
 import type { WatchTile } from "../../app/watch/watch-ui";
 
 /** Each video source retains its existing approval, rights and signed-playback checks. */
-export async function watchCatalogue(channelSlug: string | null) {
+export async function watchCatalogue(channelSlug: string | null, selection: { tab?: string; page?: number } = {}) {
   const slug = channelSlug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(channelSlug) && channelSlug.length <= 100 ? channelSlug : null;
   const results = await Promise.allSettled([
     listPublicWatchFilms({ channelSlug: slug }), listPublicCreatorWatchFilms(slug),
-    getPublicFlaresPage(slug, null), watchFlares(slug),
+    getPublicFlaresPage(slug, null),
   ]);
+  const films = [...(results[0].status === "fulfilled" ? results[0].value : []), ...(results[1].status === "fulfilled" ? results[1].value : [])];
+  const stories = results[2].status === "fulfilled" ? results[2].value.items : [];
+  const visible = (items: typeof films, tab: string) => {
+    const offset = selection.tab === tab ? (Math.min(4, Math.max(1, Math.floor(selection.page || 1))) - 1) * 12 : 0;
+    return items.filter(item => item.thumbnailPath).slice(offset, offset + 12).length > 0;
+  };
+  // Only the first two populated rows are fetched/built during SSR. When both
+  // video rows exist, even the Flares query waits for the viewport request.
+  const deferFlares = visible(films, "films") && visible(stories, "stories");
+  let failed = results.some(result => result.status === "rejected");
+  const flares = deferFlares ? [] : await watchFlares(slug).catch(() => { failed = true; return []; });
   return {
-    films: [...(results[0].status === "fulfilled" ? results[0].value : []), ...(results[1].status === "fulfilled" ? results[1].value : [])],
-    stories: results[2].status === "fulfilled" ? results[2].value.items : [],
-    flares: results[3].status === "fulfilled" ? results[3].value : [],
-    failed: results.some(result => result.status === "rejected"),
+    films, stories, flares, deferFlares, failed, channelSlug: slug,
   };
 }
 
-async function watchFlares(slug: string | null): Promise<WatchTile[]> {
+export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
   const rows = await getD1().prepare(`SELECT f.id,f.body,f.created_at AS createdAt,f.image_alt AS alt,c.slug,c.name,c.channel_type AS kind
     FROM brand_flares f JOIN channels c ON c.id=f.channel_id AND c.organization_id=f.organization_id
     WHERE c.organization_id='org_tngo' AND c.verification_status='verified' AND c.publishing_status='active'
