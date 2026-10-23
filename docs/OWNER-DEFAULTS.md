@@ -39,3 +39,16 @@ note it in the PR description. Do not stop to ask.
   and other older versions are unpatched — do not use them.
 - Work on your own branch; PR into claude/integrate-lanes-20261009. Never deploy, never touch
   workflows or main.
+
+## "Done" means done (owner, 22 Oct)
+Do not report "finished" until every item below is true. Check it yourself with a screenshot of each
+frame before you post. If any item fails, fix it and keep going; don't stop to report it.
+- Every page in your brief has Desktop 1440, Phone 390 and TV 1920 frames. No page left empty.
+- Built only from 00 Foundations (60:2) components, colour variables and TNGO/ text styles. Zero
+  unstyled text layers, zero scaled instances.
+- Tile Title slot says "Title", Meta says "Label". The size label appears only inside the media box.
+- Rows fill the full content width (no gap on the right). Phone: one full-width tile, swipe sideways.
+- Phone has 20px side gutters; nothing touches the screen edge.
+- No written copy, no test/demo names, no invented paragraphs.
+- Matches the layout the owner described in BUILD-PLAN.md section by section.
+Your report is one line per frame: link + "checked". Nothing else.
