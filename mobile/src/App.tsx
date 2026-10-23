@@ -4,6 +4,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import {
   ActivityIndicator,
@@ -76,6 +77,8 @@ import {
 } from "./site-data.ts";
 import { Player } from "./player.tsx";
 import { useResource } from "./screen-data.ts";
+import { createFilmActions } from "./film-actions.ts";
+import { LearnerCourseScreen, LessonScreen } from "./learning-screens.tsx";
 
 type Routes = {
   Home: undefined;
@@ -85,6 +88,8 @@ type Routes = {
   Player: { id: string; storyIds?: string[] };
   Academy: undefined;
   AcademyChannel: { slug: string };
+  LearnerCourse: { id: string; slug: string };
+  Lesson: { courseId: string; courseSlug: string; lessonId: string };
   News: undefined;
   Account: undefined;
   SignIn: undefined;
@@ -214,6 +219,12 @@ function PhoneApp({
             <Stack.Screen name="SignIn">
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
+            <Stack.Screen name="LearnerCourse">
+              {(screen) => <Page {...screen} {...props} />}
+            </Stack.Screen>
+            <Stack.Screen name="Lesson">
+              {(screen) => <Page {...screen} {...props} />}
+            </Stack.Screen>
           </Stack.Navigator>
         </NavigationContainer>
       </View>
@@ -266,7 +277,7 @@ function Page({
   signOut: () => Promise<void>;
   profile?: { name: string; email: string };
 }) {
-  const mode: Mode = ["Home", "Academy", "AcademyChannel", "News"].includes(
+  const mode: Mode = ["Home", "Academy", "AcademyChannel", "LearnerCourse", "News"].includes(
     route.name,
   )
     ? "light"
@@ -274,7 +285,7 @@ function Page({
   const active =
     route.name === "Brand"
       ? "Brands"
-      : route.name === "AcademyChannel"
+      : ["AcademyChannel", "LearnerCourse", "Lesson"].includes(route.name)
         ? "Academy"
         : route.name === "Player"
           ? "Watch"
@@ -395,14 +406,26 @@ function Page({
             onChannel={(slug) =>
               navigation.navigate("AcademyChannel", { slug })
             }
+            onCourse={(course) => signedIn ? navigation.navigate("LearnerCourse", { id: course.id, slug: course.slug }) : openSite(`/academy/courses/${course.slug}`)}
           />
         )}
+        {route.name === "LearnerCourse" && <LearnerCourseScreen key={(route.params as Routes["LearnerCourse"]).id}
+          api={api} id={(route.params as Routes["LearnerCourse"]).id}
+          publicCourse={() => openSite(`/academy/courses/${(route.params as Routes["LearnerCourse"]).slug}`)}
+          onLesson={(lessonId) => navigation.navigate("Lesson", { courseId: (route.params as Routes["LearnerCourse"]).id, courseSlug: (route.params as Routes["LearnerCourse"]).slug, lessonId })} />}
+        {route.name === "Lesson" && <LessonScreen key={`${(route.params as Routes["Lesson"]).courseId}/${(route.params as Routes["Lesson"]).lessonId}`}
+          api={api} courseId={(route.params as Routes["Lesson"]).courseId} lessonId={(route.params as Routes["Lesson"]).lessonId}
+          back={() => navigation.navigate("LearnerCourse", { id: (route.params as Routes["Lesson"]).courseId, slug: (route.params as Routes["Lesson"]).courseSlug })}
+          onLesson={(lessonId) => navigation.replace("Lesson", { ...(route.params as Routes["Lesson"]), lessonId })} />}
         {route.name === "News" && (
           <News api={api} width={width - 40} query={query} />
         )}
         {route.name === "Player" && (
           <FilmPlayer
+            key={(route.params as Routes["Player"]).id}
             api={api}
+            signedIn={signedIn}
+            signIn={() => navigation.navigate("SignIn")}
             id={(route.params as Routes["Player"]).id}
             storyIds={(route.params as Routes["Player"]).storyIds}
             play={(id) =>
@@ -919,12 +942,14 @@ function Academy({
   query,
   slug,
   onChannel,
+  onCourse,
 }: {
   api: Api;
   width: number;
   query: string;
   slug?: string;
   onChannel: (slug: string) => void;
+  onCourse: (course: Course) => void;
 }) {
   const resource = useResource(
     useCallback(
@@ -1020,9 +1045,7 @@ function Academy({
                     TEST_SITE +
                     `/api/academy/covers/${encodeURIComponent(c.slug)}`
                   }
-                  onPress={() =>
-                    openSite(`/academy/courses/${encodeURIComponent(c.slug)}`)
-                  }
+                  onPress={() => onCourse(c)}
                 />
               );
             }}
@@ -1057,8 +1080,8 @@ function NewsRows({
       {newsSections
         .filter(([id]) => !section || id === section)
         .map(([id, name]) => {
-          const items = news.filter((n) => n.series === id);
-          if (id === "monday-muse" && items.length) {
+          const items = news.filter((n) => n.section === id);
+          if (id === "feature" && items.length) {
             const first = items[0];
             return (
               <View key={id} style={{ gap: 24 }}>
@@ -1126,7 +1149,7 @@ function NewsRows({
                 items={items}
                 width={width}
                 mode="light"
-                more={() => openSite(`/news?series=${id}`)}
+                more={() => openSite(`/news?section=${id}`)}
                 render={(item) => {
                   const n = item as NewsItem;
                   return (
@@ -1287,12 +1310,22 @@ function FilmPlayer({
   id,
   play,
   storyIds,
+  signedIn,
+  signIn,
 }: {
   api: Api;
   id: string;
   storyIds?: string[];
+  signedIn: boolean;
+  signIn: () => void;
   play: (id: string, storyIds?: string[]) => void;
 }) {
+  const actions = useMemo(() => createFilmActions(api, id), [api, id]);
+  const actionState = useSyncExternalStore(actions.subscribe, actions.snapshot, actions.snapshot);
+  useEffect(() => {
+    if (signedIn) void actions.load();
+    return () => actions.dispose();
+  }, [actions, signedIn]);
   const resource = useResource(
     useCallback(
       async (signal) => {
@@ -1347,15 +1380,23 @@ function FilmPlayer({
               })
             }
             onFail={() => setFailed(true)}
-            onFlip={() =>
+            onFlip={() => {
               void Share.share({
                 message: TEST_SITE + data.page.film.watchPath,
-              })
-            }
+              }).then((result) => {
+                if (result.action === Share.sharedAction && signedIn) void actions.change("flip");
+              }).catch(() => {});
+            }}
             flipReady={Boolean(data.page.film.watchPath)}
-            reaction={null}
-            onReaction={() => {}}
+            actions={actionState.value}
+            actionsDisabled={actionState.pending || !signedIn}
+            onAction={(kind) => void actions.change(kind)}
           />
+          {!signedIn && <Action label="Sign in" secondary onPress={signIn} />}
+          {Boolean(actionState.error) && <View style={{ gap: 16 }}>
+            <Copy>{actionState.error instanceof AppError ? errorMessage[actionState.error.code] : errorMessage.UNAVAILABLE}</Copy>
+            <Action label="Reload actions" secondary disabled={actionState.pending} onPress={() => void actions.load()} />
+          </View>}
           {failed && (
             <Action
               label="Retry playback"

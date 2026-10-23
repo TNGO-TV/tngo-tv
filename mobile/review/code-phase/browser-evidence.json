@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-23T22:19:46.560Z",
+  "capturedAt": "2026-10-23T22:54:14.354Z",
   "network": "All external traffic aborted locally after the real test-site 403; no fake catalogue or API fixtures.",
   "screens": [
     {
@@ -1754,5 +1754,15 @@
       ],
       "pageErrors": []
     }
-  ]
+  ],
+  "inspection": {
+    "identicalToPreviouslyInspected": 20,
+    "freshlyInspected": [
+      "advanced-skills-1440-final.png",
+      "advanced-skills-390-final.png",
+      "sport-shooting-1440-final.png",
+      "sport-shooting-390-final.png"
+    ],
+    "finding": "Only horizontal category menu scroll positions differ. All are offline browser states, not native or Figma acceptance."
+  }
 }

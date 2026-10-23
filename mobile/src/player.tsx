@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEvent } from "expo";
 import { colors, styles } from "./theme.ts";
+import type { FilmAction, FilmActions } from "./film-actions.ts";
 export function Player({
   manifest,
   portrait,
@@ -12,8 +13,10 @@ export function Player({
   onFail,
   onFlip,
   flipReady,
-  reaction,
-  onReaction,
+  actions,
+  actionsDisabled = false,
+  onAction,
+  lesson = false,
 }: {
   manifest: string;
   portrait: boolean;
@@ -22,8 +25,10 @@ export function Player({
   onFail: () => void;
   onFlip: () => void;
   flipReady: boolean;
-  reaction: "hit" | "miss" | "bunker" | null;
-  onReaction: (value: "hit" | "miss" | "bunker" | null) => void;
+  actions?: FilmActions;
+  actionsDisabled?: boolean;
+  onAction?: (value: FilmAction) => void;
+  lesson?: boolean;
 }) {
   const player = useVideoPlayer(manifest, (item) => {
     item.staysActiveInBackground = false;
@@ -71,7 +76,7 @@ export function Player({
           orientation: portrait ? "portrait" : "landscape",
         }}
         allowsPictureInPicture={false}
-        accessibilityLabel="Film player"
+        accessibilityLabel={lesson ? "Lesson player" : "Film player"}
       />
       <View style={styles.controls}>
         <Pressable
@@ -87,7 +92,7 @@ export function Player({
         >
           <Text style={styles.icon}>{playing ? "❚❚" : "▶"}</Text>
         </Pressable>
-        <Word
+        {!lesson && <><Word
           icon="↗"
           word="Flip"
           pressed={false}
@@ -97,24 +102,25 @@ export function Player({
         <Word
           icon="+"
           word="Hit"
-          disabled
-          pressed={reaction === "hit"}
-          onPress={() => onReaction(reaction === "hit" ? null : "hit")}
+          disabled={actionsDisabled || !actions}
+          pressed={actions?.reaction === "hit"}
+          onPress={() => onAction?.("hit")}
         />
         <Word
           icon="–"
           word="Miss"
-          disabled
-          pressed={reaction === "miss"}
-          onPress={() => onReaction(reaction === "miss" ? null : "miss")}
+          disabled={actionsDisabled || !actions}
+          pressed={actions?.reaction === "miss"}
+          onPress={() => onAction?.("miss")}
         />
         <Word
           icon="■"
           word="Bunker"
-          disabled
-          pressed={reaction === "bunker"}
-          onPress={() => onReaction(reaction === "bunker" ? null : "bunker")}
+          disabled={actionsDisabled || !actions}
+          pressed={actions?.bunker === true}
+          onPress={() => onAction?.("bunker")}
         />
+        </>}
       </View>
     </View>
   );

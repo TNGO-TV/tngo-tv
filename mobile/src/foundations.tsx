@@ -82,6 +82,7 @@ export function Action({
   secondary = false,
   raised = false,
   disabled = false,
+  small = false,
   mode = "dark",
 }: {
   label: string;
@@ -89,6 +90,7 @@ export function Action({
   secondary?: boolean;
   raised?: boolean;
   disabled?: boolean;
+  small?: boolean;
   mode?: Mode;
 }) {
   return (
@@ -99,9 +101,9 @@ export function Action({
       disabled={disabled}
       onPress={onPress}
       style={{
-        minHeight: 46,
-        paddingHorizontal: 24,
-        paddingVertical: 14,
+        minHeight: small ? 36 : 46,
+        paddingHorizontal: small ? 16 : 24,
+        paddingVertical: small ? 9 : 14,
         borderRadius: 999,
         alignItems: "center",
         justifyContent: "center",

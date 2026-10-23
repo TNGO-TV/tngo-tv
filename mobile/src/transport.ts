@@ -39,10 +39,12 @@ export function createTransport(
         body?: unknown;
         idempotencyKey?: string;
         auth?: "required" | "optional";
+        method?: "POST" | "PUT";
       } = {},
     ): Promise<T> {
       if (
-        !allowedPath(path, options.body !== undefined) ||
+        !allowedPath(path, options.body !== undefined, options.method ?? "POST") ||
+        (options.method !== undefined && options.body === undefined) ||
         path.includes("..") ||
         path.includes("//")
       )
@@ -63,7 +65,7 @@ export function createTransport(
         if (options.body !== undefined && !options.idempotencyKey)
           throw new AppError("CONFLICT");
         const response = await send(new URL(path, base), {
-          method: options.body === undefined ? "GET" : "POST",
+          method: options.body === undefined ? "GET" : options.method ?? "POST",
           credentials: "omit",
           redirect: "error",
           cache: "no-store",
@@ -115,13 +117,17 @@ export function createTransport(
   };
 }
 
-/** Read the website's public endpoints; writes retain the existing mobile contract. */
-export function allowedPath(path: string, write = false) {
+/** Exact shared website routes. Never add browser identity/origin headers to native requests. */
+export function allowedPath(path: string, write = false, method = "POST") {
   if (/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path)) return true;
+  if (/^\/api\/v1\/watch\/[A-Za-z0-9_-]{1,80}\/actions$/.test(path))
+    return !write || method === "PUT";
+  if (path === "/api/academy/odoo/progress") return write && method === "POST";
   if (write) return false;
   return [
     /^\/api\/v1\/channels\/founding-brands$/,
     /^\/api\/v1\/news$/,
     /^\/api\/academy\/odoo\/catalog$/,
+    /^\/api\/academy\/learner\/courses\/[A-Za-z0-9_-]{1,200}(\/lessons\/[A-Za-z0-9_-]{1,200}\/playback)?$/,
   ].some((pattern) => pattern.test(path));
 }

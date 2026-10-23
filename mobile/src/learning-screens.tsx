@@ -1,0 +1,114 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Action, Copy, palette } from "./foundations.tsx";
+import { AppError, errorMessage } from "./contracts.ts";
+import { useResource } from "./screen-data.ts";
+import { completeLesson, loadLearnerCourse, loadLesson, type LearnerCourse } from "./learning.ts";
+import type { createTransport } from "./transport.ts";
+import { Player } from "./player.tsx";
+import { colors } from "./theme.ts";
+
+type Api = ReturnType<typeof createTransport>;
+function Failure({ error, retry, light = false }: { error: unknown; retry: () => void; light?: boolean }) {
+  return <View style={{ gap: 16 }}>
+    <Copy mode={light ? "light" : "dark"}>{error instanceof AppError ? errorMessage[error.code] : errorMessage.UNAVAILABLE}</Copy>
+    <Action label="Retry" secondary mode={light ? "light" : "dark"} onPress={retry} />
+  </View>;
+}
+function CourseContent({ course, current, onLesson, light = false }: {
+  course: LearnerCourse; current?: string; onLesson: (id: string) => void; light?: boolean;
+}) {
+  const mode = light ? "light" : "dark";
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+  return <View style={{ gap: 8 }}>
+    {course.modules.filter((module) => module.lessons.length).map((module) => <View key={module.id}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: !closed.has(module.id) }}
+        onPress={() => setClosed((previous) => { const next = new Set(previous); if (next.has(module.id)) next.delete(module.id); else next.add(module.id); return next; })}
+        style={{ paddingHorizontal: 16, paddingVertical: 14, backgroundColor: palette[mode].panel }}>
+        <Copy kind="title" mode={mode}>{module.title}</Copy>
+      </Pressable>
+      {!closed.has(module.id) && module.lessons.map((lesson) => <Pressable key={lesson.id}
+        accessibilityRole="button" accessibilityLabel={lesson.title}
+        accessibilityState={{ selected: current === lesson.id, disabled: !lesson.playable }} disabled={!lesson.playable}
+        onPress={() => onLesson(lesson.id)}
+        style={{ padding: 16, paddingVertical: 12, borderRadius: 10, gap: 8, backgroundColor: current === lesson.id ? colors.raised : palette[mode].page }}>
+        <Copy kind="small" mode={mode}>{lesson.title}</Copy>
+        {lesson.completed && <Copy kind="small" mode={mode} muted>Completed</Copy>}
+      </Pressable>)}
+    </View>)}
+  </View>;
+}
+export function LearnerCourseScreen({ api, id, onLesson, publicCourse }: { api: Api; id: string; onLesson: (id: string) => void; publicCourse: () => void }) {
+  const resource = useResource(useCallback((signal) => loadLearnerCourse(api, id, signal), [api, id]));
+  const course = resource.data;
+  return <View testID="learner-course-screen" style={{ paddingHorizontal: 20, paddingTop: 28, paddingBottom: 48, gap: 32 }}>
+    {resource.error ? <>
+      <Failure error={resource.error} retry={resource.retry} light />
+      {resource.error instanceof AppError && resource.error.code === "NOT_FOUND" && <Action label="View course" mode="light" onPress={publicCourse} />}
+    </> : !course ? <ActivityIndicator accessibilityLabel="Loading" /> : <>
+      <View style={{ gap: 14 }}>
+        {!!course.channel && <Copy kind="small" mode="light" muted>{course.channel}</Copy>}
+        <Copy kind="h2" mode="light">{course.title}</Copy>
+        {!!course.summary && <Copy mode="light" muted>{course.summary}</Copy>}
+        {!!course.instructor && <Copy kind="small" mode="light">{course.instructor}</Copy>}
+      </View>
+      {course.outcomes.length > 0 && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">What you&apos;ll learn</Copy>
+        {course.outcomes.map((item, index) => <Copy key={index} mode="light">{item}</Copy>)}
+      </View>}
+      {course.modules.some((m) => m.lessons.length) && <View style={{ gap: 20 }}>
+        <Copy kind="h2" mode="light">Course content</Copy><CourseContent course={course} onLesson={onLesson} light />
+      </View>}
+      {!!course.requirements && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">Requirements</Copy><Copy mode="light">{course.requirements}</Copy></View>}
+      {!!course.description && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">Description</Copy><Copy mode="light">{course.description}</Copy></View>}
+    </>}
+  </View>;
+}
+export function LessonScreen({ api, courseId, lessonId, onLesson, back }: {
+  api: Api; courseId: string; lessonId: string; onLesson: (id: string) => void; back: () => void;
+}) {
+  const resource = useResource(useCallback((signal) => loadLesson(api, courseId, lessonId, signal), [api, courseId, lessonId]));
+  const [confirmed, setConfirmed] = useState<LearnerCourse>();
+  const [error, setError] = useState<unknown>();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const busy = useRef(false);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => { controller.current = new AbortController(); return () => controller.current?.abort(); }, []);
+  const data = resource.data;
+  const course = confirmed ?? data?.course;
+  const lessons = course?.modules.flatMap((m) => m.lessons).filter((l) => l.playable) ?? [];
+  const index = lessons.findIndex((l) => l.id === lessonId);
+  const lesson = lessons[index];
+  const markComplete = async () => {
+    if (!course || busy.current || !controller.current) return;
+    busy.current = true; setPending(true); setError(undefined);
+    try { const next = await completeLesson(api, course, lessonId, controller.current.signal); if (!controller.current.signal.aborted) setConfirmed(next); }
+    catch (reason) { if (!controller.current.signal.aborted) setError(reason); }
+    finally { busy.current = false; if (!controller.current.signal.aborted) setPending(false); }
+  };
+  return <View style={{ padding: 20, gap: 24 }}>
+    {resource.error ? <Failure error={resource.error} retry={resource.retry} /> : !data || !course ? <ActivityIndicator accessibilityLabel="Loading" /> : <>
+      <Pressable accessibilityRole="button" onPress={back}><Copy kind="title">{course.title}</Copy></Pressable>
+      <View testID="lesson-player">
+        <Player key={data.manifest} manifest={data.manifest} portrait={false} lesson onPlay={() => {}} onEnd={() => {}}
+          onFail={() => setFailed(true)} onFlip={() => {}} flipReady={false} />
+      </View>
+      {failed && <Action label="Retry playback" onPress={() => { setFailed(false); resource.retry(); }} />}
+      <View style={{ gap: 8 }}>
+        <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: course.enrollment.percent }} style={{ height: 4, backgroundColor: colors.raised }}>
+          <View style={{ width: `${course.enrollment.percent}%`, height: 4, backgroundColor: colors.accent }} />
+        </View>
+        <Copy kind="small" muted>{`${Math.round(course.enrollment.percent)}%`}</Copy>
+      </View>
+      <Copy kind="h3">{data.lesson.title}</Copy>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+        <Action label="Previous" small raised disabled={index <= 0 || pending} onPress={() => onLesson(lessons[index - 1].id)} />
+        <Action label={lesson?.completed ? "Completed" : "Mark complete"} small disabled={pending || Boolean(error) || !!lesson?.completed || !/^odoo_\d+$/.test(courseId)} onPress={() => void markComplete()} />
+        <Action label="Next" small secondary disabled={index < 0 || index >= lessons.length - 1 || pending} onPress={() => onLesson(lessons[index + 1].id)} />
+      </View>
+      {!!error && <Failure error={error} retry={() => { setError(undefined); setConfirmed(undefined); resource.retry(); }} />}
+      <Copy kind="nav">Content</Copy>
+      <CourseContent course={course} current={lessonId} onLesson={onLesson} />
+    </>}
+  </View>;
+}

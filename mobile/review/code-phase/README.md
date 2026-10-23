@@ -2,9 +2,11 @@
 
 Read together with the current PR description, which records the final tested commit and command outcomes. No screen in this batch is claimed to have passed native/Figma acceptance.
 
+The [client integration follow-up](shared-contracts.md) supersedes the older blanket API-blocker descriptions below. Enrolled-course/lesson and persisted film-action clients now exist against PR #36/#31; News reads Section rather than legacy Series. The native My learning list, offline authorization, full Home HTTP projection and native authentication/write compatibility remain exact dependencies. Historical screenshots below do not establish acceptance of these new authenticated paths.
+
 ## Scope and source
 
-Branch `codex/app`, integration base `963f08d77592f07e6e023361d61fae79c60c4309`. Read AGENTS.md, BUILD-PLAN.md, OWNER-DEFAULTS.md, mobile/README.md, docs/prompts/CODE-PHASE.md, the Brand and Academy specs, and RELEASE-RUNBOOK.md from Library `libfile_e438f5e6d7b08191903476e7df29064e`. There is no separate App spec file in docs/specs at this base.
+Branch `codex/app`, current integration base `c0b6ec7fcee518d34e7b5c7cdce2ac2798f3904e`. Read AGENTS.md, BUILD-PLAN.md, OWNER-DEFAULTS.md, mobile/README.md, docs/prompts/CODE-PHASE.md, the Brand and Academy specs, and the repository RELEASE-RUNBOOK.md. There is no separate App spec in docs/specs at this base.
 
 The ten outdated Academy App phone frames were synchronized from their specified web masters before implementation. `academy-master-map.json` records the exact mapping. Existing App roots were preserved; old content remains hidden, masters were not edited, and no desktop/TV App layouts were added. `figma/` contains retained inline image results from get_design_context, not running-app screenshots. Home's reference image is the retained post-sponsor-correction capture. The ten Academy images were inspected after synchronization. `academy-master-recheck.json` records a subsequent read-only comparison: all ten copied subtrees match their current masters in node types, names, dimensions, relative positions, text and text-style IDs. No further Figma edit was needed.
 
@@ -32,14 +34,14 @@ The 24 captures below are the actual Expo web export at 390×844 and 1440×844. 
 ## Blocked / incomplete
 
 - **Remote access:** read-only GETs to `https://tngotv.com/api/v1/homepage`, `/api/v1/news`, `/api/academy/odoo/catalog`, `/api/mobile/v1/catalogue`, and `/api/v1/channels/founding-brands` returned HTTP 403. Per OWNER-DEFAULTS.md, no alternative route or retry was used. Subsequent browser captures deliberately prevent external traffic.
-- **Shared API dependencies:** the integration Home endpoint still exposes the old six-section document, not the approved Home media sections. The Odoo catalog endpoint is explicitly a diagnostic containing ID, slug, title, channel, access model and price only. It does not expose the new master fields, native learner library or owned-lesson offline entitlement/download contract. Existing learner routes use the older D1 model. The App does not duplicate Odoo course/enrolment state to fill those gaps. Native course/lesson/learning/checkout/teaching and offline save are incomplete; current links open the test website. Creator discovery/profile and native news article/calendar data are also not integrated.
+- **Shared API dependencies:** [Exact source/contract inventory](shared-contracts.md). PR #36 adds Odoo dispatch to enrolled-course and lesson playback routes; the native client now consumes them. Native library, public course detail and offline authorization HTTP projections are still missing. Home's public feed remains the old document, and News omits Section. No separate backend or duplicate Odoo state was added. Creator, public course sales/preview, checkout, full lesson tools, teaching, articles and calendar integration remain incomplete.
 - **Foundation assets:** `curl -fLsS` GET of the Figma Search SVG asset for shared Icon/Search (61:80) returned HTTP 403. No download retry or alternative route was used. Search and bottom navigation currently use text controls; exact shared icons are unfinished. Temporary asset URLs are not retained here.
 - **Media:** previous approved evidence reported no signed 2560×1440 film still or 1080×1920 Story still exposed for POF USA, Hardy Rifles, Archon Firearms or Grayboe. Current availability cannot be revalidated after the 403. No timestamp has been selected for any of the four. Logos on dark tiles are the permitted fallback; no hero photos or rights records were invented.
 - **Clerk:** the development publishable key is absent in this cloud build environment. Real email-code authentication, account details and owned learning acceptance have not run. GitHub secret values were not read.
 - **Android:** `expo.owner` and `expo.extra.eas.projectId` are unset; EXPO_TOKEN is not present in this cloud build environment. No EAS build was started and no APK exists from this work. mobile/README.md gives exact setup steps without requesting passwords.
 - **iOS:** credentials are not verified; no iOS build was attempted. Hermes export is not an installable build.
 - **Native journeys:** Maestro and adb are unavailable, and no preview APK is installed. The Maestro files require actual content/playback and have no conditional content skips. The learning flow cannot pass before its native route is implemented. A green app-journeys badge with missing tooling is not execution.
-- **Interactions:** Hit/Miss/Bunker are disabled until native persistence is integrated; no local-only success is simulated. Search filters only the currently loaded screen. Course/article/My learning links currently leave the native app for the test site.
+- **Interactions:** Hit/Miss/Bunker now read/write the PR #31 shared contract with pending/failure handling; incompatible native auth and same-origin requirements prevent real acceptance. Search filters only the loaded screen. Signed-in course selection opens native enrolled content; anonymous course browsing, articles and My learning still use the website.
 - **Review gates:** Command rejected the prior head `8869cb4` in PR comment 6375283237. This work does not resolve the missing native evidence, APK or owner acceptance. No workflow was edited or run. GitHub CI has not been substituted for local tests or claimed green. The draft is not merge-ready.
 - **Lighthouse:** no public page was deployed or changed by this branch. The test-site 403 prevents a meaningful live public-page score; no score is claimed from the offline browser preview.
 
@@ -49,13 +51,13 @@ The remaining assigned screens have no native acceptance capture:
 | --- | --- | --- |
 | Brand channel | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=79-3455) | Implemented route; real catalogue/media access and native capture unavailable. |
 | Creator channel | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-1350) | Native discovery/profile integration remains incomplete. |
-| Course | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11000) | Native Odoo course detail contract/integration missing; opens website. |
-| Lesson | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11333) | Owned lesson player, progress and offline save missing. |
+| Course | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11000) | Native enrolled content added; public sales detail contract, full parity and authenticated capture missing. |
+| Lesson | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11333) | Native signed playback and Odoo completion client added; full lesson tools, offline save and authenticated capture missing. |
 | My learning | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11633) | Native owned library missing; opens website. |
 | Academy checkout | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-11913) | Native test-only commerce integration missing. |
 | Teach on TNGO | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-12105) | Native form integration missing; opens website. |
 | News article | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-12915) | Native article body integration missing; opens website. |
-| Player | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13668) | Signed playback cannot be accepted without real media/device; actions incomplete. |
+| Player | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13668) | Signed playback cannot be accepted without real media/device; action client exists but native API auth compatibility is unresolved. |
 | Sign in | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14111) | Email form updated and unavailable-state browser captures retained; development key and native/real authentication still missing. |
 | Email verification | [Frame](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-14268) | Verification form and resend action updated; Clerk dependency prevents real code/session acceptance and a runtime verification capture. |
 

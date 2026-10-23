@@ -4,7 +4,7 @@ Expo 56 / React Native 0.85, phone only, using https://tngotv.com. Draft PR #30 
 
 The native navigation includes Home, Brands, brand channels, Watch/player, Academy and its five channels, News, Account and Sign in. Published rows come from the website's APIs. Empty rows have no replacement content; film, Story and Flare shapes remain 16:9, 9:16 and 4:5. Artwork with a different shape is omitted. Brand logos on dark tiles remain the permitted fallback until signed film stills are available. There is no bundled catalogue or offline video.
 
-The G mark is the app icon and app-bar mark. Shared colours and Plus Jakarta Sans follow 00 Foundations. Foundation search/bottom-bar icon exports are still blocked; the current text controls are not a completed visual match. Home's full approved media sections, creator channel discovery, native Academy course/lesson/learning/checkout, news articles, offline owned lessons and persisted Hit/Miss/Bunker remain incomplete. Current course, article and My learning links open the test website; that is not native acceptance.
+The G mark is the app icon and app-bar mark. Shared colours and Plus Jakarta Sans follow 00 Foundations. Foundation search/bottom-bar icon exports are still blocked; the current text controls are not a completed visual match. Native enrolled-course/lesson routes and persisted Hit/Miss/Bunker client requests now use shared PR #36/#31 contracts. Their native authentication compatibility and real execution remain unverified. Home's full approved media sections, creator channel discovery, public course sales/preview, My learning, checkout, full lesson tools, news articles and offline owned lessons remain incomplete. Anonymous public course, article and My learning links still open the test website; that is not native acceptance. See [exact shared API dependencies](review/code-phase/shared-contracts.md).
 
 Sign in and email verification use the approved form geometry and Continue / Verify / Resend code actions. Account reads the signed-in name and email from Clerk. Clerk email-code authentication is enabled only with a development publishable key. Clerk's native secure token cache holds the session. The app has no provider signing keys and accepts server-issued signed playback. Stripe stays in test mode; there is no in-app payment implementation.
 
@@ -38,7 +38,7 @@ No EAS build has been attempted in the code-phase work. iOS credentials have not
 
 Maestro flows in `.maestro/` require an installed preview APK, Maestro and an Android emulator/device. The brand-film flow requires `TNGO_BRAND_NAME` and `TNGO_FILM_TITLE` from the real published catalogue. It must reach actual playback; no conditional content skips remain.
 
-The learning flow requires an enrolled learner, email/code supplied securely for that execution, and real course/lesson titles. It intentionally requires the native learning and lesson screens, which are not implemented yet. It cannot pass merely by opening the website. Do not run it as if that dependency were complete.
+The learning flow requires an enrolled learner, email/code supplied securely for that execution, and real course/lesson titles. It requires native My learning, whose list API is still absent, before reaching the new native lesson screen. It cannot pass merely by opening the website. Do not run it as if that dependency were complete.
 
 The existing GitHub app-journeys job can report success when tooling is absent. Only a recorded Maestro run against an installed APK counts as execution. No such execution is claimed here.
 

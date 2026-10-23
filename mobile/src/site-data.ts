@@ -10,7 +10,7 @@ export type Channel = {
 };
 export type NewsItem = {
   slug: string;
-  series: string;
+  section: "feature" | "sport" | "brand-spotlight" | "industry-watch";
   title: string;
   description: string;
   image: string | null;
@@ -33,7 +33,7 @@ export const academyChannels = [
   ["advanced-skills", "Advanced Skills"],
 ] as const;
 export const newsSections = [
-  ["monday-muse", "Feature"],
+  ["feature", "Feature"],
   ["sport", "Sport"],
   ["brand-spotlight", "Brand Spotlight"],
   ["industry-watch", "Industry Watch"],
@@ -117,7 +117,9 @@ export function parseNews(value: unknown): NewsItem[] {
         slug: text(n.slug),
         title: text(n.headline),
         description: text(n.blurb),
-        series: text(n.series),
+        // PR #34's Section is editorial classification; Series is not a substitute.
+        // Its current HTTP feed omits Section, so unclassified records remain Feature.
+        section: newsSection(n.section),
         image: siteImage(img.src),
         date: text(n.editionDate),
         path: `/news/${n.slug}`,
@@ -130,7 +132,7 @@ export function parseCourses(value: unknown): Course[] {
   if (!Array.isArray(items)) throw new AppError("INVALID_RESPONSE");
   return items.flatMap((item) => {
     const c = object(item);
-    if (!realTitle(c.title) || !/^[a-z0-9-]{1,160}$/.test(text(c.slug)))
+    if (!realTitle(c.title) || !/^[a-z0-9-]{1,160}$/.test(text(c.slug)) || !/^[A-Za-z0-9_-]{1,200}$/.test(text(c.id)))
       return [];
     if (!academyChannels.some(([slug]) => slug === c.channel)) return [];
     if (c.accessModel !== "free" && c.accessModel !== "paid") return [];
@@ -150,4 +152,9 @@ export function parseCourses(value: unknown): Course[] {
       },
     ];
   });
+}
+
+function newsSection(value: unknown): NewsItem["section"] {
+  const normalized = text(value).toLowerCase().replaceAll(" ", "-");
+  return newsSections.find(([id]) => id === normalized)?.[0] ?? "feature";
 }
