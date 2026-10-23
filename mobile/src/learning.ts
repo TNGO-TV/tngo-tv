@@ -6,7 +6,7 @@ import type { createTransport } from "./transport.ts";
 type Api = ReturnType<typeof createTransport>;
 export type Lesson = {
   id: string; title: string; description: string; type: string;
-  durationMs: number | null; playable: boolean; completed: boolean;
+  durationMs: number | null; playable: boolean; available: boolean; completed: boolean;
 };
 export type LearnerCourse = {
   id: string; title: string; summary: string; description: string; instructor: string;
@@ -44,6 +44,8 @@ export function parseLearnerCourse(value: unknown): LearnerCourse {
         id, title: title(lesson.title), description: text(lesson.description), type: text(lesson.lessonType),
         durationMs: typeof lesson.durationMs === "number" && Number.isFinite(lesson.durationMs) && lesson.durationMs > 0 ? lesson.durationMs : null,
         playable: lesson.lessonType === "video" && lesson.playback !== null && lesson.playback !== undefined && object(lesson.playback).status === "request_required",
+        available: lesson.lessonType === "video" ? lesson.playback != null && object(lesson.playback).status === "request_required"
+          : /^odoo_\d+$/.test(String(course.id)) && ["article", "document", "slides", "infographic", "quiz", "file", "download"].includes(String(lesson.lessonType)),
         completed: progress.status === "completed",
       };
     }) };
@@ -71,13 +73,13 @@ export function parseLessonManifest(value: unknown) {
 export async function loadLesson(api: Api, courseId: string, lessonId: string, signal: AbortSignal) {
   const course = await loadLearnerCourse(api, courseId, signal);
   const lesson = course.modules.flatMap((m) => m.lessons).find((l) => l.id === identifier(lessonId));
-  if (!lesson || !lesson.playable) throw new AppError("NOT_FOUND");
-  const manifest = await api.request(`${learnerPath(courseId)}/lessons/${identifier(lessonId)}/playback`, parseLessonManifest, { signal });
+  if (!lesson || !lesson.available) throw new AppError("NOT_FOUND");
+  const manifest = lesson.playable ? await api.request(`${learnerPath(courseId)}/lessons/${identifier(lessonId)}/playback`, parseLessonManifest, { signal }) : null;
   return { course, lesson, manifest };
 }
 export async function completeLesson(api: Api, course: LearnerCourse, lessonId: string, signal: AbortSignal) {
   const lesson = course.modules.flatMap((m) => m.lessons).find((l) => l.id === lessonId);
-  if (!/^odoo_\d+$/.test(course.id) || !lesson || !lesson.playable || lesson.completed) throw new AppError("FORBIDDEN");
+  if (!/^odoo_\d+$/.test(course.id) || !lesson || !lesson.available || lesson.type === "quiz" || lesson.completed) throw new AppError("FORBIDDEN");
   await api.request("/api/academy/odoo/progress", (value) => {
     if (object(value).ok !== true) throw new AppError("INVALID_RESPONSE");
     return true;

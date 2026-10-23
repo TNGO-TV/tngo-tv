@@ -17,6 +17,9 @@ export function Player({
   actionsDisabled = false,
   onAction,
   lesson = false,
+  onTime,
+  seekTo,
+  pauseRequested = false,
 }: {
   manifest: string;
   portrait: boolean;
@@ -29,6 +32,9 @@ export function Player({
   actionsDisabled?: boolean;
   onAction?: (value: FilmAction) => void;
   lesson?: boolean;
+  onTime?: (seconds: number) => void;
+  seekTo?: { seconds: number; revision: number };
+  pauseRequested?: boolean;
 }) {
   const player = useVideoPlayer(manifest, (item) => {
     item.staysActiveInBackground = false;
@@ -43,6 +49,9 @@ export function Player({
   const endRef = useRef(onEnd);
   const failRef = useRef(onFail);
   const playRef = useRef(onPlay);
+  const timeRef = useRef(onTime);
+  timeRef.current = onTime;
+  const lastSeek = useRef<number | undefined>(undefined);
   endRef.current = onEnd;
   failRef.current = onFail;
   playRef.current = onPlay;
@@ -55,8 +64,16 @@ export function Player({
   }, [playingEvent.isPlaying]);
   useEffect(() => {
     const end = player.addListener("playToEnd", () => endRef.current());
-    return () => end.remove();
+    const tick = player.addListener("timeUpdate", ({ currentTime }) => timeRef.current?.(currentTime));
+    return () => { end.remove(); tick.remove(); };
   }, [player]);
+  useEffect(() => {
+    if (seekTo && status.status === "readyToPlay" && lastSeek.current !== seekTo.revision && Number.isFinite(seekTo.seconds)) {
+      player.currentTime = Math.max(0, Math.min(seekTo.seconds, player.duration > 0 ? player.duration : seekTo.seconds));
+      lastSeek.current = seekTo.revision;
+    }
+  }, [player, seekTo, status.status]);
+  useEffect(() => { if (pauseRequested) player.pause(); }, [player, pauseRequested]);
   useEffect(() => {
     if (status.status === "error" && !failed.current) {
       failed.current = true;

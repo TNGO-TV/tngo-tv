@@ -7,6 +7,38 @@ const statusCodes: Partial<Record<number, ErrorCode>> = {
   409: "CONFLICT",
   429: "RATE_LIMITED",
 };
+export type LessonFile = { mime: string; bytes: Uint8Array };
+const maxFileBytes = 24_000_000;
+export async function readLessonFile(response: Response): Promise<LessonFile> {
+  const mime = response.headers.get("content-type")?.split(";")[0].trim() ?? "";
+  if (!["application/pdf", "image/png", "image/jpeg", "application/octet-stream"].includes(mime) ||
+      Number(response.headers.get("content-length")) > maxFileBytes) throw new AppError("INVALID_RESPONSE");
+  let bytes: Uint8Array;
+  if (response.body?.getReader) {
+    const reader = response.body.getReader(), chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+      while (true) {
+        const { value, done } = await reader.read(); if (done) break;
+        size += value.byteLength;
+        if (size > maxFileBytes) throw new AppError("INVALID_RESPONSE");
+        chunks.push(value);
+      }
+    } catch (error) { await reader.cancel().catch(() => {}); throw error; }
+    finally { reader.releaseLock(); }
+    bytes = new Uint8Array(size); let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  } else bytes = new Uint8Array(await response.arrayBuffer());
+  if (!bytes.length || bytes.length > maxFileBytes ||
+      (mime === "application/pdf" && new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") ||
+      (mime === "image/png" && ![137,80,78,71,13,10,26,10].every((value, i) => bytes[i] === value)) ||
+      (mime === "image/jpeg" && !(bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255)))
+    throw new AppError("INVALID_RESPONSE");
+  return { mime, bytes };
+}
+export function isLessonFilePath(path: string) {
+  return /^\/api\/academy\/odoo\/lessons\/odoo_[1-9]\d*\/odoo_slide_[1-9]\d*\/file(?:\?resource=[1-9]\d*)?$/.test(path);
+}
 /** No production client instantiated. No cookie or device-token fallback. */
 export function createTransport(
   origin: string,
@@ -40,11 +72,13 @@ export function createTransport(
         idempotencyKey?: string;
         auth?: "required" | "optional";
         method?: "POST" | "PUT";
+        response?: "file";
       } = {},
     ): Promise<T> {
       if (
         !allowedPath(path, options.body !== undefined, options.method ?? "POST") ||
         (options.method !== undefined && options.body === undefined) ||
+        (options.response === "file" && (!isLessonFilePath(path) || options.body !== undefined || options.auth === "optional")) ||
         path.includes("..") ||
         path.includes("//")
       )
@@ -71,7 +105,7 @@ export function createTransport(
           cache: "no-store",
           signal: controller.signal,
           headers: {
-            Accept: "application/json",
+            Accept: options.response === "file" ? "application/pdf,image/png,image/jpeg,application/octet-stream" : "application/json",
             ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
             ...(options.body === undefined
               ? {}
@@ -88,11 +122,11 @@ export function createTransport(
         if (current !== generation) throw new AppError("CANCELLED");
         if (!response.ok)
           throw new AppError(statusCodes[response.status] ?? "UNAVAILABLE");
-        if (!response.headers.get("content-type")?.includes("application/json"))
+        if (!options.response && !response.headers.get("content-type")?.includes("application/json"))
           throw new AppError("INVALID_RESPONSE");
         let data: unknown;
         try {
-          data = await response.json();
+          data = options.response === "file" ? await readLessonFile(response) : await response.json();
         } catch {
           throw new AppError("INVALID_RESPONSE");
         }
@@ -123,6 +157,9 @@ export function allowedPath(path: string, write = false, method = "POST") {
   if (/^\/api\/v1\/watch\/[A-Za-z0-9_-]{1,80}\/actions$/.test(path))
     return !write || method === "PUT";
   if (path === "/api/academy/odoo/progress") return write && method === "POST";
+  const tool = /^\/api\/academy\/odoo\/lessons\/odoo_[1-9]\d*\/odoo_slide_[1-9]\d*\/(content|notes|captions|forum)$/.exec(path)?.[1];
+  if (tool) return !write || (method === "POST" && ["content", "notes", "forum"].includes(tool));
+  if (isLessonFilePath(path)) return !write;
   if (write) return false;
   return [
     /^\/api\/v1\/channels\/founding-brands$/,

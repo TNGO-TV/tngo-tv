@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { Action, Copy, palette } from "./foundations.tsx";
 import { AppError, errorMessage } from "./contracts.ts";
 import { useResource } from "./screen-data.ts";
@@ -7,6 +7,10 @@ import { completeLesson, loadLearnerCourse, loadLesson, type LearnerCourse } fro
 import type { createTransport } from "./transport.ts";
 import { Player } from "./player.tsx";
 import { colors } from "./theme.ts";
+import { fetchLessonContent, lessonBase, timeLabel } from "./lesson-tools.ts";
+import { ForumPanel, NotesPanel, ResourcesPanel, ToolError, TranscriptPanel } from "./lesson-panels.tsx";
+import { LessonFileView } from "./lesson-files.tsx";
+import { LessonQuiz } from "./lesson-quiz.tsx";
 
 type Api = ReturnType<typeof createTransport>;
 function Failure({ error, retry, light = false }: { error: unknown; retry: () => void; light?: boolean }) {
@@ -31,7 +35,7 @@ function CourseContent({ course, current, onLesson, light = false }: {
       </Pressable>
       {!closed.has(module.id) && module.lessons.map((lesson) => <Pressable key={lesson.id}
         accessibilityRole="button" accessibilityLabel={lesson.title}
-        accessibilityState={{ selected: current === lesson.id, disabled: !lesson.playable }} disabled={!lesson.playable}
+        accessibilityState={{ selected: current === lesson.id, disabled: !lesson.available }} disabled={!lesson.available}
         onPress={() => onLesson(lesson.id)}
         style={{ padding: 16, paddingVertical: 12, borderRadius: 10, gap: 8, backgroundColor: current === lesson.id ? colors.raised : palette[mode].page }}>
         <Copy kind="small" mode={mode}>{lesson.title}</Copy>
@@ -73,16 +77,29 @@ export function LessonScreen({ api, courseId, lessonId, onLesson, back }: {
   api: Api; courseId: string; lessonId: string; onLesson: (id: string) => void; back: () => void;
 }) {
   const resource = useResource(useCallback((signal) => loadLesson(api, courseId, lessonId, signal), [api, courseId, lessonId]));
+  return <View style={{ padding: 20, gap: 24 }}>
+    {resource.error ? <Failure error={resource.error} retry={resource.retry} /> : !resource.data ? <ActivityIndicator accessibilityLabel="Loading" />
+      : <LessonBody api={api} data={resource.data} onLesson={onLesson} back={back} reload={resource.retry} />}
+  </View>;
+}
+function LessonBody({ api, data, onLesson, back, reload }: {
+  api: Api; data: Awaited<ReturnType<typeof loadLesson>>; onLesson: (id: string) => void; back: () => void; reload: () => void;
+}) {
+  const courseId = data.course.id, lessonId = data.lesson.id;
+  const base = /^odoo_[1-9]\d*$/.test(courseId) && /^odoo_slide_[1-9]\d*$/.test(lessonId) ? lessonBase(courseId, lessonId) : null;
+  const content = useResource(useCallback((signal) => base ? fetchLessonContent(api, courseId, lessonId, signal) : Promise.resolve(null), [api, base, courseId, lessonId]));
   const [confirmed, setConfirmed] = useState<LearnerCourse>();
   const [error, setError] = useState<unknown>();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [seconds, setSeconds] = useState(0), [seekTo, setSeekTo] = useState<{ seconds: number; revision: number }>();
+  const [tab, setTab] = useState("Content"), [visited, setVisited] = useState(["Content"]);
+  const seek = (value: number) => setSeekTo((previous) => ({ seconds: value, revision: (previous?.revision ?? 0) + 1 }));
   const busy = useRef(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => { controller.current = new AbortController(); return () => controller.current?.abort(); }, []);
-  const data = resource.data;
-  const course = confirmed ?? data?.course;
-  const lessons = course?.modules.flatMap((m) => m.lessons).filter((l) => l.playable) ?? [];
+  const course = confirmed ?? data.course;
+  const lessons = course.modules.flatMap((m) => m.lessons).filter((l) => l.available);
   const index = lessons.findIndex((l) => l.id === lessonId);
   const lesson = lessons[index];
   const markComplete = async () => {
@@ -92,14 +109,25 @@ export function LessonScreen({ api, courseId, lessonId, onLesson, back }: {
     catch (reason) { if (!controller.current.signal.aborted) setError(reason); }
     finally { busy.current = false; if (!controller.current.signal.aborted) setPending(false); }
   };
-  return <View style={{ padding: 20, gap: 24 }}>
-    {resource.error ? <Failure error={resource.error} retry={resource.retry} /> : !data || !course ? <ActivityIndicator accessibilityLabel="Loading" /> : <>
+  const refreshProgress = async () => {
+    if (!controller.current) return;
+    try { const next = await loadLearnerCourse(api, courseId, controller.current.signal); if (!controller.current.signal.aborted) setConfirmed(next); }
+    catch (reason) { if (!controller.current.signal.aborted) setError(reason); }
+  };
+  const tabs = ["Content", ...(data.lesson.description || content.data?.chapters.length ? ["Overview"] : []), ...(base ? ["My notes", ...(data.manifest ? ["Transcript"] : []), ...(content.data?.resources.length ? ["Resources"] : []), "Q&A"] : [])];
+  return <>
       <Pressable accessibilityRole="button" onPress={back}><Copy kind="title">{course.title}</Copy></Pressable>
-      <View testID="lesson-player">
+      {data.manifest && <View testID="lesson-player">
         <Player key={data.manifest} manifest={data.manifest} portrait={false} lesson onPlay={() => {}} onEnd={() => {}}
+          onTime={setSeconds} seekTo={seekTo}
           onFail={() => setFailed(true)} onFlip={() => {}} flipReady={false} />
-      </View>
-      {failed && <Action label="Retry playback" onPress={() => { setFailed(false); resource.retry(); }} />}
+      </View>}
+      {failed && <Action label="Retry playback" onPress={reload} />}
+      {base && (content.error ? <ToolError error={content.error} retry={content.retry} label="Reload lesson content" /> : !content.data ? <ActivityIndicator accessibilityLabel="Loading lesson content" /> : <>
+        {!!content.data.article && <Copy>{content.data.article}</Copy>}
+        {["document", "slides", "file", "download", "infographic"].includes(data.lesson.type) && <LessonFileView api={api} path={`${base}/file`} title={data.lesson.title} imageOnly={data.lesson.type === "infographic"} />}
+        {data.lesson.type === "quiz" && (content.data.assessment ? <LessonQuiz key={content.data.assessment.revision} api={api} base={base} courseId={courseId} assessment={content.data.assessment} onCompleted={() => void refreshProgress()} /> : <ToolError error={new AppError("UNAVAILABLE")} />)}
+      </>)}
       <View style={{ gap: 8 }}>
         <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: course.enrollment.percent }} style={{ height: 4, backgroundColor: colors.raised }}>
           <View style={{ width: `${course.enrollment.percent}%`, height: 4, backgroundColor: colors.accent }} />
@@ -109,12 +137,23 @@ export function LessonScreen({ api, courseId, lessonId, onLesson, back }: {
       <Copy kind="h3">{data.lesson.title}</Copy>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         <Action label="Previous" small raised disabled={index <= 0 || pending} onPress={() => onLesson(lessons[index - 1].id)} />
-        <Action label={lesson?.completed ? "Completed" : "Mark complete"} small disabled={pending || Boolean(error) || !!lesson?.completed || !/^odoo_\d+$/.test(courseId)} onPress={() => void markComplete()} />
+        {data.lesson.type !== "quiz" && <Action label={lesson?.completed ? "Completed" : "Mark complete"} small disabled={pending || Boolean(error) || !!lesson?.completed || !base} onPress={() => void markComplete()} />}
         <Action label="Next" small secondary disabled={index < 0 || index >= lessons.length - 1 || pending} onPress={() => onLesson(lessons[index + 1].id)} />
       </View>
-      {!!error && <Failure error={error} retry={() => { setError(undefined); setConfirmed(undefined); resource.retry(); }} />}
-      <Copy kind="nav">Content</Copy>
-      <CourseContent course={course} current={lessonId} onLesson={onLesson} />
-    </>}
-  </View>;
+      {!!error && <Failure error={error} retry={reload} />}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 24 }} accessibilityRole="tablist">
+        {tabs.map((name) => <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected: tab === name }} onPress={() => { setTab(name); setVisited((previous) => previous.includes(name) ? previous : [...previous, name]); }}
+          style={{ paddingBottom: 16, borderBottomWidth: 1, borderColor: tab === name ? colors.accent : colors.border }}><Copy kind="nav">{name}</Copy></Pressable>)}
+      </ScrollView>
+      {/* Keep visited tools mounted so a tab switch cannot discard an uncertain write. */}
+      <View style={{ display: tab === "Content" ? "flex" : "none" }}><CourseContent course={course} current={lessonId} onLesson={onLesson} /></View>
+      {visited.includes("Overview") && <View style={{ display: tab === "Overview" ? "flex" : "none", gap: 16 }}>
+        {!!data.lesson.description && <Copy muted>{data.lesson.description}</Copy>}
+        {data.manifest && content.data?.chapters.map((chapter) => <Pressable key={chapter.id} accessibilityRole="button" onPress={() => seek(chapter.seconds)} style={{ flexDirection: "row", gap: 14 }}><Copy kind="small" style={{ color: colors.accent }}>{timeLabel(chapter.seconds)}</Copy><Copy style={{ flex: 1 }}>{chapter.title}</Copy></Pressable>)}
+      </View>}
+      {base && visited.includes("My notes") && <View style={{ display: tab === "My notes" ? "flex" : "none" }}><NotesPanel api={api} base={base} seconds={seconds} seek={seek} video={!!data.manifest} /></View>}
+      {base && data.manifest && visited.includes("Transcript") && <View style={{ display: tab === "Transcript" ? "flex" : "none" }}><TranscriptPanel api={api} base={base} seconds={seconds} seek={seek} /></View>}
+      {visited.includes("Resources") && content.data && <View style={{ display: tab === "Resources" ? "flex" : "none" }}><ResourcesPanel api={api} resources={content.data.resources} /></View>}
+      {base && visited.includes("Q&A") && <View style={{ display: tab === "Q&A" ? "flex" : "none" }}><ForumPanel api={api} base={base} seconds={seconds} /></View>}
+  </>;
 }

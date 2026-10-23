@@ -79,6 +79,7 @@ import { Player } from "./player.tsx";
 import { useResource } from "./screen-data.ts";
 import { createFilmActions } from "./film-actions.ts";
 import { LearnerCourseScreen, LessonScreen } from "./learning-screens.tsx";
+import { initializeLessonFiles } from "./lesson-files.tsx";
 
 type Routes = {
   Home: undefined;
@@ -113,6 +114,7 @@ const openSite = (path: string) => {
   if (/^\/(?!\/)/.test(path)) void Linking.openURL(TEST_SITE + path);
 };
 export default function App() {
+  useEffect(() => { try { initializeLessonFiles(); } catch { /* The file viewer reports storage failure when opened. */ } }, []);
   const [loaded, error] = useFonts({
     PlusJakarta: require("../assets/fonts/PlusJakartaSans-Regular.ttf"),
     PlusJakartaSemi: require("../assets/fonts/PlusJakartaSans-SemiBold.ttf"),

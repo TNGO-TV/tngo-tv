@@ -81,7 +81,8 @@ test("lesson access revalidates enrollment before requesting a signed manifest",
   assert.deepEqual(calls, ["/api/academy/learner/courses/odoo_1", "/api/academy/learner/courses/odoo_1/lessons/odoo_slide_1/playback"]);
   calls.length = 0;
   await assert.rejects(loadLesson(api, "odoo_1", "unknown", signal()), { code: "NOT_FOUND" });
-  await assert.rejects(loadLesson(api, "odoo_1", "odoo_slide_2", signal()), { code: "NOT_FOUND" });
+  const quiz = await loadLesson(api, "odoo_1", "odoo_slide_2", signal());
+  assert.equal(quiz.lesson.available, true); assert.equal(quiz.manifest, null);
   assert.equal(calls.filter((path) => path.endsWith("/playback")).length, 0);
 });
 test("revoked enrollment, wrong course and unsigned manifests cannot play", async () => {
