@@ -1,5 +1,5 @@
 // TNGO News: index and article building blocks (Figma "TNGO TV", page 05 News).
-// Text is only headings, Notion story content and "sponsored by"; empty slots are plain 16:9 tiles.
+// Published editorial content only; absent media never produces a placeholder tile.
 import Link from "next/link";
 import "../watch/watch.css";
 import { FilmPlayer } from "../watch/film-player";
@@ -251,7 +251,7 @@ export function NewsArticleView({
           {displayEditionDate(article.editionDate)}
         </time>
         {!review && <NewsTile article={article} sizes="100vw" eager />}
-        {article.imageCredit && <p className="edMeta">{article.imageCredit}</p>}
+        {!review && hasNewsPhoto(article) && article.imageCredit && <p className="edMeta">{article.imageCredit}</p>}
         <NewsStoryBody blocks={blocks} />
         {spotlight?.brandHref && (
           <nav className="edArticleLinks" aria-label="Brand Spotlight">
@@ -280,11 +280,7 @@ export function NewsArticleView({
                 href={`/watch/films/${encodeURIComponent(s.id)}`}
                 key={s.id}
               >
-                {s.artworkPath && (
-                  <span className="edMedia">
-                    <img src={s.artworkPath} alt={s.title} loading="lazy" />
-                  </span>
-                )}
+                {/* The public reader can return a 16:9 channel hero, not a verified 9:16 Story poster. */}
                 <h3>{s.title}</h3>
               </a>
             ))}

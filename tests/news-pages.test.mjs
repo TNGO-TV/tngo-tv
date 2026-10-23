@@ -148,7 +148,7 @@ test("Article renders date, body formatting and only real related cards", () => 
 test("Spotlight starts with approved review player and links to its shooting day and brand channel", () => {
   const spotlight = {
     review: { id: "review", title: "Review" },
-    stories: [{ id: "story", title: "Story" }],
+    stories: [{ id: "story", title: "Story", artworkPath: "/brand-hero.jpg" }],
     flares: [
       {
         id: "flare",
@@ -170,6 +170,7 @@ test("Spotlight starts with approved review player and links to its shooting day
     }),
   );
   assert.ok(html.indexOf("data-review-player") < html.indexOf("<h1>"));
+  assert.doesNotMatch(html, /brand-hero\.jpg/);
   for (const target of [
     "#spotlight-stories",
     "#spotlight-flares",

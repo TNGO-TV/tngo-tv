@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CalendarMonthFocus } from "./month-focus";
 import { eventHasImage, type CalendarEvent } from "../../lib/domain/calendar";
 import { RowHeading } from "../editorial/public-shell";
 import "./calendar.css";
@@ -52,6 +53,7 @@ export function CalendarSection({
           </Link>
         )}
       </nav>
+      {full && <CalendarMonthFocus month={month} />}
       <div className={`edCalendarBody${feature ? "" : " edNoFeature"}`}>
         {feature && (
           <Link
