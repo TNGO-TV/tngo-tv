@@ -65,3 +65,8 @@ These sit in addition to the controls already listed under "Course Studio" above
 - First lesson free switch
 - Mark any lesson free
 - Sign-in needed for free lessons
+
+## Checkout rule
+The Figma checkout (183:12799) shows card fields only to mark where payment goes. In code, that area is
+**Stripe's embedded Payment Element**, which is test mode only until the owner says otherwise. Card details never
+touch TNGO servers or Odoo. Odoo creates the sale.order, and Stripe confirms the payment.transaction.
