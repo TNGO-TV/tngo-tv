@@ -568,6 +568,13 @@
       "when": 1792792800004,
       "tag": "0080_academy_odoo_additions",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1792792800005,
+      "tag": "0081_social_phase1",
+      "breakpoints": true
     }
   ]
 }
