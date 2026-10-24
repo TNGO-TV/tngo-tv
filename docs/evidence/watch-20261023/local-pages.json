@@ -1,0 +1,35 @@
+[
+  {
+    "width": 390,
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "headings": [
+      "Watch"
+    ],
+    "rows": 0,
+    "retry": 1
+  },
+  {
+    "width": 1440,
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "headings": [
+      "Watch"
+    ],
+    "rows": 0,
+    "retry": 1
+  },
+  {
+    "width": 1920,
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "headings": [
+      "Watch"
+    ],
+    "rows": 0,
+    "retry": 1
+  }
+]

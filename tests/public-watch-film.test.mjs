@@ -16,6 +16,7 @@ const {getPublicWatchFilm,getPublicShortFormPage,getPublicBrandShortFormCandidat
 // Minimal SQL tables isolate lookup authorization from unrelated write-time triggers.
 // Columns are checked against the repository migrations below.
 const rows={
+  media_asset_mux_playback:{asset_id:"asset",playback_id:"MuxPlaybackId123",status:"ready",playback_policy:"signed"},
   official_channel_video_details:{media_id:'film',organization_id:'org_tngo',channel_id:'channel',video_format:'standard'},
   media_asset_video_metadata:{asset_id:'asset',organization_id:'org_tngo',provider_asset_id:'private-provider-id',width:1080,height:1920,duration_ms:60000,verified_at:'2026-10-02'},
   channels:{id:'channel',organization_id:'org_tngo',slug:'hardy-rifles',name:'Hardy Rifles',channel_type:'manufacturer',verification_status:'verified',publishing_status:'active'},
