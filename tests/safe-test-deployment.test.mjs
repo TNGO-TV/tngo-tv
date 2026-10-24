@@ -33,7 +33,8 @@ function runDeployment({ current = "a".repeat(40), candidate = "a".repeat(40), c
   const dir = mkdtempSync(join(tmpdir(), "tngo-safe-deploy-")), bin = join(dir, "bin"), log = join(dir, "calls");
   mkdirSync(bin);
   const stub = `#!/usr/bin/env node
-const fs=require('node:fs'),path=require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
 const name=path.basename(process.argv[1]),args=process.argv.slice(2),env=process.env;
 fs.appendFileSync(env.STUB_LOG,JSON.stringify([name,...args])+'\\n');
 if(name==='git'){
