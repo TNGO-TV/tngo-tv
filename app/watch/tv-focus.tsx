@@ -37,14 +37,25 @@ export function TvFocus({ rootId }: { rootId: string }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const direction = KEYS[event.key];
+      if (["GoBack", "BrowserBack", "Backspace"].includes(event.key) && !event.defaultPrevented && !(event.target as HTMLElement).closest("input,textarea,[contenteditable]")) {
+        if (!document.fullscreenElement) { event.preventDefault(); if (window.history.length > 1) window.history.back(); else window.location.assign("/watch"); }
+        return;
+      }
       if (!direction || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
       const root = document.getElementById(rootId);
       const active = document.activeElement as HTMLElement | null;
-      if (!root || !active || !root.contains(active)) return;
+      if (!root || !active) return;
+      if (active === document.body) {
+        const first = Array.from(root.querySelectorAll<HTMLElement>("[data-tv-focus]:not(:disabled)"))
+          .find(element => element.getClientRects().length > 0);
+        if (first) { event.preventDefault(); first.focus(); }
+        return;
+      }
+      if (!root.contains(active)) return;
       if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active.isContentEditable) return;
       const from = active.closest<HTMLElement>("[data-tv-focus]");
       if (!from) return;
-      const candidates = Array.from(root.querySelectorAll<HTMLElement>("[data-tv-focus]"))
+      const candidates = Array.from(root.querySelectorAll<HTMLElement>("[data-tv-focus]:not(:disabled)"))
         .filter(element => element !== from && !from.contains(element) && element.getClientRects().length > 0)
         // Up/down stays inside the current zone (the TV rail or the page), so rows never jump into the rail.
         .filter(element => direction === "left" || direction === "right" || zoneOf(element) === zoneOf(from))
