@@ -1,7 +1,7 @@
 appId: com.tngotv.viewer.preview
 # Requires a real enrolled learner and a valid email code supplied at execution.
-# Native learning is blocked by the shared Odoo API dependency.
-# This acceptance flow fails until the route exists; no conditional skips.
+# Requires the shared Academy PR APIs, compatible native authentication and installed APK.
+# The native route exists; real device execution is still unverified. No conditional skips.
 ---
 - launchApp
 - tapOn: Account

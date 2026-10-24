@@ -6,18 +6,19 @@ import { colors } from "./theme.ts";
 import { AppError } from "./contracts.ts";
 import { Player } from "./player.tsx";
 import { loadLesson } from "./learning.ts";
+import { loadPreview } from "./academy-read.ts";
 import { useResource } from "./screen-data.ts";
 import { LessonFileView } from "./lesson-files.tsx";
 import { ToolError } from "./lesson-panels.tsx";
 import { answerComplete, quizSubmission, submitAssessment, type Api, type Assessment, type QuizAnswer, type QuizQuestion, type QuizResult } from "./lesson-tools.ts";
 
-function Checkpoint({ api, courseId, question, reached, onReached }: { api: Api; courseId: string; question: QuizQuestion; reached: boolean; onReached: () => void }) {
+function Checkpoint({ api, courseId, question, reached, onReached, preview }: { api: Api; courseId: string; question: QuizQuestion; reached: boolean; onReached: () => void; preview: boolean }) {
   const resource = useResource(useCallback(async (signal) => {
     if (!question.videoLessonId) throw new AppError("INVALID_RESPONSE");
-    const data = await loadLesson(api, courseId, question.videoLessonId, signal);
+    const data = await (preview ? loadPreview : loadLesson)(api, courseId, question.videoLessonId, signal);
     if (!data.manifest) throw new AppError("INVALID_RESPONSE");
     return data.manifest;
-  }, [api, courseId, question.videoLessonId]));
+  }, [api, courseId, question.videoLessonId, preview]));
   const [failed, setFailed] = useState(false);
   const reload = () => { setFailed(false); resource.retry(); };
   return resource.error || failed ? <ToolError error={resource.error} retry={reload} label="Reload video" /> : !resource.data ? <ActivityIndicator accessibilityLabel="Loading video" />
@@ -25,7 +26,7 @@ function Checkpoint({ api, courseId, question, reached, onReached }: { api: Api;
       onTime={(seconds) => { if (seconds * 1000 >= (question.timestampMs ?? 0)) onReached(); }}
       onPlay={() => {}} onEnd={() => {}} onFail={() => setFailed(true)} onFlip={() => {}} flipReady={false} />;
 }
-function QuestionInput({ api, courseId, question: q, answer, disabled, onChange }: { api: Api; courseId: string; question: QuizQuestion; answer?: QuizAnswer; disabled: boolean; onChange: (answer: QuizAnswer) => void }) {
+function QuestionInput({ api, courseId, question: q, answer, disabled, onChange, preview }: { api: Api; courseId: string; question: QuizQuestion; answer?: QuizAnswer; disabled: boolean; onChange: (answer: QuizAnswer) => void; preview: boolean }) {
   const [reached, setReached] = useState(false);
   const ids = answer?.answerIds ?? [];
   if (q.kind === "tap_image") return q.imagePath ? <View style={{ gap: 12 }}>
@@ -49,7 +50,7 @@ function QuestionInput({ api, courseId, question: q, answer, disabled, onChange 
   }
   const locked = disabled || (q.kind === "checkpoint" && !reached);
   return <View style={{ gap: 12 }}>
-    {q.kind === "checkpoint" && <Checkpoint api={api} courseId={courseId} question={q} reached={reached} onReached={() => setReached(true)} />}
+    {q.kind === "checkpoint" && <Checkpoint api={api} courseId={courseId} question={q} reached={reached} onReached={() => setReached(true)} preview={preview} />}
     {q.answers.map((option) => <Pressable key={option.id} accessibilityRole={q.kind === "multiple" ? "checkbox" : "radio"}
       accessibilityState={{ checked: ids.includes(option.id), disabled: locked }} disabled={locked}
       onPress={() => onChange({ questionId: q.id, answerIds: q.kind === "multiple" ? ids.includes(option.id) ? ids.filter((id) => id !== option.id) : [...ids, option.id] : [option.id] })}
@@ -58,7 +59,7 @@ function QuestionInput({ api, courseId, question: q, answer, disabled, onChange 
     </Pressable>)}
   </View>;
 }
-export function LessonQuiz({ api, base, courseId, assessment, onCompleted }: { api: Api; base: string; courseId: string; assessment: Assessment; onCompleted: () => void }) {
+export function LessonQuiz({ api, base, courseId, assessment, onCompleted, preview = false }: { api: Api; base: string; courseId: string; assessment: Assessment; onCompleted: () => void; preview?: boolean }) {
   const [index, setIndex] = useState(0), [answers, setAnswers] = useState<Record<number, QuizAnswer>>({}), [result, setResult] = useState<QuizResult>();
   const [working, setWorking] = useState(false), [submitted, setSubmitted] = useState(false), [error, setError] = useState<unknown>();
   const pending = useRef<ReturnType<typeof quizSubmission> | null>(null), guard = useRef(false), controller = useRef<AbortController | null>(null);
@@ -89,7 +90,7 @@ export function LessonQuiz({ api, base, courseId, assessment, onCompleted }: { a
     <Copy kind="small">{`${index + 1} / ${assessment.questions.length}`}</Copy>
     <Copy kind="small">{`Pass mark · ${assessment.policy.passMark}%${assessment.policy.maxAttempts ? ` · Attempt limit · ${assessment.policy.maxAttempts}` : ""}`}</Copy>
     <Copy kind="h3">{question.title}</Copy>
-    <QuestionInput key={question.id} api={api} courseId={courseId} question={question} answer={answers[question.id]} disabled={working || submitted}
+    <QuestionInput key={question.id} api={api} courseId={courseId} question={question} answer={answers[question.id]} disabled={working || submitted} preview={preview}
       onChange={(answer) => setAnswers((current) => ({ ...current, [question.id]: answer }))} />
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
       <Action label="Previous" secondary small disabled={index === 0 || working || submitted} onPress={() => setIndex((value) => value - 1)} />

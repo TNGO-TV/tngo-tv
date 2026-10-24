@@ -11,6 +11,7 @@ export type Channel = {
 export type NewsItem = {
   slug: string;
   section: "feature" | "sport" | "brand-spotlight" | "industry-watch";
+  subCategory: string;
   title: string;
   description: string;
   image: string | null;
@@ -118,8 +119,9 @@ export function parseNews(value: unknown): NewsItem[] {
         title: text(n.headline),
         description: text(n.blurb),
         // PR #34's Section is editorial classification; Series is not a substitute.
-        // Its current HTTP feed omits Section, so unclassified records remain Feature.
+        // PR #34 f5dc7e7 exposes both fields; hosted availability remains unverified.
         section: newsSection(n.section),
+        subCategory: realTitle(n.subCategory) ? text(n.subCategory) : "",
         image: siteImage(img.src),
         date: text(n.editionDate),
         path: `/news/${n.slug}`,

@@ -47,6 +47,7 @@ export const type = StyleSheet.create({
   body: { fontFamily: "PlusJakarta", fontSize: 16, lineHeight: 24 },
   small: { fontFamily: "PlusJakartaMedium", fontSize: 14, lineHeight: 19.6 },
   nav: { fontFamily: "PlusJakartaBold", fontSize: 15, lineHeight: 18 },
+  label: { fontFamily: "PlusJakartaBold", fontSize: 12, lineHeight: 15.6, letterSpacing: 1.2 },
 });
 export function Copy({
   children,

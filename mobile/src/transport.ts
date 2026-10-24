@@ -1,5 +1,6 @@
 import { AppError } from "./contracts.ts";
 import type { ErrorCode } from "./contracts.ts";
+import { publicReadPath } from "./public-content.ts";
 const statusCodes: Partial<Record<number, ErrorCode>> = {
   401: "AUTH_REQUIRED",
   403: "FORBIDDEN",
@@ -38,6 +39,9 @@ export async function readLessonFile(response: Response): Promise<LessonFile> {
 }
 export function isLessonFilePath(path: string) {
   return /^\/api\/academy\/odoo\/lessons\/odoo_[1-9]\d*\/odoo_slide_[1-9]\d*\/file(?:\?resource=[1-9]\d*)?$/.test(path);
+}
+export function isPreviewFilePath(path: string) {
+  return /^\/api\/academy\/courses\/odoo_[1-9]\d*\/preview\/odoo_slide_[1-9]\d*\/file(?:\?resource=[1-9]\d*)?$/.test(path);
 }
 /** No production client instantiated. No cookie or device-token fallback. */
 export function createTransport(
@@ -78,7 +82,7 @@ export function createTransport(
       if (
         !allowedPath(path, options.body !== undefined, options.method ?? "POST") ||
         (options.method !== undefined && options.body === undefined) ||
-        (options.response === "file" && (!isLessonFilePath(path) || options.body !== undefined || options.auth === "optional")) ||
+        (options.response === "file" && ((!isLessonFilePath(path) && !isPreviewFilePath(path)) || options.body !== undefined || (options.auth === "optional" && !isPreviewFilePath(path)))) ||
         path.includes("..") ||
         path.includes("//")
       )
@@ -160,7 +164,13 @@ export function allowedPath(path: string, write = false, method = "POST") {
   const tool = /^\/api\/academy\/odoo\/lessons\/odoo_[1-9]\d*\/odoo_slide_[1-9]\d*\/(content|notes|captions|forum)$/.exec(path)?.[1];
   if (tool) return !write || (method === "POST" && ["content", "notes", "forum"].includes(tool));
   if (isLessonFilePath(path)) return !write;
+  if (isPreviewFilePath(path)) return !write;
+  if (path === "/api/academy/learner/courses") return !write;
+  if (/^\/api\/academy\/courses\/odoo_[1-9]\d*$/.test(path)) return !write;
+  const preview = /^\/api\/academy\/courses\/odoo_[1-9]\d*\/preview\/odoo_slide_[1-9]\d*(?:\/(content|view))?$/.exec(path);
+  if (preview) return write ? method === "POST" && ["content", "view"].includes(preview[1]) : preview[1] !== "view";
   if (write) return false;
+  if (publicReadPath(path)) return true;
   return [
     /^\/api\/v1\/channels\/founding-brands$/,
     /^\/api\/v1\/news$/,

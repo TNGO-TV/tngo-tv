@@ -79,19 +79,29 @@ import { Player } from "./player.tsx";
 import { useResource } from "./screen-data.ts";
 import { createFilmActions } from "./film-actions.ts";
 import { LearnerCourseScreen, LessonScreen } from "./learning-screens.tsx";
+import { MyLearningScreen, PublicCourseScreen, PreviewScreen } from "./academy-read-screens.tsx";
 import { initializeLessonFiles } from "./lesson-files.tsx";
+import { HomeScreen } from "./home-screen.tsx";
+import { CalendarScreen, CalendarEventScreen } from "./calendar-screens.tsx";
+import { publicHref } from "./public-content.ts";
+import { usePublicResource } from "./public-resource.ts";
 
 type Routes = {
   Home: undefined;
   Brands: undefined;
   Brand: { slug: string };
-  Watch: undefined;
+  Watch: { format?: "films" | "stories" | "flares" } | undefined;
   Player: { id: string; storyIds?: string[] };
   Academy: undefined;
   AcademyChannel: { slug: string };
+  PublicCourse: { id: string; slug: string };
+  MyLearning: undefined;
+  Preview: { courseId: string; courseSlug: string; lessonId: string };
   LearnerCourse: { id: string; slug: string };
   Lesson: { courseId: string; courseSlug: string; lessonId: string };
-  News: undefined;
+  News: { section?: NewsItem["section"] } | undefined;
+  Calendar: { month?: string } | undefined;
+  CalendarEvent: { id: string };
   Account: undefined;
   SignIn: undefined;
 };
@@ -221,10 +231,17 @@ function PhoneApp({
             <Stack.Screen name="SignIn">
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
+            {(["PublicCourse", "MyLearning", "Preview"] as const).map((name) => <Stack.Screen key={name} name={name}>{(screen) => <Page {...screen} {...props} />}</Stack.Screen>)}
             <Stack.Screen name="LearnerCourse">
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
             <Stack.Screen name="Lesson">
+              {(screen) => <Page {...screen} {...props} />}
+            </Stack.Screen>
+            <Stack.Screen name="Calendar">
+              {(screen) => <Page {...screen} {...props} />}
+            </Stack.Screen>
+            <Stack.Screen name="CalendarEvent">
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
           </Stack.Navigator>
@@ -279,7 +296,7 @@ function Page({
   signOut: () => Promise<void>;
   profile?: { name: string; email: string };
 }) {
-  const mode: Mode = ["Home", "Academy", "AcademyChannel", "LearnerCourse", "News"].includes(
+  const mode: Mode = ["Home", "Academy", "AcademyChannel", "LearnerCourse", "PublicCourse", "MyLearning", "News", "Calendar", "CalendarEvent"].includes(
     route.name,
   )
     ? "light"
@@ -287,13 +304,31 @@ function Page({
   const active =
     route.name === "Brand"
       ? "Brands"
-      : ["AcademyChannel", "LearnerCourse", "Lesson"].includes(route.name)
+      : ["AcademyChannel", "LearnerCourse", "PublicCourse", "MyLearning", "Preview", "Lesson"].includes(route.name)
         ? "Academy"
         : route.name === "Player"
           ? "Watch"
-          : route.name === "SignIn" ? "Account" : route.name;
+          : route.name === "SignIn" ? "Account" : ["Calendar", "CalendarEvent"].includes(route.name) ? "Home" : route.name;
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
+  const openPublic = (value: string) => {
+    const href = publicHref(value); if (!href) return;
+    const url = new URL(href, TEST_SITE), path = url.pathname;
+    if (url.origin !== TEST_SITE) { void Linking.openURL(url.href); return; }
+    if (path === "/") navigation.navigate("Home");
+    else if (path === "/brands") navigation.navigate("Brands");
+    else if (/^\/brands\/[a-z0-9-]+$/.test(path)) navigation.navigate("Brand", { slug: path.split("/")[2] });
+    else if (path === "/academy/my-learning") navigation.navigate(signedIn ? "MyLearning" : "SignIn");
+    else if (path === "/academy") navigation.navigate("Academy");
+    else if (academyChannels.some(([id]) => path === `/academy/${id}`)) navigation.navigate("AcademyChannel", { slug: path.split("/")[2] });
+    else if (path === "/news") navigation.navigate("News", { section: newsSections.find(([id]) => url.hash === `#${id}`)?.[0] });
+    else if (path === "/calendar") navigation.navigate("Calendar", { month: url.searchParams.get("month") ?? undefined });
+    else if (/^\/calendar\/[a-z0-9][a-z0-9-]{0,99}$/.test(path)) navigation.navigate("CalendarEvent", { id: path.split("/")[2] });
+    else if (/^\/watch\/films\/[A-Za-z0-9_-]{1,80}$/.test(path)) navigation.navigate("Player", { id: path.split("/")[3] });
+    else if (path === "/watch" || path === "/watch/short-form") navigation.navigate("Watch", { format: path.endsWith("short-form") ? "stories" : url.searchParams.get("format") === "flares" ? "flares" : "films" });
+    else if (path === "/sign-up") navigation.navigate(signedIn ? "Account" : "SignIn");
+    else void Linking.openURL(TEST_SITE + path + url.search + url.hash);
+  };
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: colors.deep }}
@@ -382,7 +417,7 @@ function Page({
           <Home
             api={api}
             width={width - 40}
-            navigate={(name) => navigation.navigate(name)}
+            open={openPublic}
           />
         )}
         {route.name === "Watch" && (
@@ -390,6 +425,7 @@ function Page({
             api={api}
             width={width - 40}
             query={query}
+            initialRow={(route.params as Routes["Watch"])?.format}
             play={(id, storyIds) =>
               navigation.navigate("Player", { id, storyIds })
             }
@@ -408,20 +444,33 @@ function Page({
             onChannel={(slug) =>
               navigation.navigate("AcademyChannel", { slug })
             }
-            onCourse={(course) => signedIn ? navigation.navigate("LearnerCourse", { id: course.id, slug: course.slug }) : openSite(`/academy/courses/${course.slug}`)}
+            onCourse={(course) => navigation.navigate("PublicCourse", { id: course.id, slug: course.slug })}
+            myLearning={() => navigation.navigate(signedIn ? "MyLearning" : "SignIn")}
           />
         )}
+        {route.name === "MyLearning" && <MyLearningScreen api={api} width={width - 40} footer={<Footer legal />} signIn={() => navigation.navigate("SignIn")}
+          onCourse={(id, slug) => navigation.navigate("LearnerCourse", { id, slug })}
+          onLesson={(courseId, courseSlug, lessonId) => navigation.navigate("Lesson", { courseId, courseSlug, lessonId })} />}
+        {route.name === "PublicCourse" && <PublicCourseScreen key={(route.params as Routes["PublicCourse"]).id} api={api} id={(route.params as Routes["PublicCourse"]).id} width={width - 40} signedIn={signedIn}
+          signIn={() => navigation.navigate("SignIn")} learn={() => navigation.navigate("MyLearning")} footer={<Footer legal />}
+          preview={(lessonId, courseSlug) => navigation.navigate("Preview", { courseId: (route.params as Routes["PublicCourse"]).id, courseSlug, lessonId })}
+          onCourse={(id, slug) => navigation.navigate("PublicCourse", { id, slug })} website={(slug) => openSite(`/academy/courses/${slug}`)} />}
+        {route.name === "Preview" && <PreviewScreen key={`${(route.params as Routes["Preview"]).courseId}/${(route.params as Routes["Preview"]).lessonId}`} api={api}
+          courseId={(route.params as Routes["Preview"]).courseId} lessonId={(route.params as Routes["Preview"]).lessonId} signIn={() => navigation.navigate("SignIn")}
+          back={() => navigation.navigate("PublicCourse", { id: (route.params as Routes["Preview"]).courseId, slug: (route.params as Routes["Preview"]).courseSlug })} />}
         {route.name === "LearnerCourse" && <LearnerCourseScreen key={(route.params as Routes["LearnerCourse"]).id}
           api={api} id={(route.params as Routes["LearnerCourse"]).id}
-          publicCourse={() => openSite(`/academy/courses/${(route.params as Routes["LearnerCourse"]).slug}`)}
+          publicCourse={() => navigation.navigate("PublicCourse", route.params as Routes["LearnerCourse"])}
           onLesson={(lessonId) => navigation.navigate("Lesson", { courseId: (route.params as Routes["LearnerCourse"]).id, courseSlug: (route.params as Routes["LearnerCourse"]).slug, lessonId })} />}
         {route.name === "Lesson" && <LessonScreen key={`${(route.params as Routes["Lesson"]).courseId}/${(route.params as Routes["Lesson"]).lessonId}`}
           api={api} courseId={(route.params as Routes["Lesson"]).courseId} lessonId={(route.params as Routes["Lesson"]).lessonId}
           back={() => navigation.navigate("LearnerCourse", { id: (route.params as Routes["Lesson"]).courseId, slug: (route.params as Routes["Lesson"]).courseSlug })}
           onLesson={(lessonId) => navigation.replace("Lesson", { ...(route.params as Routes["Lesson"]), lessonId })} />}
         {route.name === "News" && (
-          <News api={api} width={width - 40} query={query} />
+          <News api={api} width={width - 40} query={query} initialSection={(route.params as Routes["News"])?.section} more={(section) => openPublic(`/news#${section}`)} />
         )}
+        {route.name === "Calendar" && <CalendarScreen api={api} month={(route.params as Routes["Calendar"])?.month} onMonth={(month) => navigation.setParams({ month })} openEvent={(id) => navigation.navigate("CalendarEvent", { id })} footer={<Footer />} />}
+        {route.name === "CalendarEvent" && <CalendarEventScreen key={(route.params as Routes["CalendarEvent"]).id} api={api} id={(route.params as Routes["CalendarEvent"]).id} width={width - 40} back={() => navigation.navigate("Calendar")} openEvent={(id) => navigation.replace("CalendarEvent", { id })} openLink={openPublic} footer={<Footer />} />}
         {route.name === "Player" && (
           <FilmPlayer
             key={(route.params as Routes["Player"]).id}
@@ -452,7 +501,7 @@ function Page({
             )}
             <Action
               label="My learning"
-              onPress={() => signedIn ? openSite("/academy/my-learning") : navigation.navigate("SignIn")}
+              onPress={() => navigation.navigate(signedIn ? "MyLearning" : "SignIn")}
             />
             {signedIn
               ? <Action label="Sign out" raised onPress={() => void signOut()} />
@@ -855,11 +904,13 @@ function Watch({
   width,
   query,
   play,
+  initialRow,
 }: {
   api: Api;
   width: number;
   query: string;
   play: (id: string, storyIds?: string[]) => void;
+  initialRow?: "films" | "stories" | "flares";
 }) {
   const resource = useResource(
     useCallback(
@@ -887,6 +938,7 @@ function Watch({
     ),
   );
   const [row, setRow] = useState<"films" | "stories" | "flares" | null>(null);
+  useEffect(() => setRow(initialRow ?? null), [initialRow]);
   const data = resource.data;
   return (
     <View style={{ padding: 20, gap: 32 }}>
@@ -945,6 +997,7 @@ function Academy({
   slug,
   onChannel,
   onCourse,
+  myLearning,
 }: {
   api: Api;
   width: number;
@@ -952,6 +1005,7 @@ function Academy({
   slug?: string;
   onChannel: (slug: string) => void;
   onCourse: (course: Course) => void;
+  myLearning: () => void;
 }) {
   const resource = useResource(
     useCallback(
@@ -1057,7 +1111,7 @@ function Academy({
         label="My learning"
         secondary
         mode="light"
-        onPress={() => openSite("/academy/my-learning")}
+        onPress={myLearning}
       />
       <Action
         label="Teach on TNGO"
@@ -1072,10 +1126,12 @@ function NewsRows({
   news,
   width,
   section,
+  more,
 }: {
   news: NewsItem[];
   width: number;
   section?: string;
+  more: (section: NewsItem["section"]) => void;
 }) {
   return (
     <>
@@ -1100,7 +1156,7 @@ function NewsRows({
                   <Pressable
                     accessibilityRole="link"
                     accessibilityLabel="More News"
-                    onPress={() => openSite("/news")}
+                    onPress={() => more("feature")}
                   >
                     <Copy kind="nav" mode="light">
                       More
@@ -1109,7 +1165,7 @@ function NewsRows({
                 </View>
                 <Tile
                   title={first.title}
-                  label={first.date}
+                  label={[first.subCategory, first.date].filter(Boolean).join(" · ")}
                   uri={first.image}
                   width={width}
                   mode="light"
@@ -1132,9 +1188,9 @@ function NewsRows({
                       <Copy kind="title" mode="light" lines={2}>
                         {item.title}
                       </Copy>
-                      {Boolean(item.date) && (
+                      {Boolean(item.date || item.subCategory) && (
                         <Copy kind="small" mode="light" muted>
-                          {item.date}
+                          {[item.subCategory, item.date].filter(Boolean).join(" · ")}
                         </Copy>
                       )}
                     </View>
@@ -1151,13 +1207,13 @@ function NewsRows({
                 items={items}
                 width={width}
                 mode="light"
-                more={() => openSite(`/news#${id}`)}
+                more={() => more(id)}
                 render={(item) => {
                   const n = item as NewsItem;
                   return (
                     <Tile
                       title={n.title}
-                      label={n.date}
+                      label={[n.subCategory, n.date].filter(Boolean).join(" · ")}
                       uri={n.image}
                       width={width}
                       mode="light"
@@ -1176,19 +1232,24 @@ function News({
   api,
   width,
   query,
+  initialSection,
+  more,
 }: {
   api: Api;
   width: number;
   query: string;
+  initialSection?: NewsItem["section"];
+  more: (section: NewsItem["section"]) => void;
 }) {
-  const resource = useResource(
+  const resource = usePublicResource(
     useCallback(
       (signal) =>
-        api.request("/api/v1/news", parseNews, { signal, auth: "optional" }),
+        api.request("/api/v1/news?limit=50", parseNews, { signal, auth: "optional" }),
       [api],
     ),
   );
   const [section, setSection] = useState<string>();
+  useEffect(() => setSection(initialSection), [initialSection]);
   return (
     <View style={{ padding: 20, gap: 32 }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
@@ -1213,6 +1274,7 @@ function News({
           )}
           width={width}
           section={section}
+          more={more}
         />
       )}
       <Footer />
@@ -1222,33 +1284,20 @@ function News({
 function Home({
   api,
   width,
-  navigate,
+  open,
 }: {
   api: Api;
   width: number;
-  navigate: (name: Tab) => void;
+  open: (href: string) => void;
 }) {
-  const resource = useResource(
+  const resource = usePublicResource(
     useCallback(
       (signal) =>
-        api.request("/api/v1/news", parseNews, { signal, auth: "optional" }),
+        api.request("/api/v1/news?limit=50", parseNews, { signal, auth: "optional" }),
       [api],
     ),
   );
-  // The integration API does not yet expose the approved Home media sections.
-  // Keep absent media hidden rather than creating replacement marketing cards.
-  return (
-    <View>
-      <View style={{ padding: 20, paddingVertical: 56, gap: 32 }}>
-        <Status resource={resource} mode="light" />
-        {resource.data && <NewsRows news={resource.data} width={width} />}
-      </View>
-      <View style={{ padding: 20, gap: 24 }}>
-        <Action label="Join" mode="light" onPress={() => navigate("Account")} />
-        <Footer />
-      </View>
-    </View>
-  );
+  return <HomeScreen api={api} width={width} open={open} footer={<Footer />} news={(resource.error || resource.data === undefined || !!resource.data.length) && <View style={{ padding: 20, paddingVertical: 56, gap: 32 }}><Status resource={resource} mode="light" />{resource.data && <NewsRows news={resource.data} width={width} more={(section) => open(`/news#${section}`)} />}</View>} />;
 }
 function Footer({ legal = false }: { legal?: boolean }) {
   const navigation = useNavigation<NativeStackNavigationProp<Routes>>();

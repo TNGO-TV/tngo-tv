@@ -1,6 +1,6 @@
 import { AppError } from "./contracts.ts";
 import { object, text } from "./site-data.ts";
-import { isLessonFilePath, type LessonFile, type createTransport } from "./transport.ts";
+import { isLessonFilePath, isPreviewFilePath, type LessonFile, type createTransport } from "./transport.ts";
 import { TEST_SITE } from "./runtime.ts";
 
 export type Api = ReturnType<typeof createTransport>;
@@ -25,17 +25,21 @@ export function lessonBase(courseId: string, lessonId: string) {
   if (!/^odoo_[1-9]\d*$/.test(courseId) || !/^odoo_slide_[1-9]\d*$/.test(lessonId)) invalid();
   return `/api/academy/odoo/lessons/${courseId}/${lessonId}`;
 }
+export function previewBase(courseId: string, lessonId: string) {
+  lessonBase(courseId, lessonId);
+  return `/api/academy/courses/${courseId}/preview/${lessonId}`;
+}
 export function resourceHref(value: unknown, base: string): { href: string; file: boolean } {
   const raw = string(value), url = new URL(raw, TEST_SITE);
   if (url.origin === TEST_SITE) {
     const href = url.pathname + url.search;
-    if (!isLessonFilePath(href) || !href.startsWith(`${base}/file?resource=`) || url.hash || url.username || url.password) invalid();
+    if ((!isLessonFilePath(href) && !isPreviewFilePath(href)) || !href.startsWith(`${base}/file?resource=`) || url.hash || url.username || url.password) invalid();
     return { href, file: true };
   }
   if (!raw.startsWith("https://") || url.protocol !== "https:" || url.username || url.password) invalid();
   return { href: url.href, file: false };
 }
-function assessment(value: unknown, courseId: string): Assessment | null {
+function assessment(value: unknown, courseId: string, preview: boolean): Assessment | null {
   if (value == null) return null;
   const data = object(value), policy = object(data.policy);
   if (data.version !== 1 || !/^[a-f0-9]{64}$/.test(string(data.revision))) invalid();
@@ -47,10 +51,11 @@ function assessment(value: unknown, courseId: string): Assessment | null {
     let imagePath: string | undefined, videoLessonId: string | undefined;
     if (q.imageUrl !== undefined) {
       imagePath = string(q.imageUrl);
-      if (!isLessonFilePath(imagePath) || !imagePath.startsWith(`/api/academy/odoo/lessons/${courseId}/`) || imagePath.includes("?")) invalid();
+      const scoped = preview ? isPreviewFilePath(imagePath) && imagePath.startsWith(`/api/academy/courses/${courseId}/preview/`) : isLessonFilePath(imagePath) && imagePath.startsWith(`/api/academy/odoo/lessons/${courseId}/`);
+      if (!scoped || imagePath.includes("?")) invalid();
     }
     if (q.videoEndpoint !== undefined) {
-      const match = /^\/api\/academy\/learner\/courses\/(odoo_[1-9]\d*)\/lessons\/(odoo_slide_[1-9]\d*)\/playback$/.exec(string(q.videoEndpoint));
+      const match = (preview ? /^\/api\/academy\/courses\/(odoo_[1-9]\d*)\/preview\/(odoo_slide_[1-9]\d*)$/ : /^\/api\/academy\/learner\/courses\/(odoo_[1-9]\d*)\/lessons\/(odoo_slide_[1-9]\d*)\/playback$/).exec(string(q.videoEndpoint));
       if (!match || match[1] !== courseId) invalid();
       videoLessonId = match[2];
     }
@@ -60,12 +65,12 @@ function assessment(value: unknown, courseId: string): Assessment | null {
   const passMark = number(policy.passMark, 100, false); if (passMark <= 0) invalid();
   return { revision: string(data.revision), policy: { passMark, maxAttempts: number(policy.maxAttempts, 1000) }, questions };
 }
-export function parseLessonContent(value: unknown, courseId: string, lessonId: string): LessonContent {
-  const data = object(value), base = lessonBase(courseId, lessonId);
+export function parseLessonContent(value: unknown, courseId: string, lessonId: string, preview = false): LessonContent {
+  const data = object(value), base = preview ? previewBase(courseId, lessonId) : lessonBase(courseId, lessonId);
   return {
     article: data.article == null ? null : string(data.article),
     resources: list(data.resources).map((entry) => { const r = object(entry); return { id: number(r.id), name: string(r.name), ...resourceHref(r.href, base) }; }),
-    assessment: assessment(data.assessment, courseId),
+    assessment: assessment(data.assessment, courseId, preview),
     chapters: list(data.interactions).flatMap((entry) => {
       const item = object(entry); if (item.kind !== "chapter") return [];
       const payload = object(item.payload);
@@ -104,7 +109,7 @@ export function fetchLessonContent(api: Api, course: string, lesson: string, sig
   return api.request(`${lessonBase(course, lesson)}/content`, (value) => parseLessonContent(value, course, lesson), { signal });
 }
 export function fetchLessonFile(api: Api, path: string, signal: AbortSignal) {
-  return api.request(path, (value) => value as LessonFile, { signal, response: "file" });
+  return api.request(path, (value) => value as LessonFile, { signal, response: "file", auth: isPreviewFilePath(path) ? "optional" : "required" });
 }
 export function saveAnnotation(api: Api, base: string, note: Note, signal: AbortSignal) {
   if (!uuid.test(note.id) || !["note", "bookmark"].includes(note.kind) || !Number.isSafeInteger(note.timestampMs) || note.timestampMs < 0 || note.timestampMs > 86400000 || note.body.length > 10000 || !Number.isSafeInteger(note.version) || note.version < 0) throw new AppError("INVALID_RESPONSE");
@@ -119,6 +124,6 @@ export function quizSubmission(definition: Assessment, answers: Record<number, Q
   return { revision: definition.revision, requestKey, answers: definition.questions.map((q) => ({ ...answers[q.id], answerIds: answers[q.id].answerIds?.slice(), point: answers[q.id].point ? { ...answers[q.id].point } : undefined })) };
 }
 export function submitAssessment(api: Api, base: string, submission: ReturnType<typeof quizSubmission>, signal: AbortSignal) {
-  return api.request(`${base}/content`, parseQuizResult, { body: submission, idempotencyKey: submission.requestKey, signal });
+  return api.request(`${base}/content`, parseQuizResult, { body: submission, idempotencyKey: submission.requestKey, signal, auth: /^\/api\/academy\/courses\/odoo_[1-9]\d*\/preview\/odoo_slide_[1-9]\d*$/.test(base) ? "optional" : "required" });
 }
 export const timeLabel = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
