@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { EditorialFooter } from "../editorial/public-shell";
-import { HomeNewsSection } from "../home-sections/home-news-section";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { listCalendarEvents } from "../../lib/server/calendar";
 import { CalendarSection } from "../calendar/calendar-ui";
 import { NEWS_SECTIONS, isIndexableNewsPath } from "../../lib/domain/news";
+import { NewsIndexSection } from "./news-index";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** /news keeps Figma section structure with empty media tiles when a series has no stories. */
 export default async function NewsIndexPage() {
   const [feed, events] = await Promise.all([
     homepageNewsFeed(true),
@@ -44,8 +45,8 @@ export default async function NewsIndexPage() {
           <a href="#sporting-calendar">Sporting calendar</a>
         </nav>
         <h1 className="edHidden">News</h1>
-        <HomeNewsSection feed={feed} full />
-        <CalendarSection events={events} />
+        <NewsIndexSection feed={feed} />
+        <CalendarSection events={events} placecards />
       </main>
       <EditorialFooter />
     </>

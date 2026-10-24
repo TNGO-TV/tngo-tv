@@ -3,18 +3,56 @@ import { CalendarMonthFocus } from "./month-focus";
 import { eventHasImage, type CalendarEvent } from "../../lib/domain/calendar";
 import { RowHeading } from "../editorial/public-shell";
 import "./calendar.css";
+
+const EMPTY_EVENT_ROWS = 8;
+
+function CalendarFeaturePlacecard() {
+  return (
+    <div className="edCard edCalendarFeature edPlacecardCard" aria-hidden="true">
+      <span className="edMedia edPlacecard" />
+      <span className="edPlacecardBar edPlacecardBarTitle" />
+      <span className="edPlacecardBar edPlacecardBarMeta" />
+    </div>
+  );
+}
+
+function CalendarEventPlacecard({ index }: { index: number }) {
+  return (
+    <li key={`empty-event-${index}`} aria-hidden="true">
+      <div className="edEventRow edEventRowPlacecard">
+        <time className="edDate edDatePlacecard">
+          <b>&nbsp;</b>
+          <span>&nbsp;</span>
+        </time>
+        <span className="edEventText">
+          <span className="edPlacecardBar edPlacecardBarTitle" />
+          <span className="edPlacecardBar edPlacecardBarMeta" />
+        </span>
+        <span className="edButton edOutline edEventDetails edEventDetailsPlacecard" />
+      </div>
+    </li>
+  );
+}
+
+/** Sporting calendar. Homepage keeps hide-empty; /calendar and /news pass placecards. */
 export function CalendarSection({
   events,
   full = false,
   month,
+  placecards = false,
 }: {
   events: readonly CalendarEvent[];
   full?: boolean;
   month?: string;
+  /** When true (or full page), empty months keep Figma feature + event-row slots. */
+  placecards?: boolean;
 }) {
-  if (!full && !events.length) return null;
+  const keepStructure = full || placecards;
+  if (!keepStructure && !events.length) return null;
   const feature = events.find(eventHasImage),
     year = (month ?? new Date().toISOString().slice(0, 7)).slice(0, 4);
+  const showFeaturePlacecard = keepStructure && !feature;
+  const showEventPlacecards = keepStructure && events.length === 0;
   return (
     <section className="edSection edCalendar" id="sporting-calendar">
       {full ? (
@@ -33,7 +71,16 @@ export function CalendarSection({
               { length: 12 },
               (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`,
             )
-          : [...new Set(events.map((e) => e.date.slice(0, 7)))].slice(0, 3)
+          : keepStructure && !events.length
+            ? Array.from(
+                { length: 3 },
+                (_, i) => {
+                  const d = new Date();
+                  d.setUTCMonth(d.getUTCMonth() + i);
+                  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+                },
+              )
+            : [...new Set(events.map((e) => e.date.slice(0, 7)))].slice(0, 3)
         ).map((value) => (
           <Link
             prefetch={false}
@@ -54,7 +101,9 @@ export function CalendarSection({
         )}
       </nav>
       {full && <CalendarMonthFocus month={month} />}
-      <div className={`edCalendarBody${feature ? "" : " edNoFeature"}`}>
+      <div
+        className={`edCalendarBody${feature || showFeaturePlacecard ? "" : " edNoFeature"}`}
+      >
         {feature && (
           <Link
             prefetch={false}
@@ -78,7 +127,8 @@ export function CalendarSection({
             </p>
           </Link>
         )}
-        {events.length > 0 && (
+        {showFeaturePlacecard && <CalendarFeaturePlacecard />}
+        {(events.length > 0 || showEventPlacecards) && (
           <ol className="edEventList">
             {events.map((e) => (
               <li key={e.id}>
@@ -108,6 +158,10 @@ export function CalendarSection({
                 </Link>
               </li>
             ))}
+            {showEventPlacecards &&
+              Array.from({ length: EMPTY_EVENT_ROWS }, (_, i) => (
+                <CalendarEventPlacecard key={i} index={i} />
+              ))}
           </ol>
         )}
       </div>
