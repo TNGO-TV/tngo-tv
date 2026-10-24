@@ -121,7 +121,7 @@ or failed command as successful.
   skips); Android and iOS offline Expo bundle exports both passed. Logs are
   `app-final-typecheck.log`, `app-final-mobile-tests.log`, and
   `app-final-native-export.log`. These results do not imply APK/device acceptance.
-- Repository ESLint deliberately ignores `mobile/**`, so its normal exit status
+- Historical lint checkpoint at `5cce30f9`: repository ESLint deliberately ignores `mobile/**`, so its normal exit status
   is not mobile lint coverage. An additional explicit `--no-ignore` check found
   six existing Player diagnostics (four ref assignments and two mutable-player
   diagnostics). Checking the original App head `993c7746` through ESLint stdin
@@ -130,3 +130,13 @@ or failed command as successful.
   `app-final-explicit-lint.log`, `app-baseline-explicit-player-lint.json`.
 - Complete exact-head repository/GitHub verification remains required. PR #30
   remains draft; this continuation made no remote push, merge or deployment.
+
+
+### Subsequent Player correction
+
+The six historical Player lint diagnostics above are now corrected in a bounded
+follow-up using commit-phase callback/handle refs and per-manifest lifecycle
+identity. Explicit mobile lint and TypeScript pass; 74 mobile regressions pass.
+The baseline/source findings, exact semantics and acceptance limits are in
+[COMMAND-PLAYER-LIFECYCLE.md](COMMAND-PLAYER-LIFECYCLE.md). Earlier bundle exports
+and remote CI results do not certify this later source change. PR #30 stays draft.
