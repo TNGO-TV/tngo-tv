@@ -1,0 +1,213 @@
+// Normal test workflow only. No credentials are stored in generated artifacts.
+import { readFile, writeFile, readdir } from "node:fs/promises";
+import { dirname, resolve, relative } from "node:path";
+import { createHash, randomBytes } from "node:crypto";
+import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { TEST, assertIsolated } from "./cloudflare-test-config.mjs";
+import { inspectSettings } from "./cloudflare-test-preflight.mjs";
+import { ATTEST_PATH } from "../lib/domain/test-runtime-guard.mjs";
+
+const fail = code => Object.assign(new Error(code), { code });
+const apiRoot = "https://api.cloudflare.com/client/v4";
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const modeNames = ["safe", "environmentTest", "clerkTestOnly", "stripeTestOnly", "academyTestOnly"];
+export function inspectBootstrapSettings(settings) {
+  try { inspectSettings(settings); }
+  catch (error) {
+    // Runtime attestation, not metadata, is authoritative for hidden modes.
+    // Storage and duplicate bindings still fail before any deployment.
+    if (error.code !== "TEST_MODE_OPAQUE") throw error;
+  }
+}
+export async function cloudflareGet(path, { token, fetchImpl = fetch }) {
+  let response;
+  try { response = await fetchImpl(apiRoot + path, { method: "GET", headers: { Authorization: `Bearer ${token}` }, redirect: "error", signal: AbortSignal.timeout(15000) }); }
+  catch { throw fail("TEST_METADATA_UNAVAILABLE"); }
+  if (!response.ok) throw fail([401, 403].includes(response.status) ? "TEST_METADATA_ACCESS_DENIED" : "TEST_METADATA_UNAVAILABLE");
+  let body;
+  try { const text = await response.text(); if (text.length > 1_000_000) throw Error(); body = JSON.parse(text); } catch { throw fail("TEST_METADATA_INVALID"); }
+  if (body.success !== true || !body.result) throw fail("TEST_METADATA_INVALID");
+  return body;
+}
+export function assertCurrentVersion(body, versionId) {
+  const deployment = body?.result?.deployments?.[0];
+  if (!uuid.test(versionId) || !deployment || deployment.versions?.length !== 1
+    || deployment.versions[0].version_id !== versionId || deployment.versions[0].percentage !== 100) throw fail("TEST_VERSION_MISMATCH");
+}
+export function validateReceipt(receipt, expected, now = Date.now()) {
+  const keys = ["schemaVersion", "safe", "environmentTest", "clerkTestOnly", "stripeTestOnly", "academyTestOnly", "nonce", "sha", "buildId", "phase", "issuedAt"].sort();
+  if (!receipt || JSON.stringify(Object.keys(receipt).sort()) !== JSON.stringify(keys)
+    || receipt.schemaVersion !== 1 || receipt.nonce !== expected.nonce || receipt.sha !== expected.sha
+    || receipt.buildId !== expected.buildId || receipt.phase !== expected.phase
+    || !Number.isSafeInteger(receipt.issuedAt) || Math.abs(now - receipt.issuedAt) > 30000) throw fail("TEST_RECEIPT_INVALID");
+  if (modeNames.some(key => typeof receipt[key] !== "boolean")) throw fail("TEST_RECEIPT_INVALID");
+  if (modeNames.some(key => receipt[key] !== true)) {
+    const error = fail("TEST_RUNTIME_MODE_NOT_SAFE");
+    error.modeChecks = Object.fromEntries(modeNames.map(key => [key, receipt[key]]));
+    throw error;
+  }
+}
+export async function attestRuntime({ identity, versionId, token, fetchImpl = fetch, now = Date.now, nonce = randomBytes(32).toString("hex") }) {
+  const path = `/accounts/${identity.account}/workers/scripts/${TEST.name}`;
+  const get = suffix => cloudflareGet(path + suffix, { token, fetchImpl });
+  inspectBootstrapSettings((await get("/settings")).result);
+  assertCurrentVersion(await get("/deployments"), versionId);
+  let response;
+  try { response = await fetchImpl(identity.origin + ATTEST_PATH, { method: "GET", headers: { Authorization: `Bearer ${token}`, "x-tngo-attestation-nonce": nonce }, redirect: "error", signal: AbortSignal.timeout(20000) }); }
+  catch { throw fail("TEST_ATTESTATION_UNAVAILABLE"); }
+  if (!response.ok) throw fail([401, 403].includes(response.status) ? "TEST_ATTESTATION_ACCESS_DENIED" : "TEST_ATTESTATION_UNAVAILABLE");
+  let receipt;
+  try { const text = await response.text(); if (text.length > 4096) throw Error(); receipt = JSON.parse(text); } catch { throw fail("TEST_RECEIPT_INVALID"); }
+  validateReceipt(receipt, { ...identity, nonce }, now());
+  assertCurrentVersion(await get("/deployments"), versionId);
+  inspectBootstrapSettings((await get("/settings")).result);
+  return receipt;
+}
+async function hashFiles(root, hash, base = root) {
+  for (const entry of (await readdir(root, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (entry.name.startsWith(".tngo-test-")) continue;
+    const file = resolve(root, entry.name);
+    if (entry.isDirectory()) await hashFiles(file, hash, base);
+    else if (entry.isFile()) { const bytes = await readFile(file); hash.update(relative(base, file) + "\0" + bytes.length + "\0"); hash.update(bytes); }
+    else throw fail("TEST_ARTIFACT_UNSUPPORTED");
+  }
+}
+function assertTestConfig(config) {
+  assertIsolated(config);
+  if (config.keep_vars !== true || Object.keys(config.vars ?? {}).length) throw fail("TEST_CONFIG_NOT_PRESERVED");
+  if (config.d1_databases?.length !== 1 || config.d1_databases[0].binding !== "DB" || config.d1_databases[0].database_id !== TEST.d1.database_id
+    || config.r2_buckets?.length !== 1 || config.r2_buckets[0].binding !== "BUCKET" || config.r2_buckets[0].bucket_name !== TEST.r2.bucket_name) throw fail("TEST_CONFIG_NOT_ISOLATED");
+}
+async function firstAsset(dir, prefix = "") {
+  for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (entry.name.startsWith(".")) continue;
+    const path = prefix + "/" + encodeURIComponent(entry.name);
+    if (entry.isFile() && /\.(?:css|js|svg|png|webp|ico)$/.test(entry.name)) return path;
+    if (entry.isDirectory()) { const found = await firstAsset(resolve(dir, entry.name), path); if (found) return found; }
+  }
+}
+export function preserveExistingBindings(config, bindings) {
+  const output = structuredClone(config);
+  const allowed = new Set(["plain_text", "secret_text", "d1", "r2_bucket", "images", "assets", "version_metadata"]);
+  if (!Array.isArray(bindings) || bindings.some(b => !allowed.has(b.type))) throw fail("TEST_UNREVIEWED_BINDING");
+  for (const [type, key] of [["images", "images"], ["version_metadata", "version_metadata"], ["assets", "assets"]]) {
+    const found = bindings.filter(b => b.type === type);
+    if (found.length > 1 || (output[key]?.binding && !found.length)) throw fail("TEST_BINDINGS_NOT_PRESERVED");
+    if (found.length) output[key] = { ...output[key], binding: found[0].name };
+  }
+  return output;
+}
+export async function prepareArtifacts(configPath, identity, { bindings } = {}) {
+  let config = JSON.parse(await readFile(configPath, "utf8"));
+  assertTestConfig(config);
+  if (bindings) config = preserveExistingBindings(config, bindings);
+  if (!/^[a-f0-9]{40}$/.test(identity.sha) || !/^[a-f0-9]{32}$/.test(identity.account)
+    || config.keep_vars !== true || Object.keys(config.vars ?? {}).length || !config.main) throw fail("TEST_CONFIG_NOT_PRESERVED");
+  if (config.durable_objects?.bindings?.length || config.queues?.consumers?.length || config.workflows?.length) throw fail("TEST_UNREVIEWED_ENTRYPOINT");
+  const dir = dirname(resolve(configPath)), main = resolve(dir, config.main);
+  if (!main.startsWith(dir + "/") || main.includes(".tngo-test-")) throw fail("TEST_ENTRYPOINT_INVALID");
+  const hash = createHash("sha256").update(identity.sha);
+  await hashFiles(dir, hash);
+  if (config.assets?.directory) await hashFiles(resolve(dir, config.assets.directory), hash);
+  hash.update(await readFile(new URL("../lib/domain/test-runtime-guard.mjs", import.meta.url)));
+  hash.update(await readFile(new URL("../lib/domain/test-mode-attestation.mjs", import.meta.url)));
+  const buildId = hash.digest("hex");
+  await writeFile(resolve(dir, ".tngo-test-mode.mjs"), await readFile(new URL("../lib/domain/test-mode-attestation.mjs", import.meta.url)));
+  const guard = (await readFile(new URL("../lib/domain/test-runtime-guard.mjs", import.meta.url), "utf8")).replace('"./test-mode-attestation.mjs"', '"./.tngo-test-mode.mjs"');
+  await writeFile(resolve(dir, ".tngo-test-runtime.mjs"), guard);
+  if (!config.assets?.directory) throw fail("TEST_ASSETS_UNKNOWN");
+  const assetProbe = await firstAsset(resolve(dir, config.assets.directory));
+  if (!assetProbe) throw fail("TEST_ASSETS_UNKNOWN");
+  const phases = {};
+  for (const phase of ["bootstrap", "active"]) {
+    const bound = { ...identity, buildId, phase, databaseId: TEST.d1.database_id };
+    const entry = `.tngo-test-${phase}.mjs`;
+    await writeFile(resolve(dir, entry), `import { createTestRuntimeGuard } from './.tngo-test-runtime.mjs';\nexport default createTestRuntimeGuard({identity:${JSON.stringify(bound)},loadApp:()=>import(${JSON.stringify("./" + relative(dir, main))})});\n`);
+    // Closed phase intercepts every asset. Active phase restores asset-first
+    // delivery; this app has no ASSETS binding to serve files from its handler.
+    // Only attestation must precede static routing in the active phase.
+    const originalFirst = config.assets.run_worker_first;
+    const runWorkerFirst = phase === "bootstrap" || originalFirst === true ? true
+      : [...new Set([...(Array.isArray(originalFirst) ? originalFirst : []), ATTEST_PATH])];
+    const output = { ...config, account_id: identity.account, main: entry, assets: { ...config.assets, run_worker_first: runWorkerFirst } };
+    const path = resolve(dir, `.tngo-test-${phase}.json`);
+    await writeFile(path, JSON.stringify(output, null, 2) + "\n");
+    phases[phase] = { config: path, identity: bound, assetProbe };
+  }
+  return phases;
+}
+async function run(command, args) {
+  return new Promise((resolveRun, reject) => {
+    const child = spawn(command, args, { env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+    let output = "";
+    const collect = chunk => { output += chunk.toString(); if (output.length > 8_000_000) child.kill(); };
+    child.stdout.on("data", collect); child.stderr.on("data", collect);
+    child.on("error", () => reject(fail("TEST_COMMAND_FAILED")));
+    child.on("close", code => code === 0 ? resolveRun(output) : reject(fail("TEST_COMMAND_FAILED")));
+  });
+}
+export async function deployTestCandidate({ configPath, sha, token, fetchImpl = fetch, runCommand = run, prepare = prepareArtifacts, attest = attestRuntime, report = () => {} }) {
+  if (!token) throw fail("TEST_CREDENTIAL_UNAVAILABLE");
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw fail("TEST_CANDIDATE_INVALID");
+  const current = async () => {
+    if ((await runCommand("git", ["rev-parse", "HEAD"])).trim() !== sha
+      || (await runCommand("git", ["ls-remote", "origin", "refs/heads/claude/integrate-lanes-20261009"])).split(/\s/)[0] !== sha) throw fail("TEST_CANDIDATE_SUPERSEDED");
+  };
+  await current();
+  const config = JSON.parse(await readFile(configPath, "utf8")); assertTestConfig(config);
+  const api = path => cloudflareGet(path, { token, fetchImpl });
+  const accounts = await api("/accounts?per_page=5");
+  if (accounts.result.length !== 1 || accounts.result_info?.total_count !== 1 || !/^[a-f0-9]{32}$/.test(accounts.result[0]?.id)) throw fail("TEST_ACCOUNT_AMBIGUOUS");
+  const account = accounts.result[0].id;
+  if (config.account_id && config.account_id !== account) throw fail("TEST_ACCOUNT_MISMATCH");
+  const settings = (await api(`/accounts/${account}/workers/scripts/${TEST.name}/settings`)).result;
+  inspectBootstrapSettings(settings);
+  preserveExistingBindings(config, settings.bindings); // Reject unreviewed bindings before code deployment.
+  const subdomain = (await api(`/accounts/${account}/workers/subdomain`)).result?.subdomain;
+  if (typeof subdomain !== "string" || !/^[a-z0-9-]+$/.test(subdomain)) throw fail("TEST_ORIGIN_UNKNOWN");
+  const origin = `https://${TEST.name}.${subdomain}.workers.dev`;
+  const phases = await prepare(configPath, { account, origin, sha }, { bindings: settings.bindings });
+  const deploy = async phase => {
+    await current();
+    const output = await runCommand("npx", ["wrangler", "deploy", "--config", phases[phase].config, "--keep-vars"]);
+    const matches = [...output.matchAll(/Current Version ID:\s*([a-f0-9-]+)/g)];
+    if (matches.length !== 1 || !uuid.test(matches[0][1])) throw fail("TEST_DEPLOYMENT_VERSION_UNKNOWN");
+    const versionId = matches[0][1];
+    report({ event: "code_deployed", phase, sha, versionId });
+    await attest({ identity: phases[phase].identity, versionId, token, fetchImpl });
+    if (phase === "bootstrap") {
+      for (const path of ["/", phases.bootstrap.assetProbe]) {
+        if (!path || !path.startsWith("/") || path.startsWith("//")) throw fail("TEST_ASSETS_UNKNOWN");
+        const response = await fetchImpl(origin + path, { redirect: "error", signal: AbortSignal.timeout(20000) });
+        if (response.status !== 503) throw fail("TEST_BOOTSTRAP_NOT_CLOSED");
+      }
+    }
+    return versionId;
+  };
+  const bootstrapVersion = await deploy("bootstrap");
+  await current();
+  await attest({ identity: phases.bootstrap.identity, versionId: bootstrapVersion, token, fetchImpl });
+  await current();
+  await runCommand("npx", ["wrangler", "d1", "migrations", "apply", TEST.name, "--remote", "--config", "deploy/cloudflare-test/wrangler.migrations.json"]);
+  report({ event: "test_migrations_applied", sha });
+  await attest({ identity: phases.bootstrap.identity, versionId: bootstrapVersion, token, fetchImpl });
+  const activeVersion = await deploy("active");
+  const response = await fetchImpl(origin + "/", { redirect: "error", signal: AbortSignal.timeout(20000) });
+  if (response.status !== 200) throw fail("TEST_SITE_CHECK_FAILED");
+  const receipt = { schemaVersion: 1, sha, bootstrapVersion, activeVersion, origin, httpStatus: 200 };
+  report({ event: "test_deployment_checked", ...receipt });
+  return receipt;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    await deployTestCandidate({ configPath: process.argv[2], sha: process.argv[3], token: process.env.CLOUDFLARE_API_TOKEN,
+      report: receipt => console.log("TEST_DEPLOYMENT_EVIDENCE " + JSON.stringify(receipt)) });
+  } catch (error) {
+    const modeChecks = Object.fromEntries(modeNames.filter(key => typeof error?.modeChecks?.[key] === "boolean").map(key => [key, error.modeChecks[key]]));
+    if (Object.keys(modeChecks).length) console.error("TEST_MODE_CHECKS " + JSON.stringify(modeChecks));
+    console.error(`Test deployment stopped: ${/^TEST_[A-Z_]+$/.test(error?.code ?? "") ? error.code : "TEST_BOOTSTRAP_FAILED"}. No settings or credentials changed; no alternate deployment attempted.`);
+    process.exitCode = 1;
+  }
+}
