@@ -84,3 +84,29 @@ test('native HLS is used on Safari/Apple mobile; Chromium and others use hls.js 
  assert.equal(player.prefersNativeHls(yes,safari),true);assert.equal(player.prefersNativeHls(yes,iphone),true);
  assert.equal(player.prefersNativeHls(no,safari),false);
 });
+
+test('shared player retains Watch details/lower controls and Brands gesture-only mount start', async () => {
+ const effects=[];
+ const combined=await load('app/watch/film-player.tsx',{...hooks,useEffect:(effect,deps)=>{if(deps?.length===2&&typeof deps[0]==='boolean')effects.push(effect);}});
+ const previousFrame=globalThis.requestAnimationFrame,previousCancel=globalThis.cancelAnimationFrame;
+ let scheduled=0,cancelled=0;
+ globalThis.requestAnimationFrame=()=>{scheduled++;return 17;};
+ globalThis.cancelAnimationFrame=id=>{assert.equal(id,17);cancelled++;};
+ try {
+  for(const startOnMount of [false,true]) {
+   effects.length=0;
+   const html=renderToStaticMarkup(React.createElement(combined.FilmPlayer,{title:'Approved film',endpoint:'/playback',details:React.createElement('p',null,'Approved detail'),controlsBelow:true,startOnMount}));
+   assert.match(visible(html),/Approved detail/);
+   assert.match(html,/class="wxExternalControls"/);
+   assert.doesNotMatch(html,/class="filmPlayerIdle"/);
+   assert.equal(effects.length,1);
+   const before=scheduled,cleanup=effects[0]();
+   assert.equal(scheduled,before+Number(startOnMount),'only a gesture-mounted player schedules playback');
+   if(cleanup)cleanup();
+  }
+  assert.equal(cancelled,1);
+ }finally{
+  if(previousFrame)globalThis.requestAnimationFrame=previousFrame;else delete globalThis.requestAnimationFrame;
+  if(previousCancel)globalThis.cancelAnimationFrame=previousCancel;else delete globalThis.cancelAnimationFrame;
+ }
+});

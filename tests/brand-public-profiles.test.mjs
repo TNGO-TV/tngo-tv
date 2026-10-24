@@ -76,6 +76,8 @@ test('new brand publishes approved exact assets, keeps later profile drafts priv
         const publicProfile = await f.helpers.getPublishedBrandProfile('new-manufacturer');
         assert.equal(publicProfile.name, 'New Manufacturer');
         assert.equal(publicProfile.logo.hero, publicProfile.logo.card);
+        const publicLogo=new URL(publicProfile.logo.hero,"https://tngo.local");
+        assert.equal(publicLogo.searchParams.get("v"),(await f.helpers.getPublishedBrandArtwork("new-manufacturer","logo_on_light")).version);
         assert.ok(!JSON.stringify(publicProfile).includes('storageKey'));
         assert.equal(f.raw.prepare("SELECT COUNT(*) AS n FROM channel_relationship_disclosures WHERE channel_id=?").get(f.channelId).n, 1);
         await f.save(2, { description: 'A later private draft.' });

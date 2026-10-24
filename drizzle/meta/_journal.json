@@ -580,7 +580,14 @@
       "idx": 82,
       "version": "6",
       "when": 1792792800006,
-      "tag": "0082_social_stories_comments_settings",
+      "tag": "0082_brand_channel_follows",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "6",
+      "when": 1792792800007,
+      "tag": "0083_social_stories_comments_settings",
       "breakpoints": true
     }
   ]

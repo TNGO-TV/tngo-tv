@@ -36,15 +36,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const config = clerkConfiguration(env as ClerkEnvironment);
+  const content = <>{children}<PolicyFooter /><AppLifecycle /><SiteAnalytics /></>;
   return (
     <html lang="en">
       <body>
-        <CustomerSession publishableKey={config.enabled ? config.publishableKey : ""}>
-          {children}
-          <PolicyFooter />
-          <AppLifecycle />
-          <SiteAnalytics />
-        </CustomerSession>
+        {config.enabled ? <CustomerSession publishableKey={config.publishableKey}>{content}</CustomerSession> : content}
       </body>
     </html>
   );

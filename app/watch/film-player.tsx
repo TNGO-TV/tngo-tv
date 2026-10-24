@@ -16,6 +16,8 @@ export type FilmPlayerProps = {
   className?: string;
   /** Shown over the poster until playback starts (e.g. title block on Watch). */
   overlay?: ReactNode;
+  /** Use only when this player is mounted by an explicit Play/tile gesture. */
+  startOnMount?: boolean;
   details?: ReactNode;
   controlsBelow?: boolean;
 };
@@ -73,7 +75,7 @@ function Icon({ name }: { name: "play" | "pause" | "sound" | "muted" | "captions
   return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, className, overlay, details, controlsBelow = false }: FilmPlayerProps) {
+export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);
@@ -127,6 +129,12 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
       if (!abort.signal.aborted) setPhase("error");
     }
   }, [endpoint, src, teardown]);
+
+  useEffect(() => {
+    if (!startOnMount) return;
+    const frame = requestAnimationFrame(() => void start());
+    return () => cancelAnimationFrame(frame);
+  }, [startOnMount, start]);
 
   useEffect(() => () => {
     teardown();

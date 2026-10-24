@@ -19,6 +19,34 @@ permissions:
   contents: read
 
 jobs:
+  brands-lighthouse:
+    name: Brands Lighthouse mobile (90 minimum)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Install dependencies (locked)
+        run: npm run install:ci
+      - name: Build local Worker
+        run: npm run build
+      - name: Install isolated audit tools and browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/brands-audit" --no-audit --no-fund --package-lock=false lighthouse@12.8.2 puppeteer@24.43.1
+          echo "TNGO_LIGHTHOUSE_MODULE=$RUNNER_TEMP/brands-audit/node_modules/lighthouse/core/index.js" >> "$GITHUB_ENV"
+          echo "TNGO_PUPPETEER_MODULE=$RUNNER_TEMP/brands-audit/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js" >> "$GITHUB_ENV"
+          node --input-type=module -e 'const {default:p}=await import(process.env.RUNNER_TEMP+"/brands-audit/node_modules/puppeteer/lib/esm/puppeteer/puppeteer.js"); console.log("CHROME_PATH="+p.executablePath())' >> "$GITHUB_ENV"
+      - name: Audit all five public Brands pages
+        run: node scripts/acceptance/brands-lighthouse-ci.mjs
+      - name: Upload Lighthouse reports and local preview logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brands-lighthouse-${{ github.run_id }}
+          path: artifacts/brands-lighthouse/
+          if-no-files-found: warn
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45

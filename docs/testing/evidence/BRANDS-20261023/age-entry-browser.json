@@ -1,0 +1,5 @@
+{
+  "scope": "Built Worker with external JavaScript deliberately blocked",
+  "nativeModalBeforeHydration": true,
+  "entryDisabledBeforeHydration": true
+}
