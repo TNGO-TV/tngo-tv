@@ -33,4 +33,6 @@ These checks ran on the working-tree bytes committed as the revision above. No l
 
 ## Holds
 
-Both PRs remain draft: approved icons HTTP403, missing private provider credentials and native media/deletion acceptance, populated Figma/journey parity, cross-lane migration numbering, and required exact-head CI/integration approval. No secrets, denied-access workarounds, workflow changes/invocation, merge or deployment.
+PR #32 and #33 are merged into `claude/integrate-lanes-20261009` (tip includes merge `353b07cab806d03a17bc0bc4696954edea93a0e1`). Exact-head Verify and Brands Lighthouse succeeded on that tip; deploy remains a separate coordinator concern and failed on that push.
+
+Remaining acceptance holds (not source defects): approved icons HTTP403, missing private provider credentials and native media/deletion acceptance, populated Figma/journey parity, and owner confirmation of the Settings status copy `Unsaved changes` under OWNER-DEFAULTS. Migration slots 76–83 are registered on tip (Watch 76/77, Home 78, Academy 79/80, Social A 81, Brands 82, Social B 83). No secrets, denied-access workarounds, workflow changes/invocation, merge or deployment from this review lane.
