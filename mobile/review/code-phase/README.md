@@ -2,7 +2,7 @@
 
 Read together with the current PR description, which records the final tested commit and command outcomes. No screen in this batch is claimed to have passed native/Figma acceptance.
 
-The [client integration follow-up](shared-contracts.md) is the current source/contract inventory. Native learner tools, public courses/previews and My learning consume Academy PR #36 at `da9ea7d0850c1db4072eb3d14215e075d5846da7`. Home/News/calendar consume PR #34 at `f5dc7e7b9df053f3dfe0b176f25a5853d06e1bcb`. Film actions consume PR #31. These are unmerged shared APIs, not a second backend or proof of hosted availability. Native authentication/write compatibility, owned offline authorization, provider prerequisites and actual device acceptance remain held.
+The [client integration follow-up](shared-contracts.md) is the current source/contract inventory. Native learner tools, public courses/previews and My learning consume Academy PR #36 at `da9ea7d0850c1db4072eb3d14215e075d5846da7`. Home/News/calendar consume PR #34 at `f5dc7e7b9df053f3dfe0b176f25a5853d06e1bcb`. Film actions consume PR #31. These shared APIs are now integrated at `29ba953cdd1665286727a65ae4d0ea094c66060d`; the earlier PR heads remain source provenance. A normal test-Worker deployment receipt is not canonical-domain/native acceptance. The [current lifecycle correction and exact native boundaries](COMMAND-CLIENT-LIFECYCLE.md) supersede the old unmerged-dependency status. Native authentication/write compatibility, owned offline authorization, provider prerequisites and actual device acceptance remain held.
 
 ## Scope and source
 

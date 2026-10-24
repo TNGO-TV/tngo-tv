@@ -1,6 +1,6 @@
 # App client integration follow-up
 
-PR #30 remains draft and incomplete. These are client implementations and source-level findings, not installed-device acceptance. No other lane's backend changes were merged into `codex/app`.
+PR #30 remains draft and incomplete. These are client implementations and source-level findings, not installed-device acceptance. No other lane's backend changes were merged into `codex/app`. Home/News/calendar and Academy shared reads are now integrated at `29ba953c`; see [current client corrections and native contract handoff](COMMAND-CLIENT-LIFECYCLE.md). Earlier PR-head references below identify source provenance, not a continuing unmerged-API blocker.
 
 ## Implemented client paths
 
@@ -20,7 +20,7 @@ PR #30 remains draft and incomplete. These are client implementations and source
 
 | Source inspected | Existing contract | Missing or incompatible part |
 |---|---|---|
-| Integration `c0b6ec7fcee518d34e7b5c7cdce2ac2798f3904e` | Existing mobile catalogue, brand, film/playback APIs | Dependencies below are unmerged PR code. No hosted contract availability is established. |
+| Integration `29ba953cdd1665286727a65ae4d0ea094c66060d` | Existing mobile catalogue/brand/film APIs plus integrated Home/News/calendar and Academy shared reads | Normal test-Worker deployment was recorded by Command; canonical-domain and native API acceptance remain unverified. The read adapters are no longer waiting for source integration. |
 | Watch PR #31 `086b5c22e7b49db9630e4fe13394caf1dd6fae7f` | GET/PUT `/api/v1/watch/:itemId/actions`, `{reaction,bunker,flipped}` | `requireViewer` treats Authorization as an opaque D1 device token; App uses a Clerk JWT. PUT also calls `requireSameOrigin`. No forged Origin/Sec-Fetch-Site/actor headers or new device credentials. |
 | Academy PR #36 `da9ea7d0850c1db4072eb3d14215e075d5846da7` | Learner collection, public course detail, enrolled course/playback, lesson tools and public preview routes; exact [read schemas](https://github.com/zenascapetown-code/tngo-tv/blob/da9ea7d0850c1db4072eb3d14215e075d5846da7/docs/integrations/academy-app-read-contracts.md) | The collection/public-detail HTTP gaps are resolved in PR code and clients are connected. Native Clerk authorized-party compatibility and same-origin writes remain unverified. No hosted/Odoo/native acceptance. |
 | Academy PR #36 offline | Signed streaming after enrollment authorization | No downloadable rendition/licence, allowed offline lifetime, account-bound download authorization or revocation/renewal policy. Streaming and temporary resource files do not authorize owned offline video. |

@@ -551,7 +551,7 @@ function Brands({
   query: string;
   onBrand: (slug: string) => void;
 }) {
-  const resource = useResource(
+  const resource = usePublicResource(
     useCallback(
       (signal) =>
         api.request("/api/v1/channels/founding-brands", parseChannels, {
@@ -758,7 +758,7 @@ function Brand({
   width: number;
   play: (id: string, storyIds?: string[]) => void;
 }) {
-  const resource = useResource(
+  const resource = usePublicResource(
     useCallback(
       async (signal) => {
         const [page, channels] = await Promise.all([
@@ -912,7 +912,7 @@ function Watch({
   play: (id: string, storyIds?: string[]) => void;
   initialRow?: "films" | "stories" | "flares";
 }) {
-  const resource = useResource(
+  const resource = usePublicResource(
     useCallback(
       async (signal) => {
         const brands = await api.request(
@@ -1007,7 +1007,7 @@ function Academy({
   onCourse: (course: Course) => void;
   myLearning: () => void;
 }) {
-  const resource = useResource(
+  const resource = usePublicResource(
     useCallback(
       (signal) =>
         api.request("/api/academy/odoo/catalog", parseCourses, {

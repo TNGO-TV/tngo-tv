@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { Action, Copy, palette } from "./foundations.tsx";
 import { AppError, errorMessage } from "./contracts.ts";
 import { useResource } from "./screen-data.ts";
+import { usePublicResource } from "./public-resource.ts";
 import { completeLesson, loadLearnerCourse, loadLesson, type LearnerCourse } from "./learning.ts";
 import type { createTransport } from "./transport.ts";
 import { Player } from "./player.tsx";
@@ -45,7 +46,7 @@ function CourseContent({ course, current, onLesson, light = false }: {
   </View>;
 }
 export function LearnerCourseScreen({ api, id, onLesson, publicCourse }: { api: Api; id: string; onLesson: (id: string) => void; publicCourse: () => void }) {
-  const resource = useResource(useCallback((signal) => loadLearnerCourse(api, id, signal), [api, id]));
+  const resource = usePublicResource(useCallback((signal) => loadLearnerCourse(api, id, signal), [api, id]));
   const course = resource.data;
   return <View testID="learner-course-screen">
     {resource.error ? <View style={{ padding: 20, gap: 16 }}>
