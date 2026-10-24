@@ -1,1 +1,1 @@
-export const SOCIAL_COMMUNITY_ENABLED = false;
+export const SOCIAL_COMMUNITY_ENABLED = true;

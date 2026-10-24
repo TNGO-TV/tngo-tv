@@ -1,11 +1,11 @@
-# Social phase 1 — working checkpoint
+# Social phase 1 — recovery checkpoint
 
-Status: incomplete. Branch codex/social; base c0b6ec7. Cloud workspace recovered after exec-server transport disconnect.
+Status: incomplete; both PRs remain draft. Same saved cloud workspace recovered twice; no replacement checkout.
 
-Part A source is present: schema, session-bound profiles/follows, Flare drafts/images/feed, Hit/Miss/Flip/Bunker, reports, blocks and owner moderation. Six focused data/domain tests passed before disconnect; TypeScript passed after API response typing fixes. Full verify and browser acceptance have not run. A React ref lint failure was corrected after recovery and needs recheck.
+Part A: PR32, remote codex/social at 365c9b7a3fb5b630d63f8e299f18a92ded50f654. Profiles/follows, Flare images/drafts/feed, reactions/Flip/Bunker, blocks, reports and moderation are implemented. Six focused tests pass. Browser evidence for five surfaces at phone/desktop/TV is in docs/testing/SOCIAL-PHASE1-A. Controlled session/read responses and empty content; not live provider acceptance.
 
-Part B (Stories, comments, notifications UI, onboarding, settings) remains to implement. Messages are design only. Two PRs are required. No deployment or live-data changes are authorized.
+Part B: PR33, remote codex/social-phase1-b at 8957ec469a1633c87afda4c18223f8942699a825; local checkpoint c3d5f43. Stories, threaded comments, notifications, onboarding and settings are implemented with further verification underway. Messages remain design only. The second branch/PR implements the owner's explicitly requested two-PR split. Both target integration; B depends on A.
 
-Known external blockers: CLI GH_TOKEN was rejected by gh auth status; the connected GitHub app remains to check. Figma static SVG asset download returned HTTP 403; temporary asset URLs must not enter source. Existing Unicode navigation symbols are provisional and must not be claimed as matching the approved icon assets.
+Verification: eleven focused tests passed before adding further Story-provider boundary coverage. TypeScript passes. Full cloud verification passed identity/type-check/lint/production build and is finished repository tests with 3,822 passed, 2 failed and 23 skipped. Migration journal registration was fixed and the migration/broadcast rerun passes all 24 cases; no full-suite pass is claimed. The earlier 600-second run timed out. Updated browser checks pass all seven widths.
 
-Earlier design evidence is preserved separately. This checkpoint does not claim feature completion or PR readiness.
+Blocked: approved Figma SVG download returned HTTP403; navigation symbols remain provisional, not approved visual parity. Authenticated private Images/R2/Mux acceptance and registered Clerk deletion webhook are unverified. Deletion is disabled when its secret is absent. No production data, workflows, deployment, main or integration pushes. Existing design evidence is preserved separately.

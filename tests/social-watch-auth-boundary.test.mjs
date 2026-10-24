@@ -20,15 +20,14 @@ async function fixture({ invalid = null } = {}) {
   const raw = new DatabaseSync(':memory:');
   raw.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE official_channel_media(id TEXT PRIMARY KEY); INSERT INTO official_channel_media VALUES('published');
-    CREATE TABLE social_profiles(id TEXT PRIMARY KEY,account_user_id TEXT UNIQUE,name TEXT,bio TEXT,type TEXT,
-      channel_id TEXT,verified INTEGER,privacy TEXT DEFAULT 'public',status TEXT DEFAULT 'active',onboarded INTEGER DEFAULT 0,
-      interests_json TEXT DEFAULT '[]',created_at TEXT,updated_at TEXT);
     CREATE TABLE channels(id TEXT,slug TEXT,channel_type TEXT,name TEXT,organization_id TEXT);
     CREATE TABLE channel_memberships(channel_id TEXT,organization_id TEXT,account_user_id TEXT,status TEXT,role TEXT);
     CREATE TABLE organization_memberships(organization_id TEXT,user_email TEXT,status TEXT,role TEXT);
     INSERT INTO organization_memberships VALUES('org_tngo','first@fixture.test','active','owner');
     CREATE TABLE devices(id TEXT PRIMARY KEY,user_email TEXT,token_hash TEXT,status TEXT,token_expires_at TEXT,last_seen_at TEXT,updated_at TEXT);`);
-  raw.exec(await readFile(new URL('../drizzle/0076_watch_film_actions.sql', import.meta.url), 'utf8'));
+  for (const migration of ['0076_watch_film_actions', '0081_social_phase1', '0083_social_stories_comments_settings']) {
+    raw.exec(await readFile(new URL('../drizzle/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
   const queries = [], authentications = [];
   const db = { prepare(sql) { return { bind(...args) { return {
     async first() { queries.push(sql); return raw.prepare(sql).get(...args) ?? null; },
@@ -64,7 +63,13 @@ async function fixture({ invalid = null } = {}) {
   const social = await load('lib/server/social.ts', { ...context, ...requests, ...domain, getD1: () => db });
   const http = await load('lib/server/social-http.ts', domain);
   const studio = await load('lib/server/studio.ts', { ...context, ...requests, getD1: () => db });
-  const socialRoute = await load('app/api/social/[...path]/route.ts', { ...social, ...http, ...domain, ...studio, getD1: () => db });
+  const interests = await load('lib/domain/community-profile.ts');
+  const providerBoundary = { env: {}, getD1: () => db, getMediaBucket: () => { throw new Error('No provider storage allowed'); },
+    fetch: () => { throw new Error('No provider requests allowed'); } };
+  const stories = await load('lib/server/social-stories.ts', { ...social, ...domain, ...providerBoundary });
+  const deletion = await load('lib/server/social-account-deletion.ts', { ...domain, ...stories, ...providerBoundary });
+  const community = await load('lib/server/social-community.ts', { ...social, ...http, ...domain, ...stories, ...deletion, ...interests, getD1: () => db });
+  const socialRoute = await load('app/api/social/[...path]/route.ts', { ...social, ...http, ...domain, ...studio, ...community, getD1: () => db });
   let filmReads = 0;
   const watchRoute = await load('app/api/v1/watch/[itemId]/actions/route.ts', {
     ...requests, ...crypto, getD1: () => db,
@@ -103,7 +108,7 @@ test('verified Social and Watch sessions traverse the actual boundary and persis
 test('anonymous and invalid sessions cannot use legacy identity headers on either API', async () => {
   const f = await fixture();
   try {
-    for (const user of [null, 'invalid']) for (const path of ['/api/social/me', '/api/v1/watch/published/actions']) {
+    for (const user of [null, 'invalid']) for (const path of ['/api/social/me', '/api/social/settings', '/api/social/notifications', '/api/v1/watch/published/actions']) {
       const response = await f.send(path, { user, headers: { 'oai-authenticated-user-email': 'first@fixture.test', 'oai-authenticated-user-id': 'clerk:user_first' } });
       assert.equal(response.status, 401, `${user} ${path}`);
     }
@@ -115,7 +120,7 @@ test('invalid issuer, party, pending, banned and unverified sessions fail before
   for (const invalid of ['issuer', 'party', 'pending', 'banned', 'unverified']) {
     const f = await fixture({ invalid });
     try {
-      for (const path of ['/api/social/me', '/api/v1/watch/published/actions']) assert.equal((await f.send(path)).status, 401, `${invalid} ${path}`);
+      for (const path of ['/api/social/me', '/api/social/settings', '/api/social/notifications', '/api/v1/watch/published/actions']) assert.equal((await f.send(path)).status, 401, `${invalid} ${path}`);
       assert.equal(f.queries.length, 0); assert.equal(f.filmReads(), 0);
     } finally { f.close(); }
   }
@@ -126,6 +131,7 @@ test('Social and Watch writes retain missing/cross-origin refusal with verified 
   try {
     for (const headers of [{}, { origin: 'https://wrong.test' }, { 'sec-fetch-site': 'cross-site' }, { 'sec-fetch-site': 'same-origin', referer: 'https://wrong.test' }]) {
       assert.equal((await f.send('/api/social/me', { method: 'POST', headers, body: { name: 'Must not save' } })).status, 403);
+      for (const path of ['/api/social/settings', '/api/social/notifications']) assert.equal((await f.send(path, { method: 'POST', headers, body: {} })).status, 403);
       assert.equal((await f.send('/api/v1/watch/published/actions', { method: 'PUT', headers, body: { kind: 'hit', active: true } })).status, 403);
     }
     assert.equal(f.queries.length, 0); assert.equal(f.filmReads(), 0);
@@ -184,5 +190,38 @@ test('route classifier admits only the intended Social family and exact Watch ac
   try {
     for (const path of ['/api/social', '/api/social/me', '/api/social/settings', '/api/social/moderation', '/api/v1/watch/film/actions']) assert.equal(f.handler.isCustomerPath(path), true, path);
     for (const path of ['/api/socialish', '/api/v1/watch/film/actions/extra', '/api/v1/watch/film/playback', '/api/internal/media-recovery', '/api/webhooks/stripe-academy']) assert.equal(f.handler.isCustomerPath(path), false, path);
+  } finally { f.close(); }
+});
+
+
+test('Social B settings and notification receipts use the verified account across the real boundary', async () => {
+  const f = await fixture();
+  try {
+    const profiles = [];
+    for (const user of ['first', 'second']) {
+      const response = await f.send('/api/social/me', { user, method: 'POST', headers: { origin }, body: { name: `${user} profile`, bio: '' } });
+      assert.equal(response.status, 200); profiles.push((await response.json()).profile);
+    }
+    const notifications = Object.fromEntries(['follow', 'hit', 'miss', 'flip', 'comment', 'reply'].map(kind => [kind, kind !== 'hit']));
+    const saved = await f.send('/api/social/settings', { method: 'POST', headers: { origin }, body: {
+      privacy: 'followers', comments: 'followers', notifications, accountUserId: 'clerk:user_second',
+    } });
+    assert.equal(saved.status, 200);
+    const first = await (await f.send('/api/social/settings')).json();
+    const second = await (await f.send('/api/social/settings', { user: 'second' })).json();
+    assert.equal(first.privacy, 'followers'); assert.equal(first.settings.comments, 'followers');
+    assert.equal(first.settings.notifications.hit, false); assert.equal(second.privacy, 'public');
+    assert.deepEqual(second.settings, {}); assert.equal(first.deletionReady, false);
+    const own = crypto.randomUUID(), other = crypto.randomUUID(), at = new Date().toISOString();
+    const insert = f.raw.prepare("INSERT INTO social_notifications(id,profile_id,actor_id,kind,target_id,target_type,created_at) VALUES(?,?,?,'follow',?,'profile',?)");
+    insert.run(own, profiles[0].id, profiles[1].id, profiles[1].id, at);
+    insert.run(other, profiles[1].id, profiles[0].id, profiles[0].id, at);
+    const inbox = await (await f.send('/api/social/notifications')).json();
+    assert.deepEqual(inbox.notifications.map(item => item.id), [own]);
+    assert.equal((await f.send('/api/social/notifications', { method: 'POST', headers: { origin }, body: { id: other } })).status, 200);
+    assert.equal(f.raw.prepare('SELECT read_at FROM social_notifications WHERE id=?').get(other).read_at, null);
+    assert.equal((await f.send('/api/social/notifications', { method: 'POST', headers: { origin }, body: { id: own } })).status, 200);
+    assert.ok(f.raw.prepare('SELECT read_at FROM social_notifications WHERE id=?').get(own).read_at);
+    assert.match(saved.headers.get('cache-control'), /private, no-store/);
   } finally { f.close(); }
 });

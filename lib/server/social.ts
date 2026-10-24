@@ -75,8 +75,11 @@ export async function discoverProfiles(viewer: string, query = '', type = '', mo
         .bind(viewer, q, '%' + q.replace(/[\\%_]/g, '\\$&') + '%', type, type, mode, mode, mode).all();
     return result.results ?? [];
 }
-export async function notify(profile: string, actor: string, kind: string, target: string) { if (profile === actor)
-    return; await getD1().prepare('INSERT INTO social_notifications(id,profile_id,actor_id,kind,target_id,created_at) VALUES(?,?,?,?,?,?)').bind(id(), profile, actor, kind, target, now()).run(); }
+export async function notify(profile: string, actor: string, kind: string, target: string, targetType = 'flare') { if (profile === actor)
+    return;
+    const preference = await getD1().prepare('SELECT settings_json FROM social_profiles WHERE id=?').bind(profile).first<{settings_json:string}>();
+    if (JSON.parse(preference?.settings_json??'{}').notifications?.[kind] === false) return;
+    await getD1().prepare('INSERT INTO social_notifications(id,profile_id,actor_id,kind,target_id,target_type,created_at) VALUES(?,?,?,?,?,?,?)').bind(id(), profile, actor, kind, target, targetType, now()).run(); }
 export async function followProfile(viewer: string, target: string, follow: boolean) { await socialProfile(viewer, target); if (viewer === target)
     throw new SocialError('INVALID_TARGET'); await socialLimit(viewer, 'follow'); if (follow) {
     const result = await getD1().prepare('INSERT INTO social_follows(follower_id,following_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING').bind(viewer, target, now()).run();
