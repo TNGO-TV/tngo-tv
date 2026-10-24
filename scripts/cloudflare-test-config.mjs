@@ -33,6 +33,9 @@ export function toTestConfig(config, { preserveSettings = false } = {}) {
     // No local vars are submitted; Wrangler retains remote vars and secrets.
     out.vars = {};
     out.keep_vars = true;
+    // Local Images emulation is not authority to provision a hosted binding.
+    // The bootstrap restores IMAGES only when existing remote metadata has it.
+    delete out.images;
   } else {
     out.vars = { ...(out.vars ?? {}), TNGO_ENVIRONMENT: "test", ...TEST.shop };
   }
