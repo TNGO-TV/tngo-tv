@@ -227,6 +227,7 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
   return <><div ref={root} className={`filmPlayer${className ? ` ${className}` : ""}`} data-phase={phase} data-playing={playing ? "true" : "false"} data-fullscreen={fullscreen ? "true" : "false"}
     role="region" aria-label={title} tabIndex={-1} onKeyDown={onKeyDown}>
+    <span className="filmPlayerBadge" aria-hidden="true">▶ VIDEO</span>
     <video ref={video} className="filmPlayerVideo" poster={poster} playsInline preload="none" crossOrigin={captionsEndpoint ? "anonymous" : undefined}
       onClick={phase === "ready" ? toggle : undefined}
       onLoadedMetadata={() => {

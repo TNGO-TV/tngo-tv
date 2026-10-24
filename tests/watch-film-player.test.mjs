@@ -40,21 +40,24 @@ test('HLS detection picks hls.js/native HLS for manifests and plain playback for
  assert.equal(player.isHlsSource('https://example.test/a.m3u8.mp4'),false);
 });
 
-test('idle player renders only the poster and a Play button: no text, labels or source before Play',()=>{
+test('idle player renders poster, VIDEO badge and Play: no source before Play',()=>{
  const html=renderToStaticMarkup(React.createElement(player.FilmPlayer,{title:'Approved film',endpoint:'/api/v1/official-channel-media/f/playback',poster:'/poster.webp'}));
- assert.equal(visible(html),'Play');assert.match(html,/data-phase="idle"/);assert.match(html,/poster="\/poster.webp"/);assert.match(html,/preload="none"/);
- assert.doesNotMatch(html,/ src=|m3u8|token|Loading|Retry|16:9/);
+ assert.equal(visible(html),'▶ VIDEO Play');assert.match(html,/data-phase="idle"/);assert.match(html,/poster="\/poster.webp"/);assert.match(html,/preload="none"/);
+ assert.match(html,/filmPlayerBadge/);assert.doesNotMatch(html,/ src=|m3u8|token|Loading|Retry|16:9/);
  const withCaptions=renderToStaticMarkup(React.createElement(player.FilmPlayer,{title:'Approved film',src:'/a.mp4',captionsEndpoint:'/a.vtt'}));
  assert.match(withCaptions,/<track kind="captions" src="\/a.vtt"/);
 });
 
-test('media preserves source shape and phone rails snap to complete tiles',async()=>{
+test('media fills tile shape (no letterbox) and phone rails snap to complete tiles',async()=>{
  const css=await readFile(new URL('../app/watch/watch.css',import.meta.url),'utf8');
- assert.match(css,/\.filmPlayerVideo \{[^}]*object-fit: contain/);
+ assert.match(css,/\.filmPlayerVideo \{[^}]*object-fit: cover/);
+ assert.match(css,/\.wxMedia img \{[^}]*object-fit: cover/);
+ assert.match(css,/-webkit-line-clamp: 2/);
  for(const ratio of ['16 / 9','9 / 16','4 / 5'])assert.ok(css.includes(`aspect-ratio: ${ratio}`));
  assert.match(css,/grid-auto-columns: 100%/);assert.match(css,/scroll-snap-stop: always/);
  assert.match(css,/--gutter: 20px/);assert.match(css,/--ring: 4px/);
- assert.doesNotMatch(css,/wxBars|object-fit: cover|text-overflow: ellipsis/);
+ assert.match(css,/\.wxBadge-video/);assert.match(css,/\.wxBadge-image/);
+ assert.doesNotMatch(css,/wxBars|text-overflow: ellipsis/);
 });
 
 test('player source wires keyboard/remote controls, Retry-only errors and no visible status copy',async()=>{

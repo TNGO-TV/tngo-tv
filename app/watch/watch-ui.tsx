@@ -10,6 +10,7 @@ export function Tile({ item, priority = false }: { item: WatchTile; priority?: b
   const sizes = item.kind === "story" ? "(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 30vw, 20vw" : "(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 45vw, 33vw";
   return <Link prefetch={false} className={`wxTile wxTile-${item.kind}`} href={item.href} aria-label={`${item.title}, ${item.channelName}`} data-tv-focus="">
     <span className={`wxMedia wxMedia-${item.kind}`}>
+      <span className={`wxBadge wxBadge-${item.kind === "flare" ? "image" : "video"}`} aria-hidden="true">{item.kind === "flare" ? "IMAGE" : "▶ VIDEO"}</span>
       <img src={item.image} srcSet={item.responsive ? [400, 800, 1280].map(width => `${item.image}&width=${width} ${width}w`).join(", ") : undefined}
         sizes={item.responsive ? sizes : undefined} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />
     </span>
