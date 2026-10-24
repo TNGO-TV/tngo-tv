@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, View } from "react-native";
 import { Action, Copy, palette } from "./foundations.tsx";
 import { colors } from "./theme.ts";
 import { academyChannels } from "./site-data.ts";
-import { homeSlots, parseHome, type HomeMedia, type HomeSlot } from "./public-content.ts";
+import { homeSlots, parseHome, matchesPublishedShape, type HomeMedia, type HomeSlot } from "./public-content.ts";
 import { usePublicResource } from "./public-resource.ts";
 import { CalendarPreview, PublicStatus } from "./calendar-screens.tsx";
 import type { createTransport } from "./transport.ts";
@@ -19,7 +19,7 @@ function useHomePictures(media: HomeMedia[]) {
     let alive = true;
     setState({ source: media, ready: new Set() });
     for (const item of media) if (item.image) Image.getSize(item.image, (width, height) => {
-      if (alive && width > 0 && height > 0 && Math.abs(width / height - homeSlots[item.slot]) < .000001)
+      if (alive && matchesPublishedShape(width, height, homeSlots[item.slot]))
         setState((previous) => ({ source: media, ready: new Set([...previous.ready, item.slot]) }));
     }, () => {});
     return () => { alive = false; };

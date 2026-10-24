@@ -36,8 +36,9 @@ export function publicImage(value: unknown) {
   if (url.hostname === "image.mux.com" && !url.searchParams.get("token")) return null;
   return url.href;
 }
-function shape(width: unknown, height: unknown, ratio: number) {
-  return typeof width === "number" && typeof height === "number" && Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0 && Math.abs(width / height - ratio) < 0.000001;
+/** Matches the shared Home/editorial and calendar publication tolerance. */
+export function matchesPublishedShape(width: unknown, height: unknown, ratio: number) {
+  return typeof width === "number" && typeof height === "number" && Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0 && Math.abs(width / height - ratio) < 0.002;
 }
 function entries(value: unknown): unknown[] { if (!Array.isArray(value)) throw new AppError("INVALID_RESPONSE"); return value; }
 export function parseEvents(value: unknown): CalendarEvent[] {
@@ -47,7 +48,7 @@ export function parseEvents(value: unknown): CalendarEvent[] {
     if (!eventId.test(id) || !validDate(date) || !realTitle(e.name) || seen.has(id)) return [];
     seen.add(id);
     return [{ id, date, name: text(e.name), discipline: text(e.discipline), location: text(e.location),
-      image: shape(e.imageWidth, e.imageHeight, 16 / 9) ? publicImage(e.image) : null, link: publicHref(e.link) }];
+      image: matchesPublishedShape(e.imageWidth, e.imageHeight, 16 / 9) ? publicImage(e.image) : null, link: publicHref(e.link) }];
   }).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 export function parseCalendar(value: unknown) { return parseEvents(object(value).events); }
@@ -60,7 +61,7 @@ export function parseHome(value: unknown): PublicHome {
   const response = object(value), seen = new Set<string>();
   const media = entries(response.media).flatMap((entry): HomeMedia[] => {
     const m = object(entry), slot = text(m.slot);
-    if (!Object.hasOwn(homeSlots, slot) || seen.has(slot) || !shape(m.width, m.height, homeSlots[slot as HomeSlot]) || (text(m.title) && !realTitle(m.title))) return [];
+    if (!Object.hasOwn(homeSlots, slot) || seen.has(slot) || !matchesPublishedShape(m.width, m.height, homeSlots[slot as HomeSlot]) || (text(m.title) && !realTitle(m.title))) return [];
     const image = publicImage(m.image), muxPlaybackId = /^[a-zA-Z0-9]{1,200}$/.test(text(m.muxPlaybackId)) ? text(m.muxPlaybackId) : null;
     if (!image && !muxPlaybackId) return [];
     seen.add(slot);

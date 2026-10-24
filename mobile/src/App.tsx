@@ -79,7 +79,7 @@ import { Player } from "./player.tsx";
 import { useResource } from "./screen-data.ts";
 import { createFilmActions } from "./film-actions.ts";
 import { LearnerCourseScreen, LessonScreen } from "./learning-screens.tsx";
-import { MyLearningScreen, PublicCourseScreen, PreviewScreen } from "./academy-read-screens.tsx";
+import { MyLearningScreen, PublicCourseScreen, PreviewScreen, CatalogueCourseTile } from "./academy-read-screens.tsx";
 import { initializeLessonFiles } from "./lesson-files.tsx";
 import { HomeScreen } from "./home-screen.tsx";
 import { CalendarScreen, CalendarEventScreen } from "./calendar-screens.tsx";
@@ -1092,15 +1092,11 @@ function Academy({
             render={(item) => {
               const c = item as Course;
               return (
-                <Tile
-                  title={c.title}
+                <CatalogueCourseTile
+                  api={api}
+                  course={c}
                   label={c.accessModel === "free" ? "Free" : undefined}
-                  mode="light"
                   width={width}
-                  uri={
-                    TEST_SITE +
-                    `/api/academy/covers/${encodeURIComponent(c.slug)}`
-                  }
                   onPress={() => onCourse(c)}
                 />
               );

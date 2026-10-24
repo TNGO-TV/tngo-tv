@@ -8,7 +8,7 @@ import { usePublicResource } from "./public-resource.ts";
 import { PublicStatus } from "./calendar-screens.tsx";
 import { useResource } from "./screen-data.ts";
 import { coursePrice, loadPreview, loadPreviewContent, loadPublicCourse, nextOwnedLesson, parseLibrary, type LibraryCourse, type PublicCourse, type PublicLesson } from "./academy-read.ts";
-import { object, parseCourses, siteImage, type Course } from "./site-data.ts";
+import { object, parseCourses, type Course } from "./site-data.ts";
 import type { createTransport } from "./transport.ts";
 import { LessonFileView } from "./lesson-files.tsx";
 import { LessonQuiz } from "./lesson-quiz.tsx";
@@ -62,9 +62,14 @@ function PublicOutline({ course, preview }: { course: PublicCourse; preview: (le
     </View>)}
   </View>;
 }
+/** The catalogue omits coverUrl; read the published detail instead of guessing from its slug. */
+export function CatalogueCourseTile({ api, course, width, onPress, label }: { api: Api; course: Course; width: number; onPress: () => void; label?: string }) {
+  const resource = usePublicResource(useCallback((signal) => loadPublicCourse(api, course.id, signal), [api, course.id]));
+  return <Tile title={course.title} label={label} uri={resource.data?.cover ?? null} mode="light" width={width} onPress={onPress} />;
+}
 function CourseRelated({ api, course, width, onCourse }: { api: Api; course: PublicCourse; width: number; onCourse: (id: string, slug: string) => void }) {
   const resource = usePublicResource(useCallback((signal) => api.request("/api/academy/odoo/catalog", parseCourses, { signal, auth: "optional" }), [api]));
-  return <Rail title="More in this channel" mode="light" width={width} items={(resource.data ?? []).filter((item) => item.channel === course.channelSlug && item.id !== course.id).slice(0, 3)} render={(item) => { const related = item as Course; return <Tile title={related.title} uri={siteImage(`/api/academy/covers/${encodeURIComponent(related.slug)}`)} mode="light" width={width} onPress={() => onCourse(related.id, related.slug)} />; }} />;
+  return <Rail title="More in this channel" mode="light" width={width} items={(resource.data ?? []).filter((item) => item.channel === course.channelSlug && item.id !== course.id).slice(0, 3)} render={(item) => { const related = item as Course; return <CatalogueCourseTile api={api} course={related} width={width} onPress={() => onCourse(related.id, related.slug)} />; }} />;
 }
 export function PublicCourseScreen({ api, id, width, signedIn, signIn, preview, learn, onCourse, website, footer }: { api: Api; id: string; width: number; signedIn: boolean; signIn: () => void; preview: (lessonId: string, slug: string) => void; learn: () => void; onCourse: (id: string, slug: string) => void; website: (slug: string) => void; footer: React.ReactNode }) {
   const resource = usePublicResource(useCallback((signal) => loadPublicCourse(api, id, signal), [api, id]));

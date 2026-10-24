@@ -10,6 +10,7 @@ import {
   type TextStyle,
 } from "react-native";
 import { colors } from "./theme.ts";
+import { matchesPublishedShape } from "./public-content.ts";
 
 // 00 Foundations 60:2; dark values mirror app/globals.css, light values are its Figma mode.
 export const palette = {
@@ -142,7 +143,7 @@ export function Picture({
         uri,
         (w, h) => {
           if (alive)
-            setState({ uri, valid: logo || Math.abs(w / h - ratio) < 0.000001 });
+            setState({ uri, valid: logo || matchesPublishedShape(w, h, ratio) });
         },
         () => {
           if (alive) setState({ uri, valid: false });

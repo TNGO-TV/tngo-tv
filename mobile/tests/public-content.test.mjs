@@ -2,12 +2,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { allowedPath, createTransport } from "../src/transport.ts";
-import { parseHome, homeSlots, publicHref, publicImage, parseCalendar, parseEvent, calendarPath, calendarDetailPath, validDate, eventDate } from "../src/public-content.ts";
+import { parseHome, homeSlots, matchesPublishedShape, publicHref, publicImage, parseCalendar, parseEvent, calendarPath, calendarDetailPath, validDate, eventDate } from "../src/public-content.ts";
 import { createPublishedRead } from "../src/published-read.ts";
 import { parseNews } from "../src/site-data.ts";
 const event = (overrides = {}) => ({ id: "event-one", date: "2026-10-25", name: "Published event", discipline: "Discipline", location: "Location", image: "/media/event.jpg", imageWidth: 1920, imageHeight: 1080, link: "https://organizer.invalid/details", ...overrides });
 const media = (slot, overrides = {}) => ({ slot, image: "/media/owner.jpg", muxPlaybackId: null, width: homeSlots[slot] * 1080, height: 1080, title: "Published title", alt: "Published photograph", href: "", ...overrides });
 const signal = () => new AbortController().signal;
+
+test("published rounded dimensions survive metadata and runtime image shape checks", () => {
+  for (const [slot, width, height] of [["films", 1000, 563], ["intro", 1000, 562], ["stories", 563, 1000], ["flares", 1279, 1600]]) {
+    const [item] = parseHome({ media: [media(slot, { width, height })], events: [] }).media;
+    assert.equal(item?.slot, slot);
+    // Used by Image.getSize in Home and the shared Picture, not just the response parser.
+    assert.equal(matchesPublishedShape(width, height, homeSlots[slot]), true);
+  }
+  assert.equal(parseCalendar({ events: [event({ imageWidth: 1000, imageHeight: 563 })] })[0].image, "https://tngotv.com/media/event.jpg");
+  for (const [width, height] of [[1000, 564], [1000, 561], [0, 563], [1000, 0], [NaN, 563], [Infinity, 563], [1000, Infinity], ["1000", 563]]) {
+    assert.equal(matchesPublishedShape(width, height, 16 / 9), false);
+    assert.equal(parseHome({ media: [media("films", { width, height })], events: [] }).media.length, 0);
+  }
+  assert.equal(matchesPublishedShape(1002, 1000, 1), false); // Shared contract is strictly below 0.002.
+});
 
 test("Home uses named published slots, ignores legacy defaults and unknown future slots", () => {
   const result = parseHome({ content: { hero: { title: "Legacy default" } }, media: [media("app-store"), media("app-icon"), media("google-play"), { ...media("films"), slot: "future-slot" }], events: [] });

@@ -32,7 +32,7 @@ function summary(value: unknown): CourseSummary {
     accessModel: c.accessModel as "free" | "paid", priceMinor: c.priceMinor == null ? null : number(c.priceMinor), currency: /^[A-Z]{3}$/.test(text(c.currency)) ? text(c.currency) : null,
     minutes: c.estimatedDurationMinutes == null ? null : number(c.estimatedDurationMinutes, Number.MAX_SAFE_INTEGER, false), lessonCount: number(c.lessonCount),
     instructor: text(c.instructorName), channel: text(c.academyChannelName), channelSlug: text(c.academyChannelSlug),
-    cover: /^\/api\/academy\/covers\/[a-z0-9-]{1,160}$/.test(cover) ? siteImage(cover) : null, testCheckoutAvailable: c.testCheckoutAvailable === true };
+    cover: cover === `/api/academy/covers/odoo/${id}` ? siteImage(cover) : null, testCheckoutAvailable: c.testCheckoutAvailable === true };
 }
 export function parseLibrary(value: unknown): LibraryCourse[] {
   const seen = new Set<string>();

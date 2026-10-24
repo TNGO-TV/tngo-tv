@@ -6,12 +6,24 @@ import { coursePath, parseLibrary, parsePublicCourse, loadPublicCourse, nextOwne
 import { previewBase, lessonBase, fetchLessonFile, parseLessonContent, submitAssessment } from "../src/lesson-tools.ts";
 const signal = () => new AbortController().signal;
 const apiWith = (send, bearer = null) => createTransport("https://tngotv.com", async () => bearer, send);
-const summary = () => ({ id: "odoo_1", slug: "course", title: "Course", shortDescription: "", description: "", level: "", accessModel: "paid", priceMinor: 12500, currency: "ZAR", estimatedDurationMinutes: null, lessonCount: 2, instructorName: null, academyChannelName: "Firearms 101", academyChannelSlug: "firearms-101", coverUrl: "/api/academy/covers/course", testCheckoutAvailable: true });
+const summary = () => ({ id: "odoo_1", slug: "course", title: "Course", shortDescription: "", description: "", level: "", accessModel: "paid", priceMinor: 12500, currency: "ZAR", estimatedDurationMinutes: null, lessonCount: 2, instructorName: null, academyChannelName: "Firearms 101", academyChannelSlug: "firearms-101", coverUrl: "/api/academy/covers/odoo/odoo_1", testCheckoutAvailable: true });
 const lesson = (id, position, extra = {}) => ({ id: `odoo_slide_${id}`, title: `Lesson ${id}`, lessonType: "video", durationMs: null, previewAvailable: true, isIntro: true, requiresSignIn: false, position, ...extra });
 const detail = () => ({ course: { ...summary(), outcomes: [], audience: "", prerequisites: "", essentials: "", recommendedTools: "", hasTrailer: false, reviews: [], faq: [], modules: [{ id: "odoo_section_0", title: "Section", position: 0, lessons: [lesson(2, 2), lesson(1, 1)] }] } });
 const membership = () => ({ ...summary(), enrollmentId: "odoo_enroll_9", enrollmentStatus: "active", progressPercent: 25, enrolledAt: "2026-10-24 00:00:00" });
 const base = previewBase("odoo_1", "odoo_slide_1");
 const content = (extra = {}) => ({ article: null, resources: [], assessment: null, interactions: [], ...extra });
+
+test("Odoo library and public-detail covers preserve the actual mapped endpoint", async () => {
+  const expected = "https://tngotv.com/api/academy/covers/odoo/odoo_1";
+  assert.equal(parseLibrary({ courses: [membership()] })[0].cover, expected);
+  const calls = [], api = apiWith(async (url) => { calls.push(url.pathname); return Response.json(detail()); });
+  assert.equal((await loadPublicCourse(api, "odoo_1", signal())).cover, expected);
+  assert.deepEqual(calls, ["/api/academy/courses/odoo_1"]);
+  for (const coverUrl of [null, "", "/api/academy/covers/course", "/api/academy/covers/odoo/odoo_2", "/api/academy/covers/odoo/odoo_1?email=x", "https://other.invalid/cover"]) {
+    const payload = detail(); payload.course.coverUrl = coverUrl;
+    assert.equal(parsePublicCourse(payload).cover, null); // No invented slug or alternate-course fallback.
+  }
+});
 
 test("library collection requires authentication and never takes client identity selectors", async () => {
   let calls = 0;
@@ -35,7 +47,7 @@ test("public detail exposes only metadata and validates course identity and less
   const parsed = parsePublicCourse(payload);
   assert.equal(parsed.rawMuxId, undefined); assert.equal(parsed.modules[0].lessons[1].answerKey, undefined);
   assert.deepEqual(parsed.modules[0].lessons.map((l) => l.id), ["odoo_slide_1", "odoo_slide_2"]);
-  assert.equal(parsed.cover, "https://tngotv.com/api/academy/covers/course");
+  assert.equal(parsed.cover, "https://tngotv.com/api/academy/covers/odoo/odoo_1");
   for (const id of ["course", "odoo_0", "odoo_9007199254740992", "odoo_1/..", "odoo_1?email=x"]) assert.throws(() => coursePath(id));
   await assert.rejects(loadPublicCourse(apiWith(async () => Response.json(detail())), "odoo_2", signal()), { code: "INVALID_RESPONSE" });
   await assert.rejects(loadPublicCourse(apiWith(async () => Response.json({}, { status: 404 })), "odoo_1", signal()), { code: "NOT_FOUND" });
