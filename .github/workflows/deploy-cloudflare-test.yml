@@ -84,23 +84,9 @@ jobs:
           npm run install:ci
           npm run build
           cfg=$(node scripts/cloudflare-test-config.mjs dist --preserve-settings)
-          # Read existing metadata using the deployment credential. Secret-valued
-          # modes cannot be inferred from binding names: unknown stops here.
-          node scripts/cloudflare-test-preflight.mjs "$cfg"
-          current=$(git ls-remote origin refs/heads/claude/integrate-lanes-20261009 | cut -f1)
-          test "$current" = "$VERIFIED_SHA"
-          npx wrangler d1 migrations apply tngo-tv-test --remote --config deploy/cloudflare-test/wrangler.migrations.json
-          npx wrangler deploy --config "$cfg" --keep-vars 2>&1 | tee deploy.log
-          url=$(grep -oE 'https://tngo-tv-test\.[a-z0-9-]+\.workers\.dev' deploy.log | tail -n 1)
-          test -n "$url"
-          code=000
-          for i in $(seq 1 12); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$url/" || true)
-            [ "$code" = 200 ] && break
-            sleep 5
-          done
-          test "$code" = 200
-          echo "::notice title=Cloudflare test deploy::Commit $VERIFIED_SHA; URL $url; HTTP $code. Existing settings preserved. Populated/provider acceptance remains separate."
+          # Approved closed bootstrap: inspect hidden modes inside the test Worker.
+          # No application traffic/background work or migrations until attested.
+          node scripts/cloudflare-test-bootstrap.mjs "$cfg" "$VERIFIED_SHA"
 
   # End-to-end acceptance on the test site. Runs after a deploy whose commit
   # message contains "[acceptance]". Test mode only: Clerk development users,
