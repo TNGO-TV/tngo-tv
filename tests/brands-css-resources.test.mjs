@@ -15,8 +15,8 @@ const stylesFor = async (...modules) => {
 };
 
 test("built Brands layout styles retain the gate and carousel without unrelated route styles", async () => {
-  const css = await stylesFor("app/layout.tsx", "app/brands/layout.tsx");
-  for (const selector of [".ageCard", ".siteHeader", ".brandsSpace", ".brandsCarousel"]) assert.ok(css.includes(selector), selector);
+  const css = await stylesFor("app/layout.tsx", "app/brands/layout.tsx", "app/manufacturers/not-found.tsx");
+  for (const selector of [".ageCard", ".siteHeader", ".brandsSpace", ".brandsCarousel", ".brandRecovery"]) assert.ok(css.includes(selector), selector);
   for (const selector of [".socialComposerFields", ".academyPage", ".wx{"]) assert.ok(!css.includes(selector), `${selector} belongs to another route`);
 });
 
