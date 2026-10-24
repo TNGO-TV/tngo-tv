@@ -1,24 +1,48 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/**
- * Flip shares the film page. Hit, Miss and Bunker are shown for films but stay inactive until
- * film reactions have a server endpoint (Flare reactions are stored per Flare, not per film).
- */
-export function FilmActions({ title, path }: { title: string; path: string }) {
-  const [flipped, setFlipped] = useState(false);
-  const flip = async () => {
+type State = { reaction: "hit" | "miss" | null; bunker: boolean; flipped: boolean };
+type Kind = "hit" | "miss" | "bunker" | "flip";
+export function FilmActions({ title, path, filmId }: { title: string; path: string; filmId: string }) {
+  const [state, setState] = useState<State>({ reaction: null, bunker: false, flipped: false });
+  const [busy, setBusy] = useState(false);
+  const [retry, setRetry] = useState<{ kind: Kind; active: boolean } | null>(null);
+  const pending = useRef(false);
+  const edited = useRef(false);
+  const endpoint = `/api/v1/watch/${encodeURIComponent(filmId)}/actions`;
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(endpoint, { signal: controller.signal, cache: "no-store" }).then(async response => {
+      if (response.ok) { const initial = await response.json() as State; if (!controller.signal.aborted && !edited.current) setState(initial); }
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [endpoint]);
+  async function save(kind: Kind, active: boolean) {
+    if (pending.current) return;
+    pending.current = true; edited.current = true; setBusy(true); setRetry(null);
+    try {
+      const response = await fetch(endpoint, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, active }) });
+      if (response.status === 401) { window.location.assign(`/sign-in?return_to=${encodeURIComponent(path)}`); return; }
+      if (!response.ok) throw Error();
+      setState(await response.json());
+    } catch { setRetry({ kind, active }); }
+    finally { pending.current = false; setBusy(false); }
+  }
+  async function flip() {
+    edited.current = true;
     const url = new URL(path, window.location.origin).href;
     try {
-      if (navigator.share) await navigator.share({ title, url });
-      else await navigator.clipboard.writeText(url);
-      setFlipped(true);
-    } catch { /* The viewer closed the share sheet. */ }
-  };
-  return <div className="wxActions">
-    <button type="button" onClick={() => void flip()} aria-pressed={flipped} data-tv-focus="">Flip</button>
-    <button type="button" disabled aria-disabled="true">Hit</button>
-    <button type="button" disabled aria-disabled="true">Miss</button>
-    <button type="button" disabled aria-disabled="true">Bunker</button>
+      if (navigator.share) await navigator.share({ title, url }); else await navigator.clipboard.writeText(url);
+      setState(previous => ({ ...previous, flipped: true }));
+      // Sharing works without signing in; persist for an authenticated viewer when available.
+      await fetch(endpoint, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "flip", active: true }) }).catch(() => {});
+    } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) setRetry({ kind: "flip", active: true }); }
+  }
+  return <div className="wxActions" aria-busy={busy}>
+    <button type="button" onClick={() => void flip()} aria-pressed={state.flipped} data-tv-focus="">Flip</button>
+    <button type="button" disabled={busy} onClick={() => void save("hit", state.reaction !== "hit")} aria-pressed={state.reaction === "hit"} data-tv-focus="">Hit</button>
+    <button type="button" disabled={busy} onClick={() => void save("miss", state.reaction !== "miss")} aria-pressed={state.reaction === "miss"} data-tv-focus="">Miss</button>
+    <button type="button" disabled={busy} onClick={() => void save("bunker", !state.bunker)} aria-pressed={state.bunker} data-tv-focus="">Bunker</button>
+    {retry ? <button onClick={() => void (retry.kind === "flip" ? flip() : save(retry.kind, retry.active))} data-tv-focus="">Retry</button> : null}
   </div>;
 }

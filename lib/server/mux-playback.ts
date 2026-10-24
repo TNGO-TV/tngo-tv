@@ -38,14 +38,14 @@ export function muxPlaybackConfigured() {
 }
 
 /** Audience "v" = video manifest, "t" = thumbnail image. */
-export async function signMuxPlaybackToken(playbackId: string, key: MuxSigningKey, audience: "v" | "t" = "v", now = Date.now(), ttlSeconds = TOKEN_SECONDS) {
+export async function signMuxPlaybackToken(playbackId: string, key: MuxSigningKey, audience: "v" | "t" = "v", now = Date.now(), imageOptions?: { width: number; fit_mode: "preserve" }, ttlSeconds = TOKEN_SECONDS) {
   if (!PLAYBACK_ID.test(playbackId)) throw new Error("MUX_PLAYBACK_ID_INVALID");
   if (!KEY_ID.test(key.keyId)) throw new Error("MUX_SIGNING_KEY_INVALID");
   const cryptoKey = await crypto.subtle.importKey("pkcs8", pkcs8Bytes(key.privateKeyPkcs8Base64),
     { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const header = base64Url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: key.keyId }));
   const ttl = Math.max(30, Math.min(TOKEN_SECONDS, Math.floor(ttlSeconds)));
-  const payload = base64Url(JSON.stringify({ sub: playbackId, aud: audience, exp: Math.floor(now / 1000) + ttl, kid: key.keyId }));
+  const payload = base64Url(JSON.stringify({ ...(audience === "t" ? imageOptions : {}), sub: playbackId, aud: audience, exp: Math.floor(now / 1000) + ttl, kid: key.keyId }));
   const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", cryptoKey, encoder.encode(`${header}.${payload}`));
   return `${header}.${payload}.${base64Url(new Uint8Array(signature))}`;
 }

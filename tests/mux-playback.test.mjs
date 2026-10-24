@@ -48,3 +48,25 @@ test("without a signing key nothing is configured or issued", async () => {
   assert.equal(bare.muxPlaybackConfigured(), false);
   assert.equal(await bare.issueMuxPlayback({ prepare() { throw new Error("not reached"); } }, "asset_ready"), null);
 });
+
+test("thumbnail dimensions are signed claims and cannot crop or stretch the source",async()=>{
+ const token=await mux.signMuxPlaybackToken(playbackId,mux.muxSigningKey(),"t",0,{width:800,fit_mode:"preserve"});
+ const claims=decode(token.split('.')[1]);assert.equal(claims.aud,'t');assert.equal(claims.width,800);assert.equal(claims.fit_mode,'preserve');
+ const video=await mux.signMuxPlaybackToken(playbackId,mux.muxSigningKey(),"v",0,{width:800,fit_mode:"preserve"});
+ assert.equal(decode(video.split('.')[1]).width,undefined);
+});
+
+test("short Story lifetimes coexist with thumbnail claims and retain the existing bounds", async () => {
+  const now = Date.UTC(2026, 9, 24, 12);
+  const options = { width: 800, fit_mode: "preserve" };
+  for (const [requested, expected] of [[120, 120], [120.9, 120], [0, 30], [10000, 7200]]) {
+    for (const audience of ["v", "t"]) {
+      const token = await mux.signMuxPlaybackToken(playbackId, mux.muxSigningKey(), audience, now, options, requested);
+      const claims = decode(token.split(".")[1]);
+      assert.equal(claims.exp, now / 1000 + expected);
+      assert.equal(claims.aud, audience);
+      assert.equal(claims.width, audience === "t" ? 800 : undefined);
+      assert.equal(claims.fit_mode, audience === "t" ? "preserve" : undefined);
+    }
+  }
+});

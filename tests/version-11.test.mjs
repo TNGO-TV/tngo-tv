@@ -187,10 +187,10 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
   // Home v3.1 (thread 1) supersedes the v11 single-film frame: the featured film leads Stories, Features follow the owner order.
-  assert.match(homepage, /<SiteHeader home eventsAvailable=\{false\} \/>/);
-  assert.match(homepage, /<CardWheel /);
+  assert.match(homepage, /<EditorialHeader active="Home"/);
+  assert.doesNotMatch(homepage, /<CardWheel /);
   assert.doesNotMatch(homepage, /carbon-hunter|HomepagePartnerSlot/);
-  assert.match(homepage, /<HomeFeatures sections=\{content\.sections\} \/>/);
+  assert.match(homepage, /visibleHomeMedia/);
   assert.match(homepage, /<HomeNewsSection /);
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);

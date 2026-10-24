@@ -4,12 +4,15 @@ import { HEADLINE_SERIES, NEWS_SERIES, type NewsArticleRecord, type NewsSeries }
 const COLUMNS = `slug, series, headline, blurb, lead_story AS leadStory, edition_date AS editionDate,
   hero_image_url AS heroImageUrl, hero_image_key AS heroImageKey, hero_width AS heroWidth, hero_height AS heroHeight,
   image_alt AS imageAlt, image_credit AS imageCredit,
+  story_ids_json AS storyIdsJson, flare_ids_json AS flareIdsJson, section, sub_category AS subCategory, review_film_id AS reviewFilmId, brand_slug AS brandSlug,
   published_at AS publishedAt, updated_at AS updatedAt`;
 
-export async function listNewsArticles(options: { limit?: number; series?: string } = {}): Promise<NewsArticleRecord[]> {
+export async function listNewsArticles(options: { limit?: number; series?: string; section?: string } = {}): Promise<NewsArticleRecord[]> {
   const limit = Math.min(Math.max(Math.trunc(options.limit ?? 20) || 20, 1), 50);
   const db = getD1();
-  const statement = options.series
+  const statement = options.section
+    ? db.prepare(`SELECT ${COLUMNS} FROM news_articles WHERE section = ? ORDER BY edition_date DESC, published_at DESC LIMIT ?`).bind(options.section, limit)
+    : options.series
     ? db.prepare(`SELECT ${COLUMNS} FROM news_articles WHERE series = ? ORDER BY edition_date DESC, published_at DESC LIMIT ?`).bind(options.series, limit)
     : db.prepare(`SELECT ${COLUMNS} FROM news_articles ORDER BY edition_date DESC, published_at DESC LIMIT ?`).bind(limit);
   return ((await statement.all()).results ?? []) as NewsArticleRecord[];

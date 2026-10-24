@@ -14,6 +14,7 @@ export type PublicWatchFilm = {
   channelName: string;
   disclosure: string;
   artworkPath: string | null;
+  thumbnailPath?: string;
   durationMs?: number;
   shortForm: boolean;
   channelPath?: string; playbackEndpoint?: string; captionsEndpoint?: string; catalogueEndpoint?: string;
@@ -23,6 +24,10 @@ const publicFilmSelect = `
     SELECT DISTINCT ocm.id, ocm.public_approved_at AS publishedAt, CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
            ocm.mime_type AS mimeType, ocm.duration_ms AS durationMs,
            (SELECT duration_ms FROM media_asset_video_metadata verified_video WHERE verified_video.asset_id=ma.id AND verified_video.organization_id=ma.organization_id AND verified_video.provider_asset_id=ma.provider_asset_id) AS trustedDurationMs,
+           ma.id AS assetId, ma.video_provider AS videoProvider,
+           (SELECT width FROM media_asset_video_metadata d WHERE d.asset_id=ma.id AND d.organization_id=ma.organization_id AND d.provider_asset_id=ma.provider_asset_id) AS videoWidth,
+           (SELECT height FROM media_asset_video_metadata d WHERE d.asset_id=ma.id AND d.organization_id=ma.organization_id AND d.provider_asset_id=ma.provider_asset_id) AS videoHeight,
+           (SELECT playback_id FROM media_asset_mux_playback mp WHERE mp.asset_id=ma.id AND mp.status='ready' AND mp.playback_policy='signed') AS muxPlaybackId,
            ma.filename AS archiveFilename, ma.sha256 AS archiveSha256,
            c.slug AS channelSlug, c.name AS channelName,
            editorial.curated_title AS title, editorial.curated_synopsis AS description,
@@ -97,6 +102,8 @@ async function projectPublicWatchFilm(row: Record<string, unknown> | null, resol
     artworkPath: typeof row.artworkPath === "string" &&
       (isAllowedFoundingBrandArtwork(channelSlug, row.artworkPath) || row.artworkPath === approvedProfileHero)
       ? row.artworkPath : approvedProfileHero,
+    ...((row.videoProvider === "cloudflare_stream" || row.videoProvider === "mux" && row.muxPlaybackId) && Math.abs(Number(row.videoWidth) / Number(row.videoHeight) - (Number(row.shortForm) === 1 ? 9 / 16 : 16 / 9)) < 0.005
+      ? { thumbnailPath: `/api/v1/watch/${encodeURIComponent(String(row.id))}/thumbnail?v=${encodeURIComponent(String(row.muxPlaybackId ?? row.assetId))}` } : {}),
     ...(Number.isSafeInteger(durationMs) && durationMs > 0 ? { durationMs } : {}),
   };
 }

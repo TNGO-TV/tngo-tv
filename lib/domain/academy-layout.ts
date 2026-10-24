@@ -1,10 +1,10 @@
 /** The five Academy channels, in owner order (BUILD-PLAN.md, 19 Oct 2026). None is a default. */
 export const academyChannels = [
   { slug: "firearms-101", name: "Firearms 101" },
-  { slug: "range-day", name: "Range Day" },
-  { slug: "competition-shooting", name: "Competition Shooting" },
+  { slug: "skills-and-training", name: "Skills and Training" },
   { slug: "gunsmith", name: "Gunsmith" },
-  { slug: "skills", name: "Skills" },
+  { slug: "sport-shooting", name: "Sport Shooting" },
+  { slug: "advanced-skills", name: "Advanced Skills" },
 ] as const;
 export type AcademyChannelSlug = (typeof academyChannels)[number]["slug"];
 /** Kept for existing callers (banners, studio). Same list as academyChannels. */

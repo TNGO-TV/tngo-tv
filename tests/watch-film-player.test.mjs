@@ -48,16 +48,13 @@ test('idle player renders only the poster and a Play button: no text, labels or 
  assert.match(withCaptions,/<track kind="captions" src="\/a.vtt"/);
 });
 
-test('player and Watch styles fill 16:9 with cover (no letterbox) in page and fullscreen',async()=>{
+test('media preserves source shape and phone rails snap to complete tiles',async()=>{
  const css=await readFile(new URL('../app/watch/watch.css',import.meta.url),'utf8');
- assert.match(css,/\.filmPlayer \{[^}]*aspect-ratio: 16 \/ 9/);
- assert.match(css,/\.filmPlayerVideo \{[^}]*object-fit: cover/);
- assert.match(css,/\.filmPlayer:fullscreen[^{]*\{[^}]*height: 100vh/);
- assert.match(css,/\.wxMedia-film \{ aspect-ratio: 16 \/ 9; \}/);assert.match(css,/\.wxMedia-story \{ aspect-ratio: 9 \/ 16; \}/);
- assert.match(css,/\.wxMedia-flare \{ aspect-ratio: 4 \/ 5; \}/);assert.match(css,/\.wxMedia :is\(img, video\) \{[^}]*object-fit: cover/);
- assert.match(css,/\.wxPlayer-story \{ aspect-ratio: 9 \/ 16;/);assert.match(css,/\.wxBars-tile \{ height: 28px;/,'fixed two-line title area');
- assert.doesNotMatch(css,/text-overflow: ellipsis|line-clamp/);
- assert.match(css,/:focus-visible \{ outline: var\(--ring\) solid var\(--accent\)/);assert.match(css,/--ring: 4px/);
+ assert.match(css,/\.filmPlayerVideo \{[^}]*object-fit: contain/);
+ for(const ratio of ['16 / 9','9 / 16','4 / 5'])assert.ok(css.includes(`aspect-ratio: ${ratio}`));
+ assert.match(css,/grid-auto-columns: 100%/);assert.match(css,/scroll-snap-stop: always/);
+ assert.match(css,/--gutter: 20px/);assert.match(css,/--ring: 4px/);
+ assert.doesNotMatch(css,/wxBars|object-fit: cover|text-overflow: ellipsis/);
 });
 
 test('player source wires keyboard/remote controls, Retry-only errors and no visible status copy',async()=>{

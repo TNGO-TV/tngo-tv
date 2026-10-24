@@ -538,14 +538,49 @@
       "idx": 76,
       "version": "6",
       "when": 1792792800000,
-      "tag": "0076_social_phase1",
+      "tag": "0076_watch_film_actions",
       "breakpoints": true
     },
     {
       "idx": 77,
       "version": "6",
       "when": 1792792800001,
-      "tag": "0077_social_stories_comments_settings",
+      "tag": "0077_watch_public_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1792792800002,
+      "tag": "0078_home_news_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1792792800003,
+      "tag": "0079_academy_channel_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1792792800004,
+      "tag": "0080_academy_odoo_additions",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1792792800005,
+      "tag": "0081_social_phase1",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1792792800006,
+      "tag": "0082_social_stories_comments_settings",
       "breakpoints": true
     }
   ]

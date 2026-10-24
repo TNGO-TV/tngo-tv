@@ -1,3 +1,4 @@
+import { fulfilEmbeddedPaymentWebhook } from "../../../../lib/server/odoo/embedded-checkout";
 import { processCreatorSubscriptionWebhook } from "../../../../lib/server/creator-subscriptions";
 import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
@@ -228,6 +229,12 @@ export async function POST(request: Request) {
     );
   }
   const event = parsed;
+  if (event.type === "payment_intent.succeeded" && isObject(event.dataObject.metadata) && event.dataObject.metadata.tngo_flow === "academy_element") {
+    try {
+      await fulfilEmbeddedPaymentWebhook(event.objectId, event.dataObject.metadata);
+      return Response.json({ received: true }, { headers: { "cache-control": "no-store" } });
+    } catch { return transientResponse(); }
+  }
 
   let payloadSha256: string;
   let db: D1Database;

@@ -1,3 +1,5 @@
+import { odooLearnerCourse } from "../../../../lib/server/odoo/learning";
+import { OdooLessonPlayer } from "./odoo-lesson-player";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
@@ -39,6 +41,11 @@ export default async function LearnerCoursePage({
     );
   }
 
+  if (courseId.startsWith("odoo_")) {
+    const initial = await odooLearnerCourse(courseId, user.email);
+    if (!initial) notFound();
+    return <main><OdooLessonPlayer initial={initial} initialLessonId={lesson} /></main>;
+  }
   return (
     <main className="academyPage academyLearnPage">
       <LearnerCourseExperience

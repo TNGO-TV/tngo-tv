@@ -75,10 +75,10 @@ export function getAcademyOdooConfig(): AcademyOdooConfig {
     channelTagGroupName: env.ACADEMY_ODOO_CHANNEL_TAG_GROUP?.trim() || "Channel",
     channelTags: {
       "Firearms 101": "firearms-101",
-      "Range Day": "range-day",
-      "Competition Shooting": "competition-shooting",
+      "Skills and Training": "skills-and-training",
       Gunsmith: "gunsmith",
-      Skills: "skills",
+      "Sport Shooting": "sport-shooting",
+      "Advanced Skills": "advanced-skills",
     },
     crm: {
       instructorsTeamName: env.ACADEMY_ODOO_INSTRUCTORS_TEAM?.trim() || "Instructors",

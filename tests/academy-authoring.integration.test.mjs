@@ -18,7 +18,7 @@ const context = params => ({ params: Promise.resolve(params) });
 async function fixture(t) {
   const raw = new DatabaseSync(':memory:'); t.after(() => raw.close()); raw.exec('PRAGMA foreign_keys=ON');
   for (const name of (await readdir(new URL('../drizzle/', import.meta.url))).filter(n => /^\d.*\.sql$/.test(n)).sort()) raw.exec(await readFile(new URL(`../drizzle/${name}`, import.meta.url), 'utf8'));
-  raw.exec("INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform'); INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('owner','org_tngo','owner@tngo.test','owner','active'); INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('subject','org_tngo','academy','Academy','platform','verified','active')");
+  raw.exec("INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform'); INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('owner','org_tngo','owner@tngo.test','owner','active'); INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('subject','org_tngo','firearms-101','Firearms 101','platform','verified','active')");
   for (const n of ['a','b']) raw.exec(`
     INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('instructor_${n}','org_tngo','instructor-${n}','Instructor ${n}','instructor','verified','active');
     INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by) VALUES('instructor_${n}','org_tngo','active','channel_media_terms_v1','owner@tngo.test','owner@tngo.test');
