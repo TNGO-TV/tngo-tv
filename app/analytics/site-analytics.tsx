@@ -19,6 +19,8 @@ export function SiteAnalytics() {
           person_profiles: "identified_only",
           capture_pageview: true,
           capture_pageleave: true,
+          // Brands acceptance requires anonymous real-visitor speed measurements.
+          capture_performance: /^\/brands(?:\/|$)/.test(window.location.pathname) ? { web_vitals: true } : undefined,
           autocapture: { capture_copied_text: false },
           disable_session_recording: false,
           capture_exceptions: { capture_unhandled_errors: true, capture_unhandled_rejections: true, capture_console_errors: false },

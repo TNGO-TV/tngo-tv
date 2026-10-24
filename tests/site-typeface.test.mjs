@@ -18,6 +18,7 @@ test("Plus Jakarta Sans is the bundled site typeface and the colour tokens stay"
   assert.match(css, /--display:"Plus Jakarta Sans",Arial,sans-serif/);
   assert.match(css, /--body:"Plus Jakarta Sans",Arial,sans-serif/);
   assert.doesNotMatch(css, /font-family:Inter|Barlow Condensed/);
+  assert.match(css, /PlusJakartaSans-Latin\.woff2.*unicode-range:/);
   assert.match(css, /--accent:#C5DA20/);
   assert.match(css, /--page:#0B0D0C/);
   assert.match(css, /--text:#F4F5EF/);

@@ -21,12 +21,19 @@ test('verified catalogue binds thirty configured brands and excludes unverified/
  assert.equal((query.match(/\?/g)||[]).length,30);assert.equal(bindings.length,30);assert.equal(result.length,29);
  assert.match(query,/verification_status = 'verified'/);assert.match(query,/publishing_status = 'active'/);
 });
-test('all thirty brands render the one rebuilt layout with no legacy copy, media or contact data',async()=>{
- const {BrandPage}=await load('app/manufacturers/brand-page.tsx');
+test('every configured brand routes through the same channel component and unknown brands fail closed',async()=>{
+ const ChannelPage=()=>null;
+ const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{ChannelPage,optimizedBrandLogo:source=>({src:source}),getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
  const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{
   BrandPage,getVerifiedFoundingBrandChannels:async()=>[...configured,...launchManufacturerChannels],notFound(){throw Error('not found');},
  });
- for(const brand of [...configured,...launchManufacturerChannels]){const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));assert.match(html,/class="officialChannelPage brandPage"/);assert.ok(html.includes(brand.name));assert.match(html,/<h1 class="brandChannelTitle" id="brand-channel-title">/);assert.doesNotMatch(html,/brandChannelFounder|brandChannelVerified|brandChannelDescription|Material relationship|<form|<img|<video|<p\b|data-contact|data-films/);assert.ok(html.includes(`id="${brand.slug}-films"`));assert.doesNotMatch(html,/hardyHero|officialLogoSurface-brand/);}
+ for(const brand of [...configured,...launchManufacturerChannels]){
+  const page=await Page({params:Promise.resolve({slug:brand.slug})});
+  assert.equal(page.type,BrandPage);assert.equal(page.props.channel,brand);
+  const layout=await BrandPage(page.props);
+  assert.equal(layout.type,ChannelPage);assert.equal(layout.props.slug,brand.slug);
+  assert.deepEqual(layout.props.films,[]);assert.deepEqual(layout.props.stories,[]);assert.deepEqual(layout.props.flares,[]);
+ }
  await assert.rejects(()=>Page({params:Promise.resolve({slug:'unknown'})}),/not found/);
 });
 test('guide preserves artwork dimensions and offers one named download for every enforced template',async()=>{

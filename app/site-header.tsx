@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FoundationsHeader } from "./foundations-header";
 import { AccountNavigation } from "./account/account-panel";
 
 type SiteHeaderProps = { home?: boolean; eventsAvailable?: boolean; foundations?: boolean };
@@ -18,6 +19,8 @@ export function SiteHeader({ home = false, eventsAvailable = false, foundations 
     setMenuOpen(false);
     if (discover.current) discover.current.open = false;
   }
+
+  if (foundations) return <FoundationsHeader accountNavigation={<AccountNavigation/>}/>;
 
   return (
     <header className={home ? "siteHeader homeFrameHeader" : foundations ? "siteHeader foundationsHeader" : "siteHeader"} onKeyDown={(event) => {
@@ -53,7 +56,7 @@ export function SiteHeader({ home = false, eventsAvailable = false, foundations 
         </>}
         <div className="mobileAccountActions"><AccountNavigation /></div>
       </nav>
-      <Link className="siteSearch" href="/brands#brand-search" aria-label="Search brands" onClick={closeMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search brands</span></Link>
+      <Link className="siteSearch" href="/brands#brand-search" aria-label="Browse brands" onClick={closeMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search brands</span></Link>
       <div className="headActions"><AccountNavigation /></div>
     </header>
   );

@@ -575,6 +575,13 @@
       "when": 1792792800005,
       "tag": "0081_social_phase1",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1792792800006,
+      "tag": "0082_brand_channel_follows",
+      "breakpoints": true
     }
   ]
 }

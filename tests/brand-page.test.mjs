@@ -21,42 +21,46 @@ async function load(file, deps = {}) {
   finally { delete globalThis[key]; }
 }
 
-const { BrandPage, BRAND_PAGE_ROWS } = await load("app/manufacturers/brand-page.tsx");
-const html = renderToStaticMarkup(React.createElement(BrandPage, { slug: "hardy-rifles", name: "Hardy Rifles", shopUrl: "https://example.com" }));
-const text = html.replace(/<[^>]+>/g, "\n").split("\n").map((line) => line.trim()).filter(Boolean);
 
-test("the brand page is hero, then Films, Stories and Flares rows", () => {
-  const order = ["brand-channel-title", "hardy-rifles-films", "hardy-rifles-stories", "hardy-rifles-flares"].map((id) => html.indexOf(`id="${id}"`));
-  assert.ok(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1])), "hero → Films → Stories → Flares");
-  assert.match(html, /<h1 class="brandChannelTitle" id="brand-channel-title">Hardy Rifles<\/h1>/);
-  for (const title of ["Films", "Stories", "Flares"]) assert.match(html, new RegExp(`<h2 id="hardy-rifles-${title.toLowerCase()}-heading">${title}</h2>`));
+const row = ({ title, items }) => items.length ? React.createElement("section", null, React.createElement("h2", null, title), items.map(item=>React.createElement("a",{key:item.id,href:item.href},item.title))) : null;
+const {ChannelPage}=await load("app/channels/channel-page.tsx",{
+ ChannelRow:row,ChannelFlares:({items})=>row({title:"Flares",items}),
+ ChannelPlay:()=>null,BrandFollow:()=>React.createElement("button",null,"Follow"),
+});
+const empty={slug:"hardy-rifles",name:"Hardy Rifles",films:[],stories:[],flares:[],links:[]};
+const render=props=>renderToStaticMarkup(React.createElement(ChannelPage,{...empty,...props}));
+test("empty public channels contain no placeholder rows or invented copy",()=>{
+ const html=render({});
+ assert.match(html,/>Hardy Rifles<\/h1>/);
+ assert.doesNotMatch(html,/<h2|<picture|<video|<p[ >]|placeholder|About|Title|Label/);
+});
+test("real rows preserve film, story, flare, about and link order",()=>{
+ const item={id:"approved",title:"Approved asset",href:"/watch/approved"};
+ const html=render({films:[item],stories:[item],flares:[item],about:"Brand-supplied text",links:[{href:"https://hardyrifle.com",label:"Website"}]});
+ let previous=-1;
+ for(const title of ["Films","Stories","Flares","About","Links &amp; contact"]){const next=html.indexOf(">"+title+"</h2>");assert.ok(next>previous,title);previous=next;}
+ assert.equal((html.match(/Approved asset/g)||[]).length,3);
+});
+test("Academy uses the same component with Courses instead of Films",()=>{
+ const html=render({kind:"academy",films:[{id:"approved",title:"Approved course",href:"/academy/course"}]});
+ assert.match(html,/>Courses<\/h2>/);assert.doesNotMatch(html,/>Films<\/h2>/);
+});
+test("banner and logo preloads match the device for all media combinations",()=>{
+ const landscape={id:"asset",title:"",image:"/landscape.webp",srcSet:"/landscape.webp 1920w",width:1920,height:1080};
+ const portrait={...landscape,image:"/portrait.webp",srcSet:"/portrait.webp 1080w",width:1080,height:1920};
+ for(const banner of [undefined,landscape]) for(const phoneBanner of [undefined,portrait]) for(const logo of [undefined,"/logo.webp"]){
+  const html=render({banner,phoneBanner,logo});
+  assert.match(html,phoneBanner?/channelBanner hasPortrait/:/channelBanner hasLogoOnly/);
+  assert.equal(html.includes('media="(min-width:768px)" srcSet="/landscape.webp 1920w"'),Boolean(banner));
+  assert.equal(html.includes('media="(max-width:767px)" srcSet="/portrait.webp 1080w"'),Boolean(phoneBanner));
+  assert.doesNotMatch(html,/<img[^>]+src="\/(landscape|portrait)\.webp"/,'media is only selected by a matching source');
+  if(banner)assert.match(html,/<link[^>]+imageSrcSet="\/landscape.webp 1920w"[^>]+media="\(min-width:768px\)"/);
+  if(phoneBanner)assert.match(html,/<link[^>]+imageSrcSet="\/portrait.webp 1080w"[^>]+media="\(max-width:767px\)"/);
+ }
 });
 
-test("the only text is the brand name, row headings and 1–2 word buttons", () => {
-  assert.deepEqual(text, ["Hardy Rifles", "Watch Videos", "Shop Now", "↗", "Films", "Stories", "Flares"]);
-  assert.match(html, /<a href="#hardy-rifles-films">Watch Videos<\/a>/);
-  assert.match(html, /<a href="https:\/\/example.com" target="_blank" rel="noopener noreferrer">Shop Now/);
-});
-
-test("no photos or videos: the hero, logo and every tile is an empty sized surface", () => {
-  assert.doesNotMatch(html, /<img|<picture|<video|<source|<iframe|<button|<form|<p\b|<h3/);
-  assert.match(html, /<div class="brandChannelArtwork" data-empty="true" aria-hidden="true"><\/div>/);
-  assert.match(html, /<div class="brandChannelLogo brandChannelLogo--empty" aria-hidden="true"><\/div>/);
-  for (const row of BRAND_PAGE_ROWS) {
-    const start = html.indexOf(`id="hardy-rifles-${row.kind}"`);
-    const section = html.slice(start, html.indexOf("</section>", start));
-    assert.equal((section.match(/<div class="brandRowTile brandRowTile--placeholder" aria-hidden="true"><div class="brandRowMedia"><\/div><\/div>/g) ?? []).length, row.tiles);
-  }
-});
-
-test("tiles keep the media standard sizes and the empty hero has a surface", async () => {
-  const rows = await read("app/manufacturers/official-media-library.css");
-  assert.match(rows, /\.brandRow--films \{[^}]*--brand-row-ratio: 16 \/ 9;/);
-  assert.match(rows, /\.brandRow--stories \{[^}]*--brand-row-ratio: 9 \/ 16;/);
-  assert.match(rows, /\.brandRow--flares \{[^}]*--brand-row-ratio: 4 \/ 5;/);
-  const masthead = await read("app/manufacturers/brand-channel-masthead.css");
-  assert.match(masthead, /\.brandChannelArtwork\[data-empty="true"\] \{ background: var\(--raised\); \}/);
-  assert.match(masthead, /\.brandChannelLogo--empty \{/);
-  const page = await read("app/manufacturers/[slug]/page.tsx");
-  assert.doesNotMatch(page, /OfficialMediaLibrary|BrandContactForm|BrandSocialLinks|description|Disclosure|hero\.image/);
+test("empty channels omit client media boundaries before hydration",async()=>{
+ const reject=()=>{throw Error("Empty media must not create a client boundary");};
+ const {ChannelPage}=await load("app/channels/channel-page.tsx",{ChannelRow:reject,ChannelFlares:reject,ChannelPlay:reject,BrandFollow:()=>null});
+ assert.doesNotThrow(()=>renderToStaticMarkup(React.createElement(ChannelPage,empty)));
 });

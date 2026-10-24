@@ -29,6 +29,7 @@ export function BrandFlares({
   embedded = false,
   showPlaceholders = false,
   placeholderTiles = 0,
+  selectedId,
 }: {
   slug: string;
   brandName: string;
@@ -36,6 +37,7 @@ export function BrandFlares({
   /** Brand pages pass SHOW_ROW_PLACEHOLDERS: an empty Flares row then shows neutral 4:5 tiles instead of disappearing. */
   showPlaceholders?: boolean;
   placeholderTiles?: number;
+  selectedId?: string;
 }) {
   const [items, setItems] = useState<Flare[] | null>(null);
   const [mine, setMine] = useState<Record<string, string[]>>({});
@@ -70,7 +72,7 @@ export function BrandFlares({
     return () => { active = false; };
   }, [slug, rollout]);
 
-  const visible = rollout === false ? [] : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) })) ?? []);
+  const visible = rollout === false ? [] : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) })).filter(item => !selectedId || item.id === selectedId) ?? []);
 
   useEffect(() => {
     if (rollout === false || visible.length === 0) return;

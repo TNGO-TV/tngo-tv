@@ -15,12 +15,27 @@ async function load(file,deps={}) {
  try{return await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);}finally{delete globalThis[key];}
 }
 const hooks={useEffect:React.useEffect,useState:React.useState,useRef:React.useRef,useCallback:React.useCallback,useMemo:React.useMemo};
+test('public shell omits disabled account runtime and keeps configured children inside its provider',async()=>{
+ const Enabled=React.createContext(false);let enabled=false,calls=0;
+ const Probe=({label})=>React.createElement('span',null,`${label}:${React.useContext(Enabled)}`);
+ const {default:Root}=await load('app/layout.tsx',{
+  env:{},clerkConfiguration:()=>({enabled,publishableKey:'pk_test_fixture'}),
+  CustomerSession:({publishableKey,children})=>{calls++;assert.equal(publishableKey,'pk_test_fixture');return React.createElement(Enabled.Provider,{value:true},children);},
+  PolicyFooter:()=>React.createElement(Probe,{label:'footer'}),AppLifecycle:()=>null,SiteAnalytics:()=>null,
+ });
+ const render=()=>renderToStaticMarkup(React.createElement(Root,null,React.createElement(Probe,{label:'page'})));
+ assert.match(render(),/page:false.*footer:false/);assert.equal(calls,0);
+ enabled=true;assert.match(render(),/page:true.*footer:true/);assert.equal(calls,1);
+});
 const {HomeMediaPlayer}=await load('app/home-media-player.tsx',hooks);
 const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
 const videoLibrary=await load('lib/domain/brand-video-library.ts');
 const {selectPublicGalleryImages}=await load('lib/domain/public-image-gallery.ts');
 const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
-const {BrandPage}=await load('app/manufacturers/brand-page.tsx');
+const brandPresentation=await load('lib/domain/brand-presentation.ts');
+const {BrandCarousel}=await load('app/brands/brand-carousel.tsx',hooks);
+const {ChannelPage}=await load('app/channels/channel-page.tsx',{ChannelRow:()=>null,ChannelFlares:()=>null,ChannelPlay:()=>null,BrandFollow:()=>React.createElement('button',null,'Follow')});
+const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{...brandPresentation,ChannelPage,getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
 const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
 const homeMedia=await load('lib/domain/home-media.ts');
@@ -273,35 +288,33 @@ test('Escape closes Explore first and then the mobile menu, restoring the corres
 const {DiscoveryFilter} = await load('app/discovery-filter.tsx',hooks);
 const {launchManufacturerChannels,launchManufacturerById} = await load('lib/domain/manufacturer-channels.ts');
 async function directory(channels,failed=false) {
- const {default:Page}=await load('app/brands/page.tsx',{Link,DiscoveryFilter,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
+ const {default:Page}=await load('app/brands/page.tsx',{...brandPresentation,BrandCarousel,getBrandMedia:async()=>({tiles:[],stills:[]}),getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
  return renderToStaticMarkup(await Page());
 }
-test('Brand directory outage offers retry without suggesting an unsuccessful search',async()=>{
- const html=await directory([],true);
- assert.match(html,/Brand channels could not load/);
- assert.match(html,/href="\/brands">Retry directory/);
- assert.doesNotMatch(html,/No matches|Clear search|No published brand channels|type="search"/);
+test('Brand directory outage propagates to recovery instead of claiming no brands exist',async()=>{
+ await assert.rejects(directory([],true),/Isolated outage/);
 });
-test('Brand directory empty catalogue offers Watch without unusable search controls',async()=>{
+test('Brand directory empty catalogue hides empty sections and invented explanatory copy',async()=>{
  const html=await directory([]);
- assert.match(html,/No published brand channels are available/);
- assert.match(html,/href="\/watch">Return to Watch/);
- assert.doesNotMatch(html,/No matches|Clear search|Retry directory|type="search"/);
+ assert.match(html,/>Brands<\/h1>/);
+ assert.doesNotMatch(html,/<section|type="search"|No published|placeholder/);
 });
-test('Brand directory populated catalogue retains searchable brand names and destinations',async()=>{
+test('Brand directory includes every signed brand destination and its real logo',async()=>{
  const html=await directory(launchManufacturerChannels);
- assert.match(html,/type="search"/);
- for(const brand of launchManufacturerChannels){assert.ok(html.includes(`href="${brand.channelPath}"`));assert.ok(html.includes(brand.name));}
+ for(const brand of launchManufacturerChannels)assert.ok(html.includes('href="'+brand.channelPath+'"'));
+ assert.equal((html.match(/class="brandsCarouselTile"/g)||[]).length,4);
  assert.doesNotMatch(html,/No matches|Retry directory|No published brand channels/);
 });
-test('Brand channel page and metadata resolve eligible channels and preserve anchored navigation',async()=>{
+test('Brand channel page and metadata resolve eligible channels through the shared template',async()=>{
  const brand=launchManufacturerChannels.find(c=>c.slug==='archon-firearms');
  const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');}});
  const args={params:Promise.resolve({slug:brand.slug})};
- const html=renderToStaticMarkup(await Page(args));
- assert.ok(!html.includes(brand.description),'the rebuilt page carries no legacy description');
- assert.doesNotMatch(html,/Loading the official channel|Full media library|<form/);
- const id=`${brand.slug}-films`;assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));
+ const element=await Page(args);
+ assert.equal(element.type,BrandPage);
+ const html=renderToStaticMarkup(await BrandPage(element.props));
+ assert.ok(!html.includes(brand.description),'the page carries no legacy description');
+ assert.doesNotMatch(html,/Loading the official channel|Full media library|<form|channelRow/);
+ assert.ok(html.includes(brand.name));
  assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);
  await assert.rejects(Page({params:Promise.resolve({slug:'unknown'})}),/NOT_FOUND/);
  assert.deepEqual(await generateMetadata({params:Promise.resolve({slug:'unknown'})}),{});
@@ -313,13 +326,13 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
-test('brand pages show no photos or videos: the hero, logo and rows are empty sized surfaces',async()=>{
- const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>launchManufacturerChannels,notFound:()=>{throw Error('NOT_FOUND');}});
+test('brands without approved playable media show real logos and hide the media rows',async()=>{
  for(const brand of launchManufacturerChannels){
-  const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));
-  assert.doesNotMatch(html,/<img|<picture|<video|<source|<iframe|Photographs/);
+  const html=renderToStaticMarkup(await BrandPage({channel:brand}));
+  assert.match(html,/<img/);assert.match(html,/hasLogoOnly/);
+  assert.doesNotMatch(html,/<video|<source|<iframe|channelRow|placeholder/);
+  assert.match(html,/channelBannerImage desktopLogo phoneLogo/);
   assert.ok(!html.includes(brand.hero.image));
-  assert.match(html,/class="brandChannelArtwork" data-empty="true"/);
  }
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{

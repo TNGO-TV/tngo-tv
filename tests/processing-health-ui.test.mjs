@@ -7,12 +7,13 @@ import ts from 'typescript';
 
 // Execute the actual page's handlers with deferred transport and deterministic hook
 // state. These checks exercise client transitions; they do not claim browser acceptance.
-async function harness() {
+async function harness({ clock = Date } = {}) {
   const states = [];
   const requests = [];
   let cursor = 0, started = false, effect, cleanup, stateWrites = 0;
   const dependencies = {
     React,
+    Date: clock,
     Link: ({ children, ...props }) => React.createElement('a', props, children),
     useState(initial) {
       const index = cursor++;
@@ -61,6 +62,15 @@ function find(tree, predicate) {
   if (predicate(tree)) return tree;
   return React.Children.toArray(tree.props.children).map(child => find(child, predicate)).find(Boolean) || null;
 }
+// Inspect displayed status messages separately from metadata such as datetime.
+function statusMessages(h) {
+  function collect(tree) {
+    if (!React.isValidElement(tree)) return [];
+    if (tree.props.role === 'status') return [renderToStaticMarkup(tree)];
+    return React.Children.toArray(tree.props.children).flatMap(collect);
+  }
+  return collect(h.render()).join(' ');
+}
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const health = {
   jobs: { total: 14, processing: 4, stalled: 2, failed: 1, uncertainSubmissions: 3 },
@@ -81,8 +91,8 @@ const knownTotals = [
   { label: 'Failed', count: 1 },
   { label: 'Unconfirmed submissions', count: 3 },
 ];
-async function loaded() {
-  const h = await harness();
+async function loaded(options) {
+  const h = await harness(options);
   h.requests[0].respond(health);
   await tick();
   return h;
@@ -169,12 +179,36 @@ test('409 recovery response reports busy and reloads without claiming fabricated
   h.requests[1].respond({ checked: 999, ready: 999, processing: 999, deferred: 999, attention: 999 }, 409);
   await tick();
   assert.match(h.html(), /A recovery pass is already running/);
-  assert.doesNotMatch(h.html(), /Checked \d+ jobs|999/);
+  assert.doesNotMatch(statusMessages(h), /Checked \d+ jobs|999/);
+  assert.deepEqual(totals(h), knownTotals, 'busy receipt cannot change displayed counts');
   assert.deepEqual(h.requests.map(request => request.method), ['GET', 'POST', 'GET']);
   h.requests[2].respond({ ...health, recovery: { heartbeat: 'stale', running: 1 } });
   await tick();
   assert.deepEqual(totals(h), knownTotals);
   assert.match(h.html(), /A recovery pass is running/);
+  assert.equal(h.button('Refresh').props.disabled, false);
+});
+
+test('409 outcome assertions ignore a deterministic .999Z loaded timestamp', async () => {
+  const timestamp = '2026-10-24T00:00:00.999Z';
+  class Clock extends Date {
+    constructor(value = timestamp) { super(value); }
+  }
+  const h = await loaded({ clock: Clock });
+  assert.equal(find(h.render(), element => element.type === 'time').props.dateTime, timestamp);
+  h.button('Check waiting videos').props.onClick();
+  h.requests[1].respond({ checked: 999, ready: 999, processing: 999, deferred: 999, attention: 999 }, 409);
+  await tick();
+  assert.match(h.html(), /\.999Z/, 'the colliding timestamp must be present in actual rendered HTML');
+  assert.match(statusMessages(h), /A recovery pass is already running/);
+  assert.doesNotMatch(statusMessages(h), /Checked \d+ jobs|999/);
+  assert.deepEqual(totals(h), knownTotals);
+  assert.deepEqual(h.requests.map(request => request.method), ['GET', 'POST', 'GET']);
+  h.requests[2].respond(health);
+  await tick();
+  assert.equal(find(h.render(), element => element.type === 'time').props.dateTime, timestamp);
+  assert.doesNotMatch(statusMessages(h), /Checked \d+ jobs|999/);
+  assert.deepEqual(totals(h), knownTotals);
   assert.equal(h.button('Refresh').props.disabled, false);
 });
 
