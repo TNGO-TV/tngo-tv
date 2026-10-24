@@ -83,7 +83,7 @@ test("rows are validated before anything is published", () => {
 
 function database() {
   const raw = new DatabaseSync(":memory:");
-  return Promise.all(["0072_news_articles", "0073_news_hero_images"].map(f => readFile(new URL(`../drizzle/${f}.sql`, import.meta.url), "utf8"))).then(files => {
+  return Promise.all(["0072_news_articles", "0073_news_hero_images", "0078_home_news_calendar"].map(f => readFile(new URL(`../drizzle/${f}.sql`, import.meta.url), "utf8"))).then(files => {
     for (const sql of files) raw.exec(sql);
     class S { constructor(q, a = []) { this.q = q; this.a = a; } bind(...a) { return new S(this.q, a); } async run() { return { meta: { changes: Number(raw.prepare(this.q).run(...this.a).changes) } }; } async first() { return raw.prepare(this.q).get(...this.a) ?? null; } }
     return { raw, db: { prepare: q => new S(q) } };
@@ -189,7 +189,7 @@ test("photo sizes are read from JPEG, PNG and WebP headers", () => {
 
 test("public feed exposes only public fields and the canonical tngo.tv URL", () => {
   const item = news.toFeedItem({ slug: "monday-muse-2026-10-12", series: "monday-muse", headline: "H", blurb: "B", leadStory: "L", editionDate: "2026-10-12", heroImageUrl: null, heroImageKey: null, imageAlt: "", imageCredit: "", publishedAt: "2026-10-12T04:00:00.000Z", updatedAt: "x", bodyJson: "[]" });
-  assert.deepEqual(Object.keys(item).sort(), ["blurb", "editionDate", "headline", "image", "leadStory", "publishedAt", "series", "slug", "url"]);
+  assert.deepEqual(Object.keys(item).sort(), ["blurb", "editionDate", "headline", "image", "leadStory", "publishedAt", "section", "series", "slug", "subCategory", "url"]);
   assert.equal(item.url, "https://tngo.tv/news/monday-muse-2026-10-12"); assert.equal(item.image, null);
 });
 
