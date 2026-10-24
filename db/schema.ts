@@ -4852,6 +4852,25 @@ export const merchandiseRefundCreditOperations = sqliteTable("merchandise_refund
   check("merchandise_refund_credit_operations_check_20",sql.raw("length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^a-f0-9]*'")),
 ]);
 
+/** Watch film state is distinct from Flare reactions and scoped to a hashed verified viewer. */
+export const watchFilmActions = sqliteTable("watch_film_actions", {
+  filmId: text("film_id").notNull().references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+  viewerHash: text("viewer_hash").notNull(),
+  reaction: text("reaction", { enum: ["hit", "miss"] }),
+  bunker: integer("bunker").notNull().default(0),
+  flipped: integer("flipped").notNull().default(0),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.filmId, table.viewerHash] }),
+  index("watch_film_actions_viewer").on(table.viewerHash, table.updatedAt),
+  check("watch_film_actions_reaction", sql`${table.reaction} IS NULL OR ${table.reaction} IN ('hit','miss')`),
+  check("watch_film_actions_bunker", sql`${table.bunker} IN (0,1)`),
+  check("watch_film_actions_flipped", sql`${table.flipped} IN (0,1)`),
+]);
+export const watchPublicRevision = sqliteTable("watch_public_revision", {
+  id: integer("id").primaryKey(),
+  version: integer("version").notNull(),
+}, (table) => [check("watch_public_revision_singleton", sql`${table.id}=1`)]);
 
 // TNGO additions linked to native Odoo IDs; no local course or enrolment copy.
 export const academyOdooAnnotations = sqliteTable("academy_odoo_annotations", {

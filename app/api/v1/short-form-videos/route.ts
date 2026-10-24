@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       id: item.id, title: item.title, description: item.description,
       channelSlug: item.channelSlug, channelName: item.channelName,
       watchPagePath: `/watch/films/${encodeURIComponent(item.id)}`,
-      artworkPath: item.artworkPath, durationMs: item.durationMs,
+      artworkPath: item.artworkPath, thumbnailPath: item.thumbnailPath, durationMs: item.durationMs,
     })), nextCursor: page.next ? btoa(JSON.stringify(page.next)) : null }, { headers });
   } catch {
     return Response.json({ message: "Videos could not be loaded. Please try again." }, { status: 503, headers });

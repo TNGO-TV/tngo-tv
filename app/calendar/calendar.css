@@ -1,0 +1,95 @@
+.edCalendarBody {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  gap: 32px;
+}
+.edCalendarBody.edNoFeature {
+  grid-template-columns: 1fr;
+}
+.edEventList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.edEventRow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+}
+.edDate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  border-radius: 12px;
+}
+.edDate b {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.edDate span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.edEventText {
+  flex: 1;
+  min-width: 0;
+}
+.edEventDetails {
+  padding: 9px 16px !important;
+}
+.edEventMeta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.edEventMeta dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.edEventMeta dd {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .edCalendarBody {
+    display: block;
+  }
+  .edCalendarFeature,
+  .edEventDetails {
+    display: none !important;
+  }
+  .edEventRow {
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .edDate {
+    width: 52px;
+    height: 52px;
+  }
+  .edMonthTabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+    gap: 16px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .edMonthTabs a {
+    flex: 0 0 calc((100% - 32px) / 3);
+    text-align: center;
+    scroll-snap-align: start;
+  }
+  .edEventMeta {
+    grid-template-columns: 1fr;
+  }
+}

@@ -46,7 +46,7 @@ test('transcript parser preserves cue timing and strips markup without inventing
 
 test('notes are isolated by learner and slide with optimistic concurrency', async () => {
   const db = new DatabaseSync(':memory:');
-  db.exec(await readFile('drizzle/0077_academy_odoo_additions.sql', 'utf8'));
+  db.exec(await readFile('drizzle/0080_academy_odoo_additions.sql', 'utf8'));
   const getD1 = () => ({ prepare(sql) { return { bind(...values) { return { all: async () => ({ results: db.prepare(sql).all(...values) }), run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...values).changes) } }) }; } }; } });
   const service = await load('lib/server/odoo/lesson-tools.ts', { getD1, AcademyLearnerInputError: InputError });
   const note = { id: '11111111-1111-4111-8111-111111111111', kind: 'note', timestampMs: 4500, body: 'Private note', version: 0 };

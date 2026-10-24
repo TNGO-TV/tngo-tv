@@ -1,0 +1,51 @@
+[
+  {
+    "width": 390,
+    "scenario": "populated",
+    "deferredBeforeViewport": true,
+    "requests": 1,
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "scenario": "populated",
+    "deferredBeforeViewport": true,
+    "requests": 1,
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "scenario": "populated",
+    "deferredBeforeViewport": true,
+    "requests": 1,
+    "passed": true
+  },
+  {
+    "width": 390,
+    "scenario": "empty",
+    "deferredBeforeViewport": true,
+    "requests": 1,
+    "passed": true
+  },
+  {
+    "width": 390,
+    "scenario": "retry",
+    "deferredBeforeViewport": true,
+    "requests": 2,
+    "passed": true
+  },
+  {
+    "width": 390,
+    "scenario": "no-observer",
+    "deferredBeforeViewport": true,
+    "requests": 1,
+    "passed": true
+  },
+  {
+    "width": 390,
+    "scenario": "abort",
+    "deferredBeforeViewport": true,
+    "requests": 1,
+    "passed": true
+  }
+]

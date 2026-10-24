@@ -34,3 +34,14 @@ test("migration config targets only the test database", () => {
   const config = JSON.parse(readFileSync(new URL("../deploy/cloudflare-test/wrangler.migrations.json", import.meta.url), "utf8"));
   assert.deepEqual(config.d1_databases.map(d => [d.database_name, d.database_id]), [[TEST.d1.database_name, TEST.d1.database_id]]);
 });
+
+test("code-only test deploy submits no application vars and retains existing settings", () => {
+  const input = { ...production, vars: { UNREVIEWED_SETTING: "must-not-upload" }, keep_vars: false };
+  const out = toTestConfig(input, { preserveSettings: true });
+  assert.deepEqual(out.vars, {});
+  assert.equal(out.keep_vars, true);
+  assert.deepEqual(out.d1_databases, [TEST.d1]);
+  assert.deepEqual(out.r2_buckets, [TEST.r2]);
+  assert.deepEqual(out.routes, [{ pattern: "tngotv.com", custom_domain: true }]);
+  assert.equal(input.vars.UNREVIEWED_SETTING, "must-not-upload");
+});

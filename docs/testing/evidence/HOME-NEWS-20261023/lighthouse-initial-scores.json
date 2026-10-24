@@ -1,0 +1,27 @@
+[
+  {
+    "page": "/",
+    "performance": 95,
+    "accessibility": 100
+  },
+  {
+    "page": "/news",
+    "performance": 92,
+    "accessibility": 100
+  },
+  {
+    "page": "/news/monday-muse-2026-10-12",
+    "performance": 89,
+    "accessibility": 100
+  },
+  {
+    "page": "/calendar?month=2026-11",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "page": "/calendar/2026-prs-pro-series-finale-presented-by-hornady",
+    "performance": 75,
+    "accessibility": 100
+  }
+]
