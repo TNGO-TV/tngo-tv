@@ -32,6 +32,7 @@ export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, asp
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const [resumeStatus, setResumeStatus] = useState<ResumeStatus | null>(null);
+  const [duration, setDuration] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -128,8 +129,9 @@ export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, asp
       onLoadedMetadata={() => {
         const element = video.current;
         if (!element) return;
-        const duration = Number.isFinite(element.duration) ? element.duration : savedPosition.current;
-        if (savedPosition.current > 0) element.currentTime = Math.min(savedPosition.current, duration);
+        const length = Number.isFinite(element.duration) ? element.duration : savedPosition.current;
+        setDuration(Number.isFinite(element.duration) ? element.duration : 0);
+        if (savedPosition.current > 0) element.currentTime = Math.min(savedPosition.current, length);
         mediaReady.current = true;
       }}
       onLoadedData={() => { if (retryPosition.current?.playing) void video.current?.play().catch(() => {}); retryPosition.current = null; onReady?.(); }}
@@ -170,7 +172,21 @@ export function CourseVideo({ endpoint, title, manifestUrl, onReady, poster, asp
         else if (document.pictureInPictureEnabled) void element.requestPictureInPicture().catch(() => setError("Picture-in-picture unavailable"));
       }}>PiP</button>
       {chapters.length > 0 && <label>Chapters <select defaultValue="" onChange={(event) => { if (video.current) video.current.currentTime = Number(event.target.value); }}><option value="" disabled>Chapters</option>{chapters.map((chapter) => <option key={chapter.seconds} value={chapter.seconds}>{chapter.title}</option>)}</select></label>}
+      <button type="button" onClick={() => {
+        const element = video.current;
+        if (!element) return;
+        const root = element.closest(".academyCourseVideo") as HTMLElement | null;
+        const target = root ?? element;
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => setError("Fullscreen unavailable"));
+        else void target.requestFullscreen?.().catch(() => setError("Fullscreen unavailable"));
+      }}>Fullscreen</button>
     </div>
+    {chapters.length > 0 && duration > 0 && <div className="acTimelineMarkers" role="group" aria-label="Timeline markers">
+      {chapters.map((chapter) => {
+        const pct = Math.max(0, Math.min(100, (chapter.seconds / duration) * 100));
+        return <button key={`${chapter.seconds}:${chapter.title}`} type="button" className="acTimelineMarker" style={{ left: `${pct}%` }} title={chapter.title} aria-label={`Marker · ${chapter.title}`} onClick={() => { if (video.current) video.current.currentTime = chapter.seconds; }} />;
+      })}
+    </div>}
     {loading && <p role="status">Preparing your video…</p>}
     {error && <div role="alert"><p>{error}</p><button type="button" onClick={() => reload(true)}>Reload video</button></div>}
     {resumeEndpoint && resumeStatus === "error" && <div role="status"><p>Your place could not be saved. You can keep watching.</p><button type="button" onClick={() => void session.current?.retry()}>Retry saving your place</button></div>}

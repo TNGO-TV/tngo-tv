@@ -61,3 +61,7 @@ body:has(.acLight){background:var(--paper)}
 
 .acQuiz input{accent-color:var(--accent)}
 .acQuiz legend{margin-bottom:16px}
+
+.acTimelineMarkers{position:relative;height:16px;margin:0 0 8px;background:color-mix(in srgb,var(--border) 60%,transparent);border-radius:999px}
+.acTimelineMarker{position:absolute;top:50%;width:10px;height:10px;min-height:10px;padding:0;margin:0;transform:translate(-50%,-50%);border-radius:50%;background:var(--accent);border:1px solid var(--deep);cursor:pointer}
+.acTimelineMarker:focus-visible{outline:3px solid var(--accent);outline-offset:3px}

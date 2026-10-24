@@ -81,7 +81,10 @@ test("academy course page matches the published-course design and leaves Odoo re
   assert.match(page, /<AcademyCoursePaywall/);
   assert.doesNotMatch(page, /<video|<audio|youtube|vimeo|academy\.tngo\.tv/i);
   assert.match(paywall, /anchorId = "course-access"/);
-  assert.match(enrollment, /"Checkout"/);
+  assert.match(enrollment, /Buy course/);
+  assert.match(enrollment, /\/academy\/purchase\//);
+  assert.doesNotMatch(enrollment, /"Checkout"/);
+  assert.doesNotMatch(enrollment, /checkout\.stripe\.com/);
   assert.doesNotMatch(enrollment, /TEST MODE/);
   assert.doesNotMatch(enrollment, /no real charge/i);
 

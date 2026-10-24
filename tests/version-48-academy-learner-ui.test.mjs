@@ -17,7 +17,9 @@ test("published course detail offers free enrollment and explicit Stripe test ch
   assert.match(paywall, /<AcademyEnrollmentAction/);
   assert.match(paywall, /courseId=\{course\.id\}/);
   assert.match(paywall, /testCheckoutAvailable=\{course\.testCheckoutAvailable\}/);
-  assert.match(enrollment, /accessModel !== "free"/);
+  assert.match(enrollment, /accessModel === "paid"/);
+  assert.match(enrollment, /Buy course/);
+  assert.match(enrollment, /\/academy\/purchase\//);
   assert.match(enrollment, />Sign in</);
   assert.match(enrollment, /Join free/);
   assert.match(
@@ -29,7 +31,9 @@ test("published course detail offers free enrollment and explicit Stripe test ch
     /router\.push\(\`\/academy\/learn\/\$\{encodeURIComponent\(courseId\)\}\`\)/,
   );
   assert.match(enrollment, /<button type="button" disabled>/);
-  assert.match(enrollment, /"Checkout"/);
+  assert.doesNotMatch(enrollment, /"Checkout"/);
+  assert.doesNotMatch(enrollment, /checkout\.stripe\.com/);
+  assert.match(enrollment, /Payment Element only/);
   assert.doesNotMatch(enrollment, /test checkout/i);
   assert.doesNotMatch(enrollment, /TEST MODE/);
   assert.doesNotMatch(enrollment, /no real charge/i);
