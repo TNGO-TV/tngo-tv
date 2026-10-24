@@ -5,19 +5,21 @@ comments, notifications, onboarding and settings. Messaging remains design-only.
 
 The shared Mux helper keeps Watch's fifth thumbnail-options argument. The
 existing optional Story lifetime is a separate sixth argument; both Story
-callers explicitly request120 seconds. Default expiry remains7200 seconds,
-with the existing30–7200-second clamp. Thumbnail claims remain limited to the
+callers explicitly request 120 seconds. Default expiry remains 7200 seconds,
+with the existing 30–7200-second clamp. Thumbnail claims remain limited to the
 thumbnail audience; video tokens do not acquire image claims.
 
 The regression invokes actual Story playback with an isolated SQLite fixture
 and the actual signer using a generated fixture RSA key. It checks both poster
-and video signatures and120-second expiry. Restoring the conflicting old
+and video signatures and 120-second expiry. Restoring the conflicting old
 argument position fails the expiry assertion; the reconciled version passes.
-The focused Mux/Social suite passes21 tests with zero failures or skips on
-Node22.23.4. Full candidate verification is required before publication/merge.
+The focused Mux/Social suite passes 21 tests with zero failures or skips on
+Node 22.23.4. Full local verification also passed: type-check, lint, build and 3,911 tests,
+zero failures and 23 skips. Fresh exact-head GitHub checks remain required
+before merge.
 
-Watch76/77, Home78, Academy79/80 and Social A81 remain registered. The unchanged
-Part B SQL moves from77 to82, with journal, rehearsal and fixture references
+Watch 76/77, Home 78, Academy 79/80 and Social A 81 remain registered. The unchanged
+Part B SQL moves from 77 to 82, with journal, rehearsal and fixture references
 updated. Existing routes, styles and community enablement are retained.
 
 This is source integration evidence. It does not certify provider access,
