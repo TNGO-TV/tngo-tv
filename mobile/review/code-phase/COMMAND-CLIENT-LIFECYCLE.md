@@ -113,6 +113,20 @@ or failed command as successful.
   full run, not a green full suite. No automatic rerun was started during the
   Brands performance measurement window.
 - `c3df32c1` only corrected the documented Clerk bearer GET contract. The subsequent
-  lesson source correction has the focused 15-test proof above. Final mobile
-  checks and complete exact-head cloud verification are still required before
-  source acceptance; earlier exports/full-run steps do not certify later code.
+  lesson source correction has the focused 15-test proof above. Its final results
+  below are separate from the earlier exports and incomplete full run.
+
+- Final application source: `5cce30f98aadccdaf0386d1e56ad54240dd74ddd`.
+  Mobile TypeScript check passed; all 70 mobile tests passed (zero failures or
+  skips); Android and iOS offline Expo bundle exports both passed. Logs are
+  `app-final-typecheck.log`, `app-final-mobile-tests.log`, and
+  `app-final-native-export.log`. These results do not imply APK/device acceptance.
+- Repository ESLint deliberately ignores `mobile/**`, so its normal exit status
+  is not mobile lint coverage. An additional explicit `--no-ignore` check found
+  six existing Player diagnostics (four ref assignments and two mutable-player
+  diagnostics). Checking the original App head `993c7746` through ESLint stdin
+  reproduced the same six rules/errors; the changed lesson/read/test files had
+  none. No lint configuration or suppression was changed. Evidence:
+  `app-final-explicit-lint.log`, `app-baseline-explicit-player-lint.json`.
+- Complete exact-head repository/GitHub verification remains required. PR #30
+  remains draft; this continuation made no remote push, merge or deployment.
