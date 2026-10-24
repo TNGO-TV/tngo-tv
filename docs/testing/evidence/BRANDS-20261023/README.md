@@ -57,3 +57,7 @@ Not merged, integrated, published or deployed. Owner/Command review and the runb
 ## Command corrections: BRANDS-03 / BRANDS-04
 
 [Current correction scope and evidence](COMMAND-CORRECTIONS.md) supersedes the earlier phone fallback and four-logo-only optimization. [All 56 banner combinations](banner-regression/viewport-results.json) include request-level checks; approved-logo screenshots are in that directory. Earlier validation totals above are historical, not a claim about the correction head. The PR records current-head verification. Hosted withdrawal, populated Figma, real-media performance and provider acceptance remain held.
+
+## Latest geometry and timestamp correction
+
+[BRANDS-03 / BRANDS-05 evidence](BRANDS-03-05.md) supersedes earlier fallback-geometry acceptance. All phone media states now retain the full 9:16 banner and lower-banner identity. The regression suite includes deterministic `.999Z` timestamp coverage. Current-head push and PR verification results are recorded in the PR.

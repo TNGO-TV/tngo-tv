@@ -44,6 +44,12 @@ try{
    assert.equal(await page.evaluate(()=>performance.getEntriesByType("resource").some(entry=>/\/assets\/account-panel-.*\.js/.test(entry.name))),false,"Unconfigured public preview must not download the account SDK");
    await page.locator("h1").filter({hasText:screen.name}).waitFor();
    assert.equal(await page.locator("main h1").textContent(),screen.name);
+   if(screen.key!=="brands"){
+    const banner=await page.locator(".channelBanner").boundingBox();
+    const identity=await page.locator(".channelIdentity").boundingBox();
+    assert.ok(Math.abs(banner.height-width*(width<768?16/9:9/16))<.1,"banner retains device ratio without media");
+    assert.ok(Math.abs(banner.y+banner.height-identity.y-identity.height-(width<768?20:64))<.1,"identity is inset within lower banner");
+   }
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,"no document overflow");
    const header=await page.locator(".foundationsHeader").boundingBox();
    assert.equal(header.height,width<768?64:88,"native header height");

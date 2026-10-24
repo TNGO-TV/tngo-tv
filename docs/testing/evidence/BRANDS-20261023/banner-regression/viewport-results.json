@@ -8,6 +8,20 @@
       "width": 360,
       "selected": "none",
       "current": null,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "identity": {
+        "x": 20,
+        "y": 521.203125,
+        "width": 320,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 640,
       "picture": null,
       "mediaRequests": []
     },
@@ -18,6 +32,20 @@
       "width": 390,
       "selected": "none",
       "current": null,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 693.328125
+      },
+      "identity": {
+        "x": 20,
+        "y": 574.53125,
+        "width": 350,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 693.3333333333333,
       "picture": null,
       "mediaRequests": []
     },
@@ -28,6 +56,20 @@
       "width": 430,
       "selected": "none",
       "current": null,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 764.4375
+      },
+      "identity": {
+        "x": 20,
+        "y": 645.640625,
+        "width": 390,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 764.4444444444445,
       "picture": null,
       "mediaRequests": []
     },
@@ -38,6 +80,20 @@
       "width": 768,
       "selected": "none",
       "current": null,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 432
+      },
+      "identity": {
+        "x": 64,
+        "y": 255.609375,
+        "width": 640,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 432,
       "picture": null,
       "mediaRequests": []
     },
@@ -48,6 +104,20 @@
       "width": 1024,
       "selected": "none",
       "current": null,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 576
+      },
+      "identity": {
+        "x": 64,
+        "y": 399.609375,
+        "width": 896,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 576,
       "picture": null,
       "mediaRequests": []
     },
@@ -58,6 +128,20 @@
       "width": 1440,
       "selected": "none",
       "current": null,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 810
+      },
+      "identity": {
+        "x": 64,
+        "y": 633.609375,
+        "width": 1312,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 810,
       "picture": null,
       "mediaRequests": []
     },
@@ -68,6 +152,20 @@
       "width": 1920,
       "selected": "none",
       "current": null,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "identity": {
+        "x": 96,
+        "y": 878.40625,
+        "width": 1728,
+        "height": 137.59375
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 1080,
       "picture": null,
       "mediaRequests": []
     },
@@ -82,15 +180,29 @@
         "w": 120,
         "h": 40,
         "x": 120,
-        "y": 81.25,
+        "y": 300,
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "identity": {
+        "x": 20,
+        "y": 510,
+        "width": 320,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 640,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 360,
-        "height": 202.5
+        "height": 640
       },
       "mediaRequests": []
     },
@@ -105,15 +217,29 @@
         "w": 120,
         "h": 40,
         "x": 135,
-        "y": 89.6875,
+        "y": 326.65625,
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 693.328125
+      },
+      "identity": {
+        "x": 20,
+        "y": 563.328125,
+        "width": 350,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 693.3333333333333,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 390,
-        "height": 219.375
+        "height": 693.328125
       },
       "mediaRequests": [],
       "screenshot": "landscape-0-portrait-0-390.png"
@@ -129,15 +255,29 @@
         "w": 120,
         "h": 40,
         "x": 155,
-        "y": 100.9375,
+        "y": 362.21875,
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 764.4375
+      },
+      "identity": {
+        "x": 20,
+        "y": 634.4375,
+        "width": 390,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 764.4444444444445,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 430,
-        "height": 241.875
+        "height": 764.4375
       },
       "mediaRequests": []
     },
@@ -156,6 +296,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 432
+      },
+      "identity": {
+        "x": 64,
+        "y": 234,
+        "width": 640,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 432,
       "picture": {
         "x": 0,
         "y": 0,
@@ -179,6 +333,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 576
+      },
+      "identity": {
+        "x": 64,
+        "y": 378,
+        "width": 896,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 576,
       "picture": {
         "x": 0,
         "y": 0,
@@ -202,6 +370,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 810
+      },
+      "identity": {
+        "x": 64,
+        "y": 612,
+        "width": 1312,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 810,
       "picture": {
         "x": 0,
         "y": 0,
@@ -226,6 +408,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "identity": {
+        "x": 96,
+        "y": 878.40625,
+        "width": 1728,
+        "height": 137.59375
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 1080,
       "picture": {
         "x": 0,
         "y": 0,
@@ -250,6 +446,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "identity": {
+        "x": 20,
+        "y": 521.203125,
+        "width": 320,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 640,
       "picture": {
         "x": 0,
         "y": 0,
@@ -275,6 +485,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 693.328125
+      },
+      "identity": {
+        "x": 20,
+        "y": 574.53125,
+        "width": 350,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 693.3333333333333,
       "picture": {
         "x": 0,
         "y": 0,
@@ -300,6 +524,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 764.4375
+      },
+      "identity": {
+        "x": 20,
+        "y": 645.640625,
+        "width": 390,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 764.4444444444445,
       "picture": {
         "x": 0,
         "y": 0,
@@ -325,6 +563,20 @@
         "visibility": "hidden",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 432
+      },
+      "identity": {
+        "x": 64,
+        "y": 255.609375,
+        "width": 640,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 432,
       "picture": {
         "x": 0,
         "y": 0,
@@ -348,6 +600,20 @@
         "visibility": "hidden",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 576
+      },
+      "identity": {
+        "x": 64,
+        "y": 399.609375,
+        "width": 896,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 576,
       "picture": {
         "x": 0,
         "y": 0,
@@ -371,6 +637,20 @@
         "visibility": "hidden",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 810
+      },
+      "identity": {
+        "x": 64,
+        "y": 633.609375,
+        "width": 1312,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 810,
       "picture": {
         "x": 0,
         "y": 0,
@@ -394,6 +674,20 @@
         "visibility": "hidden",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "identity": {
+        "x": 96,
+        "y": 878.40625,
+        "width": 1728,
+        "height": 137.59375
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 1080,
       "picture": {
         "x": 0,
         "y": 0,
@@ -417,6 +711,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "identity": {
+        "x": 20,
+        "y": 510,
+        "width": 320,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 640,
       "picture": {
         "x": 0,
         "y": 0,
@@ -442,6 +750,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 693.328125
+      },
+      "identity": {
+        "x": 20,
+        "y": 563.328125,
+        "width": 350,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 693.3333333333333,
       "picture": {
         "x": 0,
         "y": 0,
@@ -467,6 +789,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 764.4375
+      },
+      "identity": {
+        "x": 20,
+        "y": 634.4375,
+        "width": 390,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 764.4444444444445,
       "picture": {
         "x": 0,
         "y": 0,
@@ -492,6 +828,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 432
+      },
+      "identity": {
+        "x": 64,
+        "y": 234,
+        "width": 640,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 432,
       "picture": {
         "x": 0,
         "y": 0,
@@ -515,6 +865,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 576
+      },
+      "identity": {
+        "x": 64,
+        "y": 378,
+        "width": 896,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 576,
       "picture": {
         "x": 0,
         "y": 0,
@@ -538,6 +902,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 810
+      },
+      "identity": {
+        "x": 64,
+        "y": 612,
+        "width": 1312,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 810,
       "picture": {
         "x": 0,
         "y": 0,
@@ -562,6 +940,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "identity": {
+        "x": 96,
+        "y": 878.40625,
+        "width": 1728,
+        "height": 137.59375
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 1080,
       "picture": {
         "x": 0,
         "y": 0,
@@ -582,15 +974,29 @@
         "w": 120,
         "h": 40,
         "x": 120,
-        "y": 81.25,
+        "y": 300,
         "visibility": "hidden",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "identity": {
+        "x": 20,
+        "y": 521.203125,
+        "width": 320,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 640,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 360,
-        "height": 202.5
+        "height": 640
       },
       "mediaRequests": []
     },
@@ -605,15 +1011,29 @@
         "w": 120,
         "h": 40,
         "x": 135,
-        "y": 89.6875,
+        "y": 326.65625,
         "visibility": "hidden",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 693.328125
+      },
+      "identity": {
+        "x": 20,
+        "y": 574.53125,
+        "width": 350,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 693.3333333333333,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 390,
-        "height": 219.375
+        "height": 693.328125
       },
       "mediaRequests": []
     },
@@ -628,15 +1048,29 @@
         "w": 120,
         "h": 40,
         "x": 155,
-        "y": 100.9375,
+        "y": 362.21875,
         "visibility": "hidden",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 764.4375
+      },
+      "identity": {
+        "x": 20,
+        "y": 645.640625,
+        "width": 390,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 764.4444444444445,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 430,
-        "height": 241.875
+        "height": 764.4375
       },
       "mediaRequests": []
     },
@@ -655,6 +1089,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 432
+      },
+      "identity": {
+        "x": 64,
+        "y": 255.609375,
+        "width": 640,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 432,
       "picture": {
         "x": 0,
         "y": 0,
@@ -680,6 +1128,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 576
+      },
+      "identity": {
+        "x": 64,
+        "y": 399.609375,
+        "width": 896,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 576,
       "picture": {
         "x": 0,
         "y": 0,
@@ -705,6 +1167,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 810
+      },
+      "identity": {
+        "x": 64,
+        "y": 633.609375,
+        "width": 1312,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 810,
       "picture": {
         "x": 0,
         "y": 0,
@@ -730,6 +1206,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "identity": {
+        "x": 96,
+        "y": 878.40625,
+        "width": 1728,
+        "height": 137.59375
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 1080,
       "picture": {
         "x": 0,
         "y": 0,
@@ -751,15 +1241,29 @@
         "w": 120,
         "h": 40,
         "x": 120,
-        "y": 81.25,
+        "y": 300,
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "identity": {
+        "x": 20,
+        "y": 510,
+        "width": 320,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 640,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 360,
-        "height": 202.5
+        "height": 640
       },
       "mediaRequests": []
     },
@@ -774,15 +1278,29 @@
         "w": 120,
         "h": 40,
         "x": 135,
-        "y": 89.6875,
+        "y": 326.65625,
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 693.328125
+      },
+      "identity": {
+        "x": 20,
+        "y": 563.328125,
+        "width": 350,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 693.3333333333333,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 390,
-        "height": 219.375
+        "height": 693.328125
       },
       "mediaRequests": [],
       "screenshot": "landscape-1-portrait-0-390.png"
@@ -798,15 +1316,29 @@
         "w": 120,
         "h": 40,
         "x": 155,
-        "y": 100.9375,
+        "y": 362.21875,
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 764.4375
+      },
+      "identity": {
+        "x": 20,
+        "y": 634.4375,
+        "width": 390,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 764.4444444444445,
       "picture": {
         "x": 0,
         "y": 0,
         "width": 430,
-        "height": 241.875
+        "height": 764.4375
       },
       "mediaRequests": []
     },
@@ -825,6 +1357,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 432
+      },
+      "identity": {
+        "x": 64,
+        "y": 234,
+        "width": 640,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 432,
       "picture": {
         "x": 0,
         "y": 0,
@@ -850,6 +1396,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 576
+      },
+      "identity": {
+        "x": 64,
+        "y": 378,
+        "width": 896,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 576,
       "picture": {
         "x": 0,
         "y": 0,
@@ -875,6 +1435,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 810
+      },
+      "identity": {
+        "x": 64,
+        "y": 612,
+        "width": 1312,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 810,
       "picture": {
         "x": 0,
         "y": 0,
@@ -900,6 +1474,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "identity": {
+        "x": 96,
+        "y": 878.40625,
+        "width": 1728,
+        "height": 137.59375
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 1080,
       "picture": {
         "x": 0,
         "y": 0,
@@ -925,6 +1513,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "identity": {
+        "x": 20,
+        "y": 521.203125,
+        "width": 320,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 640,
       "picture": {
         "x": 0,
         "y": 0,
@@ -950,6 +1552,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 693.328125
+      },
+      "identity": {
+        "x": 20,
+        "y": 574.53125,
+        "width": 350,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 693.3333333333333,
       "picture": {
         "x": 0,
         "y": 0,
@@ -975,6 +1591,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 764.4375
+      },
+      "identity": {
+        "x": 20,
+        "y": 645.640625,
+        "width": 390,
+        "height": 98.796875
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 764.4444444444445,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1000,6 +1630,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 432
+      },
+      "identity": {
+        "x": 64,
+        "y": 255.609375,
+        "width": 640,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 432,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1025,6 +1669,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 576
+      },
+      "identity": {
+        "x": 64,
+        "y": 399.609375,
+        "width": 896,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 576,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1050,6 +1708,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 810
+      },
+      "identity": {
+        "x": 64,
+        "y": 633.609375,
+        "width": 1312,
+        "height": 112.390625
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 810,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1075,6 +1747,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "identity": {
+        "x": 96,
+        "y": 878.40625,
+        "width": 1728,
+        "height": 137.59375
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 1080,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1100,6 +1786,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "identity": {
+        "x": 20,
+        "y": 510,
+        "width": 320,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 640,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1125,6 +1825,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 693.328125
+      },
+      "identity": {
+        "x": 20,
+        "y": 563.328125,
+        "width": 350,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 693.3333333333333,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1150,6 +1864,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 764.4375
+      },
+      "identity": {
+        "x": 20,
+        "y": 634.4375,
+        "width": 390,
+        "height": 110
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 764.4444444444445,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1175,6 +1903,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 432
+      },
+      "identity": {
+        "x": 64,
+        "y": 234,
+        "width": 640,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 432,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1200,6 +1942,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 576
+      },
+      "identity": {
+        "x": 64,
+        "y": 378,
+        "width": 896,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 576,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1225,6 +1981,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 810
+      },
+      "identity": {
+        "x": 64,
+        "y": 612,
+        "width": 1312,
+        "height": 134
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 810,
       "picture": {
         "x": 0,
         "y": 0,
@@ -1250,6 +2020,20 @@
         "visibility": "visible",
         "fit": "contain"
       },
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "identity": {
+        "x": 96,
+        "y": 878.40625,
+        "width": 1728,
+        "height": 137.59375
+      },
+      "identityPosition": "absolute",
+      "expectedBannerHeight": 1080,
       "picture": {
         "x": 0,
         "y": 0,

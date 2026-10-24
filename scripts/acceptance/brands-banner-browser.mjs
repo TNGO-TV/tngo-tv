@@ -46,6 +46,18 @@ try{
   const image=page.locator(".channelBannerImage"),picture=page.locator(".channelBannerPicture");
   const current=await image.count()?await image.evaluate(e=>({src:e.currentSrc?new URL(e.currentSrc).pathname:null,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,visibility:getComputedStyle(e).visibility,fit:getComputedStyle(e).objectFit})):null;
   const box=await picture.count()?await picture.boundingBox():null;
+  const banner=await page.locator(".channelBanner").boundingBox();
+  const identity=await page.locator(".channelIdentity").boundingBox();
+  const identityStyle=await page.locator(".channelIdentity").evaluate(e=>getComputedStyle(e).position);
+  const expectedHeight=width*(phone?16/9:9/16);
+  assert.equal(banner.width,width);
+  assert.ok(Math.abs(banner.height-expectedHeight)<.1,"all banner states retain the device aspect ratio");
+  if(box)assert.ok(Math.abs(box.height-expectedHeight)<.1,"fallback picture retains the whole banner height");
+  assert.equal(identityStyle,"absolute","identity remains over the lower banner, including missing media");
+  assert.ok(identity.y>=banner.y+banner.height/2&&identity.y+identity.height<=banner.y+banner.height);
+  assert.ok(Math.abs(banner.y+banner.height-identity.y-identity.height-(phone?20:64))<.1);
+  if(phone)assert.equal(identity.x-banner.x,20);
+
   if(selected==="logo"){
    assert.equal(current.src,logo);assert.equal(current.w,phone?120:240);assert.equal(current.h,phone?40:80);
    assert.ok(Math.abs(current.x+current.w/2-box.x-box.width/2)<1);
@@ -62,7 +74,7 @@ try{
    screenshot=`landscape-${+landscape}-portrait-${+portrait}-${width}.png`;
    await page.screenshot({path:resolve(evidence,screenshot),fullPage:true});
   }
-  results.push({landscape,portrait,logo:hasLogo,width,selected,current,picture:box,mediaRequests:requests.filter(p=>p.startsWith("/probe/")),screenshot});
+  results.push({landscape,portrait,logo:hasLogo,width,selected,current,banner,identity,identityPosition:identityStyle,expectedBannerHeight:expectedHeight,picture:box,mediaRequests:requests.filter(p=>p.startsWith("/probe/")),screenshot});
   await context.close();
  }
  await writeFile(resolve(evidence,"viewport-results.json"),JSON.stringify({scope:"Isolated SSR ChannelPage banner; neutral geometry probes only, never public media. Screenshots contain authentic repository logo only. No populated Figma/provider acceptance.",checks:results},null,2)+"\n");
