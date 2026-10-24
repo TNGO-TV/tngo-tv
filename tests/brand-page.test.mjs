@@ -29,10 +29,18 @@ const {ChannelPage}=await load("app/channels/channel-page.tsx",{
 });
 const empty={slug:"hardy-rifles",name:"Hardy Rifles",films:[],stories:[],flares:[],links:[]};
 const render=props=>renderToStaticMarkup(React.createElement(ChannelPage,{...empty,...props}));
-test("empty public channels contain no placeholder rows or invented copy",()=>{
+test("empty brand channels show Figma placecards with no invented media copy",()=>{
  const html=render({});
  assert.match(html,/>Hardy Rifles<\/h1>/);
- assert.doesNotMatch(html,/<h2|<picture|<video|<p[ >]|placeholder|About|Title|Label/);
+ assert.match(html,/>Films<\/h2>/);
+ assert.match(html,/>Stories<\/h2>/);
+ assert.match(html,/>Flares<\/h2>/);
+ assert.equal((html.match(/channelTile--placeholder/g)||[]).length,4+6+5);
+ assert.match(html,/data-row-placeholders="true"/);
+ assert.doesNotMatch(html,/<picture|<video|<p[ >]|About|Title|Label|Approved|Film title|Story title/);
+ // Non-brand kinds still hide empty rows (no placecards).
+ const academy=render({kind:"academy"});
+ assert.doesNotMatch(academy,/>Films<\/h2>|>Stories<\/h2>|channelTile--placeholder/);
 });
 test("real rows preserve film, story, flare, about and link order",()=>{
  const item={id:"approved",title:"Approved asset",href:"/watch/approved"};

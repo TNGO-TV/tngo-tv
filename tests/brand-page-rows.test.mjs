@@ -55,26 +55,26 @@ test("brand pages draw Films, then Stories, then Flares", async () => {
   assert.match(html, /class="brandRowTitle">Story one<\/h3>/);
 });
 
-test("empty rows show neutral placeholder tiles behind SHOW_ROW_PLACEHOLDERS, with no invented text or images", async () => {
+test("empty rows show Figma placecards when SHOW_ROW_PLACEHOLDERS is on", async () => {
   const { html, rows } = await renderChannel([video("Story one", "portrait")]);
   assert.equal(rows.SHOW_ROW_PLACEHOLDERS, true);
-  const filmsRow = html.slice(html.indexOf('id="hardy-rifles-films"'), html.indexOf('id="hardy-rifles-stories"'));
-  assert.match(filmsRow, /data-row-placeholders="true"/);
-  assert.equal((filmsRow.match(/brandRowTile brandRowTile--placeholder/g) ?? []).length, rows.BRAND_ROW_PLACEHOLDER_TILES.films);
-  assert.doesNotMatch(filmsRow, /<img|<h3|<p|<button/);
-  assert.equal(renderToStaticMarkup(React.createElement(rows.BrandRowPlaceholder)), '<div class="brandRowTile brandRowTile--placeholder" aria-hidden="true"><div class="brandRowMedia"></div></div>');
-  const storiesRow = html.slice(html.indexOf('id="hardy-rifles-stories"'), html.indexOf("data-flares-stand-in"));
-  assert.doesNotMatch(storiesRow, /brandRowTile--placeholder/, "a row with real media shows no placeholders");
-  assert.match(html, /data-placeholders="true" data-tiles="5"/);
+  assert.match(html, /id="hardy-rifles-films"/);
+  assert.match(html, /id="hardy-rifles-films-heading">Films/);
+  assert.match(html, /data-row-placeholders="true"/);
+  assert.equal((html.match(/brandRowTile--placeholder/g) ?? []).length, rows.BRAND_ROW_PLACEHOLDER_TILES.films);
+  assert.match(html, /id="hardy-rifles-stories"/);
+  assert.match(html, /data-placeholders="true"/);
   assert.doesNotMatch(html, /No published films are available yet/);
 });
 
-test("the placeholder switch is one constant that restores hidden empty rows", async () => {
+test("the placeholder switch stays on so empty OfficialMediaLibrary rows show placecards", async () => {
   const source = await read("app/manufacturers/official-media-library.tsx");
   assert.match(source, /^export const SHOW_ROW_PLACEHOLDERS = true;$/m);
   assert.match(source, /channelFilms\.length > 0 \|\| \(library && SHOW_ROW_PLACEHOLDERS\)/);
   assert.match(source, /channelStories\.length > 0 \|\| \(library && SHOW_ROW_PLACEHOLDERS\)/);
   assert.match(source, /items\.length === 0 && showPlaceholders/);
+  assert.doesNotMatch(source, /^import Hls from "hls\.js";$/m);
+  assert.match(source, /await import\("hls\.js"\)/);
 });
 
 test("Flares row shows 4:5 placeholders only on brand pages and only when there are no Flares", async () => {

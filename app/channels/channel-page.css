@@ -72,3 +72,8 @@
 .channelDeferredFlares:not(.isVisible){min-height:calc((100vw - 232px)*.3125 + 110px)}
 @media (min-width:768px) and (max-width:1199px){.channelDeferredFlares:not(.isVisible){min-height:calc((100vw - 104px)*.625 + 110px)}}
 @media(max-width:767px){.channelDeferredFlares:not(.isVisible){min-height:calc((100vw - 40px)*1.25 + 110px)}}
+
+.channelTile--placeholder{pointer-events:none}
+.channelTileMedia{width:100%;aspect-ratio:16/9;border-radius:10px;background:var(--raised)}
+.channelRow--story .channelTileMedia{aspect-ratio:9/16}
+.channelRow--flare .channelTileMedia{aspect-ratio:4/5}

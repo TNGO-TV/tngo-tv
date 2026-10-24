@@ -335,7 +335,11 @@ test('Brand channel page and metadata resolve eligible channels through the shar
  assert.equal(element.type,BrandPage);
  const html=renderToStaticMarkup(await BrandPage(element.props));
  assert.ok(!html.includes(brand.description),'the page carries no legacy description');
- assert.doesNotMatch(html,/Loading the official channel|Full media library|<form|channelRow/);
+ assert.doesNotMatch(html,/Loading the official channel|Full media library|<form/);
+ assert.match(html,/data-row-placeholders="true"/);
+ assert.match(html,/channelRow--film/);
+ assert.match(html,/channelRow--story/);
+ assert.match(html,/channelRow--flare/);
  assert.ok(html.includes(brand.name));
  assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);
  await assert.rejects(Page({params:Promise.resolve({slug:'unknown'})}),/NOT_FOUND/);
@@ -348,11 +352,13 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
-test('brands without approved playable media show real logos and hide the media rows',async()=>{
+test('brands without approved playable media show real logos and Figma placecard rows',async()=>{
  for(const brand of launchManufacturerChannels){
   const html=renderToStaticMarkup(await BrandPage({channel:brand}));
   assert.match(html,/<img/);assert.match(html,/hasLogoOnly/);
-  assert.doesNotMatch(html,/<video|<source|<iframe|channelRow|placeholder/);
+  assert.doesNotMatch(html,/<video|<source|<iframe/);
+  assert.match(html,/data-row-placeholders="true"/);
+  assert.equal((html.match(/channelTile--placeholder/g)||[]).length,4+6+5);
   assert.match(html,/channelBannerImage desktopLogo phoneLogo/);
   assert.ok(!html.includes(brand.hero.image));
  }
