@@ -52,7 +52,8 @@ test('Settings keeps edits made during a delayed successful save visibly unsaved
     assert.equal(h.requests[0].payload.comments, 'everyone');
     assert.equal(h.requests[0].payload.notifications.comment, true);
     assert.equal(h.status(), 'Unsaved changes', edit + ' was edited after the submitted snapshot');
-    // A parent reload of the persisted old snapshot must not discard the new draft.
+    assert.equal(h.reloads(), 0, 'Save must not trigger useSocialData null/unmount and destroy the editor');
+    // An unrelated parent rerender must not discard the new draft.
     h.props.value = { ...h.props.value, privacy: 'public' };
     const second = h.submit();
     assert.equal(h.requests.length, 2);
@@ -63,7 +64,7 @@ test('Settings keeps edits made during a delayed successful save visibly unsaved
       assert.equal(h.requests[1].payload.notifications.reply, false);
     }
     h.requests[1].resolve({ ok: true }); await second;
-    assert.equal(h.status(), 'Saved'); assert.equal(h.reloads(), 2);
+    assert.equal(h.status(), 'Saved'); assert.equal(h.reloads(), 0);
     h.selects()[0].props.onChange({ target: { value: 'private' } });
     assert.equal(h.status(), '', 'Saved must clear when the next draft changes');
   }
@@ -83,5 +84,5 @@ test('Settings retains the latest draft after failure and does not issue duplica
   const retry = h.submit();
   assert.equal(h.requests[1].payload.privacy, 'followers');
   h.requests[1].resolve({ ok: true }); await retry;
-  assert.equal(h.status(), 'Saved'); assert.equal(h.reloads(), 1);
+  assert.equal(h.status(), 'Saved'); assert.equal(h.reloads(), 0);
 });
