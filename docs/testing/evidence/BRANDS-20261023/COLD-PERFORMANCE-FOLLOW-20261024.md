@@ -49,7 +49,8 @@ That first candidate cold run scored **92 / 86 / 89 / 89 / 81**. Opening
 improved, but **the complete performance gate still failed**. Concurrent App
 full verification was active on the same five-CPU cloud workspace during that
 run. No score is discarded or averaged into a pass; an uncontended final
-audit and fresh exact-head GitHub Verify/Lighthouse results remain required.
+audit was therefore scheduled. Fresh exact-head GitHub Verify/Lighthouse
+results remain required.
 
 The local full verification attempt was stopped for the coordinated quiet
 performance window. Type-check/lint/build completed, but the test suite was
@@ -60,3 +61,45 @@ Detailed local logs and full Lighthouse reports are preserved privately under
 `/workspace/command-evidence/brands-cold-*`, with the component geometry proof
 in `brands-carousel-containment-proof.json` and delayed-response regressions
 in `brands-follow-ordering-red.log` / `brands-follow-ordering-green.log`.
+
+## Controlled comparison after other checks stopped
+
+One baseline/candidate pair used fresh locked installs/builds, Node 22.23.4,
+Lighthouse 12.8.2, the same Chromium and unchanged acceptance scripts. All
+other agents paused compilation, tests and browsers for the measurements.
+One-second process samples immediately before each audit found no relevant
+process above 10% CPU. This reduces measured contention; it is not proof of
+identical operating-system scheduling.
+
+Baseline source was `cde759e3adcdcb7414d50e4382304868ea064490`; candidate source
+was `a2e5b863c1d40c4a37431290c089326f9025aa3f`. Audit fetches ran from 17:53:03
+through 17:54:58 UTC. Each run used a fresh disposable local Worker/D1, the
+existing POF startup readiness request, the original page order and fresh
+browser per page. The existing age gate remained visible throughout.
+
+| Page | Baseline score | Candidate score | Baseline LCP (ms) | Candidate LCP (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| /brands | 93 | 93 | 2749 | 2740 |
+| /brands/pof-usa | 92 | 93 | 3037 | 2807 |
+| /brands/hardy-rifles | 93 | 93 | 2826 | 2807 |
+| /brands/archon-firearms | 93 | 93 | 2749 | 2740 |
+| /brands/grayboe-rifle-stocks | 93 | 93 | 2808 | 2811 |
+
+All ten measurements had CLS 0 and no Lighthouse warnings. Both complete
+local score gates passed. The opening score was unchanged at 93; this pair
+**does not establish that containment caused the previous CI failure or
+that the failure cannot recur**. Earlier failures remain recorded above.
+The source change is a bounded rendering isolation improvement with verified
+visual equivalence, not a claim of solving the integration-wide CSS cost.
+
+Independent raster comparison additionally found identical before/after PNG
+hashes at 390, 1440 and 1920, with matching bounding boxes and 3D matrices.
+The reviewer checked the centre tile, angled side tiles, arrows and progress
+line. The final source leaves `app/age-gate.tsx` unchanged from the base.
+
+Full LHRs and audit logs remain in `/workspace/command-evidence/brands-quiet-`
+`baseline/` and `brands-quiet-candidate/`, with CPU samples beside them.
+Fresh final-candidate GitHub full Verify and Lighthouse are still required.
+Hosted populated Figma checks, real-media/provider journeys and release
+acceptance are not established by these local logo-fallback measurements.
+No remote push, merge, deployment or production action was performed here.
