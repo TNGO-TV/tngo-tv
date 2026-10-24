@@ -1,0 +1,630 @@
+{
+  "sourceSha": "568019621e9c6efab9433750b582f1f2cec8e399",
+  "precedingSourceSha": "15af0e8ea74a2204d02d81e32bec406bc82fc178",
+  "node": "22.23.4",
+  "method": "Unchanged repository five-page cold Lighthouse audit; disposable local Worker/D1; repository logos; existing age gate visible; no published media/provider acceptance",
+  "cssBefore": [
+    {
+      "path": "/assets/error-BjV_hirs.css",
+      "transferredBytes": 706,
+      "rawBytes": 1020
+    },
+    {
+      "path": "/assets/index-DLX8kKvu.css",
+      "transferredBytes": 75909,
+      "rawBytes": 430356
+    }
+  ],
+  "cssAfter": [
+    {
+      "path": "/assets/error-BjV_hirs.css",
+      "transferredBytes": 706,
+      "rawBytes": 1020
+    },
+    {
+      "path": "/assets/site-layout-CE7dM85A.css",
+      "transferredBytes": 16958,
+      "rawBytes": 85595
+    },
+    {
+      "path": "/assets/brands-layout-CcExVQth.css",
+      "transferredBytes": 2370,
+      "rawBytes": 8086
+    },
+    {
+      "path": "/assets/brand-recovery-BjV_hirs.css",
+      "transferredBytes": 711,
+      "rawBytes": 1020
+    }
+  ],
+  "beforeMetrics": {
+    "first-contentful-paint": 2290.0292,
+    "largest-contentful-paint": 2740.0291999999995,
+    "total-blocking-time": 40.5,
+    "cumulative-layout-shift": 0
+  },
+  "afterMetrics": {
+    "first-contentful-paint": 2142.4184999999998,
+    "largest-contentful-paint": 2906.558,
+    "total-blocking-time": 8,
+    "cumulative-layout-shift": 0
+  },
+  "lighthouse": [
+    {
+      "screen": "brands",
+      "path": "/brands",
+      "lighthouseVersion": "12.8.2",
+      "fetchTime": "2026-10-24T18:19:53.776Z",
+      "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+      "score": 93,
+      "lcpMs": 2906.558,
+      "cls": 0,
+      "scriptTransferBytes": 106092,
+      "scriptResourceBytes": 319826,
+      "warnings": []
+    },
+    {
+      "screen": "pof-usa",
+      "path": "/brands/pof-usa",
+      "lighthouseVersion": "12.8.2",
+      "fetchTime": "2026-10-24T18:20:00.462Z",
+      "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+      "score": 92,
+      "lcpMs": 2910.7788,
+      "cls": 0,
+      "scriptTransferBytes": 105820,
+      "scriptResourceBytes": 318921,
+      "warnings": []
+    },
+    {
+      "screen": "hardy-rifles",
+      "path": "/brands/hardy-rifles",
+      "lighthouseVersion": "12.8.2",
+      "fetchTime": "2026-10-24T18:20:06.863Z",
+      "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+      "score": 92,
+      "lcpMs": 2909.8,
+      "cls": 0,
+      "scriptTransferBytes": 105836,
+      "scriptResourceBytes": 318921,
+      "warnings": []
+    },
+    {
+      "screen": "archon-firearms",
+      "path": "/brands/archon-firearms",
+      "lighthouseVersion": "12.8.2",
+      "fetchTime": "2026-10-24T18:20:13.264Z",
+      "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+      "score": 92,
+      "lcpMs": 2905.1971999999996,
+      "cls": 0,
+      "scriptTransferBytes": 105817,
+      "scriptResourceBytes": 318921,
+      "warnings": []
+    },
+    {
+      "screen": "grayboe",
+      "path": "/brands/grayboe-rifle-stocks",
+      "lighthouseVersion": "12.8.2",
+      "fetchTime": "2026-10-24T18:20:19.630Z",
+      "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+      "score": 93,
+      "lcpMs": 2757.3648,
+      "cls": 0,
+      "scriptTransferBytes": 105841,
+      "scriptResourceBytes": 318921,
+      "warnings": []
+    }
+  ],
+  "browserComparisons": [
+    {
+      "path": "/brands",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        90,
+        90
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/brands/pof-usa",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        71,
+        71
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        81,
+        81
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/watch",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        68,
+        68
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/academy",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        50,
+        50
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/social",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/studio",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/sign-in",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/brands/nonexistent",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        404,
+        404
+      ],
+      "errors": [],
+      "counts": [
+        60,
+        60
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/manufacturers/nonexistent",
+      "width": 390,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        404,
+        404
+      ],
+      "errors": [],
+      "counts": [
+        70,
+        70
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/brands",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        90,
+        90
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/brands/pof-usa",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        71,
+        71
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        81,
+        81
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/watch",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        68,
+        68
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/academy",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        50,
+        50
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/social",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/studio",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/sign-in",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/brands/nonexistent",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        404,
+        404
+      ],
+      "errors": [],
+      "counts": [
+        60,
+        60
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/manufacturers/nonexistent",
+      "width": 1440,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        404,
+        404
+      ],
+      "errors": [],
+      "counts": [
+        70,
+        70
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/brands",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        90,
+        90
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/brands/pof-usa",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        71,
+        71
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        81,
+        81
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/watch",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        68,
+        68
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/academy",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        50,
+        50
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/social",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/studio",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/sign-in",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        200,
+        200
+      ],
+      "errors": [],
+      "counts": [
+        52,
+        52
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/brands/nonexistent",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        404,
+        404
+      ],
+      "errors": [],
+      "counts": [
+        60,
+        60
+      ],
+      "changedElements": 0
+    },
+    {
+      "path": "/manufacturers/nonexistent",
+      "width": 1920,
+      "sameRaster": true,
+      "sameAge": true,
+      "status": [
+        404,
+        404
+      ],
+      "errors": [],
+      "counts": [
+        70,
+        70
+      ],
+      "changedElements": 0
+    }
+  ],
+  "navigation": [
+    {
+      "width": 390,
+      "initialModal": true,
+      "legalPath": "/legal",
+      "returnedModal": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "initialModal": true,
+      "legalPath": "/legal",
+      "returnedModal": true,
+      "errors": []
+    },
+    {
+      "width": 1920,
+      "initialModal": true,
+      "legalPath": "/legal",
+      "returnedModal": true,
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "Earlier failing audits are retained in the accompanying report.",
+    "Opening LCP did not improve relative to the earlier quiet comparison; no claim of guaranteed CI score.",
+    "Fresh exact-head full Verify and Lighthouse are required.",
+    "No hosted, populated, authenticated provider or release acceptance."
+  ]
+}
