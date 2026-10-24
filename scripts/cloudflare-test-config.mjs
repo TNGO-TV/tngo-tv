@@ -2,7 +2,7 @@
 // the isolated TNGO test environment on Cloudflare. It refuses to produce a
 // config that could reach production (name, database, bucket, routes, domains).
 //
-// Usage: node scripts/cloudflare-test-config.mjs dist
+// Usage: node scripts/cloudflare-test-config.mjs dist [--preserve-settings]
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -17,7 +17,7 @@ export const TEST = Object.freeze({
 });
 const PRODUCTION = Object.freeze({ name: "tngo-tv", d1: "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5", r2: "tngo-tv" });
 
-export function toTestConfig(config) {
+export function toTestConfig(config, { preserveSettings = false } = {}) {
   const out = structuredClone(config);
   out.name = TEST.name;
   out.workers_dev = true;
@@ -28,7 +28,17 @@ export function toTestConfig(config) {
   if (!out.d1_databases.some(db => db.binding === "DB")) out.d1_databases.push({ ...TEST.d1 });
   out.r2_buckets = (out.r2_buckets ?? []).map(b => b.binding === "BUCKET" ? { ...b, ...TEST.r2 } : b);
   if (!out.r2_buckets.some(b => b.binding === "BUCKET")) out.r2_buckets.push({ ...TEST.r2 });
-  out.vars = { ...(out.vars ?? {}), TNGO_ENVIRONMENT: "test", ...TEST.shop };
+  if (preserveSettings) {
+    // An ordinary code deployment must not replace existing application settings.
+    // No local vars are submitted; Wrangler retains remote vars and secrets.
+    out.vars = {};
+    out.keep_vars = true;
+    // Local Images emulation is not authority to provision a hosted binding.
+    // The bootstrap restores IMAGES only when existing remote metadata has it.
+    delete out.images;
+  } else {
+    out.vars = { ...(out.vars ?? {}), TNGO_ENVIRONMENT: "test", ...TEST.shop };
+  }
   assertIsolated(out);
   return out;
 }
@@ -59,7 +69,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const path of await findConfigs(dist)) {
     const config = JSON.parse(await readFile(path, "utf8"));
     if (!config.main) continue;
-    await writeFile(path, JSON.stringify(toTestConfig(config), null, 2) + "\n");
+    await writeFile(path, JSON.stringify(toTestConfig(config, { preserveSettings: process.argv.includes("--preserve-settings") }), null, 2) + "\n");
     configs.push(path);
   }
   if (configs.length !== 1) throw new Error(`Expected exactly one Worker config in ${dist}, found ${configs.length}: ${configs.join(", ")}`);

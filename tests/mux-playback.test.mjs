@@ -57,3 +57,10 @@ test("without a signing key nothing is configured or issued", async () => {
   assert.equal(bare.muxPlaybackConfigured(), false);
   assert.equal(await bare.issueMuxPlayback({ prepare() { throw new Error("not reached"); } }, "asset_ready"), null);
 });
+
+test("thumbnail dimensions are signed claims and cannot crop or stretch the source",async()=>{
+ const token=await mux.signMuxPlaybackToken(playbackId,mux.muxSigningKey(),"t",0,{width:800,fit_mode:"preserve"});
+ const claims=decode(token.split('.')[1]);assert.equal(claims.aud,'t');assert.equal(claims.width,800);assert.equal(claims.fit_mode,'preserve');
+ const video=await mux.signMuxPlaybackToken(playbackId,mux.muxSigningKey(),"v",0,{width:800,fit_mode:"preserve"});
+ assert.equal(decode(video.split('.')[1]).width,undefined);
+});

@@ -1,3 +1,4 @@
+import { watchImageResponse } from "../../../../../../../../lib/server/watch-image";
 import { flareImage } from "../../../../../../../../lib/server/brand-flares";
 import { getMediaBucket } from "../../../../../../../../lib/server/storage";
 import { env } from "cloudflare:workers";
@@ -22,6 +23,8 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
       return new Response(resized.body,{headers:{"content-type":"image/webp","cache-control":"public, max-age=0, must-revalidate","x-content-type-options":"nosniff"}});
     }catch{return new Response(null,{status:503,headers:{"cache-control":"no-store"}});}
   }
+  const watchWidth = Number(new URL(request.url).searchParams.get("width"));
+  if ([400, 800, 1280].includes(watchWidth)) return watchImageResponse(object.body, object.httpMetadata?.contentType || "image/jpeg", request, watchWidth);
   return new Response(object.body, {
     headers: {
       "content-type": object.httpMetadata?.contentType || "image/jpeg",

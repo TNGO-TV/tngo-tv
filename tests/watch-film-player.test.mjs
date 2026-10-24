@@ -48,16 +48,13 @@ test('idle player renders only the poster and a Play button: no text, labels or 
  assert.match(withCaptions,/<track kind="captions" src="\/a.vtt"/);
 });
 
-test('player and Watch styles fill 16:9 with cover (no letterbox) in page and fullscreen',async()=>{
+test('media preserves source shape and phone rails snap to complete tiles',async()=>{
  const css=await readFile(new URL('../app/watch/watch.css',import.meta.url),'utf8');
- assert.match(css,/\.filmPlayer \{[^}]*aspect-ratio: 16 \/ 9/);
- assert.match(css,/\.filmPlayerVideo \{[^}]*object-fit: cover/);
- assert.match(css,/\.filmPlayer:fullscreen[^{]*\{[^}]*height: 100vh/);
- assert.match(css,/\.wxMedia-film \{ aspect-ratio: 16 \/ 9; \}/);assert.match(css,/\.wxMedia-story \{ aspect-ratio: 9 \/ 16; \}/);
- assert.match(css,/\.wxMedia-flare \{ aspect-ratio: 4 \/ 5; \}/);assert.match(css,/\.wxMedia :is\(img, video\) \{[^}]*object-fit: cover/);
- assert.match(css,/\.wxPlayer-story \{ aspect-ratio: 9 \/ 16;/);assert.match(css,/\.wxBars-tile \{ height: 28px;/,'fixed two-line title area');
- assert.doesNotMatch(css,/text-overflow: ellipsis|line-clamp/);
- assert.match(css,/:focus-visible \{ outline: var\(--ring\) solid var\(--accent\)/);assert.match(css,/--ring: 4px/);
+ assert.match(css,/\.filmPlayerVideo \{[^}]*object-fit: contain/);
+ for(const ratio of ['16 / 9','9 / 16','4 / 5'])assert.ok(css.includes(`aspect-ratio: ${ratio}`));
+ assert.match(css,/grid-auto-columns: 100%/);assert.match(css,/scroll-snap-stop: always/);
+ assert.match(css,/--gutter: 20px/);assert.match(css,/--ring: 4px/);
+ assert.doesNotMatch(css,/wxBars|object-fit: cover|text-overflow: ellipsis/);
 });
 
 test('player source wires keyboard/remote controls, Retry-only errors and no visible status copy',async()=>{
@@ -86,4 +83,30 @@ test('native HLS is used on Safari/Apple mobile; Chromium and others use hls.js 
  assert.equal(player.prefersNativeHls(yes,chrome),false);
  assert.equal(player.prefersNativeHls(yes,safari),true);assert.equal(player.prefersNativeHls(yes,iphone),true);
  assert.equal(player.prefersNativeHls(no,safari),false);
+});
+
+test('shared player retains Watch details/lower controls and Brands gesture-only mount start', async () => {
+ const effects=[];
+ const combined=await load('app/watch/film-player.tsx',{...hooks,useEffect:(effect,deps)=>{if(deps?.length===2&&typeof deps[0]==='boolean')effects.push(effect);}});
+ const previousFrame=globalThis.requestAnimationFrame,previousCancel=globalThis.cancelAnimationFrame;
+ let scheduled=0,cancelled=0;
+ globalThis.requestAnimationFrame=()=>{scheduled++;return 17;};
+ globalThis.cancelAnimationFrame=id=>{assert.equal(id,17);cancelled++;};
+ try {
+  for(const startOnMount of [false,true]) {
+   effects.length=0;
+   const html=renderToStaticMarkup(React.createElement(combined.FilmPlayer,{title:'Approved film',endpoint:'/playback',details:React.createElement('p',null,'Approved detail'),controlsBelow:true,startOnMount}));
+   assert.match(visible(html),/Approved detail/);
+   assert.match(html,/class="wxExternalControls"/);
+   assert.doesNotMatch(html,/class="filmPlayerIdle"/);
+   assert.equal(effects.length,1);
+   const before=scheduled,cleanup=effects[0]();
+   assert.equal(scheduled,before+Number(startOnMount),'only a gesture-mounted player schedules playback');
+   if(cleanup)cleanup();
+  }
+  assert.equal(cancelled,1);
+ }finally{
+  if(previousFrame)globalThis.requestAnimationFrame=previousFrame;else delete globalThis.requestAnimationFrame;
+  if(previousCancel)globalThis.cancelAnimationFrame=previousCancel;else delete globalThis.cancelAnimationFrame;
+ }
 });

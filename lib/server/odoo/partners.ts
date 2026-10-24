@@ -1,11 +1,11 @@
-import { assertOdooTestCopyDb, odooTestCopy } from "../odoo-test-copy";
+import { assertOdooTestCopyDb, odooTestCopy, OdooTestCopyError } from "../odoo-test-copy";
 import { OdooModels } from "./schema";
 import { academyCompanyVals } from "./company";
 import { getAcademyOdooConfig } from "./config";
 
 /**
  * Find or create a learner partner under the configured Academy company.
- * Always stamps company_id so Attendees / chatter never hit multi-company errors.
+ * New contacts use the Academy company; existing shared contacts stay unchanged.
  */
 export async function findOrCreatePartner(input: {
   email: string;
@@ -19,24 +19,13 @@ export async function findOrCreatePartner(input: {
     OdooModels.resPartner,
     "search_read",
     {
-      domain: [["email", "=ilike", email]],
+      domain: [["email", "=ilike", email], "|", ["company_id", "=", false], ["company_id", "=", companyId]],
       fields: ["id", "company_id"],
-      limit: 1,
+      limit: 2,
     },
   );
-  if (existing[0]) {
-    const vals: Record<string, unknown> = {};
-    if (input.clerkUserId) vals.comment = `clerk:${input.clerkUserId}`;
-    // If partner has no company, stamp the Academy company so UI reads stay in-company.
-    if (!existing[0].company_id) vals.company_id = companyId;
-    if (Object.keys(vals).length) {
-      await odooTestCopy(OdooModels.resPartner, "write", {
-        ids: [existing[0].id],
-        vals,
-      }).catch(() => undefined);
-    }
-    return existing[0].id;
-  }
+  if (existing.length > 1) throw new OdooTestCopyError("ACADEMY_PARTNER_AMBIGUOUS", "Account verification required.", 409);
+  if (existing[0]) return existing[0].id;
   const ids = await odooTestCopy<number[]>(OdooModels.resPartner, "create", {
     vals_list: [
       academyCompanyVals({

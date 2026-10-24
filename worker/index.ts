@@ -1,3 +1,4 @@
+import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { merchandiseReturnRedirect } from "./merchandise-return";
 import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
@@ -90,9 +91,11 @@ const worker = {
       }, allowedWidths));
     }
 
-    const response = await withBrandPageCache(request, env.DB, typeof caches === "undefined" ? undefined : (caches as CacheStorage & {default?:Cache}).default,
+    const cache = typeof caches === "undefined" ? undefined : (caches as CacheStorage & { default?: Cache }).default;
+    const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
+    const response = await withBrandPageCache(request, env.DB, cache,
       typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development",
-      () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx))),
+      () => cache ? cachedWatch(request, env.DB, cache, render) : render(),
       promise => ctx.waitUntil(promise));
     const headers = new Headers(response.headers);
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.

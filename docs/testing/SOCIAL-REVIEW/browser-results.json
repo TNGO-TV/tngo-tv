@@ -1,0 +1,32 @@
+[
+  {
+    "width": 390,
+    "passed": true,
+    "checks": [
+      "View/Create controls",
+      "Public/Followers persistence",
+      "delayed upload freezes reorder/remove/crop",
+      "stable image/alt association after subsequent reorder and removal"
+    ]
+  },
+  {
+    "width": 1440,
+    "passed": true,
+    "checks": [
+      "View/Create controls",
+      "Public/Followers persistence",
+      "delayed upload freezes reorder/remove/crop",
+      "stable image/alt association after subsequent reorder and removal"
+    ]
+  },
+  {
+    "width": 1920,
+    "passed": true,
+    "checks": [
+      "View/Create controls",
+      "Public/Followers persistence",
+      "delayed upload freezes reorder/remove/crop",
+      "stable image/alt association after subsequent reorder and removal"
+    ]
+  }
+]

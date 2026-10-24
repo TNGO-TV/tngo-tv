@@ -1,9 +1,12 @@
+import { parseOdooCourseId } from "./odoo/mappers";
+import { odooCourseAccess } from "./odoo/learning";
 import { getD1 } from "../../db";
 import { academyEnrollmentAccessPredicate } from "./academy-access";
 
 /** Display-only access summary. Lesson, playback and progress routes still authorize every request. */
 export async function getAcademyCourseAccess(courseId: string, accountUserId: string, email: string) {
   if (!accountUserId.trim() || !email.trim()) return null;
+  if (courseId.startsWith("odoo_") && parseOdooCourseId(courseId) !== null) return odooCourseAccess(courseId, email);
   return getD1().prepare(`
     SELECT enrollment.id AS enrollmentId, enrollment.status
     FROM academy_enrollments enrollment

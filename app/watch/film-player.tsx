@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 
 /**
  * Shared 16:9 film player for Watch and film pages. The video always fills the frame
- * (object-fit: cover, no letterbox), in the page and in fullscreen. Signed HLS manifests come
+ * (the source aspect ratio is preserved), in the page and in fullscreen. Signed HLS manifests come
  * from the playback endpoint only when the viewer presses Play; Safari plays HLS natively and
  * other browsers use hls.js. A direct source (MP4 or HLS) may be given instead of an endpoint.
  */
@@ -18,6 +18,8 @@ export type FilmPlayerProps = {
   overlay?: ReactNode;
   /** Use only when this player is mounted by an explicit Play/tile gesture. */
   startOnMount?: boolean;
+  details?: ReactNode;
+  controlsBelow?: boolean;
 };
 
 type Phase = "idle" | "loading" | "ready" | "error";
@@ -73,7 +75,7 @@ function Icon({ name }: { name: "play" | "pause" | "sound" | "muted" | "captions
   return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, className, overlay, startOnMount = false }: FilmPlayerProps) {
+export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);
@@ -200,8 +202,30 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
     else if (key === "m" || key === "M") { event.preventDefault(); toggleMute(); }
   };
 
+  useEffect(() => {
+    const element = video.current;
+    if (!element) return;
+    const changed = () => setHasCaptions(element.textTracks.length > 0);
+    element.textTracks.addEventListener("addtrack", changed);
+    return () => element.textTracks.removeEventListener("addtrack", changed);
+  }, []);
+
+  useEffect(() => {
+    const landscape = window.matchMedia("(orientation: landscape) and (max-height: 600px) and (pointer: coarse)");
+    const rotate = () => {
+      if (!landscape.matches || !playing || document.fullscreenElement) return;
+      const media = video.current as WebkitVideo | null;
+      const element = root.current;
+      if (element?.requestFullscreen) void element.requestFullscreen().catch(() => media?.webkitEnterFullscreen?.());
+      else media?.webkitEnterFullscreen?.();
+    };
+    landscape.addEventListener("change", rotate);
+    rotate();
+    return () => landscape.removeEventListener("change", rotate);
+  }, [playing]);
+
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
-  return <div ref={root} className={`filmPlayer${className ? ` ${className}` : ""}`} data-phase={phase} data-playing={playing ? "true" : "false"} data-fullscreen={fullscreen ? "true" : "false"}
+  return <><div ref={root} className={`filmPlayer${className ? ` ${className}` : ""}`} data-phase={phase} data-playing={playing ? "true" : "false"} data-fullscreen={fullscreen ? "true" : "false"}
     role="region" aria-label={title} tabIndex={-1} onKeyDown={onKeyDown}>
     <video ref={video} className="filmPlayerVideo" poster={poster} playsInline preload="none" crossOrigin={captionsEndpoint ? "anonymous" : undefined}
       onClick={phase === "ready" ? toggle : undefined}
@@ -225,7 +249,7 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
       {captionsEndpoint ? <track kind="captions" src={captionsEndpoint} srcLang="und" label="Captions" /> : null}
     </video>
     {fullscreen ? <button type="button" className="filmPlayerBack" data-tv-focus="" aria-label="Back" onClick={exitFullscreen}><Icon name="back" /></button> : null}
-    {phase === "idle" ? <div className="filmPlayerIdle">{overlay}<button type="button" className="filmPlayerStart" onClick={toggle} data-tv-focus=""><i aria-hidden="true" />Play</button></div> : null}
+    {phase === "idle" && !controlsBelow ? <div className="filmPlayerIdle">{overlay}<button type="button" className="filmPlayerStart" onClick={toggle} data-tv-focus=""><Icon name="play" />Play</button></div> : null}
     {phase === "loading" ? <span className="filmPlayerSpinner" role="progressbar" aria-label={title} aria-busy="true" /> : null}
     {phase === "error" ? <button type="button" className="filmPlayerRetry" onClick={retry} data-tv-focus="">Retry</button> : null}
     {phase === "ready" || (phase === "loading" && time > 0) ? <div className="filmPlayerControls">
@@ -240,5 +264,12 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
         <button type="button" data-tv-focus="" aria-label={fullscreen ? "Exit full screen" : "Full screen"} onClick={toggleFullscreen}><Icon name={fullscreen ? "exit" : "fullscreen"} /></button>
       </div>
     </div> : null}
-  </div>;
+  </div>
+    {details}
+    {controlsBelow ? <div className="wxExternalControls" aria-label="Player controls">
+      <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} data-tv-focus=""><Icon name={playing ? "pause" : "play"} /></button>
+      <button type="button" onClick={toggleCaptions} aria-pressed={captionsOn} disabled={!hasCaptions && !captionsEndpoint} data-tv-focus="">Captions</button>
+      <button type="button" onClick={toggleFullscreen} data-tv-focus="">Full screen</button>
+    </div> : null}
+  </>;
 }

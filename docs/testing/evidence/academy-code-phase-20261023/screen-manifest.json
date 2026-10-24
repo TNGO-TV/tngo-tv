@@ -1,0 +1,525 @@
+{
+  "status": "draft \u2014 not merge-ready",
+  "figmaAcceptance": "blocked \u2014 preserved quota hold; no new Figma calls",
+  "screens": [
+    {
+      "screen": "Academy home",
+      "name": "home",
+      "figma": {
+        "catalogue master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=155-5405"
+      },
+      "kind": "public",
+      "note": "Local production Worker; empty catalogue only, no Odoo credentials.",
+      "screenshots": {
+        "390": "home-390.png",
+        "1440": "home-1440.png",
+        "1920": "home-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Firearms 101",
+      "name": "firearms-101",
+      "figma": {
+        "catalogue master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=155-5405"
+      },
+      "kind": "public",
+      "note": "Local production Worker; empty catalogue only, no Odoo credentials.",
+      "screenshots": {
+        "390": "firearms-101-390.png",
+        "1440": "firearms-101-1440.png",
+        "1920": "firearms-101-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Skills and Training",
+      "name": "skills-and-training",
+      "figma": {
+        "catalogue master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=155-5405"
+      },
+      "kind": "public",
+      "note": "Local production Worker; empty catalogue only, no Odoo credentials.",
+      "screenshots": {
+        "390": "skills-and-training-390.png",
+        "1440": "skills-and-training-1440.png",
+        "1920": "skills-and-training-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Gunsmith",
+      "name": "gunsmith",
+      "figma": {
+        "catalogue master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=155-5405"
+      },
+      "kind": "public",
+      "note": "Local production Worker; empty catalogue only, no Odoo credentials.",
+      "screenshots": {
+        "390": "gunsmith-390.png",
+        "1440": "gunsmith-1440.png",
+        "1920": "gunsmith-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Sport Shooting",
+      "name": "sport-shooting",
+      "figma": {
+        "catalogue master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=155-5405"
+      },
+      "kind": "public",
+      "note": "Local production Worker; empty catalogue only, no Odoo credentials.",
+      "screenshots": {
+        "390": "sport-shooting-390.png",
+        "1440": "sport-shooting-1440.png",
+        "1920": "sport-shooting-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Advanced Skills",
+      "name": "advanced-skills",
+      "figma": {
+        "catalogue master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=155-5405"
+      },
+      "kind": "public",
+      "note": "Local production Worker; empty catalogue only, no Odoo credentials.",
+      "screenshots": {
+        "390": "advanced-skills-390.png",
+        "1440": "advanced-skills-1440.png",
+        "1920": "advanced-skills-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Populated catalogue component",
+      "name": "catalogue",
+      "figma": {
+        "catalogue master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=155-5405"
+      },
+      "kind": "component",
+      "note": "Isolated fixture data; not a public-route acceptance capture.",
+      "screenshots": {
+        "390": "components/catalogue-390.png",
+        "1440": "components/catalogue-1440.png",
+        "1920": "components/catalogue-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Course page",
+      "name": "course",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=132-3930",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=184-13592",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=153-14378"
+      },
+      "kind": "component",
+      "note": "Fixed phone Buy bar checked. Mux intro playback blocked.",
+      "screenshots": {
+        "390": "components/course-390.png",
+        "1440": "components/course-1440.png",
+        "1920": "components/course-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "My learning",
+      "name": "learning",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=182-12831",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=182-13083",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=182-13350"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/learning-390.png",
+        "1440": "components/learning-1440.png",
+        "1920": "components/learning-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Checkout",
+      "name": "checkout",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=183-12799",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=183-13073",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=183-13377"
+      },
+      "kind": "component",
+      "note": "Pre-payment screen only; real Stripe Payment Element cannot mount without test keys.",
+      "screenshots": {
+        "390": "components/checkout-390.png",
+        "1440": "components/checkout-1440.png",
+        "1920": "components/checkout-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Confirmation",
+      "name": "confirmation",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=183-12926",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=183-13215",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=183-13504"
+      },
+      "kind": "component",
+      "note": "Mocked verified-payment response; no real payment or enrolment.",
+      "screenshots": {
+        "390": "components/confirmation-390.png",
+        "1440": "components/confirmation-1440.png",
+        "1920": "components/confirmation-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Certificate",
+      "name": "certificate",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-11838",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12843",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-14316"
+      },
+      "kind": "component",
+      "note": "Mocked native survey result; native PDF/SSO acceptance blocked.",
+      "screenshots": {
+        "390": "components/certificate-390.png",
+        "1440": "components/certificate-1440.png",
+        "1920": "components/certificate-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Video lesson",
+      "name": "video",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=134-4179",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=134-4337",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-10277"
+      },
+      "kind": "component",
+      "note": "Provider-unavailable state; no successful Mux playback claimed.",
+      "screenshots": {
+        "390": "components/video-390.png",
+        "1440": "components/video-1440.png",
+        "1920": "components/video-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Slides lesson",
+      "name": "slides",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-10516",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12106",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12994"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/slides-390.png",
+        "1440": "components/slides-1440.png",
+        "1920": "components/slides-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Document lesson",
+      "name": "document",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-10789",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12262",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-13267"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/document-390.png",
+        "1440": "components/document-1440.png",
+        "1920": "components/document-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Quiz lesson",
+      "name": "quiz",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-11041",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12397",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-13519"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/quiz-390.png",
+        "1440": "components/quiz-1440.png",
+        "1920": "components/quiz-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Quiz Pass lesson",
+      "name": "quiz-pass",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-11304",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12543",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-13782"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/quiz-pass-390.png",
+        "1440": "components/quiz-pass-1440.png",
+        "1920": "components/quiz-pass-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Quiz Fail lesson",
+      "name": "quiz-fail",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-11572",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12694",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-14050"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/quiz-fail-390.png",
+        "1440": "components/quiz-fail-1440.png",
+        "1920": "components/quiz-fail-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "My notes",
+      "name": "player-my-notes",
+      "figma": {
+        "panel master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=136-4451"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/player-my-notes-390.png",
+        "1440": "components/player-my-notes-1440.png",
+        "1920": "components/player-my-notes-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Transcript",
+      "name": "player-transcript",
+      "figma": {
+        "panel master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=136-4451"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/player-transcript-390.png",
+        "1440": "components/player-transcript-1440.png",
+        "1920": "components/player-transcript-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Resources",
+      "name": "player-resources",
+      "figma": {
+        "panel master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=136-4451"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/player-resources-390.png",
+        "1440": "components/player-resources-1440.png",
+        "1920": "components/player-resources-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Q&A",
+      "name": "player-qanda",
+      "figma": {
+        "panel master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=136-4451"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/player-qanda-390.png",
+        "1440": "components/player-qanda-1440.png",
+        "1920": "components/player-qanda-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Studio Outline / Free access",
+      "name": "studio-outline",
+      "figma": {
+        "studio master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=138-4347",
+        "outline desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-11747"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/studio-outline-390.png",
+        "1440": "components/studio-outline-1440.png",
+        "1920": "components/studio-outline-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Studio Quiz builder",
+      "name": "studio-quiz",
+      "figma": {
+        "studio master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=138-4347",
+        "outline desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-11747"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/studio-quiz-390.png",
+        "1440": "components/studio-quiz-1440.png",
+        "1920": "components/studio-quiz-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Studio Pricing",
+      "name": "studio-pricing",
+      "figma": {
+        "studio master": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=138-4347",
+        "outline desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-11747"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/studio-pricing-390.png",
+        "1440": "components/studio-pricing-1440.png",
+        "1920": "components/studio-pricing-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Studio Students",
+      "name": "studio-students",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-12491",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-13992",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-15493"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/studio-students-390.png",
+        "1440": "components/studio-students-1440.png",
+        "1920": "components/studio-students-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Studio Analytics",
+      "name": "studio-analytics",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-12864",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-14368",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=157-15866"
+      },
+      "kind": "component",
+      "note": "",
+      "screenshots": {
+        "390": "components/studio-analytics-390.png",
+        "1440": "components/studio-analytics-1440.png",
+        "1920": "components/studio-analytics-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Free video preview",
+      "name": "preview-video",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=134-4179",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=134-4337",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-10277"
+      },
+      "kind": "component",
+      "note": "Native is_preview policy mocked; no enrolment/progress granted by preview quiz. Uses lesson master, not an additional design frame.",
+      "screenshots": {
+        "390": "components/preview-video-390.png",
+        "1440": "components/preview-video-1440.png",
+        "1920": "components/preview-video-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Free slides preview",
+      "name": "preview-slides",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-10516",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12106",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12994"
+      },
+      "kind": "component",
+      "note": "Native is_preview policy mocked; no enrolment/progress granted by preview quiz. Uses lesson master, not an additional design frame.",
+      "screenshots": {
+        "390": "components/preview-slides-390.png",
+        "1440": "components/preview-slides-1440.png",
+        "1920": "components/preview-slides-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Free document preview",
+      "name": "preview-document",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-10789",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12262",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-13267"
+      },
+      "kind": "component",
+      "note": "Native is_preview policy mocked; no enrolment/progress granted by preview quiz. Uses lesson master, not an additional design frame.",
+      "screenshots": {
+        "390": "components/preview-document-390.png",
+        "1440": "components/preview-document-1440.png",
+        "1920": "components/preview-document-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Free quiz preview",
+      "name": "preview-quiz",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-11041",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-12397",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-13519"
+      },
+      "kind": "component",
+      "note": "Native is_preview policy mocked; no enrolment/progress granted by preview quiz. Uses lesson master, not an additional design frame.",
+      "screenshots": {
+        "390": "components/preview-quiz-390.png",
+        "1440": "components/preview-quiz-1440.png",
+        "1920": "components/preview-quiz-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    },
+    {
+      "screen": "Free article preview",
+      "name": "preview-article",
+      "figma": {
+        "desktop": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=134-4179",
+        "phone": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=134-4337",
+        "TV": "https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC?node-id=156-10277"
+      },
+      "kind": "component",
+      "note": "Native is_preview policy mocked; no enrolment/progress granted by preview quiz. Uses lesson master, not an additional design frame.",
+      "screenshots": {
+        "390": "components/preview-article-390.png",
+        "1440": "components/preview-article-1440.png",
+        "1920": "components/preview-article-1920.png"
+      },
+      "inspection": "Local screenshot inspected for layout/overflow. Exact current Figma comparison blocked."
+    }
+  ]
+}

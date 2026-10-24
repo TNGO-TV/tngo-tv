@@ -144,7 +144,7 @@ export function createCombinedBetaJourney(t) {
   };
   insert(raw, 'organizations', { id: 'org_tngo', slug: 'tngo', name: 'Synthetic TNGo', kind: 'platform' });
   insert(raw, 'organization_memberships', { id: 'journey_owner', organization_id: 'org_tngo', user_email: users.owner.email, role: 'owner', status: 'active' });
-  for (const [id, slug, type] of [['journey_academy', 'academy', 'platform'], ['journey_subject', 'range-days', 'platform'],
+  for (const [id, slug, type] of [['journey_academy', 'academy', 'platform'], ['journey_subject', 'skills-and-training', 'platform'],
     ['journey_instructor', 'journey-instructor', 'instructor'], ['journey_creator', 'journey-creator', 'creator']]) {
     insert(raw, 'channels', { id, organization_id: 'org_tngo', slug, name: `Fixture ${type}`, channel_type: type, verification_status: 'verified', publishing_status: 'active' });
     if (type !== 'platform') insert(raw, 'channel_studio_workspaces', { channel_id: id, organization_id: 'org_tngo', status: 'active', template_key: 'standard_channel_v1',

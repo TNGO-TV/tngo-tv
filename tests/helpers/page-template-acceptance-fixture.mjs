@@ -38,7 +38,7 @@ export async function pageTemplateAcceptanceFixture(){
  }))routes[key]=await load(file,deps);
  const approved=await routes.instructorReview.POST(new Request('http://fixture.test/api/review',{method:'POST',headers:{origin:'http://fixture.test','content-type':'application/json','idempotency-key':'fixture-instructor-review-0001'},body:JSON.stringify({action:'approve',displayName:'Synthetic instructor',headline:'Synthetic teaching profile for private acceptance only.'})}),{params:Promise.resolve({channelId:channels.instructor})});
  if(approved.status!==200)throw Error('Fixture review failed '+await approved.text());
- const academyId=f.raw.prepare("SELECT id FROM channels WHERE slug='academy' AND organization_id='org_tngo'").get().id;
+ const academyId=f.raw.prepare("SELECT id FROM channels WHERE slug='firearms-101' AND organization_id='org_tngo'").get().id;
  const courseBrief={academyChannelId:academyId,instructorChannelId:channels.instructor,title:'Synthetic private teaching',shortDescription:'A synthetic private course brief for scoped acceptance.',level:'beginner',accessModel:'free',priceMinor:0,currency:'USD'};
  const request=(path,method='GET',body,headers={})=>new Request('http://fixture.test'+path,{method,headers:{origin:'http://fixture.test','content-type':'application/json',...headers},...(body!==undefined?{body:JSON.stringify(body)}:{})});
  const profilePath=kind=>'/api/brand-studio/channels/'+slugs[kind]+'/'+(kind==='brand'?'public':kind)+'-profile';
