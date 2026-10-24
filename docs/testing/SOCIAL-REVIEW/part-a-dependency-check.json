@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "widths": [
+    390,
+    1440,
+    1920
+  ],
+  "check": "Dependent Notifications links render disabled without href; Reply is also verified disabled without a comments href on Flare detail. Part A is not independently journey-complete."
+}
