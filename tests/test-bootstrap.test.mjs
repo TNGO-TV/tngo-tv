@@ -60,7 +60,7 @@ test("active runtime checks modes before loading application or scheduled handle
 test("attestation uses only a pinned authenticated GET and returns no credential or settings", async () => {
   const calls = [];
   const guard = createTestRuntimeGuard({ identity, now: () => now, loadApp: () => { throw Error("app forbidden"); }, fetchImpl: async (url, options) => {
-    calls.push(url); assert.equal(options.method, "GET"); assert.equal(options.redirect, "error");
+    calls.push(url); assert.equal(options.method, "GET"); assert.equal(options.redirect, "manual");
     assert.equal(options.headers.Authorization, `Bearer ${token}`); return envelope(settings());
   } });
   const response = await guard.fetch(request(), safe, {});
