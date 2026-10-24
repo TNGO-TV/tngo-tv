@@ -90,3 +90,37 @@ Approved icons, populated Figma parity, private provider ingestion/playback,
 registered deletion webhook and hosted customer journeys remain unverified.
 No denied access was retried; no credentials, deployments, releases or production
 changes were performed. Root Command alone publishes or merges candidates.
+
+## Follow-up: final Brands CSS dependency and local WebM evidence
+
+The prior `f2ad469a` exact-head full GitHub Verify passed 3,953 tests with zero
+failures and 24 skips, as checked by Command. Its push Lighthouse opening score
+was 89; the sibling PR Lighthouse pass did not override that failure. That result
+is historical and does not certify this follow-up candidate.
+
+The final Brands correction `964dfa32` (audited source `56801962`) is now merged.
+It scopes built CSS resources without changing route content. Brands migration
+82, Social B migration 83, shared authentication and SOCIAL-07/08 are preserved.
+The application reconciliation contains no new Social feature or provider change.
+
+The existing WebM regression now also asks ffmpeg to decode the sanitized frames
+with errors treated as fatal, instead of relying only on ffprobe headers. On
+combined source `307c5fce`, using Node 22.23.4 and the already-installed
+`/usr/bin/ffmpeg` and `/usr/bin/ffprobe`, all 8 Social community tests passed with
+zero failures or skips. The test generates a local 90×160 VP8 WebM, confirms the
+private title is removed from bytes and format tags, confirms 9:16 dimensions,
+and successfully decodes the sanitized video. No provider or hosted media is
+used. This local execution does not rewrite the historical CI skip count.
+
+The other 34 focused integration, signing, authentication, ownership, UI and
+migration tests passed on the new combined source. An initial CSS-resource check
+was accidentally run before rebuilding and failed one assertion against the old
+emitted resource graph; that stale-build result is retained in the local evidence.
+
+The fresh combined type-check, full repository lint and production build passed.
+After that build, all 3 CSS-resource regressions passed: Brands retains gate and
+carousel styles without unrelated route CSS, other routes retain their styles,
+and every emitted resource reference resolves. The final bounded total is 45
+passed, zero failed/skipped across the 8 community, 34 other focused and 3 fresh
+CSS-resource tests. No long local full-suite rerun was started; fresh exact-head
+GitHub Verify and Lighthouse remain coordinator gates for this candidate.
