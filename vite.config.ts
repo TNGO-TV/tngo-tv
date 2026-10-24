@@ -58,6 +58,8 @@ export default defineConfig(async () => {
                 groups: [
                   { name: "site-layout", test: /[/\\]app[/\\]layout\.tsx$/, priority: 2 },
                   { name: "brands-layout", test: /[/\\]app[/\\]brands[/\\]layout\.tsx$/, priority: 1 },
+                  // Shared channel CSS must follow detail pages, not the index chunk.
+                  { name: "channel-page", test: /[/\\]app[/\\]channels[/\\]channel-page\.tsx$/, priority: 1 },
                   // React preloads rendered fallback resources even before an error.
                   { name: "brand-recovery", test: /[/\\]app[/\\]manufacturers[/\\]not-found\.tsx$/, priority: 1 },
                 ],
