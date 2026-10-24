@@ -35,6 +35,13 @@ export function assertCurrentVersion(body, versionId) {
   if (!uuid.test(versionId) || !deployment || deployment.versions?.length !== 1
     || deployment.versions[0].version_id !== versionId || deployment.versions[0].percentage !== 100) throw fail("TEST_VERSION_MISMATCH");
 }
+export function bootstrapClosureDiagnostic(error) {
+  const diagnostic = error?.bootstrapDiagnostic;
+  if (!diagnostic || !["document", "asset"].includes(diagnostic.resource)
+    || !Number.isInteger(diagnostic.httpStatus) || diagnostic.httpStatus < 200
+    || diagnostic.httpStatus > 599 || diagnostic.httpStatus === 503) return null;
+  return { resource: diagnostic.resource, httpStatus: diagnostic.httpStatus };
+}
 export function validateReceipt(receipt, expected, now = Date.now()) {
   const keys = ["schemaVersion", "safe", "environmentTest", "clerkTestOnly", "stripeTestOnly", "academyTestOnly", "nonce", "sha", "buildId", "phase", "issuedAt"].sort();
   if (!receipt || JSON.stringify(Object.keys(receipt).sort()) !== JSON.stringify(keys)
@@ -191,7 +198,11 @@ export async function deployTestCandidate({ configPath, sha, token, fetchImpl = 
       for (const path of ["/", phases.bootstrap.assetProbe]) {
         if (!path || !path.startsWith("/") || path.startsWith("//")) throw fail("TEST_ASSETS_UNKNOWN");
         const response = await fetchImpl(origin + path, { redirect: "error", signal: AbortSignal.timeout(20000) });
-        if (response.status !== 503) throw fail("TEST_BOOTSTRAP_NOT_CLOSED");
+        if (response.status !== 503) {
+          const error = fail("TEST_BOOTSTRAP_NOT_CLOSED");
+          error.bootstrapDiagnostic = { resource: path === "/" ? "document" : "asset", httpStatus: response.status };
+          throw error;
+        }
       }
     }
     return versionId;
@@ -216,6 +227,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await deployTestCandidate({ configPath: process.argv[2], sha: process.argv[3], token: process.env.CLOUDFLARE_API_TOKEN,
       report: receipt => console.log("TEST_DEPLOYMENT_EVIDENCE " + JSON.stringify(receipt)) });
   } catch (error) {
+    const closure = bootstrapClosureDiagnostic(error);
+    if (closure) console.error("TEST_BOOTSTRAP_DIAGNOSTIC " + JSON.stringify(closure));
     const diagnostic = error?.attestationDiagnostic;
     if ([401, 403].includes(diagnostic?.httpStatus)
       && [...ATTEST_FAILURE_STAGES, "unclassified"].includes(diagnostic?.stage)) {
