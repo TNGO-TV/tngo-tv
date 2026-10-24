@@ -31,9 +31,8 @@ with 85% of modeled LCP in render delay. Shared CSS is 430,335 uncompressed
 bytes / 75,897 transferred; opening TBT was 108.5 ms. This does not establish
 that carousel JavaScript alone caused the failure.
 
-The bounded source changes isolate layout/paint inside the already
-fixed-height, clipped carousel and stop speculative age-gate policy-page
-prefetches. Policy links, age confirmation, carousel content and behavior,
+The bounded source change isolates layout/paint inside the already
+fixed-height, clipped carousel. Policy links, age confirmation, carousel content and behavior,
 approved fonts, public media selection and all score thresholds are retained.
 An isolated actual-component/stylesheet browser comparison found all 13
 measured carousel elements identical before/after at widths 360, 390, 430,
@@ -41,11 +40,21 @@ measured carousel elements identical before/after at widths 360, 390, 430,
 request or age-gate interaction; it is geometry evidence, not hosted Figma
 acceptance.
 
-The first candidate cold run scored **92 / 86 / 89 / 89 / 81**. Opening
+An initial candidate also disabled policy-link prefetch inside the age gate.
+Its network report still contained the same legal/install prefetches from
+other shared links, so that unproven shared-component change was removed.
+The age-gate source is unchanged from the base in the final candidate.
+
+That first candidate cold run scored **92 / 86 / 89 / 89 / 81**. Opening
 improved, but **the complete performance gate still failed**. Concurrent App
 full verification was active on the same five-CPU cloud workspace during that
 run. No score is discarded or averaged into a pass; an uncontended final
 audit and fresh exact-head GitHub Verify/Lighthouse results remain required.
+
+The local full verification attempt was stopped for the coordinated quiet
+performance window. Type-check/lint/build completed, but the test suite was
+interrupted and is **not** a full verification pass. No other agent's process
+was stopped. Final exact-head full verification remains required.
 
 Detailed local logs and full Lighthouse reports are preserved privately under
 `/workspace/command-evidence/brands-cold-*`, with the component geometry proof
