@@ -1,3 +1,4 @@
+import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { merchandiseReturnRedirect } from "./merchandise-return";
 import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
@@ -88,7 +89,7 @@ const worker = {
       }, allowedWidths));
     }
 
-    const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
+    const response = await cachedWatch(request, env.DB, (caches as CacheStorage & { default: Cache }).default, () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx))));
     const headers = new Headers(response.headers);
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");

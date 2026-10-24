@@ -11,7 +11,7 @@ const news = await load("lib/domain/news.ts", image);
 const request = (path) => new Request("https://tngo.tv" + path);
 async function fixture() {
   const raw = new DatabaseSync(":memory:");
-  for (const file of ["0072_news_articles", "0073_news_hero_images", "0076_home_news_calendar"])
+  for (const file of ["0072_news_articles", "0073_news_hero_images", "0078_home_news_calendar"])
     raw.exec(await readFile(new URL("../drizzle/" + file + ".sql", import.meta.url), "utf8"));
   class Read {
     constructor(sql, args = []) { assert.match(sql, /^SELECT\b/i); this.sql = sql; this.args = args; }

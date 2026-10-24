@@ -538,7 +538,21 @@
       "idx": 76,
       "version": "6",
       "when": 1792792800000,
-      "tag": "0076_home_news_calendar",
+      "tag": "0076_watch_film_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1792792800001,
+      "tag": "0077_watch_public_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1792792800002,
+      "tag": "0078_home_news_calendar",
       "breakpoints": true
     }
   ]

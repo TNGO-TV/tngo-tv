@@ -1,11 +1,13 @@
 # Deploys TNGO to its ISOLATED Cloudflare test environment:
-#   Worker  tngo-tv-test (workers.dev only, no tngo.tv routes)
+#   Worker  tngo-tv-test (tngotv.com + workers.dev, no tngo.tv routes)
 #   D1      tngo-tv-test        R2  tngo-tv-test
 # Production (Worker tngo-tv, D1 tngo-tv, R2 tngo-tv, tngo.tv) is never touched;
 # scripts/cloudflare-test-config.mjs refuses any config that references it.
 #
 # Needs ONE repository secret: CLOUDFLARE_API_TOKEN (Workers Scripts edit,
-# D1 edit, Workers R2 Storage edit). Until it exists, runs skip cleanly.
+# D1 edit, Workers R2 Storage edit). Missing credentials fail without deploying.
+# The normal deploy preserves existing settings and never provisions test identities.
+# Verification and deployment use the same immutable candidate SHA.
 name: Deploy TNGO test (Cloudflare)
 
 on:
@@ -22,77 +24,83 @@ permissions:
   contents: read
 
 jobs:
+  verify-candidate:
+    if: github.ref == 'refs/heads/claude/integrate-lanes-20261009'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      sha: ${{ steps.candidate.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Pin candidate identity
+        id: candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Install dependencies (locked)
+        run: npm run install:ci
+      - name: Verify exact deployment candidate
+        env:
+          TNGO_TEST_CONCURRENCY: "4"
+          TNGO_TEST_TIMEOUT_MS: "2100000"
+        run: node scripts/cloud-verify.mjs
+
   deploy:
+    needs: verify-candidate
+    if: github.ref == 'refs/heads/claude/integrate-lanes-20261009'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check Cloudflare token
-        id: token
+      - name: Require existing Cloudflare credential
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
-          else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::CLOUDFLARE_API_TOKEN is not set yet. Nothing was deployed."; fi
-
-      - uses: actions/checkout@v4
-        if: steps.token.outputs.ready == 'true'
-
-      - uses: actions/setup-node@v4
-        if: steps.token.outputs.ready == 'true'
-        with:
-          node-version: "22"
-
-      - name: Install, build, isolate config, migrate, deploy, check
-        if: steps.token.outputs.ready == 'true'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          # Test-mode application settings, copied into the tngo-tv-test Worker only.
-          TEST_CLERK_PUBLISHABLE_KEY: ${{ secrets.TEST_CLERK_PUBLISHABLE_KEY }}
-          TEST_CLERK_SECRET_KEY: ${{ secrets.TEST_CLERK_SECRET_KEY }}
-          TEST_STRIPE_SECRET_KEY: ${{ secrets.TEST_STRIPE_SECRET_KEY }}
-          TEST_STRIPE_WEBHOOK_SECRET: ${{ secrets.TEST_STRIPE_WEBHOOK_SECRET }}
-          TEST_ODOO_API_KEY: ${{ secrets.TEST_ODOO_API_KEY }}
-          TEST_POSTHOG_PROJECT_KEY: ${{ secrets.POSTHOG_PROJECT_KEY }}
-        run: |
-          set -o pipefail
-          # Fresh catalogue-push token for this deploy (test Worker only, never stored elsewhere).
-          TEST_CATALOG_TOKEN=$(openssl rand -hex 32); export TEST_CATALOG_TOKEN
-          enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
-          step() { echo "== $1" | tee -a deploy.log; }
-          run() { "$@" 2>&1 | tee -a deploy.log; }
-          fail() { grep -v '[│├┌└┐┘┬┴┼─]' deploy.log | tail -n 25 | cut -c1-300 | enc > tail.txt; echo "::error title=Cloudflare test deploy failed ($1)::$(cat tail.txt)"; exit 1; }
-          step install;   run npm run install:ci || fail install
-          step build;     run npm run build || fail build
-          step isolate;   cfg=$(node scripts/cloudflare-test-config.mjs dist) || fail isolate
-          echo "Worker config: $cfg" | tee -a deploy.log
-          step migrate;   run npx wrangler d1 migrations apply tngo-tv-test --remote --config deploy/cloudflare-test/wrangler.migrations.json || fail migrate
-          step deploy;    run npx wrangler deploy --config "$cfg" || fail deploy
-          step settings
-          if [ -n "$TEST_CLERK_SECRET_KEY" ]; then TEST_OWNER_USER_ID=$(node scripts/acceptance/clerk-test-owner.mjs 2>> deploy.log) || fail "qa owner"; export TEST_OWNER_USER_ID; fi
-          if [ -n "$TEST_ODOO_API_KEY" ]; then appt=$(node scripts/acceptance/odoo-test-appointment.mjs 2>> deploy.log) && { TEST_APPOINTMENT_TYPE_ID=${appt% *}; TEST_APPOINTMENT_STAFF_ID=${appt#* }; export TEST_APPOINTMENT_TYPE_ID TEST_APPOINTMENT_STAFF_ID; } || echo "No QA appointment type yet" | tee -a deploy.log; fi
-          # The Odoo QA copy is a time-limited trial; when it is gone the site still deploys, without Odoo test routing.
-          odoo_ok=""
-          if [ -n "$TEST_ODOO_API_KEY" ]; then
-            if TEST_CRM_ROUTES_JSON=$(node scripts/acceptance/odoo-test-crm-routing.mjs 2>> deploy.log); then export TEST_CRM_ROUTES_JSON; odoo_ok=1
-            else echo "::warning title=Odoo QA unavailable::The Odoo QA database did not answer (it may have expired). The test site deployed without Odoo CRM routing and catalogue push."; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Existing Cloudflare credential unavailable; nothing was deployed."
+            exit 1
           fi
-          node scripts/cloudflare-test-secrets.mjs > test-secrets.json 2>> deploy.log || fail settings
-          if [ "$(node -e 'console.log(Object.keys(require("./test-secrets.json")).length)')" != 0 ]; then
-            run npx wrangler secret bulk test-secrets.json --name tngo-tv-test || { rm -f test-secrets.json; fail settings; }
-          else echo "No test settings supplied yet" | tee -a deploy.log; fi
-          echo "Settings applied: $(node -e 'console.log(Object.keys(require("./test-secrets.json")).join(", ")||"none")')" | tee -a deploy.log
-          rm -f test-secrets.json
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify-candidate.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Install, build, preserve settings, migrate, deploy, check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VERIFIED_SHA: ${{ needs.verify-candidate.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$VERIFIED_SHA"
+          test "$VERIFIED_SHA" = "$GITHUB_SHA"
+          # Refuse a superseded queued candidate; never deploy a moving branch name.
+          current=$(git ls-remote origin refs/heads/claude/integrate-lanes-20261009 | cut -f1)
+          test "$current" = "$VERIFIED_SHA"
+          npm run install:ci
+          npm run build
+          cfg=$(node scripts/cloudflare-test-config.mjs dist --preserve-settings)
+          # Read existing metadata using the deployment credential. Secret-valued
+          # modes cannot be inferred from binding names: unknown stops here.
+          node scripts/cloudflare-test-preflight.mjs "$cfg"
+          current=$(git ls-remote origin refs/heads/claude/integrate-lanes-20261009 | cut -f1)
+          test "$current" = "$VERIFIED_SHA"
+          npx wrangler d1 migrations apply tngo-tv-test --remote --config deploy/cloudflare-test/wrangler.migrations.json
+          npx wrangler deploy --config "$cfg" --keep-vars 2>&1 | tee deploy.log
           url=$(grep -oE 'https://tngo-tv-test\.[a-z0-9-]+\.workers\.dev' deploy.log | tail -n 1)
-          [ -n "$url" ] || fail "no workers.dev URL"
-          step check
+          test -n "$url"
           code=000
-          for i in $(seq 1 12); do code=$(curl -s -o /dev/null -w '%{http_code}' "$url/" || true); [ "$code" != 000 ] && [ "$code" -lt 500 ] && break; sleep 5; done
-          echo "Home page HTTP $code at $url" | tee -a deploy.log
-          [ "$code" != 000 ] && [ "$code" -lt 500 ] || fail "health check HTTP $code"
-          step catalogue
-          if [ -n "$odoo_ok" ]; then run node scripts/acceptance/odoo-test-catalog-push.mjs || fail catalogue; fi
-          { printf 'URL %s\nHTTP %s\nCommit %s\n' "$url" "$code" "$GITHUB_SHA"; { grep '^CATALOG_PUSH ' deploy.log || true; } | tail -n 1 | cut -c1-600; } | enc > sum.txt
-          echo "::notice title=Cloudflare test deploy::$(cat sum.txt)"
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url/" || true)
+            [ "$code" = 200 ] && break
+            sleep 5
+          done
+          test "$code" = 200
+          echo "::notice title=Cloudflare test deploy::Commit $VERIFIED_SHA; URL $url; HTTP $code. Existing settings preserved. Populated/provider acceptance remains separate."
 
   # End-to-end acceptance on the test site. Runs after a deploy whose commit
   # message contains "[acceptance]". Test mode only: Clerk development users,
@@ -106,7 +114,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install browser test tools (outside the app lockfile)
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -142,7 +150,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Probe Odoo test copy (read-only)
         env:
           TEST_ODOO_API_KEY: ${{ secrets.TEST_ODOO_API_KEY }}
@@ -165,7 +173,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Odoo test copy shop back office
         env:
           TEST_ODOO_API_KEY: ${{ secrets.TEST_ODOO_API_KEY }}
@@ -189,7 +197,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install browser test tools (outside the app lockfile)
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -225,7 +233,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install browser test tools (outside the app lockfile)
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -260,7 +268,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install browser test tools (outside the app lockfile)
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -296,7 +304,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install browser test tools (outside the app lockfile)
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -333,7 +341,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Copy founding brands to the test site; send featured films to Mux for tngo.tv
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -363,7 +371,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install browser
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -392,7 +400,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install browser
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -423,7 +431,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install browser
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -464,7 +472,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Install ffmpeg and OCR
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr >/dev/null
       - name: Inspect the featured films
@@ -530,7 +538,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Inventory the production Worker and database (read-only)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -547,7 +555,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Audit production dependencies
         run: |
           npm audit --omit=dev --json > audit.json 2>/dev/null || true
@@ -566,7 +574,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Update and audit
         run: |
           npm install --no-audit --no-fund --save-exact next@16.4.0 > install.log 2>&1 || { echo "::error title=deps-fix::$(tail -c 800 install.log | tr '\n' ' ')"; exit 1; }
@@ -587,7 +595,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Make the non-featured founding-brand films private drafts on tngo.tv
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -606,7 +614,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.4"
       - name: Capture
         run: |
           mkdir -p "$RUNNER_TEMP/e2e/capture" && cp scripts/acceptance/capture-pages.mjs "$RUNNER_TEMP/e2e/" && cd "$RUNNER_TEMP/e2e"

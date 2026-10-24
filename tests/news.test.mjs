@@ -83,7 +83,7 @@ test("rows are validated before anything is published", () => {
 
 function database() {
   const raw = new DatabaseSync(":memory:");
-  return Promise.all(["0072_news_articles", "0073_news_hero_images", "0076_home_news_calendar"].map(f => readFile(new URL(`../drizzle/${f}.sql`, import.meta.url), "utf8"))).then(files => {
+  return Promise.all(["0072_news_articles", "0073_news_hero_images", "0078_home_news_calendar"].map(f => readFile(new URL(`../drizzle/${f}.sql`, import.meta.url), "utf8"))).then(files => {
     for (const sql of files) raw.exec(sql);
     class S { constructor(q, a = []) { this.q = q; this.a = a; } bind(...a) { return new S(this.q, a); } async run() { return { meta: { changes: Number(raw.prepare(this.q).run(...this.a).changes) } }; } async first() { return raw.prepare(this.q).get(...this.a) ?? null; } }
     return { raw, db: { prepare: q => new S(q) } };

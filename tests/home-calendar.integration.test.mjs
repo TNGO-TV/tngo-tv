@@ -10,7 +10,7 @@ async function setup() {
   for (const f of [
     "0072_news_articles",
     "0073_news_hero_images",
-    "0076_home_news_calendar",
+    "0078_home_news_calendar",
   ])
     raw.exec(
       await readFile(

@@ -40,62 +40,48 @@ const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,
 const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 const watchRows=await load('app/watch/watch-ui.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
+const {DeferredFlares}=await load('app/watch/deferred-flares.tsx',{...hooks,...watchRows});
 const {FilmPlayer}=await load('app/watch/film-player.tsx',hooks);
 const watchCalls=[];
-const listedFilm={id:'official_film_1',title:'Approved landscape film',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',shortForm:false,description:'',disclosure:'Official fixture channel'};
-async function watch(channels,query,failed=false,{films=[],stories=[],filmsFailed=false}={}){const {default:Page}=await load('app/watch/page.tsx',{Link:({children,...props})=>React.createElement('a',props,children),WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,FilmPlayer,...watchRows,
- getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated service failure');return channels;},
- listPublicWatchFilms:async options=>{watchCalls.push(options);if(filmsFailed)throw Error('Isolated list failure');return films.filter(f=>!options.channelSlug||f.channelSlug===options.channelSlug);},
- getPublicShortFormPage:async slug=>({items:stories.filter(f=>!slug||f.channelSlug===slug),next:null})});return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));}
-const placeholderCopy=/Published film|16:9|9:16|Official channel|Official film|coming soon|preview|disclaimer|Loading|This channel|Choose another/i;
-// Visible text only: tags removed, and screen-reader-only headings (class srOnly) dropped.
-const visible=html=>html.replace(/<h1[^>]*class="srOnly"[^>]*>[^<]*<\/h1>/g,' ').replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ');
-const words=html=>visible(html).split(/\s+/).filter(Boolean);
-const WATCH_ALLOWED=new Set(['Films','Stories','All','Play','Retry']);
-const pof={slug:'pof-usa',name:'POF USA',channelPath:'/brands/pof-usa',officialChannelDisclosure:'x',hero:{image:'/brands/pof/hero.webp',position:'center'}};
+const listedFilm={id:'official_film_1',title:'Approved landscape film',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',thumbnailPath:'/api/v1/watch/official_film_1/thumbnail?v=1',shortForm:false,description:'',disclosure:'Official fixture channel'};
+async function watch(channels,query,failed=false,{films=[],stories=[],filmsFailed=false,flares=[],deferFlares=false}={}) {
+ const {default:Page}=await load('app/watch/page.tsx',{Link:NextLink,WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,DeferredFlares,...watchRows,
+ watchCatalogue:async slug=>{watchCalls.push({channelSlug:slug});return {films:films.filter(f=>!slug||f.channelSlug===slug),stories:stories.filter(f=>!slug||f.channelSlug===slug),flares,deferFlares,channelSlug:slug,failed:failed||filmsFailed};}});
+ return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));
+}
+const visible=html=>html.replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ');
+const pof={slug:'pof-usa',name:'POF USA'};
 const pofFilm={...listedFilm,id:'pof_film',title:'POF approved film',channelSlug:'pof-usa',channelName:'POF USA'};
 const stories=[{...listedFilm,id:'hardy_story',title:'Hardy story',shortForm:true},{...pofFilm,id:'pof_story',title:'POF story',shortForm:true}];
-
-test('Watch renders no copy: only Films, Stories, All, Play and Retry are visible',async()=>{
- for(const [channels,query,failed,data] of [[[channel,pof],undefined,false,{films:[pofFilm,listedFilm],stories}],[[channel,pof],'pof-usa',false,{films:[pofFilm],stories}],[[],undefined,true,{}],[[channel],undefined,false,{filmsFailed:true}],[[],undefined,false,{}]]){
-  const html=await watch(channels,query,failed,data);
-  const extra=words(html).filter(word=>!WATCH_ALLOWED.has(word));
-  assert.deepEqual(extra,[],`unexpected visible text on /watch: ${extra.join(' ')}`);
-  assert.doesNotMatch(html,/<img|poster=/,'placeholders only: no photos');
- }
+test('Watch hides empty rows and never substitutes a fallback film or placeholder',async()=>{
+ const html=await watch([]);
+ assert.match(html,/<h1>Watch<\/h1>/);assert.match(html,/aria-label="Watch formats"/);
+ assert.doesNotMatch(html,/<section|wxMedia|wxBars|Carbon Hunter|<video|16:9/);
 });
-test('Watch selected channel filters rows to that brand and marks its chip',async()=>{
- watchCalls.length=0;
- const html=await watch([channel],'hardy-rifles',false,{films:[listedFilm]});
- assert.match(html,/href="\/watch\?channel=hardy-rifles" aria-label="Hardy Rifles" aria-current="page"/);assert.equal(watchCalls.at(-1).channelSlug,'hardy-rifles');
- assert.match(html,/href="\/watch\/films\/official_film_1" aria-label="Approved landscape film, Hardy Rifles"/);assert.match(html,/<h1 class="srOnly">Approved landscape film<\/h1>/);
-});
-test('Watch catalogue outage keeps the featured film and offers one Retry preserving selection',async()=>{
- const html=await watch([],'hardy-rifles',true);assert.match(html,/href="\/watch"[^>]*>Retry<\/a>/);assert.match(html,/aria-label="Carbon Hunter"/);
- const listFailure=await watch([channel],'hardy-rifles',false,{filmsFailed:true});assert.match(listFailure,/href="\/watch\?channel=hardy-rifles"[^>]*>Retry<\/a>/);
-});
-test('Watch unknown channel falls back to all films; empty catalogue keeps the explicit Carbon Hunter clip',async()=>{
- const missing=await watch([channel],'not-a-channel');assert.match(missing,/href="\/watch" aria-current="page"/);assert.doesNotMatch(visible(missing),placeholderCopy);
- const empty=await watch([]);assert.match(empty,/aria-label="Carbon Hunter"/);assert.doesNotMatch(empty,/wxRail/);
-});
-test('Watch rows: 16:9 film tiles and 9:16 story tiles from real data, titles as two-line bars',async()=>{
- const html=await watch([channel],undefined,false,{films:[listedFilm,{...listedFilm,id:'official_film_2',title:'Second approved film'}],stories:[stories[0]]});
- assert.equal((html.match(/id="watch-films"/g)||[]).length,1);const filmsRow=html.split('id="watch-films"')[1].split('</ul>')[0];assert.equal((filmsRow.match(/class="wxMedia wxMedia-film"/g)||[]).length,2);
- const storiesRow=html.split('id="watch-stories"')[1].split('</ul>')[0];assert.equal((storiesRow.match(/class="wxMedia wxMedia-story"/g)||[]).length,1);
- assert.equal((html.match(/class="wxBars wxBars-tile"/g)||[]).length,(html.match(/class="wxTile /g)||[]).length,'every tile has a title-bar area');assert.equal((html.match(/class="wxBar wxBarSecond"/g)||[]).length,(html.match(/class="wxTile /g)||[]).length,'two lines');
- assert.match(html,/aria-label="Second approved film, Hardy Rifles"/);assert.match(html,/href="\/watch\/short-form\?channel=hardy-rifles"/);
- const none=await watch([channel]);assert.doesNotMatch(none,/wxMedia-story/);
-});
-test('Watch never mixes brands: each brand block holds only its own films and Stories',async()=>{
+test('Watch combines reviewed brands and creators into separate format rows',async()=>{
  const html=await watch([channel,pof],undefined,false,{films:[pofFilm,listedFilm],stories});
- const sections=html.split('<section class="wx').slice(1).map(part=>part.split('</section>')[0]);
- // lead brand: preview block + Films + Stories; then one block per other brand.
- assert.equal(sections.length,4);
- for(const part of sections.slice(0,3))assert.doesNotMatch(part,/hardy_story|official_film_1/,'lead POF sections hold no Hardy items');
- assert.match(sections[0],/^Brand" aria-label="POF USA"/,'featured brand first');assert.match(sections[0],/pof_film/);assert.match(sections[0],/pof_story/);
- assert.match(sections[3],/^Brand" aria-label="Hardy Rifles"/);assert.match(sections[3],/hardy_story/);assert.match(sections[3],/official_film_1/);assert.doesNotMatch(sections[3],/pof_/);
- const one=await watch([channel,pof],'pof-usa',false,{films:[pofFilm,listedFilm],stories});
- assert.doesNotMatch(one,/hardy_story|official_film_1/);assert.match(one,/pof_story/);
+ assert.match(html,/POF approved film/);assert.match(html,/Approved landscape film/);
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,2);
+ assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,2);
+ assert.equal((html.match(/class="wxMedia wxMedia-story"/g)||[]).length,2);
+ assert.doesNotMatch(html,/wxBars|wxMark|Carbon Hunter/);
+});
+test('Watch preserves the channel on Retry and never silently hides a query failure',async()=>{
+ const html=await watch([],'hardy-rifles',true);
+ assert.match(html,/href="\/watch\?channel=hardy-rifles&amp;tab=films"[^>]*>Retry/);
+ assert.doesNotMatch(html,/Carbon Hunter|<section/);
+});
+test('Watch SSR constructs two rows and only an empty viewport anchor for the deferred third row',async()=>{
+ const html=await watch([channel],undefined,false,{films:[listedFilm],stories,deferFlares:true});
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,2);
+ assert.match(html,/<div id="watch-flares" class="wxDeferredRow"><\/div>/);
+ assert.doesNotMatch(html,/wxMedia-flare|aria-label="Flares"|\/api\/v1\/watch\/flares|brand_flares/);
+});
+test('Watch filter and tiles use real approved titles and permanent links',async()=>{
+ const html=await watch([channel,pof],'pof-usa',false,{films:[pofFilm,listedFilm],stories});
+ assert.doesNotMatch(html,/href="\/watch\/films\/(?:hardy_story|official_film_1)"/);assert.match(html,/pof_story/);
+ assert.match(html,/href="\/watch\/films\/pof_film"/);
+ assert.match(html,/<strong class="wxTitle">POF approved film/);
 });
 test('Homepage empty database hides unpublished sections and preserves the dark hero',()=>{
  const html=renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage}));
@@ -366,7 +352,7 @@ async function checkLocalDestinations(html) {
 test('Creators home uses a placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
  const html=await creators(emptyCreatorRows);assert.doesNotMatch(html,/data-placeholder|creatorHeroMedia/);
  assert.doesNotMatch(html,/hardy|carbon-hunter|creatorFilmArtwork/i);
- const destination=await watch([]);assert.match(destination,/aria-label="Carbon Hunter"/);
+ const destination=await watch([]);assert.doesNotMatch(destination,/Carbon Hunter|<video/);
 });
 test('Creators home renders published rows and falls back to placeholder tiles per row, including an outage',async()=>{
  const published={channels:[{slug:'reviewed',name:'Reviewed Creator',href:'/creators/reviewed',image:'/api/v1/creator-artwork/reviewed/logo_on_light',alt:''}],
@@ -391,7 +377,7 @@ test('Shooting Sports keeps valid local destinations and no planned-programming 
 
 for(const [file,path,title] of [
  ['app/page.tsx','/','TNGO TV — Independent Firearms Media'],
- ['app/watch/page.tsx','/watch','Watch Films | TNGO TV'],
+ ['app/watch/page.tsx','/watch','Watch | TNGO TV'],
  ['app/creators/page.tsx','/creators','Creators | TNGO TV'],
  ['app/shooting-sports/page.tsx','/shooting-sports','Shooting Sports | TNGO TV'],
 ])test(`Public metadata serializes the canonical destination and review restrictions: ${path}`,async()=>{
