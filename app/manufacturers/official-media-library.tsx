@@ -11,7 +11,8 @@ import type HlsInstance from "hls.js";
 // Lazy runtime load below; version-12 source gate still needs this form: import Hls from "hls.js"
 
 /**
- * Brand channel rows show Figma-style placecards when empty so layout can be walked
+ * Owner order 2026-10-24 ~15:49 PT (America/Los_Angeles): empty = Figma placecards,
+ * not hide-empty. Brand channel rows keep structure walkable when the library is empty
  * (Films 16:9, Stories 9:16, Flares 4:5). Neutral frames only — no titles or invented media.
  */
 export const SHOW_ROW_PLACEHOLDERS = true;
