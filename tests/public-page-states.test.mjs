@@ -97,6 +97,14 @@ test('Watch filter and tiles use real approved titles and permanent links',async
  assert.doesNotMatch(html,/href="\/watch\/films\/(?:hardy_story|official_film_1)"/);assert.match(html,/pof_story/);
  assert.match(html,/href="\/watch\/films\/pof_film"/);
  assert.match(html,/<strong class="wxTitle">POF approved film/);
+ assert.match(html,/wxBadge-video/);assert.match(html,/▶ VIDEO/);
+});
+test('Watch Flare tiles use IMAGE badges; film and story tiles use VIDEO',async()=>{
+ const flare={id:'flare1',title:'Approved flare',channelName:'POF USA',href:'/brands/pof-usa#flare-flare1',image:'/api/v1/channels/pof-usa/flares/flare1/image?v=1',kind:'flare',responsive:true};
+ const html=await watch([pof],'pof-usa',false,{films:[pofFilm],stories:[stories[1]],flares:[flare]});
+ assert.match(html,/wxBadge-video/);assert.match(html,/▶ VIDEO/);
+ assert.match(html,/wxBadge-image/);assert.match(html,/>IMAGE</);
+ assert.match(html,/wxMedia-flare/);
 });
 test('Homepage empty database hides unpublished sections and preserves the dark hero',()=>{
  const html=renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage}));
