@@ -23,7 +23,8 @@ body:has(.brandsSpace){--body:"Plus Jakarta Sans Brands",Arial,sans-serif;--disp
 .foundationsAccount a,.foundationsAccount button{border:1.5px solid var(--border);border-radius:999px;padding:9px 16px;background:transparent;color:var(--text);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
 .foundationsAccount a:last-child{background:var(--accent);color:var(--page)}
 .brandsBottomBar{display:none}
-.brandsCarousel{height:640px;overflow:hidden;position:relative}
+/* The fixed-size, already clipped stage can isolate its 3D tile layout/paint. */
+.brandsCarousel{height:640px;overflow:hidden;position:relative;contain:layout paint}
 .brandsCarousel h1{font-size:48px;line-height:1.05;font-weight:800;letter-spacing:-1.5px;position:absolute;top:40px;left:64px}
 .brandsCarouselStage{position:absolute;inset:160px 0 auto;height:360px;touch-action:pan-y}
 .brandsCarouselTile{display:grid;place-items:center;position:absolute;width:640px;aspect-ratio:16/9;left:calc(50% - 320px);top:0;background:var(--panel);border-radius:14px;transition:transform .3s,opacity .3s;overflow:hidden;transform:translateX(calc(var(--offset)*100% + var(--offset)*24px));text-decoration:none}
