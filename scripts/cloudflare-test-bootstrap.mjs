@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { TEST, assertIsolated } from "./cloudflare-test-config.mjs";
 import { inspectSettings } from "./cloudflare-test-preflight.mjs";
-import { ATTEST_PATH } from "../lib/domain/test-runtime-guard.mjs";
+import { ATTEST_PATH, ATTEST_FAILURE_STAGES } from "../lib/domain/test-runtime-guard.mjs";
 
 const fail = code => Object.assign(new Error(code), { code });
 const apiRoot = "https://api.cloudflare.com/client/v4";
@@ -56,7 +56,18 @@ export async function attestRuntime({ identity, versionId, token, fetchImpl = fe
   let response;
   try { response = await fetchImpl(identity.origin + ATTEST_PATH, { method: "GET", headers: { Authorization: `Bearer ${token}`, "x-tngo-attestation-nonce": nonce }, redirect: "error", signal: AbortSignal.timeout(20000) }); }
   catch { throw fail("TEST_ATTESTATION_UNAVAILABLE"); }
-  if (!response.ok) throw fail([401, 403].includes(response.status) ? "TEST_ATTESTATION_ACCESS_DENIED" : "TEST_ATTESTATION_UNAVAILABLE");
+  if (!response.ok) {
+    const accessDenied = [401, 403].includes(response.status);
+    const error = fail(accessDenied ? "TEST_ATTESTATION_ACCESS_DENIED" : "TEST_ATTESTATION_UNAVAILABLE");
+    if (accessDenied) {
+      const stage = response.headers.get("x-tngo-attestation-failure");
+      // Diagnostics never authorize a receipt, and arbitrary edge/provider
+      // headers or bodies must never reach logs. An absent marker is unknown.
+      error.attestationDiagnostic = { httpStatus: response.status,
+        stage: ATTEST_FAILURE_STAGES.includes(stage) ? stage : "unclassified" };
+    }
+    throw error;
+  }
   let receipt;
   try { const text = await response.text(); if (text.length > 4096) throw Error(); receipt = JSON.parse(text); } catch { throw fail("TEST_RECEIPT_INVALID"); }
   validateReceipt(receipt, { ...identity, nonce }, now());
@@ -205,6 +216,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await deployTestCandidate({ configPath: process.argv[2], sha: process.argv[3], token: process.env.CLOUDFLARE_API_TOKEN,
       report: receipt => console.log("TEST_DEPLOYMENT_EVIDENCE " + JSON.stringify(receipt)) });
   } catch (error) {
+    const diagnostic = error?.attestationDiagnostic;
+    if ([401, 403].includes(diagnostic?.httpStatus)
+      && [...ATTEST_FAILURE_STAGES, "unclassified"].includes(diagnostic?.stage)) {
+      console.error("TEST_ATTESTATION_DIAGNOSTIC " + JSON.stringify({ httpStatus: diagnostic.httpStatus, stage: diagnostic.stage }));
+    }
     const modeChecks = Object.fromEntries(modeNames.filter(key => typeof error?.modeChecks?.[key] === "boolean").map(key => [key, error.modeChecks[key]]));
     if (Object.keys(modeChecks).length) console.error("TEST_MODE_CHECKS " + JSON.stringify(modeChecks));
     console.error(`Test deployment stopped: ${/^TEST_[A-Z_]+$/.test(error?.code ?? "") ? error.code : "TEST_BOOTSTRAP_FAILED"}. No settings or credentials changed; no alternate deployment attempted.`);
