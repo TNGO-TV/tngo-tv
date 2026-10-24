@@ -50,7 +50,9 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       <FilmPlayer className="wxPlayer" title={film.title} captionsEndpoint={film.captionsEndpoint} endpoint={endpoint} poster={film.thumbnailPath}
         controlsBelow details={<div className="wxFilmIdentity"><h1>{film.title}</h1><Link prefetch={false} href={channelHref} data-tv-focus="">{film.channelName}</Link></div>} />
       <FilmActions key={film.id} title={film.title} path={path} filmId={film.id} />
-      {more.some(item => item.thumbnailPath) ? <Section heading="Films" more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}><Rail films={more} /></Section> : null}
+      <Section heading="Films" more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}>
+        <Rail films={more} kind="film" />
+      </Section>
     </main>}
   </WatchShell>;
 }
