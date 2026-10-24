@@ -142,10 +142,18 @@ test("simultaneous duplicate executor cannot replay a reserved stream",async t=>
  assert.equal(results.filter(x=>x.status==="rejected").length,1);
  assert.equal(Buffer.concat(f.chunks).length,1024*1024+31);assert.equal(f.state.opened,1);
 });
-test("sink timeout aborts and leaves unacknowledged retained bytes",async t=>{
- const f=await setup(t);f.state.onWrite=()=>new Promise(()=>{});
- await assert.rejects(f.run({operationTimeoutMs:100}),/CAPTURE_EXECUTOR_INTERRUPTED/);
+test("sink timeout aborts and leaves unacknowledged retained bytes",{timeout:10000},async t=>{
+ const f=await setup(t);let notifyWrite;
+ const writing=new Promise(resolve=>{notifyWrite=resolve;});
+ f.state.onWrite=()=>{notifyWrite();return new Promise(()=>{});};
+ // Exercise the sink-write deadline, not an earlier filesystem/receipt timeout
+ // selected by runner load. Preserve real Python, spool and ledger operations.
+ t.mock.timers.enable({apis:["setTimeout"]});
+ const rejected=assert.rejects(f.run({operationTimeoutMs:100}),/CAPTURE_EXECUTOR_INTERRUPTED/);
+ await writing;assert.equal(f.state.opened,1);
+ t.mock.timers.tick(101);await rejected;
  assert.equal(f.state.aborted,1);
+ assert.ok(f.raw.prepare("SELECT retained_bytes FROM broadcast_capture_sessions").get().retained_bytes>0);
  assert.equal(f.raw.prepare("SELECT acknowledged_bytes FROM broadcast_capture_sessions").get().acknowledged_bytes,0);
 });
 
