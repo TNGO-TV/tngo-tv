@@ -36,11 +36,11 @@ export const OdooFields = {
     "id", "name", "description", "description_short", "description_html",
     "enroll", "is_published", "tag_ids", "total_slides", "total_time",
     "product_id", "user_id", "website_url", "website_id", "channel_type",
-    "visibility",
+    "visibility", "prerequisite_channel_ids", "image_1920",
   ],
   "slide.slide": [
     "id", "name", "channel_id", "is_category", "slide_category", "sequence",
-    "completion_time", "category_id", "is_published",
+    "completion_time", "category_id", "is_published", "is_preview", "tag_ids", "slide_type",
     "x_mux_playback_id", "x_mux_asset_id",
   ],
   "slide.channel.partner": [
@@ -102,6 +102,8 @@ export type OdooSlideChannelRow = {
   website_id?: OdooMany2one;
   channel_type?: string;
   visibility?: string;
+  prerequisite_channel_ids?: number[];
+  image_1920?: string | false;
 };
 
 export type OdooSlideSlideRow = {
@@ -114,6 +116,10 @@ export type OdooSlideSlideRow = {
   completion_time: number;
   category_id?: OdooMany2one;
   is_published: boolean;
+  is_preview?: boolean;
+  tag_ids?: number[];
+  tagNames?: string[];
+  slide_type?: string;
   x_mux_playback_id?: string;
   x_mux_asset_id?: string;
 };

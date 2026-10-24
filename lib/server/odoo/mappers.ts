@@ -30,15 +30,16 @@ export function channelSlugFromTags(
 ): { name: string; slug: string } {
   for (const id of tagIds) {
     const tag = tags.find((t) => t.id === id);
-    if (tag && channelTags[tag.name]) return { name: tag.name, slug: channelTags[tag.name] };
+    if (tag && tag.group_id?.[1] === (getAcademyOdooConfig().channelTagGroupName || "Channel") && channelTags[tag.name]) return { name: tag.name, slug: channelTags[tag.name] };
   }
-  return { name: "Academy", slug: "academy" };
+  return { name: "", slug: "" };
 }
 
 export function mapCourse(
   channel: OdooSlideChannelRow,
   tags: OdooTagRow[],
   priceMinor: number | null,
+  currency: string | null = null,
 ): PublishedAcademyCourse {
   const channelMeta = channelSlugFromTags(channel.tag_ids || [], tags);
   const paid = channel.enroll === "payment";
@@ -48,55 +49,53 @@ export function mapCourse(
     title: channel.name,
     shortDescription: stripHtml(channel.description_short) || stripHtml(channel.description) || "",
     description: stripHtml(channel.description_html) || stripHtml(channel.description) || "",
-    level: "",
+    level: tags.find((tag) => channel.tag_ids?.includes(tag.id) && tag.group_id?.[1] === "Level")?.name ?? "",
     accessModel: paid ? "paid" : "free",
     priceMinor: paid ? priceMinor : 0,
-    currency: paid ? "USD" : null,
-    estimatedDurationMinutes: channel.total_time > 0 ? Math.ceil(channel.total_time) : null,
+    currency: paid ? currency : null,
+    estimatedDurationMinutes: channel.total_time > 0 ? Math.ceil(channel.total_time * 60) : null,
     lessonCount: Number(channel.total_slides) || 0,
     instructorName: channel.user_id ? channel.user_id[1] : null,
     academyChannelName: channelMeta.name,
     academyChannelSlug: channelMeta.slug,
-    coverUrl: null,
-    testCheckoutAvailable: paid && Boolean(env.STRIPE_TEST_CHECKOUT_ENABLED),
+    coverUrl: channel.image_1920 ? `/api/academy/covers/odoo/odoo_${channel.id}` : null,
+    testCheckoutAvailable: paid && env.STRIPE_TEST_CHECKOUT_ENABLED?.trim().toLowerCase() === "true",
   };
 }
 
 export function mapModules(slides: OdooSlideSlideRow[]) {
-  const sections = slides.filter((s) => s.is_category);
-  const lessons = slides.filter((s) => !s.is_category);
-  const bases = sections.length
-    ? sections
-    : [{ id: 0, name: "Lessons", sequence: 0, is_category: true } as OdooSlideSlideRow];
-  return bases.map((section, index) => {
-    let assigned: OdooSlideSlideRow[];
-    if (sections.length) {
-      const seq = section.sequence ?? 0;
-      const nextSeq = sections[index + 1]?.sequence ?? Number.POSITIVE_INFINITY;
-      const byCategory = lessons.filter((l) => l.category_id && l.category_id[0] === section.id);
-      assigned = byCategory.length
-        ? byCategory
-        : lessons.filter((l) => (l.sequence ?? 0) > seq && (l.sequence ?? 0) < nextSeq);
-    } else {
-      assigned = lessons;
-    }
-    return {
-      id: `odoo_section_${section.id || index}`,
-      title: section.name,
-      summary: "",
-      position: index + 1,
-      lessons: assigned.map((lesson, lessonIndex) => ({
-        id: `odoo_slide_${lesson.id}`,
-        slug: `lesson-${lesson.id}`,
-        title: lesson.name,
-        description: "",
-        lessonType: lesson.slide_category || "video",
-        durationMs: lesson.completion_time ? Math.round(Number(lesson.completion_time) * 60 * 1000) : null,
-        previewAvailable: false,
-        position: lessonIndex + 1,
-        muxPlaybackId: lesson.x_mux_playback_id || null,
-        muxAssetId: lesson.x_mux_asset_id || null,
-      })),
-    };
-  });
+  const ordered = [...slides].sort((a, b) => a.sequence - b.sequence || a.id - b.id);
+  const sections = ordered.filter((slide) => slide.is_category);
+  const lessons = ordered.filter((slide) => !slide.is_category);
+  const grouped = new Map<number, OdooSlideSlideRow[]>();
+  for (const lesson of lessons) {
+    const section = lesson.category_id
+      ? sections.find((item) => item.id === (lesson.category_id as [number, string])[0])
+      : sections.filter((item) => item.sequence < lesson.sequence).at(-1);
+    const key = section?.id ?? 0;
+    grouped.set(key, [...(grouped.get(key) ?? []), lesson]);
+  }
+  const bases = [...(grouped.has(0) ? [{ id: 0, name: "Lessons" }] : []), ...sections];
+  return bases.map((section, index) => ({
+    id: `odoo_section_${section.id}`,
+    title: section.name,
+    summary: "",
+    position: index + 1,
+    lessons: (grouped.get(section.id) ?? []).map((lesson, lessonIndex) => ({
+      id: `odoo_slide_${lesson.id}`,
+      slug: `lesson-${lesson.id}`,
+      title: lesson.name,
+      description: "",
+      lessonType: lesson.slide_type === "slides" ? "slides" : lesson.slide_category || "video",
+      durationMs: lesson.completion_time > 0 ? Math.round(Number(lesson.completion_time) * 3_600_000) : null,
+      previewAvailable: lesson.is_preview === true,
+      requiresSignIn: lesson.tagNames?.includes("sign-in-required") === true,
+      isIntro: lesson.sequence === 0 && lesson.slide_category === "video" && lesson.is_preview === true &&
+        lesson.tagNames?.some((tag) => tag.toLowerCase() === "intro") === true &&
+        lesson.completion_time > 0 && lesson.completion_time <= 2 / 60,
+      position: lessonIndex + 1,
+      muxPlaybackId: lesson.x_mux_playback_id || null,
+      muxAssetId: lesson.x_mux_asset_id || null,
+    })),
+  }));
 }

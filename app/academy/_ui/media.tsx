@@ -1,22 +1,18 @@
+import { AcademyMediaImage } from "./media-image";
 import Link from "next/link";
 
 export type MediaKind = "film" | "story" | "flare";
 
-const kindClass: Record<MediaKind, string> = { film: "taMedia", story: "taMedia isStory", flare: "taMedia isFlare" };
-
-/** A media frame at the TNGO standard size. With no source it is an empty tile of the same size. */
+/** Missing or wrongly shaped media is omitted instead of cropped. */
 export function Media({ kind = "film", src }: { kind?: MediaKind; src?: string | null }) {
-  return (
-    <span className={kindClass[kind]} aria-hidden={src ? undefined : true}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt="" loading="lazy" />}
-    </span>
-  );
+  if (!src) return null;
+  return <AcademyMediaImage src={src} ratio={kind === "film" ? 16 / 9 : kind === "story" ? 9 / 16 : 4 / 5} />;
 }
 
-/** Empty tiles keep every row and grid at its full shape when there is no media yet. */
-export function EmptyTiles({ kind = "film", count }: { kind?: MediaKind; count: number }) {
-  return <>{Array.from({ length: Math.max(0, count) }, (_, i) => <span key={`empty-${kind}-${i}`} className="taTile" aria-hidden="true"><Media kind={kind} /></span>)}</>;
+/** Empty catalogue positions are never rendered on the site. */
+export function EmptyTiles({ count: _count }: { kind?: MediaKind; count: number }) {
+  void _count;
+  return null;
 }
 
 export function formatCoursePrice(course: { accessModel: "free" | "paid"; priceMinor: number | null; currency: string | null }) {
@@ -42,18 +38,20 @@ export function CourseFilmTile({ course }: { course: FilmTileCourse }) {
   );
 }
 
-/** A row of course films, topped up with empty 16:9 tiles to `min`. */
-export function CourseFilmRow({ courses, min = 4, grid = false }: { courses: readonly FilmTileCourse[]; min?: number; grid?: boolean }) {
+/** Render only courses returned by the public catalogue. */
+export function CourseFilmRow({ courses, grid = false }: { courses: readonly FilmTileCourse[]; min?: number; grid?: boolean }) {
+  if (!courses.length) return null;
   return (
     <div className={grid ? "taGrid" : "taRow"}>
       {courses.map((course) => <CourseFilmTile key={course.id} course={course} />)}
-      <EmptyTiles count={min - courses.length} />
     </div>
   );
 }
 
 export function MediaRow({ kind, count }: { kind: "story" | "flare"; count: number }) {
-  return <div className={kind === "story" ? "taRow isStories" : "taRow isFlares"}><EmptyTiles kind={kind} count={count} /></div>;
+  void kind;
+  void count;
+  return null;
 }
 
 export function TeachBand() {

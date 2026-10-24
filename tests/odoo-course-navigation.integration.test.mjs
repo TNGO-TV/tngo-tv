@@ -170,7 +170,7 @@ test('catalogue waits for complete auth and signing out clears owner data and pe
 });
 
 test('server page parses only safe stable course IDs while preserving independent approved template selection', async () => {
-  const pageModule = await load('app/course-studio/page.tsx', { h, env: {}, CourseStudio: 'course-studio',
+  const pageModule = await load('app/course-studio/page.tsx', { h, env: {}, CourseStudio: 'course-studio', OdooCourseStudio: 'odoo-course-studio',
     clerkConfiguration: () => ({ enabled: true, publishableKey: 'pk_test_fixture' }),
     listStudioTemplates: () => [{ id: 'approved-template' }] });
   for (const id of ['course-target', 'A1_2:3.4-5', 'a'.repeat(200)]) {
@@ -180,7 +180,7 @@ test('server page parses only safe stable course IDs while preserving independen
   for (const id of [undefined, '', ['course-target'], ['one', 'two'], '/outside', '//outside.example', 'course?owner=1', 'course#other',
     ' course-target', 'course\nother', 'course%2Fother', 'a'.repeat(201)]) {
     const result = await pageModule.default({ searchParams: Promise.resolve({ course: id, template: 'not-approved' }) });
-    assert.equal(result.props.initialCourseId, ''); assert.equal(result.props.initialTemplateId, '');
+    assert.equal(result.props.initialCourseId, ''); assert.equal(result.type, 'odoo-course-studio');
   }
 });
 

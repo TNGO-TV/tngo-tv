@@ -1,37 +1,18 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { getLearnerAcademyLibrary, type LearnerAcademyCourse } from "../../../lib/server/academy-public";
+import { learnerCertificates } from "../../../lib/server/odoo/certificates";
+import type { Metadata } from "next";
+import { getLearnerAcademyLibrary } from "../../../lib/server/academy-source";
 import { requireCustomerUser } from "../../customer-auth";
-import { EmptyTiles, Media } from "../_ui/media";
+import { CourseCard } from "../_ui/course-card";
 
 export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = { title: "My learning | TNGO Academy" };
-
-const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(Number.isFinite(value) ? value : 0)));
-
 export default async function AcademyLibraryPage() {
   const user = await requireCustomerUser("/academy/library");
-  const courses: LearnerAcademyCourse[] = await getLearnerAcademyLibrary(user.accountUserId, user.email).catch(() => []);
-  return (
-    <main className="taPage" data-academy="library">
-      <header className="taHeroBar"><h1>My learning</h1><span className="taMeta">{user.displayName}</span></header>
-      <section className="taSection" aria-label="My courses">
-        <div className="taGrid">
-          {courses.map((course) => {
-            const progress = clamp(course.progressPercent);
-            return (
-              <Link key={course.enrollmentId} className="taTile" href={`/academy/learn/${encodeURIComponent(course.id)}`}>
-                <Media src={course.coverUrl} />
-                <span className="taProgress" role="progressbar" aria-label={course.title} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${progress}%` }} /></span>
-                <span className="taTitle">{course.title}</span>
-                <span className="taMeta">{progress > 0 ? "Continue" : "Start"}</span>
-              </Link>
-            );
-          })}
-          <EmptyTiles count={4 - courses.length} />
-        </div>
-      </section>
-    </main>
-  );
+  const [courses, certificates] = await Promise.all([getLearnerAcademyLibrary(user.accountUserId, user.email), learnerCertificates(user.email)]);
+  return <main className="taPage acLight" data-academy="library">
+    <h1>My learning</h1>
+    {courses.length > 0 && <section className="taSection" aria-labelledby="learning-courses"><h2 id="learning-courses">My courses</h2><div className="acCourseRow" tabIndex={0} style={{ "--ac-cards": courses.length } as React.CSSProperties}>{courses.map((course) => <CourseCard key={course.enrollmentId} course={course} progress={course.progressPercent} />)}</div></section>}
+    {certificates.length > 0 && <section className="taSection"><h2>Certificates</h2><ul className="acCertificateList">{certificates.map((certificate) => <li key={certificate.id}><div><h3>{certificate.title}</h3><time>{certificate.issuedAt.slice(0, 10)}</time></div><Link className="taBtn" href={`/academy/certificates/${certificate.id}`}>Certificate</Link></li>)}</ul></section>}
+  </main>;
 }

@@ -17,7 +17,7 @@ async function load(file, deps = {}) {
 async function fixture(t) {
   const raw = new DatabaseSync(':memory:'); t.after(() => raw.close()); raw.exec('PRAGMA foreign_keys=ON');
   for (const name of (await readdir(new URL('../drizzle/', import.meta.url))).filter(n => /^\d.*\.sql$/.test(n)).sort()) raw.exec(await readFile(new URL(`../drizzle/${name}`, import.meta.url), 'utf8'));
-  raw.exec("INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform'); INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('subject','org_tngo','academy','Academy','platform','verified','active')");
+  raw.exec("INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform'); INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('subject','org_tngo','firearms-101','Firearms 101','platform','verified','active')");
   raw.exec("INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('owner','org_tngo','owner@tngo.test','owner','active')");
   class Statement {
     constructor(sql, args = []) { this.sql = sql; this.args = args; }
