@@ -90,6 +90,49 @@ test("denied, malformed and foreign-storage authentication fails once without le
   }
 });
 
+test("denial diagnostics identify only fixed stages without weakening authentication or exposing provider details", async () => {
+  const cases = [
+    ["control_plane_unavailable", () => { throw Error("private provider detail"); }],
+    ["control_plane_rejected", () => new Response("private credential detail", { status: 403 })],
+    ["metadata_invalid", () => new Response("private malformed body")],
+    ["metadata_invalid", () => envelope({ bindings: [null] })],
+    ["storage_mismatch", () => envelope({ bindings: [] })],
+  ];
+  for (const [stage, fetchImpl] of cases) {
+    let calls = 0, loads = 0;
+    const guard = createTestRuntimeGuard({ identity, loadApp: () => { loads++; }, fetchImpl: () => { calls++; return fetchImpl(); } });
+    const result = await guard.fetch(request(), safe, {});
+    assert.equal(result.status, 403); assert.equal(await result.text(), "");
+    assert.equal(result.headers.get("x-tngo-attestation-failure"), stage);
+    assert.equal(calls, 1); assert.equal(loads, 0);
+    assert.doesNotMatch(JSON.stringify([...result.headers]), /credential|provider detail|Bearer/);
+  }
+  let calls = 0;
+  const guard = createTestRuntimeGuard({ identity, loadApp: () => { throw Error(); }, fetchImpl: () => { calls++; throw Error(); } });
+  const result = await guard.fetch(request(ATTEST_PATH, { headers: {} }), safe, {});
+  assert.equal(result.status, 403); assert.equal(result.headers.get("x-tngo-attestation-failure"), "challenge_rejected");
+  assert.equal(calls, 0);
+});
+
+test("client redacts arbitrary denial headers and bodies and never treats a diagnostic as authorization or retries it", async () => {
+  for (const [status, stage] of [[401, null], [403, "private credential detail"], [403, "control_plane_rejected"], [403, "safe"]]) {
+    const calls = [];
+    const fetchImpl = async url => {
+      calls.push(url);
+      if (url.endsWith("/settings")) return envelope(settings());
+      if (url.endsWith("/deployments")) return envelope({ deployments: [{ versions: [{ version_id: version, percentage: 100 }] }] });
+      return new Response("private provider body", { status, headers: stage ? { "x-tngo-attestation-failure": stage } : {} });
+    };
+    await assert.rejects(attestRuntime({ identity, versionId: version, token, fetchImpl, now: () => now, nonce }), error => {
+      assert.equal(error.code, "TEST_ATTESTATION_ACCESS_DENIED");
+      assert.deepEqual(error.attestationDiagnostic, { httpStatus: status, stage: stage === "control_plane_rejected" ? stage : "unclassified" });
+      assert.doesNotMatch(JSON.stringify(error), /private|provider body/);
+      return true;
+    });
+    assert.equal(calls.length, 3); assert.equal(calls.filter(url => url.endsWith(ATTEST_PATH)).length, 1);
+  }
+});
+
 test("receipts reject replay, changed build/candidate/phase, stale timestamps, unsafe modes and extra data", () => {
   const receipt = { ...testModeAttestation(safe), ...Object.fromEntries(["sha", "buildId", "phase"].map(k => [k, identity[k]])), nonce, issuedAt: now };
   validateReceipt(receipt, { ...identity, nonce }, now);
