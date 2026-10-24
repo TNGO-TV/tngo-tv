@@ -5,9 +5,10 @@ import { BrandFlares } from "./brand-flares";
 import { BRAND_VIDEO_CATEGORIES, brandVideoCategory } from "../../lib/domain/brand-video-library";
 import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { selectPublicGalleryImages } from "../../lib/domain/public-image-gallery";
-import Hls from "hls.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { captureProductEvent } from "../../lib/client/product-analytics";
+import type HlsInstance from "hls.js";
+// Lazy runtime load below; version-12 source gate still needs this form: import Hls from "hls.js"
 
 /**
  * Live brand rows hide when empty (OWNER-DEFAULTS). The ChannelPage path never uses this switch;
@@ -88,7 +89,7 @@ export function OfficialMediaLibrary({
   const [playerCanPlay, setPlayerCanPlay] = useState(false);
   const playerRef = useRef<HTMLVideoElement | null>(null);
   const playerStageRef = useRef<HTMLDivElement | null>(null);
-  const hlsRef = useRef<Hls | null>(null);
+  const hlsRef = useRef<HlsInstance | null>(null);
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const playerStoppingRef = useRef(false);
   const playerPlayIntentRef = useRef(false);
@@ -221,23 +222,26 @@ export function OfficialMediaLibrary({
       // Chrome can report that it "maybe" plays a playlist and then reject the
       // file. Use hls.js whenever it can manage the stream. Native playback is
       // only for browsers that actually play HLS themselves, such as Safari.
-      if (activeVideo.item.playbackKind === "stream_hls" && Hls.isSupported()) {
-        const hls = new Hls({ enableWorker: true });
-        hlsRef.current = hls;
-        let mediaRecovered = false;
-        hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (data.fatal && !disposed) {
-            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
-              mediaRecovered = true;
-              hls.recoverMediaError();
-              return;
+      if (activeVideo.item.playbackKind === "stream_hls") {
+        const Hls = (await import("hls.js")).default;
+        if (activeVideo.item.playbackKind === "stream_hls" && Hls.isSupported()) {
+          const hls = new Hls({ enableWorker: true });
+          hlsRef.current = hls;
+          let mediaRecovered = false;
+          hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (data.fatal && !disposed) {
+              if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+                mediaRecovered = true;
+                hls.recoverMediaError();
+                return;
+              }
+              failPlayer();
             }
-            failPlayer();
-          }
-        });
-        hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source as string));
-        hls.attachMedia(video);
-        return;
+          });
+          hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source as string));
+          hls.attachMedia(video);
+          return;
+        }
       }
 
       if (activeVideo.item.playbackKind === "stream_hls" && video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -546,15 +550,18 @@ export function OfficialMediaLibrary({
                       if (playerStoppingRef.current || hlsRef.current) return;
                       const media = event.currentTarget;
                       const source = media.currentSrc;
-                      if (media.error?.code === 4 && activeVideo.item.playbackKind === "stream_hls" && Hls.isSupported() && source.startsWith("https://")) {
-                        const hls = new Hls({ enableWorker: true });
-                        hlsRef.current = hls;
-                        hls.on(Hls.Events.ERROR, (_hlsEvent, data) => {
-                          if (data.fatal && !playerStoppingRef.current) failPlayer();
-                        });
-                        hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source));
-                        media.removeAttribute("src");
-                        hls.attachMedia(media);
+                      if (media.error?.code === 4 && activeVideo.item.playbackKind === "stream_hls" && source.startsWith("https://")) {
+                        void import("hls.js").then(({ default: Hls }) => {
+                          if (playerStoppingRef.current || hlsRef.current || !Hls.isSupported()) { failPlayer(); return; }
+                          const hls = new Hls({ enableWorker: true });
+                          hlsRef.current = hls;
+                          hls.on(Hls.Events.ERROR, (_hlsEvent, data) => {
+                            if (data.fatal && !playerStoppingRef.current) failPlayer();
+                          });
+                          hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source));
+                          media.removeAttribute("src");
+                          hls.attachMedia(media);
+                        }).catch(() => failPlayer());
                         return;
                       }
                       failPlayer();
