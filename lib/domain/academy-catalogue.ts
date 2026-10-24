@@ -15,3 +15,7 @@ export function filterAcademyCourses<T extends { level: string; estimatedDuratio
     return true;
   });
 }
+
+/** Figma 03 Academy catalogue density (desktop Course cards row / grid). Empty slots keep the walkable layout. */
+export const ACADEMY_HOME_PLACECARDS = 3;
+export const ACADEMY_CHANNEL_PLACECARDS = 9;
