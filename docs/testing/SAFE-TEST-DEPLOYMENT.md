@@ -85,3 +85,12 @@ workflows, Boston, live payments and credential/settings changes are excluded.
 - [Worker invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
 - The installed Wrangler SDK also confirms the settings and deployments GET
   paths and the `Current Version ID` deployment output used here.
+# Attestation denial observed on 24 October 2026
+
+Integration `16efeee3f26ea16e6645f9085ce825cf72cdae2f` passed both Verify and the normal test workflow's exact-candidate verification (3,850 passed, zero failed, 23 skipped). Test workflow `40087539914`, deploy job `120857344444`, deployed closed bootstrap version `fae9e5a2-ad6b-41ba-9b48-8d14cba34c65` at 11:12:40 UTC. Its authenticated runtime check then returned `TEST_ATTESTATION_ACCESS_DENIED`. No test migrations or active application deployment followed.
+
+The existing log maps HTTP 401/403 to that error without retaining the response status or a failure stage. It cannot establish whether the request was rejected before reaching the guard, by challenge validation, by the guard's control-plane read, or by metadata/storage validation. Runner-side control-plane reads and code deployment had already succeeded; this is not evidence that a new credential is required.
+
+The diagnostic correction adds only a fixed failure-stage header to the guard's existing empty 403 responses. The client reports the HTTP status and a whitelisted stage, or `unclassified` for an absent/unrecognized marker. It never logs arbitrary headers, response bodies, identities, tokens or settings. These diagnostics are not authentication evidence and cannot authorize activation. Existing checks and the no-retry behavior are unchanged.
+
+**Do not merge this diagnostic candidate or retry the denied endpoint until the owner approves one bounded diagnostic retry.** A work-branch push/PR runs standard verification only. Any later authorized integration must use the existing normal test workflow and green exact-head checks; no access-control change, alternate origin, new credential or alternative deployment is permitted. Unknown or denied attestation still stops before migrations and activation. The current bootstrap remains closed; public 503 behavior was not independently probed because attestation failed before that step.
