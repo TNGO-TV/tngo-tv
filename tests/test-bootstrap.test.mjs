@@ -1,0 +1,202 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { createTestRuntimeGuard, ATTEST_PATH } from "../lib/domain/test-runtime-guard.mjs";
+import { testModeAttestation } from "../lib/domain/test-mode-attestation.mjs";
+import { TEST, toTestConfig } from "../scripts/cloudflare-test-config.mjs";
+import { prepareArtifacts, preserveExistingBindings, validateReceipt, attestRuntime, deployTestCandidate } from "../scripts/cloudflare-test-bootstrap.mjs";
+
+const token = "existing_fixture_credential_only";
+const safe = { TNGO_ENVIRONMENT: "test", TNGO_CLERK_ENABLED: "false", STRIPE_TEST_CHECKOUT_ENABLED: "false" };
+const identity = { account: "a".repeat(32), sha: "b".repeat(40), buildId: "c".repeat(64), origin: "https://tngo-tv-test.fixture.workers.dev", phase: "bootstrap", databaseId: TEST.d1.database_id };
+const nonce = "d".repeat(64), now = 1800000000000;
+const version = "11111111-1111-4111-8111-111111111111";
+const settings = () => ({ bindings: [
+  { name: "DB", type: "d1", id: TEST.d1.database_id }, { name: "BUCKET", type: "r2_bucket", bucket_name: TEST.r2.bucket_name },
+  { name: "TNGO_ENVIRONMENT", type: "secret_text" },
+] });
+const envelope = result => Response.json({ success: true, result });
+const request = (path = ATTEST_PATH, changes = {}) => new Request(identity.origin + path, { headers: { authorization: `Bearer ${token}`, "x-tngo-attestation-nonce": nonce }, ...changes });
+
+test("existing image/assets/version bindings are retained without copying hidden values or adding authority", () => {
+  const config = toTestConfig({ assets: { directory: "client" } }, { preserveSettings: true });
+  const retained = preserveExistingBindings(config, [...settings().bindings, { type: "images", name: "IMAGES" }, { type: "assets", name: "ASSETS" }, { type: "version_metadata", name: "VERSION" }]);
+  assert.deepEqual(retained.images, { binding: "IMAGES" });
+  assert.deepEqual(retained.assets, { directory: "client", binding: "ASSETS" });
+  assert.deepEqual(retained.version_metadata, { binding: "VERSION" });
+  assert.deepEqual(retained.vars, {}); assert.equal(config.images, undefined);
+  assert.throws(() => preserveExistingBindings(config, [...settings().bindings, { type: "service", name: "OTHER_SERVICE" }]), /TEST_UNREVIEWED_BINDING/);
+  assert.throws(() => preserveExistingBindings({ ...config, images: { binding: "NEW" } }, settings().bindings), /TEST_BINDINGS_NOT_PRESERVED/);
+});
+
+test("bootstrap never imports application code or runs fetch/scheduled work, even with safe modes", async () => {
+  let loads = 0;
+  const guard = createTestRuntimeGuard({ identity, loadApp: () => { loads++; throw Error("must stay closed"); } });
+  for (const env of [safe, {}, { ...safe, STRIPE_TEST_SECRET_KEY: "sk_live_fixture" }]) {
+    for (const path of ["/", "/assets/site.css", "/api/social/me"]) assert.equal((await guard.fetch(new Request(identity.origin + path), env, {})).status, 503);
+    await guard.scheduled({}, env, {});
+  }
+  assert.equal(loads, 0);
+});
+
+test("active runtime checks modes before loading application or scheduled handlers on every invocation", async () => {
+  const calls = [];
+  const guard = createTestRuntimeGuard({ identity: { ...identity, phase: "active" }, loadApp: async () => {
+    calls.push("load"); return { default: { fetch: () => { calls.push("fetch"); return new Response("app"); }, scheduled: () => calls.push("scheduled") } };
+  } });
+  assert.equal((await guard.fetch(new Request(identity.origin), safe, {})).status, 200);
+  await guard.scheduled({}, safe, {});
+  assert.deepEqual(calls, ["load", "fetch", "load", "scheduled"]);
+  for (const env of [{}, { ...safe, TNGO_ENVIRONMENT: "live" }, { ...safe, CLERK_SECRET_KEY: "sk_live_fixture" }]) {
+    assert.equal((await guard.fetch(new Request(identity.origin), env, {})).status, 503);
+    await guard.scheduled({}, env, {});
+  }
+  assert.equal(calls.length, 4);
+});
+
+test("attestation uses only a pinned authenticated GET and returns no credential or settings", async () => {
+  const calls = [];
+  const guard = createTestRuntimeGuard({ identity, now: () => now, loadApp: () => { throw Error("app forbidden"); }, fetchImpl: async (url, options) => {
+    calls.push(url); assert.equal(options.method, "GET"); assert.equal(options.redirect, "error");
+    assert.equal(options.headers.Authorization, `Bearer ${token}`); return envelope(settings());
+  } });
+  const response = await guard.fetch(request(), safe, {});
+  assert.equal(response.status, 200); assert.equal(response.headers.get("cache-control"), "private, no-store");
+  const receipt = await response.json(); validateReceipt(receipt, { ...identity, nonce }, now);
+  assert.doesNotMatch(JSON.stringify(receipt), /credential|CLERK_|STRIPE_|database|account|Bearer/);
+  assert.deepEqual(calls, [`https://api.cloudflare.com/client/v4/accounts/${identity.account}/workers/scripts/tngo-tv-test/settings`]);
+  const unsafe = await (await guard.fetch(request(), { ...safe, STRIPE_TEST_SECRET_KEY: "sk_live_fixture" }, {})).json();
+  assert.equal(unsafe.safe, false); assert.equal(unsafe.stripeTestOnly, false);
+});
+
+test("missing authority, wrong host/method and malformed challenges fail before control-plane requests", async () => {
+  let calls = 0;
+  const guard = createTestRuntimeGuard({ identity, loadApp: () => { throw Error(); }, fetchImpl: () => { calls++; throw Error(); } });
+  for (const req of [request(ATTEST_PATH, { headers: {} }), request(ATTEST_PATH, { method: "POST" }), request(ATTEST_PATH + "?x=1"), new Request("https://tngo.tv" + ATTEST_PATH), request(ATTEST_PATH, { headers: { authorization: `Bearer ${token}`, "x-tngo-attestation-nonce": "stale" } })]) {
+    assert.ok([403, 404].includes((await guard.fetch(req, safe, {})).status));
+  }
+  assert.equal(calls, 0);
+});
+
+test("denied, malformed and foreign-storage authentication fails once without leaking response/error", async () => {
+  for (const response of [new Response("private credential error", { status: 403 }), envelope({ bindings: [] }), envelope({ bindings: [...settings().bindings, { name: "DB", type: "d1", id: "other" }] }), new Response("private invalid JSON")]) {
+    let calls = 0;
+    const guard = createTestRuntimeGuard({ identity, loadApp: () => { throw Error(); }, fetchImpl: () => { calls++; return response; } });
+    const result = await guard.fetch(request(), safe, {});
+    assert.equal(result.status, 403); assert.equal(await result.text(), ""); assert.equal(calls, 1);
+  }
+});
+
+test("receipts reject replay, changed build/candidate/phase, stale timestamps, unsafe modes and extra data", () => {
+  const receipt = { ...testModeAttestation(safe), ...Object.fromEntries(["sha", "buildId", "phase"].map(k => [k, identity[k]])), nonce, issuedAt: now };
+  validateReceipt(receipt, { ...identity, nonce }, now);
+  for (const mutation of [{ nonce: "e".repeat(64) }, { sha: "f".repeat(40) }, { buildId: "0".repeat(64) }, { phase: "active" }, { issuedAt: now - 30001 }, { issuedAt: now + 30001 }, { safe: false }, { stripeTestOnly: false }, { credential: token }, { issuedAt: String(now) }])
+    assert.throws(() => validateReceipt({ ...receipt, ...mutation }, { ...identity, nonce }, now), /TEST_/);
+  assert.throws(() => validateReceipt({ ...receipt, safe: false, stripeTestOnly: false }, { ...identity, nonce }, now), error => {
+    assert.deepEqual(error.modeChecks, { safe: false, environmentTest: true, clerkTestOnly: true, stripeTestOnly: false, academyTestOnly: true });
+    return true;
+  });
+  assert.throws(() => validateReceipt({ ...receipt, stripeTestOnly: token }, { ...identity, nonce }, now), /TEST_RECEIPT_INVALID/);
+});
+
+test("runtime receipt is bound to the sole current version before and after the challenge", async () => {
+  for (const changeVersion of [false, true]) {
+    const calls = []; let deployments = 0;
+    const fetchImpl = async (url, options) => {
+      calls.push(url); assert.equal(options.redirect, "error");
+      if (url.endsWith("/settings")) return envelope(settings());
+      if (url.endsWith("/deployments")) return envelope({ deployments: [{ versions: [{ version_id: ++deployments === 2 && changeVersion ? "22222222-2222-4222-8222-222222222222" : version, percentage: 100 }] }] });
+      assert.equal(options.headers.Authorization, `Bearer ${token}`);
+      return Response.json({ ...testModeAttestation(safe), nonce, sha: identity.sha, buildId: identity.buildId, phase: identity.phase, issuedAt: now });
+    };
+    const run = attestRuntime({ identity, versionId: version, token, fetchImpl, now: () => now, nonce });
+    if (changeVersion) await assert.rejects(run, /TEST_VERSION_MISMATCH/); else await run;
+    assert.equal(calls.filter(x => x.endsWith(ATTEST_PATH)).length, 1);
+  }
+});
+
+test("generated bootstrap intercepts assets and keeps application module unloaded; final artifact retains guard", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "tngo-bootstrap-artifact-"));
+  const marker = "__bootstrap_app_" + crypto.randomUUID().replaceAll("-", "");
+  try {
+    await mkdir(join(dir, "client")); await writeFile(join(dir, "client", "site.css"), "body{}");
+    await writeFile(join(dir, "index.mjs"), `globalThis.${marker}=(globalThis.${marker}||0)+1;export default {fetch(){return new Response('app')},scheduled(){}};`);
+    const config = toTestConfig({ main: "index.mjs", no_bundle: true, assets: { directory: "client" } }, { preserveSettings: true });
+    const configPath = join(dir, "wrangler.json"); await writeFile(configPath, JSON.stringify(config));
+    const artifacts = await prepareArtifacts(configPath, identity);
+    for (const phase of ["bootstrap", "active"]) {
+      const generated = JSON.parse(await readFile(artifacts[phase].config));
+      assert.deepEqual(generated.assets.run_worker_first, phase === "bootstrap" ? true : [ATTEST_PATH]);
+      assert.equal(generated.assets.binding, undefined); // Preserve bindings; active assets retain normal asset-first routing.
+      assert.deepEqual(generated.vars, {}); assert.equal(generated.keep_vars, true);
+      assert.equal(generated.d1_databases[0].database_id, TEST.d1.database_id);
+      const source = await readFile(join(dir, generated.main), "utf8"); assert.doesNotMatch(source, new RegExp(token));
+      const worker = (await import(pathToFileURL(join(dir, generated.main)))).default;
+      assert.equal((await worker.fetch(new Request(identity.origin), {}, {})).status, 503);
+      assert.equal(globalThis[marker], undefined);
+      if (phase === "bootstrap") assert.equal((await worker.fetch(new Request(identity.origin + "/site.css"), safe, {})).status, 503);
+      else assert.equal((await worker.fetch(new Request(identity.origin), safe, {})).status, 200);
+    }
+    assert.equal(globalThis[marker], 1);
+    await writeFile(join(dir, "client", "site.css"), "body{color:red}");
+    const changed = await prepareArtifacts(configPath, identity);
+    assert.notEqual(changed.bootstrap.identity.buildId, artifacts.bootstrap.identity.buildId);
+  } finally { delete globalThis[marker]; await rm(dir, { recursive: true, force: true }); }
+});
+
+async function deploymentFixture({ failAttestation = 0, denied = false, movedAfterBootstrap = false, openAssets = false, badConfig = false } = {}) {
+  const dir = await mkdtemp(join(tmpdir(), "tngo-bootstrap-order-")), configPath = join(dir, "config.json");
+  const config = toTestConfig({}, { preserveSettings: true }); if (badConfig) config.d1_databases[0].database_id = "wrong";
+  await writeFile(configPath, JSON.stringify(config));
+  const events = []; let attestations = 0, phase = "";
+  try {
+    const run = deployTestCandidate({ configPath, sha: identity.sha, token,
+      prepare: async () => Object.fromEntries(["bootstrap", "active"].map(p => [p, { config: p + ".json", identity: { ...identity, phase: p }, assetProbe: "/site.css" }])),
+      fetchImpl: async url => {
+        if (denied) return new Response("do not expose", { status: 403 });
+        if (url.endsWith("/accounts?per_page=5")) return Response.json({ success: true, result: [{ id: identity.account }], result_info: { total_count: 1 } });
+        if (url.endsWith("/settings")) return envelope(settings());
+        if (url.endsWith("/subdomain")) return envelope({ subdomain: "fixture" });
+        return new Response("", { status: phase === "bootstrap" && !(openAssets && url.endsWith(".css")) ? 503 : 200 });
+      },
+      runCommand: async (command, args) => {
+        if (command === "git") return args[0] === "rev-parse" ? identity.sha : ((movedAfterBootstrap && phase ? "e".repeat(40) : identity.sha) + "\trefs/heads/claude/integrate-lanes-20261009");
+        assert.equal(command, "npx"); events.push(args);
+        if (args[1] === "deploy") { assert.equal(args.at(-1), "--keep-vars"); phase = args[3].replace(".json", ""); return "Current Version ID: " + version; }
+        assert.deepEqual(args, ["wrangler", "d1", "migrations", "apply", "tngo-tv-test", "--remote", "--config", "deploy/cloudflare-test/wrangler.migrations.json"]);
+        return "test migrations applied";
+      },
+      attest: async () => { events.push(["attest"]); if (++attestations === failAttestation) throw Object.assign(Error("TEST_RUNTIME_MODE_NOT_SAFE"), { code: "TEST_RUNTIME_MODE_NOT_SAFE" }); },
+    });
+    let error; try { await run; } catch (e) { error = e; }
+    return { events, error };
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+test("orchestrator deploys closed code, attests twice, migrates test DB, reattests, then activates same candidate", async () => {
+  const { events, error } = await deploymentFixture(); assert.equal(error, undefined);
+  assert.deepEqual(events.map(e => e[0] === "attest" ? "attest" : e[1] === "deploy" ? e[3] : "migrations"), ["bootstrap.json", "attest", "attest", "migrations", "attest", "active.json", "attest"]);
+});
+
+test("denied metadata or wrong local storage causes no deployment and is never retried", async () => {
+  for (const options of [{ denied: true }, { badConfig: true }]) {
+    const { events, error } = await deploymentFixture(options); assert.match(error.message, /TEST_/); assert.deepEqual(events, []);
+  }
+});
+
+test("unsafe receipt, superseded candidate or asset bypass leaves bootstrap closed without migrations", async () => {
+  for (const options of [{ failAttestation: 1 }, { failAttestation: 2 }, { movedAfterBootstrap: true }, { openAssets: true }]) {
+    const { events, error } = await deploymentFixture(options); assert.match(error.message, /TEST_/);
+    assert.equal(events.filter(e => e[0] === "wrangler").length, 1);
+    assert.equal(events.some(e => e[1] === "d1"), false);
+  }
+});
+
+test("mode/version failure after migrations prevents final activation without rollback or alternative deployment", async () => {
+  const { events, error } = await deploymentFixture({ failAttestation: 3 }); assert.match(error.message, /TEST_/);
+  assert.equal(events.filter(e => e[1] === "deploy").length, 1);
+  assert.equal(events.filter(e => e[1] === "d1").length, 1);
+});
