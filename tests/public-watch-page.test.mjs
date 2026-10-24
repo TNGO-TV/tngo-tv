@@ -46,6 +46,13 @@ test('watch metadata is unique, stable and contains no invented video dates or t
  const withoutImage=await page({...film,artworkPath:null,description:''});const absent=await withoutImage.generateMetadata(props);
  assert.deepEqual(absent.openGraph.images,[]);assert.equal(absent.twitter.card,'summary');assert.equal(absent.description,undefined);assert.doesNotMatch(JSON.stringify(absent),/Official channel disclosure/);
 });
+test('empty same-brand Films rail keeps Figma placecards (not hide-empty stub)',async()=>{
+ const {default:Page}=await page(film,{more:[]});const html=renderToStaticMarkup(await Page(props));
+ assert.match(html,/aria-label="Films"/);assert.match(html,/data-placecards="true"/);
+ assert.equal((html.match(/data-placecard="true"/g)||[]).length,3);
+ assert.match(html,/16:9 · 1920×1080/);assert.match(html,/wxBadge-video/);
+ assert.match(html,/<strong class="wxTitle">Title<\/strong>/);assert.match(html,/data-actions="Approved film &amp; story"/);
+});
 test('private, unknown and ineligible films have no metadata or player',async()=>{
  const missing=await page(null);assert.deepEqual(await missing.generateMetadata(props),{});await assert.rejects(()=>missing.default(props),/NOT_FOUND/);
 });

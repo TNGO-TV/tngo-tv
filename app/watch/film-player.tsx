@@ -228,6 +228,7 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
   return <><div ref={root} className={`filmPlayer${className ? ` ${className}` : ""}`} data-phase={phase} data-playing={playing ? "true" : "false"} data-fullscreen={fullscreen ? "true" : "false"}
     role="region" aria-label={title} tabIndex={-1} onKeyDown={onKeyDown}>
     <span className="filmPlayerBadge" aria-hidden="true">▶ VIDEO</span>
+    <span className="filmPlayerPlaceSize" aria-hidden="true">16:9 · 1920×1080</span>
     <video ref={video} className="filmPlayerVideo" poster={poster} playsInline preload="none" crossOrigin={captionsEndpoint ? "anonymous" : undefined}
       onClick={phase === "ready" ? toggle : undefined}
       onLoadedMetadata={() => {

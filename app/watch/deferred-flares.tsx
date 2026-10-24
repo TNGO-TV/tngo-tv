@@ -38,7 +38,11 @@ export function DeferredFlares({ channel, page }: { channel: string | null; page
     }
     return () => { stop(); request.current?.abort(); request.current = null; };
   }, [load]);
-  if (phase === "ready") return row?.items.length ? <Section heading="Flares" more={row.more ?? undefined}><Rail items={row.items} /></Section> : null;
+  // Empty Flares still keep the Figma 82:* row (placecards), never hide-empty stubs.
+  if (phase === "ready") {
+    const more = row?.more ?? (channel ? `/watch?channel=${encodeURIComponent(channel)}&tab=flares#watch-flares` : "/watch?tab=flares#watch-flares");
+    return <Section heading="Flares" more={more}><Rail items={row?.items ?? []} kind="flare" /></Section>;
+  }
   return <div ref={anchor} id="watch-flares" className="wxDeferredRow" aria-busy={phase === "loading" || undefined}>
     {phase === "error" ? <button type="button" className="wxRetry" onClick={() => void load()} data-tv-focus="">Retry</button> : null}
   </div>;
