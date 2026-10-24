@@ -38,6 +38,9 @@ export function AcademyEnrollmentAction({
     </div>;
   }
 
+  if (accessModel === "paid" && courseId.startsWith("odoo_")) {
+    return <div className="academyEnrollment"><Link className="academyJoinButton" href={signedIn ? `/academy/purchase/${encodeURIComponent(courseId)}` : signInHref}>Buy course</Link></div>;
+  }
   if (accessModel !== "free") {
     const invitation = accessModel === "invitation";
     if (!invitation && !signedIn && testCheckoutAvailable) {

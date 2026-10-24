@@ -23,7 +23,7 @@ async function fixture() {
   raw.exec('PRAGMA foreign_keys=ON');
   for (const name of (await readdir(new URL('../drizzle/', import.meta.url))).filter(n => /^\d.*\.sql$/.test(n)).sort()) raw.exec(await readFile(new URL(`../drizzle/${name}`, import.meta.url), 'utf8'));
   seedPublishedPaidCourseWithCommerce(raw);
-  raw.exec("INSERT INTO channels (id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES ('cp3_subject','org_tngo','range-days','CP3 subject','platform','verified','active')");
+  raw.exec("INSERT INTO channels (id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES ('cp3_subject','org_tngo','skills-and-training','CP3 subject','platform','verified','active')");
   raw.exec("INSERT INTO channel_hierarchy (id,organization_id,parent_channel_id,child_channel_id) VALUES ('cp3_hierarchy','org_tngo','stripe_academy_channel','cp3_subject')");
   class Statement {
     constructor(sql, args = []) { this.sql = sql; this.args = args; }
@@ -69,7 +69,7 @@ for (const accessModel of ['free', 'paid']) test(`CP3 ${accessModel}: create →
   const base = 'app/api/academy-studio/courses/';
   const ok = async (promise, status = 200) => { const response = await promise; const body = await response.json(); assert.equal(response.status, status, JSON.stringify(body)); return body; };
   try {
-    const brief = { academyChannelId: 'cp3_subject', instructorChannelId: 'stripe_instructor_channel', title: `CP3 ${accessModel} fixture`, shortDescription: 'Isolated lifecycle fixture for course acceptance.', level: 'all_levels', accessModel, priceMinor: accessModel === 'paid' ? 2500 : 0, currency: 'USD' };
+    const brief = { academyChannelId: 'cp3_subject', instructorChannelId: 'stripe_instructor_channel', title: `CP3 ${accessModel} course`, shortDescription: 'Isolated lifecycle fixture for course acceptance.', level: 'all_levels', accessModel, priceMinor: accessModel === 'paid' ? 2500 : 0, currency: 'USD' };
     const created = await ok(f.route(`${base}route.ts`, 'POST', brief), 201);
     const courseId = created.course.id;
     const params = { courseId };

@@ -210,7 +210,7 @@ export async function GET(request: Request) {
         FROM channels
         WHERE organization_id = 'org_tngo'
           AND channel_type = 'platform'
-          AND slug IN ('academy', 'firearms-101', 'range-days', 'precision-rifle', 'reloading', 'tactical-training', 'range-day', 'competition-shooting', 'gunsmith', 'skills')
+          AND slug IN ('firearms-101', 'skills-and-training', 'gunsmith', 'sport-shooting', 'advanced-skills')
           AND publishing_status = 'active'
         ORDER BY CASE slug WHEN 'academy' THEN 0 ELSE 1 END, name ASC
       `)

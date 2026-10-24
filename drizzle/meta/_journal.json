@@ -554,6 +554,20 @@
       "when": 1792792800002,
       "tag": "0078_home_news_calendar",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1792792800003,
+      "tag": "0079_academy_channel_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1792792800004,
+      "tag": "0080_academy_odoo_additions",
+      "breakpoints": true
     }
   ]
 }

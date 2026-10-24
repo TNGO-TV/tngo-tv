@@ -100,7 +100,7 @@ test("video lessons request gated playback without embedding media credentials",
 
 test("library cards continue into the protected learner route and responsive styles are present", async () => {
   const [components, css] = await Promise.all([
-    read("../app/academy/library/page.tsx"),
+    read("../app/academy/_ui/course-card.tsx"),
     read("../app/academy/academy.css"),
   ]);
 

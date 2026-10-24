@@ -171,7 +171,7 @@ test("real Brand create handler requires retained original and creates private l
 test("real Academy reservation binds independent original to exact course before the provider can copy it",async()=>{
  const f=await fixture();try{
   f.raw.exec(`INSERT INTO organization_memberships(id,organization_id,user_email,role,status)VALUES('academy_owner','org_tngo','owner@example.com','owner','active');
-    INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)VALUES('academy','org_tngo','academy','Academy','academy','verified','active');
+    INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)VALUES('academy','org_tngo','firearms-101','Firearms 101','platform','verified','active');
     INSERT INTO programmes(id,organization_id,channel_id,slug,title,classification,rights_confirmed,created_by)VALUES('course','org_tngo','academy','course','Course','education',1,'owner@example.com');
     INSERT INTO academy_courses(programme_id,organization_id,academy_channel_id,create_idempotency_key,create_request_sha256,created_by,updated_by)VALUES('course','org_tngo','academy','fixture','${"a".repeat(64)}','owner@example.com','owner@example.com');`);
   const media=await load("lib/server/academy-media.ts",{getD1:()=>f.db,...await load("lib/domain/media-intake.ts"),...f.service,...f.provider,sha256Hex:digest,AcademyStudioInputError:InputError,assertStreamProviderConfigured:()=>{}});
@@ -468,7 +468,7 @@ test("actual Cloudflare copy contract sends only exact opaque custody metadata a
 async function academyOriginalRecoveryFixture(){
  const f=await fixture();
  f.raw.prepare("INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('fixture-owner','org_tngo',?,'owner','active')").run(scope.actor);
- f.raw.exec("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('academy','org_tngo','academy','Academy','academy','verified','active')");
+ f.raw.exec("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('academy','org_tngo','firearms-101','Firearms 101','platform','verified','active')");
  f.raw.prepare("INSERT INTO programmes(id,organization_id,channel_id,slug,title,classification,rights_confirmed,created_by) VALUES('course','org_tngo','academy','course','Fixture course','education',1,?)").run(scope.actor);
  f.raw.prepare("INSERT INTO academy_courses(programme_id,organization_id,academy_channel_id,create_idempotency_key,create_request_sha256,created_by,updated_by) VALUES('course','org_tngo','academy','fixture-key',?,?,?)").run("a".repeat(64),scope.actor,scope.actor);
  const original=await retained(f,{target:{...scope,kind:"course",id:"course"}});

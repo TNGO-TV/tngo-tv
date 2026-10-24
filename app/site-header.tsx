@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountNavigation } from "./account/account-panel";
 
-type SiteHeaderProps = { home?: boolean; eventsAvailable?: boolean };
+type SiteHeaderProps = { home?: boolean; eventsAvailable?: boolean; foundations?: boolean };
 
-export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeaderProps) {
+export function SiteHeader({ home = false, eventsAvailable = false, foundations = false }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const discover = useRef<HTMLDetailsElement>(null);
@@ -20,7 +20,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
   }
 
   return (
-    <header className={home ? "siteHeader homeFrameHeader" : "siteHeader"} onKeyDown={(event) => {
+    <header className={home ? "siteHeader homeFrameHeader" : foundations ? "siteHeader foundationsHeader" : "siteHeader"} onKeyDown={(event) => {
         if (event.key === "Escape") {
           if (discover.current?.open) { discover.current.open = false; discover.current.querySelector("summary")?.focus(); }
           else if (menuOpen) { setMenuOpen(false); menuToggle.current?.focus(); }
@@ -36,6 +36,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
         <svg className={home ? "homeFrameMenuIcon" : undefined} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{menuOpen ? <path d="m6 6 12 12M6 18 18 6" /> : <path d="M4 6h16M4 12h16M4 18h16" />}</svg>
       </button>
       <nav id="primary-navigation" className={`sitePrimaryNav ${menuOpen ? "isOpen" : ""}`} aria-label="Primary navigation" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) closeMenu(); }}>
+        {foundations ? [ ["Home", "/"], ["Watch", "/watch"], ["Brands", "/brands"], ["Academy", "/academy"], ["News", "/news"] ].map(([label, href]) => <Link key={href} prefetch={false} href={href} aria-current={(href === "/" ? pathname === href : pathname === href || pathname.startsWith(href + "/")) ? "page" : undefined}>{label}</Link>) : <>
         <a href="/watch" aria-current={pathname.startsWith("/watch") ? "page" : undefined} className={home ? "isFeaturedDestination" : undefined}>Watch</a>
         <a href="/academy" aria-current={pathname.startsWith("/academy") ? "page" : undefined}>Academy</a>
         <Link prefetch={false} href="/news" aria-current={pathname.startsWith("/news") ? "page" : undefined}>News</Link>
@@ -49,6 +50,7 @@ export function SiteHeader({ home = false, eventsAvailable = false }: SiteHeader
             {eventsAvailable && <a href={destination("events")}>Events</a>}
           </div>
         </details>
+        </>}
         <div className="mobileAccountActions"><AccountNavigation /></div>
       </nav>
       <Link className="siteSearch" href="/brands#brand-search" aria-label="Search brands" onClick={closeMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search brands</span></Link>

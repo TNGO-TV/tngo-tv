@@ -15,9 +15,7 @@ import {
   stripeTestConfigurationStatus,
 } from "../../../../../../lib/server/stripe-academy";
 import {
-  odooTestCopyConfigured,
   parseOdooCourseId,
-  startOdooPaidCheckout,
 } from "../../../../../../lib/server/academy-odoo";
 import { requestId } from "../../../../../../lib/server/request";
 
@@ -79,39 +77,8 @@ export async function POST(request: Request, context: RouteContext) {
   if (!courseId) return academyLearnerCourseNotFound();
 
   const odooChannelId = parseOdooCourseId(courseId);
-  if (odooChannelId != null && odooTestCopyConfigured()) {
-    try {
-      const configuration = stripeTestConfigurationStatus();
-      if (!configuration.checkoutConfigured) return checkoutUnavailable();
-      const origin = new URL(request.url).origin;
-      const started = await startOdooPaidCheckout({
-        courseId,
-        email: auth.principal.actor,
-        accountUserId: auth.principal.accountUserId,
-        origin,
-      });
-      return Response.json(
-        {
-          redirectUrl: started.redirectUrl,
-          statusUrl: `/academy/checkout/${encodeURIComponent(started.orderId)}`,
-          saleOrderId: started.saleOrderId,
-        },
-        { status: 201, headers: { "cache-control": "no-store", "x-request-id": requestId(request) } },
-      );
-    } catch (error) {
-      if (error instanceof StripeAcademyError) {
-        return academyLearnerError(
-          new AcademyLearnerInputError(error.code, error.message, error.status),
-        );
-      }
-      return academyLearnerError(
-        new AcademyLearnerInputError(
-          "ACADEMY_CHECKOUT_UNAVAILABLE",
-          "Checkout is temporarily unavailable.",
-          503,
-        ),
-      );
-    }
+  if (odooChannelId != null) {
+    return Response.json({ statusUrl: `/academy/purchase/${encodeURIComponent(courseId)}` }, { headers: { "cache-control": "private, no-store" } });
   }
 
   try {

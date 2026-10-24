@@ -1,3 +1,4 @@
+import { odooLearnerCourse } from "../../../../../../lib/server/odoo/learning";
 import { getD1 } from "../../../../../../db";
 import { academyEnrollmentAccessPredicate } from "../../../../../../lib/server/academy-access";
 import {
@@ -92,6 +93,10 @@ export async function GET(request: Request, context: RouteContext) {
   if (!courseId) return academyLearnerCourseNotFound();
 
   try {
+    if (courseId.startsWith("odoo_")) {
+      const payload = await odooLearnerCourse(courseId, auth.principal.actor);
+      return payload ? Response.json(payload, { headers: { "cache-control": "private, no-store" } }) : academyLearnerCourseNotFound();
+    }
     const db = getD1();
     const course = await db
       .prepare(`
