@@ -84,6 +84,9 @@ jobs:
           npm run install:ci
           npm run build
           cfg=$(node scripts/cloudflare-test-config.mjs dist --preserve-settings)
+          # Read existing metadata using the deployment credential. Secret-valued
+          # modes cannot be inferred from binding names: unknown stops here.
+          node scripts/cloudflare-test-preflight.mjs "$cfg"
           current=$(git ls-remote origin refs/heads/claude/integrate-lanes-20261009 | cut -f1)
           test "$current" = "$VERIFIED_SHA"
           npx wrangler d1 migrations apply tngo-tv-test --remote --config deploy/cloudflare-test/wrangler.migrations.json

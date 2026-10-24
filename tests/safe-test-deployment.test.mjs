@@ -29,7 +29,7 @@ test("test deployment depends on successful verification of the same immutable c
   assert.deepEqual([...normalPath.matchAll(/secrets\.([A-Z_]+)/g)].map(match => match[1]), ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_TOKEN"]);
 });
 
-function runDeployment({ current = "a".repeat(40), candidate = "a".repeat(40), checkout = candidate, buildFailure = false, movedDuringBuild = false } = {}) {
+function runDeployment({ current = "a".repeat(40), candidate = "a".repeat(40), checkout = candidate, buildFailure = false, movedDuringBuild = false, unsafeMode = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "tngo-safe-deploy-")), bin = join(dir, "bin"), log = join(dir, "calls");
   mkdirSync(bin);
   const stub = `#!/usr/bin/env node
@@ -45,6 +45,10 @@ if(name==='git'){
  if(![['run','install:ci'],['run','build']].some(x=>JSON.stringify(x)===JSON.stringify(args)))process.exit(99);
  if(args[1]==='build'){if(env.STUB_BUILD_FAILURE==='1')process.exit(42);if(env.STUB_MOVE==='1')fs.writeFileSync(env.STUB_LOG+'.moved','1');}
 }else if(name==='node'){
+ if(args[0]==='scripts/cloudflare-test-preflight.mjs'){
+  if(args[1]!=='isolated-test-config.json')process.exit(99);
+  process.exit(env.STUB_UNSAFE_MODE==='1'?43:0);
+ }
  if(JSON.stringify(args)!==JSON.stringify(['scripts/cloudflare-test-config.mjs','dist','--preserve-settings']))process.exit(99);
  console.log('isolated-test-config.json');
 }else if(name==='npx'){
@@ -61,6 +65,7 @@ else process.exit(99);
       PATH: `${bin}:/usr/bin:/bin`, VERIFIED_SHA: candidate, GITHUB_SHA: candidate,
       STUB_LOG: log, STUB_CURRENT: current, STUB_CHECKOUT: checkout,
       STUB_BUILD_FAILURE: buildFailure ? "1" : "0", STUB_MOVE: movedDuringBuild ? "1" : "0",
+      STUB_UNSAFE_MODE: unsafeMode ? "1" : "0",
     } });
     const calls = readFileSync(log, "utf8").trim().split("\n").map(line => JSON.parse(line));
     return { result, calls };
@@ -70,13 +75,14 @@ else process.exit(99);
 test("actual deploy shell preserves settings and invokes only test migration/deploy", () => {
   const { result, calls } = runDeployment();
   assert.equal(result.status, 0, result.stderr);
+  assert.ok(calls.findIndex(c => c[1] === "scripts/cloudflare-test-preflight.mjs") < calls.findIndex(c => c[0] === "npx"));
   assert.deepEqual(calls.filter(c => c[0] === "npx").map(c => c.slice(1)), [
     ["wrangler", "d1", "migrations", "apply", "tngo-tv-test", "--remote", "--config", "deploy/cloudflare-test/wrangler.migrations.json"],
     ["wrangler", "deploy", "--config", "isolated-test-config.json", "--keep-vars"],
   ]);
 });
 
-for (const [name, scenario] of Object.entries({ wrongCheckout: { checkout: "b".repeat(40) }, staleCandidate: { current: "b".repeat(40) }, movedDuringBuild: { movedDuringBuild: true }, failedBuild: { buildFailure: true } })) {
+for (const [name, scenario] of Object.entries({ wrongCheckout: { checkout: "b".repeat(40) }, staleCandidate: { current: "b".repeat(40) }, movedDuringBuild: { movedDuringBuild: true }, failedBuild: { buildFailure: true }, unsafeOrUnknownModes: { unsafeMode: true } })) {
   test(`${name} stops before any remote migration or deployment`, () => {
     const { result, calls } = runDeployment(scenario);
     assert.notEqual(result.status, 0);
