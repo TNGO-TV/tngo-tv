@@ -1,5 +1,8 @@
 # Brands review corrections, 24 October
 
+Latest follow-up: [brand detail CSS correction](DETAIL-CSS-20261024.md)
+records the subsequent Hardy CI failure and its bounded source correction.
+
 Base: `cde759e3adcdcb7414d50e4382304868ea064490` (PR #35). No workflow,
 threshold, backend/auth contract, provider setting or hosted data changes.
 
