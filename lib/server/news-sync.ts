@@ -149,16 +149,17 @@ async function saveArticle(db: D1Like, f: NewsRowFields, bodyJson: string, now: 
   await db.prepare("DELETE FROM news_articles WHERE source_row_id = ? AND slug <> ?").bind(f.rowId, f.slug).run();
   await db.prepare(`
     INSERT INTO news_articles (slug, series, source_row_id, headline, blurb, lead_story, edition_date, hero_image_url,
-      image_alt, image_credit, body_json, source_edited_at, published_at, updated_at, hero_image_key, hero_width, hero_height)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      image_alt, image_credit, body_json, source_edited_at, published_at, updated_at, hero_image_key, hero_width, hero_height, section, sub_category, review_film_id, brand_slug, story_ids_json, flare_ids_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(slug) DO UPDATE SET
       series = excluded.series, source_row_id = excluded.source_row_id, headline = excluded.headline,
       blurb = excluded.blurb, lead_story = excluded.lead_story, edition_date = excluded.edition_date,
       hero_image_url = excluded.hero_image_url, image_alt = excluded.image_alt, image_credit = excluded.image_credit,
       body_json = excluded.body_json, source_edited_at = excluded.source_edited_at, updated_at = excluded.updated_at,
-      hero_image_key = excluded.hero_image_key, hero_width = excluded.hero_width, hero_height = excluded.hero_height
+      hero_image_key = excluded.hero_image_key, hero_width = excluded.hero_width, hero_height = excluded.hero_height,
+      section = excluded.section, sub_category = excluded.sub_category, review_film_id = excluded.review_film_id, brand_slug = excluded.brand_slug, story_ids_json = excluded.story_ids_json, flare_ids_json = excluded.flare_ids_json
   `).bind(f.slug, f.series, f.rowId, f.headline, f.blurb, f.leadStory, f.editionDate, f.heroImageUrl?.startsWith("https://") ? f.heroImageUrl : null,
-    f.imageAlt, f.imageCredit, bodyJson, f.sourceEditedAt, now, now, hero.key, hero.width, hero.height).run();
+    f.imageAlt, f.imageCredit, bodyJson, f.sourceEditedAt, now, now, hero.key, hero.width, hero.height, f.section, f.subCategory, f.reviewFilmId, f.brandSlug, JSON.stringify(f.storyIds), JSON.stringify(f.flareIds)).run();
 }
 
 /** Claims the sync slot; returns false when another run started within the interval. */

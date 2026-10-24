@@ -4,9 +4,9 @@
 // re-framed. Photos that do not meet the standard stop the article from publishing.
 
 export const HERO_RULES = Object.freeze({
-  ratio: 16 / 9, // display frame; landscape camera photos (4:3, 3:2, 16:9) fill it
-  minRatio: 1.3,
-  maxRatio: 2.0,
+  ratio: 16 / 9, // original and display frame are both 16:9
+  minRatio: 16 / 9 - .002,
+  maxRatio: 16 / 9 + .002,
   minWidth: 1600,
   minHeight: 900,
   maxBytes: 25 * 1024 * 1024,
@@ -61,7 +61,7 @@ export function heroProblem(info: ImageInfo | null, byteLength: number): string 
   if (byteLength > HERO_RULES.maxBytes) return `The headline photo is ${(byteLength / 1048576).toFixed(1)} MB; keep it under 25 MB.`;
   const ratio = info.width / info.height;
   if (ratio < HERO_RULES.minRatio || ratio > HERO_RULES.maxRatio) {
-    return `The headline photo is ${info.width}×${info.height}; use a landscape photo (for example 1920×1080 or 6000×4000).`;
+    return `The headline photo is ${info.width}×${info.height}; use a landscape photo at exactly 16:9 (for example 1920×1080).`;
   }
   if (info.width < HERO_RULES.minWidth || info.height < HERO_RULES.minHeight) {
     return `The headline photo is ${info.width}×${info.height}; it must be at least 1600×900 (1920×1080 is ideal).`;

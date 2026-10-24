@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/",
+    "before": "<a href=\"/\" class=\"edWordmark\" aria-label=\"TNGO home\" data-tv-focus=\"\"><img src=\"/branding/tngo-white.png\" alt=\"TNGO\" width=\"80\" height=\"60\"></a>",
+    "after": {
+      "element": "<a href=\"/\" aria-current=\"page\" data-tv-focus=\"\">Home</a>",
+      "href": "/",
+      "outline": "3px"
+    },
+    "checked": true
+  },
+  {
+    "path": "/news",
+    "before": "<a href=\"/\" class=\"edWordmark\" aria-label=\"TNGO home\" data-tv-focus=\"\"><img src=\"/branding/tngo-white.png\" alt=\"TNGO\" width=\"80\" height=\"60\"></a>",
+    "after": {
+      "element": "<a href=\"/\" data-tv-focus=\"\">Home</a>",
+      "href": "/",
+      "outline": "3px"
+    },
+    "checked": true
+  },
+  {
+    "path": "/news/monday-muse-2026-10-12",
+    "before": "<a href=\"/\" class=\"edWordmark\" aria-label=\"TNGO home\" data-tv-focus=\"\"><img src=\"/branding/tngo-white.png\" alt=\"TNGO\" width=\"80\" height=\"60\"></a>",
+    "after": {
+      "element": "<a href=\"/\" data-tv-focus=\"\">Home</a>",
+      "href": "/",
+      "outline": "3px"
+    },
+    "checked": true
+  },
+  {
+    "path": "/calendar?month=2026-11",
+    "before": "<a href=\"/\" class=\"edWordmark\" aria-label=\"TNGO home\" data-tv-focus=\"\"><img src=\"/branding/tngo-white.png\" alt=\"TNGO\" width=\"80\" height=\"60\"></a>",
+    "after": {
+      "element": "<a href=\"/\" data-tv-focus=\"\">Home</a>",
+      "href": "/",
+      "outline": "3px"
+    },
+    "checked": true
+  },
+  {
+    "path": "/calendar/2026-prs-pro-series-finale-presented-by-hornady",
+    "before": "<a href=\"/\" class=\"edWordmark\" aria-label=\"TNGO home\" data-tv-focus=\"\"><img src=\"/branding/tngo-white.png\" alt=\"TNGO\" width=\"80\" height=\"60\"></a>",
+    "after": {
+      "element": "<a href=\"/\" data-tv-focus=\"\">Home</a>",
+      "href": "/",
+      "outline": "3px"
+    },
+    "checked": true
+  }
+]

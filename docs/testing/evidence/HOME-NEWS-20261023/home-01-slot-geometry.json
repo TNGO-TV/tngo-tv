@@ -1,0 +1,356 @@
+{
+  "scope": "Isolated renderer/CSS regression fixtures only; no media fetched, screenshots generated, database seeded or live content changed.",
+  "results": [
+    {
+      "viewport": 390,
+      "scenario": "missing icon",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 390,
+      "scenario": "icon without href",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 390,
+      "scenario": "unpublished icon",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 390,
+      "scenario": "only App Store",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 390,
+      "scenario": "only Google Play",
+      "slots": [
+        {
+          "slot": "google-play",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 390,
+      "scenario": "all slots",
+      "slots": [
+        {
+          "slot": "app-icon",
+          "width": 64,
+          "height": 64,
+          "ratio": 1
+        },
+        {
+          "slot": "app-store",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 135,
+          "height": 45,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 390,
+      "scenario": "only icon",
+      "slots": [
+        {
+          "slot": "app-icon",
+          "width": 64,
+          "height": 64,
+          "ratio": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1440,
+      "scenario": "missing icon",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1440,
+      "scenario": "icon without href",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1440,
+      "scenario": "unpublished icon",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1440,
+      "scenario": "only App Store",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1440,
+      "scenario": "only Google Play",
+      "slots": [
+        {
+          "slot": "google-play",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1440,
+      "scenario": "all slots",
+      "slots": [
+        {
+          "slot": "app-icon",
+          "width": 64,
+          "height": 64,
+          "ratio": 1
+        },
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1440,
+      "scenario": "only icon",
+      "slots": [
+        {
+          "slot": "app-icon",
+          "width": 64,
+          "height": 64,
+          "ratio": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "scenario": "missing icon",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "scenario": "icon without href",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "scenario": "unpublished icon",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "scenario": "only App Store",
+      "slots": [
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "scenario": "only Google Play",
+      "slots": [
+        {
+          "slot": "google-play",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "scenario": "all slots",
+      "slots": [
+        {
+          "slot": "app-icon",
+          "width": 64,
+          "height": 64,
+          "ratio": 1
+        },
+        {
+          "slot": "app-store",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        },
+        {
+          "slot": "google-play",
+          "width": 156,
+          "height": 52,
+          "ratio": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "scenario": "only icon",
+      "slots": [
+        {
+          "slot": "app-icon",
+          "width": 64,
+          "height": 64,
+          "ratio": 1
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "sourceSha256": {
+    "app/homepage-view.tsx": "579eca7dbe30c70a9364972251d4c32d4380933a3f0830aaab1c0c28fbb245de",
+    "app/home-sections/home-approved.css": "9a8029cb0f78031798c65dba301485cfa278337ad4f9768ce394b37caf87e0ca",
+    "app/editorial/editorial.css": "4f3baf9b97ad1ddf9cf3fc91682e919f1e4a762434adeeea3b7ecb3595243d78",
+    "app/globals.css": "1c3116eb1c675aea7114c2d6f85b24e4debcd0e1ed7eab156f2f157af56087f8"
+  }
+}
