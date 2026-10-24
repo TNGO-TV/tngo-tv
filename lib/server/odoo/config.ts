@@ -31,6 +31,8 @@ export type AcademyOdooConfig = {
   };
   cacheTtlMs: number;
   webhookTokenEnv: "ACADEMY_ODOO_WEBHOOK_TOKEN";
+  /** Visitor/settlement currency at launch (USD). Company books may stay ZAR. */
+  launchCurrency: "USD";
 };
 
 const TEST = {
@@ -100,6 +102,7 @@ export function getAcademyOdooConfig(): AcademyOdooConfig {
     },
     cacheTtlMs: Number(env.ACADEMY_ODOO_CACHE_TTL_MS?.trim() || "60000") || 60_000,
     webhookTokenEnv: "ACADEMY_ODOO_WEBHOOK_TOKEN",
+    launchCurrency: "USD",
   };
 }
 

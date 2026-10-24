@@ -18,8 +18,10 @@ export function EmptyTiles({ count: _count }: { kind?: MediaKind; count: number 
 export function formatCoursePrice(course: { accessModel: "free" | "paid"; priceMinor: number | null; currency: string | null }) {
   if (course.accessModel === "free") return "Free";
   if (course.priceMinor === null || !course.currency) return null;
+  // Launch: catalogue stamps USD. Never present company-book ZAR to visitors.
+  const currency = course.currency.toUpperCase() === "ZAR" ? "USD" : course.currency.toUpperCase();
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: course.currency.toUpperCase() }).format(course.priceMinor / 100);
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(course.priceMinor / 100);
   } catch {
     return null;
   }

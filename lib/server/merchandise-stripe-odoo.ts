@@ -10,6 +10,7 @@
 // talks to Stripe. The Odoo transport is pinned to one database host and verified
 // by database UUID before first use.
 import { CommerceError, assertMinorUnits } from "../domain/commerce-policy";
+import { applyStripeAdaptivePricing } from "./commerce-currency";
 import { MAX_MERCHANDISE_INVOICE_BYTES, type MerchandiseLine, type NativeMerchandiseCheckout, type NativeMerchandiseQuote, type NativeMerchandiseSettlement } from "../domain/merchandise";
 import { decodeOdooBinaryValue } from "./odoo-binary-value";
 import { merchandiseAccountScope } from "./merchandise-commerce";
@@ -326,6 +327,7 @@ export function createStripeOdooMerchandiseGateway(options: { call: ShopOdooCall
     const metadata = { tngo_kind: "merchandise", tngo_order_id: orderId, tngo_reference: quoted.reference, tngo_odoo_order_id: String(quoted.nativeOrderId),
       tngo_total_minor: String(quoted.totalMinor), tngo_organization_id: "org_tngo" };
     for (const [key, value] of Object.entries(metadata)) { body.set(`metadata[${key}]`, value); body.set(`payment_intent_data[metadata][${key}]`, value); }
+    applyStripeAdaptivePricing(body);
     return body;
   }
 

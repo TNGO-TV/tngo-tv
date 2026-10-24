@@ -5,6 +5,7 @@ import { getAcademyOdooConfig } from "./config";
 import { invalidateCatalogueCache } from "./catalogue";
 import { OdooFields, type OdooSlideSlideRow, type OdooSlideChannelRow } from "./schema";
 import { assessmentAvailable, nativeQuiz, nativeQuizSave } from "./assessment";
+import { settlementCurrency } from "../../domain/commerce-currency";
 
 function invalid(message = "Invalid course change."): never { throw new AcademyStudioInputError("ACADEMY_STUDIO_INVALID", message, 400); }
 function forbidden(): never { throw new AcademyStudioInputError("ACADEMY_STUDIO_ACCESS_REQUIRED", "Course access required.", 403); }
@@ -25,7 +26,11 @@ export async function studioCourse(principal: AcademyStudioPrincipal, channelId:
   const product = channel.product_id ? (await odooTestCopy<Array<{ id: number; name: string; list_price: number; currency_id: [number, string] }>>("product.product", "search_read", { domain: [["id", "=", channel.product_id[0]]], fields: ["id", "name", "list_price", "currency_id"], limit: 1 }))[0] : null;
   const canAssess = await assessmentAvailable();
   const quizzes = canAssess ? await Promise.all(lessons.filter((lesson) => lesson.slide_category === "quiz").map(async (lesson) => ({ lessonId: lesson.id, ...await nativeQuiz(lesson.id, null, true) }))) : [];
-  return { channel, quizzes, assessmentAvailable: canAssess, lessons: lessons.map((lesson) => ({ ...lesson, tags: tags.filter((tag) => lesson.tag_ids?.includes(tag.id)).map((tag) => tag.name) })), product };
+  // Launch: Pricing UI is USD. Company product.currency_id may still be ZAR in books.
+  const productView = product
+    ? { ...product, currency_id: [product.currency_id[0], settlementCurrency()] as [number, string] }
+    : null;
+  return { channel, quizzes, assessmentAvailable: canAssess, lessons: lessons.map((lesson) => ({ ...lesson, tags: tags.filter((tag) => lesson.tag_ids?.includes(tag.id)).map((tag) => tag.name) })), product: productView };
 }
 async function tagId(name: string) {
   const tag = (await odooTestCopy<Array<{ id: number }>>("slide.tag", "search_read", { domain: [["name", "=", name]], fields: ["id"], limit: 1 }))[0];
@@ -103,7 +108,7 @@ export async function studioAnalytics(principal: AcademyStudioPrincipal, channel
     introViews: views.find((item) => item.kind === "intro")?.count ?? 0,
     freeLessonViews: views.find((item) => item.kind === "free_lesson")?.count ?? 0,
     refunds: refunds.reduce((total, item) => total + item.price_subtotal, 0),
-    from, currency: product?.currency_id?.[1] ?? null,
+    from, currency: settlementCurrency(),
     revenue: orders.reduce((total, order) => total + order.price_subtotal, 0), purchases: new Set(orders.map((order) => order.order_id[0])).size,
     enrolments: members.filter((member) => member.create_date >= from).length, activeStudents: members.filter((member) => member.member_status === "ongoing").length,
     averageRating: ratings.length ? ratings.reduce((total, rating) => total + rating.rating, 0) / ratings.length : null,

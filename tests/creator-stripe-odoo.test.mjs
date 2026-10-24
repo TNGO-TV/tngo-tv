@@ -10,7 +10,7 @@ async function harness(t, down = false) {
   const f = await nativeInvoiceFixture(t);
   const policy = { ...(await load("lib/domain/commerce-policy.ts")), ...(f.deps.CommerceError ? { CommerceError: f.deps.CommerceError } : {}) }, domain = await load("lib/domain/merchandise.ts", policy);
   const binary = await load("lib/server/odoo-binary-value.ts"), cryptoHelpers = await load("lib/server/crypto.ts");
-  const shop = await load("lib/server/merchandise-stripe-odoo.ts", { ...policy, ...domain, ...binary, merchandiseAccountScope: async account => cryptoHelpers.sha256Hex(JSON.stringify(["tngo-merchandise-account-v1", "org_tngo", 1, 1, account])) });
+  const shop = await load("lib/server/merchandise-stripe-odoo.ts", { ...policy, ...domain, ...binary, merchandiseAccountScope: async account => cryptoHelpers.sha256Hex(JSON.stringify(["tngo-merchandise-account-v1", "org_tngo", 1, 1, account])) , applyStripeAdaptivePricing: (body) => { body.set("adaptive_pricing[enabled]", "false"); return body; } });
   const odoo = fakeOdooSales(shop.OdooCallError);
   const api = await load("lib/server/creator-stripe-odoo.ts", { ...f.deps, ...policy, ...cryptoHelpers, createOdooSalesBackoffice: shop.createOdooSalesBackoffice });
   const call = down ? async () => { throw new shop.OdooCallError(503, "down"); } : odoo.call;
