@@ -841,6 +841,7 @@
     "The prior remote Hardy score89 remains a failed gate, not averaged with successful audits.",
     "The prior local report is recorded historical evidence, not a fresh paired timing baseline.",
     "Fresh exact-head full Verify and Lighthouse are required.",
-    "No hosted, populated, authenticated provider, device or release acceptance."
+    "No hosted, populated, authenticated provider, device or release acceptance.",
+    "The under-two-second LCP target remains unmet (Hardy2606ms); populated banner performance remains unverified."
   ]
 }

@@ -61,7 +61,10 @@ actual Hardy network report confirms **102,398 raw / 22,829 transferred CSS
 bytes**, versus **431,403 / 79,196** in the previous local report. No index
 stylesheet request remains, including preloads. Hardy FCP was 2,142 ms,
 LCP 2,606 ms and TBT 17 ms. The raw resource reduction is established; these
-local scores do not guarantee scores on a different runner.
+local scores do not guarantee scores on a different runner. The under-two-second
+LCP target remains **unmet**: Hardy measured 2,606 ms. The visible age-gate
+heading is the measured LCP here; populated banner performance is also still
+unverified. A score above 90 does not satisfy those separate targets.
 
 Node 22.23.4, Lighthouse 12.8.2, the existing browser/tooling, page order,
 startup readiness request and visible age gate were unchanged. The audit
