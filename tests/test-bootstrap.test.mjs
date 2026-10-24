@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { createTestRuntimeGuard, ATTEST_PATH } from "../lib/domain/test-runtime-guard.mjs";
 import { testModeAttestation } from "../lib/domain/test-mode-attestation.mjs";
 import { TEST, toTestConfig } from "../scripts/cloudflare-test-config.mjs";
-import { bootstrapClosureDiagnostic, prepareArtifacts, preserveExistingBindings, validateReceipt, attestRuntime, deployTestCandidate } from "../scripts/cloudflare-test-bootstrap.mjs";
+import { bootstrapClosureDiagnostic, prepareArtifacts, preserveExistingBindings, validateReceipt, attestRuntime, deployTestCandidate, awaitCurrentVersion } from "../scripts/cloudflare-test-bootstrap.mjs";
 
 const token = "existing_fixture_credential_only";
 const safe = { TNGO_ENVIRONMENT: "test", TNGO_CLERK_ENABLED: "false", STRIPE_TEST_CHECKOUT_ENABLED: "false" };
@@ -304,4 +304,32 @@ test("closure diagnostics exclude response bodies, headers, URLs and arbitrary v
   for (const diagnostic of [null, {}, { resource: "other", httpStatus: 403 }, { resource: "document", httpStatus: "403" }, { resource: "asset", httpStatus: 503 }, { resource: "document", httpStatus: 0 }, { resource: "asset", httpStatus: 600 }]) {
     assert.equal(bootstrapClosureDiagnostic({ bootstrapDiagnostic: diagnostic }), null);
   }
+});
+
+
+test("awaitCurrentVersion polls a stale deployments list then accepts the matching 100% version", async () => {
+  let reads = 0, sleeps = 0;
+  const stale = { success: true, result: { deployments: [{ versions: [{ version_id: "22222222-2222-4222-8222-222222222222", percentage: 100 }] }] } };
+  const fresh = { success: true, result: { deployments: [{ versions: [{ version_id: version, percentage: 100 }] }] } };
+  const body = await awaitCurrentVersion(async () => (++reads < 3 ? stale : fresh), version, {
+    sleep: async () => { sleeps++; }, attempts: 5, delayMs: 1,
+  });
+  assert.equal(body.result.deployments[0].versions[0].version_id, version);
+  assert.equal(reads, 3);
+  assert.equal(sleeps, 2);
+});
+
+test("awaitCurrentVersion keeps the strict mismatch and records a sanitized diagnostic", async () => {
+  await assert.rejects(awaitCurrentVersion(async () => ({
+    success: true, result: { deployments: [{ versions: [{ version_id: "22222222-2222-4222-8222-222222222222", percentage: 100 }] }] },
+  }), version, { sleep: async () => {}, attempts: 3, delayMs: 1 }), error => {
+    assert.equal(error.code, "TEST_VERSION_MISMATCH");
+    assert.deepEqual(error.versionDiagnostic, {
+      expectedVersionId: version,
+      actualVersionId: "22222222-2222-4222-8222-222222222222",
+      versionsLength: 1,
+      percentage: 100,
+    });
+    return true;
+  });
 });

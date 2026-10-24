@@ -30,10 +30,41 @@ export async function cloudflareGet(path, { token, fetchImpl = fetch }) {
   if (body.success !== true || !body.result) throw fail("TEST_METADATA_INVALID");
   return body;
 }
+export function currentVersionSnapshot(body) {
+  const deployment = body?.result?.deployments?.[0];
+  const version = deployment?.versions?.[0];
+  const versionsLength = Array.isArray(deployment?.versions) ? deployment.versions.length : 0;
+  const percentage = version && Number.isFinite(Number(version.percentage)) ? Number(version.percentage) : null;
+  const actualVersionId = typeof version?.version_id === "string" && uuid.test(version.version_id) ? version.version_id : null;
+  return { actualVersionId, versionsLength, percentage };
+}
 export function assertCurrentVersion(body, versionId) {
   const deployment = body?.result?.deployments?.[0];
   if (!uuid.test(versionId) || !deployment || deployment.versions?.length !== 1
     || deployment.versions[0].version_id !== versionId || deployment.versions[0].percentage !== 100) throw fail("TEST_VERSION_MISMATCH");
+}
+export async function awaitCurrentVersion(getDeployments, versionId, {
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  attempts = 30,
+  delayMs = 500,
+} = {}) {
+  if (!Number.isInteger(attempts) || attempts < 1 || attempts > 120) throw fail("TEST_VERSION_MISMATCH");
+  if (!Number.isInteger(delayMs) || delayMs < 0 || delayMs > 5000) throw fail("TEST_VERSION_MISMATCH");
+  let lastBody, lastError;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    lastBody = await getDeployments();
+    try {
+      assertCurrentVersion(lastBody, versionId);
+      return lastBody;
+    } catch (error) {
+      lastError = error;
+      if (error?.code !== "TEST_VERSION_MISMATCH" || attempt === attempts - 1) break;
+      await sleep(delayMs);
+    }
+  }
+  const error = lastError?.code === "TEST_VERSION_MISMATCH" ? lastError : fail("TEST_VERSION_MISMATCH");
+  error.versionDiagnostic = { expectedVersionId: versionId, ...currentVersionSnapshot(lastBody) };
+  throw error;
 }
 export function bootstrapClosureDiagnostic(error) {
   const diagnostic = error?.bootstrapDiagnostic;
@@ -55,11 +86,12 @@ export function validateReceipt(receipt, expected, now = Date.now()) {
     throw error;
   }
 }
-export async function attestRuntime({ identity, versionId, token, fetchImpl = fetch, now = Date.now, nonce = randomBytes(32).toString("hex") }) {
+export async function attestRuntime({ identity, versionId, token, fetchImpl = fetch, now = Date.now, nonce = randomBytes(32).toString("hex"), waitForVersion = false, sleep }) {
   const path = `/accounts/${identity.account}/workers/scripts/${TEST.name}`;
   const get = suffix => cloudflareGet(path + suffix, { token, fetchImpl });
   inspectBootstrapSettings((await get("/settings")).result);
-  assertCurrentVersion(await get("/deployments"), versionId);
+  if (waitForVersion) await awaitCurrentVersion(() => get("/deployments"), versionId, sleep === undefined ? {} : { sleep });
+  else assertCurrentVersion(await get("/deployments"), versionId);
   let response;
   try { response = await fetchImpl(identity.origin + ATTEST_PATH, { method: "GET", headers: { Authorization: `Bearer ${token}`, "x-tngo-attestation-nonce": nonce }, redirect: "error", signal: AbortSignal.timeout(20000) }); }
   catch { throw fail("TEST_ATTESTATION_UNAVAILABLE"); }
@@ -193,7 +225,7 @@ export async function deployTestCandidate({ configPath, sha, token, fetchImpl = 
     if (matches.length !== 1 || !uuid.test(matches[0][1])) throw fail("TEST_DEPLOYMENT_VERSION_UNKNOWN");
     const versionId = matches[0][1];
     report({ event: "code_deployed", phase, sha, versionId });
-    await attest({ identity: phases[phase].identity, versionId, token, fetchImpl });
+    await attest({ identity: phases[phase].identity, versionId, token, fetchImpl, waitForVersion: true });
     if (phase === "bootstrap") {
       for (const path of ["/", phases.bootstrap.assetProbe]) {
         if (!path || !path.startsWith("/") || path.startsWith("//")) throw fail("TEST_ASSETS_UNKNOWN");
@@ -229,6 +261,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } catch (error) {
     const closure = bootstrapClosureDiagnostic(error);
     if (closure) console.error("TEST_BOOTSTRAP_DIAGNOSTIC " + JSON.stringify(closure));
+    const version = error?.versionDiagnostic;
+    if (version && typeof version.expectedVersionId === "string" && uuid.test(version.expectedVersionId)
+      && (version.actualVersionId === null || uuid.test(version.actualVersionId))
+      && Number.isInteger(version.versionsLength) && (version.percentage === null || Number.isFinite(version.percentage))) {
+      console.error("TEST_VERSION_DIAGNOSTIC " + JSON.stringify({ expectedVersionId: version.expectedVersionId, actualVersionId: version.actualVersionId, versionsLength: version.versionsLength, percentage: version.percentage }));
+    }
     const diagnostic = error?.attestationDiagnostic;
     if ([401, 403].includes(diagnostic?.httpStatus)
       && [...ATTEST_FAILURE_STAGES, "unclassified"].includes(diagnostic?.stage)) {
