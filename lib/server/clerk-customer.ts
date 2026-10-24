@@ -11,7 +11,8 @@ export const TEST_SITE_ORIGINS: readonly string[] = Object.freeze([TEST_CUSTOMER
 export const isTestSiteOrigin = (origin: string) => TEST_SITE_ORIGINS.includes(origin);
 
 function isViewerPath(pathname: string) {
-  return ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname);
+  return ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname)
+    || /^\/api\/v1\/watch\/[^/]+\/actions$/.test(pathname);
 }
 
 export function isCustomerPath(pathname: string) {
@@ -19,7 +20,7 @@ export function isCustomerPath(pathname: string) {
     || pathname === "/api/v1/newsletter-preferences"
     || /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(pathname)
     || /^\/(?:sign-in|sign-up|account|shop|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(pathname)
-    || /^\/api\/(?:academy|account|studio|brand-studio|academy-studio)(?:\/|$)/.test(pathname);
+    || /^\/api\/(?:academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(pathname);
 }
 
 export function customerFromClerkUser(user: Pick<User, "id" | "banned" | "locked" | "primaryEmailAddressId" | "emailAddresses" | "firstName" | "lastName">): CustomerUser | null {
