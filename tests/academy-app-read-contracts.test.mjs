@@ -19,6 +19,8 @@ async function fixture({ email = 'one@fixture.invalid', configured = true, ambig
   const catalogue = await load('lib/server/odoo/catalogue.ts', {
     ...maps, getAcademyOdooConfig: () => config, odooTestCopyConfigured: () => configured,
     assertOdooTestCopyDb: async () => {}, cacheRemember: (_key, read) => read(),
+    // load() strips imports — stub settlementCurrency like academy-code-phase (USD launch).
+    settlementCurrency: () => 'USD',
     OdooModels: { slideChannel: 'slide.channel', slideChannelTag: 'slide.channel.tag', slideSlide: 'slide.slide', productProduct: 'product.product' },
     OdooFields: { 'slide.channel': [], 'slide.channel.tag': [], 'slide.slide': [] },
     odooTestCopy: async (model, method, args) => {
@@ -129,12 +131,13 @@ test('public detail uses the published whitelist, never raw playback or learner 
   assert.ok(!f.calls.some(call => call.model === 'res.partner'));
 });
 
-test('public paid detail keeps native product price, currency and instructor projection', async () => {
+test('public paid detail keeps native product price, settlement currency and instructor projection', async () => {
   const f = await fixture();
   const { course } = await (await detail(f, 'odoo_2')).json();
   assert.equal(course.accessModel, 'paid');
   assert.equal(course.priceMinor, 3200);
-  assert.equal(course.currency, 'ZAR');
+  // Launch contract: visitor catalogue stamps USD, not company-book ZAR from product.currency_id.
+  assert.equal(course.currency, 'USD');
   assert.equal(course.instructorName, 'Instructor');
   assert.equal(course.modules[0].lessons[0].previewAvailable, true);
   assert.equal(course.modules[0].lessons[0].isIntro, false);
