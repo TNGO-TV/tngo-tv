@@ -7,6 +7,7 @@ import { usePublicResource } from "./public-resource.ts";
 import { completeLesson, loadLearnerCourse, loadLesson, type LearnerCourse } from "./learning.ts";
 import type { createTransport } from "./transport.ts";
 import { Player } from "./player.tsx";
+import { LessonPlaybackAccess } from "./lesson-playback-access.ts";
 import { colors } from "./theme.ts";
 import { fetchLessonContent, lessonBase, timeLabel } from "./lesson-tools.ts";
 import { ForumPanel, NotesPanel, ResourcesPanel, ToolError, TranscriptPanel } from "./lesson-panels.tsx";
@@ -80,16 +81,24 @@ export function LessonScreen({ api, courseId, lessonId, onLesson, back }: {
   const resource = useResource(useCallback((signal) => loadLesson(api, courseId, lessonId, signal), [api, courseId, lessonId]));
   return <View style={{ padding: 20, gap: 24 }}>
     {resource.error ? <Failure error={resource.error} retry={resource.retry} /> : !resource.data ? <ActivityIndicator accessibilityLabel="Loading" />
-      : <LessonBody api={api} data={resource.data} onLesson={onLesson} back={back} reload={resource.retry} />}
+      : <LessonBody api={api} data={resource.data} onLesson={onLesson} back={back} />}
   </View>;
 }
-function LessonBody({ api, data, onLesson, back, reload }: {
-  api: Api; data: Awaited<ReturnType<typeof loadLesson>>; onLesson: (id: string) => void; back: () => void; reload: () => void;
+function LessonBody({ api, data, onLesson, back }: {
+  api: Api; data: Awaited<ReturnType<typeof loadLesson>>; onLesson: (id: string) => void; back: () => void;
 }) {
   const courseId = data.course.id, lessonId = data.lesson.id;
   const base = /^odoo_[1-9]\d*$/.test(courseId) && /^odoo_slide_[1-9]\d*$/.test(lessonId) ? lessonBase(courseId, lessonId) : null;
   const content = useResource(useCallback((signal) => base ? fetchLessonContent(api, courseId, lessonId, signal) : Promise.resolve(null), [api, base, courseId, lessonId]));
-  const [confirmed, setConfirmed] = useState<LearnerCourse>();
+  const validation = usePublicResource(useCallback(async (signal) => {
+    const next = await loadLesson(api, courseId, lessonId, signal);
+    // Keep editor/assessment identity stable; a changed lesson type needs an
+    // explicit revisit, not an automatic reset of an uncertain submission.
+    if (next.lesson.type !== data.lesson.type) throw new AppError("CONFLICT");
+    return next;
+  }, [api, courseId, lessonId, data.lesson.type]));
+  const accessible = !!validation.data;
+  const current = validation.data ?? data;
   const [error, setError] = useState<unknown>();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -99,34 +108,38 @@ function LessonBody({ api, data, onLesson, back, reload }: {
   const busy = useRef(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => { controller.current = new AbortController(); return () => controller.current?.abort(); }, []);
-  const course = confirmed ?? data.course;
+  const course = current.course;
   const lessons = course.modules.flatMap((m) => m.lessons).filter((l) => l.available);
   const index = lessons.findIndex((l) => l.id === lessonId);
   const lesson = lessons[index];
   const markComplete = async () => {
-    if (!course || busy.current || !controller.current) return;
+    if (!accessible || busy.current || !controller.current) return;
     busy.current = true; setPending(true); setError(undefined);
-    try { const next = await completeLesson(api, course, lessonId, controller.current.signal); if (!controller.current.signal.aborted) setConfirmed(next); }
+    try { await completeLesson(api, course, lessonId, controller.current.signal); if (!controller.current.signal.aborted) validation.retry(); }
     catch (reason) { if (!controller.current.signal.aborted) setError(reason); }
     finally { busy.current = false; if (!controller.current.signal.aborted) setPending(false); }
   };
-  const refreshProgress = async () => {
-    if (!controller.current) return;
-    try { const next = await loadLearnerCourse(api, courseId, controller.current.signal); if (!controller.current.signal.aborted) setConfirmed(next); }
-    catch (reason) { if (!controller.current.signal.aborted) setError(reason); }
-  };
+  const refreshProgress = () => validation.retry();
+  const retryAccess = () => { setFailed(false); setError(undefined); validation.retry(); };
   const tabs = ["Content", ...(data.lesson.description || content.data?.chapters.length ? ["Overview"] : []), ...(base ? ["My notes", ...(data.manifest ? ["Transcript"] : []), ...(content.data?.resources.length ? ["Resources"] : []), "Q&A"] : [])];
   return <>
+    {!accessible && <Action label="Back to course" secondary onPress={back} />}
+    {validation.error ? <Failure error={validation.error} retry={retryAccess} /> : !accessible && <ActivityIndicator accessibilityLabel="Checking lesson access" />}
+    {/* Hide access-dependent content without unmounting drafts or uncertain writes. */}
+    <LessonPlaybackAccess.Provider value={accessible}>
+    <View testID="lesson-access-content" style={{ display: accessible ? "flex" : "none", gap: 24 }}
+      pointerEvents={accessible ? "auto" : "none"} accessibilityElementsHidden={!accessible}
+      importantForAccessibility={accessible ? "auto" : "no-hide-descendants"}>
       <Pressable accessibilityRole="button" onPress={back}><Copy kind="title">{course.title}</Copy></Pressable>
-      {data.manifest && <View testID="lesson-player">
-        <Player key={data.manifest} manifest={data.manifest} portrait={false} lesson onPlay={() => {}} onEnd={() => {}}
+      {current.manifest && <View testID="lesson-player">
+        <Player key={current.manifest} manifest={current.manifest} portrait={false} lesson onPlay={() => {}} onEnd={() => {}}
           onTime={setSeconds} seekTo={seekTo}
           onFail={() => setFailed(true)} onFlip={() => {}} flipReady={false} />
       </View>}
-      {failed && <Action label="Retry playback" onPress={reload} />}
+      {failed && <Action label="Retry playback" onPress={retryAccess} />}
       {base && (content.error ? <ToolError error={content.error} retry={content.retry} label="Reload lesson content" /> : !content.data ? <ActivityIndicator accessibilityLabel="Loading lesson content" /> : <>
         {!!content.data.article && <Copy>{content.data.article}</Copy>}
-        {["document", "slides", "file", "download", "infographic"].includes(data.lesson.type) && <LessonFileView api={api} path={`${base}/file`} title={data.lesson.title} imageOnly={data.lesson.type === "infographic"} />}
+        {["document", "slides", "file", "download", "infographic"].includes(data.lesson.type) && <LessonFileView api={api} path={`${base}/file`} title={current.lesson.title} imageOnly={data.lesson.type === "infographic"} />}
         {data.lesson.type === "quiz" && (content.data.assessment ? <LessonQuiz key={content.data.assessment.revision} api={api} base={base} courseId={courseId} assessment={content.data.assessment} onCompleted={() => void refreshProgress()} /> : <ToolError error={new AppError("UNAVAILABLE")} />)}
       </>)}
       <View style={{ gap: 8 }}>
@@ -135,13 +148,13 @@ function LessonBody({ api, data, onLesson, back, reload }: {
         </View>
         <Copy kind="small" muted>{`${Math.round(course.enrollment.percent)}%`}</Copy>
       </View>
-      <Copy kind="h3">{data.lesson.title}</Copy>
+      <Copy kind="h3">{current.lesson.title}</Copy>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         <Action label="Previous" small raised disabled={index <= 0 || pending} onPress={() => onLesson(lessons[index - 1].id)} />
         {data.lesson.type !== "quiz" && <Action label={lesson?.completed ? "Completed" : "Mark complete"} small disabled={pending || Boolean(error) || !!lesson?.completed || !base} onPress={() => void markComplete()} />}
         <Action label="Next" small secondary disabled={index < 0 || index >= lessons.length - 1 || pending} onPress={() => onLesson(lessons[index + 1].id)} />
       </View>
-      {!!error && <Failure error={error} retry={reload} />}
+      {!!error && <Failure error={error} retry={retryAccess} />}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 24 }} accessibilityRole="tablist">
         {tabs.map((name) => <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected: tab === name }} onPress={() => { setTab(name); setVisited((previous) => previous.includes(name) ? previous : [...previous, name]); }}
           style={{ paddingBottom: 16, borderBottomWidth: 1, borderColor: tab === name ? colors.accent : colors.border }}><Copy kind="nav">{name}</Copy></Pressable>)}
@@ -149,12 +162,14 @@ function LessonBody({ api, data, onLesson, back, reload }: {
       {/* Keep visited tools mounted so a tab switch cannot discard an uncertain write. */}
       <View style={{ display: tab === "Content" ? "flex" : "none" }}><CourseContent course={course} current={lessonId} onLesson={onLesson} /></View>
       {visited.includes("Overview") && <View style={{ display: tab === "Overview" ? "flex" : "none", gap: 16 }}>
-        {!!data.lesson.description && <Copy muted>{data.lesson.description}</Copy>}
-        {data.manifest && content.data?.chapters.map((chapter) => <Pressable key={chapter.id} accessibilityRole="button" onPress={() => seek(chapter.seconds)} style={{ flexDirection: "row", gap: 14 }}><Copy kind="small" style={{ color: colors.accent }}>{timeLabel(chapter.seconds)}</Copy><Copy style={{ flex: 1 }}>{chapter.title}</Copy></Pressable>)}
+        {!!current.lesson.description && <Copy muted>{current.lesson.description}</Copy>}
+        {current.manifest && content.data?.chapters.map((chapter) => <Pressable key={chapter.id} accessibilityRole="button" onPress={() => seek(chapter.seconds)} style={{ flexDirection: "row", gap: 14 }}><Copy kind="small" style={{ color: colors.accent }}>{timeLabel(chapter.seconds)}</Copy><Copy style={{ flex: 1 }}>{chapter.title}</Copy></Pressable>)}
       </View>}
-      {base && visited.includes("My notes") && <View style={{ display: tab === "My notes" ? "flex" : "none" }}><NotesPanel api={api} base={base} seconds={seconds} seek={seek} video={!!data.manifest} /></View>}
-      {base && data.manifest && visited.includes("Transcript") && <View style={{ display: tab === "Transcript" ? "flex" : "none" }}><TranscriptPanel api={api} base={base} seconds={seconds} seek={seek} /></View>}
+      {base && visited.includes("My notes") && <View style={{ display: tab === "My notes" ? "flex" : "none" }}><NotesPanel api={api} base={base} seconds={seconds} seek={seek} video={!!current.manifest} /></View>}
+      {base && current.manifest && visited.includes("Transcript") && <View style={{ display: tab === "Transcript" ? "flex" : "none" }}><TranscriptPanel api={api} base={base} seconds={seconds} seek={seek} /></View>}
       {visited.includes("Resources") && content.data && <View style={{ display: tab === "Resources" ? "flex" : "none" }}><ResourcesPanel api={api} resources={content.data.resources} /></View>}
       {base && visited.includes("Q&A") && <View style={{ display: tab === "Q&A" ? "flex" : "none" }}><ForumPanel api={api} base={base} seconds={seconds} /></View>}
+    </View>
+    </LessonPlaybackAccess.Provider>
   </>;
 }

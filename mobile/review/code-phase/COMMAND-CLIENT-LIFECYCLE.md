@@ -27,12 +27,38 @@ withdrawal without a stale fallback, GET-only activity, and abort/discard of a
 late enrolled-course response. Controlled hooks do not establish native device
 behavior or Figma parity.
 
-The editable lesson body has deliberately not been changed to unmount on every
-background event. It retains uncertain note/quiz submission state; blindly
-replacing its lifecycle could discard the request identity and allow duplicate
-submission. Its player already pauses on navigation blur and disables background
-playback. Complete lesson revalidation while preserving drafts and ambiguous
-transactions remains separate work; this correction does not certify it.
+## Lesson return and pending edits
+
+The follow-up correction retains the editable lesson body and visited tools while
+performing the existing learner-course/lesson/playback GETs on focus or foreground.
+Until these reads succeed, lesson content is hidden, pointer and accessibility
+interaction is disabled, and the main and nested checkpoint video surfaces are
+released. An error or withdrawal keeps this gate closed; Back to course and Retry
+remain available. Delayed responses from an earlier read cannot reopen it.
+
+This does not unmount note or quiz editors. Their draft, assessment revision,
+answers and uncertain request identity remain intact. Successful completion asks
+for fresh authoritative progress rather than installing an old write response.
+A completion received after blur/background cannot reopen the screen or start a
+new authorization request: the read hook now checks its focused/active state even
+for manual retry. No writes are automatically replayed. A changed lesson type
+stays closed instead of silently replacing an editor. Retained assessment content
+is an editing snapshot, not a claim of current assessment revision; the existing
+server revision and submission checks remain authoritative.
+
+Checkpoint videos also refresh their own existing learner/preview playback GET
+on return; a newly withdrawn checkpoint cannot reuse a cached manifest. This is
+fresh authorization under the existing server/catalogue cache semantics, not a
+promise of instant provider publication invalidation or a new entitlement policy.
+
+Nine focused regressions execute the actual lesson/quiz/note/Player functions and
+read hook with a controlled hook scheduler and local responses. They check pending
+and denied access, late successful responses, retained quiz UUID/revision/answers,
+a pending note draft without duplicate saves, background/blur completion, initial
+background focus, nested playback release, and checkpoint-specific refresh.
+Together with the six catalogue regressions, all 15 passed on the applied source.
+This verifies client lifecycle semantics, not installed-device layout or native
+provider acceptance.
 
 ## Current shared-contract state
 
@@ -70,3 +96,23 @@ lock or dependency version changed. The intervening type-check failed because
 Expo had not installed and is not counted as a source pass. Final check results
 are recorded in the completion handoff; this document does not relabel a pending
 or failed command as successful.
+
+
+### Check provenance
+
+- First read-screen source commit: `55d44e70bcf5a9b2c22647fd8d489eb439f27c16`.
+  Mobile tests: 61 passed; mobile type-check passed. Android and iOS Expo bundle
+  exports passed (these are not an APK, installed native app or device journey).
+- The first export stopped before bundling because the default `/home/agent/.expo`
+  telemetry directory was unavailable. The existing `scripts/sites-env.sh` runtime
+  environment, with Expo offline/telemetry-disabled mode, completed both exports.
+  No credential, provider login or project setup was performed.
+- Full root verification on that source passed type-check, lint and production
+  build, but the test process hit its existing hard timeout after test group 2106.
+  No assertion failures were printed before timeout. This is an incomplete/failed
+  full run, not a green full suite. No automatic rerun was started during the
+  Brands performance measurement window.
+- `c3df32c1` only corrected the documented Clerk bearer GET contract. The subsequent
+  lesson source correction has the focused 15-test proof above. Final mobile
+  checks and complete exact-head cloud verification are still required before
+  source acceptance; earlier exports/full-run steps do not certify later code.

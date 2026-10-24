@@ -7,13 +7,13 @@ import { AppError } from "./contracts.ts";
 import { Player } from "./player.tsx";
 import { loadLesson } from "./learning.ts";
 import { loadPreview } from "./academy-read.ts";
-import { useResource } from "./screen-data.ts";
+import { usePublicResource } from "./public-resource.ts";
 import { LessonFileView } from "./lesson-files.tsx";
 import { ToolError } from "./lesson-panels.tsx";
 import { answerComplete, quizSubmission, submitAssessment, type Api, type Assessment, type QuizAnswer, type QuizQuestion, type QuizResult } from "./lesson-tools.ts";
 
 function Checkpoint({ api, courseId, question, reached, onReached, preview }: { api: Api; courseId: string; question: QuizQuestion; reached: boolean; onReached: () => void; preview: boolean }) {
-  const resource = useResource(useCallback(async (signal) => {
+  const resource = usePublicResource(useCallback(async (signal) => {
     if (!question.videoLessonId) throw new AppError("INVALID_RESPONSE");
     const data = await (preview ? loadPreview : loadLesson)(api, courseId, question.videoLessonId, signal);
     if (!data.manifest) throw new AppError("INVALID_RESPONSE");

@@ -1,11 +1,17 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useContext, useEffect, useRef } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { Pressable, Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEvent } from "expo";
 import { colors, styles } from "./theme.ts";
 import type { FilmAction, FilmActions } from "./film-actions.ts";
-export function Player({
+import { LessonPlaybackAccess } from "./lesson-playback-access.ts";
+// Release native video surfaces while lesson access is being revalidated. The
+// surrounding editable tools stay mounted so their drafts and request IDs survive.
+export function Player(props: Parameters<typeof ActivePlayer>[0]) {
+  return useContext(LessonPlaybackAccess) ? <ActivePlayer {...props} /> : null;
+}
+function ActivePlayer({
   manifest,
   portrait,
   onPlay,
