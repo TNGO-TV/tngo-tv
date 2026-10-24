@@ -2,6 +2,7 @@
 // Published editorial content only; absent media never produces a placeholder tile.
 import Link from "next/link";
 import "../watch/watch.css";
+import "./news-placecards.css";
 import { FilmPlayer } from "../watch/film-player";
 import { RowHeading } from "../editorial/public-shell";
 import type { SpotlightMedia } from "../../lib/server/news-spotlight";
@@ -250,7 +251,9 @@ export function NewsArticleView({
         <time className="edMeta" dateTime={article.editionDate}>
           {displayEditionDate(article.editionDate)}
         </time>
-        {!review && <NewsTile article={article} sizes="100vw" eager />}
+        {!review && (hasNewsPhoto(article)
+          ? <NewsTile article={article} sizes="100vw" eager />
+          : <span className="edMedia edPlacecard" aria-hidden="true" />)}
         {!review && hasNewsPhoto(article) && article.imageCredit && <p className="edMeta">{article.imageCredit}</p>}
         <NewsStoryBody blocks={blocks} />
         {spotlight?.brandHref && (
@@ -312,12 +315,21 @@ export function NewsArticleView({
           </div>
         </section>
       )}
-      {related.length > 0 && (
-        <section className="edSection edRelated">
-          <RowHeading title="Related stories" href="/news" />
-          <NewsCards articles={related} count={3} sizes={MORE_SIZES} />
-        </section>
-      )}
+      <section className="edSection edRelated">
+        <RowHeading title="Related stories" href="/news" />
+        <div className="edGrid">
+          {related.slice(0, 3).map((a) => (
+            <NewsCard key={a.slug} article={a} sizes={MORE_SIZES} />
+          ))}
+          {Array.from({ length: Math.max(0, 3 - related.length) }, (_, i) => (
+            <div key={`related-empty-${i}`} className="edCard edPlacecardCard" aria-hidden="true">
+              <span className="edMedia edPlacecard" />
+              <span className="edPlacecardBar edPlacecardBarTitle" />
+              <span className="edPlacecardBar edPlacecardBarMeta" />
+            </div>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }

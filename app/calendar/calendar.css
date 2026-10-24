@@ -93,3 +93,55 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Empty Figma calendar slots — feature 16:9 + event rows, no copy. */
+.edCalendarFeature .edMedia.edPlacecard,
+.edMedia.edPlacecard {
+  background: color-mix(in srgb, var(--ink) 8%, var(--panel, #eceae4));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.edCalendarFeature.edPlacecardCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.edCalendarFeature .edPlacecardBarTitle {
+  display: block;
+  width: 70%;
+  height: 18px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.edCalendarFeature .edPlacecardBarMeta {
+  display: block;
+  width: 40%;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.edEventRowPlacecard {
+  pointer-events: none;
+}
+.edDatePlacecard {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.edEventRowPlacecard .edPlacecardBarTitle {
+  display: block;
+  width: 72%;
+  height: 16px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.edEventRowPlacecard .edPlacecardBarMeta {
+  display: block;
+  width: 38%;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.edEventDetailsPlacecard {
+  width: 86px;
+  height: 39px;
+  visibility: hidden;
+}

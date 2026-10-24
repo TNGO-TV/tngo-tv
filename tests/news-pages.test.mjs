@@ -143,6 +143,7 @@ test("Article renders date, body formatting and only real related cards", () => 
   assert.match(html, /<em>Published text/);
   assert.match(html, /href="https:\/\/example.org"/);
   assert.match(html, /Related stories/);
+  assert.match(html, /edPlacecard/);
   assert.doesNotMatch(html, /nwCardEmpty/);
 });
 test("Spotlight starts with approved review player and links to its shooting day and brand channel", () => {
@@ -213,4 +214,49 @@ test("native phone gutters and full tile swipe use Foundations typography and tw
   assert.match(css, /flex:0 0 100%/);
   assert.match(css, /-webkit-line-clamp:2/);
   assert.doesNotMatch(css, /object-fit:cover/);
+});
+
+const { NewsIndexSection } = await load("app/news/news-index.tsx", {
+  ...home,
+  RowHeading,
+});
+const calendarDomain = await loadTs("lib/domain/calendar.ts", await loadTs("lib/domain/home-editorial.ts"));
+const { CalendarSection } = await load("app/calendar/calendar-ui.tsx", {
+  ...calendarDomain,
+  RowHeading,
+  CalendarMonthFocus: () => null,
+  Link: ({ children, ...props }) => React.createElement("a", props, children),
+});
+test("/news empty feed keeps Figma placecard structure and ShotBonus on Sport", () => {
+  const html = render(
+    React.createElement(NewsIndexSection, { feed: home.emptyHomeNewsFeed() }),
+  );
+  assert.match(html, /id="feature"/);
+  assert.match(html, /id="sport"/);
+  assert.match(html, /id="brand-spotlight"/);
+  assert.match(html, /id="industry-watch"/);
+  assert.match(html, /ShotBonus/);
+  assert.match(html, /edPlacecard/);
+  assert.equal((html.match(/edPlacecard/g) || []).length >= 8, true);
+  assert.doesNotMatch(html, /1920×1080|layout test/i);
+});
+test("/calendar empty with placecards keeps feature slot and eight event rows", () => {
+  const html = render(
+    React.createElement(CalendarSection, {
+      events: [],
+      full: true,
+      month: "2026-10",
+      placecards: true,
+    }),
+  );
+  assert.match(html, /Sporting calendar/);
+  assert.match(html, /edCalendarFeature/);
+  assert.match(html, /edPlacecard/);
+  assert.equal((html.match(/edEventRowPlacecard/g) || []).length, 8);
+});
+test("homepage CalendarSection still hides when empty without placecards", () => {
+  assert.equal(
+    render(React.createElement(CalendarSection, { events: [] })),
+    "",
+  );
 });
