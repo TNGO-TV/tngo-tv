@@ -45,6 +45,26 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    // Preserve the existing RSC layout boundaries in the server bundle. Otherwise
+    // the CSS resource manifest assigns every route's styles to the same index
+    // chunk, making the Brands opening load unrelated Academy/Studio/Social CSS.
+    // Vite still emits, orders and serves all styles through its normal pipeline.
+    environments: {
+      rsc: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  { name: "site-layout", test: /[/\\]app[/\\]layout\.tsx$/, priority: 2 },
+                  { name: "brands-layout", test: /[/\\]app[/\\]brands[/\\]layout\.tsx$/, priority: 1 },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
     define: { __TNGO_BRANDS_BUILD__: JSON.stringify(String(Date.now())) },
     server: {
       host: "0.0.0.0",
