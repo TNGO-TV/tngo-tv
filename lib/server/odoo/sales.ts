@@ -8,6 +8,7 @@ import { courseSlug, parseOdooCourseId } from "./mappers";
 import { loadChannels, productPriceMinor } from "./catalogue";
 import { enrolPartnerInChannel, findOrCreatePartner } from "./partners";
 
+/** @deprecated Visitor checkout uses Payment Element via createEmbeddedCheckout (lib/server/odoo/embedded-checkout.ts). Kept for return-path completion helpers only — do not start new hosted Checkout sessions from Academy UI. */
 export async function startOdooPaidCheckout(input: {
   courseId: string;
   email: string;
