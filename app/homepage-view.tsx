@@ -19,40 +19,10 @@ import {
 } from "./editorial/public-shell";
 import { HomeNewsSection } from "./home-sections/home-news-section";
 import { CalendarSection } from "./calendar/calendar-ui";
-import { FilmPlayer } from "./watch/film-player";
+import { SlotMedia } from "./home-sections/placecard";
 import "./home-sections/home-approved.css";
 import "./watch/watch.css";
 
-function Media({
-  item,
-  className = "",
-}: {
-  item: HomeMediaRecord;
-  className?: string;
-}) {
-  return (
-    <div className={`edMedia ${className}`}>
-      {item.muxPlaybackId ? (
-        <FilmPlayer
-          title={item.title || "TNGO"}
-          src={`https://stream.mux.com/${item.muxPlaybackId}.m3u8`}
-          poster={item.image || undefined}
-        />
-      ) : (
-        item.image && (
-          <img
-            src={item.image}
-            alt={item.alt}
-            width={item.width}
-            height={item.height}
-            loading={item.slot === "hero" ? "eager" : "lazy"}
-            fetchPriority={item.slot === "hero" ? "high" : undefined}
-          />
-        )
-      )}
-    </div>
-  );
-}
 const channels = [
   ["brands", "Brands", "/brands"],
   ["creators", "Creators", "/creators"],
@@ -60,9 +30,9 @@ const channels = [
   ["news", "News", "/news"],
 ] as const;
 const formats = [
-  ["films", "Films", "/watch"],
-  ["stories", "Stories", "/watch/short-form"],
-  ["flares", "Flares", "/watch?format=flares"],
+  ["films", "Films", "/watch", "16 / 9", "16:9"],
+  ["stories", "Stories", "/watch/short-form", "9 / 16", "9:16"],
+  ["flares", "Flares", "/watch?format=flares", "4 / 5", "4:5"],
 ] as const;
 const opportunities = [
   ["brands", "For Brands", "Partner with TNGO", "/advertise"],
@@ -76,7 +46,17 @@ const academy = [
   ["sport-shooting", "Sport Shooting"],
   ["advanced-skills", "Advanced Skills"],
 ] as const;
-/** Owner masters 77:457 / 78:560; missing published media hides that section, never a substitute tile. */
+const appBadges = [
+  ["app-icon", "1 / 1", "1:1"],
+  ["app-store", "3 / 1", "3:1"],
+  ["google-play", "3 / 1", "3:1"],
+] as const;
+
+/**
+ * Owner masters 77:457 / 78:560 / 75:4246.
+ * Empty D1 slots render neutral Figma placecards so structure stays walkable;
+ * published media still fills its slot when present.
+ */
 export function HomepageView({
   media = [],
   news,
@@ -95,10 +75,6 @@ export function HomepageView({
     phoneHero = get("hero-phone"),
     intro = get("intro"),
     screen = get("app-screen");
-  const channelCards = channels.filter(([id]) => get(`channel-${id}`)),
-    formatCards = formats.filter(([id]) => get(id)),
-    offers = opportunities.filter(([id]) => get(`opportunity-${id}`)),
-    courses = academy.filter(([id]) => get(`academy-${id}`));
   return (
     <div id="ed-surface">
       <EditorialHeader active="Home" />
@@ -109,10 +85,20 @@ export function HomepageView({
       >
         <h1 className="edHidden">TNGO TV</h1>
         <section className="edHomeHero" aria-label="TNGO">
-          {hero && <Media item={hero} className="edDesktopHero" />}
-          {phoneHero && <Media item={phoneHero} className="edPhoneHero" />}
+          <SlotMedia
+            item={hero}
+            aspect="16 / 9"
+            className="edDesktopHero"
+            label="16:9"
+          />
+          <SlotMedia
+            item={phoneHero}
+            aspect="9 / 16"
+            className="edPhoneHero"
+            label="9:16"
+          />
           <div className="edHomeHeroCopy">
-            {hero?.title && <h2>{hero.title}</h2>}
+            {hero?.title ? <h2>{hero.title}</h2> : null}
             <div className="edHomeActions">
               <Link prefetch={false} className="edButton" href="/sign-up">
                 Join TNGO
@@ -127,131 +113,147 @@ export function HomepageView({
             </div>
           </div>
         </section>
-        {intro && (
-          <section className="edSection edHomeIntro" id="about">
-            <div>
-              <span className="edLabel">About TNGO</span>
-              {intro.title && <h2>{intro.title}</h2>}
-              <Link
-                prefetch={false}
-                className="edButton edOutline"
-                href="/watch"
-              >
-                About TNGO
-              </Link>
-            </div>
-            <Media item={intro} />
-          </section>
-        )}
-        {channelCards.length > 0 && (
-          <section className="edSection" id="channels">
-            <span className="edLabel">Channels</span>
-            <div className="edGrid edHomeChannels">
-              {channelCards.map(([id, title, href]) => (
-                <article className="edCard" key={id}>
-                  <Media item={get(`channel-${id}`)!} />
-                  <h2>{title}</h2>
-                  <Link
-                    prefetch={false}
-                    className="edButton edOutline"
-                    href={href}
-                  >
-                    Explore
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-        {formatCards.length > 0 && (
-          <section className="edSection" id="how-it-works">
-            <span className="edLabel">How it works</span>
-            <div className="edGrid edHomeFormats">
-              {formatCards.map(([id, title, href]) => (
+        <section className="edSection edHomeIntro" id="about">
+          <div>
+            <span className="edLabel">About TNGO</span>
+            {intro?.title ? <h2>{intro.title}</h2> : null}
+            <Link
+              prefetch={false}
+              className="edButton edOutline"
+              href="/watch"
+            >
+              About TNGO
+            </Link>
+          </div>
+          <SlotMedia item={intro} aspect="16 / 9" label="16:9" />
+        </section>
+        <section className="edSection" id="channels">
+          <span className="edLabel">Channels</span>
+          <div className="edGrid edHomeChannels">
+            {channels.map(([id, title, href]) => (
+              <article className="edCard" key={id}>
+                <SlotMedia
+                  item={get(`channel-${id}`)}
+                  aspect="16 / 9"
+                  label="16:9"
+                />
+                <h2>{title}</h2>
                 <Link
                   prefetch={false}
-                  className={`edCard edHomeFormat-${id}`}
-                  key={id}
+                  className="edButton edOutline"
                   href={href}
                 >
-                  <Media item={get(id)!} />
-                  <h2>{title}</h2>
+                  Explore
                 </Link>
-              ))}
-            </div>
-          </section>
-        )}
-        {screen && (
-          <section className="edSection edHomeApp" id="flares-app">
-            <Media item={screen} className="edAppScreen" />
-            <div>
-              <span className="edLabel">Flares</span>
-              {screen.title && <h2>{screen.title}</h2>}
-              <div className="edHomeActions edFlareActions">
-                {["Hit", "Miss", "Flip", "Bunker"].map((label) => (
-                  <Link
-                    prefetch={false}
-                    href="/watch?format=flares"
-                    key={label}
-                    className="edFlareAction"
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </div>
-              <div className="edAppBadges">
-                {["app-icon", "app-store", "google-play"].map((slot) => {
-                  const m = get(slot);
-                  return m && m.href ? (
-                    <a key={slot} href={m.href} data-slot={slot}>
-                      <Media item={m} />
-                    </a>
-                  ) : null;
-                })}
-              </div>
-            </div>
-          </section>
-        )}
-        <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} />
-        <CalendarSection events={events.slice(0, 5)} />
-        {offers.length > 0 && (
-          <section className="edSection" id="opportunities">
-            <span className="edLabel">Work with TNGO</span>
-            <div className="edGrid">
-              {offers.map(([id, title, label, href]) => (
-                <article className="edCard edOpportunity" key={id}>
-                  <Media item={get(`opportunity-${id}`)!} />
-                  <h2>{title}</h2>
-                  <Link prefetch={false} className="edButton" href={href}>
-                    {label}
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-        {courses.length > 0 && (
-          <section className="edSection" id="academy">
-            <RowHeading title="Academy" href="/academy" />
-            <div className="edGrid edHomeAcademy">
-              {courses.map(([id, title]) => (
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="edSection" id="how-it-works">
+          <span className="edLabel">How it works</span>
+          <div className="edGrid edHomeFormats">
+            {formats.map(([id, title, href, aspect, label]) => (
+              <Link
+                prefetch={false}
+                className={`edCard edHomeFormat-${id}`}
+                key={id}
+                href={href}
+              >
+                <SlotMedia
+                  item={get(id)}
+                  aspect={aspect}
+                  label={label}
+                />
+                <h2>{title}</h2>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section className="edSection edHomeApp" id="flares-app">
+          <SlotMedia
+            item={screen}
+            aspect="390 / 844"
+            className="edAppScreen"
+            label="390×844"
+          />
+          <div>
+            <span className="edLabel">Flares</span>
+            {screen?.title ? <h2>{screen.title}</h2> : null}
+            <div className="edHomeActions edFlareActions">
+              {["Hit", "Miss", "Flip", "Bunker"].map((label) => (
                 <Link
                   prefetch={false}
-                  className="edCard"
-                  key={id}
-                  href={
-                    academyChannelBySlug(id)
-                      ? academyChannelPath(id)
-                      : "/academy"
-                  }
+                  href="/watch?format=flares"
+                  key={label}
+                  className="edFlareAction"
                 >
-                  <Media item={get(`academy-${id}`)!} />
-                  <h3>{title}</h3>
+                  {label}
                 </Link>
               ))}
             </div>
-          </section>
-        )}
+            <div className="edAppBadges">
+              {appBadges.map(([slot, aspect, label]) => {
+                const m = get(slot);
+                if (m?.href) {
+                  return (
+                    <a key={slot} href={m.href} data-slot={slot}>
+                      <SlotMedia item={m} aspect={aspect} label={label} />
+                    </a>
+                  );
+                }
+                return (
+                  <span key={slot} data-slot={slot} data-placecard="true">
+                    <SlotMedia aspect={aspect} label={label} />
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+        <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} placecards />
+        <CalendarSection events={events.slice(0, 5)} placecards />
+        <section className="edSection" id="opportunities">
+          <span className="edLabel">Work with TNGO</span>
+          <div className="edGrid">
+            {opportunities.map(([id, title, label, href]) => (
+              <article className="edCard edOpportunity" key={id}>
+                <SlotMedia
+                  item={get(`opportunity-${id}`)}
+                  aspect="4 / 5"
+                  label="4:5"
+                />
+                <h2>{title}</h2>
+                <Link prefetch={false} className="edButton" href={href}>
+                  {label}
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="edSection" id="academy">
+          <RowHeading title="Academy" href="/academy" />
+          <div className="edGrid edHomeAcademy">
+            {academy.map(([id, title]) => (
+              <Link
+                prefetch={false}
+                className="edCard"
+                key={id}
+                href={
+                  academyChannelBySlug(id)
+                    ? academyChannelPath(id)
+                    : "/academy"
+                }
+              >
+                <SlotMedia
+                  item={get(`academy-${id}`)}
+                  aspect="16 / 9"
+                  label="16:9"
+                />
+                <h3>{title}</h3>
+              </Link>
+            ))}
+          </div>
+        </section>
         <section className="edSection edJoin">
           <Link prefetch={false} className="edButton" href="/sign-up">
             Join TNGO

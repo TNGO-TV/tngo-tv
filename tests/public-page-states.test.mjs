@@ -48,10 +48,14 @@ const {SponsorLockup}=await load('app/home-sections/sponsor-lockup.tsx');
 const {HomeFeatures}=await load('app/home-sections/home-features.tsx',{...hooks,HOME_BRANDS:homeMedia.HOME_BRANDS,PlayIcon:cardWheel.PlayIcon,usePrefersReducedMotion:cardWheel.usePrefersReducedMotion,SponsorLockup});
 const homeEditorial=await load('lib/domain/home-editorial.ts');
 const RowHeading=({title,href,children})=>React.createElement('header',null,React.createElement('h2',null,title),children,React.createElement('a',{href},'More'));
-const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,Link:NextLink,SponsorLockup,RowHeading});
+const placecard=await load('app/home-sections/placecard.tsx',{FilmPlayer:()=>null});
+const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,...placecard,Link:NextLink,SponsorLockup,RowHeading});
+const calendarDomain=await load('lib/domain/calendar.ts');
+const {CalendarSection}=await load('app/calendar/calendar-ui.tsx',{...placecard,...calendarDomain,Link:NextLink,RowHeading,CalendarMonthFocus:()=>null});
 const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...hooks,...homeMedia});
 const {FeaturedEvents}=await load('app/home-sections/featured-events.tsx',{...featuredEvents,SHOTBONUS_SPONSOR:homeNews.SHOTBONUS_SPONSOR,SponsorLockup});
-const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,...homeEditorial,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection:()=>null,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,FeaturedEvents,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
+const academyLayout=await load('lib/domain/academy-layout.ts');
+const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,FeaturedEvents,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
 const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 const watchRows=await load('app/watch/watch-ui.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
@@ -120,16 +124,29 @@ test('Watch Flare tiles use IMAGE badges; film and story tiles use VIDEO',async(
  assert.match(html,/wxBadge-image/);assert.match(html,/>IMAGE</);
  assert.match(html,/wxMedia-flare/);
 });
-test('Homepage empty database hides unpublished sections and preserves the dark hero',()=>{
+test('Homepage empty database keeps every section with Figma placecard counts and the dark hero',()=>{
  const html=renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage}));
- assert.match(html,/edHomeHero/);assert.doesNotMatch(html,/isEmpty|homeWheel|id="news"|id="channels"|id="opportunities"/);
- assert.match(html,/Join TNGO/);assert.doesNotMatch(html,/Headline|Placeholder|TNGO Test/i);
+ assert.match(html,/edHomeHero/);
+ for(const id of ['about','channels','how-it-works','flares-app','news','sporting-calendar','opportunities','academy']){
+  assert.match(html,new RegExp(`id="${id}"`));
+ }
+ assert.equal((html.match(/data-placecard="true"/g)??[]).length>=20,true,'expected structure placecards');
+ assert.equal((html.match(/id="channels"[\s\S]*?<article class="edCard"/g)??[]).length,1);
+ assert.equal((html.match(/id="channels"[\s\S]*?id="how-it-works"/)[0].match(/<article class="edCard"/g)??[]).length,4);
+ assert.equal((html.match(/edHomeFormat-/g)??[]).length,3);
+ assert.equal((html.match(/edOpportunity/g)??[]).length,3);
+ assert.equal((html.match(/id="academy"[\s\S]*?edJoin/)[0].match(/class="edCard"/g)??[]).length,5);
+ assert.equal((html.match(/id="news"[\s\S]*?id="sporting-calendar"/)[0].match(/edNewsPlacecard/g)??[]).length,1+4+3+3+3);
+ assert.equal((html.match(/id="sporting-calendar"[\s\S]*?id="opportunities"/)[0].match(/event-placecard|edEventPlacecard/g)??[]).length>=5,true);
+ assert.match(html,/Join TNGO/);assert.doesNotMatch(html,/isEmpty|homeWheel|Headline|Placeholder|TNGO Test/i);
 });
-test('Homepage renders only explicitly published, correctly shaped D1 slot media',()=>{
+test('Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections',()=>{
  const item={slot:'channel-brands',image:'/approved.webp',muxPlaybackId:null,width:1920,height:1080,title:'',alt:'Brand',href:'',published:1};
  const render=media=>renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage,media}));
  assert.match(render([item]),/id="channels"/);assert.match(render([item]),/approved.webp/);
- assert.doesNotMatch(render([{...item,published:0}]),/id="channels"/);assert.doesNotMatch(render([{...item,width:1000}]),/id="channels"/);
+ assert.match(render([{...item,published:0}]),/id="channels"/);
+ assert.doesNotMatch(render([{...item,published:0}]),/approved.webp/);
+ assert.doesNotMatch(render([{...item,width:1000}]),/approved.webp/);
 });
 test('Homepage download slots retain their identity when optional icon or store links are absent',async()=>{
  const media=(slot,extra={})=>({slot,image:'/unit-only-media.png',muxPlaybackId:null,width:slot==='app-screen'?390:slot==='app-icon'?100:300,height:slot==='app-screen'?844:100,title:'',alt:'',href:'/download',published:1,...extra});

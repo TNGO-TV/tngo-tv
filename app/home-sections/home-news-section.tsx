@@ -1,10 +1,14 @@
 import {
   HOME_NEWS_CATEGORIES,
+  HOME_NEWS_ROW_SIZE,
+  HOME_NEWS_SIDE_COUNT,
   type HomeNewsFeed,
   type HomeNewsStory,
 } from "../../lib/domain/home-news";
 import { RowHeading } from "../editorial/public-shell";
-export function StoryTile({
+import { Placecard } from "./placecard";
+
+function StoryTile({
   story,
   size = "row",
 }: {
@@ -14,7 +18,7 @@ export function StoryTile({
   return (
     <article className={`edCard edNewsCard is-${size}`}>
       <a href={story.href}>
-        {story.image && (
+        {story.image ? (
           <span className="edMedia">
             <img
               src={story.image}
@@ -24,6 +28,8 @@ export function StoryTile({
               height="1080"
             />
           </span>
+        ) : (
+          <Placecard aspect="16 / 9" label="16:9" />
         )}
         <span className="edNewsCopy">
           <h3>{story.headline}</h3>
@@ -40,43 +46,88 @@ export function StoryTile({
     </article>
   );
 }
+
+function NewsPlacecardTile({ size = "row" }: { size?: "lead" | "side" | "row" }) {
+  return (
+    <article
+      className={`edCard edNewsCard is-${size} edNewsPlacecard`}
+      data-placecard="true"
+      aria-hidden="true"
+    >
+      <Placecard aspect="16 / 9" label="16:9" />
+    </article>
+  );
+}
+
+function padStories(
+  stories: readonly HomeNewsStory[],
+  count: number,
+  size: "lead" | "side" | "row",
+) {
+  const items = stories.slice(0, count);
+  const tiles = items.map((story) => (
+    <StoryTile key={story.slug} story={story} size={size} />
+  ));
+  for (let i = items.length; i < count; i++) {
+    tiles.push(<NewsPlacecardTile key={`placecard-${size}-${i}`} size={size} />);
+  }
+  return tiles;
+}
+
 export function HomeNewsSection({
   feed,
   title = "News",
   full = false,
+  placecards = false,
 }: {
   feed: HomeNewsFeed;
   title?: string;
   full?: boolean;
+  /** Homepage structure walk: keep Figma tile counts when D1 is empty. */
+  placecards?: boolean;
 }) {
-  if (
-    !feed.lead &&
-    !HOME_NEWS_CATEGORIES.some((c) => feed.categories[c.id]?.length)
-  )
-    return null;
+  const hasContent =
+    Boolean(feed.lead) ||
+    HOME_NEWS_CATEGORIES.some((c) => feed.categories[c.id]?.length);
+  if (!placecards && !hasContent) return null;
+
+  const categoryRows = HOME_NEWS_CATEGORIES.filter(
+    (c) => c.id !== "monday-muse",
+  ).filter((c) => placecards || feed.categories[c.id]?.length);
+
   return (
     <section className="edSection edNews" id="news">
-      {feed.lead && (
+      {(placecards || feed.lead) && (
         <>
           <RowHeading title={title} href="/news#feature" />
           <div
-            className={`edNewsLead${feed.side.length ? "" : " edSolo"}`}
+            className={`edNewsLead${placecards || feed.side.length ? "" : " edSolo"}`}
             id="feature"
           >
-            <StoryTile story={feed.lead} size="lead" />
-            {feed.side.length > 0 && (
+            {feed.lead ? (
+              <StoryTile story={feed.lead} size="lead" />
+            ) : (
+              <NewsPlacecardTile size="lead" />
+            )}
+            {(placecards || feed.side.length > 0) && (
               <div className="edNewsLatest">
-                {feed.side.slice(0, 4).map((story) => (
-                  <StoryTile key={story.slug} story={story} size="side" />
-                ))}
+                {placecards
+                  ? padStories(feed.side, HOME_NEWS_SIDE_COUNT, "side")
+                  : feed.side
+                      .slice(0, HOME_NEWS_SIDE_COUNT)
+                      .map((story) => (
+                        <StoryTile
+                          key={story.slug}
+                          story={story}
+                          size="side"
+                        />
+                      ))}
               </div>
             )}
           </div>
         </>
       )}
-      {HOME_NEWS_CATEGORIES.filter(
-        (c) => c.id !== "monday-muse" && feed.categories[c.id]?.length,
-      ).map((c) => (
+      {categoryRows.map((c) => (
         <section className="edNewsCategory" id={c.id} key={c.id}>
           <RowHeading title={c.title} href={`/news#${c.id}`}>
             {c.sponsor && (
@@ -98,9 +149,17 @@ export function HomeNewsSection({
             )}
           </RowHeading>
           <div className="edGrid">
-            {feed.categories[c.id].slice(0, full ? 50 : 3).map((story) => (
-              <StoryTile key={story.slug} story={story} />
-            ))}
+            {placecards
+              ? padStories(
+                  feed.categories[c.id] ?? [],
+                  full ? Math.max(HOME_NEWS_ROW_SIZE, feed.categories[c.id]?.length ?? 0) : HOME_NEWS_ROW_SIZE,
+                  "row",
+                )
+              : (feed.categories[c.id] ?? [])
+                  .slice(0, full ? 50 : HOME_NEWS_ROW_SIZE)
+                  .map((story) => (
+                    <StoryTile key={story.slug} story={story} />
+                  ))}
           </div>
         </section>
       ))}
