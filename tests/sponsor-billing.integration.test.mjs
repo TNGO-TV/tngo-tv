@@ -11,7 +11,7 @@ async function harness(t) {
   const f = await advertisingFixture(t);
   const policy = { ...(await load("lib/domain/commerce-policy.ts")), ...(f.deps.CommerceError ? { CommerceError: f.deps.CommerceError } : {}) };
   const domain = await load("lib/domain/merchandise.ts", policy), binary = await load("lib/server/odoo-binary-value.ts");
-  const shop = await load("lib/server/merchandise-stripe-odoo.ts", { ...policy, ...domain, ...binary, merchandiseAccountScope: async a => f.deps.sha256Hex(JSON.stringify(["tngo-merchandise-account-v1", "org_tngo", 1, 1, a])) });
+  const shop = await load("lib/server/merchandise-stripe-odoo.ts", { ...policy, ...domain, ...binary, merchandiseAccountScope: async a => f.deps.sha256Hex(JSON.stringify(["tngo-merchandise-account-v1", "org_tngo", 1, 1, a])), applyStripeAdaptivePricing: (body) => { body.set("adaptive_pricing[enabled]", "false"); return body; } });
   const odoo = fakeOdooSales(shop.OdooCallError);
   odoo.db["product.product"] = [];
   const realCall = odoo.call;
@@ -26,7 +26,7 @@ async function harness(t) {
     async createCheckout(body, key) { const id = "cs_test_sponsor" + sessions.size + "aaaaaaaa"; const s = { id, url: "https://checkout.stripe.com/c/pay/" + id, amount_total: Number(body.get("line_items[0][price_data][unit_amount]")), currency: "usd", livemode: false, expires_at: Math.floor(Date.now() / 1000) + 3600, metadata: Object.fromEntries([...body].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])), payment_status: "unpaid" }; sessions.set(id, s); return structuredClone(s); },
     async retrieveCheckout(id) { return structuredClone(sessions.get(id)); },
   };
-  const api = await load("lib/server/sponsor-billing.ts", { ...f.deps, ...policy, createOdooSalesBackoffice: shop.createOdooSalesBackoffice });
+  const api = await load("lib/server/sponsor-billing.ts", { ...f.deps, ...policy, createOdooSalesBackoffice: shop.createOdooSalesBackoffice, applyStripeAdaptivePricing: (body) => { body.set("adaptive_pricing[enabled]", "false"); return body; } });
   const billing = api.createSponsorBilling({ db: f.db, call, stripe, claim: shop.createOdooClaims(f.db), pricelistId: 7, journalId: 14, returnOrigin: "https://tngo-tv-test.zenas-capetown.workers.dev" });
   const bill = (change = {}) => f.asOwner(() => billing.create(f.owner, { messageId: f.input.messageId, messageVersion: f.input.messageVersion, contentSha256: f.input.contentSha256,
     sponsorChannelId: f.input.sponsorChannelId, sponsorAccountUserId: f.input.sponsorAccountUserId, amountMinor: 25000, idempotencyKey: "sponsor-bill-key-0001", ...change }));

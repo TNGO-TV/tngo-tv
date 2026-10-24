@@ -23,7 +23,8 @@ export function accessLabel(course: Pick<PublishedAcademyCourse, "accessModel" |
   if (course.accessModel === "free") return "Free";
   if (course.priceMinor !== null && course.priceMinor > 0 && course.currency) {
     try {
-      return new Intl.NumberFormat("en", { style: "currency", currency: course.currency.toUpperCase() }).format(course.priceMinor / 100);
+      const currency = course.currency.toUpperCase() === "ZAR" ? "USD" : course.currency.toUpperCase();
+      return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(course.priceMinor / 100);
     } catch {
       // Fall through to the stored access model.
     }

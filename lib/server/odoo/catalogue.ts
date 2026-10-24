@@ -8,6 +8,7 @@ import { OdooFields, OdooModels, type OdooSlideChannelRow, type OdooSlideSlideRo
 import { cacheRemember, cacheInvalidate } from "./cache";
 import { courseId, courseSlug, mapCourse, mapModules, parseOdooCourseId, stripHtml } from "./mappers";
 import { getAcademyOdooConfig } from "./config";
+import { settlementCurrency } from "../../domain/commerce-currency";
 
 export { parseOdooCourseId, courseId, courseSlug };
 
@@ -50,11 +51,14 @@ async function productPriceMinor(productId: number | null): Promise<number | nul
   return Math.round(Number(price) * 100);
 }
 
+/**
+ * Visitor-facing currency for catalogue/course cards.
+ * Launch: always settlement currency (USD). Odoo product.currency_id may still
+ * reflect TNGo Media company books (ZAR); we do not surface that to visitors.
+ */
 async function productCurrency(productId: number | null): Promise<string | null> {
   if (!productId) return null;
-  const product = (await odooTestCopy<Array<{ currency_id: false | [number, string] }>>("product.product", "search_read", { domain: [["id", "=", productId]], fields: ["currency_id"], limit: 1 }))[0];
-  const code = product?.currency_id ? product.currency_id[1] : null;
-  return code && /^[A-Z]{3}$/.test(code) ? code : null;
+  return settlementCurrency();
 }
 
 export function invalidateCatalogueCache(): number {

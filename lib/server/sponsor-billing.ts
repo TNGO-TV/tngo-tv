@@ -3,6 +3,7 @@
 // the sponsor pays with Stripe Checkout in the app. Same shape as the shop and
 // Creator billing: Stripe takes the money, Odoo keeps the books.
 import { CommerceError } from "../domain/commerce-policy";
+import { applyStripeAdaptivePricing } from "./commerce-currency";
 import { validatePartnerMessageInput } from "../domain/partner-messages";
 import { sha256Hex } from "./crypto";
 import { owner, reviewSql, sponsorSql } from "./advertising-accounting";
@@ -99,6 +100,7 @@ export function createSponsorBilling(options: { db: Database; call: ShopOdooCall
       "payment_intent_data[description]": "TNGO sponsorship (test)", allow_promotion_codes: "false", "automatic_tax[enabled]": "false" });
     const metadata = { tngo_kind: "sponsorship", tngo_reference: row.reference, tngo_odoo_order_id: String(row.odoo_order_id), tngo_total_minor: String(row.total_minor), tngo_organization_id: "org_tngo" };
     for (const [key, value] of Object.entries(metadata)) { body.set(`metadata[${key}]`, value); body.set(`payment_intent_data[metadata][${key}]`, value); }
+    applyStripeAdaptivePricing(body);
     const session = await stripe.createCheckout(body, "tngo-sponsor-checkout:" + row.id);
     const url = typeof session.url === "string" ? new URL(session.url) : null;
     if (typeof session.id !== "string" || !session.id.startsWith("cs_test_") || !url || url.origin !== "https://checkout.stripe.com" || session.amount_total !== row.total_minor || session.livemode !== false) fail("SPONSOR_PROVIDER_INVALID", 502);

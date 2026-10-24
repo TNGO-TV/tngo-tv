@@ -91,7 +91,7 @@ test('quiz submission authorizes the native lesson and delegates one atomic asse
 
 test('embedded payment validates Stripe test mode, account, partner, order and tax-inclusive total', async () => {
   const requests = [], writes = [];
-  const intent = { id: 'pi_unit', object: 'payment_intent', livemode: false, status: 'succeeded', amount: 11500, amount_received: 11500, currency: 'zar', latest_charge: { id: 'ch_unit', paid: true, refunded: false, amount_refunded: 0, disputed: false }, client_secret: 'unit-only', metadata: { tngo_flow: 'academy_element', order_id: '9', course_id: 'odoo_1', account_user_id: 'account-a', partner_id: '4', order_ref: 'order-reference' } };
+  const intent = { id: 'pi_unit', object: 'payment_intent', livemode: false, status: 'succeeded', amount: 11500, amount_received: 11500, currency: 'usd', latest_charge: { id: 'ch_unit', paid: true, refunded: false, amount_refunded: 0, disputed: false }, client_secret: 'unit-only', metadata: { tngo_flow: 'academy_element', order_id: '9', course_id: 'odoo_1', account_user_id: 'account-a', partner_id: '4', order_ref: 'order-reference' } };
   const previous = globalThis.fetch;
   globalThis.fetch = async (url, options) => { requests.push({ url, body: options.body }); return Response.json(intent); };
   const deps = {
@@ -99,10 +99,14 @@ test('embedded payment validates Stripe test mode, account, partner, order and t
     AcademyLearnerInputError: InputError, getAcademyOdooConfig: () => ({ target: 'test', companyId: 1 }), learnerPartner: async () => 4,
     getOdooPublishedCourseWithMux: async () => ({ id: 'odoo_1', odooChannelId: 1, title: '', slug: 'course' }),
     enrolPartnerInChannel: async (...args) => { writes.push(['enrol', args]); },
+    settlementCurrency: () => 'USD',
+    applyStripeAdaptivePricing: (body) => body,
+    adaptivePricingEnabled: () => false,
+    academyUsdOrderVals: async (extra) => ({ currency_id: 2, ...extra }),
     odooTestCopy: async (model, method, args) => {
       if (method !== 'search_read') { writes.push([model, method, args]); return [12]; }
-      if (model === 'sale.order') return [{ id: 9, name: 'SO9', state: 'draft', partner_id: [4, ''], amount_total: 115, amount_untaxed: 100, amount_tax: 15, currency_id: [5, 'ZAR'], client_order_ref: 'order-reference' }];
-      if (model === 'res.currency') return [{ name: 'ZAR', decimal_places: 2 }];
+      if (model === 'sale.order') return [{ id: 9, name: 'SO9', state: 'draft', partner_id: [4, ''], amount_total: 115, amount_untaxed: 100, amount_tax: 15, currency_id: [2, 'USD'], client_order_ref: 'order-reference' }];
+      if (model === 'res.currency') return [{ name: 'USD', decimal_places: 2 }];
       if (model === 'payment.provider' || model === 'payment.method') return [{ id: 1 }];
       return [];
     },
