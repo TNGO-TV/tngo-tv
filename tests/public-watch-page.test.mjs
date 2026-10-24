@@ -138,7 +138,7 @@ test('an empty channel gallery disappears when every available photograph is its
  assert.match(html,/href="\/brands\/verified-brand\/library">Full media library/);
 });
 
-test('brand channel shows Films and Stories and hides empty rows',async()=>{
+test('brand channel shows Films and Stories and placecards for empty rows',async()=>{
  const item=(id,extra)=>({id,title:id,description:'',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'static_mp4',previewPlaybackPath:'/fixture.mp4',cardArtworkPath:null,showOnChannel:true,selectionVersion:1,videoCategory:'general',...extra});
  const html=await renderGallery([
   item('wide-film'),
@@ -149,13 +149,16 @@ test('brand channel shows Films and Stories and hides empty rows',async()=>{
  assert.match(html,/<h2 id="verified-brand-films-heading">Films<\/h2>/);
  assert.match(html,/id="verified-brand-stories"/);
  assert.match(html,/<h2 id="verified-brand-stories-heading">Stories<\/h2>/);
+ // Populated rows do not add placecard tiles.
  assert.doesNotMatch(html,/brandRowTile--placeholder|data-row-placeholders/);
  assert.match(html,/wide film/);
  assert.match(html,/phone story/);
  assert.doesNotMatch(html,/not ready|Feature Videos|Product Videos|Instructional Videos|User Experiences/);
  const filmsOnly=await renderGallery([item('wide-film')]);
  assert.match(filmsOnly,/<h2 id="verified-brand-films-heading">Films<\/h2>/);
- assert.doesNotMatch(filmsOnly,/id="verified-brand-stories"|brandRowTile--placeholder|data-row-placeholders/);
+ assert.match(filmsOnly,/id="verified-brand-stories"/);
+ assert.match(filmsOnly,/data-row-placeholders="true"/);
+ assert.match(filmsOnly,/brandRowTile--placeholder/);
 });
 
 test("Creator watch page uses its own public channel, scoped playback and reviewed caption endpoints",async()=>{

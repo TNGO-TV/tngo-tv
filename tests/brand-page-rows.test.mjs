@@ -55,18 +55,21 @@ test("brand pages draw Films, then Stories, then Flares", async () => {
   assert.match(html, /class="brandRowTitle">Story one<\/h3>/);
 });
 
-test("empty rows stay hidden when SHOW_ROW_PLACEHOLDERS is off", async () => {
+test("empty rows show Figma placecards when SHOW_ROW_PLACEHOLDERS is on", async () => {
   const { html, rows } = await renderChannel([video("Story one", "portrait")]);
-  assert.equal(rows.SHOW_ROW_PLACEHOLDERS, false);
-  assert.doesNotMatch(html, /id="hardy-rifles-films"|brandRowTile--placeholder|data-row-placeholders/);
+  assert.equal(rows.SHOW_ROW_PLACEHOLDERS, true);
+  assert.match(html, /id="hardy-rifles-films"/);
+  assert.match(html, /id="hardy-rifles-films-heading">Films/);
+  assert.match(html, /data-row-placeholders="true"/);
+  assert.equal((html.match(/brandRowTile--placeholder/g) ?? []).length, rows.BRAND_ROW_PLACEHOLDER_TILES.films);
   assert.match(html, /id="hardy-rifles-stories"/);
-  assert.match(html, /data-placeholders="false"/);
+  assert.match(html, /data-placeholders="true"/);
   assert.doesNotMatch(html, /No published films are available yet/);
 });
 
-test("the placeholder switch stays off so empty OfficialMediaLibrary rows hide", async () => {
+test("the placeholder switch stays on so empty OfficialMediaLibrary rows show placecards", async () => {
   const source = await read("app/manufacturers/official-media-library.tsx");
-  assert.match(source, /^export const SHOW_ROW_PLACEHOLDERS = false;$/m);
+  assert.match(source, /^export const SHOW_ROW_PLACEHOLDERS = true;$/m);
   assert.match(source, /channelFilms\.length > 0 \|\| \(library && SHOW_ROW_PLACEHOLDERS\)/);
   assert.match(source, /channelStories\.length > 0 \|\| \(library && SHOW_ROW_PLACEHOLDERS\)/);
   assert.match(source, /items\.length === 0 && showPlaceholders/);

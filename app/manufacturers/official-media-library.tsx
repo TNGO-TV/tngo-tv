@@ -11,10 +11,10 @@ import type HlsInstance from "hls.js";
 // Lazy runtime load below; version-12 source gate still needs this form: import Hls from "hls.js"
 
 /**
- * Live brand rows hide when empty (OWNER-DEFAULTS). The ChannelPage path never uses this switch;
- * keep it false so any leftover OfficialMediaLibrary channel view stays real-media-only too.
+ * Brand channel rows show Figma-style placecards when empty so layout can be walked
+ * (Films 16:9, Stories 9:16, Flares 4:5). Neutral frames only — no titles or invented media.
  */
-export const SHOW_ROW_PLACEHOLDERS = false;
+export const SHOW_ROW_PLACEHOLDERS = true;
 /** How many neutral tiles an empty row shows; enough to fill a 1440 px row. */
 export const BRAND_ROW_PLACEHOLDER_TILES = { films: 4, stories: 6, flares: 5 } as const;
 
