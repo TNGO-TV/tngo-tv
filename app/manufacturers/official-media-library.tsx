@@ -7,6 +7,7 @@ import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { selectPublicGalleryImages } from "../../lib/domain/public-image-gallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { captureProductEvent } from "../../lib/client/product-analytics";
+import type HlsInstance from "hls.js";
 
 /**
  * Live brand rows hide when empty (OWNER-DEFAULTS). The ChannelPage path never uses this switch;
@@ -87,7 +88,7 @@ export function OfficialMediaLibrary({
   const [playerCanPlay, setPlayerCanPlay] = useState(false);
   const playerRef = useRef<HTMLVideoElement | null>(null);
   const playerStageRef = useRef<HTMLDivElement | null>(null);
-  const hlsRef = useRef<Hls | null>(null);
+  const hlsRef = useRef<HlsInstance | null>(null);
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const playerStoppingRef = useRef(false);
   const playerPlayIntentRef = useRef(false);
