@@ -137,7 +137,7 @@ test('Homepage empty database keeps every section with Figma placecard counts an
  assert.equal((html.match(/edOpportunity/g)??[]).length,3);
  assert.equal((html.match(/id="academy"[\s\S]*?edJoin/)[0].match(/class="edCard"/g)??[]).length,5);
  assert.equal((html.match(/id="news"[\s\S]*?id="sporting-calendar"/)[0].match(/edNewsPlacecard/g)??[]).length,1+4+3+3+3);
- assert.equal((html.match(/id="sporting-calendar"[\s\S]*?id="opportunities"/)[0].match(/event-placecard|edEventPlacecard/g)??[]).length>=5,true);
+ assert.equal((html.match(/id="sporting-calendar"[\s\S]*?id="opportunities"/)[0].match(/edEventRowPlacecard/g)??[]).length>=5,true);
  assert.match(html,/Join TNGO/);assert.doesNotMatch(html,/isEmpty|homeWheel|Headline|Placeholder|TNGO Test/i);
 });
 test('Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections',()=>{
