@@ -190,9 +190,9 @@ test("generated bootstrap intercepts assets and keeps application module unloade
   } finally { delete globalThis[marker]; await rm(dir, { recursive: true, force: true }); }
 });
 
-async function deploymentFixture({ failAttestation = 0, denied = false, movedAfterBootstrap = false, openAssets = false, badConfig = false } = {}) {
+async function deploymentFixture({ failAttestation = 0, denied = false, movedAfterBootstrap = false, openAssets = false, badConfig = false, localImages = false } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "tngo-bootstrap-order-")), configPath = join(dir, "config.json");
-  const config = toTestConfig({}, { preserveSettings: true }); if (badConfig) config.d1_databases[0].database_id = "wrong";
+  const config = toTestConfig(localImages ? { images: { binding: "IMAGES" } } : {}, { preserveSettings: true }); if (badConfig) config.d1_databases[0].database_id = "wrong";
   await writeFile(configPath, JSON.stringify(config));
   const events = []; let attestations = 0, phase = "";
   try {
@@ -242,4 +242,38 @@ test("mode/version failure after migrations prevents final activation without ro
   const { events, error } = await deploymentFixture({ failAttestation: 3 }); assert.match(error.message, /TEST_/);
   assert.equal(events.filter(e => e[1] === "deploy").length, 1);
   assert.equal(events.filter(e => e[1] === "d1").length, 1);
+});
+
+
+test("a local Images declaration does not provision a missing test service", async () => {
+  const { events, error } = await deploymentFixture({ localImages: true });
+  assert.equal(error, undefined);
+  assert.deepEqual(events.map(e => e[0] === "attest" ? "attest" : e[1] === "deploy" ? e[3] : "migrations"), ["bootstrap.json", "attest", "attest", "migrations", "attest", "active.json", "attest"]);
+});
+
+test("both generated phases use only the existing Images binding, including its absence", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "tngo-existing-images-"));
+  try {
+    await mkdir(join(dir, "client"));
+    await writeFile(join(dir, "client", "site.css"), "body{}");
+    await writeFile(join(dir, "index.mjs"), "export default {fetch(){return new Response('fixture')}}");
+    const input = { main: "index.mjs", no_bundle: true, assets: { directory: "client" }, images: { binding: "IMAGES" } };
+    const config = toTestConfig(input, { preserveSettings: true });
+    assert.deepEqual(input.images, { binding: "IMAGES" }, "local development input is unchanged");
+    assert.deepEqual(toTestConfig(input).images, input.images, "other configuration paths are unchanged");
+    const path = join(dir, "wrangler.json");
+    await writeFile(path, JSON.stringify(config));
+    for (const present of [false, true]) {
+      const bindings = [...settings().bindings, ...(present ? [{ type: "images", name: "IMAGES" }] : [])];
+      const artifacts = await prepareArtifacts(path, identity, { bindings });
+      for (const phase of ["bootstrap", "active"]) {
+        const generated = JSON.parse(await readFile(artifacts[phase].config));
+        assert.deepEqual(generated.images, present ? { binding: "IMAGES" } : undefined);
+        assert.deepEqual(generated.vars, {});
+        assert.equal(generated.keep_vars, true);
+        assert.deepEqual(generated.d1_databases, [TEST.d1]);
+        assert.deepEqual(generated.r2_buckets, [TEST.r2]);
+      }
+    }
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });
