@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { createTestRuntimeGuard, ATTEST_PATH } from "../lib/domain/test-runtime-guard.mjs";
 import { testModeAttestation } from "../lib/domain/test-mode-attestation.mjs";
 import { TEST, toTestConfig } from "../scripts/cloudflare-test-config.mjs";
-import { prepareArtifacts, preserveExistingBindings, validateReceipt, attestRuntime, deployTestCandidate } from "../scripts/cloudflare-test-bootstrap.mjs";
+import { bootstrapClosureDiagnostic, prepareArtifacts, preserveExistingBindings, validateReceipt, attestRuntime, deployTestCandidate } from "../scripts/cloudflare-test-bootstrap.mjs";
 
 const token = "existing_fixture_credential_only";
 const safe = { TNGO_ENVIRONMENT: "test", TNGO_CLERK_ENABLED: "false", STRIPE_TEST_CHECKOUT_ENABLED: "false" };
@@ -190,19 +190,21 @@ test("generated bootstrap intercepts assets and keeps application module unloade
   } finally { delete globalThis[marker]; await rm(dir, { recursive: true, force: true }); }
 });
 
-async function deploymentFixture({ failAttestation = 0, denied = false, movedAfterBootstrap = false, openAssets = false, badConfig = false, localImages = false } = {}) {
+async function deploymentFixture({ failAttestation = 0, denied = false, movedAfterBootstrap = false, openAssets = false, badConfig = false, localImages = false, bootstrapDocumentStatus } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "tngo-bootstrap-order-")), configPath = join(dir, "config.json");
   const config = toTestConfig(localImages ? { images: { binding: "IMAGES" } } : {}, { preserveSettings: true }); if (badConfig) config.d1_databases[0].database_id = "wrong";
   await writeFile(configPath, JSON.stringify(config));
-  const events = []; let attestations = 0, phase = "";
+  const events = [], reads = []; let attestations = 0, phase = "";
   try {
     const run = deployTestCandidate({ configPath, sha: identity.sha, token,
       prepare: async () => Object.fromEntries(["bootstrap", "active"].map(p => [p, { config: p + ".json", identity: { ...identity, phase: p }, assetProbe: "/site.css" }])),
       fetchImpl: async url => {
+        reads.push(url);
         if (denied) return new Response("do not expose", { status: 403 });
         if (url.endsWith("/accounts?per_page=5")) return Response.json({ success: true, result: [{ id: identity.account }], result_info: { total_count: 1 } });
         if (url.endsWith("/settings")) return envelope(settings());
         if (url.endsWith("/subdomain")) return envelope({ subdomain: "fixture" });
+        if (phase === "bootstrap" && url === identity.origin + "/" && bootstrapDocumentStatus !== undefined) return new Response("", { status: bootstrapDocumentStatus });
         return new Response("", { status: phase === "bootstrap" && !(openAssets && url.endsWith(".css")) ? 503 : 200 });
       },
       runCommand: async (command, args) => {
@@ -215,7 +217,7 @@ async function deploymentFixture({ failAttestation = 0, denied = false, movedAft
       attest: async () => { events.push(["attest"]); if (++attestations === failAttestation) throw Object.assign(Error("TEST_RUNTIME_MODE_NOT_SAFE"), { code: "TEST_RUNTIME_MODE_NOT_SAFE" }); },
     });
     let error; try { await run; } catch (e) { error = e; }
-    return { events, error };
+    return { events, error, reads };
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
@@ -276,4 +278,30 @@ test("both generated phases use only the existing Images binding, including its 
       }
     }
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+
+test("closure failure records only the response kind and status, without retry or migration", async () => {
+  for (const status of [200, 302, 403, 404, 500]) {
+    const { events, error, reads } = await deploymentFixture({ bootstrapDocumentStatus: status });
+    assert.equal(error.code, "TEST_BOOTSTRAP_NOT_CLOSED");
+    assert.deepEqual(error.bootstrapDiagnostic, { resource: "document", httpStatus: status });
+    assert.equal(reads.filter(url => url === identity.origin + "/").length, 1);
+    assert.equal(reads.some(url => url.endsWith("/site.css")), false);
+    assert.equal(events.filter(event => event[0] === "wrangler").length, 1);
+    assert.equal(events.some(event => event[1] === "d1"), false);
+  }
+  const asset = await deploymentFixture({ openAssets: true });
+  assert.equal(asset.error.code, "TEST_BOOTSTRAP_NOT_CLOSED");
+  assert.deepEqual(asset.error.bootstrapDiagnostic, { resource: "asset", httpStatus: 200 });
+  assert.equal(asset.reads.filter(url => url.endsWith("/site.css")).length, 1);
+  assert.equal(asset.events.some(event => event[1] === "d1"), false);
+});
+
+
+test("closure diagnostics exclude response bodies, headers, URLs and arbitrary values", () => {
+  assert.deepEqual(bootstrapClosureDiagnostic({ bootstrapDiagnostic: { resource: "asset", httpStatus: 403, body: token, headers: { authorization: token }, url: identity.origin } }), { resource: "asset", httpStatus: 403 });
+  for (const diagnostic of [null, {}, { resource: "other", httpStatus: 403 }, { resource: "document", httpStatus: "403" }, { resource: "asset", httpStatus: 503 }, { resource: "document", httpStatus: 0 }, { resource: "asset", httpStatus: 600 }]) {
+    assert.equal(bootstrapClosureDiagnostic({ bootstrapDiagnostic: diagnostic }), null);
+  }
 });
