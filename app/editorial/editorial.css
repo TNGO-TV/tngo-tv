@@ -311,8 +311,10 @@
   }
 }
 @media (max-width: 700px) {
+  /* TNGO TV Figma 78:560 Homepage / Phone 390 — gutters 20, section pad 56 */
   .edSection {
-    padding: 40px 20px;
+    padding: 56px 20px;
+    gap: 20px;
   }
   .edHeader {
     height: 64px;
@@ -334,10 +336,15 @@
   }
   .edFooter {
     padding: 24px 20px;
+    height: 68px;
+    box-sizing: border-box;
   }
   .edFooter nav {
-    flex-direction: column;
-    gap: 24px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    height: 100%;
   }
   .edPage h1 {
     font-size: 32px;
@@ -430,12 +437,16 @@
   display: none;
 }
 @media (max-width: 700px) {
+  /* TNGO TV Figma 78:560 Bottom bar / Phone — 390×76 */
   .edBottom {
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: 76px;
+    width: 100%;
+    max-width: 100%;
     padding: 0 20px;
+    box-sizing: border-box;
     background: var(--deep);
     color: var(--muted);
     font: 500 12px/1.4 var(--body);
@@ -448,6 +459,7 @@
     align-items: center;
     gap: 4px;
     min-height: 44px;
+    min-width: 44px;
     justify-content: center;
   }
   .edBottom a[aria-current] {

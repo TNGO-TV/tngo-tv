@@ -1,3 +1,8 @@
+/* Lock homepage to viewport width on phone (exact 390 canvas) */
+#ed-surface {
+  max-width: 100%;
+  overflow-x: clip;
+}
 .edHome > .edSection {
   padding-block: 96px;
 }
@@ -138,7 +143,8 @@
 }
 @media (max-width: 700px) {
   .edHome > .edSection {
-    padding-block: 40px;
+    padding: 56px 20px;
+    gap: 20px;
   }
   .edHomeHero {
     aspect-ratio: 9/16;
@@ -213,9 +219,12 @@
     padding: 20px;
   }
   .edHome + .edFooter {
-    padding-block: 24px;
+    padding: 24px 20px;
+    height: 68px;
+    box-sizing: border-box;
   }
 }
+
 @media (min-width: 701px) {
   .edHomeIntro {
     grid-template-columns: minmax(0, 600fr) minmax(0, 648fr);
@@ -309,4 +318,10 @@
   width: 40%;
   height: 10px;
   margin-bottom: 0;
+}
+
+/* Figma 78:560 footer is in-flow edFooter only — hide stacked global policy/help after home */
+#ed-surface ~ .legalFooter,
+#ed-surface ~ .siteFooterHelp {
+  display: none;
 }
