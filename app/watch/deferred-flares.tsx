@@ -39,11 +39,13 @@ export function DeferredFlares({ channel, page }: { channel: string | null; page
     return () => { stop(); request.current?.abort(); request.current = null; };
   }, [load]);
   // Empty Flares still keep the Figma 82:* row (placecards), never hide-empty stubs.
+  // Idle/loading stay a zero-content anchor (SSR defer contract). Error shows placecards, not lime Retry.
+  const more = row?.more ?? (channel ? `/watch?channel=${encodeURIComponent(channel)}&tab=flares#watch-flares` : "/watch?tab=flares#watch-flares");
   if (phase === "ready") {
-    const more = row?.more ?? (channel ? `/watch?channel=${encodeURIComponent(channel)}&tab=flares#watch-flares` : "/watch?tab=flares#watch-flares");
     return <Section heading="Flares" more={more}><Rail items={row?.items ?? []} kind="flare" /></Section>;
   }
-  return <div ref={anchor} id="watch-flares" className="wxDeferredRow" aria-busy={phase === "loading" || undefined}>
-    {phase === "error" ? <button type="button" className="wxRetry" onClick={() => void load()} data-tv-focus="">Retry</button> : null}
-  </div>;
+  if (phase === "error") {
+    return <Section heading="Flares" more={more}><Rail items={[]} kind="flare" /></Section>;
+  }
+  return <div ref={anchor} id="watch-flares" className="wxDeferredRow" aria-busy={phase === "loading" || undefined} />;
 }
