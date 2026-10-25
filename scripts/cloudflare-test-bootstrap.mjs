@@ -86,12 +86,21 @@ export function validateReceipt(receipt, expected, now = Date.now()) {
     throw error;
   }
 }
-export async function attestRuntime({ identity, versionId, token, fetchImpl = fetch, now = Date.now, nonce = randomBytes(32).toString("hex"), waitForVersion = false, sleep }) {
+// A receipt that is well formed and answers our nonce, but names another sha/build/phase,
+// came from an edge location still serving the previous version just after a deploy.
+export function staleReceiptFields(receipt, expected) {
+  if (!receipt || typeof receipt !== "object" || receipt.nonce !== expected.nonce) return null;
+  const fields = ["sha", "buildId", "phase"].filter(key => receipt[key] !== expected[key]);
+  return fields.length ? fields : null;
+}
+export async function attestRuntime({ identity, versionId, token, fetchImpl = fetch, now = Date.now, nonce = randomBytes(32).toString("hex"), waitForVersion = false, sleep, staleAttempts = 20, staleDelayMs = 1500 }) {
   const path = `/accounts/${identity.account}/workers/scripts/${TEST.name}`;
   const get = suffix => cloudflareGet(path + suffix, { token, fetchImpl });
   inspectBootstrapSettings((await get("/settings")).result);
   if (waitForVersion) await awaitCurrentVersion(() => get("/deployments"), versionId, sleep === undefined ? {} : { sleep });
   else assertCurrentVersion(await get("/deployments"), versionId);
+  const pause = sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
+  for (let attempt = 1; ; attempt++) {
   let response;
   try { response = await fetchImpl(identity.origin + ATTEST_PATH, { method: "GET", headers: { Authorization: `Bearer ${token}`, "x-tngo-attestation-nonce": nonce }, redirect: "error", signal: AbortSignal.timeout(20000) }); }
   catch { throw fail("TEST_ATTESTATION_UNAVAILABLE"); }
@@ -109,10 +118,17 @@ export async function attestRuntime({ identity, versionId, token, fetchImpl = fe
   }
   let receipt;
   try { const text = await response.text(); if (text.length > 4096) throw Error(); receipt = JSON.parse(text); } catch { throw fail("TEST_RECEIPT_INVALID"); }
+  const stale = staleReceiptFields(receipt, { ...identity, nonce });
+  if (stale) {
+    // Only identity mismatches from a lagging edge are retried; every other check stays strict.
+    if (attempt < staleAttempts) { await pause(staleDelayMs); continue; }
+    const error = fail("TEST_RECEIPT_INVALID"); error.staleFields = stale; throw error;
+  }
   validateReceipt(receipt, { ...identity, nonce }, now());
   assertCurrentVersion(await get("/deployments"), versionId);
   inspectBootstrapSettings((await get("/settings")).result);
   return receipt;
+  }
 }
 async function hashFiles(root, hash, base = root) {
   for (const entry of (await readdir(root, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -277,7 +293,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const stopCode = /^TEST_[A-Z_]+$/.test(error?.code ?? "") ? error.code : "TEST_BOOTSTRAP_FAILED";
     console.error(`Test deployment stopped: ${stopCode}. No settings or credentials changed; no alternate deployment attempted.`);
     // Surface the sanitized stop code as a GitHub annotation so it is visible without the raw log.
-    if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Test deployment stopped::${stopCode}${version?.expectedVersionId ? ` (version mismatch: ${version.versionsLength} versions, ${version.percentage ?? "?"}%)` : ""}${diagnostic?.stage ? ` (attestation ${diagnostic.httpStatus} at ${diagnostic.stage})` : ""}`);
+    if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Test deployment stopped::${stopCode}${version?.expectedVersionId ? ` (version mismatch: ${version.versionsLength} versions, ${version.percentage ?? "?"}%)` : ""}${diagnostic?.stage ? ` (attestation ${diagnostic.httpStatus} at ${diagnostic.stage})` : ""}${Array.isArray(error?.staleFields) ? ` (edge still serving another ${error.staleFields.filter(f => ["sha", "buildId", "phase"].includes(f)).join("/")})` : ""}`);
     process.exitCode = 1;
   }
 }

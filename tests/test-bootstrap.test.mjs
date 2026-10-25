@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { createTestRuntimeGuard, ATTEST_PATH } from "../lib/domain/test-runtime-guard.mjs";
 import { testModeAttestation } from "../lib/domain/test-mode-attestation.mjs";
 import { TEST, toTestConfig } from "../scripts/cloudflare-test-config.mjs";
-import { bootstrapClosureDiagnostic, prepareArtifacts, preserveExistingBindings, validateReceipt, attestRuntime, deployTestCandidate, awaitCurrentVersion } from "../scripts/cloudflare-test-bootstrap.mjs";
+import { bootstrapClosureDiagnostic, prepareArtifacts, preserveExistingBindings, validateReceipt, attestRuntime, staleReceiptFields, deployTestCandidate, awaitCurrentVersion } from "../scripts/cloudflare-test-bootstrap.mjs";
 
 const token = "existing_fixture_credential_only";
 const safe = { TNGO_ENVIRONMENT: "test", TNGO_CLERK_ENABLED: "false", STRIPE_TEST_CHECKOUT_ENABLED: "false" };
@@ -332,4 +332,29 @@ test("awaitCurrentVersion keeps the strict mismatch and records a sanitized diag
     });
     return true;
   });
+});
+
+test("a receipt from an edge still serving the previous build is retried, bounded, and never accepted", async () => {
+  const good = { ...testModeAttestation(safe), nonce, sha: identity.sha, buildId: identity.buildId, phase: identity.phase, issuedAt: now };
+  const stale = { ...good, buildId: "0".repeat(64), phase: identity.phase === "active" ? "bootstrap" : "active" };
+  assert.deepEqual(staleReceiptFields(stale, { ...identity, nonce }), ["buildId", "phase"]);
+  assert.equal(staleReceiptFields({ ...stale, nonce: "e".repeat(64) }, { ...identity, nonce }), null);
+  for (const [sequence, expectOk, attempts] of [[[stale, stale, good], true, 3], [[stale, stale, stale, stale], false, 4]]) {
+    let n = 0; const sleeps = [];
+    const fetchImpl = async url => {
+      if (url.endsWith("/settings")) return envelope(settings());
+      if (url.endsWith("/deployments")) return envelope({ deployments: [{ versions: [{ version_id: version, percentage: 100 }] }] });
+      return Response.json(sequence[Math.min(n++, sequence.length - 1)]);
+    };
+    const run = attestRuntime({ identity, versionId: version, token, fetchImpl, now: () => now, nonce, sleep: async ms => { sleeps.push(ms); }, staleAttempts: 4, staleDelayMs: 7 });
+    if (expectOk) await run;
+    else await assert.rejects(run, error => { assert.equal(error.code, "TEST_RECEIPT_INVALID"); assert.deepEqual(error.staleFields, ["buildId", "phase"]); return true; });
+    assert.equal(n, attempts); assert.ok(sleeps.every(ms => ms === 7));
+  }
+  // A wrong nonce (replay) is not treated as stale: rejected on the first answer, no retry.
+  let calls = 0;
+  const replay = async url => url.endsWith("/settings") ? envelope(settings()) : url.endsWith("/deployments")
+    ? envelope({ deployments: [{ versions: [{ version_id: version, percentage: 100 }] }] }) : (calls++, Response.json({ ...good, nonce: "e".repeat(64) }));
+  await assert.rejects(attestRuntime({ identity, versionId: version, token, fetchImpl: replay, now: () => now, nonce, sleep: async () => {} }), /TEST_RECEIPT_INVALID/);
+  assert.equal(calls, 1);
 });
