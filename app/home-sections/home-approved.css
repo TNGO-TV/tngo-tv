@@ -149,10 +149,12 @@
   .edHomeHero {
     aspect-ratio: 9/16;
   }
-  .edDesktopHero {
+  /* Beat later .edPlacecard { display: grid } (same 0,1,0 specificity) so phone
+     shows only the 9:16 hero — otherwise both stack (~693+693 → hero.h≈1387). */
+  .edHomeHero > .edDesktopHero {
     display: none;
   }
-  .edPhoneHero {
+  .edHomeHero > .edPhoneHero {
     display: block;
   }
   .edHomeHeroCopy {
