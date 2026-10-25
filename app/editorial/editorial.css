@@ -311,10 +311,9 @@
   }
 }
 @media (max-width: 700px) {
-  /* TNGO TV Figma 78:560 Homepage / Phone 390 — gutters 20, section pad 56 */
+  /* Foundations/News phone gutters stay 40/20; Homepage 56/20 is scoped in home-approved.css */
   .edSection {
-    padding: 56px 20px;
-    gap: 20px;
+    padding: 40px 20px;
   }
   .edHeader {
     height: 64px;
