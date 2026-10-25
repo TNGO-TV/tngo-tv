@@ -1,0 +1,85 @@
+{
+  "url": "http://127.0.0.1:3453/index.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "capturedAt": "2026-10-25T08:14:07.009Z",
+  "status": 200,
+  "actualViewport": {
+    "iw": 1440,
+    "ih": 900,
+    "dpr": 1
+  },
+  "hero": {
+    "w": 1440,
+    "h": 810,
+    "left": 0,
+    "top": 64,
+    "display": "block",
+    "cls": "edHomeHero"
+  },
+  "desktopHero": {
+    "w": 1440,
+    "h": 810,
+    "left": 0,
+    "top": 64,
+    "display": "block",
+    "cls": "edMedia edPlacecard edDesktopHero"
+  },
+  "phoneHero": {
+    "w": 0,
+    "h": 0,
+    "left": 0,
+    "top": 0,
+    "display": "none",
+    "cls": "edMedia edPlacecard edPhoneHero"
+  },
+  "checks": [
+    {
+      "name": "viewport.w",
+      "ok": true,
+      "got": 1440,
+      "want": 1440
+    },
+    {
+      "name": "phoneHero.display",
+      "ok": true,
+      "got": "none",
+      "want": "none"
+    },
+    {
+      "name": "phoneHero.h",
+      "ok": true,
+      "got": 0,
+      "want": 0
+    },
+    {
+      "name": "desktopHero.visible",
+      "ok": true,
+      "got": "block",
+      "want": "grid|block"
+    },
+    {
+      "name": "hero.h",
+      "ok": true,
+      "got": 810,
+      "want": 810
+    },
+    {
+      "name": "singleVisibleKid",
+      "ok": true,
+      "got": 1,
+      "want": 1
+    },
+    {
+      "name": "hero≈kid",
+      "ok": true,
+      "got": 810,
+      "want": 810
+    }
+  ],
+  "passCount": 7,
+  "failCount": 0,
+  "verdict": "PASS"
+}

@@ -16,7 +16,9 @@
   height: 100%;
   border-radius: 0;
 }
-.edPhoneHero {
+/* Beat later .edPlacecard { display: grid } (same 0,1,0 specificity) so desktop/
+   laptop/TV show only the 16:9 hero — otherwise both stack (~810+810 → hero.h≈1620). */
+.edHomeHero > .edPhoneHero {
   display: none;
 }
 .edHomeHeroCopy {
