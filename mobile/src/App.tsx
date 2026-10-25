@@ -365,9 +365,9 @@ function Page({
         </Pressable>
       </View>
       {(route.name === "Account" || route.name === "SignIn") && (
-        <View style={{ backgroundColor: colors.deep, paddingHorizontal: 20, paddingVertical: 16, flexDirection: "row", justifyContent: "space-between" }}>
+        <View style={{ height: 61, backgroundColor: colors.deep, paddingHorizontal: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           {tabs.filter((name) => name !== "Account").map((name) => (
-            <Pressable key={name} accessibilityRole="tab" accessibilityLabel={name} onPress={() => navigation.navigate(name)} style={{ alignItems: "center", gap: 8 }}>
+            <Pressable key={name} accessibilityRole="tab" accessibilityLabel={name} onPress={() => navigation.navigate(name)} style={{ alignItems: "center", gap: 8, minHeight: 44, justifyContent: "center" }}>
               <Copy kind="nav" muted style={{ fontFamily: "PlusJakartaSemi" }}>{name}</Copy>
               <View style={{ width: 24, height: 3 }} />
             </Pressable>
