@@ -259,3 +259,54 @@
     letter-spacing: -0.5px;
   }
 }
+
+.edPlacecard {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink, #151816) 8%, var(--paper, #f4f5ef));
+  border: 1px solid color-mix(in srgb, var(--ink, #151816) 12%, transparent);
+  color: var(--ed-muted, #a5ada5);
+}
+.edHomeHero .edPlacecard {
+  background: var(--raised, #1e221f);
+  border: 0;
+  color: color-mix(in srgb, var(--text, #f4f5ef) 55%, transparent);
+}
+.edHomeApp .edPlacecard,
+.edJoin .edPlacecard {
+  background: var(--raised, #1e221f);
+  border-color: color-mix(in srgb, var(--text, #f4f5ef) 12%, transparent);
+  color: color-mix(in srgb, var(--text, #f4f5ef) 55%, transparent);
+}
+.edPlacecardLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.edAppBadges > span[data-slot] {
+  width: 156px;
+  display: block;
+}
+.edAppBadges > span[data-slot="app-icon"] {
+  width: 64px;
+}
+.edNewsPlacecard {
+  min-width: 0;
+}
+.edEventPlacecard {
+  pointer-events: none;
+}
+.edEventPlacecardBar {
+  display: block;
+  height: 14px;
+  width: 70%;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink, #151816) 10%, transparent);
+}
+.edEventPlacecardBar.edShort {
+  width: 40%;
+  height: 10px;
+  margin-bottom: 0;
+}
