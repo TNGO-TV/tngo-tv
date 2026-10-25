@@ -1,0 +1,339 @@
+{
+  "url": "http://127.0.0.1:3452/index.html",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "capturedAt": "2026-10-25T03:14:56.364Z",
+  "target": {
+    "header": {
+      "w": 390,
+      "h": 64,
+      "padLR": 20
+    },
+    "footer": {
+      "w": 390,
+      "h": 68,
+      "pad": [
+        24,
+        20,
+        24,
+        20
+      ]
+    },
+    "bottom": {
+      "w": 390,
+      "h": 76
+    },
+    "gutters": 20,
+    "content": 350,
+    "hero": {
+      "w": 390,
+      "h": 693
+    },
+    "sectionPad": [
+      56,
+      20
+    ],
+    "sectionGap": 20,
+    "figma": "78:560"
+  },
+  "status": 200,
+  "actualViewport": {
+    "iw": 390,
+    "ih": 844,
+    "dpr": 2
+  },
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "overflowX": false,
+  "header": {
+    "w": 390,
+    "h": 64,
+    "left": 0,
+    "top": 0,
+    "padL": 20,
+    "padR": 20,
+    "padT": 0,
+    "padB": 0,
+    "display": "flex",
+    "cls": "edHeader"
+  },
+  "hero": {
+    "w": 390,
+    "h": 693,
+    "left": 0,
+    "top": 64,
+    "padL": 0,
+    "padR": 0,
+    "padT": 0,
+    "padB": 0,
+    "display": "block",
+    "cls": "edHomeHero"
+  },
+  "desktopHero": {
+    "w": 0,
+    "h": 0,
+    "left": 0,
+    "top": 0,
+    "padL": 0,
+    "padR": 0,
+    "padT": 0,
+    "padB": 0,
+    "display": "none",
+    "cls": "edMedia edPlacecard edDesktopHero"
+  },
+  "phoneHero": {
+    "w": 390,
+    "h": 693,
+    "left": 0,
+    "top": 64,
+    "padL": 0,
+    "padR": 0,
+    "padT": 0,
+    "padB": 0,
+    "display": "block",
+    "cls": "edMedia edPlacecard edPhoneHero"
+  },
+  "footer": {
+    "w": 390,
+    "h": 68,
+    "left": 0,
+    "top": 891,
+    "padL": 20,
+    "padR": 20,
+    "padT": 24,
+    "padB": 24,
+    "display": "block",
+    "cls": "edFooter"
+  },
+  "bottom": {
+    "w": 390,
+    "h": 76,
+    "left": 0,
+    "top": 959,
+    "padL": 20,
+    "padR": 20,
+    "padT": 0,
+    "padB": 0,
+    "display": "block",
+    "cls": "edBottom"
+  },
+  "sectionPads": [
+    {
+      "cls": "edSection edHomeIntro",
+      "w": 390,
+      "h": 134,
+      "padT": 56,
+      "padR": 20,
+      "padB": 56,
+      "padL": 20,
+      "gap": 20
+    }
+  ],
+  "legalHidden": true,
+  "helpHidden": true,
+  "bodyTextSample": "TNGO\nTNGO TV\n9:16\nJoin TNGO\nWatch\nAbout\nfooter\nbottom",
+  "checks": [
+    {
+      "name": "viewport",
+      "ok": true,
+      "got": 390,
+      "want": 390
+    },
+    {
+      "name": "overflowX",
+      "ok": true,
+      "got": false,
+      "want": false
+    },
+    {
+      "name": "header.h",
+      "ok": true,
+      "got": 64,
+      "want": 64
+    },
+    {
+      "name": "header.padLR",
+      "ok": true,
+      "got": [
+        20,
+        20
+      ],
+      "want": [
+        20,
+        20
+      ]
+    },
+    {
+      "name": "footer.h",
+      "ok": true,
+      "got": 68,
+      "want": 68
+    },
+    {
+      "name": "footer.pad",
+      "ok": true,
+      "got": [
+        24,
+        20,
+        24,
+        20
+      ],
+      "want": [
+        24,
+        20,
+        24,
+        20
+      ]
+    },
+    {
+      "name": "bottom.h",
+      "ok": true,
+      "got": 76,
+      "want": 76
+    },
+    {
+      "name": "hero.w",
+      "ok": true,
+      "got": 390,
+      "want": 390
+    },
+    {
+      "name": "hero.h",
+      "ok": true,
+      "got": 693,
+      "want": 693
+    },
+    {
+      "name": "desktopHero.display",
+      "ok": true,
+      "got": "none",
+      "want": "none"
+    },
+    {
+      "name": "phoneHero.visible",
+      "ok": true,
+      "got": "block",
+      "want": "block|grid"
+    },
+    {
+      "name": "legalHidden",
+      "ok": true,
+      "got": true,
+      "want": true
+    },
+    {
+      "name": "helpHidden",
+      "ok": true,
+      "got": true,
+      "want": true
+    },
+    {
+      "name": "section[edSection edHomeIntro].pad",
+      "ok": true,
+      "got": [
+        56,
+        20,
+        56,
+        20,
+        20
+      ],
+      "want": [
+        56,
+        20,
+        56,
+        20,
+        20
+      ]
+    }
+  ],
+  "passCount": 14,
+  "failCount": 0,
+  "criticalChecks": [
+    {
+      "name": "viewport",
+      "ok": true,
+      "got": 390,
+      "want": 390
+    },
+    {
+      "name": "overflowX",
+      "ok": true,
+      "got": false,
+      "want": false
+    },
+    {
+      "name": "header.h",
+      "ok": true,
+      "got": 64,
+      "want": 64
+    },
+    {
+      "name": "header.padLR",
+      "ok": true,
+      "got": [
+        20,
+        20
+      ],
+      "want": [
+        20,
+        20
+      ]
+    },
+    {
+      "name": "footer.h",
+      "ok": true,
+      "got": 68,
+      "want": 68
+    },
+    {
+      "name": "footer.pad",
+      "ok": true,
+      "got": [
+        24,
+        20,
+        24,
+        20
+      ],
+      "want": [
+        24,
+        20,
+        24,
+        20
+      ]
+    },
+    {
+      "name": "bottom.h",
+      "ok": true,
+      "got": 76,
+      "want": 76
+    },
+    {
+      "name": "hero.w",
+      "ok": true,
+      "got": 390,
+      "want": 390
+    },
+    {
+      "name": "hero.h",
+      "ok": true,
+      "got": 693,
+      "want": 693
+    },
+    {
+      "name": "desktopHero.display",
+      "ok": true,
+      "got": "none",
+      "want": "none"
+    },
+    {
+      "name": "phoneHero.visible",
+      "ok": true,
+      "got": "block",
+      "want": "block|grid"
+    }
+  ],
+  "criticalFailCount": 0,
+  "verdict": "PASS"
+}
