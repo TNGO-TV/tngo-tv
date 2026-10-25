@@ -26,7 +26,6 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
       <h1>Watch</h1>
       <nav className="wxTabs" aria-label="Watch formats">{rows.map(row => <Link key={row.heading} prefetch={false}
         href={`/watch?${query}tab=${row.heading.toLowerCase()}#watch-${row.heading.toLowerCase()}`} aria-current={active === row.heading.toLowerCase() ? "page" : undefined} data-tv-focus="">{row.heading}</Link>)}</nav>
-      {catalogue.failed ? <Link prefetch={false} className="wxRetry" href={`/watch?${query}tab=${active}`} data-tv-focus="">Retry</Link> : null}
       {rows.map((row, index) => {
         if (row.heading === "Flares" && catalogue.deferFlares) return null;
         const current = active === row.heading.toLowerCase() ? pageNumber : 1;

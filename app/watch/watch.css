@@ -43,7 +43,7 @@
 .filmPlayerBadge { position: absolute; top: 12px; left: 12px; z-index: 2; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; line-height: 1.2; background: var(--accent); color: var(--deep); pointer-events: none; }
 .filmPlayer[data-phase="ready"] .filmPlayerBadge, .filmPlayer[data-phase="loading"] .filmPlayerBadge { opacity: 0; }
 .wxMedia img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.wxTitle { font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.wxTitle { font-size: 18px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; -webkit-line-clamp: 1; }
 .wxMeta { font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--muted); }
 .wxRetry { color: var(--accent); align-self: flex-start; }
 .wxFilmIdentity { display: flex; flex-direction: column; gap: 12px; margin-top: -36px; }
@@ -69,14 +69,18 @@
  .wxRail { grid-auto-columns: calc((100% - 24px) / 2); } .wxRail-story { grid-auto-columns: calc((100% - 48px) / 3); }
 }
 @media (max-width: 767px) {
- .wx { --gutter: 20px; padding-bottom: 76px; } .wxHeader { height: 125px; padding: 0 20px; gap: 0; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 64px 61px; }
+ /* Figma App masters Watch Phone 390 82:13256 / Player Phone 390 82:13668 — content 350, gutter 20, bottom 76. */
+ .wx { --gutter: 20px; padding-bottom: 76px; } .wxHeader { height: 125px; padding: 0 20px; gap: 0; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 64px 61px; box-sizing: border-box; }
  .wx .wxLogo { min-width: 0; width: 53px; height: 40px; } .wxLogo .wxWordmark { display: none; } .wxLogo .wxIcon { display: block; width: 40px; height: 40px; }
- .wxNavigation { grid-column: 1 / -1; grid-row: 2; gap: 0; justify-content: space-between; } .wxHeaderActions { grid-column: 2; grid-row: 1; } .wxSignIn, .wxJoin { display: none; }
- .wxMain { padding-block: 24px 48px; gap: 32px; } .wxRail { grid-auto-columns: 100%; } .wxSection { scroll-margin-top: 149px; }
- .wxBottom { position: fixed; bottom: 0; left: 0; right: 0; height: 76px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--deep); z-index: 90; }
+ .wxNavigation { grid-column: 1 / -1; grid-row: 2; gap: 0; justify-content: space-between; align-items: center; box-sizing: border-box; height: 100%; padding: 16px 0; } .wxHeaderActions { grid-column: 2; grid-row: 1; } .wxSignIn, .wxJoin { display: none; }
+ .wxMain { padding: 24px var(--gutter) 48px; gap: 32px; } .wxRail { grid-auto-columns: 100%; gap: 24px; } .wxSection { scroll-margin-top: 149px; }
+ .wxBottom { position: fixed; bottom: 0; left: 0; right: 0; height: 76px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--deep); z-index: 90; box-sizing: border-box; }
  .wxBottom a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; color: var(--muted); text-decoration: none; } .wxBottom a[aria-current] { color: var(--accent); }
- .wxActions { flex-direction: column; } .wxFilmIdentity { margin-top: -20px; } .wxPlayerGroup { gap: 32px; }
- .wxExternalControls { gap: 24px; } .wxExternalControls button { padding: 14px 20px; }
+ .wxActions { flex-direction: column; gap: 12px; width: 100%; } .wxActions button { width: 100%; height: 46px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; }
+ .wxFilmIdentity { margin-top: 0; gap: 8px; } .wxFilmIdentity h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wxPlayerGroup { gap: 32px; }
+ .wxExternalControls { gap: 12px; flex-wrap: nowrap; align-items: center; } .wxExternalControls button { box-sizing: border-box; height: 46px; padding: 0 16px; border-radius: 8px; }
+ .wxExternalControls button:first-child { width: 24px; height: 24px; padding: 0; border-radius: 0; } .wxExternalControls button:nth-child(2) { width: 115px; } .wxExternalControls button:nth-child(3) { width: 126px; }
+ .wxFilm .filmPlayer, .wxFilm .wxPlayer { width: 100%; max-width: 100%; }
 }
 @media (max-width: 374px) { .wxBottom a { font-size: 12px; } .wxNavigation a { font-size: 14px; } }
 @media (min-width: 1920px) { .wx { --ring: 4px; } }

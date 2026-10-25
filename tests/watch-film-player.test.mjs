@@ -53,13 +53,20 @@ test('media fills tile shape (no letterbox) and phone rails snap to complete til
  const css=await readFile(new URL('../app/watch/watch.css',import.meta.url),'utf8');
  assert.match(css,/\.filmPlayerVideo \{[^}]*object-fit: cover/);
  assert.match(css,/\.wxMedia img \{[^}]*object-fit: cover/);
- assert.match(css,/-webkit-line-clamp: 2/);
+ // Figma App masters Watch Phone 390 82:13256 — Title 18, maxLines 1 ending truncate.
+ assert.match(css,/-webkit-line-clamp: 1/);
+ assert.match(css,/\.wxTitle \{[^}]*text-overflow: ellipsis/);
  for(const ratio of ['16 / 9','9 / 16','4 / 5'])assert.ok(css.includes(`aspect-ratio: ${ratio}`));
  assert.match(css,/grid-auto-columns: 100%/);assert.match(css,/scroll-snap-stop: always/);
  assert.match(css,/--gutter: 20px/);assert.match(css,/--ring: 4px/);
  assert.match(css,/\.wxBadge-video/);assert.match(css,/\.wxBadge-image/);
  assert.match(css,/\.wxPlaceSize/);assert.match(css,/\.filmPlayerPlaceSize/);
- assert.doesNotMatch(css,/wxBars|text-overflow: ellipsis/);
+ assert.doesNotMatch(css,/wxBars/);
+ // Phone 390 Player 82:13668 — Flip/Hit/Miss/Bunker full-width 46; Captions 115 / Full screen 126.
+ assert.match(css,/@media \(max-width: 767px\)[\s\S]*\.wxActions button \{[^}]*height: 46px/);
+ assert.match(css,/@media \(max-width: 767px\)[\s\S]*\.wxExternalControls button:nth-child\(2\) \{[^}]*width: 115px/);
+ assert.match(css,/@media \(max-width: 767px\)[\s\S]*\.wxExternalControls button:nth-child\(3\) \{[^}]*width: 126px/);
+ assert.match(css,/@media \(max-width: 767px\)[\s\S]*padding-bottom: 76px/);
 });
 
 test('player source wires keyboard/remote controls, Retry-only errors and no visible status copy',async()=>{

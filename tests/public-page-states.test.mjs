@@ -97,12 +97,13 @@ test('Watch combines reviewed brands and creators into separate format rows',asy
  assert.match(html,/data-placecards="true"/);
  assert.doesNotMatch(html,/wxBars|wxMark|Carbon Hunter/);
 });
-test('Watch preserves the channel on Retry and still shows placecard rows on failure',async()=>{
+test('Watch failed catalogue keeps Figma placecards with channel More links and no lime Retry',async()=>{
  const html=await watch([],'hardy-rifles',true);
- assert.match(html,/href="\/watch\?channel=hardy-rifles&amp;tab=films"[^>]*>Retry/);
+ assert.doesNotMatch(html,/>Retry</);
  assert.doesNotMatch(html,/Carbon Hunter/);
  assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
  assert.match(html,/data-placecards="true"/);
+ assert.match(html,/href="\/watch\?channel=hardy-rifles&amp;tab=films#watch-films"/);
 });
 test('Watch SSR constructs two rows and only an empty viewport anchor for the deferred third row',async()=>{
  const html=await watch([channel],undefined,false,{films:[listedFilm],stories,deferFlares:true});
