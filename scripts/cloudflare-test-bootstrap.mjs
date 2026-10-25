@@ -274,7 +274,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
     const modeChecks = Object.fromEntries(modeNames.filter(key => typeof error?.modeChecks?.[key] === "boolean").map(key => [key, error.modeChecks[key]]));
     if (Object.keys(modeChecks).length) console.error("TEST_MODE_CHECKS " + JSON.stringify(modeChecks));
-    console.error(`Test deployment stopped: ${/^TEST_[A-Z_]+$/.test(error?.code ?? "") ? error.code : "TEST_BOOTSTRAP_FAILED"}. No settings or credentials changed; no alternate deployment attempted.`);
+    const stopCode = /^TEST_[A-Z_]+$/.test(error?.code ?? "") ? error.code : "TEST_BOOTSTRAP_FAILED";
+    console.error(`Test deployment stopped: ${stopCode}. No settings or credentials changed; no alternate deployment attempted.`);
+    // Surface the sanitized stop code as a GitHub annotation so it is visible without the raw log.
+    if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Test deployment stopped::${stopCode}${version?.expectedVersionId ? ` (version mismatch: ${version.versionsLength} versions, ${version.percentage ?? "?"}%)` : ""}${diagnostic?.stage ? ` (attestation ${diagnostic.httpStatus} at ${diagnostic.stage})` : ""}`);
     process.exitCode = 1;
   }
 }
