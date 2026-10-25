@@ -11,7 +11,7 @@ TNGO, code phase. Read before doing anything:
 - Read docs/BUILD-PLAN.md, docs/OWNER-DEFAULTS.md (including "Done means done" and "Do exactly what you are told") and your spec in docs/specs/.
 - Node 22.23.4 only (.nvmrc). Run `node -v` before you start.
 - Figma TNGO TV: OuJqkqHVlyF6IQvoGm5vuC. Figma TNGO SOCIAL: GmK6DCo7cOCda91drHKmGT. Build exactly what the frames show. Use the design tokens in app/globals.css (colours, Plus Jakarta Sans) and the components from Figma "00 Foundations" (60:2).
-- On the live site: no placeholders, no test or demo content, no written copy. A row or section with no real content is hidden.
+- The site matches Figma, placeholders included: any slot without real content shows the Figma placeholder (exact shape + size label). Never hide an empty section. No test or demo content, no invented copy.
 - Media shapes: Films 16:9, Stories 9:16, Flares 4:5. The picture fills its box: no cropping, no letterboxing. Titles wrap to 2 lines.
 - Stripe test mode only. Never print secrets. Never invent brand media or rights records.
 - Work on your own branch and open ONE pull request into claude/integrate-lanes-20261009. Never push to main. Never edit, add or run deploy, release or cleanup workflows. Never delete Worker versions. The owner alone releases to tngo.tv.
@@ -38,7 +38,7 @@ Figma 02 Brand pages:
    - Load hls.js only when the player opens; preconnect to Mux; limit fonts to 3 weights.
    - Add a Lighthouse CI check (mobile score 90 or higher) to verify.yml as a new job. This is the one workflow change allowed, and only in your PR.
 4. Brand stills: add the route /api/v1/brand-still/{slug}, which signs Mux thumbnails with the existing MUX_SIGNING_KEY_ID / MUX_SIGNING_PRIVATE_KEY secrets. Use a still only from a film of the right shape. Otherwise show the brand logo on a dark tile.
-5. Real media only, from the brand records. Hide empty rows.
+5. Real media only, from the brand records. Empty slots show the Figma placeholder.
 ```
 
 ---
@@ -116,7 +116,7 @@ Figma 03 Academy:
 ```
 Build Watch and the film player.
 Figma 06 Watch & Player: Watch 82:13101 (desktop), 82:13426 (TV); Player 82:13581, 82:13791. Phone: 11 App 82:13256 and 82:13668.
-1. /watch: Films, Stories and Flares rows from all signed brands and creators, with tabs. Hide empty rows.
+1. /watch: Films, Stories and Flares rows from all signed brands and creators, with tabs. Empty rows show the Figma placeholders.
 2. Film player (app/watch/film-player.tsx already uses hls.js):
    - Mux signed playback
    - Captions, full screen, Hit / Miss / Flip / Bunker
@@ -191,7 +191,7 @@ You are Command for TNGO while the owner's Claude session is unavailable. You re
    - Checks green (lint, test, verify)?
    - Screenshots match their Figma frames?
    - Nothing outside that thread's prompt?
-   - No placeholders or test content on public pages?
+   - Empty slots show the Figma placeholders, and there is no fake or test content?
    - No workflow, deploy or secret changes, except the Lighthouse job in the Brands PR?
 2. If it passes: squash-merge it. If it fails: comment with the exact failing items and do not merge.
 3. Merge one PR at a time and wait for verify on the integration branch before the next. Never push while a verify run is in progress.
