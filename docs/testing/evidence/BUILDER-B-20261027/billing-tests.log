@@ -1,134 +1,140 @@
 TAP version 13
-# (node:1615184) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:1653982) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: Connect transfer uses recorded share and is replay-safe
 ok 1 - Connect transfer uses recorded share and is replay-safe
   ---
-  duration_ms: 600.051235
+  duration_ms: 488.936079
   type: 'test'
   ...
 # Subtest: refund before payout denies Stripe transfer; refund racing provider success reverses it
 ok 2 - refund before payout denies Stripe transfer; refund racing provider success reverses it
   ---
-  duration_ms: 503.334098
+  duration_ms: 385.761418
   type: 'test'
   ...
 # Subtest: signed transfer reconciliation validates beneficiary and amount and recovers lost response
 ok 3 - signed transfer reconciliation validates beneficiary and amount and recovers lost response
   ---
-  duration_ms: 468.315065
+  duration_ms: 374.147843
   type: 'test'
   ...
 # Subtest: Stripe wrapper accepts real opaque mixed-case IDs and rejects live responses and foreign paths
 ok 4 - Stripe wrapper accepts real opaque mixed-case IDs and rejects live responses and foreign paths
   ---
-  duration_ms: 33.160984
+  duration_ms: 27.804775
   type: 'test'
   ...
 # Subtest: creator invoice list preserves recipient isolation and does not invoke owner payout authority
 ok 5 - creator invoice list preserves recipient isolation and does not invoke owner payout authority
   ---
-  duration_ms: 510.458566
+  duration_ms: 395.006809
   type: 'test'
   ...
 # Subtest: account invoices include the signed-in creator payable records and documents
 ok 6 - account invoices include the signed-in creator payable records and documents
   ---
-  duration_ms: 544.347982
+  duration_ms: 569.915238
   type: 'test'
   ...
 # Subtest: billing request parsing bounds chunked bodies and rejects malformed input
 ok 7 - billing request parsing bounds chunked bodies and rejects malformed input
   ---
-  duration_ms: 24.6584
+  duration_ms: 27.777303
   type: 'test'
   ...
-# (node:1615185) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:1653983) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: real migrations enforce slots, money, overlap and concurrent reservations
 ok 8 - real migrations enforce slots, money, overlap and concurrent reservations
   ---
-  duration_ms: 742.676954
+  duration_ms: 554.444064
   type: 'test'
   ...
 # Subtest: server sets amount, currency and return URLs; foreign accounts cannot pay or cancel
 ok 9 - server sets amount, currency and return URLs; foreign accounts cannot pay or cancel
   ---
-  duration_ms: 486.49553
+  duration_ms: 413.696663
   type: 'test'
   ...
 # Subtest: only matching verified payment events mark paid; replay is idempotent and hash conflicts fail
 ok 10 - only matching verified payment events mark paid; replay is idempotent and hash conflicts fail
   ---
-  duration_ms: 447.982219
+  duration_ms: 390.271043
   type: 'test'
   ...
 # Subtest: refund request awaits webhook, revokes settlement, and late success cannot restore payment
 ok 11 - refund request awaits webhook, revokes settlement, and late success cannot restore payment
   ---
-  duration_ms: 500.942855
+  duration_ms: 419.448955
   type: 'test'
   ...
 # Subtest: current Stripe refund proof prevents a delayed success from granting payment
 ok 12 - current Stripe refund proof prevents a delayed success from granting payment
   ---
-  duration_ms: 426.119303
+  duration_ms: 424.666313
   type: 'test'
   ...
 # Subtest: advertising uses owner-recorded amount and a scoped invoice record
 ok 13 - advertising uses owner-recorded amount and a scoped invoice record
   ---
-  duration_ms: 425.64862
+  duration_ms: 382.101047
   type: 'test'
   ...
 # Subtest: refund and dispute events cannot target an unrelated payment
 ok 14 - refund and dispute events cannot target an unrelated payment
   ---
-  duration_ms: 440.376939
+  duration_ms: 351.123956
   type: 'test'
   ...
 # Subtest: signed-out routes and non-owner writes deny before account data access
 ok 15 - signed-out routes and non-owner writes deny before account data access
   ---
-  duration_ms: 492.648702
+  duration_ms: 417.213192
   type: 'test'
   ...
 # Subtest: CSV formula prefixes and invoice text cannot become executable document syntax
 ok 16 - CSV formula prefixes and invoice text cannot become executable document syntax
   ---
-  duration_ms: 7.594309
+  duration_ms: 4.781457
   type: 'test'
   ...
 # Subtest: checkout expiry retains Stripe minimum headroom after reservation latency
 ok 17 - checkout expiry retains Stripe minimum headroom after reservation latency
   ---
-  duration_ms: 438.80744
+  duration_ms: 354.817287
   type: 'test'
   ...
 # Subtest: cancelling a creation frees availability and expires a racing provider response instead of returning its URL
 ok 18 - cancelling a creation frees availability and expires a racing provider response instead of returning its URL
   ---
-  duration_ms: 451.119804
+  duration_ms: 405.101394
   type: 'test'
   ...
 # Subtest: booking cancellation cannot refund a sponsor invoice and sponsor refunds require owner authority
 ok 19 - booking cancellation cannot refund a sponsor invoice and sponsor refunds require owner authority
   ---
-  duration_ms: 465.964912
+  duration_ms: 403.341345
   type: 'test'
   ...
 # Subtest: terminal provider failure releases unpaid reservations and invoice voids close unpaid records
 ok 20 - terminal provider failure releases unpaid reservations and invoice voids close unpaid records
   ---
-  duration_ms: 426.510386
+  duration_ms: 409.383119
   type: 'test'
   ...
-1..20
-# tests 20
+# Subtest: new account and booking routes survive sign-in returns without permitting external redirects
+ok 21 - new account and booking routes survive sign-in returns without permitting external redirects
+  ---
+  duration_ms: 5.864123
+  type: 'test'
+  ...
+1..21
+# tests 21
 # suites 0
-# pass 20
+# pass 21
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6403.658576
+# duration_ms 5531.029784
