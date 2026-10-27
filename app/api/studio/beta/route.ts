@@ -1,8 +1,10 @@
+import { betaEmail,betaRole } from '../../../../lib/domain/beta';
 import { getD1 } from '../../../../db';
 import { requireStudioOwner } from '../../../../lib/server/studio';
-import { issueBetaInvite,revokeBetaInvite,betaRateLimit } from '../../../../lib/server/beta-access';
+import { revokeBetaInvite,betaRateLimit } from '../../../../lib/server/beta-access';
 import { brandStudioError,readBoundedJson,BrandStudioInputError } from '../../../../lib/server/brand-studio';
-import { unavailableEmailTransport } from '../../../../lib/server/email/transport';
+import { env } from 'cloudflare:workers';
+import { sesConfigured,type SesEnvironment } from '../../../../lib/server/email/ses';
 export async function GET(request:Request) {
  const auth=await requireStudioOwner(request);if(auth.response)return auth.response;
  const db=getD1();
@@ -11,7 +13,8 @@ export async function GET(request:Request) {
   db.prepare(`SELECT c.id,c.name FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id AND w.status='active' WHERE c.organization_id='org_tngo' AND c.channel_type='manufacturer' ORDER BY c.name`).all(),
   db.prepare(`SELECT id,email,role,created_at createdAt,notified_at notifiedAt FROM beta_waitlist ORDER BY created_at DESC LIMIT 1500`).all(),
  ]);
- return Response.json({invites:invites.results,brands:brands.results,waitlist:waitlist.results,mailAvailable:false},{headers:{'cache-control':'private, no-store'}});
+ const delivery=await db.prepare('SELECT state,count(*) total FROM beta_delivery_queue GROUP BY state').all<{state:string;total:number}>();
+ return Response.json({invites:invites.results,brands:brands.results,waitlist:waitlist.results,mailAvailable:sesConfigured(env as SesEnvironment),delivery:Object.fromEntries((delivery.results??[]).map(row=>[row.state,row.total]))},{headers:{'cache-control':'private, no-store'}});
 }
 export async function POST(request:Request) {
  const auth=await requireStudioOwner(request,{sameOrigin:true});if(auth.response)return auth.response;
@@ -25,12 +28,13 @@ export async function POST(request:Request) {
    const previous=await db.prepare(`SELECT email,role,ci.channel_id brand FROM beta_invites b LEFT JOIN channel_invitations ci ON ci.id=b.channel_invitation_id WHERE b.id=? AND b.status IN ('invited','expired','failed')`).bind(input.id??'').first<{email:string;role:string;brand:string|null}>();
    if(!previous)throw new BrandStudioInputError('INVITATION_UNAVAILABLE','This invitation is unavailable.',409);
    await db.prepare(`UPDATE beta_invites SET status='revoked',updated_at=? WHERE id=? AND status IN ('invited','expired','failed')`).bind(new Date().toISOString(),input.id).run();
+   await db.prepare("UPDATE beta_delivery_queue SET state='failed',failure='Replaced by resend',updated_at=? WHERE invite_id=? AND state='sent'").bind(new Date().toISOString(),input.id).run();
    input.email=previous.email;input.role=previous.role;input.brand=previous.brand;
   }
-  const invite=await issueBetaInvite(db,{email:input.email,role:input.role,brand:input.brand},auth.actor);
-  const link=new URL(`/beta/invite#invite=${invite.token}`,request.url).href;
-  let sent=false;
-  try {await unavailableEmailTransport.send({to:invite.email,subject:'Your TNGO invitation',text:`Join TNGO\n${link}`});sent=true;}catch{/* The owner sees delivery unavailable; never claim a send. */}
-  return Response.json({id:invite.id,sent,acceptanceLink:link},{status:201,headers:{'cache-control':'private, no-store','referrer-policy':'no-referrer'}});
+  const email=betaEmail(input.email),role=betaRole(input.role);
+  if(!email||!role)throw new BrandStudioInputError('INVITATION_INVALID','Choose an email and role.');
+  const now=new Date().toISOString();
+  await db.prepare("INSERT INTO beta_delivery_queue(id,email,role,brand,actor,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(`delivery_${crypto.randomUUID()}`,email,role,typeof input.brand==='string'?input.brand:null,auth.actor,now,now).run();
+  return Response.json({queued:true},{status:202,headers:{'cache-control':'private, no-store'}});
  }catch(error){return brandStudioError(error);}
 }
