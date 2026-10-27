@@ -92,3 +92,16 @@ Compiled-Worker browser checks pass at 390/1440/1920, including empty rows, focu
 no overflow and no signed-out account requests. Receipts are `orders-validation.json`,
 `orders-cloud-verify.log.gz`, `orders-browser-results.json`, and `shop-orders-*.png`.
 The updated structural audit covers all 21 new Figma frames.
+
+## Order detail review
+
+`/shop/orders/[orderId]`: Phone `229:2913`, Desktop `229:2914`, TV `229:2915`.
+The empty layout retains Status/Label, Total/Price and Refunded/Price exactly as the updated
+frames. Pending payments refresh by reading D1; the return page never changes payment state.
+Order lines are immutable D1 snapshots and account isolation is enforced by the server.
+
+The complete check passes 1,757 tests, zero failed/skipped/cancelled/todo. The compiled
+Worker passes browser checks at all three sizes, including the full summary and no
+signed-out account requests. See `order-detail-validation.json`,
+`order-detail-cloud-verify.log.gz` and `shop-orders-order-*.png`.
+Cart and later full checks use the supported `TNGO_TEST_CONCURRENCY=8`; all test files run.
