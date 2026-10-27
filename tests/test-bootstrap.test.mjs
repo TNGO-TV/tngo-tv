@@ -358,3 +358,13 @@ test("a receipt from an edge still serving the previous build is retried, bounde
   await assert.rejects(attestRuntime({ identity, versionId: version, token, fetchImpl: replay, now: () => now, nonce, sleep: async () => {} }), /TEST_RECEIPT_INVALID/);
   assert.equal(calls, 1);
 });
+
+test("test deploys accept only the integration branch or the beta batch, checked against that branch's head", async () => {
+  const sha = "a".repeat(40); const asked = [];
+  const runCommand = async (command, args) => { asked.push(args.join(" ")); return args[0] === "rev-parse" ? sha : "b".repeat(40) + "\trefs/heads/x"; };
+  for (const candidateBranch of ["main", "production", "claude/other", "../claude/beta-batch"])
+    await assert.rejects(deployTestCandidate({ configPath: "unused", sha, token, candidateBranch, runCommand }), /TEST_CANDIDATE_INVALID/);
+  assert.deepEqual(asked, [], "a refused branch never reaches git or Cloudflare");
+  await assert.rejects(deployTestCandidate({ configPath: "unused", sha, token, candidateBranch: "claude/beta-batch", runCommand }), /TEST_CANDIDATE_SUPERSEDED/);
+  assert.ok(asked.includes("ls-remote origin refs/heads/claude/beta-batch"));
+});

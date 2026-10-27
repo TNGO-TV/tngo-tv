@@ -15,6 +15,11 @@ on:
     branches:
       - claude/integrate-lanes-20261009
   workflow_dispatch:
+    inputs:
+      planning_preview:
+        description: "Planning preview: deploy the beta batch head without waiting for tests (owner, 27 Oct). Test Worker only."
+        type: boolean
+        default: false
 
 concurrency:
   group: cloudflare-tngo-test
@@ -87,6 +92,42 @@ jobs:
           # Approved closed bootstrap: inspect hidden modes inside the test Worker.
           # No application traffic/background work or migrations until attested.
           node scripts/cloudflare-test-bootstrap.mjs "$cfg" "$VERIFIED_SHA"
+
+  # Owner-requested planning preview: the current beta batch (PR #94) on the isolated
+  # test Worker so designers can work from it before CI is green. Manual dispatch on
+  # claude/beta-batch only; the same isolated-config and bootstrap guards apply.
+  planning-preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.planning_preview && github.ref == 'refs/heads/claude/beta-batch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Require existing Cloudflare credential
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Existing Cloudflare credential unavailable; nothing was deployed."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Install, build, preserve settings, migrate, deploy, check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TNGO_TEST_CANDIDATE_BRANCH: claude/beta-batch
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          current=$(git ls-remote origin refs/heads/claude/beta-batch | cut -f1)
+          test "$current" = "$GITHUB_SHA"
+          npm run install:ci
+          npm run build
+          cfg=$(node scripts/cloudflare-test-config.mjs dist --preserve-settings)
+          node scripts/cloudflare-test-bootstrap.mjs "$cfg" "$GITHUB_SHA"
 
   # End-to-end acceptance on the test site. Runs after a deploy whose commit
   # message contains "[acceptance]". Test mode only: Clerk development users,
@@ -425,10 +466,6 @@ jobs:
           npm install --no-audit --no-fund playwright@1 >/dev/null
           npx playwright install --with-deps chromium >/dev/null
           cp "$GITHUB_WORKSPACE/scripts/acceptance/news-check.mjs" .
-      - name: Store a labelled layout sample on the TEST site only
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node scripts/acceptance/news-test-sample.mjs
       - name: Check news pages, feeds, CORS and indexing
         run: |
           cd "$RUNNER_TEMP/e2e"

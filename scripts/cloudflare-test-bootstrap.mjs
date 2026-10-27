@@ -213,12 +213,16 @@ async function run(command, args) {
     child.on("close", code => code === 0 ? resolveRun(output) : reject(fail("TEST_COMMAND_FAILED")));
   });
 }
-export async function deployTestCandidate({ configPath, sha, token, fetchImpl = fetch, runCommand = run, prepare = prepareArtifacts, attest = attestRuntime, report = () => {} }) {
+// Only these branches may reach the isolated test Worker. The integration branch is the default;
+// the beta batch may be shown as a planning preview by manual dispatch (owner, 27 Oct).
+export const TEST_CANDIDATE_BRANCHES = ["claude/integrate-lanes-20261009", "claude/beta-batch"];
+export async function deployTestCandidate({ configPath, sha, token, candidateBranch = TEST_CANDIDATE_BRANCHES[0], fetchImpl = fetch, runCommand = run, prepare = prepareArtifacts, attest = attestRuntime, report = () => {} }) {
   if (!token) throw fail("TEST_CREDENTIAL_UNAVAILABLE");
   if (!/^[a-f0-9]{40}$/.test(sha)) throw fail("TEST_CANDIDATE_INVALID");
+  if (!TEST_CANDIDATE_BRANCHES.includes(candidateBranch)) throw fail("TEST_CANDIDATE_INVALID");
   const current = async () => {
     if ((await runCommand("git", ["rev-parse", "HEAD"])).trim() !== sha
-      || (await runCommand("git", ["ls-remote", "origin", "refs/heads/claude/integrate-lanes-20261009"])).split(/\s/)[0] !== sha) throw fail("TEST_CANDIDATE_SUPERSEDED");
+      || (await runCommand("git", ["ls-remote", "origin", `refs/heads/${candidateBranch}`])).split(/\s/)[0] !== sha) throw fail("TEST_CANDIDATE_SUPERSEDED");
   };
   await current();
   const config = JSON.parse(await readFile(configPath, "utf8")); assertTestConfig(config);
@@ -272,7 +276,7 @@ export async function deployTestCandidate({ configPath, sha, token, fetchImpl = 
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    await deployTestCandidate({ configPath: process.argv[2], sha: process.argv[3], token: process.env.CLOUDFLARE_API_TOKEN,
+    await deployTestCandidate({ configPath: process.argv[2], sha: process.argv[3], token: process.env.CLOUDFLARE_API_TOKEN, candidateBranch: process.env.TNGO_TEST_CANDIDATE_BRANCH || undefined,
       report: receipt => console.log("TEST_DEPLOYMENT_EVIDENCE " + JSON.stringify(receipt)) });
   } catch (error) {
     const closure = bootstrapClosureDiagnostic(error);
