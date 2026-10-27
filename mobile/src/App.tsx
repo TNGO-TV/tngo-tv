@@ -483,9 +483,10 @@ function Page({
             ? "flares"
             : "films",
       });
-    else if (path === "/sign-up")
-      navigation.navigate(signedIn ? "Account" : "SignIn");
-    else void Linking.openURL(TEST_SITE + path + url.search + url.hash);
+    else if (path === "/sign-up") {
+      if (signedIn) navigation.navigate("Account");
+      else void Linking.openURL(TEST_SITE + "/sign-up");
+    } else void Linking.openURL(TEST_SITE + path + url.search + url.hash);
   };
   return (
     <BetaGate
@@ -1240,60 +1241,92 @@ function Brand({
       <View style={{ padding: 20 }}>
         <Status resource={resource} />
       </View>
-      {page && (
-        <>
-          <View
-            style={{
-              width,
-              height: (width * 16) / 9,
-              backgroundColor: colors.panel,
-              justifyContent: "flex-end",
-            }}
-          >
-            <View style={{ position: "absolute", top: 0 }}>
-              <EmptyMedia width={width} ratio={9 / 16} rounded={false} />
-            </View>
-            <View style={{ padding: 20, gap: 16 }}>
-              <View
-                style={{ flexDirection: "row", gap: 16, alignItems: "center" }}
-              >
-                {channel?.logo && (
-                  <Image
-                    source={{ uri: channel.logo }}
-                    resizeMode="contain"
-                    style={{ width: 48, height: 48 }}
-                  />
-                )}
+      <>
+        <View
+          style={{
+            width,
+            height: (width * 16) / 9,
+            backgroundColor: colors.panel,
+            justifyContent: "flex-end",
+          }}
+        >
+          <View style={{ position: "absolute", top: 0 }}>
+            <Picture
+              uri={channel?.mobileBanner ?? null}
+              alt={channel?.mobileBannerAlt ?? ""}
+              width={width}
+              ratio={9 / 16}
+              rounded={false}
+            />
+          </View>
+          <View style={{ padding: 20, gap: 16 }}>
+            <View
+              style={{ flexDirection: "row", gap: 16, alignItems: "center" }}
+            >
+              {channel?.logo && (
+                <Image
+                  source={{ uri: channel.logo }}
+                  resizeMode="contain"
+                  style={{ width: 48, height: 48 }}
+                />
+              )}
+              {page && (
                 <Copy kind="h2" style={{ flex: 1 }}>
                   {page.name}
                 </Copy>
-              </View>
-              {page.films.length > 0 && (
-                <Action label="Play" onPress={() => play(page.films[0].id)} />
               )}
             </View>
+            {!!page?.films.length && (
+              <Action label="Play" onPress={() => play(page.films[0].id)} />
+            )}
           </View>
-          <View style={{ padding: 20, paddingTop: 32, gap: 48 }}>
-            <MediaRows
-              page={{ ...page, flares: flares ? page.flares : [] }}
-              width={width - 40}
-              play={play}
-            />
+        </View>
+        <View style={{ padding: 20, paddingTop: 32, gap: 48 }}>
+          <MediaRows
+            page={{
+              films: page?.films ?? [],
+              stories: page?.stories ?? [],
+              flares: flares ? (page?.flares ?? []) : [],
+            }}
+            width={width - 40}
+            play={play}
+          />
+          <View
+            style={{
+              minHeight: 144,
+              backgroundColor: colors.panel,
+              borderWidth: 1,
+              borderColor: colors.border,
+            }}
+            testID="brand-about"
+          >
             {channel?.description ? (
-              <View style={{ padding: 24, backgroundColor: colors.panel }}>
+              <View style={{ padding: 24, gap: 16 }}>
+                <Copy kind="small">About</Copy>
                 <Copy>{channel.description}</Copy>
               </View>
-            ) : null}
-            <Copy kind="h3">Links &amp; contact</Copy>
-            <Action
-              secondary
-              label="Contact"
-              onPress={() => openSite(`/brands/${slug}`)}
-            />
-            <Footer />
+            ) : (
+              <>
+                <EmptyMedia
+                  width={width - 40}
+                  ratio={(width - 40) / 144}
+                  rounded={false}
+                />
+                <View style={{ position: "absolute", left: 24, top: 24 }}>
+                  <Copy kind="small">About</Copy>
+                </View>
+              </>
+            )}
           </View>
-        </>
-      )}
+          <Copy kind="h3">Links &amp; contact</Copy>
+          <Action
+            secondary
+            label="Contact"
+            onPress={() => openSite(`/brands/${slug}`)}
+          />
+          <Footer />
+        </View>
+      </>
     </View>
   );
 }
@@ -1400,7 +1433,7 @@ function Watch({
   const [row, setRow] = useState<"films" | "stories" | "flares" | null>(
     initialRow ?? null,
   );
-  const data = resource.data;
+  const data = resource.data ?? { films: [], stories: [], flares: [] };
   return (
     <View style={{ padding: 20, gap: 32 }}>
       <Copy kind="h2">Watch</Copy>
