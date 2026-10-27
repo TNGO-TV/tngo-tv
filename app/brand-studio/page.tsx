@@ -823,6 +823,7 @@ export default function BrandStudioPage() {
         </div>
 
         <nav className="bsNav" aria-label="Channel Studio areas">
+          {["creator","instructor"].includes(selectedChannelType) && <Link href="/channel-studio/settlements">Invoices and payouts</Link>}
           {studioAreas.map((area) => (
             <button className={activeArea === area.id ? "current" : ""} type="button" onClick={() => selectArea(area.id)} aria-current={activeArea === area.id ? "page" : undefined} key={area.id}>
               <PortalIcon name={({ overview: "imgLayoutDashboard", content: "imgUpload", submissions: "imgClipboardCheck", distribution: "imgClipboardCheck", appearance: "imgFileVideo", team: "imgShieldCheck", analytics: "imgChartNoAxesCombined" })[area.id]} /><span>{selectedChannelType === "creator" && area.id === "content" ? "Upload & submit" : area.label}</span>
