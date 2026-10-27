@@ -194,7 +194,7 @@ export async function POST(request: Request) {
           providerEventId, payloadSha256, claimedAt: claimTime },
       },
       payload,
-      "cloudflare-stream@system.tngotv.com",
+      "cloudflare-stream@system.tngo.tv",
       receiptId,
       "media.stream.webhook",
     );

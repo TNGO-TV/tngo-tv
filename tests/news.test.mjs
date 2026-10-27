@@ -197,7 +197,7 @@ test("indexing: only /news on tngo.tv; the test site and the rest of the site st
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/news"), true);
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/news/monday-muse-2026-10-12"), true);
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/news/rss.xml"), true);
-  assert.equal(news.isIndexableNewsPath("tngotv.com", "/news/monday-muse-2026-10-12"), false);
+  assert.equal(news.isIndexableNewsPath("tngo.tv", "/news/monday-muse-2026-10-12"), false);
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/watch"), false);
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/newsletter"), false);
 });

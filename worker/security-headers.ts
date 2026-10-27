@@ -12,13 +12,13 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'self'",
   "form-action 'self'",
   // App Router and Clerk inject inline scripts and styles. External scripts stay limited.
-  "script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv https://clerk.tngotv.com",
+  "script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com",
   "media-src 'self' blob: https://*.mux.com https://*.cloudflarestream.com",
-  "connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk.tngotv.com https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com",
-  "frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv https://clerk.tngotv.com",
+  "connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com",
+  "frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
 ].join("; ");
@@ -36,7 +36,7 @@ const PERMISSIONS_POLICY = [
   "usb=()",
 ].join(", ");
 
-const HSTS_HOSTS = new Set(["tngo.tv", "www.tngo.tv", "tngotv.com", "www.tngotv.com"]);
+const HSTS_HOSTS = new Set(["tngo.tv", "www.tngo.tv"]);
 
 export function applySecurityHeaders(headers: Headers, request: Request): void {
   headers.set("x-content-type-options", "nosniff");

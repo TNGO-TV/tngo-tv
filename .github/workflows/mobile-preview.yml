@@ -36,9 +36,9 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.TEST_CLERK_PUBLISHABLE_KEY }}
-          EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngotv.com
+          EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
         run: |
           set -o pipefail
           npm ci
           npx eas-cli build --platform android --profile preview --non-interactive --no-wait
-          echo "::notice title=App preview::Android preview started for tngotv.com. The install link is in the Expo build page. This did not change tngo.tv."
+          echo "::notice title=App preview::Android preview started for tngo.tv. The install link is in the Expo build page."

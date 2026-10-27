@@ -18,7 +18,7 @@ const server = await load("lib/server/creator-onboarding.ts", { ...domain, apiEr
 
 const valid = { channelName: "Field Notes", handle: "", about: "Long-range films from the high desert.", website: "https://example.test", country: "South Africa", consentConfirmed: true };
 function request(body, headers = {}) {
-  return new Request("https://tngotv.com/api/v1/creator-onboarding", { method: "POST", headers: { "content-type": "application/json", "idempotency-key": "creator-0123456789abcdef", ...headers }, body: JSON.stringify(body) });
+  return new Request("https://tngo.tv/api/v1/creator-onboarding", { method: "POST", headers: { "content-type": "application/json", "idempotency-key": "creator-0123456789abcdef", ...headers }, body: JSON.stringify(body) });
 }
 function deps(overrides = {}) {
   const calls = [];

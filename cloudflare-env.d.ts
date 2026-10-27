@@ -37,8 +37,6 @@ declare global {
       TNGO_GEO_CURRENCY_ENABLED?: string;
       /** Optional override for Stripe Checkout adaptive_pricing[enabled]. null/unset follows TNGO_GEO_CURRENCY_ENABLED. */
       TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED?: string;
-      /** "test" only on the isolated tngo-tv-test Worker. */
-      TNGO_ENVIRONMENT?: string;
     }
   }
 }

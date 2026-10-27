@@ -24,7 +24,7 @@ const runnableStreamState = streamStateSource.replace(
 const streamVideoPlaybackPolicyValid = (video) =>
   video.requireSignedURLs === true &&
   Array.isArray(video.allowedOrigins) &&
-  ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"].every(origin => video.allowedOrigins.includes(origin));`,
+  ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"].every(origin => video.allowedOrigins.includes(origin));`,
 );
 assert.notEqual(runnableStreamState, streamStateSource, "the runtime harness must replace only the Worker import");
 
@@ -207,7 +207,7 @@ function createStreamStateHarness({
 function providerVideo(uid, state, pctComplete, extra = {}) {
   const {
     requireSignedURLs = true,
-    allowedOrigins = ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],
+    allowedOrigins = ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"],
     ...statusExtra
   } = extra;
   return {
@@ -226,7 +226,7 @@ async function persist(harness, video, action = "media.stream.webhook") {
     harness.d1,
     harness.target,
     video,
-    "stream-test@tngotv.com",
+    "stream-test@tngo.tv",
     `request_${action}`,
     action,
   );

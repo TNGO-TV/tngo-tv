@@ -21,7 +21,7 @@ export async function submitOriginalToStream(input:{
     byteSize:receipt.byte_size,checksumAlgorithm:receipt.checksum_algorithm,checksum:receipt.checksum});
   const origin=new URL(input.sourceOrigin);
   if(origin.protocol!=="https:"||origin.username||origin.password||origin.port||!new Set([
-    "tngo.tv","tngotv.com","tngo-tv.zenas-capetown.chatgpt.site","tngo-tv-testing.zenas-capetown.chatgpt.site",
+    "tngo.tv","tngo-tv.zenas-capetown.chatgpt.site",
   ]).has(origin.hostname))throw new BrandStudioInputError("ORIGINAL_ORIGIN_UNAVAILABLE","This environment has no approved private original source endpoint.",503);
   const db=getD1();
   const existing=await db.prepare("SELECT * FROM media_original_deliveries WHERE asset_id=? AND provider='cloudflare_stream' AND organization_id=?")

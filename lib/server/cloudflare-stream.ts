@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 
 const encoder = new TextEncoder();
-export const STREAM_ALLOWED_ORIGINS = ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"] as const;
+export const STREAM_ALLOWED_ORIGINS = ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"] as const;
 
 export type StreamVideo = {
   uid: string;

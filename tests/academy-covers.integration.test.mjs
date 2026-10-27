@@ -63,7 +63,7 @@ test("cover validation rejects mismatched dimensions, MIME and missing rights be
 });
 test("cover multipart reader enforces the actual byte limit without Content-Length",async()=>{
  const f=await fixture();try {
-   const request=new Request("https://tngotv.com/upload",{method:"POST",body:new Uint8Array(11*1024*1024)});
+   const request=new Request("https://tngo.tv/upload",{method:"POST",body:new Uint8Array(11*1024*1024)});
    await assert.rejects(()=>f.service.readCoverForm(request),error=>error.status===413);
  }finally{f.raw.close();}
 });
@@ -71,8 +71,8 @@ test("cover routes check course scope before touching private storage and hide u
  let calls=0;
  const route=await load("app/api/academy-studio/courses/[courseId]/cover/route.ts",{requireAcademyCourse:async(_r,_id,role,options)=>{calls++;if(role==="brand_editor")assert.equal(options.sameOrigin,true);return {response:new Response(null,{status:403})};}});
  const context={params:Promise.resolve({courseId:"other-course"})};
- assert.equal((await route.GET(new Request("https://tngotv.com/cover?image=1"),context)).status,403);
- assert.equal((await route.POST(new Request("https://tngotv.com/cover",{method:"POST"}),context)).status,403);assert.equal(calls,2);
+ assert.equal((await route.GET(new Request("https://tngo.tv/cover?image=1"),context)).status,403);
+ assert.equal((await route.POST(new Request("https://tngo.tv/cover",{method:"POST"}),context)).status,403);assert.equal(calls,2);
  // Public cover route reads the D1 `courses` table (T3); only published TNGO courses may reach storage.
  const t={after:()=>{}};const d1=await d1Fixture(t);
  try{
@@ -81,7 +81,7 @@ test("cover routes check course scope before touching private storage and hide u
   const reads=[];
   const env={BUCKET:{get:async(key)=>{reads.push(key);return key==="covers/published.webp"?{body:"img",httpMetadata:{contentType:"image/webp"}}:null;}}};
   const publicRoute=await load("app/api/academy/covers/[slug]/route.ts",{getD1:()=>d1.db,env});
-  const get=(slug)=>publicRoute.GET(new Request("https://tngotv.com/cover"),{params:Promise.resolve({slug})});
+  const get=(slug)=>publicRoute.GET(new Request("https://tngo.tv/cover"),{params:Promise.resolve({slug})});
   for(const slug of ["draft","archived","missing"])assert.equal((await get(slug)).status,404,slug);
   assert.deepEqual(reads,[],"unpublished or unknown covers must not touch storage");
   const published=await get("course");

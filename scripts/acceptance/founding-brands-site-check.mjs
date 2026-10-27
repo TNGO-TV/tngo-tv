@@ -1,12 +1,12 @@
 // Read-only public check of the four founding brand channels on one site
-// (tngotv.com or tngo.tv). A real browser opens each brand page; the public media
+// (tngo.tv). A real browser opens each brand page; the public media
 // API is read; for every brand one film's playback descriptor is requested and its
 // HLS manifest fetched, and the browser plays a few seconds of video.
-// Nothing is signed in, submitted or changed. Usage: node founding-brands-site-check.mjs https://tngotv.com
+// Nothing is signed in, submitted or changed. Usage: node founding-brands-site-check.mjs https://tngo.tv
 import { chromium } from "playwright";
 
-const SITE = new URL(process.argv[2] ?? "https://tngotv.com").origin;
-if (!["https://tngotv.com", "https://tngo.tv"].includes(SITE)) throw new Error("Only tngotv.com or tngo.tv");
+const SITE = new URL(process.argv[2] ?? "https://tngo.tv").origin;
+if (!["https://tngo.tv"].includes(SITE)) throw new Error("Only tngo.tv");
 const BRANDS = ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-stocks"];
 const evidence = { site: SITE, brands: {}, problems: [] };
 const problem = text => { evidence.problems.push(text); console.log("[check] PROBLEM", text); };

@@ -126,7 +126,7 @@ function insertWorkspace(db, channelId, { status = "active", organizationId = "o
       (channel_id, organization_id, status, template_key, template_version,
        terms_version, created_by, updated_by)
     VALUES (?, ?, ?, 'standard_channel_v1', 1,
-            'channel_media_terms_v1', 'owner@tngotv.com', 'owner@tngotv.com')
+            'channel_media_terms_v1', 'owner@tngo.tv', 'owner@tngo.tv')
   `).run(channelId, organizationId, status);
 }
 
@@ -136,7 +136,7 @@ function insertInvitation(db, id, channelId, tokenCharacter) {
       (id, organization_id, channel_id, invited_email, role, token_sha256,
        status, expires_at, invited_by, accepted_by, accepted_at)
     VALUES (?, 'org_tngo', ?, ?, 'brand_editor', ?, 'accepted',
-            '2099-01-01T00:00:00.000Z', 'owner@tngotv.com', ?,
+            '2099-01-01T00:00:00.000Z', 'owner@tngo.tv', ?,
             '2026-09-01T00:00:00.000Z')
   `).run(id, channelId, `${id}@example.com`, tokenCharacter.repeat(64), `${id}@example.com`);
 }
@@ -243,7 +243,7 @@ test("an explicitly provisioned creator can join while unprovisioned and suspend
     db.prepare(`
       UPDATE channel_studio_workspaces
       SET status = 'suspended', version = version + 1,
-          updated_by = 'owner@tngotv.com', updated_at = '2026-09-01T00:00:00.000Z'
+          updated_by = 'owner@tngo.tv', updated_at = '2026-09-01T00:00:00.000Z'
       WHERE channel_id = 'channel_creator_suspended'
     `).run();
 
@@ -254,7 +254,7 @@ test("an explicitly provisioned creator can join while unprovisioned and suspend
          status, invitation_id, invited_by, invited_at, activated_by, activated_at)
       VALUES ('creator_membership', 'org_tngo', 'channel_creator_active',
               'creator_invite@example.com', 'account_creator_42', 'brand_editor',
-              'active', 'creator_invite', 'owner@tngotv.com',
+              'active', 'creator_invite', 'owner@tngo.tv',
               '2026-09-01T00:00:00.000Z', 'creator_invite@example.com',
               '2026-09-01T00:00:00.000Z')
     `).run();
@@ -281,7 +281,7 @@ test("an explicitly provisioned creator can join while unprovisioned and suspend
            created_by, updated_by)
         VALUES ('suspended_social', 'org_tngo', 'channel_creator_suspended',
                 'website', 'Official site', 'https://creator.example.com',
-                'owner@tngotv.com', 'owner@tngotv.com')
+                'owner@tngo.tv', 'owner@tngo.tv')
       `).run(),
       /workspace mismatch/i,
     );
@@ -302,7 +302,7 @@ test("channel artwork enforces exact canvases, active tenancy, private R2 assets
     db.prepare(`
       UPDATE channel_studio_workspaces
       SET status = 'suspended', version = version + 1,
-          updated_by = 'owner@tngotv.com', updated_at = '2026-09-01T00:00:00.000Z'
+          updated_by = 'owner@tngo.tv', updated_at = '2026-09-01T00:00:00.000Z'
       WHERE channel_id = 'channel_creator_suspended'
     `).run();
     db.exec(`
@@ -390,7 +390,7 @@ test("channel artwork enforces exact canvases, active tenancy, private R2 assets
     );
     db.exec(`
       UPDATE channel_artwork_assets
-      SET status = 'approved', reviewed_by = 'owner@tngotv.com',
+      SET status = 'approved', reviewed_by = 'owner@tngo.tv',
           reviewed_at = '2026-09-01T01:00:00.000Z', version = version + 1,
           updated_at = '2026-09-01T01:00:00.000Z'
       WHERE id = 'artwork_valid'

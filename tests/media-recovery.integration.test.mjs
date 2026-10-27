@@ -66,7 +66,7 @@ function seed(db, id = 1, direct = false) {
   if (direct) insert(db.raw, "stream_direct_uploads", { id: `direct_${id}`, organization_id: "org_tngo", channel_id: "channel_test", asset_id: assetId, media_id: mediaId, upload_id: uploadId, provider_asset_id: uid, upload_url: `https://upload.example/${id}`, upload_length: 100, reserved_duration_seconds: 60, status: "transferring", expires_at: "2026-09-09T00:00:00.000Z" });
   return { uid, assetId, mediaId, jobId, uploadId };
 }
-const readyVideo = (uid, assetId = `asset_${parseInt(uid, 16)}`) => ({ uid, creator: "tngo-org_tngo", meta: { tngoAssetId: assetId, tngoAttempt: 1, name: `tngo:${assetId}` }, requireSignedURLs: true, allowedOrigins: ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"], readyToStream: true, status: { state: "ready", pctComplete: 100 } });
+const readyVideo = (uid, assetId = `asset_${parseInt(uid, 16)}`) => ({ uid, creator: "tngo-org_tngo", meta: { tngoAssetId: assetId, tngoAttempt: 1, name: `tngo:${assetId}` }, requireSignedURLs: true, allowedOrigins: ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"], readyToStream: true, status: { state: "ready", pctComplete: 100 } });
 async function recovery(overrides = {}) {
   return load("lib/server/media-recovery.ts", { ...provider, ...state, getStreamVideo: async (uid) => readyVideo(uid), getDirectStreamUploadProgress: async () => ({ offset: 100, length: 100 }), ...overrides });
 }
@@ -162,8 +162,8 @@ test("machine credential validation fails closed and runner never follows redire
   const { timingSafeEqual } = await import("node:crypto");
   const { validRecoveryAuthorization } = await load("lib/server/media-recovery-auth.ts", { timingSafeEqual });
   const token = "a".repeat(64);
-  assert.equal(validRecoveryAuthorization(new Request("https://tngotv.com"), token), false);
-  const req = new Request("https://tngotv.com", { headers: { authorization: `Bearer ${token}` } });
+  assert.equal(validRecoveryAuthorization(new Request("https://tngo.tv"), token), false);
+  const req = new Request("https://tngo.tv", { headers: { authorization: `Bearer ${token}` } });
   assert.equal(validRecoveryAuthorization(req, undefined), false);
   assert.equal(validRecoveryAuthorization(req, "b".repeat(64)), false);
   assert.equal(validRecoveryAuthorization(req, token), true);
@@ -206,19 +206,19 @@ test("machine and owner routes deny unauthorized work before touching jobs", asy
     apiError: (code, message, status) => Response.json({ code, message }, { status }),
     requireStudioOwner: async (req, options) => {
       if (req.headers.get("x-test-owner") !== "yes") return { response: new Response(null, { status: 403 }) };
-      if (options?.sameOrigin && req.headers.get("origin") !== "https://tngotv.com") return { response: new Response(null, { status: 403 }) };
+      if (options?.sameOrigin && req.headers.get("origin") !== "https://tngo.tv") return { response: new Response(null, { status: 403 }) };
       return { response: null, actor: "owner@test" };
     },
   };
   const machine = await load("app/api/internal/media-recovery/route.ts", deps);
   const owner = await load("app/api/studio/media-recovery/route.ts", deps);
-  const req = new Request("https://tngotv.com/api/internal/media-recovery", { method: "POST" });
+  const req = new Request("https://tngo.tv/api/internal/media-recovery", { method: "POST" });
   assert.equal((await machine.POST(req)).status, 401); assert.equal((await machine.GET(req)).status, 401);
   assert.equal((await owner.POST(req)).status, 403); assert.equal((await owner.GET(req)).status, 403);
   assert.equal((await owner.POST(new Request(req, { headers: { "x-test-owner": "yes", origin: "https://attacker.example" } }))).status, 403);
   assert.equal(runs, 0);
   assert.equal((await machine.POST(new Request(req, { headers: { authorization: `Bearer ${"a".repeat(64)}` } }))).status, 200);
-  assert.equal((await owner.POST(new Request(req, { headers: { "x-test-owner": "yes", origin: "https://tngotv.com" } }))).status, 200);
+  assert.equal((await owner.POST(new Request(req, { headers: { "x-test-owner": "yes", origin: "https://tngo.tv" } }))).status, 200);
   assert.equal(runs, 2);
 });
 
@@ -236,13 +236,13 @@ async function manualReconcile(db, overrides = {}) {
     requireStudioOwner: async (request, options) => {
       assert.equal(options?.sameOrigin, true);
       if (request.headers.get("x-test-role") !== "owner") return { response: new Response(null, { status: 403 }) };
-      if (request.headers.get("origin") !== "https://tngotv.com") return { response: new Response(null, { status: 403 }) };
+      if (request.headers.get("origin") !== "https://tngo.tv") return { response: new Response(null, { status: 403 }) };
       return { organizationId: "org_tngo", actor: "owner@test" };
     },
     ...overrides,
   });
-  return (jobId = "job_1", headers = {}) => route.POST(new Request("https://tngotv.com/api/studio/media-processing/job_1/reconcile", {
-    method: "POST", headers: { "x-test-role": "owner", origin: "https://tngotv.com", ...headers },
+  return (jobId = "job_1", headers = {}) => route.POST(new Request("https://tngo.tv/api/studio/media-processing/job_1/reconcile", {
+    method: "POST", headers: { "x-test-role": "owner", origin: "https://tngo.tv", ...headers },
   }), { params: Promise.resolve({ jobId }) });
 }
 function privateMaster(db) {
@@ -347,15 +347,15 @@ async function manualSubmit(db, overrides = {}) {
     requestId: () => "retry-fixture-request",
     requireStudioOwner: async (request, options) => {
       assert.equal(options?.sameOrigin, true);
-      if (request.headers.get("x-test-role") !== "owner" || request.headers.get("origin") !== "https://tngotv.com") {
+      if (request.headers.get("x-test-role") !== "owner" || request.headers.get("origin") !== "https://tngo.tv") {
         return { response: new Response(null, { status: 403 }) };
       }
       return { organizationId: "org_tngo", actor: "owner@test" };
     },
     ...overrides,
   });
-  return (jobId = "job_1", headers = {}) => route.POST(new Request("https://tngotv.com/api/studio/media-processing/job_1/submit", {
-    method: "POST", headers: { "x-test-role": "owner", origin: "https://tngotv.com", ...headers },
+  return (jobId = "job_1", headers = {}) => route.POST(new Request("https://tngo.tv/api/studio/media-processing/job_1/submit", {
+    method: "POST", headers: { "x-test-role": "owner", origin: "https://tngo.tv", ...headers },
   }), { params: Promise.resolve({ jobId }) });
 }
 function retryMaster(db, status = "provider_error") {

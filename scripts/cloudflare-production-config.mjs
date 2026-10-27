@@ -22,7 +22,7 @@ export function toProductionConfig(config) {
   if (!out.d1_databases.some(db => db.binding === "DB")) out.d1_databases.push({ ...PRODUCTION.d1 });
   out.r2_buckets = (out.r2_buckets ?? []).map(b => b.binding === "BUCKET" ? { ...b, ...PRODUCTION.r2 } : b);
   if (!out.r2_buckets.some(b => b.binding === "BUCKET")) out.r2_buckets.push({ ...PRODUCTION.r2 });
-  const { TNGO_ENVIRONMENT: _e, ...vars } = out.vars ?? {};
+  const vars = out.vars ?? {};
   out.vars = vars;
   // tngo.tv uses Cloudflare Images for thumbnail resizing (binding IMAGES); keep it.
   if (!out.images) out.images = { binding: "IMAGES" };
@@ -34,7 +34,6 @@ export function assertProduction(config) {
   if (config.name !== PRODUCTION.name) throw new Error("Production Worker must be named " + PRODUCTION.name);
   if (!config.main) throw new Error("Worker entry point missing");
   if (config.images?.binding !== "IMAGES") throw new Error("IMAGES binding missing");
-  if (config.vars?.TNGO_ENVIRONMENT) throw new Error("Refusing: production must not set TNGO_ENVIRONMENT");
   if (config.routes || config.route || config.custom_domains) throw new Error("Refusing: routes are managed on tngo.tv, not by this upload");
   const db = (config.d1_databases ?? []).find(d => d.binding === "DB");
   if (db?.database_id !== PRODUCTION.d1.database_id) throw new Error("DB must be the production database");

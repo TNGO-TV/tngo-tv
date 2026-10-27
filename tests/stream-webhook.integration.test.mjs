@@ -83,7 +83,7 @@ async function fixture({ direct = false, fast = false, attempt = 1 } = {}) {
   const payload = (state = "ready", extra = {}) => ({ uid: UID, creator: "tngo-org_tngo", modified: `${state}-fixture`,
     meta: { tngoAssetId: ASSET, tngoAttempt: attempt, name: attempt === 1 ? `tngo:${ASSET}` : `tngo:${ASSET}:attempt:${attempt}` },
     readyToStream: state === "ready", requireSignedURLs: true,
-    allowedOrigins: ["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],
+    allowedOrigins: ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"],
     status: { state, pctComplete: state === "ready" ? 100 : 25, ...(state === "error" ? { errorReasonCode: "ERR_FIXTURE" } : {}) },
     input: { width: 1920, height: 1080 }, duration: 12.5, ...extra });
   return { raw, db, hooks, snapshot, payload,

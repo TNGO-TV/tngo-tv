@@ -62,8 +62,8 @@ export async function createTngoEnquiryFixture(t, { channel = true, migration = 
   const helper = await loadTngoTestModule('lib/server/tngo-enquiries.ts', { getD1: () => db, ...testDomain, ...testCrypto, apiError: testRequest.apiError });
   const route = await loadTngoTestModule('app/api/v1/tngo-enquiries/route.ts', { ...testDomain, ...helper, ...testRequest });
   const post = (changes = {}, key = 'synthetic-enquiry-key-0001', options = {}) => {
-    const headers = { origin: 'https://tngotv.com', 'content-type': 'application/json', 'idempotency-key': key, 'cf-connecting-ip': '192.0.2.42', ...options.headers };
-    return route.POST(new Request('https://tngotv.com/api/v1/tngo-enquiries', { method: 'POST', headers,
+    const headers = { origin: 'https://tngo.tv', 'content-type': 'application/json', 'idempotency-key': key, 'cf-connecting-ip': '192.0.2.42', ...options.headers };
+    return route.POST(new Request('https://tngo.tv/api/v1/tngo-enquiries', { method: 'POST', headers,
       body: options.body ?? JSON.stringify({ ...TNGO_TEST_ENQUIRY, ...changes }) }));
   };
   const counts = () => Object.fromEntries(TABLES.map(table => [table, raw.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get().count]));

@@ -32,14 +32,14 @@ export type AnalyticsConfig =
   | { enabled: false }
   | { enabled: true; host: typeof POSTHOG_US_HOST; projectKey: string; environment: AnalyticsEnvironment };
 
-export function publicAnalyticsConfig(env: { POSTHOG_PROJECT_KEY?: string; TNGO_ENVIRONMENT?: string }): AnalyticsConfig {
+export function publicAnalyticsConfig(env: { POSTHOG_PROJECT_KEY?: string }): AnalyticsConfig {
   const key = env.POSTHOG_PROJECT_KEY?.trim() ?? "";
   if (!PROJECT_KEY.test(key)) return { enabled: false };
   return {
     enabled: true,
     host: POSTHOG_US_HOST,
     projectKey: key,
-    environment: env.TNGO_ENVIRONMENT === "test" ? "test" : "live",
+    environment: "live",
   };
 }
 

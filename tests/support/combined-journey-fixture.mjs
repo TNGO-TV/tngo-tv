@@ -10,7 +10,7 @@ import { insert } from '../helpers/studios-fixture.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const nodeRequire = createRequire(import.meta.url);
-const origin = 'https://tngotv.com';
+const origin = 'https://tngo.tv';
 
 export async function responseBody(response, status = 200) {
   assert.equal(response.status, status, await response.clone().text());
@@ -65,7 +65,7 @@ export function createCombinedInvitationJourney(t) {
     ['learner', 'same-email@journey.test'], ['other', 'same-email@journey.test'],
   ].map(([role, email]) => [role, { id: `user_journey${role}`, email, accountUserId: `clerk:user_journey${role}` }]));
   const env = { BUCKET: bucket, DB: db, TNGO_CLERK_ENABLED: 'true', TNGO_CLERK_OWNER_USER_ID: users.owner.id,
-    CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from('clerk.tngotv.com$').toString('base64')}`, CLERK_SECRET_KEY: 'sk_live_syntheticjourneyonly',
+    CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from('clerk.tngo.tv$').toString('base64')}`, CLERK_SECRET_KEY: 'sk_live_syntheticjourneyonly',
     STRIPE_TEST_CHECKOUT_ENABLED: 'true', STRIPE_TEST_SECRET_KEY: 'sk_test_synthetic_journey_only', STRIPE_TEST_WEBHOOK_SECRET: 'whsec_synthetic_journey_only' };
   const clerkProvider = { createClerkClient: () => ({
     async authenticateRequest(request, options) {
@@ -73,7 +73,7 @@ export function createCombinedInvitationJourney(t) {
       const role = /__session=([a-z]+)/.exec(request.headers.get('cookie') ?? '')?.[1];
       const user = users[role];
       return { status: user ? 'signed-in' : 'signed-out', isAuthenticated: Boolean(user), headers: new Headers(),
-        toAuth: () => ({ userId: user?.id ?? null, sessionStatus: 'active', sessionClaims: { iss: 'https://clerk.tngotv.com', azp: origin } }) };
+        toAuth: () => ({ userId: user?.id ?? null, sessionStatus: 'active', sessionClaims: { iss: 'https://clerk.tngo.tv', azp: origin } }) };
     },
     users: { async getUser(id) {
       const user = Object.values(users).find(user => user.id === id); assert.ok(user, 'Only declared provider fixture users exist');

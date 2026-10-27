@@ -1,7 +1,7 @@
 import {sha256Hex} from './crypto';
 import {publicAnalyticsConfig} from '../domain/product-analytics';
 import {funnelEvents,type FunnelEvent} from '../domain/funnel';
-export type InvitationAnalyticsEnvironment={POSTHOG_PROJECT_KEY?:string;TNGO_ENVIRONMENT?:string};
+export type InvitationAnalyticsEnvironment={POSTHOG_PROJECT_KEY?:string};
 /** Invitation IDs anchor anonymous funnels. No emails, account IDs, URLs or IPs leave D1. */
 export async function recordInvitationFunnel(db:D1Database,env:InvitationAnalyticsEnvironment,event:FunnelEvent,subject:string){
  if(!(funnelEvents as readonly string[]).includes(event))throw Error('FUNNEL_EVENT_INVALID');

@@ -133,11 +133,11 @@ test("Teach on TNGO routes require same-origin posts and a signed-in account for
     readInstructorApplicationRequest: async (request) => ({ fields: await request.json(), files: [] }),
     createInstructorApplication: async () => { created++; return { id: "lead_x", status: "submitted" }; },
   });
-  const post = (origin, extra = {}) => new Request("https://tngotv.com/api/academy/instructor-applications", { method: "POST", headers: { "content-type": "application/json", ...(origin ? { origin } : {}), ...extra }, body: "{}" });
+  const post = (origin, extra = {}) => new Request("https://tngo.tv/api/academy/instructor-applications", { method: "POST", headers: { "content-type": "application/json", ...(origin ? { origin } : {}), ...extra }, body: "{}" });
   assert.equal((await signupRoute.POST(post("https://evil.example"))).status, 403);
   assert.equal((await signupRoute.POST(post(null))).status, 403, "missing origin and fetch metadata is refused");
   assert.equal(created, 0);
-  assert.equal((await signupRoute.POST(post("https://tngotv.com"))).status, 201);
+  assert.equal((await signupRoute.POST(post("https://tngo.tv"))).status, 201);
   assert.equal(created, 1);
 
   const learner = await load("lib/server/academy-learner.ts", { ...requests, getCustomerContext: () => undefined, BrandStudioInputError: Error, readBoundedJson: async () => ({}) });
@@ -147,11 +147,11 @@ test("Teach on TNGO routes require same-origin posts and a signed-in account for
     submitInstructorOnboarding: async () => { submitted++; return { status: "review" }; },
   });
   const signedIn = { "oai-authenticated-user-email": "sam@example.com", "oai-authenticated-user-id": "clerk:user_1" };
-  const onboard = (origin, headers = {}) => new Request("https://tngotv.com/api/academy/instructor-onboarding", { method: "POST", headers: { "content-type": "application/json", ...(origin ? { origin } : {}), ...headers }, body: "{}" });
-  assert.equal((await onboardingRoute.POST(onboard("https://tngotv.com"))).status, 401, "signed-out onboarding is refused");
+  const onboard = (origin, headers = {}) => new Request("https://tngo.tv/api/academy/instructor-onboarding", { method: "POST", headers: { "content-type": "application/json", ...(origin ? { origin } : {}), ...headers }, body: "{}" });
+  assert.equal((await onboardingRoute.POST(onboard("https://tngo.tv"))).status, 401, "signed-out onboarding is refused");
   assert.equal((await onboardingRoute.POST(onboard("https://evil.example", signedIn))).status, 403, "cross-origin onboarding is refused");
-  assert.equal((await onboardingRoute.GET(new Request("https://tngotv.com/api/academy/instructor-onboarding"))).status, 401);
+  assert.equal((await onboardingRoute.GET(new Request("https://tngo.tv/api/academy/instructor-onboarding"))).status, 401);
   assert.equal(submitted, 0);
-  assert.equal((await onboardingRoute.POST(onboard("https://tngotv.com", signedIn))).status, 200);
+  assert.equal((await onboardingRoute.POST(onboard("https://tngo.tv", signedIn))).status, 200);
   assert.equal(submitted, 1);
 });

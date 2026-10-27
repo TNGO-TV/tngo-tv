@@ -6,7 +6,7 @@ export function prepareMuxIngest(original:RetainedOriginalReference,assetId:stri
   const source=new URL(sourceUrl);
   const expires=Number(source.searchParams.get("exp"));const now=Math.floor(Date.now()/1000);
   if(source.protocol!=="https:"||source.username||source.password||source.port
-    ||!["tngo.tv","tngotv.com","tngo-tv.zenas-capetown.chatgpt.site","tngo-tv-testing.zenas-capetown.chatgpt.site","tngo-tv-test.zenas-capetown.workers.dev"].includes(source.hostname)
+    ||!["tngo.tv","tngo-tv.zenas-capetown.chatgpt.site"].includes(source.hostname)
     ||source.pathname!==`/api/internal/original-source/${original.originalId}`
     ||!Number.isSafeInteger(expires)||expires<=now||expires>now+48*3600
     ||!/^[a-f0-9]{64}$/.test(source.searchParams.get("sig")??"")||!/^\d{10}$/.test(source.searchParams.get("exp")??""))

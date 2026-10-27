@@ -57,7 +57,7 @@ async function fixture() {
   deps.channelAuditStatement = audit.channelAuditStatement;
   const route = async (file, method, input, params = {}, key = 'cp3-request-123456') => {
     const handler = await load(file, deps);
-    return handler[method](new Request('https://tngotv.com/cp3', { method, headers: { origin: 'https://tngotv.com', 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(input) }), { params: Promise.resolve(params) });
+    return handler[method](new Request('https://tngo.tv/cp3', { method, headers: { origin: 'https://tngo.tv', 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(input) }), { params: Promise.resolve(params) });
   };
   const publicData = await load('lib/server/academy-public.ts', { ...deps, ...await load('lib/server/academy-access.ts') });
   return { raw, route, publicData, setOwner: value => { owner = value; } };

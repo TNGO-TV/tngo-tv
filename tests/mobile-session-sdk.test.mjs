@@ -33,7 +33,7 @@ async function fixture(env = settings) {
     },
   });
   const route = await load('app/api/mobile/v1/session/route.ts', session);
-  return { calls: () => calls, get: value => route.GET(new Request('https://tngotv.com/api/mobile/v1/session', {
+  return { calls: () => calls, get: value => route.GET(new Request('https://tngo.tv/api/mobile/v1/session', {
     headers: value === null ? {} : { authorization: `Bearer ${value}` },
   })) };
 }

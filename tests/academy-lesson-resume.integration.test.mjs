@@ -85,8 +85,8 @@ async function fixture(t, { article = false, lessonSeconds = 120, assetMs = 90_0
   const progress = await load("app/api/academy/learner/courses/[courseId]/progress/route.ts", shared);
   const playback = await load("lib/server/academy-playback.ts", { ...shared, ...service,
     issueRecordedVideoPlayback: async () => ({ url: "https://stream.example/signed-fixture.m3u8", expiresAt: "2099-01-01" }) });
-  const request = (method, input, headers = {}) => new Request("https://tngotv.com/api/academy/learner/courses/stripe_paid_course/lessons/stripe_lesson/resume", {
-    method, headers: { origin: "https://tngotv.com", "content-type": "application/json", ...headers },
+  const request = (method, input, headers = {}) => new Request("https://tngo.tv/api/academy/learner/courses/stripe_paid_course/lessons/stripe_lesson/resume", {
+    method, headers: { origin: "https://tngo.tv", "content-type": "application/json", ...headers },
     ...(input === undefined ? {} : { body: JSON.stringify(input) }),
   });
   const context = (params = {}) => ({ params: Promise.resolve({ courseId: "stripe_paid_course", lessonId: "stripe_lesson", ...params }) });

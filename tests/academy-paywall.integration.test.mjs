@@ -42,7 +42,7 @@ async function fixture() {
     academyLearnerCourseNotFound: () => apiError('NOT_FOUND', 'Not found', 404),
     academyLearnerError: e => apiError(e.code || 'ERROR', e.message, e.status || 500),
     requireAcademyLearner: async (request, options = {}) => {
-      if (options.sameOrigin && request.headers.get('origin') !== 'https://tngotv.com') return { response: apiError('ORIGIN', 'Origin denied', 403) };
+      if (options.sameOrigin && request.headers.get('origin') !== 'https://tngo.tv') return { response: apiError('ORIGIN', 'Origin denied', 403) };
       return request.headers.get('x-fixture-user') === 'learner' ? { principal, response: null } : { response: apiError('AUTH', 'Sign in', 401) };
     },
     sha256Hex: async value => createHash('sha256').update(value).digest('hex'),
@@ -73,12 +73,12 @@ async function fixture() {
   const status = await load('app/api/academy/checkout/[orderId]/route.ts', shared);
   const publicData = await load('lib/server/academy-public.ts', { ...shared, ...stripe });
   const context = { params: Promise.resolve({ courseId: 'stripe_paid_course' }) };
-  const request = (path, method = 'GET', extra = {}) => new Request(`https://tngotv.com${path}`, { method, headers: { origin: 'https://tngotv.com', 'x-fixture-user': 'learner', ...extra } });
+  const request = (path, method = 'GET', extra = {}) => new Request(`https://tngo.tv${path}`, { method, headers: { origin: 'https://tngo.tv', 'x-fixture-user': 'learner', ...extra } });
   const start = key => checkout.POST(request('/checkout', 'POST', { 'idempotency-key': key }), context);
-  const toggle = (enabled, version) => toggleRoute.PATCH(new Request('https://tngotv.com/paywall', { method: 'PATCH', body: JSON.stringify({ enabled, expectedVersion: version }), headers: { 'content-type': 'application/json' } }), context);
+  const toggle = (enabled, version) => toggleRoute.PATCH(new Request('https://tngo.tv/paywall', { method: 'PATCH', body: JSON.stringify({ enabled, expectedVersion: version }), headers: { 'content-type': 'application/json' } }), context);
   const enroll = () => enrollRoute.POST(request('/enroll', 'POST'), context);
   const view = () => learner.GET(request('/learn'), context);
-  const saveProgress = (input = {}) => progress.POST(new Request('https://tngotv.com/progress', { method: 'POST', headers: { origin: 'https://tngotv.com', 'x-fixture-user': 'learner', 'content-type': 'application/json' }, body: JSON.stringify({ lessonId: 'stripe_lesson', eventId: 'paywall-progress-event', progressPercent: 100, expectedVersion: 0, ...input }) }), context);
+  const saveProgress = (input = {}) => progress.POST(new Request('https://tngo.tv/progress', { method: 'POST', headers: { origin: 'https://tngo.tv', 'x-fixture-user': 'learner', 'content-type': 'application/json' }, body: JSON.stringify({ lessonId: 'stripe_lesson', eventId: 'paywall-progress-event', progressPercent: 100, expectedVersion: 0, ...input }) }), context);
   const play = () => playback.GET(request('/playback'), { params: Promise.resolve({ courseId: 'stripe_paid_course', lessonId: 'stripe_lesson' }) });
   const check = orderId => status.GET(request('/status'), { params: Promise.resolve({ orderId }) });
   const hasAccess = () => access.getAcademyCourseAccess('stripe_paid_course', principal.accountUserId, principal.actor);
@@ -88,7 +88,7 @@ async function fixture() {
     if (!eventTimes.has(id)) eventTimes.set(id, timestamp);
     const body = JSON.stringify({ id, object: 'event', type, livemode: false, created: eventTimes.get(id), data: { object } });
     const signature = createHmac('sha256', 'whsec_fixture').update(`${timestamp}.${body}`).digest('hex');
-    return webhook.POST(new Request('https://tngotv.com/api/webhooks/stripe-academy', { method: 'POST', body, headers: { 'stripe-signature': `t=${timestamp},v1=${signatureValid ? signature : '0'.repeat(64)}` } }));
+    return webhook.POST(new Request('https://tngo.tv/api/webhooks/stripe-academy', { method: 'POST', body, headers: { 'stripe-signature': `t=${timestamp},v1=${signatureValid ? signature : '0'.repeat(64)}` } }));
   };
   const pay = async () => {
     Object.assign(session, { status: 'complete', payment_status: 'paid', payment_intent: `pi_flow${sessionCreates}12345678` });

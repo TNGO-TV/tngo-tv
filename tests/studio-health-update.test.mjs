@@ -3,7 +3,7 @@ import {mkdtemp,readFile,writeFile,rm,readdir} from 'node:fs/promises';import {t
 import {stageHealthUpdate} from '../scripts/stage-studio-health-update.mjs';
 test('reviewed health update is dry by default, preserves old bytes, installs atomically and replays safely',async t=>{
  const dir=await mkdtemp(join(tmpdir(),'tngo-health-update-'));t.after(()=>rm(dir,{recursive:true,force:true}));const target=join(dir,'health.mjs');
- const candidate=await readFile(new URL('../scripts/media-recovery-health.mjs',import.meta.url),'utf8');const prior=candidate.replace('https://tngo.tv/api/internal/media-recovery','https://tngotv.com/api/internal/media-recovery');await writeFile(target,prior);
+ const candidate=await readFile(new URL('../scripts/media-recovery-health.mjs',import.meta.url),'utf8');const prior=candidate.replace('https://tngo.tv/api/internal/media-recovery','https://tngo.tv/api/internal/media-recovery');await writeFile(target,prior);
  assert.equal((await stageHealthUpdate({target})).changed,false);assert.equal(await readFile(target,'utf8'),prior);
  assert.equal((await stageHealthUpdate({target,apply:true})).changed,true);assert.equal(await readFile(target,'utf8'),candidate);
  const backup=(await readdir(dir)).find(x=>x.includes('.before-'));assert.equal(await readFile(join(dir,backup),'utf8'),prior);

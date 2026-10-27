@@ -1,10 +1,10 @@
-// Read-only check of TNGO News on one site (tngotv.com or tngo.tv): pages, feeds, CORS,
+// Read-only check of TNGO News on one site (tngo.tv): pages, feeds, CORS,
 // the /news/latest redirect and search indexing. Nothing is signed in or changed.
-// Usage: node news-check.mjs https://tngotv.com
+// Usage: node news-check.mjs https://tngo.tv
 import { chromium } from "playwright";
 
-const SITE = new URL(process.argv[2] ?? "https://tngotv.com").origin;
-if (!["https://tngotv.com", "https://tngo.tv"].includes(SITE)) throw new Error("Only tngotv.com or tngo.tv");
+const SITE = new URL(process.argv[2] ?? "https://tngo.tv").origin;
+if (!["https://tngo.tv"].includes(SITE)) throw new Error("Only tngo.tv");
 const LIVE = SITE === "https://tngo.tv";
 const evidence = { site: SITE, checks: {}, problems: [] };
 const problem = text => { evidence.problems.push(text); console.log("[news] PROBLEM", text); };

@@ -30,7 +30,6 @@ interface Env extends OwnerBackupEnv {
   STRIPE_TEST_WEBHOOK_SECRET?: string;
   STRIPE_TEST_CHECKOUT_ENABLED?: string;
   NOTION_TOKEN?: string;
-  TNGO_ENVIRONMENT?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -56,7 +55,7 @@ function syncNews(env: Env, minIntervalSeconds: number) {
   if (!env.NOTION_TOKEN) return Promise.resolve();
   return syncNewsFromNotion({
     db: env.DB, token: env.NOTION_TOKEN, minIntervalSeconds,
-    mode: env.TNGO_ENVIRONMENT === "test" ? "test" : "live",
+    mode: "live",
     storeImage: async (key, bytes, contentType) => { await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } }); },
   }).catch(() => undefined);
 }

@@ -21,7 +21,7 @@ const context = await load("lib/server/customer-context.ts", { AsyncLocalStorage
 const configuration = await load("lib/server/clerk-configuration.ts");
 const paths = await load("lib/auth/customer.ts");
 const env = {
-  CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from("clerk.tngotv.com$").toString("base64")}`,
+  CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from("clerk.tngo.tv$").toString("base64")}`,
   CLERK_SECRET_KEY: "sk_live_testfixtureonly",
   TNGO_CLERK_ENABLED: "true",
 };
@@ -36,14 +36,14 @@ async function mockHandler(state = {}, user = profile) {
     createClerkClient: () => ({
       authenticateRequest: async (_request, options) => {
         assert.equal(options.acceptsToken, "session_token");
-        assert.deepEqual(options.authorizedParties, ["https://tngo.tv", "https://tngotv.com", "https://tngo-tv.zenas-capetown.chatgpt.site"]);
-        return { status: "signed-in", isAuthenticated: true, headers: new Headers(), toAuth: () => ({ userId: profile.id, sessionStatus: "active", sessionClaims: { iss: "https://clerk.tngotv.com", azp: "https://tngotv.com" } }), ...state };
+        assert.deepEqual(options.authorizedParties, ["https://tngo.tv", "https://tngo.tv", "https://tngo-tv.zenas-capetown.chatgpt.site"]);
+        return { status: "signed-in", isAuthenticated: true, headers: new Headers(), toAuth: () => ({ userId: profile.id, sessionStatus: "active", sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" } }), ...state };
       },
       users: { getUser: async () => user },
     }),
   });
 }
-const request = (path = "/academy/library", headers = {}) => new Request(`https://tngotv.com${path}`, { headers });
+const request = (path = "/academy/library", headers = {}) => new Request(`https://tngo.tv${path}`, { headers });
 const showContext = async () => Response.json(context.getCustomerContext() ?? null);
 
 test("configuration requires explicit activation and matching key modes", () => {
@@ -122,9 +122,9 @@ test("newsletter preferences receive only verified customer context at the Worke
 });
 
 test("session handshake refreshes navigation but never redirects a mutation", async () => {
-  const handler = await mockHandler({ status: "handshake", headers: new Headers({ location: "https://clerk.tngotv.com/v1/client/handshake" }) });
+  const handler = await mockHandler({ status: "handshake", headers: new Headers({ location: "https://clerk.tngo.tv/v1/client/handshake" }) });
   assert.equal((await handler.handleCustomerAuthentication(request(), env, showContext)).status, 307);
-  const post = new Request("https://tngotv.com/api/academy/courses/course1/enroll", { method: "POST" });
+  const post = new Request("https://tngo.tv/api/academy/courses/course1/enroll", { method: "POST" });
   const response = await handler.handleCustomerAuthentication(post, env, showContext);
   assert.equal(response.status, 401);
   assert.equal(response.headers.get("location"), null);
@@ -165,7 +165,7 @@ test("actual Clerk SDK verifies JWT signatures, expiry, issuer and authorised pa
   const now = Math.floor(Date.now() / 1000);
   function token(overrides = {}) {
     const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-    const data = `${encode({ alg: "RS256", typ: "JWT", kid: "fixture" })}.${encode({ iss: "https://clerk.tngotv.com", sub: profile.id, sid: "sess_fixture", azp: "https://tngotv.com", iat: now, nbf: now - 1, exp: now + 60, v: 2, sts: "active", ...overrides })}`;
+    const data = `${encode({ alg: "RS256", typ: "JWT", kid: "fixture" })}.${encode({ iss: "https://clerk.tngo.tv", sub: profile.id, sid: "sess_fixture", azp: "https://tngo.tv", iat: now, nbf: now - 1, exp: now + 60, v: 2, sts: "active", ...overrides })}`;
     return `${data}.${sign("RSA-SHA256", Buffer.from(data), privateKey).toString("base64url")}`;
   }
   for (const [bearer, valid] of [
@@ -187,7 +187,7 @@ test("learner access uses verified customer context, preserves legacy identity, 
     BrandStudioInputError: class extends Error {}, readBoundedJson: async () => ({}),
   });
   const req = request("/api/academy/courses/course1/enroll", {
-    origin: "https://tngotv.com", "oai-authenticated-user-email": "legacy@example.com", "oai-authenticated-user-id": "legacy1",
+    origin: "https://tngo.tv", "oai-authenticated-user-email": "legacy@example.com", "oai-authenticated-user-id": "legacy1",
   });
   const legacy = await learner.requireAcademyLearner(req, { sameOrigin: true });
   assert.equal(legacy.principal.accountUserId, "legacy1");
@@ -349,13 +349,13 @@ test("TV browser APIs use Clerk cookies and reject legacy identity and cross-ori
     const legacy = request(path, { "oai-authenticated-user-email": "owner@example.com" });
     assert.equal((await handler.handleCustomerAuthentication(legacy, env, async () => (await helpers.requireViewer(legacy)).response)).status, 401);
   }
-  for (const origin of [undefined, "https://evil.example", "https://tngotv.com"]) {
-    const req = new Request("https://tngotv.com/api/v1/progress", { method: "PUT", headers: { cookie: "__session=test", ...(origin ? { origin } : {}) } });
+  for (const origin of [undefined, "https://evil.example", "https://tngo.tv"]) {
+    const req = new Request("https://tngo.tv/api/v1/progress", { method: "PUT", headers: { cookie: "__session=test", ...(origin ? { origin } : {}) } });
     const response = await handler.handleCustomerAuthentication(req, env, async () => {
       const auth = await helpers.requireViewer(req);
       return auth.response ?? new Response(null, { status: 204 });
     });
-    assert.equal(response.status, origin === "https://tngotv.com" ? 204 : 403);
+    assert.equal(response.status, origin === "https://tngo.tv" ? 204 : 403);
   }
 });
 
@@ -381,7 +381,7 @@ test("TV device tokens retain database verification without being sent to Clerk"
       return auth.response ?? Response.json(auth.principal);
     });
   }
-  const req = new Request("https://tngotv.com/api/v1/playback-sessions", { method: "POST", headers: { authorization: `Bearer ${token}`, "oai-authenticated-user-email": "old@example.com" } });
+  const req = new Request("https://tngo.tv/api/v1/playback-sessions", { method: "POST", headers: { authorization: `Bearer ${token}`, "oai-authenticated-user-email": "old@example.com" } });
   assert.equal((await (await resolve(req)).json()).authType, "device");
   assert.equal(deviceReads, 1);
   deviceActive = false;
@@ -392,7 +392,7 @@ test("TV device tokens retain database verification without being sent to Clerk"
     authenticateRequest: async (clerkRequest) => {
       assert.equal(clerkRequest.headers.has("authorization"), false);
       assert.equal(clerkRequest.headers.get("cookie"), "__session=test");
-      return { isAuthenticated: true, status: "signed-in", headers: new Headers(), toAuth: () => ({ userId: profile.id, sessionClaims: { iss: "https://clerk.tngotv.com", azp: "https://tngotv.com" } }) };
+      return { isAuthenticated: true, status: "signed-in", headers: new Headers(), toAuth: () => ({ userId: profile.id, sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" } }) };
     }, users: { getUser: async () => profile },
   }) });
   assert.equal((await resolve(mixed, cookieHandler)).status, 200);
@@ -436,7 +436,7 @@ test("new primary domain accepts customer pages directly and rejects lookalike o
     const response = await handler.handleCustomerAuthentication(new Request(`${origin}/academy`),env,showContext);
     assert.equal(response.status,403,origin);
   }
-  const authenticated = await mockHandler({toAuth:()=>({userId:profile.id,sessionStatus:'active',sessionClaims:{iss:'https://clerk.tngotv.com',azp:'https://tngo.tv'}})});
+  const authenticated = await mockHandler({toAuth:()=>({userId:profile.id,sessionStatus:'active',sessionClaims:{iss:'https://clerk.tngo.tv',azp:'https://tngo.tv'}})});
   const response = await authenticated.handleCustomerAuthentication(new Request('https://tngo.tv/account',{headers:{cookie:'__session=fixture'}}),env,showContext);
   assert.equal((await response.json()).user.accountUserId,'clerk:user_customer1');
 });
@@ -520,9 +520,9 @@ test("isolated test Worker admits accounts only with test keys and the test envi
   }
   const lookalike = await handler.handleCustomerAuthentication(new Request("https://tngo-tv-test.evil.workers.dev/account/billing"), { ...testKeys, TNGO_ENVIRONMENT: "test" }, async () => { throw new Error("lookalike reached page"); });
   assert.equal(lookalike.status, 403);
-  assert.equal(handler.TEST_CUSTOMER_ORIGIN, "https://tngotv.com");
-  assert.deepEqual([...handler.TEST_SITE_ORIGINS], ["https://tngotv.com", origin]);
-  for (const forbidden of ["https://tngo.tv", "https://www.tngotv.com", "https://tngotv.com.evil.test"]) assert.equal(handler.isTestSiteOrigin(forbidden), false, forbidden);
+  assert.equal(handler.TEST_CUSTOMER_ORIGIN, "https://tngo.tv");
+  assert.deepEqual([...handler.TEST_SITE_ORIGINS], ["https://tngo.tv", origin]);
+  for (const forbidden of ["https://tngo.tv", "https://www.tngo.tv", "https://tngo.tv.evil.test"]) assert.equal(handler.isTestSiteOrigin(forbidden), false, forbidden);
 });
 
 test("removed shop and booking return paths fall back to the account page",()=>{

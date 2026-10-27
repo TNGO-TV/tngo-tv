@@ -4,7 +4,7 @@ info:
   version: 0.2.0
   description: Contract shared by TNGO web, iOS, tvOS, Android and television clients.
 servers:
-  - url: https://tngotv.com/api
+  - url: https://tngo.tv/api
 security:
   - bearerAuth: []
 paths:

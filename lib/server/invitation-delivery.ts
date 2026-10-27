@@ -15,7 +15,7 @@ export async function importInvitationInvites(db:D1Database,csv:string,actor:str
  return rows;
 }
 /** One provider call per dispatch; the global D1 reservation serializes all browser tabs. */
-export async function dispatchInvitationInvite(db:D1Database,env:SesEnvironment & {POSTHOG_PROJECT_KEY?:string;TNGO_ENVIRONMENT?:string},origin:string){
+export async function dispatchInvitationInvite(db:D1Database,env:SesEnvironment & {POSTHOG_PROJECT_KEY?:string},origin:string){
  const quota=await sesReadiness(env);if(!quota.ready)return {blocked:true,reason:!quota.production?'Request SES production access':quota.max24HourSend<1000?'Request SES production access with at least 1000 messages/day':'SES sending paused or daily quota exhausted',quota};
  const now=Date.now(),at=new Date(now).toISOString();
  // Never auto-retry an ambiguous send: a provider may have accepted before a disconnect.

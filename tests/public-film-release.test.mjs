@@ -129,7 +129,7 @@ const record = () => ({ mediaId: "official_film", uploadId: "upload", assetId: "
   rightsConfirmed: 1, publicReleaseConfirmed: 1, musicRightsStatus: "licensed", assetStatus: "ready",
   processingStatus: "ready", playbackStatus: "stream_ready", streamAccessPolicy: "signed_required", uploadVersion: 7 });
 const pins = { action: "approve_public", expectedVersion: 1, expectedRightsDeclarationVersion: 3, expectedUploadId: "upload", expectedAssetId: "asset" };
-const callRoute = (body) => route.POST(new Request("https://tngotv.com/api/test", { method: "POST", body: JSON.stringify(body) }), { params: Promise.resolve({ mediaId: "official_film" }) });
+const callRoute = (body) => route.POST(new Request("https://tngo.tv/api/test", { method: "POST", body: JSON.stringify(body) }), { params: Promise.resolve({ mediaId: "official_film" }) });
 
 test("release endpoint rejects changed exact approval pins without any writes", async () => {
   for (const changed of [{ rightsDeclarationVersion: 4 }, { uploadId: "other" }, { assetId: "other" }, { releaseVersion: 2 }]) {

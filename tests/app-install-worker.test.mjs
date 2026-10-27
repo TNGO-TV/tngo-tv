@@ -10,7 +10,7 @@ function worker(fetch, cached = new Response("generic offline")) {
   const listeners = {};
   vm.runInNewContext(source, {
     self: {
-      location: { origin: "https://tngotv.com" },
+      location: { origin: "https://tngo.tv" },
       addEventListener: (name, fn) => {
         listeners[name] = fn;
       },
@@ -32,7 +32,7 @@ function intercept(listeners, path, options = {}) {
   let response;
   listeners.fetch({
     request: {
-      url: new URL(path, "https://tngotv.com").href,
+      url: new URL(path, "https://tngo.tv").href,
       method: options.method ?? "GET",
       mode: options.mode ?? "navigate",
       headers: new Headers(options.headers),

@@ -25,7 +25,7 @@ async function fixture() {
   class InputError extends Error {constructor(code,message,status=400){super(message);this.status=status;}}
   let scope={principal:{actor:"owner@example.com",accountUserId:"clerk:owner"},course:{status:"draft",version:1},response:null};
   const route=await load("app/api/academy-studio/courses/[courseId]/pricing/route.ts",{getD1:()=>db,AcademyStudioInputError:InputError,academyStudioError:error=>Response.json({message:error.message},{status:error.status||500}),readAcademyStudioJson:request=>request.json(),requestId:()=>"fixture-request",requireAcademyCourse:async(_request,id,role,options)=>{assert.equal(role,"brand_editor");assert.equal(options.sameOrigin,true);return scope;}});
-  const patch=(body)=>route.PATCH(new Request("https://tngotv.com/pricing",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),{params:Promise.resolve({courseId:"course"})});
+  const patch=(body)=>route.PATCH(new Request("https://tngo.tv/pricing",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),{params:Promise.resolve({courseId:"course"})});
   return {raw,patch,setScope:value=>{scope=value;}};
 }
 const paid={expectedVersion:1,accessModel:"paid",priceMinor:4999,currency:"USD"};

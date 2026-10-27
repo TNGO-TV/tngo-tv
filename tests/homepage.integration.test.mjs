@@ -47,15 +47,15 @@ test('homepage validates dates, links, media types and section identities',()=>{
  }
 });
 test('live badge requires TNGO coverage, working destination and unexpired explicit window',()=>{
- const now=Date.parse('2026-09-12T12:00:00Z');const event=domain.newItem({date:'2026-09-12',href:'https://tngotv.com/events',status:'live',coverage:'tngo',liveUntil:'2026-09-12T13:00:00Z'});
+ const now=Date.parse('2026-09-12T12:00:00Z');const event=domain.newItem({date:'2026-09-12',href:'https://tngo.tv/events',status:'live',coverage:'tngo',liveUntil:'2026-09-12T13:00:00Z'});
  assert.equal(domain.eventState(event,now),'Live now');
  for(const change of [{coverage:'external'},{href:''},{liveUntil:'2026-09-12T11:00:00Z'},{date:'2026-09-13'}])assert.notEqual(domain.eventState({...event,...change},now),'Live now');
  assert.equal(domain.eventState({...event,status:'cancelled'},now),'Cancelled');
 });
 test('owner API checks authorization and same origin before reading or mutating content',async()=>{
  let touched=false;const route=await load('app/api/studio/homepage/route.ts',{requireStudioOwner:async(_r,options)=>({response:new Response('Denied',{status:options?.sameOrigin?403:401})}),homepageWorkspace:async()=>{touched=true},mutateHomepage:async()=>{touched=true},...validation,apiError:(_c,message,status=400)=>Response.json({message},{status})});
- assert.equal((await route.GET(new Request('https://tngotv.com/api/studio/homepage'))).status,401);
- assert.equal((await route.POST(new Request('https://tngotv.com/api/studio/homepage',{method:'POST',body:'{}'}))).status,403);assert.equal(touched,false);
+ assert.equal((await route.GET(new Request('https://tngo.tv/api/studio/homepage'))).status,401);
+ assert.equal((await route.POST(new Request('https://tngo.tv/api/studio/homepage',{method:'POST',body:'{}'}))).status,403);assert.equal(touched,false);
 });
 test('uploaded homepage artwork is public only while referenced by a published visible section',async()=>{
  const f=await fixture();try{
@@ -63,7 +63,7 @@ test('uploaded homepage artwork is public only while referenced by a published v
  const draft=structuredClone(domain.defaultHomepage);draft.sections[0].image={...draft.sections[0].image,src:'/api/v1/homepage/assets/'+id,alt:'Partner artwork'};
  await f.service.mutateHomepage({action:'save',expectedVersion:0,content:draft},'owner@example.com');
  const route=await load('app/api/v1/homepage/assets/[assetId]/route.ts',{getD1:()=>f.db,publicHomepage:f.service.publicHomepage,homepageAssetIds:validation.homepageAssetIds,getMediaBucket:()=>({get:async()=>({body:'image',size:5}),head:async()=>({size:5})})});
- const context={params:Promise.resolve({assetId:id})},request=new Request('https://tngotv.com/');
+ const context={params:Promise.resolve({assetId:id})},request=new Request('https://tngo.tv/');
  assert.equal((await route.GET(request,context)).status,404);
  await f.service.mutateHomepage({action:'publish',expectedVersion:1,publishConfirmed:true,rightsConfirmed:true},'owner@example.com');
  assert.equal((await route.GET(request,context)).status,200);assert.equal((await route.HEAD(request,context)).headers.get('cache-control'),'no-store');

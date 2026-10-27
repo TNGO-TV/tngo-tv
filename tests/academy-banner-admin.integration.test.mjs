@@ -9,8 +9,8 @@ async function load(file,deps={}) {
  const key='aa12_'+crypto.randomUUID().replaceAll('-','');globalThis[key]=deps;
  try{return await import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(`const {${Object.keys(deps).join(',')}}=globalThis['${key}'];\n${body}`,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64'));}finally{delete globalThis[key];}
 }
-const url='https://tngotv.com/api/studio/academy-banners';
-const req=(body,method='POST')=>new Request(url,{method,headers:{'content-type':'application/json',origin:'https://tngotv.com'},...(method==='POST'?{body:JSON.stringify(body)}:{})});
+const url='https://tngo.tv/api/studio/academy-banners';
+const req=(body,method='POST')=>new Request(url,{method,headers:{'content-type':'application/json',origin:'https://tngo.tv'},...(method==='POST'?{body:JSON.stringify(body)}:{})});
 async function fixture(t){
  const raw=new DatabaseSync(':memory:');t.after(()=>raw.close());raw.exec('PRAGMA foreign_keys=ON');for(const f of (await readdir(new URL('../drizzle/',import.meta.url))).filter(f=>f.endsWith('.sql')).sort())raw.exec(await readFile(new URL('../drizzle/'+f,import.meta.url),'utf8'));
  raw.exec("INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')");

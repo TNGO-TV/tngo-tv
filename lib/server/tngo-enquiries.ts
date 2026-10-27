@@ -118,7 +118,7 @@ export async function submitTngoEnquiry(request: Request) {
     const now = new Date().toISOString(), since = new Date(Date.parse(now) - 15 * 60 * 1000).toISOString();
     const ip = plainText(request.headers.get("cf-connecting-ip"), 64) || "unavailable";
     const fingerprint = await sha256Hex(`tngo-brand-enquiry|${ip}`);
-    const actor = `public-contact+${fingerprint.slice(0, 32)}@system.tngotv.com`;
+    const actor = `public-contact+${fingerprint.slice(0, 32)}@system.tngo.tv`;
     const id = `brand_enquiry_${crypto.randomUUID()}`, createdAuditId = `audit_${crypto.randomUUID()}`;
     const routingAuditId = `audit_${crypto.randomUUID()}`, outboxId = `outbox_tngo_enquiry_${crypto.randomUUID()}`;
     const reference = `TNGO-${now.slice(2, 10).replaceAll("-", "")}-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`;
