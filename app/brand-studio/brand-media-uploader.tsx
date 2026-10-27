@@ -3,9 +3,10 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   titleFromVideoFilename,
-  uploadDirectStreamQueue,
   type DirectStreamQueueResult,
 } from "../../lib/client/stream-upload-pipeline";
+import {uploadStudioMuxQueue as uploadDirectStreamQueue} from "../../lib/client/studio-mux-upload-pipeline";
+import {MuxUploadStatus} from "./mux-upload-status";
 import type { UploadProgress } from "../../lib/client/media-upload-pipeline";
 import { uploadStandardProblem } from "../../lib/domain/upload-standard";
 
@@ -327,14 +328,9 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
   return (
     <form className="bsPanel bsUploader" id="upload" onSubmit={submit}>
       <div className="bsPanelHead">
-        <div><p>PRIVATE MEDIA INTAKE</p><h2>Upload one film—or a complete batch.</h2></div>
-        <span>Cloudflare Stream · Resumable</span>
+        <div><p>PRIVATE MEDIA INTAKE</p><h2>Upload</h2></div>
       </div>
-      <p className="bsUploaderIntro">
-        Files transfer once to your private original archive. TNGO verifies the retained original,
-        then prepares private playback. Keep Studio open until the upload is acknowledged;
-        encoding continues in the background. Nothing is published, scheduled or syndicated automatically.
-      </p>
+      <MuxUploadStatus key={`${channel.slug}:${working}:${results.length}`} slug={channel.slug}/>
 
       {activeUploads.length > 0 && (
         <div className="bsActiveUploads" role="status">
@@ -404,7 +400,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
           )}
 
           <div className="bsUploaderSafety"><b>Vetted businesses publish here</b><span>Tick the rights box. When playback is ready, Publish now puts the film live. TNGO can still take it down. Academy course videos stay on TNGO review. Nothing is syndicated automatically.</span></div>
-          <button className="bsUploadStart" type="submit" disabled={working || inspectingFiles || videos.length === 0 || videos.some((video) => !video.title.trim() || !video.durationSeconds || video.durationSeconds > 14_400 || !video.orientation) || !rightsOwner.trim()}>{working ? "Transferring securely to Cloudflare…" : videos.length === 1 ? "Upload one private film" : `Upload ${videos.length} private films`}</button>
+          <button className="bsUploadStart" type="submit" disabled={working || inspectingFiles || videos.length === 0 || videos.some((video) => !video.title.trim() || !video.durationSeconds || video.durationSeconds > 14_400 || !video.orientation) || !rightsOwner.trim()}>{working ? "Uploading…" : videos.length === 1 ? "Upload one private film" : `Upload ${videos.length} private films`}</button>
           {working && <button className="bsUploadCancel" type="button" onClick={() => uploadControllerRef.current?.abort()}>Cancel active transfers</button>}
         </>
       )}
