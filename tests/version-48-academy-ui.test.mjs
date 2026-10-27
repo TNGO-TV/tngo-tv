@@ -27,7 +27,7 @@ const academyPages = [
   "../app/academy/teach/page.tsx", "../app/academy/teach/teach-sign-up-form.tsx", "../app/academy/teach/onboarding/teach-onboarding.tsx",
   "../app/academy/teach/onboarding/[step]/page.tsx", "../app/academy/library/page.tsx", "../app/academy/courses/[slug]/page.tsx",
   "../app/academy/upcoming/[slug]/page.tsx", "../app/academy/learn/[courseId]/page.tsx",
-  "../app/academy/course-paywall.tsx", "../app/academy/checkout/[orderId]/status.tsx", "../app/academy/course-preview/structure-preview.tsx",
+  "../app/academy/course-paywall.tsx", "../app/academy/purchase/[courseId]/payment.tsx", "../app/academy/course-preview/structure-preview.tsx",
 ];
 
 test("Academy catalogues use published inventory and the five approved channels", async () => {

@@ -20,7 +20,7 @@ const rows={
   official_channel_video_details:{media_id:'film',organization_id:'org_tngo',channel_id:'channel',video_format:'standard'},
   media_asset_video_metadata:{asset_id:'asset',organization_id:'org_tngo',provider_asset_id:'private-provider-id',width:1080,height:1920,duration_ms:60000,verified_at:'2026-10-02'},
   channels:{id:'channel',organization_id:'org_tngo',slug:'hardy-rifles',name:'Hardy Rifles',channel_type:'manufacturer',verification_status:'verified',publishing_status:'active'},
-  official_channel_media:{id:'film',organization_id:'org_tngo',channel_id:'channel',title:'Private filename.mp4',source_path:'private/import/original.mp4',mime_type:'video/mp4',duration_ms:123000,archive_asset_id:'asset',media_kind:'video',inclusion_status:'included_public',release_status:'public_preview',public_approved_at:'2026-09-01',automatic_publish:0,automatic_syndication:0},
+  official_channel_media:{id:'film',organization_id:'org_tngo',channel_id:'channel',title:'Private filename.mp4',source_path:'private/import/original.mp4',mime_type:'video/mp4',duration_ms:123000,archive_asset_id:'asset',media_kind:'video',inclusion_status:'included_public',release_status:'public_preview',public_approved_at:'2026-09-01',automatic_publish:0,automatic_syndication:0,studio_title:null,studio_label:null},
   channel_relationship_disclosures:{channel_id:'channel',organization_id:'org_tngo',disclosure_kind:'official_channel_authorship',disclosure_text:'From Hardy Rifles’ official channel.',status:'active',version:1},
   official_channel_media_editorial_versions:{media_id:'film',version:1,status:'approved',curated_title:'Approved film',curated_synopsis:'Approved synopsis',card_artwork_path:'/brands/hardy/media/hardy-hunter-forest.webp'},
   official_channel_media_playback:{media_id:'film',playback_status:'stream_ready',source_kind:'cloudflare_stream'},
@@ -41,7 +41,7 @@ function fixture(changes={}) {
 
 test('public watch returns only approved metadata and no private delivery fields',async()=>{
  const db=fixture();try{
-  assert.deepEqual(await getPublicWatchFilm('film'),{id:'film',shortForm:false,title:'Approved film',description:'Approved synopsis',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',disclosure:'From Hardy Rifles’ official channel.',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',durationMs:123000});
+  assert.deepEqual(await getPublicWatchFilm('film'),{captionsEndpoint:'/api/v1/watch/film/captions',id:'film',shortForm:false,title:'Approved film',description:'Approved synopsis',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',disclosure:'From Hardy Rifles’ official channel.',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',durationMs:123000});
   assert.equal(await getPublicWatchFilm('unknown'),null);
   assert.equal(await getPublicWatchFilm("film' OR 1=1 --"),null);
  }finally{db.close();}

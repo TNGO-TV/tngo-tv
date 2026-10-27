@@ -44,7 +44,7 @@ async function fixture({ invalid = null } = {}) {
       authenticateRequest: async (request, options) => {
         authentications.push(request);
         assert.equal(options.acceptsToken, 'session_token');
-        assert.deepEqual(options.authorizedParties, [origin]);
+        assert.deepEqual(options.authorizedParties, [origin, 'https://tngo-tv.zenas-capetown.chatgpt.site']);
         const name = request.headers.get('cookie')?.match(/__session=(first|second)(?:;|$)/)?.[1];
         const user = users.find(user => user.id === `user_${name}`);
         return { status: user ? 'signed-in' : 'signed-out', isAuthenticated: Boolean(user), headers: new Headers(),

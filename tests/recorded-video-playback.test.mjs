@@ -166,12 +166,20 @@ test("enrollment denial and a guessed lesson do not reach Academy SQL or provide
   const f = await academyFixture();
   const context = { params: Promise.resolve({ courseId: "course", lessonId: "lesson" }) };
   try {
-    for (const access of [new Response(null, { status: 403 }), Response.json({ course: { modules: [{ lessons: [{ id: "other", lessonType: "video" }] }] } })]) {
+    // Denied learner, then an enrolled learner asking for a lesson that is not in the course.
+    class NotFound extends Error { status = 404; }
+    let playbackCalls = 0;
+    for (const auth of [{ response: new Response(null, { status: 403 }) }, { principal: { accountUserId: "learner" } }]) {
       const route = await load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts", {
-        getLearnerCourse: async () => access, ...f.playback, apiError,
+        requireAcademyLearner: async () => auth,
+        academyLearnerError: (error) => new Response(null, { status: error.status ?? 500 }),
+        authorizeD1Lesson: async () => { throw new NotFound("Course access required."); },
+        d1LessonPlayback: async () => { playbackCalls++; return new Response(null, { status: 200 }); },
+        ...f.playback, apiError,
       });
       assert.ok([403, 404].includes((await route.GET(new Request("https://tngo.tv/"), context)).status));
     }
+    assert.equal(playbackCalls, 0);
     assert.equal(f.queries(), 0);
     assert.equal(f.requests.length, 0);
   } finally { f.raw.close(); }
