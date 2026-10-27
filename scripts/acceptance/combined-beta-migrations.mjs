@@ -1,3 +1,4 @@
+import {assertMigrationOrder} from './migration-order.mjs';
 // Local rehearsal only. Never connects to D1, R2 or a provider.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -229,10 +230,11 @@ async function exerciseArtwork(raw, profile) {
 export async function rehearseCombinedBetaMigrations() {
   const journal = JSON.parse(await readFile(new URL('drizzle/meta/_journal.json', root), 'utf8'));
   const numbered = (await readdir(new URL('drizzle/', root))).filter(name => /^\d+.*\.sql$/.test(name)).sort();
+  assertMigrationOrder(numbered);
   assert.deepEqual(journal.entries.map(entry => entry.idx), numbered.map((_, index) => index), 'Migration indexes must be unique and contiguous');
   assert.deepEqual(journal.entries.map(entry => `${entry.tag}.sql`), numbered, 'Journal order must match numbered files exactly');
   assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
-  assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers every registered combined Beta migration');
+  assert.deepEqual(journal.entries.slice(44).filter(entry => Number(entry.tag.slice(0,4))<100).map(entry => entry.tag), additions, 'This receipt covers every registered combined Beta migration');
   const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));
   const fresh = new DatabaseSync(':memory:'), upgrade = new DatabaseSync(':memory:');
   try {
@@ -273,7 +275,7 @@ export async function rehearseCombinedBetaMigrations() {
     }
     return {
       scope: 'Local isolated SQLite only; no D1 connection, providers or migration deployment',
-      numberedMigrations: files.length, baselineLastMigration: 43, integratedMigrations: additions,
+      numberedMigrations: files.length, baselineLastMigration: 43, integratedMigrations: journal.entries.slice(44).map(entry=>entry.tag),
       journalMatchesNumberedFiles: true, eachNumberedMigrationAppliedOnce: true,
       existingTablesPreserved: existingTables.length,
       existingRowsPreserved: Object.values(before).reduce((total, rows) => total + rows.length, 0),

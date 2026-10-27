@@ -1,3 +1,4 @@
+import {assertMigrationOrder} from '../scripts/acceptance/migration-order.mjs';
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -104,12 +105,7 @@ async function openChannelStudioDatabase({ replayStudioMigrations = false } = {}
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   const files = await migrationFiles();
-  const migrationNumbers = files.map((name) => Number(name.slice(0, 4)));
-  assert.deepEqual(
-    migrationNumbers,
-    Array.from({ length: migrationNumbers.at(-1) + 1 }, (_, index) => index),
-    "the complete migration chain must stay contiguous",
-  );
+  assertMigrationOrder(files);
   assert.ok(files.includes("0019_unified_channel_studio.sql"));
   assert.ok(files.includes("0020_channel_artwork.sql"));
 
