@@ -1,3 +1,4 @@
+import {BetaShell} from '../beta/beta-shell';
 import { env } from "cloudflare:workers";
 import Link from "next/link";
 import { SiteHeader } from "../site-header";
@@ -12,7 +13,7 @@ type Props = { mode: "sign-in" | "sign-up" | "account"; returnTo?: unknown };
 export function AccountScreen({ mode, returnTo }: Props) {
   const config = clerkConfiguration(env as ClerkEnvironment);
   const destination = safeAccountReturnTo(returnTo);
-  if (mode === "sign-up") return <><SiteHeader foundations/><main className="betaPage"><h1>Sign up</h1>{config.enabled ? <BetaSignUp returnTo={destination}/> : <p role="status">Account access is unavailable.</p>}</main></>;
+  if (mode === "sign-up") return <BetaShell><main className="betaPage"><h1>Sign up</h1>{config.enabled ? <BetaSignUp returnTo={destination}/> : <p role="status">Account access is unavailable.</p>}</main></BetaShell>;
   const isAccount = mode === "account";
   const title = mode === "sign-in" ? "Welcome back." : "My TNGO";
   return <><SiteHeader /><main className={`accountPage${isAccount ? " accountHub" : ""}`}>

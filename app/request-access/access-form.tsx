@@ -13,5 +13,5 @@ export function AccessForm() {
   }catch(error){setMessage(error instanceof Error?error.message:'Please try again.');}finally{setBusy(false);}
  }
  if(received)return <p role="status">Access requested.</p>;
- return <form className="betaForm" onSubmit={submit}><label>Email address<input type="email" name="email" autoComplete="email" maxLength={254} required/></label><label>Role<select name="role">{betaRoles.map(role=><option key={role} value={role}>{betaRoleLabels[role]}</option>)}</select></label><button disabled={busy}>{busy?'Sending…':'Request access'}</button>{message&&<p role="alert">{message}</p>}</form>;
+ return <form className="betaForm" onSubmit={submit}><label>Email address<input data-tv-focus="" type="email" name="email" autoComplete="email" maxLength={254} required/></label><label>Role<select data-tv-focus="" name="role">{betaRoles.map(role=><option key={role} value={role}>{betaRoleLabels[role]}</option>)}</select></label><button data-tv-focus="" disabled={busy}>{busy?'Sending…':'Request access'}</button>{message&&<p role="alert">{message}</p>}</form>;
 }
