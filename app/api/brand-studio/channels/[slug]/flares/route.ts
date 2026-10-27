@@ -35,7 +35,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     const bytes = new Uint8Array(await file.arrayBuffer());
     const info = readImageInfo(bytes);
     const problem = uploadStandardProblem("flare", info?.width ?? null, info?.height ?? null);
-    if (!info || problem) throw new BrandStudioInputError("FLARE_PHOTO_REJECTED", problem ?? "Flares must be JPG, PNG or WebP photos.");
+    if (!info || !["image/jpeg", "image/png"].includes(info.type) || problem) throw new BrandStudioInputError("FLARE_PHOTO_REJECTED", problem ?? "Flares must be JPG or PNG photos.");
     const id = `flare_${crypto.randomUUID().replaceAll("-", "")}`;
     const imageKey = `flares/org_tngo/${auth.channel.id}/${id}`;
     const now = new Date().toISOString();
