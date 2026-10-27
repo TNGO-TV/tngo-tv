@@ -18,3 +18,5 @@ Needs from thread 1: include/export and delete watch_film_progress and watch_pro
 Needs from thread 2: pass an official-film captionsEndpoint for supplied .vtt files. Existing creator .vtt and HLS text tracks are already supported. Needs from thread 6: preserve branded Watch empty tiles during demo purge. No production, workflow, Odoo or secret changes.
 
 `watch-results.json` records all four Watch sections retained with no horizontal overflow at all three sizes. These are local empty-catalogue captures, with an empty progress API response.
+
+The HTTP boundary test uses the actual requireViewer/requireSameOrigin implementations and actual SQLite progress service. Anonymous and cross-origin writes fail before mutation, client-supplied viewer identifiers are ignored, viewer isolation holds, and oversized JSON is rejected. The hash namespace uses a newline separator, matching the existing Watch actions route.
