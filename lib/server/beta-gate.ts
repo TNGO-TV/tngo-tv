@@ -45,8 +45,8 @@ export async function enforceBetaGate(request:Request,db:D1Database,setting?:str
     }
     const hash=betaCookieHash(request),invite=hash?await findBetaInvite(db,hash):null;
     const user=getCustomerContext()?.user;
-    if (invite && !user) return null;
-    if (invite && user?.email===invite.email) return new Response(null,{status:303,headers:{location:'/beta/accept','cache-control':'private, no-store'}});
+    if (invite && !user && path==='/sign-up') return null;
+    if (invite && user?.email===invite.email && !path.startsWith('/api/')) return new Response(null,{status:303,headers:{location:'/beta/accept','cache-control':'private, no-store'}});
     return deny();
   } catch { return deny(); } // Missing migrations never open the gate.
 }

@@ -1,5 +1,5 @@
 import { getD1 } from '../../../../db';
-import { requireStudioOwner } from '../../../../lib/server/studio';
+import { requireBetaOwner as requireStudioOwner } from '../../../../lib/server/beta-auth';
 import { issueBetaInvite,revokeBetaInvite,betaRateLimit } from '../../../../lib/server/beta-access';
 import { brandStudioError,readBoundedJson,BrandStudioInputError } from '../../../../lib/server/brand-studio';
 import { unavailableEmailTransport } from '../../../../lib/server/email/transport';
