@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { requireAcademyLearner, academyLearnerError, AcademyLearnerInputError } from "../../../../../../../../lib/server/academy-learner";
-import { authorizeOdooLesson } from "../../../../../../../../lib/server/odoo/lesson-tools";
-import { getOdooPublishedCourseWithMux } from "../../../../../../../../lib/server/odoo/catalogue";
+import { authorizeD1Lesson } from "../../../../../../../../lib/server/academy-d1";
+
 import { muxSigningKey, signMuxPlaybackToken } from "../../../../../../../../lib/server/mux-playback";
 import { parseAcademyTranscript } from "../../../../../../../../lib/domain/academy-transcript";
 export async function GET(request: Request, context: { params: Promise<{ courseId: string; lessonId: string }> }) {
@@ -9,9 +9,8 @@ export async function GET(request: Request, context: { params: Promise<{ courseI
   if (auth.response) return auth.response;
   try {
     const { courseId, lessonId } = await context.params;
-    await authorizeOdooLesson(courseId, lessonId, auth.principal.actor);
-    const course = await getOdooPublishedCourseWithMux(courseId, "id");
-    const lesson = course?.modules.flatMap((module) => module.lessons).find((item) => item.id === lessonId);
+    const {lesson:raw}=await authorizeD1Lesson(courseId,lessonId,auth.principal.accountUserId);
+    const lesson={muxAssetId:raw.mux_asset_id,muxPlaybackId:raw.mux_playback_id};
     const key = muxSigningKey();
     if (!lesson?.muxAssetId || !lesson.muxPlaybackId || !key || !env.MUX_TOKEN_ID || !env.MUX_TOKEN_SECRET) throw new AcademyLearnerInputError("ACADEMY_CAPTIONS_UNAVAILABLE", "Captions unavailable.", 503);
     const assetResponse = await fetch(`https://api.mux.com/video/v1/assets/${encodeURIComponent(lesson.muxAssetId)}`, { headers: { authorization: `Basic ${btoa(`${env.MUX_TOKEN_ID}:${env.MUX_TOKEN_SECRET}`)}` }, signal: AbortSignal.timeout(10000) });

@@ -6,10 +6,10 @@ import { LessonDocument, LessonImage } from "./lesson-document";
 import { LessonQuiz } from "./lesson-quiz";
 import type { QuizDefinition } from "../../../../lib/domain/academy-assessment";
 export { LessonQuiz } from "./lesson-quiz";
-import type { odooLearnerCourse } from "../../../../lib/server/odoo/learning";
+import type { d1LearnerCourse } from "../../../../lib/server/academy-d1";
 
-type Course = NonNullable<Awaited<ReturnType<typeof odooLearnerCourse>>>;
-export type LessonContent = { assessment: QuizDefinition | null; resources: Array<{ id: number; name: string; href: string }>; questions: Array<{ id: number; title: string; answers: Array<{ id: number; title: string }> }>; article: string | null; interactions: Array<{ id: string; kind: string; startMs: number; endMs: number; payload: Record<string, unknown> }> };
+type Course = NonNullable<Awaited<ReturnType<typeof d1LearnerCourse>>>;
+export type LessonContent = { assessment: QuizDefinition | null; resources: Array<{ id: string | number; name: string; href: string }>; questions: Array<{ id: number; title: string; answers: Array<{ id: number; title: string }> }>; article: string | null; interactions: Array<{ id: string; kind: string; startMs: number; endMs: number; payload: Record<string, unknown> }> };
 type Note = { id: string; kind: "note" | "bookmark"; timestampMs: number; body: string; version: number };
 const timeLabel = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 async function read<T>(url: string, body?: object): Promise<T> {

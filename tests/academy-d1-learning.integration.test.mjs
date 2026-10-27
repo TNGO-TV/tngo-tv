@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {d1Fixture} from './support/academy-d1-fixture.mjs';
+test('free enrolment, stable-account access, monotonic progress and certificate',async t=>{
+ const {raw,core,learning}=await d1Fixture(t);
+ const enrolled=await learning.enrolD1Free('course','learner');
+ assert.equal((await learning.enrolD1Free('course','learner')).enrollmentId,enrolled.enrollmentId);
+ assert.equal(await core.d1CourseAccess('course','intruder'),null);
+ await assert.rejects(()=>learning.saveD1Progress('course','lesson','intruder'),/access/);
+ await learning.saveD1Progress('course','lesson','learner',60);
+ assert.equal((await core.d1LearnerCourse('course','learner')).enrollment.progressPercent,60);
+ await learning.saveD1Progress('course','lesson','learner',100);
+ await learning.saveD1Progress('course','lesson','learner',20);
+ assert.equal((await core.d1LearnerCourse('course','learner')).enrollment.progressPercent,100);
+ assert.equal(raw.prepare('SELECT COUNT(*) n FROM certificates').get().n,1);
+ raw.exec("UPDATE courses SET status='draft'");
+ assert.equal(await core.d1CourseAccess('course','learner'),null);
+ assert.deepEqual(await core.listD1PublishedCourses(),[]);
+});
+test('private notes, quiz grading and attempt limits stay in D1',async t=>{
+ const {raw,core,learning}=await d1Fixture(t);await learning.enrolD1Free('course','learner');
+ raw.exec("INSERT INTO lessons(id,course_id,title,kind,sequence,status) VALUES('quizlesson','course','Quiz','quiz',2,'published'); INSERT INTO quizzes(id,lesson_id,pass_mark,max_attempts) VALUES('quiz','quizlesson',70,2); INSERT INTO quiz_questions(id,quiz_id,prompt,kind,sequence) VALUES('q','quiz','Question','single',0); INSERT INTO quiz_answers(id,question_id,label,is_correct,sequence) VALUES('q:a:1','q','A',1,0),('q:a:2','q','B',0,1)");
+ const publicQuiz=await learning.d1Quiz('quizlesson');assert.equal(publicQuiz.questions[0].correct,undefined);
+ await assert.rejects(()=>learning.saveD1Progress('course','quizlesson','learner'),/Pass/);
+ const input=id=>({revision:publicQuiz.revision,answers:[{questionId:1,answerIds:[id]}]});
+ const failed=await learning.submitD1Quiz('course','quizlesson','learner',input(2));assert.equal(failed.passed,false);
+ const passed=await learning.submitD1Quiz('course','quizlesson','learner',input(1));assert.equal(passed.passed,true);
+ await assert.rejects(()=>learning.submitD1Quiz('course','quizlesson','learner',input(1)),/attempts/);
+ const note={id:'note',kind:'note',timestampMs:0,body:'Private',version:0};
+ await learning.saveD1Annotation('learner','lesson',note);
+ assert.deepEqual(await learning.d1Annotations('intruder','lesson'),[]);
+ await assert.rejects(()=>learning.saveD1Annotation('intruder','lesson',note),/changed/);
+ assert.equal((await core.d1LearnerCourse('course','learner')).enrollment.progressPercent,50);
+});

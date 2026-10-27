@@ -1,23 +1,6 @@
-import { requireAcademyLearner, academyLearnerError } from "../../../../../lib/server/academy-learner";
-import { getLearnerAcademyLibrary } from "../../../../../lib/server/academy-source";
-import { odooTestCopyConfigured } from "../../../../../lib/server/odoo-test-copy";
-import { apiError } from "../../../../../lib/server/request";
-
-/** The signed-in principal is the only source of learner identity. */
-export async function GET(request: Request) {
-  const auth = await requireAcademyLearner(request);
-  if (auth.response) {
-    auth.response.headers.set("cache-control", "private, no-store");
-    return auth.response;
-  }
-  let response: Response;
-  try {
-    response = odooTestCopyConfigured()
-      ? Response.json({ courses: await getLearnerAcademyLibrary(auth.principal.accountUserId, auth.principal.actor) })
-      : apiError("ACADEMY_ODOO_UNAVAILABLE", "Academy is unavailable.", 503);
-  } catch (reason) {
-    response = academyLearnerError(reason);
-  }
-  response.headers.set("cache-control", "private, no-store");
-  return response;
+import { d1LearnerLibrary } from '../../../../../lib/server/academy-d1';
+import { requireAcademyLearner, academyLearnerError, academyLearnerCourseNotFound } from '../../../../../lib/server/academy-learner';
+export async function GET(request:Request,context:{params:Promise<{courseId:string}>}) {
+ const auth=await requireAcademyLearner(request);if(auth.response)return auth.response;
+ try { const result={ courses: await d1LearnerLibrary(auth.principal.accountUserId) };return result?Response.json(result,{headers:{'cache-control':'private, no-store'}}):academyLearnerCourseNotFound(); }catch(e){return academyLearnerError(e);}
 }
