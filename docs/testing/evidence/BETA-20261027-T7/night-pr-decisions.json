@@ -75,7 +75,7 @@
       "decision": {
         "head": "4faf027b612d4d56dbc5eef50f134ef4cdc89157",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/30",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/30#issuecomment-6436389408",
         "reason": "No accepted APK, installed-device journeys, populated phone/Figma acceptance, push delivery or owned offline playback."
       }
     },
@@ -118,7 +118,7 @@
       "decision": {
         "head": "2be609c9e438f05f73883f2e47c4c213254a7074",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/61",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/61#issuecomment-6436389698",
         "reason": "Invite signup/acceptance and owner UI lack isolated Clerk acceptance and responsive evidence; SES delivery is unaccepted."
       }
     },
@@ -161,7 +161,7 @@
       "decision": {
         "head": "c273a17063dafd62ce33cafb3950d91b69ae9dc7",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/62",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/62#issuecomment-6436564653",
         "reason": "The migration-numbering correction follows the initial full-suite failures, but successful full Verify on the new head and a Ready submission are still absent."
       }
     },
@@ -199,7 +199,7 @@
       "decision": {
         "head": "5cdefe62d417e717aaf8ec9c51e9a734259746bc",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/63",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/63#issuecomment-6436390384",
         "reason": "Mux ingestion and the 390/1440 Figma comparison remain implementation/acceptance work despite a successful Verify run."
       }
     },
@@ -237,7 +237,7 @@
       "decision": {
         "head": "1d31760c329e2d74c987d1c89c21ab9c4d3a5a05",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/64",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/64#issuecomment-6436390929",
         "reason": "The Academy D1 switch has no accepted integrated learner/provider journey; full Verify is red and dependent packages remain unmerged."
       }
     },
@@ -284,7 +284,7 @@
       "decision": {
         "head": "9a9ce7582202656f03f388404684043f84807bbe",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/65",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/65#issuecomment-6436391319",
         "reason": "Publish/review package explicitly remains incomplete; full media-kind coverage, email delivery and visual acceptance are unaccepted."
       }
     },
@@ -327,7 +327,7 @@
       "decision": {
         "head": "b5e801c19b2d3b1400a001e1b7ee09c2c098f25b",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/66",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/66#issuecomment-6436391644",
         "reason": "Actual SES sandbox/quota status, 1000-invite readiness and acknowledged delivery have not been demonstrated."
       }
     },
@@ -365,7 +365,7 @@
       "decision": {
         "head": "b020e7392413538c7f917755c380415261ea01d6",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/67",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/67#issuecomment-6436392184",
         "reason": "The PR declares missing interactive-editor panels, pending 390/1440 comparison and unaccepted live Mux upload; full Verify is red."
       }
     },
@@ -408,7 +408,7 @@
       "decision": {
         "head": "d7635c62196aff069898cf94bc4e8335edd024d5",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/68",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/68#issuecomment-6436392646",
         "reason": "Real SES delivery is unaccepted and committed upload-review email integration depends on thread 2."
       }
     },
@@ -446,7 +446,7 @@
       "decision": {
         "head": "80ac3a404bb99f3ed11426e485e3a0dee8412b70",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/69",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/69#issuecomment-6436393014",
         "reason": "Stripe test checkout through D1 enrolment and responsive checkout acceptance are unaccepted; full Verify is red."
       }
     },
@@ -507,7 +507,7 @@
       "decision": {
         "head": "c6041d69a39ca03058b08ad2feaecd35dd7dc524",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/70",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/70#issuecomment-6436393352",
         "reason": "Story recording is blocked by the global camera/microphone Permissions-Policy; accepted authenticated Social journeys and current CI are absent."
       }
     },
@@ -550,7 +550,7 @@
       "decision": {
         "head": "2f8c66803825d93c62dab14404d1255141a57bd4",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/71",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/71#issuecomment-6436393662",
         "reason": "Authenticated Feedback button/dialog/upload/inbox acceptance at 390/1440 and acknowledged SES receipt are unaccepted."
       }
     },
@@ -588,7 +588,7 @@
       "decision": {
         "head": "e34dfbbfea7c6006d36d99311a37048264532009",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/72",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/72#issuecomment-6436394010",
         "reason": "D1 leads plus a real acknowledged SES owner notification have not passed acceptance; full Verify is red."
       }
     },
@@ -622,7 +622,7 @@
       "decision": {
         "head": "daa43137048ca631cca11c5539ae9a7bd284c372",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/73",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/73#issuecomment-6436394365",
         "reason": "Real Clerk security/deletion, shared-domain personal-data erasure and authenticated 390/1440/1920 acceptance remain unaccepted."
       }
     },
@@ -660,7 +660,7 @@
       "decision": {
         "head": "a7956012a516e0173936d22f204aba5bef35119f",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/74",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/74#issuecomment-6436394657",
         "reason": "Complete default-off legacy/provider integration acceptance is pending; full Verify is red."
       }
     },
@@ -694,7 +694,7 @@
       "decision": {
         "head": "c565f00f9a706d06f8c91e762b8221e7498b3555",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/75",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/75#issuecomment-6436395000",
         "reason": "Cross-thread committed-success funnel hooks and anonymous US PostHog delivery are unaccepted."
       }
     },
@@ -773,7 +773,7 @@
       "decision": {
         "head": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/76",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/76#issuecomment-6436395330",
         "reason": "Current-head GitHub Verify cannot start; no accepted test-site report-to-queue/warn/ban journey is available."
       }
     },
@@ -811,7 +811,7 @@
       "decision": {
         "head": "f88a51f7fe5b6c70bcec91334cf3121f06daa52f",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/77",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/77#issuecomment-6436395647",
         "reason": "Account-specific installed Odoo customizations and downgrade steps remain unverified; this stacked branch also has failed Verify."
       }
     },
@@ -854,7 +854,7 @@
       "decision": {
         "head": "0ffcdb44b1db08c3933a459acfb70dcd6b07a010",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/78",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/78#issuecomment-6436396003",
         "reason": "Native bearer compatibility, real invite/signup, Android domain association and EAS/device acceptance remain unvalidated."
       }
     },
@@ -892,7 +892,7 @@
       "decision": {
         "head": "b5b9278bfee4bff36feb04341d123031de52625d",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/79",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/79#issuecomment-6436396322",
         "reason": "Signed Mux playback/captions and responsive player acceptance remain unaccepted; full Verify is red."
       }
     },
@@ -935,7 +935,7 @@
       "decision": {
         "head": "51fa759aec30924ea73698632f48cff0468aa9ae",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/80",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/80#issuecomment-6436396576",
         "reason": "Live Clerk signup/deletion, shared-domain erasure, cross-thread success hooks and authenticated visual acceptance remain unaccepted."
       }
     },
@@ -982,7 +982,7 @@
       "decision": {
         "head": "7ae2b7b79a887afa98a76595b75fe4b550d324b4",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/81",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/81#issuecomment-6436396884",
         "reason": "EAS returned Not logged in; no installable APK/internal distribution link or accepted build identity is available."
       }
     },
@@ -1025,7 +1025,7 @@
       "decision": {
         "head": "94955792f969433506fffaf8fdc9aaff75dc1316",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/82",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/82#issuecomment-6436397154",
         "reason": "The execution preflight reports adb unavailable; zero installed-device Maestro journeys were run."
       }
     },
@@ -1072,7 +1072,7 @@
       "decision": {
         "head": "48a2306759e7d319749fdd04aecc82508922bc3f",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/83",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/83#issuecomment-6436397514",
         "reason": "This is a blocker document: Expo device registration/event integration and push delivery are not implemented or accepted."
       }
     },
@@ -1119,7 +1119,7 @@
       "decision": {
         "head": "68fb1ffd2e9060bba6a87aa369321c75c482250d",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/84",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/84#issuecomment-6436397895",
         "reason": "This is a blocker document: authorized download renditions/lifetime/revocation contracts and owned offline playback are not implemented or accepted."
       }
     },
@@ -1180,7 +1180,7 @@
       "decision": {
         "head": "6de80c079864072e9508ab5d410786b968411c3a",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/85",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/85#issuecomment-6436398227",
         "reason": "Current-head GitHub Verify cannot start; combined T5 integration/visual acceptance has not been established on the test site."
       }
     },
@@ -1259,7 +1259,7 @@
       "decision": {
         "head": "705b0cf23ce4a463d470206722973e9390a61905",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/86",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/86#issuecomment-6436398549",
         "reason": "Current-head GitHub Verify cannot start; real-media Story/film/resume and test-site responsive acceptance remain unaccepted."
       }
     },
@@ -1302,7 +1302,7 @@
       "decision": {
         "head": "d77678cbc42b5df40e14b2ee922b7305523b40aa",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/87",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/87#issuecomment-6436398909",
         "reason": "The readiness record explicitly cannot mark #30 Ready; APK, native journeys, push delivery and owned offline playback remain missing."
       }
     },
@@ -1363,7 +1363,7 @@
       "decision": {
         "head": "a77956a0f53dc317037fbfcf7e83d38730f2925f",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/88",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/88#issuecomment-6436399239",
         "reason": "FTS5 is blocked by the existing backup/restore guard for virtual tables; current-head CI cannot start, and no accepted integrated Course Search/erasure journey is available."
       }
     },
@@ -1424,7 +1424,7 @@
       "decision": {
         "head": "05a8be340cb2770d814b96e5eecfc12b3e566012",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/89",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/89#issuecomment-6436399601",
         "reason": "Reviewer test corrections pass locally, but exact-head GitHub Verify repeatedly ends startup_failure with zero jobs; no CI waiver is allowed."
       }
     },
@@ -1458,7 +1458,7 @@
       "decision": {
         "head": "44059b540bb9db10f0446875d5d1f30b6990ecf8",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/90",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/90#issuecomment-6436565034",
         "reason": "Full verification, 390/1440 Figma comparison and actual server-scoped PostHog view-count acceptance remain unaccepted; the package is Draft."
       }
     },
@@ -1492,7 +1492,7 @@
       "decision": {
         "head": "293c1e3f72bdef90c1b1cc33f6969cface31a273",
         "decision": "REJECTED_FOR_BETA",
-        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/91",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/91#issuecomment-6436565446",
         "reason": "Full Verify and legacy contract migration remain unaccepted; Course Studio fails complete master parity, and real-course/provider/learner/checkout acceptance is outstanding."
       }
     }
