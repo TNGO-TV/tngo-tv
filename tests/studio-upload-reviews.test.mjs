@@ -24,7 +24,7 @@ test("upload review is owner-only, versioned and bound to the current upload",as
   insert(f.raw,"official_channel_media",{id:"media_review",organization_id:"org_tngo",channel_id:channel.id,title:"Private review",media_kind:"video",source_provider:"tngo_portal",source_file_id:"review",source_path:"tngo://private-ingest/review",inclusion_status:"included_private",release_status:"draft_only",automatic_publish:0,automatic_syndication:0});
   insert(f.raw,"media_uploads",{id:"upload_review",organization_id:"org_tngo",channel_id:channel.id,asset_id:"asset_review",target_media_id:"media_review",status:"archive_validated",version:1});
   f.raw.exec("UPDATE official_channel_media SET archive_asset_id='asset_review' WHERE id='media_review'");
-  const route=await f.route("app/api/studio/media-upload-reviews/route.ts",await f.route("lib/server/brand-studio.ts"));
+  const route=await f.route("app/api/studio/media-upload-reviews/route.ts",{...await f.route("lib/server/brand-studio.ts"),...await load("lib/server/studio-media-mail.ts")});
   const request=body=>new Request("https://fixture.test/api/studio/media-upload-reviews",{method:"POST",headers:{origin:"https://fixture.test","content-type":"application/json"},body:JSON.stringify(body)});
   const read=()=>route.GET(new Request("https://fixture.test/api/studio/media-upload-reviews"));
   f.auth.role="viewer";
@@ -33,6 +33,11 @@ test("upload review is owner-only, versioned and bound to the current upload",as
   f.auth.role="owner";
   assert.equal((await route.POST(request({mediaId:"media_review",status:"changes_requested",version:0}))).status,400);
   assert.equal((await route.POST(request({mediaId:"media_review",status:"changes_requested",note:"Replace the soundtrack.",version:0}))).status,200);
+  const {deliverStudioMediaMail}=await load("lib/server/studio-media-mail.ts");
+  const sent=[];
+  assert.equal((await deliverStudioMediaMail(f.db,async message=>sent.push(message))).sent,1);
+  assert.equal(sent[0].event,"needs_changes");
+  assert.match(sent[0].text,/Replace the soundtrack/);
   assert.equal((await route.POST(request({mediaId:"media_review",status:"approved",version:0}))).status,409);
   assert.equal((await route.POST(request({mediaId:"media_review",status:"approved",version:1}))).status,200);
   assert.equal((await (await read()).json()).items.find(item=>item.id==="media_review").status,"approved");

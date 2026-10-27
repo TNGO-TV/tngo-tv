@@ -1,6 +1,7 @@
 import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { isVettedBusiness } from "../../../../../../../../lib/domain/vetted-publish";
 import { getD1 } from "../../../../../../../../db";
+import {studioMediaMailStatement} from "../../../../../../../../lib/server/studio-media-mail";
 import { BrandStudioInputError, brandStudioError, requireBrandChannel } from "../../../../../../../../lib/server/brand-studio";
 
 type PublishRow = {
@@ -82,7 +83,8 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     // Measured by Cloudflare Stream and stored against this provider asset. The width, height and runtime saved from the browser are not used.
     const formatProblem = videoUploadProblem(row.width, row.height, row.durationMs == null ? null : row.durationMs / 1000);
     if (formatProblem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", formatProblem);
-    const published = await getD1().prepare(`
+    const db=getD1();
+    const publish = db.prepare(`
       UPDATE official_channel_media
       SET inclusion_status = 'included_public', release_status = 'public_preview',
           public_approved_at = ?, public_approved_by = ?, updated_at = ?
@@ -94,8 +96,9 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
             AND upload.organization_id=review.organization_id AND upload.asset_id=review.asset_id AND upload.version=review.upload_version
             WHERE review.media_id=official_channel_media.id AND review.organization_id=official_channel_media.organization_id
             AND review.channel_id=official_channel_media.channel_id AND review.asset_id=official_channel_media.archive_asset_id AND review.status='approved'))
-    `).bind(now, auth.principal.actor, now, mediaId, auth.channel.id).run();
-    if (!published.meta.changes) throw new BrandStudioInputError("ALREADY_PUBLISHED", "This film is already live or it changed. Refresh and try again.", 409);
+    `).bind(now, auth.principal.actor, now, mediaId, auth.channel.id);
+    const results=await db.batch([publish,studioMediaMailStatement(db,{id:`published:${mediaId}:${now}`,mediaId,event:"published",note:"",at:now})]);
+    if (!results[0]?.meta.changes) throw new BrandStudioInputError("ALREADY_PUBLISHED", "This film is already live or it changed. Refresh and try again.", 409);
     return Response.json({ id: mediaId, status: "public_preview" }, { headers: { "cache-control": "private, no-store" } });
   } catch (reason) {
     return brandStudioError(reason);

@@ -1,4 +1,5 @@
 import {getD1} from "../../../../db";
+import {studioMediaMailStatement} from "../../../../lib/server/studio-media-mail";
 import {requireStudioOwner} from "../../../../lib/server/studio";
 import {BrandStudioInputError, brandStudioError, readBoundedJson} from "../../../../lib/server/brand-studio";
 
@@ -27,7 +28,8 @@ export async function POST(request:Request) {
     const note = typeof body.note==="string" ? body.note.trim() : "";
     if (note.length>2000 || (body.status==="changes_requested" && !note)) throw new BrandStudioInputError("REVIEW_NOTE_REQUIRED","Add a note.");
     if (!Number.isSafeInteger(body.version) || Number(body.version)<0) throw new BrandStudioInputError("REVIEW_VERSION_REQUIRED","Refresh this review.",409);
-    const result = await getD1().prepare(`INSERT INTO studio_media_reviews(media_id,organization_id,channel_id,asset_id,upload_version,status,note,version,reviewed_by,reviewed_at)
+    const db=getD1();const now=new Date().toISOString();
+    const update = db.prepare(`INSERT INTO studio_media_reviews(media_id,organization_id,channel_id,asset_id,upload_version,status,note,version,reviewed_by,reviewed_at)
       SELECT media.id,media.organization_id,media.channel_id,media.archive_asset_id,upload.version,?,?,1,?,?
       FROM official_channel_media media JOIN channels channel ON channel.id=media.channel_id AND channel.organization_id=media.organization_id
       JOIN media_uploads upload ON upload.target_media_id=media.id AND upload.asset_id=media.archive_asset_id AND upload.organization_id=media.organization_id
@@ -37,8 +39,9 @@ export async function POST(request:Request) {
       AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=media.organization_id AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))
       ON CONFLICT(media_id) DO UPDATE SET asset_id=excluded.asset_id,upload_version=excluded.upload_version,status=excluded.status,note=excluded.note,
       version=studio_media_reviews.version+1,reviewed_by=excluded.reviewed_by,reviewed_at=excluded.reviewed_at`)
-      .bind(body.status,note,auth.actor,new Date().toISOString(),body.mediaId,auth.organizationId,body.version,auth.actor).run();
-    if (!result.meta.changes) throw new BrandStudioInputError("REVIEW_CONFLICT","Media or review changed. Refresh.",409);
+      .bind(body.status,note,auth.actor,now,body.mediaId,auth.organizationId,body.version,auth.actor);
+    const results=await db.batch([update,...(body.status==="changes_requested"?[studioMediaMailStatement(db,{id:`review:${body.mediaId}:${Number(body.version)+1}`,mediaId:body.mediaId,event:"needs_changes",note,at:now})]:[])]);
+    if (!results[0]?.meta.changes) throw new BrandStudioInputError("REVIEW_CONFLICT","Media or review changed. Refresh.",409);
     return Response.json({status:body.status,version:Number(body.version)+1},{headers:{"cache-control":"private, no-store"}});
   } catch(error) {return brandStudioError(error);}
 }

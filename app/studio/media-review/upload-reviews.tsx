@@ -1,18 +1,18 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 type Item={id:string;title:string;channelName:string;note:string|null;version:number;status:string};
-export function UploadReviews() {
+export function UploadReviews({endpoint="/api/studio/media-upload-reviews",label="Uploaded media"}:{endpoint?:string;label?:string}) {
   const [items,setItems]=useState<Item[]>([]);
   const [notes,setNotes]=useState<Record<string,string>>({});
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
   const load=useCallback(async()=>{
     try {
-      const response=await fetch("/api/studio/media-upload-reviews",{cache:"no-store"});
+      const response=await fetch(endpoint,{cache:"no-store"});
       if(!response.ok) throw new Error("Upload reviews unavailable.");
       const body=await response.json() as {items:Item[]};setItems(body.items);
     }catch(error){setError(error instanceof Error?error.message:"Load failed.");}
-  },[]);
+  },[endpoint]);
   useEffect(()=>{
     // Initial state comes from the owner-scoped review request.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -21,11 +21,11 @@ export function UploadReviews() {
   async function review(item:Item,status:string) {
     setBusy(item.id);setError("");
     try {
-      const response=await fetch("/api/studio/media-upload-reviews",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({mediaId:item.id,status,note:notes[item.id]??"",version:item.version})});
+      const response=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({mediaId:item.id,status,note:notes[item.id]??"",version:item.version})});
       const body=await response.json() as {message?:string};if(!response.ok)throw new Error(body.message??"Review failed.");
       await load();
     }catch(error){setError(error instanceof Error?error.message:"Review failed.");}
     finally{setBusy("");}
   }
-  return <section aria-labelledby="upload-review-heading"><h2 id="upload-review-heading">Uploaded media</h2>{error&&<p role="alert">{error}</p>}{items.map(item=><article key={item.id}><h3>{item.title}</h3><p>{item.channelName} · {item.status.replaceAll("_"," ")}</p>{item.note&&<p>{item.note}</p>}<label>Review note<textarea maxLength={2000} value={notes[item.id]??""} onChange={event=>setNotes(current=>({...current,[item.id]:event.target.value}))}/></label><button type="button" disabled={Boolean(busy)} onClick={()=>void review(item,"approved")}>Approve</button><button type="button" disabled={Boolean(busy)||!notes[item.id]?.trim()} onClick={()=>void review(item,"changes_requested")}>Request changes</button></article>)}</section>;
+  return <section aria-label={label}><h2>{label}</h2>{error&&<p role="alert">{error}</p>}{items.map(item=><article key={item.id}><h3>{item.title}</h3><p>{item.channelName} · {item.status.replaceAll("_"," ")}</p>{item.note&&<p>{item.note}</p>}<label>Review note<textarea maxLength={2000} value={notes[item.id]??""} onChange={event=>setNotes(current=>({...current,[item.id]:event.target.value}))}/></label><button type="button" disabled={Boolean(busy)} onClick={()=>void review(item,"approved")}>Approve</button><button type="button" disabled={Boolean(busy)||!notes[item.id]?.trim()} onClick={()=>void review(item,"changes_requested")}>Request changes</button></article>)}</section>;
 }

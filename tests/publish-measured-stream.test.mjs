@@ -10,6 +10,7 @@ function database() {
     CREATE TABLE channels (id TEXT PRIMARY KEY, organization_id TEXT, trusted_publisher INTEGER);
     INSERT INTO channels VALUES ('channel_brand','org_tngo',1);
     CREATE TABLE studio_media_reviews (media_id TEXT PRIMARY KEY, organization_id TEXT, channel_id TEXT, asset_id TEXT, upload_version INTEGER,status TEXT);
+    CREATE TABLE studio_media_mail (id TEXT PRIMARY KEY,media_id TEXT,organization_id TEXT,event TEXT,recipient_email TEXT,note TEXT,created_at TEXT);
     CREATE TABLE official_channel_media (
       id TEXT PRIMARY KEY, organization_id TEXT, channel_id TEXT, media_kind TEXT,
       width INTEGER, height INTEGER, duration_ms INTEGER, archive_asset_id TEXT,
@@ -18,7 +19,7 @@ function database() {
     );
     CREATE TABLE media_uploads (
       id TEXT PRIMARY KEY, target_media_id TEXT, organization_id TEXT, asset_id TEXT,
-      rights_confirmed INTEGER, public_release_confirmed INTEGER, music_rights_status TEXT, version INTEGER DEFAULT 1
+      rights_confirmed INTEGER, public_release_confirmed INTEGER, music_rights_status TEXT, version INTEGER DEFAULT 1, initiated_by TEXT DEFAULT 'uploader@fixture.test'
     );
     CREATE TABLE media_assets (
       id TEXT PRIMARY KEY, organization_id TEXT, status TEXT, provider_asset_id TEXT, video_provider TEXT
@@ -63,6 +64,7 @@ test("film and Story publish use the measured Stream size", async () => {
 
   const raw = database();
   const db = {
+    async batch(statements){raw.exec("BEGIN");try{const result=[];for(const statement of statements)result.push(await statement.run());raw.exec("COMMIT");return result;}catch(error){raw.exec("ROLLBACK");throw error;}},
     prepare: (sql) => ({
       bind: (...args) => ({
         async first() { return raw.prepare(sql).get(...args) ?? null; },
@@ -74,6 +76,7 @@ test("film and Story publish use the measured Stream size", async () => {
     constructor(code, message, status = 400) { super(message); this.code = code; this.status = status; }
   }
   const route = await load("app/api/brand-studio/channels/[slug]/official-media/[mediaId]/publish/route.ts", {
+    ...(await load("lib/server/studio-media-mail.ts")),
     getD1: () => db,
     ...(await load("lib/domain/upload-standard.ts")),
     ...(await load("lib/domain/vetted-publish.ts")),
@@ -112,6 +115,7 @@ test("film and Story publish use the measured Stream size", async () => {
   const film = await publish("measured_film");
   assert.equal(film.status, 200, JSON.stringify(film.body));
   assert.equal(film.body.status, "public_preview");
+  assert.equal(raw.prepare("SELECT count(*) n FROM studio_media_mail WHERE media_id='measured_film' AND event='published'").get().n,1);
 
   seed(raw, "long_story", {
     browser: { width: 1080, height: 1920, durationMs: 20_000 },

@@ -40,12 +40,17 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     const imageKey = `flares/org_tngo/${auth.channel.id}/${id}`;
     const now = new Date().toISOString();
     await getMediaBucket().put(imageKey, bytes, { httpMetadata: { contentType: info.type } });
-    await getD1().prepare(`
+    const db=getD1();
+    await db.batch([db.prepare(`
       INSERT INTO brand_flares
         (id, organization_id, channel_id, body, image_key, image_width, image_height, image_alt, rights_confirmed, status, created_by, created_at)
-      VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, 1, 'live', ?, ?)
-    `).bind(id, auth.channel.id, body, imageKey, info.width, info.height, alt, auth.principal.actor, now).run();
-    return Response.json({ id, status: "live" }, { status: 201, headers: { "cache-control": "private, no-store" } });
+      VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, 1,
+        CASE WHEN EXISTS(SELECT 1 FROM channels WHERE id=? AND organization_id='org_tngo' AND trusted_publisher=1) THEN 'live' ELSE 'removed' END, ?, ?)
+    `).bind(id, auth.channel.id, body, imageKey, info.width, info.height, alt, auth.channel.id, auth.principal.actor, now),
+    db.prepare(`INSERT INTO studio_flare_reviews(flare_id,organization_id,channel_id,status)
+      SELECT id,organization_id,channel_id,CASE WHEN status='live' THEN 'approved' ELSE 'pending' END FROM brand_flares WHERE id=? AND channel_id=?`).bind(id,auth.channel.id)]);
+    const saved=await db.prepare("SELECT status FROM brand_flares WHERE id=? AND channel_id=?").bind(id,auth.channel.id).first<{status:string}>();
+    return Response.json({ id, status: saved?.status==="live"?"live":"pending_review" }, { status: 201, headers: { "cache-control": "private, no-store" } });
   } catch (reason) {
     return brandStudioError(reason);
   }

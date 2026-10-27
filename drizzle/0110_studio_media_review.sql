@@ -13,3 +13,14 @@ CREATE TABLE studio_media_reviews (
  reviewed_at TEXT NOT NULL
 );
 CREATE INDEX studio_media_reviews_channel ON studio_media_reviews(organization_id,channel_id,status);
+CREATE TABLE studio_media_mail (
+ id TEXT PRIMARY KEY NOT NULL,
+ media_id TEXT NOT NULL REFERENCES official_channel_media(id),
+ organization_id TEXT NOT NULL DEFAULT 'org_tngo' CHECK(organization_id='org_tngo'),
+ event TEXT NOT NULL CHECK(event IN ('published','needs_changes')),
+ recipient_email TEXT NOT NULL,
+ note TEXT NOT NULL DEFAULT '',
+ status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sent')),
+ created_at TEXT NOT NULL,
+ sent_at TEXT
+);

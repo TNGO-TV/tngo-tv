@@ -490,6 +490,7 @@ export default function MediaReviewPage() {
         </header>
 
         <UploadReviews />
+        <UploadReviews endpoint="/api/studio/flare-upload-reviews" label="Uploaded Flares" />
         <p className="mediaReviewAssurance">
           Shape how each official film is presented. Drafts never affect viewers. Approval never releases a private film, sends media to another platform or enables syndication.
         </p>
