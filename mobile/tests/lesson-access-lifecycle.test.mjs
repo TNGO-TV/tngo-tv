@@ -125,7 +125,7 @@ test("pending quiz retains revision, answers and UUID through access suspension 
 });
 test("lesson playback context releases all video surfaces while access is closed", async () => {
   let allowed = false;
-  const { Player } = await source("player.tsx", { h, useContext: () => allowed, LessonPlaybackAccess: {}, ActivePlayer: "ActivePlayer" }, ["Player"]);
+  const { Player } = await source("player.tsx", { h, useContext: () => allowed, LessonPlaybackAccess: {}, NativeAccess: {}, ActivePlayer: "ActivePlayer" }, ["Player"]);
   assert.equal(Player({ manifest: "https://stream.mux.com/test.m3u8" }), null);
   allowed = true; assert.equal(Player({ manifest: "https://stream.mux.com/test.m3u8" }).type, "ActivePlayer");
 });

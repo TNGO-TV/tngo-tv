@@ -1,4 +1,5 @@
 export type ErrorCode =
+  | "PROFILE_REQUIRED"
   | "AUTH_REQUIRED"
   | "FORBIDDEN"
   | "NOT_FOUND"
@@ -17,6 +18,7 @@ export class AppError extends Error {
 }
 export const errorMessage: Record<ErrorCode, string> = {
   AUTH_REQUIRED: "Sign in to continue.",
+  PROFILE_REQUIRED: "Create your profile.",
   FORBIDDEN: "This account does not have access.",
   NOT_FOUND: "This item is unavailable.",
   CONFLICT: "Your progress changed. Reload before saving again.",

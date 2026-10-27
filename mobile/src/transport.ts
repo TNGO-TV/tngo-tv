@@ -1,4 +1,9 @@
-import { isCourseId, isLessonPair, isResourceId } from "./academy-identifiers.ts";
+import { socialPathAllowed } from "./social-data.ts";
+import {
+  isCourseId,
+  isLessonPair,
+  isResourceId,
+} from "./academy-identifiers.ts";
 import { AppError } from "./contracts.ts";
 import type { ErrorCode } from "./contracts.ts";
 import { publicReadPath } from "./public-content.ts";
@@ -11,40 +16,99 @@ const statusCodes: Partial<Record<number, ErrorCode>> = {
 };
 export type LessonFile = { mime: string; bytes: Uint8Array };
 const maxFileBytes = 24_000_000;
-export async function readLessonFile(response: Response): Promise<LessonFile> {
+export async function readLessonFile(
+  response: Response,
+  image = false,
+): Promise<LessonFile> {
+  const maxBytes = image ? 12 * 1024 * 1024 : maxFileBytes;
   const mime = response.headers.get("content-type")?.split(";")[0].trim() ?? "";
-  if (!["application/pdf", "image/png", "image/jpeg", "application/octet-stream"].includes(mime) ||
-      Number(response.headers.get("content-length")) > maxFileBytes) throw new AppError("INVALID_RESPONSE");
+  if (
+    !(
+      image
+        ? ["image/webp", "image/png", "image/jpeg"]
+        : [
+            "application/pdf",
+            "image/png",
+            "image/jpeg",
+            "application/octet-stream",
+          ]
+    ).includes(mime) ||
+    Number(response.headers.get("content-length")) > maxBytes
+  )
+    throw new AppError("INVALID_RESPONSE");
   let bytes: Uint8Array;
   if (response.body?.getReader) {
-    const reader = response.body.getReader(), chunks: Uint8Array[] = [];
+    const reader = response.body.getReader(),
+      chunks: Uint8Array[] = [];
     let size = 0;
     try {
       while (true) {
-        const { value, done } = await reader.read(); if (done) break;
+        const { value, done } = await reader.read();
+        if (done) break;
         size += value.byteLength;
-        if (size > maxFileBytes) throw new AppError("INVALID_RESPONSE");
+        if (size > maxBytes) throw new AppError("INVALID_RESPONSE");
         chunks.push(value);
       }
-    } catch (error) { await reader.cancel().catch(() => {}); throw error; }
-    finally { reader.releaseLock(); }
-    bytes = new Uint8Array(size); let offset = 0;
-    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    } catch (error) {
+      await reader.cancel().catch(() => {});
+      throw error;
+    } finally {
+      reader.releaseLock();
+    }
+    bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
   } else bytes = new Uint8Array(await response.arrayBuffer());
-  if (!bytes.length || bytes.length > maxFileBytes ||
-      (mime === "application/pdf" && new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") ||
-      (mime === "image/png" && ![137,80,78,71,13,10,26,10].every((value, i) => bytes[i] === value)) ||
-      (mime === "image/jpeg" && !(bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255)))
+  if (
+    !bytes.length ||
+    bytes.length > maxBytes ||
+    (mime === "application/pdf" &&
+      new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") ||
+    (mime === "image/png" &&
+      ![137, 80, 78, 71, 13, 10, 26, 10].every(
+        (value, i) => bytes[i] === value,
+      )) ||
+    (mime === "image/webp" &&
+      (bytes.length < 20 ||
+        new TextDecoder().decode(bytes.slice(0, 4)) !== "RIFF" ||
+        new TextDecoder().decode(bytes.slice(8, 12)) !== "WEBP" ||
+        new DataView(
+          bytes.buffer,
+          bytes.byteOffset,
+          bytes.byteLength,
+        ).getUint32(4, true) +
+          8 !==
+          bytes.length)) ||
+    (mime === "image/jpeg" &&
+      !(bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255))
+  )
     throw new AppError("INVALID_RESPONSE");
   return { mime, bytes };
 }
 export function isLessonFilePath(path: string) {
-  const match = /^\/api\/academy\/odoo\/lessons\/([^/?]+)\/([^/?]+)\/file(?:\?resource=([^&#]+))?$/.exec(path);
-  return !!match && isLessonPair(match[1], match[2]) && (match[3] === undefined || isResourceId(match[3]));
+  const match =
+    /^\/api\/academy\/odoo\/lessons\/([^/?]+)\/([^/?]+)\/file(?:\?resource=([^&#]+))?$/.exec(
+      path,
+    );
+  return (
+    !!match &&
+    isLessonPair(match[1], match[2]) &&
+    (match[3] === undefined || isResourceId(match[3]))
+  );
 }
 export function isPreviewFilePath(path: string) {
-  const match = /^\/api\/academy\/courses\/([^/?]+)\/preview\/([^/?]+)\/file(?:\?resource=([^&#]+))?$/.exec(path);
-  return !!match && isLessonPair(match[1], match[2]) && (match[3] === undefined || isResourceId(match[3]));
+  const match =
+    /^\/api\/academy\/courses\/([^/?]+)\/preview\/([^/?]+)\/file(?:\?resource=([^&#]+))?$/.exec(
+      path,
+    );
+  return (
+    !!match &&
+    isLessonPair(match[1], match[2]) &&
+    (match[3] === undefined || isResourceId(match[3]))
+  );
 }
 /** No production client instantiated. No cookie or device-token fallback. */
 export function createTransport(
@@ -79,13 +143,31 @@ export function createTransport(
         idempotencyKey?: string;
         auth?: "required" | "optional";
         method?: "POST" | "PUT";
-        response?: "file";
+        response?: "file" | "image";
       } = {},
     ): Promise<T> {
       if (
-        !allowedPath(path, options.body !== undefined, options.method ?? "POST") ||
+        !allowedPath(
+          path,
+          options.body !== undefined,
+          options.method ?? "POST",
+        ) ||
         (options.method !== undefined && options.body === undefined) ||
-        (options.response === "file" && ((!isLessonFilePath(path) && !isPreviewFilePath(path)) || options.body !== undefined || (options.auth === "optional" && !isPreviewFilePath(path)))) ||
+        (options.response === "file" &&
+          ((!isLessonFilePath(path) && !isPreviewFilePath(path)) ||
+            options.body !== undefined ||
+            (options.auth === "optional" && !isPreviewFilePath(path)))) ||
+        (options.response === "image" &&
+          (!socialPathAllowed(path, false, "GET") ||
+            !path.startsWith("/api/social/images/") ||
+            options.body !== undefined ||
+            options.auth === "optional")) ||
+        (options.body instanceof FormData &&
+          (path !== "/api/beta/feedback" || options.auth === "optional")) ||
+        (options.body instanceof Uint8Array &&
+          (path !== "/api/social/images" ||
+            options.body.byteLength > 12 * 1024 * 1024 ||
+            options.auth === "optional")) ||
         path.includes("..") ||
         path.includes("//")
       )
@@ -106,34 +188,66 @@ export function createTransport(
         if (options.body !== undefined && !options.idempotencyKey)
           throw new AppError("CONFLICT");
         const response = await send(new URL(path, base), {
-          method: options.body === undefined ? "GET" : options.method ?? "POST",
+          method:
+            options.body === undefined ? "GET" : (options.method ?? "POST"),
           credentials: "omit",
           redirect: "error",
           cache: "no-store",
           signal: controller.signal,
           headers: {
-            Accept: options.response === "file" ? "application/pdf,image/png,image/jpeg,application/octet-stream" : "application/json",
+            Accept:
+              options.response === "image"
+                ? "image/webp,image/png,image/jpeg"
+                : options.response === "file"
+                  ? "application/pdf,image/png,image/jpeg,application/octet-stream"
+                  : "application/json",
             ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
             ...(options.body === undefined
               ? {}
               : {
-                  "Content-Type": "application/json",
+                  ...(options.body instanceof FormData
+                    ? {}
+                    : {
+                        "Content-Type":
+                          options.body instanceof Uint8Array
+                            ? "image/webp"
+                            : "application/json",
+                      }),
                   "Idempotency-Key": options.idempotencyKey!,
                 }),
           },
           body:
             options.body === undefined
               ? undefined
-              : JSON.stringify(options.body),
+              : options.body instanceof FormData
+                ? options.body
+                : options.body instanceof Uint8Array
+                  ? new Uint8Array(options.body).buffer
+                  : JSON.stringify(options.body),
         });
         if (current !== generation) throw new AppError("CANCELLED");
-        if (!response.ok)
+        if (!response.ok) {
+          if (
+            response.status === 409 &&
+            path.startsWith("/api/social/") &&
+            response.headers.get("content-type")?.includes("application/json")
+          ) {
+            const reason = await response.json().catch(() => null);
+            if (reason?.error === "PROFILE_REQUIRED")
+              throw new AppError("PROFILE_REQUIRED");
+          }
           throw new AppError(statusCodes[response.status] ?? "UNAVAILABLE");
-        if (!options.response && !response.headers.get("content-type")?.includes("application/json"))
+        }
+        if (
+          !options.response &&
+          !response.headers.get("content-type")?.includes("application/json")
+        )
           throw new AppError("INVALID_RESPONSE");
         let data: unknown;
         try {
-          data = options.response === "file" ? await readLessonFile(response) : await response.json();
+          data = options.response
+            ? await readLessonFile(response, options.response === "image")
+            : await response.json();
         } catch {
           throw new AppError("INVALID_RESPONSE");
         }
@@ -160,19 +274,39 @@ export function createTransport(
 
 /** Exact shared website routes. Never add browser identity/origin headers to native requests. */
 export function allowedPath(path: string, write = false, method = "POST") {
+  if (path === "/api/beta/feedback") return write && method === "POST";
+  if (path.startsWith("/api/social/"))
+    return socialPathAllowed(path, write, method);
   if (/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path)) return true;
   if (/^\/api\/v1\/watch\/[A-Za-z0-9_-]{1,80}\/actions$/.test(path))
     return !write || method === "PUT";
   if (path === "/api/academy/odoo/progress") return write && method === "POST";
-  const tool = /^\/api\/academy\/odoo\/lessons\/([^/]+)\/([^/]+)\/(content|notes|captions|forum)$/.exec(path);
-  if (tool) return isLessonPair(tool[1], tool[2]) && (!write || (method === "POST" && ["content", "notes", "forum"].includes(tool[3])));
+  const tool =
+    /^\/api\/academy\/odoo\/lessons\/([^/]+)\/([^/]+)\/(content|notes|captions|forum)$/.exec(
+      path,
+    );
+  if (tool)
+    return (
+      isLessonPair(tool[1], tool[2]) &&
+      (!write ||
+        (method === "POST" && ["content", "notes", "forum"].includes(tool[3])))
+    );
   if (isLessonFilePath(path)) return !write;
   if (isPreviewFilePath(path)) return !write;
   if (path === "/api/academy/learner/courses") return !write;
   const course = /^\/api\/academy\/courses\/([^/]+)$/.exec(path);
   if (course) return !write && isCourseId(course[1]);
-  const preview = /^\/api\/academy\/courses\/([^/]+)\/preview\/([^/]+)(?:\/(content|view))?$/.exec(path);
-  if (preview) return isLessonPair(preview[1], preview[2]) && (write ? method === "POST" && ["content", "view"].includes(preview[3]) : preview[3] !== "view");
+  const preview =
+    /^\/api\/academy\/courses\/([^/]+)\/preview\/([^/]+)(?:\/(content|view))?$/.exec(
+      path,
+    );
+  if (preview)
+    return (
+      isLessonPair(preview[1], preview[2]) &&
+      (write
+        ? method === "POST" && ["content", "view"].includes(preview[3])
+        : preview[3] !== "view")
+    );
   if (write) return false;
   if (publicReadPath(path)) return true;
   return [

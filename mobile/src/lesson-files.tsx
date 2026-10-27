@@ -17,14 +17,14 @@ export function initializeLessonFiles() {
   if (directory.exists) directory.delete();
   directory.create(); initialized = true;
 }
-type LocalFile = { uri: string; mime: string; dispose: () => void };
-function temporaryFile(data: LessonFile): LocalFile {
+export type LocalFile = { uri: string; mime: string; dispose: () => void };
+export function temporaryFile(data: LessonFile): LocalFile {
   if (Platform.OS === "web") {
     const uri = URL.createObjectURL(new Blob([new Uint8Array(data.bytes)], { type: data.mime }));
     return { uri, mime: data.mime, dispose: () => URL.revokeObjectURL(uri) };
   }
   initializeLessonFiles();
-  const suffix = data.mime === "application/pdf" ? ".pdf" : data.mime === "image/png" ? ".png" : data.mime === "image/jpeg" ? ".jpg" : ".bin";
+  const suffix = data.mime === "application/pdf" ? ".pdf" : data.mime === "image/png" ? ".png" : data.mime === "image/jpeg" ? ".jpg" : data.mime === "image/webp" ? ".webp" : ".bin";
   const file = new File(Paths.cache, "tngo-lesson-transient", randomUUID() + suffix);
   try { file.create(); file.write(data.bytes); }
   catch (error) { if (file.exists) file.delete(); throw error; }

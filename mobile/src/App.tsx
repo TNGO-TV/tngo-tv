@@ -30,7 +30,11 @@ import {
   type NativeStackScreenProps,
   type NativeStackNavigationProp,
 } from "@react-navigation/native-stack";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import { useAuth, useUser } from "@clerk/expo";
 import { PostHogSurveyProvider, type PostHog } from "posthog-react-native";
@@ -58,6 +62,7 @@ import {
   Action,
   EmptyMedia,
   FoundationIcon,
+  SocialWordmark,
   Copy,
   Mark,
   Rail,
@@ -81,12 +86,29 @@ import { Player } from "./player.tsx";
 import { useResource } from "./screen-data.ts";
 import { createFilmActions } from "./film-actions.ts";
 import { LearnerCourseScreen, LessonScreen } from "./learning-screens.tsx";
-import { MyLearningScreen, PublicCourseScreen, PreviewScreen, CatalogueCourseTile } from "./academy-read-screens.tsx";
+import {
+  MyLearningScreen,
+  PublicCourseScreen,
+  PreviewScreen,
+  CatalogueCourseTile,
+} from "./academy-read-screens.tsx";
 import { initializeLessonFiles } from "./lesson-files.tsx";
 import { HomeScreen } from "./home-screen.tsx";
 import { CalendarScreen, CalendarEventScreen } from "./calendar-screens.tsx";
 import { publicHref } from "./public-content.ts";
 import { usePublicResource } from "./public-resource.ts";
+
+import {
+  SocialFeedScreen,
+  SocialFlareScreen,
+  SocialProfileScreen,
+  SocialDiscoverScreen,
+  SocialNotificationsScreen,
+  SocialStoryScreen,
+  SocialBar,
+} from "./social-screens.tsx";
+import { FeedbackButton } from "./native-feedback.tsx";
+import { NativeFlareComposer } from "./flare-composer.tsx";
 
 type Routes = {
   Home: undefined;
@@ -106,6 +128,13 @@ type Routes = {
   CalendarEvent: { id: string };
   Account: undefined;
   SignIn: undefined;
+  SocialFeed: undefined;
+  SocialFlare: { id: string };
+  SocialProfile: { id?: string } | undefined;
+  SocialCreate: { draftId?: string } | undefined;
+  SocialDiscover: { mode?: "discover" | "following" | "followers" } | undefined;
+  SocialNotifications: undefined;
+  SocialStory: { id: string };
 };
 type Props = NativeStackScreenProps<Routes>;
 type Api = ReturnType<typeof createTransport>;
@@ -126,7 +155,13 @@ const openSite = (path: string) => {
   if (/^\/(?!\/)/.test(path)) void Linking.openURL(TEST_SITE + path);
 };
 export default function App() {
-  useEffect(() => { try { initializeLessonFiles(); } catch { /* The file viewer reports storage failure when opened. */ } }, []);
+  useEffect(() => {
+    try {
+      initializeLessonFiles();
+    } catch {
+      /* The file viewer reports storage failure when opened. */
+    }
+  }, []);
   const [loaded, error] = useFonts({
     PlusJakarta: require("../assets/fonts/PlusJakartaSans-Regular.ttf"),
     PlusJakartaSemi: require("../assets/fonts/PlusJakartaSans-SemiBold.ttf"),
@@ -161,7 +196,10 @@ function SignedApp() {
       token={token}
       signedIn={Boolean(isSignedIn)}
       clerkReady
-      profile={{ name: user?.fullName ?? "", email: user?.primaryEmailAddress?.emailAddress ?? "" }}
+      profile={{
+        name: user?.fullName ?? "",
+        email: user?.primaryEmailAddress?.emailAddress ?? "",
+      }}
       signOut={() => signOut()}
     />
   );
@@ -217,6 +255,21 @@ function PhoneApp({
                 {(screen) => <Page {...screen} {...props} />}
               </Stack.Screen>
             ))}
+            {(
+              [
+                "SocialFeed",
+                "SocialFlare",
+                "SocialProfile",
+                "SocialCreate",
+                "SocialDiscover",
+                "SocialNotifications",
+                "SocialStory",
+              ] as const
+            ).map((name) => (
+              <Stack.Screen key={name} name={name}>
+                {(screen) => <Page {...screen} {...props} />}
+              </Stack.Screen>
+            ))}
             <Stack.Screen name="Brand">
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
@@ -229,7 +282,13 @@ function PhoneApp({
             <Stack.Screen name="SignIn">
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
-            {(["PublicCourse", "MyLearning", "Preview"] as const).map((name) => <Stack.Screen key={name} name={name}>{(screen) => <Page {...screen} {...props} />}</Stack.Screen>)}
+            {(["PublicCourse", "MyLearning", "Preview"] as const).map(
+              (name) => (
+                <Stack.Screen key={name} name={name}>
+                  {(screen) => <Page {...screen} {...props} />}
+                </Stack.Screen>
+              ),
+            )}
             <Stack.Screen name="LearnerCourse">
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
@@ -294,37 +353,124 @@ function Page({
   signOut: () => Promise<void>;
   profile?: { name: string; email: string };
 }) {
-  const mode: Mode = ["Home", "Academy", "AcademyChannel", "LearnerCourse", "PublicCourse", "MyLearning", "News", "Calendar", "CalendarEvent"].includes(
-    route.name,
-  )
+  const mode: Mode = [
+    "Home",
+    "Academy",
+    "AcademyChannel",
+    "LearnerCourse",
+    "PublicCourse",
+    "MyLearning",
+    "News",
+    "Calendar",
+    "CalendarEvent",
+  ].includes(route.name)
     ? "light"
     : "dark";
   const active =
     route.name === "Brand"
       ? "Brands"
-      : ["AcademyChannel", "LearnerCourse", "PublicCourse", "MyLearning", "Preview", "Lesson"].includes(route.name)
+      : [
+            "AcademyChannel",
+            "LearnerCourse",
+            "PublicCourse",
+            "MyLearning",
+            "Preview",
+            "Lesson",
+          ].includes(route.name)
         ? "Academy"
         : route.name === "Player"
           ? "Watch"
-          : route.name === "SignIn" ? "Account" : ["Calendar", "CalendarEvent"].includes(route.name) ? "Home" : route.name;
+          : route.name === "SignIn"
+            ? "Account"
+            : ["Calendar", "CalendarEvent"].includes(route.name)
+              ? "Home"
+              : route.name;
+  const social = route.name.startsWith("Social");
+  const socialNavigation = {
+    feed: () => navigation.navigate("SocialFeed"),
+    create: () => navigation.navigate("SocialCreate"),
+    editDraft: (id: string) =>
+      navigation.navigate("SocialCreate", { draftId: id }),
+    flare: (id: string) => navigation.navigate("SocialFlare", { id }),
+    profile: (id: string) => navigation.navigate("SocialProfile", { id }),
+    story: (id: string) => navigation.navigate("SocialStory", { id }),
+    discover: (mode?: "discover" | "following" | "followers") =>
+      navigation.navigate("SocialDiscover", { mode }),
+    website: (path: string) => openSite(path),
+  };
+  const safeInsets = useSafeAreaInsets();
+  const feedbackPath =
+    route.name === "Home"
+      ? "/"
+      : route.name === "Brand"
+        ? `/brands/${(route.params as Routes["Brand"]).slug}`
+        : route.name === "SocialFlare"
+          ? `/social/flares/${(route.params as Routes["SocialFlare"]).id}`
+          : route.name === "SocialCreate"
+            ? "/social/create"
+            : route.name.startsWith("Social")
+              ? "/social"
+              : route.name === "Lesson"
+                ? `/academy/learn/${(route.params as Routes["Lesson"]).courseId}`
+                : route.name === "Player"
+                  ? `/watch/films/${(route.params as Routes["Player"]).id}`
+                  : route.name.startsWith("Academy") ||
+                      route.name === "MyLearning"
+                    ? "/academy"
+                    : route.name === "Brands"
+                      ? "/brands"
+                      : route.name === "News"
+                        ? "/news"
+                        : "/account";
+  const screenHeight =
+    useWindowDimensions().height - safeInsets.top - safeInsets.bottom;
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
   const openPublic = (value: string) => {
-    const href = publicHref(value); if (!href) return;
-    const url = new URL(href, TEST_SITE), path = url.pathname;
-    if (url.origin !== TEST_SITE) { void Linking.openURL(url.href); return; }
-    if (path === "/") navigation.navigate("Home");
+    const href = publicHref(value);
+    if (!href) return;
+    const url = new URL(href, TEST_SITE),
+      path = url.pathname;
+    if (url.origin !== TEST_SITE) {
+      void Linking.openURL(url.href);
+      return;
+    }
+    if (
+      path === "/social" ||
+      (path === "/watch" && url.searchParams.get("format") === "flares")
+    )
+      navigation.navigate("SocialFeed");
+    else if (path === "/") navigation.navigate("Home");
     else if (path === "/brands") navigation.navigate("Brands");
-    else if (/^\/brands\/[a-z0-9-]+$/.test(path)) navigation.navigate("Brand", { slug: path.split("/")[2] });
-    else if (path === "/academy/my-learning") navigation.navigate(signedIn ? "MyLearning" : "SignIn");
+    else if (/^\/brands\/[a-z0-9-]+$/.test(path))
+      navigation.navigate("Brand", { slug: path.split("/")[2] });
+    else if (path === "/academy/my-learning")
+      navigation.navigate(signedIn ? "MyLearning" : "SignIn");
     else if (path === "/academy") navigation.navigate("Academy");
-    else if (academyChannels.some(([id]) => path === `/academy/${id}`)) navigation.navigate("AcademyChannel", { slug: path.split("/")[2] });
-    else if (path === "/news") navigation.navigate("News", { section: newsSections.find(([id]) => url.hash === `#${id}`)?.[0] });
-    else if (path === "/calendar") navigation.navigate("Calendar", { month: url.searchParams.get("month") ?? undefined });
-    else if (/^\/calendar\/[a-z0-9][a-z0-9-]{0,99}$/.test(path)) navigation.navigate("CalendarEvent", { id: path.split("/")[2] });
-    else if (/^\/watch\/films\/[A-Za-z0-9_-]{1,80}$/.test(path)) navigation.navigate("Player", { id: path.split("/")[3] });
-    else if (path === "/watch" || path === "/watch/short-form") navigation.navigate("Watch", { format: path.endsWith("short-form") ? "stories" : url.searchParams.get("format") === "flares" ? "flares" : "films" });
-    else if (path === "/sign-up") navigation.navigate(signedIn ? "Account" : "SignIn");
+    else if (academyChannels.some(([id]) => path === `/academy/${id}`))
+      navigation.navigate("AcademyChannel", { slug: path.split("/")[2] });
+    else if (path === "/news")
+      navigation.navigate("News", {
+        section: newsSections.find(([id]) => url.hash === `#${id}`)?.[0],
+      });
+    else if (path === "/calendar")
+      navigation.navigate("Calendar", {
+        month: url.searchParams.get("month") ?? undefined,
+      });
+    else if (/^\/calendar\/[a-z0-9][a-z0-9-]{0,99}$/.test(path))
+      navigation.navigate("CalendarEvent", { id: path.split("/")[2] });
+    else if (/^\/watch\/films\/[A-Za-z0-9_-]{1,80}$/.test(path))
+      navigation.navigate("Player", { id: path.split("/")[3] });
+    else if (path === "/watch" || path === "/watch/short-form")
+      navigation.navigate("Watch", {
+        format: path.endsWith("short-form")
+          ? "stories"
+          : url.searchParams.get("format") === "flares"
+            ? "flares"
+            : "films",
+      });
+    else if (path === "/sign-up")
+      navigation.navigate(signedIn ? "Account" : "SignIn");
     else void Linking.openURL(TEST_SITE + path + url.search + url.hash);
   };
   return (
@@ -351,25 +497,62 @@ function Page({
               : navigation.navigate("Home")
           }
         >
-          <Mark />
+          {social ? <SocialWordmark /> : <Mark />}
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Search"
-          onPress={() => setSearch((s) => !s)}
-          style={{ minHeight: 44, justifyContent: "center" }}
-        >
-          <FoundationIcon name="Search" />
-        </Pressable>
+        <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+          {signedIn && (
+            <FeedbackButton api={api} path={feedbackPath} width={width} />
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Search"
+            onPress={() =>
+              social
+                ? navigation.navigate("SocialDiscover")
+                : setSearch((s) => !s)
+            }
+            style={{ minHeight: 44, justifyContent: "center" }}
+          >
+            <FoundationIcon name="Search" />
+          </Pressable>
+        </View>
       </View>
       {(route.name === "Account" || route.name === "SignIn") && (
-        <View style={{ height: 61, backgroundColor: colors.deep, paddingHorizontal: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          {tabs.filter((name) => name !== "Account").map((name) => (
-            <Pressable key={name} accessibilityRole="tab" accessibilityLabel={name} onPress={() => navigation.navigate(name)} style={{ alignItems: "center", gap: 8, minHeight: 44, justifyContent: "center" }}>
-              <Copy kind="nav" muted style={{ fontFamily: "PlusJakartaSemi" }}>{name}</Copy>
-              <View style={{ width: 24, height: 3 }} />
-            </Pressable>
-          ))}
+        <View
+          style={{
+            height: 61,
+            backgroundColor: colors.deep,
+            paddingHorizontal: 20,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          {tabs
+            .filter((name) => name !== "Account")
+            .map((name) => (
+              <Pressable
+                key={name}
+                accessibilityRole="tab"
+                accessibilityLabel={name}
+                onPress={() => navigation.navigate(name)}
+                style={{
+                  alignItems: "center",
+                  gap: 8,
+                  minHeight: 44,
+                  justifyContent: "center",
+                }}
+              >
+                <Copy
+                  kind="nav"
+                  muted
+                  style={{ fontFamily: "PlusJakartaSemi" }}
+                >
+                  {name}
+                </Copy>
+                <View style={{ width: 24, height: 3 }} />
+              </Pressable>
+            ))}
         </View>
       )}
       {search && (
@@ -392,7 +575,63 @@ function Page({
         style={{ flex: 1, backgroundColor: palette[mode].page }}
         contentContainerStyle={{ paddingBottom: 0 }}
         keyboardShouldPersistTaps="handled"
+        scrollEnabled={route.name !== "SocialCreate"}
       >
+        {route.name === "SocialFeed" && (
+          <SocialFeedScreen
+            api={api}
+            width={width - 40}
+            navigate={socialNavigation}
+            signIn={() => navigation.navigate("SignIn")}
+          />
+        )}
+        {route.name === "SocialFlare" && (
+          <SocialFlareScreen
+            key={(route.params as Routes["SocialFlare"]).id}
+            api={api}
+            id={(route.params as Routes["SocialFlare"]).id}
+            width={width - 40}
+            navigate={socialNavigation}
+          />
+        )}
+        {route.name === "SocialProfile" && (
+          <SocialProfileScreen
+            key={(route.params as Routes["SocialProfile"])?.id ?? "me"}
+            api={api}
+            id={(route.params as Routes["SocialProfile"])?.id}
+            width={width - 40}
+            navigate={socialNavigation}
+          />
+        )}
+        {route.name === "SocialDiscover" && (
+          <SocialDiscoverScreen
+            key={(route.params as Routes["SocialDiscover"])?.mode ?? "discover"}
+            api={api}
+            navigate={socialNavigation}
+            initialMode={(route.params as Routes["SocialDiscover"])?.mode}
+          />
+        )}
+        {route.name === "SocialNotifications" && (
+          <SocialNotificationsScreen api={api} navigate={socialNavigation} />
+        )}
+        {route.name === "SocialStory" && (
+          <SocialStoryScreen
+            key={(route.params as Routes["SocialStory"]).id}
+            api={api}
+            id={(route.params as Routes["SocialStory"]).id}
+          />
+        )}
+        {route.name === "SocialCreate" && (
+          <NativeFlareComposer
+            key={(route.params as Routes["SocialCreate"])?.draftId ?? "new"}
+            draftId={(route.params as Routes["SocialCreate"])?.draftId}
+            api={api}
+            width={width - 40}
+            height={Math.max(200, screenHeight - 140)}
+            cancel={() => navigation.navigate("SocialFeed")}
+            done={(id) => navigation.replace("SocialFlare", { id })}
+          />
+        )}
         {route.name === "Brands" && (
           <Brands
             api={api}
@@ -412,11 +651,7 @@ function Page({
           />
         )}
         {route.name === "Home" && (
-          <Home
-            api={api}
-            width={width - 40}
-            open={openPublic}
-          />
+          <Home api={api} width={width - 40} open={openPublic} />
         )}
         {route.name === "Watch" && (
           <Watch
@@ -443,33 +678,140 @@ function Page({
             onChannel={(slug) =>
               navigation.navigate("AcademyChannel", { slug })
             }
-            onCourse={(course) => navigation.navigate("PublicCourse", { id: course.id, slug: course.slug })}
-            myLearning={() => navigation.navigate(signedIn ? "MyLearning" : "SignIn")}
+            onCourse={(course) =>
+              navigation.navigate("PublicCourse", {
+                id: course.id,
+                slug: course.slug,
+              })
+            }
+            myLearning={() =>
+              navigation.navigate(signedIn ? "MyLearning" : "SignIn")
+            }
           />
         )}
-        {route.name === "MyLearning" && <MyLearningScreen api={api} width={width - 40} footer={<Footer legal />} signIn={() => navigation.navigate("SignIn")}
-          onCourse={(id, slug) => navigation.navigate("LearnerCourse", { id, slug })}
-          onLesson={(courseId, courseSlug, lessonId) => navigation.navigate("Lesson", { courseId, courseSlug, lessonId })} />}
-        {route.name === "PublicCourse" && <PublicCourseScreen key={(route.params as Routes["PublicCourse"]).id} api={api} id={(route.params as Routes["PublicCourse"]).id} width={width - 40} signedIn={signedIn}
-          signIn={() => navigation.navigate("SignIn")} learn={() => navigation.navigate("MyLearning")} footer={<Footer legal />}
-          preview={(lessonId, courseSlug) => navigation.navigate("Preview", { courseId: (route.params as Routes["PublicCourse"]).id, courseSlug, lessonId })}
-          onCourse={(id, slug) => navigation.navigate("PublicCourse", { id, slug })} website={(slug) => openSite(`/academy/courses/${slug}`)} />}
-        {route.name === "Preview" && <PreviewScreen key={`${(route.params as Routes["Preview"]).courseId}/${(route.params as Routes["Preview"]).lessonId}`} api={api}
-          courseId={(route.params as Routes["Preview"]).courseId} lessonId={(route.params as Routes["Preview"]).lessonId} signIn={() => navigation.navigate("SignIn")}
-          back={() => navigation.navigate("PublicCourse", { id: (route.params as Routes["Preview"]).courseId, slug: (route.params as Routes["Preview"]).courseSlug })} />}
-        {route.name === "LearnerCourse" && <LearnerCourseScreen key={(route.params as Routes["LearnerCourse"]).id}
-          api={api} id={(route.params as Routes["LearnerCourse"]).id}
-          publicCourse={() => navigation.navigate("PublicCourse", route.params as Routes["LearnerCourse"])}
-          onLesson={(lessonId) => navigation.navigate("Lesson", { courseId: (route.params as Routes["LearnerCourse"]).id, courseSlug: (route.params as Routes["LearnerCourse"]).slug, lessonId })} />}
-        {route.name === "Lesson" && <LessonScreen key={`${(route.params as Routes["Lesson"]).courseId}/${(route.params as Routes["Lesson"]).lessonId}`}
-          api={api} courseId={(route.params as Routes["Lesson"]).courseId} lessonId={(route.params as Routes["Lesson"]).lessonId}
-          back={() => navigation.navigate("LearnerCourse", { id: (route.params as Routes["Lesson"]).courseId, slug: (route.params as Routes["Lesson"]).courseSlug })}
-          onLesson={(lessonId) => navigation.replace("Lesson", { ...(route.params as Routes["Lesson"]), lessonId })} />}
-        {route.name === "News" && (
-          <News key={(route.params as Routes["News"])?.section ?? "all"} api={api} width={width - 40} query={query} initialSection={(route.params as Routes["News"])?.section} more={(section) => openPublic(`/news#${section}`)} />
+        {route.name === "MyLearning" && (
+          <MyLearningScreen
+            api={api}
+            width={width - 40}
+            footer={<Footer legal />}
+            signIn={() => navigation.navigate("SignIn")}
+            onCourse={(id, slug) =>
+              navigation.navigate("LearnerCourse", { id, slug })
+            }
+            onLesson={(courseId, courseSlug, lessonId) =>
+              navigation.navigate("Lesson", { courseId, courseSlug, lessonId })
+            }
+          />
         )}
-        {route.name === "Calendar" && <CalendarScreen api={api} month={(route.params as Routes["Calendar"])?.month} onMonth={(month) => navigation.setParams({ month })} openEvent={(id) => navigation.navigate("CalendarEvent", { id })} footer={<Footer />} />}
-        {route.name === "CalendarEvent" && <CalendarEventScreen key={(route.params as Routes["CalendarEvent"]).id} api={api} id={(route.params as Routes["CalendarEvent"]).id} width={width - 40} back={() => navigation.navigate("Calendar")} openEvent={(id) => navigation.replace("CalendarEvent", { id })} openLink={openPublic} footer={<Footer />} />}
+        {route.name === "PublicCourse" && (
+          <PublicCourseScreen
+            key={(route.params as Routes["PublicCourse"]).id}
+            api={api}
+            id={(route.params as Routes["PublicCourse"]).id}
+            width={width - 40}
+            signedIn={signedIn}
+            signIn={() => navigation.navigate("SignIn")}
+            learn={() => navigation.navigate("MyLearning")}
+            footer={<Footer legal />}
+            preview={(lessonId, courseSlug) =>
+              navigation.navigate("Preview", {
+                courseId: (route.params as Routes["PublicCourse"]).id,
+                courseSlug,
+                lessonId,
+              })
+            }
+            onCourse={(id, slug) =>
+              navigation.navigate("PublicCourse", { id, slug })
+            }
+            website={(slug) => openSite(`/academy/courses/${slug}`)}
+          />
+        )}
+        {route.name === "Preview" && (
+          <PreviewScreen
+            key={`${(route.params as Routes["Preview"]).courseId}/${(route.params as Routes["Preview"]).lessonId}`}
+            api={api}
+            courseId={(route.params as Routes["Preview"]).courseId}
+            lessonId={(route.params as Routes["Preview"]).lessonId}
+            signIn={() => navigation.navigate("SignIn")}
+            back={() =>
+              navigation.navigate("PublicCourse", {
+                id: (route.params as Routes["Preview"]).courseId,
+                slug: (route.params as Routes["Preview"]).courseSlug,
+              })
+            }
+          />
+        )}
+        {route.name === "LearnerCourse" && (
+          <LearnerCourseScreen
+            key={(route.params as Routes["LearnerCourse"]).id}
+            api={api}
+            id={(route.params as Routes["LearnerCourse"]).id}
+            publicCourse={() =>
+              navigation.navigate(
+                "PublicCourse",
+                route.params as Routes["LearnerCourse"],
+              )
+            }
+            onLesson={(lessonId) =>
+              navigation.navigate("Lesson", {
+                courseId: (route.params as Routes["LearnerCourse"]).id,
+                courseSlug: (route.params as Routes["LearnerCourse"]).slug,
+                lessonId,
+              })
+            }
+          />
+        )}
+        {route.name === "Lesson" && (
+          <LessonScreen
+            key={`${(route.params as Routes["Lesson"]).courseId}/${(route.params as Routes["Lesson"]).lessonId}`}
+            api={api}
+            courseId={(route.params as Routes["Lesson"]).courseId}
+            lessonId={(route.params as Routes["Lesson"]).lessonId}
+            back={() =>
+              navigation.navigate("LearnerCourse", {
+                id: (route.params as Routes["Lesson"]).courseId,
+                slug: (route.params as Routes["Lesson"]).courseSlug,
+              })
+            }
+            onLesson={(lessonId) =>
+              navigation.replace("Lesson", {
+                ...(route.params as Routes["Lesson"]),
+                lessonId,
+              })
+            }
+          />
+        )}
+        {route.name === "News" && (
+          <News
+            key={(route.params as Routes["News"])?.section ?? "all"}
+            api={api}
+            width={width - 40}
+            query={query}
+            initialSection={(route.params as Routes["News"])?.section}
+            more={(section) => openPublic(`/news#${section}`)}
+          />
+        )}
+        {route.name === "Calendar" && (
+          <CalendarScreen
+            api={api}
+            month={(route.params as Routes["Calendar"])?.month}
+            onMonth={(month) => navigation.setParams({ month })}
+            openEvent={(id) => navigation.navigate("CalendarEvent", { id })}
+            footer={<Footer />}
+          />
+        )}
+        {route.name === "CalendarEvent" && (
+          <CalendarEventScreen
+            key={(route.params as Routes["CalendarEvent"]).id}
+            api={api}
+            id={(route.params as Routes["CalendarEvent"]).id}
+            width={width - 40}
+            back={() => navigation.navigate("Calendar")}
+            openEvent={(id) => navigation.replace("CalendarEvent", { id })}
+            openLink={openPublic}
+            footer={<Footer />}
+          />
+        )}
         {route.name === "Player" && (
           <FilmPlayer
             key={(route.params as Routes["Player"]).id}
@@ -486,57 +828,114 @@ function Page({
             }
           />
         )}
-        {route.name === "SignIn" && (clerkReady
-          ? <EmailSignIn onDone={() => navigation.navigate("Home")} />
-          : <UnavailableSignIn />)}
+        {route.name === "SignIn" &&
+          (clerkReady ? (
+            <EmailSignIn onDone={() => navigation.navigate("Home")} />
+          ) : (
+            <UnavailableSignIn />
+          ))}
         {route.name === "Account" && (
-          <View style={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48, gap: 32 }}>
+          <View
+            style={{
+              paddingHorizontal: 20,
+              paddingTop: 24,
+              paddingBottom: 48,
+              gap: 32,
+            }}
+          >
             <Copy kind="h2">Account</Copy>
             {signedIn && profile && (
               <View style={{ gap: 16 }} testID="account-profile">
                 {Boolean(profile.name) && <Copy kind="h3">{profile.name}</Copy>}
-                {Boolean(profile.email) && <Copy kind="small">{profile.email}</Copy>}
+                {Boolean(profile.email) && (
+                  <Copy kind="small">{profile.email}</Copy>
+                )}
               </View>
             )}
             <Action
-              label="My learning"
-              onPress={() => navigation.navigate(signedIn ? "MyLearning" : "SignIn")}
+              label="Feed"
+              secondary
+              onPress={() =>
+                navigation.navigate(signedIn ? "SocialFeed" : "SignIn")
+              }
             />
-            {signedIn
-              ? <Action label="Sign out" raised onPress={() => void signOut()} />
-              : <Action label="Sign in" onPress={() => navigation.navigate("SignIn")} />}
+            <Action
+              label="My learning"
+              onPress={() =>
+                navigation.navigate(signedIn ? "MyLearning" : "SignIn")
+              }
+            />
+            {signedIn ? (
+              <Action label="Sign out" raised onPress={() => void signOut()} />
+            ) : (
+              <Action
+                label="Sign in"
+                onPress={() => navigation.navigate("SignIn")}
+              />
+            )}
           </View>
         )}
       </ScrollView>
-      <View
-        style={{
-          height: 76,
-          paddingHorizontal: 20,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          backgroundColor: colors.deep,
-        }}
-      >
-        {tabs.map((name) => (
-          <Pressable
-            key={name}
-            onPress={() => navigation.navigate(name)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active === name }}
-            accessibilityLabel={name}
-            style={{ minHeight: 44, justifyContent: "center", alignItems: "center", gap: 4 }}
-          >
-            <FoundationIcon name={name} selected={active === name} />
-            <Copy
-              kind="small"
-              style={{ color: active === name ? colors.accent : colors.muted }}
+      {social ? (
+        <SocialBar
+          active={
+            route.name === "SocialCreate"
+              ? "New Flare"
+              : route.name === "SocialDiscover"
+                ? "Discover"
+                : route.name === "SocialNotifications"
+                  ? "Notifications"
+                  : route.name === "SocialProfile"
+                    ? "Profile"
+                    : "Feed"
+          }
+          go={(name) => {
+            if (name === "New Flare") navigation.navigate("SocialCreate");
+            else if (name === "Discover") navigation.navigate("SocialDiscover");
+            else if (name === "Notifications")
+              navigation.navigate("SocialNotifications");
+            else if (name === "Profile") navigation.navigate("SocialProfile");
+            else navigation.navigate("SocialFeed");
+          }}
+        />
+      ) : (
+        <View
+          style={{
+            height: 76,
+            paddingHorizontal: 20,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            backgroundColor: colors.deep,
+          }}
+        >
+          {tabs.map((name) => (
+            <Pressable
+              key={name}
+              onPress={() => navigation.navigate(name)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active === name }}
+              accessibilityLabel={name}
+              style={{
+                minHeight: 44,
+                justifyContent: "center",
+                alignItems: "center",
+                gap: 4,
+              }}
             >
-              {name}
-            </Copy>
-          </Pressable>
-        ))}
-      </View>
+              <FoundationIcon name={name} selected={active === name} />
+              <Copy
+                kind="small"
+                style={{
+                  color: active === name ? colors.accent : colors.muted,
+                }}
+              >
+                {name}
+              </Copy>
+            </Pressable>
+          ))}
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -796,26 +1195,35 @@ function Brand({
       </View>
       {page && (
         <>
-          <View style={{ width, height: width * 16 / 9, backgroundColor: colors.panel, justifyContent: "flex-end" }}>
-            <View style={{ position: "absolute", top: 0 }}><EmptyMedia width={width} ratio={9 / 16} rounded={false} /></View>
-            <View style={{ padding: 20, gap: 16 }}>
-            <View
-              style={{ flexDirection: "row", gap: 16, alignItems: "center" }}
-            >
-              {channel?.logo && (
-                <Image
-                  source={{ uri: channel.logo }}
-                  resizeMode="contain"
-                  style={{ width: 48, height: 48 }}
-                />
-              )}
-              <Copy kind="h2" style={{ flex: 1 }}>
-                {page.name}
-              </Copy>
+          <View
+            style={{
+              width,
+              height: (width * 16) / 9,
+              backgroundColor: colors.panel,
+              justifyContent: "flex-end",
+            }}
+          >
+            <View style={{ position: "absolute", top: 0 }}>
+              <EmptyMedia width={width} ratio={9 / 16} rounded={false} />
             </View>
-            {page.films.length > 0 && (
-              <Action label="Play" onPress={() => play(page.films[0].id)} />
-            )}
+            <View style={{ padding: 20, gap: 16 }}>
+              <View
+                style={{ flexDirection: "row", gap: 16, alignItems: "center" }}
+              >
+                {channel?.logo && (
+                  <Image
+                    source={{ uri: channel.logo }}
+                    resizeMode="contain"
+                    style={{ width: 48, height: 48 }}
+                  />
+                )}
+                <Copy kind="h2" style={{ flex: 1 }}>
+                  {page.name}
+                </Copy>
+              </View>
+              {page.films.length > 0 && (
+                <Action label="Play" onPress={() => play(page.films[0].id)} />
+              )}
             </View>
           </View>
           <View style={{ padding: 20, paddingTop: 32, gap: 48 }}>
@@ -942,7 +1350,9 @@ function Watch({
       [api],
     ),
   );
-  const [row, setRow] = useState<"films" | "stories" | "flares" | null>(initialRow ?? null);
+  const [row, setRow] = useState<"films" | "stories" | "flares" | null>(
+    initialRow ?? null,
+  );
   const data = resource.data;
   return (
     <View style={{ padding: 20, gap: 32 }}>
@@ -1107,12 +1517,7 @@ function Academy({
             }}
           />
         ))}
-      <Action
-        label="My learning"
-        secondary
-        mode="light"
-        onPress={myLearning}
-      />
+      <Action label="My learning" secondary mode="light" onPress={myLearning} />
       <Action
         label="Teach on TNGO"
         mode="light"
@@ -1165,7 +1570,9 @@ function NewsRows({
                 </View>
                 <Tile
                   title={first.title}
-                  label={[first.subCategory, first.date].filter(Boolean).join(" · ")}
+                  label={[first.subCategory, first.date]
+                    .filter(Boolean)
+                    .join(" · ")}
                   uri={first.image}
                   width={width}
                   mode="light"
@@ -1190,7 +1597,9 @@ function NewsRows({
                       </Copy>
                       {Boolean(item.date || item.subCategory) && (
                         <Copy kind="small" mode="light" muted>
-                          {[item.subCategory, item.date].filter(Boolean).join(" · ")}
+                          {[item.subCategory, item.date]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </Copy>
                       )}
                     </View>
@@ -1213,7 +1622,9 @@ function NewsRows({
                   return (
                     <Tile
                       title={n.title}
-                      label={[n.subCategory, n.date].filter(Boolean).join(" · ")}
+                      label={[n.subCategory, n.date]
+                        .filter(Boolean)
+                        .join(" · ")}
                       uri={n.image}
                       width={width}
                       mode="light"
@@ -1244,7 +1655,10 @@ function News({
   const resource = usePublicResource(
     useCallback(
       (signal) =>
-        api.request("/api/v1/news?limit=50", parseNews, { signal, auth: "optional" }),
+        api.request("/api/v1/news?limit=50", parseNews, {
+          signal,
+          auth: "optional",
+        }),
       [api],
     ),
   );
@@ -1292,11 +1706,31 @@ function Home({
   const resource = usePublicResource(
     useCallback(
       (signal) =>
-        api.request("/api/v1/news?limit=50", parseNews, { signal, auth: "optional" }),
+        api.request("/api/v1/news?limit=50", parseNews, {
+          signal,
+          auth: "optional",
+        }),
       [api],
     ),
   );
-  return <HomeScreen api={api} width={width} open={open} footer={<Footer />} news={<View style={{ padding: 20, paddingVertical: 56, gap: 32 }}><Status resource={resource} mode="light" /><NewsRows news={resource.data ?? []} width={width} more={(section) => open(`/news#${section}`)} /></View>} />;
+  return (
+    <HomeScreen
+      api={api}
+      width={width}
+      open={open}
+      footer={<Footer />}
+      news={
+        <View style={{ padding: 20, paddingVertical: 56, gap: 32 }}>
+          <Status resource={resource} mode="light" />
+          <NewsRows
+            news={resource.data ?? []}
+            width={width}
+            more={(section) => open(`/news#${section}`)}
+          />
+        </View>
+      }
+    />
+  );
 }
 function Footer({ legal = false }: { legal?: boolean }) {
   const navigation = useNavigation<NativeStackNavigationProp<Routes>>();
@@ -1371,7 +1805,11 @@ function FilmPlayer({
   play: (id: string, storyIds?: string[]) => void;
 }) {
   const actions = useMemo(() => createFilmActions(api, id), [api, id]);
-  const actionState = useSyncExternalStore(actions.subscribe, actions.snapshot, actions.snapshot);
+  const actionState = useSyncExternalStore(
+    actions.subscribe,
+    actions.snapshot,
+    actions.snapshot,
+  );
   useEffect(() => {
     if (signedIn) void actions.load();
     return () => actions.dispose();
@@ -1433,9 +1871,12 @@ function FilmPlayer({
             onFlip={() => {
               void Share.share({
                 message: TEST_SITE + data.page.film.watchPath,
-              }).then((result) => {
-                if (result.action === Share.sharedAction && signedIn) void actions.change("flip");
-              }).catch(() => {});
+              })
+                .then((result) => {
+                  if (result.action === Share.sharedAction && signedIn)
+                    void actions.change("flip");
+                })
+                .catch(() => {});
             }}
             flipReady={Boolean(data.page.film.watchPath)}
             actions={actionState.value}
@@ -1443,10 +1884,21 @@ function FilmPlayer({
             onAction={(kind) => void actions.change(kind)}
           />
           {!signedIn && <Action label="Sign in" secondary onPress={signIn} />}
-          {Boolean(actionState.error) && <View style={{ gap: 16 }}>
-            <Copy>{actionState.error instanceof AppError ? errorMessage[actionState.error.code] : errorMessage.UNAVAILABLE}</Copy>
-            <Action label="Reload actions" secondary disabled={actionState.pending} onPress={() => void actions.load()} />
-          </View>}
+          {Boolean(actionState.error) && (
+            <View style={{ gap: 16 }}>
+              <Copy>
+                {actionState.error instanceof AppError
+                  ? errorMessage[actionState.error.code]
+                  : errorMessage.UNAVAILABLE}
+              </Copy>
+              <Action
+                label="Reload actions"
+                secondary
+                disabled={actionState.pending}
+                onPress={() => void actions.load()}
+              />
+            </View>
+          )}
           {failed && (
             <Action
               label="Retry playback"

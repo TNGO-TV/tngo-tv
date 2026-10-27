@@ -11,3 +11,5 @@ Downloaded from the current [Homepage phone master](https://www.figma.com/design
 | News | 61:175 / 61:73 |
 | Account | 62:48 / 61:77 |
 | Search | 61:80 / 61:81 |
+
+Social assets were downloaded through [Create Flare 20:433](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT/TNGO-SOCIAL?node-id=20-433). `social-wordmark.png` is the original 53 × 40 header export. Chevron originals (`17:72/17:73`, `17:75/17:76`) are retained as SVG and directly rastered for the 24 × 24 native controls. The Add control uses the frame’s explicit typographic plus in its 24 × 24 circle.
