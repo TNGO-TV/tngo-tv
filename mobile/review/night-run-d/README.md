@@ -17,4 +17,6 @@ No sample user, fake media, fixture API or production records were used. Raw Mae
 
 The later T1-D stack (#73) contains POST `/api/beta/feedback` with multipart `message`, `url`, `width` and optional `screenshot`. It currently requires same-origin customer context. Native bearer delivery must be supported by THREAD 1; the App will not forge Origin or actor headers.
 
-The App source passes 94 mobile tests, TypeScript, native lint and web/Android/iOS bundle exports. Those checks do not establish any of these four installed-device journeys. The native gallery picker’s filename/selection behavior must be checked on the actual Android version with the authorized media.
+The App source passes 106 mobile tests, TypeScript, native lint and web/Android/iOS bundle exports. Those checks do not establish any of these four installed-device journeys. The native gallery picker’s filename/selection behavior must be checked on the actual Android version with the authorized media.
+
+Final App source `4faf027b` also preserves failed-read media sections and consumes the explicit phone banner field. Package B provides whole-page revalidation and private-editor suspension. No installed-device acceptance is inferred from these changes; the preflight still stops at missing adb, and no APK/install URL exists.
