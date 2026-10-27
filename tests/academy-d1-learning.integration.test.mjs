@@ -32,3 +32,22 @@ test('private notes, quiz grading and attempt limits stay in D1',async t=>{
  await assert.rejects(()=>learning.saveD1Annotation('intruder','lesson',note),/changed/);
  assert.equal((await core.d1LearnerCourse('course','learner')).enrollment.progressPercent,50);
 });
+test('Studio scopes courses and enforces intro and quiz policy',async t=>{
+ const f=await d1Fixture(t);const {loadD1Module}=await import('./support/academy-d1-fixture.mjs');
+ class AcademyStudioInputError extends Error{constructor(code,message,status=400){super(message);this.code=code;this.status=status;}}
+ const domain=await loadD1Module('lib/domain/academy-assessment.ts');
+ const studio=await loadD1Module('lib/server/academy-d1-studio.ts',{...f.deps,...f.learning,...domain,AcademyStudioInputError});
+ const owner={accountUserId:'owner',organizationId:'org_tngo',isOwner:true,channels:[],actor:'owner@tngo.test'};
+ const stranger={...owner,isOwner:false,accountUserId:'stranger',channels:[{channelType:'instructor',role:'brand_editor'}]};
+ await assert.rejects(()=>studio.studioCourse(stranger,'course'),/access/);
+ const created=await studio.createStudioCourse(owner,{name:'Course title',channel:'gunsmith'});
+ assert.equal(created.channel.is_published,false);
+ await assert.rejects(()=>studio.mutateStudioCourse(owner,created.channel.id,{action:'publish'}),/intro/);
+ const c=await studio.mutateStudioCourse(owner,created.channel.id,{action:'add',name:'Intro',category:'video'});
+ const l=c.lessons[0];f.raw.prepare('UPDATE lessons SET duration_seconds=121,mux_playback_id=? WHERE id=?').run('signed',l.id);
+ await assert.rejects(()=>studio.mutateStudioCourse(owner,c.channel.id,{action:'intro',lessonId:l.id}),/two minutes/);
+ f.raw.prepare('UPDATE lessons SET duration_seconds=120 WHERE id=?').run(l.id);
+ await studio.mutateStudioCourse(owner,c.channel.id,{action:'intro',lessonId:l.id});
+ await studio.mutateStudioCourse(owner,c.channel.id,{action:'publish'});
+ assert.equal((await f.core.getD1PublishedCourse(c.channel.id,'id')).modules[0].lessons[0].isIntro,true);
+});
