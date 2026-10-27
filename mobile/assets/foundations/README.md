@@ -13,3 +13,5 @@ Downloaded from the current [Homepage phone master](https://www.figma.com/design
 | Search | 61:80 / 61:81 |
 
 Social assets were downloaded through [Create Flare 20:433](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT/TNGO-SOCIAL?node-id=20-433). `social-wordmark.png` is the original 53 × 40 header export. Chevron originals (`17:72/17:73`, `17:75/17:76`) are retained as SVG and directly rastered for the 24 × 24 native controls. The Add control uses the frame’s explicit typographic plus in its 24 × 24 circle.
+
+The native player’s Play control is the unchanged [00 Foundations Icon/Play 61:90](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=61-90), downloaded through [App Player 82:13668](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13668) and rastered at 3× for its 24 × 24 display.

@@ -213,6 +213,7 @@ export function EmptyMedia({
   );
 }
 const icons = {
+  Play: require("../assets/foundations/play.png"),
   ChevronLeft: require("../assets/foundations/chevron-left.png"),
   ChevronRight: require("../assets/foundations/chevron-right.png"),
   Home: require("../assets/foundations/home.png"),
@@ -239,7 +240,7 @@ export function FoundationIcon({
         height: 24,
         tintColor: selected
           ? colors.accent
-          : name === "Search" || name.startsWith("Chevron")
+          : name === "Search" || name === "Play" || name.startsWith("Chevron")
             ? colors.text
             : colors.muted,
       }}

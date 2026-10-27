@@ -1,5 +1,6 @@
 import React, {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -83,7 +84,6 @@ import {
   type NewsItem,
 } from "./site-data.ts";
 import { Player } from "./player.tsx";
-import { useResource } from "./screen-data.ts";
 import { createFilmActions } from "./film-actions.ts";
 import { LearnerCourseScreen, LessonScreen } from "./learning-screens.tsx";
 import {
@@ -108,6 +108,7 @@ import {
   SocialBar,
 } from "./social-screens.tsx";
 import { FeedbackButton } from "./native-feedback.tsx";
+import { NativeAccess } from "./native-access.ts";
 import { isCourseId } from "./academy-identifiers.ts";
 import { NativeFlareComposer } from "./flare-composer.tsx";
 
@@ -526,7 +527,7 @@ function Page({
           </Pressable>
         </View>
       </View>
-      {(route.name === "Account" || route.name === "SignIn") && (
+      {["Account", "SignIn", "Watch", "Player"].includes(route.name) && (
         <View
           style={{
             height: 61,
@@ -544,6 +545,7 @@ function Page({
                 key={name}
                 accessibilityRole="tab"
                 accessibilityLabel={name}
+                accessibilityState={{ selected: active === name }}
                 onPress={() => navigation.navigate(name)}
                 style={{
                   alignItems: "center",
@@ -554,12 +556,20 @@ function Page({
               >
                 <Copy
                   kind="nav"
-                  muted
+                  muted={active !== name}
                   style={{ fontFamily: "PlusJakartaSemi" }}
                 >
                   {name}
                 </Copy>
-                <View style={{ width: 24, height: 3 }} />
+                <View
+                  style={{
+                    width: 24,
+                    height: 3,
+                    borderRadius: 2,
+                    backgroundColor:
+                      active === name ? colors.accent : "transparent",
+                  }}
+                />
               </Pressable>
             ))}
         </View>
@@ -826,6 +836,8 @@ function Page({
         {route.name === "Player" && (
           <FilmPlayer
             key={(route.params as Routes["Player"]).id}
+            width={width - 40}
+            more={(format) => navigation.navigate("Watch", { format })}
             api={api}
             signedIn={signedIn}
             signIn={() => navigation.navigate("SignIn")}
@@ -1802,6 +1814,8 @@ function Footer({ legal = false }: { legal?: boolean }) {
 
 function FilmPlayer({
   api,
+  width,
+  more,
   id,
   play,
   storyIds,
@@ -1809,12 +1823,15 @@ function FilmPlayer({
   signIn,
 }: {
   api: Api;
+  width: number;
+  more: (format: "films" | "stories") => void;
   id: string;
   storyIds?: string[];
   signedIn: boolean;
   signIn: () => void;
   play: (id: string, storyIds?: string[]) => void;
 }) {
+  const access = useContext(NativeAccess);
   const actions = useMemo(() => createFilmActions(api, id), [api, id]);
   const actionState = useSyncExternalStore(
     actions.subscribe,
@@ -1822,10 +1839,10 @@ function FilmPlayer({
     actions.snapshot,
   );
   useEffect(() => {
-    if (signedIn) void actions.load();
-    return () => actions.dispose();
-  }, [actions, signedIn]);
-  const resource = useResource(
+    if (signedIn && access) void actions.load();
+    return () => actions.suspend();
+  }, [actions, signedIn, access]);
+  const resource = usePublicResource(
     useCallback(
       async (signal) => {
         const page = await api.request(
@@ -1859,11 +1876,23 @@ function FilmPlayer({
   return (
     <View {...gesture.panHandlers} style={{ padding: 20, gap: 24 }}>
       <Status resource={resource} />
+      {!data && (
+        <EmptyMedia width={width} ratio={storyIds?.length ? 9 / 16 : 16 / 9} />
+      )}
       {data && (
         <>
-          <Copy kind="h2">{data.page.film.title}</Copy>
           <Player
             key={id}
+            info={
+              <View style={{ gap: 8 }}>
+                <Copy kind="title">{data.page.film.title}</Copy>
+                {!!data.page.film.description && (
+                  <Copy kind="small" muted>
+                    {data.page.film.description}
+                  </Copy>
+                )}
+              </View>
+            }
             manifest={data.manifest}
             portrait={data.page.film.row === "stories"}
             onPlay={() =>
@@ -1919,17 +1948,35 @@ function FilmPlayer({
               }}
             />
           )}
-          {data.page.upNext.length > 0 && <Copy kind="h3">More films</Copy>}
-          {data.page.upNext.map((f) => (
-            <Action
-              key={f.id}
-              label={f.title}
-              secondary
-              onPress={() => play(f.id)}
-            />
-          ))}
         </>
       )}
+      <Rail
+        title={data?.page.film.row === "stories" ? "Stories" : "Films"}
+        width={width}
+        items={
+          data?.page.upNext.filter((f) => f.row === data.page.film.row) ?? []
+        }
+        ratio={data?.page.film.row === "stories" ? 9 / 16 : 16 / 9}
+        more={() =>
+          more(data?.page.film.row === "stories" ? "stories" : "films")
+        }
+        render={(item) => {
+          const film = item as {
+            id: string;
+            title: string;
+            row: "films" | "stories";
+          };
+          return (
+            <Tile
+              title={film.title}
+              uri={null}
+              width={width}
+              ratio={film.row === "stories" ? 9 / 16 : 16 / 9}
+              onPress={() => play(film.id)}
+            />
+          );
+        }}
+      />
     </View>
   );
 }

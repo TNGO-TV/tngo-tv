@@ -8,7 +8,7 @@ import { academyChannels } from '../src/site-data.ts';
 async function load(file, deps) {
   const source = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const body = ast.statements.filter(n => !ts.isImportDeclaration(n)).map(n => n.getFullText(ast)).join('\n');
+  const body = ast.statements.filter(n => !ts.isImportDeclaration(n)).map(n => n.getFullText(ast)).join('\n') + (file==='App.tsx' ? '\nexport {FilmPlayer};' : '');
   const key = `empty_${crypto.randomUUID()}`;
   globalThis[key] = deps;
   const code = ts.transpileModule(`const {${Object.keys(deps).join(',')}} = globalThis[${JSON.stringify(key)}];\n${body}`, {
@@ -58,4 +58,18 @@ test('empty Sporting calendar preserves five row slots without inventing dates o
   assert.equal(slots.length, 5);
   assert.ok(slots.every(n => n.props.width / n.props.ratio === 76));
   assert.ok(!JSON.stringify(tree).match(/DD|MON|placeholder|event_[0-9]/));
+});
+
+test('unavailable playback keeps the main media box and Films section without invented records', async () => {
+ let resource={};
+ const store={snapshot:()=>({pending:false}),subscribe(){return ()=>{};},load(){},suspend(){},dispose(){}};
+ const {FilmPlayer}=await load('App.tsx',{...hooks,h,React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
+   View:'View',Copy:'Copy',EmptyMedia:'EmptyMedia',Rail:'Rail',Tile:'Tile',Player:'Player',Action:'Action',
+   NativeAccess:{},useContext:()=>true,useMemo:fn=>fn(),useSyncExternalStore:(_,snapshot)=>snapshot(),createFilmActions:()=>store,usePublicResource:()=>resource,PanResponder:{create:()=>({panHandlers:{}})}});
+ for(const state of [{},{error:Error('unavailable')}]){
+  resource=state;const tree=FilmPlayer({api:{},id:'film_1',width:350,more(){},play(){},signedIn:false,signIn(){}});
+  const slot=nodes(tree).find(node=>node.type==='EmptyMedia');assert.equal(slot.props.width,350);assert.equal(slot.props.ratio,16/9);
+  const rail=nodes(tree).find(node=>node.type==='Rail');assert.equal(rail.props.title,'Films');assert.deepEqual(rail.props.items,[]);assert.equal(rail.props.ratio,16/9);
+  assert.ok(!nodes(tree).some(node=>node.type==='Player'));
+ }
 });

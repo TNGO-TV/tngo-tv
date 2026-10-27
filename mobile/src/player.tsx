@@ -6,9 +6,10 @@ import React, {
   useRef,
 } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEvent } from "expo";
+import { Action, Copy, FoundationIcon } from "./foundations.tsx";
 import { colors, styles } from "./theme.ts";
 import type { FilmAction, FilmActions } from "./film-actions.ts";
 import { NativeAccess } from "./native-access.ts";
@@ -37,6 +38,7 @@ function ActivePlayer({
   onTime,
   seekTo,
   pauseRequested = false,
+  info,
 }: {
   manifest: string;
   portrait: boolean;
@@ -52,6 +54,7 @@ function ActivePlayer({
   onTime?: (seconds: number) => void;
   seekTo?: { seconds: number; revision: number };
   pauseRequested?: boolean;
+  info?: React.ReactNode;
 }) {
   const player = useVideoPlayer(manifest, (item) => {
     item.staysActiveInBackground = false;
@@ -60,6 +63,13 @@ function ActivePlayer({
   const status = useEvent(player, "statusChange", { status: player.status });
   const playingEvent = useEvent(player, "playingChange", {
     isPlaying: player.playing,
+  });
+  const videoView = useRef<VideoView>(null);
+  const captions = useEvent(player, "availableSubtitleTracksChange", {
+    availableSubtitleTracks: player.availableSubtitleTracks,
+  });
+  const selectedCaption = useEvent(player, "subtitleTrackChange", {
+    subtitleTrack: player.subtitleTrack,
   });
   const started = useRef(false);
   const failed = useRef(false);
@@ -144,6 +154,7 @@ function ActivePlayer({
   return (
     <View style={{ gap: 16 }}>
       <VideoView
+        ref={videoView}
         style={portrait ? styles.videoStory : styles.videoFilm}
         player={player}
         nativeControls
@@ -155,11 +166,17 @@ function ActivePlayer({
         allowsPictureInPicture={false}
         accessibilityLabel={lesson ? "Lesson player" : "Film player"}
       />
-      <View style={styles.controls}>
+      {info}
+      <View style={{ flexDirection: "row", gap: 24, alignItems: "center" }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={playing ? "Pause" : "Play"}
-          style={styles.control}
+          style={{
+            minWidth: 44,
+            minHeight: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
           onPress={() => {
             if (player.playing) player.pause();
             else {
@@ -167,54 +184,79 @@ function ActivePlayer({
             }
           }}
         >
-          <Text style={styles.icon}>{playing ? "❚❚" : "▶"}</Text>
+          {playing ? (
+            <Copy kind="nav">Pause</Copy>
+          ) : (
+            <FoundationIcon name="Play" />
+          )}
         </Pressable>
-        {!lesson && (
-          <>
-            <Word
-              icon="↗"
-              word="Flip"
-              pressed={false}
-              disabled={!flipReady}
-              onPress={onFlip}
-            />
-            <Word
-              icon="+"
-              word="Hit"
-              disabled={actionsDisabled || !actions}
-              pressed={actions?.reaction === "hit"}
-              onPress={() => onAction?.("hit")}
-            />
-            <Word
-              icon="–"
-              word="Miss"
-              disabled={actionsDisabled || !actions}
-              pressed={actions?.reaction === "miss"}
-              onPress={() => onAction?.("miss")}
-            />
-            <Word
-              icon="■"
-              word="Bunker"
-              disabled={actionsDisabled || !actions}
-              pressed={actions?.bunker === true}
-              onPress={() => onAction?.("bunker")}
-            />
-          </>
-        )}
+        <Action
+          label="Captions"
+          raised
+          disabled={!captions.availableSubtitleTracks?.length}
+          onPress={() => {
+            if (!committedPlayer.current || committedPlayer.current !== player) return;
+            const tracks = committedPlayer.current.availableSubtitleTracks;
+            committedPlayer.current.subtitleTrack = selectedCaption.subtitleTrack
+              ? null
+              : (tracks[0] ?? null);
+          }}
+        />
+        <Action
+          label="Full screen"
+          raised
+          onPress={() => {
+            if (committedPlayer.current !== player) return;
+            const view = videoView.current;
+            if (view)
+              void view.enterFullscreen().catch(() => {
+                if (committedPlayer.current === player) failRef.current();
+              });
+          }}
+        />
       </View>
+      {!lesson && (
+        <View style={{ gap: 12 }}>
+          <Word
+            word="Flip"
+            primary
+            pressed={actions?.flipped === true}
+            disabled={!flipReady}
+            onPress={onFlip}
+          />
+          <Word
+            word="Hit"
+            disabled={actionsDisabled || !actions}
+            pressed={actions?.reaction === "hit"}
+            onPress={() => onAction?.("hit")}
+          />
+          <Word
+            word="Miss"
+            disabled={actionsDisabled || !actions}
+            pressed={actions?.reaction === "miss"}
+            onPress={() => onAction?.("miss")}
+          />
+          <Word
+            word="Bunker"
+            disabled={actionsDisabled || !actions}
+            pressed={actions?.bunker === true}
+            onPress={() => onAction?.("bunker")}
+          />
+        </View>
+      )}
     </View>
   );
 }
 
 function Word({
-  icon,
   word,
+  primary = false,
   pressed,
   disabled,
   onPress,
 }: {
-  icon: string;
   word: string;
+  primary?: boolean;
   pressed: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -225,13 +267,26 @@ function Word({
       accessibilityLabel={word}
       accessibilityState={{ selected: pressed, disabled }}
       disabled={disabled}
-      style={styles.control}
       onPress={onPress}
+      style={{
+        width: "100%",
+        paddingHorizontal: 24,
+        paddingVertical: 14,
+        borderRadius: 999,
+        alignItems: "center",
+        backgroundColor: primary || pressed ? colors.accent : colors.raised,
+        opacity: disabled ? 0.5 : 1,
+      }}
     >
-      <Text style={styles.icon}>{icon}</Text>
-      <Text style={[styles.word, pressed ? { color: colors.accent } : null]}>
+      <Copy
+        kind="nav"
+        style={{
+          fontFamily: "PlusJakartaBold",
+          color: primary || pressed ? colors.page : colors.text,
+        }}
+      >
         {word}
-      </Text>
+      </Copy>
     </Pressable>
   );
 }

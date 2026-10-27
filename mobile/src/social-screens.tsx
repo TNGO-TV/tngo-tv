@@ -33,7 +33,7 @@ import { SocialImage } from "./social-media.tsx";
 import { TEST_SITE } from "./runtime.ts";
 import { Player } from "./player.tsx";
 import { parseManifest } from "./catalogue.ts";
-import { object, siteImage, text } from "./site-data.ts";
+import { object, text } from "./site-data.ts";
 import {
   socialFlarePagePath,
   type SocialCursor,

@@ -121,3 +121,13 @@ test("News uses editorial Section even when legacy Series disagrees", () => {
   ]);
   assert.equal(sport.section, "sport"); assert.equal(missing.section, "feature");
 });
+
+test("film actions require a fresh read after suspension and cannot revive a late prior lease", async () => {
+ let resolveOld,calls=0;
+ const api=createTransport(origin,async()=>"unit-token",async()=>{calls++;return calls===1?new Promise(resolve=>{resolveOld=resolve;}):Response.json({reaction:null,bunker:false,flipped:false});});
+ const store=createFilmActions(api,"film_1");const old=store.load();await new Promise(setImmediate);
+ store.suspend();await store.change("hit");assert.equal(calls,1);assert.equal(store.snapshot().value,undefined);
+ await store.load();assert.equal(calls,2);resolveOld(Response.json({reaction:"hit",bunker:true,flipped:true}));await old;
+ assert.deepEqual(store.snapshot().value,{reaction:null,bunker:false,flipped:false});store.dispose();
+ await store.load();assert.equal(calls,2,"terminal disposal cannot resume");
+});
