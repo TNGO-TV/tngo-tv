@@ -94,3 +94,10 @@ test('beta gate denies private pages inside authentication before either public 
  const response=await worker.fetch(new Request('https://fixture.test/brands'),{DB:{}},{waitUntil:()=>{}});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/request-access');assert.equal(response.headers.get('cache-control'),'private, no-store');assert.equal(authenticated,1);assert.equal(rendered,0);
  }finally{if(descriptor)Object.defineProperty(globalThis,'caches',descriptor);else delete globalThis.caches;}
 });
+test('legal pages and authenticated provider callbacks remain independent of browser Clerk authentication',async()=>{
+ const betaDomain=await load('lib/domain/beta.ts'),betaGate=await load('lib/server/beta-gate.ts',betaDomain),clerk=await load('lib/server/clerk-customer.ts',{clerkConfiguration:()=>{throw Error('Browser Clerk must not run for this public path');}});
+ const {default:worker}=await load('worker/index.ts',{...betaDomain,...betaGate,...clerk,applySecurityHeaders:()=>{},serviceEntryRedirect:()=>null,legacyWebsiteRedirect:()=>null,merchandiseReturnRedirect:()=>null,ownerBackup:async()=>null,triggersNewsSync:()=>false,isIndexableNewsPath:()=>false,withPageRecovery:(_request,render)=>render(),handler:{fetch:async()=>new Response('Public entry')}});
+ for(const path of ['/legal/privacy','/api/internal/beta/delivery-events','/api/mobile/v1/session']){
+  const response=await worker.fetch(new Request('https://fixture.test'+path,{headers:{authorization:'Bearer provider-token'}}),{DB:{},TNGO_CLERK_ENABLED:'true'},{waitUntil:()=>{}});assert.equal(response.status,200,path);
+ }
+});

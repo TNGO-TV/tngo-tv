@@ -1,5 +1,5 @@
 import type { EmailMessage } from './transport';
-export type TemplateInput={to:string;url:string};
+export type TemplateInput={to:string;url:string;accountUserId?:string};
 export function emailEscape(value:string){return value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));}
 /** Copy is OWNER TO CONFIRM. Public brand asset only; one action per message. */
 export function emailLayout(input:TemplateInput,subject:string,label:string):EmailMessage{

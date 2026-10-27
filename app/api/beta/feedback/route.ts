@@ -18,7 +18,7 @@ export async function POST(request:Request){
  const access=await betaAccessStatus(getD1());
  const result=await saveBetaFeedback(getD1(),getMediaBucket(),{accountUserId:user.accountUserId,role:access.role??'viewer'},details,file instanceof File&&file.size?{bytes:new Uint8Array(await file.arrayBuffer()),type:file.type}:undefined);
  try{await recordBetaFunnel(getD1(),env as BetaAnalyticsEnvironment,'feedback_sent',user.accountUserId);}catch{/* Feedback remains saved. */}
- try{await sendTngoEmail(env as SesEnvironment,'feedback-received',{to:user.email,url:new URL('/account',request.url).href});}catch{/* Saved feedback does not depend on mail delivery. */}
+ try{await sendTngoEmail(env as SesEnvironment,'feedback-received',{to:user.email,accountUserId:user.accountUserId,url:new URL('/account',request.url).href});}catch{/* Saved feedback does not depend on mail delivery. */}
  return Response.json(result,{status:201,headers:{'cache-control':'private, no-store'}});
  }catch(error){return brandStudioError(error);}
 }
