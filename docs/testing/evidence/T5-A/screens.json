@@ -1,0 +1,155 @@
+{
+  "boundary": "Offline intercepted API responses; no live-data or playback acceptance claimed",
+  "checks": [
+    {
+      "page": "feed",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "create",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "story-create",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "discover",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "profile",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "notifications",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "comments",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "bunker",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "onboarding",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "settings",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "feed",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "create",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "story-create",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "discover",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "profile",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "notifications",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "comments",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "bunker",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "onboarding",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "settings",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "feed",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "create",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "story-create",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "discover",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "profile",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "notifications",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "comments",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "bunker",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "onboarding",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "settings",
+      "width": 1920,
+      "overflow": false
+    }
+  ]
+}

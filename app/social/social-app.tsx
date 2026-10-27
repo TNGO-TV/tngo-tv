@@ -68,9 +68,10 @@ export function FlareCard({ flare, onChange, detail = false }: {
         setError('COPY_LINK_UNAVAILABLE');
     } }}>{copied ? 'Copied' : 'Copy link'}</button></SocialModal>}</article>;
 }
+export function SocialEmptyTile({ shape = 'flare' }: { shape?: 'flare' | 'story' | 'film' }) { return <div className={'socialEmptyTile ' + shape} aria-hidden="true"><img src="/branding/tngo-icon.png" alt="" width="32" height="32"/></div>; }
 export function SocialList({ items }: {
     items: SocialFlare[];
-}) { return items.length ? <div className="socialFeed">{items.map(f => <FlareCard key={f.id + f.version} flare={f}/>)}</div> : <p role="status">Empty</p>; }
+}) { return items.length ? <div className="socialFeed">{items.map(f => <FlareCard key={f.id + f.version} flare={f}/>)}</div> : <div className="socialFeed socialEmptyFeed">{[0,1,2].map(n => <SocialEmptyTile key={n}/>)}</div>; }
 export function FollowRow({ profile, reload }: {
     profile: SocialProfile & {
         following?: number;
@@ -110,10 +111,10 @@ function ProfileView({ id, me }: {
     following?: number;
 } | undefined; return <><h1>Profile</h1><DataState error={error} data={data} retry={reload}/>{p && <><div className="socialTabs"><span className="active">{p.type[0].toUpperCase() + p.type.slice(1)}</span></div><div className="socialIdentity"><strong>{p.name}</strong>{p.verified === 1 && <span className="socialVerified">✓ Verified</span>}</div>{p.id !== me.id && <><FollowRow profile={p} reload={reload}/><button className="socialPill outline" onClick={async () => { await socialApi('profiles/' + p.id + '/block', { on: true }); location.assign('/social'); }}>Block</button></>}{p.bio && <p>{p.bio}</p>}{p.channel_slug && p.type !== 'viewer' && <SocialLink className="socialPill" href={(p.type === 'brand' ? '/brands/' : p.type === 'instructor' ? '/instructors/' : '/creators/') + p.channel_slug}>{p.type === 'brand' ? 'Visit brand channel' : p.type === 'creator' ? 'Visit channel' : 'Courses'}</SocialLink>}{p.id === me.id && <div className="socialActions"><SocialLink className="socialPill" href="/social/settings">Settings</SocialLink>{!p.onboarded&&<SocialLink className="socialPill" href="/social/onboarding">Pick interests</SocialLink>}</div>}{p.id === me.id && <details><summary>Edit profile</summary><ProfileSetup profile={p} reload={reload}/></details>}<>{p.type === 'instructor' && (data!.courses as FilmTileCourse[]).length > 0 && <section className="socialCourses"><h2>Courses</h2><CourseFilmRow courses={data!.courses as FilmTileCourse[]} min={0}/></section>}</><SocialList items={data!.items as SocialFlare[]}/></>}</>; }
 function Feed({ mode = 'discover', bunker = false }: { mode?: string; bunker?: boolean; }) {
-    const [selected, setSelected] = useState(mode), [items, setItems] = useState<SocialFlare[]>([]), [more, setMore] = useState(false), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
+    const [selected, setSelected] = useState(mode), [extra, setExtra] = useState<SocialFlare[]>([]), [more, setMore] = useState(true), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
     const endpoint = bunker ? 'bunker' : 'feed?mode=' + selected;
     const { data, error, reload } = useSocialData(endpoint);
-    useEffect(() => { const first = (data?.items ?? []) as SocialFlare[]; setItems(first); setMore(first.length === 24 && !bunker); }, [data, bunker]);
+    const first = (data?.items ?? []) as SocialFlare[], items = [...first, ...extra.filter(item => !first.some(existing => existing.id === item.id))];
     const loadMore = async () => {
         const last = items.at(-1); if (!last || busy) return;
         setBusy(true); setFailure('');
@@ -121,11 +122,11 @@ function Feed({ mode = 'discover', bunker = false }: { mode?: string; bunker?: b
             const response = await fetch('/api/social/' + endpoint + '&before=' + encodeURIComponent(last.created_at) + '&beforeId=' + encodeURIComponent(last.id), { cache: 'no-store' });
             const result = await response.json() as { items: SocialFlare[]; error?: string };
             if (!response.ok) throw new Error(result.error);
-            setItems(old => [...old, ...result.items.filter(item => !old.some(existing => existing.id === item.id))]);
+            setExtra(old => [...old, ...result.items.filter(item => !old.some(existing => existing.id === item.id))]);
             setMore(result.items.length === 24);
         } catch (e) { setFailure((e as Error).message); } finally { setBusy(false); }
     };
-    return <><div className="socialTitle"><h1>{bunker ? 'Bunker' : 'Feed'}</h1>{!bunker && <SocialLink className="socialPill primary" href="/social/create">New Flare</SocialLink>}</div>{!bunker && <div className="socialTabs">{['following', 'discover'].map(t => <button key={t} onClick={() => setSelected(t)} className={selected === t ? 'active' : ''}>{t === 'following' ? 'Following' : 'Discover'}</button>)}</div>}<StoriesRow mode={bunker ? 'bunker' : selected}/><DataState error={error} data={data} retry={reload}/>{data && <><h2>Flares</h2><SocialList items={items}/></>}{more && <button className="socialPill" disabled={busy} onClick={loadMore}>More</button>}{failure && <p role="alert">{failure}</p>}</>;
+    return <><div className="socialTitle"><h1>{bunker ? 'Bunker' : 'Feed'}</h1>{!bunker && <SocialLink className="socialPill primary" href="/social/create">New Flare</SocialLink>}</div>{!bunker && <div className="socialTabs">{['following', 'discover'].map(t => <button key={t} onClick={() => { setSelected(t); setExtra([]); setMore(true); }} className={selected === t ? 'active' : ''}>{t === 'following' ? 'Following' : 'Discover'}</button>)}</div>}<StoriesRow mode={bunker ? 'bunker' : selected}/><DataState error={error} data={data} retry={reload}/>{data && <><h2>Flares</h2><SocialList items={items}/></>}{!bunker && first.length === 24 && more && <button className="socialPill" disabled={busy} onClick={loadMore}>More</button>}{failure && <p role="alert">{failure}</p>}</>;
 }
 function FlareView({ id }: {
     id: string;
@@ -152,5 +153,5 @@ export function SocialApp({ path }: {
         id: string;
         name: string;
         type: string;
-    }>}/></> : me ? (!page ? <Feed /> : page === 'create' ? <FlareComposer /> : page === 'discover' ? <Discover /> : page === 'profiles' && target ? <ProfileView id={target} me={me}/> : page === 'profile' ? <ProfileView id={me.id} me={me}/> : page === 'flares' && target ? <FlareView id={target}/> : page === 'stories' && target === 'create' ? <StoryComposer/> : page === 'stories' && target ? <StoryViewer key={target} id={target} me={me}/> : page === 'notifications' ? <NotificationsScreen/> : page === 'settings' ? <SettingsScreen/> : page === 'onboarding' ? <OnboardingScreen/> : page === 'comments' && target ? <CommentsScreen targetId={target} type={path[2] === 'story' ? 'story' : 'flare'} me={me}/> : page === 'bunker' ? <Feed bunker/> : <p>Not found</p>) : null}</main><nav className="socialBottom" aria-label="Social phone navigation">{links.map(([label, href, icon]) => <SocialLink key={label} className={(page === 'create' ? label === 'New Flare' : label === active) ? 'active' : ''} href={href}><span aria-hidden="true" className={icon === 'add' ? 'socialAdd' : ''}>{icon === 'add' ? '+' : icon === 'home' ? '⌂' : icon === 'search' ? '⌕' : icon === 'notifications' ? '▤' : '♙'}</span>{label}</SocialLink>)}</nav></div>;
+    }>}/></> : me ? (!page ? <Feed /> : page === 'create' ? <FlareComposer /> : page === 'discover' ? <Discover /> : page === 'profiles' && target ? <ProfileView id={target} me={me}/> : page === 'profile' ? <ProfileView id={me.id} me={me}/> : page === 'flares' && target ? <FlareView id={target}/> : page === 'stories' && target === 'create' ? <StoryComposer/> : page === 'stories' && !target ? <><h1>Stories</h1><StoriesRow/></> : page === 'stories' && target ? <StoryViewer key={target} id={target} me={me}/> : page === 'notifications' ? <NotificationsScreen/> : page === 'settings' ? <SettingsScreen/> : page === 'onboarding' ? <OnboardingScreen/> : page === 'comments' && target ? <CommentsScreen targetId={target} type={path[2] === 'story' ? 'story' : 'flare'} me={me}/> : page === 'bunker' ? <Feed bunker/> : <p>Not found</p>) : null}</main><nav className="socialBottom" aria-label="Social phone navigation">{links.map(([label, href, icon]) => <SocialLink key={label} className={(page === 'create' ? label === 'New Flare' : label === active) ? 'active' : ''} href={href}><span aria-hidden="true" className={icon === 'add' ? 'socialAdd' : ''}>{icon === 'add' ? '+' : icon === 'home' ? '⌂' : icon === 'search' ? '⌕' : icon === 'notifications' ? '▤' : '♙'}</span>{label}</SocialLink>)}</nav></div>;
 }
