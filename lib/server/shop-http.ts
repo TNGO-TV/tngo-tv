@@ -56,7 +56,7 @@ export async function shopRoute(request:Request,parts:string[]) {
   if(path==='cart' && request.method==='PUT')return json({scope:await accountRequestScope(account),...await saveShopCart(account,await record(request),db)});
   if(path==='checkout' && request.method==='POST')return json(await startShopCheckout(account,user.email,request.headers.get('idempotency-key')??'',db));
   if(path==='orders' && request.method==='GET')return json(await shopOrders(account,new URL(request.url).searchParams.get('after')??'',db));
-  if(parts[0]==='orders' && parts.length===2 && request.method==='GET')return json(await shopOrder(account,parts[1],db));
+  if(parts[0]==='orders' && parts.length===2 && request.method==='GET')return json({scope:await accountRequestScope(account),...await shopOrder(account,parts[1],db)});
   return json({error:'SHOP_NOT_FOUND'},404);
  }catch(error){
   if(error instanceof ShopError)return json({error:error.code},error.status);

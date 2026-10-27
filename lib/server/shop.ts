@@ -36,7 +36,8 @@ export async function shopProduct(slug: string, db: ShopDatabase = getD1()) {
 }
 export async function shopCart(account: string, db: ShopDatabase = getD1()) {
   const { results } = await db.prepare('SELECT i.product_id,i.quantity,p.title,p.slug,p.price_minor,p.currency,p.stock,p.status FROM shop_cart_items i JOIN shop_products p ON p.id=i.product_id WHERE i.account_user_id=? ORDER BY i.product_id').bind(account).all<ShopLine>();
-  return { items: results ?? [] };
+  const pending=await db.prepare("SELECT id FROM shop_orders WHERE account_user_id=? AND status IN ('creating','open') AND inventory_released=0 ORDER BY created_at DESC,id DESC LIMIT 1").bind(account).first<{id:string}>();
+  return { items: results ?? [], pendingOrderId:pending?.id??null };
 }
 export async function saveShopCart(account: string, input: Record<string, unknown>, db: ShopDatabase = getD1()) {
   const id = shopText(input.productId), quantity = shopInteger(input.quantity, 0, 20);
@@ -64,7 +65,7 @@ export async function shopOrder(account: string, id: string, db: ShopDatabase = 
   if (!order) throw new ShopError('SHOP_NOT_FOUND', 404);
   const { results } = await db.prepare('SELECT product_id,title,price_minor,quantity FROM shop_order_items WHERE order_id=? ORDER BY product_id').bind(id).all<ShopLine>();
   // No provider IDs or account identifiers are exposed to another browser context.
-  return { order: { id: order.id, amount_minor: order.amount_minor, currency: order.currency, status: order.status, refunded_minor: order.refunded_minor, created_at: order.created_at }, items: results ?? [] };
+  return { order: { id: order.id, amount_minor: order.amount_minor, currency: order.currency, status: order.status, refunded_minor: order.refunded_minor, created_at: order.created_at, checkout_key:['creating','open'].includes(order.status)?order.checkout_key:undefined }, items: results ?? [] };
 }
 /** Snapshot current catalogue prices and reserve stock in one D1 transaction. */
 export async function prepareShopOrder(account: string, key: string, db: ShopDatabase = getD1()): Promise<ShopOrder> {
