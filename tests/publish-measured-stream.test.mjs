@@ -78,6 +78,7 @@ test("film and Story publish use the measured Stream size", async () => {
   const route = await load("app/api/brand-studio/channels/[slug]/official-media/[mediaId]/publish/route.ts", {
     ...(await load("lib/server/studio-media-mail.ts")),
     getD1: () => db,
+    studioPublicationStatements: async()=>[],
     ...(await load("lib/domain/upload-standard.ts")),
     ...(await load("lib/domain/vetted-publish.ts")),
     BrandStudioInputError,

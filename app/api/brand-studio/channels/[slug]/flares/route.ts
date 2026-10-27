@@ -12,7 +12,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     const { slug } = await context.params;
     const auth = await requireBrandChannel(request, slug, "brand_admin", { sameOrigin: true });
     if (auth.response) return auth.response;
-    if (!vettedFlareChannel(auth.channel)) {
+    if (!vettedFlareChannel(auth.channel) && !(auth.channel.channelType === "creator" && auth.channel.verificationStatus === "verified" && auth.channel.publishingStatus === "active")) {
       throw new BrandStudioInputError("FLARE_REVIEW_REQUIRED", "Only a vetted business can post a Flare. Academy course videos still wait for TNGO review.", 403);
     }
     const form = await request.formData();
@@ -45,7 +45,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
       INSERT INTO brand_flares
         (id, organization_id, channel_id, body, image_key, image_width, image_height, image_alt, rights_confirmed, status, created_by, created_at)
       VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, 1,
-        CASE WHEN EXISTS(SELECT 1 FROM channels WHERE id=? AND organization_id='org_tngo' AND trusted_publisher=1) THEN 'live' ELSE 'removed' END, ?, ?)
+        CASE WHEN EXISTS(SELECT 1 FROM channels WHERE id=? AND organization_id='org_tngo' AND trusted_publisher=1 AND channel_type IN ('manufacturer','business')) THEN 'live' ELSE 'removed' END, ?, ?)
     `).bind(id, auth.channel.id, body, imageKey, info.width, info.height, alt, auth.channel.id, auth.principal.actor, now),
     db.prepare(`INSERT INTO studio_flare_reviews(flare_id,organization_id,channel_id,status)
       SELECT id,organization_id,channel_id,CASE WHEN status='live' THEN 'approved' ELSE 'pending' END FROM brand_flares WHERE id=? AND channel_id=?`).bind(id,auth.channel.id)]);
