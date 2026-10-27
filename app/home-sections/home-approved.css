@@ -329,3 +329,7 @@
 #ed-surface ~ .siteFooterHelp {
   display: none;
 }
+
+/* Figma text placeholders on the Homepage (Work with TNGO points, Join headline). */
+.edWorkPoints { list-style: none; margin: 8px 0 16px; padding: 0; display: grid; gap: 4px; }
+.edJoin { display: grid; justify-items: center; gap: 20px; text-align: center; }

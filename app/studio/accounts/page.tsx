@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import "../processing/processing.css";
 
 type Inventory = { checkedAt: string; counts: Record<string, number> };
 const metrics = [

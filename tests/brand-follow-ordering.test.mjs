@@ -5,7 +5,7 @@ import ts from "typescript";
 import React from "react";
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
-async function component() {
+async function component({ session = true } = {}) {
   const file = "app/brands/brand-follow.tsx";
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
@@ -25,6 +25,7 @@ async function component() {
     useLayoutEffect: (effect, dependencies) => enqueue(layouts, effect, dependencies),
     fetch(url, init = {}) { return new Promise(resolve => requests.push({ url, init, resolve })); },
     window: { location: { assign: url => redirects.push(url) } },
+    hasCustomerSession: () => session,
   };
   const key = "__brand_follow_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = deps;
@@ -85,6 +86,15 @@ test("a failed write preserves Retry and suppresses duplicate clicks before rere
 test("current anonymous follow retains the existing sign-in return path", async () => {
   const ui = await component(); ui.render("hardy-rifles").props.onClick();
   ui.requests[1].resolve(Response.json({}, { status: 401 })); await flush();
+  assert.deepEqual(ui.redirects, ["/sign-in?return_to=%2Fbrands%2Fhardy-rifles"]);
+});
+
+test("a signed-out visitor makes no follow read; the first click still leads to sign in", async () => {
+  const ui = await component({ session: false }); const button = ui.render("hardy-rifles");
+  assert.equal(ui.requests.length, 0);
+  button.props.onClick();
+  assert.equal(ui.requests.length, 1); assert.equal(ui.requests[0].init.method, "PUT");
+  ui.requests[0].resolve(Response.json({}, { status: 401 })); await flush();
   assert.deepEqual(ui.redirects, ["/sign-in?return_to=%2Fbrands%2Fhardy-rifles"]);
 });
 

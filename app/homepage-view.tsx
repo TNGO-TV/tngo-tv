@@ -128,6 +128,7 @@ export function HomepageView({
         </section>
         <section className="edSection" id="channels">
           <span className="edLabel">Channels</span>
+          <TextPlaceholder as="h2" text="Headline" />
           <div className="edGrid edHomeChannels">
             {channels.map(([id, title, href]) => (
               <article className="edCard" key={id}>
@@ -136,6 +137,7 @@ export function HomepageView({
                   kind="image"
                 />
                 <h2>{title}</h2>
+                <TextPlaceholder text="Label" />
                 <Link
                   prefetch={false}
                   className="edButton edOutline"
@@ -149,6 +151,7 @@ export function HomepageView({
         </section>
         <section className="edSection" id="how-it-works">
           <span className="edLabel">How it works</span>
+          <TextPlaceholder as="h2" text="Headline" />
           <div className="edGrid edHomeFormats">
             {formats.map(([id, title, href, kind]) => (
               <Link
@@ -162,6 +165,7 @@ export function HomepageView({
                   kind={kind}
                 />
                 <h2>{title}</h2>
+                <TextPlaceholder text="Label" />
               </Link>
             ))}
           </div>
@@ -210,6 +214,7 @@ export function HomepageView({
         <CalendarSection events={events.slice(0, 5)} />
         <section className="edSection" id="opportunities">
           <span className="edLabel">Work with TNGO</span>
+          <TextPlaceholder as="h2" text="Headline" />
           <div className="edGrid">
             {opportunities.map(([id, title, label, href]) => (
               <article className="edCard edOpportunity" key={id}>
@@ -218,6 +223,8 @@ export function HomepageView({
                   kind="portrait"
                 />
                 <h2>{title}</h2>
+                <TextPlaceholder text="Label" />
+                <ul className="edWorkPoints">{[1, 2, 3].map(n => <li key={n}><TextPlaceholder as="span" text="Label" /></li>)}</ul>
                 <Link prefetch={false} className="edButton" href={href}>
                   {label}
                 </Link>
@@ -249,6 +256,7 @@ export function HomepageView({
           </div>
         </section>
         <section className="edSection edJoin">
+          <TextPlaceholder as="h2" text="Headline" />
           <Link prefetch={false} className="edButton" href="/sign-up">
             Join TNGO
           </Link>

@@ -4,18 +4,31 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { load } from './helpers/studios-fixture.mjs';
 const json = async path => JSON.parse(await readFile(new URL('../'+path, import.meta.url), 'utf8'));
-const reviewDocuments = await json('app/legal/revisions/review-20260914-v1.json');
+const reviewV1 = await json('app/legal/revisions/review-20260914-v1.json');
+const reviewV2 = await json('app/legal/revisions/review-20261027-v2.json');
 const manifest = await json('app/legal/release-manifest.json');
-const { resolvePolicyRevision, currentPublishedPolicyRelease } = await load('app/legal/policy-registry.ts', { reviewDocuments, manifest });
+const reviewDocuments = reviewV2;
+const { resolvePolicyRevision, currentPublishedPolicyRelease } = await load('app/legal/policy-registry.ts', { reviewV1, reviewV2, manifest });
 test('preserved review bytes match every declared hash and exact revision', () => {
-  assert.equal(reviewDocuments.length, 5);
-  for (const document of reviewDocuments) {
-    const hash = createHash('sha256').update(document.markdown, 'utf8').digest('hex');
-    assert.equal(hash, document.sha256);
-    const resolved = resolvePolicyRevision(document.key, {version: manifest.reviewRevision, sha256: hash});
-    assert.equal(resolved.markdown, document.markdown);
-    assert.equal(resolved.version, manifest.reviewRevision);
-    assert.equal(resolved.sha256, manifest.releases[0].documents.find(d => d.documentKey === document.key).sha256);
+  assert.equal(manifest.reviewRevision, 'review-20261027-v2');
+  for (const [version, documents] of [['review-20261027-v2', reviewV2], ['review-20260914-v1', reviewV1]]) {
+    const release = manifest.releases.find(r => r.version === version);
+    assert.equal(documents.length, 5);
+    for (const document of documents) {
+      const hash = createHash('sha256').update(document.markdown, 'utf8').digest('hex');
+      assert.equal(hash, document.sha256);
+      const resolved = resolvePolicyRevision(document.key, {version, sha256: hash});
+      assert.equal(resolved.markdown, document.markdown);
+      assert.equal(resolved.version, version);
+      assert.equal(resolved.sha256, release.documents.find(d => d.documentKey === document.key).sha256);
+    }
+  }
+});
+test('the current review copy names only tngo.tv mailboxes; the earlier revision keeps its exact bytes', () => {
+  for (const document of reviewV2) {
+    assert.equal(resolvePolicyRevision(document.key).version, 'review-20261027-v2');
+    assert.doesNotMatch(resolvePolicyRevision(document.key).markdown, /tngotv/i);
+    assert.equal(document.markdown, reviewV1.find(d => d.key === document.key).markdown.replaceAll('tngotv.com', 'tngo.tv'));
   }
 });
 test('partial, duplicate, unknown and mismatched selectors cannot serve a newer or different document', () => {

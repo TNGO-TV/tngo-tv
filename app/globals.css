@@ -64,4 +64,10 @@ footer .brand img{width:40px;height:40px;object-fit:contain}
 [data-placeholder-kind="appIcon"]::after{content:"App icon 1:1"}
 [data-placeholder-kind="storeBadge"]::after{content:"Store badge 3:1"}
 .edTextPlaceholder{color:var(--subdued)}
+/* Figma media chip on every empty slot: VIDEO for films and stories, IMAGE for stills. */
+[data-placeholder-kind]::before{position:absolute;top:10px;left:10px;padding:3px 8px;border-radius:999px;background:#0B0D0C;color:#F4F5EF;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.4}
+[data-placeholder-kind="film"]::before,[data-placeholder-kind="story"]::before{content:"● VIDEO"}
+[data-placeholder-kind="image"]::before,[data-placeholder-kind="portrait"]::before,[data-placeholder-kind="banner"]::before{content:"IMAGE"}
+[data-placeholder-kind="flare"]::before{content:"FLARE"}
+[data-placeholder-kind="phone"]::before{content:"APP SCREEN"}
 .edPlacecardText{display:block}

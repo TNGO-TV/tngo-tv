@@ -1,7 +1,34 @@
 {
-  "reviewRevision": "review-20260914-v1",
+  "reviewRevision": "review-20261027-v2",
   "activePublishedRevision": null,
   "releases": [
+    {
+      "version": "review-20261027-v2",
+      "status": "candidate",
+      "publishedAt": null,
+      "documents": [
+        {
+          "documentKey": "terms",
+          "sha256": "84ce06ab1bba57e65c73292bd6f5abdadaa55dfde3f91e86a7fe218bb9ac12fa"
+        },
+        {
+          "documentKey": "privacy",
+          "sha256": "bb5e73a78864816faada0be76d46b0a539d76a3051a7a9889381f6f95a061852"
+        },
+        {
+          "documentKey": "community",
+          "sha256": "38475130ae8e6d840919f4062560f885c3132685023c2b9c42a248ed0da38d6b"
+        },
+        {
+          "documentKey": "copyright",
+          "sha256": "61a7ce33c5da32708d472d5bebeadcb5801a7d580cfd0cd8032e4fa13e7d221e"
+        },
+        {
+          "documentKey": "creators",
+          "sha256": "6aa4be44c7a35b889e41541a5176b4f6c8965969806be831cc1e772648ce0e51"
+        }
+      ]
+    },
     {
       "version": "review-20260914-v1",
       "status": "candidate",

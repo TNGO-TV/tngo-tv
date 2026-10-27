@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import "./processing.css";
 
 type Health = {
   jobs: { total: number; processing: number; stalled: number; failed: number; uncertainSubmissions: number };

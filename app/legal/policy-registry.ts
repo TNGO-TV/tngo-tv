@@ -1,8 +1,11 @@
-import reviewDocuments from "./revisions/review-20260914-v1.json";
+import reviewV1 from "./revisions/review-20260914-v1.json";
+import reviewV2 from "./revisions/review-20261027-v2.json";
 import manifest from "./release-manifest.json";
 
 export type PolicySelectors = { version?: string | string[]; sha256?: string | string[] };
-const archives = [{ release: manifest.releases[0], documents: reviewDocuments }];
+// Every revision keeps its exact bytes; the manifest says which one is current.
+const revisionDocuments: Record<string, typeof reviewV1> = { "review-20260914-v1": reviewV1, "review-20261027-v2": reviewV2 };
+const archives = manifest.releases.flatMap(release => revisionDocuments[release.version] ? [{ release, documents: revisionDocuments[release.version] }] : []);
 
 /** No selector means the current review copy. Any selector requires an exact
  * tuple: incomplete, repeated, unknown or mismatched selectors never fall back. */
