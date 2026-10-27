@@ -18,9 +18,10 @@ export async function getPublishedInstructorProfile(slug: string) {
     LIMIT 1
   `).bind(slug).first<{ slug: string; displayName: string; headline: string }>();
   if (!row) return null;
+  const profilePath = `/instructors/${encodeURIComponent(row.slug)}`;
+  const courses = await listPublishedAcademyCoursesByInstructor(row.slug);
   return {
-    slug: row.slug, displayName: row.displayName, headline: row.headline,
-    profilePath: `/instructors/${encodeURIComponent(row.slug)}`,
-    courses: await listPublishedAcademyCoursesByInstructor(row.slug),
+    slug: row.slug, displayName: row.displayName, headline: row.headline, profilePath,
+    courses: courses.map(course => ({ ...course, instructorPath: profilePath })),
   };
 }

@@ -3,7 +3,7 @@ export type AccountScope={table:string;where:string;values:string[]};
 export async function accountTables(db:D1Database){const result=await db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all<{name:string}>();return new Set((result.results??[]).map(row=>row.name));}
 const directAccountTables=[
  'account_preferences','community_member_profiles','community_verifications','community_verification_audit',
- 'academy_enrollments','academy_entitlements','academy_checkout_orders','academy_media_uploads','academy_course_covers','academy_odoo_annotations','academy_odoo_links',
+ 'academy_enrollments','academy_entitlements','academy_checkout_orders','academy_media_uploads','academy_course_covers',
  'brand_channel_follows','channel_memberships','creator_subscriptions','creator_subscription_commands',
  'merchandise_carts','merchandise_orders','merchandise_order_events','merchandise_payment_operations','merchandise_refund_operations','merchandise_refund_credit_operations','merchandise_shipping','merchandise_shipping_events',
  'instructor_booking_cancellations','instructor_booking_mappings','instructor_booking_operations',
@@ -24,7 +24,7 @@ export function ownedAccountScopes(tables:Set<string>,user:{accountUserId:string
 /** These contain private member data, not immutable financial or shared publication evidence. */
 export const privatePurgeOrder=[
  'lesson_progress','quiz_attempts','certificates','course_reviews','lesson_annotations','lesson_resume','course_leads','enrolments',
- 'academy_odoo_annotations','brand_channel_follows','newsletter_preference_receipts',
+ 'brand_channel_follows','newsletter_preference_receipts',
  'playback_progress_events','playback_progress','playback_sessions',
  'member_feedback','account_preferences','community_verifications','community_verification_audit','community_member_profiles',
  'invitation_delivery_queue','invitation_waitlist','devices','organization_memberships',

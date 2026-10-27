@@ -25,4 +25,4 @@ Event delivery must use current server preferences, not just the registration-ti
 
 Use Expo Notifications on the configured internal APK. Ask for notification permission in the app, register only after sign-in and consent, revoke on sign-out, refresh on token changes, and validate notification destination types before navigation. Confirm permission denial, preference opt-out, account switching and all four real event receipts on Android.
 
-No fake send, sample notification, token, SDK-only scaffold or unverified success screenshot is supplied. Keep this package draft until device registration, preference enforcement and real event delivery pass.
+No fake send, invented notification, token, SDK-only scaffold or unverified success screenshot is supplied. Keep this package draft until device registration, preference enforcement and real event delivery pass.

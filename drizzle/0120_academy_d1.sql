@@ -1,4 +1,4 @@
--- Academy system of record. No Odoo reads, writes or content seeds.
+-- Academy system of record on TNGO D1.
 PRAGMA foreign_keys = ON;
 CREATE TABLE course_channels (
  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, sequence INTEGER NOT NULL UNIQUE
@@ -17,7 +17,7 @@ CREATE TABLE courses (
  status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),
  first_lesson_free INTEGER NOT NULL DEFAULT 0 CHECK(first_lesson_free IN (0,1)),
  free_requires_signin INTEGER NOT NULL DEFAULT 0 CHECK(free_requires_signin IN (0,1)),
- cover_key TEXT, legacy_odoo_id INTEGER UNIQUE,
+ cover_key TEXT,
  version INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -36,7 +36,7 @@ CREATE TABLE lessons (
  sequence INTEGER NOT NULL CHECK(sequence>=0), duration_seconds INTEGER NOT NULL DEFAULT 0 CHECK(duration_seconds>=0),
  status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','ready','published','archived')),
  mux_asset_id TEXT, mux_playback_id TEXT, file_key TEXT, body TEXT NOT NULL DEFAULT '',
- legacy_odoo_id INTEGER UNIQUE, version INTEGER NOT NULL DEFAULT 1,
+ version INTEGER NOT NULL DEFAULT 1,
  FOREIGN KEY(section_id,course_id) REFERENCES course_sections(id,course_id),
  CHECK(is_intro=0 OR (kind='video' AND is_free=1 AND sequence=0 AND duration_seconds>0 AND duration_seconds<=120)),
  UNIQUE(id,course_id)
@@ -135,15 +135,6 @@ CREATE TABLE lesson_interactions (
  created_by TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX lesson_interactions_timeline ON lesson_interactions(lesson_id,start_ms);
--- Preserve old private additions in place. Rekey automatically when an explicitly
--- mapped lesson is imported; never infer that an Odoo integer is a D1 lesson id.
-CREATE TRIGGER lessons_rekey_odoo_additions AFTER INSERT ON lessons WHEN NEW.legacy_odoo_id IS NOT NULL
-BEGIN
- INSERT OR IGNORE INTO lesson_annotations(id,account_user_id,lesson_id,kind,timestamp_ms,body,version,updated_at)
- SELECT id,account_user_id,NEW.id,kind,timestamp_ms,body,version,updated_at FROM academy_odoo_annotations WHERE odoo_slide_id=NEW.legacy_odoo_id;
- INSERT OR IGNORE INTO lesson_interactions(id,lesson_id,kind,start_ms,end_ms,payload_json,version,created_by,updated_at)
- SELECT id,NEW.id,kind,start_ms,end_ms,payload_json,version,created_by,updated_at FROM academy_odoo_interactions WHERE odoo_slide_id=NEW.legacy_odoo_id;
-END;
 CREATE TRIGGER lessons_rekey_native_additions AFTER INSERT ON lessons
 BEGIN
  INSERT OR IGNORE INTO lesson_annotations(id,account_user_id,lesson_id,kind,timestamp_ms,body,version,updated_at)

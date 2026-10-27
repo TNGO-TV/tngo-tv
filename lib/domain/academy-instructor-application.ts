@@ -62,7 +62,7 @@ export function parseInstructorApplication(input: Record<string, unknown>): Inst
   const phone = required("phone", input.phone, 40, 5);
   if (!/^[+0-9 ()\-.]+$/.test(phone)) throw new InstructorApplicationError("phone", "Enter a valid phone number.");
   const sample = normalizeLinks("sampleVideoUrl", input.sampleVideoUrl, 1);
-  if (sample.length !== 1) throw new InstructorApplicationError("sampleVideoUrl", "Add a sample video link.");
+  if (sample.length !== 1) throw new InstructorApplicationError("sampleVideoUrl", "Add a teaching video link.");
   if (input.agreed !== true && input.agreed !== "on" && input.agreed !== "true") throw new InstructorApplicationError("agreed", "Accept the instructor terms.");
   return {
     name: required("name", input.name, 160, 2),

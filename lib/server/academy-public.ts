@@ -89,7 +89,13 @@ export async function listOpenAcademyOpportunities(channelSlug?: string) {
 export { listPublishedAcademyCourses, getPublishedAcademyCourse, getLearnerAcademyLibrary } from './academy-source';
 import { listD1PublishedCourses } from './academy-d1';
 export async function listPublishedAcademyCourseSlugs() { return (await listD1PublishedCourses()).map(c=>({slug:c.slug})); }
+/** Courses of a publicly listed instructor only: suspended or unverified instructors list nothing. */
 export async function listPublishedAcademyCoursesByInstructor(instructorSlug:string) {
- const rows=await getD1().prepare("SELECT c.id FROM courses c JOIN channels ch ON ch.id=c.instructor_user_id WHERE ch.slug=? AND c.organization_id='org_tngo' AND c.status='published'").bind(instructorSlug).all<{id:string}>();
+ const rows=await getD1().prepare(`SELECT c.id FROM courses c
+  JOIN channels ch ON ch.id=c.instructor_user_id AND ch.organization_id=c.organization_id
+  JOIN channel_studio_workspaces workspace ON workspace.channel_id=ch.id AND workspace.organization_id=ch.organization_id AND workspace.status='active'
+  JOIN academy_instructor_profiles profile ON profile.channel_id=ch.id AND profile.organization_id=ch.organization_id AND profile.verification_status='verified' AND profile.status='active'
+  WHERE ch.slug=? AND ch.channel_type='instructor' AND ch.verification_status='verified' AND ch.publishing_status='active'
+   AND c.organization_id='org_tngo' AND c.status='published'`).bind(instructorSlug).all<{id:string}>();
  const ids=new Set(rows.results.map(r=>r.id));return (await listD1PublishedCourses()).filter(c=>ids.has(c.id));
 }

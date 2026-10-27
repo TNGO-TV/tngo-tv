@@ -43,13 +43,3 @@ test('completion guards certificates and reviews; paid enrolment needs a session
  db.close();
 });
 
-test('legacy Odoo annotations are preserved and rekeyed only through an explicit mapping', () => {
- const db = database();
- db.exec("INSERT INTO academy_odoo_annotations(id,account_user_id,odoo_slide_id,kind,timestamp_ms,body) VALUES('note','learner',42,'note',2000,'Private note')");
- db.exec("INSERT INTO lessons(id,course_id,title,kind,sequence) VALUES('unmapped','course','Lesson','video',1)");
- assert.equal(db.prepare('SELECT COUNT(*) n FROM lesson_annotations').get().n, 0);
- db.exec("INSERT INTO lessons(id,course_id,title,kind,sequence,legacy_odoo_id) VALUES('mapped','course','Lesson','video',2,42)");
- assert.deepEqual({...db.prepare('SELECT lesson_id,body FROM lesson_annotations').get()}, {lesson_id:'mapped',body:'Private note'});
- assert.equal(db.prepare('SELECT COUNT(*) n FROM academy_odoo_annotations').get().n, 1);
- db.close();
-});

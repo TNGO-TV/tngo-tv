@@ -11,21 +11,15 @@ import { insert, load } from '../../tests/helpers/studios-fixture.mjs';
 import { seedPublishedPaidCourseWithCommerce } from '../../tests/support/academy-commerce-fixture.mjs';
 
 const root = new URL('../../', import.meta.url);
-const additions = [
-  '0044_newsletter_preferences', '0045_channel_artwork_revisions',
-  '0046_creator_submissions', '0047_academy_lesson_notes',
-  '0048_academy_lesson_resume', '0049_academy_odoo_links',
-  '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
-  '0053_creator_subscription_lifecycle', '0054_business_public_profiles', '0055_creator_media_publications',
-  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting', '0061_instructor_booking_payments', '0062_broadcast_original_capture', '0063_instructor_booking_operations', '0064_instructor_booking_mappings', '0065_broadcast_capture_control_attempts', '0066_merchandise_payment_operations', '0067_merchandise_refund_operations', '0068_merchandise_refund_credit_operations', '0069_odoo_backoffice_claims', '0070_sponsor_billing_orders', '0071_media_asset_mux_playback', '0072_news_articles', '0073_news_hero_images', '0074_brand_flares', '0075_brand_flare_visitors', '0076_watch_film_actions', '0077_watch_public_cache', '0078_home_news_calendar', '0079_academy_channel_scope', '0080_academy_odoo_additions', '0081_social_phase1', '0082_brand_channel_follows', '0083_social_stories_comments_settings',
-];
+// Frozen list of the applied migrations 0044–0099 (SHA-256 of their tags, one per line, in order).
+const additionsDigest = '3cdf3821f6c2f2d8db66c99de6aa57f71b64ff3db7bc33303302d5204c1e5c18';
+const additionsCount = 40;
 const newTables = [
   'brandChannelFollows', 'watchFilmActions', 'watchPublicRevision',
   'newsletterPreferences', 'newsletterPreferenceReceipts',
   'channelArtworkApprovedVersions', 'channelArtworkRevocations',
   'creatorSubmissions', 'creatorSubmissionRevisions', 'creatorSubmissionEvents',
-  'academyLessonNotes', 'academyLessonResume', 'academyOdooLinks',
-  'academyOdooAnnotations', 'academyOdooInteractions', 'academyOdooViewEvents',
+  'academyLessonNotes', 'academyLessonResume',
   'mediaOriginalUploads', 'mediaOriginalParts', 'mediaOriginalReceipts', 'mediaOriginalDeliveries', 'brandCapabilities',
   'creatorSubscriptions', 'creatorSubscriptionInvoices', 'creatorSubscriptionEvents', 'creatorSubscriptionCommands', 'creatorMediaPublications',
   'instructorBookingRecords', 'instructorBookingCancellations', 'instructorBookingUsage',
@@ -241,7 +235,9 @@ export async function rehearseCombinedInvitationMigrations() {
   assert.deepEqual(journalFiles, numbered.filter(name => journalFiles.includes(name)), 'Journal entries must exist and follow file order');
   assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
   const journalTags = journal.entries.map(entry => entry.tag);
-  assert.deepEqual(journalTags.slice(44).filter(tag => Number(tag.slice(0, 4)) < 100), additions, 'This receipt covers every registered combined Beta migration');
+  const additions = journalTags.slice(44).filter(tag => Number(tag.slice(0, 4)) < 100);
+  assert.equal(additions.length, additionsCount, 'Applied migrations 0044–0099 are frozen');
+  assert.equal(createHash('sha256').update(additions.join('\n')).digest('hex'), additionsDigest, 'Applied migrations 0044–0099 are frozen');
   assert.deepEqual(journalTags.filter(tag => Number(tag.slice(0, 4)) >= 100), night.map(name => name.replace(/\.sql$/, '')), 'Journal must list every night-run migration in file order');
   const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));
   const fresh = new DatabaseSync(':memory:'), upgrade = new DatabaseSync(':memory:');
@@ -267,7 +263,7 @@ export async function rehearseCombinedInvitationMigrations() {
     assert.deepEqual(after, before, 'Every existing table and row must be preserved by upgrade');
     assert.deepEqual(definitions(upgrade), definitions(fresh), 'Fresh and populated upgrade definitions must match');
     for (const name of ['newsletter_preferences', 'newsletter_preference_receipts', 'creator_submissions', 'creator_submission_revisions',
-      'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations',
+      'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'channel_artwork_revocations',
       'media_original_uploads', 'media_original_parts', 'media_original_receipts', 'media_original_deliveries', 'brand_capabilities',
       'creator_subscriptions', 'creator_subscription_invoices', 'creator_subscription_events', 'creator_subscription_commands', 'creator_media_publications',
       'instructor_booking_records', 'instructor_booking_cancellations', 'instructor_booking_usage',

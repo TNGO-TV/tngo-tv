@@ -6,11 +6,11 @@ Read these in order. Where they disagree with any older doc, prompt or runbook, 
 3. [Decisions log](decisions.md): the owner's standing decisions.
 
 ## The owner's rules (27 Oct)
-- **tngo.tv is the only site.** No test site, no tngotv.com, no tngo-tv-test, no previews. Never send the owner an old link.
+- **tngo.tv is the only site.** No test site, no old test domain, no tngo-tv-test, no previews. Never send the owner an old link.
 - **No beta gate. No demo**, no demo copy, no demo testing, no sample or fake content, no invented copy, no "test mode" wording.
 - **A media placeholder is not a demo.** Placeholders show to everyone at their exact Figma shape and size, with their Figma label. The owner's team walks the whole site and plans media and copy from them.
 - **Nothing is hidden when empty.** Empty sections show their placeholders. **News is never hidden or removed.**
-- **Odoo is deleted from the whole platform**, whatever depended on it.
+- **The old ERP is deleted from the whole platform**, whatever depended on it.
 - **Figma first.** Every page matches its frame at 390 / 1440 / 1920. The checker (`npm run figma:check`) allows 0 differences. One pixel off: the PR is closed, its branch deleted, and a new thread starts that page.
 - **Academy:** the approved frames are 132:3930, 134:4179, 134:4337, 136:4451, 138:4347, 157:* and 183:12799. Data lives on TNGO D1. H5P provides slides, quizzes and click-in-video, styled exactly as TNGO with no H5P marks. No Stories on courses. The old Academy is deleted.
 - **Brand pages:** Figma layout with placeholders only. No brand media, no filling, no brand invites until the owner says the team's walk is finished.

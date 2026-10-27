@@ -5,22 +5,6 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 
-test("public classes drop the foundation name", async () => {
-  const { listPublishedClasses } = await load("lib/server/academy-classes.ts", {
-    listPublishedElearningCourses: async () => [{
-      id: "course_safe_handling",
-      slug: "safe-handling",
-      title: "Safe handling",
-      source: "tngo-d1",
-    }],
-  });
-  assert.deepEqual(await listPublishedClasses(), [{
-    id: "course_safe_handling",
-    slug: "safe-handling",
-    title: "Safe handling",
-  }]);
-});
-
 async function load(file, deps = {}) {
   const source = await readFile(file, "utf8");
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
@@ -56,7 +40,7 @@ test("Creator is a channel page and does not list Academy classes", async () => 
 });
 
 test("public Creator and Academy pages do not name the foundation", async () => {
-  const [page, catalogue, discovery, cards, creators, channel, films, classes] = await Promise.all([
+  const [page, catalogue, discovery, cards, creators, channel, films] = await Promise.all([
     readFile("app/academy/courses/[slug]/page.tsx", "utf8"),
     readFile("app/academy/page.tsx", "utf8"),
     readFile("app/academy/_ui/channel-page.tsx", "utf8"),
@@ -64,7 +48,6 @@ test("public Creator and Academy pages do not name the foundation", async () => 
     readFile("app/creators/page.tsx", "utf8"),
     readFile("app/creators/[slug]/page.tsx", "utf8"),
     readFile("app/creators/[slug]/creator-films.tsx", "utf8"),
-    readFile("lib/server/academy-classes.ts", "utf8"),
   ]);
   const publicPages = [page, catalogue, discovery, cards, creators, channel, films].join("\n");
   assert.match(page, /getPublishedAcademyCourse\(slug\)/);
@@ -84,7 +67,5 @@ test("public Creator and Academy pages do not name the foundation", async () => 
   assert.match(films, /id="creator-stories"/);
   assert.match(films, /creatorFilmCard--story/);
   assert.doesNotMatch(films, /creatorFilmCard--flare|>Flares</);
-  assert.match(classes, /listPublishedElearningCourses/);
-  assert.match(classes, /listPublishedClasses/);
-  assert.doesNotMatch(classes, /createAcademyAdapter/);
+  await assert.rejects(readFile("lib/server/academy-classes.ts", "utf8"), { code: "ENOENT" });
 });

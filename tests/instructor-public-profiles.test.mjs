@@ -19,8 +19,13 @@ async function fixture() {
  const db={prepare:sql=>new Statement(sql),async batch(statements) {
   raw.exec("BEGIN"); try { const results=[];for(const s of statements)results.push(await s.run());raw.exec("COMMIT");return results; } catch(error){raw.exec("ROLLBACK");throw error;}
  }};
- const deps={getD1:()=>db,stripeTestConfigurationStatus:()=>({checkoutConfigured:true}),...await load("lib/server/academy-access.ts")};
- const academy=await load("lib/server/academy-public.ts",{...deps});
+ // The public Academy reads D1 courses; the instructor's course is taught by the instructor channel.
+ raw.exec("INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,slug,title,status,price_minor) VALUES('d1_stripe_paid_course','org_tngo','firearms-101','stripe_instructor_channel','stripe-paid-course','Stripe paid course','published',2500)");
+ class AcademyLearnerInputError extends Error{constructor(code,message,status=400){super(message);this.code=code;this.status=status;}}
+ const deps={getD1:()=>db,AcademyLearnerInputError};
+ const core=await load("lib/server/academy-d1.ts",deps);
+ const {createAcademyAdapter}=await import("../lib/server/d1-academy-adapter/index.js");
+ const academy={...await load("lib/server/academy-public.ts",{...deps,...core}),...await load("lib/server/academy-source.ts",{...core,createAcademyAdapter})};
  const instructors=await load("lib/server/instructor-public-profiles.ts",{...deps,...academy});
  return {raw,db,deps,academy,instructors,close:()=>raw.close()};
 }

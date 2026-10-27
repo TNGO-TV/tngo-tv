@@ -41,18 +41,24 @@ export async function createNativeOrderFixture(t) {
   const source = sourceModule.createCommittedAcademyOrderSource({ db });
   const objects = new Map();
   let sequence = 0;
+  const retrieveStripeTestObject = async path => {
+    const object = objects.get(path.split('/').at(-1).split('?')[0]);
+    assert.ok(object, 'Unknown provider object');
+    return structuredClone(object);
+  };
+  // The webhook first offers every event to the D1 Academy checkout handler (real module).
+  const academyD1 = await load('lib/server/academy-d1.ts', { getD1: () => db, AcademyLearnerInputError: class AcademyLearnerInputError extends Error {} });
+  const academyD1Checkout = await load('lib/server/academy-d1-checkout.ts', { ...cryptoHelpers, ...academyD1, env: {}, getD1: () => db,
+    requireStripeTestApiKey: () => 'local-only', accountSiteOrigin: () => 'https://tngo.tv', retrieveStripeTestObject });
   const webhook = await load('app/api/webhooks/stripe-academy/route.ts', {
     ...cryptoHelpers,
     getD1: () => db,
+    fulfilD1PaymentEvent: academyD1Checkout.fulfilD1PaymentEvent,
     processCreatorSubscriptionWebhook: async () => null,
     apiError: (code, message, status) => Response.json({ error: { code, message } }, { status }),
     requireStripeTestWebhookSecret: () => 'local-only',
     verifyStripeTestWebhook: async () => true,
-    retrieveStripeTestObject: async path => {
-      const object = objects.get(path.split('/').at(-1));
-      assert.ok(object, 'Unknown provider object');
-      return structuredClone(object);
-    },
+    retrieveStripeTestObject,
     StripeAcademyError: class StripeAcademyError extends Error {},
   });
   const order = id => raw.prepare('SELECT * FROM academy_checkout_orders WHERE id = ?').get(id);

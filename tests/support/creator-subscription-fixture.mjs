@@ -36,8 +36,12 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
  for(const file of ["lib/domain/commerce-policy.ts","lib/server/customer-context.ts","lib/server/request.ts","lib/server/stripe-academy.ts",
  "lib/server/stripe-creator-subscription.ts","lib/server/creator-subscription-evidence.ts","lib/server/json-body.ts","lib/server/creator-subscriptions.ts","lib/server/creator-subscription-http.ts"])
   Object.assign(deps,await load(file,deps));
- const routes={account:await load("app/api/account/subscription/route.ts",deps),webhook:await load("app/api/webhooks/stripe-academy/route.ts",Object.fromEntries(
-  ["getD1","sha256Hex","apiError","requireStripeTestWebhookSecret","retrieveStripeTestObject","StripeAcademyError","verifyStripeTestWebhook","processCreatorSubscriptionWebhook"].map(k=>[k,deps[k]])))};
+ // The webhook first offers every event to the D1 Academy checkout handler (real module).
+ const academyD1=await load("lib/server/academy-d1.ts",{getD1:deps.getD1,AcademyLearnerInputError:class AcademyLearnerInputError extends Error{}});
+ const academyD1Checkout=await load("lib/server/academy-d1-checkout.ts",{...academyD1,env:{},getD1:deps.getD1,sha256Hex:deps.sha256Hex,
+  requireStripeTestApiKey:()=>"local-only",accountSiteOrigin:()=>"https://tngo.tv",retrieveStripeTestObject:(...args)=>deps.retrieveStripeTestObject(...args)});
+ const routes={account:await load("app/api/account/subscription/route.ts",deps),webhook:await load("app/api/webhooks/stripe-academy/route.ts",{...Object.fromEntries(
+  ["getD1","sha256Hex","apiError","requireStripeTestWebhookSecret","retrieveStripeTestObject","StripeAcademyError","verifyStripeTestWebhook","processCreatorSubscriptionWebhook"].map(k=>[k,deps[k]])),fulfilD1PaymentEvent:academyD1Checkout.fulfilD1PaymentEvent})};
  const provider=new Map(),calls=[],idempotency=new Map();
  let creates=0,cancels=0,eventSequence=0;
  t.mock.method(globalThis,"fetch",async(url,init={})=>{

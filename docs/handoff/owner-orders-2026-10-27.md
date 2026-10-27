@@ -41,10 +41,10 @@ Both hide rules come from Claude in this chat. They are removed in Prompt B.
 | #71 | T1-C Feedback | t1/c-feedback | Inside #94 |
 | #72 | T3-E Academy leads | t3/e-d1-leads | Inside #94 |
 | #73 | T1-D Account | t1/d-account | Inside #94 |
-| #74 | T3-F Odoo off by default | t3/f-odoo-disabled | Inside #94. **Superseded: Odoo is deleted in Prompt B** |
+| #74 | T3-F old ERP off by default | t3/f-erp-disabled | Inside #94. **Superseded: The old ERP is deleted in Prompt B** |
 | #75 | T1-E PostHog funnel | t1/e-beta-funnel | Inside #94 |
 | #76 | T5-B Moderation | t5/b-moderation | Inside #94 |
-| #77 | T3-G Odoo removal guide | t3/g-odoo-removal-guide | Inside #94 |
+| #77 | T3-G old ERP removal guide | t3/g-erp-removal-guide | Inside #94 |
 | #78 | T4-B App beta gate | t4/b-beta-gate | Inside #94. **App beta gate is deleted in Prompt B** |
 | #79 | T3-H Player tools | t3/h-player-tools | Inside #94 |
 | #80 | T1-F Access tests | t1/f-access-tests | Inside #94 |
@@ -70,7 +70,7 @@ Both hide rules come from Claude in this chat. They are removed in Prompt B.
 ```
 Owner order, 27 Oct. MERGE NOW.
 1. Merge #98 (t2/h-tests) into claude/beta-batch. Fix its tests if they fail.
-2. Apply PROMPT B on claude/beta-batch (no gate, no test site, no demo, no Odoo, no hide-when-empty).
+2. Apply PROMPT B on claude/beta-batch (no gate, no test site, no demo, no old ERP, no hide-when-empty).
 3. Get Verify green on #94. Fix every failing test. Don't skip any, and don't mark tests as todo.
 4. Squash-merge #94 into claude/integrate-lanes-20261009. Merge #92 (review record, docs only).
 5. Close #30 and #61–#91, #93, #95–#98 with the comment "Merged via #94". Delete their branches.
@@ -80,9 +80,9 @@ No questions. If a test can't pass, fix the code, not the test.
 
 ---
 
-## 4, 6 and 7. No beta gate, no test site, no demo, no Odoo
+## 4, 6 and 7. No beta gate, no test site, no demo, no old ERP
 
-What exists now: a beta gate in 15 files (web and app), a separate test site (`tngo-tv-test`, served at tngotv.com and workers.dev), and Odoo code in **610 files**. The app build also points at tngotv.com.
+What exists now: a beta gate in 15 files (web and app), a separate test site (the test Worker, served at the old test domain and workers.dev), and the old ERP code in **610 files**. The app build also points at the old test domain.
 
 ### PROMPT B: platform clean-up (TNGO-TV/tngo-tv session, on claude/beta-batch, before the merge)
 ```
@@ -90,16 +90,16 @@ Owner order, 27 Oct. Do all of this on claude/beta-batch before #94 merges.
 
 NO BETA GATE
 - Delete lib/server/beta-gate.ts, lib/domain/beta.ts, app/beta, app/request-access, app/api/beta/*, mobile/src/beta-gate.tsx and their tests.
-- Delete the BETA_GATE switch from worker/index.ts and mobile/src/App.tsx.
+- Delete the beta gate switch from worker/index.ts and mobile/src/App.tsx.
 - Keep invitations as ordinary invitations (/studio invites, emails) with no gate and no "beta" wording.
 - Remove the words "beta", "test mode", "demo", "sample" and "layout test" from every screen, email and template.
 
 NO TEST SITE
-- tngo.tv is the only site. Remove tngotv.com and tngo-tv-test from every workflow, script, config, doc and the mobile app.
+- tngo.tv is the only site. Remove the old test domain and the test Worker from every workflow, script, config, doc and the mobile app.
 - mobile/eas.json: EXPO_PUBLIC_TNGO_API_ORIGIN becomes https://tngo.tv.
 - Delete .github/workflows/deploy-cloudflare-test.yml and soak-journeys.yml, and every script that only serves the test site.
 - release-production.yml runs on every push to claude/integrate-lanes-20261009: Verify, then Dot's approval, then backup, migrate, deploy to tngo.tv, browser check, automatic rollback. Keep the backup and rollback steps.
-- Docs: rewrite docs/RELEASE-RUNBOOK.md for this flow. tngotv.com appears nowhere.
+- Docs: rewrite docs/RELEASE-RUNBOOK.md for this flow. The old test domain appears nowhere.
 
 NO DEMO
 - No /demo, no sample or fake records, no "Layout test" edition, no invented copy, anywhere.
@@ -110,13 +110,13 @@ NO HIDING
 - Delete "Hidden when empty" from docs/BUILD-PLAN.md and "Sections with no content are hidden" from docs/RELEASE-RUNBOOK.md.
 - News is never removed or hidden: Homepage News block, /news, and every News category.
 
-ODOO DELETED. ALL OF IT, NOW
-- Delete integrations/odoo, integrations/odoo-candidate, every lib/server/odoo* file, every Odoo route under app/api, Odoo test files (tests/*odoo*, tests/odoo_*.py, test support), Odoo scripts under scripts/, and every ODOO_* env var and secret reference.
-- Shop, instructor bookings, creator settlements, enquiries/CRM export, sponsor billing: delete their Odoo calls. Where a screen depended only on Odoo, delete the screen and every link to it, and list it in the PR under "Removed with Odoo" for the owner.
-- Delete docs/odoo-removal.md references that tell the code to keep Odoo. Keep only the owner's instructions for deleting the Odoo account.
-- At the end, `git grep -i odoo` returns nothing outside docs/odoo-removal.md.
+THE OLD ERP DELETED. ALL OF IT, NOW
+- Delete integrations/<erp>, integrations/<erp>-candidate, every lib/server/<erp>* file, every old ERP route under app/api, old ERP test files (tests/*<erp>*, test support), the old ERP scripts under scripts/, and every THE OLD ERP_* env var and secret reference.
+- Shop, instructor bookings, creator settlements, enquiries/CRM export, sponsor billing: delete their old ERP calls. Where a screen depended only on the old ERP, delete the screen and every link to it, and list it in the PR under "Removed with the old ERP" for the owner.
+- The owner's steps for closing the old ERP account are in the TNGO project (claude/erp-account-closing.md), not in the code.
+- At the end, a search for the old ERP name returns nothing outside applied database migrations.
 
-Report: the PR diff summary, the "Removed with Odoo" list, and `git grep -i "odoo\|tngotv.com\|BETA_GATE\|demo"` output (must be empty except odoo-removal.md).
+Report: the PR diff summary, the "Removed with the old ERP" list, and the banned-word search output (must be empty).
 No questions.
 ```
 
@@ -139,7 +139,7 @@ Only the owner can create the Expo account. That is the single owner step. Every
 ```
 TNGO app. Repo TNGO-TV/tngo-tv, base claude/integrate-lanes-20261009 after #94 merges. Folder mobile/.
 Figma: TNGO TV OuJqkqHVlyF6IQvoGm5vuC, 11 App plus every phone frame. TNGO SOCIAL GmK6DCo7cOCda91drHKmGT. Every screen is Figma first: no screen without an approved frame.
-1. API origin https://tngo.tv only. No tngotv.com, no beta gate, no test site.
+1. API origin https://tngo.tv only. No the old test domain, no beta gate, no test site.
 2. EAS: owner "tngo", project tngo-mobile, package tv.tngo.app. Builds run in GitHub Actions (mobile-preview.yml) with the EXPO_TOKEN secret. Android APK for internal distribution, then Play Store internal testing. iOS TestFlight once the owner adds Apple credentials.
 3. Maestro journeys run in GitHub Actions on an Android emulator (reactivecircus/android-emulator-runner): open → brand page → play film; sign in → My learning → play lesson; create Flare. Video recordings attached to the PR.
 4. Push notifications: implement Expo push. Register the device token to D1 on sign-in. Send on new film from a followed brand, comment reply, and course update. Owner settings to turn each on or off.
@@ -257,7 +257,7 @@ Part 1 (Figma thread): complete the Academy frames in TNGO TV OuJqkqHVlyF6IQvoGm
 - Checkout, My learning, certificate.
 NO Stories. NO brand-page layout. Put new frames under "FOR OWNER APPROVAL".
 
-Part 2 (builder thread, after the owner approves): build to the frames on TNGO D1 (no Odoo).
+Part 2 (builder thread, after the owner approves): build to the frames on TNGO D1 (no old ERP).
 - Use H5P (h5p-standalone player, MIT; @lumieducation/h5p-server for the editor) for slides (Course Presentation), quizzes (Question Set) and click-in-video (Interactive Video). Store H5P content in R2 and its results in D1 (quiz_attempts, lesson_progress).
 - H5P MUST LOOK LIKE TNGO, NOT H5P (owner, 27 Oct):
   - The Figma thread designs every H5P screen first, learner and instructor (slide, quiz question, answer feedback, video question pop-up, results, every editor panel), from 60:2 components.

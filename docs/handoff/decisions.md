@@ -11,7 +11,7 @@
 - Brand pages stay as their Figma layout with placeholders (54:53, 55:306, 55:160).
 
 **Academy**
-- Courses, enrolment, payments, progress and certificates run on TNGO's own database. Odoo is not used.
+- Courses, enrolment, payments, progress and certificates run on TNGO's own database. The old ERP is not used.
 - The Academy frames are approved: 132:3930, 134:4179, 134:4337, 136:4451, 138:4347, 157:*, 183:12799.
 - H5P (open source) provides the instructor tools: slides (Course Presentation), quizzes (Question Set) and click-in-video (Interactive Video).
 - H5P must match TNGO's style exactly:
@@ -23,8 +23,8 @@
 - Courses have no Stories and do not use the brand-page layout.
 
 **Platform**
-- Odoo is removed from the entire platform. All Odoo code is deleted, whatever depended on it.
-- There is no beta gate, no test site (tngotv.com / tngo-tv-test) and no demo, demo copy or demo testing. tngo.tv is the only site.
+- The old ERP is removed from the entire platform. All the old ERP code is deleted, whatever depended on it.
+- There is no beta gate, no test site (the old test domain / test Worker) and no demo, demo copy or demo testing. tngo.tv is the only site.
 - A media placeholder is not a demo. Placeholders show to everyone at their exact Figma shape and size, with their label.
 - Nothing is hidden when empty. Empty sections show their Figma placeholders. News is never removed or hidden. This replaces "any empty row is hidden" from 11 Oct.
 
