@@ -1,0 +1,14 @@
+# T5-C Flare polish
+
+Create Flare stores crop offsets as fractions of width and exports source coordinates, so resizing preserves the chosen pixels. Pinch gestures use a stable two-pointer baseline and retain their anchor; previews use the same crop. Enter opens the image chooser. Publishing remains fixed above the phone navigation, including safe areas.
+
+Flip uses a phone sheet and a desktop/TV dialog, with modal focus, remote arrows, Escape and focus restoration. Navigation icons are exact local Figma assets; the canonical lime round + is retained.
+
+| Surface | Figma | 390 | 1440 | 1920 |
+| --- | --- | --- | --- | --- |
+| Create Flare | [20:433 / 20:514 / 20:580](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-433) | [Phone](create-390.png) | [Desktop](create-1440.png) | [TV](create-1920.png) |
+| Flip and navigation | [Feed / Icon Add 56:185](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=2-11) | [Phone](flip-390.png) | [Desktop](flip-1440.png) | [TV](flip-1920.png) |
+
+Two source-crop invariant tests pass. Browser evidence covers View/Create, visibility, save-time edit freezing, image/alt association through reorder/removal, actual touch pinch, resizing, chooser keyboard activation and modal navigation. Data is intercepted locally; no post or image is created on a deployed site.
+
+Type-check, lint and production build pass. The earlier complete-suite attempt hit its deadline without a failing case; final verification is recorded on the PR. No migrations, production, workflows, Odoo or secrets changed.

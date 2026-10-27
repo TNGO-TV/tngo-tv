@@ -26,7 +26,21 @@ export function SocialModal({ title, children, close }: {
     title: string;
     children: React.ReactNode;
     close: () => void;
-}) { const ref = useRef<HTMLDialogElement>(null); useEffect(() => { ref.current?.showModal(); }, []); return <dialog ref={ref} className={"socialModal" + (title === "Flip" ? " socialFlip" : "")} onCancel={close} aria-label={title}><h2>{title}</h2>{children}<button className="socialPill outline" onClick={close}>Cancel</button></dialog>; }
+}) {
+    const ref = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null, dialog = ref.current;
+        dialog?.showModal();
+        return () => { dialog?.close(); if (previous?.isConnected) previous.focus(); };
+    }, []);
+    return <dialog ref={ref} className={'socialModal' + (title === 'Flip' ? ' socialFlip' : '')} onCancel={close} aria-label={title} onClick={e=>{
+        if(e.target!==e.currentTarget)return;const box=e.currentTarget.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)close();
+    }} onKeyDown={e=>{
+        if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||(e.target as HTMLElement).closest('input,textarea,select'))return;
+        const items=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,textarea,select')).filter(item=>item.getClientRects().length>0),index=items.indexOf(document.activeElement as HTMLElement);
+        if(!items.length)return;e.preventDefault();items[(index+(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1)+items.length)%items.length].focus();
+    }}><h2>{title}</h2>{children}<button className="socialPill outline" onClick={close}>Cancel</button></dialog>;
+}
 export function ReportButton({ type, id }: {
     type: string;
     id: string;
