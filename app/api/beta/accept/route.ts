@@ -1,3 +1,4 @@
+import { recordBetaFunnel,type BetaAnalyticsEnvironment } from '../../../../lib/server/beta-funnel';
 import { env } from 'cloudflare:workers';
 import { sendTngoEmail } from '../../../../lib/server/email/messages';
 import type { SesEnvironment } from '../../../../lib/server/email/ses';
@@ -12,6 +13,7 @@ export async function POST(request:Request) {
   if(!user)return apiError('SIGN_IN_REQUIRED','Sign in with your invited email.',401);
   try {
     const result=await acceptBetaInvite(getD1(),betaCookieHash(request),user);
+    try{await recordBetaFunnel(getD1(),env as BetaAnalyticsEnvironment,'invite_accepted',user.accountUserId);}catch{/* Grant remains committed. */}
     try{await sendTngoEmail(env as SesEnvironment,'welcome',{to:user.email,url:new URL(result.next,request.url).href});}catch{/* Acceptance remains committed if delivery is unavailable. */}
     return Response.json(result,{status:201,headers:{'cache-control':'private, no-store','set-cookie':betaInviteCookie('',new URL(request.url).protocol==='https:')}});
   }catch(error){return brandStudioError(error);}

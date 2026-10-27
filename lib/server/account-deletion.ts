@@ -16,6 +16,8 @@ export async function purgeAccountPrivateData(db:D1Database,bucket:R2Bucket,user
  const row=await db.prepare('SELECT email FROM account_deletions WHERE account_user_id=? AND purge_after<=? AND clerk_deleted_at IS NOT NULL AND purged_at IS NULL').bind(userId,at).first<{email:string}>();if(!row)return {purged:false};
  const files=await db.prepare('SELECT screenshot_key key FROM beta_feedback WHERE account_user_id=? AND screenshot_key IS NOT NULL').bind(userId).all<{key:string}>();for(const file of files.results??[])await bucket.delete(file.key);
  await eraseSocialAccount(userId);
+ const invitations=await db.prepare('SELECT id FROM beta_invites WHERE accepted_user_id=? OR email=?').bind(userId,row.email).all<{id:string}>();
+ for(const invite of invitations.results??[])await db.prepare('DELETE FROM beta_funnel_subjects WHERE subject_key=?').bind(await sha256Hex(invite.id)).run();
  const redacted=`deleted_${await sha256Hex(userId)}`;
  await db.batch([
  db.prepare('DELETE FROM beta_feedback WHERE account_user_id=?').bind(userId),

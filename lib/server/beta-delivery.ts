@@ -1,3 +1,4 @@
+import { recordBetaFunnel } from './beta-funnel';
 import { template as invitationEmail } from './email/templates/invite';
 import { previewBetaCsv } from '../domain/beta-import';
 import { issueBetaInvite,revokeBetaInvite } from './beta-access';
@@ -14,7 +15,7 @@ export async function importBetaInvites(db:D1Database,csv:string,actor:string,co
  return rows;
 }
 /** One provider call per dispatch; the global D1 reservation serializes all browser tabs. */
-export async function dispatchBetaInvite(db:D1Database,env:SesEnvironment,origin:string){
+export async function dispatchBetaInvite(db:D1Database,env:SesEnvironment & {POSTHOG_PROJECT_KEY?:string;TNGO_ENVIRONMENT?:string},origin:string){
  const quota=await sesReadiness(env);if(!quota.ready)return {blocked:true,reason:!quota.production?'Request SES production access':quota.max24HourSend<1000?'Request SES production access with at least 1000 messages/day':'SES sending paused or daily quota exhausted',quota};
  const now=Date.now(),at=new Date(now).toISOString();
  // Never auto-retry an ambiguous send: a provider may have accepted before a disconnect.
@@ -29,6 +30,7 @@ export async function dispatchBetaInvite(db:D1Database,env:SesEnvironment,origin
  const link=new URL(`/beta/invite#invite=${invite.token}`,origin).href;
  const receipt=await sesTransport(env).send(invitationEmail({to:row.email,url:link}));
  await db.prepare("UPDATE beta_delivery_queue SET state='sent',message_id=?,updated_at=? WHERE id=? AND state='sending'").bind(receipt.messageId,new Date().toISOString(),row.id).run();
+ try{await recordBetaFunnel(db,env,'invite_sent',invite.id);}catch{/* Delivery remains acknowledged. */}
  return {sent:true,retryAfterMs:delay};
  }catch{if(invite)await revokeBetaInvite(db,invite.id).catch(()=>undefined);await db.prepare("UPDATE beta_delivery_queue SET state='failed',failure='Delivery unavailable',updated_at=? WHERE id=?").bind(new Date().toISOString(),row.id).run();return {failed:true,retryAfterMs:delay};}
 }

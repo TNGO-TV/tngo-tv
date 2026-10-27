@@ -16,7 +16,7 @@ export function BetaSignUp({returnTo}:{returnTo:string}){
    if(verify){
     const result=await signUp.attemptEmailAddressVerification({code:String(fields.get('code')??'')});
     if(result.status!=='complete'||!result.createdSessionId)throw Error('Complete your account details.');
-    await setActive({session:result.createdSessionId});window.location.assign(destination);
+    await setActive({session:result.createdSessionId});sessionStorage.setItem('tngo_signup_completed','1');window.location.assign(destination);
    }else{
     const password=String(fields.get('password')??'');
     if(password!==fields.get('confirm'))throw Error('Passwords must match.');
