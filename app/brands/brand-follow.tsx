@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 type FollowState = { endpoint: string; following: boolean; pending: boolean; failed: boolean };
 type FollowScope = { endpoint: string; active: boolean; revision: number; busy: boolean; read: AbortController };
 
-export function BrandFollow({ slug, kind="brands" }: { slug: string;kind?:"brands"|"creators" }) {
+export function BrandFollow({ slug, kind="brands" }: { slug: string;kind?:"brands"|"creators"|"businesses" }) {
   const endpoint = `/api/account/${kind}/${encodeURIComponent(slug)}/follow`;
   const empty = { endpoint, following: false, pending: false, failed: false };
   const [state, setState] = useState<FollowState>(empty);
