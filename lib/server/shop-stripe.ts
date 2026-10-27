@@ -86,7 +86,7 @@ export async function fulfilShopPaymentEvent(event: ShopEvent, payloadHash: stri
     if(!charge && intent.latest_charge && typeof intent.latest_charge==='object') charge=testObject(intent.latest_charge as ProviderObject);
     if(!charge && typeof intent.latest_charge==='string') charge=testObject(await retrieveStripeTestObject<ProviderObject>(`/v1/charges/${encodeURIComponent(intent.latest_charge)}`));
     if(charge){
-      if(charge.payment_intent!==intent.id || charge.amount!==order.amount_minor || charge.currency!=='usd' || charge.paid!==true || !providerId(charge.id,'ch') || (order.stripe_charge_id && order.stripe_charge_id!==charge.id)) throw new ShopError('SHOP_PAYMENT_INVALID',409);
+      if(charge.payment_intent!==intent.id || charge.amount!==order.amount_minor || charge.currency!=='usd' || charge.paid!==true || charge.captured!==true || charge.amount_captured!==order.amount_minor || intent.amount_received!==order.amount_minor || !providerId(charge.id,'ch') || (order.stripe_charge_id && order.stripe_charge_id!==charge.id)) throw new ShopError('SHOP_PAYMENT_INVALID',409);
       refunded=shopInteger(charge.amount_refunded,0,order.amount_minor);
       disputed=charge.disputed===true?1:0;
       if (event.type.startsWith('charge.dispute.') && object.status!=='won' && object.status!=='warning_closed') disputed=1;

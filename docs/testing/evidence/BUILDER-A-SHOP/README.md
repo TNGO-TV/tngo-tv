@@ -1,0 +1,54 @@
+# Builder A — Shop
+
+Branch: `claude/build-shop`. Integration base: `e4f053e87c9b8247113ef4eb7894e3d13a25d6f0`.
+Builders do not merge or deploy. No pull request or Actions run was created.
+
+## Catalogue review
+
+`/shop`: Phone `229:2901`, Desktop `229:2902`, TV `229:2903`.
+Every new frame is linked in [frames.json](frames.json). The frames are additive sections
+named **FOR OWNER APPROVAL** on Shop & Account and Studios. Existing frames were preserved.
+All 21 new frames use TNGO text styles, Plus Jakarta Sans and unscaled foundation instances.
+
+`node scripts/cloud-verify.mjs`: **1,755 passed; zero failed, skipped, cancelled or todo**.
+The final visual changes also passed the complete type/lint/production-build checks.
+The full verification output is retained in [catalogue-cloud-verify.log.gz](catalogue-cloud-verify.log.gz).
+The command uses `TNGO_TEST_CONCURRENCY=4`, `TNGO_TEST_TIMEOUT_MS=2400000` and a workspace-local
+FFmpeg/FFprobe directory on PATH. No system packages or services were changed.
+
+Native Wrangler **local** D1 applied all 107 real migrations, including additive `0144_shop_d1.sql`.
+[d1-runtime.json](d1-runtime.json) confirms the tables/triggers and zero seeded products.
+No remote database or live provider data was written.
+
+Browser screenshots run the actual application with an empty public catalogue API boundary.
+At 390/1440/1920: no overflow, page errors or account-only requests while signed out.
+The local environment has Clerk disabled, so its existing header fallback says “My account”;
+production Clerk navigation remains responsible for the actual account state.
+These captures do not claim authenticated or live Stripe acceptance.
+
+The new D1/HTTP tests cover server-price snapshots, account isolation, stock reservations,
+owner-only products/refunds, image shape refusal, idempotency and lifecycle reversals.
+The actual shared signed-webhook handler is bundled and exercised with isolated provider objects:
+invalid signatures/live events/under-received funds fail closed, replay is safe, and a disputed
+order cannot return to paid through a delayed completion event.
+
+The existing strict sign-in return policy stays intact. Shop resumes a selected product through
+`/account/orders`; raw Shop return destinations continue to fall back to Account.
+Checkout totals are USD from D1. No separate delivery tariff is invented; Stripe collects
+delivery addresses for US, ZA, GB, CA, AU, NZ, DE and FR. These are implementation defaults
+for owner review, not a claim that a live payment or delivery was performed.
+
+## Reproduce browser evidence
+
+Install Playwright 1.56.1 under `.sites-runtime/browser` and its Chromium binary under
+`.sites-runtime/browser-binaries`. On this host the portable browser uses
+`PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`.
+Run `tests/browser/shop-pages.mjs` against the local Vite origin through
+`TNGO_BROWSER_ORIGIN`; `TNGO_SHOP_ROUTES` selects the page routes.
+
+The portable FFmpeg build is linked from the official FFmpeg download page:
+`BtbN/FFmpeg-Builds`, `ffmpeg-master-latest-linux64-gpl.tar.xz`.
+The downloaded artifact was verified against SHA-256
+`233a9102d82f554230949521332d02aafd048aa0976ec01c4f6e049a9604346d`.
+
+Remaining route pages are delivered in subsequent page commits on this same builder branch.

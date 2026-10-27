@@ -12,7 +12,7 @@ export function safeAccountReturnTo(value: unknown): string {
   try {
     const url = new URL(value, "https://tngo.tv");
     if (url.origin !== "https://tngo.tv") return "/account";
-    if (/^\/shop(?:\/|$)/.test(url.pathname) || url.pathname === '/account/orders') return url.pathname + url.search + url.hash;
+    if (url.pathname === '/account/orders') return url.pathname + url.search + url.hash;
     // Return only to recognised pages; workspace routes enforce their own permissions.
     if (url.pathname !== "/account" && url.pathname !== "/account/settings" && url.pathname !== "/invite/accept" && url.pathname !== "/account/community" && url.pathname !== "/account/templates" && url.pathname !== "/account/billing" && url.pathname !== "/activate" && url.pathname !== "/" && url.pathname !== "/creators/onboarding" && !/^\/(?:watch|social|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|$)/.test(url.pathname)) return "/account";
     return url.pathname + url.search + url.hash;
