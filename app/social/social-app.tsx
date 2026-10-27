@@ -121,6 +121,10 @@ export function DataState({ error, data, retry }: {
     data: unknown;
     retry: () => void;
 }) { return error ? <div role="alert"><p>{error === 'SIGN_IN_REQUIRED' ? 'Sign in' : error.replaceAll('_', ' ')}</p>{error === 'SIGN_IN_REQUIRED' ? <SocialLink className="socialPill primary" href="/sign-in?return_to=%2Fsocial">Sign in</SocialLink> : <button className="socialPill" onClick={retry}>Retry</button>}</div> : !data ? <div className="socialLoading" role="status" aria-label="Loading"><progress /></div> : null; }
+function AccountWarnings() {
+    const {data,reload}=useSocialData('warnings'), [error,setError]=useState('');
+    return <>{(data?.warnings as Array<{id:string;message:string}>|undefined)?.map(w => <aside key={w.id} className="socialWarning" role="status"><strong>Account warning</strong><p>{w.message}</p><button className="socialPill" onClick={async()=>{try{await socialApi('warnings/'+w.id,{});reload();}catch(e){setError((e as Error).message);}}}>Acknowledge</button></aside>)}{error&&<p role="alert">{error}</p>}</>;
+}
 export function SocialApp({ path }: {
     path: string[];
 }) {
@@ -134,7 +138,7 @@ export function SocialApp({ path }: {
         next.focus();
     } }; addEventListener('keydown', listener); return () => removeEventListener('keydown', listener); }, []);
     const status = error === 'PROFILE_REQUIRED' || data && !me;
-    return <div className="socialShell"><header className="socialHeader"><SocialLink href="/" aria-label="TNGO TV"><img src="/tngo-logo.png" width="80" height="60" alt="TNGO"/></SocialLink><nav aria-label="Social">{[['Feed', '/social'], ['Discover', '/social/discover'], ['Notifications', '/social/notifications'], ['Bunker', '/social/bunker'], ['Profile', me ? '/social/profiles/' + me.id : '/social/profile']].map(([label, href]) => <SocialLink className={active === label ? 'active' : ''} href={href} key={label}>{label}</SocialLink>)}</nav><SocialLink className="socialPill outline tvLink" href="/">TNGO TV</SocialLink><SocialLink className="socialPill primary newFlareLink" href="/social/create">New Flare</SocialLink><SocialLink className="socialPhoneSearch" href="/social/discover" aria-label="Search">⌕</SocialLink></header><main className="socialMain"><DataState error={error} data={data} retry={reload}/>{status ? <><h1>Profile</h1><ProfileSetup reload={reload} channels={data?.channels as Array<{
+    return <div className="socialShell"><header className="socialHeader"><SocialLink href="/" aria-label="TNGO TV"><img src="/tngo-logo.png" width="80" height="60" alt="TNGO"/></SocialLink><nav aria-label="Social">{[['Feed', '/social'], ['Discover', '/social/discover'], ['Notifications', '/social/notifications'], ['Bunker', '/social/bunker'], ['Profile', me ? '/social/profiles/' + me.id : '/social/profile']].map(([label, href]) => <SocialLink className={active === label ? 'active' : ''} href={href} key={label}>{label}</SocialLink>)}</nav><SocialLink className="socialPill outline tvLink" href="/">TNGO TV</SocialLink><SocialLink className="socialPill primary newFlareLink" href="/social/create">New Flare</SocialLink><SocialLink className="socialPhoneSearch" href="/social/discover" aria-label="Search">⌕</SocialLink></header><main className="socialMain">{me&&<AccountWarnings/>}<DataState error={error} data={data} retry={reload}/>{status ? <><h1>Profile</h1><ProfileSetup reload={reload} channels={data?.channels as Array<{
         id: string;
         name: string;
         type: string;

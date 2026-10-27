@@ -6,3 +6,5 @@
 .socialComposerFields{border:0;padding:0 0 96px;margin:0;min-width:0}.socialComposerFields [hidden]{display:none!important}
 
 .socialShell [aria-disabled=true]{opacity:.5;cursor:default}
+
+.socialWarning{border:1px solid var(--accent);border-radius:10px;padding:20px;background:var(--panel)}
