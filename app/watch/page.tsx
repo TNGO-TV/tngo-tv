@@ -1,3 +1,4 @@
+import { ContinueWatching } from './continue-watching';
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AgeGateBoundary } from "../age-gate";
@@ -26,6 +27,7 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
       <h1>Watch</h1>
       <nav className="wxTabs" aria-label="Watch formats">{rows.map(row => <Link key={row.heading} prefetch={false}
         href={`/watch?${query}tab=${row.heading.toLowerCase()}#watch-${row.heading.toLowerCase()}`} aria-current={active === row.heading.toLowerCase() ? "page" : undefined} data-tv-focus="">{row.heading}</Link>)}</nav>
+      <ContinueWatching/>
       {rows.map((row, index) => {
         if (row.heading === "Flares" && catalogue.deferFlares) return null;
         const current = active === row.heading.toLowerCase() ? pageNumber : 1;
