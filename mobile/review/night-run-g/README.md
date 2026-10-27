@@ -14,7 +14,7 @@
 ## Validation evidence
 
 - App source snapshot `08cd8a9c`: Node 22.23.4, native TypeScript, dedicated native lint and 78 mobile tests passed. Android/iOS Hermes exports passed; those are bundles, not APKs.
-- B incorporates the latest App source and passes native TypeScript/lint and 81 tests, including server roles and `#invite=…` URLs from the later T1-D stack.
+- B incorporates the latest App source and passes native TypeScript/lint and 83 tests, including server roles and `#invite=…` URLs from the later T1-D stack.
 - App 390/1440 captures beside Figma references are in #30's `mobile/review/night-run/README.md`. They are actual offline browser captures; no installed-device, authenticated populated screen or playback acceptance is claimed.
 - Full repository verification: first attempt timed out in lint; second passed type-check/lint/build but timed out during tests. The isolated standard verifier also hit its fixed two-minute lint deadline. The exact `validationSteps` commands are now running against detached `08cd8a9c` with non-test deadlines extended to ten minutes and the supported forty-minute test deadline/concurrency 4; no source/workflow/verifier edits or skipped steps. No full-suite pass is claimed yet.
 - Docs/flow blocker packages are not feature completion. No fake fixture data, secrets, provider changes, deployments, workflow edits or production mutations were introduced.
