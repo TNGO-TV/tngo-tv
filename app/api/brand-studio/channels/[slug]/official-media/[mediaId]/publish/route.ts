@@ -1,9 +1,11 @@
 import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { isVettedBusiness } from "../../../../../../../../lib/domain/vetted-publish";
 import { getD1 } from "../../../../../../../../db";
+import {studioMediaMailStatement} from "../../../../../../../../lib/server/studio-media-mail";
 import { BrandStudioInputError, brandStudioError, requireBrandChannel } from "../../../../../../../../lib/server/brand-studio";
 
 type PublishRow = {
+  reviewAllowed: number;
   width: number | null;
   height: number | null;
   durationMs: number | null;
@@ -40,7 +42,11 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
              ocm.automatic_publish AS automaticPublish, ocm.automatic_syndication AS automaticSyndication,
              mu.rights_confirmed AS rightsConfirmed, mu.public_release_confirmed AS publicReleaseConfirmed,
              mu.music_rights_status AS musicRightsStatus, playback.playback_status AS playbackStatus,
-             ma.status AS assetStatus
+             ma.status AS assetStatus,
+             CASE WHEN EXISTS(SELECT 1 FROM channels c WHERE c.id=ocm.channel_id AND c.organization_id=ocm.organization_id AND c.trusted_publisher=1)
+               OR EXISTS(SELECT 1 FROM studio_media_reviews review WHERE review.media_id=ocm.id AND review.organization_id=ocm.organization_id
+                 AND review.channel_id=ocm.channel_id AND review.asset_id=ocm.archive_asset_id AND review.upload_version=mu.version AND review.status='approved')
+               THEN 1 ELSE 0 END AS reviewAllowed
       FROM official_channel_media ocm
       LEFT JOIN media_uploads mu ON mu.target_media_id = ocm.id AND mu.organization_id = ocm.organization_id AND mu.asset_id = ocm.archive_asset_id
       LEFT JOIN media_assets ma ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
@@ -70,21 +76,29 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     if (!row.rightsConfirmed || !row.publicReleaseConfirmed || !new Set(["none", "owned", "licensed"]).has(row.musicRightsStatus ?? "")) {
       throw new BrandStudioInputError("RIGHTS_TICK_REQUIRED", "Tick the rights box, confirm music rights, and confirm this version may go public.", 409);
     }
+    if (!row.reviewAllowed) throw new BrandStudioInputError("REVIEW_STILL_REQUIRED", "Submit this upload for review.", 409);
     if (row.assetStatus !== "ready" || row.playbackStatus !== "stream_ready") {
       throw new BrandStudioInputError("PUBLIC_PLAYBACK_NOT_READY", "Playback is still being prepared. Publish again when it is ready.", 409);
     }
     // Measured by Cloudflare Stream and stored against this provider asset. The width, height and runtime saved from the browser are not used.
     const formatProblem = videoUploadProblem(row.width, row.height, row.durationMs == null ? null : row.durationMs / 1000);
     if (formatProblem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", formatProblem);
-    const published = await getD1().prepare(`
+    const db=getD1();
+    const publish = db.prepare(`
       UPDATE official_channel_media
       SET inclusion_status = 'included_public', release_status = 'public_preview',
           public_approved_at = ?, public_approved_by = ?, updated_at = ?
       WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
         AND automatic_publish = 0 AND automatic_syndication = 0
         AND inclusion_status = 'included_private' AND release_status = 'draft_only'
-    `).bind(now, auth.principal.actor, now, mediaId, auth.channel.id).run();
-    if (!published.meta.changes) throw new BrandStudioInputError("ALREADY_PUBLISHED", "This film is already live or it changed. Refresh and try again.", 409);
+        AND (EXISTS(SELECT 1 FROM channels c WHERE c.id=official_channel_media.channel_id AND c.organization_id=official_channel_media.organization_id AND c.trusted_publisher=1)
+          OR EXISTS(SELECT 1 FROM studio_media_reviews review JOIN media_uploads upload ON upload.target_media_id=review.media_id
+            AND upload.organization_id=review.organization_id AND upload.asset_id=review.asset_id AND upload.version=review.upload_version
+            WHERE review.media_id=official_channel_media.id AND review.organization_id=official_channel_media.organization_id
+            AND review.channel_id=official_channel_media.channel_id AND review.asset_id=official_channel_media.archive_asset_id AND review.status='approved'))
+    `).bind(now, auth.principal.actor, now, mediaId, auth.channel.id);
+    const results=await db.batch([publish,studioMediaMailStatement(db,{id:`published:${mediaId}:${now}`,mediaId,event:"published",note:"",at:now})]);
+    if (!results[0]?.meta.changes) throw new BrandStudioInputError("ALREADY_PUBLISHED", "This film is already live or it changed. Refresh and try again.", 409);
     return Response.json({ id: mediaId, status: "public_preview" }, { headers: { "cache-control": "private, no-store" } });
   } catch (reason) {
     return brandStudioError(reason);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicFilmRelease } from "./public-film-release";
+import { UploadReviews } from "./upload-reviews";
 import "./media-review.css";
 
 type ArtworkOption = {
@@ -488,6 +489,8 @@ export default function MediaReviewPage() {
           </div>
         </header>
 
+        <UploadReviews />
+        <UploadReviews endpoint="/api/studio/flare-upload-reviews" label="Uploaded Flares" />
         <p className="mediaReviewAssurance">
           Shape how each official film is presented. Drafts never affect viewers. Approval never releases a private film, sends media to another platform or enables syndication.
         </p>

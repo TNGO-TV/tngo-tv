@@ -31,12 +31,12 @@ export function BrandFlareComposer({ channelSlug, canPost }: { channelSlug: stri
         throw new Error(problem || "Choose a JPG or PNG.");
       }
       const response = await fetch(`/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/flares`, { method: "POST", body: form });
-      const payload = await response.json().catch(() => null) as { message?: string; error?: { message?: string } } | null;
+      const payload = await response.json().catch(() => null) as { status?:string; message?: string; error?: { message?: string } } | null;
       if (!response.ok) throw new Error(payload?.error?.message || payload?.message || "The Flare could not be posted.");
       setBody("");
       setAlt("");
       setRights(false);
-      setMessage("The Flare is on your brand page.");
+      setMessage(payload?.status==="live" ? "Published" : "Submitted for review");
       formElement.reset();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The Flare could not be posted.");
