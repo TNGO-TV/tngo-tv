@@ -25,16 +25,16 @@ export function BetaSignUp({returnTo}:{returnTo:string}){
    }
   }catch{setError(verify?'Check your verification code.':'Check your account details.');}finally{setBusy(false);}
  }
- if(isSignedIn)return <a className="betaButton" href={destination}>Continue</a>;
+ if(isSignedIn)return <a data-tv-focus="" className="betaButton" href={destination}>Continue</a>;
  return <form className="betaForm" onSubmit={submit}>
- {verify?<label>Verification code<input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} required/></label>:<>
- <label>Email address<input type="email" name="email" autoComplete="email" maxLength={254} required/></label>
- <label>Password<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={256} required/></label>
- <label>Confirm password<input name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={256} required/></label>
- <label className="betaAgreement"><input name="terms" type="checkbox" required/><span>I agree to the <Link href="/legal/terms">Terms</Link> and <Link href="/legal/privacy">Privacy Policy</Link>.</span></label>
+ {verify?<label>Verification code<input data-tv-focus="" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} required/></label>:<>
+ <label>Email address<input data-tv-focus="" type="email" name="email" autoComplete="email" maxLength={254} required/></label>
+ <label>Password<input data-tv-focus="" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={256} required/></label>
+ <label>Confirm password<input data-tv-focus="" name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={256} required/></label>
+ <label className="betaAgreement"><input data-tv-focus="" name="terms" type="checkbox" required/><span>I agree to the <Link href="/legal/terms">Terms</Link> and <Link href="/legal/privacy">Privacy Policy</Link>.</span></label>
  <div id="clerk-captcha"/>
  </>}
- <div className="betaActions"><button disabled={!isLoaded||busy}>{busy?'Saving…':verify?'Verify email':'Create account'}</button><a className="betaButton betaOutline" href={`/sign-in?return_to=${encodeURIComponent(destination)}`}>Sign in</a></div>
+ <div className="betaActions"><button data-tv-focus="" disabled={!isLoaded||busy}>{busy?'Saving…':verify?'Verify email':'Create account'}</button><a data-tv-focus="" className="betaButton betaOutline" href={`/sign-in?return_to=${encodeURIComponent(destination)}`}>Sign in</a></div>
  {error&&<p role="alert">{error}</p>}
  </form>;
 }

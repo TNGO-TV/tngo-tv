@@ -1,3 +1,4 @@
+import {betaRateLimit} from '../../../../lib/server/beta-access';
 import {recordBetaFunnel,type BetaAnalyticsEnvironment} from '../../../../lib/server/beta-funnel';
 import { env } from 'cloudflare:workers';
 import { getD1 } from '../../../../db';
@@ -11,7 +12,7 @@ import { sendTngoEmail } from '../../../../lib/server/email/messages';
 import type { SesEnvironment } from '../../../../lib/server/email/ses';
 export async function POST(request:Request){
  const denied=requireSameOrigin(request);if(denied)return denied;const user=getCustomerContext()?.user;if(!user)return apiError('SIGN_IN_REQUIRED','Sign in.',401);
- try{const reader=request.body?.getReader();if(!reader)throw new BrandStudioInputError('FEEDBACK_INVALID','Check your feedback.');let size=0;const chunks:Uint8Array[]=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>6*1024*1024){await reader.cancel();throw new BrandStudioInputError('FEEDBACK_TOO_LARGE','Choose a screenshot under 5 MB.',413);}chunks.push(value);}
+ try{await betaRateLimit(getD1(),`feedback-body:${user.accountUserId}`,30);const reader=request.body?.getReader();if(!reader)throw new BrandStudioInputError('FEEDBACK_INVALID','Check your feedback.');let size=0;const chunks:Uint8Array[]=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>6*1024*1024){await reader.cancel();throw new BrandStudioInputError('FEEDBACK_TOO_LARGE','Choose a screenshot under 5 MB.',413);}chunks.push(value);}
  const data=await new Response(new Blob(chunks as BlobPart[]),{headers:{'content-type':request.headers.get('content-type')??''}}).formData();
  const details=feedbackDetails({message:data.get('message'),url:data.get('url'),width:data.get('width')},new URL(request.url).origin),file=data.get('screenshot');
  const access=await betaAccessStatus(getD1());

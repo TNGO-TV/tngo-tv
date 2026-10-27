@@ -9,5 +9,5 @@ export function AcceptClient(){
   if(sessionStorage.getItem('tngo_signup_completed')==='1'){try{const signal=await fetch('/api/beta/funnel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event:'signup_completed'})});if(signal.ok)sessionStorage.removeItem('tngo_signup_completed');}catch{/* Acceptance still succeeds. */}}
   window.location.assign(result.next);
  }catch(reason){setError(reason instanceof Error?reason.message:'Please try again.');}finally{setBusy(false);}}
- return <><button type="button" disabled={busy} onClick={()=>void accept()}>{busy?'Opening…':'Continue'}</button>{error&&<p role="alert">{error}</p>}<p><a href="/sign-in?return_to=%2Fbeta%2Faccept">Sign in</a></p></>;
+ return <><button data-tv-focus="" type="button" disabled={busy} onClick={()=>void accept()}>{busy?'Opening…':'Continue'}</button>{error&&<p role="alert">{error}</p>}<p><a data-tv-focus="" href="/sign-in?return_to=%2Fbeta%2Faccept">Sign in</a></p></>;
 }
