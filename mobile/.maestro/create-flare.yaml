@@ -1,0 +1,27 @@
+appId: com.tngotv.viewer.preview
+# Requires an invited signed-in creator and owner-authorized real media.
+# Selector contract for the native Social screen; currently blocked on T4-A.
+---
+- addMedia:
+    - "${TNGO_FLARE_IMAGE}"
+- launchApp
+- tapOn:
+    id: new-flare
+- tapOn:
+    id: flare-media-picker
+- tapOn: "${TNGO_FLARE_IMAGE_NAME}"
+- tapOn:
+    id: flare-crop-confirm
+- assertVisible:
+    id: flare-crop-4-5
+- tapOn:
+    id: flare-caption
+- inputText: "${TNGO_FLARE_CAPTION}"
+- tapOn:
+    id: flare-publish
+- extendedWaitUntil:
+    visible:
+      id: published-flare
+    timeout: 30000
+- assertVisible: "${TNGO_FLARE_CAPTION}"
+- takeScreenshot: flare-published

@@ -1,0 +1,16 @@
+# T4-D: Android journeys
+
+**Blocked — no Android execution.** The night-run environment has no adb, Maestro, Android emulator/KVM or completed APK. The runner exits nonzero at its first missing prerequisite, rather than converting missing tooling into a green skip.
+
+| Journey | Flow | Execution |
+| --- | --- | --- |
+| Open → Brand → film playback | `brand-rows.yaml` | Not run |
+| Sign in → My learning → lesson playback | `learning.yaml` | Not run |
+| Create Flare → 4:5 crop → caption → publish | `create-flare.yaml` | Not run; native controls absent in #30 |
+| Feedback submit → confirmation | `feedback.yaml` | Not run; native controls and THREAD 1 API pending |
+
+Run `mobile/scripts/run-beta-journeys.sh` after the APK, tools and authorized real account/media inputs are available. No conditional content skips occur in these four flows. The older `flare-words.yaml` is historical and is not part of this runner.
+
+The Flare/feedback identifiers are explicit native selector contracts for the pending App implementation, not evidence those controls exist. A visible crop state alone does not prove the uploaded image is 4:5; review the resulting media dimensions and real published server record during device acceptance. A visible playback control alone also requires actual media playback review.
+
+No sample user, fake media, fixture API or production records were used. Raw Maestro logs may contain typed email codes or personal data: keep them local and review screenshots before attachment. No results or Figma screenshots are fabricated.
