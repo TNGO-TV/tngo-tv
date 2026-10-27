@@ -1,9 +1,7 @@
-import { BrandFlares } from "../../manufacturers/brand-flares";
-import { isFourByFive } from "../../../lib/domain/mobile-catalogue";
-import { listPublicFlares } from "../../../lib/server/brand-flares";
-import { getPublicCreatorFilms } from "../../../lib/server/public-creator-film";
-import { CreatorFilms } from "./creator-films";
-import { CreatorHero } from "../creator-rows";
+import {ChannelPage} from "../../channels/channel-page";
+import {ChannelPlay} from "../../channels/channel-media";
+import {BrandFollow} from "../../brands/brand-follow";
+import {getCreatorChannelPresentation} from "../../../lib/server/creator-channel-presentation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedCreatorProfile } from "../../../lib/server/creator-public-profiles";
@@ -18,29 +16,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: { title: profile.name, description: profile.description, url: profile.channelPath, images: [{ url: profile.hero.image, alt: profile.hero.alt }] },
   };
 }
-export default async function CreatorPage({ params }: Props) {
-  const profile = await getPublishedCreatorProfile((await params).slug);
-  if (!profile) notFound();
-  const films = await getPublicCreatorFilms(profile.slug);
-  let flares: Awaited<ReturnType<typeof listPublicFlares>> = [];
-  try {
-    flares = (await listPublicFlares(profile.slug)).filter((row) => isFourByFive({ width: Number(row.width), height: Number(row.height) }));
-  } catch { flares = []; }
-  return <main className="officialChannelPage creatorChannel">
-    <CreatorHero id="creator-hero-title" title={profile.name} />
-    <section className="creatorIdentity" aria-labelledby="creator-title">
-      <div className="creatorIdentityCard">
-        <div className="creatorMark">{profile.logo.image ? <img src={profile.logo.image} alt={profile.logo.alt} /> : null}</div>
-        <div className="creatorIdentityCopy">
-          <h2 id="creator-title">{profile.name}</h2>
-          {profile.websiteUrl ? <div className="creatorIdentityLinks"><a href={profile.websiteUrl} target="_blank" rel="noopener noreferrer">Website</a></div> : null}
-        </div>
-      </div>
-    </section>
-    <CreatorFilms films={films} />
-    {flares.length > 0 ? <section className="creatorRow" id="creator-flares" aria-labelledby="creator-flares-title">
-      <div className="creatorRowLabel"><h2 className="creatorSrOnly" id="creator-flares-title">Flares</h2></div>
-      <div className="creatorRowBody"><BrandFlares slug={profile.slug} brandName={profile.name} embedded /></div>
-    </section> : null}
-  </main>;
+export default async function CreatorPage({params}:Props){
+  const data=await getCreatorChannelPresentation((await params).slug);
+  if(!data)notFound();
+  const {profile,films,stories,flares}=data;
+  const banner={id:"channel-banner",title:profile.name,image:profile.hero.image,href:profile.channelPath,width:2560,height:1440};
+  const phoneBanner={...banner,image:profile.hero.mobileImage,width:1080,height:1920};
+  return <ChannelPage kind="creator" slug={profile.slug} name={profile.name} logo={profile.mark.image}
+    banner={banner} phoneBanner={phoneBanner} films={films} stories={stories} flares={flares} about={profile.description}
+    links={[...(profile.websiteUrl?[{label:"Website",href:profile.websiteUrl}]:[]),...(profile.officialContactUrl?[{label:"Contact",href:profile.officialContactUrl}]:[])]}
+    actions={<><BrandFollow slug={profile.slug} kind="creators"/><ChannelPlay item={films[0]||stories[0]} stories={stories}/></>}/>;
 }

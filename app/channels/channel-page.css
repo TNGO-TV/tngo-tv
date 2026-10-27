@@ -77,3 +77,4 @@
 .channelTileMedia{width:100%;aspect-ratio:16/9;border-radius:10px;background:var(--raised)}
 .channelRow--story .channelTileMedia{aspect-ratio:9/16}
 .channelRow--flare .channelTileMedia{aspect-ratio:4/5}
+.channelTileMedia{display:grid;place-items:center}.channelTileMedia>.channelEmptyMark{width:32px;height:32px;object-fit:contain}

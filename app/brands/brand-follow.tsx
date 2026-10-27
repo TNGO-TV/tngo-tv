@@ -4,8 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 type FollowState = { endpoint: string; following: boolean; pending: boolean; failed: boolean };
 type FollowScope = { endpoint: string; active: boolean; revision: number; busy: boolean; read: AbortController };
 
-export function BrandFollow({ slug }: { slug: string }) {
-  const endpoint = `/api/account/brands/${encodeURIComponent(slug)}/follow`;
+export function BrandFollow({ slug, kind="brands" }: { slug: string;kind?:"brands"|"creators" }) {
+  const endpoint = `/api/account/${kind}/${encodeURIComponent(slug)}/follow`;
   const empty = { endpoint, following: false, pending: false, failed: false };
   const [state, setState] = useState<FollowState>(empty);
   const scopeRef = useRef<FollowScope | null>(null);
@@ -43,7 +43,7 @@ export function BrandFollow({ slug }: { slug: string }) {
     try {
       const response = await fetch(endpoint, { method: following ? "DELETE" : "PUT", headers: { "content-type": "application/json" }, body: "{}", credentials: "same-origin" });
       if (!live()) return;
-      if (response.status === 401) { window.location.assign(`/sign-in?return_to=${encodeURIComponent("/brands/" + slug)}`); return; }
+      if (response.status === 401) { window.location.assign(`/sign-in?return_to=${encodeURIComponent("/"+kind+"/" + slug)}`); return; }
       if (!response.ok) throw new Error("FOLLOW_FAILED");
       const data = await response.json() as { following?: boolean };
       if (live()) setState({ endpoint, following: data.following === true, pending: false, failed: false });

@@ -36,7 +36,7 @@ export function ChannelRow({title,kind,items,slug}:{title:string;kind:"film"|"st
   return <section className={`channelRow channelRow--${kind}`} id={`${slug}-${kind}s`} aria-label={title}>
     <header><h2>{title}</h2>{items.length>12&&<a href={`/brands/${encodeURIComponent(slug)}/library`}>More</a>}</header>
     <div className="channelTrack" ref={track}>{items.slice(0,12).map((item,i)=><a className="channelTile" href={item.href} key={item.id} data-tv-focus="" onClick={event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&event.button===0){event.preventDefault();setIndex(i);}}}>
-      <img src={item.image} srcSet={item.srcSet} sizes={kind==="story"?"(max-width:767px) calc(100vw - 40px), (max-width:1199px) 30vw, 16vw":"(max-width:767px) calc(100vw - 40px), (max-width:1199px) 45vw, 25vw"} width={item.width} height={item.height} alt="" loading="lazy" decoding="async"/>
+      {item.image?<img src={item.image} srcSet={item.srcSet} sizes={kind==="story"?"(max-width:767px) calc(100vw - 40px), (max-width:1199px) 30vw, 16vw":"(max-width:767px) calc(100vw - 40px), (max-width:1199px) 45vw, 25vw"} width={item.width} height={item.height} alt="" loading="lazy" decoding="async"/>:<div className="channelTileMedia"><img className="channelEmptyMark" src="/branding/tngo-icon.png" alt=""/></div>}
       <h3>{item.title}</h3>{item.label&&<p>{item.label}</p>}
     </a>)}</div>
     {index!==null&&<MediaDialog items={items} index={index} onClose={()=>setIndex(null)}/>}

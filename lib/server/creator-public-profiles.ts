@@ -21,6 +21,7 @@ function projectCreatorProfile(source: NonNullable<Awaited<ReturnType<typeof get
     disclosure: source.officialChannelDisclosure, relationshipDisclosure: source.relationshipDisclosure,
     hero: { image: source.hero.image, mobileImage: source.hero.mobileImage, alt: source.hero.alt },
     logo: { image: source.logo.card, alt: source.logo.alt },
+    mark: { image: source.logo.compact, alt: source.logo.alt },
     updates: (source.updates ?? []).map(update => ({ title: update.title, description: update.description, url: update.url, kind: update.kind })),
   };
 }

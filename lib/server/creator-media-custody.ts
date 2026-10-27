@@ -6,7 +6,7 @@ const retainedReceipt = `FROM media_original_deliveries delivery
  JOIN media_original_receipts receipt ON receipt.original_id=delivery.original_id AND receipt.organization_id=delivery.organization_id
  JOIN media_original_uploads original ON original.id=receipt.original_id AND original.organization_id=receipt.organization_id
  WHERE delivery.asset_id=asset.id AND delivery.organization_id=asset.organization_id
- AND delivery.provider='cloudflare_stream' AND delivery.status='accepted' AND delivery.provider_asset_id=asset.provider_asset_id
+ AND delivery.provider=asset.video_provider AND delivery.provider IN ('cloudflare_stream','mux') AND delivery.status='accepted' AND delivery.provider_asset_id=asset.provider_asset_id
  AND receipt.scope_kind='channel' AND receipt.scope_id=media.channel_id AND receipt.actor=upload.initiated_by
  AND receipt.byte_size=asset.byte_size AND receipt.byte_size=upload.byte_size AND receipt.byte_size>0
  AND receipt.filename=asset.filename AND receipt.filename=upload.filename
