@@ -1,98 +1,110 @@
 TAP version 13
-# (node:1475010) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:1565925) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: Connect transfer uses recorded share and is replay-safe
 ok 1 - Connect transfer uses recorded share and is replay-safe
   ---
-  duration_ms: 789.09122
+  duration_ms: 823.884509
   type: 'test'
   ...
 # Subtest: refund before payout denies Stripe transfer; refund racing provider success reverses it
 ok 2 - refund before payout denies Stripe transfer; refund racing provider success reverses it
   ---
-  duration_ms: 590.038234
+  duration_ms: 593.405039
   type: 'test'
   ...
 # Subtest: signed transfer reconciliation validates beneficiary and amount and recovers lost response
 ok 3 - signed transfer reconciliation validates beneficiary and amount and recovers lost response
   ---
-  duration_ms: 573.477137
+  duration_ms: 495.313176
   type: 'test'
   ...
 # Subtest: Stripe wrapper accepts real opaque mixed-case IDs and rejects live responses and foreign paths
 ok 4 - Stripe wrapper accepts real opaque mixed-case IDs and rejects live responses and foreign paths
   ---
-  duration_ms: 46.905004
+  duration_ms: 28.073448
   type: 'test'
   ...
 # Subtest: creator invoice list preserves recipient isolation and does not invoke owner payout authority
 ok 5 - creator invoice list preserves recipient isolation and does not invoke owner payout authority
   ---
-  duration_ms: 1025.366051
+  duration_ms: 476.435887
   type: 'test'
   ...
-# (node:1475011) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: account invoices include the signed-in creator payable records and documents
+ok 6 - account invoices include the signed-in creator payable records and documents
+  ---
+  duration_ms: 532.947114
+  type: 'test'
+  ...
+# Subtest: billing request parsing bounds chunked bodies and rejects malformed input
+ok 7 - billing request parsing bounds chunked bodies and rejects malformed input
+  ---
+  duration_ms: 23.724135
+  type: 'test'
+  ...
+# (node:1565927) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: real migrations enforce slots, money, overlap and concurrent reservations
-ok 6 - real migrations enforce slots, money, overlap and concurrent reservations
+ok 8 - real migrations enforce slots, money, overlap and concurrent reservations
   ---
-  duration_ms: 752.081418
+  duration_ms: 838.421685
   type: 'test'
   ...
 # Subtest: server sets amount, currency and return URLs; foreign accounts cannot pay or cancel
-ok 7 - server sets amount, currency and return URLs; foreign accounts cannot pay or cancel
+ok 9 - server sets amount, currency and return URLs; foreign accounts cannot pay or cancel
   ---
-  duration_ms: 628.680684
+  duration_ms: 561.527355
   type: 'test'
   ...
 # Subtest: only matching verified payment events mark paid; replay is idempotent and hash conflicts fail
-ok 8 - only matching verified payment events mark paid; replay is idempotent and hash conflicts fail
+ok 10 - only matching verified payment events mark paid; replay is idempotent and hash conflicts fail
   ---
-  duration_ms: 531.6076
+  duration_ms: 437.748034
   type: 'test'
   ...
 # Subtest: refund request awaits webhook, revokes settlement, and late success cannot restore payment
-ok 9 - refund request awaits webhook, revokes settlement, and late success cannot restore payment
+ok 11 - refund request awaits webhook, revokes settlement, and late success cannot restore payment
   ---
-  duration_ms: 908.819786
+  duration_ms: 484.047257
   type: 'test'
   ...
 # Subtest: current Stripe refund proof prevents a delayed success from granting payment
-ok 10 - current Stripe refund proof prevents a delayed success from granting payment
+ok 12 - current Stripe refund proof prevents a delayed success from granting payment
   ---
-  duration_ms: 1007.51187
+  duration_ms: 417.77257
   type: 'test'
   ...
 # Subtest: advertising uses owner-recorded amount and a scoped invoice record
-ok 11 - advertising uses owner-recorded amount and a scoped invoice record
+ok 13 - advertising uses owner-recorded amount and a scoped invoice record
   ---
-  duration_ms: 1352.151673
+  duration_ms: 444.739411
   type: 'test'
   ...
 # Subtest: refund and dispute events cannot target an unrelated payment
-ok 12 - refund and dispute events cannot target an unrelated payment
+ok 14 - refund and dispute events cannot target an unrelated payment
   ---
-  duration_ms: 919.923163
+  duration_ms: 443.046793
   type: 'test'
   ...
 # Subtest: signed-out routes and non-owner writes deny before account data access
-ok 13 - signed-out routes and non-owner writes deny before account data access
+ok 15 - signed-out routes and non-owner writes deny before account data access
   ---
-  duration_ms: 1064.176595
+  duration_ms: 503.578329
   type: 'test'
   ...
 # Subtest: CSV formula prefixes and invoice text cannot become executable document syntax
-ok 14 - CSV formula prefixes and invoice text cannot become executable document syntax
+ok 16 - CSV formula prefixes and invoice text cannot become executable document syntax
   ---
-  duration_ms: 26.94786
+  duration_ms: 6.643974
   type: 'test'
   ...
-1..14
-# tests 14
+1..16
+# tests 16
 # suites 0
-# pass 14
+# pass 16
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 7865.022856
+# duration_ms 4964.160261

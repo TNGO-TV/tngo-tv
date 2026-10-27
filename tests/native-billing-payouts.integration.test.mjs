@@ -23,3 +23,15 @@ test('creator invoice list preserves recipient isolation and does not invoke own
  const document=await route.GET(new Request('https://tngo.tv/api/billing/creator-settlements?document=settlement'),params);assert.equal(document.headers.get('content-type'),'application/pdf');
  user={accountUserId:'clerk:user_Other',email:'other@example.invalid'};assert.equal((await route.GET(new Request('https://tngo.tv/api/billing/creator-settlements?document=settlement'),params)).status,404);assert.equal(f.calls.length,0);
 });
+test('account invoices include the signed-in creator payable records and documents',async t=>{
+ const f=await setup(t);const docs=await loadD1Module('lib/server/billing-documents.ts');const policy=await loadD1Module('lib/domain/commerce-policy.ts');const native=await loadD1Module('lib/server/native-billing.ts',policy);
+ const route=await loadD1Module('app/api/billing/[scope]/route.ts',{...f.core,...docs,...native,getD1:()=>({...f.db,withSession:()=>f.db}),getCustomerContext:()=>({user:{accountUserId:'clerk:user_Creator',email:'creator@example.invalid'}}),CommerceError:class extends Error{}});
+ const params={params:Promise.resolve({scope:'invoices'})};const response=await route.GET(new Request('https://tngo.tv/api/billing/invoices'),params);assert.equal(response.status,200);assert.equal((await response.json()).rows[0].id,'settlement');const document=await route.GET(new Request('https://tngo.tv/api/billing/invoices?document=settlement'),params);assert.equal(document.status,200);assert.equal(document.headers.get('content-type'),'application/pdf');
+});
+test('billing request parsing bounds chunked bodies and rejects malformed input',async()=>{
+ const policy=await loadD1Module('lib/domain/commerce-policy.ts');const {readBillingInput}=await loadD1Module('lib/server/billing-input.ts',policy);
+ assert.deepEqual(await readBillingInput(new Request('https://tngo.tv/api/billing/bookings',{method:'POST',body:'{"action":"pay"}'})),{action:'pay'});
+ let cancelled=false;const body=new ReadableStream({start(c){c.enqueue(new Uint8Array(8193));},cancel(){cancelled=true;}});
+ await assert.rejects(()=>readBillingInput(new Request('https://tngo.tv/api/billing/bookings',{method:'POST',body,duplex:'half'})),e=>e.status===413);assert.equal(cancelled,true);
+ for(const value of ['[]','null','{'])await assert.rejects(()=>readBillingInput(new Request('https://tngo.tv/api/billing/bookings',{method:'POST',body:value})),e=>e.status===400);
+});

@@ -1,0 +1,3 @@
+Advertising invoice creation/finalization and invoice-payment reconciliation passed against actual migrations; Stripe protocol responses were mocked.
+(node:1520499) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

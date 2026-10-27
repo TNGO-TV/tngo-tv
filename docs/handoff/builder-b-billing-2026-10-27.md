@@ -24,13 +24,19 @@ Status: built locally; not merged or released. Strict raster equality remains op
 - Creator Studio supplies recipient onboarding and private invoice records. Operations Studio releases payouts. This separate recipient route is necessary because the existing Operations Studio layout permits owners only.
 - Enquiries remain in the existing D1 table with an owner-only CSV export, formula escaping and an explicit export bound. Account invoices read the native records plus D1 Academy orders.
 
+## Defaults applied
+
+- USD follows the existing commercial policy. Sponsor invoices use a 30-day payment term; no price or recipient is seeded.
+- Creator and instructor settlement shares use the existing 18% platform policy. The recipient view lives at /channel-studio/settlements because /studio is owner-only.
+
 ## Evidence and remaining gates
 
-- Targeted billing tests: 14 passed, zero skipped. Tests apply every actual D1 migration.
+- Targeted billing tests: 16 passed, zero skipped. Tests apply every actual D1 migration.
 - Browser renders: 27, with no horizontal overflow, page errors or signed-out account API calls. Public/account routes were rendered through the application. Authenticated Studio visuals were rendered in an isolated component harness; existing route authentication remains intact.
+- TV arrow navigation and visible focus passed on all nine views.
 - Mapped Figma geometry: zero differences across all 27 views. Every exported mapped rectangle uses the exact Figma bounds.
 - Strict full-image pixel equality is not achieved. See pixel-results.json; text/icon edge raster differences remain despite matching geometry, fonts, colours and original assets. Alternate bundled font formats and Chromium rendering settings did not produce equality. This is not a passed raster gate.
-- A complete cloud verification passed 1,750 tests with zero failures or skips during development. A final verification of the completed tree is required before pushing; its log is recorded separately.
+- A complete cloud verification passed 1,752 tests with zero failures or skips during development. A final verification of the completed tree is required before pushing; its log is recorded separately.
 - Real authenticated Stripe/Connect acceptance and live deployment verification have not been performed. They require Review to merge the candidate and use authenticated customer/recipient sessions. No secrets or fabricated people were used to manufacture acceptance.
 
 [Evidence](../testing/evidence/BUILDER-B-20261027/)

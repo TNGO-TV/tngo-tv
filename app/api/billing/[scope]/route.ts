@@ -1,3 +1,4 @@
+import { readBillingInput } from '../../../../lib/server/billing-input';
 import { billingCsv,billingInvoicePdf } from '../../../../lib/server/billing-documents';
 import { getD1 } from '../../../../db';
 import { getCustomerContext } from '../../../../lib/server/customer-context';
@@ -26,11 +27,11 @@ async function handle(request:Request,scope:string){
  instructor=auth.principal.isOwner||auth.principal.channels.some(c=>c.channelType==='instructor'&&['brand_admin','brand_editor'].includes(c.role));if(!instructor)return json({code:'INSTRUCTOR_REQUIRED'},403);
  }
  const db=getD1().withSession('first-primary');
- let input:Record<string,unknown>={};if(mutation){if(Number(request.headers.get('content-length')??0)>8192)return json({code:'INVALID_INPUT'},413);const raw=await request.text();if(raw.length>8192)return json({code:'INVALID_INPUT'},413);const v=JSON.parse(raw);if(!v||typeof v!=='object'||Array.isArray(v))return json({code:'INVALID_INPUT'},400);input=v;}
+ const input=mutation?await readBillingInput(request):{};
  if(['invoices','advertising-studio','creator-settlements'].includes(scope)&&!mutation&&new URL(request.url).searchParams.get('document')){
  const id=new URL(request.url).searchParams.get('document');
- const creatorRecord=scope==='creator-settlements'?await db.prepare('SELECT s.id,o.title,s.amount_minor,s.currency,s.status,s.created_at FROM billing_settlements s JOIN billing_orders o ON o.id=s.order_id WHERE s.id=? AND s.account_user_id=?').bind(id,user.accountUserId).first<{id:string;title:string;amount_minor:number;currency:string;status:string;created_at:string}>():null;
- const record=scope==='creator-settlements'?creatorRecord:await db.prepare('SELECT id,title,amount_minor,currency,status,created_at FROM billing_orders WHERE id=? AND (?=1 OR account_user_id=?)').bind(id,owner?1:0,user.accountUserId).first<{id:string;title:string;amount_minor:number;currency:string;status:string;created_at:string}>();
+ const creatorRecord=['invoices','creator-settlements'].includes(scope)?await db.prepare('SELECT s.id,o.title,s.amount_minor,s.currency,s.status,s.created_at FROM billing_settlements s JOIN billing_orders o ON o.id=s.order_id WHERE s.id=? AND s.account_user_id=?').bind(id,user.accountUserId).first<{id:string;title:string;amount_minor:number;currency:string;status:string;created_at:string}>():null;
+ const record=creatorRecord??await db.prepare('SELECT id,title,amount_minor,currency,status,created_at FROM billing_orders WHERE id=? AND (?=1 OR account_user_id=?)').bind(id,owner?1:0,user.accountUserId).first<{id:string;title:string;amount_minor:number;currency:string;status:string;created_at:string}>();
  const course=record||scope==='creator-settlements'?null:await db.prepare('SELECT o.id,c.title,o.amount_minor,o.currency,o.status,o.created_at FROM academy_d1_checkouts o JOIN courses c ON c.id=o.course_id WHERE o.id=? AND o.account_user_id=?').bind(id,user.accountUserId).first<{id:string;title:string;amount_minor:number;currency:string;status:string;created_at:string}>();
  const row=record??course;if(!row)return json({code:'INVOICE_NOT_FOUND'},404);
  return new Response(billingInvoicePdf(row),{headers:{...headers,'content-type':'application/pdf','content-disposition':'inline; filename="invoice.pdf"'}});
@@ -51,7 +52,7 @@ async function handle(request:Request,scope:string){
  if(input.action==='pay'&&!owner)return json(await startBillingPayment(db,String(input.id),user.accountUserId,user.email));
  if(input.action==='cancel')return json(await cancelBillingOrder(db,String(input.id),user.accountUserId,owner));
  }
- if(scope==='invoices'&&!mutation){const orders=await billingOrders(db,user.accountUserId);const courses=(await db.prepare("SELECT o.id,c.title,o.amount_minor,o.currency,o.status,o.created_at FROM academy_d1_checkouts o JOIN courses c ON c.id=o.course_id WHERE o.account_user_id=? ORDER BY o.created_at DESC LIMIT 100").bind(user.accountUserId).all()).results;return json({rows:[...orders,...courses]});}
+ if(scope==='invoices'&&!mutation){const orders=await billingOrders(db,user.accountUserId);const courses=(await db.prepare("SELECT o.id,c.title,o.amount_minor,o.currency,o.status,o.created_at FROM academy_d1_checkouts o JOIN courses c ON c.id=o.course_id WHERE o.account_user_id=? ORDER BY o.created_at DESC LIMIT 100").bind(user.accountUserId).all()).results;const creatorInvoices=await listBillingSettlements(db,user.accountUserId);return json({rows:[...orders,...courses,...creatorInvoices]});}
  if(scope==='settlements'||scope==='creator-settlements'){
  if(!mutation){if(scope==='creator-settlements')return json({rows:await listBillingSettlements(db,user.accountUserId)});const auth=await requireStudioOwner(request);if(auth.response)return auth.response;return json({rows:await listBillingSettlements(db,null)});}
  if(input.action==='connect'){
