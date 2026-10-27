@@ -49,9 +49,15 @@ export async function saveShopCart(account: string, input: Record<string, unknow
   return shopCart(account, db);
 }
 export async function shopOrders(account: string, cursor = '', db: ShopDatabase = getD1()) {
-  if (cursor.length > 200) throw new ShopError('SHOP_INPUT_INVALID');
-  const { results } = await db.prepare('SELECT id,amount_minor,currency,status,refunded_minor,created_at FROM shop_orders WHERE account_user_id=? AND (?=\'\' OR id<?) ORDER BY id DESC LIMIT 51').bind(account, cursor, cursor).all<ShopOrder>();
-  return { orders: (results ?? []).slice(0, 50), next: (results ?? []).length > 50 ? results?.[49].id : null };
+  if (cursor.length > 300) throw new ShopError('SHOP_INPUT_INVALID');
+  let before: {created: string; id: string} | null = null;
+  if (cursor) {
+    try { const value = JSON.parse(atob(cursor)); if (!Array.isArray(value) || value.length !== 2 || typeof value[0] !== 'string' || typeof value[1] !== 'string' || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value[0]) || !value[1] || value[1].length > 100) throw new Error(); before = {created:value[0],id:value[1]}; }
+    catch { throw new ShopError('SHOP_INPUT_INVALID'); }
+  }
+  const { results } = await db.prepare(`SELECT id,amount_minor,currency,status,refunded_minor,created_at FROM shop_orders WHERE account_user_id=? AND (?='' OR created_at<? OR (created_at=? AND id<?)) ORDER BY created_at DESC,id DESC LIMIT 51`).bind(account,before?.created??'',before?.created??'',before?.created??'',before?.id??'').all<ShopOrder>();
+  const orders = (results ?? []).slice(0,50), last = orders.at(-1);
+  return { orders, next: (results ?? []).length > 50 && last ? btoa(JSON.stringify([last.created_at,last.id])) : null };
 }
 export async function shopOrder(account: string, id: string, db: ShopDatabase = getD1()) {
   const order = await db.prepare('SELECT * FROM shop_orders WHERE id=? AND account_user_id=?').bind(shopText(id), account).first<ShopOrder>();
