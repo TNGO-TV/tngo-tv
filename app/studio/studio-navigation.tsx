@@ -22,6 +22,9 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
   News: [{label:"News",href:"/studio/news"},{label:"Sporting calendar",href:"/studio/calendar"}],
   Commerce: [
     { label: "Commerce workspace", href: "/studio/commerce" },
+    { label: "Advertising", href: "/studio/advertising" },
+    { label: "Settlements", href: "/studio/settlements" },
+    { label: "Enquiries", href: "/studio/enquiries" },
   ],
   Brands: [
     { label: "Brand workspaces", href: "/studio/brands" },
