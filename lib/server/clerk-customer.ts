@@ -108,6 +108,7 @@ export async function handleCustomerAuthentication(
       const profile = await client.users.getUser(auth.userId);
       if (profile.id === auth.userId) user = customerFromClerkUser(profile);
     }
+    if(user&&(env as ClerkEnvironment & {DB?:D1Database}).DB){const deletion=await (env as ClerkEnvironment & {DB:D1Database}).DB.prepare('SELECT 1 FROM account_deletions WHERE account_user_id=?').bind(user.accountUserId).first();if(deletion&&!['/api/account/delete','/api/beta/access'].includes(url.pathname))return Response.json({error:'ACCOUNT_DELETED',message:'This account has been deleted.'},{status:403,headers:{'cache-control':'private, no-store'}});}
     const canUseOwnerMembership = Boolean(user && /^user_[A-Za-z0-9]+$/.test(env.TNGO_CLERK_OWNER_USER_ID ?? "")
       && user.accountUserId === `clerk:${env.TNGO_CLERK_OWNER_USER_ID}`);
     const response = await withCustomerContext({ user, clerkSessionPresent, canUseOwnerMembership }, next);
