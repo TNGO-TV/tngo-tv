@@ -21,3 +21,15 @@ Implementation in progress. Not ready for release.
 - POST /api/beta/invitation {token}: validate a fragment token and set HttpOnly invitation cookie; no role accepted.
 - POST /api/beta/accept {}: requires verified invited email and account; consumes cookie grant once and returns {role,next}. Brand grants use the existing channel membership.
 - POST /api/beta/waitlist {email,role}: generic success; IP and email throttled.
+
+## Implemented
+- Owner-only /studio/beta with paste emails, per-send role and brand choice, resend/revoke, and invited/accepted/expired list.
+- Public request form with persisted email/role and owner notification status.
+- Invite fragment exchange, HttpOnly cookie, Clerk signup/email verification, atomic server-side role acceptance and onboarding destination.
+- Gate runs inside verified Clerk identity context before any page cache. Owner/staff bypass; signed-in accounts require an accepted grant. Legal and age gate remain public; missing migrations fail closed.
+- Existing Brand invitation entry cannot partially accept a beta-owned grant; legacy channel revocation closes pending beta grants.
+
+## Validation
+- 8 focused SQLite integration tests passed (see tests/beta-access.integration.test.mjs).
+- Full verification and visual evidence pending; keep Draft until those and email integration pass.
+- Additional Blocked: a verified Clerk owner session is required for authentic owner UI screenshots. No identity bypass was added.

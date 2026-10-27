@@ -7,7 +7,7 @@ export type BetaInvite = { id: string; email: string; role: BetaRole; status: st
 const inviteSelect = `SELECT id,email,role,status,expires_at AS expiresAt,channel_invitation_id AS channelInvitationId,accepted_user_id AS acceptedUserId FROM beta_invites`;
 export async function findBetaInvite(db: D1Database, hash: string, now = new Date().toISOString()) {
   if (!/^[a-f0-9]{64}$/.test(hash)) return null;
-  return db.prepare(`${inviteSelect} WHERE token_hash=? AND status='invited' AND expires_at>?`).bind(hash, now).first<BetaInvite>();
+  return db.prepare(`${inviteSelect} WHERE token_hash=? AND status='invited' AND expires_at>? AND (role<>'brand' OR EXISTS(SELECT 1 FROM channel_invitations ci WHERE ci.id=beta_invites.channel_invitation_id AND ci.status='pending' AND ci.token_sha256=beta_invites.token_hash))`).bind(hash, now).first<BetaInvite>();
 }
 export async function issueBetaInvite(db: D1Database, input: { email: unknown; role: unknown; brand?: unknown }, actor: string) {
   const email = betaEmail(input.email), role = betaRole(input.role);

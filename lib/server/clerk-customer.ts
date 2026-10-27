@@ -47,9 +47,10 @@ export async function handleCustomerAuthentication(
   request: Request,
   env: ClerkEnvironment,
   next: () => Promise<Response>,
+  authenticateAll = false,
 ): Promise<Response> {
   const url = new URL(request.url);
-  if (!isCustomerPath(url.pathname)) return next();
+  if (!authenticateAll && !isCustomerPath(url.pathname)) return next();
   const config = clerkConfiguration(env);
   if (env.TNGO_CLERK_ENABLED === "true" && !config.configured) {
     return Response.json(

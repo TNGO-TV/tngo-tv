@@ -1,0 +1,14 @@
+import { getD1 } from '../../../../db';
+import { getCustomerContext } from '../../../../lib/server/customer-context';
+import { acceptBetaInvite,betaCookieHash,betaInviteCookie } from '../../../../lib/server/beta-access';
+import { brandStudioError } from '../../../../lib/server/brand-studio';
+import { apiError, requireSameOrigin } from '../../../../lib/server/request';
+export async function POST(request:Request) {
+  const denied=requireSameOrigin(request);if(denied)return denied;
+  const user=getCustomerContext()?.user;
+  if(!user)return apiError('SIGN_IN_REQUIRED','Sign in with your invited email.',401);
+  try {
+    const result=await acceptBetaInvite(getD1(),betaCookieHash(request),user);
+    return Response.json(result,{status:201,headers:{'cache-control':'private, no-store','set-cookie':betaInviteCookie('',new URL(request.url).protocol==='https:')}});
+  }catch(error){return brandStudioError(error);}
+}

@@ -33,7 +33,7 @@ CREATE TABLE beta_rate_limits (
 );
 -- A Brand beta grant cannot succeed unless its existing channel grant succeeds
 -- in the same transaction. The existing channel membership remains authoritative.
-CREATE TRIGGER beta_brand_accept BEFORE UPDATE OF status ON beta_invites
+CREATE TRIGGER beta_brand_accept AFTER UPDATE OF status ON beta_invites
 WHEN NEW.status='accepted' AND OLD.status='invited' AND NEW.role='brand'
 BEGIN
  SELECT CASE WHEN NOT EXISTS (
@@ -57,4 +57,18 @@ BEGIN
  UPDATE channel_invitations SET status='revoked',revoked_by=NEW.invited_by,
  revoked_at=NEW.updated_at,updated_at=NEW.updated_at,version=version+1
  WHERE id=NEW.channel_invitation_id AND status='pending';
+END;
+-- Legacy acceptance must not activate a channel without consuming its beta grant.
+CREATE TRIGGER beta_channel_accept_guard BEFORE UPDATE OF status ON channel_invitations
+WHEN NEW.status='accepted' AND OLD.status='pending'
+ AND EXISTS(SELECT 1 FROM beta_invites WHERE channel_invitation_id=NEW.id)
+BEGIN
+ SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM beta_invites WHERE channel_invitation_id=NEW.id AND status='accepted' AND email=NEW.accepted_by)
+ THEN RAISE(ABORT,'BETA_ACCEPTANCE_REQUIRED') END;
+END;
+CREATE TRIGGER beta_channel_revoked AFTER UPDATE OF status ON channel_invitations
+WHEN OLD.status='pending' AND NEW.status IN ('revoked','expired')
+BEGIN
+ UPDATE beta_invites SET status=NEW.status,updated_at=NEW.updated_at
+ WHERE channel_invitation_id=NEW.id AND status='invited';
 END;

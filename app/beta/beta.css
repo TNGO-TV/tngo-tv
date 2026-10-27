@@ -1,0 +1,14 @@
+.betaPage{min-height:calc(100vh - 88px);padding:48px 80px 100px;background:var(--page);color:var(--text)}
+.betaPage h1{font-size:48px;line-height:1.05;letter-spacing:-1.5px;font-weight:800;margin:0 0 32px}
+.betaPage h2{font-size:24px;margin:32px 0 24px}.betaPage a{color:var(--text)}
+.betaForm{display:flex;flex-direction:column;gap:24px;max-width:640px;margin-bottom:24px}
+.betaForm label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;line-height:1.4}
+.betaForm input,.betaForm select,.betaForm textarea{color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:6px;min-height:48px;padding:12px;font-size:16px;width:100%;box-sizing:border-box}
+.betaPage button,.betaButton{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:999px;padding:14px 24px;font-size:15px;line-height:1.2;font-weight:700;background:var(--accent);color:var(--page);width:fit-content;min-height:46px;text-decoration:none}
+.betaPage button:disabled{opacity:.6;cursor:wait}.betaPage :focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.betaList{display:grid;gap:16px}.betaList article{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;overflow-wrap:anywhere}
+.betaList article>div:first-child{flex:1;min-width:180px}.betaList small{display:block;color:var(--muted);margin-top:8px}.betaActions{display:flex;flex-wrap:wrap;gap:12px}.betaDelivery{border:1px solid var(--border);padding:16px;max-width:640px;overflow-wrap:anywhere}
+@media(max-width:767px){.betaPage{padding:32px 20px 100px}.betaPage h1{font-size:48px}.betaPage button{width:100%}.betaActions{width:100%}.betaList article{padding:20px}.betaList article>div{width:100%}}
+@media(min-width:1920px){.betaPage{padding-left:96px;padding-right:96px}}
+
+.betaForm .betaAgreement{display:flex;flex-direction:row;align-items:flex-start;gap:12px}.betaForm .betaAgreement input{min-height:16px;width:16px;height:16px;padding:0;margin:0;accent-color:var(--accent)}.betaOutline{background:transparent;color:var(--text);border:1.5px solid var(--border)}
