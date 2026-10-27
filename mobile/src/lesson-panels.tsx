@@ -98,7 +98,7 @@ export function ForumPanel({ api, base, seconds }: { api: Api; base: string; sec
   </View>;
 }
 export function ResourcesPanel({ api, resources }: { api: Api; resources: Resource[] }) {
-  const [selected, setSelected] = useState<number>(), [error, setError] = useState<unknown>();
+  const [selected, setSelected] = useState<number | string>(), [error, setError] = useState<unknown>();
   return <View style={{ gap: 10 }} testID="lesson-resources">
     {resources.map((resource) => <View key={resource.id} style={{ gap: 14, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 18, paddingVertical: 14, borderRadius: 12 }}>
       <Copy kind="title">{resource.name}</Copy>

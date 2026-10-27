@@ -43,9 +43,19 @@ test('empty Home keeps About, Channels, formats, Flares, opportunities and Acade
     usePublicResource: () => ({ data: { media: [], events: [] } }), CalendarPreview: 'CalendarPreview', PublicStatus: 'PublicStatus' });
   const tree = HomeScreen({ api: {}, width: 350, open() {}, news: 'News', footer: 'Footer' });
   const sections = nodes(tree).map(n => n.props.testID).filter(Boolean);
-  assert.deepEqual(sections, ['home-screen', 'home-intro', 'home-channels', 'home-formats', 'home-app', 'home-opportunities', 'home-academy']);
+  assert.deepEqual(sections, ['home-screen', 'home-intro', 'home-channels', 'home-formats', 'home-app', 'home-calendar', 'home-opportunities', 'home-academy']);
   const slots = nodes(tree).filter(n => n.type === 'EmptyMedia');
   assert.equal(slots.length, 18);
   assert.ok(slots.some(n => n.props.ratio === 9 / 16));
   assert.ok(slots.some(n => n.props.ratio === 4 / 5));
+});
+
+
+test('empty Sporting calendar preserves five row slots without inventing dates or events', async () => {
+  const { CalendarPreview } = await load('calendar-screens.tsx', { ...hooks, h, React: { Fragment: 'fragment' }, View: 'View', ScrollView: 'ScrollView', Pressable: 'Pressable', Copy: 'Copy', EmptyMedia: 'EmptyMedia', colors, palette: { light: {} } });
+  const tree = CalendarPreview({ events: [], width: 350, openCalendar() {}, openEvent() { throw Error('No event exists'); } });
+  const slots = nodes(tree).filter(n => n.type === 'EmptyMedia');
+  assert.equal(slots.length, 5);
+  assert.ok(slots.every(n => n.props.width / n.props.ratio === 76));
+  assert.ok(!JSON.stringify(tree).match(/DD|MON|placeholder|event_[0-9]/));
 });

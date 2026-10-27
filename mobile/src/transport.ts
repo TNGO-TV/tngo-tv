@@ -1,3 +1,4 @@
+import { isCourseId, isLessonPair, isResourceId } from "./academy-identifiers.ts";
 import { AppError } from "./contracts.ts";
 import type { ErrorCode } from "./contracts.ts";
 import { publicReadPath } from "./public-content.ts";
@@ -38,10 +39,12 @@ export async function readLessonFile(response: Response): Promise<LessonFile> {
   return { mime, bytes };
 }
 export function isLessonFilePath(path: string) {
-  return /^\/api\/academy\/odoo\/lessons\/odoo_[1-9]\d*\/odoo_slide_[1-9]\d*\/file(?:\?resource=[1-9]\d*)?$/.test(path);
+  const match = /^\/api\/academy\/odoo\/lessons\/([^/?]+)\/([^/?]+)\/file(?:\?resource=([^&#]+))?$/.exec(path);
+  return !!match && isLessonPair(match[1], match[2]) && (match[3] === undefined || isResourceId(match[3]));
 }
 export function isPreviewFilePath(path: string) {
-  return /^\/api\/academy\/courses\/odoo_[1-9]\d*\/preview\/odoo_slide_[1-9]\d*\/file(?:\?resource=[1-9]\d*)?$/.test(path);
+  const match = /^\/api\/academy\/courses\/([^/?]+)\/preview\/([^/?]+)\/file(?:\?resource=([^&#]+))?$/.exec(path);
+  return !!match && isLessonPair(match[1], match[2]) && (match[3] === undefined || isResourceId(match[3]));
 }
 /** No production client instantiated. No cookie or device-token fallback. */
 export function createTransport(
@@ -161,14 +164,15 @@ export function allowedPath(path: string, write = false, method = "POST") {
   if (/^\/api\/v1\/watch\/[A-Za-z0-9_-]{1,80}\/actions$/.test(path))
     return !write || method === "PUT";
   if (path === "/api/academy/odoo/progress") return write && method === "POST";
-  const tool = /^\/api\/academy\/odoo\/lessons\/odoo_[1-9]\d*\/odoo_slide_[1-9]\d*\/(content|notes|captions|forum)$/.exec(path)?.[1];
-  if (tool) return !write || (method === "POST" && ["content", "notes", "forum"].includes(tool));
+  const tool = /^\/api\/academy\/odoo\/lessons\/([^/]+)\/([^/]+)\/(content|notes|captions|forum)$/.exec(path);
+  if (tool) return isLessonPair(tool[1], tool[2]) && (!write || (method === "POST" && ["content", "notes", "forum"].includes(tool[3])));
   if (isLessonFilePath(path)) return !write;
   if (isPreviewFilePath(path)) return !write;
   if (path === "/api/academy/learner/courses") return !write;
-  if (/^\/api\/academy\/courses\/odoo_[1-9]\d*$/.test(path)) return !write;
-  const preview = /^\/api\/academy\/courses\/odoo_[1-9]\d*\/preview\/odoo_slide_[1-9]\d*(?:\/(content|view))?$/.exec(path);
-  if (preview) return write ? method === "POST" && ["content", "view"].includes(preview[1]) : preview[1] !== "view";
+  const course = /^\/api\/academy\/courses\/([^/]+)$/.exec(path);
+  if (course) return !write && isCourseId(course[1]);
+  const preview = /^\/api\/academy\/courses\/([^/]+)\/preview\/([^/]+)(?:\/(content|view))?$/.exec(path);
+  if (preview) return isLessonPair(preview[1], preview[2]) && (write ? method === "POST" && ["content", "view"].includes(preview[3]) : preview[3] !== "view");
   if (write) return false;
   if (publicReadPath(path)) return true;
   return [

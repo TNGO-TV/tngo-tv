@@ -1,3 +1,4 @@
+import { isLessonPair, isResourceId, courseIdSource, lessonIdSource } from "./academy-identifiers.ts";
 import { AppError } from "./contracts.ts";
 import { object, text } from "./site-data.ts";
 import { isLessonFilePath, isPreviewFilePath, type LessonFile, type createTransport } from "./transport.ts";
@@ -7,7 +8,7 @@ export type Api = ReturnType<typeof createTransport>;
 export type Note = { id: string; kind: "note" | "bookmark"; timestampMs: number; body: string; version: number };
 export type Cue = { start: number; end: number; text: string };
 export type Forum = { available: boolean; submitted: boolean; posts: { id: number; title: string; text: string }[] };
-export type Resource = { id: number; name: string; href: string; file: boolean };
+export type Resource = { id: number | string; name: string; href: string; file: boolean };
 export type QuizAnswer = { questionId: number; answerIds?: number[]; point?: { x: number; y: number } };
 export type QuizQuestion = { id: number; title: string; kind: "single" | "multiple" | "true_false" | "tap_image" | "ordering" | "checkpoint"; answers: { id: number; title: string }[]; imagePath?: string; videoLessonId?: string; timestampMs?: number };
 export type Assessment = { revision: string; policy: { passMark: number; maxAttempts: number }; questions: QuizQuestion[] };
@@ -22,7 +23,7 @@ function number(value: unknown, max = Number.MAX_SAFE_INTEGER, integer = true): 
 function list(value: unknown): unknown[] { if (!Array.isArray(value)) invalid(); return value; }
 function string(value: unknown): string { if (typeof value !== "string") invalid(); return value; }
 export function lessonBase(courseId: string, lessonId: string) {
-  if (!/^odoo_[1-9]\d*$/.test(courseId) || !/^odoo_slide_[1-9]\d*$/.test(lessonId)) invalid();
+  if (!isLessonPair(courseId, lessonId)) invalid();
   return `/api/academy/odoo/lessons/${courseId}/${lessonId}`;
 }
 export function previewBase(courseId: string, lessonId: string) {
@@ -55,8 +56,8 @@ function assessment(value: unknown, courseId: string, preview: boolean): Assessm
       if (!scoped || imagePath.includes("?")) invalid();
     }
     if (q.videoEndpoint !== undefined) {
-      const match = (preview ? /^\/api\/academy\/courses\/(odoo_[1-9]\d*)\/preview\/(odoo_slide_[1-9]\d*)$/ : /^\/api\/academy\/learner\/courses\/(odoo_[1-9]\d*)\/lessons\/(odoo_slide_[1-9]\d*)\/playback$/).exec(string(q.videoEndpoint));
-      if (!match || match[1] !== courseId) invalid();
+      const match = (preview ? new RegExp(`^/api/academy/courses/(${courseIdSource})/preview/(${lessonIdSource})$`) : new RegExp(`^/api/academy/learner/courses/(${courseIdSource})/lessons/(${lessonIdSource})/playback$`)).exec(string(q.videoEndpoint));
+      if (!match || match[1] !== courseId || !isLessonPair(match[1], match[2])) invalid();
       videoLessonId = match[2];
     }
     return { id: number(q.id), title: string(q.title), kind: kind as QuizQuestion["kind"], answers, imagePath, videoLessonId, timestampMs: q.timestampMs === undefined ? undefined : number(q.timestampMs, 86400000) };
@@ -69,7 +70,7 @@ export function parseLessonContent(value: unknown, courseId: string, lessonId: s
   const data = object(value), base = preview ? previewBase(courseId, lessonId) : lessonBase(courseId, lessonId);
   return {
     article: data.article == null ? null : string(data.article),
-    resources: list(data.resources).map((entry) => { const r = object(entry); return { id: number(r.id), name: string(r.name), ...resourceHref(r.href, base) }; }),
+    resources: list(data.resources).map((entry) => { const r = object(entry); if (!isResourceId(r.id)) invalid(); return { id: r.id, name: string(r.name), ...resourceHref(r.href, base) }; }),
     assessment: assessment(data.assessment, courseId, preview),
     chapters: list(data.interactions).flatMap((entry) => {
       const item = object(entry); if (item.kind !== "chapter") return [];
@@ -124,6 +125,6 @@ export function quizSubmission(definition: Assessment, answers: Record<number, Q
   return { revision: definition.revision, requestKey, answers: definition.questions.map((q) => ({ ...answers[q.id], answerIds: answers[q.id].answerIds?.slice(), point: answers[q.id].point ? { ...answers[q.id].point } : undefined })) };
 }
 export function submitAssessment(api: Api, base: string, submission: ReturnType<typeof quizSubmission>, signal: AbortSignal) {
-  return api.request(`${base}/content`, parseQuizResult, { body: submission, idempotencyKey: submission.requestKey, signal, auth: /^\/api\/academy\/courses\/odoo_[1-9]\d*\/preview\/odoo_slide_[1-9]\d*$/.test(base) ? "optional" : "required" });
+  return api.request(`${base}/content`, parseQuizResult, { body: submission, idempotencyKey: submission.requestKey, signal, auth: new RegExp(`^/api/academy/courses/${courseIdSource}/preview/${lessonIdSource}$`).test(base) ? "optional" : "required" });
 }
 export const timeLabel = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

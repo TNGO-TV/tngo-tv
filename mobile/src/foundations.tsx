@@ -47,7 +47,7 @@ export const type = StyleSheet.create({
   title: { fontFamily: "PlusJakartaBold", fontSize: 18, lineHeight: 22.5 },
   body: { fontFamily: "PlusJakarta", fontSize: 16, lineHeight: 24 },
   small: { fontFamily: "PlusJakartaMedium", fontSize: 14, lineHeight: 19.6 },
-  nav: { fontFamily: "PlusJakartaBold", fontSize: 15, lineHeight: 18 },
+  nav: { fontFamily: "PlusJakartaSemi", fontSize: 15, lineHeight: 18 },
   label: { fontFamily: "PlusJakartaBold", fontSize: 12, lineHeight: 15.6, letterSpacing: 1.2 },
 });
 export function Copy({
@@ -115,7 +115,7 @@ export function Action({
         opacity: disabled ? 0.5 : 1,
       }}
     >
-      <Copy kind="nav" mode={secondary || raised ? mode : "light"}>
+      <Copy kind="nav" mode={secondary || raised ? mode : "light"} style={{ fontFamily: "PlusJakartaBold" }}>
         {label}
       </Copy>
     </Pressable>
@@ -177,7 +177,7 @@ const icons = {
   Search: require("../assets/foundations/search.png"),
 };
 export function FoundationIcon({ name, selected = false }: { name: keyof typeof icons; selected?: boolean }) {
-  return <Image source={icons[name]} accessible={false} style={{ width: 24, height: 24, tintColor: selected ? colors.accent : colors.muted }} />;
+  return <Image source={icons[name]} accessible={false} style={{ width: 24, height: 24, tintColor: selected ? colors.accent : name === "Search" ? colors.text : colors.muted }} />;
 }
 export function Mark() {
   return (
