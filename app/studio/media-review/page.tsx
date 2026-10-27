@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicFilmRelease } from "./public-film-release";
+import {CreatorUploadReviews} from "./creator-upload-reviews";
 import "./media-review.css";
 
 type ArtworkOption = {
@@ -488,6 +489,7 @@ export default function MediaReviewPage() {
           </div>
         </header>
 
+        <CreatorUploadReviews/>
         <p className="mediaReviewAssurance">
           Shape how each official film is presented. Drafts never affect viewers. Approval never releases a private film, sends media to another platform or enables syndication.
         </p>

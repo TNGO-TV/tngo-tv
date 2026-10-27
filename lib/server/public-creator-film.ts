@@ -27,7 +27,7 @@ const select=`SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) AS 
  AND ${creatorRetainedOriginalSql} AND ${creatorPublicationFingerprintSql}=publication.media_fingerprint
  AND (publication.video_format='film' OR ${shortFormEligibleSql("asset")})`;
 function project(row:Row,profile:NonNullable<Awaited<ReturnType<typeof getPublishedCreatorProfile>>>) {
- return {id:row.id,title:row.title,description:row.description,seriesTitle:row.seriesTitle,shortForm:row.videoFormat==="short_form",
+ return {id:row.id,title:row.title,description:row.description,seriesTitle:row.seriesTitle,shortForm:row.videoFormat==="short_form",width:Number(row.videoWidth),height:Number(row.videoHeight),
   channelSlug:profile.slug,channelName:profile.name,channelPath:profile.channelPath,disclosure:profile.disclosure,
   ...((row.videoProvider === "cloudflare_stream" || row.videoProvider === "mux" && row.muxPlaybackId) && Math.abs(Number(row.videoWidth) / Number(row.videoHeight) - (row.videoFormat === "short_form" ? 9 / 16 : 16 / 9)) < 0.005
    ? {thumbnailPath:`/api/v1/watch/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(row.muxPlaybackId ?? row.assetId)}`} : {}),
