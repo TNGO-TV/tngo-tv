@@ -84,16 +84,26 @@ export function BetaGate({
 export function InviteLinks({ children }: { children: React.ReactNode }) {
   const [invitation, setInvitation] = useState<string | null>(null);
   useEffect(() => {
-    let alive = true;
+    let alive = true,
+      epoch = 0;
+    let active =
+      AppState.currentState == null || AppState.currentState === "active";
+    const initialEpoch = epoch;
     const receive = (url: string | null) => {
-      if (alive && url) setInvitation(invitationWebURL(url));
+      if (alive && active && url) setInvitation(invitationWebURL(url));
     };
     void Linking.getInitialURL()
-      .then(receive)
+      .then((url) => {
+        if (epoch === initialEpoch) receive(url);
+      })
       .catch(() => {});
     const link = Linking.addEventListener("url", ({ url }) => receive(url));
     const state = AppState.addEventListener("change", (value) => {
-      if (value !== "active") setInvitation(null);
+      active = value === "active";
+      if (!active) {
+        epoch++;
+        setInvitation(null);
+      }
     });
     return () => {
       alive = false;

@@ -76,7 +76,7 @@ test('unavailable playback keeps the main media box and Films section without in
 
 test('Join TNGO opens canonical web signup while the installed app retains its own sign-in flow', async () => {
  const opened=[],routes=[];
- const deps={...hooks,h,academyChannels,React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
+ const deps={...hooks,h,academyChannels,BetaGate:'BetaGate',React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
   View:'View',SafeAreaView:'SafeAreaView',Pressable:'Pressable',Copy:'Copy',ScrollView:'ScrollView',Mark:'Mark',FoundationIcon:'FoundationIcon',HomeScreen:'HomeScreen',FeedbackButton:'FeedbackButton',
   palette:{light:{page:'#fff'},dark:{page:'#000'}},useWindowDimensions:()=>({width:390,height:844}),useSafeAreaInsets:()=>({top:0,bottom:0}),TEST_SITE:'https://tngotv.com',Linking:{openURL:async url=>{opened.push(url);}},publicHref:value=>value};
  const {Page}=await load('App.tsx',deps);
