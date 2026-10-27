@@ -1,4 +1,5 @@
 import {socialProfileMedia,socialConnections,nativeSocialCourses} from '../../../../lib/server/social-profiles';
+import { listSocialReports, resolveSocialReport, socialWarnings, acknowledgeSocialWarning } from '../../../../lib/server/social-moderation';
 import { getPublishedInstructorProfile } from '../../../../lib/server/instructor-public-profiles';
 import { renderSocialImage } from '../../../../lib/server/social-images';
 import { communityReport,handleSocialCommunity } from '../../../../lib/server/social-community';
@@ -22,36 +23,9 @@ async function route(request: Request, context: Context): Promise<Response> {
         if (auth.response)
             return auth.response;
         return socialReply(async () => {
-            const db = getD1();
-            if (!write) {
-                const rows = await db.prepare("SELECT r.*,p.name target_name,c.flare_id comment_flare_id,c.story_id comment_story_id FROM social_reports r JOIN social_profiles p ON p.id=r.target_profile_id LEFT JOIN social_comments c ON r.target_type='comment' AND c.id=r.target_id WHERE r.status='pending' ORDER BY r.created_at LIMIT 100").all();
-                return { reports: rows.results ?? [] };
-            }
-            const input = await socialJson(request), action = String(input.action);
-            if (!target || !['accept', 'remove', 'ban'].includes(action))
-                throw new SocialError('INVALID_ACTION');
-            const report = await db.prepare("SELECT * FROM social_reports WHERE id=? AND status='pending'").bind(opaqueId(target)).first<{
-                target_type: string;
-                target_id: string;
-                target_profile_id: string;
-            }>();
-            if (!report)
-                throw new SocialError('NOT_FOUND', 404);
-            const statements = [];
-            if (action === 'ban')
-                statements.push(db.prepare("UPDATE social_profiles SET status='banned',updated_at=? WHERE id=?").bind(now(), report.target_profile_id));
-            if (action === 'remove') {
-                if (report.target_type === 'profile')
-                    statements.push(db.prepare("UPDATE social_profiles SET status='banned',updated_at=? WHERE id=?").bind(now(), report.target_id));
-                else if (report.target_type === 'flare')
-                    statements.push(db.prepare("UPDATE social_flares SET status='removed',updated_at=? WHERE id=?").bind(now(), report.target_id));
-                else if(report.target_type==='story') statements.push(db.prepare("UPDATE social_stories SET status='removed' WHERE id=?").bind(report.target_id));
-                else if(report.target_type==='comment') statements.push(db.prepare("UPDATE social_comments SET status='removed',body='',updated_at=? WHERE id=?").bind(now(),report.target_id));
-                else throw new SocialError('INVALID_TARGET');
-            }
-            statements.push(db.prepare("UPDATE social_reports SET status=?,resolved_by=?,resolved_at=? WHERE id=? AND status='pending'").bind(action === 'accept' ? 'accepted' : action === 'remove' ? 'removed' : 'banned', auth.actor, now(), target));
-            await db.batch(statements);
-            return { ok: true };
+            if (!write) return listSocialReports();
+            if (!target) throw new SocialError('INVALID_ACTION');
+            return resolveSocialReport(auth.actor, target, await socialJson(request));
         });
     }
     // Image responses remain private: cached public media must never bypass a new block or removal.
@@ -92,6 +66,8 @@ async function route(request: Request, context: Context): Promise<Response> {
         if (area === 'me' && request.method === 'POST')
             return { profile: await saveSocialProfile(request, await socialJson(request)) };
         const viewer = await currentSocialProfile(request);
+        if (area === 'warnings' && request.method === 'GET' && !target) return socialWarnings(viewer.id);
+        if (area === 'warnings' && request.method === 'POST' && target) return acknowledgeSocialWarning(viewer.id, target);
         if (area === 'feed' && request.method === 'GET')
             return { items: await listSocialFlares(viewer.id, { mode: url.searchParams.get('mode') ?? 'discover', before: url.searchParams.get('before') ?? undefined, beforeId: url.searchParams.get('beforeId') ?? undefined }) };
         if (area === 'bunker' && request.method === 'GET')

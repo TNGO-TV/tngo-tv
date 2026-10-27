@@ -591,39 +591,95 @@
       "breakpoints": true
     },
     {
-      "idx": 84,
+      "version": "6",
+      "when": 1793100000084,
+      "tag": "0100_beta_access",
+      "breakpoints": true,
+      "idx": 84
+    },
+    {
+      "version": "6",
+      "when": 1793100000085,
+      "tag": "0101_beta_delivery",
+      "breakpoints": true,
+      "idx": 85
+    },
+    {
+      "version": "6",
+      "when": 1793100000086,
+      "tag": "0102_beta_feedback",
+      "breakpoints": true,
+      "idx": 86
+    },
+    {
+      "version": "6",
+      "when": 1793100000087,
+      "tag": "0103_beta_accounts",
+      "breakpoints": true,
+      "idx": 87
+    },
+    {
+      "version": "6",
+      "when": 1793100000088,
+      "tag": "0104_beta_funnel",
+      "breakpoints": true,
+      "idx": 88
+    },
+    {
+      "version": "6",
+      "when": 1793100000089,
+      "tag": "0105_account_profile_preferences",
+      "breakpoints": true,
+      "idx": 89
+    },
+    {
+      "version": "6",
+      "when": 1793100000090,
+      "tag": "0106_account_social_preferences",
+      "breakpoints": true,
+      "idx": 90
+    },
+    {
+      "idx": 91,
       "version": "6",
       "when": 1793070000000,
       "tag": "0120_academy_d1",
       "breakpoints": true
     },
     {
-      "idx": 85,
+      "idx": 92,
       "version": "6",
       "when": 1793070000001,
       "tag": "0121_academy_d1_checkout",
       "breakpoints": true
     },
     {
-      "idx": 86,
+      "idx": 93,
       "version": "6",
       "when": 1793070000002,
       "tag": "0122_academy_d1_lead_intake",
       "breakpoints": true
     },
     {
-      "idx": 87,
+      "idx": 94,
       "version": "6",
       "when": 1793070000003,
       "tag": "0123_academy_d1_resume_revision",
       "breakpoints": true
     },
     {
-      "idx": 88,
+      "idx": 95,
       "version": "6",
       "when": 1793070000004,
       "tag": "0124_academy_d1_view_events",
       "breakpoints": true
+    },
+    {
+      "version": "6",
+      "when": 1793100000096,
+      "tag": "0140_social_moderation_warnings",
+      "breakpoints": true,
+      "idx": 96
     }
   ]
 }
