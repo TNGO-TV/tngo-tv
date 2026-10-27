@@ -108,6 +108,7 @@ import {
   SocialBar,
 } from "./social-screens.tsx";
 import { FeedbackButton } from "./native-feedback.tsx";
+import { isCourseId } from "./academy-identifiers.ts";
 import { NativeFlareComposer } from "./flare-composer.tsx";
 
 type Routes = {
@@ -129,6 +130,7 @@ type Routes = {
   Account: undefined;
   SignIn: undefined;
   SocialFeed: undefined;
+  SocialBunker: undefined;
   SocialFlare: { id: string };
   SocialProfile: { id?: string } | undefined;
   SocialCreate: { draftId?: string } | undefined;
@@ -258,6 +260,7 @@ function PhoneApp({
             {(
               [
                 "SocialFeed",
+                "SocialBunker",
                 "SocialFlare",
                 "SocialProfile",
                 "SocialCreate",
@@ -388,12 +391,18 @@ function Page({
   const social = route.name.startsWith("Social");
   const socialNavigation = {
     feed: () => navigation.navigate("SocialFeed"),
+    bunker: () => navigation.navigate("SocialBunker"),
     create: () => navigation.navigate("SocialCreate"),
     editDraft: (id: string) =>
       navigation.navigate("SocialCreate", { draftId: id }),
     flare: (id: string) => navigation.navigate("SocialFlare", { id }),
     profile: (id: string) => navigation.navigate("SocialProfile", { id }),
     story: (id: string) => navigation.navigate("SocialStory", { id }),
+    film: (id: string) => navigation.navigate("Player", { id }),
+    course: (id: string, slug: string) =>
+      isCourseId(id)
+        ? navigation.navigate("PublicCourse", { id, slug })
+        : openSite(`/academy/courses/${slug}`),
     discover: (mode?: "discover" | "following" | "followers") =>
       navigation.navigate("SocialDiscover", { mode }),
     website: (path: string) => openSite(path),
@@ -577,8 +586,10 @@ function Page({
         keyboardShouldPersistTaps="handled"
         scrollEnabled={route.name !== "SocialCreate"}
       >
-        {route.name === "SocialFeed" && (
+        {(route.name === "SocialFeed" || route.name === "SocialBunker") && (
           <SocialFeedScreen
+            key={route.name}
+            bunker={route.name === "SocialBunker"}
             api={api}
             width={width - 40}
             navigate={socialNavigation}
