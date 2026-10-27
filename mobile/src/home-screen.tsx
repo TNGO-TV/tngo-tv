@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, View } from "react-native";
-import { Action, Copy, palette } from "./foundations.tsx";
+import { Action, Copy, EmptyMedia, palette } from "./foundations.tsx";
 import { colors } from "./theme.ts";
 import { academyChannels } from "./site-data.ts";
 import { homeSlots, parseHome, matchesPublishedShape, type HomeMedia, type HomeSlot } from "./public-content.ts";
@@ -37,28 +37,28 @@ export function HomeScreen({ api, width, open, news, footer }: { api: ReturnType
   const get = (slot: HomeSlot) => pictures.ready.find((item) => item.slot === slot);
   const intro = get("intro"), screen = get("app-screen"), hero = get("hero-phone");
   const heroTitle = media.find((item) => item.slot === "hero")?.title || media.find((item) => item.slot === "hero-phone")?.title;
-  const channelCards = channels.filter(([id]) => get(`channel-${id}`)), formatCards = formats.filter(([id]) => get(id));
-  const opportunities = offers.filter(([id]) => get(`opportunity-${id}`)), courses = academyChannels.filter(([id]) => get(`academy-${id}`));
-  const picture = (item: HomeMedia, pictureWidth = width, rounded = true) => <Image source={{ uri: item.image! }} accessibilityLabel={item.alt || item.title} resizeMode="contain" onError={() => pictures.failed(item.slot)} style={{ width: pictureWidth, height: pictureWidth / homeSlots[item.slot], borderRadius: rounded ? 12 : 0 }} />;
+  const channelCards = channels, formatCards = formats;
+  const opportunities = offers, courses = academyChannels;
+  const picture = (item: HomeMedia | undefined, pictureWidth = width, rounded = true, ratio = 16 / 9) => !item ? <EmptyMedia width={pictureWidth} ratio={ratio} /> : <Image source={{ uri: item.image! }} accessibilityLabel={item.alt || item.title} resizeMode="contain" onError={() => pictures.failed(item.slot)} style={{ width: pictureWidth, height: pictureWidth / homeSlots[item.slot], borderRadius: rounded ? 12 : 0 }} />;
   const section = { paddingHorizontal: 20, paddingVertical: 56, gap: 20 };
   return <View testID="home-screen">
     <View style={{ width: width + 40, height: (width + 40) * 16 / 9, backgroundColor: colors.raised }}>
-      {hero && picture(hero, width + 40, false)}
+      {picture(hero, width + 40, false, 9 / 16)}
       <View style={{ position: "absolute", left: 20, right: 20, bottom: 32, gap: 16 }}>
         {!!heroTitle && <Copy kind="h1">{heroTitle}</Copy>}
         <View style={{ flexDirection: "row", gap: 10 }}><Action label="Join TNGO" onPress={() => open("/sign-up")} /><Action label="Watch" raised onPress={() => open("/watch")} /></View>
       </View>
     </View>
     {(resource.error || resource.data === undefined) && <View style={{ padding: 20 }}><PublicStatus resource={resource} /></View>}
-    {intro && <View style={section} testID="home-intro"><Copy kind="label" mode="light" muted>About TNGO</Copy>{!!intro.title && <Copy kind="h2" mode="light">{intro.title}</Copy>}{picture(intro)}<Action label="About TNGO" secondary mode="light" onPress={() => open(intro.href ?? "/watch")} /></View>}
+    {<View style={section} testID="home-intro"><Copy kind="label" mode="light" muted>About TNGO</Copy>{!!intro?.title && <Copy kind="h2" mode="light">{intro.title}</Copy>}{picture(intro)}<Action label="About TNGO" secondary mode="light" onPress={() => open(intro?.href ?? "/watch")} /></View>}
     {channelCards.length > 0 && <View style={section} testID="home-channels"><Copy kind="label" mode="light" muted>Channels</Copy>
       <Swipe width={width}>{channelCards.map(([id, title, href]) => <View key={id} style={{ width, gap: 10 }}>{picture(get(`channel-${id}`)!)}<Copy kind="h3" mode="light">{title}</Copy><Action label="Explore" small secondary mode="light" onPress={() => open(href)} /></View>)}</Swipe>
     </View>}
     {formatCards.length > 0 && <View style={section} testID="home-formats"><Copy kind="label" mode="light" muted>How it works</Copy>
-      {formatCards.map(([id, title, href]) => <Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={() => open(get(id)?.href ?? href)} style={{ width, gap: 12, alignItems: "center" }}>{picture(get(id)!)}<Copy kind="h3" mode="light">{title}</Copy></Pressable>)}
+      {formatCards.map(([id, title, href]) => <Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={() => open(get(id)?.href ?? href)} style={{ width, gap: 12, alignItems: "center" }}>{picture(get(id), width, true, homeSlots[id])}<Copy kind="h3" mode="light">{title}</Copy></Pressable>)}
     </View>}
-    {screen && <View style={{ ...section, backgroundColor: colors.page }} testID="home-app"><Copy kind="label" style={{ color: colors.accent }}>Flares</Copy>
-      {!!screen.title && <Copy kind="h2">{screen.title}</Copy>}{picture(screen, Math.min(260, width))}
+    {<View style={{ ...section, backgroundColor: colors.page }} testID="home-app"><Copy kind="label" style={{ color: colors.accent }}>Flares</Copy>
+      {!!screen?.title && <Copy kind="h2">{screen.title}</Copy>}{picture(screen, Math.min(260, width), true, 390 / 844)}
       <View style={{ width, gap: 8 }}>{["Hit", "Miss", "Flip", "Bunker"].map((label) => <Pressable key={label} accessibilityRole="button" onPress={() => open("/watch?format=flares")} style={{ width, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, backgroundColor: colors.panel }}><Copy kind="title">{label}</Copy></Pressable>)}</View>
       <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>{(["app-icon", "app-store", "google-play"] as const).map((slot) => {
         const item = get(slot); return item?.href ? <Pressable key={slot} testID={`home-${slot}`} accessibilityRole="link" accessibilityLabel={item.alt || item.title || (slot === "app-store" ? "App Store" : slot === "google-play" ? "Google Play" : "TNGO")} onPress={() => open(item.href!)}>{picture(item, slot === "app-icon" ? 64 : 135)}</Pressable> : null;
@@ -68,7 +68,7 @@ export function HomeScreen({ api, width, open, news, footer }: { api: ReturnType
     {!!resource.data?.events.length && <View style={section}><CalendarPreview events={resource.data.events} openCalendar={(month) => open(`/calendar${month ? `?month=${month}` : ""}`)} openEvent={(id) => open(`/calendar/${id}`)} /></View>}
     {opportunities.length > 0 && <View style={section} testID="home-opportunities"><Copy kind="label" mode="light" muted>Work with TNGO</Copy>
       <Swipe width={width}>{opportunities.map(([id, title, label, href]) => <View key={id} style={{ width, gap: 12, padding: 20, borderRadius: 16, borderWidth: 1, borderColor: palette.light.border, backgroundColor: palette.light.panel }}>
-        {picture(get(`opportunity-${id}`)!, width - 40)}<Copy kind="h3" mode="light">{title}</Copy><Action label={label} mode="light" onPress={() => open(href)} />
+        {picture(get(`opportunity-${id}`), width - 40, true, 4 / 5)}<Copy kind="h3" mode="light">{title}</Copy><Action label={label} mode="light" onPress={() => open(href)} />
       </View>)}</Swipe>
     </View>}
     {courses.length > 0 && <View style={section} testID="home-academy">

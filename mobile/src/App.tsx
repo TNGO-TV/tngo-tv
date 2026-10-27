@@ -56,6 +56,8 @@ import { EmailSignIn, UnavailableSignIn } from "./sign-in.tsx";
 import { colors } from "./theme.ts";
 import {
   Action,
+  EmptyMedia,
+  FoundationIcon,
   Copy,
   Mark,
   Rail,
@@ -361,7 +363,7 @@ function Page({
           onPress={() => setSearch((s) => !s)}
           style={{ minHeight: 44, justifyContent: "center" }}
         >
-          <Copy kind="small">Search</Copy>
+          <FoundationIcon name="Search" />
         </Pressable>
       </View>
       {(route.name === "Account" || route.name === "SignIn") && (
@@ -526,8 +528,9 @@ function Page({
             accessibilityRole="tab"
             accessibilityState={{ selected: active === name }}
             accessibilityLabel={name}
-            style={{ minHeight: 44, justifyContent: "center" }}
+            style={{ minHeight: 44, justifyContent: "center", alignItems: "center", gap: 4 }}
           >
+            <FoundationIcon name={name} selected={active === name} />
             <Copy
               kind="small"
               style={{ color: active === name ? colors.accent : colors.muted }}
@@ -796,7 +799,9 @@ function Brand({
       </View>
       {page && (
         <>
-          <View style={{ padding: 20, backgroundColor: colors.panel, gap: 16 }}>
+          <View style={{ width, height: width * 16 / 9, backgroundColor: colors.panel, justifyContent: "flex-end" }}>
+            <View style={{ position: "absolute", top: 0 }}><EmptyMedia width={width} ratio={9 / 16} /></View>
+            <View style={{ padding: 20, gap: 16 }}>
             <View
               style={{ flexDirection: "row", gap: 16, alignItems: "center" }}
             >
@@ -814,6 +819,7 @@ function Brand({
             {page.films.length > 0 && (
               <Action label="Play" onPress={() => play(page.films[0].id)} />
             )}
+            </View>
           </View>
           <View style={{ padding: 20, paddingTop: 32, gap: 48 }}>
             <MediaRows
@@ -854,6 +860,7 @@ function MediaRows({
         <Rail
           key={row}
           title={row === "films" ? "Films" : "Stories"}
+          ratio={row === "films" ? 16 / 9 : 9 / 16}
           items={page[row]}
           width={width}
           render={(item) => {
@@ -879,6 +886,7 @@ function MediaRows({
       ))}
       <Rail
         title="Flares"
+        ratio={4 / 5}
         items={page.flares}
         width={width}
         render={(item) => {
@@ -1195,7 +1203,7 @@ function NewsRows({
               </View>
             );
           }
-          return items.length ? (
+          return (
             <View key={id} style={{ gap: 16 }}>
               <Rail
                 title={name === "Feature" ? "News" : name}
@@ -1219,7 +1227,7 @@ function NewsRows({
                 }}
               />
             </View>
-          ) : null;
+          );
         })}
     </>
   );
@@ -1293,7 +1301,7 @@ function Home({
       [api],
     ),
   );
-  return <HomeScreen api={api} width={width} open={open} footer={<Footer />} news={(resource.error || resource.data === undefined || !!resource.data.length) && <View style={{ padding: 20, paddingVertical: 56, gap: 32 }}><Status resource={resource} mode="light" />{resource.data && <NewsRows news={resource.data} width={width} more={(section) => open(`/news#${section}`)} />}</View>} />;
+  return <HomeScreen api={api} width={width} open={open} footer={<Footer />} news={<View style={{ padding: 20, paddingVertical: 56, gap: 32 }}><Status resource={resource} mode="light" /><NewsRows news={resource.data ?? []} width={width} more={(section) => open(`/news#${section}`)} /></View>} />;
 }
 function Footer({ legal = false }: { legal?: boolean }) {
   const navigation = useNavigation<NativeStackNavigationProp<Routes>>();

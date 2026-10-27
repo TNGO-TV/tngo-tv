@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+import { homeSlots } from '../src/public-content.ts';
+import { academyChannels } from '../src/site-data.ts';
+
+async function load(file, deps) {
+  const source = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const body = ast.statements.filter(n => !ts.isImportDeclaration(n)).map(n => n.getFullText(ast)).join('\n');
+  const key = `empty_${crypto.randomUUID()}`;
+  globalThis[key] = deps;
+  const code = ts.transpileModule(`const {${Object.keys(deps).join(',')}} = globalThis[${JSON.stringify(key)}];\n${body}`, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, jsxFactory: 'h' },
+  }).outputText;
+  try { return await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`); }
+  finally { delete globalThis[key]; }
+}
+const h = (type, props, ...children) => ({ type, props: props ?? {}, children });
+const nodes = tree => !tree || typeof tree !== 'object' ? [] : Array.isArray(tree) ? tree.flatMap(nodes) : [tree, ...tree.children.flatMap(nodes)];
+const hooks = { useState: v => [typeof v === 'function' ? v() : v, () => {}], useEffect() {}, useCallback: fn => fn };
+const colors = { panel: '#151816' };
+
+test('empty rails retain their heading and exact media shape without invented records', async () => {
+  const { Rail, EmptyMedia, Picture } = await load('foundations.tsx', { ...hooks, h, require: p => p,
+    View: 'View', Image: 'Image', Text: 'Text', ScrollView: 'ScrollView', Pressable: 'Pressable', colors, StyleSheet: { create: v => v } });
+  for (const ratio of [16 / 9, 9 / 16, 4 / 5]) {
+    const tree = Rail({ title: 'Films', items: [], width: 350, ratio, render() { throw Error('No content to render'); } });
+    const empty = nodes(tree).find(n => n.type === EmptyMedia);
+    assert.equal(empty.props.ratio, ratio);
+    const slot = EmptyMedia(empty.props);
+    assert.equal(slot.props.style.width, 350);
+    assert.equal(slot.props.style.height, 350 / ratio);
+    assert.ok(!JSON.stringify(slot).match(/placeholder|\d+:\d+|size label/i));
+  }
+  assert.equal(Picture({ uri: null, ratio: 4 / 5, width: 350, alt: '' }).type, EmptyMedia);
+});
+
+test('empty Home keeps About, Channels, formats, Flares, opportunities and Academy in order', async () => {
+  const { HomeScreen } = await load('home-screen.tsx', { ...hooks, h, View: 'View', Image: 'Image', Pressable: 'Pressable', ScrollView: 'ScrollView',
+    Action: 'Action', Copy: 'Copy', EmptyMedia: 'EmptyMedia', colors, palette: { light: {} }, academyChannels, homeSlots,
+    usePublicResource: () => ({ data: { media: [], events: [] } }), CalendarPreview: 'CalendarPreview', PublicStatus: 'PublicStatus' });
+  const tree = HomeScreen({ api: {}, width: 350, open() {}, news: 'News', footer: 'Footer' });
+  const sections = nodes(tree).map(n => n.props.testID).filter(Boolean);
+  assert.deepEqual(sections, ['home-screen', 'home-intro', 'home-channels', 'home-formats', 'home-app', 'home-opportunities', 'home-academy']);
+  const slots = nodes(tree).filter(n => n.type === 'EmptyMedia');
+  assert.equal(slots.length, 18);
+  assert.ok(slots.some(n => n.props.ratio === 9 / 16));
+  assert.ok(slots.some(n => n.props.ratio === 4 / 5));
+});

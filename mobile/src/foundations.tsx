@@ -153,7 +153,7 @@ export function Picture({
       alive = false;
     };
   }, [uri, ratio, logo]);
-  if (!uri || state?.uri !== uri || !state.valid) return null;
+  if (!uri || state?.uri !== uri || !state.valid) return <EmptyMedia width={width} ratio={ratio} />;
   return (
     <Image
       source={{ uri }}
@@ -163,6 +163,21 @@ export function Picture({
       style={{ width, height: width / ratio, borderRadius: logo ? 0 : 10 }}
     />
   );
+}
+export function EmptyMedia({ width, ratio = 16 / 9 }: { width: number; ratio?: number }) {
+  return <View testID="empty-media" accessible accessibilityLabel="TNGO" style={{ width, height: width / ratio, borderRadius: 12, backgroundColor: colors.panel, alignItems: "center", justifyContent: "center", overflow: "hidden" }}><Mark /></View>;
+}
+const icons = {
+  Home: require("../assets/foundations/home.png"),
+  Watch: require("../assets/foundations/watch.png"),
+  Brands: require("../assets/foundations/brands.png"),
+  Academy: require("../assets/foundations/academy.png"),
+  News: require("../assets/foundations/news.png"),
+  Account: require("../assets/foundations/account.png"),
+  Search: require("../assets/foundations/search.png"),
+};
+export function FoundationIcon({ name, selected = false }: { name: keyof typeof icons; selected?: boolean }) {
+  return <Image source={icons[name]} accessible={false} style={{ width: 24, height: 24, tintColor: selected ? colors.accent : colors.muted }} />;
 }
 export function Mark() {
   return (
@@ -222,6 +237,7 @@ export function Rail({
   mode = "dark",
   more,
   sponsor,
+  ratio = 16 / 9,
 }: {
   title: string;
   items: readonly unknown[];
@@ -230,8 +246,9 @@ export function Rail({
   mode?: Mode;
   more?: () => void;
   sponsor?: string;
+  ratio?: number;
 }) {
-  if (!items.length) return null;
+
   return (
     <View
       style={{ gap: 16 }}
@@ -277,6 +294,7 @@ export function Rail({
         contentContainerStyle={{ gap: 24 }}
         style={{ width }}
       >
+        {!items.length && <EmptyMedia width={width} ratio={ratio} />}
         {items.map((item, index) => (
           <View key={index} style={{ width }}>
             {render(item, index)}
