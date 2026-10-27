@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type {Metadata} from "next";
 import {CREATOR_SIGN_UP_PATH} from "../../lib/domain/creator-signup";
 import {getCreatorHomeRows,type CreatorHomeRows} from "../../lib/server/creator-home";
@@ -15,7 +16,7 @@ export default async function CreatorsPage(){
   return <><AgeGateBoundary/><SiteHeader/><main className="creatorHome creatorBetaHome">
     <div className="creatorBetaHero" aria-label="Creator media"><img src="/branding/tngo-icon.png" alt=""/></div>
     <h1>Create</h1><a className="creatorPrimary" href={CREATOR_SIGN_UP_PATH}>Get started</a>
-    <div className="creatorBetaTools"><a href="/creators/onboarding?step=channel"><h2>Your channel</h2></a><a href="/brand-studio"><h2>Creator Studio</h2></a><a href="/creators/onboarding?step=payouts"><h2>Payouts</h2></a></div>
+    <div className="creatorBetaTools"><Link href="/creators/onboarding?step=channel"><h2>Your channel</h2></Link><a href="/brand-studio"><h2>Creator Studio</h2></a><Link href="/creators/onboarding?step=payouts"><h2>Payouts</h2></Link></div>
     <div className="creatorBetaFormats">{formats.map(format=>{const item=format.items[0];return <section key={format.kind}><h2>{format.label}</h2>{item?<a href={item.href} className={`creatorBetaSlot creatorBetaSlot--${format.kind}`}><img className={item.image?undefined:"creatorBetaEmptyMark"} src={item.image||"/branding/tngo-icon.png"} alt={item.image?(item.alt||item.title):""}/></a>:<div className={`creatorBetaSlot creatorBetaSlot--${format.kind}`} aria-label={format.label}><img className="creatorBetaEmptyMark" src="/branding/tngo-icon.png" alt=""/></div>}</section>;})}</div>
     <a className="creatorPrimary" href={CREATOR_SIGN_UP_PATH}>Get started</a>
   </main><CreatorBottomNav/></>;
