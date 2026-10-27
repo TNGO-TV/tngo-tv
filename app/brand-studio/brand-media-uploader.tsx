@@ -263,6 +263,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         return {
           file: video.file,
           metadata: {
+          format: shortFormUpload ? "story" as const : "film" as const,
           channelId: channel.id,
           channelSlug: channel.slug,
           title: video.title,
@@ -406,7 +407,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       )}
 
       {selectionNotice && <div className="bsUploaderNotice" role="status"><b>Selection note</b><span>{selectionNotice}</span></div>}
-      {error && <div className="bsAlert isError" role="alert"><b>Upload stopped</b><span>{error}</span></div>}
+      {error && <div className="bsAlert isError" role="alert"><b>{error.includes("must be") ? "Wrong shape rejected" : "Upload stopped"}</b><span>{error}</span></div>}
       {results.length > 0 && (
         <div className="bsUploadResults" role="status">
           {results.map((result) => <p className={result.ok ? "isSuccess" : "isError"} key={`${result.index}:${result.fileName}`}><b>{result.ok ? "✓" : "!"} {result.fileName}</b><span>{result.ok ? result.result.metadataNotice ?? "Cloudflare accepted the film. Private encoding continues; Studio may be closed." : result.error}</span></p>)}

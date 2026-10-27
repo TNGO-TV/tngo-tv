@@ -12,6 +12,7 @@ import {
 export { titleFromVideoFilename };
 
 export type DirectStreamMetadata = PrivateMediaMetadata & {
+  format?: "film" | "story";
   channelSlug: string;
   durationSeconds: number;
   width: number | null;
@@ -233,6 +234,7 @@ export async function uploadOneDirectStreamMedia(
     byteSize: file.size,
     clientFingerprintSha256,
     durationSeconds: metadata.durationSeconds,
+    format: metadata.format,
     width: metadata.width,
     height: metadata.height,
     orientation: metadata.orientation,
