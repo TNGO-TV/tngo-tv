@@ -1,13 +1,10 @@
 # Runs TNGO's standard checks (type-check, lint, production build, full tests)
-# on GitHub's machines for every push to a TNGO work branch. Nothing is deployed,
-# no secrets are used and no production data is touched.
+# on GitHub's machines for every pull request. Nothing is deployed, no secrets are
+# used and no production data is touched. tngo.tv deploys from Cloudflare Workers
+# Builds (docs/handoff/CLOUDFLARE-DEPLOY.md), not from GitHub (owner, 27 Oct 2026).
 name: Verify TNGO
 
 on:
-  push:
-    branches:
-      - "codex/**"
-      - "claude/**"
   pull_request:
   workflow_dispatch:
 

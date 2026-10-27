@@ -17,6 +17,9 @@ export function toProductionConfig(config) {
   const out = structuredClone(config);
   out.name = PRODUCTION.name;
   for (const key of ["routes", "route", "custom_domains", "env", "workers_dev", "preview_urls"]) delete out[key];
+  // tngo.tv is the only address (owner, 27 Oct 2026): `wrangler deploy` must not switch on workers.dev or preview URLs.
+  out.workers_dev = false;
+  out.preview_urls = false;
   out.compatibility_date = PRODUCTION.compatibility_date;
   out.d1_databases = (out.d1_databases ?? []).map(db => { if (db.binding !== "DB") return db; const { migrations_dir: _m, ...rest } = db; return { ...rest, ...PRODUCTION.d1 }; });
   if (!out.d1_databases.some(db => db.binding === "DB")) out.d1_databases.push({ ...PRODUCTION.d1 });

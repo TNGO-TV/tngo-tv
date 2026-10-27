@@ -1,5 +1,7 @@
 # TNGO release runbook: Dot (approval and live check)
 
+> **27 Oct 2026: tngo.tv now deploys from Cloudflare Workers Builds on every push to the integration branch. See docs/handoff/CLOUDFLARE-DEPLOY.md. The GitHub release workflow below is disabled; the live check still applies after every deploy.**
+
 Owner orders, 27 Oct 2026. These replace every earlier release instruction. Where an older doc disagrees, this one and docs/handoff/ win.
 
 - **The only site:** https://tngo.tv. There is no test site and no preview site.
