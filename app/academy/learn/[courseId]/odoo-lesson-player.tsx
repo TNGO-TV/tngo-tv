@@ -77,6 +77,7 @@ export function OdooLessonPlayer({ initial, initialLessonId }: { initial: Course
   const chapters = content?.interactions.filter((item) => item.kind === "chapter" && typeof item.payload.title === "string").map((item) => ({ title: String(item.payload.title), seconds: item.startMs / 1000 })) ?? [];
   return <div className="acLesson">
     <header className="acLessonHeader"><Link href={`/academy/courses/${encodeURIComponent(course.course.slug)}`}>{course.course.title}</Link><progress aria-label="Course progress" max={100} value={course.enrollment.progressPercent} />{next && <button onClick={() => select(next.id)}>Next lesson</button>}</header>
+    {course.enrollment.status==="completed"&&<CompletedCourseReview courseId={course.course.id}/>}
     <div className="acLessonGrid"><article className="acLessonMain">
       {lesson.lessonType === "video" && <InteractiveLesson key={lesson.id} title={lesson.title} courseId={course.course.id} lessonId={lesson.id} base={base} interactions={content?.interactions ?? []} onTimeChange={setSeconds} onSeek={setSeek} seekTo={seek} chapters={chapters} />}
       {["document", "slides"].includes(lesson.lessonType) && <LessonDocument key={lesson.id} source={`${base}/file`} title={lesson.title} slides={lesson.lessonType === "slides"} />}
@@ -101,4 +102,9 @@ export function OdooLessonPlayer({ initial, initialLessonId }: { initial: Course
       {error && <p role="alert">{error}</p>}
     </article><aside className="acLessonOutline"><h2>Course content</h2>{course.course.modules.map((module) => <section key={module.id}><h3>{module.title}</h3>{module.lessons.map((item) => <button key={item.id} aria-current={item.id === lesson.id ? "step" : undefined} onClick={() => select(item.id)}><span>{item.title}</span><small>{item.progress.status === "completed" ? "Completed" : item.lessonType === "video" && item.durationMs ? timeLabel(item.durationMs / 1000) : item.lessonType}</small></button>)}</section>)}</aside></div>
   </div>;
+}
+
+function CompletedCourseReview({courseId}:{courseId:string}) {
+ const [rating,setRating]=useState(5),[body,setBody]=useState(''),[message,setMessage]=useState('');
+ return <form className="acCheckoutPanel" onSubmit={event=>{event.preventDefault();void read(`/api/academy/courses/${encodeURIComponent(courseId)}/reviews`,{rating,body}).then(()=>setMessage('Saved')).catch(e=>setMessage(e.message));}}><Link href="/academy/library">Certificate</Link><label>Rating<select value={rating} onChange={e=>setRating(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n}</option>)}</select></label><label>Review<textarea value={body} maxLength={2000} onChange={e=>setBody(e.target.value)}/></label><button>Save review</button>{message&&<p role="status">{message}</p>}</form>;
 }

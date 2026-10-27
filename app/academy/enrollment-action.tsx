@@ -40,16 +40,6 @@ export function AcademyEnrollmentAction({
   // Paid Academy checkout is Stripe Payment Element only (docs/specs/academy.md).
   // Odoo courses use /academy/purchase. Hosted Checkout is not offered on visitor pages.
   if (accessModel === "paid") {
-    if (!courseId.startsWith("odoo_")) {
-      return (
-        <div className="academyEnrollment academyEnrollmentUnavailable">
-          <button type="button" disabled>
-            Unavailable
-          </button>
-          <Link href="/academy/library">My learning</Link>
-        </div>
-      );
-    }
     return (
       <div className="academyEnrollment">
         <Link className="academyJoinButton" href={signedIn ? `/academy/purchase/${encodeURIComponent(courseId)}` : signInHref}>

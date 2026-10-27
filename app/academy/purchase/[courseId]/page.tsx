@@ -8,6 +8,6 @@ export default async function PurchasePage({ params }: { params: Promise<{ cours
   const { courseId } = await params;
   await requireCustomerUser(`/academy/purchase/${encodeURIComponent(courseId)}`);
   const course = await getPublishedAcademyCourse(courseId, "id");
-  if (!course || course.accessModel !== "paid" || !courseId.startsWith("odoo_")) notFound();
+  if (!course || course.accessModel !== "paid") notFound();
   return <main className="taPage acLight" data-academy="checkout"><h1>Checkout</h1><div className="acCheckout"><section className="acCheckoutPanel"><h2>Order summary</h2><CourseCard course={course} /></section><EmbeddedPayment courseId={courseId} /></div></main>;
 }
