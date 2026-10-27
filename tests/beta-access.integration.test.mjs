@@ -94,7 +94,7 @@ test('gate defaults on, off bypasses, public legal and age routes stay public; f
 
 test('accepted grants bind account ID; pending cookie is checked each time; owner and staff bypass',async()=>{
  const f=await fixture(),invite=await f.issue(),hash=await f.hash(invite.token),req=new Request('https://fixture.invalid/watch',{headers:{cookie:`tngo_beta_invite=${hash}`}});
- assert.equal(await f.gate.enforceBetaGate(req,f.db),null);
+ assert.equal((await f.gate.enforceBetaGate(req,f.db)).status,303);assert.equal(await f.gate.enforceBetaGate(new Request('https://fixture.invalid/sign-up',{headers:{cookie:`tngo_beta_invite=${hash}`}}),f.db),null);
  await f.service.revokeBetaInvite(f.db,invite.id);assert.equal((await f.gate.enforceBetaGate(req,f.db)).status,303);
  const next=await f.issue();await f.service.acceptBetaInvite(f.db,await f.hash(next.token),user);f.setUser(user);
  assert.equal(await f.gate.enforceBetaGate(new Request(req.url),f.db),null);
