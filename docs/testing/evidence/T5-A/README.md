@@ -17,3 +17,26 @@ Final audit additions: all five profile tabs now use scoped D1/publication reade
 `social-profile-night.test.mjs` adds real SQLite cases for full follower/viewer/notification pagination, blocks, recipient-only reads, author-scoped Stories and native course publication/ownership. Latest focused Social run: 25 passed, one optional ffmpeg case skipped. Existing full repository run: 3,973 passed, 25 skipped, zero failures; final source checks and responsive captures are refreshed separately.
 
 The screenshot set covers 15 routes/role variants × 390/1440/1920 (45 captures), plus all four non-default profile tabs at those widths. `profile-control-results.json` proves each tab calls its scoped endpoint and TV checkbox navigation works. No fixture record is persisted or shown on a deployed site.
+
+
+| Surface | Figma phone / desktop | 390 | 1440 |
+| --- | --- | --- | --- |
+| Feed | [2:11 / 2:12](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=2-11) | [Phone](feed-390.png) | [Desktop](feed-1440.png) |
+| Create Flare | [20:433 / 20:514](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-433) | [Phone](create-390.png) | [Desktop](create-1440.png) |
+| Create Story | [20:1153 / 20:1234](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-1153) | [Phone](story-create-390.png) | [Desktop](story-create-1440.png) |
+| Discover | [21:61 / 21:221](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=21-61) | [Phone](discover-390.png) | [Desktop](discover-1440.png) |
+| Viewer profile | [20:1366 / 20:1476](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-1366) | [Phone](profile-390.png) | [Desktop](profile-1440.png) |
+| Brand profile | [20:2016 / 20:2126](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-2016) | [Phone](brand-profile-390.png) | [Desktop](brand-profile-1440.png) |
+| Creator profile | [20:1691 / 20:1801](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-1691) | [Phone](creator-profile-390.png) | [Desktop](creator-profile-1440.png) |
+| Instructor profile | [20:2341 / 20:2451](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-2341) | [Phone](instructor-profile-390.png) | [Desktop](instructor-profile-1440.png) |
+| Notifications | [21:2302 / 21:2414](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=21-2302) | [Phone](notifications-390.png) | [Desktop](notifications-1440.png) |
+| Comments | [21:2608 / 21:2755](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=21-2608) | [Phone](comments-390.png) | [Desktop](comments-1440.png) |
+| Bunker | [21:3019 / 21:3136](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=21-3019) | [Phone](bunker-390.png) | [Desktop](bunker-1440.png) |
+| Interests | [60:13460 / 60:13893](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=60-13460) | [Phone](onboarding-390.png) | [Desktop](onboarding-1440.png) |
+| Settings | [22:61 / 22:233](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=22-61) | [Phone](settings-390.png) | [Desktop](settings-1440.png) |
+| Flare view | [20:61 / 20:195](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-61) | [Phone](flare-view-390.png) | [Desktop](flare-view-1440.png) |
+| Story view | [20:907 / 20:999](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT?node-id=20-907) | [Phone](story-view-390.png) | [Desktop](story-view-1440.png) |
+
+Story shape audit: landscape uploads previously became cropped portrait recordings automatically. The composer now rejects a non-9:16 source before Save draft, requests portrait camera geometry and checks the delivered camera frame. The browser test `t5-story-upload.mjs` proves landscape rejection, real portrait file decoding/recording/upload and server WebM acceptance. No provider API is called. OWNER TO CONFIRM: “Stories must be 9:16”.
+
+Blocked / Needs from thread 6: the actual document Permissions Policy denies camera and microphone. The browser confirms cameraAllowedByDocumentPolicy=false. Allow same-origin camera/audio for the authenticated Story composer document, including direct entry and client navigation, while retaining the restrictive default elsewhere. Security header code is outside T5 scope and was not changed. Native camera acceptance remains blocked; portrait upload/trim is exercised independently. C supplies the canonical navigation SVG icons after integration.
