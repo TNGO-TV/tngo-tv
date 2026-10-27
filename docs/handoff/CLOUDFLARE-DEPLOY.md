@@ -31,7 +31,7 @@ What the commands do:
 
 | Name | Purpose |
 |---|---|
-| `NODE_VERSION` | Node.js for the build. Use the version in `.node-version`. |
+| `NODE_VERSION` | Node.js for the build. Use the version in `.nvmrc`. |
 
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are provided by Workers Builds; do not add them. The build reads no other variables.
 
