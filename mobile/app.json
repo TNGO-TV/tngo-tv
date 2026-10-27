@@ -32,7 +32,7 @@
           "data": [
             {
               "scheme": "https",
-              "host": "tngo.tv",
+              "host": "tngotv.com",
               "pathPrefix": "/beta/invite"
             }
           ],

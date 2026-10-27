@@ -34,8 +34,10 @@ const newTables = [
 const canonical = value => value.toLowerCase().replace(/["`]/g, '')
   .replace(/\b[a-z_][a-z_0-9]*\.(?=[a-z_])/g, '').replace(/\s+/g, '');
 const definitions = db => db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all();
-const rowSnapshot = (db, tables) => Object.fromEntries(tables.map(name => [name,
-  db.prepare(`SELECT * FROM "${name}"`).all().map(row => JSON.stringify(row)).sort(),
+const tableColumns = (db, name) => db.prepare(`PRAGMA table_info("${name}")`).all().map(column => column.name);
+// Later migrations may add columns; existing rows are compared on the columns they had before upgrade.
+const rowSnapshot = (db, tables, columns = {}) => Object.fromEntries(tables.map(name => [name,
+  db.prepare(`SELECT ${(columns[name] ?? ['*']).map(column => column === '*' ? '*' : `"${column}"`).join(',')} FROM "${name}"`).all().map(row => JSON.stringify(row)).sort(),
 ]));
 
 function checkExpressions(statement) {
@@ -238,7 +240,9 @@ export async function rehearseCombinedBetaMigrations() {
   assert.deepEqual(journalFiles.filter(name => Number(name.slice(0, 4)) < 100), historical, 'Journal must list every historical migration in order');
   assert.deepEqual(journalFiles, numbered.filter(name => journalFiles.includes(name)), 'Journal entries must exist and follow file order');
   assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
-  assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers every registered combined Beta migration');
+  const journalTags = journal.entries.map(entry => entry.tag);
+  assert.deepEqual(journalTags.slice(44).filter(tag => Number(tag.slice(0, 4)) < 100), additions, 'This receipt covers every registered combined Beta migration');
+  assert.deepEqual(journalTags.filter(tag => Number(tag.slice(0, 4)) >= 100), night.map(name => name.replace(/\.sql$/, '')), 'Journal must list every night-run migration in file order');
   const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));
   const fresh = new DatabaseSync(':memory:'), upgrade = new DatabaseSync(':memory:');
   try {
@@ -248,9 +252,10 @@ export async function rehearseCombinedBetaMigrations() {
     for (const file of files.slice(0, 44)) upgrade.exec(file.sql);
     const profile = await seedUpgrade(upgrade);
     const existingTables = upgrade.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(table => table.name);
-    const before = rowSnapshot(upgrade, existingTables);
+    const baselineColumns = Object.fromEntries(existingTables.map(name => [name, tableColumns(upgrade, name)]));
+    const before = rowSnapshot(upgrade, existingTables, baselineColumns);
     for (const file of files.slice(44)) upgrade.exec(file.sql);
-    const after = rowSnapshot(upgrade, existingTables);
+    const after = rowSnapshot(upgrade, existingTables, baselineColumns);
     const addedChannels = after.channels.filter(row => !before.channels.includes(row)).map(row => JSON.parse(row));
     assert.deepEqual(addedChannels.map(row => row.slug).sort(), ['advanced-skills', 'firearms-101', 'gunsmith', 'skills-and-training', 'sport-shooting']);
     for (const row of addedChannels) {
