@@ -5,7 +5,7 @@ import type { PublicFlare } from "../../lib/server/brand-flares";
 import { BrandFollow } from "../brands/brand-follow";
 import "./channel-page.css";
 export type ChannelPageProps={
-  slug:string;name:string;logo?:string;logoSrcSet?:string;banner?:BrandMediaTile;phoneBanner?:BrandMediaTile;
+  slug:string;name:string;logo?:string;logoSrcSet?:string;banner?:BrandMediaTile;phoneBanner?:BrandMediaTile;playItem?:BrandMediaTile;
   films:BrandMediaTile[];stories:BrandMediaTile[];flares:PublicFlare[];about?:string;
   links: {label:string;href:string}[];kind?:"brand"|"creator"|"academy"|"business";actions?:ReactNode;
 };
@@ -25,7 +25,7 @@ function ChannelRowPlaceholders({ title, kind, slug, count }: { title: string; k
 }
 
 /** Shared Foundations ChannelPage. Data adapters choose the content; layout is never copied. */
-export function ChannelPage({slug,name,logo,logoSrcSet,banner,phoneBanner,films,stories,flares,about,links,kind="brand",actions}:ChannelPageProps){
+export function ChannelPage({slug,name,logo,logoSrcSet,banner,phoneBanner,playItem,films,stories,flares,about,links,kind="brand",actions}:ChannelPageProps){
   return <main className="channelPage" data-channel={slug}>
     {banner&&<link rel="preload" as="image" href={banner.image} imageSrcSet={banner.srcSet} imageSizes="100vw" media="(min-width:768px)" fetchPriority="high"/>}
     {phoneBanner&&<link rel="preload" as="image" href={phoneBanner.image} imageSrcSet={phoneBanner.srcSet} imageSizes="100vw" media="(max-width:767px)" fetchPriority="high"/>}
@@ -38,7 +38,7 @@ export function ChannelPage({slug,name,logo,logoSrcSet,banner,phoneBanner,films,
       </picture>}
       <div className="channelIdentity">
         <div className="channelIdentityName">{logo&&<img className="channelMark" src={logo} srcSet={logoSrcSet} sizes="(max-width:767px) 48px, 72px" alt="" width="72" height="72"/>}<h1 id="channel-name">{name}</h1></div>
-        <div className="channelActions">{actions||<>{kind==="brand"&&<BrandFollow slug={slug}/>}{(films.length>0||stories.length>0)&&<ChannelPlay item={films[0]||stories[0]} stories={stories}/>}</>}</div>
+        <div className="channelActions">{actions||<>{kind==="brand"&&<BrandFollow slug={slug}/>}{(films.length>0||stories.length>0)&&<ChannelPlay item={playItem||films[0]||stories[0]} stories={stories}/>}</>}</div>
       </div>
     </section>
     <div className="channelContent">

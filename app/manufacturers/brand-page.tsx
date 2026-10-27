@@ -9,5 +9,5 @@ export async function BrandPage({channel}:{channel:VerifiedFoundingBrandChannel}
     ...(channel.contact.officialUrl?[{label:"Contact",href:channel.contact.officialUrl}]:[]),
     ...(channel.socialLinks||[]).map(link=>({label:link.label,href:link.profileUrl}))];
   return <ChannelPage slug={channel.slug} name={channel.slug==="grayboe-rifle-stocks"?"Grayboe":channel.name} logo={logo.src} logoSrcSet={logo.srcSet}
-    banner={data.banner} phoneBanner={data.phoneBanner} films={data.films} stories={data.stories} flares={data.flares} about={data.about} links={links}/>;
+    banner={data.banner} playItem={data.banner} phoneBanner={data.phoneBanner} films={data.films} stories={data.stories} flares={data.flares} about={data.about} links={links}/>;
 }
