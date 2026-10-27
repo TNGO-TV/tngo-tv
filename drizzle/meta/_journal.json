@@ -592,129 +592,157 @@
     },
     {
       "version": "6",
-      "when": 1793100000084,
+      "when": 1792792800008,
       "tag": "0100_beta_access",
       "breakpoints": true,
       "idx": 84
     },
     {
       "version": "6",
-      "when": 1793100000085,
+      "when": 1792792800009,
       "tag": "0101_beta_delivery",
       "breakpoints": true,
       "idx": 85
     },
     {
       "version": "6",
-      "when": 1793100000086,
+      "when": 1792792800010,
       "tag": "0102_beta_feedback",
       "breakpoints": true,
       "idx": 86
     },
     {
       "version": "6",
-      "when": 1793100000087,
+      "when": 1792792800011,
       "tag": "0103_beta_accounts",
       "breakpoints": true,
       "idx": 87
     },
     {
       "version": "6",
-      "when": 1793100000088,
+      "when": 1792792800012,
       "tag": "0104_beta_funnel",
       "breakpoints": true,
       "idx": 88
     },
     {
       "version": "6",
-      "when": 1793100000089,
+      "when": 1792792800013,
       "tag": "0105_account_profile_preferences",
       "breakpoints": true,
       "idx": 89
     },
     {
       "version": "6",
-      "when": 1793100000090,
+      "when": 1792792800014,
       "tag": "0106_account_social_preferences",
       "breakpoints": true,
       "idx": 90
     },
     {
       "version": "6",
-      "when": 1793100000091,
+      "when": 1792792800015,
       "tag": "0110_studio_media_review",
       "breakpoints": true,
       "idx": 91
     },
     {
       "version": "6",
-      "when": 1793100000092,
+      "when": 1792792800016,
       "tag": "0111_studio_flare_review",
       "breakpoints": true,
       "idx": 92
     },
     {
       "version": "6",
-      "when": 1793100000093,
+      "when": 1792792800017,
       "tag": "0112_studio_media_management",
       "breakpoints": true,
       "idx": 93
     },
     {
-      "idx": 94,
       "version": "6",
-      "when": 1793070000000,
+      "when": 1792792800018,
+      "tag": "0113_creator_beta_onboarding",
+      "breakpoints": true,
+      "idx": 94
+    },
+    {
+      "version": "6",
+      "when": 1792792800019,
+      "tag": "0114_studio_mux_uploads",
+      "breakpoints": true,
+      "idx": 95
+    },
+    {
+      "version": "6",
+      "when": 1792792800020,
+      "tag": "0115_studio_captions",
+      "breakpoints": true,
+      "idx": 96
+    },
+    {
+      "version": "6",
+      "when": 1792792800021,
       "tag": "0120_academy_d1",
-      "breakpoints": true
+      "breakpoints": true,
+      "idx": 97
     },
     {
-      "idx": 95,
       "version": "6",
-      "when": 1793070000001,
+      "when": 1792792800022,
       "tag": "0121_academy_d1_checkout",
-      "breakpoints": true
+      "breakpoints": true,
+      "idx": 98
     },
     {
-      "idx": 96,
       "version": "6",
-      "when": 1793070000002,
+      "when": 1792792800023,
       "tag": "0122_academy_d1_lead_intake",
-      "breakpoints": true
-    },
-    {
-      "idx": 97,
-      "version": "6",
-      "when": 1793070000003,
-      "tag": "0123_academy_d1_resume_revision",
-      "breakpoints": true
-    },
-    {
-      "idx": 98,
-      "version": "6",
-      "when": 1793070000004,
-      "tag": "0124_academy_d1_view_events",
-      "breakpoints": true
-    },
-    {
-      "version": "6",
-      "when": 1793100000096,
-      "tag": "0140_social_moderation_warnings",
       "breakpoints": true,
       "idx": 99
     },
     {
       "version": "6",
-      "when": 1793100000097,
-      "tag": "0141_watch_film_progress",
+      "when": 1792792800024,
+      "tag": "0123_academy_d1_resume_revision",
       "breakpoints": true,
       "idx": 100
     },
     {
       "version": "6",
-      "when": 1793100000098,
-      "tag": "0142_search_fts",
+      "when": 1792792800025,
+      "tag": "0124_academy_d1_view_events",
       "breakpoints": true,
       "idx": 101
+    },
+    {
+      "version": "6",
+      "when": 1792792800026,
+      "tag": "0140_social_moderation_warnings",
+      "breakpoints": true,
+      "idx": 102
+    },
+    {
+      "version": "6",
+      "when": 1792792800027,
+      "tag": "0141_watch_film_progress",
+      "breakpoints": true,
+      "idx": 103
+    },
+    {
+      "version": "6",
+      "when": 1792792800028,
+      "tag": "0142_search_fts",
+      "breakpoints": true,
+      "idx": 104
+    },
+    {
+      "version": "6",
+      "when": 1792792800029,
+      "tag": "0143_remove_news_layout_sample",
+      "breakpoints": true,
+      "idx": 105
     }
   ]
 }
