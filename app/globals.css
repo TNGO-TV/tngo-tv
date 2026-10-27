@@ -71,3 +71,5 @@ footer .brand img{width:40px;height:40px;object-fit:contain}
 [data-placeholder-kind="flare"]::before{content:"FLARE"}
 [data-placeholder-kind="phone"]::before{content:"APP SCREEN"}
 .edPlacecardText{display:block}
+/* Builder B: bindings matching the existing TNGO colour Light/Dark modes. */
+:root{--billing-light-page:#F5F6F1;--billing-light-panel:#FFF;--billing-light-raised:#ECEEE7;--billing-light-border:#D8DCD2;--billing-light-muted:#4B534C;--billing-dark-muted:var(--muted);--billing-dark-border:var(--border)}
