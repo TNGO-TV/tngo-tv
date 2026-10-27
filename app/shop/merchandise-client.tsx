@@ -85,7 +85,7 @@ function MerchandiseCartWorkspace(){
   catch(error){state.setNotice(message(error));if(error instanceof RequestError&&["ACCOUNT_REQUIRED","ACCOUNT_CHANGED"].includes(error.code))state.setCart(null);}
   finally{state.setBusy(false);}
  }
- return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>Your cart</h1><p className="shopLede">{state.cart?.checkout==="test_configured"?"Tax and delivery are confirmed on the order before a test payment.":checkoutLede}</p>
+ return <main className="merchShop"><p className="merchEyebrow">TNGO SHOP</p><h1>Your cart</h1><p className="shopLede">{state.cart?.checkout==="test_configured"?"Tax and delivery are confirmed on the order before payment.":checkoutLede}</p>
  {state.notice&&<p role="status">{state.notice}</p>}
  <section className="shopSection"><h2>Saved in this cart</h2>
  {state.loading?<p>Loading your cart…</p>:!state.cart?<p><Link href={customerSignInPath("/shop/cart")}>Sign in</Link> to view your cart.</p>:<>

@@ -77,6 +77,6 @@ export function SponsorBillingPanel({ owner = false }: { owner?: boolean }) {
       {!owner && bill.invoice && <button disabled={busy} onClick={() => void download(bill.id, "invoice")}>Download invoice PDF</button>}
       {!owner && bill.creditNote && <button disabled={busy} onClick={() => void download(bill.id, "credit")}>Download credit note PDF</button>}
     </li>)}</ul>}
-    <p className="adAccountingNote">Test mode only. Payments use Stripe test cards. Invoices and credit notes are included with the bill.</p>
+    <p className="adAccountingNote">Invoices and credit notes are included with the bill.</p>
   </section>;
 }

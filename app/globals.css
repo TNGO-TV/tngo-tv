@@ -47,3 +47,13 @@ dialog.age .ageCard h1:focus{outline:none}
 @media(max-width:560px){dialog.age .ageCard h1{font-size:clamp(26px,8.4vw,34px)}}
 @media(max-height:640px){dialog.age .ageCard h1{font-size:30px;margin:14px 0}}
 footer .brand img{width:40px;height:40px;object-fit:contain}
+
+/* Beta, owner 26 Oct: no design annotations for invitees. Empty slots are a clean branded tile.
+   Size labels, slot-type badges and placeholder text bars show only with ?labels=on (owner walkthrough). */
+html:not([data-layout-labels]) :is(.edPlacecardLabel, .frameSlotLabel, .wxBadge, .filmPlayerBadge, .edPlacecardBar, .edPlacecardCopy) { visibility: hidden; }
+html:not([data-layout-labels]) :is(.edPlacecard, .brandRowTile--placeholder, .channelTile--placeholder, .acPlacecard) {
+  background-image: url("/branding/tngo-icon.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 32px 32px;
+}

@@ -7,6 +7,7 @@ import type { Metadata, Viewport } from "next";
 import { SiteAnalytics } from "./analytics/site-analytics";
 import { PolicyFooter } from "./legal/policy-footer";
 import { AppLifecycle } from "./install/app-lifecycle";
+import { LayoutLabels } from "./layout-labels";
 import "./globals.css";
 import "./v11.css";
 import "./broadcast.css";
@@ -38,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const config = clerkConfiguration(env as ClerkEnvironment);
-  const content = <OdooAvailabilityProvider enabled={odooEnabled()}>{children}<PolicyFooter /><AppLifecycle /><SiteAnalytics /></OdooAvailabilityProvider>;
+  const content = <OdooAvailabilityProvider enabled={odooEnabled()}>{children}<PolicyFooter /><AppLifecycle /><SiteAnalytics /><LayoutLabels /></OdooAvailabilityProvider>;
   return (
     <html lang="en">
       <body>
