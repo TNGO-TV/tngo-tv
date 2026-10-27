@@ -1,7 +1,7 @@
 import { requireOriginalReceipt } from "../../../../../../lib/server/media-originals";
 import { submitOriginalToStream } from "../../../../../../lib/server/video-provider-adapters";
 import { getD1 } from "../../../../../../db";
-import { videoUploadProblem } from "../../../../../../lib/domain/upload-standard";
+import { videoUploadProblem, uploadStandardProblem } from "../../../../../../lib/domain/upload-standard";
 import {
   MEDIA_UPLOAD_MAX_BYTES,
   MEDIA_UPLOAD_MAX_PARTS,
@@ -26,6 +26,7 @@ import { apiError, requestId } from "../../../../../../lib/server/request";
 type RouteContext = { params: Promise<{ slug: string }> };
 
 type DirectUploadInput = {
+  format?: string;
   originalId?: string;
   channelId?: string;
   title?: string;
@@ -399,7 +400,12 @@ export async function POST(request: Request, context: RouteContext) {
         );
       }
     }
-    const standardProblem = videoUploadProblem(width, height, measuredDurationSeconds);
+    if (payload.format !== undefined && payload.format !== "film" && payload.format !== "story") {
+      throw new BrandStudioInputError("INVALID_UPLOAD_FORMAT", "Choose Film or Story.");
+    }
+    const standardProblem = payload.format
+      ? uploadStandardProblem(payload.format as "film" | "story", width, height, measuredDurationSeconds)
+      : videoUploadProblem(width, height, measuredDurationSeconds);
     if (standardProblem) {
       throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", standardProblem);
     }

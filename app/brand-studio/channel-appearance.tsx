@@ -254,7 +254,7 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner, onAcc
         <a href="/brand-channel-guide">Channel setup guide and specifications</a>
         <a href={channelArtworkTemplatePath("channel_hero")} download>Download safe-zone template</a>
       </div>
-      {error && <div className="bsAlert isError" role="alert"><b>Artwork</b><span>{error}</span></div>}
+      {error && <div className="bsAlert isError" role="alert"><b>{error.includes("must be exactly") ? "Wrong shape rejected" : "Artwork"}</b><span>{error}</span></div>}
       {notice && <div className="bsAlert isSuccess" role="status"><b>Saved</b><span>{notice}</span></div>}
       <div className="bsArtworkGrid">
         {specs.map((spec) => {

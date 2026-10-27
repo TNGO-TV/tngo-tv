@@ -15,6 +15,7 @@ type SelectedVideo = {
   key: string;
   file: File;
   title: string;
+  label: string;
   durationSeconds: number | null;
   width: number | null;
   height: number | null;
@@ -189,6 +190,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
           key: `${file.name}:${file.size}:${file.lastModified}:${index}`,
           file,
           title: titleFromVideoFilename(file.name),
+          label: "",
           durationSeconds: metadata?.durationSeconds ?? null,
           width: metadata?.width ?? null,
           height: metadata?.height ?? null,
@@ -263,10 +265,11 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         return {
           file: video.file,
           metadata: {
+          format: shortFormUpload ? "story" as const : "film" as const,
           channelId: channel.id,
           channelSlug: channel.slug,
           title: video.title,
-          synopsis,
+          synopsis: video.label.trim() || synopsis,
           contentCategory: category,
           modelNames: modelNames.split(",").map((value) => value.trim()).filter(Boolean),
           rightsOwner,
@@ -372,6 +375,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
                   <article key={video.key}>
                     <div><b>{index + 1}</b><span>{video.file.name}<small>{formatBytes(video.file.size)}</small></span></div>
                     <label>Viewer title<input value={video.title} maxLength={160} required disabled={working} onChange={(event) => setVideos((current) => current.map((item) => item.key === video.key ? { ...item, title: event.target.value } : item))} /></label>
+                    <label>Label<input value={video.label} maxLength={160} disabled={working} onChange={(event) => setVideos((current) => current.map((item) => item.key === video.key ? { ...item, label: event.target.value.replace(/[\r\n]/g, " ") } : item))} /></label>
                     <label>Runtime (minutes)<input type="number" min="0.02" max="240" step="0.01" required disabled={working} placeholder="Required" value={video.durationSeconds ? Math.round((video.durationSeconds / 60) * 100) / 100 : ""} onChange={(event) => { const minutes = Number(event.target.value); setVideos((current) => current.map((item) => item.key === video.key ? { ...item, durationSeconds: Number.isFinite(minutes) && minutes > 0 ? minutes * 60 : null } : item)); }} /></label>
                     <label>Format<select required disabled={working} value={video.orientation ?? ""} onChange={(event) => { const orientation = event.target.value as SelectedVideo["orientation"]; setVideos((current) => current.map((item) => item.key === video.key ? { ...item, orientation } : item)); }}><option value="">Choose format</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option><option value="square">Square</option></select></label>
                     {state && <div className="bsUploadProgress"><i style={{ width: `${state.percent}%` }} /><span>{state.message}</span></div>}
@@ -406,7 +410,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       )}
 
       {selectionNotice && <div className="bsUploaderNotice" role="status"><b>Selection note</b><span>{selectionNotice}</span></div>}
-      {error && <div className="bsAlert isError" role="alert"><b>Upload stopped</b><span>{error}</span></div>}
+      {error && <div className="bsAlert isError" role="alert"><b>{error.includes("must be") ? "Wrong shape rejected" : "Upload stopped"}</b><span>{error}</span></div>}
       {results.length > 0 && (
         <div className="bsUploadResults" role="status">
           {results.map((result) => <p className={result.ok ? "isSuccess" : "isError"} key={`${result.index}:${result.fileName}`}><b>{result.ok ? "✓" : "!"} {result.fileName}</b><span>{result.ok ? result.result.metadataNotice ?? "Cloudflare accepted the film. Private encoding continues; Studio may be closed." : result.error}</span></p>)}
